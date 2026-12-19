@@ -15,7 +15,7 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 |---|---|---|---|
 | ADR-MDA-001 | Monaco vs CodeMirror 6 e integração Avalonia | Editor SQL completo | Pendente |
 | ADR-MDA-002 | Distribuição e atualização de drivers | Empacotamento dos conectores | Pendente |
-| ADR-MDA-003 | Secret Service e Windows Credential Manager | Armazenamento de credenciais | [Proposto](ADR-MDA-003-cofre-de-segredos.md) |
+| ADR-MDA-003 | Secret Service e Windows Credential Manager | Armazenamento de credenciais | [Aprovado](ADR-MDA-003-cofre-de-segredos.md) |
 | ADR-MDA-004 | Isolamento de conectores nativos | Conectores que exigem isolamento | Pendente |
 | ADR-MDA-005 | Biblioteca de diagramas | Modelagem visual | Pendente |
 | ADR-MDA-006 | Retenção do histórico SQL | Política final de histórico | Pendente |
@@ -26,8 +26,8 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 
 | ADR | Tema | Status |
 |---|---|---|
-| [ADR-MDA-009](ADR-MDA-009-driver-sqlite.md) | Driver do conector SQLite | Proposto |
-| [ADR-MDA-010](ADR-MDA-010-driver-postgresql.md) | Driver do conector PostgreSQL | Proposto |
-| [ADR-MDA-011](ADR-MDA-011-driver-sqlserver.md) | Driver do conector SQL Server | Proposto |
-| [ADR-MDA-012](ADR-MDA-012-driver-mysql-mariadb.md) | Driver dos conectores MySQL e MariaDB | Proposto |
-| [ADR-MDA-013](ADR-MDA-013-driver-duckdb.md) | Driver do conector DuckDB | Proposto |
+| [ADR-MDA-009](ADR-MDA-009-driver-sqlite.md) | Driver do conector SQLite | Aprovado |
+| [ADR-MDA-010](ADR-MDA-010-driver-postgresql.md) | Driver do conector PostgreSQL | Aprovado |
+| [ADR-MDA-011](ADR-MDA-011-driver-sqlserver.md) | Driver do conector SQL Server | Aprovado |
+| [ADR-MDA-012](ADR-MDA-012-driver-mysql-mariadb.md) | Driver dos conectores MySQL e MariaDB | Aprovado |
+| [ADR-MDA-013](ADR-MDA-013-driver-duckdb.md) | Driver do conector DuckDB | Aprovado |

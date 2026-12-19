@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aprovado |
 | Data | 2026-12-19 |
 | Requisitos | RF-MDA-003, RF-MDA-004, RF-MDA-005, RF-MDA-006, RF-MDA-010, RF-MDA-011, RF-MDA-023, CA-MDA-009 |
 | Substitui | — |
@@ -38,4 +38,4 @@ Opção 1, versão 7.1.x. Regras do conector:
 
 `ConnectorContractTests` e `Integration.SqlServer` rodam no CI (Ubuntu) contra um container `mcr.microsoft.com/mssql/server:2022-latest` (edição Developer, só para testes); sem a variável `MDA_TEST_SQLSERVER` os testes são pulados.
 
-**Aprovação:** o merge do PR que introduz este ADR o aprova; ao mergear, mude o status para Aprovado.
+**Aprovação:** aprovado em 2026-12-19 pelo merge do PR #6.
