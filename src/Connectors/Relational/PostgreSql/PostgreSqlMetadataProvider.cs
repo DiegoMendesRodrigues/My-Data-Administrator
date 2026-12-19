@@ -10,7 +10,8 @@ namespace MyDataAdministrator.Connectors.PostgreSql;
 
 /// <summary>
 /// Metadata from pg_catalog of the session's database: schemas, then tables, views, materialized
-/// views, sequences, functions and procedures, then columns, indexes, constraints and triggers.
+/// views, sequences (except those owned by identity or serial columns), functions and procedures,
+/// then columns, indexes, constraints and triggers.
 /// Object IDs: <c>kind/schema[/table]/name</c>; functions use their signature as name.
 /// </summary>
 internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : RelationalMetadataProvider(provider)
@@ -26,6 +27,9 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
         SELECT c.relname, c.relkind::text FROM pg_catalog.pg_class c
         JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
         WHERE n.nspname = @schema AND c.relkind IN ('r', 'p', 'f', 'v', 'm', 'S')
+          AND NOT (c.relkind = 'S' AND EXISTS (
+              SELECT 1 FROM pg_catalog.pg_depend d
+              WHERE d.classid = 'pg_catalog.pg_class'::regclass AND d.objid = c.oid AND d.deptype IN ('i', 'a')))
         ORDER BY c.relname
         """;
 

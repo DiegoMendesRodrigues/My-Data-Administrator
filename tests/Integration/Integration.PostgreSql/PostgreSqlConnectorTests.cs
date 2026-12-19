@@ -87,6 +87,7 @@ public sealed class PostgreSqlConnectorTests : IAsyncLifetime
         Assert.Equal(DatabaseObjectKind.View, objects.Single(o => o.Name == "v_customers").Kind);
         Assert.Equal(DatabaseObjectKind.MaterializedView, objects.Single(o => o.Name == "mv_cities").Kind);
         Assert.Equal(DatabaseObjectKind.Sequence, objects.Single(o => o.Name == "invoice_no").Kind);
+        Assert.DoesNotContain(objects, o => o.Name == "customers_id_seq");
         Assert.Equal(DatabaseObjectKind.Function, objects.Single(o => o.Name == "add(a integer, b integer)").Kind);
 
         var children = await ChildrenAsync(session, "table/sales/customers");
