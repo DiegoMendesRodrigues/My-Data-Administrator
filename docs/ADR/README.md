@@ -30,3 +30,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-010](ADR-MDA-010-driver-postgresql.md) | Driver do conector PostgreSQL | Proposto |
 | [ADR-MDA-011](ADR-MDA-011-driver-sqlserver.md) | Driver do conector SQL Server | Proposto |
 | [ADR-MDA-012](ADR-MDA-012-driver-mysql-mariadb.md) | Driver dos conectores MySQL e MariaDB | Proposto |
+| [ADR-MDA-013](ADR-MDA-013-driver-duckdb.md) | Driver do conector DuckDB | Proposto |

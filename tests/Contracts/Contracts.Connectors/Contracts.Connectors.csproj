@@ -8,5 +8,6 @@
     <ProjectReference Include="..\..\..\src\Connectors\Relational\PostgreSql\Connector.PostgreSql.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Relational\SqlServer\Connector.SqlServer.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Relational\MySql\Connector.MySql.csproj" />
+    <ProjectReference Include="..\..\..\src\Connectors\Relational\DuckDb\Connector.DuckDb.csproj" />
   </ItemGroup>
 </Project>

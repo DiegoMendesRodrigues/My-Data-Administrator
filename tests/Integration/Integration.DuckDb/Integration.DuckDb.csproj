@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.IntegrationTests.DuckDb</AssemblyName>
+    <RootNamespace>MyDataAdministrator.IntegrationTests.DuckDb</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Connectors\Relational\DuckDb\Connector.DuckDb.csproj" />
+  </ItemGroup>
+</Project>

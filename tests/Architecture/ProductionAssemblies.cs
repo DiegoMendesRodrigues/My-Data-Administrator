@@ -2,6 +2,7 @@ using System.Reflection;
 using MyDataAdministrator.Application;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.DuckDb;
 using MyDataAdministrator.Connectors.MySql;
 using MyDataAdministrator.Connectors.PostgreSql;
 using MyDataAdministrator.Connectors.Relational;
@@ -40,6 +41,7 @@ internal static class ProductionAssemblies
     public static readonly Assembly PostgreSqlConnectorAssembly = typeof(PostgreSqlConnector).Assembly;
     public static readonly Assembly SqlServerConnectorAssembly = typeof(SqlServerConnector).Assembly;
     public static readonly Assembly MySqlConnectorAssembly = typeof(MySqlFamilyConnector).Assembly;
+    public static readonly Assembly DuckDbConnectorAssembly = typeof(DuckDbConnector).Assembly;
     public static readonly Assembly ResourcesAssembly = typeof(Strings).Assembly;
     public static readonly Assembly ViewModelsAssembly = typeof(ShellViewModel).Assembly;
     public static readonly Assembly ControlsAssembly = typeof(MainWindow).Assembly;
@@ -53,11 +55,11 @@ internal static class ProductionAssemblies
         [
             .. Core, PersistenceAssembly, LoggingAssembly, SecurityWindowsAssembly, SecurityLinuxAssembly, ConnectivityAssembly,
             SqliteConnectorAssembly, RelationalCommonAssembly, PostgreSqlConnectorAssembly, SqlServerConnectorAssembly,
-            MySqlConnectorAssembly, ResourcesAssembly, ViewModelsAssembly, ControlsAssembly, DesktopAssembly,
+            MySqlConnectorAssembly, DuckDbConnectorAssembly, ResourcesAssembly, ViewModelsAssembly, ControlsAssembly, DesktopAssembly,
         ];
 
     /// <summary>Official connectors.</summary>
-    public static IEnumerable<Assembly> ConnectorAssemblies => [SqliteConnectorAssembly, PostgreSqlConnectorAssembly, SqlServerConnectorAssembly, MySqlConnectorAssembly];
+    public static IEnumerable<Assembly> ConnectorAssemblies => [SqliteConnectorAssembly, PostgreSqlConnectorAssembly, SqlServerConnectorAssembly, MySqlConnectorAssembly, DuckDbConnectorAssembly];
 
     /// <summary>Libraries shared by connectors; not connectors themselves.</summary>
     public static IEnumerable<Assembly> ConnectorLibraries => [RelationalCommonAssembly];

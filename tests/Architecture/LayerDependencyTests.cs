@@ -85,6 +85,13 @@ public sealed class LayerDependencyTests
                 Name(RelationalCommonAssembly), "MySqlConnector", "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
+        {
+            Name(DuckDbConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                Name(RelationalCommonAssembly), "DuckDB.NET.Data", "DuckDB.NET.Bindings", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
         { Name(ResourcesAssembly), [] },
         {
             Name(ViewModelsAssembly),

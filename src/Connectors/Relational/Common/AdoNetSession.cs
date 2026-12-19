@@ -43,6 +43,12 @@ public class AdoNetSession : IDatabaseSession
     /// <inheritdoc />
     public bool IsOpen => Volatile.Read(ref _disposed) == 0 && Connection.State == ConnectionState.Open;
 
+    /// <summary>
+    /// Whether the driver's async methods block the calling thread (embedded engines): the work
+    /// then runs on the thread pool so callers, such as the UI, never wait on it.
+    /// </summary>
+    protected virtual bool BlockingDriver => false;
+
     /// <summary>The underlying connection; use it only inside <see cref="RunAsync{T}"/>.</summary>
     protected DbConnection Connection { get; }
 
@@ -113,7 +119,10 @@ public class AdoNetSession : IDatabaseSession
             try
             {
                 linked.Token.ThrowIfCancellationRequested();
-                return await work(Connection, Transaction, linked.Token).ConfigureAwait(false);
+                var token = linked.Token;
+                return BlockingDriver
+                    ? await Task.Run(() => work(Connection, Transaction, token), CancellationToken.None).ConfigureAwait(false)
+                    : await work(Connection, Transaction, token).ConfigureAwait(false);
             }
             catch (Exception ex) when (linked.IsCancellationRequested && ex is OperationCanceledException or DbException)
             {
