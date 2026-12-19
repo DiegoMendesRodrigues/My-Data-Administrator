@@ -56,7 +56,8 @@ internal sealed partial class CreateConnectionUseCase(
             request.ReadOnly,
             request.RequireTls,
             request.ConnectTimeoutSeconds,
-            timeProvider.GetUtcNow());
+            timeProvider.GetUtcNow(),
+            request.Group);
         if (created.IsFailure)
         {
             return created.Error;

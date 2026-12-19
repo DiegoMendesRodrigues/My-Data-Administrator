@@ -30,3 +30,24 @@ public interface IListConnectorsUseCase
     /// <summary>Returns the connectors ordered by display name.</summary>
     IReadOnlyList<ConnectorDto> Execute();
 }
+
+/// <summary>Edits a saved profile and, if asked, replaces or deletes its secret.</summary>
+public interface IUpdateConnectionUseCase
+{
+    /// <summary>Executes the use case.</summary>
+    Task<Result<ConnectionProfileDto>> ExecuteAsync(UpdateConnectionRequest request, CancellationToken cancellationToken);
+}
+
+/// <summary>Copies a saved profile, with its secret copied under a new reference.</summary>
+public interface IDuplicateConnectionUseCase
+{
+    /// <summary>Executes the use case.</summary>
+    Task<Result<ConnectionProfileDto>> ExecuteAsync(Guid connectionId, string newName, CancellationToken cancellationToken);
+}
+
+/// <summary>Deletes a saved profile and its secret; refused while the profile has open sessions.</summary>
+public interface IDeleteConnectionUseCase
+{
+    /// <summary>Executes the use case.</summary>
+    Task<Result<Unit>> ExecuteAsync(Guid connectionId, CancellationToken cancellationToken);
+}

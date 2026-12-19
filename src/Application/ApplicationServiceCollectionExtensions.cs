@@ -34,6 +34,10 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ICloseSessionUseCase, CloseSessionUseCase>();
         services.AddScoped<IExecuteQueryUseCase, ExecuteQueryUseCase>();
         services.AddScoped<IListMetadataUseCase, ListMetadataUseCase>();
+        services.AddScoped<IGetCreateScriptUseCase, GetCreateScriptUseCase>();
+        services.AddScoped<IUpdateConnectionUseCase, UpdateConnectionUseCase>();
+        services.AddScoped<IDuplicateConnectionUseCase, DuplicateConnectionUseCase>();
+        services.AddScoped<IDeleteConnectionUseCase, DeleteConnectionUseCase>();
         return services;
     }
 }

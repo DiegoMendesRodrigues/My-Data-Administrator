@@ -15,6 +15,9 @@ public sealed class ConnectionProfile
     /// <summary>Maximum length of <see cref="Endpoint"/>.</summary>
     public const int MaxEndpointLength = 2048;
 
+    /// <summary>Maximum length of <see cref="Group"/>.</summary>
+    public const int MaxGroupLength = 100;
+
     /// <summary>Smallest allowed connection timeout, in seconds.</summary>
     public const int MinConnectTimeoutSeconds = 1;
 
@@ -35,9 +38,11 @@ public sealed class ConnectionProfile
         bool requireTls,
         int connectTimeoutSeconds,
         DateTimeOffset createdAtUtc,
-        DateTimeOffset updatedAtUtc)
+        DateTimeOffset updatedAtUtc,
+        string? group)
     {
         Id = id;
+        Group = group;
         Name = name;
         ConnectorId = connectorId;
         Environment = environment;
@@ -67,6 +72,9 @@ public sealed class ConnectionProfile
 
     /// <summary>Authentication method.</summary>
     public AuthenticationKind Authentication { get; private set; }
+
+    /// <summary>Folder the profile is listed under (RF-MDA-001); null when ungrouped.</summary>
+    public string? Group { get; private set; }
 
     /// <summary>Server address, file path or service endpoint, as the connector expects it.</summary>
     public string Endpoint { get; private set; }
@@ -114,9 +122,10 @@ public sealed class ConnectionProfile
         bool readOnly,
         bool requireTls,
         int connectTimeoutSeconds,
-        DateTimeOffset nowUtc)
+        DateTimeOffset nowUtc,
+        string? group = null)
     {
-        var error = Validate(name, connectorId, environment, authentication, endpoint, connectTimeoutSeconds);
+        var error = Validate(name, connectorId, environment, authentication, endpoint, connectTimeoutSeconds, group);
         if (error is not null)
         {
             return error;
@@ -136,7 +145,8 @@ public sealed class ConnectionProfile
             requireTls,
             connectTimeoutSeconds,
             nowUtc.ToUniversalTime(),
-            nowUtc.ToUniversalTime());
+            nowUtc.ToUniversalTime(),
+            NullIfBlank(group));
     }
 
     /// <summary>
@@ -157,9 +167,10 @@ public sealed class ConnectionProfile
         bool requireTls,
         int connectTimeoutSeconds,
         DateTimeOffset createdAtUtc,
-        DateTimeOffset updatedAtUtc)
+        DateTimeOffset updatedAtUtc,
+        string? group = null)
     {
-        var error = Validate(name, connectorId, environment, authentication, endpoint, connectTimeoutSeconds);
+        var error = Validate(name, connectorId, environment, authentication, endpoint, connectTimeoutSeconds, group);
         if (error is not null)
         {
             throw new ArgumentException($"Persisted connection profile is invalid: {error.Code}.");
@@ -167,8 +178,54 @@ public sealed class ConnectionProfile
 
         return new ConnectionProfile(
             id, name, connectorId, environment, authentication, endpoint, databaseOrCatalog, userName,
-            secret, readOnly, requireTls, connectTimeoutSeconds, createdAtUtc, updatedAtUtc);
+            secret, readOnly, requireTls, connectTimeoutSeconds, createdAtUtc, updatedAtUtc, NullIfBlank(group));
     }
+
+    /// <summary>
+    /// Edits the profile (RF-MDA-001). The connector cannot change: it defines what the endpoint
+    /// means. Invalid input returns a validation error and leaves the profile unchanged.
+    /// </summary>
+    public Result<Unit> Update(
+        string name,
+        EnvironmentKind environment,
+        AuthenticationKind authentication,
+        string endpoint,
+        string? databaseOrCatalog,
+        string? userName,
+        bool readOnly,
+        bool requireTls,
+        int connectTimeoutSeconds,
+        string? group,
+        DateTimeOffset nowUtc)
+    {
+        var error = Validate(name, ConnectorId, environment, authentication, endpoint, connectTimeoutSeconds, group);
+        if (error is not null)
+        {
+            return error;
+        }
+
+        Name = name.Trim();
+        Environment = environment;
+        Authentication = authentication;
+        Endpoint = endpoint.Trim();
+        DatabaseOrCatalog = NullIfBlank(databaseOrCatalog);
+        UserName = NullIfBlank(userName);
+        ReadOnly = readOnly;
+        RequireTls = requireTls;
+        ConnectTimeoutSeconds = connectTimeoutSeconds;
+        Group = NullIfBlank(group);
+        UpdatedAtUtc = nowUtc.ToUniversalTime();
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// Creates a copy with a new identifier and name. The copy has no secret: the caller copies
+    /// the stored secret under a new reference, so deleting one profile never breaks the other.
+    /// </summary>
+    public Result<ConnectionProfile> Duplicate(string name, DateTimeOffset nowUtc) =>
+        Create(
+            name, ConnectorId, Environment, Authentication, Endpoint, DatabaseOrCatalog, UserName,
+            secret: null, ReadOnly, RequireTls, ConnectTimeoutSeconds, nowUtc, Group);
 
     /// <summary>Replaces the secret reference, e.g. after the user changes the password.</summary>
     public void ReplaceSecret(SecretReference? secret, DateTimeOffset nowUtc)
@@ -187,7 +244,8 @@ public sealed class ConnectionProfile
         EnvironmentKind environment,
         AuthenticationKind authentication,
         string endpoint,
-        int connectTimeoutSeconds)
+        int connectTimeoutSeconds,
+        string? group)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -224,6 +282,11 @@ public sealed class ConnectionProfile
         {
             return Error.Validation(
                 "connection.endpoint_too_long", $"Endpoint must have at most {MaxEndpointLength} characters.");
+        }
+
+        if (group is not null && group.Trim().Length > MaxGroupLength)
+        {
+            return Error.Validation("connection.group_too_long", $"Group must have at most {MaxGroupLength} characters.");
         }
 
         if (connectTimeoutSeconds is < MinConnectTimeoutSeconds or > MaxConnectTimeoutSeconds)

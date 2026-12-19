@@ -249,4 +249,94 @@
   <data name="WorkspaceNull" xml:space="preserve">
     <value>NULL</value>
   </data>
+  <data name="ConnectionsEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="ConnectionsDuplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="ConnectionsDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ConnectionsDeleteConfirm" xml:space="preserve">
+    <value>Delete the connection "{0}" ({1}) and its saved password? This cannot be undone.</value>
+  </data>
+  <data name="ConnectionsDeleteFailed" xml:space="preserve">
+    <value>Could not delete: {0}</value>
+  </data>
+  <data name="ConnectionsDuplicateFailed" xml:space="preserve">
+    <value>Could not duplicate: {0}</value>
+  </data>
+  <data name="ConnectionsCopyName" xml:space="preserve">
+    <value>{0} (copy)</value>
+  </data>
+  <data name="ConnectionsFilter" xml:space="preserve">
+    <value>Filter by name, group, connector or address</value>
+  </data>
+  <data name="ConnectionsUngrouped" xml:space="preserve">
+    <value>Ungrouped</value>
+  </data>
+  <data name="ConnectionsNoMatch" xml:space="preserve">
+    <value>No connection matches the filter.</value>
+  </data>
+  <data name="EditorEditTitle" xml:space="preserve">
+    <value>Edit connection</value>
+  </data>
+  <data name="EditorGroup" xml:space="preserve">
+    <value>Group (optional)</value>
+  </data>
+  <data name="EditorKeepSecretHint" xml:space="preserve">
+    <value>Leave blank to keep the saved password.</value>
+  </data>
+  <data name="EditorClearSecret" xml:space="preserve">
+    <value>Remove the saved password</value>
+  </data>
+  <data name="WorkspaceFilter" xml:space="preserve">
+    <value>Filter loaded objects</value>
+  </data>
+  <data name="WorkspaceProperties" xml:space="preserve">
+    <value>Properties</value>
+  </data>
+  <data name="WorkspaceShowDdl" xml:space="preserve">
+    <value>Show DDL</value>
+  </data>
+  <data name="WorkspaceDdlToEditor" xml:space="preserve">
+    <value>Copy to editor</value>
+  </data>
+  <data name="WorkspaceDdlFailed" xml:space="preserve">
+    <value>DDL unavailable: {0}</value>
+  </data>
+  <data name="WorkspaceDdlUnsupported" xml:space="preserve">
+    <value>The connector does not generate DDL for this kind of object.</value>
+  </data>
+  <data name="WorkspaceSelectObject" xml:space="preserve">
+    <value>Select an object to see its properties.</value>
+  </data>
+  <data name="PropertyKind" xml:space="preserve">
+    <value>Object type</value>
+  </data>
+  <data name="PropertyName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="PropertySchema" xml:space="preserve">
+    <value>Schema</value>
+  </data>
+  <data name="PropertyDataType" xml:space="preserve">
+    <value>Data type</value>
+  </data>
+  <data name="PropertyNullable" xml:space="preserve">
+    <value>Nullable</value>
+  </data>
+  <data name="PropertyPrimaryKey" xml:space="preserve">
+    <value>Primary key</value>
+  </data>
+  <data name="PropertyId" xml:space="preserve">
+    <value>Identifier</value>
+  </data>
+  <data name="PropertyYes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="PropertyNo" xml:space="preserve">
+    <value>No</value>
+  </data>
 </root>

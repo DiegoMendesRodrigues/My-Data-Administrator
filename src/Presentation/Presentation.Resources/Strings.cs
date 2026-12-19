@@ -252,6 +252,96 @@ public static class Strings
     /// <summary>NULL</summary>
     public static string WorkspaceNull => Get(nameof(WorkspaceNull));
 
+    /// <summary>Editar</summary>
+    public static string ConnectionsEdit => Get(nameof(ConnectionsEdit));
+
+    /// <summary>Duplicar</summary>
+    public static string ConnectionsDuplicate => Get(nameof(ConnectionsDuplicate));
+
+    /// <summary>Excluir</summary>
+    public static string ConnectionsDelete => Get(nameof(ConnectionsDelete));
+
+    /// <summary>Excluir a conexão "{0}" ({1}) e a senha salva? Não é possível desfazer.</summary>
+    public static string ConnectionsDeleteConfirm => Get(nameof(ConnectionsDeleteConfirm));
+
+    /// <summary>Não foi possível excluir: {0}</summary>
+    public static string ConnectionsDeleteFailed => Get(nameof(ConnectionsDeleteFailed));
+
+    /// <summary>Não foi possível duplicar: {0}</summary>
+    public static string ConnectionsDuplicateFailed => Get(nameof(ConnectionsDuplicateFailed));
+
+    /// <summary>{0} (cópia)</summary>
+    public static string ConnectionsCopyName => Get(nameof(ConnectionsCopyName));
+
+    /// <summary>Filtrar por nome, grupo, conector ou endereço</summary>
+    public static string ConnectionsFilter => Get(nameof(ConnectionsFilter));
+
+    /// <summary>Sem grupo</summary>
+    public static string ConnectionsUngrouped => Get(nameof(ConnectionsUngrouped));
+
+    /// <summary>Nenhuma conexão corresponde ao filtro.</summary>
+    public static string ConnectionsNoMatch => Get(nameof(ConnectionsNoMatch));
+
+    /// <summary>Editar conexão</summary>
+    public static string EditorEditTitle => Get(nameof(EditorEditTitle));
+
+    /// <summary>Grupo (opcional)</summary>
+    public static string EditorGroup => Get(nameof(EditorGroup));
+
+    /// <summary>Deixe em branco para manter a senha salva.</summary>
+    public static string EditorKeepSecretHint => Get(nameof(EditorKeepSecretHint));
+
+    /// <summary>Remover a senha salva</summary>
+    public static string EditorClearSecret => Get(nameof(EditorClearSecret));
+
+    /// <summary>Filtrar objetos carregados</summary>
+    public static string WorkspaceFilter => Get(nameof(WorkspaceFilter));
+
+    /// <summary>Propriedades</summary>
+    public static string WorkspaceProperties => Get(nameof(WorkspaceProperties));
+
+    /// <summary>Ver DDL</summary>
+    public static string WorkspaceShowDdl => Get(nameof(WorkspaceShowDdl));
+
+    /// <summary>Copiar para o editor</summary>
+    public static string WorkspaceDdlToEditor => Get(nameof(WorkspaceDdlToEditor));
+
+    /// <summary>DDL indisponível: {0}</summary>
+    public static string WorkspaceDdlFailed => Get(nameof(WorkspaceDdlFailed));
+
+    /// <summary>O conector não gera DDL para este tipo de objeto.</summary>
+    public static string WorkspaceDdlUnsupported => Get(nameof(WorkspaceDdlUnsupported));
+
+    /// <summary>Selecione um objeto para ver as propriedades.</summary>
+    public static string WorkspaceSelectObject => Get(nameof(WorkspaceSelectObject));
+
+    /// <summary>Tipo de objeto</summary>
+    public static string PropertyKind => Get(nameof(PropertyKind));
+
+    /// <summary>Nome</summary>
+    public static string PropertyName => Get(nameof(PropertyName));
+
+    /// <summary>Schema</summary>
+    public static string PropertySchema => Get(nameof(PropertySchema));
+
+    /// <summary>Tipo de dado</summary>
+    public static string PropertyDataType => Get(nameof(PropertyDataType));
+
+    /// <summary>Aceita nulo</summary>
+    public static string PropertyNullable => Get(nameof(PropertyNullable));
+
+    /// <summary>Chave primária</summary>
+    public static string PropertyPrimaryKey => Get(nameof(PropertyPrimaryKey));
+
+    /// <summary>Identificador</summary>
+    public static string PropertyId => Get(nameof(PropertyId));
+
+    /// <summary>Sim</summary>
+    public static string PropertyYes => Get(nameof(PropertyYes));
+
+    /// <summary>Não</summary>
+    public static string PropertyNo => Get(nameof(PropertyNo));
+
     /// <summary>Formats a localized string with the current culture.</summary>
     public static string Format(string format, params object?[] args) =>
         string.Format(Culture ?? CultureInfo.CurrentCulture, format, args);

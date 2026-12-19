@@ -114,4 +114,59 @@ public sealed class ConnectionProfileTests
         Assert.True(context.ReadOnly);
         Assert.Equal("main", context.DatabaseOrCatalog);
     }
+
+    [Fact]
+    public void Group_IsTrimmedBlankIsNullAndLengthIsLimited()
+    {
+        Assert.Equal("Vendas", ConnectionProfile.Create(
+            "a", new ConnectorId("sqlite"), EnvironmentKind.Local, AuthenticationKind.None, "x", null, null, null, false, false, 15, Now, "  Vendas ").Value.Group);
+        Assert.Null(ConnectionProfile.Create(
+            "a", new ConnectorId("sqlite"), EnvironmentKind.Local, AuthenticationKind.None, "x", null, null, null, false, false, 15, Now, "  ").Value.Group);
+        Assert.Equal("connection.group_too_long", ConnectionProfile.Create(
+            "a", new ConnectorId("sqlite"), EnvironmentKind.Local, AuthenticationKind.None, "x", null, null, null, false, false, 15, Now,
+            new string('g', ConnectionProfile.MaxGroupLength + 1)).Error!.Code);
+    }
+
+    [Fact]
+    public void Update_ChangesEditableFieldsButNotConnectorOrCreation()
+    {
+        var profile = Create().Value;
+        var later = Now.AddHours(2);
+
+        var result = profile.Update(" Prod ", EnvironmentKind.Production, AuthenticationKind.UsernamePassword, " db:1 ", " main ", " ana ",
+            readOnly: true, requireTls: true, 60, " Ops ", later);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(("Prod", EnvironmentKind.Production, "db:1", "main", "ana", true, 60, "Ops"),
+            (profile.Name, profile.Environment, profile.Endpoint, profile.DatabaseOrCatalog, profile.UserName, profile.ReadOnly, profile.ConnectTimeoutSeconds, profile.Group));
+        Assert.Equal("sqlite", profile.ConnectorId.Value);
+        Assert.Equal(Now.ToUniversalTime(), profile.CreatedAtUtc);
+        Assert.Equal(later.ToUniversalTime(), profile.UpdatedAtUtc);
+    }
+
+    [Fact]
+    public void Update_InvalidInputLeavesProfileUnchanged()
+    {
+        var profile = Create().Value;
+
+        var result = profile.Update("", EnvironmentKind.Production, AuthenticationKind.None, "x", null, null, true, true, 15, null, Now);
+
+        Assert.Equal("connection.name_required", result.Error!.Code);
+        Assert.Equal(("Local DB", EnvironmentKind.Local, false), (profile.Name, profile.Environment, profile.ReadOnly));
+    }
+
+    [Fact]
+    public void Duplicate_HasNewIdNameAndNoSecret()
+    {
+        var profile = ConnectionProfile.Create(
+            "Sales", new ConnectorId("pg"), EnvironmentKind.Production, AuthenticationKind.UsernamePassword, "db", "s", "ana",
+            new SecretReference("memory", Guid.NewGuid().ToString()), true, true, 20, Now, "Vendas").Value;
+
+        var copy = profile.Duplicate("Sales (copy)", Now.AddDays(1)).Value;
+
+        Assert.NotEqual(profile.Id, copy.Id);
+        Assert.Equal(("Sales (copy)", "pg", EnvironmentKind.Production, "db", "ana", true, 20, "Vendas"),
+            (copy.Name, copy.ConnectorId.Value, copy.Environment, copy.Endpoint, copy.UserName, copy.ReadOnly, copy.ConnectTimeoutSeconds, copy.Group));
+        Assert.Null(copy.Secret);
+    }
 }

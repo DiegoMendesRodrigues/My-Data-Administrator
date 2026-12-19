@@ -35,6 +35,8 @@ dotnet run --project src/Desktop/Desktop
 
 Os dados locais (banco SQLite e logs) ficam em `%LOCALAPPDATA%\MyDataAdministrator` no Windows e em `~/.local/share/MyDataAdministrator` no Linux; a variável `MDA_DATA_DIR` aponta outra pasta.
 
+Na tela de conexões é possível criar, editar, duplicar (com cópia da senha no cofre) e excluir perfis, agrupá-los e filtrá-los; o ambiente (produção, homologação, desenvolvimento) aparece em cor. No workspace, o explorador filtra os objetos carregados e mostra as propriedades e o DDL do objeto selecionado, que pode ir para o editor.
+
 Conectores disponíveis: SQLite, PostgreSQL, SQL Server, MySQL, MariaDB e DuckDB. Os testes de contrato e integração de servidores usam um banco descartável e só rodam com a variável de ambiente correspondente (por exemplo `MDA_TEST_POSTGRES` com uma string de conexão de administração); sem ela, são pulados. No CI, os servidores sobem em containers no job Ubuntu.
 
 Senhas de conexão ficam no cofre do sistema: Windows Credential Manager ou, no Linux, o Secret Service (GNOME Keyring, KWallet, KeePassXC) acessado pelo `secret-tool`, do pacote `libsecret-tools` (ADR-MDA-003). Sem ele, conexões com senha não podem ser salvas.

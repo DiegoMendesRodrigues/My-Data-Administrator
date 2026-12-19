@@ -57,6 +57,10 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("environment");
 
+                    b.Property<string>("GroupName")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("group_name");
+
                     b.Property<bool>("IsReadOnly")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")

@@ -95,6 +95,45 @@ public sealed class LocalDatabaseTests : IDisposable
     }
 
     [Fact]
+    public async Task Repository_UpdatesAndDeletesProfilesWithGroup()
+    {
+        using var services = BuildServices();
+        await InitializeAsync(services);
+        var original = NewProfile();
+
+        await using (var scope = services.CreateAsyncScope())
+        {
+            Assert.True((await scope.ServiceProvider.GetRequiredService<IConnectionProfileRepository>().AddAsync(original, Ct)).IsSuccess);
+        }
+
+        await using (var scope = services.CreateAsyncScope())
+        {
+            var repo = scope.ServiceProvider.GetRequiredService<IConnectionProfileRepository>();
+            var loaded = (await repo.GetAsync(original.Id, Ct)).Value;
+            Assert.True(loaded.Update(
+                "Sales EU", EnvironmentKind.Staging, AuthenticationKind.UsernamePassword, "db-eu:5432", null, "bia",
+                readOnly: false, requireTls: true, 30, "Europa", _time.GetUtcNow().AddHours(1)).IsSuccess);
+            loaded.ReplaceSecret(new SecretReference("os", "mda/43"), _time.GetUtcNow().AddHours(1));
+            Assert.True((await repo.UpdateAsync(loaded, Ct)).IsSuccess);
+        }
+
+        await using (var scope = services.CreateAsyncScope())
+        {
+            var repo = scope.ServiceProvider.GetRequiredService<IConnectionProfileRepository>();
+            var loaded = (await repo.GetAsync(original.Id, Ct)).Value;
+            Assert.Equal(("Sales EU", EnvironmentKind.Staging, "db-eu:5432", (string?)null, "Europa", 30), (loaded.Name, loaded.Environment, loaded.Endpoint, loaded.DatabaseOrCatalog, loaded.Group, loaded.ConnectTimeoutSeconds));
+            Assert.Equal(new SecretReference("os", "mda/43"), loaded.Secret);
+            Assert.Equal(original.CreatedAtUtc, loaded.CreatedAtUtc);
+            Assert.Equal(_time.GetUtcNow().AddHours(1), loaded.UpdatedAtUtc);
+
+            Assert.True((await repo.DeleteAsync(original.Id, Ct)).IsSuccess);
+            Assert.Equal(ErrorCategory.NotFound, (await repo.DeleteAsync(original.Id, Ct)).Error!.Category);
+            Assert.Equal(ErrorCategory.NotFound, (await repo.UpdateAsync(loaded, Ct)).Error!.Category);
+            Assert.Empty((await repo.ListAsync(Ct)).Value);
+        }
+    }
+
+    [Fact]
     public async Task Repository_UnknownProfile_IsNotFound()
     {
         using var services = BuildServices();

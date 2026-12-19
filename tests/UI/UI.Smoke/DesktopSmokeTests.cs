@@ -126,6 +126,17 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Snapshot(window, "03-connection-tested");
 
+            // Edit the connection into a group (RF-MDA-001); the list shows the group header.
+            await item.EditCommand.ExecuteAsync(null);
+            await WaitUntilAsync(() => connections.Editor is { IsEditMode: true, Connectors.Count: > 0 });
+            Pump();
+            Type(window, Find<TextBox>(window, "GroupBox"), "Lojas");
+            await connections.Editor!.SaveCommand.ExecuteAsync(null);
+            await WaitUntilAsync(() => connections.Groups is [{ Header: "Lojas" }]);
+            Pump();
+            Assert.Contains(Find<ItemsControl>(window, "ConnectionGroups").GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Lojas");
+            item = connections.Connections[0];
+
             // Open the session: the workspace becomes the current page and lists the schema.
             await item.OpenCommand.ExecuteAsync(null);
             var workspace = Assert.IsType<SessionWorkspaceViewModel>(shell.CurrentPage);
@@ -141,6 +152,17 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             var tree = Find<TreeView>(window, "ObjectTree");
             Assert.Contains(tree.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "cidade");
 
+            // Properties and DDL of the selected table (RF-MDA-011), from the real SQLite connector.
+            workspace.SelectedNode = table;
+            Pump();
+            Find<Button>(window, "ShowDdlButton").Command!.Execute(null);
+            await WaitUntilAsync(() => workspace.Ddl is not null || workspace.DdlMessage is not null);
+            Assert.Null(workspace.DdlMessage);
+            Assert.Contains("CREATE TABLE", workspace.Ddl, StringComparison.OrdinalIgnoreCase);
+            Pump();
+            Assert.Contains("CREATE TABLE", Find<TextBox>(window, "DdlBox").Text, StringComparison.OrdinalIgnoreCase);
+            Snapshot(window, "04-object-ddl");
+
             // Type SQL in the editor and run it with Ctrl+Enter.
             var sql = Find<TextBox>(window, "SqlEditor");
             Type(window, sql, "SELECT id, nome, cidade FROM clientes ORDER BY id");
@@ -153,7 +175,7 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             var cells = rows.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToArray();
             Assert.Contains("Ana", cells);
             Assert.Contains("NULL", cells);
-            Snapshot(window, "04-query-results");
+            Snapshot(window, "05-query-results");
 
             // Close the session: back to the connections page, no session left open.
             await workspace.CloseCommand.ExecuteAsync(null);

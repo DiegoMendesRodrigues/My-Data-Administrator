@@ -127,9 +127,14 @@ internal sealed class FakeSessionManager : ISessionManager
     public SessionHandle Add(
         FakeConnector connector,
         bool readOnly = false,
+        params CapabilityDescriptor[] capabilities) => AddFor(ConnectionId.New(), connector, readOnly, capabilities);
+
+    public SessionHandle AddFor(
+        ConnectionId connectionId,
+        FakeConnector connector,
+        bool readOnly = false,
         params CapabilityDescriptor[] capabilities)
     {
-        var connectionId = ConnectionId.New();
         var descriptor = new SessionDescriptor(
             SessionId.New(), connectionId, new ConnectorId(connector.Descriptor.Id), "fake-server", "1.2.3",
             DateTimeOffset.UnixEpoch, SessionState.Open);

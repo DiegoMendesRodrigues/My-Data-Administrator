@@ -39,3 +39,10 @@ public interface IListMetadataUseCase
         MetadataQuery query,
         CancellationToken cancellationToken);
 }
+
+/// <summary>Gets the DDL of a metadata object of an open session (RF-MDA-011).</summary>
+public interface IGetCreateScriptUseCase
+{
+    /// <summary>Executes the use case.</summary>
+    Task<Result<string>> ExecuteAsync(Guid sessionId, string objectId, CancellationToken cancellationToken);
+}

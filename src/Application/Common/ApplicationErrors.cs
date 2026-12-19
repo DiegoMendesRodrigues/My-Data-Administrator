@@ -14,6 +14,15 @@ internal static class ApplicationErrors
     public static Error AuthenticationInvalid(string value) =>
         Error.Validation("connection.authentication_invalid", $"Unknown authentication method '{value}'.");
 
+    public static Error ConnectionInUse { get; } =
+        Error.Conflict("connection.in_use", "Close the open sessions of this connection first.");
+
+    public static Error SecretRequired { get; } =
+        Error.Validation("connection.secret_required", "Type the new password, or keep the stored one.");
+
+    public static Error ObjectIdRequired { get; } =
+        Error.Validation("metadata.object_required", "Choose an object.");
+
     public static Error SessionNotFound { get; } =
         Error.NotFound("session.not_found", "The session is not open.");
 
