@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
 
 namespace MyDataAdministrator.Presentation.ViewModels;
@@ -9,17 +10,40 @@ namespace MyDataAdministrator.Presentation.ViewModels;
 public sealed partial class ShellViewModel : ViewModelBase
 {
     /// <summary>Creates the shell with its pages, starting on the home page.</summary>
-    public ShellViewModel(HomeViewModel home, ConnectionsViewModel connections, AboutViewModel about)
+    public ShellViewModel(HomeViewModel home, ConnectionsViewModel connections, AboutViewModel about, WorkspaceHost workspaces)
     {
-        Pages = [home, connections, about];
+        ArgumentNullException.ThrowIfNull(workspaces);
+        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, about]);
+        NavigationItems = [.. Pages];
         _currentPage = home;
+        _connections = connections;
+
+        workspaces.Opened += (_, workspace) =>
+        {
+            NavigationItems.Add(workspace);
+            CurrentPage = workspace;
+        };
+        workspaces.Closed += (_, workspace) =>
+        {
+            if (CurrentPage == workspace)
+            {
+                CurrentPage = _connections;
+            }
+
+            NavigationItems.Remove(workspace);
+        };
     }
+
+    private readonly ConnectionsViewModel _connections;
 
     /// <summary>Window title.</summary>
     public string Title => Strings.AppTitle;
 
     /// <summary>Pages available in the navigation list.</summary>
     public ReadOnlyCollection<PageViewModel> Pages { get; }
+
+    /// <summary>Fixed pages followed by the open session workspaces.</summary>
+    public ObservableCollection<PageViewModel> NavigationItems { get; }
 
     /// <summary>The page shown in the content area.</summary>
     [ObservableProperty]

@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Reflection;
 using System.Resources;
-using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
@@ -15,13 +14,21 @@ public sealed class ShellAndPagesTests
 {
     private static readonly AppInfo Info = new("0.1.0", "/data/mda");
 
-    private static ConnectionProfileDto Dto(string name, bool readOnly = false) =>
+    internal static ConnectionProfileDto Dto(string name, bool readOnly = false) =>
         new(Guid.NewGuid(), name, "sqlite", "Local", "None", "C:/app.db", null, null, readOnly, false, 15, false);
+
+    internal static (ShellViewModel Shell, ConnectionsViewModel Connections, WorkspaceHost Workspaces) Build(
+        FakeBackend backend, FakeFileDialog? files = null)
+    {
+        var workspaces = new WorkspaceHost();
+        var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog());
+        return (new ShellViewModel(new HomeViewModel(), connections, new AboutViewModel(Info), workspaces), connections, workspaces);
+    }
 
     [Fact]
     public void Shell_StartsOnHomeAndListsPagesInOrder()
     {
-        var shell = new ShellViewModel(new HomeViewModel(), new ConnectionsViewModel(new FakeRunner()), new AboutViewModel(Info));
+        var shell = Build(new FakeBackend()).Shell;
 
         Assert.IsType<HomeViewModel>(shell.CurrentPage);
         Assert.Collection(
@@ -34,9 +41,8 @@ public sealed class ShellAndPagesTests
     [Fact]
     public async Task NavigatingToConnections_LoadsProfiles()
     {
-        var runner = new FakeRunner { Result = new ConnectionProfileDto[] { Dto("Alpha", readOnly: true), Dto("Beta") } };
-        var connections = new ConnectionsViewModel(runner);
-        var shell = new ShellViewModel(new HomeViewModel(), connections, new AboutViewModel(Info));
+        var backend = new FakeBackend { Connections = [Dto("Alpha", readOnly: true), Dto("Beta")] };
+        var (shell, connections, _) = Build(backend);
 
         shell.CurrentPage = connections;
         await shell.LastNavigation;
@@ -52,7 +58,7 @@ public sealed class ShellAndPagesTests
     [Fact]
     public async Task Connections_EmptyList_ShowsEmptyState()
     {
-        var connections = new ConnectionsViewModel(new FakeRunner { Result = Array.Empty<ConnectionProfileDto>() });
+        var connections = Build(new FakeBackend()).Connections;
 
         await connections.RefreshCommand.ExecuteAsync(null);
 
@@ -62,11 +68,11 @@ public sealed class ShellAndPagesTests
     [Fact]
     public async Task Connections_Failure_ShowsErrorAndClearsList()
     {
-        var runner = new FakeRunner { Result = new[] { Dto("Old") } };
-        var connections = new ConnectionsViewModel(runner);
+        var backend = new FakeBackend { Connections = [Dto("Old")] };
+        var connections = Build(backend).Connections;
         await connections.RefreshCommand.ExecuteAsync(null);
 
-        runner.Result = new Error("storage.read_failed", "Disk unavailable.", ErrorCategory.LocalStorage);
+        backend.ListError = new Error("storage.read_failed", "Disk unavailable.", ErrorCategory.LocalStorage);
         await connections.RefreshCommand.ExecuteAsync(null);
 
         Assert.True(connections.HasError);
@@ -117,18 +123,6 @@ public sealed class ShellAndPagesTests
         finally
         {
             Strings.Culture = previous;
-        }
-    }
-
-    private sealed class FakeRunner : IUseCaseRunner
-    {
-        public Result<IReadOnlyList<ConnectionProfileDto>> Result { get; set; } = Array.Empty<ConnectionProfileDto>();
-
-        public Task<TResult> RunAsync<TUseCase, TResult>(Func<TUseCase, Task<TResult>> action)
-            where TUseCase : notnull
-        {
-            Assert.Equal(typeof(IListConnectionsUseCase), typeof(TUseCase));
-            return Task.FromResult((TResult)(object)Result);
         }
     }
 }

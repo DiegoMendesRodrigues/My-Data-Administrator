@@ -1,0 +1,111 @@
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Connections;
+using MyDataAdministrator.Application.Contracts.Queries;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.Domain.Databases;
+using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+
+namespace MyDataAdministrator.UI.Tests;
+
+/// <summary>Resolves every use case to the same <see cref="FakeBackend"/>.</summary>
+internal sealed class FakeRunner(FakeBackend backend) : IUseCaseRunner
+{
+    public Task<TResult> RunAsync<TUseCase, TResult>(Func<TUseCase, Task<TResult>> action)
+        where TUseCase : notnull => action((TUseCase)(object)backend);
+}
+
+internal sealed class FakeFileDialog : IFileDialogService
+{
+    public string? NextPath { get; set; }
+
+    public Task<string?> PickDatabaseFileAsync() => Task.FromResult(NextPath);
+}
+
+/// <summary>Scriptable implementation of every use case the view models call.</summary>
+internal sealed class FakeBackend :
+    IListConnectionsUseCase, IListConnectorsUseCase, ICreateConnectionUseCase, ITestConnectionUseCase,
+    IOpenSessionUseCase, ICloseSessionUseCase, IExecuteQueryUseCase, IListMetadataUseCase
+{
+    public List<ConnectionProfileDto> Connections { get; set; } = [];
+
+    public Error? ListError { get; set; }
+
+    public List<CreateConnectionRequest> Created { get; } = [];
+
+    public Error? CreateError { get; set; }
+
+    public Result<ConnectionTestDto> TestResult { get; set; } = new ConnectionTestDto(true, "app.db", "3.46.1", 4, null, null);
+
+    public Error? OpenError { get; set; }
+
+    public List<Guid> Closed { get; } = [];
+
+    public Error? CloseError { get; set; }
+
+    public Func<QueryExecutionRequest, CancellationToken, Task<Result<QueryExecutionSummaryDto>>> Execute { get; set; } =
+        (_, _) => Task.FromResult<Result<QueryExecutionSummaryDto>>(Summary());
+
+    public Dictionary<string, IReadOnlyList<DatabaseObject>> Metadata { get; } = [];
+
+    public List<string?> MetadataRequests { get; } = [];
+
+    public static QueryExecutionSummaryDto Summary(params QueryResultPageDto[] pages) =>
+        new(Guid.NewGuid(), true, 12, pages.Length == 0 ? 3 : null, null, null, pages);
+
+    public static DatabaseObject Object(string id, string name, DatabaseObjectKind kind, string? type = null, bool? pk = null) =>
+        new(id, name, kind, null, null, type, null, pk, type, new Dictionary<string, string?>());
+
+    Task<Result<IReadOnlyList<ConnectionProfileDto>>> IListConnectionsUseCase.ExecuteAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(ListError is null
+            ? Result<IReadOnlyList<ConnectionProfileDto>>.Success([.. Connections])
+            : Result<IReadOnlyList<ConnectionProfileDto>>.Failure(ListError));
+
+    IReadOnlyList<ConnectorDto> IListConnectorsUseCase.Execute() =>
+        [new ConnectorDto("sqlite", "SQLite", "Relational", ["None"]), new ConnectorDto("pg", "PostgreSQL", "Relational", ["UsernamePassword", "Integrated"])];
+
+    Task<Result<ConnectionProfileDto>> ICreateConnectionUseCase.ExecuteAsync(CreateConnectionRequest request, CancellationToken cancellationToken)
+    {
+        if (CreateError is not null)
+        {
+            return Task.FromResult(Result<ConnectionProfileDto>.Failure(CreateError));
+        }
+
+        Created.Add(request);
+        var dto = new ConnectionProfileDto(
+            Guid.NewGuid(), request.Name, request.ConnectorId, request.Environment, request.Authentication, request.Endpoint,
+            request.DatabaseOrCatalog, request.UserName, request.ReadOnly, request.RequireTls, request.ConnectTimeoutSeconds,
+            request.SecretValue is not null);
+        Connections.Add(dto);
+        return Task.FromResult(Result<ConnectionProfileDto>.Success(dto));
+    }
+
+    Task<Result<ConnectionTestDto>> ITestConnectionUseCase.ExecuteAsync(Guid connectionId, CancellationToken cancellationToken) =>
+        Task.FromResult(TestResult);
+
+    Task<Result<SessionDescriptor>> IOpenSessionUseCase.ExecuteAsync(Guid connectionId, CancellationToken cancellationToken) =>
+        Task.FromResult(OpenError is null
+            ? Result<SessionDescriptor>.Success(new SessionDescriptor(
+                SessionId.New(), new ConnectionId(connectionId), new ConnectorId("sqlite"), "app.db", "3.46.1", DateTimeOffset.UnixEpoch, SessionState.Open))
+            : Result<SessionDescriptor>.Failure(OpenError));
+
+    Task<Result<Unit>> ICloseSessionUseCase.ExecuteAsync(Guid sessionId, CancellationToken cancellationToken)
+    {
+        Closed.Add(sessionId);
+        return Task.FromResult(CloseError is null ? Result.Success() : Result.Failure(CloseError));
+    }
+
+    Task<Result<QueryExecutionSummaryDto>> IExecuteQueryUseCase.ExecuteAsync(
+        QueryExecutionRequest request,
+        IProgress<OperationProgress>? progress,
+        CancellationToken cancellationToken) => Execute(request, cancellationToken);
+
+    Task<Result<IReadOnlyList<DatabaseObject>>> IListMetadataUseCase.ExecuteAsync(Guid sessionId, MetadataQuery query, CancellationToken cancellationToken)
+    {
+        MetadataRequests.Add(query.ParentId);
+        return Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success(
+            Metadata.TryGetValue(query.ParentId ?? string.Empty, out var children) ? children : []));
+    }
+}

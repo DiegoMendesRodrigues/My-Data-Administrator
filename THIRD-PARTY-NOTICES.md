@@ -19,4 +19,4 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | MVVM (ObservableObject, comandos) | https://github.com/CommunityToolkit/dotnet |
 | Serilog, Serilog.Extensions.Hosting, Serilog.Sinks.File | 4.4.2 / 10.0.0 / 8.0.0 | Apache-2.0 | Logs locais estruturados | https://github.com/serilog |
 
-Pacotes usados só no desenvolvimento ou nos testes (dotnet-ef, Microsoft.EntityFrameworkCore.Design, xunit.v3, NetArchTest.Rules, Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.TimeProvider.Testing) não são distribuídos com o aplicativo.
+Pacotes usados só no desenvolvimento ou nos testes (dotnet-ef, Microsoft.EntityFrameworkCore.Design, xunit.v3, NetArchTest.Rules, Avalonia.Headless, Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.TimeProvider.Testing) não são distribuídos com o aplicativo.

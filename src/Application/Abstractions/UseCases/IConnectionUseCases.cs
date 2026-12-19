@@ -23,3 +23,10 @@ public interface ITestConnectionUseCase
     /// <summary>Executes the use case.</summary>
     Task<Result<ConnectionTestDto>> ExecuteAsync(Guid connectionId, CancellationToken cancellationToken);
 }
+
+/// <summary>Lists the official connectors available for new connections.</summary>
+public interface IListConnectorsUseCase
+{
+    /// <summary>Returns the connectors ordered by display name.</summary>
+    IReadOnlyList<ConnectorDto> Execute();
+}

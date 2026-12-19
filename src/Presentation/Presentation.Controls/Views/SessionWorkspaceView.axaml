@@ -1,0 +1,88 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.SessionWorkspaceView"
+             x:DataType="ws:SessionWorkspaceViewModel">
+  <DockPanel>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+      <StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
+          <Border Classes="badge" IsVisible="{Binding IsReadOnly}" VerticalAlignment="Center">
+            <TextBlock Text="{Binding ReadOnlyText}" FontSize="12" FontWeight="SemiBold" />
+          </Border>
+        </StackPanel>
+        <TextBlock Text="{Binding Subtitle}" Opacity="0.7" />
+      </StackPanel>
+      <Button Grid.Column="1" Name="CloseSessionButton" Content="{Binding CloseText}" Command="{Binding CloseCommand}" VerticalAlignment="Top" />
+    </Grid>
+
+    <Grid ColumnDefinitions="280,4,*">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding ObjectsText}" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding MetadataError}" IsVisible="{Binding HasMetadataError}"
+                   TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+        <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
+          <TreeView Name="ObjectTree" ItemsSource="{Binding Objects}" AutomationProperties.Name="Objects">
+            <TreeView.Styles>
+              <Style Selector="TreeViewItem" x:DataType="ws:MetadataNodeViewModel">
+                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+              </Style>
+            </TreeView.Styles>
+            <TreeView.ItemTemplate>
+              <TreeDataTemplate DataType="ws:MetadataNodeViewModel" ItemsSource="{Binding Children}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding Name}" />
+                  <TextBlock Text="{Binding Detail}" Opacity="0.55" FontSize="11" VerticalAlignment="Center" />
+                </StackPanel>
+              </TreeDataTemplate>
+            </TreeView.ItemTemplate>
+          </TreeView>
+        </Border>
+      </DockPanel>
+
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent" />
+
+      <Grid Grid.Column="2" RowDefinitions="Auto,200,4,*" Margin="8,0,0,0">
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,6">
+          <Button Name="ExecuteButton" Content="{Binding ExecuteText}" Command="{Binding ExecuteCommand}" Classes="accent" />
+          <Button Content="{Binding CancelText}" Command="{Binding ExecuteCancelCommand}" IsEnabled="{Binding IsRunning}" />
+          <SelectableTextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" VerticalAlignment="Center"
+                               Margin="8,0,0,0" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <TextBox Grid.Row="1" Name="SqlEditor" Text="{Binding Sql}" AcceptsReturn="True" AcceptsTab="True"
+                 TextWrapping="NoWrap" PlaceholderText="{Binding SqlHintText}" VerticalContentAlignment="Top"
+                 FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="SQL" />
+
+        <GridSplitter Grid.Row="2" ResizeDirection="Rows" Background="Transparent" />
+
+        <TabControl Grid.Row="3" Name="ResultTabs" ItemsSource="{Binding Results}" SelectedItem="{Binding SelectedResult}" Padding="0,4,0,0">
+          <TabControl.ItemTemplate>
+            <DataTemplate DataType="ws:ResultGridViewModel">
+              <TextBlock Text="{Binding Title}" FontSize="13" />
+            </DataTemplate>
+          </TabControl.ItemTemplate>
+          <TabControl.ContentTemplate>
+            <DataTemplate DataType="ws:ResultGridViewModel">
+              <views:ResultGridView />
+            </DataTemplate>
+          </TabControl.ContentTemplate>
+        </TabControl>
+      </Grid>
+    </Grid>
+  </DockPanel>
+
+  <UserControl.Styles>
+    <Style Selector="SelectableTextBlock.error">
+      <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+    </Style>
+    <Style Selector="Border.badge">
+      <Setter Property="Background" Value="{DynamicResource SystemFillColorCautionBackgroundBrush}" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="6,2" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

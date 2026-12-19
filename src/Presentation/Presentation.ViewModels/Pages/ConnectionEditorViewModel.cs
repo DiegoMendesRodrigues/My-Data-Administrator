@@ -1,0 +1,266 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Connections;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+
+namespace MyDataAdministrator.Presentation.ViewModels.Pages;
+
+/// <summary>Form of a new connection (RF-MDA-001). The password goes straight to the OS secret store.</summary>
+public sealed partial class ConnectionEditorViewModel : ViewModelBase
+{
+    private readonly IUseCaseRunner _useCases;
+    private readonly IFileDialogService _files;
+    private readonly Func<ConnectionProfileDto, Task> _saved;
+    private readonly Action _cancelled;
+    private IReadOnlyList<ConnectorDto> _connectors = [];
+
+    /// <summary>Creates the form.</summary>
+    public ConnectionEditorViewModel(
+        IUseCaseRunner useCases,
+        IFileDialogService files,
+        Func<ConnectionProfileDto, Task> saved,
+        Action cancelled)
+    {
+        _useCases = useCases;
+        _files = files;
+        _saved = saved;
+        _cancelled = cancelled;
+        Environments = [.. Enum.GetNames<EnvironmentKind>().Select(n => new ChoiceItem(n, EnvironmentLabel(n)))];
+        _selectedEnvironment = Environments[0];
+    }
+
+    /// <summary>Connectors to choose from.</summary>
+    public ObservableCollection<ChoiceItem> Connectors { get; } = [];
+
+    /// <summary>Environments to choose from.</summary>
+    public IReadOnlyList<ChoiceItem> Environments { get; }
+
+    /// <summary>Authentication kinds of the selected connector.</summary>
+    public ObservableCollection<ChoiceItem> Authentications { get; } = [];
+
+    /// <summary>Connection name.</summary>
+    [ObservableProperty]
+    private string _name = string.Empty;
+
+    /// <summary>Selected connector.</summary>
+    [ObservableProperty]
+    private ChoiceItem? _selectedConnector;
+
+    /// <summary>Selected environment.</summary>
+    [ObservableProperty]
+    private ChoiceItem _selectedEnvironment;
+
+    /// <summary>Selected authentication kind.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowCredentials))]
+    private ChoiceItem? _selectedAuthentication;
+
+    /// <summary>Host, address or file path.</summary>
+    [ObservableProperty]
+    private string _endpoint = string.Empty;
+
+    /// <summary>Database or catalog.</summary>
+    [ObservableProperty]
+    private string _database = string.Empty;
+
+    /// <summary>User name.</summary>
+    [ObservableProperty]
+    private string _userName = string.Empty;
+
+    /// <summary>Password; cleared as soon as it is saved.</summary>
+    [ObservableProperty]
+    private string _secret = string.Empty;
+
+    /// <summary>Whether the connection is read-only (RF-MDA-004).</summary>
+    [ObservableProperty]
+    private bool _readOnly;
+
+    /// <summary>Whether TLS is required.</summary>
+    [ObservableProperty]
+    private bool _requireTls = true;
+
+    /// <summary>Validation or save error.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMessage))]
+    private string? _message;
+
+    /// <summary>Whether a save is running.</summary>
+    [ObservableProperty]
+    private bool _isSaving;
+
+    /// <summary>Whether user name and password apply.</summary>
+    public bool ShowCredentials => SelectedAuthentication is { Value: not nameof(AuthenticationKind.None) and not nameof(AuthenticationKind.Integrated) };
+
+    /// <summary>Whether <see cref="Message"/> is set.</summary>
+    public bool HasMessage => Message is not null;
+
+#pragma warning disable CA1822 // Bound from XAML.
+    /// <summary>Labels.</summary>
+    public string TitleText => Strings.EditorTitle;
+
+    /// <summary>Label.</summary>
+    public string NameText => Strings.EditorName;
+
+    /// <summary>Label.</summary>
+    public string ConnectorText => Strings.EditorConnector;
+
+    /// <summary>Label.</summary>
+    public string EnvironmentText => Strings.EditorEnvironment;
+
+    /// <summary>Label.</summary>
+    public string AuthenticationText => Strings.EditorAuthentication;
+
+    /// <summary>Label.</summary>
+    public string EndpointText => Strings.EditorEndpoint;
+
+    /// <summary>Label.</summary>
+    public string BrowseText => Strings.EditorBrowse;
+
+    /// <summary>Label.</summary>
+    public string DatabaseText => Strings.EditorDatabase;
+
+    /// <summary>Label.</summary>
+    public string UserNameText => Strings.EditorUserName;
+
+    /// <summary>Label.</summary>
+    public string SecretText => Strings.EditorSecret;
+
+    /// <summary>Label.</summary>
+    public string SecretHintText => Strings.EditorSecretHint;
+
+    /// <summary>Label.</summary>
+    public string ReadOnlyText => Strings.EditorReadOnly;
+
+    /// <summary>Label.</summary>
+    public string RequireTlsText => Strings.EditorRequireTls;
+
+    /// <summary>Label.</summary>
+    public string SaveText => Strings.EditorSave;
+
+    /// <summary>Label.</summary>
+    public string CancelText => Strings.EditorCancel;
+#pragma warning restore CA1822
+
+    /// <summary>Loads the connectors.</summary>
+    public async Task InitializeAsync()
+    {
+        _connectors = await _useCases.RunAsync<IListConnectorsUseCase, IReadOnlyList<ConnectorDto>>(uc => Task.FromResult(uc.Execute()));
+        Connectors.Clear();
+        foreach (var connector in _connectors)
+        {
+            Connectors.Add(new ChoiceItem(connector.Id, connector.DisplayName));
+        }
+
+        SelectedConnector = Connectors.FirstOrDefault();
+    }
+
+    partial void OnSelectedConnectorChanged(ChoiceItem? value)
+    {
+        Authentications.Clear();
+        var connector = _connectors.FirstOrDefault(c => c.Id == value?.Value);
+        foreach (var kind in connector?.AuthenticationKinds ?? [])
+        {
+            Authentications.Add(new ChoiceItem(kind, AuthenticationLabel(kind)));
+        }
+
+        SelectedAuthentication = Authentications.FirstOrDefault();
+    }
+
+    [RelayCommand]
+    private async Task BrowseAsync()
+    {
+        var path = await _files.PickDatabaseFileAsync();
+        if (path is not null)
+        {
+            Endpoint = path;
+            if (string.IsNullOrWhiteSpace(Name))
+            {
+                Name = Path.GetFileNameWithoutExtension(path);
+            }
+        }
+    }
+
+    [RelayCommand(AllowConcurrentExecutions = false)]
+    private async Task SaveAsync()
+    {
+        Message = Validate();
+        if (Message is not null)
+        {
+            return;
+        }
+
+        IsSaving = true;
+        try
+        {
+            var request = new CreateConnectionRequest(
+                Name.Trim(),
+                SelectedConnector!.Value,
+                SelectedEnvironment.Value,
+                SelectedAuthentication?.Value ?? nameof(AuthenticationKind.None),
+                Endpoint.Trim(),
+                NullIfBlank(Database),
+                ShowCredentials ? NullIfBlank(UserName) : null,
+                ShowCredentials && Secret.Length > 0 ? Secret : null,
+                ReadOnly,
+                RequireTls,
+                ConnectTimeoutSeconds: 15);
+
+            var result = await _useCases.RunAsync<ICreateConnectionUseCase, Result<ConnectionProfileDto>>(
+                uc => uc.ExecuteAsync(request, CancellationToken.None));
+            if (result.IsFailure)
+            {
+                Message = Strings.Format(Strings.EditorSaveFailed, result.Error.Message);
+                return;
+            }
+
+            Secret = string.Empty;
+            await _saved(result.Value);
+        }
+        finally
+        {
+            IsSaving = false;
+        }
+    }
+
+    [RelayCommand]
+    private void Cancel()
+    {
+        Secret = string.Empty;
+        _cancelled();
+    }
+
+    private string? Validate() =>
+        string.IsNullOrWhiteSpace(Name) ? Strings.EditorNameRequired
+        : SelectedConnector is null ? Strings.EditorConnectorRequired
+        : string.IsNullOrWhiteSpace(Endpoint) ? Strings.EditorEndpointRequired
+        : null;
+
+    private static string? NullIfBlank(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static string EnvironmentLabel(string name) => name switch
+    {
+        nameof(EnvironmentKind.Local) => Strings.EnvironmentLocal,
+        nameof(EnvironmentKind.Development) => Strings.EnvironmentDevelopment,
+        nameof(EnvironmentKind.Test) => Strings.EnvironmentTest,
+        nameof(EnvironmentKind.Staging) => Strings.EnvironmentStaging,
+        nameof(EnvironmentKind.Production) => Strings.EnvironmentProduction,
+        nameof(EnvironmentKind.Cloud) => Strings.EnvironmentCloud,
+        _ => Strings.EnvironmentOther,
+    };
+
+    private static string AuthenticationLabel(string name) => name switch
+    {
+        nameof(AuthenticationKind.None) => Strings.AuthenticationNone,
+        nameof(AuthenticationKind.UsernamePassword) => Strings.AuthenticationUsernamePassword,
+        nameof(AuthenticationKind.Integrated) => Strings.AuthenticationIntegrated,
+        nameof(AuthenticationKind.Certificate) => Strings.AuthenticationCertificate,
+        nameof(AuthenticationKind.Token) => Strings.AuthenticationToken,
+        nameof(AuthenticationKind.ExternalIdentity) => Strings.AuthenticationExternalIdentity,
+        _ => name,
+    };
+}

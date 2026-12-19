@@ -1,0 +1,218 @@
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using MyDataAdministrator.Desktop;
+using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
+using MyDataAdministrator.Presentation.Controls.Views;
+using MyDataAdministrator.Presentation.ViewModels;
+using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.Presentation.ViewModels.Workspaces;
+
+namespace MyDataAdministrator.UI.Smoke;
+
+/// <summary>
+/// Smoke tests of the real desktop composition rendered headless (Windows and Linux in CI): the
+/// first vertical flow through the actual views. Set MDA_SMOKE_SCREENSHOTS to a folder to keep
+/// a PNG of each step.
+/// </summary>
+public sealed class DesktopSmokeTests : IAsyncLifetime
+{
+    private readonly string _directory = Path.Combine(Path.GetTempPath(), "mda-smoke", Guid.NewGuid().ToString("N"));
+    private IHost _host = null!;
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private string TargetPath => Path.Combine(_directory, "loja.db");
+
+    public async ValueTask InitializeAsync()
+    {
+        Directory.CreateDirectory(_directory);
+        await using (var connection = new SqliteConnection($"Data Source={TargetPath};Pooling=False"))
+        {
+            await connection.OpenAsync(Ct);
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, cidade TEXT);
+                CREATE INDEX ix_clientes_cidade ON clientes (cidade);
+                INSERT INTO clientes (nome, cidade) VALUES ('Ana', 'Recife'), ('Bruno', 'Curitiba'), ('Carla', NULL);
+                CREATE VIEW v_clientes AS SELECT nome FROM clientes;
+                """;
+            await command.ExecuteNonQueryAsync(Ct);
+        }
+
+        _host = DesktopHost.Build([], new AppPaths(Path.Combine(_directory, "data")));
+        await _host.StartAsync(Ct);
+        await using var scope = _host.Services.CreateAsyncScope();
+        Assert.True((await scope.ServiceProvider.GetRequiredService<LocalDatabaseInitializer>().InitializeAsync(Ct)).IsSuccess);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _host.StopAsync(CancellationToken.None);
+        if (_host is IAsyncDisposable disposable)
+        {
+            await disposable.DisposeAsync();
+        }
+
+        SqliteConnection.ClearAllPools();
+        try
+        {
+            Directory.Delete(_directory, recursive: true);
+        }
+        catch (IOException ex)
+        {
+            TestContext.Current.SendDiagnosticMessage($"Could not delete {_directory}: {ex.Message}");
+        }
+    }
+
+    [Fact]
+    public Task MainWindow_ShowsNavigationAndHome() => HeadlessSession.Current.Dispatch(
+        () =>
+        {
+            var window = Show();
+            Snapshot(window, "01-home");
+
+            var navigation = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "Navigation");
+            Assert.Equal(3, navigation.ItemCount);
+            Assert.Contains(window.GetVisualDescendants().OfType<HomeView>(), _ => true);
+            window.Close();
+        },
+        Ct);
+
+    [Fact]
+    public async Task FirstVerticalFlow_ThroughTheViews()
+    {
+        // Func<Task<T>>, not an async lambda bound to Action: the dispatch must await the whole flow.
+        var completed = await HeadlessSession.Current.Dispatch(RunFirstVerticalFlowAsync, Ct);
+        Assert.True(completed);
+    }
+
+    private async Task<bool> RunFirstVerticalFlowAsync()
+    {
+        {
+            var window = Show();
+            var shell = (ShellViewModel)window.DataContext!;
+
+            // Connections page and the new-connection form.
+            var connections = shell.Pages.OfType<ConnectionsViewModel>().Single();
+            shell.CurrentPage = connections;
+            await shell.LastNavigation;
+            Pump();
+            Find<Button>(window, "NewConnectionButton").Command!.Execute(null);
+            await WaitUntilAsync(() => connections.Editor is { Connectors.Count: > 0 });
+            var editor = connections.Editor!;
+            Pump();
+            Type(window, Find<TextBox>(window, "NameBox"), "Loja");
+            Type(window, Find<TextBox>(window, "EndpointBox"), TargetPath);
+            Assert.Equal("Loja", editor.Name);
+            Snapshot(window, "02-new-connection");
+
+            await editor.SaveCommand.ExecuteAsync(null);
+            Assert.Null(editor.Message);
+            await WaitUntilAsync(() => connections.Connections.Count == 1);
+            var item = connections.Connections[0];
+
+            await item.TestCommand.ExecuteAsync(null);
+            Assert.False(item.StatusIsError, item.Status);
+            Pump();
+            Snapshot(window, "03-connection-tested");
+
+            // Open the session: the workspace becomes the current page and lists the schema.
+            await item.OpenCommand.ExecuteAsync(null);
+            var workspace = Assert.IsType<SessionWorkspaceViewModel>(shell.CurrentPage);
+            await shell.LastNavigation;
+            Pump();
+            var main = Assert.Single(workspace.Objects);
+            main.IsExpanded = true;
+            await main.Loading;
+            var table = main.Children.Single(c => c.Name == "clientes");
+            table.IsExpanded = true;
+            await table.Loading;
+            Pump();
+            var tree = Find<TreeView>(window, "ObjectTree");
+            Assert.Contains(tree.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "cidade");
+
+            // Type SQL in the editor and run it with Ctrl+Enter.
+            var sql = Find<TextBox>(window, "SqlEditor");
+            Type(window, sql, "SELECT id, nome, cidade FROM clientes ORDER BY id");
+            window.KeyPress(Key.Enter, RawInputModifiers.Control, PhysicalKey.Enter, null);
+            await WaitUntilAsync(() => workspace.Results.Count == 1 && !workspace.IsRunning);
+            Assert.False(workspace.StatusIsError, workspace.Status);
+            Pump();
+            var rows = Find<ListBox>(window, "Rows");
+            Assert.Equal(3, rows.ItemCount);
+            var cells = rows.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToArray();
+            Assert.Contains("Ana", cells);
+            Assert.Contains("NULL", cells);
+            Snapshot(window, "04-query-results");
+
+            // Close the session: back to the connections page, no session left open.
+            await workspace.CloseCommand.ExecuteAsync(null);
+            Pump();
+            Assert.Same(connections, shell.CurrentPage);
+            Assert.DoesNotContain(workspace, shell.NavigationItems);
+            window.Close();
+            return true;
+        }
+    }
+
+    private Window Show()
+    {
+        var window = new MainWindow { DataContext = _host.Services.GetRequiredService<ShellViewModel>(), Width = 1280, Height = 800 };
+        window.Show();
+        Pump();
+        return window;
+    }
+
+    private static T Find<T>(Window window, string name)
+        where T : Control =>
+        window.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name)
+            ?? throw new InvalidOperationException($"Control '{name}' not found.");
+
+    private static void Type(Window window, TextBox box, string text)
+    {
+        box.Focus();
+        Pump();
+        window.KeyTextInput(text);
+        Pump();
+    }
+
+    private static void Pump()
+    {
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static async Task WaitUntilAsync(Func<bool> condition)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(15);
+        while (!condition())
+        {
+            Assert.True(DateTime.UtcNow < deadline, "Timed out waiting for the UI.");
+            Pump();
+            await Task.Delay(20, Ct);
+        }
+    }
+
+    private static void Snapshot(Window window, string name)
+    {
+        var folder = Environment.GetEnvironmentVariable("MDA_SMOKE_SCREENSHOTS");
+        if (string.IsNullOrWhiteSpace(folder))
+        {
+            return;
+        }
+
+        Pump();
+        Directory.CreateDirectory(folder);
+        using var frame = window.CaptureRenderedFrame();
+#pragma warning disable CS0618 // The encoder-options overload adds nothing for a PNG snapshot.
+        frame?.Save(Path.Combine(folder, name + ".png"));
+#pragma warning restore CS0618
+    }
+}
