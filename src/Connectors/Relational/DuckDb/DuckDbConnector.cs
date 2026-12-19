@@ -1,0 +1,77 @@
+using Microsoft.Extensions.DependencyInjection;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Connections;
+
+namespace MyDataAdministrator.Connectors.DuckDb;
+
+/// <summary>
+/// Official DuckDB connector over DuckDB.NET (ADR-MDA-013). The profile endpoint is an existing
+/// database file or <c>:memory:</c>; both query CSV, Parquet and JSON files directly.
+/// </summary>
+public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
+{
+    /// <summary>Connector ID stored in connection profiles.</summary>
+    public const string Id = "duckdb";
+
+    /// <summary>Connector version reported in capability manifests.</summary>
+    public const string Version = "1.0.0";
+
+    /// <summary>Creates the connector.</summary>
+    public DuckDbConnector(TimeProvider timeProvider)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        var provider = new DuckDbProvider();
+        ConnectionFactory = new DuckDbConnectionFactory(provider, timeProvider);
+        MetadataProvider = new DuckDbMetadataProvider(provider);
+        QueryExecutor = new DuckDbQueryExecutor(provider);
+    }
+
+    /// <inheritdoc />
+    public ConnectorDescriptor Descriptor { get; } = new(Id, "DuckDB", "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.None)]);
+
+    /// <inheritdoc />
+    public IConnectionFactory ConnectionFactory { get; }
+
+    /// <inheritdoc />
+    public IMetadataProvider MetadataProvider { get; }
+
+    /// <inheritdoc />
+    public IQueryExecutor QueryExecutor { get; }
+
+    /// <inheritdoc />
+    public ICapabilityProvider CapabilityProvider => this;
+
+    /// <inheritdoc />
+    public ITypeMapper TypeMapper { get; } = new NativeTypeMapper();
+
+    /// <inheritdoc />
+    public CapabilityManifest GetManifest(ConnectionContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return new CapabilityManifest(
+            Id,
+            Version,
+            ServerVersion: null,
+            [
+                new(CapabilityKeys.QueryExecute, context.ReadOnly ? CapabilityState.ReadOnly : CapabilityState.Complete,
+                    context.ReadOnly ? "The database file is opened with ACCESS_MODE=READ_ONLY." : null),
+                new(CapabilityKeys.QueryCancel, CapabilityState.Complete),
+                new(CapabilityKeys.Transactions, CapabilityState.Complete, "Snapshot isolation only."),
+                new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
+                new(CapabilityKeys.MetadataCreateScript, CapabilityState.Partial, "Constraints have no separate script; they are part of the table."),
+            ]);
+    }
+}
+
+/// <summary>Registration of the DuckDB connector.</summary>
+public static class DuckDbServiceCollectionExtensions
+{
+    /// <summary>Registers <see cref="DuckDbConnector"/> (stateless singleton).</summary>
+    public static IServiceCollection AddMdaDuckDbConnector(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        return services.AddSingleton<IDatabaseConnector, DuckDbConnector>();
+    }
+}
