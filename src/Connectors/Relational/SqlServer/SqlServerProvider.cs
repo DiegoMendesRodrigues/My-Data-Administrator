@@ -65,7 +65,8 @@ internal sealed class SqlServerProvider() : AdoNetProvider(SqlServerConnector.Id
             || type.EndsWith("geometry", StringComparison.OrdinalIgnoreCase)
             || type.EndsWith("hierarchyid", StringComparison.OrdinalIgnoreCase))
         {
-            return reader.IsDBNull(ordinal) ? null : $"<{type}>";
+            // The driver reports the type qualified by database and schema (db.sys.geography).
+            return reader.IsDBNull(ordinal) ? null : $"<{type[(type.LastIndexOf('.') + 1)..]}>";
         }
 
         return base.ReadValue(reader, ordinal);
