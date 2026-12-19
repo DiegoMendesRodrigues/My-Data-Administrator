@@ -103,7 +103,8 @@ public abstract class MySqlFamilyConnectorTests : IAsyncLifetime
 
         var children = await ChildrenAsync(session, $"table/{_database}/customers");
         var id = children.Single(c => c.Name == "id");
-        Assert.Equal((true, false, "bigint"), (id.IsPrimaryKey, id.IsNullable, id.DataType));
+        Assert.Equal((true, false), (id.IsPrimaryKey, id.IsNullable));
+        Assert.StartsWith("bigint", id.DataType, StringComparison.Ordinal); // MariaDB keeps the display width: bigint(20).
         Assert.Equal("decimal(10,2)", children.Single(c => c.Name == "score").DataType);
         Assert.Contains(children, c => c.Kind == DatabaseObjectKind.Index && c.Name == "ix_customers_city");
         Assert.Contains(children, c => c.Kind == DatabaseObjectKind.Constraint && c.Name == "fk_customers_region");
@@ -121,7 +122,7 @@ public abstract class MySqlFamilyConnectorTests : IAsyncLifetime
         Assert.Contains("FOREIGN KEY (`region`) REFERENCES `regions` (`code`) ON DELETE SET NULL", table, StringComparison.Ordinal);
         Assert.StartsWith("CREATE ", (await metadata.GetCreateScriptAsync(session, $"view/{_database}/v_customers", Ct)).Value, StringComparison.Ordinal);
         Assert.Contains("PROCEDURE `touch`", (await metadata.GetCreateScriptAsync(session, $"procedure/{_database}/touch", Ct)).Value, StringComparison.Ordinal);
-        Assert.Contains("TRIGGER `trg_customers`", (await metadata.GetCreateScriptAsync(session, $"trigger/{_database}/customers/trg_customers", Ct)).Value, StringComparison.Ordinal);
+        Assert.Matches("TRIGGER `?trg_customers`? BEFORE UPDATE", (await metadata.GetCreateScriptAsync(session, $"trigger/{_database}/customers/trg_customers", Ct)).Value); // MariaDB leaves it unquoted.
         Assert.Equal(
             $"ALTER TABLE `{_database}`.`customers` ADD KEY `ix_customers_city` (`city`);",
             (await metadata.GetCreateScriptAsync(session, $"index/{_database}/customers/ix_customers_city", Ct)).Value);
