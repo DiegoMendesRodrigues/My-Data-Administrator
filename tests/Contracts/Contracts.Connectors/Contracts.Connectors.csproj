@@ -6,5 +6,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Connectors\Relational\Sqlite\Connector.Sqlite.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Relational\PostgreSql\Connector.PostgreSql.csproj" />
+    <ProjectReference Include="..\..\..\src\Connectors\Relational\SqlServer\Connector.SqlServer.csproj" />
   </ItemGroup>
 </Project>

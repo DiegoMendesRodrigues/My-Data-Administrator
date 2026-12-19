@@ -5,6 +5,7 @@ using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.PostgreSql;
 using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Connectors.Sqlite;
+using MyDataAdministrator.Connectors.SqlServer;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Engines.Connectivity;
 using MyDataAdministrator.Infrastructure.Logging;
@@ -36,6 +37,7 @@ internal static class ProductionAssemblies
     public static readonly Assembly SqliteConnectorAssembly = typeof(SqliteConnector).Assembly;
     public static readonly Assembly RelationalCommonAssembly = typeof(AdoNetProvider).Assembly;
     public static readonly Assembly PostgreSqlConnectorAssembly = typeof(PostgreSqlConnector).Assembly;
+    public static readonly Assembly SqlServerConnectorAssembly = typeof(SqlServerConnector).Assembly;
     public static readonly Assembly ResourcesAssembly = typeof(Strings).Assembly;
     public static readonly Assembly ViewModelsAssembly = typeof(ShellViewModel).Assembly;
     public static readonly Assembly ControlsAssembly = typeof(MainWindow).Assembly;
@@ -48,11 +50,12 @@ internal static class ProductionAssemblies
     public static IEnumerable<Assembly> All =>
         [
             .. Core, PersistenceAssembly, LoggingAssembly, SecurityWindowsAssembly, SecurityLinuxAssembly, ConnectivityAssembly,
-            SqliteConnectorAssembly, RelationalCommonAssembly, PostgreSqlConnectorAssembly, ResourcesAssembly, ViewModelsAssembly, ControlsAssembly, DesktopAssembly,
+            SqliteConnectorAssembly, RelationalCommonAssembly, PostgreSqlConnectorAssembly, SqlServerConnectorAssembly,
+            ResourcesAssembly, ViewModelsAssembly, ControlsAssembly, DesktopAssembly,
         ];
 
     /// <summary>Official connectors.</summary>
-    public static IEnumerable<Assembly> ConnectorAssemblies => [SqliteConnectorAssembly, PostgreSqlConnectorAssembly];
+    public static IEnumerable<Assembly> ConnectorAssemblies => [SqliteConnectorAssembly, PostgreSqlConnectorAssembly, SqlServerConnectorAssembly];
 
     /// <summary>Libraries shared by connectors; not connectors themselves.</summary>
     public static IEnumerable<Assembly> ConnectorLibraries => [RelationalCommonAssembly];

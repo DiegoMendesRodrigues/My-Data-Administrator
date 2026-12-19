@@ -71,6 +71,13 @@ public sealed class LayerDependencyTests
                 Name(RelationalCommonAssembly), "Npgsql", "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
+        {
+            Name(SqlServerConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                Name(RelationalCommonAssembly), "Microsoft.Data.SqlClient", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
         { Name(ResourcesAssembly), [] },
         {
             Name(ViewModelsAssembly),

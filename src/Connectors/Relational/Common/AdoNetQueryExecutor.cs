@@ -52,7 +52,7 @@ public class AdoNetQueryExecutor : IQueryExecutor
     {
         ArgumentNullException.ThrowIfNull(connection);
         await using var dbCommand = CreateCommand(connection, transaction, command);
-        return await ReadResultsAsync(dbCommand, stopEarly: transaction is null, cancellationToken).ConfigureAwait(false);
+        return await ReadResultsAsync(dbCommand, stopEarly: transaction is null || !Provider.CancelAbortsTransaction, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Creates the driver command with bound parameters (never concatenated).</summary>
@@ -78,7 +78,7 @@ public class AdoNetQueryExecutor : IQueryExecutor
     /// <summary>
     /// Executes <paramref name="command"/> and buffers its result sets. With
     /// <paramref name="stopEarly"/>, a truncated result set cancels the rest of the command instead
-    /// of draining it from the server (never inside a transaction, where cancelling may abort it).
+    /// of draining it from the server (not inside a transaction when cancelling would abort it).
     /// </summary>
     protected async Task<Result<QueryExecutionResult>> ReadResultsAsync(DbCommand command, bool stopEarly, CancellationToken cancellationToken)
     {
