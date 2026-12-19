@@ -13,6 +13,7 @@ namespace MyDataAdministrator.Application.Contracts.Connections;
 /// <param name="RequireTls">Whether validated TLS is required.</param>
 /// <param name="ConnectTimeoutSeconds">Connection timeout, in seconds.</param>
 /// <param name="HasStoredSecret">Whether a secret is stored for the profile.</param>
+/// <param name="Group">Folder the profile is listed under, if any.</param>
 public sealed record ConnectionProfileDto(
     Guid Id,
     string Name,
@@ -25,7 +26,8 @@ public sealed record ConnectionProfileDto(
     bool ReadOnly,
     bool RequireTls,
     int ConnectTimeoutSeconds,
-    bool HasStoredSecret);
+    bool HasStoredSecret,
+    string? Group = null);
 
 /// <summary>
 /// Request to create a profile. <see cref="SecretValue"/> is consumed immediately by the use case,
@@ -42,6 +44,7 @@ public sealed record ConnectionProfileDto(
 /// <param name="ReadOnly">Whether the profile is read-only.</param>
 /// <param name="RequireTls">Whether validated TLS is required.</param>
 /// <param name="ConnectTimeoutSeconds">Connection timeout, in seconds.</param>
+/// <param name="Group">Folder the profile is listed under, if any.</param>
 public sealed record CreateConnectionRequest(
     string Name,
     string ConnectorId,
@@ -53,12 +56,63 @@ public sealed record CreateConnectionRequest(
     string? SecretValue,
     bool ReadOnly,
     bool RequireTls,
-    int ConnectTimeoutSeconds)
+    int ConnectTimeoutSeconds,
+    string? Group = null)
 {
     /// <summary>Never reveals the secret.</summary>
     public override string ToString() =>
         $"CreateConnectionRequest {{ Name = {Name}, ConnectorId = {ConnectorId}, Environment = {Environment}, " +
         $"Endpoint = {Endpoint}, HasSecret = {!string.IsNullOrEmpty(SecretValue)} }}";
+}
+
+/// <summary>What an update does with the stored secret.</summary>
+public enum SecretUpdate
+{
+    /// <summary>Keep the stored secret, if any.</summary>
+    Keep,
+
+    /// <summary>Store <see cref="UpdateConnectionRequest.SecretValue"/> in place of the old secret.</summary>
+    Replace,
+
+    /// <summary>Delete the stored secret.</summary>
+    Clear,
+}
+
+/// <summary>
+/// Request to edit a profile (RF-MDA-001). The connector cannot change. <see cref="SecretValue"/>
+/// is used only with <see cref="SecretUpdate.Replace"/>, and never logged or persisted.
+/// </summary>
+/// <param name="Id">Profile identifier.</param>
+/// <param name="Name">Display name.</param>
+/// <param name="Environment">Environment name.</param>
+/// <param name="Authentication">Authentication method name.</param>
+/// <param name="Endpoint">Server address, file path or endpoint.</param>
+/// <param name="DatabaseOrCatalog">Default database or catalog.</param>
+/// <param name="UserName">User name.</param>
+/// <param name="Secret">What to do with the stored secret.</param>
+/// <param name="SecretValue">New password or token, with <see cref="SecretUpdate.Replace"/>.</param>
+/// <param name="ReadOnly">Whether the profile is read-only.</param>
+/// <param name="RequireTls">Whether validated TLS is required.</param>
+/// <param name="ConnectTimeoutSeconds">Connection timeout, in seconds.</param>
+/// <param name="Group">Folder the profile is listed under, if any.</param>
+public sealed record UpdateConnectionRequest(
+    Guid Id,
+    string Name,
+    string Environment,
+    string Authentication,
+    string Endpoint,
+    string? DatabaseOrCatalog,
+    string? UserName,
+    SecretUpdate Secret,
+    string? SecretValue,
+    bool ReadOnly,
+    bool RequireTls,
+    int ConnectTimeoutSeconds,
+    string? Group)
+{
+    /// <summary>Never reveals the secret.</summary>
+    public override string ToString() =>
+        $"UpdateConnectionRequest {{ Id = {Id}, Name = {Name}, Environment = {Environment}, Endpoint = {Endpoint}, Secret = {Secret} }}";
 }
 
 /// <summary>Outcome of a connection test. A failed test is a normal outcome, not an error.</summary>

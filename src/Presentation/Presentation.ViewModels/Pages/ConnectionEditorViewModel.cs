@@ -10,13 +10,17 @@ using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 
-/// <summary>Form of a new connection (RF-MDA-001). The password goes straight to the OS secret store.</summary>
+/// <summary>
+/// Form of a new or existing connection (RF-MDA-001). The password goes straight to the OS secret
+/// store; when editing, a blank password keeps the stored one.
+/// </summary>
 public sealed partial class ConnectionEditorViewModel : ViewModelBase
 {
     private readonly IUseCaseRunner _useCases;
     private readonly IFileDialogService _files;
     private readonly Func<ConnectionProfileDto, Task> _saved;
     private readonly Action _cancelled;
+    private readonly ConnectionProfileDto? _existing;
     private IReadOnlyList<ConnectorDto> _connectors = [];
 
     /// <summary>Creates the form.</summary>
@@ -24,13 +28,15 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         IUseCaseRunner useCases,
         IFileDialogService files,
         Func<ConnectionProfileDto, Task> saved,
-        Action cancelled)
+        Action cancelled,
+        ConnectionProfileDto? existing = null)
     {
+        _existing = existing;
         _useCases = useCases;
         _files = files;
         _saved = saved;
         _cancelled = cancelled;
-        Environments = [.. Enum.GetNames<EnvironmentKind>().Select(n => new ChoiceItem(n, EnvironmentLabel(n)))];
+        Environments = [.. Enum.GetNames<EnvironmentKind>().Select(n => new ChoiceItem(n, EnvironmentLabels.Label(n)))];
         _selectedEnvironment = Environments[0];
     }
 
@@ -72,6 +78,14 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     [ObservableProperty]
     private string _userName = string.Empty;
 
+    /// <summary>Folder the connection is listed under.</summary>
+    [ObservableProperty]
+    private string _group = string.Empty;
+
+    /// <summary>Whether the stored password is deleted on save (editing only).</summary>
+    [ObservableProperty]
+    private bool _clearSecret;
+
     /// <summary>Password; cleared as soon as it is saved.</summary>
     [ObservableProperty]
     private string _secret = string.Empty;
@@ -99,9 +113,18 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     /// <summary>Whether <see cref="Message"/> is set.</summary>
     public bool HasMessage => Message is not null;
 
+    /// <summary>Whether the form edits a saved connection.</summary>
+    public bool IsEditMode => _existing is not null;
+
+    /// <summary>Whether the connector can be chosen: only for new connections.</summary>
+    public bool CanChooseConnector => _existing is null;
+
+    /// <summary>Whether the edited connection has a stored password that a blank field keeps.</summary>
+    public bool HasStoredSecret => _existing?.HasStoredSecret == true;
+
 #pragma warning disable CA1822 // Bound from XAML.
     /// <summary>Labels.</summary>
-    public string TitleText => Strings.EditorTitle;
+    public string TitleText => IsEditMode ? Strings.EditorEditTitle : Strings.EditorTitle;
 
     /// <summary>Label.</summary>
     public string NameText => Strings.EditorName;
@@ -131,7 +154,13 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     public string SecretText => Strings.EditorSecret;
 
     /// <summary>Label.</summary>
-    public string SecretHintText => Strings.EditorSecretHint;
+    public string SecretHintText => HasStoredSecret ? Strings.EditorKeepSecretHint : Strings.EditorSecretHint;
+
+    /// <summary>Label.</summary>
+    public string ClearSecretText => Strings.EditorClearSecret;
+
+    /// <summary>Label.</summary>
+    public string GroupText => Strings.EditorGroup;
 
     /// <summary>Label.</summary>
     public string ReadOnlyText => Strings.EditorReadOnly;
@@ -156,7 +185,30 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
             Connectors.Add(new ChoiceItem(connector.Id, connector.DisplayName));
         }
 
-        SelectedConnector = Connectors.FirstOrDefault();
+        if (_existing is null)
+        {
+            SelectedConnector = Connectors.FirstOrDefault();
+            return;
+        }
+
+        var choice = Connectors.FirstOrDefault(c => c.Value == _existing.ConnectorId);
+        if (choice is null)
+        {
+            // The connector is no longer offered; the profile still shows what it uses.
+            choice = new ChoiceItem(_existing.ConnectorId, _existing.ConnectorId);
+            Connectors.Add(choice);
+        }
+
+        SelectedConnector = choice;
+        Name = _existing.Name;
+        SelectedEnvironment = Environments.FirstOrDefault(e => e.Value == _existing.Environment) ?? Environments[0];
+        SelectedAuthentication = Authentications.FirstOrDefault(a => a.Value == _existing.Authentication) ?? SelectedAuthentication;
+        Endpoint = _existing.Endpoint;
+        Database = _existing.DatabaseOrCatalog ?? string.Empty;
+        UserName = _existing.UserName ?? string.Empty;
+        Group = _existing.Group ?? string.Empty;
+        ReadOnly = _existing.ReadOnly;
+        RequireTls = _existing.RequireTls;
     }
 
     partial void OnSelectedConnectorChanged(ChoiceItem? value)
@@ -197,21 +249,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         IsSaving = true;
         try
         {
-            var request = new CreateConnectionRequest(
-                Name.Trim(),
-                SelectedConnector!.Value,
-                SelectedEnvironment.Value,
-                SelectedAuthentication?.Value ?? nameof(AuthenticationKind.None),
-                Endpoint.Trim(),
-                NullIfBlank(Database),
-                ShowCredentials ? NullIfBlank(UserName) : null,
-                ShowCredentials && Secret.Length > 0 ? Secret : null,
-                ReadOnly,
-                RequireTls,
-                ConnectTimeoutSeconds: 15);
-
-            var result = await _useCases.RunAsync<ICreateConnectionUseCase, Result<ConnectionProfileDto>>(
-                uc => uc.ExecuteAsync(request, CancellationToken.None));
+            var result = _existing is null ? await CreateAsync() : await UpdateAsync(_existing);
             if (result.IsFailure)
             {
                 Message = Strings.Format(Strings.EditorSaveFailed, result.Error.Message);
@@ -225,6 +263,50 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         {
             IsSaving = false;
         }
+    }
+
+    private Task<Result<ConnectionProfileDto>> CreateAsync()
+    {
+        var request = new CreateConnectionRequest(
+            Name.Trim(),
+            SelectedConnector!.Value,
+            SelectedEnvironment.Value,
+            SelectedAuthentication?.Value ?? nameof(AuthenticationKind.None),
+            Endpoint.Trim(),
+            NullIfBlank(Database),
+            ShowCredentials ? NullIfBlank(UserName) : null,
+            ShowCredentials && Secret.Length > 0 ? Secret : null,
+            ReadOnly,
+            RequireTls,
+            ConnectTimeoutSeconds: 15,
+            NullIfBlank(Group));
+        return _useCases.RunAsync<ICreateConnectionUseCase, Result<ConnectionProfileDto>>(
+            uc => uc.ExecuteAsync(request, CancellationToken.None));
+    }
+
+    private Task<Result<ConnectionProfileDto>> UpdateAsync(ConnectionProfileDto existing)
+    {
+        // Without credentials (no password authentication) a stored password has no use.
+        var secret = !ShowCredentials ? (existing.HasStoredSecret ? SecretUpdate.Clear : SecretUpdate.Keep)
+            : Secret.Length > 0 ? SecretUpdate.Replace
+            : ClearSecret ? SecretUpdate.Clear
+            : SecretUpdate.Keep;
+        var request = new UpdateConnectionRequest(
+            existing.Id,
+            Name.Trim(),
+            SelectedEnvironment.Value,
+            SelectedAuthentication?.Value ?? nameof(AuthenticationKind.None),
+            Endpoint.Trim(),
+            NullIfBlank(Database),
+            ShowCredentials ? NullIfBlank(UserName) : null,
+            secret,
+            secret == SecretUpdate.Replace ? Secret : null,
+            ReadOnly,
+            RequireTls,
+            existing.ConnectTimeoutSeconds,
+            NullIfBlank(Group));
+        return _useCases.RunAsync<IUpdateConnectionUseCase, Result<ConnectionProfileDto>>(
+            uc => uc.ExecuteAsync(request, CancellationToken.None));
     }
 
     [RelayCommand]
@@ -241,17 +323,6 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         : null;
 
     private static string? NullIfBlank(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-
-    private static string EnvironmentLabel(string name) => name switch
-    {
-        nameof(EnvironmentKind.Local) => Strings.EnvironmentLocal,
-        nameof(EnvironmentKind.Development) => Strings.EnvironmentDevelopment,
-        nameof(EnvironmentKind.Test) => Strings.EnvironmentTest,
-        nameof(EnvironmentKind.Staging) => Strings.EnvironmentStaging,
-        nameof(EnvironmentKind.Production) => Strings.EnvironmentProduction,
-        nameof(EnvironmentKind.Cloud) => Strings.EnvironmentCloud,
-        _ => Strings.EnvironmentOther,
-    };
 
     private static string AuthenticationLabel(string name) => name switch
     {

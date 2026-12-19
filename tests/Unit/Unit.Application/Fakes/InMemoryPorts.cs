@@ -31,6 +31,30 @@ internal sealed class InMemoryConnectionProfileRepository : IConnectionProfileRe
         Items.Add(profile.Id, profile);
         return Task.FromResult(Result.Success());
     }
+
+    public Error? FailUpdateWith { get; set; }
+
+    public int UpdateCount { get; private set; }
+
+    public Task<Result<Unit>> UpdateAsync(ConnectionProfile profile, CancellationToken cancellationToken)
+    {
+        if (FailUpdateWith is not null)
+        {
+            return Task.FromResult(Result.Failure(FailUpdateWith));
+        }
+
+        if (!Items.ContainsKey(profile.Id))
+        {
+            return Task.FromResult(Result.Failure(Error.NotFound("connection.not_found", "Not found.")));
+        }
+
+        UpdateCount++;
+        Items[profile.Id] = profile;
+        return Task.FromResult(Result.Success());
+    }
+
+    public Task<Result<Unit>> DeleteAsync(ConnectionId id, CancellationToken cancellationToken) =>
+        Task.FromResult(Items.Remove(id) ? Result.Success() : Result.Failure(Error.NotFound("connection.not_found", "Not found.")));
 }
 
 internal sealed class InMemorySecretStore : ISecretStore

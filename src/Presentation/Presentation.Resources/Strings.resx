@@ -249,4 +249,94 @@
   <data name="WorkspaceNull" xml:space="preserve">
     <value>NULL</value>
   </data>
+  <data name="ConnectionsEdit" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="ConnectionsDuplicate" xml:space="preserve">
+    <value>Duplicar</value>
+  </data>
+  <data name="ConnectionsDelete" xml:space="preserve">
+    <value>Excluir</value>
+  </data>
+  <data name="ConnectionsDeleteConfirm" xml:space="preserve">
+    <value>Excluir a conexão "{0}" ({1}) e a senha salva? Não é possível desfazer.</value>
+  </data>
+  <data name="ConnectionsDeleteFailed" xml:space="preserve">
+    <value>Não foi possível excluir: {0}</value>
+  </data>
+  <data name="ConnectionsDuplicateFailed" xml:space="preserve">
+    <value>Não foi possível duplicar: {0}</value>
+  </data>
+  <data name="ConnectionsCopyName" xml:space="preserve">
+    <value>{0} (cópia)</value>
+  </data>
+  <data name="ConnectionsFilter" xml:space="preserve">
+    <value>Filtrar por nome, grupo, conector ou endereço</value>
+  </data>
+  <data name="ConnectionsUngrouped" xml:space="preserve">
+    <value>Sem grupo</value>
+  </data>
+  <data name="ConnectionsNoMatch" xml:space="preserve">
+    <value>Nenhuma conexão corresponde ao filtro.</value>
+  </data>
+  <data name="EditorEditTitle" xml:space="preserve">
+    <value>Editar conexão</value>
+  </data>
+  <data name="EditorGroup" xml:space="preserve">
+    <value>Grupo (opcional)</value>
+  </data>
+  <data name="EditorKeepSecretHint" xml:space="preserve">
+    <value>Deixe em branco para manter a senha salva.</value>
+  </data>
+  <data name="EditorClearSecret" xml:space="preserve">
+    <value>Remover a senha salva</value>
+  </data>
+  <data name="WorkspaceFilter" xml:space="preserve">
+    <value>Filtrar objetos carregados</value>
+  </data>
+  <data name="WorkspaceProperties" xml:space="preserve">
+    <value>Propriedades</value>
+  </data>
+  <data name="WorkspaceShowDdl" xml:space="preserve">
+    <value>Ver DDL</value>
+  </data>
+  <data name="WorkspaceDdlToEditor" xml:space="preserve">
+    <value>Copiar para o editor</value>
+  </data>
+  <data name="WorkspaceDdlFailed" xml:space="preserve">
+    <value>DDL indisponível: {0}</value>
+  </data>
+  <data name="WorkspaceDdlUnsupported" xml:space="preserve">
+    <value>O conector não gera DDL para este tipo de objeto.</value>
+  </data>
+  <data name="WorkspaceSelectObject" xml:space="preserve">
+    <value>Selecione um objeto para ver as propriedades.</value>
+  </data>
+  <data name="PropertyKind" xml:space="preserve">
+    <value>Tipo de objeto</value>
+  </data>
+  <data name="PropertyName" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="PropertySchema" xml:space="preserve">
+    <value>Schema</value>
+  </data>
+  <data name="PropertyDataType" xml:space="preserve">
+    <value>Tipo de dado</value>
+  </data>
+  <data name="PropertyNullable" xml:space="preserve">
+    <value>Aceita nulo</value>
+  </data>
+  <data name="PropertyPrimaryKey" xml:space="preserve">
+    <value>Chave primária</value>
+  </data>
+  <data name="PropertyId" xml:space="preserve">
+    <value>Identificador</value>
+  </data>
+  <data name="PropertyYes" xml:space="preserve">
+    <value>Sim</value>
+  </data>
+  <data name="PropertyNo" xml:space="preserve">
+    <value>Não</value>
+  </data>
 </root>

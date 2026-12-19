@@ -27,8 +27,19 @@ internal sealed class FakeFileDialog : IFileDialogService
 /// <summary>Scriptable implementation of every use case the view models call.</summary>
 internal sealed class FakeBackend :
     IListConnectionsUseCase, IListConnectorsUseCase, ICreateConnectionUseCase, ITestConnectionUseCase,
-    IOpenSessionUseCase, ICloseSessionUseCase, IExecuteQueryUseCase, IListMetadataUseCase
+    IOpenSessionUseCase, ICloseSessionUseCase, IExecuteQueryUseCase, IListMetadataUseCase,
+    IUpdateConnectionUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase
 {
+    public List<UpdateConnectionRequest> Updated { get; } = [];
+
+    public List<(Guid Id, string Name)> Duplicated { get; } = [];
+
+    public List<Guid> Deleted { get; } = [];
+
+    public Error? DeleteError { get; set; }
+
+    public Func<string, Result<string>> CreateScript { get; set; } = id => $"CREATE TABLE {id};";
+
     public List<ConnectionProfileDto> Connections { get; set; } = [];
 
     public Error? ListError { get; set; }
@@ -108,4 +119,44 @@ internal sealed class FakeBackend :
         return Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success(
             Metadata.TryGetValue(query.ParentId ?? string.Empty, out var children) ? children : []));
     }
+
+    Task<Result<ConnectionProfileDto>> IUpdateConnectionUseCase.ExecuteAsync(UpdateConnectionRequest request, CancellationToken cancellationToken)
+    {
+        Updated.Add(request);
+        var index = Connections.FindIndex(c => c.Id == request.Id);
+        var dto = Connections[index] with
+        {
+            Name = request.Name,
+            Environment = request.Environment,
+            Endpoint = request.Endpoint,
+            Group = request.Group,
+            ReadOnly = request.ReadOnly,
+            HasStoredSecret = request.Secret == SecretUpdate.Keep ? Connections[index].HasStoredSecret : request.Secret == SecretUpdate.Replace,
+        };
+        Connections[index] = dto;
+        return Task.FromResult(Result<ConnectionProfileDto>.Success(dto));
+    }
+
+    Task<Result<ConnectionProfileDto>> IDuplicateConnectionUseCase.ExecuteAsync(Guid connectionId, string newName, CancellationToken cancellationToken)
+    {
+        Duplicated.Add((connectionId, newName));
+        var dto = Connections.Single(c => c.Id == connectionId) with { Id = Guid.NewGuid(), Name = newName };
+        Connections.Add(dto);
+        return Task.FromResult(Result<ConnectionProfileDto>.Success(dto));
+    }
+
+    Task<Result<Unit>> IDeleteConnectionUseCase.ExecuteAsync(Guid connectionId, CancellationToken cancellationToken)
+    {
+        if (DeleteError is not null)
+        {
+            return Task.FromResult(Result.Failure(DeleteError));
+        }
+
+        Deleted.Add(connectionId);
+        Connections.RemoveAll(c => c.Id == connectionId);
+        return Task.FromResult(Result.Success());
+    }
+
+    Task<Result<string>> IGetCreateScriptUseCase.ExecuteAsync(Guid sessionId, string objectId, CancellationToken cancellationToken) =>
+        Task.FromResult(CreateScript(objectId));
 }

@@ -18,16 +18,19 @@
       <Button Grid.Column="1" Name="CloseSessionButton" Content="{Binding CloseText}" Command="{Binding CloseCommand}" VerticalAlignment="Top" />
     </Grid>
 
-    <Grid ColumnDefinitions="280,4,*">
-      <DockPanel>
-        <TextBlock DockPanel.Dock="Top" Text="{Binding ObjectsText}" FontWeight="SemiBold" Margin="0,0,0,6" />
-        <TextBlock DockPanel.Dock="Top" Text="{Binding MetadataError}" IsVisible="{Binding HasMetadataError}"
+    <Grid ColumnDefinitions="320,4,*">
+      <Grid RowDefinitions="Auto,Auto,Auto,*,4,Auto">
+        <TextBlock Text="{Binding ObjectsText}" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBox Grid.Row="1" Name="ObjectFilter" Text="{Binding ObjectFilter}" PlaceholderText="{Binding FilterText}"
+                 Margin="0,0,0,6" AutomationProperties.Name="{Binding FilterText}" />
+        <TextBlock Grid.Row="2" Text="{Binding MetadataError}" IsVisible="{Binding HasMetadataError}"
                    TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
-        <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
-          <TreeView Name="ObjectTree" ItemsSource="{Binding Objects}" AutomationProperties.Name="Objects">
+        <Border Grid.Row="3" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
+          <TreeView Name="ObjectTree" ItemsSource="{Binding Objects}" SelectedItem="{Binding SelectedNode}" AutomationProperties.Name="Objects">
             <TreeView.Styles>
               <Style Selector="TreeViewItem" x:DataType="ws:MetadataNodeViewModel">
                 <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                <Setter Property="IsVisible" Value="{Binding IsVisible}" />
               </Style>
             </TreeView.Styles>
             <TreeView.ItemTemplate>
@@ -40,7 +43,38 @@
             </TreeView.ItemTemplate>
           </TreeView>
         </Border>
-      </DockPanel>
+
+        <GridSplitter Grid.Row="4" ResizeDirection="Rows" Background="Transparent" />
+
+        <Border Grid.Row="5" Name="PropertiesPanel" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                BorderThickness="1" CornerRadius="4" Padding="8" MaxHeight="420">
+          <DockPanel>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+              <TextBlock Text="{Binding PropertiesText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Name="ShowDdlButton" Content="{Binding ShowDdlText}" Command="{Binding ShowDdlCommand}" />
+            </Grid>
+            <TextBlock DockPanel.Dock="Top" Text="{Binding SelectObjectText}" IsVisible="{Binding !HasSelection}" Opacity="0.7" TextWrapping="Wrap" />
+            <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Properties}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="ws:PropertyItemViewModel">
+                  <Grid ColumnDefinitions="110,*" Margin="0,1">
+                    <TextBlock Text="{Binding Name}" Opacity="0.7" FontSize="12" />
+                    <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12" TextWrapping="Wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <SelectableTextBlock DockPanel.Dock="Top" Text="{Binding DdlMessage}" IsVisible="{Binding HasDdlMessage}" TextWrapping="Wrap"
+                                 Margin="0,6,0,0" Opacity="0.8" />
+            <DockPanel IsVisible="{Binding HasDdl}" Margin="0,6,0,0">
+              <Button DockPanel.Dock="Bottom" Content="{Binding DdlToEditorText}" Command="{Binding CopyDdlToEditorCommand}" Margin="0,6,0,0" />
+              <TextBox Name="DdlBox" Text="{Binding Ddl}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="120"
+                       FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace" FontSize="12"
+                       ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="DDL" />
+            </DockPanel>
+          </DockPanel>
+        </Border>
+      </Grid>
 
       <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent" />
 

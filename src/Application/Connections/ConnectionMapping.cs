@@ -19,5 +19,6 @@ internal static class ConnectionMapping
             profile.ReadOnly,
             profile.RequireTls,
             profile.ConnectTimeoutSeconds,
-            profile.HasStoredSecret);
+            profile.HasStoredSecret,
+            profile.Group);
 }

@@ -7,13 +7,13 @@
     <StackPanel Spacing="12" MaxWidth="720" HorizontalAlignment="Left">
       <TextBlock Text="{Binding TitleText}" FontSize="18" FontWeight="SemiBold" />
 
-      <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+      <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
         <Label Content="{Binding NameText}" Target="NameBox" VerticalAlignment="Center" />
         <TextBox Grid.Column="1" Name="NameBox" Text="{Binding Name}" MaxLength="200" />
 
         <Label Grid.Row="1" Content="{Binding ConnectorText}" Target="ConnectorBox" VerticalAlignment="Center" />
         <ComboBox Grid.Row="1" Grid.Column="1" Name="ConnectorBox" ItemsSource="{Binding Connectors}"
-                  SelectedItem="{Binding SelectedConnector}" HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" />
+                  SelectedItem="{Binding SelectedConnector}" IsEnabled="{Binding CanChooseConnector}" HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" />
 
         <Label Grid.Row="2" Content="{Binding EnvironmentText}" Target="EnvironmentBox" VerticalAlignment="Center" />
         <ComboBox Grid.Row="2" Grid.Column="1" Name="EnvironmentBox" ItemsSource="{Binding Environments}"
@@ -31,14 +31,19 @@
 
         <Label Grid.Row="5" Content="{Binding DatabaseText}" Target="DatabaseBox" VerticalAlignment="Center" />
         <TextBox Grid.Row="5" Grid.Column="1" Name="DatabaseBox" Text="{Binding Database}" />
+
+        <Label Grid.Row="6" Content="{Binding GroupText}" Target="GroupBox" VerticalAlignment="Center" />
+        <TextBox Grid.Row="6" Grid.Column="1" Name="GroupBox" Text="{Binding Group}" MaxLength="100" />
       </Grid>
 
-      <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12" IsVisible="{Binding ShowCredentials}">
+      <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12" IsVisible="{Binding ShowCredentials}">
         <Label Content="{Binding UserNameText}" Target="UserBox" VerticalAlignment="Center" />
         <TextBox Grid.Column="1" Name="UserBox" Text="{Binding UserName}" />
         <Label Grid.Row="1" Content="{Binding SecretText}" Target="SecretBox" VerticalAlignment="Center" />
         <TextBox Grid.Row="1" Grid.Column="1" Name="SecretBox" Text="{Binding Secret}" PasswordChar="●" RevealPassword="False" />
         <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SecretHintText}" Opacity="0.7" TextWrapping="Wrap" FontSize="12" />
+        <CheckBox Grid.Row="3" Grid.Column="1" Name="ClearSecretBox" Content="{Binding ClearSecretText}" IsChecked="{Binding ClearSecret}"
+                  IsVisible="{Binding HasStoredSecret}" />
       </Grid>
 
       <StackPanel Orientation="Horizontal" Spacing="24">

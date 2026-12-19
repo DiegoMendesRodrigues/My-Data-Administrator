@@ -32,6 +32,8 @@ internal sealed class ConnectionProfileRecord
 
     public int ConnectTimeoutSeconds { get; set; }
 
+    public string? GroupName { get; set; }
+
     public required string CreatedAtUtc { get; set; }
 
     public required string UpdatedAtUtc { get; set; }

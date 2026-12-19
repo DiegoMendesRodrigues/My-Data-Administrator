@@ -21,7 +21,7 @@ internal sealed class ConnectionProfileRepository(MdaDbContext db) : IConnection
             .SingleOrDefaultAsync(x => x.Id == key, cancellationToken);
 
         return record is null
-            ? Error.NotFound("connection.not_found", "The connection profile does not exist.")
+            ? NotFound
             : ToDomain(record);
     }
 
@@ -36,6 +36,43 @@ internal sealed class ConnectionProfileRepository(MdaDbContext db) : IConnection
         ArgumentNullException.ThrowIfNull(profile);
 
         db.ConnectionProfiles.Add(ToRecord(profile));
+        return await SaveAsync(cancellationToken);
+    }
+
+    public async Task<Result<Unit>> UpdateAsync(ConnectionProfile profile, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+
+        var record = ToRecord(profile);
+        var existing = await db.ConnectionProfiles.SingleOrDefaultAsync(x => x.Id == record.Id, cancellationToken);
+        if (existing is null)
+        {
+            return NotFound;
+        }
+
+        // The creation time never changes.
+        record.CreatedAtUtc = existing.CreatedAtUtc;
+        db.Entry(existing).CurrentValues.SetValues(record);
+        return await SaveAsync(cancellationToken);
+    }
+
+    public async Task<Result<Unit>> DeleteAsync(ConnectionId id, CancellationToken cancellationToken)
+    {
+        var key = id.Value.ToString("D");
+        var existing = await db.ConnectionProfiles.SingleOrDefaultAsync(x => x.Id == key, cancellationToken);
+        if (existing is null)
+        {
+            return NotFound;
+        }
+
+        db.ConnectionProfiles.Remove(existing);
+        return await SaveAsync(cancellationToken);
+    }
+
+    private static Error NotFound => Error.NotFound("connection.not_found", "The connection profile does not exist.");
+
+    private async Task<Result<Unit>> SaveAsync(CancellationToken cancellationToken)
+    {
         try
         {
             await db.SaveChangesAsync(cancellationToken);
@@ -67,6 +104,7 @@ internal sealed class ConnectionProfileRepository(MdaDbContext db) : IConnection
         IsReadOnly = p.ReadOnly,
         RequireTls = p.RequireTls,
         ConnectTimeoutSeconds = p.ConnectTimeoutSeconds,
+        GroupName = p.Group,
         CreatedAtUtc = FormatTimestamp(p.CreatedAtUtc),
         UpdatedAtUtc = FormatTimestamp(p.UpdatedAtUtc),
     };
@@ -86,7 +124,8 @@ internal sealed class ConnectionProfileRepository(MdaDbContext db) : IConnection
             r.RequireTls,
             r.ConnectTimeoutSeconds,
             ParseTimestamp(r.CreatedAtUtc),
-            ParseTimestamp(r.UpdatedAtUtc));
+            ParseTimestamp(r.UpdatedAtUtc),
+            r.GroupName);
 
     private static string FormatTimestamp(DateTimeOffset value) =>
         value.UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture);

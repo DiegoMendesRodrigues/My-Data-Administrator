@@ -95,6 +95,15 @@ internal sealed class StubRepository : IConnectionProfileRepository
     public Task<Result<IReadOnlyList<ConnectionProfile>>> ListAsync(CancellationToken cancellationToken) =>
         Task.FromResult<Result<IReadOnlyList<ConnectionProfile>>>(Profiles.Values.ToArray());
 
+    public Task<Result<Unit>> UpdateAsync(ConnectionProfile profile, CancellationToken cancellationToken)
+    {
+        Profiles[profile.Id] = profile;
+        return Task.FromResult(Result.Success());
+    }
+
+    public Task<Result<Unit>> DeleteAsync(ConnectionId id, CancellationToken cancellationToken) =>
+        Task.FromResult(Profiles.Remove(id) ? Result.Success() : Result.Failure(Error.NotFound("connection.not_found", "Not found.")));
+
     public Task<Result<Unit>> AddAsync(ConnectionProfile profile, CancellationToken cancellationToken)
     {
         Profiles[profile.Id] = profile;

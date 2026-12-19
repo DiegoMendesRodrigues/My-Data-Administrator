@@ -51,6 +51,10 @@ public sealed partial class MetadataNodeViewModel : ViewModelBase
     /// <summary>Child nodes.</summary>
     public ObservableCollection<MetadataNodeViewModel> Children { get; } = [];
 
+    /// <summary>Whether the node passes the explorer filter.</summary>
+    [ObservableProperty]
+    private bool _isVisible = true;
+
     /// <summary>Whether the node is expanded in the tree.</summary>
     [ObservableProperty]
     private bool _isExpanded;
@@ -67,6 +71,30 @@ public sealed partial class MetadataNodeViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Shows the node when its name, an ancestor's name or a loaded descendant matches
+    /// <paramref name="filter"/>; expands loaded nodes with matching descendants. Returns whether
+    /// the node is visible.
+    /// </summary>
+    internal bool ApplyFilter(string filter, bool ancestorMatches = false)
+    {
+        var matches = filter.Length == 0 || ancestorMatches
+            || (!IsPlaceholder && Object.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase));
+        var childMatches = false;
+        foreach (var child in Children)
+        {
+            childMatches |= child.ApplyFilter(filter, matches) && !child.IsPlaceholder;
+        }
+
+        if (filter.Length > 0 && !matches && childMatches && _loaded)
+        {
+            IsExpanded = true;
+        }
+
+        IsVisible = matches || childMatches;
+        return IsVisible;
+    }
+
     private static bool HasChildren(DatabaseObjectKind kind) =>
         kind is DatabaseObjectKind.Server or DatabaseObjectKind.Catalog or DatabaseObjectKind.Schema
             or DatabaseObjectKind.Table or DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView;
@@ -79,5 +107,7 @@ public sealed partial class MetadataNodeViewModel : ViewModelBase
         {
             Children.Add(child);
         }
+
+        _owner.ReapplyFilter();
     }
 }
