@@ -141,7 +141,7 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
         var session = await OpenAsync(readOnly: true);
 
         var select = await ExecuteAsync(session, "SELECT COUNT(*) FROM sales.customers");
-        Assert.True(select.IsSuccess, select.Error + "\n" + await DiagnoseReadAsync());
+        Assert.True(select.IsSuccess, select.Error?.ToString());
         var update = await ExecuteAsync(session, "UPDATE sales.customers SET score = 0");
         Assert.Equal("sqlserver.read_only", update.Error!.Code);
         var ddl = await ExecuteAsync(session, "CREATE TABLE sales.sneaky (id int)");
@@ -153,33 +153,6 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
         var rows = await ReadAsync((await ExecuteAsync(check, "SELECT MIN(score), OBJECT_ID('sales.sneaky') FROM sales.customers")).Value.ResultSets.Single());
         Assert.Equal(7m, rows.Single()[0]);
         Assert.Null(rows.Single()[1]);
-    }
-
-    // Temporary diagnostic: which log records a plain read writes on the CI server.
-    private async Task<string> DiagnoseReadAsync()
-    {
-        var builder = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(_server.Admin.ConnectionString) { InitialCatalog = _server.Database };
-        await using var connection = new Microsoft.Data.SqlClient.SqlConnection(builder.ConnectionString);
-        await connection.OpenAsync(Ct);
-        await using var transaction = connection.BeginTransaction();
-        var text = new System.Text.StringBuilder();
-        foreach (var sql in new[]
-        {
-            "SELECT @@VERSION, is_query_store_on, is_accelerated_database_recovery_on, is_read_committed_snapshot_on, snapshot_isolation_state, is_auto_create_stats_on, is_auto_update_stats_on FROM sys.databases WHERE database_id = DB_ID()",
-            "SELECT COUNT(*) FROM sales.customers",
-            "SELECT dt.database_id, dt.database_transaction_type, dt.database_transaction_state, dt.database_transaction_log_record_count FROM sys.dm_tran_database_transactions dt JOIN sys.dm_tran_session_transactions st ON st.transaction_id = dt.transaction_id WHERE st.session_id = @@SPID",
-            "SELECT [Operation], [Context], [AllocUnitName] FROM fn_dblog(NULL, NULL) WHERE [Transaction ID] IN (SELECT [Transaction ID] FROM fn_dblog(NULL, NULL) WHERE [Xact ID] = CURRENT_TRANSACTION_ID()) OR [Xact ID] = CURRENT_TRANSACTION_ID()",
-        })
-        {
-            await using var command = new Microsoft.Data.SqlClient.SqlCommand(sql, connection, transaction);
-            await using var reader = await command.ExecuteReaderAsync(Ct);
-            while (await reader.ReadAsync(Ct))
-            {
-                text.AppendLine(string.Join(" | ", Enumerable.Range(0, reader.FieldCount).Select(i => reader.GetValue(i))));
-            }
-        }
-
-        return text.ToString();
     }
 
     [Fact]
