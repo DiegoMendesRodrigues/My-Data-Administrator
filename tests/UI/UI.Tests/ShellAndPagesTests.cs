@@ -112,17 +112,19 @@ public sealed class ShellAndPagesTests
     [Fact]
     public void Strings_FollowUiCulture()
     {
-        var previous = Strings.Culture;
+        // CurrentUICulture is per thread and async flow; the static Strings.Culture would leak into
+        // test classes running in parallel.
+        var previous = CultureInfo.CurrentUICulture;
         try
         {
-            Strings.Culture = CultureInfo.GetCultureInfo("en-US");
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
             Assert.Equal("Connections", Strings.NavConnections);
-            Strings.Culture = CultureInfo.GetCultureInfo("pt-BR");
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("pt-BR");
             Assert.Equal("Conexões", Strings.NavConnections);
         }
         finally
         {
-            Strings.Culture = previous;
+            CultureInfo.CurrentUICulture = previous;
         }
     }
 }
