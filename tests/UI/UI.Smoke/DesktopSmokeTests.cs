@@ -107,6 +107,10 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             await WaitUntilAsync(() => connections.Editor is { Connectors.Count: > 0 });
             var editor = connections.Editor!;
             Pump();
+            var connectorBox = Find<ComboBox>(window, "ConnectorBox");
+            connectorBox.SelectedItem = editor.Connectors.Single(c => c.Value == "sqlite");
+            Pump();
+            Assert.Equal("sqlite", editor.SelectedConnector?.Value);
             Type(window, Find<TextBox>(window, "NameBox"), "Loja");
             Type(window, Find<TextBox>(window, "EndpointBox"), TargetPath);
             Assert.Equal("Loja", editor.Name);

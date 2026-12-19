@@ -1,0 +1,153 @@
+using System.Data;
+using System.Data.Common;
+using MyDataAdministrator.BuildingBlocks;
+
+namespace MyDataAdministrator.Connectors.Relational;
+
+/// <summary>
+/// Driver-specific behaviour of an ADO.NET connector: error mapping, parameter names, isolation
+/// levels and value reading. One instance per connector; it identifies the sessions it opened.
+/// </summary>
+public abstract class AdoNetProvider
+{
+    /// <summary>Rows materialized per result set (one more than a full page reveals that there are more).</summary>
+    public const int MaxBufferedRowsPerSet = 10_001;
+
+    /// <summary>Result sets kept per command; later ones are skipped.</summary>
+    public const int MaxResultSets = 100;
+
+    /// <summary>Command timeout when the request sets none.</summary>
+    public const int DefaultTimeoutSeconds = 30;
+
+    /// <summary>Creates the provider.</summary>
+    /// <param name="errorPrefix">Prefix of error codes, usually the connector ID.</param>
+    /// <param name="displayName">Product name used in messages.</param>
+    protected AdoNetProvider(string errorPrefix, string displayName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(errorPrefix);
+        ArgumentException.ThrowIfNullOrWhiteSpace(displayName);
+        ErrorPrefix = errorPrefix;
+        DisplayName = displayName;
+        SessionMismatch = Error.Validation($"{errorPrefix}.session_mismatch", $"The session was not opened by the {displayName} connector.");
+        SessionClosed = Error.Validation($"{errorPrefix}.session_closed", "The session is closed.");
+        NoTransaction = Error.Validation($"{errorPrefix}.no_transaction", "There is no open transaction.");
+        TransactionOpen = Error.Conflict($"{errorPrefix}.transaction_open", "A transaction is already open in this session.");
+        ObjectNotFound = Error.NotFound($"{errorPrefix}.object_not_found", "The database object was not found.");
+        EndpointRequired = Error.Validation($"{errorPrefix}.endpoint_required", "Enter the server address (host or host:port).");
+        InvalidContinuation = Error.Validation($"{errorPrefix}.invalid_continuation", "The continuation token is not valid.");
+    }
+
+    /// <summary>Prefix of error codes.</summary>
+    public string ErrorPrefix { get; }
+
+    /// <summary>Product name used in messages.</summary>
+    public string DisplayName { get; }
+
+    /// <summary>The session belongs to another connector.</summary>
+    public Error SessionMismatch { get; }
+
+    /// <summary>The session was closed.</summary>
+    public Error SessionClosed { get; }
+
+    /// <summary>Commit or rollback without a transaction.</summary>
+    public Error NoTransaction { get; }
+
+    /// <summary>A transaction is already open.</summary>
+    public Error TransactionOpen { get; }
+
+    /// <summary>The object ID does not resolve to an object.</summary>
+    public Error ObjectNotFound { get; }
+
+    /// <summary>The profile has no endpoint.</summary>
+    public Error EndpointRequired { get; }
+
+    /// <summary>The metadata continuation token cannot be parsed.</summary>
+    public Error InvalidContinuation { get; }
+
+    /// <summary>Endpoint that cannot be parsed.</summary>
+    public Error InvalidEndpoint(string endpoint) =>
+        Error.Validation($"{ErrorPrefix}.invalid_endpoint", $"'{endpoint}' is not a valid address. Use host or host:port.");
+
+    /// <summary>Isolation level the server does not offer.</summary>
+    public Error IsolationUnsupported(string level) =>
+        Error.Unsupported($"{ErrorPrefix}.isolation_unsupported", $"{DisplayName} does not support the isolation level '{level}'.");
+
+    /// <summary>Object kind without a create script.</summary>
+    public Error ScriptUnsupported(string kind) =>
+        Error.Unsupported($"{ErrorPrefix}.script_unsupported", $"{DisplayName} has no create script for objects of kind {kind}.");
+
+    /// <summary>The server could not be reached.</summary>
+    public Error Unreachable(string message) =>
+        new($"{ErrorPrefix}.unreachable", message, ErrorCategory.Network, IsTransient: true);
+
+    /// <summary>Converts a driver exception into an error. Must never include connection secrets.</summary>
+    public abstract Error MapException(DbException exception);
+
+    /// <summary>Converts a non-driver exception raised by the driver (socket, TLS...), or returns null to rethrow.</summary>
+    public virtual Error? MapOtherException(Exception exception) => exception switch
+    {
+        TimeoutException => new Error($"{ErrorPrefix}.timeout", "The operation timed out.", ErrorCategory.Timeout, IsTransient: true),
+        System.Net.Sockets.SocketException or IOException => Unreachable($"Could not reach the {DisplayName} server: {exception.Message}"),
+        System.Security.Authentication.AuthenticationException =>
+            new Error($"{ErrorPrefix}.tls_failed", $"The TLS handshake failed: {exception.Message}", ErrorCategory.Network),
+        _ => null,
+    };
+
+    /// <summary>Parameter name as the driver expects it in the command text.</summary>
+    public virtual string ParameterName(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        return name.Length > 0 && name[0] is '@' or ':' or '$' ? name : "@" + name;
+    }
+
+    /// <summary>Maps a requested isolation level; null or empty selects the server default.</summary>
+    public virtual Result<IsolationLevel> ParseIsolationLevel(string? level) =>
+        level?.Trim().ToUpperInvariant() switch
+        {
+            null or "" => IsolationLevel.Unspecified,
+            "READ UNCOMMITTED" => IsolationLevel.ReadUncommitted,
+            "READ COMMITTED" => IsolationLevel.ReadCommitted,
+            "REPEATABLE READ" => IsolationLevel.RepeatableRead,
+            "SERIALIZABLE" => IsolationLevel.Serializable,
+            _ => IsolationUnsupported(level!),
+        };
+
+    /// <summary>
+    /// Reads a cell. Values the driver cannot convert to a CLR type become a placeholder instead
+    /// of failing the whole result.
+    /// </summary>
+    public virtual object? ReadValue(DbDataReader reader, int ordinal)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        try
+        {
+            if (reader.IsDBNull(ordinal))
+            {
+                return null;
+            }
+
+            var value = reader.GetValue(ordinal);
+            return value is Array array and not byte[]? FormatArray(array) : value;
+        }
+        catch (Exception ex) when (ex is InvalidCastException or NotSupportedException or OverflowException)
+        {
+            return $"<{reader.GetDataTypeName(ordinal)}>";
+        }
+    }
+
+    private static string FormatArray(Array array)
+    {
+        var items = new List<string>(array.Length);
+        foreach (var item in array)
+        {
+            items.Add(item switch
+            {
+                null or DBNull => "NULL",
+                IFormattable f => f.ToString(null, System.Globalization.CultureInfo.InvariantCulture),
+                _ => item.ToString() ?? string.Empty,
+            });
+        }
+
+        return "{" + string.Join(",", items) + "}";
+    }
+}

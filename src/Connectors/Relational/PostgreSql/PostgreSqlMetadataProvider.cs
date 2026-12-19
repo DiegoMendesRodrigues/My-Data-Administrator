@@ -1,0 +1,302 @@
+using System.Data.Common;
+using System.Globalization;
+using System.Text;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Domain.Databases;
+using static MyDataAdministrator.Connectors.Relational.SqlIdentifier;
+
+namespace MyDataAdministrator.Connectors.PostgreSql;
+
+/// <summary>
+/// Metadata from pg_catalog of the session's database: schemas, then tables, views, materialized
+/// views, sequences, functions and procedures, then columns, indexes, constraints and triggers.
+/// Object IDs: <c>kind/schema[/table]/name</c>; functions use their signature as name.
+/// </summary>
+internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : RelationalMetadataProvider(provider)
+{
+    private const string SchemasSql = """
+        SELECT nspname FROM pg_catalog.pg_namespace
+        WHERE nspname NOT IN ('pg_catalog', 'information_schema', 'pg_toast')
+          AND nspname NOT LIKE 'pg\_temp\_%' AND nspname NOT LIKE 'pg\_toast\_temp\_%'
+        ORDER BY nspname
+        """;
+
+    private const string RelationsSql = """
+        SELECT c.relname, c.relkind::text FROM pg_catalog.pg_class c
+        JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = @schema AND c.relkind IN ('r', 'p', 'f', 'v', 'm', 'S')
+        ORDER BY c.relname
+        """;
+
+    private const string RoutinesSql = """
+        SELECT p.proname || '(' || pg_catalog.pg_get_function_identity_arguments(p.oid) || ')', p.prokind::text
+        FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = @schema AND p.prokind IN ('f', 'p')
+        ORDER BY 1
+        """;
+
+    private const string RelationFilter = """
+        FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = @schema AND c.relname = @name
+        """;
+
+    private const string ColumnsSql = """
+        SELECT a.attname, pg_catalog.format_type(a.atttypid, a.atttypmod), NOT a.attnotnull,
+               EXISTS (SELECT 1 FROM pg_catalog.pg_index i WHERE i.indrelid = c.oid AND i.indisprimary AND a.attnum = ANY (i.indkey::int2[])),
+               pg_catalog.pg_get_expr(d.adbin, d.adrelid), a.attidentity::text, a.attgenerated::text
+        FROM pg_catalog.pg_attribute a
+        JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
+        JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+        LEFT JOIN pg_catalog.pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
+        WHERE n.nspname = @schema AND c.relname = @name AND a.attnum > 0 AND NOT a.attisdropped
+        ORDER BY a.attnum
+        """;
+
+    private const string IndexesSql = """
+        SELECT ic.relname, pg_catalog.pg_get_indexdef(i.indexrelid),
+               EXISTS (SELECT 1 FROM pg_catalog.pg_constraint co WHERE co.conindid = i.indexrelid)
+        FROM pg_catalog.pg_index i
+        JOIN pg_catalog.pg_class ic ON ic.oid = i.indexrelid
+        JOIN pg_catalog.pg_class c ON c.oid = i.indrelid
+        JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = @schema AND c.relname = @name
+        ORDER BY ic.relname
+        """;
+
+    private const string ConstraintsSql = """
+        SELECT co.conname, pg_catalog.pg_get_constraintdef(co.oid, true), co.contype::text
+        FROM pg_catalog.pg_constraint co
+        JOIN pg_catalog.pg_class c ON c.oid = co.conrelid
+        JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = @schema AND c.relname = @name
+        ORDER BY CASE co.contype WHEN 'p' THEN 0 WHEN 'u' THEN 1 WHEN 'c' THEN 2 ELSE 3 END, co.conname
+        """;
+
+    private const string TriggersSql = """
+        SELECT t.tgname, pg_catalog.pg_get_triggerdef(t.oid, true)
+        FROM pg_catalog.pg_trigger t
+        JOIN pg_catalog.pg_class c ON c.oid = t.tgrelid
+        JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = @schema AND c.relname = @name AND NOT t.tgisinternal
+        ORDER BY t.tgname
+        """;
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadChildrenAsync(
+        DbConnection connection,
+        DbTransaction? transaction,
+        RelationalObjectId? parent,
+        CancellationToken cancellationToken)
+    {
+        if (parent is null)
+        {
+            var schemas = await QueryAsync(connection, transaction, SchemasSql, r => r.GetString(0), cancellationToken).ConfigureAwait(false);
+            return schemas.Select(s => Node(RelationalObjectId.Create(DatabaseObjectKind.Schema, s), s, null, s)).ToArray();
+        }
+
+        switch (parent.Kind)
+        {
+            case DatabaseObjectKind.Schema when parent.Parts.Count == 1:
+                return await LoadSchemaAsync(connection, transaction, parent, cancellationToken).ConfigureAwait(false);
+            case DatabaseObjectKind.Table or DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView when parent.Parts.Count == 2:
+                return await LoadRelationAsync(connection, transaction, parent, cancellationToken).ConfigureAwait(false);
+            default:
+                return Array.Empty<DatabaseObject>();
+        }
+    }
+
+    protected override async Task<Result<string>> GetCreateScriptCoreAsync(
+        DbConnection connection,
+        DbTransaction? transaction,
+        RelationalObjectId id,
+        CancellationToken cancellationToken)
+    {
+        var parts = id.Parts;
+        if (id.Kind is DatabaseObjectKind.Column or DatabaseObjectKind.Catalog or DatabaseObjectKind.Server)
+        {
+            return Provider.ScriptUnsupported(id.Kind.ToString());
+        }
+
+        var schema = parts[0];
+        string? script = (id.Kind, parts.Count) switch
+        {
+            (DatabaseObjectKind.Schema, 1) => $"CREATE SCHEMA {DoubleQuoted(schema)};",
+            (DatabaseObjectKind.Table, 2) => await TableScriptAsync(connection, transaction, schema, parts[1], cancellationToken).ConfigureAwait(false),
+            (DatabaseObjectKind.View, 2) or (DatabaseObjectKind.MaterializedView, 2) =>
+                await ViewScriptAsync(connection, transaction, schema, parts[1], id.Kind == DatabaseObjectKind.MaterializedView, cancellationToken).ConfigureAwait(false),
+            (DatabaseObjectKind.Sequence, 2) => await SequenceScriptAsync(connection, transaction, schema, parts[1], cancellationToken).ConfigureAwait(false),
+            (DatabaseObjectKind.Function, 2) or (DatabaseObjectKind.Procedure, 2) =>
+                await ScalarAsync(connection, transaction, """
+                    SELECT pg_catalog.pg_get_functiondef(p.oid) FROM pg_catalog.pg_proc p
+                    JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+                    WHERE n.nspname = @schema AND p.proname || '(' || pg_catalog.pg_get_function_identity_arguments(p.oid) || ')' = @name
+                    """, schema, parts[1], cancellationToken).ConfigureAwait(false),
+            (DatabaseObjectKind.Index, 3) => await ChildScriptAsync(connection, transaction, IndexesSql, schema, parts[1], parts[2], 1, cancellationToken).ConfigureAwait(false) is { } index
+                ? index + ";"
+                : null,
+            (DatabaseObjectKind.Trigger, 3) => await ChildScriptAsync(connection, transaction, TriggersSql, schema, parts[1], parts[2], 1, cancellationToken).ConfigureAwait(false) is { } trigger
+                ? trigger + ";"
+                : null,
+            (DatabaseObjectKind.Constraint, 3) => await ChildScriptAsync(connection, transaction, ConstraintsSql, schema, parts[1], parts[2], 1, cancellationToken).ConfigureAwait(false) is { } constraint
+                ? $"ALTER TABLE {DoubleQuoted(schema)}.{DoubleQuoted(parts[1])} ADD CONSTRAINT {DoubleQuoted(parts[2])} {constraint};"
+                : null,
+            _ => null,
+        };
+
+        return script is null ? Provider.ObjectNotFound : script;
+    }
+
+    private async Task<Result<IReadOnlyList<DatabaseObject>>> LoadSchemaAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId parent, CancellationToken cancellationToken)
+    {
+        var schema = parent.Parts[0];
+        var relations = await QueryAsync(
+            connection, transaction, RelationsSql, r => (Name: r.GetString(0), Kind: r.GetString(1)), cancellationToken, ("schema", schema)).ConfigureAwait(false);
+        var routines = await QueryAsync(
+            connection, transaction, RoutinesSql, r => (Name: r.GetString(0), Kind: r.GetString(1)), cancellationToken, ("schema", schema)).ConfigureAwait(false);
+
+        var items = new List<DatabaseObject>(relations.Count + routines.Count);
+        foreach (var (name, relkind) in relations)
+        {
+            var kind = relkind switch
+            {
+                "v" => DatabaseObjectKind.View,
+                "m" => DatabaseObjectKind.MaterializedView,
+                "S" => DatabaseObjectKind.Sequence,
+                _ => DatabaseObjectKind.Table,
+            };
+            items.Add(Node(RelationalObjectId.Create(kind, schema, name), name, parent, schema));
+        }
+
+        foreach (var (signature, prokind) in routines)
+        {
+            var kind = prokind == "p" ? DatabaseObjectKind.Procedure : DatabaseObjectKind.Function;
+            items.Add(Node(RelationalObjectId.Create(kind, schema, signature), signature, parent, schema));
+        }
+
+        return items.OrderBy(i => KindOrder(i.Kind)).ThenBy(i => i.Name, StringComparer.Ordinal).ToArray();
+    }
+
+    private async Task<Result<IReadOnlyList<DatabaseObject>>> LoadRelationAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId parent, CancellationToken cancellationToken)
+    {
+        var (schema, table) = (parent.Parts[0], parent.Parts[1]);
+        (string, object?)[] args = [("schema", schema), ("name", table)];
+        var items = new List<DatabaseObject>();
+        var columns = await QueryAsync(
+            connection, transaction, ColumnsSql, r => (Name: r.GetString(0), Type: r.GetString(1), Nullable: r.GetBoolean(2), Pk: r.GetBoolean(3)),
+            cancellationToken, args).ConfigureAwait(false);
+        items.AddRange(columns.Select(c =>
+            Node(RelationalObjectId.Create(DatabaseObjectKind.Column, schema, table, c.Name), c.Name, parent, schema, c.Type, c.Nullable, c.Pk)));
+
+        if (parent.Kind == DatabaseObjectKind.View)
+        {
+            return items;
+        }
+
+        var indexes = await QueryAsync(connection, transaction, IndexesSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
+        items.AddRange(indexes.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Index, schema, table, n), n, parent, schema)));
+        var constraints = await QueryAsync(connection, transaction, ConstraintsSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
+        items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, schema, table, n), n, parent, schema)));
+        var triggers = await QueryAsync(connection, transaction, TriggersSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
+        items.AddRange(triggers.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Trigger, schema, table, n), n, parent, schema)));
+        return items;
+    }
+
+    private async Task<string?> TableScriptAsync(
+        DbConnection connection, DbTransaction? transaction, string schema, string table, CancellationToken cancellationToken)
+    {
+        (string, object?)[] args = [("schema", schema), ("name", table)];
+        var columns = await QueryAsync(
+            connection, transaction, ColumnsSql,
+            r => (Name: r.GetString(0), Type: r.GetString(1), Nullable: r.GetBoolean(2), Default: ColumnDefault(r)),
+            cancellationToken, args).ConfigureAwait(false);
+        if (columns.Count == 0)
+        {
+            return null;
+        }
+
+        var constraints = await QueryAsync(
+            connection, transaction, ConstraintsSql, r => (Name: r.GetString(0), Definition: r.GetString(1)), cancellationToken, args).ConfigureAwait(false);
+        var indexes = await QueryAsync(
+            connection, transaction, IndexesSql, r => (Definition: r.GetString(1), BacksConstraint: r.GetBoolean(2)), cancellationToken, args).ConfigureAwait(false);
+
+        var lines = columns
+            .Select(c => $"    {DoubleQuoted(c.Name)} {c.Type}{c.Default}{(c.Nullable ? string.Empty : " NOT NULL")}")
+            .Concat(constraints.Select(c => $"    CONSTRAINT {DoubleQuoted(c.Name)} {c.Definition}"));
+        var script = new StringBuilder()
+            .Append(CultureInfo.InvariantCulture, $"CREATE TABLE {DoubleQuoted(schema)}.{DoubleQuoted(table)} (\n")
+            .AppendJoin(",\n", lines)
+            .Append("\n);");
+        foreach (var index in indexes.Where(i => !i.BacksConstraint))
+        {
+            script.Append('\n').Append(index.Definition).Append(';');
+        }
+
+        return script.ToString();
+    }
+
+    private async Task<string?> ViewScriptAsync(
+        DbConnection connection, DbTransaction? transaction, string schema, string name, bool materialized, CancellationToken cancellationToken)
+    {
+        var definition = await ScalarAsync(
+            connection, transaction, "SELECT pg_catalog.pg_get_viewdef(c.oid, true) " + RelationFilter, schema, name, cancellationToken).ConfigureAwait(false);
+        return definition is null
+            ? null
+            : $"CREATE {(materialized ? "MATERIALIZED " : string.Empty)}VIEW {DoubleQuoted(schema)}.{DoubleQuoted(name)} AS\n{definition.TrimEnd().TrimEnd(';')};";
+    }
+
+    private async Task<string?> SequenceScriptAsync(
+        DbConnection connection, DbTransaction? transaction, string schema, string name, CancellationToken cancellationToken)
+    {
+        var rows = await QueryAsync(
+            connection, transaction, """
+                SELECT data_type::text, start_value, increment_by, min_value, max_value, cache_size, cycle
+                FROM pg_catalog.pg_sequences WHERE schemaname = @schema AND sequencename = @name
+                """,
+            r => string.Create(
+                CultureInfo.InvariantCulture,
+                $"CREATE SEQUENCE {DoubleQuoted(schema)}.{DoubleQuoted(name)} AS {r.GetString(0)} START WITH {r.GetInt64(1)} INCREMENT BY {r.GetInt64(2)} MINVALUE {r.GetInt64(3)} MAXVALUE {r.GetInt64(4)} CACHE {r.GetInt64(5)}{(r.GetBoolean(6) ? " CYCLE" : " NO CYCLE")};"),
+            cancellationToken, ("schema", schema), ("name", name)).ConfigureAwait(false);
+        return rows.FirstOrDefault();
+    }
+
+    private async Task<string?> ChildScriptAsync(
+        DbConnection connection, DbTransaction? transaction, string sql, string schema, string table, string name, int ordinal, CancellationToken cancellationToken)
+    {
+        var rows = await QueryAsync(
+            connection, transaction, sql, r => (Name: r.GetString(0), Definition: r.GetString(ordinal)), cancellationToken, ("schema", schema), ("name", table)).ConfigureAwait(false);
+        return rows.Where(r => r.Name == name).Select(r => r.Definition).FirstOrDefault();
+    }
+
+    private async Task<string?> ScalarAsync(
+        DbConnection connection, DbTransaction? transaction, string sql, string schema, string name, CancellationToken cancellationToken)
+    {
+        var rows = await QueryAsync(connection, transaction, sql, r => NullableString(r, 0), cancellationToken, ("schema", schema), ("name", name)).ConfigureAwait(false);
+        return rows.FirstOrDefault();
+    }
+
+    /// <summary>Default, identity or generation clause of a column (with a leading space), or empty.</summary>
+    private static string ColumnDefault(DbDataReader reader)
+    {
+        var expression = NullableString(reader, 4);
+        return (NullableString(reader, 5), NullableString(reader, 6)) switch
+        {
+            ("a", _) => " GENERATED ALWAYS AS IDENTITY",
+            ("d", _) => " GENERATED BY DEFAULT AS IDENTITY",
+            (_, "s") when expression is not null => $" GENERATED ALWAYS AS ({expression}) STORED",
+            _ when expression is not null => " DEFAULT " + expression,
+            _ => string.Empty,
+        };
+    }
+
+    private static int KindOrder(DatabaseObjectKind kind) => kind switch
+    {
+        DatabaseObjectKind.Table => 0,
+        DatabaseObjectKind.View => 1,
+        DatabaseObjectKind.MaterializedView => 2,
+        DatabaseObjectKind.Sequence => 3,
+        DatabaseObjectKind.Function => 4,
+        _ => 5,
+    };
+}

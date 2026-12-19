@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.Connectors.Relational.Common</AssemblyName>
+    <RootNamespace>MyDataAdministrator.Connectors.Relational</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MyDataAdministrator.UnitTests.Connectors" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Application\Abstractions\Application.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

@@ -2,6 +2,8 @@ using System.Reflection;
 using MyDataAdministrator.Application;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.PostgreSql;
+using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Connectors.Sqlite;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Engines.Connectivity;
@@ -32,6 +34,8 @@ internal static class ProductionAssemblies
     public static readonly Assembly SecurityLinuxAssembly = typeof(LinuxSecurityServiceCollectionExtensions).Assembly;
     public static readonly Assembly ConnectivityAssembly = typeof(ConnectorRegistry).Assembly;
     public static readonly Assembly SqliteConnectorAssembly = typeof(SqliteConnector).Assembly;
+    public static readonly Assembly RelationalCommonAssembly = typeof(AdoNetProvider).Assembly;
+    public static readonly Assembly PostgreSqlConnectorAssembly = typeof(PostgreSqlConnector).Assembly;
     public static readonly Assembly ResourcesAssembly = typeof(Strings).Assembly;
     public static readonly Assembly ViewModelsAssembly = typeof(ShellViewModel).Assembly;
     public static readonly Assembly ControlsAssembly = typeof(MainWindow).Assembly;
@@ -44,11 +48,14 @@ internal static class ProductionAssemblies
     public static IEnumerable<Assembly> All =>
         [
             .. Core, PersistenceAssembly, LoggingAssembly, SecurityWindowsAssembly, SecurityLinuxAssembly, ConnectivityAssembly,
-            SqliteConnectorAssembly, ResourcesAssembly, ViewModelsAssembly, ControlsAssembly, DesktopAssembly,
+            SqliteConnectorAssembly, RelationalCommonAssembly, PostgreSqlConnectorAssembly, ResourcesAssembly, ViewModelsAssembly, ControlsAssembly, DesktopAssembly,
         ];
 
     /// <summary>Official connectors.</summary>
-    public static IEnumerable<Assembly> ConnectorAssemblies => [SqliteConnectorAssembly];
+    public static IEnumerable<Assembly> ConnectorAssemblies => [SqliteConnectorAssembly, PostgreSqlConnectorAssembly];
+
+    /// <summary>Libraries shared by connectors; not connectors themselves.</summary>
+    public static IEnumerable<Assembly> ConnectorLibraries => [RelationalCommonAssembly];
 
     public static string Name(Assembly assembly) => assembly.GetName().Name!;
 }

@@ -1,0 +1,81 @@
+using Microsoft.Extensions.DependencyInjection;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Connections;
+
+namespace MyDataAdministrator.Connectors.PostgreSql;
+
+/// <summary>Official PostgreSQL connector over Npgsql (ADR-MDA-010).</summary>
+public sealed class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
+{
+    /// <summary>Connector ID stored in connection profiles.</summary>
+    public const string Id = "postgresql";
+
+    /// <summary>Connector version reported in capability manifests.</summary>
+    public const string Version = "1.0.0";
+
+    /// <summary>Creates the connector.</summary>
+    public PostgreSqlConnector(TimeProvider timeProvider)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        var provider = new PostgreSqlProvider();
+        ConnectionFactory = new PostgreSqlConnectionFactory(provider, timeProvider);
+        MetadataProvider = new PostgreSqlMetadataProvider(provider);
+        QueryExecutor = new AdoNetQueryExecutor(provider);
+    }
+
+    /// <inheritdoc />
+    public ConnectorDescriptor Descriptor { get; } = new(
+        Id,
+        "PostgreSQL",
+        "Relational",
+        Version,
+        ["windows", "linux"],
+        [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.Integrated)]);
+
+    /// <inheritdoc />
+    public IConnectionFactory ConnectionFactory { get; }
+
+    /// <inheritdoc />
+    public IMetadataProvider MetadataProvider { get; }
+
+    /// <inheritdoc />
+    public IQueryExecutor QueryExecutor { get; }
+
+    /// <inheritdoc />
+    public ICapabilityProvider CapabilityProvider => this;
+
+    /// <inheritdoc />
+    public ITypeMapper TypeMapper { get; } = new NativeTypeMapper();
+
+    /// <inheritdoc />
+    public CapabilityManifest GetManifest(ConnectionContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return new CapabilityManifest(
+            Id,
+            Version,
+            ServerVersion: null,
+            [
+                new(CapabilityKeys.QueryExecute, context.ReadOnly ? CapabilityState.ReadOnly : CapabilityState.Complete,
+                    context.ReadOnly ? "Sessions run with default_transaction_read_only=on." : null),
+                new(CapabilityKeys.QueryCancel, CapabilityState.Complete),
+                new(CapabilityKeys.Transactions, CapabilityState.Complete),
+                new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
+                new(CapabilityKeys.MetadataCreateScript, CapabilityState.Partial,
+                    "Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes."),
+            ]);
+    }
+}
+
+/// <summary>Registration of the PostgreSQL connector.</summary>
+public static class PostgreSqlServiceCollectionExtensions
+{
+    /// <summary>Registers <see cref="PostgreSqlConnector"/> as an official connector (stateless singleton).</summary>
+    public static IServiceCollection AddMdaPostgreSqlConnector(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        return services.AddSingleton<IDatabaseConnector, PostgreSqlConnector>();
+    }
+}
