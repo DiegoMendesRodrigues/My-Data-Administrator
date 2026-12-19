@@ -1,0 +1,209 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Persistence;
+using MyDataAdministrator.Application.Abstractions.Sessions;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.Engines.Connectivity;
+using MyDataAdministrator.Security;
+
+namespace MyDataAdministrator.UnitTests.Connectivity;
+
+public sealed class SessionManagerTests : IAsyncDisposable
+{
+    private readonly StubConnector _connector = new("stub");
+    private readonly StubRepository _repository = new();
+    private readonly StubSecretStore _secrets = new();
+    private readonly ServiceProvider _provider;
+
+    public SessionManagerTests()
+    {
+        _provider = new ServiceCollection()
+            .AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance)
+            .AddSingleton(typeof(ILogger<>), typeof(Logger<>))
+            .AddScoped<IConnectionProfileRepository>(_ => _repository)
+            .AddSingleton<ISecretStore>(_secrets)
+            .AddSingleton<IDatabaseConnector>(_connector)
+            .AddMdaConnectivity(new ConnectivityOptions(MaxSessionsPerConnection: 2, CloseTimeout: TimeSpan.FromSeconds(2)))
+            .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+    }
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private ISessionManager Manager => _provider.GetRequiredService<ISessionManager>();
+
+    public ValueTask DisposeAsync() => _provider.DisposeAsync();
+
+    [Fact]
+    public async Task Open_RegistersSessionWithContextCapabilitiesAndLifetime()
+    {
+        var profile = _repository.Add();
+
+        var handle = (await Manager.OpenAsync(profile.Id, Ct)).Value;
+
+        Assert.Equal(profile.Id, handle.Context.ConnectionId);
+        Assert.Equal(profile.Id, handle.Session.Descriptor.ConnectionId);
+        Assert.Same(_connector, handle.Connector);
+        Assert.True(handle.Capabilities.GetState("query.execute") == Domain.Capabilities.CapabilityState.Complete);
+        Assert.True(Manager.TryGet(handle.Session.Descriptor.SessionId, out var found));
+        Assert.Same(handle, found);
+        Assert.Single(Manager.GetActiveSessions());
+        Assert.True(handle.Lifetime.TryBeginOperation(out var operation));
+        operation.Dispose();
+    }
+
+    [Fact]
+    public async Task Open_WithSecret_PassesLeaseAndDisposesItAfterOpening()
+    {
+        var profile = _repository.Add(secret: new SecretReference("stub", SecretKeys.New()));
+
+        await Manager.OpenAsync(profile.Id, Ct);
+
+        var lease = Assert.Single(_secrets.Leases);
+        Assert.Same(lease, _connector.OpenedWith.Single().Secret);
+        Assert.True(lease.IsDisposed);
+    }
+
+    [Fact]
+    public async Task Open_SecretFailure_IsReturnedAndNoSessionOpens()
+    {
+        var profile = _repository.Add(secret: new SecretReference("stub", SecretKeys.New()));
+        _secrets.AcquireError = SecretStoreErrors.Unavailable("no keyring");
+
+        var result = await Manager.OpenAsync(profile.Id, Ct);
+
+        Assert.Equal("secret.store_unavailable", result.Error!.Code);
+        Assert.Empty(_connector.OpenedWith);
+        Assert.Empty(Manager.GetActiveSessions());
+    }
+
+    [Fact]
+    public async Task Open_UnknownProfileOrConnector_Fails()
+    {
+        Assert.Equal(ErrorCategory.NotFound, (await Manager.OpenAsync(ConnectionId.New(), Ct)).Error!.Category);
+
+        var orphan = _repository.Add(connectorId: "missing");
+        Assert.Equal("connection.connector_unknown", (await Manager.OpenAsync(orphan.Id, Ct)).Error!.Code);
+    }
+
+    [Fact]
+    public async Task Open_EnforcesLimitPerConnection_AndFreesSlotOnClose()
+    {
+        var profile = _repository.Add();
+        var other = _repository.Add();
+        var first = (await Manager.OpenAsync(profile.Id, Ct)).Value;
+        await Manager.OpenAsync(profile.Id, Ct);
+
+        var third = await Manager.OpenAsync(profile.Id, Ct);
+        Assert.Equal("session.limit_reached", third.Error!.Code);
+        Assert.True((await Manager.OpenAsync(other.Id, Ct)).IsSuccess);
+
+        await Manager.CloseAsync(first.Session.Descriptor.SessionId, Ct);
+        Assert.True((await Manager.OpenAsync(profile.Id, Ct)).IsSuccess);
+    }
+
+    [Fact]
+    public async Task Open_DriverFailure_FreesTheSlot()
+    {
+        var profile = _repository.Add();
+        _connector.OpenError = Error.Validation("driver.bad", "Bad.");
+        await Manager.OpenAsync(profile.Id, Ct);
+        await Manager.OpenAsync(profile.Id, Ct);
+        _connector.OpenError = null;
+
+        Assert.True((await Manager.OpenAsync(profile.Id, Ct)).IsSuccess);
+    }
+
+    [Fact]
+    public async Task Close_CancelsRunningOperationsBeforeDisposing()
+    {
+        var profile = _repository.Add();
+        var handle = (await Manager.OpenAsync(profile.Id, Ct)).Value;
+        var session = (StubSession)handle.Session;
+        Assert.True(handle.Lifetime.TryBeginOperation(out var operation));
+        var disposedWhileRunning = -1;
+        var running = Task.Run(
+            async () =>
+            {
+                try
+                {
+                    await Task.Delay(Timeout.Infinite, handle.Lifetime.Closing);
+                }
+                catch (OperationCanceledException)
+                {
+                    disposedWhileRunning = session.DisposeCount;
+                }
+                finally
+                {
+                    operation.Dispose();
+                }
+            },
+            Ct);
+
+        var closed = await Manager.CloseAsync(handle.Session.Descriptor.SessionId, Ct);
+        await running;
+
+        Assert.True(closed.IsSuccess);
+        Assert.Equal(0, disposedWhileRunning);
+        Assert.Equal(1, session.DisposeCount);
+        Assert.False(Manager.TryGet(handle.Session.Descriptor.SessionId, out _));
+        Assert.False(handle.Lifetime.TryBeginOperation(out _));
+    }
+
+    [Fact]
+    public async Task Close_TwiceConcurrently_DisposesOnce()
+    {
+        var profile = _repository.Add();
+        var handle = (await Manager.OpenAsync(profile.Id, Ct)).Value;
+        var id = handle.Session.Descriptor.SessionId;
+
+        var results = await Task.WhenAll(Manager.CloseAsync(id, Ct), Manager.CloseAsync(id, Ct));
+
+        Assert.All(results, r => Assert.True(r.IsSuccess));
+        Assert.Equal(1, ((StubSession)handle.Session).DisposeCount);
+        Assert.Equal("session.not_found", (await Manager.CloseAsync(id, Ct)).Error!.Code);
+    }
+
+    [Fact]
+    public async Task Close_DriverThrows_SessionIsStillRemoved()
+    {
+        _connector.ThrowOnDispose = true;
+        var profile = _repository.Add();
+        var handle = (await Manager.OpenAsync(profile.Id, Ct)).Value;
+
+        var closed = await Manager.CloseAsync(handle.Session.Descriptor.SessionId, Ct);
+
+        Assert.True(closed.IsSuccess);
+        Assert.Empty(Manager.GetActiveSessions());
+    }
+
+    [Fact]
+    public async Task Close_OperationIgnoringCancellation_TimesOutAndStillCloses()
+    {
+        var profile = _repository.Add();
+        var handle = (await Manager.OpenAsync(profile.Id, Ct)).Value;
+        Assert.True(handle.Lifetime.TryBeginOperation(out var stuck));
+
+        var closed = await Manager.CloseAsync(handle.Session.Descriptor.SessionId, Ct);
+
+        Assert.True(closed.IsSuccess);
+        Assert.Equal(1, ((StubSession)handle.Session).DisposeCount);
+        stuck.Dispose();
+    }
+
+    [Fact]
+    public async Task Dispose_ClosesEverySession()
+    {
+        var profile = _repository.Add();
+        var a = (await Manager.OpenAsync(profile.Id, Ct)).Value;
+        var b = (await Manager.OpenAsync(profile.Id, Ct)).Value;
+
+        await _provider.DisposeAsync();
+
+        Assert.Equal(1, ((StubSession)a.Session).DisposeCount);
+        Assert.Equal(1, ((StubSession)b.Session).DisposeCount);
+    }
+}

@@ -15,7 +15,7 @@ internal sealed class ListMetadataUseCase(ISessionManager sessions) : IListMetad
     /// <summary>Largest page a caller may request.</summary>
     public const int MaxPageSize = 1000;
 
-    public Task<Result<IReadOnlyList<DatabaseObject>>> ExecuteAsync(
+    public async Task<Result<IReadOnlyList<DatabaseObject>>> ExecuteAsync(
         Guid sessionId,
         MetadataQuery query,
         CancellationToken cancellationToken)
@@ -24,22 +24,35 @@ internal sealed class ListMetadataUseCase(ISessionManager sessions) : IListMetad
 
         if (query.PageSize is < 1 or > MaxPageSize)
         {
-            return Fail(ApplicationErrors.PageSizeOutOfRange(MaxPageSize));
+            return ApplicationErrors.PageSizeOutOfRange(MaxPageSize);
         }
 
         if (!sessions.TryGet(new SessionId(sessionId), out var handle))
         {
-            return Fail(ApplicationErrors.SessionNotFound);
+            return ApplicationErrors.SessionNotFound;
         }
 
         if (!handle.Capabilities.GetState(CapabilityKeys.MetadataBrowse).IsUsable())
         {
-            return Fail(ApplicationErrors.CapabilityUnsupported(CapabilityKeys.MetadataBrowse));
+            return ApplicationErrors.CapabilityUnsupported(CapabilityKeys.MetadataBrowse);
         }
 
-        return handle.Connector.MetadataProvider.GetChildrenAsync(handle.Session, query, cancellationToken);
-    }
+        if (!handle.Lifetime.TryBeginOperation(out var operation))
+        {
+            return ApplicationErrors.SessionNotFound;
+        }
 
-    private static Task<Result<IReadOnlyList<DatabaseObject>>> Fail(Error error) =>
-        Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Failure(error));
+        using (operation)
+        {
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, handle.Lifetime.Closing);
+            try
+            {
+                return await handle.Connector.MetadataProvider.GetChildrenAsync(handle.Session, query, linked.Token);
+            }
+            catch (OperationCanceledException) when (linked.IsCancellationRequested)
+            {
+                return Result<IReadOnlyList<DatabaseObject>>.Cancelled();
+            }
+        }
+    }
 }

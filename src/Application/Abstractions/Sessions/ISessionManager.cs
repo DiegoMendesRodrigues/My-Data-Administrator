@@ -41,6 +41,42 @@ public sealed class SessionHandle : IAsyncDisposable
     /// <summary>Connector serving the session.</summary>
     public required IDatabaseConnector Connector { get; init; }
 
+    /// <summary>
+    /// Tracks the session's operations so that closing it cancels them first. Sessions not owned
+    /// by a session manager use a lifetime that never closes.
+    /// </summary>
+    public ISessionLifetime Lifetime { get; init; } = UnmanagedSessionLifetime.Instance;
+
     /// <inheritdoc />
     public ValueTask DisposeAsync() => Session.DisposeAsync();
+}
+
+/// <summary>Lifetime of a managed session, shared by the operations that run on it.</summary>
+public interface ISessionLifetime
+{
+    /// <summary>Signalled when the session starts closing; operations must stop.</summary>
+    CancellationToken Closing { get; }
+
+    /// <summary>
+    /// Registers an operation. Returns false when the session is closing. Dispose
+    /// <paramref name="operation"/> when the operation ends.
+    /// </summary>
+    bool TryBeginOperation([NotNullWhen(true)] out IDisposable? operation);
+}
+
+internal sealed class UnmanagedSessionLifetime : ISessionLifetime, IDisposable
+{
+    public static UnmanagedSessionLifetime Instance { get; } = new();
+
+    public CancellationToken Closing => CancellationToken.None;
+
+    public bool TryBeginOperation([NotNullWhen(true)] out IDisposable? operation)
+    {
+        operation = this;
+        return true;
+    }
+
+    public void Dispose()
+    {
+    }
 }

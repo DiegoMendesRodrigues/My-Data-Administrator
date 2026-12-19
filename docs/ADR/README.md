@@ -15,9 +15,15 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 |---|---|---|---|
 | ADR-MDA-001 | Monaco vs CodeMirror 6 e integração Avalonia | Editor SQL completo | Pendente |
 | ADR-MDA-002 | Distribuição e atualização de drivers | Empacotamento dos conectores | Pendente |
-| ADR-MDA-003 | Secret Service e Windows Credential Manager | Armazenamento de credenciais | Pendente |
+| ADR-MDA-003 | Secret Service e Windows Credential Manager | Armazenamento de credenciais | [Proposto](ADR-MDA-003-cofre-de-segredos.md) |
 | ADR-MDA-004 | Isolamento de conectores nativos | Conectores que exigem isolamento | Pendente |
 | ADR-MDA-005 | Biblioteca de diagramas | Modelagem visual | Pendente |
 | ADR-MDA-006 | Retenção do histórico SQL | Política final de histórico | Pendente |
 | ADR-MDA-007 | Assinatura e atualização | Release pública | Pendente |
 | ADR-MDA-008 | Parsing e LSP por dialeto | Diagnósticos avançados | Pendente |
+
+## Outros ADRs
+
+| ADR | Tema | Status |
+|---|---|---|
+| [ADR-MDA-009](ADR-MDA-009-driver-sqlite.md) | Driver do conector SQLite | Proposto |

@@ -2,9 +2,13 @@ using System.Reflection;
 using MyDataAdministrator.Application;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Sqlite;
 using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.Engines.Connectivity;
 using MyDataAdministrator.Infrastructure.Logging;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
+using MyDataAdministrator.Infrastructure.Security.Linux;
+using MyDataAdministrator.Infrastructure.Security.Windows;
 using MyDataAdministrator.Presentation.Controls.Views;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
@@ -24,6 +28,10 @@ internal static class ProductionAssemblies
     public static readonly Assembly ApplicationAssembly = typeof(ApplicationServiceCollectionExtensions).Assembly;
     public static readonly Assembly PersistenceAssembly = typeof(MdaDbContext).Assembly;
     public static readonly Assembly LoggingAssembly = typeof(MdaLogging).Assembly;
+    public static readonly Assembly SecurityWindowsAssembly = typeof(WindowsSecurityServiceCollectionExtensions).Assembly;
+    public static readonly Assembly SecurityLinuxAssembly = typeof(LinuxSecurityServiceCollectionExtensions).Assembly;
+    public static readonly Assembly ConnectivityAssembly = typeof(ConnectorRegistry).Assembly;
+    public static readonly Assembly SqliteConnectorAssembly = typeof(SqliteConnector).Assembly;
     public static readonly Assembly ResourcesAssembly = typeof(Strings).Assembly;
     public static readonly Assembly ViewModelsAssembly = typeof(ShellViewModel).Assembly;
     public static readonly Assembly ControlsAssembly = typeof(MainWindow).Assembly;
@@ -35,9 +43,12 @@ internal static class ProductionAssemblies
 
     public static IEnumerable<Assembly> All =>
         [
-            .. Core, PersistenceAssembly, LoggingAssembly, ResourcesAssembly, ViewModelsAssembly, ControlsAssembly,
-            DesktopAssembly,
+            .. Core, PersistenceAssembly, LoggingAssembly, SecurityWindowsAssembly, SecurityLinuxAssembly, ConnectivityAssembly,
+            SqliteConnectorAssembly, ResourcesAssembly, ViewModelsAssembly, ControlsAssembly, DesktopAssembly,
         ];
+
+    /// <summary>Official connectors.</summary>
+    public static IEnumerable<Assembly> ConnectorAssemblies => [SqliteConnectorAssembly];
 
     public static string Name(Assembly assembly) => assembly.GetName().Name!;
 }

@@ -3,8 +3,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application;
+using MyDataAdministrator.Connectors.Sqlite;
+using MyDataAdministrator.Engines.Connectivity;
 using MyDataAdministrator.Infrastructure.Logging;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
+using MyDataAdministrator.Infrastructure.Security.Linux;
+using MyDataAdministrator.Infrastructure.Security.Windows;
 using MyDataAdministrator.Presentation.ViewModels;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Security;
@@ -28,21 +32,40 @@ internal static class DesktopHost
         builder.Logging.ClearProviders();
         builder.Services.AddSerilog(Log.Logger, dispose: false);
 
-        // Scope validation always on. Build-time validation of every registration is enabled once
-        // all ports exist (connector registry, session manager, secret store and statement
-        // classifier arrive in Sprint 3).
+        // Every registration is validated when the container is built, so a missing port fails at
+        // startup instead of on first use.
         builder.ConfigureContainer(new DefaultServiceProviderFactory(new ServiceProviderOptions
         {
             ValidateScopes = true,
-            ValidateOnBuild = false,
+            ValidateOnBuild = true,
         }));
 
         builder.Services.AddSingleton<ISensitiveDataRedactor, SensitiveDataRedactor>();
         builder.Services.AddMdaApplication();
         builder.Services.AddMdaPersistence(new LocalStorageOptions(paths.DatabasePath));
+        AddSecretStore(builder.Services);
+        builder.Services.AddMdaConnectivity();
+        builder.Services.AddMdaSqliteConnector();
         builder.Services.AddMdaPresentation(new AppInfo(ProductVersion(), paths.DataDirectory));
 
         return builder.Build();
+    }
+
+    /// <summary>Picks the operating-system secret store (ADR-MDA-003). There is no file fallback.</summary>
+    internal static void AddSecretStore(IServiceCollection services)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            services.AddMdaWindowsSecretStore();
+        }
+        else if (OperatingSystem.IsLinux())
+        {
+            services.AddMdaLinuxSecretStore();
+        }
+        else
+        {
+            services.AddSingleton<ISecretStore, UnavailableSecretStore>();
+        }
     }
 
     private static string ProductVersion()

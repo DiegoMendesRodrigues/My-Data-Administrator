@@ -58,13 +58,20 @@ internal sealed partial class ExecuteQueryUseCase(
             return ApplicationErrors.ReadOnlyViolation;
         }
 
+        if (!handle.Lifetime.TryBeginOperation(out var operation))
+        {
+            return ApplicationErrors.SessionNotFound;
+        }
+
+        using var tracked = operation;
+        using var userOrClosing = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, handle.Lifetime.Closing);
         var operationId = OperationId.New();
         var timeoutSeconds = request.CommandTimeoutSeconds ?? limits.DefaultCommandTimeoutSeconds;
         var started = timeProvider.GetTimestamp();
         LogStarted(logger, operationId, handle.Context.ConnectorId.Value, handle.Session.Descriptor.SessionId, intent);
 
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds), timeProvider);
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(userOrClosing.Token, timeout.Token);
 
         try
         {
@@ -76,7 +83,7 @@ internal sealed partial class ExecuteQueryUseCase(
             {
                 if (executed.IsCancelled)
                 {
-                    return CancelledOrTimedOut(operationId, started, cancellationToken);
+                    return CancelledOrTimedOut(operationId, started, userOrClosing.Token);
                 }
 
                 return Finish(operationId, started, executed.Error, rowsAffected: null, pages: []);
@@ -87,7 +94,7 @@ internal sealed partial class ExecuteQueryUseCase(
         }
         catch (OperationCanceledException) when (linked.IsCancellationRequested)
         {
-            return CancelledOrTimedOut(operationId, started, cancellationToken);
+            return CancelledOrTimedOut(operationId, started, userOrClosing.Token);
         }
     }
 

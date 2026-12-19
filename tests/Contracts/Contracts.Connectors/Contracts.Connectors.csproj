@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.ContractTests.Connectors</AssemblyName>
+    <RootNamespace>MyDataAdministrator.ContractTests.Connectors</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Connectors\Relational\Sqlite\Connector.Sqlite.csproj" />
+  </ItemGroup>
+</Project>
