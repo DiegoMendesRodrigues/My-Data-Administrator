@@ -72,4 +72,181 @@
   <data name="StartupErrorClose" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="ConnectionsNew" xml:space="preserve">
+    <value>New connection</value>
+  </data>
+  <data name="ConnectionsTest" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="ConnectionsOpen" xml:space="preserve">
+    <value>Open session</value>
+  </data>
+  <data name="ConnectionsTesting" xml:space="preserve">
+    <value>Testing...</value>
+  </data>
+  <data name="ConnectionsTestSucceeded" xml:space="preserve">
+    <value>Connection OK: {0} {1} ({2} ms)</value>
+  </data>
+  <data name="ConnectionsTestFailed" xml:space="preserve">
+    <value>Test failed: {0}</value>
+  </data>
+  <data name="ConnectionsOpenFailed" xml:space="preserve">
+    <value>Could not open the session: {0}</value>
+  </data>
+  <data name="EditorTitle" xml:space="preserve">
+    <value>New connection</value>
+  </data>
+  <data name="EditorName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="EditorConnector" xml:space="preserve">
+    <value>Connector</value>
+  </data>
+  <data name="EditorEnvironment" xml:space="preserve">
+    <value>Environment</value>
+  </data>
+  <data name="EditorAuthentication" xml:space="preserve">
+    <value>Authentication</value>
+  </data>
+  <data name="EditorEndpoint" xml:space="preserve">
+    <value>Address or file</value>
+  </data>
+  <data name="EditorBrowse" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="EditorDatabase" xml:space="preserve">
+    <value>Database (optional)</value>
+  </data>
+  <data name="EditorUserName" xml:space="preserve">
+    <value>User name</value>
+  </data>
+  <data name="EditorSecret" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="EditorSecretHint" xml:space="preserve">
+    <value>Kept in the operating-system secret store, never in the local database.</value>
+  </data>
+  <data name="EditorReadOnly" xml:space="preserve">
+    <value>Read-only</value>
+  </data>
+  <data name="EditorRequireTls" xml:space="preserve">
+    <value>Require TLS</value>
+  </data>
+  <data name="EditorSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="EditorCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="EditorSaveFailed" xml:space="preserve">
+    <value>Could not save: {0}</value>
+  </data>
+  <data name="EditorNameRequired" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="EditorEndpointRequired" xml:space="preserve">
+    <value>Enter the address or file.</value>
+  </data>
+  <data name="EditorConnectorRequired" xml:space="preserve">
+    <value>Choose a connector.</value>
+  </data>
+  <data name="EditorDatabaseFiles" xml:space="preserve">
+    <value>Database files</value>
+  </data>
+  <data name="EditorAllFiles" xml:space="preserve">
+    <value>All files</value>
+  </data>
+  <data name="EnvironmentLocal" xml:space="preserve">
+    <value>Local</value>
+  </data>
+  <data name="EnvironmentDevelopment" xml:space="preserve">
+    <value>Development</value>
+  </data>
+  <data name="EnvironmentTest" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="EnvironmentStaging" xml:space="preserve">
+    <value>Staging</value>
+  </data>
+  <data name="EnvironmentProduction" xml:space="preserve">
+    <value>Production</value>
+  </data>
+  <data name="EnvironmentCloud" xml:space="preserve">
+    <value>Cloud</value>
+  </data>
+  <data name="EnvironmentOther" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="AuthenticationNone" xml:space="preserve">
+    <value>No authentication</value>
+  </data>
+  <data name="AuthenticationUsernamePassword" xml:space="preserve">
+    <value>User name and password</value>
+  </data>
+  <data name="AuthenticationIntegrated" xml:space="preserve">
+    <value>Integrated</value>
+  </data>
+  <data name="AuthenticationCertificate" xml:space="preserve">
+    <value>Certificate</value>
+  </data>
+  <data name="AuthenticationToken" xml:space="preserve">
+    <value>Token</value>
+  </data>
+  <data name="AuthenticationExternalIdentity" xml:space="preserve">
+    <value>External identity</value>
+  </data>
+  <data name="WorkspaceObjects" xml:space="preserve">
+    <value>Objects</value>
+  </data>
+  <data name="WorkspaceSqlHint" xml:space="preserve">
+    <value>Type SQL and press Run (Ctrl+Enter).</value>
+  </data>
+  <data name="WorkspaceExecute" xml:space="preserve">
+    <value>Run</value>
+  </data>
+  <data name="WorkspaceCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="WorkspaceClose" xml:space="preserve">
+    <value>Close session</value>
+  </data>
+  <data name="WorkspaceRunning" xml:space="preserve">
+    <value>Running...</value>
+  </data>
+  <data name="WorkspaceRowsReturned" xml:space="preserve">
+    <value>{0} row(s) in {1} ms</value>
+  </data>
+  <data name="WorkspaceRowsAffected" xml:space="preserve">
+    <value>{0} row(s) affected in {1} ms</value>
+  </data>
+  <data name="WorkspaceCompleted" xml:space="preserve">
+    <value>Completed in {0} ms</value>
+  </data>
+  <data name="WorkspaceMoreRows" xml:space="preserve">
+    <value>Showing the first {0} rows.</value>
+  </data>
+  <data name="WorkspaceFailed" xml:space="preserve">
+    <value>Error: {0}</value>
+  </data>
+  <data name="WorkspaceCancelled" xml:space="preserve">
+    <value>Execution cancelled.</value>
+  </data>
+  <data name="WorkspaceMetadataFailed" xml:space="preserve">
+    <value>Could not load the objects: {0}</value>
+  </data>
+  <data name="WorkspaceCloseFailed" xml:space="preserve">
+    <value>Could not close the session: {0}</value>
+  </data>
+  <data name="WorkspaceReadOnly" xml:space="preserve">
+    <value>Read-only</value>
+  </data>
+  <data name="WorkspaceResultSet" xml:space="preserve">
+    <value>Result {0}</value>
+  </data>
+  <data name="WorkspaceLoading" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
+  <data name="WorkspaceNull" xml:space="preserve">
+    <value>NULL</value>
+  </data>
 </root>

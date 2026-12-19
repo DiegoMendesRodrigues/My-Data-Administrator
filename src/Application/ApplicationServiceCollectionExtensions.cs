@@ -28,6 +28,7 @@ public static class ApplicationServiceCollectionExtensions
 
         services.AddScoped<ICreateConnectionUseCase, CreateConnectionUseCase>();
         services.AddScoped<IListConnectionsUseCase, ListConnectionsUseCase>();
+        services.AddScoped<IListConnectorsUseCase, ListConnectorsUseCase>();
         services.AddScoped<ITestConnectionUseCase, TestConnectionUseCase>();
         services.AddScoped<IOpenSessionUseCase, OpenSessionUseCase>();
         services.AddScoped<ICloseSessionUseCase, CloseSessionUseCase>();

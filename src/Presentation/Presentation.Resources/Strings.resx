@@ -72,4 +72,181 @@
   <data name="StartupErrorClose" xml:space="preserve">
     <value>Fechar</value>
   </data>
+  <data name="ConnectionsNew" xml:space="preserve">
+    <value>Nova conexão</value>
+  </data>
+  <data name="ConnectionsTest" xml:space="preserve">
+    <value>Testar</value>
+  </data>
+  <data name="ConnectionsOpen" xml:space="preserve">
+    <value>Abrir sessão</value>
+  </data>
+  <data name="ConnectionsTesting" xml:space="preserve">
+    <value>Testando...</value>
+  </data>
+  <data name="ConnectionsTestSucceeded" xml:space="preserve">
+    <value>Conexão OK: {0} {1} ({2} ms)</value>
+  </data>
+  <data name="ConnectionsTestFailed" xml:space="preserve">
+    <value>Falha no teste: {0}</value>
+  </data>
+  <data name="ConnectionsOpenFailed" xml:space="preserve">
+    <value>Não foi possível abrir a sessão: {0}</value>
+  </data>
+  <data name="EditorTitle" xml:space="preserve">
+    <value>Nova conexão</value>
+  </data>
+  <data name="EditorName" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="EditorConnector" xml:space="preserve">
+    <value>Conector</value>
+  </data>
+  <data name="EditorEnvironment" xml:space="preserve">
+    <value>Ambiente</value>
+  </data>
+  <data name="EditorAuthentication" xml:space="preserve">
+    <value>Autenticação</value>
+  </data>
+  <data name="EditorEndpoint" xml:space="preserve">
+    <value>Endereço ou arquivo</value>
+  </data>
+  <data name="EditorBrowse" xml:space="preserve">
+    <value>Procurar...</value>
+  </data>
+  <data name="EditorDatabase" xml:space="preserve">
+    <value>Banco de dados (opcional)</value>
+  </data>
+  <data name="EditorUserName" xml:space="preserve">
+    <value>Usuário</value>
+  </data>
+  <data name="EditorSecret" xml:space="preserve">
+    <value>Senha</value>
+  </data>
+  <data name="EditorSecretHint" xml:space="preserve">
+    <value>Guardada no cofre do sistema operacional, nunca no banco local.</value>
+  </data>
+  <data name="EditorReadOnly" xml:space="preserve">
+    <value>Somente leitura</value>
+  </data>
+  <data name="EditorRequireTls" xml:space="preserve">
+    <value>Exigir TLS</value>
+  </data>
+  <data name="EditorSave" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="EditorCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="EditorSaveFailed" xml:space="preserve">
+    <value>Não foi possível salvar: {0}</value>
+  </data>
+  <data name="EditorNameRequired" xml:space="preserve">
+    <value>Informe um nome.</value>
+  </data>
+  <data name="EditorEndpointRequired" xml:space="preserve">
+    <value>Informe o endereço ou arquivo.</value>
+  </data>
+  <data name="EditorConnectorRequired" xml:space="preserve">
+    <value>Escolha um conector.</value>
+  </data>
+  <data name="EditorDatabaseFiles" xml:space="preserve">
+    <value>Bancos de dados</value>
+  </data>
+  <data name="EditorAllFiles" xml:space="preserve">
+    <value>Todos os arquivos</value>
+  </data>
+  <data name="EnvironmentLocal" xml:space="preserve">
+    <value>Local</value>
+  </data>
+  <data name="EnvironmentDevelopment" xml:space="preserve">
+    <value>Desenvolvimento</value>
+  </data>
+  <data name="EnvironmentTest" xml:space="preserve">
+    <value>Teste</value>
+  </data>
+  <data name="EnvironmentStaging" xml:space="preserve">
+    <value>Homologação</value>
+  </data>
+  <data name="EnvironmentProduction" xml:space="preserve">
+    <value>Produção</value>
+  </data>
+  <data name="EnvironmentCloud" xml:space="preserve">
+    <value>Nuvem</value>
+  </data>
+  <data name="EnvironmentOther" xml:space="preserve">
+    <value>Outro</value>
+  </data>
+  <data name="AuthenticationNone" xml:space="preserve">
+    <value>Sem autenticação</value>
+  </data>
+  <data name="AuthenticationUsernamePassword" xml:space="preserve">
+    <value>Usuário e senha</value>
+  </data>
+  <data name="AuthenticationIntegrated" xml:space="preserve">
+    <value>Integrada</value>
+  </data>
+  <data name="AuthenticationCertificate" xml:space="preserve">
+    <value>Certificado</value>
+  </data>
+  <data name="AuthenticationToken" xml:space="preserve">
+    <value>Token</value>
+  </data>
+  <data name="AuthenticationExternalIdentity" xml:space="preserve">
+    <value>Identidade externa</value>
+  </data>
+  <data name="WorkspaceObjects" xml:space="preserve">
+    <value>Objetos</value>
+  </data>
+  <data name="WorkspaceSqlHint" xml:space="preserve">
+    <value>Digite o SQL e pressione Executar (Ctrl+Enter).</value>
+  </data>
+  <data name="WorkspaceExecute" xml:space="preserve">
+    <value>Executar</value>
+  </data>
+  <data name="WorkspaceCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="WorkspaceClose" xml:space="preserve">
+    <value>Fechar sessão</value>
+  </data>
+  <data name="WorkspaceRunning" xml:space="preserve">
+    <value>Executando...</value>
+  </data>
+  <data name="WorkspaceRowsReturned" xml:space="preserve">
+    <value>{0} linha(s) em {1} ms</value>
+  </data>
+  <data name="WorkspaceRowsAffected" xml:space="preserve">
+    <value>{0} linha(s) afetada(s) em {1} ms</value>
+  </data>
+  <data name="WorkspaceCompleted" xml:space="preserve">
+    <value>Concluído em {0} ms</value>
+  </data>
+  <data name="WorkspaceMoreRows" xml:space="preserve">
+    <value>Mostrando as primeiras {0} linhas.</value>
+  </data>
+  <data name="WorkspaceFailed" xml:space="preserve">
+    <value>Erro: {0}</value>
+  </data>
+  <data name="WorkspaceCancelled" xml:space="preserve">
+    <value>Execução cancelada.</value>
+  </data>
+  <data name="WorkspaceMetadataFailed" xml:space="preserve">
+    <value>Não foi possível carregar os objetos: {0}</value>
+  </data>
+  <data name="WorkspaceCloseFailed" xml:space="preserve">
+    <value>Não foi possível fechar a sessão: {0}</value>
+  </data>
+  <data name="WorkspaceReadOnly" xml:space="preserve">
+    <value>Somente leitura</value>
+  </data>
+  <data name="WorkspaceResultSet" xml:space="preserve">
+    <value>Resultado {0}</value>
+  </data>
+  <data name="WorkspaceLoading" xml:space="preserve">
+    <value>Carregando...</value>
+  </data>
+  <data name="WorkspaceNull" xml:space="preserve">
+    <value>NULL</value>
+  </data>
 </root>

@@ -9,6 +9,7 @@ using MyDataAdministrator.Infrastructure.Logging;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 using MyDataAdministrator.Infrastructure.Security.Linux;
 using MyDataAdministrator.Infrastructure.Security.Windows;
+using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.ViewModels;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Security;
@@ -47,6 +48,7 @@ internal static class DesktopHost
         builder.Services.AddMdaConnectivity();
         builder.Services.AddMdaSqliteConnector();
         builder.Services.AddMdaPresentation(new AppInfo(ProductVersion(), paths.DataDirectory));
+        builder.Services.AddSingleton<IFileDialogService, AvaloniaFileDialogService>();
 
         return builder.Build();
     }

@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.ConnectionEditorView"
+             x:DataType="pages:ConnectionEditorViewModel">
+  <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
+    <StackPanel Spacing="12" MaxWidth="720" HorizontalAlignment="Left">
+      <TextBlock Text="{Binding TitleText}" FontSize="18" FontWeight="SemiBold" />
+
+      <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+        <Label Content="{Binding NameText}" Target="NameBox" VerticalAlignment="Center" />
+        <TextBox Grid.Column="1" Name="NameBox" Text="{Binding Name}" MaxLength="200" />
+
+        <Label Grid.Row="1" Content="{Binding ConnectorText}" Target="ConnectorBox" VerticalAlignment="Center" />
+        <ComboBox Grid.Row="1" Grid.Column="1" Name="ConnectorBox" ItemsSource="{Binding Connectors}"
+                  SelectedItem="{Binding SelectedConnector}" HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" />
+
+        <Label Grid.Row="2" Content="{Binding EnvironmentText}" Target="EnvironmentBox" VerticalAlignment="Center" />
+        <ComboBox Grid.Row="2" Grid.Column="1" Name="EnvironmentBox" ItemsSource="{Binding Environments}"
+                  SelectedItem="{Binding SelectedEnvironment}" HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" />
+
+        <Label Grid.Row="3" Content="{Binding AuthenticationText}" Target="AuthenticationBox" VerticalAlignment="Center" />
+        <ComboBox Grid.Row="3" Grid.Column="1" Name="AuthenticationBox" ItemsSource="{Binding Authentications}"
+                  SelectedItem="{Binding SelectedAuthentication}" HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" />
+
+        <Label Grid.Row="4" Content="{Binding EndpointText}" Target="EndpointBox" VerticalAlignment="Center" />
+        <Grid Grid.Row="4" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox Name="EndpointBox" Text="{Binding Endpoint}" MaxLength="2048" />
+          <Button Grid.Column="1" Content="{Binding BrowseText}" Command="{Binding BrowseCommand}" />
+        </Grid>
+
+        <Label Grid.Row="5" Content="{Binding DatabaseText}" Target="DatabaseBox" VerticalAlignment="Center" />
+        <TextBox Grid.Row="5" Grid.Column="1" Name="DatabaseBox" Text="{Binding Database}" />
+      </Grid>
+
+      <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12" IsVisible="{Binding ShowCredentials}">
+        <Label Content="{Binding UserNameText}" Target="UserBox" VerticalAlignment="Center" />
+        <TextBox Grid.Column="1" Name="UserBox" Text="{Binding UserName}" />
+        <Label Grid.Row="1" Content="{Binding SecretText}" Target="SecretBox" VerticalAlignment="Center" />
+        <TextBox Grid.Row="1" Grid.Column="1" Name="SecretBox" Text="{Binding Secret}" PasswordChar="●" RevealPassword="False" />
+        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SecretHintText}" Opacity="0.7" TextWrapping="Wrap" FontSize="12" />
+      </Grid>
+
+      <StackPanel Orientation="Horizontal" Spacing="24">
+        <CheckBox Content="{Binding ReadOnlyText}" IsChecked="{Binding ReadOnly}" />
+        <CheckBox Content="{Binding RequireTlsText}" IsChecked="{Binding RequireTls}" />
+      </StackPanel>
+
+      <TextBlock Text="{Binding Message}" IsVisible="{Binding HasMessage}" TextWrapping="Wrap"
+                 Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Name="SaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" Classes="accent" IsDefault="True" />
+        <Button Content="{Binding CancelText}" Command="{Binding CancelCommand}" IsCancel="True" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

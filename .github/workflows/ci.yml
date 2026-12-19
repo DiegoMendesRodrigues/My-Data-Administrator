@@ -47,6 +47,9 @@ jobs:
         run: dotnet build MyDataAdministrator.sln -c Release --no-restore
 
       - name: Test
+        env:
+          # Headless smoke tests save a PNG of each step of the first vertical flow.
+          MDA_SMOKE_SCREENSHOTS: ${{ github.workspace }}/TestResults/smoke
         run: dotnet test --solution MyDataAdministrator.sln -c Release --no-build --report-xunit-trx --results-directory TestResults
 
       - name: Upload test results

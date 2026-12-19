@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             xmlns:sys="using:System"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.ResultGridView"
+             x:DataType="ws:ResultGridViewModel">
+  <!-- Fixed-width read-only grid until a data grid component is chosen with the Data Engine. -->
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding MoreRowsText}" IsVisible="{Binding HasMoreRows}" Opacity="0.7" Margin="0,4,0,0" />
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+      <DockPanel>
+        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Columns}" Classes="header">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="sys:String">
+              <Border Classes="cell header">
+                <TextBlock Text="{Binding}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ListBox Name="Rows" ItemsSource="{Binding Rows}" AutomationProperties.Name="Rows" Padding="0" Background="Transparent">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="ws:ResultRowViewModel">
+              <ItemsControl ItemsSource="{Binding Cells}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="sys:String">
+                    <Border Classes="cell">
+                      <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </ScrollViewer>
+  </DockPanel>
+
+  <UserControl.Styles>
+    <Style Selector="Border.cell">
+      <Setter Property="Width" Value="180" />
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+      <Setter Property="BorderThickness" Value="0,0,1,0" />
+    </Style>
+    <Style Selector="Border.header">
+      <Setter Property="BorderThickness" Value="0,0,1,1" />
+      <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" />
+    </Style>
+    <Style Selector="ListBox#Rows ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>
