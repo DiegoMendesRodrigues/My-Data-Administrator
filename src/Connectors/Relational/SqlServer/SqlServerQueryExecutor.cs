@@ -8,8 +8,9 @@ namespace MyDataAdministrator.Connectors.SqlServer;
 /// <summary>
 /// SQL Server has no read-only session mode, so read-only sessions run each command inside a
 /// transaction (or a savepoint of the user's transaction) and roll it back when the command changed
-/// data: rows affected, or transaction log records when the login can read
-/// sys.dm_tran_database_transactions (ADR-MDA-011). Prevents accidents only; the final authority is
+/// data: rows affected, or read/write transaction log records in the session's database when the
+/// login can read sys.dm_tran_database_transactions (ADR-MDA-011). tempdb is left out: worktables
+/// of plain reads write log records there. Prevents accidents only; the final authority is
 /// the login's permissions.
 /// </summary>
 internal sealed class SqlServerQueryExecutor(SqlServerProvider provider) : AdoNetQueryExecutor(provider)
@@ -20,7 +21,7 @@ internal sealed class SqlServerQueryExecutor(SqlServerProvider provider) : AdoNe
         SELECT CAST(ISNULL(SUM(dt.database_transaction_log_record_count), 0) AS bigint)
         FROM sys.dm_tran_database_transactions dt
         JOIN sys.dm_tran_session_transactions st ON st.transaction_id = dt.transaction_id
-        WHERE st.session_id = @@SPID
+        WHERE st.session_id = @@SPID AND dt.database_id = DB_ID() AND dt.database_transaction_type = 1
         """;
 
     private SqlServerProvider SqlProvider => (SqlServerProvider)Provider;
