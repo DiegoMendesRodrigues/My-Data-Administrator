@@ -1,0 +1,50 @@
+# My Data Administrator
+
+> Open-source desktop database administration, SQL development and data exploration for Windows and Linux.
+
+Plataforma desktop gratuita e de código aberto para administrar, desenvolver, explorar e analisar bancos de dados relacionais, de documentos, chave-valor, distribuídos, embutidos e serviços de dados em nuvem, numa interface única.
+
+**Situação:** fase de fundação (Sprint 0). Ainda não há versão utilizável.
+
+## Princípios
+
+- **Desktop-first:** roda localmente, sem servidor central nem conta obrigatória.
+- **Conectores oficiais:** mantidos pelo próprio projeto, com drivers oficiais ou maduros; sem marketplace de plugins.
+- **Capacidades explícitas:** cada conector declara o que suporta, suporta em parte ou não suporta.
+- **Segurança por padrão:** senhas no cofre do sistema operacional, TLS validado, logs sem segredos e operações destrutivas protegidas.
+- **IA opcional e supervisionada:** sugestões passam por revisão; a IA nunca executa comandos sozinha.
+
+## Plataformas
+
+Windows 11 e as distribuições Debian, MX Linux, Ubuntu, Linux Mint, Pop!_OS, Zorin OS e Fedora.
+
+## Tecnologia
+
+.NET 10 (C#), Avalonia UI 12, MVVM, SQLite local, xUnit.
+
+## Compilar
+
+Requer o [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0) (a versão está fixada em `global.json`).
+
+```bash
+dotnet restore MyDataAdministrator.sln
+dotnet build MyDataAdministrator.sln -c Release
+dotnet test MyDataAdministrator.sln -c Release
+```
+
+## Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [EFT](docs/EFT/) | Especificação Funcional e Técnica: requisitos, catálogo de bancos, roadmap |
+| [EAS](docs/EAS/) | Especificação de Arquitetura de Software |
+| [DADS](docs/DADS/) | Arquitetura Detalhada da Solução: projetos, contratos, testes, CI |
+| [ADR](docs/ADR/) | Registros de decisões de arquitetura |
+
+## Contribuir
+
+Veja [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de Conduta](CODE_OF_CONDUCT.md). Vulnerabilidades: [SECURITY.md](SECURITY.md).
+
+## Licença
+
+[Apache License 2.0](LICENSE). Componentes de terceiros: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

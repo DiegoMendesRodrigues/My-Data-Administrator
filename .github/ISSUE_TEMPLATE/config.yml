@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Relatar vulnerabilidade
+    url: https://github.com/DiegoMendesRodrigues/My-Data-Administrator/security/advisories/new
+    about: Vulnerabilidades são relatadas em privado, nunca em issue pública.

@@ -1,0 +1,37 @@
+# Material de apoio (não versionar)
+/Apoio/
+
+# Build
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+artifacts/
+publish/
+*.binlog
+
+# Tests
+TestResults/
+coverage*/
+*.trx
+*.coverage
+
+# IDEs e editores
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.rsuser
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Segredos
+.env
+.env.*
+*.pfx
+*.p12
+*.snk
+appsettings.*.local.json

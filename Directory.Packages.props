@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    Central Package Management (DADS §5.3).
+    Add a package here only when a project uses it, and only after its ADR when one is required
+    (SQL editor, diagrams, database drivers...). Versions are validated by restore in CI.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,32 @@
+name: Funcionalidade
+description: Proponha um recurso ou melhoria.
+labels: ["type: feature", "status: triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema
+      description: Que dificuldade isto resolve?
+    validations:
+      required: true
+  - type: input
+    id: audience
+    attributes:
+      label: Usuário-alvo
+      placeholder: "DBA, desenvolvedor, analista de dados…"
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Resultado esperado
+    validations:
+      required: true
+  - type: input
+    id: requirements
+    attributes:
+      label: Requisitos da EFT relacionados
+      placeholder: "RF-MDA-…"
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impacto e riscos
+      description: Segurança, desempenho, conectores afetados, licenças.

@@ -1,0 +1,49 @@
+name: Bug
+description: Algo não funciona como esperado.
+labels: ["type: bug", "status: triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "Não inclua senhas, tokens, connection strings com credenciais nem dados reais. Vulnerabilidades: use o relato privado (SECURITY.md)."
+  - type: input
+    id: version
+    attributes:
+      label: Versão do My Data Administrator
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Sistema operacional
+      options: [Windows 11, Debian, MX Linux, Ubuntu, Linux Mint, Pop!_OS, Zorin OS, Fedora, Outro]
+    validations:
+      required: true
+  - type: input
+    id: connector
+    attributes:
+      label: Conector, driver e versão do banco
+      placeholder: "PostgreSQL 17, driver Npgsql 9.0"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      value: "1.\n2.\n3."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamento esperado
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Comportamento obtido
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs sanitizados
+      render: text
