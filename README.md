@@ -35,6 +35,8 @@ dotnet run --project src/Desktop/Desktop
 
 Os dados locais (banco SQLite e logs) ficam em `%LOCALAPPDATA%\MyDataAdministrator` no Windows e em `~/.local/share/MyDataAdministrator` no Linux; a variável `MDA_DATA_DIR` aponta outra pasta.
 
+Conectores disponíveis: SQLite e PostgreSQL. Os testes de contrato e integração de servidores usam um banco descartável e só rodam com a variável de ambiente correspondente (por exemplo `MDA_TEST_POSTGRES` com uma string de conexão de administração); sem ela, são pulados. No CI, os servidores sobem em containers no job Ubuntu.
+
 Senhas de conexão ficam no cofre do sistema: Windows Credential Manager ou, no Linux, o Secret Service (GNOME Keyring, KWallet, KeePassXC) acessado pelo `secret-tool`, do pacote `libsecret-tools` (ADR-MDA-003). Sem ele, conexões com senha não podem ser salvas.
 
 ## Documentação
@@ -45,6 +47,7 @@ Senhas de conexão ficam no cofre do sistema: Windows Credential Manager ou, no 
 | [EAS](docs/EAS/) | Especificação de Arquitetura de Software |
 | [DADS](docs/DADS/) | Arquitetura Detalhada da Solução: projetos, contratos, testes, CI |
 | [ADR](docs/ADR/) | Registros de decisões de arquitetura |
+| [Plano da Fase 2](docs/plano/Fase-2-conectores-prioritarios.md) | Sprints 5 a 10: conectores prioritários |
 
 ## Contribuir
 

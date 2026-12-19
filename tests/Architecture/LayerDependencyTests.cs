@@ -60,6 +60,17 @@ public sealed class LayerDependencyTests
                 "Microsoft.Data.Sqlite", "SQLitePCLRaw.core", "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
+        {
+            Name(RelationalCommonAssembly),
+            [Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly)]
+        },
+        {
+            Name(PostgreSqlConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                Name(RelationalCommonAssembly), "Npgsql", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
         { Name(ResourcesAssembly), [] },
         {
             Name(ViewModelsAssembly),
@@ -136,7 +147,7 @@ public sealed class LayerDependencyTests
     {
         var offenders = ConnectorAssemblies
             .SelectMany(c => c.GetReferencedAssemblies().Select(r => (From: Name(c), To: r.Name!)))
-            .Where(x => x.To != x.From && (x.To.StartsWith(Root + ".Connectors", StringComparison.Ordinal)
+            .Where(x => x.To != x.From && !IsConnectorLibrary(x.To) && (x.To.StartsWith(Root + ".Connectors", StringComparison.Ordinal)
                 || x.To.StartsWith(Root + ".Engines", StringComparison.Ordinal)
                 || x.To.StartsWith(Root + ".Infrastructure", StringComparison.Ordinal)
                 || x.To == Name(ApplicationAssembly)))
@@ -152,6 +163,7 @@ public sealed class LayerDependencyTests
         var offenders = All
             .Where(a => a != DesktopAssembly)
             .SelectMany(a => a.GetReferencedAssemblies().Select(r => (From: Name(a), To: r.Name!)))
+            .Where(x => !(IsConnectorLibrary(x.To) && ConnectorAssemblies.Any(c => Name(c) == x.From)))
             .Where(x => x.To.StartsWith(Root + ".Connectors", StringComparison.Ordinal)
                 || x.To.StartsWith(Root + ".Engines", StringComparison.Ordinal))
             .Select(x => $"{x.From} -> {x.To}")
@@ -159,6 +171,14 @@ public sealed class LayerDependencyTests
 
         Assert.Empty(offenders);
     }
+
+    [Fact]
+    public void ConnectorLibraries_AreNotConnectors() =>
+        Assert.All(
+            ConnectorLibraries,
+            library => Assert.DoesNotContain(
+                library.GetTypes(),
+                t => !t.IsAbstract && typeof(MyDataAdministrator.Application.Abstractions.Connectors.IDatabaseConnector).IsAssignableFrom(t)));
 
     [Fact]
     public void ProductionAssemblies_HaveNoReferenceCycles()
@@ -194,4 +214,6 @@ public sealed class LayerDependencyTests
         name is "netstandard" or "mscorlib"
         || name.StartsWith("System", StringComparison.Ordinal)
         || name.StartsWith("Microsoft.Win32", StringComparison.Ordinal);
+
+    private static bool IsConnectorLibrary(string assemblyName) => ConnectorLibraries.Any(l => Name(l) == assemblyName);
 }

@@ -1,0 +1,39 @@
+using System.Data.Common;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Relational;
+using Npgsql;
+
+namespace MyDataAdministrator.Connectors.PostgreSql;
+
+/// <summary>Npgsql specifics: SQLSTATE mapping (https://www.postgresql.org/docs/current/errcodes-appendix.html).</summary>
+internal sealed class PostgreSqlProvider() : AdoNetProvider(PostgreSqlConnector.Id, "PostgreSQL")
+{
+    public override Error MapException(DbException exception)
+    {
+        ArgumentNullException.ThrowIfNull(exception);
+        if (exception is PostgresException pg)
+        {
+            var code = $"{ErrorPrefix}.{pg.SqlState}";
+            var message = pg.MessageText;
+            return pg.SqlState switch
+            {
+                "57014" => Error.Cancelled,
+                "42601" => new Error(code, message, ErrorCategory.Syntax),
+                "42501" => new Error(code, message, ErrorCategory.Authorization),
+                "25006" => Error.Forbidden(code, "The session is read-only: " + message),
+                "28000" or "28P01" => new Error(code, message, ErrorCategory.Authentication),
+                "3D000" => Error.NotFound(code, message),
+                "40001" or "40P01" => new Error(code, message, ErrorCategory.Conflict, IsTransient: true),
+                "53300" or "57P03" => new Error(code, message, ErrorCategory.Provider, IsTransient: true),
+                _ when pg.SqlState.StartsWith("23", StringComparison.Ordinal) => new Error(code, message, ErrorCategory.Constraint),
+                _ when pg.SqlState.StartsWith("08", StringComparison.Ordinal) => Unreachable(message),
+                _ when pg.SqlState.StartsWith("22", StringComparison.Ordinal) => new Error(code, message, ErrorCategory.Conversion),
+                _ => new Error(code, message, ErrorCategory.Provider),
+            };
+        }
+
+        return exception.InnerException is { } inner && MapOtherException(inner) is { } mapped
+            ? mapped
+            : new Error($"{ErrorPrefix}.driver", exception.Message, ErrorCategory.Provider, IsTransient: exception.IsTransient);
+    }
+}

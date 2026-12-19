@@ -1,0 +1,61 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "Microsoft.Extensions.DependencyInjection.Abstractions": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "kKh8j78Ec09QGH5Vp82pHxlPIa6U1svZPpGDdKSLK9/3sj02Ot93CDLGZQe8rX8T0ga8dGmD4cOJM302qwMzxw=="
+      },
+      "Npgsql": {
+        "type": "Direct",
+        "requested": "[10.0.4, )",
+        "resolved": "10.0.4",
+        "contentHash": "m2VCpcU9MKD8lLxTn+YaNIRWd+Gz3y/9wIaM+2ifDF24xZ2Kvvjx4CDB2BIgobr1Gj6a/gsdmfz1sQ+kmd7liw==",
+        "dependencies": {
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.0"
+        }
+      },
+      "MyDataAdministrator.Application.Abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )",
+          "MyDataAdministrator.Domain": "[1.0.0, )",
+          "MyDataAdministrator.Security.Abstractions": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.BuildingBlocks.Primitives": {
+        "type": "Project"
+      },
+      "MyDataAdministrator.Connectors.Relational.Common": {
+        "type": "Project",
+        "dependencies": {
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Domain": {
+        "type": "Project",
+        "dependencies": {
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Security.Abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )",
+          "MyDataAdministrator.Domain": "[1.0.0, )"
+        }
+      },
+      "Microsoft.Extensions.Logging.Abstractions": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "DBqfxE5p/mFWbrJECJHtSUL5PYVjcdFabCdhiolUiMAUNGAI56m2yxKKcpXvWczgNk0YECquO9lC5kh1T9nzig==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16"
+        }
+      }
+    }
+  }
+}

@@ -13,6 +13,7 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | Microsoft.Data.Sqlite | 10.0.16 | MIT | Provider ADO.NET do SQLite | https://github.com/dotnet/efcore |
 | SQLitePCLRaw (bundle_e_sqlite3) | transitivo | Apache-2.0 | Biblioteca nativa do SQLite | https://github.com/ericsink/SQLitePCL.raw |
 | SQLite | transitivo | Domínio público | Motor do banco local | https://sqlite.org |
+| Npgsql | 10.0.4 | PostgreSQL License | Driver do conector PostgreSQL (ADR-MDA-010) | https://github.com/npgsql/npgsql |
 | Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | 12.2.2 | MIT | Interface multiplataforma | https://github.com/AvaloniaUI/Avalonia |
 | SkiaSharp, HarfBuzzSharp | transitivo | MIT | Renderização e texto (Avalonia) | https://github.com/mono/SkiaSharp |
 | Avalonia.Fonts.Inter (fonte Inter) | 12.2.2 | MIT (pacote) / SIL OFL 1.1 (fonte) | Fonte padrão da interface | https://github.com/rsms/inter |

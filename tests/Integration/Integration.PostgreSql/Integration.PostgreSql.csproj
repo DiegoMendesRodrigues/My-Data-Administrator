@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.IntegrationTests.PostgreSql</AssemblyName>
+    <RootNamespace>MyDataAdministrator.IntegrationTests.PostgreSql</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Connectors\Relational\PostgreSql\Connector.PostgreSql.csproj" />
+  </ItemGroup>
+</Project>

@@ -46,6 +46,11 @@ jobs:
       - name: Build
         run: dotnet build MyDataAdministrator.sln -c Release --no-restore
 
+      - name: Start disposable databases
+        # Service containers run only on Linux runners; on Windows the server tests are skipped.
+        if: runner.os == 'Linux'
+        run: bash .github/scripts/start-test-databases.sh
+
       - name: Test
         env:
           # Headless smoke tests save a PNG of each step of the first vertical flow.

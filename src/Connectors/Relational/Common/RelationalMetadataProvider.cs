@@ -1,0 +1,163 @@
+using System.Data.Common;
+using System.Globalization;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Databases;
+
+namespace MyDataAdministrator.Connectors.Relational;
+
+/// <summary>
+/// Metadata provider over an <see cref="AdoNetSession"/>: connectors load the children of a node
+/// from their catalog; this base filters, searches and pages them (the continuation token is the
+/// offset of the next item).
+/// </summary>
+public abstract class RelationalMetadataProvider : IMetadataProvider
+{
+    /// <summary>Largest page returned in one call.</summary>
+    public const int MaxPageSize = 1000;
+
+    /// <summary>Creates the provider for the sessions of <paramref name="provider"/>.</summary>
+    protected RelationalMetadataProvider(AdoNetProvider provider)
+    {
+        ArgumentNullException.ThrowIfNull(provider);
+        Provider = provider;
+    }
+
+    /// <summary>The provider whose sessions this metadata provider accepts.</summary>
+    protected AdoNetProvider Provider { get; }
+
+    /// <inheritdoc />
+    public async Task<Result<IReadOnlyList<DatabaseObject>>> GetChildrenAsync(
+        IDatabaseSession session,
+        MetadataQuery query,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        if (session is not AdoNetSession adoNet || !ReferenceEquals(adoNet.Provider, Provider))
+        {
+            return Provider.SessionMismatch;
+        }
+
+        RelationalObjectId? parent = null;
+        if (query.ParentId is not null && !RelationalObjectId.TryParse(query.ParentId, out parent))
+        {
+            return Provider.ObjectNotFound;
+        }
+
+        var offset = 0;
+        if (query.ContinuationToken is not null
+            && (!int.TryParse(query.ContinuationToken, NumberStyles.None, CultureInfo.InvariantCulture, out offset) || offset < 0))
+        {
+            return Provider.InvalidContinuation;
+        }
+
+        var loaded = await adoNet.RunAsync(
+            (connection, transaction, token) => LoadChildrenAsync(connection, transaction, parent, token),
+            cancellationToken).ConfigureAwait(false);
+        if (loaded.IsFailure)
+        {
+            return loaded;
+        }
+
+        IEnumerable<DatabaseObject> items = loaded.Value;
+        if (query.Kind is { } kind)
+        {
+            items = items.Where(o => o.Kind == kind);
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.SearchText))
+        {
+            items = items.Where(o => o.Name.Contains(query.SearchText.Trim(), StringComparison.OrdinalIgnoreCase));
+        }
+
+        return items.Skip(offset).Take(Math.Clamp(query.PageSize, 1, MaxPageSize)).ToArray();
+    }
+
+    /// <inheritdoc />
+    public async Task<Result<string>> GetCreateScriptAsync(IDatabaseSession session, string objectId, CancellationToken cancellationToken)
+    {
+        if (session is not AdoNetSession adoNet || !ReferenceEquals(adoNet.Provider, Provider))
+        {
+            return Provider.SessionMismatch;
+        }
+
+        if (!RelationalObjectId.TryParse(objectId, out var id))
+        {
+            return Provider.ObjectNotFound;
+        }
+
+        return await adoNet.RunAsync(
+            (connection, transaction, token) => GetCreateScriptCoreAsync(connection, transaction, id, token),
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Loads every child of <paramref name="parent"/>, or the roots when it is null. Unknown parents yield an empty list.</summary>
+    protected abstract Task<Result<IReadOnlyList<DatabaseObject>>> LoadChildrenAsync(
+        DbConnection connection,
+        DbTransaction? transaction,
+        RelationalObjectId? parent,
+        CancellationToken cancellationToken);
+
+    /// <summary>Builds the create script of an object.</summary>
+    protected abstract Task<Result<string>> GetCreateScriptCoreAsync(
+        DbConnection connection,
+        DbTransaction? transaction,
+        RelationalObjectId id,
+        CancellationToken cancellationToken);
+
+    /// <summary>Creates a metadata object.</summary>
+    protected static DatabaseObject Node(
+        RelationalObjectId id,
+        string name,
+        RelationalObjectId? parent,
+        string? schema,
+        string? dataType = null,
+        bool? isNullable = null,
+        bool? isPrimaryKey = null)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        return new DatabaseObject(
+            id.Value, name, id.Kind, parent?.Value, schema, dataType, isNullable, isPrimaryKey, dataType,
+            new Dictionary<string, string?>());
+    }
+
+    /// <summary>Runs a catalog query with bound parameters and maps each row.</summary>
+    protected async Task<List<T>> QueryAsync<T>(
+        DbConnection connection,
+        DbTransaction? transaction,
+        string sql,
+        Func<DbDataReader, T> map,
+        CancellationToken cancellationToken,
+        params (string Name, object? Value)[] parameters)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+        ArgumentNullException.ThrowIfNull(map);
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        command.CommandTimeout = AdoNetProvider.DefaultTimeoutSeconds;
+        foreach (var (name, value) in parameters)
+        {
+            var parameter = command.CreateParameter();
+            parameter.ParameterName = Provider.ParameterName(name);
+            parameter.Value = value ?? DBNull.Value;
+            command.Parameters.Add(parameter);
+        }
+
+        var rows = new List<T>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            rows.Add(map(reader));
+        }
+
+        return rows;
+    }
+
+    /// <summary>Reads a nullable string column.</summary>
+    protected static string? NullableString(DbDataReader reader, int ordinal)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return reader.IsDBNull(ordinal) ? null : Convert.ToString(reader.GetValue(ordinal), CultureInfo.InvariantCulture);
+    }
+}
