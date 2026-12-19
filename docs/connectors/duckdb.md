@@ -1,0 +1,32 @@
+# DuckDB (`duckdb`)
+
+Conector prioritário para análise local, embutido como o SQLite. Decisão do driver: [ADR-MDA-013](../ADR/ADR-MDA-013-driver-duckdb.md).
+
+| Item | Comportamento |
+|---|---|
+| Driver | DuckDB.NET.Data.Full 2.0 (motor nativo para Windows, Linux e macOS, com parquet, json e icu embutidas) |
+| Endereço | Caminho de um arquivo existente ou `:memory:`. O conector **nunca cria arquivo** (`duckdb.file_not_found`) |
+| Autenticação | `None` |
+| Somente leitura | `ACCESS_MODE=READ_ONLY`. `:memory:` não pode ser somente leitura (`duckdb.read_only_memory`) |
+| Extensões | `autoinstall_known_extensions=false` e `allow_community_extensions=false`: nada é baixado em tempo de execução (ADR-MDA-002) |
+| Cancelamento | `DbCommand.Cancel`, que interrompe a consulta; o trabalho roda no thread pool porque o driver bloqueia |
+| Explorador | Bancos anexados → schemas → tabelas, views, sequences, macros → colunas, constraints, índices |
+| DDL | Coluna `sql` do catálogo; sequences e macros reconstruídas com nome qualificado |
+
+## Arquivos CSV, Parquet e JSON
+
+Com `:memory:` ou um arquivo de banco, consulte arquivos diretamente:
+
+```sql
+SELECT * FROM 'vendas.csv';
+SELECT cliente, sum(total) FROM read_parquet('pedidos/*.parquet') GROUP BY cliente;
+SELECT * FROM read_json_auto('eventos.json');
+```
+
+## Limitações
+
+- `COPY ... TO` e `EXPORT DATABASE` gravam em arquivos externos, e o `READ_ONLY` do motor não os barra. Em perfis somente leitura, o classificador da aplicação os bloqueia.
+- Constraints não têm script próprio, pois fazem parte da tabela (capacidade `Parcial`).
+- Só isolamento snapshot. Valores aninhados (LIST, STRUCT, MAP) aparecem como texto (`[1, NULL, 3]`, `{x: 5}`).
+- No mesmo processo, um arquivo aberto em leitura e escrita não pode ser aberto somente leitura ao mesmo tempo.
+- A biblioteca nativa roda no processo: uma falha nativa derruba o aplicativo (insumo do ADR-MDA-004).

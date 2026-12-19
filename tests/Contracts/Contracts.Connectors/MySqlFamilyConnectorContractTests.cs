@@ -1,6 +1,7 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.MySql;
 using MyDataAdministrator.Security;
+using MyDataAdministrator.TestSupport;
 using MySqlConnector;
 
 namespace MyDataAdministrator.ContractTests.Connectors;
@@ -22,11 +23,7 @@ public abstract class MySqlFamilyConnectorContractTests : ConnectorContractTests
 
     protected override async Task<IDatabaseConnector> CreateConnectorAsync()
     {
-        var connectionString = Environment.GetEnvironmentVariable(Variable);
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            Assert.Skip($"{Variable} is not set: no server for the contract tests.");
-        }
+        var connectionString = TestServers.ConnectionString(Variable, "contract tests");
 
         _admin = new MySqlConnectionStringBuilder(connectionString) { Pooling = false };
         await ExecuteAsync(_admin.ConnectionString, $"CREATE DATABASE `{_database}`");

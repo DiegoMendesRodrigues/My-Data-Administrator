@@ -1,0 +1,18 @@
+# SQLite (`sqlite`)
+
+Conector de referência da Fase 1 e banco embutido. Decisão do driver: [ADR-MDA-009](../ADR/ADR-MDA-009-driver-sqlite.md).
+
+| Item | Comportamento |
+|---|---|
+| Driver | Microsoft.Data.Sqlite, na mesma versão do EF Core do banco local (uma só cópia nativa do SQLite no processo) |
+| Endereço | Caminho de um arquivo existente. O conector **nunca cria arquivo**: um caminho errado dá `sqlite.file_not_found` |
+| Autenticação | `None` |
+| Somente leitura | Abre com `Mode=ReadOnly`; o motor recusa escrita |
+| Cancelamento | Progress handler do SQLite, que interrompe o comando |
+| Explorador | `main` (e bancos anexados) → tabelas, views → colunas, índices, triggers |
+| DDL | Texto original do `sqlite_schema` |
+
+## Limitações
+
+- Bloqueios de arquivo seguem o SQLite: outro processo com transação de escrita aberta pode causar `SQLITE_BUSY`, reportado como erro.
+- Tipos seguem a afinidade do SQLite; a grade mostra o tipo declarado da coluna.

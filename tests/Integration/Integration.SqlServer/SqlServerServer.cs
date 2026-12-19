@@ -1,6 +1,7 @@
 using Microsoft.Data.SqlClient;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Security;
+using MyDataAdministrator.TestSupport;
 
 namespace MyDataAdministrator.IntegrationTests.SqlServer;
 
@@ -17,11 +18,7 @@ public sealed class SqlServerServer : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        var connectionString = Environment.GetEnvironmentVariable(Variable);
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            Assert.Skip($"{Variable} is not set: no SQL Server for the integration tests.");
-        }
+        var connectionString = TestServers.ConnectionString(Variable, "integration tests");
 
         Admin = new SqlConnectionStringBuilder(connectionString) { Pooling = false, InitialCatalog = "master" };
         await ExecuteAsync(Admin.ConnectionString, $"CREATE DATABASE [{Database}]");

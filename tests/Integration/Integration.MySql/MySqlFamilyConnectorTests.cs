@@ -4,6 +4,7 @@ using MyDataAdministrator.Connectors.MySql;
 using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Security;
+using MyDataAdministrator.TestSupport;
 using MySqlConnector;
 
 namespace MyDataAdministrator.IntegrationTests.MySql;
@@ -25,11 +26,7 @@ public abstract class MySqlFamilyConnectorTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        var connectionString = Environment.GetEnvironmentVariable(Variable);
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            Assert.Skip($"{Variable} is not set: no server for the integration tests.");
-        }
+        var connectionString = TestServers.ConnectionString(Variable, "integration tests");
 
         _admin = new MySqlConnectionStringBuilder(connectionString) { Pooling = false };
         await ExecuteAdminAsync(_admin.ConnectionString, $"CREATE DATABASE `{_database}`");

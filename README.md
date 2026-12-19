@@ -4,7 +4,7 @@
 
 Plataforma desktop gratuita e de código aberto para administrar, desenvolver, explorar e analisar bancos de dados relacionais, de documentos, chave-valor, distribuídos, embutidos e serviços de dados em nuvem, numa interface única.
 
-**Situação:** fase de fundação (Sprint 0). Ainda não há versão utilizável.
+**Situação:** Fases 1 (fundação) e 2 (conectores prioritários) concluídas no código: SQLite, PostgreSQL, SQL Server, MySQL, MariaDB e DuckDB com conexão, explorador e execução de SQL. Ainda não há versão publicada.
 
 ## Princípios
 
@@ -50,6 +50,7 @@ Senhas de conexão ficam no cofre do sistema: Windows Credential Manager ou, no 
 | [DADS](docs/DADS/) | Arquitetura Detalhada da Solução: projetos, contratos, testes, CI |
 | [ADR](docs/ADR/) | Registros de decisões de arquitetura |
 | [Plano da Fase 2](docs/plano/Fase-2-conectores-prioritarios.md) | Sprints 5 a 10: conectores prioritários |
+| [Conectores](docs/connectors/) | Matriz de capacidades e comportamento de cada conector |
 
 ## Contribuir
 

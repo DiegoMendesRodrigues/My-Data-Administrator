@@ -1,5 +1,6 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Security;
+using MyDataAdministrator.TestSupport;
 using Npgsql;
 
 namespace MyDataAdministrator.IntegrationTests.PostgreSql;
@@ -17,11 +18,7 @@ public sealed class PostgreSqlServer : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        var connectionString = Environment.GetEnvironmentVariable(Variable);
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            Assert.Skip($"{Variable} is not set: no PostgreSQL server for the integration tests.");
-        }
+        var connectionString = TestServers.ConnectionString(Variable, "integration tests");
 
         Admin = new NpgsqlConnectionStringBuilder(connectionString) { Pooling = false };
         await ExecuteAsync(Admin.ConnectionString, $"CREATE DATABASE {Database}");
