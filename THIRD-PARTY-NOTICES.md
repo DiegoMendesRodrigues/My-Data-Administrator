@@ -14,6 +14,7 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | SQLitePCLRaw (bundle_e_sqlite3) | transitivo | Apache-2.0 | Biblioteca nativa do SQLite | https://github.com/ericsink/SQLitePCL.raw |
 | SQLite | transitivo | Domínio público | Motor do banco local | https://sqlite.org |
 | Microsoft.Data.SqlClient (com SNI nativo no Windows) | 7.1.2 | MIT | Driver do conector SQL Server (ADR-MDA-011) | https://github.com/dotnet/SqlClient |
+| MySqlConnector | 2.6.2 | MIT | Driver dos conectores MySQL e MariaDB (ADR-MDA-012) | https://github.com/mysql-net/MySqlConnector |
 | Npgsql | 10.0.4 | PostgreSQL License | Driver do conector PostgreSQL (ADR-MDA-010) | https://github.com/npgsql/npgsql |
 | Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | 12.2.2 | MIT | Interface multiplataforma | https://github.com/AvaloniaUI/Avalonia |
 | SkiaSharp, HarfBuzzSharp | transitivo | MIT | Renderização e texto (Avalonia) | https://github.com/mono/SkiaSharp |

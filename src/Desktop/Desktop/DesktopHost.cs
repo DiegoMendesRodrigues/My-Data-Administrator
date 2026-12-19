@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application;
+using MyDataAdministrator.Connectors.MySql;
 using MyDataAdministrator.Connectors.PostgreSql;
 using MyDataAdministrator.Connectors.Sqlite;
 using MyDataAdministrator.Connectors.SqlServer;
@@ -51,6 +52,7 @@ internal static class DesktopHost
         builder.Services.AddMdaSqliteConnector();
         builder.Services.AddMdaPostgreSqlConnector();
         builder.Services.AddMdaSqlServerConnector();
+        builder.Services.AddMdaMySqlConnectors();
         builder.Services.AddMdaPresentation(new AppInfo(ProductVersion(), paths.DataDirectory));
         builder.Services.AddSingleton<IFileDialogService, AvaloniaFileDialogService>();
 

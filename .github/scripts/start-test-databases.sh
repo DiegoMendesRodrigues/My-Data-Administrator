@@ -31,3 +31,11 @@ docker run -d --name mda-sqlserver -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MS
   -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest >/dev/null
 wait_until mda-sqlserver docker exec mda-sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "${password}" -C -Q "SELECT 1"
 echo "MDA_TEST_SQLSERVER=Server=localhost,1433;User ID=sa;Password=${password};Encrypt=True;TrustServerCertificate=True" >> "${GITHUB_ENV}"
+
+# MySQL 8.4 and MariaDB 11.4 (ADR-MDA-012). Both create TLS certificates on first start.
+docker run -d --name mda-mysql -e MYSQL_ROOT_PASSWORD="${password}" -p 3306:3306 mysql:8.4 >/dev/null
+docker run -d --name mda-mariadb -e MARIADB_ROOT_PASSWORD="${password}" -p 3307:3306 mariadb:11.4 >/dev/null
+wait_until mda-mysql docker exec mda-mysql mysqladmin ping -h 127.0.0.1 -uroot -p"${password}" --silent
+wait_until mda-mariadb docker exec mda-mariadb mariadb-admin ping -h 127.0.0.1 -uroot -p"${password}" --silent
+echo "MDA_TEST_MYSQL=Server=localhost;Port=3306;User ID=root;Password=${password};SslMode=Required" >> "${GITHUB_ENV}"
+echo "MDA_TEST_MARIADB=Server=localhost;Port=3307;User ID=root;Password=${password};SslMode=Required" >> "${GITHUB_ENV}"

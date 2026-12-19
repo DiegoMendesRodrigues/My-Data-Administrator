@@ -1,0 +1,47 @@
+using System.Data.Common;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Relational;
+using MySqlConnector;
+
+namespace MyDataAdministrator.Connectors.MySql;
+
+/// <summary>
+/// MySqlConnector specifics shared by MySQL and MariaDB: server error numbers
+/// (https://dev.mysql.com/doc/mysql-errors/8.4/en/server-error-reference.html).
+/// </summary>
+internal sealed class MySqlFamilyProvider(string connectorId, string displayName) : AdoNetProvider(connectorId, displayName)
+{
+    /// <summary>KILL QUERY interrupts the statement, not the transaction.</summary>
+    public override bool CancelAbortsTransaction => false;
+
+    public string ConnectorId { get; } = connectorId;
+
+    public override Error MapException(DbException exception)
+    {
+        ArgumentNullException.ThrowIfNull(exception);
+        if (exception is not MySqlException mysql)
+        {
+            return new Error($"{ErrorPrefix}.driver", exception.Message, ErrorCategory.Provider);
+        }
+
+        var number = mysql.Number;
+        var code = $"{ErrorPrefix}.{number}";
+        var message = mysql.Message;
+        return number switch
+        {
+            1317 => Error.Cancelled,
+            1064 or 1054 or 1149 => new Error(code, message, ErrorCategory.Syntax),
+            1045 or 1698 or 1251 => new Error(code, message, ErrorCategory.Authentication),
+            1049 => Error.NotFound(code, message),
+            1044 or 1142 or 1143 or 1227 => new Error(code, message, ErrorCategory.Authorization),
+            1792 => Error.Forbidden(code, "The session is read-only: " + message),
+            1062 or 1451 or 1452 or 1048 or 3819 or 4025 => new Error(code, message, ErrorCategory.Constraint),
+            1213 or 1205 => new Error(code, message, ErrorCategory.Conflict, IsTransient: true),
+            1292 or 1366 or 1264 or 1365 or 1406 => new Error(code, message, ErrorCategory.Conversion),
+            1040 or 1203 => new Error(code, message, ErrorCategory.Provider, IsTransient: true),
+            1042 or 2002 or 2003 or 2006 or 2013 => Unreachable(message),
+            _ when mysql.ErrorCode == MySqlErrorCode.UnableToConnectToHost => Unreachable(message),
+            _ => new Error(code, message, ErrorCategory.Provider, IsTransient: mysql.IsTransient),
+        };
+    }
+}

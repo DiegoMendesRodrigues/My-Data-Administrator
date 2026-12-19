@@ -1,0 +1,87 @@
+using Microsoft.Extensions.DependencyInjection;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Connections;
+
+namespace MyDataAdministrator.Connectors.MySql;
+
+/// <summary>Connector shared by MySQL and MariaDB over MySqlConnector (ADR-MDA-012).</summary>
+public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProvider
+{
+    /// <summary>Connector version reported in capability manifests.</summary>
+    public const string Version = "1.0.0";
+
+    /// <summary>Creates the connector with its profile ID and product name.</summary>
+    private protected MySqlFamilyConnector(string id, string displayName, TimeProvider timeProvider)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        var provider = new MySqlFamilyProvider(id, displayName);
+        Descriptor = new ConnectorDescriptor(id, displayName, "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.UsernamePassword)]);
+        ConnectionFactory = new MySqlFamilyConnectionFactory(provider, timeProvider);
+        MetadataProvider = new MySqlFamilyMetadataProvider(provider);
+        QueryExecutor = new AdoNetQueryExecutor(provider);
+    }
+
+    /// <inheritdoc />
+    public ConnectorDescriptor Descriptor { get; }
+
+    /// <inheritdoc />
+    public IConnectionFactory ConnectionFactory { get; }
+
+    /// <inheritdoc />
+    public IMetadataProvider MetadataProvider { get; }
+
+    /// <inheritdoc />
+    public IQueryExecutor QueryExecutor { get; }
+
+    /// <inheritdoc />
+    public ICapabilityProvider CapabilityProvider => this;
+
+    /// <inheritdoc />
+    public ITypeMapper TypeMapper { get; } = new NativeTypeMapper();
+
+    /// <inheritdoc />
+    public CapabilityManifest GetManifest(ConnectionContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return new CapabilityManifest(
+            Descriptor.Id,
+            Version,
+            ServerVersion: null,
+            [
+                new(CapabilityKeys.QueryExecute, context.ReadOnly ? CapabilityState.ReadOnly : CapabilityState.Complete,
+                    context.ReadOnly ? "Sessions run SET SESSION TRANSACTION READ ONLY." : null),
+                new(CapabilityKeys.QueryCancel, CapabilityState.Complete),
+                new(CapabilityKeys.Transactions, CapabilityState.Complete),
+                new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
+                new(CapabilityKeys.MetadataCreateScript, CapabilityState.Complete),
+            ]);
+    }
+}
+
+/// <summary>Official MySQL connector.</summary>
+public sealed class MySqlServerConnector(TimeProvider timeProvider) : MySqlFamilyConnector(Id, "MySQL", timeProvider)
+{
+    /// <summary>Connector ID stored in connection profiles.</summary>
+    public const string Id = "mysql";
+}
+
+/// <summary>Official MariaDB connector.</summary>
+public sealed class MariaDbConnector(TimeProvider timeProvider) : MySqlFamilyConnector(Id, "MariaDB", timeProvider)
+{
+    /// <summary>Connector ID stored in connection profiles.</summary>
+    public const string Id = "mariadb";
+}
+
+/// <summary>Registration of the MySQL and MariaDB connectors.</summary>
+public static class MySqlServiceCollectionExtensions
+{
+    /// <summary>Registers <see cref="MySqlServerConnector"/> and <see cref="MariaDbConnector"/> (stateless singletons).</summary>
+    public static IServiceCollection AddMdaMySqlConnectors(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        services.AddSingleton<IDatabaseConnector, MySqlServerConnector>();
+        return services.AddSingleton<IDatabaseConnector, MariaDbConnector>();
+    }
+}

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.IntegrationTests.MySql</AssemblyName>
+    <RootNamespace>MyDataAdministrator.IntegrationTests.MySql</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Connectors\Relational\MySql\Connector.MySql.csproj" />
+  </ItemGroup>
+</Project>
