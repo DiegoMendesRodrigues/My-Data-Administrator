@@ -1,0 +1,75 @@
+using Avalonia;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Infrastructure.Logging;
+using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
+using Serilog;
+
+namespace MyDataAdministrator.Desktop;
+
+/// <summary>Entry point: logging, host, local database, then the Avalonia lifetime.</summary>
+internal static class Program
+{
+    [STAThread]
+    public static int Main(string[] args)
+    {
+        var paths = AppPaths.Resolve();
+        Log.Logger = new LoggerConfiguration()
+            .Configure(paths.LogDirectory, new SensitiveDataRedactor())
+            .CreateLogger();
+        RegisterUnhandledExceptionLogging();
+
+        try
+        {
+            Log.Information("My Data Administrator starting");
+            using var host = DesktopHost.Build(args, paths);
+            host.Start();
+
+            var startupError = InitializeLocalDatabase(host.Services);
+            var exitCode = BuildAvaloniaApp(() => new App(host.Services, startupError))
+                .StartWithClassicDesktopLifetime(args);
+
+            host.StopAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
+            Log.Information("My Data Administrator stopped with code {ExitCode}", exitCode);
+            return startupError is null ? exitCode : 1;
+        }
+        catch (Exception ex)
+        {
+            Log.Fatal(ex, "My Data Administrator terminated unexpectedly");
+            return 1;
+        }
+        finally
+        {
+            Log.CloseAndFlush();
+        }
+    }
+
+    /// <summary>Used by the Avalonia designer.</summary>
+    public static AppBuilder BuildAvaloniaApp() => BuildAvaloniaApp(() => new App());
+
+    private static AppBuilder BuildAvaloniaApp(Func<App> factory) =>
+        AppBuilder.Configure(factory)
+            .UsePlatformDetect()
+            .WithInterFont()
+            .LogToTrace();
+
+    private static Error? InitializeLocalDatabase(IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var result = scope.ServiceProvider.GetRequiredService<LocalDatabaseInitializer>()
+            .InitializeAsync(CancellationToken.None).GetAwaiter().GetResult();
+        return result.IsFailure ? result.Error : null;
+    }
+
+    private static void RegisterUnhandledExceptionLogging()
+    {
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            Log.Fatal(e.ExceptionObject as Exception, "Unhandled exception");
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            Log.Error(e.Exception, "Unobserved task exception");
+            e.SetObserved();
+        };
+    }
+}

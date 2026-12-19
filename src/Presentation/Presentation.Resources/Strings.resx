@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>My Data Administrator</value>
+  </data>
+  <data name="NavHome" xml:space="preserve">
+    <value>Início</value>
+  </data>
+  <data name="NavConnections" xml:space="preserve">
+    <value>Conexões</value>
+  </data>
+  <data name="NavAbout" xml:space="preserve">
+    <value>Sobre</value>
+  </data>
+  <data name="HomeTitle" xml:space="preserve">
+    <value>Bem-vindo ao My Data Administrator</value>
+  </data>
+  <data name="HomeSubtitle" xml:space="preserve">
+    <value>Administre, desenvolva, explore e analise seus bancos de dados em um só lugar.</value>
+  </data>
+  <data name="HomeConnectionsHint" xml:space="preserve">
+    <value>Comece pela página Conexões.</value>
+  </data>
+  <data name="ConnectionsTitle" xml:space="preserve">
+    <value>Conexões</value>
+  </data>
+  <data name="ConnectionsEmpty" xml:space="preserve">
+    <value>Nenhuma conexão cadastrada.</value>
+  </data>
+  <data name="ConnectionsRefresh" xml:space="preserve">
+    <value>Atualizar</value>
+  </data>
+  <data name="ConnectionsLoading" xml:space="preserve">
+    <value>Carregando conexões…</value>
+  </data>
+  <data name="ConnectionsLoadFailed" xml:space="preserve">
+    <value>Não foi possível carregar as conexões: {0}</value>
+  </data>
+  <data name="ConnectionsReadOnly" xml:space="preserve">
+    <value>Somente leitura</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>Sobre</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>Versão {0}</value>
+  </data>
+  <data name="AboutDescription" xml:space="preserve">
+    <value>Plataforma desktop open source para administração, desenvolvimento, exploração e análise de bancos de dados.</value>
+  </data>
+  <data name="AboutLicense" xml:space="preserve">
+    <value>Licenciado sob a Apache License 2.0.</value>
+  </data>
+  <data name="AboutDataFolder" xml:space="preserve">
+    <value>Pasta de dados: {0}</value>
+  </data>
+  <data name="StartupErrorTitle" xml:space="preserve">
+    <value>Não foi possível iniciar</value>
+  </data>
+  <data name="StartupErrorClose" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+</root>

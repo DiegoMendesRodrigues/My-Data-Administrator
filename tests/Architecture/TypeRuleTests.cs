@@ -60,6 +60,17 @@ public sealed class TypeRuleTests
     }
 
     [Fact]
+    public void Persistence_DoesNotDependOnPresentation()
+    {
+        var result = Types.InAssembly(PersistenceAssembly)
+            .ShouldNot()
+            .HaveDependencyOnAny("MyDataAdministrator.Presentation", "MyDataAdministrator.Desktop", "Avalonia")
+            .GetResult();
+
+        Assert.True(result.IsSuccessful, Describe(result));
+    }
+
+    [Fact]
     public void Interfaces_StartWithI()
     {
         var result = Types.InAssemblies(All).That().AreInterfaces()
@@ -86,14 +97,23 @@ public sealed class TypeRuleTests
     {
         var offenders = All
             .SelectMany(a => a.GetTypes())
+            .Where(t => !IsGenerated(t))
             .Where(t => t.Namespace is not null && !t.Namespace.StartsWith(Root + ".", StringComparison.Ordinal)
                 && !t.Namespace.StartsWith("Microsoft.CodeAnalysis", StringComparison.Ordinal)
+                && !t.Namespace.StartsWith("CompiledAvaloniaXaml", StringComparison.Ordinal)
+                && !t.Namespace.StartsWith("XamlGenerated", StringComparison.Ordinal)
+                && !t.Namespace.StartsWith("Avalonia", StringComparison.Ordinal)
                 && !t.Namespace.StartsWith("System", StringComparison.Ordinal))
             .Select(t => t.FullName)
             .ToArray();
 
         Assert.Empty(offenders);
     }
+
+    private static bool IsGenerated(Type type) =>
+        type.IsDefined(typeof(System.CodeDom.Compiler.GeneratedCodeAttribute), inherit: false)
+        || type.IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute), inherit: false)
+        || (type.DeclaringType is not null && IsGenerated(type.DeclaringType));
 
     private static string Describe(NetArchTest.Rules.TestResult result) =>
         result.IsSuccessful ? string.Empty : "Violations: " + string.Join(", ", result.FailingTypeNames ?? []);

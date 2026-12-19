@@ -5,6 +5,12 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Application\Application.csproj" />
+    <ProjectReference Include="..\..\src\Infrastructure\Persistence.Sqlite\Persistence.Sqlite.csproj" />
+    <ProjectReference Include="..\..\src\Infrastructure\Logging\Logging.csproj" />
+    <ProjectReference Include="..\..\src\Presentation\Presentation.Resources\Presentation.Resources.csproj" />
+    <ProjectReference Include="..\..\src\Presentation\Presentation.ViewModels\Presentation.ViewModels.csproj" />
+    <ProjectReference Include="..\..\src\Presentation\Presentation.Controls\Presentation.Controls.csproj" />
+    <ProjectReference Include="..\..\src\Desktop\Desktop\Desktop.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NetArchTest.Rules" />

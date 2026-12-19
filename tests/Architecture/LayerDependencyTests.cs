@@ -28,6 +28,24 @@ public sealed class LayerDependencyTests
                 "Microsoft.Extensions.DependencyInjection.Abstractions", "Microsoft.Extensions.Logging.Abstractions",
             ]
         },
+        {
+            Name(PersistenceAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly),
+                "Microsoft.EntityFrameworkCore", "Microsoft.EntityFrameworkCore.Relational", "Microsoft.EntityFrameworkCore.Sqlite",
+                "Microsoft.Data.Sqlite",
+                "Microsoft.Extensions.DependencyInjection.Abstractions", "Microsoft.Extensions.Logging.Abstractions",
+            ]
+        },
+        { Name(LoggingAssembly), [Name(SecurityAbstractionsAssembly), "Serilog", "Serilog.Sinks.File"] },
+        { Name(ResourcesAssembly), [] },
+        {
+            Name(ViewModelsAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly), Name(ResourcesAssembly),
+                "CommunityToolkit.Mvvm", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
     };
 
     [Theory]
@@ -44,7 +62,7 @@ public sealed class LayerDependencyTests
     [Fact]
     public void CoreAssemblies_DoNotReferenceUiPersistenceOrDrivers()
     {
-        var violations = All
+        var violations = Core
             .SelectMany(a => a.GetReferencedAssemblies().Select(r => (From: Name(a), To: r.Name!)))
             .Where(x => ForbiddenEverywhereInCore.Any(f => x.To.StartsWith(f, StringComparison.OrdinalIgnoreCase)))
             .Select(x => $"{x.From} -> {x.To}")
@@ -55,7 +73,41 @@ public sealed class LayerDependencyTests
 
     [Fact]
     public void ProductionAssemblies_FollowNamingConvention() =>
-        Assert.All(All, a => Assert.StartsWith(Root + ".", Name(a), StringComparison.Ordinal));
+        Assert.All(All.Except([DesktopAssembly]), a => Assert.StartsWith(Root + ".", Name(a), StringComparison.Ordinal));
+
+    [Fact]
+    public void ViewModels_DoNotReferenceAvaloniaOrInfrastructure()
+    {
+        var references = ViewModelsAssembly.GetReferencedAssemblies().Select(r => r.Name!).ToArray();
+
+        Assert.DoesNotContain(references, r => r.StartsWith("Avalonia", StringComparison.Ordinal));
+        Assert.DoesNotContain(references, r => r.StartsWith(Root + ".Infrastructure", StringComparison.Ordinal));
+        Assert.DoesNotContain(Name(ApplicationAssembly), references);
+    }
+
+    [Fact]
+    public void Controls_DependOnViewModelsButNotOnApplicationOrInfrastructure()
+    {
+        var references = ControlsAssembly.GetReferencedAssemblies().Select(r => r.Name!).ToArray();
+
+        Assert.Contains(Name(ViewModelsAssembly), references);
+        Assert.DoesNotContain(Name(ApplicationAssembly), references);
+        Assert.DoesNotContain(references, r => r.StartsWith(Root + ".Infrastructure", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void OnlyDesktopReferencesTheApplicationImplementationAndInfrastructure()
+    {
+        var offenders = All
+            .Where(a => a != DesktopAssembly)
+            .SelectMany(a => a.GetReferencedAssemblies().Select(r => (From: Name(a), To: r.Name!)))
+            .Where(x => x.To.StartsWith(Root + ".Infrastructure", StringComparison.Ordinal)
+                && !x.From.StartsWith(Root + ".Infrastructure", StringComparison.Ordinal))
+            .Select(x => $"{x.From} -> {x.To}")
+            .ToArray();
+
+        Assert.Empty(offenders);
+    }
 
     [Fact]
     public void ProductionAssemblies_HaveNoReferenceCycles()

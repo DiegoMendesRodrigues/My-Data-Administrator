@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels"
+        xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+        xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.MainWindow"
+        x:DataType="vm:ShellViewModel"
+        Title="{Binding Title}"
+        Width="1100" Height="720" MinWidth="720" MinHeight="480"
+        WindowStartupLocation="CenterScreen">
+  <Window.DataTemplates>
+    <DataTemplate DataType="pages:HomeViewModel">
+      <views:HomeView />
+    </DataTemplate>
+    <DataTemplate DataType="pages:ConnectionsViewModel">
+      <views:ConnectionsView />
+    </DataTemplate>
+    <DataTemplate DataType="pages:AboutViewModel">
+      <views:AboutView />
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <Grid ColumnDefinitions="220,*">
+    <Border Grid.Column="0" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+      <ListBox Name="Navigation"
+               ItemsSource="{Binding Pages}"
+               SelectedItem="{Binding CurrentPage}"
+               Margin="8"
+               AutomationProperties.Name="Navigation">
+        <ListBox.ItemTemplate>
+          <DataTemplate DataType="vm:PageViewModel">
+            <TextBlock Text="{Binding Title}" Margin="4,6" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+    <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" Margin="24" />
+  </Grid>
+</Window>

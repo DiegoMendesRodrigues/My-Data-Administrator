@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.UnitTests.Infrastructure</AssemblyName>
+    <RootNamespace>MyDataAdministrator.UnitTests.Infrastructure</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Infrastructure\Logging\Logging.csproj" />
+  </ItemGroup>
+</Project>

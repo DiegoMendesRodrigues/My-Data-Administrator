@@ -1,0 +1,25 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using MyDataAdministrator.Application.Abstractions.Persistence;
+using MyDataAdministrator.Infrastructure.Persistence.Sqlite.Repositories;
+
+namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite;
+
+/// <summary>Registers local SQLite persistence.</summary>
+public static class PersistenceServiceCollectionExtensions
+{
+    /// <summary>Adds the database context, repositories and the startup initializer.</summary>
+    public static IServiceCollection AddMdaPersistence(this IServiceCollection services, LocalStorageOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(options);
+
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton(options);
+        services.AddDbContext<MdaDbContext>(o => o.UseSqlite(options.ConnectionString));
+        services.AddScoped<IConnectionProfileRepository, ConnectionProfileRepository>();
+        services.AddScoped<LocalDatabaseInitializer>();
+        return services;
+    }
+}

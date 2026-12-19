@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.Presentation.Resources</AssemblyName>
+    <RootNamespace>MyDataAdministrator.Presentation.Resources</RootNamespace>
+    <!-- pt-BR is the neutral language (RNF-MDA-015); Strings.en.resx becomes a satellite assembly. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>

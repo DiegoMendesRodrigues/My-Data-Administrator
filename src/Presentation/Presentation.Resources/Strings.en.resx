@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>My Data Administrator</value>
+  </data>
+  <data name="NavHome" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="NavConnections" xml:space="preserve">
+    <value>Connections</value>
+  </data>
+  <data name="NavAbout" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="HomeTitle" xml:space="preserve">
+    <value>Welcome to My Data Administrator</value>
+  </data>
+  <data name="HomeSubtitle" xml:space="preserve">
+    <value>Administer, develop, explore and analyze your databases in one place.</value>
+  </data>
+  <data name="HomeConnectionsHint" xml:space="preserve">
+    <value>Start on the Connections page.</value>
+  </data>
+  <data name="ConnectionsTitle" xml:space="preserve">
+    <value>Connections</value>
+  </data>
+  <data name="ConnectionsEmpty" xml:space="preserve">
+    <value>No connections yet.</value>
+  </data>
+  <data name="ConnectionsRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="ConnectionsLoading" xml:space="preserve">
+    <value>Loading connections…</value>
+  </data>
+  <data name="ConnectionsLoadFailed" xml:space="preserve">
+    <value>Could not load the connections: {0}</value>
+  </data>
+  <data name="ConnectionsReadOnly" xml:space="preserve">
+    <value>Read-only</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="AboutDescription" xml:space="preserve">
+    <value>Open-source desktop platform for database administration, development, exploration and analysis.</value>
+  </data>
+  <data name="AboutLicense" xml:space="preserve">
+    <value>Licensed under the Apache License 2.0.</value>
+  </data>
+  <data name="AboutDataFolder" xml:space="preserve">
+    <value>Data folder: {0}</value>
+  </data>
+  <data name="StartupErrorTitle" xml:space="preserve">
+    <value>Could not start</value>
+  </data>
+  <data name="StartupErrorClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+</root>
