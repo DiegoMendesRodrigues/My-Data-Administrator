@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aprovado |
 | Data | 2026-12-19 |
 | Requisitos | RF-MDA-025, RNF-MDA-003, RNF-MDA-004, RNF-MDA-013, CA-MDA-010 |
 | Substitui | — |
@@ -50,4 +50,4 @@ Testes, sem PoC:
 - Integração com SQLite: 100 mil linhas, medindo o custo de inserção e de limpeza.
 - Teste de que a falha ao gravar o histórico não falha a consulta.
 
-**Aprovação:** pendente. A aprovação dos números padrão (90 dias, 10.000 entradas, 256 KiB e `Full`) é do responsável pelo produto; o merge deste ADR a registra.
+**Aprovação:** números padrão (90 dias, 10.000 entradas, 256 KiB e `Full`) aprovados em 2026-12-19 pelo responsável pelo produto; aprovado pelo merge do PR #13.

@@ -18,7 +18,7 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | ADR-MDA-003 | Secret Service e Windows Credential Manager | Armazenamento de credenciais | [Aprovado](ADR-MDA-003-cofre-de-segredos.md) |
 | ADR-MDA-004 | Isolamento de conectores nativos | Conectores que exigem isolamento | Pendente |
 | ADR-MDA-005 | Biblioteca de diagramas | Modelagem visual | Pendente |
-| ADR-MDA-006 | Retenção do histórico SQL | Política final de histórico | [Proposto](ADR-MDA-006-historico-sql.md) |
+| ADR-MDA-006 | Retenção do histórico SQL | Política final de histórico | [Aprovado](ADR-MDA-006-historico-sql.md) |
 | ADR-MDA-007 | Assinatura e atualização | Release pública | Pendente |
 | ADR-MDA-008 | Parsing e LSP por dialeto | Diagnósticos avançados | Pendente |
 
