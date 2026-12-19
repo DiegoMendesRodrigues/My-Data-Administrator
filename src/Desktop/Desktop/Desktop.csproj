@@ -17,6 +17,7 @@
     <ProjectReference Include="..\..\Connectors\Relational\Sqlite\Connector.Sqlite.csproj" />
     <ProjectReference Include="..\..\Connectors\Relational\PostgreSql\Connector.PostgreSql.csproj" />
     <ProjectReference Include="..\..\Connectors\Relational\SqlServer\Connector.SqlServer.csproj" />
+    <ProjectReference Include="..\..\Connectors\Relational\MySql\Connector.MySql.csproj" />
     <ProjectReference Include="..\..\Presentation\Presentation.ViewModels\Presentation.ViewModels.csproj" />
     <ProjectReference Include="..\..\Presentation\Presentation.Controls\Presentation.Controls.csproj" />
   </ItemGroup>

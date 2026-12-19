@@ -734,6 +734,7 @@
           "Avalonia.Themes.Fluent": "[12.2.2, )",
           "Microsoft.Extensions.Hosting": "[10.0.16, )",
           "MyDataAdministrator.Application": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.MySql": "[1.0.0, )",
           "MyDataAdministrator.Connectors.PostgreSql": "[1.0.0, )",
           "MyDataAdministrator.Connectors.SqlServer": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Sqlite": "[1.0.0, )",
@@ -767,6 +768,14 @@
       },
       "MyDataAdministrator.BuildingBlocks.Primitives": {
         "type": "Project"
+      },
+      "MyDataAdministrator.Connectors.MySql": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )",
+          "MySqlConnector": "[2.6.2, )"
+        }
       },
       "MyDataAdministrator.Connectors.PostgreSql": {
         "type": "Project",
@@ -1030,6 +1039,16 @@
         "contentHash": "DBqfxE5p/mFWbrJECJHtSUL5PYVjcdFabCdhiolUiMAUNGAI56m2yxKKcpXvWczgNk0YECquO9lC5kh1T9nzig==",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16"
+        }
+      },
+      "MySqlConnector": {
+        "type": "CentralTransitive",
+        "requested": "[2.6.2, )",
+        "resolved": "2.6.2",
+        "contentHash": "dlTc/tsBa42szdvpj4nrHvQVUb0gsMwR9HT6J0Zz2OSqfP0CdYlGw+qQPqCpbnO97idfvclSjKYtM6y5QaBQaQ==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "8.0.2",
+          "Microsoft.Extensions.Logging.Abstractions": "8.0.2"
         }
       },
       "Npgsql": {

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.Connectors.MySql</AssemblyName>
+    <RootNamespace>MyDataAdministrator.Connectors.MySql</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MyDataAdministrator.IntegrationTests.MySql" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Common\Connector.Relational.Common.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MySqlConnector" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+</Project>

@@ -78,6 +78,13 @@ public sealed class LayerDependencyTests
                 Name(RelationalCommonAssembly), "Microsoft.Data.SqlClient", "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
+        {
+            Name(MySqlConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                Name(RelationalCommonAssembly), "MySqlConnector", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
         { Name(ResourcesAssembly), [] },
         {
             Name(ViewModelsAssembly),

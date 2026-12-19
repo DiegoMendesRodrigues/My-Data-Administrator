@@ -39,7 +39,10 @@ public class AdoNetQueryExecutor : IQueryExecutor
             (connection, transaction, token) => ExecuteCoreAsync(adoNet, connection, transaction, command, token),
             cancellationToken).ConfigureAwait(false);
         progress?.Report(new OperationProgress("completed", null, null, null));
-        return result;
+
+        // Some servers end an interrupted statement normally (MySQL SLEEP returns 1): a cancelled
+        // request never returns its partial result.
+        return result.IsSuccess && cancellationToken.IsCancellationRequested ? Error.Cancelled : result;
     }
 
     /// <summary>Runs the command; override to wrap it (for example in a read-only guard).</summary>
