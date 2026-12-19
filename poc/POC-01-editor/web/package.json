@@ -1,0 +1,16 @@
+{
+  "name": "poc01-codemirror",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "codemirror": "^6.0.1",
+    "@codemirror/lang-sql": "^6.8.0",
+    "@codemirror/autocomplete": "^6.18.0",
+    "@codemirror/view": "^6.34.0",
+    "@codemirror/state": "^6.4.0",
+    "@codemirror/commands": "^6.7.0",
+    "@codemirror/search": "^6.5.0"
+  },
+  "devDependencies": { "esbuild": "^0.24.0" }
+}
