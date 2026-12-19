@@ -18,6 +18,12 @@ Documentos (os .docx e versões antigas ficam em `Apoio/`, que não é versionad
 
 Em conflito, vale a ordem EFT > EAS > DADS; ADRs aprovados (`docs/ADR/`, modelo em `docs/ADR/template.md`, índice dos 8 obrigatórios no README da pasta) detalham ou substituem decisões pendentes; não implemente o que um ADR pendente bloqueia. Ao implementar, cite o requisito da EFT relacionado.
 
+# Modelos e subagentes
+
+O desenvolvimento roda no Sonnet 5.5 com esforço médio (`.claude/settings.json`). Dois subagentes de projeto (`.claude/agents/`) dividem o trabalho:
+- `consultor` (Opus 5.5, esforço médio, só leitura): consulte antes de implementar algo não trivial e em toda tomada de decisão (desenho, escolha entre abordagens, impacto em camadas, conectores, segurança, ADRs, desvios do DADS). Ele devolve uma recomendação; a sessão principal decide e implementa.
+- `executor` (Haiku 4.5): delegue tarefas mecânicas já decididas, com arquivos e resultado esperado explícitos (aplicar mudança especificada, escrever testes descritos, rodar build/format/testes, atualizar textos e docs). Ele não decide desenho nem faz commit; confira o relatório e o diff antes de seguir.
+
 # Stack
 
 .NET 10 / C# · Avalonia UI 12 + Fluent Theme · MVVM (CommunityToolkit.Mvvm) · Generic Host (Microsoft.Extensions.Hosting) · SQLite local com EF Core (Dapper só com justificativa medida) · Serilog com sanitização · xUnit + NetArchTest · Central Package Management (`Directory.Packages.props`) com `packages.lock.json` · GitHub Actions em matriz Windows + Ubuntu.
