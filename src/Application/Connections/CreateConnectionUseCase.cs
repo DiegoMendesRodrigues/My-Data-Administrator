@@ -1,0 +1,122 @@
+using Microsoft.Extensions.Logging;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Persistence;
+using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Common;
+using MyDataAdministrator.Application.Contracts.Connections;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.Security;
+
+namespace MyDataAdministrator.Application.Connections;
+
+/// <summary>
+/// Validates the request, stores the secret in the OS secret store and saves the profile. The
+/// secret is stored only after validation, and deleted again if saving the profile fails.
+/// </summary>
+internal sealed partial class CreateConnectionUseCase(
+    IConnectorRegistry connectors,
+    IConnectionProfileRepository profiles,
+    ISecretStore secrets,
+    TimeProvider timeProvider,
+    ILogger<CreateConnectionUseCase> logger) : ICreateConnectionUseCase
+{
+    public async Task<Result<ConnectionProfileDto>> ExecuteAsync(
+        CreateConnectionRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        if (string.IsNullOrWhiteSpace(request.ConnectorId)
+            || !connectors.TryGet(new ConnectorId(request.ConnectorId), out var connector))
+        {
+            return ApplicationErrors.ConnectorUnknown(request.ConnectorId ?? string.Empty);
+        }
+
+        if (!EnumParsing.TryParseName<EnvironmentKind>(request.Environment, out var environment))
+        {
+            return ApplicationErrors.EnvironmentInvalid(request.Environment);
+        }
+
+        if (!EnumParsing.TryParseName<AuthenticationKind>(request.Authentication, out var authentication))
+        {
+            return ApplicationErrors.AuthenticationInvalid(request.Authentication);
+        }
+
+        var created = ConnectionProfile.Create(
+            request.Name,
+            new ConnectorId(connector.Descriptor.Id),
+            environment,
+            authentication,
+            request.Endpoint,
+            request.DatabaseOrCatalog,
+            request.UserName,
+            secret: null,
+            request.ReadOnly,
+            request.RequireTls,
+            request.ConnectTimeoutSeconds,
+            timeProvider.GetUtcNow());
+        if (created.IsFailure)
+        {
+            return created.Error;
+        }
+
+        var profile = created.Value;
+        cancellationToken.ThrowIfCancellationRequested();
+
+        if (!string.IsNullOrEmpty(request.SecretValue))
+        {
+            var stored = await secrets.StoreAsync(request.SecretValue.AsMemory(), cancellationToken);
+            if (stored.IsFailure)
+            {
+                return stored.Error;
+            }
+
+            profile.ReplaceSecret(stored.Value, timeProvider.GetUtcNow());
+        }
+
+        var saved = await SaveOrRollbackSecretAsync(profile, cancellationToken);
+        if (saved.IsFailure)
+        {
+            return saved.Error;
+        }
+
+        LogCreated(logger, profile.Id, profile.ConnectorId.Value, profile.Environment);
+        return profile.ToDto();
+    }
+
+    private async Task<Result<Unit>> SaveOrRollbackSecretAsync(
+        ConnectionProfile profile,
+        CancellationToken cancellationToken)
+    {
+        var committed = false;
+        try
+        {
+            var saved = await profiles.AddAsync(profile, cancellationToken);
+            committed = saved.IsSuccess;
+            return saved;
+        }
+        finally
+        {
+            if (!committed && profile.Secret is not null)
+            {
+                // Do not leave an orphan secret behind; cleanup must run even if cancelled.
+                var deleted = await secrets.DeleteAsync(profile.Secret, CancellationToken.None);
+                if (deleted.IsFailure)
+                {
+                    LogOrphanSecret(logger, profile.Id, deleted.Error.Code);
+                }
+            }
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Information,
+        Message = "Connection profile {ConnectionId} created (connector {ConnectorId}, environment {Environment})")]
+    private static partial void LogCreated(
+        ILogger logger, ConnectionId connectionId, string connectorId, EnvironmentKind environment);
+
+    [LoggerMessage(Level = LogLevel.Warning,
+        Message = "Could not remove the secret of unsaved connection profile {ConnectionId} ({ErrorCode})")]
+    private static partial void LogOrphanSecret(ILogger logger, ConnectionId connectionId, string errorCode);
+}

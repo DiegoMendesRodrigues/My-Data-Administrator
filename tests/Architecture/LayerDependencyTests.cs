@@ -1,0 +1,94 @@
+using System.Reflection;
+using static MyDataAdministrator.Architecture.Tests.ProductionAssemblies;
+
+namespace MyDataAdministrator.Architecture.Tests;
+
+/// <summary>
+/// Project-level dependency rules (DADS §4, EAS §6.2). Checked on compiled assembly references,
+/// so a forbidden ProjectReference or PackageReference fails here even before any type uses it.
+/// </summary>
+public sealed class LayerDependencyTests
+{
+    private static readonly string[] ForbiddenEverywhereInCore =
+    [
+        "Avalonia", "Microsoft.EntityFrameworkCore", "Microsoft.Data.Sqlite", "System.Data.SQLite", "Npgsql",
+        "Microsoft.Data.SqlClient", "MySqlConnector", "MySql.Data", "DuckDB", "Dapper", "Serilog",
+    ];
+
+    public static TheoryData<string, string[]> AllowedReferences => new()
+    {
+        { Name(PrimitivesAssembly), [] },
+        { Name(DomainAssembly), [Name(PrimitivesAssembly)] },
+        { Name(SecurityAbstractionsAssembly), [Name(PrimitivesAssembly), Name(DomainAssembly)] },
+        { Name(ApplicationAbstractionsAssembly), [Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly)] },
+        {
+            Name(ApplicationAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                "Microsoft.Extensions.DependencyInjection.Abstractions", "Microsoft.Extensions.Logging.Abstractions",
+            ]
+        },
+    };
+
+    [Theory]
+    [MemberData(nameof(AllowedReferences))]
+    public void Assembly_ReferencesOnlyAllowedAssemblies(string assemblyName, string[] allowed)
+    {
+        var assembly = All.Single(a => Name(a) == assemblyName);
+
+        var unexpected = NonFrameworkReferences(assembly).Except(allowed, StringComparer.Ordinal).ToArray();
+
+        Assert.True(unexpected.Length == 0, $"{assemblyName} must not reference: {string.Join(", ", unexpected)}");
+    }
+
+    [Fact]
+    public void CoreAssemblies_DoNotReferenceUiPersistenceOrDrivers()
+    {
+        var violations = All
+            .SelectMany(a => a.GetReferencedAssemblies().Select(r => (From: Name(a), To: r.Name!)))
+            .Where(x => ForbiddenEverywhereInCore.Any(f => x.To.StartsWith(f, StringComparison.OrdinalIgnoreCase)))
+            .Select(x => $"{x.From} -> {x.To}")
+            .ToArray();
+
+        Assert.Empty(violations);
+    }
+
+    [Fact]
+    public void ProductionAssemblies_FollowNamingConvention() =>
+        Assert.All(All, a => Assert.StartsWith(Root + ".", Name(a), StringComparison.Ordinal));
+
+    [Fact]
+    public void ProductionAssemblies_HaveNoReferenceCycles()
+    {
+        var graph = All.ToDictionary(
+            Name,
+            a => a.GetReferencedAssemblies().Select(r => r.Name!).Where(n => n.StartsWith(Root, StringComparison.Ordinal)).ToArray());
+
+        foreach (var start in graph.Keys)
+        {
+            var stack = new Stack<string>(graph[start]);
+            var seen = new HashSet<string>();
+            while (stack.TryPop(out var next))
+            {
+                Assert.NotEqual(start, next);
+                if (seen.Add(next) && graph.TryGetValue(next, out var deps))
+                {
+                    foreach (var dep in deps)
+                    {
+                        stack.Push(dep);
+                    }
+                }
+            }
+        }
+    }
+
+    private static IEnumerable<string> NonFrameworkReferences(Assembly assembly) =>
+        assembly.GetReferencedAssemblies()
+            .Select(r => r.Name!)
+            .Where(n => !IsFramework(n));
+
+    private static bool IsFramework(string name) =>
+        name is "netstandard" or "mscorlib"
+        || name.StartsWith("System", StringComparison.Ordinal)
+        || name.StartsWith("Microsoft.Win32", StringComparison.Ordinal);
+}

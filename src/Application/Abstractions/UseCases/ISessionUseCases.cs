@@ -1,0 +1,41 @@
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Contracts.Queries;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.Domain.Databases;
+
+namespace MyDataAdministrator.Application.Abstractions.UseCases;
+
+/// <summary>Opens a session for a saved profile.</summary>
+public interface IOpenSessionUseCase
+{
+    /// <summary>Executes the use case.</summary>
+    Task<Result<SessionDescriptor>> ExecuteAsync(Guid connectionId, CancellationToken cancellationToken);
+}
+
+/// <summary>Closes an open session.</summary>
+public interface ICloseSessionUseCase
+{
+    /// <summary>Executes the use case.</summary>
+    Task<Result<Unit>> ExecuteAsync(Guid sessionId, CancellationToken cancellationToken);
+}
+
+/// <summary>Executes a command on an open session (DADS §12.2).</summary>
+public interface IExecuteQueryUseCase
+{
+    /// <summary>Executes the use case.</summary>
+    Task<Result<QueryExecutionSummaryDto>> ExecuteAsync(
+        QueryExecutionRequest request,
+        IProgress<OperationProgress>? progress,
+        CancellationToken cancellationToken);
+}
+
+/// <summary>Lists metadata objects of an open session.</summary>
+public interface IListMetadataUseCase
+{
+    /// <summary>Executes the use case.</summary>
+    Task<Result<IReadOnlyList<DatabaseObject>>> ExecuteAsync(
+        Guid sessionId,
+        MetadataQuery query,
+        CancellationToken cancellationToken);
+}

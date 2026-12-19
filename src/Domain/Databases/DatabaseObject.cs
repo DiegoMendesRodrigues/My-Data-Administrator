@@ -1,0 +1,73 @@
+namespace MyDataAdministrator.Domain.Databases;
+
+/// <summary>Kind of database object shown in the object explorer.</summary>
+public enum DatabaseObjectKind
+{
+    /// <summary>Server.</summary>
+    Server,
+
+    /// <summary>Database or catalog.</summary>
+    Catalog,
+
+    /// <summary>Schema.</summary>
+    Schema,
+
+    /// <summary>Table.</summary>
+    Table,
+
+    /// <summary>View.</summary>
+    View,
+
+    /// <summary>Materialized view.</summary>
+    MaterializedView,
+
+    /// <summary>Column.</summary>
+    Column,
+
+    /// <summary>Index.</summary>
+    Index,
+
+    /// <summary>Constraint.</summary>
+    Constraint,
+
+    /// <summary>Stored procedure.</summary>
+    Procedure,
+
+    /// <summary>Function.</summary>
+    Function,
+
+    /// <summary>Trigger.</summary>
+    Trigger,
+
+    /// <summary>Sequence.</summary>
+    Sequence,
+
+    /// <summary>Document collection.</summary>
+    Collection,
+
+    /// <summary>Object the connector could not classify.</summary>
+    Unknown,
+}
+
+/// <summary>A database object as reported by a connector.</summary>
+/// <param name="Id">Connector-defined identifier, stable within a session.</param>
+/// <param name="Name">Object name.</param>
+/// <param name="Kind">Object kind.</param>
+/// <param name="ParentId">Identifier of the parent object, if any.</param>
+/// <param name="Schema">Schema name, if applicable.</param>
+/// <param name="DataType">Display data type (columns).</param>
+/// <param name="IsNullable">Whether the column accepts nulls.</param>
+/// <param name="IsPrimaryKey">Whether the column belongs to the primary key.</param>
+/// <param name="NativeType">Type name as the server reports it.</param>
+/// <param name="Properties">Extra connector-specific properties.</param>
+public sealed record DatabaseObject(
+    string Id,
+    string Name,
+    DatabaseObjectKind Kind,
+    string? ParentId,
+    string? Schema,
+    string? DataType,
+    bool? IsNullable,
+    bool? IsPrimaryKey,
+    string? NativeType,
+    IReadOnlyDictionary<string, string?> Properties);

@@ -18,7 +18,7 @@ Obrigado pelo interesse. Este guia resume o fluxo do projeto; os detalhes estão
 dotnet restore MyDataAdministrator.sln
 dotnet format MyDataAdministrator.sln --verify-no-changes
 dotnet build MyDataAdministrator.sln -c Release
-dotnet test MyDataAdministrator.sln -c Release
+dotnet test --solution MyDataAdministrator.sln -c Release
 ```
 
 Warnings quebram o build (`TreatWarningsAsErrors`). Tipos públicos precisam de documentação XML.

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.BuildingBlocks.Primitives</AssemblyName>
+    <RootNamespace>MyDataAdministrator.BuildingBlocks</RootNamespace>
+  </PropertyGroup>
+</Project>

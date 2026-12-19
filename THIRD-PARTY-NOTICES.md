@@ -6,4 +6,7 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 
 | Componente | Versão | Licença | Uso | Origem |
 |---|---|---|---|---|
-| _(nenhum ainda)_ | | | | |
+| Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.16 | MIT | Contratos de injeção de dependências | https://github.com/dotnet/dotnet |
+| Microsoft.Extensions.Logging.Abstractions | 10.0.16 | MIT | Contratos de logging | https://github.com/dotnet/dotnet |
+
+Pacotes usados só nos testes (xunit.v3, NetArchTest.Rules, Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.TimeProvider.Testing) não são distribuídos com o aplicativo.
