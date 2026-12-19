@@ -1,6 +1,7 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.PostgreSql;
 using MyDataAdministrator.Security;
+using MyDataAdministrator.TestSupport;
 using Npgsql;
 
 namespace MyDataAdministrator.ContractTests.Connectors;
@@ -19,11 +20,7 @@ public sealed class PostgreSqlConnectorContractTests : ConnectorContractTests
 
     protected override async Task<IDatabaseConnector> CreateConnectorAsync()
     {
-        var connectionString = Environment.GetEnvironmentVariable(Variable);
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            Assert.Skip($"{Variable} is not set: no PostgreSQL server for the contract tests.");
-        }
+        var connectionString = TestServers.ConnectionString(Variable, "contract tests");
 
         _admin = new NpgsqlConnectionStringBuilder(connectionString) { Pooling = false };
         await ExecuteAdminAsync(_admin.ConnectionString, $"CREATE DATABASE {_database}");

@@ -1,0 +1,74 @@
+# Conectores oficiais
+
+Conectores da Fase 2 (EFT §3.5 e §25). Todos rodam no processo do aplicativo, são registrados no `ConnectorRegistry` pelo composition root (`DesktopHost`) e passam pela mesma suíte de contrato (`ConnectorContractTests`). Não há carregamento de plugins (EFT §2.2).
+
+| Conector | Documento | Driver | ADR |
+|---|---|---|---|
+| SQLite | [sqlite.md](sqlite.md) | Microsoft.Data.Sqlite 10.0 | [ADR-MDA-009](../ADR/ADR-MDA-009-driver-sqlite.md) |
+| PostgreSQL | [postgresql.md](postgresql.md) | Npgsql 10.0 | [ADR-MDA-010](../ADR/ADR-MDA-010-driver-postgresql.md) |
+| SQL Server | [sqlserver.md](sqlserver.md) | Microsoft.Data.SqlClient 7.1 | [ADR-MDA-011](../ADR/ADR-MDA-011-driver-sqlserver.md) |
+| MySQL e MariaDB | [mysql-mariadb.md](mysql-mariadb.md) | MySqlConnector 2.6 | [ADR-MDA-012](../ADR/ADR-MDA-012-driver-mysql-mariadb.md) |
+| DuckDB | [duckdb.md](duckdb.md) | DuckDB.NET.Data.Full 2.0 | [ADR-MDA-013](../ADR/ADR-MDA-013-driver-duckdb.md) |
+
+## Matriz de capacidades
+
+Cada conector declara, por capacidade, se ela é completa, parcial, somente leitura ou não suportada (`CapabilityManifest`). A interface e os casos de uso consultam esse manifesto antes de oferecer uma operação. Assim, "não suportado pelo conector" aparece separado de "falhou por permissão ou dependência" (RF-MDA-015). Toda capacidade que não é completa traz uma explicação.
+
+A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTests` (em `tests/Contracts/Contracts.Connectors`) falha se ela divergir do código, e `MDA_UPDATE_DOCS=true` a regrava.
+
+| Chave | Significado |
+|---|---|
+| `query.execute` | Executar SQL e ler os result sets |
+| `query.cancel` | Cancelar um comando em execução, mantendo a sessão utilizável |
+| `transactions` | Abrir, confirmar e desfazer transações explícitas |
+| `metadata.browse` | Navegar pelos objetos no explorador |
+| `metadata.create_script` | Gerar o DDL de um objeto (RF-MDA-011) |
+
+<!-- capability-matrix:start -->
+| | SQLite | PostgreSQL | SQL Server | MySQL | MariaDB | DuckDB |
+|---|---|---|---|---|---|---|
+| Id | `sqlite` | `postgresql` | `sqlserver` | `mysql` | `mariadb` | `duckdb` |
+| Versão do conector | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| Autenticação | None | UsernamePassword, Integrated | UsernamePassword, Integrated | UsernamePassword | UsernamePassword | None |
+| Plataformas | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux |
+| `query.execute` | Completa | Completa | Completa | Completa | Completa | Completa |
+| `query.cancel` | Completa | Completa | Completa | Completa | Completa | Completa |
+| `transactions` | Completa | Completa | Completa | Completa | Completa | Completa |
+| `metadata.browse` | Completa | Completa | Completa | Completa | Completa | Completa |
+| `metadata.create_script` | Completa | Parcial | Parcial | Completa | Completa | Parcial |
+| `query.execute` (perfil somente leitura) | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura |
+
+Observações declaradas pelos conectores (texto do manifesto):
+
+- **SQLite**, `query.execute` (somente leitura): The database file is opened read-only.
+- **PostgreSQL**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes.
+- **PostgreSQL**, `query.execute` (somente leitura): Sessions run with default_transaction_read_only=on.
+- **SQL Server**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, keys, foreign keys, checks, defaults and indexes.
+- **SQL Server**, `query.execute` (somente leitura): Each command runs in a transaction that is rolled back if it changed data.
+- **MySQL**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
+- **MariaDB**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
+- **DuckDB**, `transactions`: Snapshot isolation only.
+- **DuckDB**, `metadata.create_script`: Constraints have no separate script; they are part of the table.
+- **DuckDB**, `query.execute` (somente leitura): The database file is opened with ACCESS_MODE=READ_ONLY.
+<!-- capability-matrix:end -->
+
+## O que vale para todos
+
+- **Segredos:** a senha vem do cofre do sistema (`ISecretStore`) só durante a abertura e nunca vai para o SQLite local nem para os logs. Nenhum conector usa pool de conexões, para que a senha não fique em cache e fechar a sessão encerre a conexão.
+- **Somente leitura (RF-MDA-004):** em perfis somente leitura, o `ConservativeStatementClassifier` da aplicação bloqueia o que não for leitura, e cada conector acrescenta o mecanismo do próprio banco, descrito no documento de cada um. Essas proteções previnem acidentes: a autorização final é do SGBD. Para produção, use um login sem permissão de escrita.
+- **TLS:** `Exigir TLS` valida o certificado e o nome do host. Sem ele, o conector usa TLS quando o servidor oferece.
+- **Resultados:** cada result set é materializado até 10.001 linhas. A primeira página vai para a interface, e a linha excedente só indica que há mais.
+- **Cancelamento:** o token de cancelamento chega ao driver. Uma sessão aceita uma operação por vez, e fechar a sessão cancela o que estiver em andamento.
+- **Erros:** códigos do driver viram erros do domínio (`Authentication`, `Forbidden`, `Syntax`, `Timeout`, `Connectivity` etc.) com código estável por conector (`postgresql.*`, `sqlserver.*` e assim por diante).
+
+## Testes
+
+| Conector | Onde roda no CI | Variável local |
+|---|---|---|
+| SQLite, DuckDB | Windows e Ubuntu, com arquivos temporários | nenhuma |
+| PostgreSQL | Ubuntu, container `postgres:17-alpine` | `MDA_TEST_POSTGRES` |
+| SQL Server | Ubuntu, container `mssql/server:2022-latest` (Developer, só para testes) | `MDA_TEST_SQLSERVER` (no Windows, o LocalDB serve) |
+| MySQL | Ubuntu, container `mysql:8.4` | `MDA_TEST_MYSQL` |
+| MariaDB | Ubuntu, container `mariadb:11.4` | `MDA_TEST_MARIADB` |
+
+A variável traz uma string de conexão de administração. Cada execução cria um banco próprio e o remove no fim. Sem a variável, os testes do servidor são pulados. No job Ubuntu do CI, `MDA_REQUIRE_TEST_SERVERS=true` transforma a falta de servidor em falha, para que a condição de saída da fase ("operações declaradas testadas") nunca seja cumprida por testes pulados.

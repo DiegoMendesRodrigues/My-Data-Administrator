@@ -4,6 +4,8 @@ O DADS §22 detalha só a Fase 1 (Sprints 0 a 4). Este plano desdobra o estágio
 
 **Condição de saída da fase (EFT §25):** SQL Server, PostgreSQL, MySQL, MariaDB, SQLite e DuckDB com conexão, metadados e operações declaradas testadas.
 
+**Situação:** Sprints 5 a 10 implementadas (PRs empilhados, mergeados em ordem). Evidências da saída: a suíte `ConnectorContractTests` e os testes de integração de cada conector rodam no CI (servidores em containers no Ubuntu, obrigatórios por `MDA_REQUIRE_TEST_SERVERS`), e a [matriz de capacidades](../connectors/README.md) é conferida contra os manifestos por `CapabilityMatrixTests`.
+
 | Sprint | Entrega | Requisitos |
 |---|---|---|
 | 5 | Base ADO.NET compartilhada (`Connectors.Relational.Common`), infraestrutura de testes com bancos descartáveis no CI, conector **PostgreSQL** (ADR-MDA-010) | RF-MDA-003 a 006, RF-MDA-010, RF-MDA-023, CA-MDA-009 |
