@@ -40,7 +40,7 @@ public sealed class SqlServerConnectorContractTests : ConnectorContractTests
             _admin!.DataSource.Replace(',', ':'),
             _database,
             _admin.UserID,
-            secret ?? new SecretLease(_admin.Password.ToCharArray()),
+            secret ?? (_admin.IntegratedSecurity ? null : new SecretLease(_admin.Password.ToCharArray())),
             readOnly,
             RequireTls: false,
             TimeSpan.FromSeconds(15),

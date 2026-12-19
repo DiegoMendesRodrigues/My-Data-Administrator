@@ -42,7 +42,7 @@ public sealed class SqlServerServer : IAsyncLifetime
             Admin.DataSource.Replace(',', ':'),
             Database,
             Admin.UserID,
-            new SecretLease((password ?? Admin.Password).ToCharArray()),
+            Admin.IntegratedSecurity && password is null ? null : new SecretLease((password ?? Admin.Password).ToCharArray()),
             readOnly,
             RequireTls: false,
             TimeSpan.FromSeconds(15),

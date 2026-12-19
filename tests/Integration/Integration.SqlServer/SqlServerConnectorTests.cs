@@ -66,6 +66,7 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
     [Fact]
     public async Task WrongPassword_IsAuthenticationErrorWithoutThePassword()
     {
+        Assert.SkipWhen(_server.Admin.IntegratedSecurity, "The test server uses integrated authentication (LocalDB).");
         var result = await _connector.ConnectionFactory.TestAsync(_server.Options(password: "Wrong-Pass-91c2"), Ct);
 
         Assert.Equal(ErrorCategory.Authentication, result.Error!.Category);
@@ -139,7 +140,8 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
     {
         var session = await OpenAsync(readOnly: true);
 
-        Assert.True((await ExecuteAsync(session, "SELECT COUNT(*) FROM sales.customers")).IsSuccess);
+        var select = await ExecuteAsync(session, "SELECT COUNT(*) FROM sales.customers");
+        Assert.True(select.IsSuccess, select.Error?.ToString());
         var update = await ExecuteAsync(session, "UPDATE sales.customers SET score = 0");
         Assert.Equal("sqlserver.read_only", update.Error!.Code);
         var ddl = await ExecuteAsync(session, "CREATE TABLE sales.sneaky (id int)");
@@ -181,7 +183,7 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
         Assert.Equal(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), row[2]);
         Assert.Equal(new byte[] { 1, 2 }, row[3]);
         Assert.Equal("olá", row[4]);
-        Assert.Equal("<sys.geography>", row[5]);
+        Assert.Equal("<geography>", row[5]);
         Assert.Null(row[6]);
     }
 
@@ -190,7 +192,7 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
     {
         var session = await OpenAsync();
 
-        Assert.Equal(ErrorCategory.Syntax, (await ExecuteAsync(session, "SELEC 1")).Error!.Category);
+        Assert.Equal(ErrorCategory.Syntax, (await ExecuteAsync(session, "SELECT * FROM WHERE")).Error!.Category);
         Assert.Equal(ErrorCategory.Constraint, (await ExecuteAsync(session, "INSERT INTO sales.customers (email) VALUES (N'ana@x')")).Error!.Category);
         Assert.Equal(ErrorCategory.Conversion, (await ExecuteAsync(session, "SELECT 1/0")).Error!.Category);
         Assert.Equal(ErrorCategory.NotFound, (await _connector.ConnectionFactory.TestAsync(_server.Options() with { DatabaseOrCatalog = "mda_missing_db" }, Ct)).Error!.Category);

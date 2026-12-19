@@ -56,17 +56,18 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
         LEFT JOIN sys.computed_columns cc ON cc.object_id = c.object_id AND cc.column_id = c.column_id
         """ + string.Format(CultureInfo.InvariantCulture, TableFilter, "c.object_id") + " ORDER BY c.column_id";
 
+    // One subquery per STRING_AGG: two different WITHIN GROUP orders in one scope raise error 8711.
     private static readonly string IndexesSql = """
         SELECT i.name, i.is_unique, i.type_desc, i.is_primary_key, i.is_unique_constraint, i.filter_definition,
-               STRING_AGG(CASE WHEN ic.is_included_column = 0 THEN QUOTENAME(c.name) + CASE WHEN ic.is_descending_key = 1 THEN ' DESC' ELSE '' END END, ', ')
-                   WITHIN GROUP (ORDER BY ic.key_ordinal),
-               STRING_AGG(CASE WHEN ic.is_included_column = 1 THEN QUOTENAME(c.name) END, ', ') WITHIN GROUP (ORDER BY ic.index_column_id)
+               (SELECT STRING_AGG(QUOTENAME(c.name) + CASE WHEN ic.is_descending_key = 1 THEN ' DESC' ELSE '' END, ', ') WITHIN GROUP (ORDER BY ic.key_ordinal)
+                FROM sys.index_columns ic JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+                WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.is_included_column = 0),
+               (SELECT STRING_AGG(QUOTENAME(c.name), ', ') WITHIN GROUP (ORDER BY ic.index_column_id)
+                FROM sys.index_columns ic JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+                WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.is_included_column = 1)
         FROM sys.indexes i
-        JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id
-        JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
         """ + string.Format(CultureInfo.InvariantCulture, TableFilter, "i.object_id") + """
          AND i.name IS NOT NULL
-        GROUP BY i.name, i.is_unique, i.type_desc, i.is_primary_key, i.is_unique_constraint, i.filter_definition
         ORDER BY i.name
         """;
 
