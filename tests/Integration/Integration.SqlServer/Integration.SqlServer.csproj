@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.IntegrationTests.SqlServer</AssemblyName>
+    <RootNamespace>MyDataAdministrator.IntegrationTests.SqlServer</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Connectors\Relational\SqlServer\Connector.SqlServer.csproj" />
+  </ItemGroup>
+</Project>

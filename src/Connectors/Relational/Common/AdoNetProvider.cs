@@ -80,6 +80,12 @@ public abstract class AdoNetProvider
     public Error Unreachable(string message) =>
         new($"{ErrorPrefix}.unreachable", message, ErrorCategory.Network, IsTransient: true);
 
+    /// <summary>
+    /// Whether cancelling a statement aborts the enclosing transaction (PostgreSQL). When true, a
+    /// truncated result inside a transaction is drained instead of cancelled.
+    /// </summary>
+    public virtual bool CancelAbortsTransaction => true;
+
     /// <summary>Converts a driver exception into an error. Must never include connection secrets.</summary>
     public abstract Error MapException(DbException exception);
 

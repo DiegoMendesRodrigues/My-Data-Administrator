@@ -1,0 +1,69 @@
+using Microsoft.Data.SqlClient;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Connectors.SqlServer;
+using MyDataAdministrator.Security;
+
+namespace MyDataAdministrator.ContractTests.Connectors;
+
+/// <summary>
+/// Contract suite against a disposable SQL Server database. The server comes from
+/// <c>MDA_TEST_SQLSERVER</c> (an admin connection string, set by the CI); without it the tests are skipped.
+/// </summary>
+public sealed class SqlServerConnectorContractTests : ConnectorContractTests
+{
+    private const string Variable = "MDA_TEST_SQLSERVER";
+    private readonly string _database = "mda_contract_" + Guid.NewGuid().ToString("N")[..12];
+    private SqlConnectionStringBuilder? _admin;
+
+    protected override string LongRunningSql => "WAITFOR DELAY '00:00:30'";
+
+    protected override async Task<IDatabaseConnector> CreateConnectorAsync()
+    {
+        var connectionString = Environment.GetEnvironmentVariable(Variable);
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            Assert.Skip($"{Variable} is not set: no SQL Server for the contract tests.");
+        }
+
+        _admin = new SqlConnectionStringBuilder(connectionString) { Pooling = false, InitialCatalog = "master" };
+        await ExecuteAsync(_admin.ConnectionString, $"CREATE DATABASE [{_database}]");
+        var seeded = new SqlConnectionStringBuilder(_admin.ConnectionString) { InitialCatalog = _database };
+        await ExecuteAsync(
+            seeded.ConnectionString,
+            "CREATE TABLE contract_items (id int IDENTITY(1,1) PRIMARY KEY, name nvarchar(100) NOT NULL);" +
+            "INSERT INTO contract_items (name) VALUES (N'alpha'), (N'beta'), (N'gamma');");
+        return new SqlServerConnector(TimeProvider.System);
+    }
+
+    protected override ConnectionOptions ValidOptions(bool readOnly, SecretLease? secret = null) =>
+        new(
+            _admin!.DataSource.Replace(',', ':'),
+            _database,
+            _admin.UserID,
+            secret ?? (_admin.IntegratedSecurity ? null : new SecretLease(_admin.Password.ToCharArray())),
+            readOnly,
+            RequireTls: false,
+            TimeSpan.FromSeconds(15),
+            new Dictionary<string, string>());
+
+    protected override ConnectionOptions UnreachableOptions(SecretLease? secret = null) =>
+        ValidOptions(false, secret) with { Endpoint = "127.0.0.1:1", ConnectTimeout = TimeSpan.FromSeconds(3) };
+
+    protected override async Task DisposeDatabaseAsync()
+    {
+        if (_admin is not null)
+        {
+            await ExecuteAsync(
+                _admin.ConnectionString,
+                $"IF DB_ID(N'{_database}') IS NOT NULL BEGIN ALTER DATABASE [{_database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{_database}]; END");
+        }
+    }
+
+    private static async Task ExecuteAsync(string connectionString, string sql)
+    {
+        await using var connection = new SqlConnection(connectionString);
+        await connection.OpenAsync(Ct);
+        await using var command = new SqlCommand(sql, connection);
+        await command.ExecuteNonQueryAsync(Ct);
+    }
+}

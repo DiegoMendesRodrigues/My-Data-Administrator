@@ -1,0 +1,81 @@
+using Microsoft.Extensions.DependencyInjection;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Connections;
+
+namespace MyDataAdministrator.Connectors.SqlServer;
+
+/// <summary>Official SQL Server connector over Microsoft.Data.SqlClient (ADR-MDA-011).</summary>
+public sealed class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
+{
+    /// <summary>Connector ID stored in connection profiles.</summary>
+    public const string Id = "sqlserver";
+
+    /// <summary>Connector version reported in capability manifests.</summary>
+    public const string Version = "1.0.0";
+
+    /// <summary>Creates the connector.</summary>
+    public SqlServerConnector(TimeProvider timeProvider)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        var provider = new SqlServerProvider();
+        ConnectionFactory = new SqlServerConnectionFactory(provider, timeProvider);
+        MetadataProvider = new SqlServerMetadataProvider(provider);
+        QueryExecutor = new SqlServerQueryExecutor(provider);
+    }
+
+    /// <inheritdoc />
+    public ConnectorDescriptor Descriptor { get; } = new(
+        Id,
+        "SQL Server",
+        "Relational",
+        Version,
+        ["windows", "linux"],
+        [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.Integrated)]);
+
+    /// <inheritdoc />
+    public IConnectionFactory ConnectionFactory { get; }
+
+    /// <inheritdoc />
+    public IMetadataProvider MetadataProvider { get; }
+
+    /// <inheritdoc />
+    public IQueryExecutor QueryExecutor { get; }
+
+    /// <inheritdoc />
+    public ICapabilityProvider CapabilityProvider => this;
+
+    /// <inheritdoc />
+    public ITypeMapper TypeMapper { get; } = new NativeTypeMapper();
+
+    /// <inheritdoc />
+    public CapabilityManifest GetManifest(ConnectionContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return new CapabilityManifest(
+            Id,
+            Version,
+            ServerVersion: null,
+            [
+                new(CapabilityKeys.QueryExecute, context.ReadOnly ? CapabilityState.ReadOnly : CapabilityState.Complete,
+                    context.ReadOnly ? "Each command runs in a transaction that is rolled back if it changed data." : null),
+                new(CapabilityKeys.QueryCancel, CapabilityState.Complete),
+                new(CapabilityKeys.Transactions, CapabilityState.Complete),
+                new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
+                new(CapabilityKeys.MetadataCreateScript, CapabilityState.Partial,
+                    "Table scripts are rebuilt from the catalog: columns, keys, foreign keys, checks, defaults and indexes."),
+            ]);
+    }
+}
+
+/// <summary>Registration of the SQL Server connector.</summary>
+public static class SqlServerServiceCollectionExtensions
+{
+    /// <summary>Registers <see cref="SqlServerConnector"/> as an official connector (stateless singleton).</summary>
+    public static IServiceCollection AddMdaSqlServerConnector(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        return services.AddSingleton<IDatabaseConnector, SqlServerConnector>();
+    }
+}

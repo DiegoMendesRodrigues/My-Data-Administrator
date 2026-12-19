@@ -28,3 +28,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 |---|---|---|
 | [ADR-MDA-009](ADR-MDA-009-driver-sqlite.md) | Driver do conector SQLite | Proposto |
 | [ADR-MDA-010](ADR-MDA-010-driver-postgresql.md) | Driver do conector PostgreSQL | Proposto |
+| [ADR-MDA-011](ADR-MDA-011-driver-sqlserver.md) | Driver do conector SQL Server | Proposto |
