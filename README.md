@@ -30,7 +30,10 @@ Requer o [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0) (a ver
 dotnet restore MyDataAdministrator.sln
 dotnet build MyDataAdministrator.sln -c Release
 dotnet test --solution MyDataAdministrator.sln -c Release
+dotnet run --project src/Desktop/Desktop
 ```
+
+Os dados locais (banco SQLite e logs) ficam em `%LOCALAPPDATA%\MyDataAdministrator` no Windows e em `~/.local/share/MyDataAdministrator` no Linux; a variável `MDA_DATA_DIR` aponta outra pasta.
 
 ## Documentação
 

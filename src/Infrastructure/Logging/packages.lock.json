@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "Serilog": {
+        "type": "Direct",
+        "requested": "[4.4.2, )",
+        "resolved": "4.4.2",
+        "contentHash": "EHiwlKBDv4JwehMjA9PAFyWVLAuWaxQIwj22mDsBuNC4CQlSWNld7G4b/zI945Im/sgcW+IcBzljCGg8D9kkng=="
+      },
+      "Serilog.Sinks.File": {
+        "type": "Direct",
+        "requested": "[8.0.0, )",
+        "resolved": "8.0.0",
+        "contentHash": "qqLAP6BHLoOLsrwC/zsAFu/D60EyCUNyeYKtXkfF1nP6wVcJIlWRrE8hSZhpjeRrHgpL53lB+BSd1iKgITJ6AA==",
+        "dependencies": {
+          "Serilog": "4.4.2"
+        }
+      },
+      "MyDataAdministrator.BuildingBlocks.Primitives": {
+        "type": "Project"
+      },
+      "MyDataAdministrator.Domain": {
+        "type": "Project",
+        "dependencies": {
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Security.Abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )",
+          "MyDataAdministrator.Domain": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}

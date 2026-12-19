@@ -1,0 +1,24 @@
+using Microsoft.Extensions.DependencyInjection;
+using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Pages;
+
+namespace MyDataAdministrator.Presentation.ViewModels;
+
+/// <summary>Registers the view models.</summary>
+public static class PresentationServiceCollectionExtensions
+{
+    /// <summary>Adds the shell, pages and the use case runner.</summary>
+    public static IServiceCollection AddMdaPresentation(this IServiceCollection services, AppInfo appInfo)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(appInfo);
+
+        services.AddSingleton(appInfo);
+        services.AddSingleton<IUseCaseRunner, ScopedUseCaseRunner>();
+        services.AddSingleton<HomeViewModel>();
+        services.AddSingleton<ConnectionsViewModel>();
+        services.AddSingleton<AboutViewModel>();
+        services.AddSingleton<ShellViewModel>();
+        return services;
+    }
+}

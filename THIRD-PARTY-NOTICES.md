@@ -8,5 +8,15 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 |---|---|---|---|---|
 | Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.16 | MIT | Contratos de injeção de dependências | https://github.com/dotnet/dotnet |
 | Microsoft.Extensions.Logging.Abstractions | 10.0.16 | MIT | Contratos de logging | https://github.com/dotnet/dotnet |
+| Microsoft.Extensions.Hosting | 10.0.16 | MIT | Host genérico, DI e configuração | https://github.com/dotnet/dotnet |
+| Microsoft.EntityFrameworkCore.Sqlite | 10.0.16 | MIT | Persistência local | https://github.com/dotnet/efcore |
+| Microsoft.Data.Sqlite | 10.0.16 | MIT | Provider ADO.NET do SQLite | https://github.com/dotnet/efcore |
+| SQLitePCLRaw (bundle_e_sqlite3) | transitivo | Apache-2.0 | Biblioteca nativa do SQLite | https://github.com/ericsink/SQLitePCL.raw |
+| SQLite | transitivo | Domínio público | Motor do banco local | https://sqlite.org |
+| Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | 12.2.2 | MIT | Interface multiplataforma | https://github.com/AvaloniaUI/Avalonia |
+| SkiaSharp, HarfBuzzSharp | transitivo | MIT | Renderização e texto (Avalonia) | https://github.com/mono/SkiaSharp |
+| Avalonia.Fonts.Inter (fonte Inter) | 12.2.2 | MIT (pacote) / SIL OFL 1.1 (fonte) | Fonte padrão da interface | https://github.com/rsms/inter |
+| CommunityToolkit.Mvvm | 8.4.2 | MIT | MVVM (ObservableObject, comandos) | https://github.com/CommunityToolkit/dotnet |
+| Serilog, Serilog.Extensions.Hosting, Serilog.Sinks.File | 4.4.2 / 10.0.0 / 8.0.0 | Apache-2.0 | Logs locais estruturados | https://github.com/serilog |
 
-Pacotes usados só nos testes (xunit.v3, NetArchTest.Rules, Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.TimeProvider.Testing) não são distribuídos com o aplicativo.
+Pacotes usados só no desenvolvimento ou nos testes (dotnet-ef, Microsoft.EntityFrameworkCore.Design, xunit.v3, NetArchTest.Rules, Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.TimeProvider.Testing) não são distribuídos com o aplicativo.

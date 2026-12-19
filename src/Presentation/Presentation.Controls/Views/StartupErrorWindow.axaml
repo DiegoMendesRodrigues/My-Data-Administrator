@@ -1,0 +1,13 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.StartupErrorWindow"
+        Title="{x:Static res:Strings.StartupErrorTitle}"
+        Width="520" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterScreen">
+  <StackPanel Margin="24" Spacing="16">
+    <TextBlock Text="{x:Static res:Strings.StartupErrorTitle}" FontSize="18" FontWeight="SemiBold" />
+    <SelectableTextBlock Name="MessageText" TextWrapping="Wrap" />
+    <Button Name="CloseButton" Content="{x:Static res:Strings.StartupErrorClose}" HorizontalAlignment="Right" IsDefault="True" />
+  </StackPanel>
+</Window>

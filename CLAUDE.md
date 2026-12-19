@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Projeto **My Data Administrator**: plataforma desktop open source (Apache 2.0) para administração, desenvolvimento SQL, exploração e análise de bancos de dados, em Windows 11 e Linux (Debian, MX Linux, Ubuntu, Linux Mint, Pop!_OS, Zorin OS, Fedora).
 
-Sprints 0 e 1 do DADS §22 feitas. Projetos existentes: `BuildingBlocks.Primitives`, `Domain`, `Security.Abstractions` (em `src/Security/Abstractions`), `Application.Abstractions` e `Application`, com testes em `tests/Unit/*` e `tests/Architecture`. Próximo passo: Sprint 2 (Desktop Avalonia, Host e DI, logging, SQLite e migrations, primeira navegação). Não presuma decisões que os documentos marcam como pendentes de PoC/ADR.
+Sprints 0 a 2 do DADS §22 feitas. Projetos: `BuildingBlocks.Primitives`, `Domain`, `Security.Abstractions` (em `src/Security/Abstractions`), `Application.Abstractions`, `Application`, `Infrastructure/Persistence.Sqlite`, `Infrastructure/Logging`, `Presentation/Presentation.Resources`, `Presentation/Presentation.ViewModels`, `Presentation/Presentation.Controls` e `Desktop/Desktop` (executável `MyDataAdministrator`), com testes em `tests/Unit/*`, `tests/Integration/*`, `tests/UI/*` e `tests/Architecture`. Próximo passo: Sprint 3 (adaptadores do cofre de segredos, Connector Registry, sessões, conector SQLite e testes de contrato). Não presuma decisões que os documentos marcam como pendentes de PoC/ADR.
 
 Documentos (os .docx e versões antigas ficam em `Apoio/`, que não é versionado):
 
@@ -66,6 +66,12 @@ Detalhes que exigem ler vários arquivos:
 - Ao criar um projeto de produção, inclua-o em `tests/Architecture/ProductionAssemblies.cs` e nas referências permitidas de `LayerDependencyTests`.
 - Os testes usam o namespace `MyDataAdministrator.UnitTests.*`, e não `...Unit.*`, que colide com o tipo `Unit` dos building blocks.
 - Desvios conscientes do DADS: `ConnectionProfile.Create` retorna `Result` em vez de lançar exceção (entrada inválida é falha esperada); `QueryExecutionRequest` e `IListMetadataUseCase` recebem o `SessionId`, e não o `ConnectionId`, pois uma conexão pode ter várias sessões; `SessionHandle` também expõe o `Connector`; o resumo da execução traz a primeira página limitada de cada result set.
+- Desktop: `Program.Main` configura o Serilog, monta o host (`DesktopHost`, único composition root), aplica as migrations antes da UI (`LocalDatabaseInitializer`: backup `.bak` antes de migrar, nunca recria o banco; falha abre `StartupErrorWindow`) e entrega `IServiceProvider` ao `App` pelo construtor. `ValidateOnBuild` está desligado até a Sprint 3 registrar todas as portas.
+- View models usam `IUseCaseRunner`, que cria um escopo de DI por ação; não injete casos de uso (scoped) direto em view models (singletons). Views ficam em `Presentation.Controls` com bindings compilados e `DataTemplate` explícito por página em `MainWindow.axaml`.
+- Textos da interface: `Presentation.Resources/Strings.resx` (pt-BR, neutro) e `Strings.en.resx`, com propriedades em `Strings.cs`; um teste falha se uma chave faltar em algum idioma.
+- Logs: `MdaLogging.Configure` grava em `<dados>/logs`, passa toda propriedade string pelo `SensitiveDataRedactor` e deixa o EF Core em Warning (o SQL do banco local não vai para o log).
+- Migrations: `dotnet tool restore` e depois `dotnet ef migrations add <Nome> --project src/Infrastructure/Persistence.Sqlite --output-dir Migrations`. A pasta `Migrations` é código gerado (excluída das regras de estilo no `.editorconfig`). Só `connection_profiles` existe; as demais tabelas do DADS §14.3 entram com suas funcionalidades.
+- Dados locais em `%LOCALAPPDATA%\MyDataAdministrator` ou `~/.local/share/MyDataAdministrator`; `MDA_DATA_DIR` sobrescreve (use-o ao rodar o app em teste).
 - Pendente em `ExecuteQueryUseCase`: confirmação de comandos de alto risco (Security Engine), histórico de SQL e auditoria local. Projetos de outros engines e conectores nascem junto com a fase funcional deles.
 
 # Convenções

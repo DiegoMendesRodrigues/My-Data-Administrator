@@ -1,0 +1,44 @@
+using System.Text.RegularExpressions;
+using MyDataAdministrator.Security;
+
+namespace MyDataAdministrator.Infrastructure.Logging;
+
+/// <summary>Regex-based <see cref="ISensitiveDataRedactor"/>.</summary>
+public sealed partial class SensitiveDataRedactor : ISensitiveDataRedactor
+{
+    /// <summary>Text that replaces every secret.</summary>
+    public const string Mask = "***";
+
+    /// <inheritdoc />
+    public string Redact(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return value;
+        }
+
+        var result = KeyValueSecret().Replace(value, m => m.Groups["prefix"].Value + MaskKeepingQuotes(m.Groups["value"].Value));
+        result = AuthorizationHeader().Replace(result, m => m.Groups["prefix"].Value + Mask);
+        result = UriCredentials().Replace(result, m => m.Groups["scheme"].Value + m.Groups["user"].Value + ":" + Mask + "@");
+        return result;
+    }
+
+    private static string MaskKeepingQuotes(string value) =>
+        value.Length > 0 && value[0] is '"' or '\'' ? value[0] + Mask + value[0] : Mask;
+
+    // password=..., pwd: "...", access_token=..., api-key=... (value up to ; & , whitespace or closing quote).
+    [GeneratedRegex(
+        """(?<prefix>\b(?:password|passwd|pwd|secret|client[_-]?secret|token|access[_-]?token|refresh[_-]?token|api[_-]?key|access[_-]?key|account[_-]?key|shared[_-]?access[_-]?key|sas)\s*[=:]\s*)(?<value>"[^"]*"?|'[^']*'?|[^;&,\s"']+)""",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
+    private static partial Regex KeyValueSecret();
+
+    [GeneratedRegex(
+        """(?<prefix>\bAuthorization\s*[:=]\s*(?:Bearer|Basic|Token|Digest)?\s*)[^\s;,"']+""",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
+    private static partial Regex AuthorizationHeader();
+
+    [GeneratedRegex(
+        """(?<scheme>\b[a-z][a-z0-9+.-]*://)(?<user>[^:/@\s]+):[^@/\s]+@""",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
+    private static partial Regex UriCredentials();
+}
