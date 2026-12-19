@@ -12,7 +12,7 @@ Documentos (os .docx e versões antigas ficam em `Apoio/`, que não é versionad
 
 | Arquivo | Conteúdo | Autoridade |
 |---|---|---|
-| `docs/EFT/My_Data_Administrator_EFT_v1.1.md` | Especificação Funcional e Técnica: requisitos (`RF-MDA-*`, `RNF-MDA-*`), critérios de aceite (`CA-MDA-*`), catálogo de bancos, prioridades P1–P3, roadmap em 10 estágios | 1ª |
+| `docs/EFT/My_Data_Administrator_EFT_v1.2.md` | Especificação Funcional e Técnica: requisitos (`RF-MDA-*`, `RNF-MDA-*`), critérios de aceite (`CA-MDA-*`), catálogo de bancos, prioridades P1–P3, roadmap em 10 estágios | 1ª |
 | `docs/EAS/My_Data_Administrator_EAS_v1.0.md` | Especificação de Arquitetura: camadas, engines, conectores, sessões, segurança, PoCs obrigatórias | 2ª |
 | `docs/DADS/My_Data_Administrator_DADS_v1.0.md` | Arquitetura Detalhada: árvore da solution, csproj, contratos C#, DDL do SQLite, DI, testes, CI, plano da Fase 1 | 3ª |
 
