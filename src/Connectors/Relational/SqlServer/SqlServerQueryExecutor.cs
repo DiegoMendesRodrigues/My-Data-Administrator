@@ -8,20 +8,19 @@ namespace MyDataAdministrator.Connectors.SqlServer;
 /// <summary>
 /// SQL Server has no read-only session mode, so read-only sessions run each command inside a
 /// transaction (or a savepoint of the user's transaction) and roll it back when the command changed
-/// data: rows affected, or read/write transaction log records in the session's database when the
-/// login can read sys.dm_tran_database_transactions (ADR-MDA-011). tempdb is left out: worktables
-/// of plain reads write log records there. Prevents accidents only; the final authority is
-/// the login's permissions.
+/// data: rows affected, or new write locks (X, IX, SIX, Sch-M, BU) held by the transaction outside
+/// tempdb, when the login can read sys.dm_tran_locks (ADR-MDA-011). A read under READ COMMITTED
+/// never keeps such locks, whatever background work (statistics, ghost cleanup) the engine logs
+/// meanwhile. Prevents accidents only; the final authority is the login's permissions.
 /// </summary>
 internal sealed class SqlServerQueryExecutor(SqlServerProvider provider) : AdoNetQueryExecutor(provider)
 {
     private const string Savepoint = "mda_read_only_guard";
 
-    private const string LogRecordsSql = """
-        SELECT CAST(ISNULL(SUM(dt.database_transaction_log_record_count), 0) AS bigint)
-        FROM sys.dm_tran_database_transactions dt
-        JOIN sys.dm_tran_session_transactions st ON st.transaction_id = dt.transaction_id
-        WHERE st.session_id = @@SPID AND dt.database_id = DB_ID() AND dt.database_transaction_type = 1
+    private const string WriteLocksSql = """
+        SELECT CAST(COUNT(*) AS bigint) FROM sys.dm_tran_locks
+        WHERE request_session_id = @@SPID AND request_owner_type = 'TRANSACTION' AND resource_database_id <> 2
+          AND request_mode IN ('X', 'IX', 'SIX', 'Sch-M', 'BU')
         """;
 
     private SqlServerProvider SqlProvider => (SqlServerProvider)Provider;
@@ -50,7 +49,7 @@ internal sealed class SqlServerQueryExecutor(SqlServerProvider provider) : AdoNe
                 await guard.SaveAsync(Savepoint, cancellationToken).ConfigureAwait(false);
             }
 
-            var before = await LogRecordsAsync(connection, guard, cancellationToken).ConfigureAwait(false);
+            var before = await WriteLocksAsync(connection, guard, cancellationToken).ConfigureAwait(false);
             Result<QueryExecutionResult> result;
             await using (var dbCommand = CreateCommand(connection, guard, command))
             {
@@ -63,7 +62,7 @@ internal sealed class SqlServerQueryExecutor(SqlServerProvider provider) : AdoNe
                 return SqlProvider.TransactionControlInReadOnly;
             }
 
-            var after = await LogRecordsAsync(connection, guard, cancellationToken).ConfigureAwait(false);
+            var after = await WriteLocksAsync(connection, guard, cancellationToken).ConfigureAwait(false);
             var changed = result.Value.RowsAffected > 0 || (before is not null && after > before);
             if (changed)
             {
@@ -108,13 +107,13 @@ internal sealed class SqlServerQueryExecutor(SqlServerProvider provider) : AdoNe
         }
     }
 
-    private static async Task<long?> LogRecordsAsync(DbConnection connection, DbTransaction transaction, CancellationToken cancellationToken)
+    private static async Task<long?> WriteLocksAsync(DbConnection connection, DbTransaction transaction, CancellationToken cancellationToken)
     {
         try
         {
             await using var command = connection.CreateCommand();
             command.Transaction = transaction;
-            command.CommandText = LogRecordsSql;
+            command.CommandText = WriteLocksSql;
             return (long)(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false))!;
         }
         catch (DbException)
