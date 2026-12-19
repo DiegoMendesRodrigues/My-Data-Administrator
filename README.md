@@ -29,7 +29,7 @@ Requer o [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0) (a ver
 ```bash
 dotnet restore MyDataAdministrator.sln
 dotnet build MyDataAdministrator.sln -c Release
-dotnet test MyDataAdministrator.sln -c Release
+dotnet test --solution MyDataAdministrator.sln -c Release
 ```
 
 ## Documentação

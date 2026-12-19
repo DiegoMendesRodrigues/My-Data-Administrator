@@ -1,0 +1,77 @@
+namespace MyDataAdministrator.Application.Contracts.Connections;
+
+/// <summary>A connection profile as shown to the user, without secrets.</summary>
+/// <param name="Id">Profile identifier.</param>
+/// <param name="Name">Display name.</param>
+/// <param name="ConnectorId">Connector identifier.</param>
+/// <param name="Environment">Environment name.</param>
+/// <param name="Authentication">Authentication method name.</param>
+/// <param name="Endpoint">Server address, file path or endpoint.</param>
+/// <param name="DatabaseOrCatalog">Default database or catalog.</param>
+/// <param name="UserName">User name.</param>
+/// <param name="ReadOnly">Whether the profile is read-only.</param>
+/// <param name="RequireTls">Whether validated TLS is required.</param>
+/// <param name="ConnectTimeoutSeconds">Connection timeout, in seconds.</param>
+/// <param name="HasStoredSecret">Whether a secret is stored for the profile.</param>
+public sealed record ConnectionProfileDto(
+    Guid Id,
+    string Name,
+    string ConnectorId,
+    string Environment,
+    string Authentication,
+    string Endpoint,
+    string? DatabaseOrCatalog,
+    string? UserName,
+    bool ReadOnly,
+    bool RequireTls,
+    int ConnectTimeoutSeconds,
+    bool HasStoredSecret);
+
+/// <summary>
+/// Request to create a profile. <see cref="SecretValue"/> is consumed immediately by the use case,
+/// sent to the secret store and never logged or persisted (DADS §8.1).
+/// </summary>
+/// <param name="Name">Display name.</param>
+/// <param name="ConnectorId">Connector identifier.</param>
+/// <param name="Environment">Environment name, e.g. <c>Production</c>.</param>
+/// <param name="Authentication">Authentication method name, e.g. <c>UsernamePassword</c>.</param>
+/// <param name="Endpoint">Server address, file path or endpoint.</param>
+/// <param name="DatabaseOrCatalog">Default database or catalog.</param>
+/// <param name="UserName">User name.</param>
+/// <param name="SecretValue">Password or token, if any.</param>
+/// <param name="ReadOnly">Whether the profile is read-only.</param>
+/// <param name="RequireTls">Whether validated TLS is required.</param>
+/// <param name="ConnectTimeoutSeconds">Connection timeout, in seconds.</param>
+public sealed record CreateConnectionRequest(
+    string Name,
+    string ConnectorId,
+    string Environment,
+    string Authentication,
+    string Endpoint,
+    string? DatabaseOrCatalog,
+    string? UserName,
+    string? SecretValue,
+    bool ReadOnly,
+    bool RequireTls,
+    int ConnectTimeoutSeconds)
+{
+    /// <summary>Never reveals the secret.</summary>
+    public override string ToString() =>
+        $"CreateConnectionRequest {{ Name = {Name}, ConnectorId = {ConnectorId}, Environment = {Environment}, " +
+        $"Endpoint = {Endpoint}, HasSecret = {!string.IsNullOrEmpty(SecretValue)} }}";
+}
+
+/// <summary>Outcome of a connection test. A failed test is a normal outcome, not an error.</summary>
+/// <param name="Succeeded">Whether the connection succeeded.</param>
+/// <param name="ServerIdentity">Server identity, on success.</param>
+/// <param name="ServerVersion">Server version, on success.</param>
+/// <param name="LatencyMilliseconds">Connection time, on success.</param>
+/// <param name="ErrorCode">Error code, on failure.</param>
+/// <param name="ErrorMessage">Error message, on failure.</param>
+public sealed record ConnectionTestDto(
+    bool Succeeded,
+    string? ServerIdentity,
+    string? ServerVersion,
+    long? LatencyMilliseconds,
+    string? ErrorCode,
+    string? ErrorMessage);

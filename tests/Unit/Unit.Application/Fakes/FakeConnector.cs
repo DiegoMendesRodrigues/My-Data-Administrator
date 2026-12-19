@@ -1,0 +1,165 @@
+using System.Diagnostics.CodeAnalysis;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Sessions;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.Domain.Databases;
+
+namespace MyDataAdministrator.UnitTests.Application.Fakes;
+
+internal delegate Task<Result<QueryExecutionResult>> ExecuteHandler(
+    DatabaseCommand command, CancellationToken cancellationToken);
+
+internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQueryExecutor, IMetadataProvider,
+    ICapabilityProvider, ITypeMapper
+{
+    public FakeConnector(string id = "fake") =>
+        Descriptor = new ConnectorDescriptor(id, "Fake", "Relational", "1.0.0", ["windows", "linux"], ["None"]);
+
+    public ConnectorDescriptor Descriptor { get; }
+
+    public IConnectionFactory ConnectionFactory => this;
+
+    public IMetadataProvider MetadataProvider => this;
+
+    public IQueryExecutor QueryExecutor => this;
+
+    public ICapabilityProvider CapabilityProvider => this;
+
+    public ITypeMapper TypeMapper => this;
+
+    public Result<ConnectionTestInfo> TestResult { get; set; } =
+        new ConnectionTestInfo("fake-server", "1.2.3", TimeSpan.FromMilliseconds(12));
+
+    public ConnectionOptions? LastOptions { get; private set; }
+
+    public string? SecretSeenDuringTest { get; private set; }
+
+    public ExecuteHandler OnExecute { get; set; } = (_, _) =>
+        Task.FromResult(Result<QueryExecutionResult>.Success(
+            new QueryExecutionResult([], RowsAffected: 0, TimeSpan.Zero, null)));
+
+    public DatabaseCommand? LastCommand { get; private set; }
+
+    public IReadOnlyList<DatabaseObject> Objects { get; set; } = [];
+
+    public Task<Result<ConnectionTestInfo>> TestAsync(ConnectionOptions options, CancellationToken cancellationToken)
+    {
+        LastOptions = options;
+        SecretSeenDuringTest = options.Secret is null ? null : new string(options.Secret.Value.Span);
+        return Task.FromResult(TestResult);
+    }
+
+    public Task<Result<IDatabaseSession>> OpenAsync(ConnectionOptions options, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    public Task<Result<QueryExecutionResult>> ExecuteAsync(
+        IDatabaseSession session,
+        DatabaseCommand command,
+        IProgress<OperationProgress>? progress,
+        CancellationToken cancellationToken)
+    {
+        LastCommand = command;
+        return OnExecute(command, cancellationToken);
+    }
+
+    public Task<Result<IReadOnlyList<DatabaseObject>>> GetChildrenAsync(
+        IDatabaseSession session, MetadataQuery query, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success(Objects));
+
+    public Task<Result<string>> GetCreateScriptAsync(
+        IDatabaseSession session, string objectId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<string>.Success("CREATE TABLE t (id int);"));
+
+    public CapabilityManifest GetManifest(ConnectionContext context) =>
+        new(Descriptor.Id, Descriptor.Version, null, []);
+
+    public string GetDisplayType(Type providerType, string? nativeType) => nativeType ?? providerType.Name;
+
+    public bool TryConvertFromProvider(object? value, Type targetType, out object? converted)
+    {
+        converted = value;
+        return true;
+    }
+}
+
+internal sealed class FakeSession(SessionDescriptor descriptor) : IDatabaseSession
+{
+    public SessionDescriptor Descriptor { get; } = descriptor;
+
+    public bool IsOpen { get; private set; } = true;
+
+    public Task<Result<Unit>> BeginTransactionAsync(TransactionOptions options, CancellationToken cancellationToken) =>
+        Task.FromResult(Result.Success());
+
+    public Task<Result<Unit>> CommitAsync(CancellationToken cancellationToken) => Task.FromResult(Result.Success());
+
+    public Task<Result<Unit>> RollbackAsync(CancellationToken cancellationToken) => Task.FromResult(Result.Success());
+
+    public ValueTask DisposeAsync()
+    {
+        IsOpen = false;
+        return ValueTask.CompletedTask;
+    }
+}
+
+internal sealed class FakeConnectorRegistry(params IDatabaseConnector[] connectors) : IConnectorRegistry
+{
+    private readonly Dictionary<ConnectorId, IDatabaseConnector> _items =
+        connectors.ToDictionary(c => new ConnectorId(c.Descriptor.Id));
+
+    public IReadOnlyCollection<ConnectorDescriptor> GetAll() => _items.Values.Select(c => c.Descriptor).ToArray();
+
+    public bool TryGet(ConnectorId id, [NotNullWhen(true)] out IDatabaseConnector? connector) =>
+        _items.TryGetValue(id, out connector);
+
+    public IDatabaseConnector GetRequired(ConnectorId id) => _items[id];
+}
+
+internal sealed class FakeSessionManager : ISessionManager
+{
+    public Dictionary<SessionId, SessionHandle> Handles { get; } = [];
+
+    public List<ConnectionId> Opened { get; } = [];
+
+    public SessionHandle Add(
+        FakeConnector connector,
+        bool readOnly = false,
+        params CapabilityDescriptor[] capabilities)
+    {
+        var connectionId = ConnectionId.New();
+        var descriptor = new SessionDescriptor(
+            SessionId.New(), connectionId, new ConnectorId(connector.Descriptor.Id), "fake-server", "1.2.3",
+            DateTimeOffset.UnixEpoch, SessionState.Open);
+        var handle = new SessionHandle
+        {
+            Session = new FakeSession(descriptor),
+            Context = new ConnectionContext(
+                connectionId, descriptor.ConnectorId, EnvironmentKind.Test, readOnly, null),
+            Capabilities = new CapabilityManifest(connector.Descriptor.Id, "1.0.0", "1.2.3", capabilities),
+            Connector = connector,
+        };
+        Handles.Add(descriptor.SessionId, handle);
+        return handle;
+    }
+
+    public Task<Result<SessionHandle>> OpenAsync(ConnectionId connectionId, CancellationToken cancellationToken)
+    {
+        Opened.Add(connectionId);
+        var handle = Add(new FakeConnector());
+        return Task.FromResult(Result<SessionHandle>.Success(handle));
+    }
+
+    public Task<Result<Unit>> CloseAsync(SessionId sessionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Handles.Remove(sessionId)
+            ? Result.Success()
+            : Result.Failure(Error.NotFound("session.not_found", "Missing.")));
+
+    public bool TryGet(SessionId sessionId, [NotNullWhen(true)] out SessionHandle? handle) =>
+        Handles.TryGetValue(sessionId, out handle);
+
+    public IReadOnlyCollection<SessionDescriptor> GetActiveSessions() =>
+        Handles.Values.Select(h => h.Session.Descriptor).ToArray();
+}

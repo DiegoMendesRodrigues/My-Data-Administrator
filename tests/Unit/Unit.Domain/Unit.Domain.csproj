@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.UnitTests.Domain</AssemblyName>
+    <RootNamespace>MyDataAdministrator.UnitTests.Domain</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Domain\Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Security\Abstractions\Security.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

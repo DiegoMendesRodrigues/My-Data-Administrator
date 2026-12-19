@@ -1,0 +1,117 @@
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Domain.Connections;
+
+namespace MyDataAdministrator.UnitTests.Domain;
+
+public sealed class ConnectionProfileTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 12, 19, 10, 0, 0, TimeSpan.FromHours(-3));
+
+    private static Result<ConnectionProfile> Create(
+        string name = "Local DB",
+        string endpoint = "C:/data/app.db",
+        int timeout = 15,
+        EnvironmentKind environment = EnvironmentKind.Local,
+        AuthenticationKind authentication = AuthenticationKind.None,
+        string? database = null,
+        string? user = null) =>
+        ConnectionProfile.Create(
+            name, new ConnectorId("sqlite"), environment, authentication, endpoint, database, user,
+            secret: null, readOnly: false, requireTls: false, timeout, Now);
+
+    [Fact]
+    public void Create_TrimsInputAndStoresUtcTimestamps()
+    {
+        var profile = Create(name: "  Local DB  ", endpoint: "  C:/data/app.db ", database: "  ", user: " ana ").Value;
+
+        Assert.NotEqual(Guid.Empty, profile.Id.Value);
+        Assert.Equal("Local DB", profile.Name);
+        Assert.Equal("C:/data/app.db", profile.Endpoint);
+        Assert.Null(profile.DatabaseOrCatalog);
+        Assert.Equal("ana", profile.UserName);
+        Assert.Equal(TimeSpan.Zero, profile.CreatedAtUtc.Offset);
+        Assert.Equal(Now.UtcDateTime, profile.CreatedAtUtc.UtcDateTime);
+        Assert.False(profile.HasStoredSecret);
+    }
+
+    [Theory]
+    [InlineData("", "connection.name_required")]
+    [InlineData("   ", "connection.name_required")]
+    public void Create_RejectsBlankName(string name, string code) =>
+        Assert.Equal(code, Create(name: name).Error!.Code);
+
+    [Fact]
+    public void Create_RejectsTooLongName() =>
+        Assert.Equal(
+            "connection.name_too_long",
+            Create(name: new string('a', ConnectionProfile.MaxNameLength + 1)).Error!.Code);
+
+    [Fact]
+    public void Create_RejectsBlankEndpoint() =>
+        Assert.Equal("connection.endpoint_required", Create(endpoint: " ").Error!.Code);
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(601)]
+    public void Create_RejectsTimeoutOutOfRange(int timeout)
+    {
+        var result = Create(timeout: timeout);
+
+        Assert.Equal("connection.timeout_out_of_range", result.Error!.Code);
+        Assert.Equal(ErrorCategory.Validation, result.Error.Category);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(600)]
+    public void Create_AcceptsTimeoutLimits(int timeout) => Assert.True(Create(timeout: timeout).IsSuccess);
+
+    [Fact]
+    public void Create_RejectsUndefinedEnums()
+    {
+        Assert.Equal("connection.environment_invalid", Create(environment: (EnvironmentKind)99).Error!.Code);
+        Assert.Equal("connection.authentication_invalid", Create(authentication: (AuthenticationKind)99).Error!.Code);
+    }
+
+    [Fact]
+    public void ReplaceSecret_UpdatesReferenceAndTimestamp()
+    {
+        var profile = Create().Value;
+        var later = Now.AddMinutes(5);
+
+        profile.ReplaceSecret(new SecretReference("os", "mda/1"), later);
+
+        Assert.True(profile.HasStoredSecret);
+        Assert.Equal(later.UtcDateTime, profile.UpdatedAtUtc.UtcDateTime);
+    }
+
+    [Fact]
+    public void Restore_KeepsIdentifierAndRejectsInvalidState()
+    {
+        var id = ConnectionId.New();
+        var restored = ConnectionProfile.Restore(
+            id, "Prod", new ConnectorId("postgresql"), EnvironmentKind.Production, AuthenticationKind.UsernamePassword,
+            "db.example:5432", "app", "svc", new SecretReference("os", "k"), true, true, 30, Now, Now);
+
+        Assert.Equal(id, restored.Id);
+        Assert.Throws<ArgumentException>(() => ConnectionProfile.Restore(
+            id, "", new ConnectorId("postgresql"), EnvironmentKind.Production, AuthenticationKind.None,
+            "x", null, null, null, false, false, 30, Now, Now));
+    }
+
+    [Fact]
+    public void ToContext_CarriesSafetyFactsWithoutSecrets()
+    {
+        var profile = ConnectionProfile.Create(
+            "Prod", new ConnectorId("sqlite"), EnvironmentKind.Production, AuthenticationKind.None, "x", "main",
+            null, null, readOnly: true, requireTls: false, 10, Now).Value;
+
+        var context = profile.ToContext();
+
+        Assert.Equal(profile.Id, context.ConnectionId);
+        Assert.Equal(EnvironmentKind.Production, context.Environment);
+        Assert.True(context.ReadOnly);
+        Assert.Equal("main", context.DatabaseOrCatalog);
+    }
+}

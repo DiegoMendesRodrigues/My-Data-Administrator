@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.UnitTests.BuildingBlocks</AssemblyName>
+    <RootNamespace>MyDataAdministrator.UnitTests.BuildingBlocks</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\BuildingBlocks\Primitives\BuildingBlocks.Primitives.csproj" />
+  </ItemGroup>
+</Project>

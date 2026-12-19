@@ -1,0 +1,20 @@
+namespace MyDataAdministrator.Domain.Capabilities;
+
+/// <summary>Well-known capability keys. Connectors may declare more.</summary>
+public static class CapabilityKeys
+{
+    /// <summary>Execute queries and commands.</summary>
+    public const string QueryExecute = "query.execute";
+
+    /// <summary>Cancel a running query.</summary>
+    public const string QueryCancel = "query.cancel";
+
+    /// <summary>Explicit transactions.</summary>
+    public const string Transactions = "transactions";
+
+    /// <summary>Browse metadata (catalogs, schemas, tables...).</summary>
+    public const string MetadataBrowse = "metadata.browse";
+
+    /// <summary>Generate the create script of an object.</summary>
+    public const string MetadataCreateScript = "metadata.create_script";
+}

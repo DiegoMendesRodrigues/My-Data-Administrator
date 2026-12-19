@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.Domain</AssemblyName>
+    <RootNamespace>MyDataAdministrator.Domain</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BuildingBlocks\Primitives\BuildingBlocks.Primitives.csproj" />
+  </ItemGroup>
+</Project>

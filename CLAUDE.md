@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Projeto **My Data Administrator**: plataforma desktop open source (Apache 2.0) para administração, desenvolvimento SQL, exploração e análise de bancos de dados, em Windows 11 e Linux (Debian, MX Linux, Ubuntu, Linux Mint, Pop!_OS, Zorin OS, Fedora).
 
-Sprint 0 do DADS §22 concluída localmente: repositório git, arquivos de build na raiz, solution vazia `MyDataAdministrator.sln`, CI, licença, avisos, modelos do GitHub e `docs/ADR/`. Ainda não há projetos C#; o próximo passo é a Sprint 1 (BuildingBlocks, Domain, Application.Abstractions, Application, testes unitários e de arquitetura). Não presuma decisões que os documentos marcam como pendentes de PoC/ADR.
+Sprints 0 e 1 do DADS §22 feitas. Projetos existentes: `BuildingBlocks.Primitives`, `Domain`, `Security.Abstractions` (em `src/Security/Abstractions`), `Application.Abstractions` e `Application`, com testes em `tests/Unit/*` e `tests/Architecture`. Próximo passo: Sprint 2 (Desktop Avalonia, Host e DI, logging, SQLite e migrations, primeira navegação). Não presuma decisões que os documentos marcam como pendentes de PoC/ADR.
 
 Documentos (os .docx e versões antigas ficam em `Apoio/`, que não é versionado):
 
@@ -30,9 +30,12 @@ As versões de pacotes do DADS §5.3 são propostas, não validadas; não adicio
 dotnet restore MyDataAdministrator.sln --locked-mode
 dotnet build MyDataAdministrator.sln -c Release --no-restore
 dotnet format MyDataAdministrator.sln --verify-no-changes
-dotnet test MyDataAdministrator.sln -c Release
-dotnet test tests/Architecture --filter "FullyQualifiedName~NomeDoTeste"   # um teste
+dotnet test --solution MyDataAdministrator.sln -c Release
+dotnet test --project tests/Unit/Unit.Domain/Unit.Domain.csproj --filter-method "*NomeDoTeste*"   # um teste
+dotnet test --project tests/Architecture/Architecture.Tests.csproj --filter-class "*TypeRuleTests"   # uma classe
 ```
+
+Os testes usam xunit.v3 sobre o Microsoft.Testing.Platform (ligado em `global.json`): `dotnet test` exige `--solution`/`--project`, e os filtros são `--filter-method`, `--filter-class` e `--filter-namespace` (o `--filter` do VSTest não existe).
 
 `global.json` fixa o SDK 10.0.x (`rollForward: latestFeature`); um SDK 11 sozinho não serve. Lock files (`packages.lock.json`) são gerados no restore e devem ser commitados; no CI (`CI=true`) o restore é travado. Ao adicionar um projeto, inclua-o na solution (`dotnet sln add`) e não repita propriedades que já vêm de `Directory.Build.props`. Novo pacote: versão em `Directory.Packages.props`, `PackageReference` sem versão no csproj e linha em `THIRD-PARTY-NOTICES.md`.
 
@@ -55,7 +58,15 @@ Conectores: são oficiais, referenciados explicitamente e registrados no `Connec
 
 Não implementar: Redshift, Athena, BigQuery, Firestore, NetSuite, Snowflake, nem SDK público de plugins (EFT §2.2).
 
-Fase 1: crie apenas os projetos listados no DADS §3.2. Projetos de outros engines e conectores nascem junto com a fase funcional deles.
+Fase 1: crie apenas os projetos listados no DADS §3.2.
+
+Detalhes que exigem ler vários arquivos:
+- `Application.Abstractions` fica aninhado em `src/Application/Abstractions`; o `Application.csproj` o exclui com `DefaultItemExcludes`. Ele contém as portas (conectores, `ISessionManager`, `IConnectionProfileRepository`, `IStatementClassifier`), as interfaces dos casos de uso e os DTOs (namespace `MyDataAdministrator.Application.Contracts.*`).
+- Casos de uso são `internal sealed` (verificado em `tests/Architecture`), registrados por `AddMdaApplication()` e testados via `InternalsVisibleTo` com fakes em `tests/Unit/Unit.Application/Fakes`.
+- Ao criar um projeto de produção, inclua-o em `tests/Architecture/ProductionAssemblies.cs` e nas referências permitidas de `LayerDependencyTests`.
+- Os testes usam o namespace `MyDataAdministrator.UnitTests.*`, e não `...Unit.*`, que colide com o tipo `Unit` dos building blocks.
+- Desvios conscientes do DADS: `ConnectionProfile.Create` retorna `Result` em vez de lançar exceção (entrada inválida é falha esperada); `QueryExecutionRequest` e `IListMetadataUseCase` recebem o `SessionId`, e não o `ConnectionId`, pois uma conexão pode ter várias sessões; `SessionHandle` também expõe o `Connector`; o resumo da execução traz a primeira página limitada de cada result set.
+- Pendente em `ExecuteQueryUseCase`: confirmação de comandos de alto risco (Security Engine), histórico de SQL e auditoria local. Projetos de outros engines e conectores nascem junto com a fase funcional deles.
 
 # Convenções
 
