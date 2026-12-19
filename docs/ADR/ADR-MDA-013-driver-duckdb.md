@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aprovado |
 | Data | 2026-12-19 |
 | Requisitos | RF-MDA-003, RF-MDA-004, RF-MDA-005, RF-MDA-006, RF-MDA-010, RF-MDA-011, CA-MDA-009 |
 | Substitui | — |
@@ -40,4 +40,4 @@ Opção 1, versão 2.0.x (motor DuckDB 2.0). Projeto `Connectors/Relational/Duck
 
 `ConnectorContractTests` e `Integration.DuckDb` rodam em todas as plataformas do CI, pois não precisam de servidor. Cobrem arquivos CSV, Parquet e JSON, somente leitura, scripts reexecutados em outro banco, valores aninhados, cancelamento e mapeamento de erros.
 
-**Aprovação:** o merge do PR que introduz este ADR o aprova; ao mergear, mude o status para Aprovado.
+**Aprovação:** aprovado em 2026-12-19 pelo merge do PR #8.

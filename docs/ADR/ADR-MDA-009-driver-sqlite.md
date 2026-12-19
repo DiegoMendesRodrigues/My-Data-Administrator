@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aprovado |
 | Data | 2026-12-19 |
 | Requisitos | RF-MDA-001, RF-MDA-004, RF-MDA-006, CA-MDA-009 |
 | Substitui | — |
@@ -35,4 +35,4 @@ Opção 1, na mesma versão do EF Core usada pela persistência local (uma únic
 
 `ConnectorContractTests` e os testes de integração do SQLite rodam no CI em Windows e Ubuntu com arquivos temporários.
 
-**Aprovação:** o merge do PR que introduz este ADR o aprova; ao mergear, mude o status para Aprovado.
+**Aprovação:** aprovado em 2026-12-19 pelo merge do PR #3.

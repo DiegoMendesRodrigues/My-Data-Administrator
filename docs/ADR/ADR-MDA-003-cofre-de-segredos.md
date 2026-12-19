@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aprovado |
 | Data | 2026-12-19 |
 | Requisitos | RNF-MDA-003, RF-MDA-007, CA-MDA-001, CA-MDA-010 |
 | Substitui | — |
@@ -47,4 +47,4 @@ Restrições:
 - Testes unitários do adaptador Linux com executor de processo falso verificam que o segredo nunca está nos argumentos, que vai pelo stdin e que a ausência do `secret-tool` vira `Dependency`.
 - Teste manual em GNOME (Ubuntu/Fedora) e KDE antes de aprovar este ADR.
 
-**Aprovação:** o merge do PR que introduz este ADR o aprova; ao mergear, mude o status para Aprovado e atualize o índice.
+**Aprovação:** aprovado em 2026-12-19 pelo merge do PR #3.
