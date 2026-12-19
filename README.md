@@ -35,6 +35,8 @@ dotnet run --project src/Desktop/Desktop
 
 Os dados locais (banco SQLite e logs) ficam em `%LOCALAPPDATA%\MyDataAdministrator` no Windows e em `~/.local/share/MyDataAdministrator` no Linux; a variável `MDA_DATA_DIR` aponta outra pasta.
 
+Senhas de conexão ficam no cofre do sistema: Windows Credential Manager ou, no Linux, o Secret Service (GNOME Keyring, KWallet, KeePassXC) acessado pelo `secret-tool`, do pacote `libsecret-tools` (ADR-MDA-003). Sem ele, conexões com senha não podem ser salvas.
+
 ## Documentação
 
 | Documento | Conteúdo |

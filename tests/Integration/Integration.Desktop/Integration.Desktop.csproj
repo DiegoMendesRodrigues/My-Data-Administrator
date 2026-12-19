@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.IntegrationTests.Desktop</AssemblyName>
+    <RootNamespace>MyDataAdministrator.IntegrationTests.Desktop</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Desktop\Desktop\Desktop.csproj" />
+  </ItemGroup>
+</Project>

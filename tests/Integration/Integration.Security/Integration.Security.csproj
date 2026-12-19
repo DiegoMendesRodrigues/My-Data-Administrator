@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.IntegrationTests.Security</AssemblyName>
+    <RootNamespace>MyDataAdministrator.IntegrationTests.Security</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Infrastructure\Security.Windows\Security.Windows.csproj" />
+    <ProjectReference Include="..\..\..\src\Infrastructure\Security.Linux\Security.Linux.csproj" />
+  </ItemGroup>
+</Project>

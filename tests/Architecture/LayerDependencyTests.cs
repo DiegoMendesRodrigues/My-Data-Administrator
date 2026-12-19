@@ -38,6 +38,28 @@ public sealed class LayerDependencyTests
             ]
         },
         { Name(LoggingAssembly), [Name(SecurityAbstractionsAssembly), "Serilog", "Serilog.Sinks.File"] },
+        {
+            Name(SecurityWindowsAssembly),
+            [Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions"]
+        },
+        {
+            Name(SecurityLinuxAssembly),
+            [Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions"]
+        },
+        {
+            Name(ConnectivityAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                "Microsoft.Extensions.DependencyInjection.Abstractions", "Microsoft.Extensions.Logging.Abstractions",
+            ]
+        },
+        {
+            Name(SqliteConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                "Microsoft.Data.Sqlite", "SQLitePCLRaw.core", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
         { Name(ResourcesAssembly), [] },
         {
             Name(ViewModelsAssembly),
@@ -103,6 +125,35 @@ public sealed class LayerDependencyTests
             .SelectMany(a => a.GetReferencedAssemblies().Select(r => (From: Name(a), To: r.Name!)))
             .Where(x => x.To.StartsWith(Root + ".Infrastructure", StringComparison.Ordinal)
                 && !x.From.StartsWith(Root + ".Infrastructure", StringComparison.Ordinal))
+            .Select(x => $"{x.From} -> {x.To}")
+            .ToArray();
+
+        Assert.Empty(offenders);
+    }
+
+    [Fact]
+    public void Connectors_DoNotReferenceEnginesOtherConnectorsOrInfrastructure()
+    {
+        var offenders = ConnectorAssemblies
+            .SelectMany(c => c.GetReferencedAssemblies().Select(r => (From: Name(c), To: r.Name!)))
+            .Where(x => x.To != x.From && (x.To.StartsWith(Root + ".Connectors", StringComparison.Ordinal)
+                || x.To.StartsWith(Root + ".Engines", StringComparison.Ordinal)
+                || x.To.StartsWith(Root + ".Infrastructure", StringComparison.Ordinal)
+                || x.To == Name(ApplicationAssembly)))
+            .Select(x => $"{x.From} -> {x.To}")
+            .ToArray();
+
+        Assert.Empty(offenders);
+    }
+
+    [Fact]
+    public void OnlyDesktopReferencesConnectorsAndEngines()
+    {
+        var offenders = All
+            .Where(a => a != DesktopAssembly)
+            .SelectMany(a => a.GetReferencedAssemblies().Select(r => (From: Name(a), To: r.Name!)))
+            .Where(x => x.To.StartsWith(Root + ".Connectors", StringComparison.Ordinal)
+                || x.To.StartsWith(Root + ".Engines", StringComparison.Ordinal))
             .Select(x => $"{x.From} -> {x.To}")
             .ToArray();
 

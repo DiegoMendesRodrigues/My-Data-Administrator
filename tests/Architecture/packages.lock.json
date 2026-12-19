@@ -651,8 +651,12 @@
           "Avalonia.Themes.Fluent": "[12.2.2, )",
           "Microsoft.Extensions.Hosting": "[10.0.16, )",
           "MyDataAdministrator.Application": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Sqlite": "[1.0.0, )",
+          "MyDataAdministrator.Engines.Connectivity": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Logging": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Persistence.Sqlite": "[1.0.0, )",
+          "MyDataAdministrator.Infrastructure.Security.Linux": "[1.0.0, )",
+          "MyDataAdministrator.Infrastructure.Security.Windows": "[1.0.0, )",
           "MyDataAdministrator.Presentation.Controls": "[1.0.0, )",
           "MyDataAdministrator.Presentation.ViewModels": "[1.0.0, )",
           "Serilog.Extensions.Hosting": "[10.0.0, )"
@@ -679,10 +683,26 @@
       "MyDataAdministrator.BuildingBlocks.Primitives": {
         "type": "Project"
       },
+      "MyDataAdministrator.Connectors.Sqlite": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Data.Sqlite": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
       "MyDataAdministrator.Domain": {
         "type": "Project",
         "dependencies": {
           "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Engines.Connectivity": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Logging": {
@@ -701,6 +721,20 @@
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
           "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )",
           "MyDataAdministrator.Domain": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Infrastructure.Security.Linux": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Security.Abstractions": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Infrastructure.Security.Windows": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Security.Abstractions": "[1.0.0, )"
         }
       },
       "MyDataAdministrator.Presentation.Controls": {
@@ -779,6 +813,17 @@
         "requested": "[8.4.2, )",
         "resolved": "8.4.2",
         "contentHash": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg=="
+      },
+      "Microsoft.Data.Sqlite": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "98azstUy8QV2x7su+vY6fTRiEDBny1kBd+v+TzXbI0gIt7PfTHoSFh/jrPKKsWCqWSNNm91d0LxK5A5gUcLWmQ==",
+        "dependencies": {
+          "Microsoft.Data.Sqlite.Core": "10.0.16",
+          "SQLitePCLRaw.bundle_e_sqlite3": "2.1.14",
+          "SQLitePCLRaw.core": "2.1.14"
+        }
       },
       "Microsoft.EntityFrameworkCore.Sqlite": {
         "type": "CentralTransitive",

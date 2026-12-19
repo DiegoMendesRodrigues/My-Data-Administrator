@@ -1,10 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Connections;
 using MyDataAdministrator.Application.Metadata;
 using MyDataAdministrator.Application.QueryExecution;
 using MyDataAdministrator.Application.Sessions;
+using MyDataAdministrator.Application.Sql;
 
 namespace MyDataAdministrator.Application;
 
@@ -12,8 +14,9 @@ namespace MyDataAdministrator.Application;
 public static class ApplicationServiceCollectionExtensions
 {
     /// <summary>
-    /// Adds the use cases. Ports (repositories, secret store, connector registry, session manager,
-    /// statement classifier) are registered by their own modules.
+    /// Adds the use cases and the default conservative statement classifier. The other ports
+    /// (repositories, secret store, connector registry, session manager) are registered by their
+    /// own modules.
     /// </summary>
     public static IServiceCollection AddMdaApplication(this IServiceCollection services)
     {
@@ -21,6 +24,7 @@ public static class ApplicationServiceCollectionExtensions
 
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton(new QueryExecutionLimits());
+        services.TryAddSingleton<IStatementClassifier, ConservativeStatementClassifier>();
 
         services.AddScoped<ICreateConnectionUseCase, CreateConnectionUseCase>();
         services.AddScoped<IListConnectionsUseCase, ListConnectionsUseCase>();

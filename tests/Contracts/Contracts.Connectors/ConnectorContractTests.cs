@@ -1,0 +1,393 @@
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.Domain.Databases;
+using MyDataAdministrator.Security;
+
+namespace MyDataAdministrator.ContractTests.Connectors;
+
+/// <summary>
+/// Behavior every official connector must have (DADS §9, §19). A connector's test class inherits
+/// this suite and provides a disposable database seeded with the <c>contract_items</c> table:
+/// <c>id</c> integer primary key and <c>name</c> text, holding (1, 'alpha'), (2, 'beta'), (3, 'gamma').
+/// </summary>
+public abstract class ConnectorContractTests : IAsyncLifetime
+{
+    /// <summary>Secret value that must never appear in errors or descriptions.</summary>
+    protected const string CanarySecret = "contract-canary-secret-7f3a";
+
+    private static readonly string[] CoreCapabilities =
+    [
+        CapabilityKeys.QueryExecute, CapabilityKeys.QueryCancel, CapabilityKeys.Transactions, CapabilityKeys.MetadataBrowse,
+    ];
+
+    private readonly List<IDatabaseSession> _sessions = [];
+
+    /// <summary>Cancellation token of the running test.</summary>
+    protected static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    /// <summary>The connector under test.</summary>
+    protected IDatabaseConnector Connector { get; private set; } = null!;
+
+    /// <summary>Selects every row of <c>contract_items</c> ordered by <c>id</c>.</summary>
+    protected virtual string SelectItemsSql => "SELECT id, name FROM contract_items ORDER BY id";
+
+    /// <summary>Counts rows of <c>contract_items</c>.</summary>
+    protected virtual string CountItemsSql => "SELECT COUNT(*) FROM contract_items";
+
+    /// <summary>Inserts a row whose name comes from the <c>name</c> parameter.</summary>
+    protected virtual string InsertItemSql => "INSERT INTO contract_items (name) VALUES (@name)";
+
+    /// <summary>Selects the row whose id is the <c>id</c> parameter.</summary>
+    protected virtual string SelectItemByIdSql => "SELECT name FROM contract_items WHERE id = @id";
+
+    /// <summary>A statement with a syntax error.</summary>
+    protected virtual string InvalidSql => "SELEC id FROM contract_items";
+
+    /// <summary>A statement that runs until cancelled.</summary>
+    protected abstract string LongRunningSql { get; }
+
+    /// <inheritdoc />
+    public async ValueTask InitializeAsync() => Connector = await CreateConnectorAsync();
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        foreach (var session in _sessions)
+        {
+            await session.DisposeAsync();
+        }
+
+        await DisposeDatabaseAsync();
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Creates the connector and the seeded disposable database.</summary>
+    protected abstract Task<IDatabaseConnector> CreateConnectorAsync();
+
+    /// <summary>Options that reach the seeded database.</summary>
+    protected abstract ConnectionOptions ValidOptions(bool readOnly, SecretLease? secret = null);
+
+    /// <summary>Options that cannot connect (missing database, unreachable host...).</summary>
+    protected abstract ConnectionOptions UnreachableOptions(SecretLease? secret = null);
+
+    /// <summary>Drops the disposable database.</summary>
+    protected abstract Task DisposeDatabaseAsync();
+
+    [Fact]
+    public void Descriptor_IsComplete()
+    {
+        var descriptor = Connector.Descriptor;
+
+        Assert.False(string.IsNullOrWhiteSpace(descriptor.Id));
+        Assert.Equal(descriptor.Id.ToLowerInvariant(), descriptor.Id);
+        Assert.False(string.IsNullOrWhiteSpace(descriptor.DisplayName));
+        Assert.False(string.IsNullOrWhiteSpace(descriptor.Family));
+        Assert.False(string.IsNullOrWhiteSpace(descriptor.Version));
+        Assert.Contains("windows", descriptor.SupportedPlatforms);
+        Assert.Contains("linux", descriptor.SupportedPlatforms);
+        Assert.NotEmpty(descriptor.SupportedAuthenticationKinds);
+        Assert.All(descriptor.SupportedAuthenticationKinds, k => Assert.True(Enum.TryParse<AuthenticationKind>(k, out _), k));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Manifest_DeclaresEveryCoreCapability(bool readOnly)
+    {
+        var context = new ConnectionContext(ConnectionId.New(), new ConnectorId(Connector.Descriptor.Id), EnvironmentKind.Local, readOnly, null);
+
+        var manifest = Connector.CapabilityProvider.GetManifest(context);
+
+        Assert.Equal(Connector.Descriptor.Id, manifest.ConnectorId, ignoreCase: true);
+        Assert.All(CoreCapabilities, key => Assert.NotNull(manifest.Find(key)));
+        Assert.All(manifest.Capabilities, c => Assert.True(Enum.IsDefined(c.State)));
+        Assert.Equal(manifest.Capabilities.Count, manifest.Capabilities.Select(c => c.Key).Distinct().Count());
+        Assert.Equal(CapabilityState.Unsupported, manifest.GetState("contract.not_a_capability"));
+    }
+
+    [Fact]
+    public async Task Test_ValidOptions_Succeeds()
+    {
+        var info = (await Connector.ConnectionFactory.TestAsync(ValidOptions(readOnly: false), Ct)).Value;
+
+        Assert.False(string.IsNullOrWhiteSpace(info.ServerIdentity));
+        Assert.True(info.Latency >= TimeSpan.Zero);
+    }
+
+    [Fact]
+    public async Task Test_Unreachable_FailsWithoutThrowingOrLeakingSecret()
+    {
+        using var lease = new SecretLease(CanarySecret.ToCharArray());
+
+        var result = await Connector.ConnectionFactory.TestAsync(UnreachableOptions(lease), Ct);
+
+        Assert.True(result.IsFailure);
+        Assert.False(result.IsCancelled);
+        AssertNoCanary(result.Error);
+    }
+
+    [Fact]
+    public async Task Open_ReturnsOpenSessionThatClosesOnDispose()
+    {
+        var connectionId = ConnectionId.New();
+        var session = (await Connector.ConnectionFactory.OpenAsync(ValidOptions(false) with { ConnectionId = connectionId }, Ct)).Value;
+
+        Assert.True(session.IsOpen);
+        Assert.Equal(SessionState.Open, session.Descriptor.State);
+        Assert.Equal(connectionId, session.Descriptor.ConnectionId);
+        Assert.Equal(Connector.Descriptor.Id, session.Descriptor.ConnectorId.Value, ignoreCase: true);
+
+        await session.DisposeAsync();
+        await session.DisposeAsync();
+        Assert.False(session.IsOpen);
+    }
+
+    [Fact]
+    public async Task Execute_Select_ReturnsColumnsAndRows()
+    {
+        var session = await OpenAsync(readOnly: false);
+
+        var result = (await ExecuteAsync(session, SelectItemsSql)).Value;
+
+        var set = Assert.Single(result.ResultSets);
+        Assert.Equal(["id", "name"], set.Columns.Select(c => c.Name.ToLowerInvariant()));
+        var rows = await ReadAllAsync(set);
+        Assert.Equal(["alpha", "beta", "gamma"], rows.Select(r => r[1]));
+        Assert.Equal(1L, Convert.ToInt64(rows[0][0], System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public async Task Execute_BindsParametersInsteadOfConcatenating()
+    {
+        var session = await OpenAsync(readOnly: false);
+
+        var byId = (await ExecuteAsync(session, SelectItemByIdSql, ("id", 2))).Value;
+        Assert.Equal("beta", (await ReadAllAsync(byId.ResultSets.Single())).Single()[0]);
+
+        var hostile = "x'); DROP TABLE contract_items; --";
+        Assert.True((await ExecuteAsync(session, InsertItemSql, ("name", hostile))).IsSuccess);
+        Assert.Equal(4L, await CountAsync(session));
+    }
+
+    [Fact]
+    public async Task Execute_InvalidSql_FailsWithSyntaxOrProviderError()
+    {
+        var session = await OpenAsync(readOnly: false);
+
+        var result = await ExecuteAsync(session, InvalidSql);
+
+        Assert.True(result.IsFailure);
+        Assert.Contains(result.Error.Category, new[] { ErrorCategory.Syntax, ErrorCategory.Provider });
+        Assert.True(session.IsOpen, "A failed statement must not break the session.");
+        Assert.True((await ExecuteAsync(session, CountItemsSql)).IsSuccess);
+    }
+
+    [Fact]
+    public async Task Execute_ReadOnlySession_RejectsWrites()
+    {
+        var session = await OpenAsync(readOnly: true);
+
+        var result = await ExecuteAsync(session, InsertItemSql, ("name", "blocked"));
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(3L, await CountAsync(await OpenAsync(readOnly: false)));
+    }
+
+    [Fact]
+    public async Task Execute_AlreadyCancelled_ReturnsCancelled()
+    {
+        var session = await OpenAsync(readOnly: false);
+        using var cts = new CancellationTokenSource();
+        await cts.CancelAsync();
+
+        var result = await Connector.QueryExecutor.ExecuteAsync(session, Command(CountItemsSql), null, cts.Token);
+
+        Assert.True(result.IsCancelled);
+    }
+
+    [Fact]
+    public async Task Execute_CancelWhileRunning_ReturnsCancelledAndSessionStaysUsable()
+    {
+        var session = await OpenAsync(readOnly: false);
+        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
+
+        var result = await Connector.QueryExecutor
+            .ExecuteAsync(session, Command(LongRunningSql), null, cts.Token)
+            .WaitAsync(TimeSpan.FromSeconds(20), Ct);
+
+        Assert.True(result.IsCancelled, result.Error?.ToString());
+        Assert.Equal(3L, await CountAsync(session));
+    }
+
+    [Fact]
+    public async Task Execute_AfterDispose_FailsWithoutThrowing()
+    {
+        var session = await OpenAsync(readOnly: false);
+        await session.DisposeAsync();
+
+        var result = await ExecuteAsync(session, CountItemsSql);
+
+        Assert.True(result.IsFailure);
+    }
+
+    [Fact]
+    public async Task Execute_ForeignSession_FailsWithoutThrowing()
+    {
+        await using var foreign = new ForeignSession();
+
+        var result = await ExecuteAsync(foreign, CountItemsSql);
+
+        Assert.True(result.IsFailure);
+    }
+
+    [Fact]
+    public async Task Transactions_RollbackDiscardsChanges()
+    {
+        var session = await OpenAsync(readOnly: false);
+        Assert.SkipUnless(
+            Connector.CapabilityProvider.GetManifest(Context(false)).GetState(CapabilityKeys.Transactions).IsUsable(),
+            "Connector declares no transactions.");
+
+        Assert.True((await session.BeginTransactionAsync(new TransactionOptions(null, false), Ct)).IsSuccess);
+        Assert.True((await ExecuteAsync(session, InsertItemSql, ("name", "temp"))).IsSuccess);
+        Assert.Equal(4L, await CountAsync(session));
+        Assert.True((await session.RollbackAsync(Ct)).IsSuccess);
+
+        Assert.Equal(3L, await CountAsync(session));
+        Assert.True((await session.CommitAsync(Ct)).IsFailure, "Commit without a transaction must fail.");
+    }
+
+    [Fact]
+    public async Task Transactions_CommitKeepsChanges()
+    {
+        var session = await OpenAsync(readOnly: false);
+        Assert.SkipUnless(
+            Connector.CapabilityProvider.GetManifest(Context(false)).GetState(CapabilityKeys.Transactions).IsUsable(),
+            "Connector declares no transactions.");
+
+        await session.BeginTransactionAsync(new TransactionOptions(null, false), Ct);
+        await ExecuteAsync(session, InsertItemSql, ("name", "kept"));
+        Assert.True((await session.CommitAsync(Ct)).IsSuccess);
+
+        Assert.Equal(4L, await CountAsync(await OpenAsync(readOnly: false)));
+    }
+
+    [Fact]
+    public async Task Metadata_FindsTheSeededTableAndItsColumns()
+    {
+        var session = await OpenAsync(readOnly: true);
+        var provider = Connector.MetadataProvider;
+
+        var table = await FindAsync(provider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0);
+        Assert.NotNull(table);
+
+        var columns = (await provider.GetChildrenAsync(session, new MetadataQuery(table.Id, DatabaseObjectKind.Column, null, 100, null), Ct)).Value;
+        Assert.Equal(["id", "name"], columns.Select(c => c.Name.ToLowerInvariant()));
+        Assert.All(columns, c => Assert.Equal(table.Id, c.ParentId));
+        Assert.Contains(columns, c => c.IsPrimaryKey == true);
+    }
+
+    [Fact]
+    public async Task Metadata_RespectsPageSizeAndRejectsBadParent()
+    {
+        var session = await OpenAsync(readOnly: true);
+
+        var roots = (await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(null, null, null, 1, null), Ct)).Value;
+        Assert.Single(roots);
+
+        var bad = await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery("\u0000not-an-id", null, null, 10, null), Ct);
+        Assert.True(bad.IsFailure || bad.Value.Count == 0);
+    }
+
+    /// <summary>Creates the context of the seeded database.</summary>
+    protected ConnectionContext Context(bool readOnly) =>
+        new(ConnectionId.New(), new ConnectorId(Connector.Descriptor.Id), EnvironmentKind.Local, readOnly, null);
+
+    /// <summary>Opens a session that the suite disposes after the test.</summary>
+    protected async Task<IDatabaseSession> OpenAsync(bool readOnly)
+    {
+        var session = (await Connector.ConnectionFactory.OpenAsync(ValidOptions(readOnly), Ct)).Value;
+        _sessions.Add(session);
+        return session;
+    }
+
+    /// <summary>Executes a command with named parameters.</summary>
+    protected Task<Result<QueryExecutionResult>> ExecuteAsync(IDatabaseSession session, string sql, params (string Name, object? Value)[] parameters) =>
+        Connector.QueryExecutor.ExecuteAsync(session, Command(sql, parameters), null, Ct);
+
+    /// <summary>Reads every row of a result set.</summary>
+    protected static async Task<List<IReadOnlyList<object?>>> ReadAllAsync(QueryResultSet set)
+    {
+        var rows = new List<IReadOnlyList<object?>>();
+        await foreach (var row in set.Rows.WithCancellation(Ct))
+        {
+            rows.Add(row);
+        }
+
+        return rows;
+    }
+
+    private static DatabaseCommand Command(string sql, params (string Name, object? Value)[] parameters) =>
+        new(sql, parameters.ToDictionary(p => p.Name, p => p.Value), TimeoutSeconds: 30, IsReadOnlyIntent: false);
+
+    private static void AssertNoCanary(Error error)
+    {
+        Assert.DoesNotContain(CanarySecret, error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(CanarySecret, error.Detail ?? string.Empty, StringComparison.Ordinal);
+        Assert.DoesNotContain(CanarySecret, error.ToString(), StringComparison.Ordinal);
+    }
+
+    private async Task<long> CountAsync(IDatabaseSession session)
+    {
+        var result = (await ExecuteAsync(session, CountItemsSql)).Value;
+        var value = (await ReadAllAsync(result.ResultSets.Single())).Single()[0];
+        return Convert.ToInt64(value, System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private static async Task<DatabaseObject?> FindAsync(
+        IMetadataProvider provider, IDatabaseSession session, string? parentId, DatabaseObjectKind kind, string name, int depth)
+    {
+        if (depth > 3)
+        {
+            return null;
+        }
+
+        var children = (await provider.GetChildrenAsync(session, new MetadataQuery(parentId, null, null, 1000, null), Ct)).Value;
+        var match = children.FirstOrDefault(c => c.Kind == kind && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase));
+        if (match is not null)
+        {
+            return match;
+        }
+
+        foreach (var child in children.Where(c => c.Kind is DatabaseObjectKind.Server or DatabaseObjectKind.Catalog or DatabaseObjectKind.Schema))
+        {
+            var found = await FindAsync(provider, session, child.Id, kind, name, depth + 1);
+            if (found is not null)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+
+    private sealed class ForeignSession : IDatabaseSession
+    {
+        public SessionDescriptor Descriptor { get; } =
+            new(SessionId.New(), ConnectionId.New(), new ConnectorId("foreign"), "x", null, DateTimeOffset.UnixEpoch, SessionState.Open);
+
+        public bool IsOpen => true;
+
+        public Task<Result<Unit>> BeginTransactionAsync(TransactionOptions options, CancellationToken cancellationToken) =>
+            Task.FromResult(Result.Success());
+
+        public Task<Result<Unit>> CommitAsync(CancellationToken cancellationToken) => Task.FromResult(Result.Success());
+
+        public Task<Result<Unit>> RollbackAsync(CancellationToken cancellationToken) => Task.FromResult(Result.Success());
+
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+}

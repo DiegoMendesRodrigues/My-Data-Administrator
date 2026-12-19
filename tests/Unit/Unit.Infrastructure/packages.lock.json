@@ -146,12 +146,25 @@
           "Serilog.Sinks.File": "[8.0.0, )"
         }
       },
+      "MyDataAdministrator.Infrastructure.Security.Linux": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Security.Abstractions": "[1.0.0, )"
+        }
+      },
       "MyDataAdministrator.Security.Abstractions": {
         "type": "Project",
         "dependencies": {
           "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )",
           "MyDataAdministrator.Domain": "[1.0.0, )"
         }
+      },
+      "Microsoft.Extensions.DependencyInjection.Abstractions": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "kKh8j78Ec09QGH5Vp82pHxlPIa6U1svZPpGDdKSLK9/3sj02Ot93CDLGZQe8rX8T0ga8dGmD4cOJM302qwMzxw=="
       },
       "Serilog": {
         "type": "CentralTransitive",

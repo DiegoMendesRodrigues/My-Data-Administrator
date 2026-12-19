@@ -11,6 +11,10 @@
     <ProjectReference Include="..\..\Application\Application.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Persistence.Sqlite\Persistence.Sqlite.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Logging\Logging.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\Security.Windows\Security.Windows.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\Security.Linux\Security.Linux.csproj" />
+    <ProjectReference Include="..\..\Engines\Connectivity\Connectivity.csproj" />
+    <ProjectReference Include="..\..\Connectors\Relational\Sqlite\Connector.Sqlite.csproj" />
     <ProjectReference Include="..\..\Presentation\Presentation.ViewModels\Presentation.ViewModels.csproj" />
     <ProjectReference Include="..\..\Presentation\Presentation.Controls\Presentation.Controls.csproj" />
   </ItemGroup>

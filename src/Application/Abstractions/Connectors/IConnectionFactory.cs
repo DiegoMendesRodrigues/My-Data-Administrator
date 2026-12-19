@@ -1,4 +1,5 @@
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Security;
 
@@ -39,6 +40,9 @@ public sealed record ConnectionOptions(
     TimeSpan ConnectTimeout,
     IReadOnlyDictionary<string, string> ProviderOptions)
 {
+    /// <summary>Profile the options come from; empty when the connector is used without a saved profile.</summary>
+    public ConnectionId ConnectionId { get; init; }
+
     /// <summary>Builds options from a profile and an optional secret lease.</summary>
     public static ConnectionOptions FromProfile(ConnectionProfile profile, SecretLease? secret)
     {
@@ -51,7 +55,10 @@ public sealed record ConnectionOptions(
             profile.ReadOnly,
             profile.RequireTls,
             TimeSpan.FromSeconds(profile.ConnectTimeoutSeconds),
-            new Dictionary<string, string>());
+            new Dictionary<string, string>())
+        {
+            ConnectionId = profile.Id,
+        };
     }
 
     /// <summary>Never reveals the secret.</summary>

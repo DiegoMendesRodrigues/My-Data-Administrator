@@ -1,0 +1,67 @@
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Connections;
+
+namespace MyDataAdministrator.Connectors.Sqlite;
+
+/// <summary>
+/// Reference connector of Phase 1, over Microsoft.Data.Sqlite (ADR-MDA-009). The profile endpoint
+/// is the database file path.
+/// </summary>
+public sealed class SqliteConnector : IDatabaseConnector, ICapabilityProvider
+{
+    /// <summary>Connector ID stored in connection profiles.</summary>
+    public const string Id = "sqlite";
+
+    /// <summary>Connector version reported in capability manifests.</summary>
+    public const string Version = "1.0.0";
+
+    /// <summary>Creates the connector.</summary>
+    public SqliteConnector(TimeProvider timeProvider)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        ConnectionFactory = new SqliteConnectionFactory(timeProvider);
+    }
+
+    /// <inheritdoc />
+    public ConnectorDescriptor Descriptor { get; } = new(
+        Id,
+        "SQLite",
+        "Relational",
+        Version,
+        ["windows", "linux"],
+        [nameof(AuthenticationKind.None)]);
+
+    /// <inheritdoc />
+    public IConnectionFactory ConnectionFactory { get; }
+
+    /// <inheritdoc />
+    public IMetadataProvider MetadataProvider { get; } = new SqliteMetadataProvider();
+
+    /// <inheritdoc />
+    public IQueryExecutor QueryExecutor { get; } = new SqliteQueryExecutor();
+
+    /// <inheritdoc />
+    public ICapabilityProvider CapabilityProvider => this;
+
+    /// <inheritdoc />
+    public ITypeMapper TypeMapper { get; } = new SqliteTypeMapper();
+
+    /// <inheritdoc />
+    public CapabilityManifest GetManifest(ConnectionContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return new CapabilityManifest(
+            Id,
+            Version,
+            ServerVersion: null,
+            [
+                new(CapabilityKeys.QueryExecute, context.ReadOnly ? CapabilityState.ReadOnly : CapabilityState.Complete,
+                    context.ReadOnly ? "The database file is opened read-only." : null),
+                new(CapabilityKeys.QueryCancel, CapabilityState.Complete),
+                new(CapabilityKeys.Transactions, CapabilityState.Complete),
+                new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
+                new(CapabilityKeys.MetadataCreateScript, CapabilityState.Complete),
+            ]);
+    }
+}
