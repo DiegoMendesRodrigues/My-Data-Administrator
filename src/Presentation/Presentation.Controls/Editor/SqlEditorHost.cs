@@ -9,6 +9,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 using AvaloniaEdit;
+using AvaloniaEdit.Search;
 using AvaloniaEdit.TextMate;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Editor;
@@ -59,6 +60,7 @@ public sealed class SqlEditorHost : UserControl
     private TextEditor? _editor;
     private TextBox? _box;
     private TextMate.Installation? _installation;
+    private SearchPanel? _search;
     private RegistryOptions? _registry;
     private IEditorDocument? _document;
     private bool _syncing;
@@ -67,6 +69,7 @@ public sealed class SqlEditorHost : UserControl
     /// <summary>Creates the host.</summary>
     public SqlEditorHost()
     {
+        EditorLocalization.Apply();
         Grid.SetRow(_banner, 0);
         Grid.SetRow(_surface, 1);
         _layout.Children.Add(_banner);
@@ -197,6 +200,7 @@ public sealed class SqlEditorHost : UserControl
         };
         AutomationProperties.SetName(editor.TextArea, "SQL");
         document.Attach(editor.TextArea);
+        _search = SearchPanel.Install(editor);
         _editor = editor;
         _surface.Children.Clear();
         _surface.Children.Add(editor);
@@ -278,6 +282,12 @@ public sealed class SqlEditorHost : UserControl
     private void ReleaseEditor()
     {
         DisposeHighlighting();
+        if (_search is not null)
+        {
+            _search.Uninstall();
+            _search = null;
+        }
+
         if (_editor is not null)
         {
             (_document as AvaloniaEditDocument)?.Detach(_editor.TextArea);

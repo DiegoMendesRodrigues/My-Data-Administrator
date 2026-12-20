@@ -207,6 +207,51 @@
   <data name="EditorSimplified" xml:space="preserve">
     <value>O editor avançado não está disponível; usando um editor simples. O texto foi mantido.</value>
   </data>
+  <data name="ReplaceLabel" xml:space="preserve">
+    <value>Substituir...</value>
+  </data>
+  <data name="Search1Match" xml:space="preserve">
+    <value>1 resultado</value>
+  </data>
+  <data name="SearchErrorText" xml:space="preserve">
+    <value>Erro: </value>
+  </data>
+  <data name="SearchFindNextText" xml:space="preserve">
+    <value>Próximo (F3)</value>
+  </data>
+  <data name="SearchFindPreviousText" xml:space="preserve">
+    <value>Anterior (Shift+F3)</value>
+  </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>Localizar...</value>
+  </data>
+  <data name="SearchMatchCaseText" xml:space="preserve">
+    <value>Diferenciar maiúsculas e minúsculas</value>
+  </data>
+  <data name="SearchMatchWholeWordsText" xml:space="preserve">
+    <value>Palavras inteiras</value>
+  </data>
+  <data name="SearchNoMatchesFoundText" xml:space="preserve">
+    <value>Nenhum resultado</value>
+  </data>
+  <data name="SearchReplaceAll" xml:space="preserve">
+    <value>Substituir tudo (Alt+A)</value>
+  </data>
+  <data name="SearchReplaceNext" xml:space="preserve">
+    <value>Substituir próximo (Alt+R)</value>
+  </data>
+  <data name="SearchToggleReplace" xml:space="preserve">
+    <value>Alternar entre localizar e substituir</value>
+  </data>
+  <data name="SearchUseRegexText" xml:space="preserve">
+    <value>Usar expressões regulares</value>
+  </data>
+  <data name="SearchXMatches" xml:space="preserve">
+    <value>{0} resultados</value>
+  </data>
+  <data name="SearchXOfY" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
   <data name="WorkspaceExecute" xml:space="preserve">
     <value>Executar</value>
   </data>

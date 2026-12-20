@@ -207,6 +207,51 @@
   <data name="EditorSimplified" xml:space="preserve">
     <value>The advanced editor is unavailable; using a simple editor. Your text was kept.</value>
   </data>
+  <data name="ReplaceLabel" xml:space="preserve">
+    <value>Replace...</value>
+  </data>
+  <data name="Search1Match" xml:space="preserve">
+    <value>1 match</value>
+  </data>
+  <data name="SearchErrorText" xml:space="preserve">
+    <value>Error: </value>
+  </data>
+  <data name="SearchFindNextText" xml:space="preserve">
+    <value>Find next (F3)</value>
+  </data>
+  <data name="SearchFindPreviousText" xml:space="preserve">
+    <value>Find previous (Shift+F3)</value>
+  </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>Find...</value>
+  </data>
+  <data name="SearchMatchCaseText" xml:space="preserve">
+    <value>Match case</value>
+  </data>
+  <data name="SearchMatchWholeWordsText" xml:space="preserve">
+    <value>Match whole words</value>
+  </data>
+  <data name="SearchNoMatchesFoundText" xml:space="preserve">
+    <value>No matches found</value>
+  </data>
+  <data name="SearchReplaceAll" xml:space="preserve">
+    <value>Replace all (Alt+A)</value>
+  </data>
+  <data name="SearchReplaceNext" xml:space="preserve">
+    <value>Replace next (Alt+R)</value>
+  </data>
+  <data name="SearchToggleReplace" xml:space="preserve">
+    <value>Toggle between find and replace modes</value>
+  </data>
+  <data name="SearchUseRegexText" xml:space="preserve">
+    <value>Use regular expressions</value>
+  </data>
+  <data name="SearchXMatches" xml:space="preserve">
+    <value>{0} matches</value>
+  </data>
+  <data name="SearchXOfY" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
   <data name="WorkspaceExecute" xml:space="preserve">
     <value>Run</value>
   </data>
