@@ -52,6 +52,7 @@ Senhas de conexão ficam no cofre do sistema: Windows Credential Manager ou, no 
 | [POC-01](poc/POC-01-editor/) | Prova de conceito do editor SQL (AvaloniaEdit e CodeMirror 6), fora da solution |
 | [Plano da Fase 2](docs/plano/Fase-2-conectores-prioritarios.md) | Sprints 5 a 10: conectores prioritários |
 | [Plano da Fase 3](docs/plano/Fase-3-editor-sql.md) | Sprints 11 a 15: editor SQL profissional |
+| [Plano da Fase 4](docs/plano/Fase-4-administracao-e-dados.md) | Sprints 16 a 21: administração e dados (Security Engine, grade, edição, importação e exportação) |
 | [Conectores](docs/connectors/) | Matriz de capacidades e comportamento de cada conector |
 
 ## Contribuir
