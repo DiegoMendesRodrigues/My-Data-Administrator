@@ -20,6 +20,10 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | 12.2.2 | MIT | Interface multiplataforma | https://github.com/AvaloniaUI/Avalonia |
 | SkiaSharp, HarfBuzzSharp | transitivo | MIT | Renderização e texto (Avalonia) | https://github.com/mono/SkiaSharp |
 | Avalonia.Fonts.Inter (fonte Inter) | 12.2.2 | MIT (pacote) / SIL OFL 1.1 (fonte) | Fonte padrão da interface | https://github.com/rsms/inter |
+| Avalonia.AvaloniaEdit, AvaloniaEdit.TextMate | 12.0.0 | MIT | Editor SQL (ADR-MDA-001) | https://github.com/AvaloniaUI/AvaloniaEdit |
+| TextMateSharp, TextMateSharp.Grammars | 2.0.3 (transitivo) | MIT | Realce de sintaxe por gramáticas TextMate; o pacote embute gramáticas e temas do VS Code (MIT) e de terceiros | https://github.com/danipen/TextMateSharp |
+| Onigwrap | 1.0.10 (transitivo) | MIT | Biblioteca nativa do realce (empacota o Oniguruma) | https://github.com/danipen/Onigwrap |
+| Oniguruma | embutido no Onigwrap | BSD-2-Clause | Motor de expressões regulares do TextMate; texto da licença no `THIRD-PARTY-NOTICES.TXT` do pacote Onigwrap | https://github.com/kkos/oniguruma |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | MVVM (ObservableObject, comandos) | https://github.com/CommunityToolkit/dotnet |
 | Serilog, Serilog.Extensions.Hosting, Serilog.Sinks.File | 4.4.2 / 10.0.0 / 8.0.0 | Apache-2.0 | Logs locais estruturados | https://github.com/serilog |
 

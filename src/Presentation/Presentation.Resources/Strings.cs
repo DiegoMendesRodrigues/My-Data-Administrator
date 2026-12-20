@@ -204,6 +204,12 @@ public static class Strings
     /// <summary>Digite o SQL e pressione Executar (Ctrl+Enter).</summary>
     public static string WorkspaceSqlHint => Get(nameof(WorkspaceSqlHint));
 
+    /// <summary>O realce de sintaxe não está disponível; o editor segue sem cores.</summary>
+    public static string EditorNoHighlight => Get(nameof(EditorNoHighlight));
+
+    /// <summary>O editor avançado não está disponível; usando um editor simples. O texto foi mantido.</summary>
+    public static string EditorSimplified => Get(nameof(EditorSimplified));
+
     /// <summary>Executar</summary>
     public static string WorkspaceExecute => Get(nameof(WorkspaceExecute));
 

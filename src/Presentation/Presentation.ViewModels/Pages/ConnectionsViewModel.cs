@@ -6,6 +6,7 @@ using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Editor;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -15,7 +16,8 @@ namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 /// Saved connections: create, edit, duplicate, delete, group, test and open sessions
 /// (RF-MDA-001, RF-MDA-002, CA-MDA-001, CA-MDA-002).
 /// </summary>
-public sealed partial class ConnectionsViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces, IFileDialogService files)
+public sealed partial class ConnectionsViewModel(
+    IUseCaseRunner useCases, WorkspaceHost workspaces, IFileDialogService files, IEditorDocumentFactory documents)
     : PageViewModel
 {
     /// <inheritdoc />
@@ -176,7 +178,7 @@ public sealed partial class ConnectionsViewModel(IUseCaseRunner useCases, Worksp
             return;
         }
 
-        workspaces.Open(new SessionWorkspaceViewModel(useCases, workspaces, result.Value, item.Profile));
+        workspaces.Open(new SessionWorkspaceViewModel(useCases, workspaces, result.Value, item.Profile, documents.Create()));
     }
 
     private async Task OpenEditorAsync(ConnectionProfileDto? existing)

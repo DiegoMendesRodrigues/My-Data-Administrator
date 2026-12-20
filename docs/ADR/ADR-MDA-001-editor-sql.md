@@ -55,6 +55,7 @@ Motivos: o AvaloniaEdit não prende o aplicativo ao X11 nas distros-alvo baseada
 - O projeto assume o AutomationPeer, o IME preedit, o multicursor e o tratamento de arquivos grandes (no próprio projeto ou por contribuição/fork do AvaloniaEdit).
 - Nenhum pacote do editor entra em `Directory.Packages.props` antes da aprovação deste ADR; `Avalonia.AvaloniaEdit` e `AvaloniaEdit.TextMate` (MIT) entram com linha em `THIRD-PARTY-NOTICES.md`.
 - Sem Node nem WebView na cadeia de build do produto; o adaptador `TextBox` continua útil só como degradação em falha do componente.
+- **Implementação (Sprint 12):** o `SqlEditorAutomationPeer` é mínimo (papel, nome e valor, no mesmo nível do `TextBox` do Avalonia 12.2.2) e fica no `SqlTextArea`, o elemento que recebe o foco; linha, caractere e seleção esperam o Avalonia (ver `docs/plano/Fase-3-gate-acessibilidade.md`). A degradação tem dois níveis: sem realce (a biblioteca nativa do Oniguruma não carregou) e `TextBox` sobre o mesmo documento. Subclasses dos controles do AvaloniaEdit precisam de `StyleKeyOverride`, senão perdem o tema.
 - A EAS §9.3 e o DADS (linhas sobre Monaco/CodeMirror) ainda descrevem a escolha como pendente; pela ordem EFT > EAS > DADS e por este ADR, vale a EFT 1.2. Atualizá-los fica como ajuste de documentação.
 
 ## Validação

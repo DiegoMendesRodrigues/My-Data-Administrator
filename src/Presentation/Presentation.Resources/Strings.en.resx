@@ -201,6 +201,12 @@
   <data name="WorkspaceSqlHint" xml:space="preserve">
     <value>Type SQL and press Run (Ctrl+Enter).</value>
   </data>
+  <data name="EditorNoHighlight" xml:space="preserve">
+    <value>Syntax highlighting is unavailable; the editor continues without colors.</value>
+  </data>
+  <data name="EditorSimplified" xml:space="preserve">
+    <value>The advanced editor is unavailable; using a simple editor. Your text was kept.</value>
+  </data>
   <data name="WorkspaceExecute" xml:space="preserve">
     <value>Run</value>
   </data>

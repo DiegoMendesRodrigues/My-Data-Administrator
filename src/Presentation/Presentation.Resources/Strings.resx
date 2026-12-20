@@ -201,6 +201,12 @@
   <data name="WorkspaceSqlHint" xml:space="preserve">
     <value>Digite o SQL e pressione Executar (Ctrl+Enter).</value>
   </data>
+  <data name="EditorNoHighlight" xml:space="preserve">
+    <value>O realce de sintaxe não está disponível; o editor segue sem cores.</value>
+  </data>
+  <data name="EditorSimplified" xml:space="preserve">
+    <value>O editor avançado não está disponível; usando um editor simples. O texto foi mantido.</value>
+  </data>
   <data name="WorkspaceExecute" xml:space="preserve">
     <value>Executar</value>
   </data>

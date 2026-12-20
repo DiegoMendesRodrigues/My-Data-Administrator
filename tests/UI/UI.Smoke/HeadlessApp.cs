@@ -13,6 +13,10 @@ public sealed class HeadlessApp : Avalonia.Application
     {
         RequestedThemeVariant = ThemeVariant.Light;
         Styles.Add(new FluentTheme());
+        Styles.Add(new Avalonia.Markup.Xaml.Styling.StyleInclude(new Uri("avares://MyDataAdministrator.UI.Smoke/"))
+        {
+            Source = new Uri("avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml"),
+        });
     }
 
     /// <summary>Entry point found by <see cref="HeadlessUnitTestSession"/>.</summary>
