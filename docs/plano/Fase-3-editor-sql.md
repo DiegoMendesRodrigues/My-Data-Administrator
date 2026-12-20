@@ -22,7 +22,9 @@ O DADS §22 detalha só a Fase 1 e o plano da Fase 2 cobriu as Sprints 5 a 10. E
 
 O protótipo fica em `poc/POC-01-editor/host`, fora da solution e sem mexer no CPM: se reprovar, não há pacote a remover do produto.
 
-**Hipótese a verificar primeiro.** A inspeção dos binários do Avalonia 12.2.2 (feita na consultoria desta fase, **ainda não confirmada em código-fonte**) indica que a API pública não tem `ITextProvider`: o `TextBoxAutomationPeer` só implementa `IValueProvider`, e as interfaces de texto aparecem apenas como interop interno (`Avalonia.Win32.Automation`, `AtSpiTextHandler`). Se for verdade, um peer próprio talvez não consiga informar linha, caractere e seleção ao leitor de tela, e o limite seria do Avalonia, não do AvaloniaEdit.
+**Situação:** passo 1 feito, com a hipótese confirmada na leitura do código da 12.2.2; ver [Fase-3-gate-acessibilidade.md](Fase-3-gate-acessibilidade.md). Os passos 2 a 4 (testes com leitor de tela) seguem pendentes. **Decisão do responsável pelo produto (2026-12-20):** seguir com o AvaloniaEdit nas Sprints 12 a 14 enquanto a contribuição ao Avalonia e o teste do CodeMirror 6 andam em paralelo; a decisão final fica para antes da Sprint 15.
+
+**Hipótese a verificada primeiro.** A inspeção dos binários do Avalonia 12.2.2 (feita na consultoria desta fase, **ainda não confirmada em código-fonte**) indica que a API pública não tem `ITextProvider`: o `TextBoxAutomationPeer` só implementa `IValueProvider`, e as interfaces de texto aparecem apenas como interop interno (`Avalonia.Win32.Automation`, `AtSpiTextHandler`). Se for verdade, um peer próprio talvez não consiga informar linha, caractere e seleção ao leitor de tela, e o limite seria do Avalonia, não do AvaloniaEdit.
 
 **Passos:**
 1. Ler o código do Avalonia 12.2.2: de onde os handlers de texto do Win32 e do AT-SPI tiram texto, caret e seleção.
@@ -84,6 +86,7 @@ O protótipo fica em `poc/POC-01-editor/host`, fora da solution e sem mexer no C
 - **IME preedit** (AvaloniaEdit #524), por correção no projeto ou contribuição ao AvaloniaEdit.
 - **Documentos de 10 a 20 MB** (#547): desligar realce e folding acima de um limite e medir abertura, digitação, rolagem e memória com 1 e 10 abas.
 - **Roteiro manual do ADR-001:** Orca e NVDA; ibus e fcitx; teclas mortas e `! @ # $ %` em US e ABNT2; 125% e 150% de escala; temas; sobreposição de menus e diálogos.
+- **Decisão de acessibilidade pendente:** registrar a escolha entre manter o AvaloniaEdit, substituir o ADR-001 (contingência em WebView) ou aceitar a limitação, com os dados da contribuição ao Avalonia e do teste do CodeMirror 6 ([gate](Fase-3-gate-acessibilidade.md)). A fase não encerra sem ela.
 - **Matriz Linux:** uma distro por família (Debian 12/13, Ubuntu 24.04, Fedora) em X11 e Wayland; Mint, Pop!_OS, Zorin e MX por herança do Ubuntu e do Debian.
 - **Evidências** em `docs/plano/Fase-3-aceite-editor.md`, com só um link na seção Validação do ADR-001.
 - **Multicursor:** investigação com prazo fixo; não bloqueia a saída (não está no §25 nem nos RF-MDA-020 a 026). Se não couber, fica como limitação conhecida.
