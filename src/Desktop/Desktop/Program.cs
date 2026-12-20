@@ -1,6 +1,7 @@
 using Avalonia;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Infrastructure.Logging;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
@@ -27,6 +28,11 @@ internal static class Program
             host.Start();
 
             var startupError = InitializeLocalDatabase(host.Services);
+            if (startupError is null)
+            {
+                PurgeQueryHistoryInBackground(host.Services);
+            }
+
             var exitCode = BuildAvaloniaApp(() => new App(host.Services, startupError))
                 .StartWithClassicDesktopLifetime(args);
 
@@ -61,6 +67,26 @@ internal static class Program
             .InitializeAsync(CancellationToken.None).GetAwaiter().GetResult();
         return result.IsFailure ? result.Error : null;
     }
+
+    /// <summary>Applies the SQL history retention (ADR-MDA-006) without delaying the window.</summary>
+    private static void PurgeQueryHistoryInBackground(IServiceProvider services) =>
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var scope = services.CreateScope();
+                var purged = await scope.ServiceProvider.GetRequiredService<IQueryHistoryUseCases>()
+                    .PurgeAsync(CancellationToken.None);
+                if (purged.IsSuccess && purged.Value > 0)
+                {
+                    Log.Information("SQL history retention removed {Count} entries", purged.Value);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "SQL history retention could not run");
+            }
+        });
 
     private static void RegisterUnhandledExceptionLogging()
     {

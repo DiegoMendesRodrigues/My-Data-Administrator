@@ -4,6 +4,7 @@ using Microsoft.Extensions.Time.Testing;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Contracts.Queries;
+using MyDataAdministrator.Application.History;
 using MyDataAdministrator.Application.Metadata;
 using MyDataAdministrator.Application.QueryExecution;
 using MyDataAdministrator.Application.Sessions;
@@ -27,8 +28,15 @@ public sealed class QueryAndSessionUseCaseTests
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
+    private readonly InMemoryQueryHistoryRepository _history = new();
+    private readonly InMemoryPreferenceRepository _preferences = new();
+
     private ExecuteQueryUseCase QueryUseCase() =>
-        new(_sessions, _classifier, _limits, _time, NullLogger<ExecuteQueryUseCase>.Instance);
+        new(_sessions, _classifier, _limits, _time, Recorder(), NullLogger<ExecuteQueryUseCase>.Instance);
+
+    private QueryHistoryRecorder Recorder() =>
+        new(_history, new QueryHistorySettingsStore(_preferences), new QueryHistoryInsertCounter(), _time,
+            NullLogger<QueryHistoryRecorder>.Instance);
 
     private static QueryExecutionRequest Request(Guid sessionId, string sql = "select 1", int? timeout = null) =>
         new(sessionId, sql, QueryExecutionMode.Script, timeout, new Dictionary<string, object?>());

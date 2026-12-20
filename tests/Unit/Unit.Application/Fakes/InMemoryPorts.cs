@@ -3,6 +3,7 @@ using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.Domain.Queries;
 using MyDataAdministrator.Security;
 
 namespace MyDataAdministrator.UnitTests.Application.Fakes;
@@ -101,4 +102,62 @@ internal sealed class FixedStatementClassifier : IStatementClassifier
     public StatementIntent Intent { get; set; } = StatementIntent.Read;
 
     public StatementIntent Classify(string connectorId, string commandText) => Intent;
+}
+
+internal sealed class InMemoryQueryHistoryRepository : IQueryHistoryRepository
+{
+    public List<QueryHistoryEntry> Items { get; } = [];
+
+    public Error? FailAddWith { get; set; }
+
+    public Task<Result<Unit>> AddAsync(QueryHistoryEntry entry, CancellationToken cancellationToken)
+    {
+        if (FailAddWith is not null)
+        {
+            return Task.FromResult(Result.Failure(FailAddWith));
+        }
+
+        Items.Add(entry);
+        return Task.FromResult(Result.Success());
+    }
+
+    public Task<Result<IReadOnlyList<QueryHistoryEntry>>> ListAsync(
+        ConnectionId? connectionId, int skip, int take, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<QueryHistoryEntry>>.Success(Items
+            .Where(e => connectionId is null || e.ConnectionId == connectionId)
+            .OrderByDescending(e => e.ExecutedAtUtc).Skip(skip).Take(take).ToArray()));
+
+    public Task<Result<Unit>> DeleteAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(Items.RemoveAll(e => e.Id == id) > 0
+            ? Result.Success()
+            : Result.Failure(Error.NotFound("history.entry_not_found", "Not found.")));
+
+    public Task<Result<int>> ClearAsync(ConnectionId? connectionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<int>.Success(Items.RemoveAll(e => connectionId is null || e.ConnectionId == connectionId)));
+
+    public Task<Result<int>> PurgeAsync(DateTimeOffset olderThanUtc, int maxEntries, CancellationToken cancellationToken)
+    {
+        var removed = Items.RemoveAll(e => e.ExecutedAtUtc < olderThanUtc);
+        var extra = Items.OrderByDescending(e => e.ExecutedAtUtc).Skip(maxEntries).ToArray();
+        foreach (var entry in extra)
+        {
+            Items.Remove(entry);
+        }
+
+        return Task.FromResult(Result<int>.Success(removed + extra.Length));
+    }
+}
+
+internal sealed class InMemoryPreferenceRepository : IPreferenceRepository
+{
+    public Dictionary<string, string> Values { get; } = [];
+
+    public Task<Result<string?>> GetAsync(string key, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<string?>.Success(Values.GetValueOrDefault(key)));
+
+    public Task<Result<Unit>> SetAsync(string key, string value, CancellationToken cancellationToken)
+    {
+        Values[key] = value;
+        return Task.FromResult(Result.Success());
+    }
 }

@@ -25,6 +25,8 @@ public sealed class DependencyInjectionTests
             .AddSingleton<IStatementClassifier, FixedStatementClassifier>()
             .AddSingleton<ISecretStore, InMemorySecretStore>()
             .AddScoped<IConnectionProfileRepository, InMemoryConnectionProfileRepository>()
+            .AddScoped<IQueryHistoryRepository, InMemoryQueryHistoryRepository>()
+            .AddScoped<IPreferenceRepository, InMemoryPreferenceRepository>()
             .AddMdaApplication();
 
         using var provider = services.BuildServiceProvider(
@@ -38,6 +40,7 @@ public sealed class DependencyInjectionTests
         Assert.NotNull(scope.ServiceProvider.GetRequiredService<ICloseSessionUseCase>());
         Assert.NotNull(scope.ServiceProvider.GetRequiredService<IExecuteQueryUseCase>());
         Assert.NotNull(scope.ServiceProvider.GetRequiredService<IListMetadataUseCase>());
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<IQueryHistoryUseCases>());
     }
 
     [Fact]

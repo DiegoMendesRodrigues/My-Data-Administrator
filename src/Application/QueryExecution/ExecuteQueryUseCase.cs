@@ -5,9 +5,11 @@ using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Application.Contracts.Queries;
+using MyDataAdministrator.Application.History;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Domain.Queries;
 
 namespace MyDataAdministrator.Application.QueryExecution;
 
@@ -17,14 +19,16 @@ namespace MyDataAdministrator.Application.QueryExecution;
 /// of each result set while the session is still valid. SQL text and row values are never logged.
 /// </summary>
 /// <remarks>
-/// Not yet covered here, pending later sprints: risk confirmation for high-risk commands
-/// (Security Engine), SQL history and the local audit trail.
+/// Every execution is recorded in the SQL history (ADR-MDA-006), including commands blocked by a
+/// read-only profile; a failure to record never changes the result. Not yet covered here: risk
+/// confirmation for high-risk commands (Security Engine) and the local audit trail.
 /// </remarks>
 internal sealed partial class ExecuteQueryUseCase(
     ISessionManager sessions,
     IStatementClassifier classifier,
     QueryExecutionLimits limits,
     TimeProvider timeProvider,
+    QueryHistoryRecorder historyRecorder,
     ILogger<ExecuteQueryUseCase> logger) : IExecuteQueryUseCase
 {
     public async Task<Result<QueryExecutionSummaryDto>> ExecuteAsync(
@@ -55,6 +59,9 @@ internal sealed partial class ExecuteQueryUseCase(
         if (handle.Context.ReadOnly && !isReadOnlyIntent)
         {
             LogReadOnlyBlocked(logger, handle.Context.ConnectionId, intent);
+            await historyRecorder.RecordAsync(
+                handle.Context.ConnectionId, handle.Context.ConnectorId.Value, request.Sql,
+                QueryOutcome.Blocked, 0, null, ApplicationErrors.ReadOnlyViolation.Code);
             return ApplicationErrors.ReadOnlyViolation;
         }
 
@@ -73,6 +80,7 @@ internal sealed partial class ExecuteQueryUseCase(
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds), timeProvider);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(userOrClosing.Token, timeout.Token);
 
+        Result<QueryExecutionSummaryDto> outcome;
         try
         {
             var command = new DatabaseCommand(request.Sql, request.Parameters, timeoutSeconds, isReadOnlyIntent);
@@ -81,21 +89,47 @@ internal sealed partial class ExecuteQueryUseCase(
 
             if (executed.IsFailure)
             {
-                if (executed.IsCancelled)
-                {
-                    return CancelledOrTimedOut(operationId, started, userOrClosing.Token);
-                }
-
-                return Finish(operationId, started, executed.Error, rowsAffected: null, pages: []);
+                outcome = executed.IsCancelled
+                    ? CancelledOrTimedOut(operationId, started, userOrClosing.Token)
+                    : Finish(operationId, started, executed.Error, rowsAffected: null, pages: []);
             }
-
-            var pages = await ReadFirstPagesAsync(executed.Value.ResultSets, linked.Token);
-            return Finish(operationId, started, error: null, executed.Value.RowsAffected, pages);
+            else
+            {
+                var pages = await ReadFirstPagesAsync(executed.Value.ResultSets, linked.Token);
+                outcome = Finish(operationId, started, error: null, executed.Value.RowsAffected, pages);
+            }
         }
         catch (OperationCanceledException) when (linked.IsCancellationRequested)
         {
-            return CancelledOrTimedOut(operationId, started, userOrClosing.Token);
+            outcome = CancelledOrTimedOut(operationId, started, userOrClosing.Token);
         }
+
+        await RecordHistoryAsync(handle, request.Sql, outcome);
+        return outcome;
+    }
+
+    private Task RecordHistoryAsync(SessionHandle handle, string sql, Result<QueryExecutionSummaryDto> outcome)
+    {
+        QueryOutcome kind;
+        QueryExecutionSummaryDto? summary = null;
+        if (outcome.IsFailure)
+        {
+            kind = QueryOutcome.Cancelled;
+        }
+        else
+        {
+            summary = outcome.Value;
+            kind = summary.Succeeded ? QueryOutcome.Succeeded : QueryOutcome.Failed;
+        }
+
+        return historyRecorder.RecordAsync(
+            handle.Context.ConnectionId,
+            handle.Context.ConnectorId.Value,
+            sql,
+            kind,
+            summary?.DurationMilliseconds ?? 0,
+            summary?.RowsAffected,
+            summary?.ErrorCode);
     }
 
     private Error? Validate(QueryExecutionRequest request)

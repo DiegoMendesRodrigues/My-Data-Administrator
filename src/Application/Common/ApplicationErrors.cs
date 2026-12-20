@@ -40,6 +40,14 @@ internal static class ApplicationErrors
             "query.read_only_violation",
             "This connection is read-only; the command was not executed because it may change data or schema.");
 
+    public static Error HistoryModeInvalid(string value) =>
+        Error.Validation("history.mode_invalid", $"Unknown history mode '{value}'.");
+
+    public static Error HistorySettingsOutOfRange { get; } =
+        Error.Validation(
+            "history.settings_out_of_range",
+            "Retention must be 1 to 3650 days and the entry limit 100 to 1,000,000.");
+
     public static Error QueryTimeout { get; } =
         new("query.timeout", "The command exceeded its time limit.", ErrorCategory.Timeout, IsTransient: true);
 

@@ -32,7 +32,8 @@ public sealed class LayerDependencyTests
             Name(PersistenceAssembly),
             [
                 Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly),
-                "Microsoft.EntityFrameworkCore", "Microsoft.EntityFrameworkCore.Relational", "Microsoft.EntityFrameworkCore.Sqlite",
+                "Microsoft.EntityFrameworkCore", "Microsoft.EntityFrameworkCore.Abstractions", "Microsoft.EntityFrameworkCore.Relational",
+                "Microsoft.EntityFrameworkCore.Sqlite",
                 "Microsoft.Data.Sqlite",
                 "Microsoft.Extensions.DependencyInjection.Abstractions", "Microsoft.Extensions.Logging.Abstractions",
             ]
