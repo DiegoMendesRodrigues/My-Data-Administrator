@@ -1,3 +1,5 @@
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
@@ -8,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MyDataAdministrator.Desktop;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
+using MyDataAdministrator.Presentation.Controls.Editor;
 using MyDataAdministrator.Presentation.Controls.Views;
 using MyDataAdministrator.Presentation.ViewModels;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
@@ -80,6 +83,74 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             var navigation = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "Navigation");
             Assert.Equal(3, navigation.ItemCount);
             Assert.Contains(window.GetVisualDescendants().OfType<HomeView>(), _ => true);
+            window.Close();
+        },
+        Ct);
+
+    [Fact]
+    public Task SqlEditor_ExposesNameAndValueToAutomation() => HeadlessSession.Current.Dispatch(
+        () =>
+        {
+            var document = new AvaloniaEditDocument();
+            var host = new SqlEditorHost { Document = document, Hint = "hint" };
+            var window = new Window { Content = host, Width = 600, Height = 300 };
+            window.Show();
+            Pump();
+            Assert.Equal(SqlEditorMode.Highlighted, host.Mode);
+
+            Type(window, host.FocusTarget!, "SELECT 1");
+            Assert.Equal("SELECT 1", document.GetText());
+
+            var peer = ControlAutomationPeer.CreatePeerForElement((Control)host.FocusTarget!);
+            Assert.Equal("SQL", peer.GetName());
+            Assert.Equal(AutomationControlType.Edit, peer.GetAutomationControlType());
+            var value = peer.GetProvider<IValueProvider>()!;
+            Assert.Equal("SELECT 1", value.Value);
+            value.SetValue("SELECT 2");
+            Assert.Equal("SELECT 2", document.GetText());
+            window.Close();
+        },
+        Ct);
+
+    [Fact]
+    public Task SqlEditor_FailingHighlighting_KeepsEditorWithoutColors() => HeadlessSession.Current.Dispatch(
+        () =>
+        {
+            var document = new AvaloniaEditDocument();
+            document.SetText("SELECT 1");
+            var host = new SqlEditorHost { FaultInjector = mode => mode == SqlEditorMode.Highlighted };
+            var window = new Window { Content = host, Width = 600, Height = 300 };
+            window.Show();
+            host.Document = document;
+            Pump();
+
+            Assert.Equal(SqlEditorMode.Plain, host.Mode);
+            Assert.Equal("SELECT 1", document.GetText());
+            window.Close();
+        },
+        Ct);
+
+    [Fact]
+    public Task SqlEditor_FailingEditor_FallsBackToTextBoxKeepingTheText() => HeadlessSession.Current.Dispatch(
+        () =>
+        {
+            var document = new AvaloniaEditDocument();
+            document.SetText("SELECT 1");
+            var host = new SqlEditorHost { FaultInjector = mode => mode == SqlEditorMode.Plain };
+            var window = new Window { Content = host, Width = 600, Height = 300 };
+            window.Show();
+            host.Document = document;
+            Pump();
+
+            Assert.Equal(SqlEditorMode.TextBox, host.Mode);
+            var box = Assert.IsType<TextBox>(host.FocusTarget);
+            Assert.Equal("SELECT 1", box.Text);
+
+            box.CaretIndex = box.Text!.Length;
+            Type(window, box, " -- x");
+            Assert.Equal("SELECT 1 -- x", document.GetText());
+            document.SetText("SELECT 2");
+            Assert.Equal("SELECT 2", box.Text);
             window.Close();
         },
         Ct);
@@ -164,8 +235,10 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Snapshot(window, "04-object-ddl");
 
             // Type SQL in the editor and run it with Ctrl+Enter.
-            var sql = Find<TextBox>(window, "SqlEditor");
-            Type(window, sql, "SELECT id, nome, cidade FROM clientes ORDER BY id");
+            var sql = Find<SqlEditorHost>(window, "SqlEditorHost");
+            Assert.Equal(SqlEditorMode.Highlighted, sql.Mode);
+            Type(window, sql.FocusTarget!, "SELECT id, nome, cidade FROM clientes ORDER BY id");
+            Assert.Equal("SELECT id, nome, cidade FROM clientes ORDER BY id", workspace.Document.GetText());
             window.KeyPress(Key.Enter, RawInputModifiers.Control, PhysicalKey.Enter, null);
             await WaitUntilAsync(() => workspace.Results.Count == 1 && !workspace.IsRunning);
             Assert.False(workspace.StatusIsError, workspace.Status);
@@ -200,10 +273,16 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
         window.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name)
             ?? throw new InvalidOperationException($"Control '{name}' not found.");
 
-    private static void Type(Window window, TextBox box, string text)
+    private static void Type(Window window, InputElement box, string text)
     {
-        box.Focus();
-        Pump();
+        // The editor template (scroll viewer, text area) is applied and measured on later layout passes.
+        for (var attempt = 0; attempt < 50 && !(box.Focus() && box.IsFocused); attempt++)
+        {
+            Pump();
+            Thread.Sleep(10);
+        }
+
+        Assert.True(box.IsFocused, $"The {box.GetType().Name} did not get focus (bounds {box.Bounds}).");
         window.KeyTextInput(text);
         Pump();
     }

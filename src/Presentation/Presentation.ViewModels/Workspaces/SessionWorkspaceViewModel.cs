@@ -9,13 +9,15 @@ using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Editor;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 /// <summary>
-/// One open session: object explorer, SQL text and results (EFT stage 1 vertical flow). The SQL
-/// box is a plain text editor until ADR-MDA-001 chooses the editor component.
+/// One open session: object explorer, SQL document and results (EFT stage 1 vertical flow). The SQL
+/// text is an <see cref="IEditorDocument"/>, so this view model does not know the editor component
+/// (ADR-MDA-001).
 /// </summary>
 public sealed partial class SessionWorkspaceViewModel : PageViewModel
 {
@@ -24,19 +26,27 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel
     private readonly IUseCaseRunner _useCases;
     private readonly WorkspaceHost _host;
     private bool _metadataLoaded;
+    private bool _documentHasText;
 
     /// <summary>Creates the workspace of an open session.</summary>
     public SessionWorkspaceViewModel(
         IUseCaseRunner useCases,
         WorkspaceHost host,
         SessionDescriptor session,
-        ConnectionProfileDto profile)
+        ConnectionProfileDto profile,
+        IEditorDocument document)
     {
         _useCases = useCases;
         _host = host;
         Session = session;
         Profile = profile;
+        Document = document;
+        _documentHasText = document.Length > 0;
+        document.Changed += OnDocumentChanged;
     }
+
+    /// <summary>The SQL text. There is no <c>string</c> property bound to each key stroke (large documents).</summary>
+    public IEditorDocument Document { get; }
 
     /// <summary>The open session.</summary>
     public SessionDescriptor Session { get; }
@@ -61,11 +71,6 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel
 
     /// <summary>Result sets of the last execution.</summary>
     public ObservableCollection<ResultGridViewModel> Results { get; } = [];
-
-    /// <summary>SQL to run.</summary>
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ExecuteCommand))]
-    private string _sql = string.Empty;
 
     /// <summary>Object selected in the explorer.</summary>
     [ObservableProperty]
@@ -270,13 +275,33 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel
 
     /// <summary>Puts the DDL in the SQL editor, where it runs through the normal flow.</summary>
     [RelayCommand(CanExecute = nameof(CanCopyDdl))]
-    private void CopyDdlToEditor() => Sql = Ddl!;
+    private void CopyDdlToEditor() => Document.SetText(Ddl!);
 
-    private bool CanExecute() => !string.IsNullOrWhiteSpace(Sql);
+    private bool CanExecute() => _documentHasText;
+
+    // Only a change between empty and not empty matters, never each key stroke.
+    private void OnDocumentChanged(object? sender, EditorDocumentChangedEventArgs e)
+    {
+        var hasText = Document.Length > 0;
+        if (hasText != _documentHasText)
+        {
+            _documentHasText = hasText;
+            ExecuteCommand.NotifyCanExecuteChanged();
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(CanExecute), IncludeCancelCommand = true, AllowConcurrentExecutions = false)]
     private async Task ExecuteAsync(CancellationToken cancellationToken)
     {
+        // The selection runs when there is one, otherwise the whole script (RF-MDA-022).
+        var selection = Document.Selection;
+        var selected = !selection.IsEmpty;
+        var sql = selected ? Document.GetText(selection.Start, selection.Length) : Document.GetText();
+        if (string.IsNullOrWhiteSpace(sql))
+        {
+            return;
+        }
+
         IsRunning = true;
         StatusIsError = false;
         Status = Strings.WorkspaceRunning;
@@ -284,7 +309,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel
         try
         {
             var request = new QueryExecutionRequest(
-                Session.SessionId.Value, Sql, QueryExecutionMode.Script, null, new Dictionary<string, object?>());
+                Session.SessionId.Value, sql, selected ? QueryExecutionMode.SelectedText : QueryExecutionMode.Script, null, new Dictionary<string, object?>());
             var result = await _useCases.RunAsync<IExecuteQueryUseCase, Result<QueryExecutionSummaryDto>>(
                 uc => uc.ExecuteAsync(request, null, cancellationToken));
 

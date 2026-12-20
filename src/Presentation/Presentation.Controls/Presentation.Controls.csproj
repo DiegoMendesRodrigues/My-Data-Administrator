@@ -9,6 +9,11 @@
     <ProjectReference Include="..\Presentation.Resources\Presentation.Resources.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="MyDataAdministrator.UI.Smoke" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.AvaloniaEdit" />
+    <PackageReference Include="AvaloniaEdit.TextMate" />
   </ItemGroup>
 </Project>

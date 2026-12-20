@@ -141,6 +141,28 @@ public sealed class LayerDependencyTests
     }
 
     [Fact]
+    public void OnlyControlsAndDesktopReferenceTheEditorComponent()
+    {
+        // ADR-MDA-001: the editor component (AvaloniaEdit, TextMate) is confined to Presentation.Controls,
+        // so a contingency swap touches only that project; view models and engines never see it.
+        var offenders = All
+            .Where(a => a != ControlsAssembly && a != DesktopAssembly)
+            .SelectMany(a => a.GetReferencedAssemblies().Select(r => (From: Name(a), To: r.Name!)))
+            .Where(x => x.To.StartsWith("AvaloniaEdit", StringComparison.Ordinal) || x.To.StartsWith("TextMateSharp", StringComparison.Ordinal))
+            .ToArray();
+
+        Assert.Empty(offenders);
+    }
+
+    [Fact]
+    public void ViewModels_DoNotReferenceTheEditorComponent()
+    {
+        var references = ViewModelsAssembly.GetReferencedAssemblies().Select(r => r.Name!).ToArray();
+
+        Assert.DoesNotContain(references, r => r.StartsWith("TextMateSharp", StringComparison.Ordinal) || r.StartsWith("Onigwrap", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Controls_DependOnViewModelsButNotOnApplicationOrInfrastructure()
     {
         var references = ControlsAssembly.GetReferencedAssemblies().Select(r => r.Name!).ToArray();

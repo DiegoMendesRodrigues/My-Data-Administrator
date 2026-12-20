@@ -2,6 +2,7 @@ using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Editor;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 using static MyDataAdministrator.UI.Tests.ShellAndPagesTests;
@@ -183,7 +184,7 @@ public sealed class VerticalFlowViewModelTests
         var (workspace, _, _) = await OpenWorkspaceAsync(backend);
         Assert.False(workspace.ExecuteCommand.CanExecute(null));
 
-        workspace.Sql = "SELECT id, name FROM customers";
+        workspace.Document.SetText("SELECT id, name FROM customers");
         await workspace.ExecuteCommand.ExecuteAsync(null);
 
         Assert.Equal(2, workspace.Results.Count);
@@ -196,10 +197,75 @@ public sealed class VerticalFlowViewModelTests
     }
 
     [Fact]
+    public async Task Execute_WithSelection_RunsOnlyTheSelectedText()
+    {
+        QueryExecutionRequest? seen = null;
+        var backend = new FakeBackend
+        {
+            Execute = (request, _) =>
+            {
+                seen = request;
+                return Task.FromResult<Result<QueryExecutionSummaryDto>>(FakeBackend.Summary(Page()));
+            },
+        };
+        var (workspace, _, _) = await OpenWorkspaceAsync(backend);
+        var document = (FakeEditorDocument)workspace.Document;
+        document.SetText("SELECT 1; SELECT 2;");
+
+        await workspace.ExecuteCommand.ExecuteAsync(null);
+        Assert.Equal("SELECT 1; SELECT 2;", seen!.Sql);
+        Assert.Equal(QueryExecutionMode.Script, seen.Mode);
+
+        document.Selection = new EditorSelection(10, 9);
+        await workspace.ExecuteCommand.ExecuteAsync(null);
+        Assert.Equal("SELECT 2;", seen!.Sql);
+        Assert.Equal(QueryExecutionMode.SelectedText, seen.Mode);
+    }
+
+    [Fact]
+    public async Task Execute_OnlyWhitespace_DoesNotCallTheUseCase()
+    {
+        var calls = 0;
+        var backend = new FakeBackend
+        {
+            Execute = (_, _) =>
+            {
+                calls++;
+                return Task.FromResult<Result<QueryExecutionSummaryDto>>(FakeBackend.Summary(Page()));
+            },
+        };
+        var (workspace, _, _) = await OpenWorkspaceAsync(backend);
+        workspace.Document.SetText("  \n ");
+
+        await workspace.ExecuteCommand.ExecuteAsync(null);
+
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
+    public async Task ExecuteCommand_ChangesOnlyWhenTheDocumentEmptiesOrFills()
+    {
+        var (workspace, _, _) = await OpenWorkspaceAsync();
+        var changes = 0;
+        workspace.ExecuteCommand.CanExecuteChanged += (_, _) => changes++;
+        var document = workspace.Document;
+
+        document.SetText("S");
+        document.Replace(1, 0, "E");
+        document.Replace(2, 0, "L");
+        Assert.Equal(1, changes);
+        Assert.True(workspace.ExecuteCommand.CanExecute(null));
+
+        document.SetText(string.Empty);
+        Assert.Equal(2, changes);
+        Assert.False(workspace.ExecuteCommand.CanExecute(null));
+    }
+
+    [Fact]
     public async Task Execute_WithoutResultSets_ReportsRowsAffected()
     {
         var (workspace, _, _) = await OpenWorkspaceAsync();
-        workspace.Sql = "UPDATE t SET a = 1";
+        workspace.Document.SetText("UPDATE t SET a = 1");
 
         await workspace.ExecuteCommand.ExecuteAsync(null);
 
@@ -215,7 +281,7 @@ public sealed class VerticalFlowViewModelTests
             Execute = (_, _) => Task.FromResult<Result<QueryExecutionSummaryDto>>(Error.Forbidden("query.read_only_violation", "Read-only connection.")),
         };
         var (workspace, _, _) = await OpenWorkspaceAsync(backend);
-        workspace.Sql = "DELETE FROM t";
+        workspace.Document.SetText("DELETE FROM t");
 
         await workspace.ExecuteCommand.ExecuteAsync(null);
         Assert.True(workspace.StatusIsError);
@@ -246,7 +312,7 @@ public sealed class VerticalFlowViewModelTests
             },
         };
         var (workspace, _, _) = await OpenWorkspaceAsync(backend);
-        workspace.Sql = "SELECT slow()";
+        workspace.Document.SetText("SELECT slow()");
 
         var running = workspace.ExecuteCommand.ExecuteAsync(null);
         Assert.True(workspace.IsRunning);

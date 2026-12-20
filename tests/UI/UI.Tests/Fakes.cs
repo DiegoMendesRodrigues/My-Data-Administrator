@@ -6,6 +6,7 @@ using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Domain.Databases;
+using MyDataAdministrator.Presentation.ViewModels.Editor;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 
 namespace MyDataAdministrator.UI.Tests;
@@ -15,6 +16,50 @@ internal sealed class FakeRunner(FakeBackend backend) : IUseCaseRunner
 {
     public Task<TResult> RunAsync<TUseCase, TResult>(Func<TUseCase, Task<TResult>> action)
         where TUseCase : notnull => action((TUseCase)(object)backend);
+}
+
+/// <summary>In-memory <see cref="IEditorDocument"/>: the view models never see the editor component.</summary>
+internal sealed class FakeEditorDocument : IEditorDocument
+{
+    private string _text = string.Empty;
+
+    public event EventHandler<EditorDocumentChangedEventArgs>? Changed;
+
+    public int Length => _text.Length;
+
+    public int Version { get; private set; }
+
+    public int CaretOffset { get; set; }
+
+    public EditorSelection Selection { get; set; }
+
+    public int ChangeCount { get; private set; }
+
+    public string GetText() => _text;
+
+    public string GetText(int offset, int length) => _text.Substring(offset, length);
+
+    public void Replace(int offset, int length, string text)
+    {
+        _text = _text.Remove(offset, length).Insert(offset, text);
+        Version++;
+        ChangeCount++;
+        Changed?.Invoke(this, new EditorDocumentChangedEventArgs(offset, length, text.Length));
+    }
+
+    public void SetText(string text) => Replace(0, _text.Length, text);
+
+    public IEditorSnapshot CreateSnapshot() => new Snapshot(_text);
+
+    private sealed record Snapshot(string Text) : IEditorSnapshot
+    {
+        public int Length => Text.Length;
+    }
+}
+
+internal sealed class FakeEditorDocumentFactory : IEditorDocumentFactory
+{
+    public IEditorDocument Create() => new FakeEditorDocument();
 }
 
 internal sealed class FakeFileDialog : IFileDialogService

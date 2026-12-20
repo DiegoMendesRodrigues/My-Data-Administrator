@@ -1,0 +1,369 @@
+using System.Windows.Input;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Styling;
+using AvaloniaEdit;
+using AvaloniaEdit.TextMate;
+using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Editor;
+using TextMateSharp.Grammars;
+using TextMateSharp.Registry;
+
+namespace MyDataAdministrator.Presentation.Controls.Editor;
+
+/// <summary>How the SQL editor is currently shown (RNF-MDA-005).</summary>
+public enum SqlEditorMode
+{
+    /// <summary>AvaloniaEdit with TextMate highlighting.</summary>
+    Highlighted,
+
+    /// <summary>AvaloniaEdit without highlighting (the native regex library did not load).</summary>
+    Plain,
+
+    /// <summary>A plain <see cref="TextBox"/> over the same document.</summary>
+    TextBox,
+}
+
+/// <summary>
+/// Hosts the SQL editor and degrades when a component fails: first without highlighting, then to a
+/// <see cref="TextBox"/> over the same <see cref="IEditorDocument"/>, so the user never loses the text
+/// (RNF-MDA-005). Ctrl+Enter and F5 run the command (RF-MDA-022).
+/// </summary>
+public sealed class SqlEditorHost : UserControl
+{
+    /// <summary>The document to edit.</summary>
+    public static readonly StyledProperty<IEditorDocument?> DocumentProperty =
+        AvaloniaProperty.Register<SqlEditorHost, IEditorDocument?>(nameof(Document));
+
+    /// <summary>Command run by Ctrl+Enter and F5.</summary>
+    public static readonly StyledProperty<ICommand?> ExecuteCommandProperty =
+        AvaloniaProperty.Register<SqlEditorHost, ICommand?>(nameof(ExecuteCommand));
+
+    /// <summary>Hint shown while the document is empty.</summary>
+    public static readonly StyledProperty<string?> HintProperty =
+        AvaloniaProperty.Register<SqlEditorHost, string?>(nameof(Hint));
+
+    private static readonly FontFamily EditorFont =
+        new("Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace");
+
+    private readonly Grid _layout = new() { RowDefinitions = new RowDefinitions("Auto,*") };
+    private readonly TextBlock _banner = new() { TextWrapping = TextWrapping.Wrap, IsVisible = false, Margin = new Thickness(0, 0, 0, 4), Opacity = 0.8 };
+    private readonly TextBlock _hint = new() { IsHitTestVisible = false, Opacity = 0.5, Margin = new Thickness(6, 3), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly Grid _surface = new();
+    private TextEditor? _editor;
+    private TextBox? _box;
+    private TextMate.Installation? _installation;
+    private RegistryOptions? _registry;
+    private IEditorDocument? _document;
+    private bool _syncing;
+    private bool _wasEmpty = true;
+
+    /// <summary>Creates the host.</summary>
+    public SqlEditorHost()
+    {
+        Grid.SetRow(_banner, 0);
+        Grid.SetRow(_surface, 1);
+        _layout.Children.Add(_banner);
+        _layout.Children.Add(_surface);
+        Content = _layout;
+        AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
+        ActualThemeVariantChanged += (_, _) => ApplyTheme();
+    }
+
+    /// <summary>Test hook: makes the given stage fail as if its component were unavailable.</summary>
+    internal Func<SqlEditorMode, bool>? FaultInjector { get; set; }
+
+    /// <summary>The document to edit.</summary>
+    public IEditorDocument? Document
+    {
+        get => GetValue(DocumentProperty);
+        set => SetValue(DocumentProperty, value);
+    }
+
+    /// <summary>Command run by Ctrl+Enter and F5.</summary>
+    public ICommand? ExecuteCommand
+    {
+        get => GetValue(ExecuteCommandProperty);
+        set => SetValue(ExecuteCommandProperty, value);
+    }
+
+    /// <summary>Hint shown while the document is empty.</summary>
+    public string? Hint
+    {
+        get => GetValue(HintProperty);
+        set => SetValue(HintProperty, value);
+    }
+
+    /// <summary>How the editor is shown now.</summary>
+    public SqlEditorMode Mode { get; private set; } = SqlEditorMode.Highlighted;
+
+    /// <summary>The element that holds keyboard focus (the text area, or the text box in simple mode).</summary>
+    public InputElement? FocusTarget => (InputElement?)_editor?.TextArea ?? _box;
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == DocumentProperty)
+        {
+            Bind(change.GetNewValue<IEditorDocument?>());
+        }
+        else if (change.Property == HintProperty)
+        {
+            _hint.Text = change.GetNewValue<string?>();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        ReleaseEditor();
+    }
+
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        if (_surface.Children.Count == 0 && _document is not null)
+        {
+            Build();
+        }
+    }
+
+    private void Bind(IEditorDocument? document)
+    {
+        if (_document is not null)
+        {
+            _document.Changed -= OnDocumentChanged;
+        }
+
+        ReleaseEditor();
+        _document = document;
+        if (document is null)
+        {
+            return;
+        }
+
+        document.Changed += OnDocumentChanged;
+        _wasEmpty = document.Length == 0;
+        _hint.IsVisible = _wasEmpty;
+        if (TopLevel.GetTopLevel(this) is not null)
+        {
+            Build();
+        }
+    }
+
+    private void Build()
+    {
+        if (_document is not AvaloniaEditDocument document)
+        {
+            ShowTextBox(banner: null);
+            return;
+        }
+
+        try
+        {
+            ShowEditor(document);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            ReleaseEditor();
+            ShowTextBox(Strings.EditorSimplified);
+        }
+    }
+
+    private void ShowEditor(AvaloniaEditDocument document)
+    {
+        if (FaultInjector?.Invoke(SqlEditorMode.Plain) == true)
+        {
+            throw new InvalidOperationException("Injected editor failure.");
+        }
+
+        var editor = new SqlTextEditor
+        {
+            Document = document.Document,
+            ShowLineNumbers = true,
+            FontFamily = EditorFont,
+            FontSize = 13,
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+        };
+        AutomationProperties.SetName(editor.TextArea, "SQL");
+        document.Attach(editor.TextArea);
+        _editor = editor;
+        _surface.Children.Clear();
+        _surface.Children.Add(editor);
+        _surface.Children.Add(_hint);
+
+        try
+        {
+            InstallHighlighting(editor);
+            Mode = SqlEditorMode.Highlighted;
+            _banner.IsVisible = false;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // The native regex library may be missing: keep the editor, without colors.
+            DisposeHighlighting();
+            Mode = SqlEditorMode.Plain;
+            _banner.Text = Strings.EditorNoHighlight;
+            _banner.IsVisible = true;
+        }
+    }
+
+    private void InstallHighlighting(TextEditor editor)
+    {
+        if (FaultInjector?.Invoke(SqlEditorMode.Highlighted) == true)
+        {
+            throw new DllNotFoundException("Injected highlighting failure.");
+        }
+
+        var options = new RegistryOptions(ThemeVariantToTheme());
+        var scope = options.GetScopeByLanguageId(options.GetLanguageByExtension(".sql").Id);
+
+        // The tokenizer runs on a worker thread, where a failure to load the native library would escape
+        // this try/catch. Tokenize one line here first, which forces the load on the calling thread.
+        var registry = new Registry(options);
+        registry.LoadGrammar(scope)!.TokenizeLine("SELECT 1");
+
+        _registry = options;
+        _installation = editor.InstallTextMate(options);
+        _installation.SetGrammar(scope);
+    }
+
+    private ThemeName ThemeVariantToTheme() =>
+        ActualThemeVariant == ThemeVariant.Dark ? ThemeName.DarkPlus : ThemeName.LightPlus;
+
+    private void ApplyTheme()
+    {
+        if (_installation is null || _registry is null)
+        {
+            return;
+        }
+
+        var name = ThemeVariantToTheme();
+        _installation.SetTheme(_registry.LoadTheme(name));
+    }
+
+    private void ShowTextBox(string? banner)
+    {
+        var box = new TextBox
+        {
+            AcceptsReturn = true,
+            AcceptsTab = true,
+            TextWrapping = TextWrapping.NoWrap,
+            VerticalContentAlignment = VerticalAlignment.Top,
+            FontFamily = EditorFont,
+            Text = _document?.GetText() ?? string.Empty,
+        };
+        ScrollViewer.SetHorizontalScrollBarVisibility(box, ScrollBarVisibility.Auto);
+        AutomationProperties.SetName(box, "SQL");
+        box.TextChanged += OnBoxTextChanged;
+        _box = box;
+        Mode = SqlEditorMode.TextBox;
+        _surface.Children.Clear();
+        _surface.Children.Add(box);
+        _surface.Children.Add(_hint);
+        _banner.Text = banner;
+        _banner.IsVisible = banner is not null;
+    }
+
+    private void ReleaseEditor()
+    {
+        DisposeHighlighting();
+        if (_editor is not null)
+        {
+            (_document as AvaloniaEditDocument)?.Detach(_editor.TextArea);
+            _editor.Document = new AvaloniaEdit.Document.TextDocument();
+            _editor = null;
+        }
+
+        if (_box is not null)
+        {
+            _box.TextChanged -= OnBoxTextChanged;
+            _box = null;
+        }
+
+        _surface.Children.Clear();
+    }
+
+    private void DisposeHighlighting()
+    {
+        _installation?.Dispose();
+        _installation = null;
+        _registry = null;
+    }
+
+    private void OnBoxTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (_syncing || _document is null || _box is null)
+        {
+            return;
+        }
+
+        _syncing = true;
+        try
+        {
+            var text = _box.Text ?? string.Empty;
+            if (!string.Equals(text, _document.GetText(), StringComparison.Ordinal))
+            {
+                _document.SetText(text);
+            }
+        }
+        finally
+        {
+            _syncing = false;
+        }
+    }
+
+    private void OnDocumentChanged(object? sender, EditorDocumentChangedEventArgs e)
+    {
+        var empty = _document?.Length == 0;
+        if (empty != _wasEmpty)
+        {
+            _wasEmpty = empty;
+            _hint.IsVisible = empty;
+        }
+
+        if (_box is not null && !_syncing && _document is not null)
+        {
+            _syncing = true;
+            try
+            {
+                _box.Text = _document.GetText();
+            }
+            finally
+            {
+                _syncing = false;
+            }
+        }
+    }
+
+    private void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        var run = e.Key == Key.F5 || (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control));
+        if (run && ExecuteCommand is { } command && command.CanExecute(null))
+        {
+            command.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    private sealed class SqlTextEditor : TextEditor
+    {
+        public SqlTextEditor()
+            : base(new SqlTextArea())
+        {
+        }
+
+        // Derived controls keep the AvaloniaEdit theme only when they ask for the base type's style.
+        protected override Type StyleKeyOverride => typeof(TextEditor);
+    }
+}

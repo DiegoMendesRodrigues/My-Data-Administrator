@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
              xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
+             xmlns:editor="using:MyDataAdministrator.Presentation.Controls.Editor"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.SessionWorkspaceView"
              x:DataType="ws:SessionWorkspaceViewModel">
   <DockPanel>
@@ -86,10 +87,10 @@
                                Margin="8,0,0,0" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
         </StackPanel>
 
-        <TextBox Grid.Row="1" Name="SqlEditor" Text="{Binding Sql}" AcceptsReturn="True" AcceptsTab="True"
-                 TextWrapping="NoWrap" PlaceholderText="{Binding SqlHintText}" VerticalContentAlignment="Top"
-                 FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace"
-                 ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="SQL" />
+        <Border Grid.Row="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
+          <editor:SqlEditorHost Name="SqlEditorHost" Document="{Binding Document}" ExecuteCommand="{Binding ExecuteCommand}"
+                                Hint="{Binding SqlHintText}" />
+        </Border>
 
         <GridSplitter Grid.Row="2" ResizeDirection="Rows" Background="Transparent" />
 

@@ -202,7 +202,7 @@ public sealed class ConnectionManagementViewModelTests
         Assert.Equal("CREATE TABLE table/main/customers;", workspace.Ddl);
 
         workspace.CopyDdlToEditorCommand.Execute(null);
-        Assert.Equal(workspace.Ddl, workspace.Sql);
+        Assert.Equal(workspace.Ddl, workspace.Document.GetText());
 
         workspace.SelectedNode = main;
         Assert.Null(workspace.Ddl);
