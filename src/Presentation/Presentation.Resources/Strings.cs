@@ -210,6 +210,51 @@ public static class Strings
     /// <summary>O editor avançado não está disponível; usando um editor simples. O texto foi mantido.</summary>
     public static string EditorSimplified => Get(nameof(EditorSimplified));
 
+    /// <summary>Substituir...</summary>
+    public static string ReplaceLabel => Get(nameof(ReplaceLabel));
+
+    /// <summary>1 resultado</summary>
+    public static string Search1Match => Get(nameof(Search1Match));
+
+    /// <summary>Erro: </summary>
+    public static string SearchErrorText => Get(nameof(SearchErrorText));
+
+    /// <summary>Próximo (F3)</summary>
+    public static string SearchFindNextText => Get(nameof(SearchFindNextText));
+
+    /// <summary>Anterior (Shift+F3)</summary>
+    public static string SearchFindPreviousText => Get(nameof(SearchFindPreviousText));
+
+    /// <summary>Localizar...</summary>
+    public static string SearchLabel => Get(nameof(SearchLabel));
+
+    /// <summary>Diferenciar maiúsculas e minúsculas</summary>
+    public static string SearchMatchCaseText => Get(nameof(SearchMatchCaseText));
+
+    /// <summary>Palavras inteiras</summary>
+    public static string SearchMatchWholeWordsText => Get(nameof(SearchMatchWholeWordsText));
+
+    /// <summary>Nenhum resultado</summary>
+    public static string SearchNoMatchesFoundText => Get(nameof(SearchNoMatchesFoundText));
+
+    /// <summary>Substituir tudo (Alt+A)</summary>
+    public static string SearchReplaceAll => Get(nameof(SearchReplaceAll));
+
+    /// <summary>Substituir próximo (Alt+R)</summary>
+    public static string SearchReplaceNext => Get(nameof(SearchReplaceNext));
+
+    /// <summary>Alternar entre localizar e substituir</summary>
+    public static string SearchToggleReplace => Get(nameof(SearchToggleReplace));
+
+    /// <summary>Usar expressões regulares</summary>
+    public static string SearchUseRegexText => Get(nameof(SearchUseRegexText));
+
+    /// <summary>{0} resultados</summary>
+    public static string SearchXMatches => Get(nameof(SearchXMatches));
+
+    /// <summary>{0} de {1}</summary>
+    public static string SearchXOfY => Get(nameof(SearchXOfY));
+
     /// <summary>Executar</summary>
     public static string WorkspaceExecute => Get(nameof(WorkspaceExecute));
 

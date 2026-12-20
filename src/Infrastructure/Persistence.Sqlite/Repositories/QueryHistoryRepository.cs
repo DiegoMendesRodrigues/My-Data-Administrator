@@ -76,12 +76,23 @@ internal sealed class QueryHistoryRepository(MdaDbContext db) : IQueryHistoryRep
         var byAge = await db.QueryHistory.Where(x => string.Compare(x.ExecutedAtUtc, cutoff) < 0)
             .ExecuteDeleteAsync(cancellationToken);
 
-        var keepIds = db.QueryHistory
+        // The last entry to keep is the maxEntries-th newest one; everything older goes in a single range
+        // delete. (A NOT IN over a LIMIT subquery took more than 20 s for 100 thousand rows on the CI.)
+        var boundary = await db.QueryHistory
             .OrderByDescending(x => x.ExecutedAtUtc).ThenByDescending(x => x.Id)
-            .Take(maxEntries)
-            .Select(x => x.Id);
-        var byCount = await db.QueryHistory.Where(x => !keepIds.Contains(x.Id))
-            .ExecuteDeleteAsync(cancellationToken);
+            .Skip(maxEntries - 1)
+            .Select(x => new { x.ExecutedAtUtc, x.Id })
+            .FirstOrDefaultAsync(cancellationToken);
+        var byCount = 0;
+        if (boundary is not null)
+        {
+            var boundaryTime = boundary.ExecutedAtUtc;
+            var boundaryId = boundary.Id;
+            byCount = await db.QueryHistory
+                .Where(x => string.Compare(x.ExecutedAtUtc, boundaryTime) < 0
+                    || (x.ExecutedAtUtc == boundaryTime && string.Compare(x.Id, boundaryId) < 0))
+                .ExecuteDeleteAsync(cancellationToken);
+        }
 
         return byAge + byCount;
     }

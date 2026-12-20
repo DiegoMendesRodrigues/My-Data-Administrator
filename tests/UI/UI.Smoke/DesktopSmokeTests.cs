@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
@@ -5,6 +6,8 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using AvaloniaEdit;
+using AvaloniaEdit.Search;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -12,6 +15,7 @@ using MyDataAdministrator.Desktop;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 using MyDataAdministrator.Presentation.Controls.Editor;
 using MyDataAdministrator.Presentation.Controls.Views;
+using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
@@ -109,6 +113,41 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             value.SetValue("SELECT 2");
             Assert.Equal("SELECT 2", document.GetText());
             window.Close();
+        },
+        Ct);
+
+    [Fact]
+    public Task SqlEditor_CtrlF_OpensTheTranslatedSearchPanel() => HeadlessSession.Current.Dispatch(
+        () =>
+        {
+            var previous = CultureInfo.CurrentUICulture;
+            try
+            {
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("pt-BR");
+                var document = new AvaloniaEditDocument();
+                document.SetText("SELECT 1");
+                var host = new SqlEditorHost { Document = document };
+                var window = new Window { Content = host, Width = 600, Height = 300 };
+                window.Show();
+                Pump();
+
+                // The package texts are replaced by the application resources (a package update that
+                // moves the internal field makes this fail, instead of silently showing English).
+                Assert.True(EditorLocalization.IsApplied);
+                Assert.Equal(Strings.SearchFindNextText, SR.SearchFindNextText);
+                Assert.Equal("Próximo (F3)", SR.SearchFindNextText);
+
+                Type(window, host.FocusTarget!, string.Empty);
+                window.KeyPress(Key.F, RawInputModifiers.Control, PhysicalKey.F, null);
+                Pump();
+                var panel = window.GetVisualDescendants().OfType<SearchPanel>().Single();
+                Assert.True(panel.IsOpened);
+                window.Close();
+            }
+            finally
+            {
+                CultureInfo.CurrentUICulture = previous;
+            }
         },
         Ct);
 
@@ -239,6 +278,7 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Assert.Equal(SqlEditorMode.Highlighted, sql.Mode);
             Type(window, sql.FocusTarget!, "SELECT id, nome, cidade FROM clientes ORDER BY id");
             Assert.Equal("SELECT id, nome, cidade FROM clientes ORDER BY id", workspace.Document.GetText());
+
             window.KeyPress(Key.Enter, RawInputModifiers.Control, PhysicalKey.Enter, null);
             await WaitUntilAsync(() => workspace.Results.Count == 1 && !workspace.IsRunning);
             Assert.False(workspace.StatusIsError, workspace.Status);
@@ -248,6 +288,23 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             var cells = rows.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToArray();
             Assert.Contains("Ana", cells);
             Assert.Contains("NULL", cells);
+
+            // F6 cycles explorer -> editor -> results and back (Shift+F6 goes the other way).
+            window.KeyPress(Key.F6, RawInputModifiers.None, PhysicalKey.F6, null);
+            Pump();
+            Assert.True(Find<TabControl>(window, "ResultTabs").IsKeyboardFocusWithin);
+            window.KeyPress(Key.F6, RawInputModifiers.None, PhysicalKey.F6, null);
+            Pump();
+            Assert.True(Find<TreeView>(window, "ObjectTree").IsKeyboardFocusWithin);
+            window.KeyPress(Key.F6, RawInputModifiers.None, PhysicalKey.F6, null);
+            Pump();
+            Assert.True(sql.IsKeyboardFocusWithin);
+            window.KeyPress(Key.F6, RawInputModifiers.Shift, PhysicalKey.F6, null);
+            Pump();
+            Assert.True(Find<TreeView>(window, "ObjectTree").IsKeyboardFocusWithin);
+            window.KeyPress(Key.F6, RawInputModifiers.None, PhysicalKey.F6, null);
+            Pump();
+            Assert.True(sql.IsKeyboardFocusWithin);
             Snapshot(window, "05-query-results");
 
             // Close the session: back to the connections page, no session left open.
