@@ -32,6 +32,11 @@ public sealed record ScriptEncoding(ScriptEncodingKind Kind, string NewLine)
 /// <param name="FellBackToLatin1">True when the bytes were not valid UTF-8 and were read as Latin-1.</param>
 public sealed record ScriptFileContent(string Path, string Text, ScriptEncoding Encoding, bool FellBackToLatin1);
 
+/// <summary>The file and format the user picked for an export.</summary>
+/// <param name="Path">Full path.</param>
+/// <param name="Format">Format, from the file type the user chose.</param>
+public sealed record ExportFileChoice(string Path, MyDataAdministrator.Application.Contracts.Export.ExportFormat Format);
+
 /// <summary>Reads and writes script files and asks the user for paths (RF-MDA-020).</summary>
 public interface IScriptFileService
 {
@@ -40,6 +45,9 @@ public interface IScriptFileService
 
     /// <summary>Asks where to save; <c>null</c> when the user gives up.</summary>
     Task<string?> PickSavePathAsync(string suggestedName, CancellationToken cancellationToken);
+
+    /// <summary>Asks where to export and in which format; <c>null</c> when the user gives up. The dialog asks before replacing a file.</summary>
+    Task<ExportFileChoice?> PickExportFileAsync(string suggestedName, CancellationToken cancellationToken);
 
     /// <summary>Reads a script.</summary>
     Task<Result<ScriptFileContent>> ReadAsync(string path, CancellationToken cancellationToken);

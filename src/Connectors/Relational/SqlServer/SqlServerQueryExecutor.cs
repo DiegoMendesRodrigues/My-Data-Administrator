@@ -87,6 +87,48 @@ internal sealed class SqlServerQueryExecutor(SqlServerProvider provider) : AdoNe
         }
     }
 
+    /// <summary>
+    /// A streamed read of a read-only session runs inside a transaction that is always rolled back (or a savepoint of the
+    /// user's transaction): the command is a generated SELECT that the classifier already accepted, so the lock check of
+    /// <see cref="ExecuteCoreAsync"/> is not repeated for it.
+    /// </summary>
+    protected override async Task<Result<StreamSummary>> StreamCoreAsync(
+        AdoNetSession session,
+        DbConnection connection,
+        DbTransaction? transaction,
+        DatabaseCommand command,
+        IRowSink sink,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (!session.ReadOnly)
+        {
+            return await base.StreamCoreAsync(session, connection, transaction, command, sink, cancellationToken).ConfigureAwait(false);
+        }
+
+        ArgumentNullException.ThrowIfNull(connection);
+        var guard = transaction ?? await connection.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted, cancellationToken).ConfigureAwait(false);
+        var ownsGuard = transaction is null;
+        try
+        {
+            if (!ownsGuard)
+            {
+                await guard.SaveAsync(Savepoint, cancellationToken).ConfigureAwait(false);
+            }
+
+            await using var dbCommand = CreateCommand(connection, guard, command);
+            return await StreamReaderAsync(dbCommand, sink, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            await UndoAsync(guard, ownsGuard).ConfigureAwait(false);
+            if (ownsGuard)
+            {
+                await guard.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+    }
+
     /// <summary>Rolls back the guard transaction, or to the savepoint inside the user's transaction.</summary>
     private static async Task UndoAsync(DbTransaction guard, bool ownsGuard)
     {

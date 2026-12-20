@@ -16,6 +16,20 @@ public interface IQueryExecutor
         CancellationToken cancellationToken);
 }
 
+/// <summary>Streaming read, for exports (RNF-MDA-007).</summary>
+public interface IStreamingQueryExecutor
+{
+    /// <summary>
+    /// Runs <paramref name="command"/> and gives the rows of its first result set to <paramref name="sink"/> as they
+    /// arrive, without buffering them. Honours the read-only guard of the session like <see cref="IQueryExecutor"/>.
+    /// </summary>
+    Task<Result<StreamSummary>> StreamAsync(
+        IDatabaseSession session,
+        DatabaseCommand command,
+        IRowSink sink,
+        CancellationToken cancellationToken);
+}
+
 /// <summary>A command to execute.</summary>
 /// <param name="Text">Command text.</param>
 /// <param name="Parameters">Named parameters.</param>

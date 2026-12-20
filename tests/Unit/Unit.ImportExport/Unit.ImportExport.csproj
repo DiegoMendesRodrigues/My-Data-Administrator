@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.UnitTests.ImportExport</AssemblyName>
+    <RootNamespace>MyDataAdministrator.UnitTests.ImportExport</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Engines\ImportExport\Engine.ImportExport.csproj" />
+  </ItemGroup>
+</Project>

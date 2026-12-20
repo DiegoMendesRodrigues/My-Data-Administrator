@@ -62,6 +62,13 @@ public sealed class LayerDependencyTests
             ]
         },
         {
+            Name(ImportExportEngineAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                "Microsoft.Extensions.DependencyInjection.Abstractions", "SpreadCheetah",
+            ]
+        },
+        {
             Name(SqlEngineAssembly),
             [
                 Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),

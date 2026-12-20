@@ -9,7 +9,7 @@ namespace MyDataAdministrator.Connectors.Relational;
 /// Executes commands on an <see cref="AdoNetSession"/> with the async driver APIs, materializing up
 /// to <see cref="AdoNetProvider.MaxBufferedRowsPerSet"/> rows per result set.
 /// </summary>
-public class AdoNetQueryExecutor : IQueryExecutor
+public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
 {
     /// <summary>Creates the executor for the sessions of <paramref name="provider"/>.</summary>
     public AdoNetQueryExecutor(AdoNetProvider provider)
@@ -43,6 +43,93 @@ public class AdoNetQueryExecutor : IQueryExecutor
         // Some servers end an interrupted statement normally (MySQL SLEEP returns 1): a cancelled
         // request never returns its partial result.
         return result.IsSuccess && cancellationToken.IsCancellationRequested ? Error.Cancelled : result;
+    }
+
+    /// <inheritdoc />
+    public async Task<Result<StreamSummary>> StreamAsync(
+        IDatabaseSession session,
+        DatabaseCommand command,
+        IRowSink sink,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        ArgumentNullException.ThrowIfNull(sink);
+        if (session is not AdoNetSession adoNet || !ReferenceEquals(adoNet.Provider, Provider))
+        {
+            return Provider.SessionMismatch;
+        }
+
+        var result = await adoNet.RunAsync(
+            (connection, transaction, token) => StreamCoreAsync(adoNet, connection, transaction, command, sink, token),
+            cancellationToken).ConfigureAwait(false);
+        return result.IsSuccess && cancellationToken.IsCancellationRequested ? Error.Cancelled : result;
+    }
+
+    /// <summary>Streams the command; override to wrap it (a read-only guard, a driver that ignores tokens).</summary>
+    protected virtual async Task<Result<StreamSummary>> StreamCoreAsync(
+        AdoNetSession session,
+        DbConnection connection,
+        DbTransaction? transaction,
+        DatabaseCommand command,
+        IRowSink sink,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+        await using var dbCommand = CreateCommand(connection, transaction, command);
+        return await StreamReaderAsync(dbCommand, sink, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Reads the first result set of <paramref name="command"/> row by row into <paramref name="sink"/>.</summary>
+    protected async Task<Result<StreamSummary>> StreamReaderAsync(DbCommand command, IRowSink sink, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        ArgumentNullException.ThrowIfNull(sink);
+        var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        var stopped = false;
+        long rows = 0;
+        try
+        {
+            var columns = new ColumnDefinition[reader.FieldCount];
+            for (var i = 0; i < columns.Length; i++)
+            {
+                columns[i] = new ColumnDefinition(reader.GetName(i), reader.GetDataTypeName(i), reader.GetFieldType(i), null);
+            }
+
+            await sink.BeginAsync(columns, cancellationToken).ConfigureAwait(false);
+            var row = new object?[columns.Length];
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                for (var i = 0; i < row.Length; i++)
+                {
+                    row[i] = Provider.ReadValue(reader, i);
+                }
+
+                rows++;
+                if (!await sink.WriteRowAsync(row, cancellationToken).ConfigureAwait(false))
+                {
+                    stopped = true;
+                    break;
+                }
+            }
+        }
+        finally
+        {
+            if (stopped)
+            {
+                command.Cancel();
+            }
+
+            try
+            {
+                await reader.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (DbException) when (stopped)
+            {
+                // The server reports the cancellation of the rest of the command; the rows already given stand.
+            }
+        }
+
+        return new StreamSummary(rows, stopped);
     }
 
     /// <summary>Runs the command; override to wrap it (for example in a read-only guard).</summary>

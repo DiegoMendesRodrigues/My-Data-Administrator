@@ -660,4 +660,55 @@
   <data name="BrowseOpIsNotNull" xml:space="preserve">
     <value>não é nulo</value>
   </data>
+  <data name="ExportButton" xml:space="preserve">
+    <value>Exportar...</value>
+  </data>
+  <data name="ExportHeader" xml:space="preserve">
+    <value>Cabeçalho</value>
+  </data>
+  <data name="ExportBom" xml:space="preserve">
+    <value>BOM UTF-8 (Excel)</value>
+  </data>
+  <data name="ExportProtect" xml:space="preserve">
+    <value>Proteger fórmulas</value>
+  </data>
+  <data name="ExportCancel" xml:space="preserve">
+    <value>Cancelar exportação</value>
+  </data>
+  <data name="ExportRunning" xml:space="preserve">
+    <value>Exportando... {0} linhas</value>
+  </data>
+  <data name="ExportDone" xml:space="preserve">
+    <value>{0} linhas exportadas ({1} KiB).</value>
+  </data>
+  <data name="ExportDoneTruncated" xml:space="preserve">
+    <value>Exportação limitada a {0} linhas.</value>
+  </data>
+  <data name="ExportWarnings" xml:space="preserve">
+    <value>{0} aviso(s) de conversão: {1}.</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Falha ao exportar: {0}</value>
+  </data>
+  <data name="ExportCancelled" xml:space="preserve">
+    <value>Exportação cancelada.</value>
+  </data>
+  <data name="ExportFilterCsv" xml:space="preserve">
+    <value>CSV (separado por vírgulas)</value>
+  </data>
+  <data name="ExportFilterTsv" xml:space="preserve">
+    <value>TSV (separado por tabulações)</value>
+  </data>
+  <data name="ExportFilterJson" xml:space="preserve">
+    <value>JSON</value>
+  </data>
+  <data name="ExportFilterJsonLines" xml:space="preserve">
+    <value>JSON Lines (um objeto por linha)</value>
+  </data>
+  <data name="ExportFilterInsert" xml:space="preserve">
+    <value>Script SQL (INSERT)</value>
+  </data>
+  <data name="ExportFilterXlsx" xml:space="preserve">
+    <value>Excel (XLSX)</value>
+  </data>
 </root>

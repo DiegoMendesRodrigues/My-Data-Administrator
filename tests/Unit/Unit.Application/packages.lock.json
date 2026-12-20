@@ -171,6 +171,14 @@
           "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )"
         }
       },
+      "MyDataAdministrator.Engines.ImportExport": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "SpreadCheetah": "[1.29.0, )"
+        }
+      },
       "MyDataAdministrator.Engines.Security": {
         "type": "Project",
         "dependencies": {
@@ -206,6 +214,12 @@
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16"
         }
+      },
+      "SpreadCheetah": {
+        "type": "CentralTransitive",
+        "requested": "[1.29.0, )",
+        "resolved": "1.29.0",
+        "contentHash": "y4F2nvc6V516pn+MQ+MWgCf99caFa7DZJ1ggJEMCYpUrGH0ZDklN5JWD17KccO+Xrsz6q9r8WgNhyMq7VNZxIg=="
       }
     }
   }

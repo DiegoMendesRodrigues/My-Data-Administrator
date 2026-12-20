@@ -7,6 +7,7 @@ using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.Sessions;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Engines.ImportExport;
 using MyDataAdministrator.Engines.Security;
 using MyDataAdministrator.Engines.Sql;
 using MyDataAdministrator.Security;
@@ -33,6 +34,7 @@ public sealed class DependencyInjectionTests
             .AddScoped<IPreferenceRepository, InMemoryPreferenceRepository>()
             .AddMdaSql()
             .AddMdaSecurity()
+            .AddMdaImportExport()
             .AddMdaApplication();
 
         using var provider = services.BuildServiceProvider(

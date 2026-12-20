@@ -42,6 +42,18 @@
                    Foreground="{DynamicResource SystemFillColorCautionBrush}" />
       </StackPanel>
     </StackPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,4" Name="ExportBar" IsVisible="{Binding CanExport}">
+      <StackPanel DataContext="{Binding Export}" x:DataType="ws:ExportViewModel" Spacing="4">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Name="ExportButton" Content="{Binding ExportText}" Command="{Binding ExportCommand}" />
+          <Button Content="{Binding CancelText}" Command="{Binding ExportCancelCommand}" IsVisible="{Binding IsExporting}" />
+          <CheckBox Content="{Binding HeaderText}" IsChecked="{Binding Header}" />
+          <CheckBox Content="{Binding BomText}" IsChecked="{Binding Bom}" />
+          <CheckBox Content="{Binding ProtectText}" IsChecked="{Binding ProtectFormulas}" />
+        </StackPanel>
+        <TextBlock Name="ExportStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Opacity="0.85" />
+      </StackPanel>
+    </StackPanel>
     <TextBlock DockPanel.Dock="Bottom" Text="{Binding MoreRowsText}" IsVisible="{Binding HasMoreRows}" Opacity="0.7" Margin="0,4,0,0" />
     <DataGrid Name="Grid" ItemsSource="{Binding Rows}" IsReadOnly="True" AutoGenerateColumns="False" CanUserReorderColumns="True"
               CanUserResizeColumns="True" GridLinesVisibility="All" SelectionMode="Extended" ClipboardCopyMode="IncludeHeader"

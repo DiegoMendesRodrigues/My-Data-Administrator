@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Browsing;
+using MyDataAdministrator.Application.Contracts.Export;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
@@ -36,6 +37,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
         _objectId = objectId;
         Name = name;
         Grid = new ResultGridViewModel(name, this);
+        Grid.Export = new ExportViewModel(owner, name, CreateExportRequest);
         Operators =
         [
             new(nameof(BrowseOperator.Equals), Strings.BrowseOpEquals),
@@ -129,6 +131,10 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
 
     /// <summary>Label.</summary>
     public string ReloadText => Strings.BrowseReload;
+
+    /// <summary>The export of the whole table with the filter and the sort on screen.</summary>
+    private ExportRequest CreateExportRequest() =>
+        new(_owner.Session.SessionId.Value, _objectId, _columns, _sort, _filters, null, ExportFormat.Csv, new ExportOptions(), string.Empty, true);
 
     /// <summary>Reads the first page.</summary>
     internal Task OpenAsync() => LoadAsync();

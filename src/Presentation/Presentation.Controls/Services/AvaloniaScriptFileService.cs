@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform.Storage;
+using MyDataAdministrator.Application.Contracts.Export;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Files;
@@ -47,6 +48,41 @@ public sealed class AvaloniaScriptFileService : IScriptFileService
         });
 
         return file?.TryGetLocalPath();
+    }
+
+    /// <inheritdoc />
+    public async Task<ExportFileChoice?> PickExportFileAsync(string suggestedName, CancellationToken cancellationToken)
+    {
+        if (Window() is not { } window)
+        {
+            return null;
+        }
+
+        var types = new (ExportFormat Format, FilePickerFileType Type, string Extension)[]
+        {
+            (ExportFormat.Csv, new FilePickerFileType(Strings.ExportFilterCsv) { Patterns = ["*.csv"] }, ".csv"),
+            (ExportFormat.Tsv, new FilePickerFileType(Strings.ExportFilterTsv) { Patterns = ["*.tsv"] }, ".tsv"),
+            (ExportFormat.Json, new FilePickerFileType(Strings.ExportFilterJson) { Patterns = ["*.json"] }, ".json"),
+            (ExportFormat.JsonLines, new FilePickerFileType(Strings.ExportFilterJsonLines) { Patterns = ["*.jsonl"] }, ".jsonl"),
+            (ExportFormat.Xlsx, new FilePickerFileType(Strings.ExportFilterXlsx) { Patterns = ["*.xlsx"] }, ".xlsx"),
+            (ExportFormat.Insert, new FilePickerFileType(Strings.ExportFilterInsert) { Patterns = ["*.sql"] }, ".sql"),
+        };
+        var file = await window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            SuggestedFileName = suggestedName,
+            DefaultExtension = "csv",
+            FileTypeChoices = [.. types.Select(t => t.Type)],
+            ShowOverwritePrompt = true,
+        });
+        if (file?.TryGetLocalPath() is not { } path)
+        {
+            return null;
+        }
+
+        // The format is the file type the user chose, or else what the extension says; CSV when neither does.
+        var extension = Path.GetExtension(path);
+        var match = types.FirstOrDefault(t => string.Equals(t.Extension, extension, StringComparison.OrdinalIgnoreCase));
+        return new ExportFileChoice(path, match.Type is null ? ExportFormat.Csv : match.Format);
     }
 
     /// <inheritdoc />
