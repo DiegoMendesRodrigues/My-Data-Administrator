@@ -426,9 +426,11 @@ Cada dialeto deve declarar:
 
 Não presumir que um parser genérico compreenda PL/SQL, T-SQL, PL/pgSQL, SQL/PSM e extensões proprietárias com a mesma precisão.
 
-## 9.3. Editor: Monaco ou CodeMirror 6
+## 9.3. Editor SQL: AvaloniaEdit (ADR-MDA-001)
 
-A seleção permanece pendente de PoC. Critérios:
+**Decisão (ADR-MDA-001, aprovado):** o editor é o AvaloniaEdit 12 com realce TextMate, controle nativo do Avalonia, sem WebView. A EFT 1.2 trocou a baseline anterior ("Monaco ou CodeMirror 6"); a contingência é o CodeMirror 6 em `Avalonia.Controls.WebView`, por novo ADR, caso a acessibilidade (RNF-MDA-009) não seja atendida: o leitor de tela e o IME no Linux são critérios de aceite da Fase 3, ainda em validação ([evidências](../plano/Fase-3-aceite-editor.md)). O produto fala com o editor só pela interface `IEditorDocument`; apenas `Presentation.Controls` e o Desktop referenciam o AvaloniaEdit. O editor degrada em dois níveis (sem realce; `TextBox`) e abre documentos acima de 5 Mi caracteres sem realce.
+
+Critérios da seleção (mantidos como referência):
 1. integração sustentável com Avalonia e WebView;
 2. edição de documentos grandes;
 3. autocomplete e diagnósticos customizados;
@@ -438,7 +440,7 @@ A seleção permanece pendente de PoC. Critérios:
 7. licença e cadeia de dependências;
 8. manutenção e integração com LSP, se aplicável.
 
-A decisão deverá ser registrada em `ADR-MDA-001`. O editor não deve impor que o restante do produto seja implementado em JavaScript.
+A decisão está registrada em `ADR-MDA-001`. O editor não deve impor que o restante do produto seja implementado em JavaScript.
 
 ## 9.4. Execução de consultas
 
@@ -829,7 +831,7 @@ Usar instâncias descartáveis ou ambientes de teste dedicados. Nunca executar t
 
 | ADR | Decisão | Estado |
 |---|---|---|
-| ADR-MDA-001 | Seleção Monaco vs CodeMirror 6 e integração Avalonia/WebView | Pendente de PoC |
+| ADR-MDA-001 | Editor SQL: AvaloniaEdit (substitui a seleção Monaco vs CodeMirror 6) | Aprovado; validação de acessibilidade na Fase 3 |
 | ADR-MDA-002 | Estratégia de distribuição e atualização de drivers | Pendente |
 | ADR-MDA-003 | Implementação do cofre de credenciais no Windows e Linux | A validar em PoC |
 | ADR-MDA-004 | Estratégia de isolamento de conectores com dependências nativas | Condicional |
@@ -857,7 +859,7 @@ Antes de congelar decisões de alto impacto, executar PoCs:
 
 | PoC | Escopo | Evidência de saída |
 |---|---|---|
-| POC-01 | Avalonia 12 + editor Monaco/CodeMirror | edição, autocomplete, tema, teclado, memória e integração desktop |
+| POC-01 | Avalonia 12 + editor (AvaloniaEdit; CodeMirror 6 como contingência), em `poc/POC-01-editor/` | edição, autocomplete, tema, teclado, memória e integração desktop |
 | POC-02 | SQL Server e PostgreSQL | conexão, metadados, execução, cancelamento e tipos |
 | POC-03 | DuckDB + CSV/Parquet/JSON | consulta analítica de arquivos e medição de memória |
 | POC-04 | Secret Service e Windows Credential Manager | gravar, recuperar, remover e falhar com segurança |
@@ -937,7 +939,7 @@ A arquitetura será considerada implementada na sua fundação quando:
 # 27. Itens não decididos
 
 Permanecem explicitamente em aberto:
-- Monaco ou CodeMirror 6;
+- confirmação final do editor após a validação de acessibilidade da Fase 3 (ADR-MDA-001 aprovado com AvaloniaEdit; contingência CodeMirror 6);
 - biblioteca e abordagem de diagramas;
 - distribuição exata de drivers;
 - política de atualização automática;

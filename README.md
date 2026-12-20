@@ -4,7 +4,7 @@
 
 Plataforma desktop gratuita e de código aberto para administrar, desenvolver, explorar e analisar bancos de dados relacionais, de documentos, chave-valor, distribuídos, embutidos e serviços de dados em nuvem, numa interface única.
 
-**Situação:** Fases 1 (fundação) e 2 (conectores prioritários) concluídas no código: SQLite, PostgreSQL, SQL Server, MySQL, MariaDB e DuckDB com conexão, explorador e execução de SQL. A Fase 3 (editor SQL profissional) tem as decisões aprovadas (AvaloniaEdit e histórico de SQL, ADR-MDA-001 e ADR-MDA-006) e tem plano de sprints; o editor atual ainda é uma caixa de texto simples. Ainda não há versão publicada.
+**Situação:** Fases 1 (fundação) e 2 (conectores prioritários) concluídas no código: SQLite, PostgreSQL, SQL Server, MySQL, MariaDB e DuckDB com conexão, explorador e execução de SQL. A Fase 3 (editor SQL profissional) tem as decisões aprovadas (AvaloniaEdit e histórico de SQL, ADR-MDA-001 e ADR-MDA-006) e tem plano de sprints; as Sprints 11 a 14 estão feitas (editor AvaloniaEdit com realce, busca e autocomplete, Engine SQL com execução por instrução, abas, arquivos `.sql`, rascunhos e histórico) e a Sprint 15 (aceite: IME, leitores de tela, documentos grandes, matriz Linux) está em andamento. Ainda não há versão publicada.
 
 ## Princípios
 

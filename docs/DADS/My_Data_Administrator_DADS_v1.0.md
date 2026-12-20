@@ -59,7 +59,7 @@ Nenhum exemplo deste documento autoriza desrespeitar segurança, permissões do 
 | Logs | Serilog com sanitização |
 | Testes | xUnit, testes de contrato, integração, arquitetura e UI |
 | Versões NuGet | Central Package Management e lock files |
-| Editor SQL | Interface de abstração; Monaco/CodeMirror permanece sujeito a ADR/PoC |
+| Editor SQL | Interface de abstração `IEditorDocument`; AvaloniaEdit com TextMate (ADR-MDA-001, aprovado); CodeMirror 6 como contingência por novo ADR |
 | DuckDB | Conector prioritário com fluxo de arquivos analíticos |
 
 ## 2.1. Convenções
@@ -1667,7 +1667,7 @@ PR deve conter resumo, requisitos relacionados, alterações, testes, screenshot
 
 | ADR | Tema | Bloqueia |
 |---|---|---|
-| ADR-MDA-001 | Monaco vs CodeMirror 6 e integração Avalonia | Editor SQL completo |
+| ADR-MDA-001 | Editor SQL: AvaloniaEdit (aprovado; contingência CodeMirror 6) e integração Avalonia | Aceite de acessibilidade do editor (Fase 3) |
 | ADR-MDA-002 | Distribuição/atualização de drivers | Empacotamento dos conectores |
 | ADR-MDA-003 | Secret Service e Windows Credential Manager | Armazenamento de credenciais |
 | ADR-MDA-004 | Isolamento de conectores nativos | Conectores que exigem isolamento |
@@ -1739,7 +1739,7 @@ A implementação inicial estará aderente quando:
 # 24. Itens que exigem validação antes de congelamento
 
 1. Compatibilidade efetiva das versões NuGet sugeridas com o SDK e Avalonia 12 escolhidos.
-2. Seleção Monaco/CodeMirror e runtime WebView.
+2. Validação de acessibilidade do AvaloniaEdit (a seleção Monaco/CodeMirror foi substituída pelo ADR-MDA-001); o runtime WebView só entra se a contingência for acionada.
 3. Driver SQLite e estratégia de provider para DuckDB.
 4. APIs concretas de Credential Manager e Secret Service.
 5. EF Core versus Dapper em cada caso de persistência local.

@@ -156,6 +156,33 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
         Ct);
 
     [Fact]
+    public Task SqlEditor_LargeDocument_OpensWithoutHighlightingAndKeepsTheText() => HeadlessSession.Current.Dispatch(
+        () =>
+        {
+            var document = new AvaloniaEditDocument();
+            document.SetText(string.Concat(Enumerable.Repeat("SELECT 1; -- a line\n", 2000)));
+            var host = new SqlEditorHost { Document = document, HighlightLimit = 10_000 };
+            var window = new Window { Content = host, Width = 600, Height = 300 };
+            window.Show();
+            Pump();
+
+            Assert.Equal(SqlEditorMode.Plain, host.Mode);
+            Assert.Equal(40_000, document.Length);
+
+            // Back under 80% of the limit: the colors return.
+            document.SetText("SELECT 1");
+            Pump();
+            Assert.Equal(SqlEditorMode.Highlighted, host.Mode);
+
+            // Crossing the limit while editing switches them off again.
+            document.SetText(new string('x', 10_001));
+            Pump();
+            Assert.Equal(SqlEditorMode.Plain, host.Mode);
+            window.Close();
+        },
+        Ct);
+
+    [Fact]
     public Task SqlEditor_FailingHighlighting_KeepsEditorWithoutColors() => HeadlessSession.Current.Dispatch(
         () =>
         {
