@@ -555,6 +555,9 @@ public static class Strings
     /// <summary>Fechar mesmo assim</summary>
     public static string SessionCloseAnyway => Get(nameof(SessionCloseAnyway));
 
+    /// <summary>O documento é grande: o realce de sintaxe foi desligado para manter o editor ágil.</summary>
+    public static string EditorLargeDocument => Get(nameof(EditorLargeDocument));
+
     /// <summary>Formats a localized string with the current culture.</summary>
     public static string Format(string format, params object?[] args) =>
         string.Format(Culture ?? CultureInfo.CurrentCulture, format, args);

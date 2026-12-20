@@ -552,4 +552,7 @@
   <data name="SessionCloseAnyway" xml:space="preserve">
     <value>Fechar mesmo assim</value>
   </data>
+  <data name="EditorLargeDocument" xml:space="preserve">
+    <value>O documento é grande: o realce de sintaxe foi desligado para manter o editor ágil.</value>
+  </data>
 </root>

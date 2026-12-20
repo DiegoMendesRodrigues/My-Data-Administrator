@@ -65,6 +65,7 @@ public sealed class SqlEditorHost : UserControl
     private TextEditor? _editor;
     private TextBox? _box;
     private TextMate.Installation? _installation;
+    private bool _largeDocument;
     private SearchPanel? _search;
     private RegistryOptions? _registry;
     private IEditorDocument? _document;
@@ -87,6 +88,16 @@ public sealed class SqlEditorHost : UserControl
 
     /// <summary>Test hook: makes the given stage fail as if its component were unavailable.</summary>
     internal Func<SqlEditorMode, bool>? FaultInjector { get; set; }
+
+    /// <summary>
+    /// Characters above which highlighting is switched off (ADR-MDA-001, large documents): 5 Mi is about 5 MB
+    /// of SQL, where the editor still opens in well under a second but the tokenizer would keep a state per
+    /// line for the whole text. Measurements are in <c>docs/plano/Fase-3-aceite-editor.md</c>.
+    /// </summary>
+    public const int DefaultHighlightLimit = 5 * 1024 * 1024;
+
+    /// <summary>The size above which the text is shown without highlighting.</summary>
+    internal int HighlightLimit { get; set; } = DefaultHighlightLimit;
 
     /// <summary>The document to edit.</summary>
     public IEditorDocument? Document
@@ -219,6 +230,12 @@ public sealed class SqlEditorHost : UserControl
         _surface.Children.Add(editor);
         _surface.Children.Add(_hint);
 
+        if (document.Length > HighlightLimit)
+        {
+            ShowPlainBecauseLarge();
+            return;
+        }
+
         try
         {
             InstallHighlighting(editor);
@@ -232,6 +249,45 @@ public sealed class SqlEditorHost : UserControl
             Mode = SqlEditorMode.Plain;
             _banner.Text = Strings.EditorNoHighlight;
             _banner.IsVisible = true;
+        }
+    }
+
+    private void ShowPlainBecauseLarge()
+    {
+        DisposeHighlighting();
+        Mode = SqlEditorMode.Plain;
+        _largeDocument = true;
+        _banner.Text = Strings.EditorLargeDocument;
+        _banner.IsVisible = true;
+    }
+
+    // Typing or pasting across the limit switches the colors off; going well below it brings them back.
+    private void AdjustHighlightingToSize()
+    {
+        if (_editor is null || _document is null)
+        {
+            return;
+        }
+
+        if (!_largeDocument && Mode == SqlEditorMode.Highlighted && _document.Length > HighlightLimit)
+        {
+            ShowPlainBecauseLarge();
+        }
+        else if (_largeDocument && _document.Length <= HighlightLimit / 5 * 4)
+        {
+            _largeDocument = false;
+            try
+            {
+                InstallHighlighting(_editor);
+                Mode = SqlEditorMode.Highlighted;
+                _banner.IsVisible = false;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                DisposeHighlighting();
+                Mode = SqlEditorMode.Plain;
+                _banner.Text = Strings.EditorNoHighlight;
+            }
         }
     }
 
@@ -294,6 +350,7 @@ public sealed class SqlEditorHost : UserControl
 
     private void ReleaseEditor()
     {
+        _largeDocument = false;
         DisposeHighlighting();
         if (_search is not null)
         {
@@ -354,6 +411,8 @@ public sealed class SqlEditorHost : UserControl
             _wasEmpty = empty;
             _hint.IsVisible = empty;
         }
+
+        AdjustHighlightingToSize();
 
         if (_box is not null && !_syncing && _document is not null)
         {
