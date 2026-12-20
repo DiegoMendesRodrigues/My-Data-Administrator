@@ -555,4 +555,37 @@
   <data name="EditorLargeDocument" xml:space="preserve">
     <value>O documento é grande: o realce de sintaxe foi desligado para manter o editor ágil.</value>
   </data>
+  <data name="ConfirmNeeded" xml:space="preserve">
+    <value>Confirmação necessária antes de executar.</value>
+  </data>
+  <data name="ConfirmCancelledStatus" xml:space="preserve">
+    <value>Execução cancelada; nada foi enviado ao servidor.</value>
+  </data>
+  <data name="ConfirmDestructive" xml:space="preserve">
+    <value>Este comando é destrutivo: remove dados ou objetos.</value>
+  </data>
+  <data name="ConfirmWrite" xml:space="preserve">
+    <value>Este comando altera dados.</value>
+  </data>
+  <data name="ConfirmSchema" xml:space="preserve">
+    <value>Este comando altera a estrutura do banco.</value>
+  </data>
+  <data name="ConfirmAdministrative" xml:space="preserve">
+    <value>Este comando é administrativo.</value>
+  </data>
+  <data name="ConfirmUnknown" xml:space="preserve">
+    <value>Não foi possível classificar este comando; ele pode alterar dados.</value>
+  </data>
+  <data name="ConfirmTarget" xml:space="preserve">
+    <value>Alvo: {0}.</value>
+  </data>
+  <data name="ConfirmProduction" xml:space="preserve">
+    <value>A conexão é de produção.</value>
+  </data>
+  <data name="ConfirmRun" xml:space="preserve">
+    <value>Executar mesmo assim</value>
+  </data>
+  <data name="ConfirmCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
 </root>

@@ -68,6 +68,13 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
     [ObservableProperty]
     private bool _statusIsError;
 
+    /// <summary>What the user must confirm before the last command runs (ADR-MDA-015), if anything.</summary>
+    [ObservableProperty]
+    private ConfirmationPromptViewModel? _confirmation;
+
+    private QueryExecutionRequest? _confirmedRequest;
+    private QueryExecutionRequest? _awaitingRequest;
+
     /// <summary>Whether a statement is running in this tab.</summary>
     [ObservableProperty]
     private bool _isRunning;
@@ -130,6 +137,30 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Runs the command that asked for confirmation, with its single-use token.</summary>
+    [RelayCommand]
+    private async Task ConfirmRunAsync()
+    {
+        if (Confirmation is not { } prompt || _awaitingRequest is not { } request)
+        {
+            return;
+        }
+
+        _confirmedRequest = request with { ConfirmationToken = prompt.Token };
+        _awaitingRequest = null;
+        Confirmation = null;
+        await ExecuteCommand.ExecuteAsync(null);
+    }
+
+    /// <summary>Gives up the command that asked for confirmation; nothing was sent.</summary>
+    [RelayCommand]
+    private void CancelConfirmation()
+    {
+        Confirmation = null;
+        _awaitingRequest = null;
+        Status = Strings.ConfirmCancelledStatus;
+    }
+
     private bool CanExecute() => _documentHasText && !_owner.IsBusy;
 
     private void AddResults(QueryExecutionSummaryDto summary)
@@ -176,10 +207,12 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         StatusIsError = false;
         Status = Strings.WorkspaceRunning;
         Results.Clear();
+        Confirmation = null;
         try
         {
-            var request = new QueryExecutionRequest(
+            var request = _confirmedRequest ?? new QueryExecutionRequest(
                 _owner.Session.SessionId.Value, sql, mode, null, new Dictionary<string, object?>());
+            _confirmedRequest = null;
             var result = await _owner.UseCases.RunAsync<IExecuteQueryUseCase, Result<QueryExecutionSummaryDto>>(
                 uc => uc.ExecuteAsync(request, null, cancellationToken));
 
@@ -193,6 +226,15 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
             {
                 StatusIsError = true;
                 Status = Strings.Format(Strings.WorkspaceFailed, result.Error.Message);
+                return;
+            }
+
+            if (result.Value.Confirmation is { } needed)
+            {
+                // Nothing ran: the Security Engine wants the user to confirm first (ADR-MDA-015).
+                _awaitingRequest = request;
+                Confirmation = new ConfirmationPromptViewModel(needed);
+                Status = Strings.ConfirmNeeded;
                 return;
             }
 

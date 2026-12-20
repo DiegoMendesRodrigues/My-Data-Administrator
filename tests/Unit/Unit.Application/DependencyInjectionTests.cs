@@ -7,6 +7,7 @@ using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.Sessions;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Engines.Security;
 using MyDataAdministrator.Engines.Sql;
 using MyDataAdministrator.Security;
 using MyDataAdministrator.UnitTests.Application.Fakes;
@@ -28,8 +29,10 @@ public sealed class DependencyInjectionTests
             .AddScoped<IConnectionProfileRepository, InMemoryConnectionProfileRepository>()
             .AddScoped<IQueryHistoryRepository, InMemoryQueryHistoryRepository>()
             .AddScoped<IEditorDraftRepository, InMemoryEditorDraftRepository>()
+            .AddScoped<IAuditRepository, InMemoryAuditRepository>()
             .AddScoped<IPreferenceRepository, InMemoryPreferenceRepository>()
             .AddMdaSql()
+            .AddMdaSecurity()
             .AddMdaApplication();
 
         using var provider = services.BuildServiceProvider(

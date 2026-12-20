@@ -1,11 +1,19 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using MyDataAdministrator.Application.Abstractions.Persistence;
+using MyDataAdministrator.Application.Abstractions.Security;
+using MyDataAdministrator.Application.Abstractions.Sessions;
 using MyDataAdministrator.Application.Abstractions.Sql;
+using MyDataAdministrator.Application.Audit;
+using MyDataAdministrator.Application.History;
+using MyDataAdministrator.Application.QueryExecution;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Audit;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Domain.Editor;
 using MyDataAdministrator.Domain.Queries;
+using MyDataAdministrator.Engines.Security;
 using MyDataAdministrator.Engines.Sql;
 using MyDataAdministrator.Security;
 
@@ -167,6 +175,62 @@ internal sealed class InMemoryEditorDraftRepository : IEditorDraftRepository
     }
 }
 
+internal sealed class InMemoryAuditRepository : IAuditRepository
+{
+    public List<AuditEvent> Items { get; } = [];
+
+    public Error? FailAddWith { get; set; }
+
+    public Task<Result<Unit>> AddAsync(AuditEvent auditEvent, CancellationToken cancellationToken)
+    {
+        if (FailAddWith is not null)
+        {
+            return Task.FromResult(Result.Failure(FailAddWith));
+        }
+
+        Items.Add(auditEvent);
+        return Task.FromResult(Result.Success());
+    }
+
+    public Task<Result<IReadOnlyList<AuditEvent>>> ListAsync(int skip, int take, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<AuditEvent>>.Success(
+            Items.OrderByDescending(e => e.OccurredAtUtc).Skip(skip).Take(take).ToArray()));
+
+    public Task<Result<int>> PurgeAsync(DateTimeOffset olderThanUtc, int maxEntries, CancellationToken cancellationToken)
+    {
+        var removed = Items.RemoveAll(e => e.OccurredAtUtc < olderThanUtc);
+        var extra = Items.OrderByDescending(e => e.OccurredAtUtc).Skip(maxEntries).ToArray();
+        foreach (var e in extra)
+        {
+            Items.Remove(e);
+        }
+
+        return Task.FromResult(Result<int>.Success(removed + extra.Length));
+    }
+}
+
+/// <summary>Builds the use case with the real Security Engine and in-memory audit storage.</summary>
+internal static class QueryUseCaseFactory
+{
+    public static ServiceProvider NewSecurity(TimeProvider time) =>
+        new ServiceCollection().AddSingleton(time).AddMdaSecurity().BuildServiceProvider();
+
+    public static ExecuteQueryUseCase Create(
+        ISessionManager sessions,
+        IStatementClassifier classifier,
+        QueryExecutionLimits limits,
+        TimeProvider time,
+        QueryHistoryRecorder history,
+        IServiceProvider security,
+        InMemoryAuditRepository audit,
+        InMemoryPreferenceRepository preferences) =>
+        new(
+            sessions, classifier, SqlEngine.Splitter, SqlEngine.Dialects, limits, time, history,
+            SqlEngine.RiskAnalyzer, security.GetRequiredService<IRiskEvaluator>(), security.GetRequiredService<IConfirmationTokens>(),
+            new AuditRecorder(audit, new AuditSettingsStore(preferences), new AuditInsertCounter(), time, NullLogger<AuditRecorder>.Instance),
+            NullLogger<ExecuteQueryUseCase>.Instance);
+}
+
 internal sealed class InMemoryPreferenceRepository : IPreferenceRepository
 {
     public Dictionary<string, string> Values { get; } = [];
@@ -193,4 +257,6 @@ internal static class SqlEngine
     public static ISqlCredentialDetector Detector => Provider.GetRequiredService<ISqlCredentialDetector>();
 
     public static IStatementClassifier Classifier => Provider.GetRequiredService<IStatementClassifier>();
+
+    public static IStatementRiskAnalyzer RiskAnalyzer => Provider.GetRequiredService<IStatementRiskAnalyzer>();
 }

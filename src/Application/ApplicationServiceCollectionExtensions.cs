@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Audit;
 using MyDataAdministrator.Application.Connections;
 using MyDataAdministrator.Application.History;
 using MyDataAdministrator.Application.Metadata;
@@ -27,6 +28,10 @@ public static class ApplicationServiceCollectionExtensions
         services.TryAddSingleton<QueryHistoryInsertCounter>();
         services.AddScoped<QueryHistorySettingsStore>();
         services.AddScoped<QueryHistoryRecorder>();
+        services.TryAddSingleton<AuditInsertCounter>();
+        services.AddScoped<AuditSettingsStore>();
+        services.AddScoped<AuditRecorder>();
+        services.AddScoped<IAuditUseCases, AuditUseCases>();
         services.AddScoped<IQueryHistoryUseCases, QueryHistoryUseCases>();
         services.AddScoped<IEditorDraftUseCases, Editor.EditorDraftUseCases>();
 

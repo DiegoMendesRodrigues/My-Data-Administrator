@@ -1,12 +1,17 @@
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Abstractions.Sessions;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Audit;
 using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.Application.History;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Audit;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Queries;
@@ -20,8 +25,10 @@ namespace MyDataAdministrator.Application.QueryExecution;
 /// </summary>
 /// <remarks>
 /// Every execution is recorded in the SQL history (ADR-MDA-006), including commands blocked by a
-/// read-only profile; a failure to record never changes the result. Not yet covered here: risk
-/// confirmation for high-risk commands (Security Engine) and the local audit trail.
+/// read-only profile; a failure to record never changes the result. The Security Engine decides before anything
+/// runs (ADR-MDA-015): a command that needs confirmation comes back as <c>query.confirmation_required</c> with a
+/// single-use token, and the same request sent again with that token runs. Operations that are not reads, and
+/// the blocked ones, go to the audit trail without their text (ADR-MDA-016).
 /// </remarks>
 internal sealed partial class ExecuteQueryUseCase(
     ISessionManager sessions,
@@ -31,6 +38,10 @@ internal sealed partial class ExecuteQueryUseCase(
     QueryExecutionLimits limits,
     TimeProvider timeProvider,
     QueryHistoryRecorder historyRecorder,
+    IStatementRiskAnalyzer riskAnalyzer,
+    IRiskEvaluator riskEvaluator,
+    IConfirmationTokens confirmationTokens,
+    AuditRecorder auditRecorder,
     ILogger<ExecuteQueryUseCase> logger) : IExecuteQueryUseCase
 {
     public async Task<Result<QueryExecutionSummaryDto>> ExecuteAsync(
@@ -64,15 +75,35 @@ internal sealed partial class ExecuteQueryUseCase(
             return ApplicationErrors.BatchRepeatUnsupported;
         }
 
-        var intent = classifier.Classify(handle.Context.ConnectorId.Value, request.Sql);
+        var connectorId = handle.Context.ConnectorId.Value;
+        var intent = classifier.Classify(connectorId, request.Sql);
         var isReadOnlyIntent = intent == StatementIntent.Read;
-        if (handle.Context.ReadOnly && !isReadOnlyIntent)
+        var facts = riskAnalyzer.Analyze(connectorId, request.Sql);
+        var assessment = riskEvaluator.Evaluate(new RiskRequest(intent, facts, handle.Context.Environment, handle.Context.ReadOnly));
+        var sqlHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(request.Sql)));
+
+        if (assessment.Decision == RiskDecision.Block)
         {
             LogReadOnlyBlocked(logger, handle.Context.ConnectionId, intent);
             await historyRecorder.RecordAsync(
-                handle.Context.ConnectionId, handle.Context.ConnectorId.Value, request.Sql, statementCount,
+                handle.Context.ConnectionId, connectorId, request.Sql, statementCount,
                 QueryOutcome.Blocked, 0, null, ApplicationErrors.ReadOnlyViolation.Code);
+            await auditRecorder.RecordAsync(new AuditEntry(
+                handle.Context, Guid.NewGuid(), intent, assessment, false, sqlHash, statementCount,
+                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code));
             return ApplicationErrors.ReadOnlyViolation;
+        }
+
+        var confirmed = false;
+        if (assessment.Decision == RiskDecision.Confirm)
+        {
+            if (request.ConfirmationToken is null
+                || !confirmationTokens.TryConsume(request.ConfirmationToken, request.SessionId, sqlHash))
+            {
+                return ConfirmationRequired(request, handle, intent, facts, assessment, sqlHash);
+            }
+
+            confirmed = true;
         }
 
         if (!handle.Lifetime.TryBeginOperation(out var operation))
@@ -101,7 +132,35 @@ internal sealed partial class ExecuteQueryUseCase(
         }
 
         await RecordHistoryAsync(handle, request.Sql, statementCount, outcome);
+        if (AuditRecorder.ShouldAudit(intent, assessment))
+        {
+            var (auditOutcome, errorCode) = outcome.IsFailure
+                ? (AuditOutcome.Cancelled, (string?)null)
+                : outcome.Value.Succeeded ? (AuditOutcome.Succeeded, null) : (AuditOutcome.Failed, outcome.Value.ErrorCode);
+            await auditRecorder.RecordAsync(new AuditEntry(
+                handle.Context, operationId.Value, intent, assessment, confirmed, sqlHash, statementCount, auditOutcome, errorCode));
+        }
+
         return outcome;
+    }
+
+    /// <summary>What the user types when the text does not show a target.</summary>
+
+    private Result<QueryExecutionSummaryDto> ConfirmationRequired(
+        QueryExecutionRequest request,
+        SessionHandle handle,
+        StatementIntent intent,
+        SqlRiskFacts facts,
+        RiskAssessment assessment,
+        string sqlHash)
+    {
+        var ticket = confirmationTokens.Issue(request.SessionId, sqlHash);
+        var confirmation = new ConfirmationRequestDto(
+            ticket.Token, assessment.Target, intent.ToString(), facts.Risk == StatementRisk.Destructive,
+            handle.Context.Environment == Domain.Connections.EnvironmentKind.Production, ticket.ExpiresAtUtc);
+        return new QueryExecutionSummaryDto(
+            OperationId.New().Value, false, 0, null, ApplicationErrors.ConfirmationRequired.Code,
+            ApplicationErrors.ConfirmationRequired.Message, [], [], confirmation);
     }
 
     /// <summary>

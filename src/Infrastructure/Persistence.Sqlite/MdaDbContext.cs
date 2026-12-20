@@ -13,6 +13,8 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
 
     internal DbSet<QueryHistoryRecord> QueryHistory => Set<QueryHistoryRecord>();
 
+    internal DbSet<AuditEventRecord> AuditEvents => Set<AuditEventRecord>();
+
     internal DbSet<EditorDraftRecord> EditorDrafts => Set<EditorDraftRecord>();
 
     internal DbSet<PreferenceRecord> Preferences => Set<PreferenceRecord>();
@@ -72,6 +74,26 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
                 .OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(x => x.ExecutedAtUtc).HasDatabaseName("ix_query_history_executed_at_utc");
             e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_query_history_connection_id");
+        });
+
+        modelBuilder.Entity<AuditEventRecord>(e =>
+        {
+            e.ToTable("audit_events");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.Property(x => x.Operation).HasColumnName("operation");
+            e.Property(x => x.Target).HasColumnName("target");
+            e.Property(x => x.Outcome).HasColumnName("outcome");
+            e.Property(x => x.OccurredAtUtc).HasColumnName("occurred_at_utc");
+            e.Property(x => x.CorrelationId).HasColumnName("correlation_id");
+            e.Property(x => x.DetailsJson).HasColumnName("details_json");
+            e.HasOne<ConnectionProfileRecord>()
+                .WithMany()
+                .HasForeignKey(x => x.ConnectionId)
+                .OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => x.OccurredAtUtc).HasDatabaseName("ix_audit_events_occurred_at_utc");
+            e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_audit_events_connection_id");
         });
 
         modelBuilder.Entity<EditorDraftRecord>(e =>

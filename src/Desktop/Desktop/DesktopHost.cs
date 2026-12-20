@@ -9,6 +9,7 @@ using MyDataAdministrator.Connectors.PostgreSql;
 using MyDataAdministrator.Connectors.Sqlite;
 using MyDataAdministrator.Connectors.SqlServer;
 using MyDataAdministrator.Engines.Connectivity;
+using MyDataAdministrator.Engines.Security;
 using MyDataAdministrator.Engines.Sql;
 using MyDataAdministrator.Infrastructure.Logging;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
@@ -55,6 +56,7 @@ internal static class DesktopHost
         AddSecretStore(builder.Services);
         builder.Services.AddMdaConnectivity();
         builder.Services.AddMdaSql();
+        builder.Services.AddMdaSecurity();
         builder.Services.AddMdaSqliteConnector();
         builder.Services.AddMdaPostgreSqlConnector();
         builder.Services.AddMdaSqlServerConnector();

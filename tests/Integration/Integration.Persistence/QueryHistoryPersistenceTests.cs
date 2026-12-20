@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Audit;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Domain.Editor;
@@ -289,5 +290,63 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
 
         Assert.Empty((await repo.ListAsync(one.Id, Ct)).Value);
         Assert.Single((await repo.ListAsync(two.Id, Ct)).Value);
+    }
+
+    private AuditEvent Audit(ConnectionId? connection, DateTimeOffset at, string? details = "{\"intent\":\"Write\"}") =>
+        new(Guid.NewGuid(), connection, "query.execute", "ORDERS", AuditOutcome.Succeeded, at, Guid.NewGuid(), details);
+
+    [Fact]
+    public async Task Audit_RoundTripsNewestFirst_AndKeepsOnlyFacts()
+    {
+        using var services = await CreateAsync();
+        await using var scope = services.CreateAsyncScope();
+        var repo = scope.ServiceProvider.GetRequiredService<IAuditRepository>();
+        var older = Audit(null, _time.GetUtcNow().AddMinutes(-5));
+        var newer = Audit(null, _time.GetUtcNow());
+
+        Assert.True((await repo.AddAsync(older, Ct)).IsSuccess);
+        Assert.True((await repo.AddAsync(newer, Ct)).IsSuccess);
+
+        var listed = (await repo.ListAsync(0, 10, Ct)).Value;
+        Assert.Equal([newer.Id, older.Id], listed.Select(e => e.Id));
+        Assert.Equal("ORDERS", listed[0].Target);
+        Assert.Equal(AuditOutcome.Succeeded, listed[0].Outcome);
+        Assert.Equal(newer.CorrelationId, listed[0].CorrelationId);
+        Assert.Equal(_time.GetUtcNow(), listed[0].OccurredAtUtc);
+    }
+
+    [Fact]
+    public async Task Audit_DeletingTheConnection_KeepsEventsWithNullConnection()
+    {
+        using var services = await CreateAsync();
+        await using var scope = services.CreateAsyncScope();
+        var profiles = scope.ServiceProvider.GetRequiredService<IConnectionProfileRepository>();
+        var profile = NewProfile();
+        Assert.True((await profiles.AddAsync(profile, Ct)).IsSuccess);
+        var repo = scope.ServiceProvider.GetRequiredService<IAuditRepository>();
+        await repo.AddAsync(Audit(profile.Id, _time.GetUtcNow()), Ct);
+
+        Assert.True((await profiles.DeleteAsync(profile.Id, Ct)).IsSuccess);
+
+        var kept = Assert.Single((await repo.ListAsync(0, 10, Ct)).Value);
+        Assert.Null(kept.ConnectionId);
+    }
+
+    [Fact]
+    public async Task Audit_PurgeRemovesByAgeThenByCount()
+    {
+        using var services = await CreateAsync();
+        await using var scope = services.CreateAsyncScope();
+        var repo = scope.ServiceProvider.GetRequiredService<IAuditRepository>();
+        await repo.AddAsync(Audit(null, _time.GetUtcNow().AddDays(-200)), Ct);
+        for (var i = 0; i < 5; i++)
+        {
+            await repo.AddAsync(Audit(null, _time.GetUtcNow().AddMinutes(-i)), Ct);
+        }
+
+        var purged = await repo.PurgeAsync(_time.GetUtcNow().AddDays(-7), 3, Ct);
+
+        Assert.Equal(1 + 2, purged.Value);
+        Assert.Equal(3, (await repo.ListAsync(0, 10, Ct)).Value.Count);
     }
 }

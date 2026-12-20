@@ -129,6 +129,9 @@ internal sealed class FakeSessionManager : ISessionManager
         bool readOnly = false,
         params CapabilityDescriptor[] capabilities) => AddFor(ConnectionId.New(), connector, readOnly, capabilities);
 
+    /// <summary>Environment given to the sessions that are added next.</summary>
+    public EnvironmentKind Environment { get; set; } = EnvironmentKind.Test;
+
     public SessionHandle AddFor(
         ConnectionId connectionId,
         FakeConnector connector,
@@ -142,7 +145,7 @@ internal sealed class FakeSessionManager : ISessionManager
         {
             Session = new FakeSession(descriptor),
             Context = new ConnectionContext(
-                connectionId, descriptor.ConnectorId, EnvironmentKind.Test, readOnly, null),
+                connectionId, descriptor.ConnectorId, Environment, readOnly, null),
             Capabilities = new CapabilityManifest(connector.Descriptor.Id, "1.0.0", "1.2.3", capabilities),
             Connector = connector,
         };

@@ -31,6 +31,7 @@ internal static class Program
             if (startupError is null)
             {
                 PurgeQueryHistoryInBackground(host.Services);
+                PurgeAuditInBackground(host.Services);
             }
 
             var exitCode = BuildAvaloniaApp(() => new App(host.Services, startupError))
@@ -85,6 +86,26 @@ internal static class Program
             catch (Exception ex)
             {
                 Log.Warning(ex, "SQL history retention could not run");
+            }
+        });
+
+    /// <summary>Applies the audit trail retention (ADR-MDA-016) without delaying the window.</summary>
+    private static void PurgeAuditInBackground(IServiceProvider services) =>
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var scope = services.CreateScope();
+                var purged = await scope.ServiceProvider.GetRequiredService<IAuditUseCases>()
+                    .PurgeAsync(CancellationToken.None);
+                if (purged.IsSuccess && purged.Value > 0)
+                {
+                    Log.Information("Audit retention removed {Count} events", purged.Value);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Audit retention could not run");
             }
         });
 

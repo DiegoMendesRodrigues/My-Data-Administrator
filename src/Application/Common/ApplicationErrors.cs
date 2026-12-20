@@ -29,6 +29,9 @@ internal static class ApplicationErrors
     public static Error SqlRequired { get; } =
         Error.Validation("query.sql_required", "There is no command to execute.");
 
+    public static Error ConfirmationRequired { get; } =
+        Error.Validation("query.confirmation_required", "This command needs your confirmation before it runs.");
+
     public static Error BatchRepeatUnsupported { get; } =
         Error.Validation("query.batch_repeat_unsupported", "Repeating a batch with GO n is not supported; remove the count.");
 
