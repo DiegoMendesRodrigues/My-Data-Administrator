@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aprovado |
 | Data | 2026-12-19 |
 | Requisitos | RF-MDA-020, RF-MDA-021, RF-MDA-022, RF-MDA-023, RF-MDA-025, RF-MDA-026, RNF-MDA-001, RNF-MDA-005, RNF-MDA-006, RNF-MDA-009, RNF-MDA-014, RNF-MDA-015, CA-MDA-004 |
 | Substitui | — |
@@ -71,4 +71,4 @@ Resultados da PoC-01 em `poc/POC-01-editor/` (fora da solution; só Windows até
 
 Os resultados entram nesta seção e alimentam as metas da EFT §12.3. Itens com leitor de tela, IME e VMs Linux são manuais e não rodam no CI.
 
-**Aprovação:** pendente do merge do PR que registra a EFT 1.2 e este ADR.
+**Aprovação:** aprovado em 2026-12-20 pelo merge do PR #14, que registra a EFT 1.2 e este ADR. A validação no Linux e os testes de acessibilidade seguem como critérios de aceite da Fase 3.
