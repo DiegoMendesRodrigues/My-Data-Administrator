@@ -4,7 +4,7 @@
 
 Plataforma desktop gratuita e de código aberto para administrar, desenvolver, explorar e analisar bancos de dados relacionais, de documentos, chave-valor, distribuídos, embutidos e serviços de dados em nuvem, numa interface única.
 
-**Situação:** Fases 1 (fundação) e 2 (conectores prioritários) concluídas no código: SQLite, PostgreSQL, SQL Server, MySQL, MariaDB e DuckDB com conexão, explorador e execução de SQL. A Fase 3 (editor SQL profissional) tem as decisões aprovadas (AvaloniaEdit e histórico de SQL, ADR-MDA-001 e ADR-MDA-006) e aguarda o plano de sprints; o editor atual ainda é uma caixa de texto simples. Ainda não há versão publicada.
+**Situação:** Fases 1 (fundação) e 2 (conectores prioritários) concluídas no código: SQLite, PostgreSQL, SQL Server, MySQL, MariaDB e DuckDB com conexão, explorador e execução de SQL. A Fase 3 (editor SQL profissional) tem as decisões aprovadas (AvaloniaEdit e histórico de SQL, ADR-MDA-001 e ADR-MDA-006) e tem plano de sprints; o editor atual ainda é uma caixa de texto simples. Ainda não há versão publicada.
 
 ## Princípios
 
@@ -51,6 +51,7 @@ Senhas de conexão ficam no cofre do sistema: Windows Credential Manager ou, no 
 | [ADR](docs/ADR/) | Registros de decisões de arquitetura (editor SQL: ADR-MDA-001; histórico de SQL: ADR-MDA-006) |
 | [POC-01](poc/POC-01-editor/) | Prova de conceito do editor SQL (AvaloniaEdit e CodeMirror 6), fora da solution |
 | [Plano da Fase 2](docs/plano/Fase-2-conectores-prioritarios.md) | Sprints 5 a 10: conectores prioritários |
+| [Plano da Fase 3](docs/plano/Fase-3-editor-sql.md) | Sprints 11 a 15: editor SQL profissional |
 | [Conectores](docs/connectors/) | Matriz de capacidades e comportamento de cada conector |
 
 ## Contribuir
