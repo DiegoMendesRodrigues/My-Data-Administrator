@@ -77,6 +77,7 @@ public sealed class SqliteConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.DataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
+                new(CapabilityKeys.DataImport, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Complete),
             ]);
     }

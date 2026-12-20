@@ -40,6 +40,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
         Name = name;
         Grid = new ResultGridViewModel(name, this);
         Grid.Export = new ExportViewModel(owner, name, CreateExportRequest);
+        Import = new ImportViewModel(owner, objectId, () => LoadAsync());
         Operators =
         [
             new(nameof(BrowseOperator.Equals), Strings.BrowseOpEquals),

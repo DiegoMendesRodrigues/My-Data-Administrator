@@ -65,7 +65,7 @@ public sealed class LayerDependencyTests
             Name(ImportExportEngineAssembly),
             [
                 Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
-                "Microsoft.Extensions.DependencyInjection.Abstractions", "SpreadCheetah",
+                "Microsoft.Extensions.DependencyInjection.Abstractions", "SpreadCheetah", "Sylvan.Data.Excel",
             ]
         },
         {
@@ -183,6 +183,19 @@ public sealed class LayerDependencyTests
             .Where(a => a != ControlsAssembly && a != DesktopAssembly)
             .SelectMany(a => a.GetReferencedAssemblies().Select(r => (From: Name(a), To: r.Name!)))
             .Where(x => x.To.StartsWith("Avalonia.Controls.DataGrid", StringComparison.Ordinal))
+            .ToArray();
+
+        Assert.Empty(offenders);
+    }
+
+    [Fact]
+    public void OnlyTheImportExportEngineReferencesTheSpreadsheetLibraries()
+    {
+        // ADR-MDA-019: SpreadCheetah (write) and Sylvan.Data.Excel (read) stay inside Engines/ImportExport.
+        var offenders = All
+            .Where(a => a != ImportExportEngineAssembly)
+            .SelectMany(a => a.GetReferencedAssemblies().Select(r => (From: Name(a), To: r.Name!)))
+            .Where(x => x.To.StartsWith("Sylvan", StringComparison.Ordinal) || x.To.StartsWith("SpreadCheetah", StringComparison.Ordinal))
             .ToArray();
 
         Assert.Empty(offenders);

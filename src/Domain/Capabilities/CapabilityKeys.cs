@@ -24,6 +24,9 @@ public static class CapabilityKeys
     /// <summary>Export a table or a result to a file.</summary>
     public const string DataExport = "data.export";
 
+    /// <summary>Import a file into a table.</summary>
+    public const string DataImport = "data.import";
+
     /// <summary>Open a table or view as a paged, sorted and filtered grid.</summary>
     public const string DataBrowse = "data.browse";
 }

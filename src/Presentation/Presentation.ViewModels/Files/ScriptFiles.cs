@@ -49,6 +49,9 @@ public interface IScriptFileService
     /// <summary>Asks where to export and in which format; <c>null</c> when the user gives up. The dialog asks before replacing a file.</summary>
     Task<ExportFileChoice?> PickExportFileAsync(string suggestedName, CancellationToken cancellationToken);
 
+    /// <summary>Asks for a file to import; <c>null</c> when the user gives up.</summary>
+    Task<string?> PickImportFileAsync(CancellationToken cancellationToken);
+
     /// <summary>Reads a script.</summary>
     Task<Result<ScriptFileContent>> ReadAsync(string path, CancellationToken cancellationToken);
 

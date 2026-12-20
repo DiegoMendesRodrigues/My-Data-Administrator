@@ -48,6 +48,82 @@
           <Button Name="SaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" Classes="accent" />
           <Button Name="DiscardButton" Content="{Binding DiscardText}" Command="{Binding DiscardAllCommand}" IsVisible="{Binding HasPending}" />
         </StackPanel>
+        <StackPanel Name="ImportBar" Orientation="Horizontal" Spacing="6" IsVisible="{Binding CanImport}">
+          <Button Name="ImportButton" Content="{Binding Import.ImportText}" Command="{Binding Import.ChooseCommand}" />
+        </StackPanel>
+        <Border Name="ImportPanel" IsVisible="{Binding IsOpen}" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" Padding="8"
+                DataContext="{Binding Import}" x:DataType="ws:ImportViewModel">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{Binding FilePath}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <CheckBox Content="{Binding HeaderText}" IsChecked="{Binding HasHeader}" />
+              <CheckBox Content="{Binding Latin1Text}" IsChecked="{Binding Latin1}" />
+              <CheckBox Content="{Binding EmptyNullText}" IsChecked="{Binding EmptyTextIsNull}" />
+              <CheckBox Content="{Binding SkipText}" IsChecked="{Binding SkipErrors}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasSheets}">
+              <TextBlock Text="{Binding SheetText}" VerticalAlignment="Center" />
+              <ComboBox ItemsSource="{Binding Sheets}" SelectedItem="{Binding SelectedSheet}" AutomationProperties.Name="{Binding SheetText}" MinWidth="160" />
+            </StackPanel>
+            <TextBlock Text="{Binding PreviewTitle}" FontWeight="SemiBold" />
+            <ItemsControl ItemsSource="{Binding PreviewLines}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding}" FontFamily="Consolas,Menlo,monospace" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding MappingTitle}" FontWeight="SemiBold" />
+            <ScrollViewer MaxHeight="220">
+              <ItemsControl ItemsSource="{Binding Mapping}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="ws:ImportMappingRowViewModel">
+                    <Grid ColumnDefinitions="200,*" Margin="0,2">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Name}" />
+                        <TextBlock Text="{Binding TypeText}" FontSize="11" Opacity="0.65" />
+                      </StackPanel>
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding Sources}" SelectedItem="{Binding Selected}" IsEnabled="{Binding Mappable}"
+                                AutomationProperties.Name="{Binding Name}" MinWidth="200">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="pages:ChoiceItem">
+                            <TextBlock Text="{Binding Label}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button Name="AnalyzeImportButton" Content="{Binding AnalyzeText}" Command="{Binding AnalyzeCommand}" Classes="accent" />
+              <Button Content="{Binding CancelText}" Command="{Binding AnalyzeCancelCommand}" IsVisible="{Binding IsBusy}" />
+              <Button Content="{Binding CloseText}" Command="{Binding CloseCommand}" />
+            </StackPanel>
+            <TextBlock Name="ImportSummary" Text="{Binding Summary}" IsVisible="{Binding Summary, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding ErrorLines}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Name="ImportConfirmation" IsVisible="{Binding Confirmation, Converter={x:Static ObjectConverters.IsNotNull}}" Padding="8"
+                    BorderThickness="1" BorderBrush="{DynamicResource SystemFillColorCautionBrush}">
+              <StackPanel Spacing="6" DataContext="{Binding Confirmation}" x:DataType="ws:ConfirmationPromptViewModel">
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Name="ConfirmImportButton" Content="{Binding ConfirmText}" Classes="accent"
+                          Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Browser.Import.ConfirmImportCommand}" />
+                  <Button Content="{Binding CancelText}"
+                          Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Browser.Import.CancelImportCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <TextBlock Name="ImportStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
         <Border Name="EditForm" IsVisible="{Binding IsEditing}" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" Padding="8">
           <StackPanel Spacing="6">
             <TextBlock Text="{Binding EditTitle}" FontWeight="SemiBold" />

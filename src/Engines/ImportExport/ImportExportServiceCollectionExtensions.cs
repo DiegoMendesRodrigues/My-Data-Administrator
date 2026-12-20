@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MyDataAdministrator.Application.Abstractions.Export;
+using MyDataAdministrator.Application.Abstractions.Import;
 
 namespace MyDataAdministrator.Engines.ImportExport;
 
@@ -12,6 +13,7 @@ public static class ImportExportServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.TryAddSingleton<IExportWriterFactory, ExportWriterFactory>();
+        services.TryAddSingleton<IImportReaderFactory, ImportReaderFactory>();
         return services;
     }
 }

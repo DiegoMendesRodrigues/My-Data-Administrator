@@ -35,4 +35,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-016](ADR-MDA-016-auditoria-local.md) | Auditoria local de operações | Aprovado |
 | [ADR-MDA-017](ADR-MDA-017-componente-de-grade.md) | Componente de grade de dados | Aprovado |
 | [ADR-MDA-018](ADR-MDA-018-edicao-de-dados.md) | Edição de dados e identificação de registros | Aprovado |
-| [ADR-MDA-019](ADR-MDA-019-importacao-e-exportacao.md) | Importação e exportação de dados | Aprovado (leitura XLSX pendente) |
+| [ADR-MDA-019](ADR-MDA-019-importacao-e-exportacao.md) | Importação e exportação de dados | Aprovado (Sylvan.Data.Excel para ler XLSX) |

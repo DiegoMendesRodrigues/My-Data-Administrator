@@ -86,6 +86,27 @@ public sealed class AvaloniaScriptFileService : IScriptFileService
     }
 
     /// <inheritdoc />
+    public async Task<string?> PickImportFileAsync(CancellationToken cancellationToken)
+    {
+        if (Window() is not { } window)
+        {
+            return null;
+        }
+
+        var files = await window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            AllowMultiple = false,
+            FileTypeFilter =
+            [
+                new FilePickerFileType(Strings.ImportFilterAll) { Patterns = ["*.csv", "*.tsv", "*.json", "*.jsonl", "*.ndjson", "*.xlsx"] },
+                AllFiles,
+            ],
+        });
+
+        return files.Count == 0 ? null : files[0].TryGetLocalPath();
+    }
+
+    /// <inheritdoc />
     public Task<Result<ScriptFileContent>> ReadAsync(string path, CancellationToken cancellationToken) =>
         ScriptFileStore.ReadAsync(path, cancellationToken);
 

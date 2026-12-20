@@ -810,7 +810,8 @@
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
-          "SpreadCheetah": "[1.29.0, )"
+          "SpreadCheetah": "[1.29.0, )",
+          "Sylvan.Data.Excel": "[0.5.8, )"
         }
       },
       "MyDataAdministrator.Engines.Security": {
@@ -1056,6 +1057,12 @@
         "requested": "[1.29.0, )",
         "resolved": "1.29.0",
         "contentHash": "y4F2nvc6V516pn+MQ+MWgCf99caFa7DZJ1ggJEMCYpUrGH0ZDklN5JWD17KccO+Xrsz6q9r8WgNhyMq7VNZxIg=="
+      },
+      "Sylvan.Data.Excel": {
+        "type": "CentralTransitive",
+        "requested": "[0.5.8, )",
+        "resolved": "0.5.8",
+        "contentHash": "LHv82PtI577UG4gVgvWp9m40nowSBYrjZ6BAnWbfx++sRSugBFUODkxJWMwtZ7g4XI5lZE6I6oJu0DRP1yoZaA=="
       }
     }
   }

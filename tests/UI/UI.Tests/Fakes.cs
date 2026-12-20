@@ -159,6 +159,10 @@ internal sealed class FakeScriptFileService : IScriptFileService
 
     public Task<string?> PickSavePathAsync(string suggestedName, CancellationToken cancellationToken) => Task.FromResult(NextSavePath);
 
+    public string? NextImportFile { get; set; }
+
+    public Task<string?> PickImportFileAsync(CancellationToken cancellationToken) => Task.FromResult(NextImportFile);
+
     public ExportFileChoice? NextExportFile { get; set; }
 
     public Task<ExportFileChoice?> PickExportFileAsync(string suggestedName, CancellationToken cancellationToken) => Task.FromResult(NextExportFile);
@@ -192,8 +196,28 @@ internal sealed class FakeBackend :
     IListConnectionsUseCase, IListConnectorsUseCase, ICreateConnectionUseCase, ITestConnectionUseCase,
     IOpenSessionUseCase, ICloseSessionUseCase, IExecuteQueryUseCase, IListMetadataUseCase,
     IUpdateConnectionUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase,
-    IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase
+    IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
+    MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase
 {
+    public List<MyDataAdministrator.Application.Contracts.Import.ImportRequest> ImportRequests { get; } = [];
+
+    public Func<MyDataAdministrator.Application.Contracts.Import.ImportRequest, Result<MyDataAdministrator.Application.Contracts.Import.ImportReportDto>> ImportData { get; set; } =
+        _ => Error.Unsupported("capability.unsupported", "No.");
+
+    public Func<MyDataAdministrator.Application.Contracts.Import.ImportPreviewRequest, Result<MyDataAdministrator.Application.Contracts.Import.ImportPreviewDto>> ImportPreview { get; set; } =
+        _ => Error.Unsupported("capability.unsupported", "No.");
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Import.ImportPreviewDto>> MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase.ExecuteAsync(
+        MyDataAdministrator.Application.Contracts.Import.ImportPreviewRequest request, CancellationToken cancellationToken) =>
+        Task.FromResult(ImportPreview(request));
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Import.ImportReportDto>> MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase.ExecuteAsync(
+        MyDataAdministrator.Application.Contracts.Import.ImportRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+    {
+        ImportRequests.Add(request);
+        return Task.FromResult(ImportData(request));
+    }
+
     public List<MyDataAdministrator.Application.Contracts.Editing.ApplyDataChangesRequest> EditRequests { get; } = [];
 
     public Func<MyDataAdministrator.Application.Contracts.Editing.ApplyDataChangesRequest, Result<MyDataAdministrator.Application.Contracts.Editing.DataChangesResultDto>> ApplyChanges { get; set; } =

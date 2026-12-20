@@ -1,0 +1,208 @@
+using System.Text;
+using System.Text.Json;
+using MyDataAdministrator.Application.Abstractions.Import;
+using MyDataAdministrator.BuildingBlocks;
+
+namespace MyDataAdministrator.Engines.ImportExport;
+
+/// <summary>
+/// JSON (one array of flat objects) and JSON Lines reader. Numbers keep their text (no digit lost), booleans are
+/// <c>true</c>/<c>false</c>, <c>null</c> is NULL; a nested object or array is a row error. The columns are the keys of
+/// the first object; a later key that is not among them is a row error and a missing one is NULL.
+/// </summary>
+internal sealed class JsonImportReader : IImportReader
+{
+    private static readonly JsonSerializerOptions Options = new() { MaxDepth = 3 };
+
+    private readonly IAsyncEnumerator<JsonElement>? _array;
+    private readonly StreamReader? _lines;
+    private readonly List<string?> _current = [];
+    private string[] _columns = [];
+    private Dictionary<string, int> _index = [];
+    private JsonElement? _first;
+    private long _line;
+
+    private JsonImportReader(IAsyncEnumerator<JsonElement>? array, StreamReader? lines)
+    {
+        _array = array;
+        _lines = lines;
+    }
+
+    public IReadOnlyList<string> Columns => _columns;
+
+    public IReadOnlyList<string?> Current => _current;
+
+    public long LineNumber => _line;
+
+    public static async Task<Result<IImportReader>> OpenAsync(Stream input, ImportFileOptions options, CancellationToken cancellationToken)
+    {
+        JsonImportReader reader;
+        if (options.Format == ImportFormat.Json)
+        {
+            reader = new JsonImportReader(
+                JsonSerializer.DeserializeAsyncEnumerable<JsonElement>(input, Options, cancellationToken).GetAsyncEnumerator(cancellationToken), null);
+        }
+        else
+        {
+            var encoding = options.Encoding == ImportEncoding.Latin1 ? Encoding.Latin1 : new UTF8Encoding(false, throwOnInvalidBytes: true);
+            reader = new JsonImportReader(null, new StreamReader(input, encoding, true, 64 * 1024, leaveOpen: true));
+        }
+
+        var first = await reader.NextObjectAsync(cancellationToken);
+        if (first.IsFailure)
+        {
+            await reader.DisposeAsync();
+            return first.IsCancelled ? Result<IImportReader>.Cancelled() : first.Error!;
+        }
+
+        if (first.Value is not { } element)
+        {
+            await reader.DisposeAsync();
+            return Error.Validation("import.file_empty", "The file has no rows.");
+        }
+
+        var names = element.EnumerateObject().Select(p => p.Name).ToArray();
+        if (names.Length == 0 || names.Length > ImportLimits.MaxColumns || names.Distinct(StringComparer.Ordinal).Count() != names.Length)
+        {
+            await reader.DisposeAsync();
+            return Error.Validation("import.json_invalid", "The first object has no keys, too many keys or a repeated key.");
+        }
+
+        reader._columns = names;
+        reader._index = names.Select((n, i) => (n, i)).ToDictionary(x => x.n, x => x.i, StringComparer.Ordinal);
+        reader._first = element;
+        return reader;
+    }
+
+    public async ValueTask<Result<ImportReadResult>> ReadAsync(CancellationToken cancellationToken)
+    {
+        JsonElement element;
+        if (_first is { } pending)
+        {
+            _first = null;
+            element = pending;
+        }
+        else
+        {
+            var next = await NextObjectAsync(cancellationToken);
+            if (next.IsFailure)
+            {
+                return next.IsCancelled ? Result<ImportReadResult>.Cancelled() : next.Error!;
+            }
+
+            if (next.Value is not { } found)
+            {
+                return new ImportReadResult(ImportReadStatus.End);
+            }
+
+            element = found;
+        }
+
+        _current.Clear();
+        _current.AddRange(Enumerable.Repeat<string?>(null, _columns.Length));
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var property in element.EnumerateObject())
+        {
+            if (!_index.TryGetValue(property.Name, out var column))
+            {
+                return new ImportReadResult(ImportReadStatus.RowError, "import.unknown_key");
+            }
+
+            if (!seen.Add(property.Name))
+            {
+                return new ImportReadResult(ImportReadStatus.RowError, "import.duplicate_key");
+            }
+
+            var value = property.Value;
+            switch (value.ValueKind)
+            {
+                case JsonValueKind.Null:
+                    break;
+                case JsonValueKind.String:
+                    _current[column] = value.GetString();
+                    break;
+                case JsonValueKind.Number:
+                    _current[column] = value.GetRawText();
+                    break;
+                case JsonValueKind.True:
+                    _current[column] = "true";
+                    break;
+                case JsonValueKind.False:
+                    _current[column] = "false";
+                    break;
+                default:
+                    return new ImportReadResult(ImportReadStatus.RowError, "import.value_nested");
+            }
+        }
+
+        return new ImportReadResult(ImportReadStatus.Row);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_array is not null)
+        {
+            await _array.DisposeAsync();
+        }
+
+        _lines?.Dispose();
+    }
+
+    private async Task<Result<JsonElement?>> NextObjectAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (_array is not null)
+            {
+                if (!await _array.MoveNextAsync())
+                {
+                    return Result<JsonElement?>.Success(null);
+                }
+
+                _line++;
+                return _array.Current.ValueKind == JsonValueKind.Object
+                    ? _array.Current
+                    : Error.Validation("import.json_invalid", "The file must be an array of objects.");
+            }
+
+            while (true)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var text = await _lines!.ReadLineAsync(cancellationToken);
+                if (text is null)
+                {
+                    return Result<JsonElement?>.Success(null);
+                }
+
+                _line++;
+                if (string.IsNullOrWhiteSpace(text))
+                {
+                    continue;
+                }
+
+                if (text.Length > ImportLimits.MaxRecordChars)
+                {
+                    return Error.Validation("import.record_too_large", "A record is larger than the limit.");
+                }
+
+                using var document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = 3 });
+                return document.RootElement.ValueKind == JsonValueKind.Object
+                    ? document.RootElement.Clone()
+                    : Error.Validation("import.json_invalid", "Each line must be a JSON object.");
+            }
+        }
+        catch (JsonException)
+        {
+            return Error.Validation("import.json_invalid", "The file is not valid JSON (or is nested too deep).");
+        }
+        catch (DecoderFallbackException)
+        {
+            return Error.Validation("import.encoding_invalid", "The file is not valid UTF-8; try the Latin-1 encoding.");
+        }
+        catch (InvalidOperationException)
+        {
+            return Error.Validation("import.json_invalid", "The file must be an array of objects.");
+        }
+    }
+
+}

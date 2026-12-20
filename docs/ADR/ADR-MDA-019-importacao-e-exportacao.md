@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Aprovado (gravação XLSX: SpreadCheetah; biblioteca de leitura da importação ainda por confirmar) |
+| Status | Aprovado (gravação XLSX: SpreadCheetah; leitura XLSX: Sylvan.Data.Excel 0.5.8, confirmada em 2026-12-20) |
 | Data | 2026-12-20 |
 | Requisitos | RF-MDA-031, RF-MDA-032, RF-MDA-035, RNF-MDA-007, RNF-MDA-014, RN-MDA-009 |
 | Substitui | — |
@@ -44,7 +44,40 @@ Decisão do responsável pelo produto (2026-12-20): **SpreadCheetah 1.29.0 (MIT,
 
 ### Capacidade
 
-`data.export` (`CapabilityKeys.DataExport`), completa nos seis conectores. `data.import` entra com a Sprint 20.
+`data.export` (`CapabilityKeys.DataExport`), completa nos seis conectores. `data.import` entra com a Sprint 20 (ver "Importação").
+
+## Importação (Sprint 20)
+
+Decisão do responsável pelo produto (2026-12-20): **Sylvan.Data.Excel 0.5.8 (MIT)** para ler XLSX. Só entra em `Engines/ImportExport` (teste de arquitetura); como é 0.x, a versão é fixa.
+
+### Fluxo
+
+- `IPreviewImportUseCase` lê as primeiras linhas do arquivo e sugere o mapeamento por nome (sem diferenciar maiúsculas); nada é escrito.
+- `IImportDataUseCase` tem dois tempos. **Sem token** ele só **analisa**: lê o arquivo inteiro, converte cada linha e devolve o resumo de impacto (RN-MDA-009: tabela, ambiente, linhas lidas, válidas e com erro, erros por coluna e código com as primeiras linhas, colunas que ficam com o padrão, se há transação) mais a confirmação, sem tocar no banco. **Com token** ele aplica.
+- A confirmação é sempre exigida (a análise é o resumo de impacto) e o token (`IConfirmationTokens`, 2 min) é ligado ao SHA-256 de uma serialização canônica: tabela, opções do arquivo, mapeamento, política, limites, tamanho e **SHA-256 do arquivo**. Arquivo, mapeamento ou política diferentes pedem nova análise. O arquivo é aberto com `FileShare.Read` (no Linux o bloqueio é só consultivo: a janela entre o hash e a leitura é aceita).
+- Somente leitura e o bloqueio do Security Engine recusam (`ReadOnlyViolation`) e são auditados. Auditoria `data.import`: hash, ambiente, tabela, número de linhas inseridas e resultado; nunca valores nem o caminho do arquivo. Fora do histórico de SQL.
+
+### Execução
+
+- **Um `INSERT` por linha** (`IDataEditProvider.BuildInsert`, ADR-MDA-018: todo valor é parâmetro), todos numa **única transação** quando a capacidade `transactions` existe. Erro do banco, cancelamento ou falha no commit desfazem tudo. Sem transação o relatório é parcial e avisa que o que já entrou permanece (RN-MDA-010).
+- **Política de erro:** `Stop` (padrão) não aplica nada se houver linha que não converte (a análise já mostra); `Skip` ignora **só** linhas que não puderem ser convertidas ou estruturadas (contadas até `MaxErrors`, depois falha). **Erro do banco sempre para e desfaz**, nas duas políticas: o `IDatabaseSession` não tem savepoint e no PostgreSQL um erro aborta a transação.
+- Conversão como na edição (`EditValueParser`, cultura invariante); campo vazio vira NULL em coluna que não é texto, e em coluna de texto só se `EmptyTextIsNull`; colunas binárias e de tipo desconhecido não são mapeáveis (o parser não lê Base64). Colunas sem mapeamento ficam de fora do `INSERT` e assumem o padrão.
+- `BatchSize` (1 a 10.000, padrão 500, RF-MDA-035) é a granularidade do progresso e do cancelamento, **não** a de commit. `MaxRows` padrão 1.000.000 (`Truncated` no resumo).
+
+### Arquivo
+
+Leitura sempre em fluxo, com limites (`ImportLimits`): arquivo até 2 GiB, 1.024 colunas, campo de 1 MiB, registro de 4 MiB.
+- **CSV/TSV:** leitor próprio (RFC 4180, espelho do escritor); BOM descartado, UTF-8 estrito (`import.encoding_invalid` sugere Latin-1, sem substituição silenciosa); aspas sem fechar ou registro grande demais são fatais; número de campos errado é erro de linha.
+- **JSON/JSONL:** array de objetos planos (`DeserializeAsyncEnumerable`, profundidade 3) ou um objeto por linha; as colunas são as chaves do primeiro objeto; número mantém o texto (sem perder dígitos); objeto aninhado, chave desconhecida ou repetida são erros de linha.
+- **XLSX:** antes de abrir, o pacote é inspecionado (até 10.000 partes, 1 GiB descompactado, razão de compressão 100:1, `sharedStrings.xml` até 256 MiB); abre-se só como `ExcelXml` (nunca xls/xlsb), por assinatura e não por extensão; fórmulas valem pelo valor em cache; célula de erro é erro de linha; uma planilha por vez; datas em ISO 8601 e números em `"R"`.
+
+### Capacidade
+
+`data.import` (`CapabilityKeys.DataImport`), completa nos seis conectores.
+
+### Fica para depois
+
+`INSERT` multilinha e APIs nativas de carga (`COPY`, `SqlBulkCopy`, appender do DuckDB) se a medição pedir (um `INSERT` por linha é lento em servidor remoto: ordem de 2 mil linhas/s com 0,5 ms de ida e volta); savepoint para "ignorar erros do banco"; nulabilidade e identity nos metadados para validar antes de aplicar; Base64 para colunas binárias.
 
 ## Consequências
 
