@@ -789,4 +789,94 @@
   <data name="EditFieldHint" xml:space="preserve">
     <value>Números e datas no formato ISO (1234.50, 2026-12-20T08:30:00). Em linha nova, campo vazio usa o padrão da coluna.</value>
   </data>
+  <data name="ImportButton" xml:space="preserve">
+    <value>Importar arquivo</value>
+  </data>
+  <data name="ImportChooseFile" xml:space="preserve">
+    <value>Escolher arquivo…</value>
+  </data>
+  <data name="ImportHasHeader" xml:space="preserve">
+    <value>A primeira linha é o cabeçalho</value>
+  </data>
+  <data name="ImportLatin1" xml:space="preserve">
+    <value>Codificação Latin-1 (em vez de UTF-8)</value>
+  </data>
+  <data name="ImportEmptyNull" xml:space="preserve">
+    <value>Campo vazio em coluna de texto vira NULL</value>
+  </data>
+  <data name="ImportSkip" xml:space="preserve">
+    <value>Ignorar linhas que não puderem ser convertidas</value>
+  </data>
+  <data name="ImportSheet" xml:space="preserve">
+    <value>Planilha</value>
+  </data>
+  <data name="ImportPreviewTitle" xml:space="preserve">
+    <value>Prévia (primeiras linhas)</value>
+  </data>
+  <data name="ImportMappingTitle" xml:space="preserve">
+    <value>Mapeamento: coluna da tabela ← coluna do arquivo</value>
+  </data>
+  <data name="ImportNotMapped" xml:space="preserve">
+    <value>(não importar)</value>
+  </data>
+  <data name="ImportNotMappable" xml:space="preserve">
+    <value>tipo não importável</value>
+  </data>
+  <data name="ImportPrimaryKey" xml:space="preserve">
+    <value>chave primária</value>
+  </data>
+  <data name="ImportAnalyze" xml:space="preserve">
+    <value>Analisar</value>
+  </data>
+  <data name="ImportCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="ImportClose" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="ImportFilterAll" xml:space="preserve">
+    <value>Arquivos de dados (CSV, TSV, JSON, JSONL, XLSX)</value>
+  </data>
+  <data name="ImportFormatUnknown" xml:space="preserve">
+    <value>Formato não reconhecido pela extensão (use .csv, .tsv, .json, .jsonl ou .xlsx).</value>
+  </data>
+  <data name="ImportAnalyzing" xml:space="preserve">
+    <value>Analisando… {0} linhas lidas.</value>
+  </data>
+  <data name="ImportRunning" xml:space="preserve">
+    <value>Importando… {0} linhas.</value>
+  </data>
+  <data name="ImportCancelled" xml:space="preserve">
+    <value>Importação cancelada; nada foi alterado.</value>
+  </data>
+  <data name="ImportSummary" xml:space="preserve">
+    <value>{0} linhas lidas: {1} válidas, {2} com erro{3}.</value>
+  </data>
+  <data name="ImportTruncated" xml:space="preserve">
+    <value> (leitura limitada ao máximo de linhas)</value>
+  </data>
+  <data name="ImportDefaults" xml:space="preserve">
+    <value>Colunas com valor padrão: {0}.</value>
+  </data>
+  <data name="ImportAllOrNothing" xml:space="preserve">
+    <value>Tudo ou nada: se algo falhar, nada é inserido.</value>
+  </data>
+  <data name="ImportNoTransaction" xml:space="preserve">
+    <value>Esta conexão não permite desfazer: em caso de falha, o que já foi inserido permanece.</value>
+  </data>
+  <data name="ImportErrorLine" xml:space="preserve">
+    <value>{0}: {1} em {2} linha(s) (a partir da linha {3})</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>{0} linha(s) inserida(s), {1} ignorada(s).</value>
+  </data>
+  <data name="ImportFailed" xml:space="preserve">
+    <value>Falha na importação: {0}</value>
+  </data>
+  <data name="ImportFailedLine" xml:space="preserve">
+    <value>Falha na importação (linha {0}): {1}</value>
+  </data>
+  <data name="ImportPartial" xml:space="preserve">
+    <value>{0} linha(s) já inseridas permanecem.</value>
+  </data>
 </root>

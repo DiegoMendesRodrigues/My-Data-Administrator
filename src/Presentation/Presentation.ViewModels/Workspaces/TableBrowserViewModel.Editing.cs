@@ -89,6 +89,12 @@ public sealed partial class TableBrowserViewModel
     private IReadOnlyList<object?>? _editKey;
     private string _editRowKey = string.Empty;
 
+    /// <summary>Import of a file into this table.</summary>
+    public ImportViewModel Import { get; }
+
+    /// <summary>Whether a file can be imported into this table (a table, on a connection that is not read-only).</summary>
+    public bool CanImport => _isTable && !_owner.Profile.ReadOnly;
+
     /// <summary>Whether the rows of this table can be changed.</summary>
     [ObservableProperty]
     private bool _canEdit;

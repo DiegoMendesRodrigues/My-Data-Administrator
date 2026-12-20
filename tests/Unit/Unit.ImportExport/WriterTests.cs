@@ -235,7 +235,7 @@ public sealed class WriterTests
         Assert.Equal("export.insert_target_required", result.Error!.Code);
     }
 
-    private sealed class NoLiterals : ISqlLiteralFormatter
+    internal sealed class NoLiterals : ISqlLiteralFormatter
     {
         public string QuoteIdentifier(string name) => "[" + name + "]";
 

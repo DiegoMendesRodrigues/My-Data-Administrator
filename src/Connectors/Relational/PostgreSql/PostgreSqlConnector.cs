@@ -78,6 +78,7 @@ public sealed class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvide
                 new(CapabilityKeys.DataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
+                new(CapabilityKeys.DataImport, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Partial,
                     "Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes."),
             ]);

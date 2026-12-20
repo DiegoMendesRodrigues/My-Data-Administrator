@@ -789,4 +789,94 @@
   <data name="EditFieldHint" xml:space="preserve">
     <value>Numbers and dates in ISO format (1234.50, 2026-12-20T08:30:00). In a new row an empty field uses the column default.</value>
   </data>
+  <data name="ImportButton" xml:space="preserve">
+    <value>Import file</value>
+  </data>
+  <data name="ImportChooseFile" xml:space="preserve">
+    <value>Choose file…</value>
+  </data>
+  <data name="ImportHasHeader" xml:space="preserve">
+    <value>The first row is the header</value>
+  </data>
+  <data name="ImportLatin1" xml:space="preserve">
+    <value>Latin-1 encoding (instead of UTF-8)</value>
+  </data>
+  <data name="ImportEmptyNull" xml:space="preserve">
+    <value>An empty field in a text column becomes NULL</value>
+  </data>
+  <data name="ImportSkip" xml:space="preserve">
+    <value>Skip rows that cannot be converted</value>
+  </data>
+  <data name="ImportSheet" xml:space="preserve">
+    <value>Sheet</value>
+  </data>
+  <data name="ImportPreviewTitle" xml:space="preserve">
+    <value>Preview (first rows)</value>
+  </data>
+  <data name="ImportMappingTitle" xml:space="preserve">
+    <value>Mapping: table column ← file column</value>
+  </data>
+  <data name="ImportNotMapped" xml:space="preserve">
+    <value>(do not import)</value>
+  </data>
+  <data name="ImportNotMappable" xml:space="preserve">
+    <value>type cannot be imported</value>
+  </data>
+  <data name="ImportPrimaryKey" xml:space="preserve">
+    <value>primary key</value>
+  </data>
+  <data name="ImportAnalyze" xml:space="preserve">
+    <value>Analyze</value>
+  </data>
+  <data name="ImportCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ImportClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ImportFilterAll" xml:space="preserve">
+    <value>Data files (CSV, TSV, JSON, JSONL, XLSX)</value>
+  </data>
+  <data name="ImportFormatUnknown" xml:space="preserve">
+    <value>Unrecognized format by extension (use .csv, .tsv, .json, .jsonl or .xlsx).</value>
+  </data>
+  <data name="ImportAnalyzing" xml:space="preserve">
+    <value>Analyzing… {0} rows read.</value>
+  </data>
+  <data name="ImportRunning" xml:space="preserve">
+    <value>Importing… {0} rows.</value>
+  </data>
+  <data name="ImportCancelled" xml:space="preserve">
+    <value>Import cancelled; nothing was changed.</value>
+  </data>
+  <data name="ImportSummary" xml:space="preserve">
+    <value>{0} rows read: {1} valid, {2} with errors{3}.</value>
+  </data>
+  <data name="ImportTruncated" xml:space="preserve">
+    <value> (reading limited to the row maximum)</value>
+  </data>
+  <data name="ImportDefaults" xml:space="preserve">
+    <value>Columns that take their default: {0}.</value>
+  </data>
+  <data name="ImportAllOrNothing" xml:space="preserve">
+    <value>All or nothing: if anything fails, nothing is inserted.</value>
+  </data>
+  <data name="ImportNoTransaction" xml:space="preserve">
+    <value>This connection cannot undo: on failure, what was already inserted stays.</value>
+  </data>
+  <data name="ImportErrorLine" xml:space="preserve">
+    <value>{0}: {1} in {2} row(s) (from line {3})</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>{0} row(s) inserted, {1} skipped.</value>
+  </data>
+  <data name="ImportFailed" xml:space="preserve">
+    <value>Import failed: {0}</value>
+  </data>
+  <data name="ImportFailedLine" xml:space="preserve">
+    <value>Import failed (line {0}): {1}</value>
+  </data>
+  <data name="ImportPartial" xml:space="preserve">
+    <value>{0} row(s) already inserted stay.</value>
+  </data>
 </root>

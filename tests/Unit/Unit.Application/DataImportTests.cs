@@ -1,0 +1,292 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Import;
+using MyDataAdministrator.Application.Abstractions.Security;
+using MyDataAdministrator.Application.Audit;
+using MyDataAdministrator.Application.Contracts.Import;
+using MyDataAdministrator.Application.DataImport;
+using MyDataAdministrator.Application.QueryExecution;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Audit;
+using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.Domain.Databases;
+using MyDataAdministrator.Engines.ImportExport;
+using MyDataAdministrator.UnitTests.Application.Fakes;
+
+namespace MyDataAdministrator.UnitTests.Application;
+
+/// <summary>Importing a file into a table: analysis first, one transaction, no values in reports (RF-MDA-032, RN-MDA-009, ADR-MDA-019).</summary>
+public sealed class DataImportTests : IDisposable
+{
+    private static readonly CapabilityDescriptor Import = new(CapabilityKeys.DataImport, CapabilityState.Complete);
+    private static readonly CapabilityDescriptor Transactions = new(CapabilityKeys.Transactions, CapabilityState.Complete);
+
+    private static readonly IImportReaderFactory Readers =
+        new ServiceCollection().AddMdaImportExport().BuildServiceProvider().GetRequiredService<IImportReaderFactory>();
+
+    private readonly FakeConnector _connector = new();
+    private readonly FakeSessionManager _sessions = new();
+    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero));
+    private readonly InMemoryPreferenceRepository _preferences = new();
+    private readonly InMemoryAuditRepository _audit = new();
+    private readonly IServiceProvider _security;
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "mda-import-" + Guid.NewGuid().ToString("N"));
+
+    public DataImportTests()
+    {
+        Directory.CreateDirectory(_dir);
+        _security = QueryUseCaseFactory.NewSecurity(_time);
+        _connector.Objects =
+        [
+            Column("id", "INTEGER", key: true), Column("name", "VARCHAR(20)"), Column("price", "DECIMAL(10,2)"), Column("photo", "BLOB"),
+        ];
+        _connector.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 1, TimeSpan.Zero, null)));
+    }
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    public void Dispose() => Directory.Delete(_dir, true);
+
+    private ImportDataUseCase UseCase() => new(
+        _sessions, Readers, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
+        new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time, NullLogger<AuditRecorder>.Instance),
+        new QueryExecutionLimits());
+
+    private static DatabaseObject Column(string name, string type, bool key = false) =>
+        new($"column/main/t/{name}", name, DatabaseObjectKind.Column, "table/main/t", null, type, null, key, type, new Dictionary<string, string?>());
+
+    private (Guid Id, FakeSession Session) Open(EnvironmentKind environment = EnvironmentKind.Test, bool readOnly = false, bool transactions = true)
+    {
+        _sessions.Environment = environment;
+        var handle = _sessions.Add(_connector, readOnly, transactions ? [Import, Transactions] : [Import]);
+        return (handle.Session.Descriptor.SessionId.Value, (FakeSession)handle.Session);
+    }
+
+    private string File(string content, string name = "data.csv")
+    {
+        var path = Path.Combine(_dir, name);
+        System.IO.File.WriteAllText(path, content);
+        return path;
+    }
+
+    private static ImportRequest Request(Guid session, string path, ImportErrorPolicy policy = ImportErrorPolicy.Stop, string? token = null, long? maxRows = null) =>
+        new(session, "table/main/t", path, new ImportFileOptions(ImportFormat.Csv),
+            [new ImportColumnMapping(0, "id"), new ImportColumnMapping(1, "name"), new ImportColumnMapping(2, "price")],
+            policy, 2, maxRows, 5, token);
+
+    private async Task<ImportReportDto> ConfirmAndRunAsync(Guid id, ImportRequest request)
+    {
+        var asked = await UseCase().ExecuteAsync(request, null, Ct);
+        Assert.NotNull(asked.Value.Confirmation);
+        return (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Value.Confirmation!.Token }, null, Ct)).Value;
+    }
+
+    [Fact]
+    public async Task FirstCall_OnlyAnalyses_AndTheTokenThenImportsEverythingInOneTransaction()
+    {
+        var (id, session) = Open();
+        var path = File("id,name,price\n1,Ana,10.50\n2,Bia,\n3,,3\n");
+
+        var asked = await UseCase().ExecuteAsync(Request(id, path), null, Ct);
+
+        var analysis = asked.Value.Analysis!;
+        Assert.False(asked.Value.Applied);
+        Assert.Equal(3, analysis.RowsRead);
+        Assert.Equal(3, analysis.RowsValid);
+        Assert.Equal(["photo"], analysis.DefaultColumns);
+        Assert.Empty(_connector.Commands);
+        Assert.Equal(0, session.Begins);
+        Assert.Empty(_audit.Items);
+
+        var report = (await UseCase().ExecuteAsync(Request(id, path, token: asked.Value.Confirmation!.Token), null, Ct)).Value;
+
+        Assert.True(report.Applied);
+        Assert.Equal(3, report.RowsInserted);
+        Assert.Equal((1, 1, 0), (session.Begins, session.Commits, session.Rollbacks));
+        Assert.Equal(["insert id=1,name=Ana,price=10.50", "insert id=2,name=Bia,price=", "insert id=3,name=,price=3"], _connector.Commands.Select(c => c.Text));
+        var audited = Assert.Single(_audit.Items);
+        Assert.Equal("data.import", audited.Operation);
+        Assert.Equal(AuditOutcome.Succeeded, audited.Outcome);
+    }
+
+    [Fact]
+    public async Task ATokenOfAnotherFileOrMapping_IsNotAccepted()
+    {
+        var (id, _) = Open();
+        var path = File("id,name,price\n1,Ana,1\n");
+        var asked = await UseCase().ExecuteAsync(Request(id, path), null, Ct);
+        var token = asked.Value.Confirmation!.Token;
+
+        System.IO.File.WriteAllText(path, "id,name,price\n1,Ana,1\n2,Bia,2\n");
+        var changedFile = await UseCase().ExecuteAsync(Request(id, path, token: token), null, Ct);
+        Assert.NotNull(changedFile.Value.Confirmation);
+
+        var asked2 = await UseCase().ExecuteAsync(Request(id, path), null, Ct);
+        var other = Request(id, path, token: asked2.Value.Confirmation!.Token) with { Mapping = [new ImportColumnMapping(0, "id")] };
+        Assert.NotNull((await UseCase().ExecuteAsync(other, null, Ct)).Value.Confirmation);
+        Assert.Empty(_connector.Commands);
+    }
+
+    [Fact]
+    public async Task Stop_ReportsConversionErrorsWithoutValues_AndNeverAsksForConfirmation()
+    {
+        var (id, _) = Open();
+        var path = File("id,name,price\n1,Ana,abc\n2,Bia,2\n");
+
+        var result = await UseCase().ExecuteAsync(Request(id, path), null, Ct);
+
+        var report = result.Value;
+        Assert.False(report.Applied);
+        Assert.Equal("import.rows_invalid", report.ErrorCode);
+        Assert.Null(report.Confirmation);
+        var error = Assert.Single(report.Analysis!.Errors);
+        Assert.Equal(("price", "edit.value_invalid", 1), (error.Column, error.Code, error.Count));
+        Assert.Equal([2L], error.FirstLines);
+        Assert.DoesNotContain("abc", System.Text.Json.JsonSerializer.Serialize(report), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Skip_ImportsTheValidRows_AndCountsTheOthers()
+    {
+        var (id, _) = Open();
+        var path = File("id,name,price\n1,Ana,abc\n2,Bia,2\n3,Caio\n4,Dora,4\n");
+
+        var report = await ConfirmAndRunAsync(id, Request(id, path, ImportErrorPolicy.Skip));
+
+        Assert.True(report.Applied);
+        Assert.Equal((4, 2, 2), (report.RowsRead, report.RowsInserted, report.RowsSkipped));
+        Assert.Equal(["import.field_count", "edit.value_invalid"], report.Analysis!.Errors.Select(e => e.Code).OrderDescending());
+    }
+
+    [Fact]
+    public async Task SkipPastMaxErrors_Fails_AndMaxRowsTruncates()
+    {
+        var (id, _) = Open();
+        var bad = File("id,name,price\n" + string.Concat(Enumerable.Range(1, 6).Select(i => $"{i},x,bad\n")), "bad.csv");
+        var tooMany = await UseCase().ExecuteAsync(Request(id, bad, ImportErrorPolicy.Skip), null, Ct);
+        Assert.Equal("import.too_many_errors", tooMany.Value.ErrorCode);
+
+        var path = File("id,name,price\n1,a,1\n2,b,2\n3,c,3\n", "rows.csv");
+        var asked = await UseCase().ExecuteAsync(Request(id, path, maxRows: 2), null, Ct);
+        Assert.True(asked.Value.Analysis!.Truncated);
+        Assert.Equal(2, asked.Value.Analysis.RowsRead);
+    }
+
+    [Fact]
+    public async Task ADatabaseError_UndoesEverything_EvenWhenSkipping()
+    {
+        var (id, session) = Open();
+        var calls = 0;
+        _connector.OnExecute = (_, _) => Task.FromResult(++calls == 2
+            ? Result<QueryExecutionResult>.Failure(Error.Validation("db.constraint", "Duplicate key."))
+            : Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 1, TimeSpan.Zero, null)));
+        var path = File("id,name,price\n1,Ana,1\n2,Bia,2\n3,Caio,3\n");
+
+        var report = await ConfirmAndRunAsync(id, Request(id, path, ImportErrorPolicy.Skip));
+
+        Assert.False(report.Applied);
+        Assert.Equal("db.constraint", report.ErrorCode);
+        Assert.Equal(3L, report.FailedLine);
+        Assert.Equal(0, report.RowsInserted);
+        Assert.Equal((1, 0, 1), (session.Begins, session.Commits, session.Rollbacks));
+        Assert.Equal(AuditOutcome.Failed, Assert.Single(_audit.Items).Outcome);
+    }
+
+    [Fact]
+    public async Task Cancellation_UndoesTheTransaction()
+    {
+        var (id, session) = Open();
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        var calls = 0;
+        _connector.OnExecute = (_, _) =>
+        {
+            if (++calls == 2)
+            {
+                cts.Cancel();
+            }
+
+            return Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 1, TimeSpan.Zero, null)));
+        };
+        var path = File("id,name,price\n1,a,1\n2,b,2\n3,c,3\n4,d,4\n");
+        var request = Request(id, path);
+        var asked = await UseCase().ExecuteAsync(request, null, Ct);
+
+        var result = await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Value.Confirmation!.Token }, null, cts.Token);
+
+        Assert.True(result.IsCancelled);
+        Assert.Equal(1, session.Rollbacks);
+        Assert.Equal(0, session.Commits);
+    }
+
+    [Fact]
+    public async Task Production_MarksTheSummary_AndReadOnlyBlocksAndAudits()
+    {
+        var (prod, _) = Open(EnvironmentKind.Production);
+        var path = File("id,name,price\n1,Ana,1\n");
+        var asked = await UseCase().ExecuteAsync(Request(prod, path), null, Ct);
+        Assert.True(asked.Value.Confirmation!.Production);
+        Assert.True(asked.Value.Analysis!.Production);
+
+        var (readOnly, session) = Open(readOnly: true);
+        var blocked = await UseCase().ExecuteAsync(Request(readOnly, path), null, Ct);
+        Assert.True(blocked.IsFailure);
+        Assert.Equal("query.read_only_violation", blocked.Error!.Code);
+        Assert.Equal(0, session.Begins);
+        Assert.Equal(AuditOutcome.Blocked, Assert.Single(_audit.Items).Outcome);
+    }
+
+    [Fact]
+    public async Task WithoutTransactions_ItStillAsks_AndTheReportIsNotTransactional()
+    {
+        var (id, session) = Open(transactions: false);
+        var path = File("id,name,price\n1,Ana,1\n");
+
+        var report = await ConfirmAndRunAsync(id, Request(id, path));
+
+        Assert.True(report.Applied);
+        Assert.False(report.Transactional);
+        Assert.Equal(0, session.Begins);
+    }
+
+    [Theory]
+    [InlineData("photo", "import.mapping_invalid")]
+    [InlineData("nope", "import.mapping_invalid")]
+    public async Task ABadMapping_IsRefused(string column, string code)
+    {
+        var (id, _) = Open();
+        var path = File("id,name,price\n1,Ana,1\n");
+
+        var result = await UseCase().ExecuteAsync(Request(id, path) with { Mapping = [new ImportColumnMapping(0, column)] }, null, Ct);
+
+        Assert.Equal(code, result.Error!.Code);
+        Assert.Empty(_connector.Commands);
+    }
+
+    [Fact]
+    public async Task Preview_ShowsRows_AndSuggestsTheMappingByName()
+    {
+        var (id, _) = Open();
+        var path = File("ID,Name,other\n1,Ana,x\n2,Bia,y\n");
+        var preview = new PreviewImportUseCase(_sessions, Readers);
+
+        var result = await preview.ExecuteAsync(new ImportPreviewRequest(id, "table/main/t", path, new ImportFileOptions(ImportFormat.Csv), 1), Ct);
+
+        Assert.True(result.IsSuccess, result.Error?.Message);
+        Assert.Equal(["ID", "Name", "other"], result.Value.SourceColumns);
+        Assert.Single(result.Value.Rows);
+        Assert.Equal([("id", 0), ("name", 1)], result.Value.SuggestedMapping.Select(m => (m.TargetColumn, m.SourceIndex)));
+        Assert.False(result.Value.TargetColumns.Single(c => c.Name == "photo").Mappable);
+    }
+
+    [Fact]
+    public async Task ARelativeOrMissingPath_IsRefused()
+    {
+        var (id, _) = Open();
+
+        Assert.Equal("import.path_invalid", (await UseCase().ExecuteAsync(Request(id, "data.csv"), null, Ct)).Error!.Code);
+        Assert.Equal("import.file_unreadable", (await UseCase().ExecuteAsync(Request(id, Path.Combine(_dir, "none.csv")), null, Ct)).Error!.Code);
+    }
+}

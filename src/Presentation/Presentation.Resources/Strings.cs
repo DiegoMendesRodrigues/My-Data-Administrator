@@ -595,6 +595,96 @@ public static class Strings
     /// <summary>Open data</summary>
     public static string BrowseOpenData => Get(nameof(BrowseOpenData));
 
+    /// <summary>Import file</summary>
+    public static string ImportButton => Get(nameof(ImportButton));
+
+    /// <summary>Choose file…</summary>
+    public static string ImportChooseFile => Get(nameof(ImportChooseFile));
+
+    /// <summary>The first row is the header</summary>
+    public static string ImportHasHeader => Get(nameof(ImportHasHeader));
+
+    /// <summary>Latin-1 encoding (instead of UTF-8)</summary>
+    public static string ImportLatin1 => Get(nameof(ImportLatin1));
+
+    /// <summary>An empty field in a text column becomes NULL</summary>
+    public static string ImportEmptyNull => Get(nameof(ImportEmptyNull));
+
+    /// <summary>Skip rows that cannot be converted</summary>
+    public static string ImportSkip => Get(nameof(ImportSkip));
+
+    /// <summary>Sheet</summary>
+    public static string ImportSheet => Get(nameof(ImportSheet));
+
+    /// <summary>Preview (first rows)</summary>
+    public static string ImportPreviewTitle => Get(nameof(ImportPreviewTitle));
+
+    /// <summary>Mapping: table column ← file column</summary>
+    public static string ImportMappingTitle => Get(nameof(ImportMappingTitle));
+
+    /// <summary>(do not import)</summary>
+    public static string ImportNotMapped => Get(nameof(ImportNotMapped));
+
+    /// <summary>type cannot be imported</summary>
+    public static string ImportNotMappable => Get(nameof(ImportNotMappable));
+
+    /// <summary>primary key</summary>
+    public static string ImportPrimaryKey => Get(nameof(ImportPrimaryKey));
+
+    /// <summary>Analyze</summary>
+    public static string ImportAnalyze => Get(nameof(ImportAnalyze));
+
+    /// <summary>Cancel</summary>
+    public static string ImportCancel => Get(nameof(ImportCancel));
+
+    /// <summary>Close</summary>
+    public static string ImportClose => Get(nameof(ImportClose));
+
+    /// <summary>Data files (CSV, TSV, JSON, JSONL, XLSX)</summary>
+    public static string ImportFilterAll => Get(nameof(ImportFilterAll));
+
+    /// <summary>Unrecognized format by extension (use .csv, .tsv, .json, .jsonl or .xlsx).</summary>
+    public static string ImportFormatUnknown => Get(nameof(ImportFormatUnknown));
+
+    /// <summary>Analyzing… {0} rows read.</summary>
+    public static string ImportAnalyzing => Get(nameof(ImportAnalyzing));
+
+    /// <summary>Importing… {0} rows.</summary>
+    public static string ImportRunning => Get(nameof(ImportRunning));
+
+    /// <summary>Import cancelled; nothing was changed.</summary>
+    public static string ImportCancelled => Get(nameof(ImportCancelled));
+
+    /// <summary>{0} rows read: {1} valid, {2} with errors{3}.</summary>
+    public static string ImportSummary => Get(nameof(ImportSummary));
+
+    /// <summary> (reading limited to the row maximum)</summary>
+    public static string ImportTruncated => Get(nameof(ImportTruncated));
+
+    /// <summary>Columns that take their default: {0}.</summary>
+    public static string ImportDefaults => Get(nameof(ImportDefaults));
+
+    /// <summary>All or nothing: if anything fails, nothing is inserted.</summary>
+    public static string ImportAllOrNothing => Get(nameof(ImportAllOrNothing));
+
+    /// <summary>This connection cannot undo: on failure, what was already inserted stays.</summary>
+    public static string ImportNoTransaction => Get(nameof(ImportNoTransaction));
+
+    /// <summary>{0}: {1} in {2} row(s) (from line {3})</summary>
+    public static string ImportErrorLine => Get(nameof(ImportErrorLine));
+
+    /// <summary>{0} row(s) inserted, {1} skipped.</summary>
+    public static string ImportDone => Get(nameof(ImportDone));
+
+    /// <summary>Import failed: {0}</summary>
+    public static string ImportFailed => Get(nameof(ImportFailed));
+
+    /// <summary>Import failed (line {0}): {1}</summary>
+    public static string ImportFailedLine => Get(nameof(ImportFailedLine));
+
+    /// <summary>{0} row(s) already inserted stay.</summary>
+    public static string ImportPartial => Get(nameof(ImportPartial));
+
     /// <summary>Edit row</summary>
     public static string EditEditRow => Get(nameof(EditEditRow));
 

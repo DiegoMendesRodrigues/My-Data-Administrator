@@ -14,6 +14,12 @@
         "resolved": "1.29.0",
         "contentHash": "y4F2nvc6V516pn+MQ+MWgCf99caFa7DZJ1ggJEMCYpUrGH0ZDklN5JWD17KccO+Xrsz6q9r8WgNhyMq7VNZxIg=="
       },
+      "Sylvan.Data.Excel": {
+        "type": "Direct",
+        "requested": "[0.5.8, )",
+        "resolved": "0.5.8",
+        "contentHash": "LHv82PtI577UG4gVgvWp9m40nowSBYrjZ6BAnWbfx++sRSugBFUODkxJWMwtZ7g4XI5lZE6I6oJu0DRP1yoZaA=="
+      },
       "MyDataAdministrator.Application.Abstractions": {
         "type": "Project",
         "dependencies": {

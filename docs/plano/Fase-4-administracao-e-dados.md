@@ -72,6 +72,8 @@ Cada ADR nasce no mesmo PR da sprint que o usa. Os ADRs 015 a 020 foram aprovado
 - CSV e JSON com mapeamento de colunas, prévia, lotes parametrizados, política de erro por linha (parar ou ignorar) e relatório; resumo de impacto antes de aplicar (RN-MDA-009).
 - Chave `data.import`.
 
+> **Situação (20/12/2026):** feita (ADR-MDA-019, seção "Importação"): leitores de CSV/TSV, JSON/JSONL e XLSX (Sylvan.Data.Excel 0.5.8) em `Engines/ImportExport`, `PreviewImportUseCase` e `ImportDataUseCase` (análise com resumo de impacto, token ligado ao hash do arquivo e do mapeamento, uma transação, `INSERT` por linha, `Skip` só para linhas que não convertem, auditoria `data.import`) e `ImportViewModel` na grade. Falta o aceite manual (arquivos reais, Excel) e a medição de 100 mil linhas; `INSERT` multilinha e carga nativa ficam para depois.
+
 ## Sprint 21: administração básica e aceite
 
 - Ações do ADR-020 habilitadas pelas capacidades e permissões efetivas; prévia do script; confirmação com o alvo; mensagem que distingue "não suportado" de "indisponível por permissão" (RF-MDA-015; conferir se o `AdoNetProvider` já separa o erro de permissão).
