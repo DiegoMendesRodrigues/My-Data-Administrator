@@ -1,0 +1,106 @@
+using MyDataAdministrator.BuildingBlocks;
+
+namespace MyDataAdministrator.Application.Abstractions.Connectors;
+
+/// <summary>
+/// Builds the paged, sorted and filtered read of one table or view (RF-MDA-030, EAS §10.2). The SQL is the
+/// connector's: quoting, paging syntax and parameter style depend on the dialect and the driver. Pure: no I/O.
+/// </summary>
+public interface IDataBrowseProvider
+{
+    /// <summary>Builds the command for one page. It never contains user text: values travel as parameters.</summary>
+    Result<DatabaseCommand> BuildPageCommand(DataPageQuery query);
+}
+
+/// <summary>Kind of value a column holds, as far as filtering is concerned.</summary>
+public enum BrowseValueKind
+{
+    /// <summary>Character data.</summary>
+    Text,
+
+    /// <summary>Whole numbers.</summary>
+    Integer,
+
+    /// <summary>Fractional numbers.</summary>
+    Decimal,
+
+    /// <summary>True or false.</summary>
+    Boolean,
+
+    /// <summary>Date, time or both.</summary>
+    DateTime,
+
+    /// <summary>Bytes: only null checks.</summary>
+    Binary,
+
+    /// <summary>Anything else: compared as text.</summary>
+    Other,
+}
+
+/// <summary>A column of the object being browsed.</summary>
+/// <param name="Name">Column name.</param>
+/// <param name="IsPrimaryKey">Whether it belongs to the primary key.</param>
+/// <param name="Kind">Value kind.</param>
+public sealed record BrowseColumn(string Name, bool IsPrimaryKey, BrowseValueKind Kind);
+
+/// <summary>One sort criterion.</summary>
+/// <param name="Column">Column name.</param>
+/// <param name="Descending">Whether the order is descending.</param>
+public sealed record BrowseSort(string Column, bool Descending);
+
+/// <summary>Filter operators; filters are always combined with AND.</summary>
+public enum BrowseOperator
+{
+    /// <summary>Equal.</summary>
+    Equals,
+
+    /// <summary>Not equal.</summary>
+    NotEquals,
+
+    /// <summary>Less than.</summary>
+    Less,
+
+    /// <summary>Less than or equal.</summary>
+    LessOrEqual,
+
+    /// <summary>Greater than.</summary>
+    Greater,
+
+    /// <summary>Greater than or equal.</summary>
+    GreaterOrEqual,
+
+    /// <summary>Contains the text.</summary>
+    Contains,
+
+    /// <summary>Starts with the text.</summary>
+    StartsWith,
+
+    /// <summary>Is null.</summary>
+    IsNull,
+
+    /// <summary>Is not null.</summary>
+    IsNotNull,
+}
+
+/// <summary>One filter. <paramref name="Value"/> is already converted to the column's kind (or text for Contains and StartsWith).</summary>
+/// <param name="Column">Column name.</param>
+/// <param name="Operator">Operator.</param>
+/// <param name="Value">Typed value, absent for the null checks.</param>
+public sealed record BrowseFilter(string Column, BrowseOperator Operator, object? Value);
+
+/// <summary>A page of an object.</summary>
+/// <param name="ObjectId">Connector object ID of a table, view or materialized view.</param>
+/// <param name="Columns">All the columns, in order.</param>
+/// <param name="Sort">Sort criteria; empty means primary key order when there is one.</param>
+/// <param name="Filters">Filters.</param>
+/// <param name="PageSize">Rows wanted; the command reads one more to tell whether there is another page.</param>
+/// <param name="AfterKey">Primary key values of the last row of the previous page (keyset paging), or null.</param>
+/// <param name="Offset">Rows to skip when keyset paging does not apply.</param>
+public sealed record DataPageQuery(
+    string ObjectId,
+    IReadOnlyList<BrowseColumn> Columns,
+    IReadOnlyList<BrowseSort> Sort,
+    IReadOnlyList<BrowseFilter> Filters,
+    int PageSize,
+    IReadOnlyList<object?>? AfterKey,
+    int Offset);

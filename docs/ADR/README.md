@@ -33,3 +33,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-013](ADR-MDA-013-driver-duckdb.md) | Driver do conector DuckDB | Aprovado |
 | [ADR-MDA-015](ADR-MDA-015-security-engine.md) | Security Engine: risco e confirmação de comandos | Aprovado |
 | [ADR-MDA-016](ADR-MDA-016-auditoria-local.md) | Auditoria local de operações | Aprovado |
+| [ADR-MDA-017](ADR-MDA-017-componente-de-grade.md) | Componente de grade de dados | Aprovado |

@@ -206,7 +206,12 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         _owner.OnTabRunningChanged();
         StatusIsError = false;
         Status = Strings.WorkspaceRunning;
-        Results.Clear();
+        // Opened tables stay; only the results of the previous run go.
+        foreach (var old in Results.Where(r => r.Browser is null).ToList())
+        {
+            Results.Remove(old);
+        }
+
         Confirmation = null;
         try
         {

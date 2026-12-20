@@ -588,4 +588,76 @@
   <data name="ConfirmCancel" xml:space="preserve">
     <value>Cancelar</value>
   </data>
+  <data name="BrowseOpenData" xml:space="preserve">
+    <value>Abrir dados</value>
+  </data>
+  <data name="BrowseFilterColumn" xml:space="preserve">
+    <value>Coluna</value>
+  </data>
+  <data name="BrowseFilterValue" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="BrowseApply" xml:space="preserve">
+    <value>Filtrar</value>
+  </data>
+  <data name="BrowseClear" xml:space="preserve">
+    <value>Limpar filtro</value>
+  </data>
+  <data name="BrowsePrevious" xml:space="preserve">
+    <value>Anterior</value>
+  </data>
+  <data name="BrowseNext" xml:space="preserve">
+    <value>Próxima</value>
+  </data>
+  <data name="BrowseClose" xml:space="preserve">
+    <value>Fechar dados</value>
+  </data>
+  <data name="BrowseReload" xml:space="preserve">
+    <value>Recarregar</value>
+  </data>
+  <data name="BrowsePage" xml:space="preserve">
+    <value>Página {0}</value>
+  </data>
+  <data name="BrowseRows" xml:space="preserve">
+    <value>{0} linhas nesta página</value>
+  </data>
+  <data name="BrowseFailed" xml:space="preserve">
+    <value>Não foi possível abrir os dados: {0}</value>
+  </data>
+  <data name="BrowseCancelled" xml:space="preserve">
+    <value>Leitura cancelada.</value>
+  </data>
+  <data name="BrowseNoOrder" xml:space="preserve">
+    <value>Sem chave primária nem ordenação: a ordem das linhas fica a cargo do servidor e pode mudar entre páginas.</value>
+  </data>
+  <data name="BrowseOpEquals" xml:space="preserve">
+    <value>é igual a</value>
+  </data>
+  <data name="BrowseOpNotEquals" xml:space="preserve">
+    <value>é diferente de</value>
+  </data>
+  <data name="BrowseOpContains" xml:space="preserve">
+    <value>contém</value>
+  </data>
+  <data name="BrowseOpStartsWith" xml:space="preserve">
+    <value>começa com</value>
+  </data>
+  <data name="BrowseOpLess" xml:space="preserve">
+    <value>menor que</value>
+  </data>
+  <data name="BrowseOpLessOrEqual" xml:space="preserve">
+    <value>menor ou igual a</value>
+  </data>
+  <data name="BrowseOpGreater" xml:space="preserve">
+    <value>maior que</value>
+  </data>
+  <data name="BrowseOpGreaterOrEqual" xml:space="preserve">
+    <value>maior ou igual a</value>
+  </data>
+  <data name="BrowseOpIsNull" xml:space="preserve">
+    <value>é nulo</value>
+  </data>
+  <data name="BrowseOpIsNotNull" xml:space="preserve">
+    <value>não é nulo</value>
+  </data>
 </root>

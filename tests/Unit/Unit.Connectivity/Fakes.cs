@@ -26,6 +26,8 @@ internal sealed class StubConnector(string id) : IDatabaseConnector, IConnection
 
     public IQueryExecutor QueryExecutor => throw new NotSupportedException();
 
+    public IDataBrowseProvider DataBrowser => throw new NotSupportedException();
+
     public ICapabilityProvider CapabilityProvider => this;
 
     public ITypeMapper TypeMapper => throw new NotSupportedException();

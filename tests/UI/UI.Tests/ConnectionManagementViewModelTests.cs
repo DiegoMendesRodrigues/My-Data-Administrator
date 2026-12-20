@@ -224,4 +224,108 @@ public sealed class ConnectionManagementViewModelTests
         Assert.Equal(Strings.Format(Strings.WorkspaceDdlFailed, "Permission denied."), workspace.DdlMessage);
         Assert.Null(workspace.Ddl);
     }
+
+    private static MyDataAdministrator.Application.Contracts.Browsing.DataPageDto Page(bool more, object? nextKey = null, bool keyset = true)
+    {
+        var columns = new MyDataAdministrator.Application.Contracts.Browsing.BrowseColumnDto[]
+        {
+            new("id", "INTEGER", true, MyDataAdministrator.Application.Abstractions.Connectors.BrowseValueKind.Integer),
+            new("name", "TEXT", false, MyDataAdministrator.Application.Abstractions.Connectors.BrowseValueKind.Text),
+        };
+        var page = new MyDataAdministrator.Application.Contracts.Queries.QueryResultPageDto(
+            [new("id", "INTEGER", false), new("name", "TEXT", true)], [[1L, "Ana"], [2L, "Bia"]], null, more);
+        return new(columns, page, nextKey is null ? null : [nextKey], keyset, true);
+    }
+
+    [Fact]
+    public async Task OpenData_ShowsAPageAndPagesByKeyBothWays()
+    {
+        var backend = TreeBackend();
+        var workspace = await WorkspaceAsync(backend);
+        var main = workspace.Objects[0];
+        main.IsExpanded = true;
+        await main.Loading;
+        var customers = main.Children[0];
+
+        Assert.False(workspace.OpenDataCommand.CanExecute(null));
+        workspace.SelectedNode = customers;
+        Assert.True(workspace.OpenDataCommand.CanExecute(null));
+        workspace.SelectedNode = customers.Children.Count > 0 ? customers.Children[0] : customers;
+        workspace.SelectedNode = customers;
+
+        backend.Browse = request => request.AfterKey is null
+            ? Page(more: true, nextKey: 2L)
+            : Page(more: false);
+        await workspace.OpenDataCommand.ExecuteAsync(null);
+
+        var grid = Assert.Single(workspace.Results);
+        var browser = grid.Browser!;
+        Assert.Equal(["id", "name"], grid.Columns);
+        Assert.Equal(["Ana", "Bia"], grid.Rows.Select(r => r.Cells[1]));
+        Assert.True(browser.NextCommand.CanExecute(null));
+        Assert.False(browser.PreviousCommand.CanExecute(null));
+        Assert.Equal(["id", "name"], browser.FilterColumns.Select(c => c.Value));
+
+        await browser.NextCommand.ExecuteAsync(null);
+        Assert.Equal([2L], backend.BrowseRequests[^1].AfterKey);
+        Assert.Equal(0, backend.BrowseRequests[^1].Offset);
+        Assert.False(browser.NextCommand.CanExecute(null));
+        Assert.True(browser.PreviousCommand.CanExecute(null));
+
+        await browser.PreviousCommand.ExecuteAsync(null);
+        Assert.Null(backend.BrowseRequests[^1].AfterKey);
+    }
+
+    [Fact]
+    public async Task OpenData_SortAndFilterGoToTheServerAndRestartPaging()
+    {
+        var backend = TreeBackend();
+        backend.Browse = _ => Page(more: false, keyset: false);
+        var workspace = await WorkspaceAsync(backend);
+        var main = workspace.Objects[0];
+        main.IsExpanded = true;
+        await main.Loading;
+        workspace.SelectedNode = main.Children[0];
+        await workspace.OpenDataCommand.ExecuteAsync(null);
+        var browser = workspace.Results[0].Browser!;
+
+        await browser.SortCommand.ExecuteAsync("name");
+        Assert.Equal([new MyDataAdministrator.Application.Abstractions.Connectors.BrowseSort("name", false)], backend.BrowseRequests[^1].Sort);
+        await browser.SortCommand.ExecuteAsync("name");
+        Assert.True(backend.BrowseRequests[^1].Sort[0].Descending);
+        await browser.SortCommand.ExecuteAsync("name");
+        Assert.Empty(backend.BrowseRequests[^1].Sort);
+
+        browser.SelectedFilterColumn = browser.FilterColumns[1];
+        browser.SelectedOperator = browser.Operators.First(o => o.Value == nameof(MyDataAdministrator.Application.Abstractions.Connectors.BrowseOperator.Contains));
+        browser.FilterValue = "an";
+        await browser.ApplyCommand.ExecuteAsync(null);
+        var filter = Assert.Single(backend.BrowseRequests[^1].Filters);
+        Assert.Equal(("name", "an"), (filter.Column, filter.Value));
+        Assert.Equal(0, backend.BrowseRequests[^1].Offset);
+
+        await browser.ClearCommand.ExecuteAsync(null);
+        Assert.Empty(backend.BrowseRequests[^1].Filters);
+    }
+
+    [Fact]
+    public async Task OpenData_AFailureIsShown_AndTheGridCanBeClosed()
+    {
+        var backend = TreeBackend();
+        backend.Browse = _ => Error.Forbidden("db.denied", "Permission denied.");
+        var workspace = await WorkspaceAsync(backend);
+        var main = workspace.Objects[0];
+        main.IsExpanded = true;
+        await main.Loading;
+        workspace.SelectedNode = main.Children[0];
+
+        await workspace.OpenDataCommand.ExecuteAsync(null);
+
+        var browser = workspace.Results[0].Browser!;
+        Assert.True(browser.StatusIsError);
+        Assert.Equal(Strings.Format(Strings.BrowseFailed, "Permission denied."), browser.Status);
+
+        browser.CloseCommand.Execute(null);
+        Assert.Empty(workspace.Results);
+    }
 }

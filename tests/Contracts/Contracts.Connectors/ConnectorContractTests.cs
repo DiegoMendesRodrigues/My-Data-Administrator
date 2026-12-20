@@ -291,6 +291,72 @@ public abstract class ConnectorContractTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Browse_PagesByKeyAndByOffset_WithoutLosingOrRepeatingRows()
+    {
+        var session = await OpenAsync(readOnly: true);
+        var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+        var columns = (await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(table.Id, DatabaseObjectKind.Column, null, 100, null), Ct)).Value
+            .Select(c => new BrowseColumn(c.Name, c.IsPrimaryKey == true, c.Name.Equals("id", StringComparison.OrdinalIgnoreCase) ? BrowseValueKind.Integer : BrowseValueKind.Text))
+            .ToArray();
+        var key = columns.First(c => c.IsPrimaryKey);
+
+        var first = await BrowseAsync(session, new DataPageQuery(table.Id, columns, [], [], 2, null, 0));
+        Assert.Equal(3, first.Count); // the page size plus one: the extra row says there is another page
+
+        // Keyset: after the second row (id 2) only the third one is left.
+        var afterKey = first[1][0];
+        var next = await BrowseAsync(session, new DataPageQuery(table.Id, columns, [], [], 2, [afterKey], 0));
+        Assert.Single(next);
+        Assert.Equal("gamma", next[0][1]);
+
+        // Offset with another sort: pages of 2 and 1 cover the three rows once each.
+        var sort = new[] { new BrowseSort(columns.First(c => !c.IsPrimaryKey).Name, Descending: true) };
+        var page1 = await BrowseAsync(session, new DataPageQuery(table.Id, columns, sort, [], 2, null, 0));
+        var page2 = await BrowseAsync(session, new DataPageQuery(table.Id, columns, sort, [], 2, null, 2));
+        Assert.Equal(["gamma", "beta", "alpha"], page1.Take(2).Concat(page2).Select(r => (string)r[1]!));
+        Assert.NotNull(key);
+    }
+
+    [Fact]
+    public async Task Browse_FiltersAreParameters_AndLikePatternsAreEscaped()
+    {
+        var session = await OpenAsync(readOnly: true);
+        var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+        var columns = (await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(table.Id, DatabaseObjectKind.Column, null, 100, null), Ct)).Value
+            .Select(c => new BrowseColumn(c.Name, c.IsPrimaryKey == true, c.Name.Equals("id", StringComparison.OrdinalIgnoreCase) ? BrowseValueKind.Integer : BrowseValueKind.Text))
+            .ToArray();
+        var nameColumn = columns.First(c => !c.IsPrimaryKey).Name;
+
+        async Task<int> CountAsync(BrowseOperator op, object? value) =>
+            (await BrowseAsync(session, new DataPageQuery(table.Id, columns, [], [new BrowseFilter(nameColumn, op, value)], 10, null, 0))).Count;
+
+        Assert.Equal(1, await CountAsync(BrowseOperator.Equals, "beta"));
+        Assert.Equal(1, await CountAsync(BrowseOperator.Contains, "ph"));
+        Assert.Equal(3, await CountAsync(BrowseOperator.Contains, "a"));
+        Assert.Equal(1, await CountAsync(BrowseOperator.StartsWith, "g"));
+        Assert.Equal(0, await CountAsync(BrowseOperator.Contains, "%"));
+        Assert.Equal(0, await CountAsync(BrowseOperator.Contains, "_"));
+        Assert.Equal(0, await CountAsync(BrowseOperator.Equals, "x' OR '1'='1"));
+        Assert.Equal(0, await CountAsync(BrowseOperator.IsNull, null));
+        Assert.Equal(3, await CountAsync(BrowseOperator.IsNotNull, null));
+    }
+
+    private async Task<List<IReadOnlyList<object?>>> BrowseAsync(IDatabaseSession session, DataPageQuery query)
+    {
+        var command = Connector.DataBrowser.BuildPageCommand(query);
+        Assert.True(command.IsSuccess, command.Error?.Message);
+        var executed = await Connector.QueryExecutor.ExecuteAsync(session, command.Value, null, Ct);
+        Assert.True(executed.IsSuccess, executed.Error?.Message);
+        var rows = new List<IReadOnlyList<object?>>();
+        await foreach (var row in executed.Value.ResultSets[0].Rows.WithCancellation(Ct))
+        {
+            rows.Add(row);
+        }
+
+        return rows;
+    }
+
+    [Fact]
     public async Task Metadata_RespectsPageSizeAndRejectsBadParent()
     {
         var session = await OpenAsync(readOnly: true);

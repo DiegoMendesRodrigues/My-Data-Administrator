@@ -588,4 +588,76 @@
   <data name="ConfirmCancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
+  <data name="BrowseOpenData" xml:space="preserve">
+    <value>Open data</value>
+  </data>
+  <data name="BrowseFilterColumn" xml:space="preserve">
+    <value>Column</value>
+  </data>
+  <data name="BrowseFilterValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="BrowseApply" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="BrowseClear" xml:space="preserve">
+    <value>Clear filter</value>
+  </data>
+  <data name="BrowsePrevious" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="BrowseNext" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="BrowseClose" xml:space="preserve">
+    <value>Close data</value>
+  </data>
+  <data name="BrowseReload" xml:space="preserve">
+    <value>Reload</value>
+  </data>
+  <data name="BrowsePage" xml:space="preserve">
+    <value>Page {0}</value>
+  </data>
+  <data name="BrowseRows" xml:space="preserve">
+    <value>{0} rows on this page</value>
+  </data>
+  <data name="BrowseFailed" xml:space="preserve">
+    <value>Could not open the data: {0}</value>
+  </data>
+  <data name="BrowseCancelled" xml:space="preserve">
+    <value>Read cancelled.</value>
+  </data>
+  <data name="BrowseNoOrder" xml:space="preserve">
+    <value>No primary key and no sort: the row order is up to the server and may change between pages.</value>
+  </data>
+  <data name="BrowseOpEquals" xml:space="preserve">
+    <value>equals</value>
+  </data>
+  <data name="BrowseOpNotEquals" xml:space="preserve">
+    <value>is not</value>
+  </data>
+  <data name="BrowseOpContains" xml:space="preserve">
+    <value>contains</value>
+  </data>
+  <data name="BrowseOpStartsWith" xml:space="preserve">
+    <value>starts with</value>
+  </data>
+  <data name="BrowseOpLess" xml:space="preserve">
+    <value>less than</value>
+  </data>
+  <data name="BrowseOpLessOrEqual" xml:space="preserve">
+    <value>at most</value>
+  </data>
+  <data name="BrowseOpGreater" xml:space="preserve">
+    <value>greater than</value>
+  </data>
+  <data name="BrowseOpGreaterOrEqual" xml:space="preserve">
+    <value>at least</value>
+  </data>
+  <data name="BrowseOpIsNull" xml:space="preserve">
+    <value>is null</value>
+  </data>
+  <data name="BrowseOpIsNotNull" xml:space="preserve">
+    <value>is not null</value>
+  </data>
 </root>

@@ -314,8 +314,9 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             await WaitUntilAsync(() => workspace.Results.Count == 1 && !workspace.IsRunning);
             Assert.False(workspace.StatusIsError, workspace.Status);
             Pump();
-            var rows = Find<ListBox>(window, "Rows");
-            Assert.Equal(3, rows.ItemCount);
+            var rows = Find<DataGrid>(window, "Grid");
+            Assert.Equal(3, rows.ItemsSource!.Cast<object>().Count());
+            await WaitUntilAsync(() => rows.GetVisualDescendants().OfType<DataGridRow>().Count() == 3);
             var cells = rows.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToArray();
             Assert.Contains("Ana", cells);
             Assert.Contains("NULL", cells);

@@ -13,7 +13,7 @@ internal delegate Task<Result<QueryExecutionResult>> ExecuteHandler(
     DatabaseCommand command, CancellationToken cancellationToken);
 
 internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQueryExecutor, IMetadataProvider,
-    ICapabilityProvider, ITypeMapper
+    ICapabilityProvider, ITypeMapper, IDataBrowseProvider
 {
     public FakeConnector(string id = "fake") =>
         Descriptor = new ConnectorDescriptor(id, "Fake", "Relational", "1.0.0", ["windows", "linux"], ["None"]);
@@ -25,6 +25,20 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
     public IMetadataProvider MetadataProvider => this;
 
     public IQueryExecutor QueryExecutor => this;
+
+    public IDataBrowseProvider DataBrowser => this;
+
+    /// <summary>The last page query the use case asked to build.</summary>
+    public DataPageQuery? LastBrowseQuery { get; private set; }
+
+    /// <summary>Text of the generated browse command.</summary>
+    public string BrowseText { get; set; } = "select a, b from t";
+
+    public Result<DatabaseCommand> BuildPageCommand(DataPageQuery query)
+    {
+        LastBrowseQuery = query;
+        return new DatabaseCommand(BrowseText, new Dictionary<string, object?>(), null, true);
+    }
 
     public ICapabilityProvider CapabilityProvider => this;
 

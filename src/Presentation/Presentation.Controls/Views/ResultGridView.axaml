@@ -1,66 +1,50 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
-             xmlns:sys="using:System"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ResultGridView"
              x:DataType="ws:ResultGridViewModel">
-  <!-- Fixed-width read-only grid until a data grid component is chosen with the Data Engine. -->
+  <!-- Virtualized read-only grid (ADR-MDA-017). Columns are dynamic, so they are built in code-behind. -->
   <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,4" Name="BrowserBar" IsVisible="{Binding CanSort}">
+      <StackPanel DataContext="{Binding Browser}" x:DataType="ws:TableBrowserViewModel" Spacing="4">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <ComboBox Name="FilterColumn" ItemsSource="{Binding FilterColumns}" SelectedItem="{Binding SelectedFilterColumn}"
+                    AutomationProperties.Name="{Binding FilterColumnLabel}" MinWidth="140">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="pages:ChoiceItem">
+                <TextBlock Text="{Binding Label}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <ComboBox Name="FilterOperator" ItemsSource="{Binding Operators}" SelectedItem="{Binding SelectedOperator}" MinWidth="140"
+                    AutomationProperties.Name="{Binding FilterColumnLabel}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="pages:ChoiceItem">
+                <TextBlock Text="{Binding Label}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBox Name="FilterValue" Text="{Binding FilterValue}" IsVisible="{Binding NeedsValue}" MinWidth="180"
+                   PlaceholderText="{Binding FilterValueLabel}" AutomationProperties.Name="{Binding FilterValueLabel}" />
+          <Button Name="ApplyFilterButton" Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" Classes="accent" />
+          <Button Content="{Binding ClearText}" Command="{Binding ClearCommand}" />
+          <Button Content="{Binding ReloadText}" Command="{Binding ReloadCommand}" />
+          <Button Content="{Binding CloseText}" Command="{Binding CloseCommand}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Button Name="PreviousPageButton" Content="{Binding PreviousText}" Command="{Binding PreviousCommand}" />
+          <Button Name="NextPageButton" Content="{Binding NextText}" Command="{Binding NextCommand}" />
+          <TextBlock Text="{Binding PageText}" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" VerticalAlignment="Center" Opacity="0.8" />
+        </StackPanel>
+        <TextBlock Text="{Binding OrderWarning}" IsVisible="{Binding HasOrderWarning}" TextWrapping="Wrap"
+                   Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+      </StackPanel>
+    </StackPanel>
     <TextBlock DockPanel.Dock="Bottom" Text="{Binding MoreRowsText}" IsVisible="{Binding HasMoreRows}" Opacity="0.7" Margin="0,4,0,0" />
-    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-      <DockPanel>
-        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Columns}" Classes="header">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-              <StackPanel Orientation="Horizontal" />
-            </ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate DataType="sys:String">
-              <Border Classes="cell header">
-                <TextBlock Text="{Binding}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-              </Border>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <ListBox Name="Rows" ItemsSource="{Binding Rows}" AutomationProperties.Name="Rows" Padding="0" Background="Transparent">
-          <ListBox.ItemTemplate>
-            <DataTemplate DataType="ws:ResultRowViewModel">
-              <ItemsControl ItemsSource="{Binding Cells}">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" />
-                  </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate DataType="sys:String">
-                    <Border Classes="cell">
-                      <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
-                    </Border>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
-      </DockPanel>
-    </ScrollViewer>
+    <DataGrid Name="Grid" ItemsSource="{Binding Rows}" IsReadOnly="True" AutoGenerateColumns="False" CanUserReorderColumns="True"
+              CanUserResizeColumns="True" GridLinesVisibility="All" SelectionMode="Extended" ClipboardCopyMode="IncludeHeader"
+              AutomationProperties.Name="Rows" />
   </DockPanel>
-
-  <UserControl.Styles>
-    <Style Selector="Border.cell">
-      <Setter Property="Width" Value="180" />
-      <Setter Property="Padding" Value="8,4" />
-      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
-      <Setter Property="BorderThickness" Value="0,0,1,0" />
-    </Style>
-    <Style Selector="Border.header">
-      <Setter Property="BorderThickness" Value="0,0,1,1" />
-      <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" />
-    </Style>
-    <Style Selector="ListBox#Rows ListBoxItem">
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="MinHeight" Value="0" />
-    </Style>
-  </UserControl.Styles>
 </UserControl>

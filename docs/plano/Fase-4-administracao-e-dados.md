@@ -46,6 +46,8 @@ Cada ADR nasce no mesmo PR da sprint que o usa. Os ADRs 015 a 020 foram aprovado
 
 ## Sprint 17: grade somente leitura
 
+**Situação:** implementada (ADR-MDA-017 aprovado). Falta o aceite manual de acessibilidade (NVDA/Orca com o `DataGrid`) e a medição com 100 mil linhas em máquina real.
+
 - Pacote da grade (ADR-017) e nota em `THIRD-PARTY-NOTICES.md`; troca da grade de resultados do workspace.
 - Abrir tabela ou view a partir do explorador: consulta paginada por dialeto, com ordenação determinística pela chave e, havendo chave primária, paginação por chave em vez de `OFFSET` (EAS §10.2); filtro e ordenação feitos no servidor.
 - Chave `data.browse` nos 6 manifestos; matriz regenerada.

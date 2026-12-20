@@ -1,11 +1,12 @@
 using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
 using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.Presentation.Resources;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
-/// <summary>First page of one result set, formatted for display.</summary>
-public sealed class ResultGridViewModel
+/// <summary>A page of rows formatted for display; for an opened table it is replaced page by page.</summary>
+public sealed partial class ResultGridViewModel : ViewModelBase
 {
     private const int MaxCellLength = 500;
     private const int MaxBinaryBytes = 32;
@@ -13,28 +14,44 @@ public sealed class ResultGridViewModel
     /// <summary>Formats a result page.</summary>
     public ResultGridViewModel(int index, QueryResultPageDto page)
     {
-        ArgumentNullException.ThrowIfNull(page);
         Title = Strings.Format(Strings.WorkspaceResultSet, index);
-        Columns = [.. page.Columns.Select(c => c.Name)];
-        Rows = [.. page.Rows.Select(r => new ResultRowViewModel([.. r.Select(Format)]))];
-        HasMoreRows = page.HasMoreRows;
-        MoreRowsText = Strings.Format(Strings.WorkspaceMoreRows, Rows.Count);
+        Show(page);
+    }
+
+    /// <summary>Creates the grid of an opened table or view.</summary>
+    internal ResultGridViewModel(string title, TableBrowserViewModel browser)
+    {
+        Title = title;
+        Browser = browser;
+        Columns = [];
+        Rows = [];
+        MoreRowsText = string.Empty;
     }
 
     /// <summary>Tab header.</summary>
     public string Title { get; }
 
+    /// <summary>The paging, sort and filter controls, when this grid shows an opened table or view.</summary>
+    public TableBrowserViewModel? Browser { get; }
+
+    /// <summary>Whether the user can sort by the column headers (only opened tables, sorted by the server).</summary>
+    public bool CanSort => Browser is not null;
+
     /// <summary>Column names.</summary>
-    public IReadOnlyList<string> Columns { get; }
+    [ObservableProperty]
+    private IReadOnlyList<string> _columns = [];
 
     /// <summary>Rows with formatted cells.</summary>
-    public IReadOnlyList<ResultRowViewModel> Rows { get; }
+    [ObservableProperty]
+    private IReadOnlyList<ResultRowViewModel> _rows = [];
 
     /// <summary>Whether the result set has more rows than shown.</summary>
-    public bool HasMoreRows { get; }
+    [ObservableProperty]
+    private bool _hasMoreRows;
 
     /// <summary>Notice shown when rows were cut.</summary>
-    public string MoreRowsText { get; }
+    [ObservableProperty]
+    private string _moreRowsText = string.Empty;
 
     /// <summary>Formats a provider value for a grid cell.</summary>
     public static string Format(object? value)
@@ -50,6 +67,22 @@ public sealed class ResultGridViewModel
 
         text = text.ReplaceLineEndings(" ");
         return text.Length > MaxCellLength ? text[..MaxCellLength] + "…" : text;
+    }
+
+    /// <summary>Shows <paramref name="page"/>, replacing the rows and, if they changed, the columns.</summary>
+    internal void Show(QueryResultPageDto page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        var names = page.Columns.Select(c => c.Name).ToArray();
+        var rows = page.Rows.Select(r => new ResultRowViewModel([.. r.Select(Format)])).ToArray();
+        Rows = rows;
+        if (!names.AsSpan().SequenceEqual(Columns.ToArray()))
+        {
+            Columns = names;
+        }
+
+        HasMoreRows = page.HasMoreRows && Browser is null;
+        MoreRowsText = Strings.Format(Strings.WorkspaceMoreRows, rows.Length);
     }
 }
 

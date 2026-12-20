@@ -17,6 +17,10 @@ public sealed class HeadlessApp : Avalonia.Application
         {
             Source = new Uri("avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml"),
         });
+        Styles.Add(new Avalonia.Markup.Xaml.Styling.StyleInclude(new Uri("avares://MyDataAdministrator.UI.Smoke/"))
+        {
+            Source = new Uri("avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"),
+        });
     }
 
     /// <summary>Entry point found by <see cref="HeadlessUnitTestSession"/>.</summary>
