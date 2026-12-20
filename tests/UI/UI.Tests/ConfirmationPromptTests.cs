@@ -77,7 +77,7 @@ public sealed class ConfirmationPromptTests
         await workspace.ExecuteCommand.ExecuteAsync(null);
         var prompt = workspace.ActiveTab.Confirmation!;
 
-        Assert.Contains("produção", prompt.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(MyDataAdministrator.Presentation.Resources.Strings.ConfirmProduction, prompt.Message, StringComparison.Ordinal);
         Assert.Contains("ORDERS", prompt.Message, StringComparison.Ordinal);
         await workspace.ActiveTab.ConfirmRunCommand.ExecuteAsync(null);
 
