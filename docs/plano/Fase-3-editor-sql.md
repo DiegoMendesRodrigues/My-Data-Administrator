@@ -40,6 +40,8 @@ O protótipo fica em `poc/POC-01-editor/host`, fora da solution e sem mexer no C
 
 ## Sprint 11 (B) — Histórico de SQL (ADR-MDA-006)
 
+**Situação:** implementada (backend; a interface é da Sprint 14). O detector de credenciais é mais conservador que o descrito abaixo: além dos tokens de gestão de contas (`CREATE`/`ALTER` com `LOGIN`, `USER` ou `ROLE`), qualquer comando cujo texto bruto contenha `PASSWORD`, `PASSWD`, `PWD`, `SECRET`, `CREDENTIAL` ou `IDENTIFIED` fica sem texto, inclusive dentro de literais e comentários (por exemplo um `ATTACH` do DuckDB com senha), e um comando que o tokenizador não consegue terminar também conta como sensível. O custo é perder o texto de comandos inofensivos (uma coluna `password_hash`, por exemplo), aceito pelo ADR-006 ("na dúvida, não grava").
+
 - **Domain** (`Queries`): `QueryHistoryEntry` e os enums `QueryHistoryMode` (`Full`, `MetadataOnly`, `Off`) e `QueryOutcome` (`Succeeded`, `Failed`, `Cancelled`, `Blocked`).
 - **Application.Abstractions:** `IQueryHistoryRepository`, `IPreferenceRepository` (chave-valor), `IQueryHistoryUseCases` (listar, excluir entrada, limpar por conexão, limpar tudo, ler e gravar configuração) e os DTOs.
 - **Application:** `CredentialStatementDetector` (por tokens, sobre o `SqlTokenizer`; **não** reutiliza o `SensitiveDataRedactor`) e os casos de uso de histórico, com retenção (90 dias **e** 10.000 entradas) e truncamento em 256 KiB; o hash SHA-256 é do texto completo.

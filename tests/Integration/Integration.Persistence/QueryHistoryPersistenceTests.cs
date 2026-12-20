@@ -1,0 +1,246 @@
+using System.Diagnostics;
+using System.Globalization;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
+using MyDataAdministrator.Application.Abstractions.Persistence;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.Domain.Queries;
+using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
+
+namespace MyDataAdministrator.IntegrationTests.Persistence;
+
+/// <summary>SQL history and preferences in the local database (ADR-MDA-006, DADS §14.3).</summary>
+public sealed class QueryHistoryPersistenceTests : IDisposable
+{
+    private const string TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffffffZ";
+
+    private readonly string _directory = Path.Combine(Path.GetTempPath(), "mda-tests", Guid.NewGuid().ToString("N"));
+    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero));
+
+    private string DatabasePath => Path.Combine(_directory, "mda.db");
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    public void Dispose()
+    {
+        SqliteConnection.ClearAllPools();
+        if (Directory.Exists(_directory))
+        {
+            Directory.Delete(_directory, recursive: true);
+        }
+    }
+
+    private async Task<ServiceProvider> CreateAsync()
+    {
+        var services = new ServiceCollection()
+            .AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance)
+            .AddSingleton(typeof(ILogger<>), typeof(Logger<>))
+            .AddSingleton<TimeProvider>(_time)
+            .AddMdaPersistence(new LocalStorageOptions(DatabasePath))
+            .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        await using var scope = services.CreateAsyncScope();
+        var initialized = await scope.ServiceProvider.GetRequiredService<LocalDatabaseInitializer>().InitializeAsync(Ct);
+        Assert.True(initialized.IsSuccess);
+        return services;
+    }
+
+    private QueryHistoryEntry Entry(ConnectionId? connection = null, DateTimeOffset? at = null, string? text = "select 1") =>
+        new(Guid.NewGuid(), connection, "sqlite", text, "ABC123", false, 1, QueryOutcome.Succeeded, 12, 3, null,
+            at ?? _time.GetUtcNow());
+
+    private ConnectionProfile NewProfile() =>
+        ConnectionProfile.Create(
+            "Sales", new ConnectorId("sqlite"), EnvironmentKind.Test, AuthenticationKind.None,
+            "db.local", null, null, null, readOnly: false, requireTls: true, 15, _time.GetUtcNow()).Value;
+
+    [Fact]
+    public async Task Repository_RoundTripsEntriesNewestFirst()
+    {
+        using var services = await CreateAsync();
+        await using var scope = services.CreateAsyncScope();
+        var repo = scope.ServiceProvider.GetRequiredService<IQueryHistoryRepository>();
+        var older = Entry(at: _time.GetUtcNow().AddMinutes(-5), text: null);
+        var newer = Entry();
+
+        Assert.True((await repo.AddAsync(older, Ct)).IsSuccess);
+        Assert.True((await repo.AddAsync(newer, Ct)).IsSuccess);
+
+        var listed = (await repo.ListAsync(null, 0, 10, Ct)).Value;
+        Assert.Equal([newer.Id, older.Id], listed.Select(e => e.Id));
+        Assert.Equal(newer, listed[0]);
+        Assert.Null(listed[1].SqlText);
+        Assert.Single((await repo.ListAsync(null, 1, 10, Ct)).Value);
+    }
+
+    [Fact]
+    public async Task Repository_FiltersDeletesAndClears()
+    {
+        using var services = await CreateAsync();
+        await using var scope = services.CreateAsyncScope();
+        var profiles = scope.ServiceProvider.GetRequiredService<IConnectionProfileRepository>();
+        var repo = scope.ServiceProvider.GetRequiredService<IQueryHistoryRepository>();
+        var profile = NewProfile();
+        await profiles.AddAsync(profile, Ct);
+        var mine = Entry(profile.Id);
+        var other = Entry();
+        await repo.AddAsync(mine, Ct);
+        await repo.AddAsync(other, Ct);
+
+        Assert.Equal(mine.Id, Assert.Single((await repo.ListAsync(profile.Id, 0, 10, Ct)).Value).Id);
+        Assert.True((await repo.DeleteAsync(other.Id, Ct)).IsSuccess);
+        Assert.Equal(ErrorCategory.NotFound, (await repo.DeleteAsync(other.Id, Ct)).Error!.Category);
+        Assert.Equal(1, (await repo.ClearAsync(profile.Id, Ct)).Value);
+        Assert.Empty((await repo.ListAsync(null, 0, 10, Ct)).Value);
+    }
+
+    [Fact]
+    public async Task DeletingTheConnection_KeepsEntriesWithNullConnection()
+    {
+        using var services = await CreateAsync();
+        await using var scope = services.CreateAsyncScope();
+        var profiles = scope.ServiceProvider.GetRequiredService<IConnectionProfileRepository>();
+        var repo = scope.ServiceProvider.GetRequiredService<IQueryHistoryRepository>();
+        var profile = NewProfile();
+        await profiles.AddAsync(profile, Ct);
+        await repo.AddAsync(Entry(profile.Id), Ct);
+
+        Assert.True((await profiles.DeleteAsync(profile.Id, Ct)).IsSuccess);
+
+        var kept = Assert.Single((await repo.ListAsync(null, 0, 10, Ct)).Value);
+        Assert.Null(kept.ConnectionId);
+        Assert.Equal("sqlite", kept.ConnectorId);
+    }
+
+    [Fact]
+    public async Task Purge_RemovesByAgeThenKeepsTheNewest()
+    {
+        using var services = await CreateAsync();
+        await using var scope = services.CreateAsyncScope();
+        var repo = scope.ServiceProvider.GetRequiredService<IQueryHistoryRepository>();
+        var now = _time.GetUtcNow();
+        var expired = Entry(at: now.AddDays(-91));
+        var recent = Enumerable.Range(0, 5).Select(i => Entry(at: now.AddHours(-i))).ToArray();
+        foreach (var entry in recent.Append(expired))
+        {
+            await repo.AddAsync(entry, Ct);
+        }
+
+        Assert.Equal(1, (await repo.PurgeAsync(now.AddDays(-90), 100, Ct)).Value);
+        Assert.Equal(2, (await repo.PurgeAsync(now.AddDays(-90), 3, Ct)).Value);
+
+        Assert.Equal(recent.Take(3).Select(e => e.Id), (await repo.ListAsync(null, 0, 10, Ct)).Value.Select(e => e.Id));
+    }
+
+    [Fact]
+    public async Task Preferences_UpsertAndReadBack()
+    {
+        using var services = await CreateAsync();
+        await using var scope = services.CreateAsyncScope();
+        var repo = scope.ServiceProvider.GetRequiredService<IPreferenceRepository>();
+
+        Assert.Null((await repo.GetAsync("history.mode", Ct)).Value);
+        Assert.True((await repo.SetAsync("history.mode", "Full", Ct)).IsSuccess);
+        Assert.True((await repo.SetAsync("history.mode", "Off", Ct)).IsSuccess);
+
+        Assert.Equal("Off", (await repo.GetAsync("history.mode", Ct)).Value);
+    }
+
+    [Fact]
+    public async Task Migration_FromThePreviousSchema_KeepsProfilesAndAddsTheNewTables()
+    {
+        var services = new ServiceCollection()
+            .AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance)
+            .AddSingleton(typeof(ILogger<>), typeof(Logger<>))
+            .AddSingleton<TimeProvider>(_time)
+            .AddMdaPersistence(new LocalStorageOptions(DatabasePath))
+            .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        using (services)
+        {
+            await using (var old = services.CreateAsyncScope())
+            {
+                var db = old.ServiceProvider.GetRequiredService<MdaDbContext>();
+                Directory.CreateDirectory(_directory);
+                await db.GetService<IMigrator>().MigrateAsync("20261219190809_AddConnectionGroups", Ct);
+                Assert.Contains("20261220120553_AddQueryHistoryAndPreferences", await db.Database.GetPendingMigrationsAsync(Ct));
+                await old.ServiceProvider.GetRequiredService<IConnectionProfileRepository>().AddAsync(NewProfile(), Ct);
+            }
+
+            await using var upgrade = services.CreateAsyncScope();
+            var initialized = await upgrade.ServiceProvider.GetRequiredService<LocalDatabaseInitializer>().InitializeAsync(Ct);
+
+            Assert.True(initialized.IsSuccess);
+            Assert.Single(Directory.GetFiles(_directory, "*.bak"));
+            Assert.Single((await upgrade.ServiceProvider.GetRequiredService<IConnectionProfileRepository>().ListAsync(Ct)).Value);
+            Assert.True((await upgrade.ServiceProvider.GetRequiredService<IQueryHistoryRepository>().AddAsync(Entry(), Ct)).IsSuccess);
+        }
+
+        SqliteConnection.ClearAllPools();
+        using var raw = new SqliteConnection($"Data Source={DatabasePath};Pooling=False");
+        raw.Open();
+        using var command = raw.CreateCommand();
+        command.CommandText =
+            "SELECT COUNT(*) FROM sqlite_master WHERE type='index' AND name IN ('ix_query_history_executed_at_utc','ix_query_history_connection_id')";
+        Assert.Equal(2L, (long)command.ExecuteScalar()!);
+    }
+
+    [Fact]
+    public async Task HundredThousandEntries_InsertAndPurgeStayFast()
+    {
+        using var services = await CreateAsync();
+        const int total = 100_000;
+        BulkInsert(total);
+
+        await using var scope = services.CreateAsyncScope();
+        var repo = scope.ServiceProvider.GetRequiredService<IQueryHistoryRepository>();
+
+        var insert = Stopwatch.StartNew();
+        Assert.True((await repo.AddAsync(Entry(), Ct)).IsSuccess);
+        insert.Stop();
+
+        var purge = Stopwatch.StartNew();
+        var removed = (await repo.PurgeAsync(_time.GetUtcNow().AddDays(-90), 10_000, Ct)).Value;
+        purge.Stop();
+
+        var page = Stopwatch.StartNew();
+        var first = (await repo.ListAsync(null, 0, 50, Ct)).Value;
+        page.Stop();
+
+        Assert.Equal(total + 1 - 10_000, removed);
+        Assert.Equal(50, first.Count);
+        // Generous bounds: they catch a missing index or a full-table rewrite, not machine noise.
+        Assert.True(insert.Elapsed < TimeSpan.FromSeconds(2), $"Insert took {insert.Elapsed}.");
+        Assert.True(purge.Elapsed < TimeSpan.FromSeconds(20), $"Purge took {purge.Elapsed}.");
+        Assert.True(page.Elapsed < TimeSpan.FromSeconds(2), $"Listing took {page.Elapsed}.");
+    }
+
+    private void BulkInsert(int count)
+    {
+        using var raw = new SqliteConnection($"Data Source={DatabasePath};Pooling=False");
+        raw.Open();
+        using var transaction = raw.BeginTransaction();
+        using var command = raw.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText =
+            "INSERT INTO query_history (id, connector_id, sql_text, sql_hash, text_truncated, statement_count, outcome, duration_ms, executed_at_utc) " +
+            "VALUES ($id, 'sqlite', 'select 1', 'H', 0, 1, 'Succeeded', 1, $at)";
+        var id = command.Parameters.Add("$id", SqliteType.Text);
+        var at = command.Parameters.Add("$at", SqliteType.Text);
+        var start = _time.GetUtcNow().AddMinutes(-count);
+        for (var i = 0; i < count; i++)
+        {
+            id.Value = Guid.NewGuid().ToString("D");
+            at.Value = start.AddMinutes(i).UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture);
+            command.ExecuteNonQuery();
+        }
+
+        transaction.Commit();
+    }
+}

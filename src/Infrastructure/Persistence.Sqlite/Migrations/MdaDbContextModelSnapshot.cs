@@ -107,6 +107,107 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                             t.HasCheckConstraint("ck_connection_profiles_require_tls", "require_tls IN (0,1)");
                         });
                 });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.PreferenceRecord", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("key");
+
+                    b.Property<string>("UpdatedAtUtc")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("value");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("preferences", (string)null);
+                });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.QueryHistoryRecord", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ConnectionId")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("connection_id");
+
+                    b.Property<string>("ConnectorId")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("connector_id");
+
+                    b.Property<long>("DurationMilliseconds")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("duration_ms");
+
+                    b.Property<string>("ErrorCode")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("error_code");
+
+                    b.Property<string>("ExecutedAtUtc")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("executed_at_utc");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("outcome");
+
+                    b.Property<long?>("RowsAffected")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("rows_affected");
+
+                    b.Property<string>("SqlHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("sql_hash");
+
+                    b.Property<string>("SqlText")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("sql_text");
+
+                    b.Property<int>("StatementCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1)
+                        .HasColumnName("statement_count");
+
+                    b.Property<bool>("TextTruncated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false)
+                        .HasColumnName("text_truncated");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConnectionId")
+                        .HasDatabaseName("ix_query_history_connection_id");
+
+                    b.HasIndex("ExecutedAtUtc")
+                        .HasDatabaseName("ix_query_history_executed_at_utc");
+
+                    b.ToTable("query_history", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_query_history_text_truncated", "text_truncated IN (0,1)");
+                        });
+                });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.QueryHistoryRecord", b =>
+                {
+                    b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ConnectionProfileRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ConnectionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
 #pragma warning restore 612, 618
         }
     }

@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Connections;
+using MyDataAdministrator.Application.History;
 using MyDataAdministrator.Application.Metadata;
 using MyDataAdministrator.Application.QueryExecution;
 using MyDataAdministrator.Application.Sessions;
@@ -25,6 +26,11 @@ public static class ApplicationServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton(new QueryExecutionLimits());
         services.TryAddSingleton<IStatementClassifier, ConservativeStatementClassifier>();
+
+        services.TryAddSingleton<QueryHistoryInsertCounter>();
+        services.AddScoped<QueryHistorySettingsStore>();
+        services.AddScoped<QueryHistoryRecorder>();
+        services.AddScoped<IQueryHistoryUseCases, QueryHistoryUseCases>();
 
         services.AddScoped<ICreateConnectionUseCase, CreateConnectionUseCase>();
         services.AddScoped<IListConnectionsUseCase, ListConnectionsUseCase>();

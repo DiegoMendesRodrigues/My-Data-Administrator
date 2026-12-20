@@ -4,12 +4,16 @@ using MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records;
 namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 
 /// <summary>
-/// Local SQLite database: profiles now; history, workspaces, tasks and audit as their features
-/// arrive (DADS §14). Tables are added only by migrations.
+/// Local SQLite database: profiles, SQL history and preferences now; workspaces, tasks and audit as
+/// their features arrive (DADS §14). Tables are added only by migrations.
 /// </summary>
 public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbContext(options)
 {
     internal DbSet<ConnectionProfileRecord> ConnectionProfiles => Set<ConnectionProfileRecord>();
+
+    internal DbSet<QueryHistoryRecord> QueryHistory => Set<QueryHistoryRecord>();
+
+    internal DbSet<PreferenceRecord> Preferences => Set<PreferenceRecord>();
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -41,6 +45,40 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
             e.Property(x => x.CreatedAtUtc).HasColumnName("created_at_utc");
             e.Property(x => x.UpdatedAtUtc).HasColumnName("updated_at_utc");
             e.HasIndex(x => x.Name).HasDatabaseName("ix_connection_profiles_name");
+        });
+
+        modelBuilder.Entity<QueryHistoryRecord>(e =>
+        {
+            e.ToTable("query_history", t =>
+                t.HasCheckConstraint("ck_query_history_text_truncated", "text_truncated IN (0,1)"));
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.Property(x => x.ConnectorId).HasColumnName("connector_id");
+            e.Property(x => x.SqlText).HasColumnName("sql_text");
+            e.Property(x => x.SqlHash).HasColumnName("sql_hash");
+            e.Property(x => x.TextTruncated).HasColumnName("text_truncated").HasDefaultValue(false);
+            e.Property(x => x.StatementCount).HasColumnName("statement_count").HasDefaultValue(1);
+            e.Property(x => x.Outcome).HasColumnName("outcome");
+            e.Property(x => x.DurationMilliseconds).HasColumnName("duration_ms");
+            e.Property(x => x.RowsAffected).HasColumnName("rows_affected");
+            e.Property(x => x.ErrorCode).HasColumnName("error_code");
+            e.Property(x => x.ExecutedAtUtc).HasColumnName("executed_at_utc");
+            e.HasOne<ConnectionProfileRecord>()
+                .WithMany()
+                .HasForeignKey(x => x.ConnectionId)
+                .OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => x.ExecutedAtUtc).HasDatabaseName("ix_query_history_executed_at_utc");
+            e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_query_history_connection_id");
+        });
+
+        modelBuilder.Entity<PreferenceRecord>(e =>
+        {
+            e.ToTable("preferences");
+            e.HasKey(x => x.Key);
+            e.Property(x => x.Key).HasColumnName("key");
+            e.Property(x => x.Value).HasColumnName("value");
+            e.Property(x => x.UpdatedAtUtc).HasColumnName("updated_at_utc");
         });
     }
 }
