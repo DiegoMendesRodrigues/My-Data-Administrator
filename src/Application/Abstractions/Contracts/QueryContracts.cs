@@ -19,12 +19,29 @@ public enum QueryExecutionMode
 /// <param name="Mode">Which part of the editor text this is.</param>
 /// <param name="CommandTimeoutSeconds">Command timeout, or the default.</param>
 /// <param name="Parameters">Named parameters.</param>
+/// <param name="ConfirmationToken">Token received with <c>query.confirmation_required</c>, when the user confirmed (ADR-MDA-015).</param>
 public sealed record QueryExecutionRequest(
     Guid SessionId,
     string Sql,
     QueryExecutionMode Mode,
     int? CommandTimeoutSeconds,
-    IReadOnlyDictionary<string, object?> Parameters);
+    IReadOnlyDictionary<string, object?> Parameters,
+    string? ConfirmationToken = null);
+
+/// <summary>What the user must confirm before a command runs (ADR-MDA-015).</summary>
+/// <param name="Token">Single-use token to send back with the same request.</param>
+/// <param name="Target">The object the command affects, when known.</param>
+/// <param name="Intent">What the command does: <c>Write</c>, <c>SchemaChange</c>, <c>Administrative</c> or <c>Unknown</c>.</param>
+/// <param name="Destructive">Whether it removes data or objects.</param>
+/// <param name="Production">Whether the connection is a production one.</param>
+/// <param name="ExpiresAtUtc">When the token stops being valid.</param>
+public sealed record ConfirmationRequestDto(
+    string Token,
+    string? Target,
+    string Intent,
+    bool Destructive,
+    bool Production,
+    DateTimeOffset ExpiresAtUtc);
 
 /// <summary>A result-set column.</summary>
 /// <param name="Name">Column name.</param>
@@ -76,6 +93,7 @@ public sealed record StatementResultDto(
 /// <param name="ErrorMessage">Error message, on failure.</param>
 /// <param name="ResultPages">First page of each result set of the whole script, up to the global limit.</param>
 /// <param name="Statements">One entry per statement that ran. A script stops at the first failure, so the last one may be the failed one.</param>
+/// <param name="Confirmation">Set (with <see cref="ErrorCode"/> <c>query.confirmation_required</c>) when nothing ran because the user must confirm first.</param>
 public sealed record QueryExecutionSummaryDto(
     Guid OperationId,
     bool Succeeded,
@@ -84,4 +102,5 @@ public sealed record QueryExecutionSummaryDto(
     string? ErrorCode,
     string? ErrorMessage,
     IReadOnlyList<QueryResultPageDto> ResultPages,
-    IReadOnlyList<StatementResultDto>? Statements = null);
+    IReadOnlyList<StatementResultDto>? Statements = null,
+    ConfirmationRequestDto? Confirmation = null);

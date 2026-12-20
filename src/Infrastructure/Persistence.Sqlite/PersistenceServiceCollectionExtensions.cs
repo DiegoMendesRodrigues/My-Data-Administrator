@@ -21,6 +21,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IConnectionProfileRepository, ConnectionProfileRepository>();
         services.AddScoped<IQueryHistoryRepository, QueryHistoryRepository>();
         services.AddScoped<IEditorDraftRepository, EditorDraftRepository>();
+        services.AddScoped<IAuditRepository, AuditRepository>();
         services.AddScoped<IPreferenceRepository, PreferenceRepository>();
         services.AddScoped<LocalDatabaseInitializer>();
         return services;

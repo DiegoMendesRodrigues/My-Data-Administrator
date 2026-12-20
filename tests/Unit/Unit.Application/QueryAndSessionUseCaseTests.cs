@@ -32,8 +32,13 @@ public sealed class QueryAndSessionUseCaseTests
     private readonly InMemoryQueryHistoryRepository _history = new();
     private readonly InMemoryPreferenceRepository _preferences = new();
 
+    private readonly InMemoryAuditRepository _audit = new();
+    private IServiceProvider? _security;
+
+    private IServiceProvider Security => _security ??= QueryUseCaseFactory.NewSecurity(_time);
+
     private ExecuteQueryUseCase QueryUseCase() =>
-        new(_sessions, _classifier, SqlEngine.Splitter, SqlEngine.Dialects, _limits, _time, Recorder(), NullLogger<ExecuteQueryUseCase>.Instance);
+        QueryUseCaseFactory.Create(_sessions, _classifier, _limits, _time, Recorder(), Security, _audit, _preferences);
 
     private QueryHistoryRecorder Recorder() =>
         new(_history, new QueryHistorySettingsStore(_preferences), SqlEngine.Detector, new QueryHistoryInsertCounter(), _time,
@@ -253,8 +258,7 @@ public sealed class QueryAndSessionUseCaseTests
     }
 
     private ExecuteQueryUseCase RealClassifierUseCase() =>
-        new(_sessions, SqlEngine.Classifier, SqlEngine.Splitter, SqlEngine.Dialects, _limits, _time, Recorder(),
-            NullLogger<ExecuteQueryUseCase>.Instance);
+        QueryUseCaseFactory.Create(_sessions, SqlEngine.Classifier, _limits, _time, Recorder(), Security, _audit, _preferences);
 
     private static Result<QueryExecutionResult> OneRow() => Result<QueryExecutionResult>.Success(new QueryExecutionResult(
         [new QueryResultSet([new ColumnDefinition("id", "INTEGER", typeof(long), false)], Rows(1, () => { }))],

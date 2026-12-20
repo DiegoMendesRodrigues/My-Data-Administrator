@@ -558,6 +558,40 @@ public static class Strings
     /// <summary>O documento é grande: o realce de sintaxe foi desligado para manter o editor ágil.</summary>
     public static string EditorLargeDocument => Get(nameof(EditorLargeDocument));
 
+    /// <summary>Confirmação necessária antes de executar.</summary>
+    public static string ConfirmNeeded => Get(nameof(ConfirmNeeded));
+
+    /// <summary>Execução cancelada; nada foi enviado ao servidor.</summary>
+    public static string ConfirmCancelledStatus => Get(nameof(ConfirmCancelledStatus));
+
+    /// <summary>Este comando é destrutivo: remove dados ou objetos.</summary>
+    public static string ConfirmDestructive => Get(nameof(ConfirmDestructive));
+
+    /// <summary>Este comando altera dados.</summary>
+    public static string ConfirmWrite => Get(nameof(ConfirmWrite));
+
+    /// <summary>Este comando altera a estrutura do banco.</summary>
+    public static string ConfirmSchema => Get(nameof(ConfirmSchema));
+
+    /// <summary>Este comando é administrativo.</summary>
+    public static string ConfirmAdministrative => Get(nameof(ConfirmAdministrative));
+
+    /// <summary>Não foi possível classificar este comando; ele pode alterar dados.</summary>
+    public static string ConfirmUnknown => Get(nameof(ConfirmUnknown));
+
+    /// <summary>Alvo: {0}.</summary>
+    public static string ConfirmTarget => Get(nameof(ConfirmTarget));
+
+    /// <summary>A conexão é de produção.</summary>
+    public static string ConfirmProduction => Get(nameof(ConfirmProduction));
+
+
+    /// <summary>Executar mesmo assim</summary>
+    public static string ConfirmRun => Get(nameof(ConfirmRun));
+
+    /// <summary>Cancelar</summary>
+    public static string ConfirmCancel => Get(nameof(ConfirmCancel));
+
     /// <summary>Formats a localized string with the current culture.</summary>
     public static string Format(string format, params object?[] args) =>
         string.Format(Culture ?? CultureInfo.CurrentCulture, format, args);

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Abstractions.Sql;
 
 namespace MyDataAdministrator.Engines.Sql;
@@ -16,6 +17,7 @@ public static class SqlServiceCollectionExtensions
         services.TryAddSingleton<ISqlCompletionService, SqlCompletionService>();
         services.TryAddSingleton<IStatementClassifier, ConservativeStatementClassifier>();
         services.TryAddSingleton<ISqlCredentialDetector, CredentialStatementDetector>();
+        services.TryAddSingleton<IStatementRiskAnalyzer, StatementRiskAnalyzer>();
         return services;
     }
 }

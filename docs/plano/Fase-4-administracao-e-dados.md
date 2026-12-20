@@ -26,13 +26,13 @@ O plano desdobra o estágio 4 do roadmap da EFT (§25) em sprints, no formato do
 
 ## ADRs (a numeração segue a partir de 015: o 014 fica reservado à contingência do editor, prevista no plano da Fase 3)
 
-Cada ADR é proposto no mesmo PR da sprint que o usa, com a decisão padrão abaixo, e só vale depois de aprovado pelo responsável pelo produto.
+Cada ADR nasce no mesmo PR da sprint que o usa. Os ADRs 015 a 020 foram aprovados pelo responsável pelo produto (o 019 com a biblioteca XLSX ainda por escolher e avisar antes de adicionar o pacote).
 
-- **ADR-MDA-015, Security Engine** (bloqueia 16, 19, 20, 21). Porta de avaliação em `Application.Abstractions`, implementada em `Engines/Security`. Entradas: intenção, ambiente, `ReadOnly`, alvo e capacidade. Níveis: permitir, confirmar, confirmação reforçada (em `Production`, digitar o nome do alvo) e bloquear. O caso de uso devolve a falha esperada `confirmation_required` com um token de uso único, ligado ao hash do texto, à sessão e a um prazo; a interface reenvia o pedido com o token, o que exige um campo novo em `QueryExecutionRequest`. Sem parser (ADR-008 pendente), o alvo e casos como `DELETE`/`UPDATE` sem `WHERE` saem de heurística sobre o `SqlLexer`; na dúvida, exige confirmação.
-- **ADR-MDA-016, Auditoria local** (bloqueia 16). Fecha a parte de auditoria do item 5 da EFT §27, que o ADR-006 deixou de fora. Ligada por padrão; grava operações de escrita, de esquema e administrativas, as bloqueadas e as confirmadas; **nunca grava texto SQL nem valores**, só hash, intenção, alvo, resultado e correlação. Retenção proposta: 180 dias ou 50.000 eventos, em `preferences`.
-- **ADR-MDA-017, Componente de grade** (bloqueia 17). Proposta: `Avalonia.Controls.DataGrid`, virtualizado e alimentado por páginas. Critérios: licença compatível com Apache 2.0 (a licença do TreeDataGrid na versão 12 não foi confirmada e deve ser verificada), acessibilidade (RNF-MDA-009), 100 mil linhas virtualizadas e Windows e Linux. Grade própria fica descartada pelo custo de acessibilidade e de edição. Pacote só em `Presentation.Controls`.
+- **ADR-MDA-015, Security Engine** (bloqueia 16, 19, 20, 21). Porta de avaliação em `Application.Abstractions`, implementada em `Engines/Security`. Entradas: intenção, ambiente, `ReadOnly`, alvo e capacidade. Níveis: permitir, confirmar (um só diálogo, sem digitar o alvo; decisão 1) e bloquear. O caso de uso devolve a falha esperada `confirmation_required` com um token de uso único, ligado ao hash do texto, à sessão e a um prazo; a interface reenvia o pedido com o token, o que exige um campo novo em `QueryExecutionRequest`. Sem parser (ADR-008 pendente), o alvo e casos como `DELETE`/`UPDATE` sem `WHERE` saem de heurística sobre o `SqlLexer`; na dúvida, exige confirmação.
+- **ADR-MDA-016, Auditoria local** (bloqueia 16). Fecha a parte de auditoria do item 5 da EFT §27, que o ADR-006 deixou de fora. Ligada por padrão; grava operações de escrita, de esquema e administrativas, as bloqueadas e as confirmadas; **nunca grava texto SQL nem valores**, só hash, intenção, alvo, resultado e correlação. Retenção decidida: 7 dias (decisão 2); teto de 1.500 eventos, em `preferences`.
+- **ADR-MDA-017, Componente de grade** (bloqueia 17). Decidido (decisão 5): `Avalonia.Controls.DataGrid` (MIT; confirmar a licença na versão usada pelo Avalonia 12 antes de adicionar o pacote), virtualizado e alimentado por páginas, e já substitui a grade de resultados na Sprint 17. Critérios: licença compatível com Apache 2.0 (a licença do TreeDataGrid na versão 12 não foi confirmada e deve ser verificada), acessibilidade (RNF-MDA-009), 100 mil linhas virtualizadas e Windows e Linux. Grade própria fica descartada pelo custo de acessibilidade e de edição. Pacote só em `Presentation.Controls`.
 - **ADR-MDA-018, Edição de dados e identificação de registros** (bloqueia 19). Edita só com chave primária ou chave única não nula; sem isso a grade é somente leitura. Sem `ctid` nem `rowid` implícito. DML parametrizado por dialeto; se as linhas afetadas forem diferentes de 1, falha e desfaz. As alterações são aplicadas por um "Salvar" explícito, numa transação quando `transactions` está declarado; sem transação, avisa que não há como desfazer (RN-MDA-010). Trata a interação com a transação de leitura do SQL Server (ADR-011).
-- **ADR-MDA-019, Importação e exportação** (bloqueia 18 e 20). Formatos da fase: CSV/TSV, JSON/JSONL e exportação como `INSERT`. Sem pacote novo: CSV RFC 4180 próprio e `System.Text.Json`. Lotes parametrizados, com limites de lote e de memória configuráveis; paralelismo fixo em 1 (RF-MDA-035 é P1/P2). Proteção contra injeção de fórmula no CSV. APIs nativas de carga em massa (`SqlBulkCopy`, `COPY`) ficam como capacidade parcial futura.
+- **ADR-MDA-019, Importação e exportação** (bloqueia 18 e 20). Formatos da fase: CSV/TSV, JSON/JSONL, exportação como `INSERT` e **XLSX na importação e na exportação** (decisão 4). CSV RFC 4180 próprio e `System.Text.Json`; o XLSX exige uma biblioteca nova (licença revisada, RNF-MDA-014, linha em `THIRD-PARTY-NOTICES.md`, pacote só em engine/infra) que leia e grave em fluxo, com limite de 1.048.576 linhas por planilha, política para várias abas, tipos de célula, datas e fórmulas lidas como valor, e aviso de conversões de tipo no relatório da transferência. Lotes parametrizados, com limites de lote e de memória configuráveis; paralelismo fixo em 1 (RF-MDA-035 é P1/P2). Proteção contra injeção de fórmula no CSV. APIs nativas de carga em massa (`SqlBulkCopy`, `COPY`) ficam como capacidade parcial futura.
 - **ADR-MDA-020, Administração e prévia de DDL** (bloqueia 21). Conjunto fechado de ações: criar, renomear, esvaziar e excluir tabela; criar e excluir índice. O script é gerado pelo conector e sempre mostrado antes de executar; a execução passa pelo caminho comum, nunca por atalho. Fronteira nítida com a Fase 5 (DDL e modelagem).
 - **Chaves novas em `CapabilityKeys`**, decididas nos ADRs 017 a 020: `data.browse`, `data.edit`, `data.export`, `data.import` e `admin.*`.
 
@@ -40,7 +40,7 @@ Cada ADR é proposto no mesmo PR da sprint que o usa, com a decisão padrão aba
 
 - Projeto `Engines/Security` (`dotnet sln add`, `ProductionAssemblies.cs` e `LayerDependencyTests`); registro por `AddMdaSecurity()` no Desktop.
 - Tabela de decisão de risco: ambiente × intenção × `ReadOnly`; o modo somente leitura continua bloqueando antes de tudo.
-- `ExecuteQueryUseCase` chama a avaliação antes de executar; `confirmation_required` com token de uso único; a interface mostra alvo, impacto e a confirmação (digitar o nome em produção).
+- `ExecuteQueryUseCase` chama a avaliação antes de executar; `confirmation_required` com token de uso único; a interface mostra alvo, intenção, se é produção e a confirmação (diálogo único, sem digitar o alvo).
 - Auditoria: migration `AddAuditEvents`, `IAuditRepository`, gravação por `try` que nunca muda o resultado da operação, retenção em segundo plano como a do histórico.
 - A pendência anotada no `ExecuteQueryUseCase` e no `CLAUDE.md` sai.
 
@@ -90,7 +90,7 @@ Cada ADR é proposto no mesmo PR da sprint que o usa, com a decisão padrão aba
 
 ## Fora da fase
 
-Transferência entre bancos diferentes (Fase 5); XLSX, XLS, XML, Avro, ORC e importação de Parquet (o Parquet segue consultável pelo DuckDB); retomada e checkpoints; paralelismo maior que 1; visualizadores de JSON e binários; histórico de alterações por registro; operações em massa fora da grade; parser e AST (ADR-008); monitoramento e backup (Fase 8); pendências de acessibilidade e aceite manual da Fase 3.
+Transferência entre bancos diferentes (Fase 5); XLS, XML, Avro, ORC e importação de Parquet (o Parquet segue consultável pelo DuckDB); retomada e checkpoints; paralelismo maior que 1; visualizadores de JSON e binários; histórico de alterações por registro; operações em massa fora da grade; parser e AST (ADR-008); monitoramento e backup (Fase 8); pendências de acessibilidade e aceite manual da Fase 3.
 
 ## Riscos
 
@@ -104,10 +104,12 @@ Transferência entre bancos diferentes (Fase 5); XLSX, XLS, XML, Avro, ORC e imp
 
 ## Decisões a confirmar com o responsável pelo produto
 
-1. **Confirmação reforçada em produção:** digitar o nome do alvo ou só um diálogo.
-2. **Auditoria:** ligada por padrão e a retenção (proposta: 180 dias ou 50.000 eventos).
-3. **Edição sem chave:** recomenda-se não permitir.
-4. **Formatos:** a lista final e se o XLSX entra.
-5. **Grade:** o componente e a licença aceita, e se ele já substitui a grade de resultados nesta fase.
-6. **Edição:** "Salvar" explícito (recomendado) ou gravação por linha.
-7. **Ações administrativas** da Sprint 21: a lista final.
+Decididas pelo responsável pelo produto (registradas em 20/12/2026 a partir de mensagens de outra sessão; ADRs 015 a 020 aprovados formalmente pelo responsável pelo produto; o 019 aguarda a escolha da biblioteca XLSX):
+
+1. **Confirmação em produção:** só um diálogo, sem digitar o alvo (implementado na Sprint 16).
+2. **Auditoria:** ligada por padrão, retenção de 7 dias ou 1.500 eventos.
+3. **Edição sem chave:** não permitida; a grade fica somente leitura (ADR-018).
+4. **Formatos:** CSV/TSV, JSON/JSONL, `INSERT` (só exportação) e XLSX na importação (Sprint 20) e na exportação (Sprint 18).
+5. **Grade:** `Avalonia.Controls.DataGrid` (MIT), que já substitui a grade de resultados na Sprint 17.
+6. **Edição:** "Salvar" explícito (ADR-018).
+7. **Ações administrativas** da Sprint 21: criar, renomear, esvaziar (`TRUNCATE`) e excluir tabela; criar e excluir índice (ADR-020).

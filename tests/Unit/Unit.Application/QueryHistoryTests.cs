@@ -34,9 +34,13 @@ public sealed class QueryHistoryTests
     private QueryHistoryRecorder Recorder() =>
         new(_history, Store(), SqlEngine.Detector, _counter, _time, NullLogger<QueryHistoryRecorder>.Instance);
 
+    private readonly InMemoryAuditRepository _audit = new();
+    private IServiceProvider? _security;
+
+    private IServiceProvider Security => _security ??= QueryUseCaseFactory.NewSecurity(_time);
+
     private ExecuteQueryUseCase QueryUseCase() =>
-        new(_sessions, _classifier, SqlEngine.Splitter, SqlEngine.Dialects, new QueryExecutionLimits(), _time, Recorder(),
-            NullLogger<ExecuteQueryUseCase>.Instance);
+        QueryUseCaseFactory.Create(_sessions, _classifier, new QueryExecutionLimits(), _time, Recorder(), Security, _audit, _preferences);
 
     private QueryHistoryUseCases HistoryUseCases() => new(_history, Store(), Recorder());
 
@@ -167,9 +171,9 @@ public sealed class QueryHistoryTests
         var sql = "select '" + new string('a', QueryHistoryRecorder.MaxTextLength + 100) + "'";
         var (session, _) = OpenSession();
 
-        await new ExecuteQueryUseCase(
-            _sessions, _classifier, SqlEngine.Splitter, SqlEngine.Dialects, new QueryExecutionLimits { MaxSqlLength = int.MaxValue }, _time, Recorder(),
-            NullLogger<ExecuteQueryUseCase>.Instance).ExecuteAsync(Request(session, sql), null, Ct);
+        await QueryUseCaseFactory.Create(
+            _sessions, _classifier, new QueryExecutionLimits { MaxSqlLength = int.MaxValue }, _time, Recorder(), Security, _audit, _preferences)
+            .ExecuteAsync(Request(session, sql), null, Ct);
 
         var entry = Assert.Single(_history.Items);
         Assert.True(entry.TextTruncated);
