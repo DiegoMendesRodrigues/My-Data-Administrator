@@ -5,6 +5,7 @@ using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
+using MyDataAdministrator.Presentation.ViewModels.History;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
 
@@ -18,11 +19,11 @@ public sealed class ShellAndPagesTests
         new(Guid.NewGuid(), name, "sqlite", "Local", "None", "C:/app.db", null, null, readOnly, false, 15, false);
 
     internal static (ShellViewModel Shell, ConnectionsViewModel Connections, WorkspaceHost Workspaces) Build(
-        FakeBackend backend, FakeFileDialog? files = null)
+        FakeBackend backend, FakeFileDialog? files = null, FakeScriptFileService? scripts = null)
     {
         var workspaces = new WorkspaceHost();
-        var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory(), new FakeStatementSplitter(), new FakeDialectRegistry(), new FakeCompletionService());
-        return (new ShellViewModel(new HomeViewModel(), connections, new AboutViewModel(Info), workspaces), connections, workspaces);
+        var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory(), scripts ?? new FakeScriptFileService(), new FakeStatementSplitter(), new FakeDialectRegistry(), new FakeCompletionService());
+        return (new ShellViewModel(new HomeViewModel(), connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new AboutViewModel(Info), workspaces), connections, workspaces);
     }
 
     [Fact]
@@ -35,6 +36,7 @@ public sealed class ShellAndPagesTests
             shell.Pages,
             p => Assert.IsType<HomeViewModel>(p),
             p => Assert.IsType<ConnectionsViewModel>(p),
+            p => Assert.IsType<QueryHistoryViewModel>(p),
             p => Assert.IsType<AboutViewModel>(p));
     }
 

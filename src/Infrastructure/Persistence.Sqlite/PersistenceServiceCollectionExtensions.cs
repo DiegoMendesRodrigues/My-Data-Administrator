@@ -20,6 +20,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddDbContext<MdaDbContext>(o => o.UseSqlite(options.ConnectionString));
         services.AddScoped<IConnectionProfileRepository, ConnectionProfileRepository>();
         services.AddScoped<IQueryHistoryRepository, QueryHistoryRepository>();
+        services.AddScoped<IEditorDraftRepository, EditorDraftRepository>();
         services.AddScoped<IPreferenceRepository, PreferenceRepository>();
         services.AddScoped<LocalDatabaseInitializer>();
         return services;

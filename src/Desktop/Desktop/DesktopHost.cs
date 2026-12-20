@@ -18,6 +18,7 @@ using MyDataAdministrator.Presentation.Controls.Editor;
 using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.ViewModels;
 using MyDataAdministrator.Presentation.ViewModels.Editor;
+using MyDataAdministrator.Presentation.ViewModels.Files;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Security;
 using Serilog;
@@ -61,6 +62,7 @@ internal static class DesktopHost
         builder.Services.AddMdaDuckDbConnector();
         builder.Services.AddMdaPresentation(new AppInfo(ProductVersion(), paths.DataDirectory));
         builder.Services.AddSingleton<IFileDialogService, AvaloniaFileDialogService>();
+        builder.Services.AddSingleton<IScriptFileService, AvaloniaScriptFileService>();
         builder.Services.AddSingleton<IEditorDocumentFactory, AvaloniaEditDocumentFactory>();
 
         return builder.Build();

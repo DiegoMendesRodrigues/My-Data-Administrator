@@ -1,16 +1,18 @@
 using System.Collections.ObjectModel;
+using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
-using MyDataAdministrator.Application.Contracts.Queries;
+using MyDataAdministrator.Application.Contracts.Editor;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Editor;
+using MyDataAdministrator.Presentation.ViewModels.Files;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
@@ -30,7 +32,11 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     private readonly ISqlDialectRegistry _dialects;
     private readonly ISqlCompletionService _completion;
     private bool _metadataLoaded;
-    private bool _documentHasText;
+    private readonly IEditorDocumentFactory _documents;
+    private readonly IScriptFileService _files;
+    private int _untitledCount;
+    private bool _draftsReady;
+    private CancellationTokenSource? _draftTimer;
 
     /// <summary>Creates the workspace of an open session.</summary>
     public SessionWorkspaceViewModel(
@@ -38,7 +44,8 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         WorkspaceHost host,
         SessionDescriptor session,
         ConnectionProfileDto profile,
-        IEditorDocument document,
+        IEditorDocumentFactory documents,
+        IScriptFileService files,
         IStatementSplitter splitter,
         ISqlDialectRegistry dialects,
         ISqlCompletionService completion)
@@ -50,13 +57,205 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         _host = host;
         Session = session;
         Profile = profile;
-        Document = document;
-        _documentHasText = document.Length > 0;
-        document.Changed += OnDocumentChanged;
+        _documents = documents;
+        _files = files;
+        ActiveTab = AddTab();
     }
 
-    /// <summary>The SQL text. There is no <c>string</c> property bound to each key stroke (large documents).</summary>
-    public IEditorDocument Document { get; }
+    /// <summary>The editor tabs; there is always at least one.</summary>
+    public ObservableCollection<SqlEditorTabViewModel> Tabs { get; } = [];
+
+    /// <summary>The tab being edited.</summary>
+    [ObservableProperty]
+    private SqlEditorTabViewModel _activeTab = null!;
+
+    /// <summary>Whether a statement runs in any tab: the session runs one operation at a time.</summary>
+    [ObservableProperty]
+    private bool _isBusy;
+
+    /// <summary>The tab waiting for the answer to "save before closing?", if any.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPendingClose))]
+    [NotifyPropertyChangedFor(nameof(PendingCloseText))]
+    private SqlEditorTabViewModel? _pendingClose;
+
+    /// <summary>The text of the active tab.</summary>
+    public IEditorDocument Document => ActiveTab.Document;
+
+    /// <summary>Result sets of the active tab.</summary>
+    public ObservableCollection<ResultGridViewModel> Results => ActiveTab.Results;
+
+    /// <summary>Selected result set of the active tab.</summary>
+    public ResultGridViewModel? SelectedResult => ActiveTab.SelectedResult;
+
+    /// <summary>Status of the active tab.</summary>
+    public string? Status => ActiveTab.Status;
+
+    /// <summary>Whether the status of the active tab is an error.</summary>
+    public bool StatusIsError => ActiveTab.StatusIsError;
+
+    /// <summary>Whether the active tab is running.</summary>
+    public bool IsRunning => ActiveTab.IsRunning;
+
+    /// <summary>Run (or cancel) in the active tab.</summary>
+    public IAsyncRelayCommand<bool?> ExecuteCommand => ActiveTab.ExecuteCommand;
+
+    /// <summary>Cancels the run of the active tab.</summary>
+    public ICommand ExecuteCancelCommand => ActiveTab.ExecuteCancelCommand;
+
+    /// <summary>Whether a tab asks to save before closing.</summary>
+    public bool HasPendingClose => PendingClose is not null;
+
+    /// <summary>The question about the unsaved tab.</summary>
+    public string PendingCloseText => PendingClose is { } tab ? Strings.Format(Strings.TabSavePrompt, tab.Name) : string.Empty;
+
+    internal IUseCaseRunner UseCases => _useCases;
+
+    internal IStatementSplitter Splitter => _splitter;
+
+    internal string DialectId => _dialects.Resolve(Profile.ConnectorId).Id;
+
+    partial void OnActiveTabChanged(SqlEditorTabViewModel value)
+    {
+        foreach (var name in new[] { nameof(Document), nameof(Results), nameof(SelectedResult), nameof(Status), nameof(StatusIsError), nameof(IsRunning), nameof(ExecuteCommand), nameof(ExecuteCancelCommand) })
+        {
+            OnPropertyChanged(name);
+        }
+    }
+
+    /// <summary>Adds a tab and returns it; <paramref name="text"/> makes it a changed, unsaved tab (e.g. from the history).</summary>
+    internal SqlEditorTabViewModel AddTab(string? text = null, string? name = null, Guid? id = null)
+    {
+        var untitled = name ?? Strings.Format(Strings.EditorUntitled, ++_untitledCount);
+        var tab = new SqlEditorTabViewModel(this, _documents.Create(), untitled);
+        if (id is { } known)
+        {
+            tab.Id = known;
+        }
+
+        Tabs.Add(tab);
+        if (!string.IsNullOrEmpty(text))
+        {
+            tab.Document.SetText(text);
+        }
+
+        ActiveTab = tab;
+        ScheduleDraftSave();
+        return tab;
+    }
+
+    /// <summary>How long after the last change the tabs are saved (RF-MDA-025).</summary>
+    public TimeSpan DraftSaveDelay { get; set; } = TimeSpan.FromSeconds(2);
+
+    /// <summary>Brings back the tabs saved for this connection; a tab linked to a file is read again from disk.</summary>
+    public async Task RestoreDraftsAsync()
+    {
+        var listed = await _useCases.RunAsync<IEditorDraftUseCases, Result<IReadOnlyList<EditorDraftDto>>>(
+            uc => uc.ListAsync(Profile.Id, CancellationToken.None));
+        if (listed.IsSuccess && listed.Value.Count > 0)
+        {
+            var initial = ActiveTab;
+            foreach (var draft in listed.Value)
+            {
+                await RestoreAsync(draft);
+            }
+
+            // The empty tab every workspace starts with only stays when nothing could be restored.
+            if (Tabs.Count > 1 && initial.IsPristine)
+            {
+                Tabs.Remove(initial);
+            }
+
+            ActiveTab = Tabs[0];
+        }
+
+        _draftsReady = true;
+    }
+
+    private async Task RestoreAsync(EditorDraftDto draft)
+    {
+        if (draft.FilePath is { } path)
+        {
+            var read = await _files.ReadAsync(path, CancellationToken.None);
+            if (read.IsFailure)
+            {
+                return; // The file is gone or unreadable: the tab is dropped, nothing is invented.
+            }
+
+            var tab = AddTab(id: draft.Id, name: draft.Title);
+            tab.Load(read.Value);
+        }
+        else if (draft.SqlText is { Length: > 0 } text)
+        {
+            var tab = AddTab(id: draft.Id, name: draft.Title);
+            tab.Document.SetText(text);
+        }
+    }
+
+    /// <summary>Asks for a save of the tabs a moment after the last change; each change restarts the wait.</summary>
+    internal void ScheduleDraftSave()
+    {
+        if (!_draftsReady)
+        {
+            return;
+        }
+
+        _draftTimer?.Cancel();
+        _draftTimer?.Dispose();
+        var timer = _draftTimer = new CancellationTokenSource();
+        _ = SaveAfterDelayAsync(timer.Token);
+    }
+
+    private async Task SaveAfterDelayAsync(CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(DraftSaveDelay, token);
+            await SaveDraftsAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer change took over.
+        }
+    }
+
+    /// <summary>Saves the tabs now, without waiting for the delay.</summary>
+    public async Task FlushDraftsAsync()
+    {
+        if (!_draftsReady)
+        {
+            return;
+        }
+
+        _draftTimer?.Cancel();
+        await SaveDraftsAsync();
+    }
+
+    private async Task SaveDraftsAsync(bool onlyUnchanged = false)
+    {
+        var tabs = Tabs
+            .Where(t => !onlyUnchanged || !t.IsDirty)
+            .Select(t => new EditorDraftDto(
+                t.Id,
+                t.Name,
+                t.FilePath,
+                t.FilePath is null ? t.Document.GetText() : null,
+                t.Document.CaretOffset))
+            .ToArray();
+        // A failure to keep a draft never interrupts the user: the text is still in the editor.
+        _ = await _useCases.RunAsync<IEditorDraftUseCases, Result<Unit>>(
+            uc => uc.SaveAsync(Profile.Id, Profile.ConnectorId, tabs, CancellationToken.None));
+    }
+
+    /// <summary>Tells the tabs that a run started or ended, so Run is enabled only where it can run.</summary>
+    internal void OnTabRunningChanged()
+    {
+        IsBusy = Tabs.Any(t => t.IsRunning);
+        foreach (var tab in Tabs)
+        {
+            tab.RefreshCanExecute();
+        }
+    }
 
     /// <summary>The open session.</summary>
     public SessionDescriptor Session { get; }
@@ -79,9 +278,6 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     /// <summary>Properties of the selected object (RF-MDA-011).</summary>
     public ObservableCollection<PropertyItemViewModel> Properties { get; } = [];
 
-    /// <summary>Result sets of the last execution.</summary>
-    public ObservableCollection<ResultGridViewModel> Results { get; } = [];
-
     /// <summary>Object selected in the explorer.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
@@ -103,30 +299,10 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [NotifyPropertyChangedFor(nameof(HasDdlMessage))]
     private string? _ddlMessage;
 
-    /// <summary>Selected result set.</summary>
-    [ObservableProperty]
-    private ResultGridViewModel? _selectedResult;
-
-    /// <summary>Outcome of the last execution.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasStatus))]
-    private string? _status;
-
-    /// <summary>Whether <see cref="Status"/> reports a failure.</summary>
-    [ObservableProperty]
-    private bool _statusIsError;
-
     /// <summary>Metadata load error.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasMetadataError))]
     private string? _metadataError;
-
-    /// <summary>Whether a statement is running.</summary>
-    [ObservableProperty]
-    private bool _isRunning;
-
-    /// <summary>Whether <see cref="Status"/> is set.</summary>
-    public bool HasStatus => Status is not null;
 
     /// <summary>Whether <see cref="MetadataError"/> is set.</summary>
     public bool HasMetadataError => MetadataError is not null;
@@ -149,6 +325,27 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     /// <summary>Label.</summary>
     public string ExecuteText => Strings.WorkspaceExecute;
+
+    /// <summary>Label.</summary>
+    public string OpenFileText => Strings.TabOpenFile;
+
+    /// <summary>Label.</summary>
+    public string SaveText => Strings.TabSave;
+
+    /// <summary>Label.</summary>
+    public string SaveAsText => Strings.TabSaveAs;
+
+    /// <summary>Label.</summary>
+    public string NewTabText => Strings.TabNew;
+
+    /// <summary>Label.</summary>
+    public string CloseTabText => Strings.TabClose;
+
+    /// <summary>Label.</summary>
+    public string DiscardText => Strings.TabDiscard;
+
+    /// <summary>Label.</summary>
+    public string KeepOpenText => Strings.TabKeepOpen;
 
     /// <summary>Label.</summary>
     public string CancelText => Strings.WorkspaceCancel;
@@ -358,114 +555,207 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         }
     }
 
-    private void AddResults(QueryExecutionSummaryDto summary)
+    /// <summary>Opens a tab with this text, as an unsaved script.</summary>
+    public void OpenInNewTab(string text) => AddTab(text);
+
+    /// <summary>Opens an empty tab (Ctrl+T).</summary>
+    [RelayCommand]
+    private void NewTab() => AddTab();
+
+    /// <summary>Closes a tab (Ctrl+W closes the active one); a tab with unsaved changes asks first.</summary>
+    [RelayCommand]
+    private void CloseTab(SqlEditorTabViewModel? tab)
     {
-        for (var i = 0; i < summary.ResultPages.Count; i++)
+        tab ??= ActiveTab;
+        if (tab.IsDirty)
         {
-            Results.Add(new ResultGridViewModel(i + 1, summary.ResultPages[i]));
+            ActiveTab = tab;
+            PendingClose = tab;
+            return;
         }
 
-        SelectedResult = Results.FirstOrDefault();
+        RemoveTab(tab);
     }
 
-    private bool CanExecute() => _documentHasText;
-
-    // Only a change between empty and not empty matters, never each key stroke.
-    private void OnDocumentChanged(object? sender, EditorDocumentChangedEventArgs e)
+    /// <summary>Saves the tab that asked, then closes it; stays open if saving fails or is cancelled.</summary>
+    [RelayCommand]
+    private async Task SaveAndCloseAsync()
     {
-        var hasText = Document.Length > 0;
-        if (hasText != _documentHasText)
+        if (PendingClose is { } tab && await SaveTabAsync(tab, forcePicker: false))
         {
-            _documentHasText = hasText;
-            ExecuteCommand.NotifyCanExecuteChanged();
+            RemoveTab(tab);
         }
     }
 
-    [RelayCommand(CanExecute = nameof(CanExecute), IncludeCancelCommand = true, AllowConcurrentExecutions = false)]
-    private async Task ExecuteAsync(bool? currentStatement, CancellationToken cancellationToken)
+    /// <summary>Closes the tab that asked and drops its changes.</summary>
+    [RelayCommand]
+    private void DiscardAndClose()
     {
-        // The selection runs when there is one; otherwise the statement under the caret (Ctrl+Enter) or the
-        // whole script (F5 and the button), RF-MDA-022.
-        var selection = Document.Selection;
-        var selected = !selection.IsEmpty;
-        var mode = selected ? QueryExecutionMode.SelectedText : currentStatement == true ? QueryExecutionMode.CurrentStatement : QueryExecutionMode.Script;
-        string sql;
-        if (selected)
+        if (PendingClose is { } tab)
         {
-            sql = Document.GetText(selection.Start, selection.Length);
+            RemoveTab(tab);
         }
-        else if (mode == QueryExecutionMode.CurrentStatement)
+    }
+
+    /// <summary>Keeps the tab open.</summary>
+    [RelayCommand]
+    private void KeepOpen() => PendingClose = null;
+
+    /// <summary>Shows the next tab (Ctrl+Tab).</summary>
+    [RelayCommand]
+    private void NextTab() => Step(1);
+
+    /// <summary>Shows the previous tab (Ctrl+Shift+Tab).</summary>
+    [RelayCommand]
+    private void PreviousTab() => Step(-1);
+
+    private void Step(int direction)
+    {
+        var index = Tabs.IndexOf(ActiveTab);
+        ActiveTab = Tabs[(index + direction + Tabs.Count) % Tabs.Count];
+    }
+
+    private void RemoveTab(SqlEditorTabViewModel tab)
+    {
+        if (tab.IsRunning)
         {
-            var text = Document.GetText();
-            var split = _splitter.Split(_dialects.Resolve(Profile.ConnectorId).Id, text);
-            sql = CurrentStatementLocator.Find(split.Statements, Document.CaretOffset) is { } span ? text.Substring(span.Start, span.Length) : text;
-        }
-        else
-        {
-            sql = Document.GetText();
+            tab.ExecuteCommand.Cancel();
         }
 
-        if (string.IsNullOrWhiteSpace(sql))
+        var index = Tabs.IndexOf(tab);
+        Tabs.Remove(tab);
+        ScheduleDraftSave();
+        if (ReferenceEquals(PendingClose, tab))
+        {
+            PendingClose = null;
+        }
+
+        if (Tabs.Count == 0)
+        {
+            AddTab();
+        }
+        else if (ReferenceEquals(ActiveTab, tab))
+        {
+            ActiveTab = Tabs[Math.Min(index, Tabs.Count - 1)];
+        }
+
+        OnTabRunningChanged();
+    }
+
+    /// <summary>Opens a script in a tab (Ctrl+O); a file already open is just shown, and an empty untitled tab is reused.</summary>
+    [RelayCommand]
+    private async Task OpenFileAsync()
+    {
+        var path = await _files.PickOpenPathAsync(CancellationToken.None);
+        if (path is null)
         {
             return;
         }
 
-        IsRunning = true;
-        StatusIsError = false;
-        Status = Strings.WorkspaceRunning;
-        Results.Clear();
-        try
+        var full = Path.GetFullPath(path);
+        if (Tabs.FirstOrDefault(t => t.FilePath is { } p && string.Equals(p, full, StringComparison.OrdinalIgnoreCase)) is { } open)
         {
-            var request = new QueryExecutionRequest(
-                Session.SessionId.Value, sql, mode, null, new Dictionary<string, object?>());
-            var result = await _useCases.RunAsync<IExecuteQueryUseCase, Result<QueryExecutionSummaryDto>>(
-                uc => uc.ExecuteAsync(request, null, cancellationToken));
-
-            if (result.IsCancelled)
-            {
-                Status = Strings.WorkspaceCancelled;
-                return;
-            }
-
-            if (result.IsFailure)
-            {
-                StatusIsError = true;
-                Status = Strings.Format(Strings.WorkspaceFailed, result.Error.Message);
-                return;
-            }
-
-            if (!result.Value.Succeeded)
-            {
-                // A script stops at the first failure; the result sets of the statements before it stay visible.
-                var failed = result.Value;
-                AddResults(failed);
-                StatusIsError = true;
-                Status = failed.Statements is { Count: > 1 } ran
-                    ? Strings.Format(Strings.WorkspaceStatementFailed, ran.Count, failed.ErrorMessage)
-                    : Strings.Format(Strings.WorkspaceFailed, failed.ErrorMessage);
-                return;
-            }
-
-            var summary = result.Value;
-            AddResults(summary);
-            Status = SelectedResult is { } first
-                ? Strings.Format(Strings.WorkspaceRowsReturned, first.Rows.Count, summary.DurationMilliseconds)
-                : summary.RowsAffected is { } affected
-                    ? Strings.Format(Strings.WorkspaceRowsAffected, affected, summary.DurationMilliseconds)
-                    : Strings.Format(Strings.WorkspaceCompleted, summary.DurationMilliseconds);
+            ActiveTab = open;
+            return;
         }
-        finally
+
+        var result = await _files.ReadAsync(full, CancellationToken.None);
+        if (result.IsFailure)
         {
-            IsRunning = false;
+            ActiveTab.ShowStatus(Strings.Format(Strings.ScriptOpenFailed, result.Error.Message), error: true);
+            return;
         }
+
+        var tab = ActiveTab.IsPristine ? ActiveTab : AddTab();
+        tab.Load(result.Value);
+    }
+
+    /// <summary>Saves the active tab (Ctrl+S); an unnamed tab asks for a path.</summary>
+    [RelayCommand]
+    private Task SaveAsync() => SaveTabAsync(ActiveTab, forcePicker: false);
+
+    /// <summary>Saves the active tab under another name (Ctrl+Shift+S).</summary>
+    [RelayCommand]
+    private Task SaveAsAsync() => SaveTabAsync(ActiveTab, forcePicker: true);
+
+    private async Task<bool> SaveTabAsync(SqlEditorTabViewModel tab, bool forcePicker)
+    {
+        var path = tab.FilePath;
+        if (path is null || forcePicker)
+        {
+            path = await _files.PickSavePathAsync(tab.FilePath is null ? tab.Name + ".sql" : Path.GetFileName(tab.FilePath), CancellationToken.None);
+            if (path is null)
+            {
+                return false;
+            }
+        }
+
+        var result = await _files.WriteAsync(path, tab.Document.GetText(), tab.Encoding, CancellationToken.None);
+        if (result.IsFailure)
+        {
+            tab.ShowStatus(Strings.Format(Strings.ScriptSaveFailed, result.Error.Message), error: true);
+            return false;
+        }
+
+        tab.MarkSaved(Path.GetFullPath(path));
+        tab.ShowStatus(Strings.Format(Strings.EditorSaved, tab.Name), error: false);
+        return true;
+    }
+
+    /// <summary>Whether the session waits for the answer to "close and lose the unsaved changes?".</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PendingSessionCloseText))]
+    private bool _hasPendingSessionClose;
+
+    /// <summary>The warning about the tabs with unsaved changes.</summary>
+    public string PendingSessionCloseText =>
+        Strings.Format(Strings.SessionCloseUnsaved, Tabs.Count(t => t.IsDirty));
+
+    /// <summary>Label.</summary>
+    public string CloseAnywayText => Strings.SessionCloseAnyway;
+
+    /// <summary>Keeps the session open.</summary>
+    [RelayCommand]
+    private void CancelCloseSession() => HasPendingSessionClose = false;
+
+    /// <summary>Closes the session and gives up the unsaved changes of its tabs.</summary>
+    [RelayCommand(AllowConcurrentExecutions = false)]
+    private async Task ConfirmCloseSessionAsync()
+    {
+        HasPendingSessionClose = false;
+        await CloseSessionAsync(discardChanges: true);
     }
 
     [RelayCommand(AllowConcurrentExecutions = false)]
     private async Task CloseAsync()
     {
-        if (ExecuteCommand.IsRunning)
+        if (Tabs.Any(t => t.IsDirty))
         {
-            ExecuteCommand.Cancel();
+            OnPropertyChanged(nameof(PendingSessionCloseText));
+            HasPendingSessionClose = true;
+            return;
+        }
+
+        await CloseSessionAsync(discardChanges: false);
+    }
+
+    private async Task CloseSessionAsync(bool discardChanges)
+    {
+        PendingClose = null;
+        foreach (var tab in Tabs.Where(t => t.IsRunning))
+        {
+            tab.ExecuteCommand.Cancel();
+        }
+
+        if (_draftsReady)
+        {
+            // Changes the user gave up must not come back as drafts; tabs without changes keep their place.
+            _draftTimer?.Cancel();
+            await SaveDraftsAsync(onlyUnchanged: discardChanges);
+            if (discardChanges)
+            {
+                _draftsReady = false;
+            }
         }
 
         var result = await _useCases.RunAsync<ICloseSessionUseCase, Result<Unit>>(
@@ -474,8 +764,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         // A session that is already gone (closed elsewhere or failed) still leaves the workspace.
         if (result.IsFailure && result.Error.Category != ErrorCategory.NotFound)
         {
-            StatusIsError = true;
-            Status = Strings.Format(Strings.WorkspaceCloseFailed, result.Error.Message);
+            ActiveTab.ShowStatus(Strings.Format(Strings.WorkspaceCloseFailed, result.Error.Message), error: true);
             return;
         }
 

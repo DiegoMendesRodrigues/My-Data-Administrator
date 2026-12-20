@@ -396,6 +396,165 @@ public static class Strings
     /// <summary>Não</summary>
     public static string PropertyNo => Get(nameof(PropertyNo));
 
+    /// <summary>Histórico</summary>
+    public static string NavHistory => Get(nameof(NavHistory));
+
+    /// <summary>Todas as conexões</summary>
+    public static string HistoryAllConnections => Get(nameof(HistoryAllConnections));
+
+    /// <summary>Conexão</summary>
+    public static string HistoryConnectionLabel => Get(nameof(HistoryConnectionLabel));
+
+    /// <summary>Nenhuma execução registrada.</summary>
+    public static string HistoryEmpty => Get(nameof(HistoryEmpty));
+
+    /// <summary>Não foi possível carregar o histórico: {0}</summary>
+    public static string HistoryLoadFailed => Get(nameof(HistoryLoadFailed));
+
+    /// <summary>(texto não gravado)</summary>
+    public static string HistoryTextNotKept => Get(nameof(HistoryTextNotKept));
+
+    /// <summary>(conexão excluída)</summary>
+    public static string HistoryDeletedConnection => Get(nameof(HistoryDeletedConnection));
+
+    /// <summary>Sucesso</summary>
+    public static string HistoryOutcomeSucceeded => Get(nameof(HistoryOutcomeSucceeded));
+
+    /// <summary>Falha</summary>
+    public static string HistoryOutcomeFailed => Get(nameof(HistoryOutcomeFailed));
+
+    /// <summary>Cancelada</summary>
+    public static string HistoryOutcomeCancelled => Get(nameof(HistoryOutcomeCancelled));
+
+    /// <summary>Bloqueada</summary>
+    public static string HistoryOutcomeBlocked => Get(nameof(HistoryOutcomeBlocked));
+
+    /// <summary>Abrir no editor</summary>
+    public static string HistoryOpen => Get(nameof(HistoryOpen));
+
+    /// <summary>Excluir</summary>
+    public static string HistoryDelete => Get(nameof(HistoryDelete));
+
+    /// <summary>Limpar histórico</summary>
+    public static string HistoryClear => Get(nameof(HistoryClear));
+
+    /// <summary>Excluir o histórico de {0}? Isso não pode ser desfeito.</summary>
+    public static string HistoryClearConfirm => Get(nameof(HistoryClearConfirm));
+
+    /// <summary>Confirmar</summary>
+    public static string HistoryConfirm => Get(nameof(HistoryConfirm));
+
+    /// <summary>Cancelar</summary>
+    public static string HistoryCancel => Get(nameof(HistoryCancel));
+
+    /// <summary>{0} entradas removidas.</summary>
+    public static string HistoryCleared => Get(nameof(HistoryCleared));
+
+    /// <summary>Abra uma sessão da conexão "{0}" para usar este comando.</summary>
+    public static string HistoryNoSession => Get(nameof(HistoryNoSession));
+
+    /// <summary>Comando adicionado ao editor de "{0}".</summary>
+    public static string HistoryOpened => Get(nameof(HistoryOpened));
+
+    /// <summary>Não foi possível concluir a ação: {0}</summary>
+    public static string HistoryActionFailed => Get(nameof(HistoryActionFailed));
+
+    /// <summary>Mostrar mais</summary>
+    public static string HistoryLoadMore => Get(nameof(HistoryLoadMore));
+
+    /// <summary>Configuração do histórico</summary>
+    public static string HistorySettingsTitle => Get(nameof(HistorySettingsTitle));
+
+    /// <summary>Modo</summary>
+    public static string HistoryMode => Get(nameof(HistoryMode));
+
+    /// <summary>Texto completo</summary>
+    public static string HistoryModeFull => Get(nameof(HistoryModeFull));
+
+    /// <summary>Somente metadados</summary>
+    public static string HistoryModeMetadataOnly => Get(nameof(HistoryModeMetadataOnly));
+
+    /// <summary>Desligado</summary>
+    public static string HistoryModeOff => Get(nameof(HistoryModeOff));
+
+    /// <summary>Grava o texto dos comandos, exceto os que parecem conter credenciais (CREATE USER, SET PASSWORD...). O texto fica no disco deste computador.</summary>
+    public static string HistoryModeFullHelp => Get(nameof(HistoryModeFullHelp));
+
+    /// <summary>Grava só data, duração, resultado e um hash do comando, nunca o texto.</summary>
+    public static string HistoryModeMetadataOnlyHelp => Get(nameof(HistoryModeMetadataOnlyHelp));
+
+    /// <summary>Não grava nada. Os rascunhos do editor também não são salvos automaticamente.</summary>
+    public static string HistoryModeOffHelp => Get(nameof(HistoryModeOffHelp));
+
+    /// <summary>Dias de retenção</summary>
+    public static string HistoryRetentionDays => Get(nameof(HistoryRetentionDays));
+
+    /// <summary>Máximo de entradas</summary>
+    public static string HistoryMaxEntries => Get(nameof(HistoryMaxEntries));
+
+    /// <summary>Salvar configuração</summary>
+    public static string HistorySave => Get(nameof(HistorySave));
+
+    /// <summary>Configuração salva.</summary>
+    public static string HistorySaved => Get(nameof(HistorySaved));
+
+    /// <summary>{0} linhas</summary>
+    public static string HistoryRows => Get(nameof(HistoryRows));
+
+    /// <summary>{0} ms</summary>
+    public static string HistoryDuration => Get(nameof(HistoryDuration));
+
+    /// <summary>{0} instruções</summary>
+    public static string HistoryStatements => Get(nameof(HistoryStatements));
+
+    /// <summary>Sem título {0}</summary>
+    public static string EditorUntitled => Get(nameof(EditorUntitled));
+
+    /// <summary>Scripts SQL</summary>
+    public static string EditorSqlFiles => Get(nameof(EditorSqlFiles));
+
+    /// <summary>{0} não é UTF-8 válido; foi lido como Latin-1 e será salvo assim.</summary>
+    public static string EditorLatin1Fallback => Get(nameof(EditorLatin1Fallback));
+
+    /// <summary>Não foi possível abrir o arquivo: {0}</summary>
+    public static string ScriptOpenFailed => Get(nameof(ScriptOpenFailed));
+
+    /// <summary>Não foi possível salvar o arquivo: {0}</summary>
+    public static string ScriptSaveFailed => Get(nameof(ScriptSaveFailed));
+
+    /// <summary>{0} salvo.</summary>
+    public static string EditorSaved => Get(nameof(EditorSaved));
+
+    /// <summary>Salvar as alterações de {0} antes de fechar?</summary>
+    public static string TabSavePrompt => Get(nameof(TabSavePrompt));
+
+    /// <summary>Salvar</summary>
+    public static string TabSave => Get(nameof(TabSave));
+
+    /// <summary>Descartar</summary>
+    public static string TabDiscard => Get(nameof(TabDiscard));
+
+    /// <summary>Cancelar</summary>
+    public static string TabKeepOpen => Get(nameof(TabKeepOpen));
+
+    /// <summary>Nova aba</summary>
+    public static string TabNew => Get(nameof(TabNew));
+
+    /// <summary>Fechar aba</summary>
+    public static string TabClose => Get(nameof(TabClose));
+
+    /// <summary>Abrir arquivo…</summary>
+    public static string TabOpenFile => Get(nameof(TabOpenFile));
+
+    /// <summary>Salvar como…</summary>
+    public static string TabSaveAs => Get(nameof(TabSaveAs));
+
+    /// <summary>{0} aba(s) com alterações não salvas. Se você fechar a sessão, essas alterações serão perdidas.</summary>
+    public static string SessionCloseUnsaved => Get(nameof(SessionCloseUnsaved));
+
+    /// <summary>Fechar mesmo assim</summary>
+    public static string SessionCloseAnyway => Get(nameof(SessionCloseAnyway));
+
     /// <summary>Formats a localized string with the current culture.</summary>
     public static string Format(string format, params object?[] args) =>
         string.Format(Culture ?? CultureInfo.CurrentCulture, format, args);

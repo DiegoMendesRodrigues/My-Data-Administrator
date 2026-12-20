@@ -13,6 +13,8 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
 
     internal DbSet<QueryHistoryRecord> QueryHistory => Set<QueryHistoryRecord>();
 
+    internal DbSet<EditorDraftRecord> EditorDrafts => Set<EditorDraftRecord>();
+
     internal DbSet<PreferenceRecord> Preferences => Set<PreferenceRecord>();
 
     /// <inheritdoc />
@@ -70,6 +72,26 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
                 .OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(x => x.ExecutedAtUtc).HasDatabaseName("ix_query_history_executed_at_utc");
             e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_query_history_connection_id");
+        });
+
+        modelBuilder.Entity<EditorDraftRecord>(e =>
+        {
+            e.ToTable("editor_drafts");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.Property(x => x.ConnectorId).HasColumnName("connector_id");
+            e.Property(x => x.Title).HasColumnName("title");
+            e.Property(x => x.FilePath).HasColumnName("file_path");
+            e.Property(x => x.SqlText).HasColumnName("sql_text");
+            e.Property(x => x.CaretOffset).HasColumnName("caret_offset");
+            e.Property(x => x.SortOrder).HasColumnName("sort_order");
+            e.Property(x => x.UpdatedAtUtc).HasColumnName("updated_at_utc");
+            e.HasOne<ConnectionProfileRecord>()
+                .WithMany()
+                .HasForeignKey(x => x.ConnectionId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_editor_drafts_connection_id");
         });
 
         modelBuilder.Entity<PreferenceRecord>(e =>

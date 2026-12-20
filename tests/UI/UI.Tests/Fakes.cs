@@ -2,12 +2,15 @@ using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
+using MyDataAdministrator.Application.Contracts.Editor;
+using MyDataAdministrator.Application.Contracts.History;
 using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.ViewModels.Editor;
+using MyDataAdministrator.Presentation.ViewModels.Files;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 
 namespace MyDataAdministrator.UI.Tests;
@@ -139,6 +142,40 @@ internal sealed class FakeCompletionService : ISqlCompletionService
     }
 }
 
+/// <summary>In-memory script files, with the paths the next dialogs will return.</summary>
+internal sealed class FakeScriptFileService : IScriptFileService
+{
+    public string? NextOpenPath { get; set; }
+
+    public string? NextSavePath { get; set; }
+
+    public Dictionary<string, ScriptFileContent> Files { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public List<(string Path, string Text, ScriptEncoding Encoding)> Written { get; } = [];
+
+    public Error? WriteError { get; set; }
+
+    public Task<string?> PickOpenPathAsync(CancellationToken cancellationToken) => Task.FromResult(NextOpenPath);
+
+    public Task<string?> PickSavePathAsync(string suggestedName, CancellationToken cancellationToken) => Task.FromResult(NextSavePath);
+
+    public Task<Result<ScriptFileContent>> ReadAsync(string path, CancellationToken cancellationToken) =>
+        Task.FromResult(Files.TryGetValue(Path.GetFullPath(path), out var file)
+            ? Result<ScriptFileContent>.Success(file)
+            : Result<ScriptFileContent>.Failure(new Error("script.read_failed", "missing", ErrorCategory.LocalStorage)));
+
+    public Task<Result<Unit>> WriteAsync(string path, string text, ScriptEncoding encoding, CancellationToken cancellationToken)
+    {
+        if (WriteError is { } error)
+        {
+            return Task.FromResult(Result.Failure(error));
+        }
+
+        Written.Add((Path.GetFullPath(path), text, encoding));
+        return Task.FromResult(Result.Success());
+    }
+}
+
 internal sealed class FakeFileDialog : IFileDialogService
 {
     public string? NextPath { get; set; }
@@ -150,8 +187,56 @@ internal sealed class FakeFileDialog : IFileDialogService
 internal sealed class FakeBackend :
     IListConnectionsUseCase, IListConnectorsUseCase, ICreateConnectionUseCase, ITestConnectionUseCase,
     IOpenSessionUseCase, ICloseSessionUseCase, IExecuteQueryUseCase, IListMetadataUseCase,
-    IUpdateConnectionUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase
+    IUpdateConnectionUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase,
+    IQueryHistoryUseCases, IEditorDraftUseCases
 {
+    public List<EditorDraftDto> Drafts { get; set; } = [];
+
+    public List<IReadOnlyList<EditorDraftDto>> SavedDrafts { get; } = [];
+
+    Task<Result<IReadOnlyList<EditorDraftDto>>> IEditorDraftUseCases.ListAsync(Guid connectionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<EditorDraftDto>>.Success(Drafts.ToArray()));
+
+    Task<Result<Unit>> IEditorDraftUseCases.SaveAsync(Guid connectionId, string connectorId, IReadOnlyList<EditorDraftDto> tabs, CancellationToken cancellationToken)
+    {
+        SavedDrafts.Add(tabs);
+        return Task.FromResult(Result.Success());
+    }
+
+    public List<QueryHistoryEntryDto> History { get; } = [];
+
+    public QueryHistorySettingsDto HistorySettings { get; set; } = new("Full", 90, 10_000);
+
+    public QueryHistorySettingsDto? SavedHistorySettings { get; private set; }
+
+    Task<Result<IReadOnlyList<QueryHistoryEntryDto>>> IQueryHistoryUseCases.ListAsync(Guid? connectionId, int skip, int take, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<QueryHistoryEntryDto>>.Success(
+            [.. History.Where(e => connectionId is null || e.ConnectionId == connectionId).Skip(skip).Take(take)]));
+
+    Task<Result<Unit>> IQueryHistoryUseCases.DeleteEntryAsync(Guid entryId, CancellationToken cancellationToken)
+    {
+        History.RemoveAll(e => e.Id == entryId);
+        return Task.FromResult(Result.Success());
+    }
+
+    Task<Result<int>> IQueryHistoryUseCases.ClearAsync(Guid? connectionId, CancellationToken cancellationToken)
+    {
+        var removed = History.RemoveAll(e => connectionId is null || e.ConnectionId == connectionId);
+        return Task.FromResult(Result<int>.Success(removed));
+    }
+
+    Task<Result<QueryHistorySettingsDto>> IQueryHistoryUseCases.GetSettingsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Result<QueryHistorySettingsDto>.Success(HistorySettings));
+
+    Task<Result<Unit>> IQueryHistoryUseCases.SaveSettingsAsync(QueryHistorySettingsDto settings, CancellationToken cancellationToken)
+    {
+        SavedHistorySettings = settings;
+        return Task.FromResult(Result.Success());
+    }
+
+    Task<Result<int>> IQueryHistoryUseCases.PurgeAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Result<int>.Success(0));
+
     public List<UpdateConnectionRequest> Updated { get; } = [];
 
     public List<(Guid Id, string Name)> Duplicated { get; } = [];
