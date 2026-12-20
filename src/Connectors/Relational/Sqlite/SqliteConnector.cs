@@ -46,6 +46,9 @@ public sealed class SqliteConnector : IDatabaseConnector, ICapabilityProvider
     public IDataBrowseProvider DataBrowser { get; } = new RelationalBrowseBuilder(BrowseDialect.Sqlite);
 
     /// <inheritdoc />
+    public IDataEditProvider DataEditor { get; } = new RelationalEditBuilder(BrowseDialect.Sqlite);
+
+    /// <inheritdoc />
     public IStreamingQueryExecutor StreamingExecutor => (IStreamingQueryExecutor)QueryExecutor;
 
     /// <inheritdoc />
@@ -72,6 +75,7 @@ public sealed class SqliteConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.Transactions, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Complete),
+                new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Complete),
             ]);

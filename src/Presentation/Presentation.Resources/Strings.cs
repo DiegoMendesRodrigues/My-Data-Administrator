@@ -595,6 +595,84 @@ public static class Strings
     /// <summary>Open data</summary>
     public static string BrowseOpenData => Get(nameof(BrowseOpenData));
 
+    /// <summary>Edit row</summary>
+    public static string EditEditRow => Get(nameof(EditEditRow));
+
+    /// <summary>New row</summary>
+    public static string EditNewRow => Get(nameof(EditNewRow));
+
+    /// <summary>Delete row</summary>
+    public static string EditDeleteRow => Get(nameof(EditDeleteRow));
+
+    /// <summary>Discard changes</summary>
+    public static string EditDiscardAll => Get(nameof(EditDiscardAll));
+
+    /// <summary>Save changes ({0})</summary>
+    public static string EditSave => Get(nameof(EditSave));
+
+    /// <summary>Add to changes</summary>
+    public static string EditApply => Get(nameof(EditApply));
+
+    /// <summary>Cancel edit</summary>
+    public static string EditCancel => Get(nameof(EditCancel));
+
+    /// <summary>NULL</summary>
+    public static string EditSetNull => Get(nameof(EditSetNull));
+
+    /// <summary>Remove</summary>
+    public static string EditRemove => Get(nameof(EditRemove));
+
+    /// <summary>Pending changes</summary>
+    public static string EditPendingTitle => Get(nameof(EditPendingTitle));
+
+    /// <summary>This table has no primary key: the data is read-only.</summary>
+    public static string EditNoKey => Get(nameof(EditNoKey));
+
+    /// <summary>Views are read-only.</summary>
+    public static string EditNotTable => Get(nameof(EditNotTable));
+
+    /// <summary>The connection is read-only.</summary>
+    public static string EditReadOnlyProfile => Get(nameof(EditReadOnlyProfile));
+
+    /// <summary>Save or discard the pending changes before continuing.</summary>
+    public static string EditSaveOrDiscard => Get(nameof(EditSaveOrDiscard));
+
+    /// <summary>No cell was changed.</summary>
+    public static string EditNothingChanged => Get(nameof(EditNothingChanged));
+
+    /// <summary>Select a row.</summary>
+    public static string EditSelectRow => Get(nameof(EditSelectRow));
+
+    /// <summary>Update row {0}: {1}</summary>
+    public static string EditSummaryUpdate => Get(nameof(EditSummaryUpdate));
+
+    /// <summary>Insert row: {0}</summary>
+    public static string EditSummaryInsert => Get(nameof(EditSummaryInsert));
+
+    /// <summary>Delete row {0}</summary>
+    public static string EditSummaryDelete => Get(nameof(EditSummaryDelete));
+
+    /// <summary>{0} change(s) applied.</summary>
+    public static string EditApplied => Get(nameof(EditApplied));
+
+    /// <summary>Save failed: {0}</summary>
+    public static string EditFailed => Get(nameof(EditFailed));
+
+    /// <summary>Change {0} failed: {1}</summary>
+    public static string EditFailedAt => Get(nameof(EditFailedAt));
+
+    /// <summary>This connection cannot undo: what was already applied stays.</summary>
+    public static string EditNoTransaction => Get(nameof(EditNoTransaction));
+
+    /// <summary>primary key (not editable)</summary>
+    public static string EditKeyReadOnly => Get(nameof(EditKeyReadOnly));
+
+    /// <summary>type not editable</summary>
+    public static string EditNotEditable => Get(nameof(EditNotEditable));
+
+    /// <summary>Numbers and dates in ISO format (1234.50, 2026-12-20T08:30:00). In a new row an empty field uses the column default.</summary>
+    public static string EditFieldHint => Get(nameof(EditFieldHint));
+
     /// <summary>Excel (XLSX)</summary>
     public static string ExportFilterXlsx => Get(nameof(ExportFilterXlsx));
 

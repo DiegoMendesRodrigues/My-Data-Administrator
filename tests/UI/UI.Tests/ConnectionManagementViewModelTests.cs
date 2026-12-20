@@ -328,4 +328,92 @@ public sealed class ConnectionManagementViewModelTests
         browser.CloseCommand.Execute(null);
         Assert.Empty(workspace.Results);
     }
+
+    private static async Task<(FakeBackend Backend, MyDataAdministrator.Presentation.ViewModels.Workspaces.SessionWorkspaceViewModel Workspace, MyDataAdministrator.Presentation.ViewModels.Workspaces.TableBrowserViewModel Browser)> OpenEditableAsync()
+    {
+        var backend = TreeBackend();
+        backend.Browse = _ => Page(more: false);
+        var workspace = await WorkspaceAsync(backend);
+        var main = workspace.Objects[0];
+        main.IsExpanded = true;
+        await main.Loading;
+        workspace.SelectedNode = main.Children[0];
+        await workspace.OpenDataCommand.ExecuteAsync(null);
+        return (backend, workspace, workspace.Results[0].Browser!);
+    }
+
+    [Fact]
+    public async Task Edit_CollectsChanges_SavesOnce_AndReloads()
+    {
+        var (backend, workspace, browser) = await OpenEditableAsync();
+        Assert.True(browser.CanEdit);
+
+        workspace.Results[0].SelectedRow = workspace.Results[0].Rows[0];
+        browser.EditSelectedCommand.Execute(null);
+        Assert.True(browser.IsEditing);
+        Assert.False(browser.Fields[0].IsEditable);
+        browser.Fields[1].Text = "Ana Maria";
+        browser.ApplyEditCommand.Execute(null);
+        browser.NewRowCommand.Execute(null);
+        browser.Fields[1].Text = "Caio";
+        browser.ApplyEditCommand.Execute(null);
+        workspace.Results[0].SelectedRow = workspace.Results[0].Rows[1];
+        browser.DeleteSelectedCommand.Execute(null);
+
+        Assert.Equal(3, browser.Pending.Count);
+        Assert.False(browser.NextCommand.CanExecute(null));
+        var loads = backend.BrowseRequests.Count;
+        await browser.ReloadCommand.ExecuteAsync(null);
+        Assert.Equal(loads, backend.BrowseRequests.Count);
+
+        await browser.SaveCommand.ExecuteAsync(null);
+
+        var request = Assert.Single(backend.EditRequests);
+        Assert.Equal(
+            [MyDataAdministrator.Application.Contracts.Editing.RowChangeKind.Update, MyDataAdministrator.Application.Contracts.Editing.RowChangeKind.Insert, MyDataAdministrator.Application.Contracts.Editing.RowChangeKind.Delete],
+            request.Changes.Select(c => c.Kind));
+        Assert.Equal([1L], request.Changes[0].Key);
+        Assert.Equal(("name", "Ana Maria"), Assert.Single(request.Changes[0].Values) is { } v ? (v.Column, v.Text) : default);
+        Assert.Equal(["name"], request.Changes[1].Values.Select(c => c.Column));
+        Assert.Empty(browser.Pending);
+        Assert.True(backend.BrowseRequests.Count > loads);
+    }
+
+    [Fact]
+    public async Task Edit_AskingForConfirmation_ThenConfirmingSendsTheToken()
+    {
+        var (backend, workspace, browser) = await OpenEditableAsync();
+        var asked = new MyDataAdministrator.Application.Contracts.Queries.ConfirmationRequestDto("tok", "main.t", "Write", false, true, DateTimeOffset.UtcNow.AddMinutes(2));
+        backend.ApplyChanges = request => request.ConfirmationToken is null
+            ? new MyDataAdministrator.Application.Contracts.Editing.DataChangesResultDto(false, 0, true, "query.confirmation_required", "x", null, asked)
+            : new MyDataAdministrator.Application.Contracts.Editing.DataChangesResultDto(true, 1, true, null, null, null, null);
+        workspace.Results[0].SelectedRow = workspace.Results[0].Rows[0];
+        browser.DeleteSelectedCommand.Execute(null);
+
+        await browser.SaveCommand.ExecuteAsync(null);
+        Assert.NotNull(browser.Confirmation);
+        Assert.Single(backend.EditRequests);
+        Assert.Single(browser.Pending);
+
+        await browser.ConfirmSaveCommand.ExecuteAsync(null);
+        Assert.Equal("tok", backend.EditRequests[^1].ConfirmationToken);
+        Assert.Null(browser.Confirmation);
+        Assert.Empty(browser.Pending);
+    }
+
+    [Fact]
+    public async Task Edit_AFailureKeepsThePendingChanges_AndDiscardEmptiesThem()
+    {
+        var (backend, workspace, browser) = await OpenEditableAsync();
+        backend.ApplyChanges = _ => new MyDataAdministrator.Application.Contracts.Editing.DataChangesResultDto(false, 0, true, "data.row_not_matched", "gone", 0, null);
+        workspace.Results[0].SelectedRow = workspace.Results[0].Rows[0];
+        browser.DeleteSelectedCommand.Execute(null);
+
+        await browser.SaveCommand.ExecuteAsync(null);
+
+        Assert.True(browser.EditStatusIsError);
+        Assert.Single(browser.Pending);
+        browser.DiscardAllCommand.Execute(null);
+        Assert.Empty(browser.Pending);
+    }
 }

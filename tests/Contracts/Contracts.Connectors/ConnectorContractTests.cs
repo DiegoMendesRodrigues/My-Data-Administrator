@@ -342,6 +342,62 @@ public abstract class ConnectorContractTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Edit_InsertUpdateDelete_AffectExactlyOneRow_AndAreVisible()
+    {
+        var session = await OpenAsync(readOnly: false);
+        var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+        var columns = (await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(table.Id, DatabaseObjectKind.Column, null, 100, null), Ct)).Value;
+        var key = columns.First(c => c.IsPrimaryKey == true);
+        var name = columns.First(c => c.IsPrimaryKey != true);
+        var target = new DataEditTarget(table.Id, [.. columns.Select(c => c.Name)], [key.Name]);
+
+        async Task<long> AffectedAsync(Result<DatabaseCommand> built)
+        {
+            Assert.True(built.IsSuccess, built.Error?.Message);
+            var run = await Connector.QueryExecutor.ExecuteAsync(session, built.Value, null, Ct);
+            Assert.True(run.IsSuccess, run.Error?.Message);
+            return run.Value.RowsAffected ?? -1;
+        }
+
+        // The key is left out: every connector's contract table generates it (identity, sequence, rowid).
+        Assert.Equal(1, await AffectedAsync(Connector.DataEditor.BuildInsert(target, [new EditValue(name.Name, "it's new")])));
+        var literals = Connector.LiteralFormatter;
+        var from = " FROM " + literals.QuoteObject(table.Id);
+        async Task<IReadOnlyList<object?>> ReadAsync(string select)
+        {
+            var read = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(select, new Dictionary<string, object?>(), null, true), null, Ct);
+            Assert.True(read.IsSuccess, read.Error?.Message);
+            return await read.Value.ResultSets[0].Rows.FirstAsync(Ct);
+        }
+
+        var id = Convert.ToInt64((await ReadAsync("SELECT MAX(" + literals.QuoteIdentifier(key.Name) + ")" + from))[0], System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(1, await AffectedAsync(Connector.DataEditor.BuildUpdate(target, [new EditValue(name.Name, "changed")], [id])));
+        var nameSql = "SELECT " + literals.QuoteIdentifier(name.Name) + from + " WHERE " + literals.QuoteIdentifier(key.Name) + " = " + id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal("changed", (await ReadAsync(nameSql))[0]);
+        Assert.Equal(0, await AffectedAsync(Connector.DataEditor.BuildUpdate(target, [new EditValue(name.Name, "x")], [id + 1000])));
+        Assert.Equal(1, await AffectedAsync(Connector.DataEditor.BuildDelete(target, [id])));
+        Assert.Equal(0, await AffectedAsync(Connector.DataEditor.BuildDelete(target, [id])));
+    }
+
+    [Fact]
+    public async Task Edit_InATransaction_CanBeUndone()
+    {
+        var session = await OpenAsync(readOnly: false);
+        var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+        var columns = (await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(table.Id, DatabaseObjectKind.Column, null, 100, null), Ct)).Value;
+        var key = columns.First(c => c.IsPrimaryKey == true);
+        var target = new DataEditTarget(table.Id, [.. columns.Select(c => c.Name)], [key.Name]);
+
+        Assert.True((await session.BeginTransactionAsync(new TransactionOptions(null, false), Ct)).IsSuccess);
+        var deleted = await Connector.QueryExecutor.ExecuteAsync(session, Connector.DataEditor.BuildDelete(target, [1L]).Value, null, Ct);
+        Assert.Equal(1, deleted.Value.RowsAffected);
+        Assert.True((await session.RollbackAsync(Ct)).IsSuccess);
+
+        var count = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(CountItemsSql, new Dictionary<string, object?>(), null, true), null, Ct);
+        Assert.Equal(3L, Convert.ToInt64((await count.Value.ResultSets[0].Rows.FirstAsync(Ct))[0], System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
     public async Task Stream_DeliversEveryRowInOrder_AndStopsWhenTheSinkAsks()
     {
         var session = await OpenAsync(readOnly: true);

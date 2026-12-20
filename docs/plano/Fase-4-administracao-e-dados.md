@@ -65,6 +65,8 @@ Cada ADR nasce no mesmo PR da sprint que o usa. Os ADRs 015 a 020 foram aprovado
 - Alterações pendentes na grade; salvar numa transação; linhas afetadas diferentes de 1 desfazem; confirmação (Sprint 16) para alterações em produção; sem chave, grade somente leitura com a explicação.
 - Precisão de decimal, data/hora e fuso preservada na ida e volta. Chave `data.edit`.
 
+> **Situação (20/12/2026):** feita (ADR-MDA-018, Aprovado): `IDataEditProvider` nos 6 conectores, `ApplyDataChangesUseCase` (Security Engine, token ligado ao hash do conjunto, transação, exatamente 1 linha, auditoria `data.edit` sem valores), formulário da linha e lista de pendências em `TableBrowserViewModel`. **Desvio consciente:** só chave primária (chave única não nula fica como extensão). Edição de resultados do editor, colar várias células e editor binário adiados. Falta o aceite manual de acessibilidade do formulário.
+
 ## Sprint 20: importação
 
 - CSV e JSON com mapeamento de colunas, prévia, lotes parametrizados, política de erro por linha (parar ou ignorar) e relatório; resumo de impacto antes de aplicar (RN-MDA-009).

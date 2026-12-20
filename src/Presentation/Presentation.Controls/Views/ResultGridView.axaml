@@ -40,6 +40,68 @@
         </StackPanel>
         <TextBlock Text="{Binding OrderWarning}" IsVisible="{Binding HasOrderWarning}" TextWrapping="Wrap"
                    Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+        <TextBlock Name="EditNotice" Text="{Binding EditNotice}" IsVisible="{Binding HasEditNotice}" TextWrapping="Wrap" Opacity="0.8" />
+        <StackPanel Name="EditBar" Orientation="Horizontal" Spacing="6" IsVisible="{Binding CanEdit}">
+          <Button Name="NewRowButton" Content="{Binding NewRowText}" Command="{Binding NewRowCommand}" />
+          <Button Name="EditRowButton" Content="{Binding EditRowText}" Command="{Binding EditSelectedCommand}" />
+          <Button Name="DeleteRowButton" Content="{Binding DeleteRowText}" Command="{Binding DeleteSelectedCommand}" />
+          <Button Name="SaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" Classes="accent" />
+          <Button Name="DiscardButton" Content="{Binding DiscardText}" Command="{Binding DiscardAllCommand}" IsVisible="{Binding HasPending}" />
+        </StackPanel>
+        <Border Name="EditForm" IsVisible="{Binding IsEditing}" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" Padding="8">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{Binding EditTitle}" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding FieldHint}" TextWrapping="Wrap" Opacity="0.7" />
+            <ScrollViewer MaxHeight="220">
+              <ItemsControl ItemsSource="{Binding Fields}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="ws:FieldEditViewModel">
+                    <Grid ColumnDefinitions="160,*,Auto" Margin="0,2">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Name}" />
+                        <TextBlock Text="{Binding TypeText}" FontSize="11" Opacity="0.65" />
+                      </StackPanel>
+                      <TextBox Grid.Column="1" Text="{Binding Text}" IsEnabled="{Binding IsEditable}" AutomationProperties.Name="{Binding Name}" />
+                      <CheckBox Grid.Column="2" Content="{Binding NullText}" IsChecked="{Binding IsNull}" IsEnabled="{Binding IsEditable}" Margin="8,0,0,0" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button Name="ApplyEditButton" Content="{Binding ApplyEditText}" Command="{Binding ApplyEditCommand}" Classes="accent" />
+              <Button Content="{Binding CancelEditText}" Command="{Binding CancelEditCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <StackPanel Name="PendingList" IsVisible="{Binding HasPending}" Spacing="2">
+          <TextBlock Text="{Binding PendingTitle}" FontWeight="SemiBold" />
+          <ItemsControl ItemsSource="{Binding Pending}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="ws:PendingChangeViewModel">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" />
+                  <Button Content="{Binding RemoveText}"
+                          Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Browser.RemovePendingCommand}"
+                          CommandParameter="{Binding}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <Border Name="SaveConfirmation" IsVisible="{Binding Confirmation, Converter={x:Static ObjectConverters.IsNotNull}}" Padding="8"
+                BorderThickness="1" BorderBrush="{DynamicResource SystemFillColorCautionBrush}">
+          <StackPanel Spacing="6" DataContext="{Binding Confirmation}" x:DataType="ws:ConfirmationPromptViewModel">
+            <TextBlock Name="SaveConfirmationMessage" Text="{Binding Message}" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button Name="ConfirmSaveButton" Content="{Binding ConfirmText}" Classes="accent"
+                      Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Browser.ConfirmSaveCommand}" />
+              <Button Content="{Binding CancelText}"
+                      Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Browser.CancelSaveCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <TextBlock Name="EditStatus" Text="{Binding EditStatus}" IsVisible="{Binding HasEditStatus}" TextWrapping="Wrap" />
       </StackPanel>
     </StackPanel>
     <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,4" Name="ExportBar" IsVisible="{Binding CanExport}">
@@ -55,7 +117,7 @@
       </StackPanel>
     </StackPanel>
     <TextBlock DockPanel.Dock="Bottom" Text="{Binding MoreRowsText}" IsVisible="{Binding HasMoreRows}" Opacity="0.7" Margin="0,4,0,0" />
-    <DataGrid Name="Grid" ItemsSource="{Binding Rows}" IsReadOnly="True" AutoGenerateColumns="False" CanUserReorderColumns="True"
+    <DataGrid Name="Grid" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}" IsReadOnly="True" AutoGenerateColumns="False" CanUserReorderColumns="True"
               CanUserResizeColumns="True" GridLinesVisibility="All" SelectionMode="Extended" ClipboardCopyMode="IncludeHeader"
               AutomationProperties.Name="Rows" />
   </DockPanel>

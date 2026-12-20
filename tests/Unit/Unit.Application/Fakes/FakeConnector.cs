@@ -13,8 +13,22 @@ internal delegate Task<Result<QueryExecutionResult>> ExecuteHandler(
     DatabaseCommand command, CancellationToken cancellationToken);
 
 internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQueryExecutor, IMetadataProvider,
-    ICapabilityProvider, ITypeMapper, IDataBrowseProvider, IStreamingQueryExecutor, ISqlLiteralFormatter
+    ICapabilityProvider, ITypeMapper, IDataBrowseProvider, IStreamingQueryExecutor, ISqlLiteralFormatter, IDataEditProvider
 {
+    public IDataEditProvider DataEditor => this;
+
+    /// <summary>Every command the executor received.</summary>
+    public List<DatabaseCommand> Commands { get; } = [];
+
+    public Result<DatabaseCommand> BuildUpdate(DataEditTarget target, IReadOnlyList<EditValue> values, IReadOnlyList<object?> key) =>
+        new DatabaseCommand("update " + string.Join(",", values.Select(v => v.Column + "=" + Convert.ToString(v.Value, System.Globalization.CultureInfo.InvariantCulture))) + " where " + string.Join(",", key), new Dictionary<string, object?>(), null, false);
+
+    public Result<DatabaseCommand> BuildInsert(DataEditTarget target, IReadOnlyList<EditValue> values) =>
+        new DatabaseCommand("insert " + string.Join(",", values.Select(v => v.Column + "=" + Convert.ToString(v.Value, System.Globalization.CultureInfo.InvariantCulture))), new Dictionary<string, object?>(), null, false);
+
+    public Result<DatabaseCommand> BuildDelete(DataEditTarget target, IReadOnlyList<object?> key) =>
+        new DatabaseCommand("delete " + string.Join(",", key), new Dictionary<string, object?>(), null, false);
+
     public FakeConnector(string id = "fake") =>
         Descriptor = new ConnectorDescriptor(id, "Fake", "Relational", "1.0.0", ["windows", "linux"], ["None"]);
 
@@ -134,6 +148,7 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
         CancellationToken cancellationToken)
     {
         LastCommand = command;
+        Commands.Add(command);
         return OnExecute(command, cancellationToken);
     }
 
@@ -163,12 +178,29 @@ internal sealed class FakeSession(SessionDescriptor descriptor) : IDatabaseSessi
 
     public bool IsOpen { get; private set; } = true;
 
-    public Task<Result<Unit>> BeginTransactionAsync(TransactionOptions options, CancellationToken cancellationToken) =>
-        Task.FromResult(Result.Success());
+    public int Begins { get; private set; }
 
-    public Task<Result<Unit>> CommitAsync(CancellationToken cancellationToken) => Task.FromResult(Result.Success());
+    public int Commits { get; private set; }
 
-    public Task<Result<Unit>> RollbackAsync(CancellationToken cancellationToken) => Task.FromResult(Result.Success());
+    public int Rollbacks { get; private set; }
+
+    public Task<Result<Unit>> BeginTransactionAsync(TransactionOptions options, CancellationToken cancellationToken)
+    {
+        Begins++;
+        return Task.FromResult(Result.Success());
+    }
+
+    public Task<Result<Unit>> CommitAsync(CancellationToken cancellationToken)
+    {
+        Commits++;
+        return Task.FromResult(Result.Success());
+    }
+
+    public Task<Result<Unit>> RollbackAsync(CancellationToken cancellationToken)
+    {
+        Rollbacks++;
+        return Task.FromResult(Result.Success());
+    }
 
     public ValueTask DisposeAsync()
     {
