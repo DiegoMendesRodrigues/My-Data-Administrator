@@ -36,6 +36,7 @@ A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTest
 | `transactions` | Completa | Completa | Completa | Completa | Completa | Completa |
 | `metadata.browse` | Completa | Completa | Completa | Completa | Completa | Completa |
 | `metadata.create_script` | Completa | Parcial | Parcial | Completa | Completa | Parcial |
+| `data.export` | Completa | Completa | Completa | Completa | Completa | Completa |
 | `data.browse` | Completa | Completa | Completa | Completa | Completa | Completa |
 | `query.execute` (perfil somente leitura) | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura |
 

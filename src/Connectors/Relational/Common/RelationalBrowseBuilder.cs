@@ -12,27 +12,53 @@ namespace MyDataAdministrator.Connectors.Relational;
 /// <param name="TextType">Type name used to cast a column to text.</param>
 /// <param name="OffsetFetch">Whether paging is <c>OFFSET ... FETCH</c> (needs <c>ORDER BY</c>) instead of <c>LIMIT ... OFFSET</c>.</param>
 /// <param name="EscapeBrackets">Whether <c>[</c> is a pattern character of <c>LIKE</c> (SQL Server).</param>
+/// <param name="BackslashEscapes">Whether a backslash inside a string literal escapes the next character (MySQL, MariaDB).</param>
+/// <param name="StringPrefix">Prefix of string literals (<c>N</c> in SQL Server, so that Unicode survives).</param>
+/// <param name="BooleanAsInteger">Whether booleans are written as 1 and 0.</param>
+/// <param name="Bytes">How binary values are written as literals.</param>
+/// <param name="OffsetInDateTime">Whether date and time literals may carry a UTC offset.</param>
 public sealed record BrowseDialect(
     Func<string, string> Quote,
     string ParameterPrefix,
     string TextType,
     bool OffsetFetch,
-    bool EscapeBrackets)
+    bool EscapeBrackets,
+    bool BackslashEscapes = false,
+    string StringPrefix = "",
+    bool BooleanAsInteger = false,
+    BytesLiteralStyle Bytes = BytesLiteralStyle.XQuote,
+    bool OffsetInDateTime = true)
 {
     /// <summary>SQLite.</summary>
-    public static BrowseDialect Sqlite { get; } = new(SqlIdentifier.DoubleQuoted, "@", "TEXT", false, false);
+    public static BrowseDialect Sqlite { get; } = new(SqlIdentifier.DoubleQuoted, "@", "TEXT", false, false, BooleanAsInteger: true);
 
     /// <summary>PostgreSQL.</summary>
-    public static BrowseDialect PostgreSql { get; } = new(SqlIdentifier.DoubleQuoted, "@", "text", false, false);
+    public static BrowseDialect PostgreSql { get; } = new(SqlIdentifier.DoubleQuoted, "@", "text", false, false, Bytes: BytesLiteralStyle.PostgresBytea);
 
     /// <summary>DuckDB, whose driver binds <c>$name</c>.</summary>
-    public static BrowseDialect DuckDb { get; } = new(SqlIdentifier.DoubleQuoted, "$", "VARCHAR", false, false);
+    public static BrowseDialect DuckDb { get; } = new(SqlIdentifier.DoubleQuoted, "$", "VARCHAR", false, false, Bytes: BytesLiteralStyle.DuckDbBlob);
 
     /// <summary>SQL Server.</summary>
-    public static BrowseDialect SqlServer { get; } = new(SqlIdentifier.Bracketed, "@", "nvarchar(max)", true, true);
+    public static BrowseDialect SqlServer { get; } = new(SqlIdentifier.Bracketed, "@", "nvarchar(max)", true, true, StringPrefix: "N", BooleanAsInteger: true, Bytes: BytesLiteralStyle.Hex0x);
 
     /// <summary>MySQL and MariaDB.</summary>
-    public static BrowseDialect MySql { get; } = new(SqlIdentifier.Backticked, "@", "CHAR", false, false);
+    public static BrowseDialect MySql { get; } = new(SqlIdentifier.Backticked, "@", "CHAR", false, false, BackslashEscapes: true, OffsetInDateTime: false);
+}
+
+/// <summary>How binary values are written as SQL literals.</summary>
+public enum BytesLiteralStyle
+{
+    /// <summary><c>X'0A0B'</c> (SQLite, MySQL, MariaDB).</summary>
+    XQuote,
+
+    /// <summary><c>0x0A0B</c> (SQL Server).</summary>
+    Hex0x,
+
+    /// <summary><c>'\x0A0B'::bytea</c> (PostgreSQL).</summary>
+    PostgresBytea,
+
+    /// <summary><c>'\x0A0B'::BLOB</c> (DuckDB).</summary>
+    DuckDbBlob,
 }
 
 /// <summary>
@@ -47,7 +73,12 @@ public sealed class RelationalBrowseBuilder(BrowseDialect dialect) : IDataBrowse
     public const int MaxPageSize = 10_000;
 
     /// <inheritdoc />
-    public Result<DatabaseCommand> BuildPageCommand(DataPageQuery query)
+    public Result<DatabaseCommand> BuildPageCommand(DataPageQuery query) => Build(query, all: false);
+
+    /// <inheritdoc />
+    public Result<DatabaseCommand> BuildReadAllCommand(DataPageQuery query) => Build(query, all: true);
+
+    private Result<DatabaseCommand> Build(DataPageQuery query, bool all)
     {
         ArgumentNullException.ThrowIfNull(query);
 
@@ -57,7 +88,7 @@ public sealed class RelationalBrowseBuilder(BrowseDialect dialect) : IDataBrowse
             return Error.Validation("browse.object_invalid", "Only tables and views can be opened as data.");
         }
 
-        if (query.Columns.Count == 0 || query.PageSize is < 1 or > MaxPageSize || query.Offset < 0)
+        if (query.Columns.Count == 0 || (!all && (query.PageSize is < 1 or > MaxPageSize || query.Offset < 0)))
         {
             return Error.Validation("browse.page_invalid", "The page request is not valid.");
         }
@@ -85,6 +116,11 @@ public sealed class RelationalBrowseBuilder(BrowseDialect dialect) : IDataBrowse
         var primaryKey = query.Columns.Where(c => c.IsPrimaryKey).ToList();
         var orderBy = new List<string>();
         var keyset = query.Sort.Count == 0 && primaryKey.Count > 0;
+        if (all)
+        {
+            query = query with { AfterKey = null, Offset = 0 };
+        }
+
         if (keyset)
         {
             orderBy.AddRange(primaryKey.Select(c => dialect.Quote(c.Name)));
@@ -131,7 +167,14 @@ public sealed class RelationalBrowseBuilder(BrowseDialect dialect) : IDataBrowse
 
         var fetch = query.PageSize + 1;
         var offset = keyset ? 0 : query.Offset;
-        if (dialect.OffsetFetch)
+        if (all)
+        {
+            if (orderBy.Count > 0)
+            {
+                text.Append(" ORDER BY ").AppendJoin(", ", orderBy);
+            }
+        }
+        else if (dialect.OffsetFetch)
         {
             text.Append(" ORDER BY ").Append(orderBy.Count > 0 ? string.Join(", ", orderBy) : "(SELECT NULL)");
             text.Append(CultureInfo.InvariantCulture, $" OFFSET {offset} ROWS FETCH NEXT {fetch} ROWS ONLY");

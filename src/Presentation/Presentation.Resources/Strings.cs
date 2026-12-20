@@ -595,6 +595,57 @@ public static class Strings
     /// <summary>Open data</summary>
     public static string BrowseOpenData => Get(nameof(BrowseOpenData));
 
+    /// <summary>Excel (XLSX)</summary>
+    public static string ExportFilterXlsx => Get(nameof(ExportFilterXlsx));
+
+    /// <summary>Export...</summary>
+    public static string ExportButton => Get(nameof(ExportButton));
+
+    /// <summary>Header</summary>
+    public static string ExportHeader => Get(nameof(ExportHeader));
+
+    /// <summary>UTF-8 BOM (Excel)</summary>
+    public static string ExportBom => Get(nameof(ExportBom));
+
+    /// <summary>Protect formulas</summary>
+    public static string ExportProtect => Get(nameof(ExportProtect));
+
+    /// <summary>Cancel export</summary>
+    public static string ExportCancel => Get(nameof(ExportCancel));
+
+    /// <summary>Exporting... {0} rows</summary>
+    public static string ExportRunning => Get(nameof(ExportRunning));
+
+    /// <summary>{0} rows exported ({1} KiB).</summary>
+    public static string ExportDone => Get(nameof(ExportDone));
+
+    /// <summary>Export limited to {0} rows.</summary>
+    public static string ExportDoneTruncated => Get(nameof(ExportDoneTruncated));
+
+    /// <summary>{0} conversion warning(s): {1}.</summary>
+    public static string ExportWarnings => Get(nameof(ExportWarnings));
+
+    /// <summary>Export failed: {0}</summary>
+    public static string ExportFailed => Get(nameof(ExportFailed));
+
+    /// <summary>Export cancelled.</summary>
+    public static string ExportCancelled => Get(nameof(ExportCancelled));
+
+    /// <summary>CSV (comma separated)</summary>
+    public static string ExportFilterCsv => Get(nameof(ExportFilterCsv));
+
+    /// <summary>TSV (tab separated)</summary>
+    public static string ExportFilterTsv => Get(nameof(ExportFilterTsv));
+
+    /// <summary>JSON</summary>
+    public static string ExportFilterJson => Get(nameof(ExportFilterJson));
+
+    /// <summary>JSON Lines (one object per line)</summary>
+    public static string ExportFilterJsonLines => Get(nameof(ExportFilterJsonLines));
+
+    /// <summary>SQL script (INSERT)</summary>
+    public static string ExportFilterInsert => Get(nameof(ExportFilterInsert));
+
     /// <summary>Column</summary>
     public static string BrowseFilterColumn => Get(nameof(BrowseFilterColumn));
 

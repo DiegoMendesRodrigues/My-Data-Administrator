@@ -793,6 +793,7 @@
           "MyDataAdministrator.Connectors.SqlServer": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Sqlite": "[1.0.0, )",
           "MyDataAdministrator.Engines.Connectivity": "[1.0.0, )",
+          "MyDataAdministrator.Engines.ImportExport": "[1.0.0, )",
           "MyDataAdministrator.Engines.Security": "[1.0.0, )",
           "MyDataAdministrator.Engines.Sql": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Logging": "[1.0.0, )",
@@ -884,6 +885,14 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Engines.ImportExport": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "SpreadCheetah": "[1.29.0, )"
         }
       },
       "MyDataAdministrator.Engines.Security": {
@@ -1209,6 +1218,12 @@
         "dependencies": {
           "Serilog": "4.4.2"
         }
+      },
+      "SpreadCheetah": {
+        "type": "CentralTransitive",
+        "requested": "[1.29.0, )",
+        "resolved": "1.29.0",
+        "contentHash": "y4F2nvc6V516pn+MQ+MWgCf99caFa7DZJ1ggJEMCYpUrGH0ZDklN5JWD17KccO+Xrsz6q9r8WgNhyMq7VNZxIg=="
       }
     }
   }

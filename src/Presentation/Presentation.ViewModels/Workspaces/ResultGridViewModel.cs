@@ -34,6 +34,12 @@ public sealed partial class ResultGridViewModel : ViewModelBase
     /// <summary>The paging, sort and filter controls, when this grid shows an opened table or view.</summary>
     public TableBrowserViewModel? Browser { get; }
 
+    /// <summary>Export of this result or table to a file; <c>null</c> when it cannot be exported.</summary>
+    public ExportViewModel? Export { get; internal set; }
+
+    /// <summary>Whether the grid can be exported.</summary>
+    public bool CanExport => Export is not null;
+
     /// <summary>Whether the user can sort by the column headers (only opened tables, sorted by the server).</summary>
     public bool CanSort => Browser is not null;
 

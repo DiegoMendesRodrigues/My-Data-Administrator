@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Export;
 using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
@@ -163,11 +164,18 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
 
     private bool CanExecute() => _documentHasText && !_owner.IsBusy;
 
-    private void AddResults(QueryExecutionSummaryDto summary)
+    /// <summary>The export of what <paramref name="sql"/> returned; it re-runs the text as one read (ADR-MDA-019).</summary>
+    private ExportViewModel? CreateExport(string? sql) =>
+        sql is null
+            ? null
+            : new ExportViewModel(_owner, "result", () => new ExportRequest(
+                _owner.Session.SessionId.Value, null, null, [], [], sql, ExportFormat.Csv, new ExportOptions(InsertTarget: "result"), string.Empty, true));
+
+    private void AddResults(QueryExecutionSummaryDto summary, string? sql)
     {
         for (var i = 0; i < summary.ResultPages.Count; i++)
         {
-            Results.Add(new ResultGridViewModel(i + 1, summary.ResultPages[i]));
+            Results.Add(new ResultGridViewModel(i + 1, summary.ResultPages[i]) { Export = CreateExport(sql) });
         }
 
         SelectedResult = Results.FirstOrDefault();
@@ -247,7 +255,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
             {
                 // A script stops at the first failure; the result sets of the statements before it stay visible.
                 var failed = result.Value;
-                AddResults(failed);
+                AddResults(failed, null);
                 StatusIsError = true;
                 Status = failed.Statements is { Count: > 1 } ran
                     ? Strings.Format(Strings.WorkspaceStatementFailed, ran.Count, failed.ErrorMessage)
@@ -256,7 +264,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
             }
 
             var summary = result.Value;
-            AddResults(summary);
+            AddResults(summary, sql);
             Status = SelectedResult is { } first
                 ? Strings.Format(Strings.WorkspaceRowsReturned, first.Rows.Count, summary.DurationMilliseconds)
                 : summary.RowsAffected is { } affected

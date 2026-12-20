@@ -10,6 +10,12 @@ public interface IDataBrowseProvider
 {
     /// <summary>Builds the command for one page. It never contains user text: values travel as parameters.</summary>
     Result<DatabaseCommand> BuildPageCommand(DataPageQuery query);
+
+    /// <summary>
+    /// Builds the read of every row that matches the filters, in the order of the sort (or the primary key), with no
+    /// paging: the page size, key and offset of <paramref name="query"/> are ignored. Used by exports.
+    /// </summary>
+    Result<DatabaseCommand> BuildReadAllCommand(DataPageQuery query);
 }
 
 /// <summary>Kind of value a column holds, as far as filtering is concerned.</summary>

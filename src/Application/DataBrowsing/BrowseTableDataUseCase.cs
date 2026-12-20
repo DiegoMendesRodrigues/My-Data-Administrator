@@ -75,7 +75,7 @@ internal sealed class BrowseTableDataUseCase(
         }
     }
 
-    private static BrowseValueKind KindOf(DatabaseObject column)
+    internal static BrowseValueKind KindOf(DatabaseObject column)
     {
         var type = (column.NativeType ?? column.DataType ?? string.Empty).ToUpperInvariant();
         if (type.Contains("BOOL", StringComparison.Ordinal) || type == "BIT")
@@ -140,18 +140,23 @@ internal sealed class BrowseTableDataUseCase(
         }
     }
 
-    private async Task<Result<DataPageDto>> RunAsync(SessionHandle handle, BrowseTableRequest request, CancellationToken cancellationToken)
+    /// <summary>The columns of an object, loaded from the metadata when the caller does not have them.</summary>
+    internal static async Task<Result<IReadOnlyList<BrowseColumnDto>>> LoadColumnsAsync(
+        SessionHandle handle,
+        string objectId,
+        IReadOnlyList<BrowseColumnDto>? known,
+        CancellationToken cancellationToken)
     {
-        var columns = request.Columns;
+        var columns = known;
         if (columns is null)
         {
             var loaded = await handle.Connector.MetadataProvider.GetChildrenAsync(
                 handle.Session,
-                new MetadataQuery(request.ObjectId, DatabaseObjectKind.Column, null, MetadataPageSize, null),
+                new MetadataQuery(objectId, DatabaseObjectKind.Column, null, MetadataPageSize, null),
                 cancellationToken);
             if (loaded.IsFailure)
             {
-                return loaded.IsCancelled ? Result<DataPageDto>.Cancelled() : loaded.Error!;
+                return loaded.IsCancelled ? Result<IReadOnlyList<BrowseColumnDto>>.Cancelled() : loaded.Error!;
             }
 
             columns = [.. loaded.Value
@@ -164,8 +169,14 @@ internal sealed class BrowseTableDataUseCase(
             return Error.Validation("browse.object_invalid", "The object has no columns to show.");
         }
 
+        return Result<IReadOnlyList<BrowseColumnDto>>.Success(columns);
+    }
+
+    /// <summary>Converts the filters the user typed to the kind of their columns.</summary>
+    internal static Result<List<BrowseFilter>> ConvertFilters(IReadOnlyList<BrowseColumnDto> columns, IReadOnlyList<BrowseFilterDto> requested)
+    {
         var filters = new List<BrowseFilter>();
-        foreach (var filter in request.Filters)
+        foreach (var filter in requested)
         {
             var column = columns.FirstOrDefault(c => c.Name == filter.Column);
             if (column is null)
@@ -199,6 +210,25 @@ internal sealed class BrowseTableDataUseCase(
             filters.Add(new BrowseFilter(filter.Column, filter.Operator, converted.Value));
         }
 
+        return filters;
+    }
+
+    private async Task<Result<DataPageDto>> RunAsync(SessionHandle handle, BrowseTableRequest request, CancellationToken cancellationToken)
+    {
+        var loadedColumns = await LoadColumnsAsync(handle, request.ObjectId, request.Columns, cancellationToken);
+        if (loadedColumns.IsFailure)
+        {
+            return loadedColumns.IsCancelled ? Result<DataPageDto>.Cancelled() : loadedColumns.Error!;
+        }
+
+        var columns = loadedColumns.Value;
+        var converted = ConvertFilters(columns, request.Filters);
+        if (converted.IsFailure)
+        {
+            return converted.Error!;
+        }
+
+        var filters = converted.Value;
         var browseColumns = columns.Select(c => new BrowseColumn(c.Name, c.IsPrimaryKey, c.Kind)).ToArray();
         var query = new DataPageQuery(request.ObjectId, browseColumns, request.Sort, filters, request.PageSize, request.AfterKey, request.Offset);
         var built = handle.Connector.DataBrowser.BuildPageCommand(query);

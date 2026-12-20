@@ -44,6 +44,12 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
     public IDataBrowseProvider DataBrowser { get; } = new RelationalBrowseBuilder(BrowseDialect.DuckDb);
 
     /// <inheritdoc />
+    public IStreamingQueryExecutor StreamingExecutor => (IStreamingQueryExecutor)QueryExecutor;
+
+    /// <inheritdoc />
+    public ISqlLiteralFormatter LiteralFormatter { get; } = new SqlLiteralFormatter(BrowseDialect.DuckDb);
+
+    /// <inheritdoc />
     public ICapabilityProvider CapabilityProvider => this;
 
     /// <inheritdoc />
@@ -64,6 +70,7 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.Transactions, CapabilityState.Complete, "Snapshot isolation only."),
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Complete),
+                new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Partial, "Constraints have no separate script; they are part of the table."),
             ]);
     }

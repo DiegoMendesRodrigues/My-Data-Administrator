@@ -13,7 +13,7 @@ internal delegate Task<Result<QueryExecutionResult>> ExecuteHandler(
     DatabaseCommand command, CancellationToken cancellationToken);
 
 internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQueryExecutor, IMetadataProvider,
-    ICapabilityProvider, ITypeMapper, IDataBrowseProvider
+    ICapabilityProvider, ITypeMapper, IDataBrowseProvider, IStreamingQueryExecutor, ISqlLiteralFormatter
 {
     public FakeConnector(string id = "fake") =>
         Descriptor = new ConnectorDescriptor(id, "Fake", "Relational", "1.0.0", ["windows", "linux"], ["None"]);
@@ -38,6 +38,64 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
     {
         LastBrowseQuery = query;
         return new DatabaseCommand(BrowseText, new Dictionary<string, object?>(), null, true);
+    }
+
+    public IStreamingQueryExecutor StreamingExecutor => this;
+
+    public ISqlLiteralFormatter LiteralFormatter => this;
+
+    /// <summary>The last command asked to stream.</summary>
+    public DatabaseCommand? LastStreamCommand { get; private set; }
+
+    /// <summary>Columns the fake stream announces.</summary>
+    public IReadOnlyList<ColumnDefinition> StreamColumns { get; set; } =
+        [new ColumnDefinition("a", "int", typeof(int), false), new ColumnDefinition("b", "text", typeof(string), true)];
+
+    /// <summary>Rows the fake stream delivers.</summary>
+    public IReadOnlyList<object?[]> StreamRows { get; set; } = [[1, "x"], [2, "y"], [3, null]];
+
+    /// <summary>Failure the stream returns after the first row, if any.</summary>
+    public Error? StreamFailure { get; set; }
+
+    public Result<DatabaseCommand> BuildReadAllCommand(DataPageQuery query)
+    {
+        LastBrowseQuery = query;
+        return new DatabaseCommand(BrowseText, new Dictionary<string, object?>(), null, true);
+    }
+
+    public async Task<Result<StreamSummary>> StreamAsync(
+        IDatabaseSession session, DatabaseCommand command, IRowSink sink, CancellationToken cancellationToken)
+    {
+        LastStreamCommand = command;
+        await sink.BeginAsync(StreamColumns, cancellationToken);
+        long rows = 0;
+        foreach (var source in StreamRows)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var row = (object?[])source.Clone();
+            rows++;
+            if (!await sink.WriteRowAsync(row, cancellationToken))
+            {
+                return new StreamSummary(rows, Stopped: true);
+            }
+
+            if (StreamFailure is { } failure)
+            {
+                return failure;
+            }
+        }
+
+        return new StreamSummary(rows, Stopped: false);
+    }
+
+    public string QuoteIdentifier(string name) => "\"" + name + "\"";
+
+    public string? QuoteObject(string objectId) => objectId.StartsWith("table/", StringComparison.Ordinal) ? "\"" + objectId[6..] + "\"" : null;
+
+    public string FormatLiteral(object? value, out string? warning)
+    {
+        warning = null;
+        return value is null ? "NULL" : value is string text ? "'" + text + "'" : Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture)!;
     }
 
     public ICapabilityProvider CapabilityProvider => this;

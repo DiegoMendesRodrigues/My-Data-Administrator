@@ -111,6 +111,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     internal IUseCaseRunner UseCases => _useCases;
 
+    /// <summary>Script and export file dialogs.</summary>
+    internal IScriptFileService Files => _files;
+
     internal IStatementSplitter Splitter => _splitter;
 
     internal string DialectId => _dialects.Resolve(Profile.ConnectorId).Id;

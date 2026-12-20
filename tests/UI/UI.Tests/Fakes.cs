@@ -159,6 +159,10 @@ internal sealed class FakeScriptFileService : IScriptFileService
 
     public Task<string?> PickSavePathAsync(string suggestedName, CancellationToken cancellationToken) => Task.FromResult(NextSavePath);
 
+    public ExportFileChoice? NextExportFile { get; set; }
+
+    public Task<ExportFileChoice?> PickExportFileAsync(string suggestedName, CancellationToken cancellationToken) => Task.FromResult(NextExportFile);
+
     public Task<Result<ScriptFileContent>> ReadAsync(string path, CancellationToken cancellationToken) =>
         Task.FromResult(Files.TryGetValue(Path.GetFullPath(path), out var file)
             ? Result<ScriptFileContent>.Success(file)
@@ -188,8 +192,20 @@ internal sealed class FakeBackend :
     IListConnectionsUseCase, IListConnectorsUseCase, ICreateConnectionUseCase, ITestConnectionUseCase,
     IOpenSessionUseCase, ICloseSessionUseCase, IExecuteQueryUseCase, IListMetadataUseCase,
     IUpdateConnectionUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase,
-    IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase
+    IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase
 {
+    public List<MyDataAdministrator.Application.Contracts.Export.ExportRequest> ExportRequests { get; } = [];
+
+    public Func<MyDataAdministrator.Application.Contracts.Export.ExportRequest, Result<MyDataAdministrator.Application.Contracts.Export.ExportReportDto>> Export { get; set; } =
+        _ => new MyDataAdministrator.Application.Contracts.Export.ExportReportDto(3, false, 2048, 5, []);
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Export.ExportReportDto>> IExportDataUseCase.ExecuteAsync(
+        MyDataAdministrator.Application.Contracts.Export.ExportRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+    {
+        ExportRequests.Add(request);
+        return Task.FromResult(Export(request));
+    }
+
     public List<MyDataAdministrator.Application.Contracts.Browsing.BrowseTableRequest> BrowseRequests { get; } = [];
 
     public Func<MyDataAdministrator.Application.Contracts.Browsing.BrowseTableRequest, Result<MyDataAdministrator.Application.Contracts.Browsing.DataPageDto>> Browse { get; set; } =

@@ -225,7 +225,7 @@ public sealed class ConnectionManagementViewModelTests
         Assert.Null(workspace.Ddl);
     }
 
-    private static MyDataAdministrator.Application.Contracts.Browsing.DataPageDto Page(bool more, object? nextKey = null, bool keyset = true)
+    internal static MyDataAdministrator.Application.Contracts.Browsing.DataPageDto Page(bool more, object? nextKey = null, bool keyset = true)
     {
         var columns = new MyDataAdministrator.Application.Contracts.Browsing.BrowseColumnDto[]
         {

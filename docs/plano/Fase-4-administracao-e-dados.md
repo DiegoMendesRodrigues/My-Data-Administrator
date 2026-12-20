@@ -58,6 +58,8 @@ Cada ADR nasce no mesmo PR da sprint que o usa. Os ADRs 015 a 020 foram aprovado
 - Memória limitada: nada é materializado por inteiro; teste de desempenho com 1 milhão de linhas.
 - Chave `data.export`.
 
+> **Situação (20/12/2026):** CSV/TSV, JSON/JSONL e `INSERT` e XLSX feitos (ADR-MDA-019, Aprovado), com leitura em fluxo nos 6 conectores, `ExportDataUseCase`, `Engines/ImportExport`, `ExportViewModel` na barra da grade e teste de 1 milhão de linhas (DuckDB, CSV e JSONL). **XLSX** também feito, com o SpreadCheetah 1.29.0 (MIT) escolhido pelo responsável; a biblioteca de leitura da Sprint 20 (recomendação: Sylvan.Data.Excel) ainda precisa de confirmação antes de o pacote entrar. O relatório traz linhas, bytes, duração, truncamento e avisos de conversão; falhas e ignorados por linha só fazem sentido na importação (Sprint 20).
+
 ## Sprint 19: edição de dados
 
 - Alterações pendentes na grade; salvar numa transação; linhas afetadas diferentes de 1 desfazem; confirmação (Sprint 16) para alterações em produção; sem chave, grade somente leitura com a explicação.

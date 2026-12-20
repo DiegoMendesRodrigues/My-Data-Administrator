@@ -341,6 +341,78 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         Assert.Equal(3, await CountAsync(BrowseOperator.IsNotNull, null));
     }
 
+    [Fact]
+    public async Task Stream_DeliversEveryRowInOrder_AndStopsWhenTheSinkAsks()
+    {
+        var session = await OpenAsync(readOnly: true);
+        var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+        var columns = (await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(table.Id, DatabaseObjectKind.Column, null, 100, null), Ct)).Value
+            .Select(c => new BrowseColumn(c.Name, c.IsPrimaryKey == true, c.Name.Equals("id", StringComparison.OrdinalIgnoreCase) ? BrowseValueKind.Integer : BrowseValueKind.Text))
+            .ToArray();
+        var built = Connector.DataBrowser.BuildReadAllCommand(new DataPageQuery(table.Id, columns, [], [], 1, null, 0));
+        Assert.True(built.IsSuccess, built.Error?.Message);
+
+        var all = new CollectingSink();
+        var streamed = await Connector.StreamingExecutor.StreamAsync(session, built.Value, all, Ct);
+        Assert.True(streamed.IsSuccess, streamed.Error?.Message);
+        Assert.Equal(3, streamed.Value.Rows);
+        Assert.False(streamed.Value.Stopped);
+        Assert.Equal(columns.Length, all.Columns.Count);
+        Assert.Equal(["alpha", "beta", "gamma"], all.Rows.Select(r => (string)r[1]!));
+
+        var one = new CollectingSink { StopAfter = 1 };
+        var stopped = await Connector.StreamingExecutor.StreamAsync(session, built.Value, one, Ct);
+        Assert.True(stopped.IsSuccess, stopped.Error?.Message);
+        Assert.True(stopped.Value.Stopped);
+        Assert.Single(one.Rows);
+
+        // The session is still usable after a stopped stream.
+        var count = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(CountItemsSql, new Dictionary<string, object?>(), null, true), null, Ct);
+        Assert.True(count.IsSuccess, count.Error?.Message);
+    }
+
+    [Theory]
+    [InlineData("plain")]
+    [InlineData("o'k")]
+    [InlineData("back\\slash")]
+    [InlineData("tab\there")]
+    [InlineData("acentuação ünï")]
+    [InlineData("100%_done")]
+    public async Task Literal_OfAString_ReadsBackAsTheSameString(string value)
+    {
+        var session = await OpenAsync(readOnly: true);
+        var literal = Connector.LiteralFormatter.FormatLiteral(value, out var warning);
+        Assert.Null(warning);
+
+        var result = await Connector.QueryExecutor.ExecuteAsync(
+            session, new DatabaseCommand("SELECT " + literal, new Dictionary<string, object?>(), null, true), null, Ct);
+
+        Assert.True(result.IsSuccess, result.Error?.Message);
+        var row = await result.Value.ResultSets[0].Rows.FirstAsync(Ct);
+        Assert.Equal(value, row[0]);
+    }
+
+    private sealed class CollectingSink : IRowSink
+    {
+        public IReadOnlyList<ColumnDefinition> Columns { get; private set; } = [];
+
+        public List<object?[]> Rows { get; } = [];
+
+        public int StopAfter { get; init; } = int.MaxValue;
+
+        public ValueTask BeginAsync(IReadOnlyList<ColumnDefinition> columns, CancellationToken cancellationToken)
+        {
+            Columns = columns;
+            return ValueTask.CompletedTask;
+        }
+
+        public ValueTask<bool> WriteRowAsync(object?[] row, CancellationToken cancellationToken)
+        {
+            Rows.Add((object?[])row.Clone());
+            return ValueTask.FromResult(Rows.Count < StopAfter);
+        }
+    }
+
     private async Task<List<IReadOnlyList<object?>>> BrowseAsync(IDatabaseSession session, DataPageQuery query)
     {
         var command = Connector.DataBrowser.BuildPageCommand(query);

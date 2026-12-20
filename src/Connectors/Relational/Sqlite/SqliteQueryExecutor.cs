@@ -10,7 +10,7 @@ namespace MyDataAdministrator.Connectors.Sqlite;
 /// up to <see cref="MaxBufferedRowsPerSet"/> per set (ADR-MDA-009); paged streaming of large
 /// results comes with the result grid.
 /// </summary>
-internal sealed class SqliteQueryExecutor : IQueryExecutor
+internal sealed class SqliteQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
 {
     public const int MaxBufferedRowsPerSet = 10_001;
     public const int MaxResultSets = 100;
@@ -34,6 +34,70 @@ internal sealed class SqliteQueryExecutor : IQueryExecutor
             cancellationToken).ConfigureAwait(false);
         progress?.Report(new OperationProgress("completed", null, null, null));
         return result;
+    }
+
+    public async Task<Result<StreamSummary>> StreamAsync(
+        IDatabaseSession session,
+        DatabaseCommand command,
+        IRowSink sink,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        ArgumentNullException.ThrowIfNull(sink);
+        if (session is not SqliteSession sqlite)
+        {
+            return SqliteErrors.SessionMismatch;
+        }
+
+        return await sqlite.RunAsync(
+            (connection, transaction) => Stream(connection, transaction, command, sink, cancellationToken),
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    // Runs on a pool thread of the session (no synchronization context), so waiting for the sink cannot deadlock.
+    private static Result<StreamSummary> Stream(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        DatabaseCommand command,
+        IRowSink sink,
+        CancellationToken cancellationToken)
+    {
+        using var sqliteCommand = connection.CreateCommand();
+        sqliteCommand.Transaction = transaction;
+        sqliteCommand.CommandText = command.Text;
+        sqliteCommand.CommandTimeout = command.TimeoutSeconds ?? DefaultTimeoutSeconds;
+        foreach (var (name, value) in command.Parameters)
+        {
+            var parameterName = name.Length > 0 && name[0] is '@' or ':' or '$' ? name : "@" + name;
+            sqliteCommand.Parameters.AddWithValue(parameterName, value ?? DBNull.Value);
+        }
+
+        using var reader = sqliteCommand.ExecuteReader();
+        var columns = new ColumnDefinition[reader.FieldCount];
+        for (var i = 0; i < columns.Length; i++)
+        {
+            columns[i] = new ColumnDefinition(reader.GetName(i), reader.GetDataTypeName(i), reader.GetFieldType(i), IsNullable: null);
+        }
+
+        sink.BeginAsync(columns, cancellationToken).AsTask().GetAwaiter().GetResult();
+        var row = new object?[columns.Length];
+        long rows = 0;
+        while (reader.Read())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            for (var i = 0; i < row.Length; i++)
+            {
+                row[i] = reader.IsDBNull(i) ? null : reader.GetValue(i);
+            }
+
+            rows++;
+            if (!sink.WriteRowAsync(row, cancellationToken).AsTask().GetAwaiter().GetResult())
+            {
+                return new StreamSummary(rows, Stopped: true);
+            }
+        }
+
+        return new StreamSummary(rows, Stopped: false);
     }
 
     private static Result<QueryExecutionResult> Execute(

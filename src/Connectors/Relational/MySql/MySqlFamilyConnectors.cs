@@ -39,6 +39,12 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
     public IDataBrowseProvider DataBrowser { get; } = new RelationalBrowseBuilder(BrowseDialect.MySql);
 
     /// <inheritdoc />
+    public IStreamingQueryExecutor StreamingExecutor => (IStreamingQueryExecutor)QueryExecutor;
+
+    /// <inheritdoc />
+    public ISqlLiteralFormatter LiteralFormatter { get; } = new SqlLiteralFormatter(BrowseDialect.MySql);
+
+    /// <inheritdoc />
     public ICapabilityProvider CapabilityProvider => this;
 
     /// <inheritdoc />
@@ -59,6 +65,7 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
                 new(CapabilityKeys.Transactions, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Complete),
+                new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Complete),
             ]);
     }

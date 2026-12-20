@@ -16,6 +16,7 @@
     <ProjectReference Include="..\..\Engines\Connectivity\Connectivity.csproj" />
     <ProjectReference Include="..\..\Engines\Sql\Sql.csproj" />
     <ProjectReference Include="..\..\Engines\Security\Engine.Security.csproj" />
+    <ProjectReference Include="..\..\Engines\ImportExport\Engine.ImportExport.csproj" />
     <ProjectReference Include="..\..\Connectors\Relational\Sqlite\Connector.Sqlite.csproj" />
     <ProjectReference Include="..\..\Connectors\Relational\PostgreSql\Connector.PostgreSql.csproj" />
     <ProjectReference Include="..\..\Connectors\Relational\SqlServer\Connector.SqlServer.csproj" />
