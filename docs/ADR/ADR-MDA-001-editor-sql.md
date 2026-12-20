@@ -9,7 +9,7 @@
 
 ## Contexto
 
-A Fase 3 (EFT §25) entrega o editor SQL profissional. Hoje o editor é um `TextBox` (Ctrl+Enter/F5). A EFT §6.4 e §21.1 lista como baseline "Monaco ou CodeMirror 6"; a EAS §23 exige as PoCs POC-01 (Avalonia 12 + editor) e POC-07 (WebView e distribuição Linux) antes de congelar a escolha, e a EAS §27 proíbe decidir por suposição silenciosa. Este ADR registra as opções e a PoC; **a decisão final fica pendente dos dados da PoC**.
+A Fase 3 (EFT §25) entrega o editor SQL profissional. Hoje o editor é um `TextBox` (Ctrl+Enter/F5). A EFT §6.4 e §21.1 lista como baseline "Monaco ou CodeMirror 6"; a EAS §23 exige as PoCs POC-01 (Avalonia 12 + editor) e POC-07 (WebView e distribuição Linux) antes de congelar a escolha, e a EAS §27 proíbe decidir por suposição silenciosa. Este ADR registra as opções, a PoC e a decisão do responsável pelo produto de adotar o AvaloniaEdit, que exigiu a revisão da EFT (1.2) por contradizer a baseline "Monaco ou CodeMirror 6" da versão 1.1.
 
 Fatos levantados em 2026-12-19 (fontes: documentação do Avalonia, NuGet, GitHub e repositórios de pacotes das distros; os itens marcados como incertos devem ser confirmados na PoC):
 
@@ -30,32 +30,36 @@ Fatos levantados em 2026-12-19 (fontes: documentação do Avalonia, NuGet, GitHu
 
 ## Decisão
 
-**Pendente da PoC-01.** Candidatos e ordem de preferência provisória (revisável):
+**AvaloniaEdit 12 + TextMate**, por decisão do responsável pelo produto em 2026-12-19, registrada na EFT 1.2 (§6.4, §9, §14, §21 e §27). A decisão foi tomada **sem a PoC no Linux**: os testes em X11 e Wayland, com leitor de tela, IME e teclado, não foram executados e passam a ser critérios de aceite do editor (seção Validação), não condição prévia.
 
-1. **AvaloniaEdit 12** como favorito, por não prender o aplicativo ao X11 nas distros-alvo, manter os testes headless e deixar as lacunas como código C# sob controle do projeto.
-2. **CodeMirror 6 no `Avalonia.Controls.WebView`** como comparação (e como escolha se o AvaloniaEdit reprovar nos critérios eliminatórios, o que também evitaria alterar a EFT).
+Motivos: o AvaloniaEdit não prende o aplicativo ao X11 nas distros-alvo baseadas em Ubuntu e no Fedora (o WPE, que dispensa o X11, só existe no Debian 13 e no MX Linux), mantém os testes headless, não traz motor web nativo nem Node para a cadeia de build e deixa as lacunas como código C# sob controle do projeto.
 
-Monaco só entra se o CodeMirror 6 reprovar por razão específica (multicursor, documentos grandes). A decisão final e a aprovação deste ADR dependem dos dados da PoC; se o AvaloniaEdit vencer, o ADR registra o desvio e depende de revisão prévia da EFT.
+**Riscos assumidos** (do levantamento de 2026-12-19, ainda não validados na PoC):
+- **Acessibilidade:** o AvaloniaEdit não tem AutomationPeer; leitores de tela não o leem (AvaloniaEdit #541). O projeto implementa o peer (no repositório ou por contribuição/fork). O RNF-MDA-009 segue valendo e é critério de aceite.
+- **IME preedit** (AvaloniaEdit #524), **múltiplos cursores** (só há seleção retangular) e **documentos grandes** (relato de travamento acima de cerca de 12 MB no Linux, #547): tratados na Fase 3 com testes de aceite.
 
-### Regras que valem para qualquer opção
+**Contingência:** CodeMirror 6 no `Avalonia.Controls.WebView` (a PoC-01 já tem esse candidato). Volta a ser considerado, por novo ADR que substitua este, se o AvaloniaEdit não atingir os critérios de aceite, em especial o de acessibilidade. Monaco só entra se o CodeMirror 6 reprovar por razão específica. CEF e editor próprio seguem descartados.
+
+### Regras de desenho (valem também para a contingência)
 
 - O editor é só a superfície (EAS §9.1). Completion, diagnósticos, dialetos e classificação ficam em .NET, atrás de um contrato agnóstico ao componente (parser e LSP por dialeto são do ADR-MDA-008). Os view models não conhecem WebView, JavaScript nem AvaloniaEdit.
 - Entra um adaptador de editor simples (`TextBox`) para testes headless e para o caso de falha do componente.
 - O texto do documento é espelhado no .NET; a falha do componente (por exemplo, `ProcessFailed` do WebView2) recria o editor sem perder texto nem derrubar o aplicativo (RNF-MDA-005).
-- Se a escolha for WebView: assets embutidos servidos por esquema próprio, CSP restrita, zero rede (RNF-MDA-004), navegação externa e `window.open` bloqueados, DevTools desligado em Release, ponte por mensagens JSON tipadas e versionadas que rejeita mensagens desconhecidas, pacote JS reconstruído por job de CI (com `package-lock.json`) e npm registrado em `THIRD-PARTY-NOTICES.md`.
+- Se a contingência em WebView for acionada: assets embutidos servidos por esquema próprio, CSP restrita, zero rede (RNF-MDA-004), navegação externa e `window.open` bloqueados, DevTools desligado em Release, ponte por mensagens JSON tipadas e versionadas que rejeita mensagens desconhecidas, pacote JS reconstruído por job de CI (com `package-lock.json`) e npm registrado em `THIRD-PARTY-NOTICES.md`.
 - Nenhum pacote do editor entra em `Directory.Packages.props` antes da aprovação.
 - A política de adoção do Wayland nativo (`UseWayland()`) afeta o aplicativo inteiro e fica para ADR próprio, curto.
 
 ## Consequências
 
-- A Fase 3 só começa o editor depois da aprovação; o plano em `docs/plano/` depende dela.
-- Se a PoC reprovar o WebView e o AvaloniaEdit, a EFT §21.1 precisa de revisão pelo responsável pelo produto.
-- Se o AvaloniaEdit vencer, o projeto assume o AutomationPeer, o IME preedit e o multicursor (no próprio projeto ou por contribuição/fork) e o tratamento de arquivos grandes.
-- Se o WebView vencer, as dependências de pacote (WebKitGTK ou WPE, libsoup 3) entram nos pacotes DEB e RPM e a aceitação do XWayland se registra no ADR-MDA-007 e na POC-07.
+- A Fase 3 pode planejar o editor (plano em `docs/plano/`); a primeira entrega deve incluir o protótipo do AutomationPeer e os testes de leitor de tela, porque é o maior risco assumido.
+- O projeto assume o AutomationPeer, o IME preedit, o multicursor e o tratamento de arquivos grandes (no próprio projeto ou por contribuição/fork do AvaloniaEdit).
+- Nenhum pacote do editor entra em `Directory.Packages.props` antes da aprovação deste ADR; `Avalonia.AvaloniaEdit` e `AvaloniaEdit.TextMate` (MIT) entram com linha em `THIRD-PARTY-NOTICES.md`.
+- Sem Node nem WebView na cadeia de build do produto; o adaptador `TextBox` continua útil só como degradação em falha do componente.
+- A EAS §9.3 e o DADS (linhas sobre Monaco/CodeMirror) ainda descrevem a escolha como pendente; pela ordem EFT > EAS > DADS e por este ADR, vale a EFT 1.2. Atualizá-los fica como ajuste de documentação.
 
 ## Validação
 
-PoC em `poc/POC-01-editor/`, fora da solution (com `Directory.Build.props` e `Directory.Packages.props` próprios, sem alterar o CPM nem os lock files), com um host e uma ponte únicos e a troca do componente. Critérios eliminatórios, em X11 e Wayland (e, para o AvaloniaEdit, também com `UseWayland()`), nas distros-alvo:
+Resultados da PoC-01 em `poc/POC-01-editor/` (fora da solution; só Windows até agora: AvaloniaEdit abre em ~170 ms e carrega 10 MiB em ~1,8 s, comparável ao CodeMirror 6/WebView2). Os critérios abaixo viram **critérios de aceite do editor na Fase 3** e devem ser executados antes da release. A PoC usa um só host e uma só ponte, com `Directory.Build.props` e `Directory.Packages.props` próprios (sem alterar o CPM nem os lock files), e pode ser reaproveitada para a contingência. Critérios eliminatórios, em X11 e Wayland (e, para o AvaloniaEdit, também com `UseWayland()`), nas distros-alvo:
 
 - Orca e NVDA leem linha, caractere e seleção (RNF-MDA-009); para o AvaloniaEdit, com protótipo de AutomationPeer.
 - IME (ibus e fcitx) e teclas mortas; digitar `! @ # $ %` em layouts US e ABNT2.
@@ -67,4 +71,4 @@ PoC em `poc/POC-01-editor/`, fora da solution (com `Directory.Build.props` e `Di
 
 Os resultados entram nesta seção e alimentam as metas da EFT §12.3. Itens com leitor de tela, IME e VMs Linux são manuais e não rodam no CI.
 
-**Aprovação:** pendente.
+**Aprovação:** pendente do merge do PR que registra a EFT 1.2 e este ADR.

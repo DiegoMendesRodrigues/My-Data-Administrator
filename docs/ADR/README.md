@@ -13,7 +13,7 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 
 | ADR | Tema | Bloqueia | Status |
 |---|---|---|---|
-| ADR-MDA-001 | Monaco vs CodeMirror 6 e integração Avalonia | Editor SQL completo | [Proposto](ADR-MDA-001-editor-sql.md) (aguarda PoC-01) |
+| ADR-MDA-001 | Editor SQL (AvaloniaEdit) e integração Avalonia | Editor SQL completo | [Proposto](ADR-MDA-001-editor-sql.md) (AvaloniaEdit; validação no Linux na Fase 3) |
 | ADR-MDA-002 | Distribuição e atualização de drivers | Empacotamento dos conectores | Pendente |
 | ADR-MDA-003 | Secret Service e Windows Credential Manager | Armazenamento de credenciais | [Aprovado](ADR-MDA-003-cofre-de-segredos.md) |
 | ADR-MDA-004 | Isolamento de conectores nativos | Conectores que exigem isolamento | Pendente |

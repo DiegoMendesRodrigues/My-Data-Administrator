@@ -4,7 +4,7 @@ date: 19 de dezembro de 2026
 subtitle: Plataforma desktop open source para administração,
   desenvolvimento, exploração e análise de bancos de dados
 title: My Data Administrator --- Especificação Funcional e Técnica
-version: 1.1
+version: 1.2
 ---
 
 # MY DATA ADMINISTRATOR
@@ -17,7 +17,7 @@ exploração e análise de bancos de dados**
 -   Gratuito e de código aberto.
 -   Windows 11 e distribuições Linux selecionadas.
 -   Licença proposta: Apache License 2.0.
--   Versão do documento: 1.1.
+-   Versão do documento: 1.2.
 -   Data: 19/12/2026.
 
 > Documento oficial de referência para planejamento, arquitetura, implementação, validação e evolução do produto.
@@ -34,7 +34,7 @@ exploração e análise de bancos de dados**
   Documento                           Especificação Funcional e Técnica
                                       (EFT)
 
-  Versão                              1.1
+  Versão                              1.2
 
   Data                                19 de dezembro de 2026
 
@@ -56,6 +56,11 @@ exploração e análise de bancos de dados**
   -----------------------------------------------------------------------
   Versão                  Data                    Descrição
   ----------------------- ----------------------- -----------------------
+  1.2                     19/12/2026              Editor de código: troca da baseline "Monaco ou
+                                                  CodeMirror 6" por AvaloniaEdit (seções 6.4, 9,
+                                                  14, 21 e 27), por decisão do responsável pelo
+                                                  produto (ADR-MDA-001).
+
   1.1                     19/12/2026              Formalização da baseline oficial, requisitos rastreáveis,
                                                   critérios de aceite, governança e operação.
 
@@ -898,12 +903,16 @@ parser, AST, análise semântica, catálogo de metadados e integração com
 Language Server Protocol (LSP) quando isso agregar interoperabilidade. O
 parser não deve presumir que um único dialeto atende a todos os bancos.
 
-A escolha entre Monaco Editor e CodeMirror 6 deverá ser tomada por prova
-de conceito. Monaco oferece uma experiência de editor robusta, mas sua
-integração com Avalonia provavelmente exigirá WebView e comunicação
-JavaScript/.NET. CodeMirror 6 também deve ser avaliado quanto a
-extensibilidade, desempenho, autocomplete, acessibilidade e integração
-multiplataforma.
+O componente de edição é o AvaloniaEdit, controle nativo do Avalonia,
+sem WebView nem JavaScript, escolhido pelo responsável pelo produto
+(ADR-MDA-001). Ele evita a dependência de motor web nativo e do backend
+X11 no Linux e mantém os testes de interface headless. Suas lacunas
+conhecidas (acessibilidade para leitores de tela, entrada por IME,
+múltiplos cursores e documentos muito grandes) são requisitos a cumprir
+pelo próprio projeto, não motivo para trocar de componente; a
+acessibilidade (RNF-MDA-009) é critério de aceite do editor. Monaco e
+CodeMirror 6 em WebView ficam como alternativa de contingência, a ser
+reavaliada por novo ADR caso o AvaloniaEdit não atinja os critérios.
 
 # 7. Inteligência artificial
 
@@ -1099,8 +1108,9 @@ capacidades.
                                                                uso; evitar abstração
                                                                excessiva.
 
-  Editor                  Monaco ou CodeMirror 6               Decidir após prova de
-                                                               conceito.
+  Editor                  AvaloniaEdit                         Decisão do ADR-MDA-001;
+                                                               contingência: Monaco ou
+                                                               CodeMirror 6 em WebView.
 
   Git                     Executável Git do sistema            Evitar segundo ambiente
                                                                Git embutido.
@@ -1476,8 +1486,10 @@ Não representa estimativa de duração.
   nativos                 instalação e execução   processos auxiliares
                           multiplataforma.        quando necessário.
 
-  Editor SQL              Integração WebView e    PoC comparando Monaco e
-  multiplataforma         interoperabilidade.     CodeMirror 6.
+  Editor SQL              Lacunas do AvaloniaEdit PoC e testes de leitor
+  multiplataforma         (acessibilidade, IME,   de tela, IME e arquivos
+                          múltiplos cursores,     grandes; contingência
+                          arquivos grandes).      em WebView (ADR-MDA-001).
 
   Grandes volumes         Consumo excessivo de    Streaming, paginação,
                           memória e travamentos.  lotes e limites
@@ -1503,9 +1515,10 @@ Não representa estimativa de duração.
   -----------------------------------------------------------------------
   Decisão                             Critérios para resolução
   ----------------------------------- -----------------------------------
-  Monaco ou CodeMirror 6              Autocomplete, LSP, desempenho,
-                                      acessibilidade, integração Avalonia
-                                      e manutenção.
+  Editor de código                    Resolvida na EFT 1.2: AvaloniaEdit
+                                      (ADR-MDA-001). Acessibilidade, IME,
+                                      desempenho e manutenção seguem como
+                                      critérios de aceite.
 
   Modelo de execução JDBC             Processo auxiliar, comunicação IPC,
                                       distribuição do runtime e
@@ -1853,7 +1866,7 @@ A classificação deverá considerar o comando, o alvo, o ambiente, o volume est
 | Logging | Serilog | Logs estruturados e sinks controlados. |
 | Testes | xUnit | Testes unitários e de integração. |
 | Testes arquiteturais | NetArchTest | Verificação de dependências e limites entre camadas. |
-| Editor de código | Monaco ou CodeMirror 6 | Decisão final condicionada a PoC de integração com Avalonia. |
+| Editor de código | AvaloniaEdit | Decisão do responsável pelo produto (ADR-MDA-001); lacunas de acessibilidade, IME e múltiplos cursores a cargo do projeto. |
 | Controle de versão | Git do sistema operacional | Não distribuir ambiente Git paralelo. |
 
 A versão exata de cada pacote, política de atualização e compatibilidade deverá ser registrada em inventário de dependências e arquivo de lock. A menção a uma tecnologia nesta EFT não autoriza ignorar requisitos de licença, segurança ou compatibilidade.
@@ -2064,8 +2077,8 @@ Nenhuma fase será considerada concluída apenas por existência de interface vi
 
 As decisões abaixo não alteram a baseline funcional, mas precisam ser resolvidas antes ou durante as fases correspondentes:
 
-1. Seleção final do editor de código: Monaco ou CodeMirror 6, por prova de conceito de integração, desempenho, acessibilidade, licenciamento e manutenção.
-2. Estratégia de integração com componentes web dentro da aplicação Avalonia, caso o editor selecionado exija WebView.
+1. Editor de código: AvaloniaEdit adotado (EFT 1.2). Pendentes de validação no ADR-MDA-001: AutomationPeer e leitores de tela, IME, múltiplos cursores e desempenho com arquivos grandes.
+2. Estratégia de integração com componentes web dentro da aplicação Avalonia: só necessária se o ADR-MDA-001 for revisto para a contingência em WebView.
 3. Modelo de distribuição dos drivers: dependência empacotada, download sob demanda ou instalação assistida, considerando licença e tamanho.
 4. Processo de atualização automática e assinatura dos instaladores.
 5. Política de retenção e limpeza de histórico, auditoria e snapshots.
@@ -2107,7 +2120,7 @@ O repositório deverá manter, no mínimo:
 
 # 30. Aprovação e baseline
 
-Esta versão 1.1 formaliza a especificação consolidada como baseline oficial do produto para orientar a implementação. A aprovação desta EFT estabelece o escopo e as diretrizes aqui descritos como referência; não significa que funcionalidades ainda não implementadas estejam disponíveis no produto.
+Esta versão 1.2 mantém a baseline da 1.1, com a troca do editor de código registrada no histórico de versões. A versão 1.1 formalizou a especificação consolidada como baseline oficial do produto para orientar a implementação. A aprovação desta EFT estabelece o escopo e as diretrizes aqui descritos como referência; não significa que funcionalidades ainda não implementadas estejam disponíveis no produto.
 
 Alterações futuras deverão ser registradas no histórico de versões, preservando a rastreabilidade entre requisito, implementação, teste e release.
 
@@ -2127,4 +2140,4 @@ Alterações futuras deverão ser registradas no histórico de versões, preserv
 
 O My Data Administrator será uma aplicação desktop gratuita e open source, com conectores oficiais mantidos pelo projeto, destinada à administração e ao desenvolvimento de dados em múltiplas tecnologias. O produto adotará uma experiência unificada sem presumir equivalência funcional entre bancos distintos. Segurança, transparência de capacidades, integridade dos dados, controle do usuário e modularidade serão princípios obrigatórios de implementação.
 
-**Fim da Especificação Funcional e Técnica — versão 1.1.**
+**Fim da Especificação Funcional e Técnica — versão 1.2.**
