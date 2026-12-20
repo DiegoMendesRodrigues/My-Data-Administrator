@@ -804,6 +804,13 @@
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
         }
       },
+      "MyDataAdministrator.Engines.Sql": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
       "MyDataAdministrator.Infrastructure.Logging": {
         "type": "Project",
         "dependencies": {

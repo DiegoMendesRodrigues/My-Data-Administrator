@@ -21,7 +21,7 @@ public sealed class ShellAndPagesTests
         FakeBackend backend, FakeFileDialog? files = null)
     {
         var workspaces = new WorkspaceHost();
-        var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory());
+        var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory(), new FakeStatementSplitter(), new FakeDialectRegistry(), new FakeCompletionService());
         return (new ShellViewModel(new HomeViewModel(), connections, new AboutViewModel(Info), workspaces), connections, workspaces);
     }
 

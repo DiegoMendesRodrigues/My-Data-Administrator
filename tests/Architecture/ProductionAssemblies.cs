@@ -10,6 +10,7 @@ using MyDataAdministrator.Connectors.Sqlite;
 using MyDataAdministrator.Connectors.SqlServer;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Engines.Connectivity;
+using MyDataAdministrator.Engines.Sql;
 using MyDataAdministrator.Infrastructure.Logging;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 using MyDataAdministrator.Infrastructure.Security.Linux;
@@ -36,6 +37,7 @@ internal static class ProductionAssemblies
     public static readonly Assembly SecurityWindowsAssembly = typeof(WindowsSecurityServiceCollectionExtensions).Assembly;
     public static readonly Assembly SecurityLinuxAssembly = typeof(LinuxSecurityServiceCollectionExtensions).Assembly;
     public static readonly Assembly ConnectivityAssembly = typeof(ConnectorRegistry).Assembly;
+    public static readonly Assembly SqlEngineAssembly = typeof(SqlServiceCollectionExtensions).Assembly;
     public static readonly Assembly SqliteConnectorAssembly = typeof(SqliteConnector).Assembly;
     public static readonly Assembly RelationalCommonAssembly = typeof(AdoNetProvider).Assembly;
     public static readonly Assembly PostgreSqlConnectorAssembly = typeof(PostgreSqlConnector).Assembly;
@@ -54,6 +56,7 @@ internal static class ProductionAssemblies
     public static IEnumerable<Assembly> All =>
         [
             .. Core, PersistenceAssembly, LoggingAssembly, SecurityWindowsAssembly, SecurityLinuxAssembly, ConnectivityAssembly,
+            SqlEngineAssembly,
             SqliteConnectorAssembly, RelationalCommonAssembly, PostgreSqlConnectorAssembly, SqlServerConnectorAssembly,
             MySqlConnectorAssembly, DuckDbConnectorAssembly, ResourcesAssembly, ViewModelsAssembly, ControlsAssembly, DesktopAssembly,
         ];

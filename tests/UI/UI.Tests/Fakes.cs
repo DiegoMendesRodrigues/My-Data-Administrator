@@ -1,4 +1,5 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.Queries;
@@ -60,6 +61,82 @@ internal sealed class FakeEditorDocument : IEditorDocument
 internal sealed class FakeEditorDocumentFactory : IEditorDocumentFactory
 {
     public IEditorDocument Create() => new FakeEditorDocument();
+}
+
+/// <summary>Splits on <c>;</c> only: enough to test which statement the caret picks.</summary>
+internal sealed class FakeStatementSplitter : IStatementSplitter
+{
+    public SqlSplitResult Split(string dialectId, string sql)
+    {
+        var spans = new List<SqlStatementSpan>();
+        var start = 0;
+        while (start < sql.Length)
+        {
+            var end = sql.IndexOf(';', start);
+            end = end < 0 ? sql.Length : end;
+            var text = sql.AsSpan(start, end - start);
+            var trimmed = text.TrimStart();
+            if (!trimmed.IsEmpty)
+            {
+                var offset = start + (text.Length - trimmed.Length);
+                spans.Add(new SqlStatementSpan(offset, end - offset, Math.Min(end + 1, sql.Length)));
+            }
+
+            start = end + 1;
+        }
+
+        return new SqlSplitResult(spans, true);
+    }
+}
+
+internal sealed class FakeDialectRegistry : ISqlDialectRegistry
+{
+    private static readonly SqlDialectInfo Ansi = new(SqlDialectIds.Ansi, "ANSI SQL");
+
+    public IReadOnlyList<SqlDialectInfo> Dialects => [Ansi];
+
+    public SqlDialectInfo Resolve(string connectorId) => Ansi;
+
+    public bool IsMapped(string connectorId) => true;
+}
+
+/// <summary>Treats the word before the caret as the prefix and a trailing dot as a qualifier; records the known objects it gets.</summary>
+internal sealed class FakeCompletionService : ISqlCompletionService
+{
+    public IReadOnlyCollection<SqlKnownObject> LastKnown { get; private set; } = [];
+
+    public SqlCompletionContext Analyze(string dialectId, string text, int caret)
+    {
+        var start = caret;
+        while (start > 0 && char.IsLetterOrDigit(text[start - 1]))
+        {
+            start--;
+        }
+
+        string? qualifier = null;
+        if (start > 0 && text[start - 1] == '.')
+        {
+            var q = start - 1;
+            var from = q;
+            while (from > 0 && char.IsLetterOrDigit(text[from - 1]))
+            {
+                from--;
+            }
+
+            qualifier = text[from..q];
+        }
+
+        return new SqlCompletionContext(!text.Contains('\''), start, caret - start, qualifier, false);
+    }
+
+    public IReadOnlyList<SqlCompletionItem> Complete(
+        string dialectId, string text, SqlCompletionContext context, IReadOnlyCollection<SqlKnownObject> known, int limit = 200)
+    {
+        LastKnown = known;
+        return [.. known
+            .Where(k => context.Qualifier is null || string.Equals(k.Qualifier, context.Qualifier, StringComparison.OrdinalIgnoreCase))
+            .Select(k => new SqlCompletionItem(k.Name, k.Name, k.Kind, k.Detail))];
+    }
 }
 
 internal sealed class FakeFileDialog : IFileDialogService

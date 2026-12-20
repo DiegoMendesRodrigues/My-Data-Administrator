@@ -1,9 +1,11 @@
+using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Domain.Queries;
+using MyDataAdministrator.Engines.Sql;
 using MyDataAdministrator.Security;
 
 namespace MyDataAdministrator.UnitTests.Application.Fakes;
@@ -160,4 +162,18 @@ internal sealed class InMemoryPreferenceRepository : IPreferenceRepository
         Values[key] = value;
         return Task.FromResult(Result.Success());
     }
+}
+
+/// <summary>The real SQL engine ports (splitter, dialects, credential detector), resolved through <c>AddMdaSql()</c>.</summary>
+internal static class SqlEngine
+{
+    private static readonly ServiceProvider Provider = new ServiceCollection().AddMdaSql().BuildServiceProvider();
+
+    public static IStatementSplitter Splitter => Provider.GetRequiredService<IStatementSplitter>();
+
+    public static ISqlDialectRegistry Dialects => Provider.GetRequiredService<ISqlDialectRegistry>();
+
+    public static ISqlCredentialDetector Detector => Provider.GetRequiredService<ISqlCredentialDetector>();
+
+    public static IStatementClassifier Classifier => Provider.GetRequiredService<IStatementClassifier>();
 }

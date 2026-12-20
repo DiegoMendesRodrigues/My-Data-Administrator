@@ -26,6 +26,8 @@ namespace MyDataAdministrator.Application.QueryExecution;
 internal sealed partial class ExecuteQueryUseCase(
     ISessionManager sessions,
     IStatementClassifier classifier,
+    IStatementSplitter splitter,
+    ISqlDialectRegistry dialects,
     QueryExecutionLimits limits,
     TimeProvider timeProvider,
     QueryHistoryRecorder historyRecorder,
@@ -54,13 +56,21 @@ internal sealed partial class ExecuteQueryUseCase(
             return ApplicationErrors.CapabilityUnsupported(CapabilityKeys.QueryExecute);
         }
 
+        // Classifying the whole text first means a read-only profile never runs part of a script.
+        var split = splitter.Split(dialects.Resolve(handle.Context.ConnectorId.Value).Id, request.Sql);
+        var statementCount = split.Statements.Count;
+        if (split.HasBatchRepeat)
+        {
+            return ApplicationErrors.BatchRepeatUnsupported;
+        }
+
         var intent = classifier.Classify(handle.Context.ConnectorId.Value, request.Sql);
         var isReadOnlyIntent = intent == StatementIntent.Read;
         if (handle.Context.ReadOnly && !isReadOnlyIntent)
         {
             LogReadOnlyBlocked(logger, handle.Context.ConnectionId, intent);
             await historyRecorder.RecordAsync(
-                handle.Context.ConnectionId, handle.Context.ConnectorId.Value, request.Sql,
+                handle.Context.ConnectionId, handle.Context.ConnectorId.Value, request.Sql, statementCount,
                 QueryOutcome.Blocked, 0, null, ApplicationErrors.ReadOnlyViolation.Code);
             return ApplicationErrors.ReadOnlyViolation;
         }
@@ -77,38 +87,106 @@ internal sealed partial class ExecuteQueryUseCase(
         var started = timeProvider.GetTimestamp();
         LogStarted(logger, operationId, handle.Context.ConnectorId.Value, handle.Session.Descriptor.SessionId, intent);
 
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds), timeProvider);
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(userOrClosing.Token, timeout.Token);
-
         Result<QueryExecutionSummaryDto> outcome;
         try
         {
-            var command = new DatabaseCommand(request.Sql, request.Parameters, timeoutSeconds, isReadOnlyIntent);
-            var executed = await handle.Connector.QueryExecutor.ExecuteAsync(
-                handle.Session, command, progress, linked.Token);
-
-            if (executed.IsFailure)
-            {
-                outcome = executed.IsCancelled
-                    ? CancelledOrTimedOut(operationId, started, userOrClosing.Token)
-                    : Finish(operationId, started, executed.Error, rowsAffected: null, pages: []);
-            }
-            else
-            {
-                var pages = await ReadFirstPagesAsync(executed.Value.ResultSets, linked.Token);
-                outcome = Finish(operationId, started, error: null, executed.Value.RowsAffected, pages);
-            }
+            outcome = await RunStatementsAsync(
+                handle, request, split, isReadOnlyIntent, timeoutSeconds, operationId, started, progress,
+                userOrClosing.Token);
         }
-        catch (OperationCanceledException) when (linked.IsCancellationRequested)
+        catch (OperationCanceledException) when (userOrClosing.IsCancellationRequested)
         {
-            outcome = CancelledOrTimedOut(operationId, started, userOrClosing.Token);
+            LogCancelled(logger, operationId);
+            outcome = Result<QueryExecutionSummaryDto>.Cancelled();
         }
 
-        await RecordHistoryAsync(handle, request.Sql, outcome);
+        await RecordHistoryAsync(handle, request.Sql, statementCount, outcome);
         return outcome;
     }
 
-    private Task RecordHistoryAsync(SessionHandle handle, string sql, Result<QueryExecutionSummaryDto> outcome)
+    /// <summary>
+    /// Runs the statements one by one on the same session, each with its own timeout. The script stops at
+    /// the first failure and no transaction is opened implicitly: statements that already ran stay applied.
+    /// </summary>
+    private async Task<Result<QueryExecutionSummaryDto>> RunStatementsAsync(
+        SessionHandle handle,
+        QueryExecutionRequest request,
+        SqlSplitResult split,
+        bool readOnly,
+        int timeoutSeconds,
+        OperationId operationId,
+        long started,
+        IProgress<OperationProgress>? progress,
+        CancellationToken userToken)
+    {
+        // Text the splitter found nothing in (only comments, say) still goes to the server as one command.
+        IReadOnlyList<SqlStatementSpan> spans = split.Statements.Count > 0
+            ? split.Statements
+            : [new SqlStatementSpan(0, request.Sql.Length, request.Sql.Length)];
+
+        var results = new List<StatementResultDto>(spans.Count);
+        var pages = new List<QueryResultPageDto>();
+        long? totalAffected = null;
+        Error? failure = null;
+
+        for (var i = 0; i < spans.Count; i++)
+        {
+            userToken.ThrowIfCancellationRequested();
+            var span = spans[i];
+            var statementStarted = timeProvider.GetTimestamp();
+            var command = new DatabaseCommand(request.Sql.Substring(span.Start, span.Length), request.Parameters, timeoutSeconds, readOnly);
+
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds), timeProvider);
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(userToken, timeout.Token);
+
+            IReadOnlyList<QueryResultPageDto> statementPages = [];
+            long? affected = null;
+            Error? error = null;
+            try
+            {
+                var executed = await handle.Connector.QueryExecutor.ExecuteAsync(handle.Session, command, progress, linked.Token);
+                if (executed.IsFailure)
+                {
+                    if (executed.IsCancelled)
+                    {
+                        return CancelledOrTimedOut(operationId, started, userToken);
+                    }
+
+                    error = executed.Error;
+                }
+                else
+                {
+                    statementPages = await ReadFirstPagesAsync(executed.Value.ResultSets, limits.MaxResultSets - pages.Count, linked.Token);
+                    affected = executed.Value.RowsAffected;
+                }
+            }
+            catch (OperationCanceledException) when (linked.IsCancellationRequested && !userToken.IsCancellationRequested)
+            {
+                error = ApplicationErrors.QueryTimeout;
+            }
+
+            pages.AddRange(statementPages);
+            if (affected is { } a)
+            {
+                totalAffected = (totalAffected ?? 0) + a;
+            }
+
+            results.Add(new StatementResultDto(
+                i, span.Start, span.Length, error is null,
+                (long)timeProvider.GetElapsedTime(statementStarted).TotalMilliseconds,
+                affected, error?.Code, error?.Message, statementPages));
+
+            if (error is not null)
+            {
+                failure = error;
+                break;
+            }
+        }
+
+        return Finish(operationId, started, failure, totalAffected, pages, results);
+    }
+
+    private Task RecordHistoryAsync(SessionHandle handle, string sql, int statementCount, Result<QueryExecutionSummaryDto> outcome)
     {
         QueryOutcome kind;
         QueryExecutionSummaryDto? summary = null;
@@ -126,6 +204,7 @@ internal sealed partial class ExecuteQueryUseCase(
             handle.Context.ConnectionId,
             handle.Context.ConnectorId.Value,
             sql,
+            statementCount,
             kind,
             summary?.DurationMilliseconds ?? 0,
             summary?.RowsAffected,
@@ -159,10 +238,12 @@ internal sealed partial class ExecuteQueryUseCase(
 
     private async Task<IReadOnlyList<QueryResultPageDto>> ReadFirstPagesAsync(
         IReadOnlyList<QueryResultSet> resultSets,
+        int room,
         CancellationToken cancellationToken)
     {
-        var pages = new List<QueryResultPageDto>(Math.Min(resultSets.Count, limits.MaxResultSets));
-        foreach (var resultSet in resultSets.Take(limits.MaxResultSets))
+        room = Math.Max(0, room);
+        var pages = new List<QueryResultPageDto>(Math.Min(resultSets.Count, room));
+        foreach (var resultSet in resultSets.Take(room))
         {
             var rows = new List<IReadOnlyList<object?>>();
             var hasMore = false;
@@ -206,7 +287,8 @@ internal sealed partial class ExecuteQueryUseCase(
         long started,
         Error? error,
         long? rowsAffected,
-        IReadOnlyList<QueryResultPageDto> pages)
+        IReadOnlyList<QueryResultPageDto> pages,
+        IReadOnlyList<StatementResultDto>? statements = null)
     {
         var durationMs = (long)timeProvider.GetElapsedTime(started).TotalMilliseconds;
         if (error is null)
@@ -219,7 +301,7 @@ internal sealed partial class ExecuteQueryUseCase(
         }
 
         return new QueryExecutionSummaryDto(
-            operationId.Value, error is null, durationMs, rowsAffected, error?.Code, error?.Message, pages);
+            operationId.Value, error is null, durationMs, rowsAffected, error?.Code, error?.Message, pages, statements ?? []);
     }
 
     [LoggerMessage(Level = LogLevel.Information,

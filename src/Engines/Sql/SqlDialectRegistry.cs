@@ -1,0 +1,40 @@
+using MyDataAdministrator.Application.Abstractions.Sql;
+
+namespace MyDataAdministrator.Engines.Sql;
+
+/// <summary>
+/// Connector ID to dialect, by string, so this engine does not reference the connector projects. A test
+/// over the real host fails when a registered connector has no entry (explicit <c>ansi</c> counts).
+/// </summary>
+internal sealed class SqlDialectRegistry : ISqlDialectRegistry
+{
+    private static readonly SqlDialectInfo Ansi = new(SqlDialectIds.Ansi, "ANSI SQL");
+
+    private static readonly SqlDialectInfo[] All =
+    [
+        Ansi,
+        new(SqlDialectIds.TSql, "Transact-SQL"),
+        new(SqlDialectIds.PgSql, "PostgreSQL"),
+        new(SqlDialectIds.MySql, "MySQL"),
+        new(SqlDialectIds.MariaDb, "MariaDB"),
+        new(SqlDialectIds.Sqlite, "SQLite"),
+        new(SqlDialectIds.DuckDb, "DuckDB"),
+    ];
+
+    private static readonly Dictionary<string, string> ConnectorDialects = new(StringComparer.Ordinal)
+    {
+        ["sqlserver"] = SqlDialectIds.TSql,
+        ["postgresql"] = SqlDialectIds.PgSql,
+        ["mysql"] = SqlDialectIds.MySql,
+        ["mariadb"] = SqlDialectIds.MariaDb,
+        ["sqlite"] = SqlDialectIds.Sqlite,
+        ["duckdb"] = SqlDialectIds.DuckDb,
+    };
+
+    public IReadOnlyList<SqlDialectInfo> Dialects => All;
+
+    public SqlDialectInfo Resolve(string connectorId) =>
+        ConnectorDialects.TryGetValue(connectorId, out var id) ? All.First(d => d.Id == id) : Ansi;
+
+    public bool IsMapped(string connectorId) => ConnectorDialects.ContainsKey(connectorId);
+}

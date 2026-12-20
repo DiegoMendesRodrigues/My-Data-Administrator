@@ -1,4 +1,6 @@
-namespace MyDataAdministrator.Application.Sql;
+using MyDataAdministrator.Application.Abstractions.Sql;
+
+namespace MyDataAdministrator.Engines.Sql;
 
 /// <summary>
 /// Decides whether a command may carry credentials, so the history keeps no text for it
@@ -12,7 +14,7 @@ namespace MyDataAdministrator.Application.Sql;
 /// tokenizer cannot finish reading counts as sensitive. This is not the log redactor, which only
 /// understands <c>key=value</c> pairs.
 /// </remarks>
-internal static class CredentialStatementDetector
+internal sealed class CredentialStatementDetector : ISqlCredentialDetector
 {
     private static readonly string[] RawMarkers = ["PASSWORD", "PASSWD", "PWD", "SECRET", "CREDENTIAL", "IDENTIFIED"];
 
@@ -21,7 +23,7 @@ internal static class CredentialStatementDetector
     private static readonly HashSet<string> AccountVerbs = new(StringComparer.Ordinal) { "CREATE", "ALTER" };
 
     /// <summary>Whether the command may carry credentials.</summary>
-    public static bool MayContainCredentials(string sql)
+    public bool MayContainCredentials(string sql)
     {
         ArgumentNullException.ThrowIfNull(sql);
 
@@ -33,15 +35,20 @@ internal static class CredentialStatementDetector
             }
         }
 
-        if (!SqlTokenizer.TryTokenize(sql, out var statements))
+        // The ansi profile recognises every quoting form and reads backslashes both ways; a text that is
+        // not complete under either reading counts as sensitive.
+        var profile = SqlLexerProfile.For(SqlDialectIds.Ansi);
+        var plain = StatementScanner.Scan(sql, profile, backslashEscapes: false, collectTokens: true);
+        var escaped = StatementScanner.Scan(sql, profile, backslashEscapes: true, collectTokens: true);
+        if (!plain.IsComplete || !escaped.IsComplete)
         {
             return true;
         }
 
-        return statements.Any(ManagesAccounts);
+        return plain.Statements.Concat(escaped.Statements).Any(s => ManagesAccounts(s.Tokens));
     }
 
-    private static bool ManagesAccounts(List<SqlToken> statement)
+    private static bool ManagesAccounts(IReadOnlyList<SqlToken> statement)
     {
         if (statement.Count == 0 || !statement[0].IsWord || !AccountVerbs.Contains(statement[0].Text))
         {

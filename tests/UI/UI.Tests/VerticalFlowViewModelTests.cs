@@ -178,6 +178,42 @@ public sealed class VerticalFlowViewModelTests
     }
 
     [Fact]
+    public async Task Completion_AfterATableDot_LoadsItsColumnsOnDemand()
+    {
+        var backend = new FakeBackend();
+        backend.Metadata[string.Empty] = [FakeBackend.Object("schema/main", "main", DatabaseObjectKind.Schema)];
+        backend.Metadata["schema/main"] = [FakeBackend.Object("table/main/t", "t", DatabaseObjectKind.Table)];
+        backend.Metadata["table/main/t"] = [FakeBackend.Object("column/main/t/id", "id", DatabaseObjectKind.Column, "INTEGER", pk: true)];
+        var (workspace, _, _) = await OpenWorkspaceAsync(backend);
+        workspace.Objects[0].IsExpanded = true;
+        await workspace.Objects[0].Loading;
+        var document = (FakeEditorDocument)workspace.Document;
+        document.SetText("SELECT t.");
+        document.CaretOffset = 9;
+        Assert.DoesNotContain("table/main/t", backend.MetadataRequests);
+
+        var completion = await workspace.GetCompletionAsync(CancellationToken.None);
+
+        Assert.Contains("table/main/t", backend.MetadataRequests);
+        var item = Assert.Single(completion!.Items);
+        Assert.Equal("id", item.Label);
+        Assert.Equal("column", item.Kind);
+        Assert.Equal("INTEGER PK", item.Detail);
+        Assert.Equal(9, completion.ReplaceStart);
+    }
+
+    [Fact]
+    public async Task Completion_InsideAString_OffersNothing()
+    {
+        var (workspace, _, _) = await OpenWorkspaceAsync();
+        var document = (FakeEditorDocument)workspace.Document;
+        document.SetText("SELECT 'abc");
+        document.CaretOffset = 11;
+
+        Assert.Null(await workspace.GetCompletionAsync(CancellationToken.None));
+    }
+
+    [Fact]
     public async Task Execute_ShowsResultSetsAndRowCount()
     {
         var backend = new FakeBackend { Execute = (_, _) => Task.FromResult<Result<QueryExecutionSummaryDto>>(FakeBackend.Summary(Page(hasMore: true), Page())) };
@@ -220,6 +256,77 @@ public sealed class VerticalFlowViewModelTests
         await workspace.ExecuteCommand.ExecuteAsync(null);
         Assert.Equal("SELECT 2;", seen!.Sql);
         Assert.Equal(QueryExecutionMode.SelectedText, seen.Mode);
+    }
+
+    [Theory]
+    [InlineData(0, "SELECT 1")]
+    [InlineData(8, "SELECT 1")]
+    [InlineData(9, "SELECT 1")]
+    [InlineData(10, "SELECT 2")]
+    [InlineData(25, "SELECT 3")]
+    public async Task ExecuteCurrent_WithoutSelection_RunsTheStatementUnderTheCaret(int caret, string expected)
+    {
+        QueryExecutionRequest? seen = null;
+        var backend = new FakeBackend
+        {
+            Execute = (request, _) =>
+            {
+                seen = request;
+                return Task.FromResult<Result<QueryExecutionSummaryDto>>(FakeBackend.Summary(Page()));
+            },
+        };
+        var (workspace, _, _) = await OpenWorkspaceAsync(backend);
+        var document = (FakeEditorDocument)workspace.Document;
+        document.SetText("SELECT 1; SELECT 2;\nSELECT 3");
+        document.CaretOffset = caret;
+
+        await workspace.ExecuteCommand.ExecuteAsync(true);
+
+        Assert.Equal(expected, seen!.Sql);
+        Assert.Equal(QueryExecutionMode.CurrentStatement, seen.Mode);
+    }
+
+    [Fact]
+    public async Task ExecuteCurrent_WithSelection_RunsTheSelection()
+    {
+        QueryExecutionRequest? seen = null;
+        var backend = new FakeBackend
+        {
+            Execute = (request, _) =>
+            {
+                seen = request;
+                return Task.FromResult<Result<QueryExecutionSummaryDto>>(FakeBackend.Summary(Page()));
+            },
+        };
+        var (workspace, _, _) = await OpenWorkspaceAsync(backend);
+        var document = (FakeEditorDocument)workspace.Document;
+        document.SetText("SELECT 1; SELECT 2;");
+        document.Selection = new EditorSelection(0, 8);
+
+        await workspace.ExecuteCommand.ExecuteAsync(true);
+
+        Assert.Equal("SELECT 1", seen!.Sql);
+        Assert.Equal(QueryExecutionMode.SelectedText, seen.Mode);
+    }
+
+    [Fact]
+    public async Task Execute_ScriptFailure_KeepsEarlierResultsAndNamesTheStatement()
+    {
+        var ok = new StatementResultDto(0, 0, 8, true, 1, null, null, null, [Page()]);
+        var bad = new StatementResultDto(1, 10, 8, false, 1, null, "x.err", "boom", []);
+        var backend = new FakeBackend
+        {
+            Execute = (_, _) => Task.FromResult<Result<QueryExecutionSummaryDto>>(
+                new QueryExecutionSummaryDto(Guid.NewGuid(), false, 3, null, "x.err", "boom", [Page()], [ok, bad])),
+        };
+        var (workspace, _, _) = await OpenWorkspaceAsync(backend);
+        workspace.Document.SetText("SELECT 1; SELEC 2");
+
+        await workspace.ExecuteCommand.ExecuteAsync(null);
+
+        Assert.Single(workspace.Results);
+        Assert.True(workspace.StatusIsError);
+        Assert.Equal(Strings.Format(Strings.WorkspaceStatementFailed, 2, "boom"), workspace.Status);
     }
 
     [Fact]

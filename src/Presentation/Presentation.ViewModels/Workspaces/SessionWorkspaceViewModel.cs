@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.Queries;
@@ -19,12 +20,15 @@ namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 /// text is an <see cref="IEditorDocument"/>, so this view model does not know the editor component
 /// (ADR-MDA-001).
 /// </summary>
-public sealed partial class SessionWorkspaceViewModel : PageViewModel
+public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCompletionSource
 {
     private const int MetadataPageSize = 1000;
 
     private readonly IUseCaseRunner _useCases;
     private readonly WorkspaceHost _host;
+    private readonly IStatementSplitter _splitter;
+    private readonly ISqlDialectRegistry _dialects;
+    private readonly ISqlCompletionService _completion;
     private bool _metadataLoaded;
     private bool _documentHasText;
 
@@ -34,8 +38,14 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel
         WorkspaceHost host,
         SessionDescriptor session,
         ConnectionProfileDto profile,
-        IEditorDocument document)
+        IEditorDocument document,
+        IStatementSplitter splitter,
+        ISqlDialectRegistry dialects,
+        ISqlCompletionService completion)
     {
+        _completion = completion;
+        _splitter = splitter;
+        _dialects = dialects;
         _useCases = useCases;
         _host = host;
         Session = session;
@@ -277,6 +287,87 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel
     [RelayCommand(CanExecute = nameof(CanCopyDdl))]
     private void CopyDdlToEditor() => Document.SetText(Ddl!);
 
+    /// <summary>
+    /// Suggestions for Ctrl+Space (RF-MDA-021): keywords plus the objects the explorer has loaded; after
+    /// <c>name.</c> the children of that object are loaded first, so a table's columns appear on demand.
+    /// </summary>
+    public async Task<EditorCompletion?> GetCompletionAsync(CancellationToken cancellationToken)
+    {
+        var text = Document.GetText();
+        var dialect = _dialects.Resolve(Profile.ConnectorId).Id;
+        var context = _completion.Analyze(dialect, text, Document.CaretOffset);
+        if (!context.CanComplete)
+        {
+            return null;
+        }
+
+        if (context.Qualifier is { } qualifier)
+        {
+            foreach (var node in Flatten(Objects).Where(n => IsQualifier(n.Object.Kind)
+                && string.Equals(n.Object.Name, qualifier, StringComparison.OrdinalIgnoreCase)))
+            {
+                await node.EnsureLoadedAsync();
+            }
+        }
+
+        var known = new List<SqlKnownObject>();
+        CollectKnown(Objects, null, known);
+        cancellationToken.ThrowIfCancellationRequested();
+        var items = await Task.Run(() => _completion.Complete(dialect, text, context, known), cancellationToken);
+        return new EditorCompletion(
+            context.ReplaceStart,
+            context.ReplaceLength,
+            [.. items.Select(i => new EditorCompletionItem(i.Label, i.InsertText, i.Kind.ToString().ToLowerInvariant(), i.Detail))]);
+    }
+
+    private static bool IsQualifier(DatabaseObjectKind kind) =>
+        kind is DatabaseObjectKind.Catalog or DatabaseObjectKind.Schema or DatabaseObjectKind.Table
+            or DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView;
+
+    private static IEnumerable<MetadataNodeViewModel> Flatten(IEnumerable<MetadataNodeViewModel> nodes)
+    {
+        foreach (var node in nodes.Where(n => !n.IsPlaceholder))
+        {
+            yield return node;
+            foreach (var child in Flatten(node.Children))
+            {
+                yield return child;
+            }
+        }
+    }
+
+    private static void CollectKnown(IEnumerable<MetadataNodeViewModel> nodes, string? parent, List<SqlKnownObject> known)
+    {
+        foreach (var node in nodes.Where(n => !n.IsPlaceholder))
+        {
+            SqlCompletionKind? kind = node.Object.Kind switch
+            {
+                DatabaseObjectKind.Catalog or DatabaseObjectKind.Schema => SqlCompletionKind.Schema,
+                DatabaseObjectKind.Table => SqlCompletionKind.Table,
+                DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView => SqlCompletionKind.View,
+                DatabaseObjectKind.Column => SqlCompletionKind.Column,
+                _ => null,
+            };
+
+            if (kind is { } k)
+            {
+                known.Add(new SqlKnownObject(node.Object.Name, k, parent, node.Detail.Length == 0 ? null : node.Detail));
+            }
+
+            CollectKnown(node.Children, node.Object.Name, known);
+        }
+    }
+
+    private void AddResults(QueryExecutionSummaryDto summary)
+    {
+        for (var i = 0; i < summary.ResultPages.Count; i++)
+        {
+            Results.Add(new ResultGridViewModel(i + 1, summary.ResultPages[i]));
+        }
+
+        SelectedResult = Results.FirstOrDefault();
+    }
+
     private bool CanExecute() => _documentHasText;
 
     // Only a change between empty and not empty matters, never each key stroke.
@@ -291,12 +382,29 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel
     }
 
     [RelayCommand(CanExecute = nameof(CanExecute), IncludeCancelCommand = true, AllowConcurrentExecutions = false)]
-    private async Task ExecuteAsync(CancellationToken cancellationToken)
+    private async Task ExecuteAsync(bool? currentStatement, CancellationToken cancellationToken)
     {
-        // The selection runs when there is one, otherwise the whole script (RF-MDA-022).
+        // The selection runs when there is one; otherwise the statement under the caret (Ctrl+Enter) or the
+        // whole script (F5 and the button), RF-MDA-022.
         var selection = Document.Selection;
         var selected = !selection.IsEmpty;
-        var sql = selected ? Document.GetText(selection.Start, selection.Length) : Document.GetText();
+        var mode = selected ? QueryExecutionMode.SelectedText : currentStatement == true ? QueryExecutionMode.CurrentStatement : QueryExecutionMode.Script;
+        string sql;
+        if (selected)
+        {
+            sql = Document.GetText(selection.Start, selection.Length);
+        }
+        else if (mode == QueryExecutionMode.CurrentStatement)
+        {
+            var text = Document.GetText();
+            var split = _splitter.Split(_dialects.Resolve(Profile.ConnectorId).Id, text);
+            sql = CurrentStatementLocator.Find(split.Statements, Document.CaretOffset) is { } span ? text.Substring(span.Start, span.Length) : text;
+        }
+        else
+        {
+            sql = Document.GetText();
+        }
+
         if (string.IsNullOrWhiteSpace(sql))
         {
             return;
@@ -309,7 +417,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel
         try
         {
             var request = new QueryExecutionRequest(
-                Session.SessionId.Value, sql, selected ? QueryExecutionMode.SelectedText : QueryExecutionMode.Script, null, new Dictionary<string, object?>());
+                Session.SessionId.Value, sql, mode, null, new Dictionary<string, object?>());
             var result = await _useCases.RunAsync<IExecuteQueryUseCase, Result<QueryExecutionSummaryDto>>(
                 uc => uc.ExecuteAsync(request, null, cancellationToken));
 
@@ -319,20 +427,27 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel
                 return;
             }
 
-            if (result.IsFailure || !result.Value.Succeeded)
+            if (result.IsFailure)
             {
                 StatusIsError = true;
-                Status = Strings.Format(Strings.WorkspaceFailed, result.IsFailure ? result.Error.Message : result.Value.ErrorMessage);
+                Status = Strings.Format(Strings.WorkspaceFailed, result.Error.Message);
+                return;
+            }
+
+            if (!result.Value.Succeeded)
+            {
+                // A script stops at the first failure; the result sets of the statements before it stay visible.
+                var failed = result.Value;
+                AddResults(failed);
+                StatusIsError = true;
+                Status = failed.Statements is { Count: > 1 } ran
+                    ? Strings.Format(Strings.WorkspaceStatementFailed, ran.Count, failed.ErrorMessage)
+                    : Strings.Format(Strings.WorkspaceFailed, failed.ErrorMessage);
                 return;
             }
 
             var summary = result.Value;
-            for (var i = 0; i < summary.ResultPages.Count; i++)
-            {
-                Results.Add(new ResultGridViewModel(i + 1, summary.ResultPages[i]));
-            }
-
-            SelectedResult = Results.FirstOrDefault();
+            AddResults(summary);
             Status = SelectedResult is { } first
                 ? Strings.Format(Strings.WorkspaceRowsReturned, first.Rows.Count, summary.DurationMilliseconds)
                 : summary.RowsAffected is { } affected

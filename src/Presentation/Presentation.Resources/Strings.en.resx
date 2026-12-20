@@ -279,6 +279,9 @@
   <data name="WorkspaceFailed" xml:space="preserve">
     <value>Error: {0}</value>
   </data>
+  <data name="WorkspaceStatementFailed" xml:space="preserve">
+    <value>Statement {0}: {1}</value>
+  </data>
   <data name="WorkspaceCancelled" xml:space="preserve">
     <value>Execution cancelled.</value>
   </data>

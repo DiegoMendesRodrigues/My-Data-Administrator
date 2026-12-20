@@ -282,6 +282,9 @@ public static class Strings
     /// <summary>Erro: {0}</summary>
     public static string WorkspaceFailed => Get(nameof(WorkspaceFailed));
 
+    /// <summary>Instrução {0}: {1}</summary>
+    public static string WorkspaceStatementFailed => Get(nameof(WorkspaceStatementFailed));
+
     /// <summary>Execução cancelada.</summary>
     public static string WorkspaceCancelled => Get(nameof(WorkspaceCancelled));
 

@@ -779,6 +779,7 @@
           "MyDataAdministrator.Connectors.SqlServer": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Sqlite": "[1.0.0, )",
           "MyDataAdministrator.Engines.Connectivity": "[1.0.0, )",
+          "MyDataAdministrator.Engines.Sql": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Logging": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Persistence.Sqlite": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Security.Linux": "[1.0.0, )",
@@ -866,6 +867,13 @@
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Engines.Sql": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
         }
       },

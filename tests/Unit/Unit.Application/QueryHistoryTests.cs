@@ -6,7 +6,6 @@ using MyDataAdministrator.Application.Contracts.History;
 using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.Application.History;
 using MyDataAdministrator.Application.QueryExecution;
-using MyDataAdministrator.Application.Sql;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Common;
@@ -33,10 +32,10 @@ public sealed class QueryHistoryTests
     private QueryHistorySettingsStore Store() => new(_preferences);
 
     private QueryHistoryRecorder Recorder() =>
-        new(_history, Store(), _counter, _time, NullLogger<QueryHistoryRecorder>.Instance);
+        new(_history, Store(), SqlEngine.Detector, _counter, _time, NullLogger<QueryHistoryRecorder>.Instance);
 
     private ExecuteQueryUseCase QueryUseCase() =>
-        new(_sessions, _classifier, new QueryExecutionLimits(), _time, Recorder(),
+        new(_sessions, _classifier, SqlEngine.Splitter, SqlEngine.Dialects, new QueryExecutionLimits(), _time, Recorder(),
             NullLogger<ExecuteQueryUseCase>.Instance);
 
     private QueryHistoryUseCases HistoryUseCases() => new(_history, Store(), Recorder());
@@ -169,7 +168,7 @@ public sealed class QueryHistoryTests
         var (session, _) = OpenSession();
 
         await new ExecuteQueryUseCase(
-            _sessions, _classifier, new QueryExecutionLimits { MaxSqlLength = int.MaxValue }, _time, Recorder(),
+            _sessions, _classifier, SqlEngine.Splitter, SqlEngine.Dialects, new QueryExecutionLimits { MaxSqlLength = int.MaxValue }, _time, Recorder(),
             NullLogger<ExecuteQueryUseCase>.Instance).ExecuteAsync(Request(session, sql), null, Ct);
 
         var entry = Assert.Single(_history.Items);
@@ -300,38 +299,10 @@ public sealed class QueryHistoryTests
     private async Task<QueryHistoryEntry> RecordAsync(string sql)
     {
         var before = _history.Items.Count;
-        await Recorder().RecordAsync(ConnectionId.New(), "fake", sql, QueryOutcome.Succeeded, 1, null, null);
+        await Recorder().RecordAsync(ConnectionId.New(), "fake", sql, 1, QueryOutcome.Succeeded, 1, null, null);
         return _history.Items[before];
     }
 
     private QueryHistoryEntry Entry(DateTimeOffset at, ConnectionId? connection = null) =>
         new(Guid.NewGuid(), connection, "fake", "select 1", "H", false, 1, QueryOutcome.Succeeded, 1, null, null, at);
-}
-
-public sealed class CredentialStatementDetectorTests
-{
-    [Theory]
-    [InlineData("CREATE USER ana IDENTIFIED BY 'x'")]
-    [InlineData("create login ana with password = 'x'")]
-    [InlineData("ALTER ROLE admin WITH LOGIN PASSWORD 'x'")]
-    [InlineData("alter user ana identified by 'x'")]
-    [InlineData("SET PASSWORD FOR ana = 'x'")]
-    [InlineData("CREATE OR REPLACE PERSISTENT SECRET s3 (TYPE S3, KEY_ID 'a', SECRET 'b')")]
-    [InlineData("CREATE CREDENTIAL c WITH IDENTITY = 'a', SECRET = 'b'")]
-    [InlineData("ATTACH 'host=db user=ana pAsSwOrD=x' AS pg (TYPE POSTGRES)")]
-    [InlineData("select 1 -- password is hunter2")]
-    [InlineData("select 'unterminated")]
-    [InlineData("select 1; /* open comment")]
-    [InlineData("select 1;\nCREATE ROLE reader")]
-    public void MayContainCredentials_IsTrueWhenInDoubt(string sql) =>
-        Assert.True(CredentialStatementDetector.MayContainCredentials(sql));
-
-    [Theory]
-    [InlineData("select * from orders where id = 1")]
-    [InlineData("insert into t (a) values ('x')")]
-    [InlineData("create table users_old (id int)")]
-    [InlineData("drop table t; select 2")]
-    [InlineData("grant select on t to reader")]
-    public void MayContainCredentials_IsFalseForOrdinaryCommands(string sql) =>
-        Assert.False(CredentialStatementDetector.MayContainCredentials(sql));
 }

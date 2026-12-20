@@ -1,0 +1,294 @@
+namespace MyDataAdministrator.Engines.Sql;
+
+/// <summary>Kind of a lexical token.</summary>
+internal enum SqlTokenKind
+{
+    /// <summary>A keyword or identifier.</summary>
+    Word,
+
+    /// <summary>A single symbol character.</summary>
+    Symbol,
+
+    /// <summary>A string literal, quoted identifier or dollar-quoted body (its content is never looked at).</summary>
+    Opaque,
+
+    /// <summary>The statement terminator (<c>;</c> or the current <c>DELIMITER</c>).</summary>
+    Terminator,
+
+    /// <summary>End of the text.</summary>
+    End,
+}
+
+/// <summary>A token as offsets into the text, so nothing is allocated per token.</summary>
+internal readonly record struct LexToken(SqlTokenKind Kind, int Start, int End);
+
+/// <summary>
+/// The only SQL lexer: the splitter and the read-only classifier both use it, so they can never read the
+/// same text in two different ways (plan risk 4). It skips white space and comments, keeps strings,
+/// quoted identifiers and dollar-quoted bodies as opaque tokens, and works on offsets, linearly and
+/// without regular expressions, so a 20 MB document is split in a fraction of a second.
+/// </summary>
+internal sealed class SqlLexer(string sql, SqlLexerProfile profile, bool backslashEscapes)
+{
+    private int _position;
+    private int _executableCommentDepth;
+
+    /// <summary>Statement terminator; <c>DELIMITER</c> changes it (MySQL and MariaDB).</summary>
+    public string Delimiter { get; set; } = ";";
+
+    /// <summary>True when a comment, literal or quoted identifier was not terminated.</summary>
+    public bool Unterminated { get; private set; }
+
+    /// <summary>Offset of the next character to read.</summary>
+    public int Position
+    {
+        get => _position;
+        set => _position = value;
+    }
+
+    public string Text => sql;
+
+    /// <summary>Reads the next token.</summary>
+    public LexToken Next()
+    {
+        while (true)
+        {
+            SkipWhiteSpaceAndComments();
+            if (_position >= sql.Length)
+            {
+                return new LexToken(SqlTokenKind.End, sql.Length, sql.Length);
+            }
+
+            var start = _position;
+            var c = sql[_position];
+
+            // A closing */ of an executable comment (/*! ... */) is not code.
+            if (_executableCommentDepth > 0 && c == '*' && Peek(_position + 1) == '/')
+            {
+                _executableCommentDepth--;
+                _position += 2;
+                continue;
+            }
+
+            if (MatchesDelimiter(_position))
+            {
+                _position += Delimiter.Length;
+                return new LexToken(SqlTokenKind.Terminator, start, _position);
+            }
+
+            if (c is '\'' or '"' || (c == '`' && profile.Backticks))
+            {
+                ReadQuoted(c, BackslashApplies(c));
+                return new LexToken(SqlTokenKind.Opaque, start, _position);
+            }
+
+            if (c == '[' && profile.Brackets)
+            {
+                ReadBracketed();
+                return new LexToken(SqlTokenKind.Opaque, start, _position);
+            }
+
+            if (c == '$' && profile.DollarQuoting && TryReadDollarQuoted())
+            {
+                return new LexToken(SqlTokenKind.Opaque, start, _position);
+            }
+
+            if (char.IsLetter(c) || c == '_')
+            {
+                _position++;
+                while (_position < sql.Length && (char.IsLetterOrDigit(sql[_position]) || sql[_position] is '_' or '$') && !MatchesDelimiter(_position))
+                {
+                    _position++;
+                }
+
+                // E'...' (PostgreSQL, DuckDB): the prefix belongs to the literal, and only this form takes backslash escapes.
+                if (profile.EscapeStrings && _position - start == 1 && char.ToUpperInvariant(sql[start]) == 'E' && Peek(_position) == '\'')
+                {
+                    ReadQuoted('\'', backslash: true);
+                    return new LexToken(SqlTokenKind.Opaque, start, _position);
+                }
+
+                return new LexToken(SqlTokenKind.Word, start, _position);
+            }
+
+            _position++;
+            return new LexToken(SqlTokenKind.Symbol, start, _position);
+        }
+    }
+
+    private bool BackslashApplies(char quote) => backslashEscapes && quote is '\'' or '"';
+
+    private bool MatchesDelimiter(int index) =>
+        index + Delimiter.Length <= sql.Length && string.CompareOrdinal(sql, index, Delimiter, 0, Delimiter.Length) == 0;
+
+    private char Peek(int index) => index < sql.Length ? sql[index] : '\0';
+
+    private void SkipWhiteSpaceAndComments()
+    {
+        while (_position < sql.Length)
+        {
+            var c = sql[_position];
+            if (char.IsWhiteSpace(c))
+            {
+                _position++;
+            }
+            else if (c == '-' && Peek(_position + 1) == '-' && (!profile.DashDashNeedsSpace || IsSpaceOrEnd(_position + 2)))
+            {
+                SkipLine();
+            }
+            else if (c == '#' && profile.HashComments)
+            {
+                SkipLine();
+            }
+            else if (c == '/' && Peek(_position + 1) == '*')
+            {
+                if (profile.ExecutableComments && TryEnterExecutableComment())
+                {
+                    // /*! ... */ and /*M! ... */ run on the server: the content is lexed as code.
+                }
+                else if (!SkipBlockComment())
+                {
+                    return;
+                }
+            }
+            else
+            {
+                return;
+            }
+        }
+    }
+
+    private bool TryEnterExecutableComment()
+    {
+        var after = Peek(_position + 2) == '!' ? _position + 3 : Peek(_position + 2) == 'M' && Peek(_position + 3) == '!' ? _position + 4 : -1;
+        if (after < 0)
+        {
+            return false;
+        }
+
+        while (char.IsDigit(Peek(after)))
+        {
+            after++;
+        }
+
+        _position = after;
+        _executableCommentDepth++;
+        return true;
+    }
+
+    private bool IsSpaceOrEnd(int index) => index >= sql.Length || char.IsWhiteSpace(sql[index]) || char.IsControl(sql[index]);
+
+    private void SkipLine()
+    {
+        var end = sql.IndexOf('\n', _position);
+        _position = end < 0 ? sql.Length : end + 1;
+    }
+
+    /// <returns>False when the comment is not terminated (the rest of the text is consumed).</returns>
+    private bool SkipBlockComment()
+    {
+        var depth = 1;
+        var i = _position + 2;
+        while (i < sql.Length)
+        {
+            if (sql[i] == '*' && Peek(i + 1) == '/')
+            {
+                i += 2;
+                if (--depth == 0)
+                {
+                    _position = i;
+                    return true;
+                }
+            }
+            else if (profile.NestedComments && sql[i] == '/' && Peek(i + 1) == '*')
+            {
+                depth++;
+                i += 2;
+            }
+            else
+            {
+                i++;
+            }
+        }
+
+        _position = sql.Length;
+        Unterminated = true;
+        return false;
+    }
+
+    private void ReadQuoted(char quote, bool backslash)
+    {
+        _position++;
+        while (_position < sql.Length)
+        {
+            var c = sql[_position];
+            if (c == quote)
+            {
+                if (Peek(_position + 1) == quote)
+                {
+                    _position += 2;
+                    continue;
+                }
+
+                _position++;
+                return;
+            }
+
+            _position += backslash && c == '\\' ? 2 : 1;
+        }
+
+        _position = sql.Length;
+        Unterminated = true;
+    }
+
+    private void ReadBracketed()
+    {
+        _position++;
+        while (_position < sql.Length)
+        {
+            if (sql[_position] == ']')
+            {
+                if (Peek(_position + 1) == ']')
+                {
+                    _position += 2;
+                    continue;
+                }
+
+                _position++;
+                return;
+            }
+
+            _position++;
+        }
+
+        _position = sql.Length;
+        Unterminated = true;
+    }
+
+    /// <summary>PostgreSQL dollar quoting: <c>$$</c> or <c>$tag$</c>; <c>$1</c> is a parameter, not a tag.</summary>
+    private bool TryReadDollarQuoted()
+    {
+        var j = _position + 1;
+        while (j < sql.Length && (char.IsLetterOrDigit(sql[j]) || sql[j] == '_'))
+        {
+            j++;
+        }
+
+        if (j >= sql.Length || sql[j] != '$' || (j > _position + 1 && char.IsDigit(sql[_position + 1])))
+        {
+            return false;
+        }
+
+        var tag = sql.AsSpan(_position, j - _position + 1);
+        var end = sql.AsSpan(j + 1).IndexOf(tag, StringComparison.Ordinal);
+        if (end < 0)
+        {
+            _position = sql.Length;
+            Unterminated = true;
+            return true;
+        }
+
+        _position = j + 1 + end + tag.Length;
+        return true;
+    }
+}

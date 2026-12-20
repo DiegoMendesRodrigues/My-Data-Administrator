@@ -9,6 +9,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 using AvaloniaEdit;
+using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Search;
 using AvaloniaEdit.TextMate;
 using MyDataAdministrator.Presentation.Resources;
@@ -34,7 +35,7 @@ public enum SqlEditorMode
 /// <summary>
 /// Hosts the SQL editor and degrades when a component fails: first without highlighting, then to a
 /// <see cref="TextBox"/> over the same <see cref="IEditorDocument"/>, so the user never loses the text
-/// (RNF-MDA-005). Ctrl+Enter and F5 run the command (RF-MDA-022).
+/// (RNF-MDA-005). Ctrl+Enter (selection or current statement) and F5 (selection or script) run the command (RF-MDA-022).
 /// </summary>
 public sealed class SqlEditorHost : UserControl
 {
@@ -45,6 +46,10 @@ public sealed class SqlEditorHost : UserControl
     /// <summary>Command run by Ctrl+Enter and F5.</summary>
     public static readonly StyledProperty<ICommand?> ExecuteCommandProperty =
         AvaloniaProperty.Register<SqlEditorHost, ICommand?>(nameof(ExecuteCommand));
+
+    /// <summary>Where Ctrl+Space gets its suggestions.</summary>
+    public static readonly StyledProperty<IEditorCompletionSource?> CompletionSourceProperty =
+        AvaloniaProperty.Register<SqlEditorHost, IEditorCompletionSource?>(nameof(CompletionSource));
 
     /// <summary>Hint shown while the document is empty.</summary>
     public static readonly StyledProperty<string?> HintProperty =
@@ -63,6 +68,7 @@ public sealed class SqlEditorHost : UserControl
     private SearchPanel? _search;
     private RegistryOptions? _registry;
     private IEditorDocument? _document;
+    private CompletionWindow? _completionWindow;
     private bool _syncing;
     private bool _wasEmpty = true;
 
@@ -94,6 +100,13 @@ public sealed class SqlEditorHost : UserControl
     {
         get => GetValue(ExecuteCommandProperty);
         set => SetValue(ExecuteCommandProperty, value);
+    }
+
+    /// <summary>Where Ctrl+Space gets its suggestions.</summary>
+    public IEditorCompletionSource? CompletionSource
+    {
+        get => GetValue(CompletionSourceProperty);
+        set => SetValue(CompletionSourceProperty, value);
     }
 
     /// <summary>Hint shown while the document is empty.</summary>
@@ -358,11 +371,67 @@ public sealed class SqlEditorHost : UserControl
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        var run = e.Key == Key.F5 || (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control));
-        if (run && ExecuteCommand is { } command && command.CanExecute(null))
+        if (e.Key == Key.Space && e.KeyModifiers == KeyModifiers.Control)
         {
-            command.Execute(null);
             e.Handled = true;
+            _ = ShowCompletionAsync();
+            return;
+        }
+
+        // Ctrl+Enter runs the selection or the statement under the caret; F5, the selection or the script.
+        var current = e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        if ((current || e.Key == Key.F5) && ExecuteCommand is { } command)
+        {
+            object? parameter = current ? true : null;
+            if (command.CanExecute(parameter))
+            {
+                command.Execute(parameter);
+                e.Handled = true;
+            }
+        }
+    }
+
+    /// <summary>Ctrl+Space: asks the source for suggestions and shows them under the caret (the TextBox fallback has none).</summary>
+    private async Task ShowCompletionAsync()
+    {
+        if (_editor is not { } editor || CompletionSource is not { } source)
+        {
+            return;
+        }
+
+        try
+        {
+            if (await source.GetCompletionAsync(CancellationToken.None) is not { Items.Count: > 0 } completion)
+            {
+                return;
+            }
+
+            _completionWindow?.Close();
+            var window = new CompletionWindow(editor.TextArea)
+            {
+                StartOffset = completion.ReplaceStart,
+                EndOffset = completion.ReplaceStart + completion.ReplaceLength,
+                CloseWhenCaretAtBeginning = false,
+            };
+            foreach (var item in completion.Items)
+            {
+                window.CompletionList.CompletionData.Add(new SqlCompletionData(item));
+            }
+
+            window.Closed += (_, _) =>
+            {
+                if (ReferenceEquals(_completionWindow, window))
+                {
+                    _completionWindow = null;
+                }
+            };
+            _completionWindow = window;
+            window.Show();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // Completion is a convenience: a failure here must never take the editor or the text with it.
+            _completionWindow = null;
         }
     }
 
