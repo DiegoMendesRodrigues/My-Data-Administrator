@@ -30,8 +30,8 @@ public sealed record AuditSettings(bool Enabled, int RetentionDays, int MaxEntri
     /// <summary>Largest number of events accepted.</summary>
     public const int MaxEntriesLimit = 1_000_000;
 
-    /// <summary>On, 7 days, 50,000 events (ADR-MDA-016).</summary>
-    public static AuditSettings Default { get; } = new(true, 7, 50_000);
+    /// <summary>On, 7 days, 1,500 events (ADR-MDA-016).</summary>
+    public static AuditSettings Default { get; } = new(true, 7, 1_500);
 
     /// <summary>Whether the values are inside the accepted ranges.</summary>
     public bool IsValid => RetentionDays is >= 1 and <= MaxRetentionDays && MaxEntries is >= 100 and <= MaxEntriesLimit;

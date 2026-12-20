@@ -31,5 +31,5 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-011](ADR-MDA-011-driver-sqlserver.md) | Driver do conector SQL Server | Aprovado |
 | [ADR-MDA-012](ADR-MDA-012-driver-mysql-mariadb.md) | Driver dos conectores MySQL e MariaDB | Aprovado |
 | [ADR-MDA-013](ADR-MDA-013-driver-duckdb.md) | Driver do conector DuckDB | Aprovado |
-| [ADR-MDA-015](ADR-MDA-015-security-engine.md) | Security Engine: risco e confirmação de comandos | Proposto |
-| [ADR-MDA-016](ADR-MDA-016-auditoria-local.md) | Auditoria local de operações | Proposto |
+| [ADR-MDA-015](ADR-MDA-015-security-engine.md) | Security Engine: risco e confirmação de comandos | Aprovado |
+| [ADR-MDA-016](ADR-MDA-016-auditoria-local.md) | Auditoria local de operações | Aprovado |

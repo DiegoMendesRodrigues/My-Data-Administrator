@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aprovado |
 | Data | 2026-12-20 |
 | Requisitos | RF-MDA-014, RNF-MDA-003, RNF-MDA-008, EFT §27 item 5 (auditoria) |
 | Substitui | — |
@@ -25,13 +25,13 @@ Opção 2.
 - **O que se grava:** identificador, conexão (vira `NULL` ao excluí-la), operação (`query.execute`), alvo quando conhecido, desfecho (`Succeeded`, `Failed`, `Cancelled`, `Blocked`), data em UTC, identificador de correlação (a operação) e um JSON de detalhes com conector, ambiente, intenção, risco, decisão, confirmação, hash SHA-256 do texto e código de erro. **Nunca texto SQL, parâmetros, valores nem resultados.**
 - **Tabela:** `audit_events`, exatamente como no DADS §14.3 (`details_json` carrega os detalhes).
 - **Falha de gravação:** nunca muda o resultado da operação; vai para o log como aviso, sem texto.
-- **Retenção (em `preferences`):** ligada por padrão, 7 dias e 50.000 eventos, aplicada em segundo plano na inicialização e a cada 50 inserções. Ajuste na interface fica para uma sprint futura; até lá valem os padrões.
+- **Retenção (em `preferences`):** ligada por padrão, 7 dias ou 1.500 eventos, aplicada em segundo plano na inicialização e a cada 50 inserções. Ajuste na interface fica para uma sprint futura; até lá valem os padrões.
 
 ## Consequências
 
 - Positivas: rastro local de quem mudou o quê, sem expor dados; reaproveita o padrão do histórico.
 - Negativas: sem texto, a auditoria não diz o comando exato (só o hash, que casa com o histórico quando este guarda o texto).
-- Os padrões (ligada, 7 dias, 50.000) seguem a decisão do responsável pelo produto sobre a retenção; o teto de entradas segue proposto.
+- Os padrões (ligada, 7 dias, 1.500 eventos) são decisão aprovada do responsável pelo produto.
 
 ## Validação
 

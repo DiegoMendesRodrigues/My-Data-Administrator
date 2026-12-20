@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aprovado |
 | Data | 2026-12-20 |
 | Requisitos | RF-MDA-014, RNF-MDA-010, RN-MDA-002, RN-MDA-003, RN-MDA-010, CA-MDA-007 |
 | Substitui | — |
@@ -39,7 +39,7 @@ Opção 2.
 
 - Positivas: um ponto único de política; produção pede mais que desenvolvimento; a decisão é testável por tabela.
 - Negativas: falsos negativos possíveis sem parser, sobretudo no T-SQL (`;` opcional); mitigados por heurística conservadora e corpus de testes por dialeto.
-- A tabela é uma proposta: confirmação reforçada em produção (digitar o alvo) é uma decisão do responsável pelo produto.
+- A tabela de decisão foi aprovada pelo responsável pelo produto, com confirmação em diálogo único (sem digitar o alvo).
 
 ## Validação
 
