@@ -29,6 +29,7 @@ internal sealed class AuditInsertCounter
 /// <param name="StatementCount">Number of statements.</param>
 /// <param name="Outcome">How it ended.</param>
 /// <param name="ErrorCode">Error code, on failure.</param>
+/// <param name="Operation">What was done: <c>query.execute</c> or <c>data.edit</c>.</param>
 internal sealed record AuditEntry(
     ConnectionContext Context,
     Guid OperationId,
@@ -38,7 +39,8 @@ internal sealed record AuditEntry(
     string SqlHash,
     int StatementCount,
     AuditOutcome Outcome,
-    string? ErrorCode);
+    string? ErrorCode,
+    string Operation = "query.execute");
 
 /// <summary>
 /// Writes the audit trail (ADR-MDA-016). Reads are not audited; neither text nor values are ever stored, and a
@@ -81,7 +83,7 @@ internal sealed partial class AuditRecorder(
 
             var added = await audit.AddAsync(
                 new AuditEvent(
-                    Guid.NewGuid(), entry.Context.ConnectionId, "query.execute", entry.Assessment.Target, entry.Outcome,
+                    Guid.NewGuid(), entry.Context.ConnectionId, entry.Operation, entry.Assessment.Target, entry.Outcome,
                     timeProvider.GetUtcNow(), entry.OperationId, details),
                 CancellationToken.None);
             if (added.IsFailure)

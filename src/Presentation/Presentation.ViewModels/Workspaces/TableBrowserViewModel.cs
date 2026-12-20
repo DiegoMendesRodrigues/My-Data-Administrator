@@ -22,6 +22,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
 
     private readonly SessionWorkspaceViewModel _owner;
     private readonly string _objectId;
+    private readonly bool _isTable;
     private readonly List<IReadOnlyList<object?>?> _keys = [null];
     private IReadOnlyList<BrowseColumnDto>? _columns;
     private IReadOnlyList<BrowseSort> _sort = [];
@@ -31,8 +32,9 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
     private IReadOnlyList<object?>? _nextKey;
     private bool _hasMore;
 
-    internal TableBrowserViewModel(SessionWorkspaceViewModel owner, string objectId, string name)
+    internal TableBrowserViewModel(SessionWorkspaceViewModel owner, string objectId, string name, bool isTable = false)
     {
+        _isTable = isTable;
         _owner = owner;
         _objectId = objectId;
         Name = name;
@@ -143,6 +145,11 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
     [RelayCommand]
     private Task SortAsync(string column)
     {
+        if (HasPending)
+        {
+            return RefuseWhilePending();
+        }
+
         var current = _sort.FirstOrDefault(s => s.Column == column);
         _sort = current switch
         {
@@ -156,6 +163,11 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
     [RelayCommand]
     private Task ApplyAsync()
     {
+        if (HasPending)
+        {
+            return RefuseWhilePending();
+        }
+
         _filters = SelectedFilterColumn is null
             ? []
             : [new BrowseFilterDto(SelectedFilterColumn.Value, Enum.Parse<BrowseOperator>(SelectedOperator.Value), NeedsValue ? FilterValue : null)];
@@ -165,17 +177,22 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
     [RelayCommand]
     private Task ClearAsync()
     {
+        if (HasPending)
+        {
+            return RefuseWhilePending();
+        }
+
         FilterValue = string.Empty;
         _filters = [];
         return ResetAndLoadAsync();
     }
 
     [RelayCommand]
-    private Task ReloadAsync() => LoadAsync();
+    private Task ReloadAsync() => HasPending ? RefuseWhilePending() : LoadAsync();
 
-    private bool CanGoNext() => _hasMore && !IsLoading;
+    private bool CanGoNext() => _hasMore && !IsLoading && !HasPending;
 
-    private bool CanGoPrevious() => _pageIndex > 0 && !IsLoading;
+    private bool CanGoPrevious() => _pageIndex > 0 && !IsLoading && !HasPending;
 
     [RelayCommand(CanExecute = nameof(CanGoNext))]
     private Task NextAsync()
@@ -203,7 +220,16 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
 
     /// <summary>Removes the grid from the tab it was opened in.</summary>
     [RelayCommand]
-    private void Close() => _owner.CloseBrowser(this);
+    private void Close()
+    {
+        if (HasPending)
+        {
+            _ = RefuseWhilePending();
+            return;
+        }
+
+        _owner.CloseBrowser(this);
+    }
 
     partial void OnSelectedOperatorChanged(ChoiceItem value) => OnPropertyChanged(nameof(NeedsValue));
 
@@ -274,6 +300,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
 
             _nextKey = page.NextKey;
             _hasMore = page.Page.HasMoreRows;
+            UpdateEditability();
             Grid.Show(page.Page);
             OrderWarning = page.IsOrderDeterministic ? null : Strings.BrowseNoOrder;
             PageText = Strings.Format(Strings.BrowsePage, _pageIndex + 1);

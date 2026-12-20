@@ -21,6 +21,9 @@ public interface IDatabaseConnector
     /// <summary>Builds paged reads of tables and views.</summary>
     IDataBrowseProvider DataBrowser { get; }
 
+    /// <summary>Builds the commands that edit rows of a table.</summary>
+    IDataEditProvider DataEditor { get; }
+
     /// <summary>Streams the rows of a read to a sink (exports).</summary>
     IStreamingQueryExecutor StreamingExecutor { get; }
 

@@ -192,8 +192,20 @@ internal sealed class FakeBackend :
     IListConnectionsUseCase, IListConnectorsUseCase, ICreateConnectionUseCase, ITestConnectionUseCase,
     IOpenSessionUseCase, ICloseSessionUseCase, IExecuteQueryUseCase, IListMetadataUseCase,
     IUpdateConnectionUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase,
-    IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase
+    IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase
 {
+    public List<MyDataAdministrator.Application.Contracts.Editing.ApplyDataChangesRequest> EditRequests { get; } = [];
+
+    public Func<MyDataAdministrator.Application.Contracts.Editing.ApplyDataChangesRequest, Result<MyDataAdministrator.Application.Contracts.Editing.DataChangesResultDto>> ApplyChanges { get; set; } =
+        _ => new MyDataAdministrator.Application.Contracts.Editing.DataChangesResultDto(true, 1, true, null, null, null, null);
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Editing.DataChangesResultDto>> MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase.ExecuteAsync(
+        MyDataAdministrator.Application.Contracts.Editing.ApplyDataChangesRequest request, CancellationToken cancellationToken)
+    {
+        EditRequests.Add(request);
+        return Task.FromResult(ApplyChanges(request));
+    }
+
     public List<MyDataAdministrator.Application.Contracts.Export.ExportRequest> ExportRequests { get; } = [];
 
     public Func<MyDataAdministrator.Application.Contracts.Export.ExportRequest, Result<MyDataAdministrator.Application.Contracts.Export.ExportReportDto>> Export { get; set; } =

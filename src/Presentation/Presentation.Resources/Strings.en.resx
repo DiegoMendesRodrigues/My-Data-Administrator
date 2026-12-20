@@ -711,4 +711,82 @@
   <data name="ExportFilterXlsx" xml:space="preserve">
     <value>Excel (XLSX)</value>
   </data>
+  <data name="EditEditRow" xml:space="preserve">
+    <value>Edit row</value>
+  </data>
+  <data name="EditNewRow" xml:space="preserve">
+    <value>New row</value>
+  </data>
+  <data name="EditDeleteRow" xml:space="preserve">
+    <value>Delete row</value>
+  </data>
+  <data name="EditDiscardAll" xml:space="preserve">
+    <value>Discard changes</value>
+  </data>
+  <data name="EditSave" xml:space="preserve">
+    <value>Save changes ({0})</value>
+  </data>
+  <data name="EditApply" xml:space="preserve">
+    <value>Add to changes</value>
+  </data>
+  <data name="EditCancel" xml:space="preserve">
+    <value>Cancel edit</value>
+  </data>
+  <data name="EditSetNull" xml:space="preserve">
+    <value>NULL</value>
+  </data>
+  <data name="EditRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="EditPendingTitle" xml:space="preserve">
+    <value>Pending changes</value>
+  </data>
+  <data name="EditNoKey" xml:space="preserve">
+    <value>This table has no primary key: the data is read-only.</value>
+  </data>
+  <data name="EditNotTable" xml:space="preserve">
+    <value>Views are read-only.</value>
+  </data>
+  <data name="EditReadOnlyProfile" xml:space="preserve">
+    <value>The connection is read-only.</value>
+  </data>
+  <data name="EditSaveOrDiscard" xml:space="preserve">
+    <value>Save or discard the pending changes before continuing.</value>
+  </data>
+  <data name="EditNothingChanged" xml:space="preserve">
+    <value>No cell was changed.</value>
+  </data>
+  <data name="EditSelectRow" xml:space="preserve">
+    <value>Select a row.</value>
+  </data>
+  <data name="EditSummaryUpdate" xml:space="preserve">
+    <value>Update row {0}: {1}</value>
+  </data>
+  <data name="EditSummaryInsert" xml:space="preserve">
+    <value>Insert row: {0}</value>
+  </data>
+  <data name="EditSummaryDelete" xml:space="preserve">
+    <value>Delete row {0}</value>
+  </data>
+  <data name="EditApplied" xml:space="preserve">
+    <value>{0} change(s) applied.</value>
+  </data>
+  <data name="EditFailed" xml:space="preserve">
+    <value>Save failed: {0}</value>
+  </data>
+  <data name="EditFailedAt" xml:space="preserve">
+    <value>Change {0} failed: {1}</value>
+  </data>
+  <data name="EditNoTransaction" xml:space="preserve">
+    <value>This connection cannot undo: what was already applied stays.</value>
+  </data>
+  <data name="EditKeyReadOnly" xml:space="preserve">
+    <value>primary key (not editable)</value>
+  </data>
+  <data name="EditNotEditable" xml:space="preserve">
+    <value>type not editable</value>
+  </data>
+  <data name="EditFieldHint" xml:space="preserve">
+    <value>Numbers and dates in ISO format (1234.50, 2026-12-20T08:30:00). In a new row an empty field uses the column default.</value>
+  </data>
 </root>

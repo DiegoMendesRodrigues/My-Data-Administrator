@@ -43,6 +43,10 @@ public sealed partial class ResultGridViewModel : ViewModelBase
     /// <summary>Whether the user can sort by the column headers (only opened tables, sorted by the server).</summary>
     public bool CanSort => Browser is not null;
 
+    /// <summary>The row selected in the grid.</summary>
+    [ObservableProperty]
+    private ResultRowViewModel? _selectedRow;
+
     /// <summary>Column names.</summary>
     [ObservableProperty]
     private IReadOnlyList<string> _columns = [];
@@ -80,7 +84,7 @@ public sealed partial class ResultGridViewModel : ViewModelBase
     {
         ArgumentNullException.ThrowIfNull(page);
         var names = page.Columns.Select(c => c.Name).ToArray();
-        var rows = page.Rows.Select(r => new ResultRowViewModel([.. r.Select(Format)])).ToArray();
+        var rows = page.Rows.Select(r => new ResultRowViewModel([.. r.Select(Format)], Browser is null ? null : r)).ToArray();
         Rows = rows;
         if (!names.AsSpan().SequenceEqual(Columns.ToArray()))
         {
@@ -94,4 +98,5 @@ public sealed partial class ResultGridViewModel : ViewModelBase
 
 /// <summary>One row of formatted cells.</summary>
 /// <param name="Cells">Cell texts, in column order.</param>
-public sealed record ResultRowViewModel(IReadOnlyList<string> Cells);
+/// <param name="Raw">The values as read, for editing; <c>null</c> when the grid is not editable.</param>
+public sealed record ResultRowViewModel(IReadOnlyList<string> Cells, IReadOnlyList<object?>? Raw = null);

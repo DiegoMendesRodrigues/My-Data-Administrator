@@ -472,7 +472,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     private async Task OpenDataAsync()
     {
         var node = SelectedNode!;
-        var browser = new TableBrowserViewModel(this, node.Object.Id, node.Object.Name);
+        var browser = new TableBrowserViewModel(this, node.Object.Id, node.Object.Name, node.Object.Kind == DatabaseObjectKind.Table);
         var tab = ActiveTab;
         tab.Results.Add(browser.Grid);
         tab.SelectedResult = browser.Grid;
@@ -746,7 +746,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     /// <summary>The warning about the tabs with unsaved changes.</summary>
     public string PendingSessionCloseText =>
-        Strings.Format(Strings.SessionCloseUnsaved, Tabs.Count(t => t.IsDirty));
+        Strings.Format(Strings.SessionCloseUnsaved, Tabs.Count(t => t.IsDirty || t.Results.Any(r => r.Browser?.HasPending == true)));
 
     /// <summary>Label.</summary>
     public string CloseAnywayText => Strings.SessionCloseAnyway;
@@ -766,7 +766,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [RelayCommand(AllowConcurrentExecutions = false)]
     private async Task CloseAsync()
     {
-        if (Tabs.Any(t => t.IsDirty))
+        if (Tabs.Any(t => t.IsDirty || t.Results.Any(r => r.Browser?.HasPending == true)))
         {
             OnPropertyChanged(nameof(PendingSessionCloseText));
             HasPendingSessionClose = true;

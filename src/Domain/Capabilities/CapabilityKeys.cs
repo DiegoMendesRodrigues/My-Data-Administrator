@@ -18,6 +18,9 @@ public static class CapabilityKeys
     /// <summary>Generate the create script of an object.</summary>
     public const string MetadataCreateScript = "metadata.create_script";
 
+    /// <summary>Edit rows of a table (update, insert, delete) with an explicit save.</summary>
+    public const string DataEdit = "data.edit";
+
     /// <summary>Export a table or a result to a file.</summary>
     public const string DataExport = "data.export";
 

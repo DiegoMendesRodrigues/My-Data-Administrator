@@ -711,4 +711,82 @@
   <data name="ExportFilterXlsx" xml:space="preserve">
     <value>Excel (XLSX)</value>
   </data>
+  <data name="EditEditRow" xml:space="preserve">
+    <value>Editar linha</value>
+  </data>
+  <data name="EditNewRow" xml:space="preserve">
+    <value>Nova linha</value>
+  </data>
+  <data name="EditDeleteRow" xml:space="preserve">
+    <value>Excluir linha</value>
+  </data>
+  <data name="EditDiscardAll" xml:space="preserve">
+    <value>Descartar alterações</value>
+  </data>
+  <data name="EditSave" xml:space="preserve">
+    <value>Salvar alterações ({0})</value>
+  </data>
+  <data name="EditApply" xml:space="preserve">
+    <value>Adicionar às alterações</value>
+  </data>
+  <data name="EditCancel" xml:space="preserve">
+    <value>Cancelar edição</value>
+  </data>
+  <data name="EditSetNull" xml:space="preserve">
+    <value>NULL</value>
+  </data>
+  <data name="EditRemove" xml:space="preserve">
+    <value>Remover</value>
+  </data>
+  <data name="EditPendingTitle" xml:space="preserve">
+    <value>Alterações pendentes</value>
+  </data>
+  <data name="EditNoKey" xml:space="preserve">
+    <value>Esta tabela não tem chave primária: os dados são somente leitura.</value>
+  </data>
+  <data name="EditNotTable" xml:space="preserve">
+    <value>Views são somente leitura.</value>
+  </data>
+  <data name="EditReadOnlyProfile" xml:space="preserve">
+    <value>A conexão é somente leitura.</value>
+  </data>
+  <data name="EditSaveOrDiscard" xml:space="preserve">
+    <value>Salve ou descarte as alterações pendentes antes de continuar.</value>
+  </data>
+  <data name="EditNothingChanged" xml:space="preserve">
+    <value>Nenhuma célula foi alterada.</value>
+  </data>
+  <data name="EditSelectRow" xml:space="preserve">
+    <value>Selecione uma linha.</value>
+  </data>
+  <data name="EditSummaryUpdate" xml:space="preserve">
+    <value>Alterar linha {0}: {1}</value>
+  </data>
+  <data name="EditSummaryInsert" xml:space="preserve">
+    <value>Inserir linha: {0}</value>
+  </data>
+  <data name="EditSummaryDelete" xml:space="preserve">
+    <value>Excluir linha {0}</value>
+  </data>
+  <data name="EditApplied" xml:space="preserve">
+    <value>{0} alteração(ões) aplicada(s).</value>
+  </data>
+  <data name="EditFailed" xml:space="preserve">
+    <value>Falha ao salvar: {0}</value>
+  </data>
+  <data name="EditFailedAt" xml:space="preserve">
+    <value>Falha na alteração {0}: {1}</value>
+  </data>
+  <data name="EditNoTransaction" xml:space="preserve">
+    <value>Esta conexão não permite desfazer: o que já foi aplicado permanece.</value>
+  </data>
+  <data name="EditKeyReadOnly" xml:space="preserve">
+    <value>chave primária (não editável)</value>
+  </data>
+  <data name="EditNotEditable" xml:space="preserve">
+    <value>tipo não editável</value>
+  </data>
+  <data name="EditFieldHint" xml:space="preserve">
+    <value>Números e datas no formato ISO (1234.50, 2026-12-20T08:30:00). Em linha nova, campo vazio usa o padrão da coluna.</value>
+  </data>
 </root>
