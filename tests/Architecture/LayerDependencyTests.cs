@@ -72,7 +72,7 @@ public sealed class LayerDependencyTests
             Name(SqliteConnectorAssembly),
             [
                 Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
-                "Microsoft.Data.Sqlite", "SQLitePCLRaw.core", "Microsoft.Extensions.DependencyInjection.Abstractions",
+                Name(RelationalCommonAssembly), "Microsoft.Data.Sqlite", "SQLitePCLRaw.core", "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
         {
@@ -163,6 +163,19 @@ public sealed class LayerDependencyTests
             .Where(a => a != ControlsAssembly && a != DesktopAssembly)
             .SelectMany(a => a.GetReferencedAssemblies().Select(r => (From: Name(a), To: r.Name!)))
             .Where(x => x.To.StartsWith("AvaloniaEdit", StringComparison.Ordinal) || x.To.StartsWith("TextMateSharp", StringComparison.Ordinal))
+            .ToArray();
+
+        Assert.Empty(offenders);
+    }
+
+    [Fact]
+    public void OnlyControlsAndDesktopReferenceTheDataGridComponent()
+    {
+        // ADR-MDA-017: the grid component is confined to Presentation.Controls (the Desktop only loads its theme).
+        var offenders = All
+            .Where(a => a != ControlsAssembly && a != DesktopAssembly)
+            .SelectMany(a => a.GetReferencedAssemblies().Select(r => (From: Name(a), To: r.Name!)))
+            .Where(x => x.To.StartsWith("Avalonia.Controls.DataGrid", StringComparison.Ordinal))
             .ToArray();
 
         Assert.Empty(offenders);

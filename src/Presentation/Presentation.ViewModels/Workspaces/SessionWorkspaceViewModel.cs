@@ -282,6 +282,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
     [NotifyCanExecuteChangedFor(nameof(ShowDdlCommand))]
+    [NotifyCanExecuteChangedFor(nameof(OpenDataCommand))]
     private MetadataNodeViewModel? _selectedNode;
 
     /// <summary>Text that filters the loaded objects of the explorer.</summary>
@@ -364,6 +365,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     /// <summary>Label.</summary>
     public string ShowDdlText => Strings.WorkspaceShowDdl;
+
+    /// <summary>Label.</summary>
+    public string OpenDataText => Strings.BrowseOpenData;
 
     /// <summary>Label.</summary>
     public string DdlToEditorText => Strings.WorkspaceDdlToEditor;
@@ -453,6 +457,36 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     }
 
     private bool CanShowDdl() => HasSelection;
+
+    private bool CanOpenData() =>
+        SelectedNode is { IsPlaceholder: false, Object.Kind: DatabaseObjectKind.Table or DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView };
+
+    internal Task<TResult> RunAsync<TUseCase, TResult>(Func<TUseCase, Task<TResult>> action)
+        where TUseCase : notnull => _useCases.RunAsync(action);
+
+    /// <summary>Opens the selected table or view as a paged grid in the active tab (RF-MDA-030).</summary>
+    [RelayCommand(CanExecute = nameof(CanOpenData))]
+    private async Task OpenDataAsync()
+    {
+        var node = SelectedNode!;
+        var browser = new TableBrowserViewModel(this, node.Object.Id, node.Object.Name);
+        var tab = ActiveTab;
+        tab.Results.Add(browser.Grid);
+        tab.SelectedResult = browser.Grid;
+        await browser.OpenAsync();
+    }
+
+    /// <summary>Removes an opened table from the tab that shows it.</summary>
+    internal void CloseBrowser(TableBrowserViewModel browser)
+    {
+        foreach (var tab in Tabs)
+        {
+            if (tab.Results.FirstOrDefault(r => ReferenceEquals(r.Browser, browser)) is { } grid)
+            {
+                tab.Results.Remove(grid);
+            }
+        }
+    }
 
     /// <summary>Loads the DDL of the selected object (RF-MDA-011).</summary>
     [RelayCommand(CanExecute = nameof(CanShowDdl), AllowConcurrentExecutions = false)]

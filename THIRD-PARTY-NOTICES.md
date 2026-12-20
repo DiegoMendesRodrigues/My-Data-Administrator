@@ -21,6 +21,7 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | SkiaSharp, HarfBuzzSharp | transitivo | MIT | Renderização e texto (Avalonia) | https://github.com/mono/SkiaSharp |
 | Avalonia.Fonts.Inter (fonte Inter) | 12.2.2 | MIT (pacote) / SIL OFL 1.1 (fonte) | Fonte padrão da interface | https://github.com/rsms/inter |
 | Avalonia.AvaloniaEdit, AvaloniaEdit.TextMate | 12.0.0 | MIT | Editor SQL (ADR-MDA-001) | https://github.com/AvaloniaUI/AvaloniaEdit |
+| Avalonia.Controls.DataGrid | 12.1.2 | MIT | Grade de dados e de resultados (ADR-MDA-017) | https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid |
 | TextMateSharp, TextMateSharp.Grammars | 2.0.3 (transitivo) | MIT | Realce de sintaxe por gramáticas TextMate; o pacote embute gramáticas e temas do VS Code (MIT) e de terceiros | https://github.com/danipen/TextMateSharp |
 | Onigwrap | 1.0.10 (transitivo) | MIT | Biblioteca nativa do realce (empacota o Oniguruma) | https://github.com/danipen/Onigwrap |
 | Oniguruma | embutido no Onigwrap | BSD-2-Clause | Motor de expressões regulares do TextMate; texto da licença no `THIRD-PARTY-NOTICES.TXT` do pacote Onigwrap | https://github.com/kkos/oniguruma |

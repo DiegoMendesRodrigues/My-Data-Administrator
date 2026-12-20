@@ -188,8 +188,20 @@ internal sealed class FakeBackend :
     IListConnectionsUseCase, IListConnectorsUseCase, ICreateConnectionUseCase, ITestConnectionUseCase,
     IOpenSessionUseCase, ICloseSessionUseCase, IExecuteQueryUseCase, IListMetadataUseCase,
     IUpdateConnectionUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase,
-    IQueryHistoryUseCases, IEditorDraftUseCases
+    IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase
 {
+    public List<MyDataAdministrator.Application.Contracts.Browsing.BrowseTableRequest> BrowseRequests { get; } = [];
+
+    public Func<MyDataAdministrator.Application.Contracts.Browsing.BrowseTableRequest, Result<MyDataAdministrator.Application.Contracts.Browsing.DataPageDto>> Browse { get; set; } =
+        _ => Error.Unsupported("capability.unsupported", "No.");
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Browsing.DataPageDto>> IBrowseTableDataUseCase.ExecuteAsync(
+        MyDataAdministrator.Application.Contracts.Browsing.BrowseTableRequest request, CancellationToken cancellationToken)
+    {
+        BrowseRequests.Add(request);
+        return Task.FromResult(Browse(request));
+    }
+
     public List<EditorDraftDto> Drafts { get; set; } = [];
 
     public List<IReadOnlyList<EditorDraftDto>> SavedDrafts { get; } = [];

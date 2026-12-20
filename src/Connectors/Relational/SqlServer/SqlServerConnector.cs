@@ -44,6 +44,9 @@ public sealed class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
     public IQueryExecutor QueryExecutor { get; }
 
     /// <inheritdoc />
+    public IDataBrowseProvider DataBrowser { get; } = new RelationalBrowseBuilder(BrowseDialect.SqlServer);
+
+    /// <inheritdoc />
     public ICapabilityProvider CapabilityProvider => this;
 
     /// <inheritdoc />
@@ -63,6 +66,7 @@ public sealed class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.QueryCancel, CapabilityState.Complete),
                 new(CapabilityKeys.Transactions, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
+                new(CapabilityKeys.DataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Partial,
                     "Table scripts are rebuilt from the catalog: columns, keys, foreign keys, checks, defaults and indexes."),
             ]);

@@ -18,6 +18,9 @@ public interface IDatabaseConnector
     /// <summary>Executes commands.</summary>
     IQueryExecutor QueryExecutor { get; }
 
+    /// <summary>Builds paged reads of tables and views.</summary>
+    IDataBrowseProvider DataBrowser { get; }
+
     /// <summary>Declares capabilities.</summary>
     ICapabilityProvider CapabilityProvider { get; }
 

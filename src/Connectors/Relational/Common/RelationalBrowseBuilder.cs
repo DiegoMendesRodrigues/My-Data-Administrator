@@ -1,0 +1,238 @@
+using System.Globalization;
+using System.Text;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Databases;
+
+namespace MyDataAdministrator.Connectors.Relational;
+
+/// <summary>How a SQL dialect writes the pieces of a browse command.</summary>
+/// <param name="Quote">Quotes one identifier.</param>
+/// <param name="ParameterPrefix">Prefix of parameter names in the command text (the parameter dictionary has none).</param>
+/// <param name="TextType">Type name used to cast a column to text.</param>
+/// <param name="OffsetFetch">Whether paging is <c>OFFSET ... FETCH</c> (needs <c>ORDER BY</c>) instead of <c>LIMIT ... OFFSET</c>.</param>
+/// <param name="EscapeBrackets">Whether <c>[</c> is a pattern character of <c>LIKE</c> (SQL Server).</param>
+public sealed record BrowseDialect(
+    Func<string, string> Quote,
+    string ParameterPrefix,
+    string TextType,
+    bool OffsetFetch,
+    bool EscapeBrackets)
+{
+    /// <summary>SQLite.</summary>
+    public static BrowseDialect Sqlite { get; } = new(SqlIdentifier.DoubleQuoted, "@", "TEXT", false, false);
+
+    /// <summary>PostgreSQL.</summary>
+    public static BrowseDialect PostgreSql { get; } = new(SqlIdentifier.DoubleQuoted, "@", "text", false, false);
+
+    /// <summary>DuckDB, whose driver binds <c>$name</c>.</summary>
+    public static BrowseDialect DuckDb { get; } = new(SqlIdentifier.DoubleQuoted, "$", "VARCHAR", false, false);
+
+    /// <summary>SQL Server.</summary>
+    public static BrowseDialect SqlServer { get; } = new(SqlIdentifier.Bracketed, "@", "nvarchar(max)", true, true);
+
+    /// <summary>MySQL and MariaDB.</summary>
+    public static BrowseDialect MySql { get; } = new(SqlIdentifier.Backticked, "@", "CHAR", false, false);
+}
+
+/// <summary>
+/// The browse command of the relational connectors. The object name comes from a connector object ID (never from
+/// user text) and every value travels as a parameter; column names must be in the column list.
+/// </summary>
+public sealed class RelationalBrowseBuilder(BrowseDialect dialect) : IDataBrowseProvider
+{
+    private const char LikeEscape = '!';
+
+    /// <summary>Largest page the builder accepts.</summary>
+    public const int MaxPageSize = 10_000;
+
+    /// <inheritdoc />
+    public Result<DatabaseCommand> BuildPageCommand(DataPageQuery query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+
+        if (!RelationalObjectId.TryParse(query.ObjectId, out var id)
+            || id.Kind is not (DatabaseObjectKind.Table or DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView))
+        {
+            return Error.Validation("browse.object_invalid", "Only tables and views can be opened as data.");
+        }
+
+        if (query.Columns.Count == 0 || query.PageSize is < 1 or > MaxPageSize || query.Offset < 0)
+        {
+            return Error.Validation("browse.page_invalid", "The page request is not valid.");
+        }
+
+        var known = query.Columns.ToDictionary(c => c.Name, StringComparer.Ordinal);
+        var parameters = new Dictionary<string, object?>();
+        var where = new List<string>();
+
+        foreach (var filter in query.Filters)
+        {
+            if (!known.TryGetValue(filter.Column, out var column))
+            {
+                return Error.Validation("browse.column_unknown", "A filter names a column the object does not have.");
+            }
+
+            var clause = FilterClause(column, filter, parameters);
+            if (clause.IsFailure)
+            {
+                return clause.Error!;
+            }
+
+            where.Add(clause.Value);
+        }
+
+        var primaryKey = query.Columns.Where(c => c.IsPrimaryKey).ToList();
+        var orderBy = new List<string>();
+        var keyset = query.Sort.Count == 0 && primaryKey.Count > 0;
+        if (keyset)
+        {
+            orderBy.AddRange(primaryKey.Select(c => dialect.Quote(c.Name)));
+            if (query.AfterKey is { } after)
+            {
+                if (after.Count != primaryKey.Count)
+                {
+                    return Error.Validation("browse.page_invalid", "The page key does not match the primary key.");
+                }
+
+                where.Add(KeysetClause(primaryKey, after, parameters));
+            }
+        }
+        else
+        {
+            if (query.AfterKey is not null)
+            {
+                return Error.Validation("browse.page_invalid", "Keyset paging needs the primary key order.");
+            }
+
+            var used = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var sort in query.Sort)
+            {
+                if (!known.ContainsKey(sort.Column) || !used.Add(sort.Column))
+                {
+                    return Error.Validation("browse.column_unknown", "A sort names a column the object does not have, or names it twice.");
+                }
+
+                orderBy.Add(dialect.Quote(sort.Column) + (sort.Descending ? " DESC" : " ASC"));
+            }
+
+            // The primary key breaks ties so that the pages never repeat or skip a row.
+            orderBy.AddRange(primaryKey.Where(c => !used.Contains(c.Name)).Select(c => dialect.Quote(c.Name)));
+        }
+
+        var text = new StringBuilder("SELECT ")
+            .AppendJoin(", ", query.Columns.Select(c => dialect.Quote(c.Name)))
+            .Append(" FROM ")
+            .AppendJoin(".", id.Parts.Select(dialect.Quote));
+        if (where.Count > 0)
+        {
+            text.Append(" WHERE ").AppendJoin(" AND ", where);
+        }
+
+        var fetch = query.PageSize + 1;
+        var offset = keyset ? 0 : query.Offset;
+        if (dialect.OffsetFetch)
+        {
+            text.Append(" ORDER BY ").Append(orderBy.Count > 0 ? string.Join(", ", orderBy) : "(SELECT NULL)");
+            text.Append(CultureInfo.InvariantCulture, $" OFFSET {offset} ROWS FETCH NEXT {fetch} ROWS ONLY");
+        }
+        else
+        {
+            if (orderBy.Count > 0)
+            {
+                text.Append(" ORDER BY ").AppendJoin(", ", orderBy);
+            }
+
+            text.Append(CultureInfo.InvariantCulture, $" LIMIT {fetch}");
+            if (offset > 0)
+            {
+                text.Append(CultureInfo.InvariantCulture, $" OFFSET {offset}");
+            }
+        }
+
+        return new DatabaseCommand(text.ToString(), parameters, null, IsReadOnlyIntent: true);
+    }
+
+    private Result<string> FilterClause(BrowseColumn column, BrowseFilter filter, Dictionary<string, object?> parameters)
+    {
+        var quoted = dialect.Quote(column.Name);
+        switch (filter.Operator)
+        {
+            case BrowseOperator.IsNull:
+                return quoted + " IS NULL";
+            case BrowseOperator.IsNotNull:
+                return quoted + " IS NOT NULL";
+        }
+
+        if (column.Kind == BrowseValueKind.Binary || filter.Value is null)
+        {
+            return Error.Validation("browse.filter_value_invalid", "This column or operator needs a value of another kind.");
+        }
+
+        if (filter.Operator is BrowseOperator.Contains or BrowseOperator.StartsWith)
+        {
+            var pattern = EscapeLike(Convert.ToString(filter.Value, CultureInfo.InvariantCulture) ?? string.Empty);
+            pattern = filter.Operator == BrowseOperator.Contains ? $"%{pattern}%" : $"{pattern}%";
+            return $"{TextOf(quoted)} LIKE {Parameter(parameters, pattern)} ESCAPE '{LikeEscape}'";
+        }
+
+        var op = filter.Operator switch
+        {
+            BrowseOperator.Equals => "=",
+            BrowseOperator.NotEquals => "<>",
+            BrowseOperator.Less => "<",
+            BrowseOperator.LessOrEqual => "<=",
+            BrowseOperator.Greater => ">",
+            _ => ">=",
+        };
+
+        // Columns of an unknown kind are compared as text, so that no type has to be guessed.
+        return column.Kind == BrowseValueKind.Other
+            ? $"{TextOf(quoted)} {op} {Parameter(parameters, Convert.ToString(filter.Value, CultureInfo.InvariantCulture))}"
+            : $"{quoted} {op} {Parameter(parameters, filter.Value)}";
+    }
+
+    private string KeysetClause(List<BrowseColumn> key, IReadOnlyList<object?> after, Dictionary<string, object?> parameters)
+    {
+        // a > @k0 OR (a = @k0 AND b > @k1) ...: works in every dialect, which has no row comparison in common.
+        var alternatives = new List<string>();
+        for (var i = 0; i < key.Count; i++)
+        {
+            var parts = new List<string>();
+            for (var j = 0; j < i; j++)
+            {
+                parts.Add($"{dialect.Quote(key[j].Name)} = {Parameter(parameters, after[j])}");
+            }
+
+            parts.Add($"{dialect.Quote(key[i].Name)} > {Parameter(parameters, after[i])}");
+            alternatives.Add(parts.Count == 1 ? parts[0] : "(" + string.Join(" AND ", parts) + ")");
+        }
+
+        return alternatives.Count == 1 ? alternatives[0] : "(" + string.Join(" OR ", alternatives) + ")";
+    }
+
+    private string TextOf(string quoted) => $"CAST({quoted} AS {dialect.TextType})";
+
+    private string Parameter(Dictionary<string, object?> parameters, object? value)
+    {
+        var name = "p" + parameters.Count.ToString(CultureInfo.InvariantCulture);
+        parameters[name] = value;
+        return dialect.ParameterPrefix + name;
+    }
+
+    private string EscapeLike(string value)
+    {
+        var builder = new StringBuilder(value.Length + 4);
+        foreach (var ch in value)
+        {
+            if (ch is LikeEscape or '%' or '_' || (ch == '[' && dialect.EscapeBrackets))
+            {
+                builder.Append(LikeEscape);
+            }
+
+            builder.Append(ch);
+        }
+
+        return builder.ToString();
+    }
+}

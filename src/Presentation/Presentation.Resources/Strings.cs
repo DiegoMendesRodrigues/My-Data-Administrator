@@ -592,6 +592,78 @@ public static class Strings
     /// <summary>Cancelar</summary>
     public static string ConfirmCancel => Get(nameof(ConfirmCancel));
 
+    /// <summary>Open data</summary>
+    public static string BrowseOpenData => Get(nameof(BrowseOpenData));
+
+    /// <summary>Column</summary>
+    public static string BrowseFilterColumn => Get(nameof(BrowseFilterColumn));
+
+    /// <summary>Value</summary>
+    public static string BrowseFilterValue => Get(nameof(BrowseFilterValue));
+
+    /// <summary>Filter</summary>
+    public static string BrowseApply => Get(nameof(BrowseApply));
+
+    /// <summary>Clear filter</summary>
+    public static string BrowseClear => Get(nameof(BrowseClear));
+
+    /// <summary>Previous</summary>
+    public static string BrowsePrevious => Get(nameof(BrowsePrevious));
+
+    /// <summary>Next</summary>
+    public static string BrowseNext => Get(nameof(BrowseNext));
+
+    /// <summary>Close data</summary>
+    public static string BrowseClose => Get(nameof(BrowseClose));
+
+    /// <summary>Reload</summary>
+    public static string BrowseReload => Get(nameof(BrowseReload));
+
+    /// <summary>Page {0}</summary>
+    public static string BrowsePage => Get(nameof(BrowsePage));
+
+    /// <summary>{0} rows on this page</summary>
+    public static string BrowseRows => Get(nameof(BrowseRows));
+
+    /// <summary>Could not open the data: {0}</summary>
+    public static string BrowseFailed => Get(nameof(BrowseFailed));
+
+    /// <summary>Read cancelled.</summary>
+    public static string BrowseCancelled => Get(nameof(BrowseCancelled));
+
+    /// <summary>No primary key and no sort: the row order is up to the server and may change between pages.</summary>
+    public static string BrowseNoOrder => Get(nameof(BrowseNoOrder));
+
+    /// <summary>equals</summary>
+    public static string BrowseOpEquals => Get(nameof(BrowseOpEquals));
+
+    /// <summary>is not</summary>
+    public static string BrowseOpNotEquals => Get(nameof(BrowseOpNotEquals));
+
+    /// <summary>contains</summary>
+    public static string BrowseOpContains => Get(nameof(BrowseOpContains));
+
+    /// <summary>starts with</summary>
+    public static string BrowseOpStartsWith => Get(nameof(BrowseOpStartsWith));
+
+    /// <summary>less than</summary>
+    public static string BrowseOpLess => Get(nameof(BrowseOpLess));
+
+    /// <summary>at most</summary>
+    public static string BrowseOpLessOrEqual => Get(nameof(BrowseOpLessOrEqual));
+
+    /// <summary>greater than</summary>
+    public static string BrowseOpGreater => Get(nameof(BrowseOpGreater));
+
+    /// <summary>at least</summary>
+    public static string BrowseOpGreaterOrEqual => Get(nameof(BrowseOpGreaterOrEqual));
+
+    /// <summary>is null</summary>
+    public static string BrowseOpIsNull => Get(nameof(BrowseOpIsNull));
+
+    /// <summary>is not null</summary>
+    public static string BrowseOpIsNotNull => Get(nameof(BrowseOpIsNotNull));
+
     /// <summary>Formats a localized string with the current culture.</summary>
     public static string Format(string format, params object?[] args) =>
         string.Format(Culture ?? CultureInfo.CurrentCulture, format, args);

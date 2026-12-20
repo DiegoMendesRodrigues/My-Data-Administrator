@@ -8,6 +8,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\Application\Abstractions\Application.Abstractions.csproj" />
+    <ProjectReference Include="..\Common\Connector.Relational.Common.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" />
