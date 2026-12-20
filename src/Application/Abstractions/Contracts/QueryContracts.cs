@@ -43,6 +43,27 @@ public sealed record QueryResultPageDto(
     string? ContinuationToken,
     bool HasMoreRows);
 
+/// <summary>Outcome of one statement of a script (RF-MDA-022).</summary>
+/// <param name="Index">Zero-based position among the statements that ran.</param>
+/// <param name="Start">Offset of the statement in <see cref="QueryExecutionRequest.Sql"/>.</param>
+/// <param name="Length">Length of the statement text.</param>
+/// <param name="Succeeded">Whether the server accepted it.</param>
+/// <param name="DurationMilliseconds">Time spent on this statement, including reading its first pages.</param>
+/// <param name="RowsAffected">Rows affected, if reported.</param>
+/// <param name="ErrorCode">Error code, on failure.</param>
+/// <param name="ErrorMessage">Error message, on failure.</param>
+/// <param name="ResultPages">First page of each result set of this statement.</param>
+public sealed record StatementResultDto(
+    int Index,
+    int Start,
+    int Length,
+    bool Succeeded,
+    long DurationMilliseconds,
+    long? RowsAffected,
+    string? ErrorCode,
+    string? ErrorMessage,
+    IReadOnlyList<QueryResultPageDto> ResultPages);
+
 /// <summary>
 /// Summary of an execution. A command the server rejects is a normal outcome with
 /// <see cref="Succeeded"/> false; cancellation and invalid requests are failed results instead.
@@ -53,7 +74,8 @@ public sealed record QueryResultPageDto(
 /// <param name="RowsAffected">Rows affected, if reported.</param>
 /// <param name="ErrorCode">Error code, on failure.</param>
 /// <param name="ErrorMessage">Error message, on failure.</param>
-/// <param name="ResultPages">First page of each result set.</param>
+/// <param name="ResultPages">First page of each result set of the whole script, up to the global limit.</param>
+/// <param name="Statements">One entry per statement that ran. A script stops at the first failure, so the last one may be the failed one.</param>
 public sealed record QueryExecutionSummaryDto(
     Guid OperationId,
     bool Succeeded,
@@ -61,4 +83,5 @@ public sealed record QueryExecutionSummaryDto(
     long? RowsAffected,
     string? ErrorCode,
     string? ErrorMessage,
-    IReadOnlyList<QueryResultPageDto> ResultPages);
+    IReadOnlyList<QueryResultPageDto> ResultPages,
+    IReadOnlyList<StatementResultDto>? Statements = null);

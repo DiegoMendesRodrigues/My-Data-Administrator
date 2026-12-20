@@ -1,0 +1,229 @@
+namespace MyDataAdministrator.Engines.Sql;
+
+/// <summary>A word (upper-cased keyword or identifier) or a single symbol; opaque literals become <c>?</c>.</summary>
+internal readonly record struct SqlToken(string Text, bool IsWord);
+
+/// <summary>A statement found by <see cref="StatementScanner"/>; <see cref="Tokens"/> is filled only when asked for.</summary>
+internal sealed record ScannedStatement(int Start, int Length, int ExtentEnd, IReadOnlyList<SqlToken> Tokens);
+
+/// <summary>The scanned text.</summary>
+internal sealed record ScanResult(IReadOnlyList<ScannedStatement> Statements, bool IsComplete, bool HasBatchRepeat);
+
+/// <summary>
+/// Splits a text into statements on top of <see cref="SqlLexer"/>. The splitter and the read-only
+/// classifier share it, so both always agree on where a statement ends.
+/// </summary>
+internal static class StatementScanner
+{
+    public static ScanResult Scan(string sql, SqlLexerProfile profile, bool backslashEscapes, bool collectTokens)
+    {
+        var lexer = new SqlLexer(sql, profile, backslashEscapes);
+        var statements = new List<(int Start, int Length, List<SqlToken> Tokens)>();
+        var tokens = new List<SqlToken>();
+        var start = -1;
+        var end = -1;
+        var inBody = false;
+        var caseDepth = 0;
+        var firstWords = new List<string>(4);
+        var previousWord = string.Empty;
+        var batchRepeat = false;
+
+        void Flush()
+        {
+            if (start >= 0)
+            {
+                statements.Add((start, end - start, tokens));
+            }
+
+            tokens = [];
+            start = -1;
+            end = -1;
+            inBody = false;
+            caseDepth = 0;
+            firstWords.Clear();
+            previousWord = string.Empty;
+        }
+
+        while (true)
+        {
+            var token = lexer.Next();
+            if (token.Kind == SqlTokenKind.End)
+            {
+                Flush();
+                break;
+            }
+
+            if (token.Kind == SqlTokenKind.Terminator && !inBody)
+            {
+                Flush();
+                continue;
+            }
+
+            if (token.Kind == SqlTokenKind.Word && IsLineCommand(sql, token, profile, start < 0, out var command, out var next, out var argument))
+            {
+                if (command == LineCommand.Go)
+                {
+                    Flush();
+                    batchRepeat |= argument.Length > 0 && argument != "1";
+                }
+                else
+                {
+                    lexer.Delimiter = argument;
+                }
+
+                lexer.Position = next;
+                continue;
+            }
+
+            if (start < 0)
+            {
+                start = token.Start;
+            }
+
+            end = token.End;
+
+            SqlToken lexical;
+            string? upper = null;
+            switch (token.Kind)
+            {
+                case SqlTokenKind.Word:
+                    upper = sql.AsSpan(token.Start, token.End - token.Start).ToString().ToUpperInvariant();
+                    lexical = new SqlToken(upper, IsWord: true);
+                    break;
+                case SqlTokenKind.Opaque:
+                    lexical = new SqlToken("?", IsWord: false);
+                    break;
+                default:
+                    lexical = new SqlToken(sql[token.Start].ToString(), IsWord: false);
+                    break;
+            }
+
+            if (collectTokens)
+            {
+                tokens.Add(lexical);
+            }
+
+            if (upper is null)
+            {
+                continue;
+            }
+
+            if (firstWords.Count < 4)
+            {
+                firstWords.Add(upper);
+            }
+
+            if (!inBody)
+            {
+                inBody = (profile.TriggerBodies && upper == "BEGIN" && IsCreateTrigger(firstWords))
+                    || (profile.AtomicBodies && upper == "ATOMIC" && previousWord == "BEGIN" && IsCreateRoutine(firstWords));
+            }
+            else if (upper == "CASE")
+            {
+                caseDepth++;
+            }
+            else if (upper == "END")
+            {
+                if (caseDepth > 0)
+                {
+                    caseDepth--;
+                }
+                else
+                {
+                    inBody = false;
+                }
+            }
+
+            previousWord = upper;
+        }
+
+        var result = new List<ScannedStatement>(statements.Count);
+        for (var i = 0; i < statements.Count; i++)
+        {
+            var extentEnd = i + 1 < statements.Count ? statements[i + 1].Start : sql.Length;
+            result.Add(new ScannedStatement(statements[i].Start, statements[i].Length, extentEnd, statements[i].Tokens));
+        }
+
+        return new ScanResult(result, !lexer.Unterminated, batchRepeat);
+    }
+
+    private enum LineCommand
+    {
+        Go,
+        Delimiter,
+    }
+
+    /// <summary><c>GO [n]</c> (T-SQL) or <c>DELIMITER xx</c> (MySQL, MariaDB), alone on its line.</summary>
+    private static bool IsLineCommand(
+        string sql, LexToken token, SqlLexerProfile profile, bool atStatementStart, out LineCommand command, out int next, out string argument)
+    {
+        command = default;
+        next = 0;
+        argument = string.Empty;
+        var word = sql.AsSpan(token.Start, token.End - token.Start);
+        var isGo = profile.GoSeparator && word.Equals("GO", StringComparison.OrdinalIgnoreCase);
+        var isDelimiter = profile.DelimiterCommand && atStatementStart && word.Equals("DELIMITER", StringComparison.OrdinalIgnoreCase);
+        if (!isGo && !isDelimiter)
+        {
+            return false;
+        }
+
+        // Only white space may come before it on its line.
+        for (var i = token.Start - 1; i >= 0 && sql[i] != '\n'; i--)
+        {
+            if (!char.IsWhiteSpace(sql[i]))
+            {
+                return false;
+            }
+        }
+
+        var lineEnd = sql.IndexOf('\n', token.End);
+        lineEnd = lineEnd < 0 ? sql.Length : lineEnd;
+        var rest = sql.AsSpan(token.End, lineEnd - token.End).Trim();
+        next = Math.Min(lineEnd + 1, sql.Length);
+
+        if (isDelimiter)
+        {
+            var space = rest.IndexOfAny(' ', '\t');
+            var delimiter = space < 0 ? rest : rest[..space];
+            if (delimiter.IsEmpty)
+            {
+                return false;
+            }
+
+            command = LineCommand.Delimiter;
+            argument = delimiter.ToString();
+            return true;
+        }
+
+        // GO may be followed by a count and a line comment, nothing else.
+        var comment = rest.IndexOf("--", StringComparison.Ordinal);
+        var count = (comment < 0 ? rest : rest[..comment]).Trim();
+        foreach (var c in count)
+        {
+            if (!char.IsDigit(c))
+            {
+                return false;
+            }
+        }
+
+        command = LineCommand.Go;
+        argument = count.ToString().TrimStart('0');
+        return true;
+    }
+
+    private static bool IsCreateTrigger(List<string> words) =>
+        words.Count >= 3 && words[0] == "CREATE"
+        && (words[1] == "TRIGGER" || (words[1] is "TEMP" or "TEMPORARY" && words[2] == "TRIGGER"));
+
+    private static bool IsCreateRoutine(List<string> words)
+    {
+        if (words.Count < 2 || words[0] != "CREATE")
+        {
+            return false;
+        }
+
+        // CREATE [OR REPLACE] FUNCTION|PROCEDURE: the first four words are enough to see the kind.
+        return words[1] is "FUNCTION" or "PROCEDURE" || (words.Count >= 4 && words[1] == "OR" && words[3] is "FUNCTION" or "PROCEDURE");
+    }
+}

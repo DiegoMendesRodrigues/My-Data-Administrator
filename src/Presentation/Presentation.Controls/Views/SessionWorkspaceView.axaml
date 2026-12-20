@@ -88,7 +88,7 @@
         </StackPanel>
 
         <Border Grid.Row="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
-          <editor:SqlEditorHost Name="SqlEditorHost" Document="{Binding Document}" ExecuteCommand="{Binding ExecuteCommand}"
+          <editor:SqlEditorHost Name="SqlEditorHost" Document="{Binding Document}" ExecuteCommand="{Binding ExecuteCommand}" CompletionSource="{Binding}"
                                 Hint="{Binding SqlHintText}" />
         </Border>
 

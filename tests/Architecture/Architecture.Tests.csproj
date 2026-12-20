@@ -13,6 +13,7 @@
     <ProjectReference Include="..\..\src\Infrastructure\Security.Windows\Security.Windows.csproj" />
     <ProjectReference Include="..\..\src\Infrastructure\Security.Linux\Security.Linux.csproj" />
     <ProjectReference Include="..\..\src\Engines\Connectivity\Connectivity.csproj" />
+    <ProjectReference Include="..\..\src\Engines\Sql\Sql.csproj" />
     <ProjectReference Include="..\..\src\Connectors\Relational\Sqlite\Connector.Sqlite.csproj" />
     <ProjectReference Include="..\..\src\Connectors\Relational\PostgreSql\Connector.PostgreSql.csproj" />
     <ProjectReference Include="..\..\src\Connectors\Relational\SqlServer\Connector.SqlServer.csproj" />

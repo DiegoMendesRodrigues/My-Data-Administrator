@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.BuildingBlocks;
@@ -17,7 +18,8 @@ namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 /// (RF-MDA-001, RF-MDA-002, CA-MDA-001, CA-MDA-002).
 /// </summary>
 public sealed partial class ConnectionsViewModel(
-    IUseCaseRunner useCases, WorkspaceHost workspaces, IFileDialogService files, IEditorDocumentFactory documents)
+    IUseCaseRunner useCases, WorkspaceHost workspaces, IFileDialogService files, IEditorDocumentFactory documents,
+    IStatementSplitter splitter, ISqlDialectRegistry dialects, ISqlCompletionService completion)
     : PageViewModel
 {
     /// <inheritdoc />
@@ -178,7 +180,7 @@ public sealed partial class ConnectionsViewModel(
             return;
         }
 
-        workspaces.Open(new SessionWorkspaceViewModel(useCases, workspaces, result.Value, item.Profile, documents.Create()));
+        workspaces.Open(new SessionWorkspaceViewModel(useCases, workspaces, result.Value, item.Profile, documents.Create(), splitter, dialects, completion));
     }
 
     private async Task OpenEditorAsync(ConnectionProfileDto? existing)

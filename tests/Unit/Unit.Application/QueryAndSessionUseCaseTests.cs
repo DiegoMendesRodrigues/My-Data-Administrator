@@ -11,6 +11,7 @@ using MyDataAdministrator.Application.Sessions;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Databases;
+using MyDataAdministrator.Domain.Queries;
 using MyDataAdministrator.UnitTests.Application.Fakes;
 
 namespace MyDataAdministrator.UnitTests.Application;
@@ -32,10 +33,10 @@ public sealed class QueryAndSessionUseCaseTests
     private readonly InMemoryPreferenceRepository _preferences = new();
 
     private ExecuteQueryUseCase QueryUseCase() =>
-        new(_sessions, _classifier, _limits, _time, Recorder(), NullLogger<ExecuteQueryUseCase>.Instance);
+        new(_sessions, _classifier, SqlEngine.Splitter, SqlEngine.Dialects, _limits, _time, Recorder(), NullLogger<ExecuteQueryUseCase>.Instance);
 
     private QueryHistoryRecorder Recorder() =>
-        new(_history, new QueryHistorySettingsStore(_preferences), new QueryHistoryInsertCounter(), _time,
+        new(_history, new QueryHistorySettingsStore(_preferences), SqlEngine.Detector, new QueryHistoryInsertCounter(), _time,
             NullLogger<QueryHistoryRecorder>.Instance);
 
     private static QueryExecutionRequest Request(Guid sessionId, string sql = "select 1", int? timeout = null) =>
@@ -249,5 +250,124 @@ public sealed class QueryAndSessionUseCaseTests
     {
         Assert.True((await new OpenSessionUseCase(_sessions).ExecuteAsync(Guid.Empty, Ct)).IsFailure);
         Assert.True((await new CloseSessionUseCase(_sessions).ExecuteAsync(Guid.Empty, Ct)).IsFailure);
+    }
+
+    private ExecuteQueryUseCase RealClassifierUseCase() =>
+        new(_sessions, SqlEngine.Classifier, SqlEngine.Splitter, SqlEngine.Dialects, _limits, _time, Recorder(),
+            NullLogger<ExecuteQueryUseCase>.Instance);
+
+    private static Result<QueryExecutionResult> OneRow() => Result<QueryExecutionResult>.Success(new QueryExecutionResult(
+        [new QueryResultSet([new ColumnDefinition("id", "INTEGER", typeof(long), false)], Rows(1, () => { }))],
+        RowsAffected: null, TimeSpan.Zero, null));
+
+    [Fact]
+    public async Task Execute_Script_RunsEachStatementInOrderAndReportsEach()
+    {
+        var sent = new List<string>();
+        _connector.OnExecute = (command, _) =>
+        {
+            sent.Add(command.Text);
+            return Task.FromResult(OneRow());
+        };
+
+        var result = await QueryUseCase().ExecuteAsync(Request(OpenSession(), "select 1; select 2 ;\n-- x\nselect 3"), null, Ct);
+
+        Assert.Equal(["select 1", "select 2", "select 3"], sent);
+        var summary = result.Value;
+        Assert.True(summary.Succeeded);
+        Assert.Equal([0, 1, 2], summary.Statements!.Select(x => x.Index));
+        Assert.All(summary.Statements!, x => Assert.Single(x.ResultPages));
+        Assert.Equal(3, summary.ResultPages.Count);
+        var third = summary.Statements![2];
+        Assert.Equal("select 3", "select 1; select 2 ;\n-- x\nselect 3".Substring(third.Start, third.Length));
+    }
+
+    [Fact]
+    public async Task Execute_Script_StopsAtTheFirstFailure()
+    {
+        var sent = new List<string>();
+        _connector.OnExecute = (command, _) =>
+        {
+            sent.Add(command.Text);
+            return Task.FromResult(command.Text == "select 2"
+                ? Result<QueryExecutionResult>.Failure(new Error("sql.syntax", "bad", ErrorCategory.Syntax))
+                : OneRow());
+        };
+
+        var result = await QueryUseCase().ExecuteAsync(Request(OpenSession(), "select 1; select 2; select 3"), null, Ct);
+
+        Assert.Equal(["select 1", "select 2"], sent);
+        var summary = result.Value;
+        Assert.False(summary.Succeeded);
+        Assert.Equal("sql.syntax", summary.ErrorCode);
+        Assert.Equal([true, false], summary.Statements!.Select(x => x.Succeeded));
+        Assert.Single(summary.ResultPages);
+        var entry = Assert.Single(_history.Items);
+        Assert.Equal(3, entry.StatementCount);
+        Assert.Equal(QueryOutcome.Failed, entry.Outcome);
+    }
+
+    [Fact]
+    public async Task Execute_Script_SumsRowsAffectedAndCapsResultSetsGlobally()
+    {
+        _limits = _limits with { MaxResultSets = 2 };
+        _connector.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult(
+            [new QueryResultSet([new ColumnDefinition("id", "INTEGER", typeof(long), false)], Rows(1, () => { }))],
+            RowsAffected: 4, TimeSpan.Zero, null)));
+
+        var result = await QueryUseCase().ExecuteAsync(Request(OpenSession(), "select 1; select 2; select 3"), null, Ct);
+
+        Assert.Equal(12, result.Value.RowsAffected);
+        Assert.Equal(2, result.Value.ResultPages.Count);
+        Assert.Empty(result.Value.Statements![2].ResultPages);
+    }
+
+    [Fact]
+    public async Task Execute_ReadOnly_BlocksTheWholeScriptBeforeRunningAnything()
+    {
+        var calls = 0;
+        _connector.OnExecute = (_, _) =>
+        {
+            calls++;
+            return Task.FromResult(OneRow());
+        };
+
+        var result = await RealClassifierUseCase().ExecuteAsync(
+            Request(OpenSession(readOnly: true), "select 1; delete from t"), null, Ct);
+
+        Assert.Equal("query.read_only_violation", result.Error!.Code);
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
+    public async Task Execute_TSqlGoWithCount_IsRefused()
+    {
+        var calls = 0;
+        _connector.OnExecute = (_, _) =>
+        {
+            calls++;
+            return Task.FromResult(OneRow());
+        };
+        var session = _sessions.Add(new FakeConnector("sqlserver"), false, [CanExecute]).Session.Descriptor.SessionId.Value;
+
+        var result = await QueryUseCase().ExecuteAsync(Request(session, "select 1\nGO 5"), null, Ct);
+
+        Assert.Equal("query.batch_repeat_unsupported", result.Error!.Code);
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
+    public async Task Execute_UserCancellationBetweenStatements_ReturnsCancelled()
+    {
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        _connector.OnExecute = (_, _) =>
+        {
+            cts.Cancel();
+            return Task.FromResult(OneRow());
+        };
+
+        var result = await QueryUseCase().ExecuteAsync(Request(OpenSession(), "select 1; select 2"), null, cts.Token);
+
+        Assert.True(result.IsCancelled);
     }
 }

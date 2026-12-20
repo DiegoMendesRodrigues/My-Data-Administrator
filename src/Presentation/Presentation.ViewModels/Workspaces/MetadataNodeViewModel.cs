@@ -62,6 +62,18 @@ public sealed partial class MetadataNodeViewModel : ViewModelBase
     /// <summary>Task of the last child load, observable by tests.</summary>
     public Task Loading { get; private set; } = Task.CompletedTask;
 
+    /// <summary>Loads the children now, without expanding the node (completion needs the columns of a table).</summary>
+    internal Task EnsureLoadedAsync()
+    {
+        if (!_loaded)
+        {
+            _loaded = true;
+            Loading = LoadAsync();
+        }
+
+        return Loading;
+    }
+
     partial void OnIsExpandedChanged(bool value)
     {
         if (value && !_loaded)

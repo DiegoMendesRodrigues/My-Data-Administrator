@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application.Abstractions.Persistence;
-using MyDataAdministrator.Application.Sql;
+using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Queries;
 
@@ -26,6 +26,7 @@ internal sealed class QueryHistoryInsertCounter
 internal sealed partial class QueryHistoryRecorder(
     IQueryHistoryRepository history,
     QueryHistorySettingsStore settingsStore,
+    ISqlCredentialDetector credentialDetector,
     QueryHistoryInsertCounter counter,
     TimeProvider timeProvider,
     ILogger<QueryHistoryRecorder> logger)
@@ -38,6 +39,7 @@ internal sealed partial class QueryHistoryRecorder(
         ConnectionId connectionId,
         string connectorId,
         string sql,
+        int statementCount,
         QueryOutcome outcome,
         long durationMilliseconds,
         long? rowsAffected,
@@ -51,7 +53,7 @@ internal sealed partial class QueryHistoryRecorder(
                 return;
             }
 
-            var keepText = settings.Mode == QueryHistoryMode.Full && !CredentialStatementDetector.MayContainCredentials(sql);
+            var keepText = settings.Mode == QueryHistoryMode.Full && !credentialDetector.MayContainCredentials(sql);
             var truncated = keepText && sql.Length > MaxTextLength;
             var entry = new QueryHistoryEntry(
                 Guid.NewGuid(),
@@ -60,7 +62,7 @@ internal sealed partial class QueryHistoryRecorder(
                 keepText ? (truncated ? sql[..MaxTextLength] : sql) : null,
                 Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sql))),
                 truncated,
-                CountStatements(sql),
+                Math.Max(1, statementCount),
                 outcome,
                 durationMilliseconds,
                 rowsAffected,
@@ -98,9 +100,6 @@ internal sealed partial class QueryHistoryRecorder(
 
         return purged.Value;
     }
-
-    private static int CountStatements(string sql) =>
-        SqlTokenizer.TryTokenize(sql, out var statements) ? Math.Max(1, statements.Count) : 1;
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The SQL history could not be updated ({Reason}); the query is not affected")]
     private static partial void LogWriteFailed(ILogger logger, string reason);

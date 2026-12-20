@@ -1,6 +1,6 @@
 using MyDataAdministrator.Application.Abstractions.Sql;
 
-namespace MyDataAdministrator.Application.Sql;
+namespace MyDataAdministrator.Engines.Sql;
 
 /// <summary>
 /// Dialect-tolerant classifier that errs on the side of "not read-only" (CA-MDA-006). It strips
@@ -9,7 +9,7 @@ namespace MyDataAdministrator.Application.Sql;
 /// It prevents accidents only: authorization stays with the database server, and dynamic SQL
 /// hidden in strings or procedures cannot be seen here.
 /// </summary>
-internal sealed class ConservativeStatementClassifier : IStatementClassifier
+internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialects) : IStatementClassifier
 {
     private static readonly HashSet<string> ReadStarts = ["SELECT", "VALUES", "WITH", "SHOW", "DESCRIBE", "DESC", "TABLE"];
     private static readonly HashSet<string> WriteStarts = ["INSERT", "UPDATE", "DELETE", "REPLACE", "MERGE", "UPSERT"];
@@ -37,15 +37,53 @@ internal sealed class ConservativeStatementClassifier : IStatementClassifier
     public StatementIntent Classify(string connectorId, string commandText)
     {
         ArgumentNullException.ThrowIfNull(commandText);
-        if (!SqlTokenizer.TryTokenize(commandText, out var statements) || statements.Count == 0)
+        var profile = SqlLexerProfile.For(dialects.Resolve(connectorId).Id);
+
+        var intent = ClassifyReading(commandText, profile, backslashEscapes: false);
+        if (!profile.BackslashAmbiguous)
+        {
+            return intent;
+        }
+
+        // The server decides whether a backslash escapes (NO_BACKSLASH_ESCAPES): read the text both ways and
+        // keep the more restrictive result. If the two readings do not see the same statements, the text
+        // is hiding something from one of them and counts as unknown.
+        var withEscapes = ClassifyReading(commandText, profile, backslashEscapes: true);
+        return SameStatements(commandText, profile) ? (StatementIntent)Math.Max((int)intent, (int)withEscapes) : StatementIntent.Unknown;
+    }
+
+    private static bool SameStatements(string sql, SqlLexerProfile profile)
+    {
+        var plain = StatementScanner.Scan(sql, profile, backslashEscapes: false, collectTokens: true);
+        var escaped = StatementScanner.Scan(sql, profile, backslashEscapes: true, collectTokens: true);
+        if (plain.IsComplete != escaped.IsComplete || plain.Statements.Count != escaped.Statements.Count)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < plain.Statements.Count; i++)
+        {
+            if (!plain.Statements[i].Tokens.SequenceEqual(escaped.Statements[i].Tokens))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private StatementIntent ClassifyReading(string sql, SqlLexerProfile profile, bool backslashEscapes)
+    {
+        var scan = StatementScanner.Scan(sql, profile, backslashEscapes, collectTokens: true);
+        if (!scan.IsComplete || scan.Statements.Count == 0)
         {
             return StatementIntent.Unknown;
         }
 
-        return statements.Select(ClassifyStatement).Max();
+        return scan.Statements.Select(s => ClassifyStatement(profile, s.Tokens)).Max();
     }
 
-    private static StatementIntent ClassifyStatement(IReadOnlyList<SqlToken> tokens)
+    private static StatementIntent ClassifyStatement(SqlLexerProfile profile, IReadOnlyList<SqlToken> tokens)
     {
         var first = tokens[0];
         if (!first.IsWord)
@@ -59,13 +97,14 @@ internal sealed class ConservativeStatementClassifier : IStatementClassifier
             // EXPLAIN ANALYZE runs the statement in some dialects (PostgreSQL, MySQL).
             var rest = tokens.Skip(1).ToArray();
             return rest.Any(t => t.IsWord && t.Text is "ANALYZE" or "ANALYSE")
-                ? ClassifyStatement([.. rest.SkipWhile(t => t.IsWord && t.Text is "ANALYZE" or "ANALYSE" or "VERBOSE")])
+                ? ClassifyStatement(profile, [.. rest.SkipWhile(t => t.IsWord && t.Text is "ANALYZE" or "ANALYSE" or "VERBOSE")])
                 : rest.Length > 0 ? StatementIntent.Read : StatementIntent.Unknown;
         }
 
-        if (ReadStarts.Contains(keyword))
+        if (ReadStarts.Contains(keyword) || profile.ExtraReadStarts.Contains(keyword))
         {
-            return ContainsWrite(tokens) ? StatementIntent.Write : StatementIntent.Read;
+            var found = profile.OptionalTerminator ? StrongestInside(tokens) : ContainsWrite(tokens) ? StatementIntent.Write : StatementIntent.Read;
+            return found;
         }
 
         if (WriteStarts.Contains(keyword))
@@ -92,6 +131,28 @@ internal sealed class ConservativeStatementClassifier : IStatementClassifier
         }
 
         return AdministrativeStarts.Contains(keyword) ? StatementIntent.Administrative : StatementIntent.Unknown;
+    }
+
+    /// <summary>
+    /// T-SQL: the semicolon is optional, so <c>SELECT 1 DROP TABLE t</c> is two statements. Any word that starts
+    /// a statement that is not a read raises the intent of the one it appears in.
+    /// </summary>
+    private static StatementIntent StrongestInside(IReadOnlyList<SqlToken> tokens)
+    {
+        var intent = ContainsWrite(tokens) ? StatementIntent.Write : StatementIntent.Read;
+        foreach (var token in tokens.Skip(1).Where(t => t.IsWord))
+        {
+            if (SchemaStarts.Contains(token.Text))
+            {
+                intent = (StatementIntent)Math.Max((int)intent, (int)StatementIntent.SchemaChange);
+            }
+            else if (AdministrativeStarts.Contains(token.Text) && token.Text is not ("SET" or "USE" or "DO" or "LOAD" or "LOCK" or "COPY" or "IMPORT"))
+            {
+                intent = (StatementIntent)Math.Max((int)intent, (int)StatementIntent.Administrative);
+            }
+        }
+
+        return intent;
     }
 
     private static bool ContainsWrite(IReadOnlyList<SqlToken> tokens)

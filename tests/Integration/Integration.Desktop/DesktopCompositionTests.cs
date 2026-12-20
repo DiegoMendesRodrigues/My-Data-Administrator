@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Sessions;
+using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.Queries;
@@ -55,6 +56,17 @@ public sealed class DesktopCompositionTests : IAsyncLifetime
 
         SqliteConnection.ClearAllPools();
         Directory.Delete(_directory, recursive: true);
+    }
+
+    [Fact]
+    public void EveryRegisteredConnector_HasAnExplicitSqlDialect()
+    {
+        // A connector added later without a dialect would silently run with the conservative ansi lexer.
+        var dialects = _host.Services.GetRequiredService<ISqlDialectRegistry>();
+        var connectors = _host.Services.GetRequiredService<IConnectorRegistry>().GetAll();
+
+        Assert.NotEmpty(connectors);
+        Assert.All(connectors, c => Assert.True(dialects.IsMapped(c.Id), $"Connector '{c.Id}' has no SQL dialect."));
     }
 
     private Task<T> RunAsync<TUseCase, T>(Func<TUseCase, Task<T>> action)
