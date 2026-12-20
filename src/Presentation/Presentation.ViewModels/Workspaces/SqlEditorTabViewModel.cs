@@ -1,0 +1,225 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Queries;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Editor;
+using MyDataAdministrator.Presentation.ViewModels.Files;
+
+namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
+
+/// <summary>
+/// One editor tab of a session: its document, its file, and the results of its last execution (RF-MDA-020).
+/// Tabs of a session share the session, which runs one operation at a time, so Run is disabled in the
+/// other tabs while one runs.
+/// </summary>
+public sealed partial class SqlEditorTabViewModel : ViewModelBase
+{
+    private readonly SessionWorkspaceViewModel _owner;
+    private readonly string _untitledName;
+    private bool _documentHasText;
+    private int _savedVersion;
+
+    internal SqlEditorTabViewModel(SessionWorkspaceViewModel owner, IEditorDocument document, string untitledName)
+    {
+        _owner = owner;
+        _untitledName = untitledName;
+        Document = document;
+        _documentHasText = document.Length > 0;
+        _savedVersion = document.Version;
+        document.Changed += OnDocumentChanged;
+    }
+
+    /// <summary>Stable identifier of the tab, so its saved draft is updated in place.</summary>
+    public Guid Id { get; internal set; } = Guid.NewGuid();
+
+    /// <summary>The SQL text. There is no <c>string</c> property bound to each key stroke (large documents).</summary>
+    public IEditorDocument Document { get; }
+
+    /// <summary>Result sets of the last execution.</summary>
+    public ObservableCollection<ResultGridViewModel> Results { get; } = [];
+
+    /// <summary>The file this tab is saved to, if any.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Name))]
+    [NotifyPropertyChangedFor(nameof(DisplayName))]
+    private string? _filePath;
+
+    /// <summary>Encoding and line ending used to save the file.</summary>
+    public ScriptEncoding Encoding { get; internal set; } = ScriptEncoding.Default;
+
+    /// <summary>Whether the text changed since it was opened or saved.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayName))]
+    private bool _isDirty;
+
+    /// <summary>Selected result set.</summary>
+    [ObservableProperty]
+    private ResultGridViewModel? _selectedResult;
+
+    /// <summary>Outcome of the last execution or file action.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasStatus))]
+    private string? _status;
+
+    /// <summary>Whether <see cref="Status"/> reports a failure.</summary>
+    [ObservableProperty]
+    private bool _statusIsError;
+
+    /// <summary>Whether a statement is running in this tab.</summary>
+    [ObservableProperty]
+    private bool _isRunning;
+
+    /// <summary>File name, or the untitled name.</summary>
+    public string Name => FilePath is null ? _untitledName : Path.GetFileName(FilePath);
+
+    /// <summary>The name, marked when there are unsaved changes.</summary>
+    public string DisplayName => IsDirty ? "• " + Name : Name;
+
+    /// <summary>Whether <see cref="Status"/> is set.</summary>
+    public bool HasStatus => Status is not null;
+
+    /// <summary>Whether the tab is empty, unnamed and unchanged, so opening a file may reuse it.</summary>
+    internal bool IsPristine => FilePath is null && !IsDirty && Document.Length == 0;
+
+    /// <summary>Marks the current text as saved.</summary>
+    internal void MarkSaved(string path)
+    {
+        FilePath = path;
+        _savedVersion = Document.Version;
+        IsDirty = false;
+        _owner.ScheduleDraftSave();
+    }
+
+    /// <summary>Replaces the text with the content of a file that was just read; the tab is clean afterwards.</summary>
+    internal void Load(ScriptFileContent file)
+    {
+        Document.SetText(file.Text);
+        Encoding = file.Encoding;
+        MarkSaved(file.Path);
+        StatusIsError = false;
+        Status = file.FellBackToLatin1 ? Strings.Format(Strings.EditorLatin1Fallback, Name) : null;
+    }
+
+    internal void ShowStatus(string message, bool error)
+    {
+        StatusIsError = error;
+        Status = message;
+    }
+
+    internal void RefreshCanExecute() => ExecuteCommand.NotifyCanExecuteChanged();
+
+    // Only a change between empty and not empty matters for Run, and dirtiness for the tab title: never each key stroke.
+    private void OnDocumentChanged(object? sender, EditorDocumentChangedEventArgs e)
+    {
+        var dirty = Document.Version != _savedVersion;
+        if (dirty != IsDirty)
+        {
+            IsDirty = dirty;
+        }
+
+        _owner.ScheduleDraftSave();
+
+        var hasText = Document.Length > 0;
+        if (hasText != _documentHasText)
+        {
+            _documentHasText = hasText;
+            ExecuteCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    private bool CanExecute() => _documentHasText && !_owner.IsBusy;
+
+    private void AddResults(QueryExecutionSummaryDto summary)
+    {
+        for (var i = 0; i < summary.ResultPages.Count; i++)
+        {
+            Results.Add(new ResultGridViewModel(i + 1, summary.ResultPages[i]));
+        }
+
+        SelectedResult = Results.FirstOrDefault();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanExecute), IncludeCancelCommand = true, AllowConcurrentExecutions = false)]
+    private async Task ExecuteAsync(bool? currentStatement, CancellationToken cancellationToken)
+    {
+        // The selection runs when there is one; otherwise the statement under the caret (Ctrl+Enter) or the
+        // whole script (F5 and the button), RF-MDA-022.
+        var selection = Document.Selection;
+        var selected = !selection.IsEmpty;
+        var mode = selected ? QueryExecutionMode.SelectedText : currentStatement == true ? QueryExecutionMode.CurrentStatement : QueryExecutionMode.Script;
+        string sql;
+        if (selected)
+        {
+            sql = Document.GetText(selection.Start, selection.Length);
+        }
+        else if (mode == QueryExecutionMode.CurrentStatement)
+        {
+            var text = Document.GetText();
+            var split = _owner.Splitter.Split(_owner.DialectId, text);
+            sql = CurrentStatementLocator.Find(split.Statements, Document.CaretOffset) is { } span ? text.Substring(span.Start, span.Length) : text;
+        }
+        else
+        {
+            sql = Document.GetText();
+        }
+
+        if (string.IsNullOrWhiteSpace(sql))
+        {
+            return;
+        }
+
+        IsRunning = true;
+        _owner.OnTabRunningChanged();
+        StatusIsError = false;
+        Status = Strings.WorkspaceRunning;
+        Results.Clear();
+        try
+        {
+            var request = new QueryExecutionRequest(
+                _owner.Session.SessionId.Value, sql, mode, null, new Dictionary<string, object?>());
+            var result = await _owner.UseCases.RunAsync<IExecuteQueryUseCase, Result<QueryExecutionSummaryDto>>(
+                uc => uc.ExecuteAsync(request, null, cancellationToken));
+
+            if (result.IsCancelled)
+            {
+                Status = Strings.WorkspaceCancelled;
+                return;
+            }
+
+            if (result.IsFailure)
+            {
+                StatusIsError = true;
+                Status = Strings.Format(Strings.WorkspaceFailed, result.Error.Message);
+                return;
+            }
+
+            if (!result.Value.Succeeded)
+            {
+                // A script stops at the first failure; the result sets of the statements before it stay visible.
+                var failed = result.Value;
+                AddResults(failed);
+                StatusIsError = true;
+                Status = failed.Statements is { Count: > 1 } ran
+                    ? Strings.Format(Strings.WorkspaceStatementFailed, ran.Count, failed.ErrorMessage)
+                    : Strings.Format(Strings.WorkspaceFailed, failed.ErrorMessage);
+                return;
+            }
+
+            var summary = result.Value;
+            AddResults(summary);
+            Status = SelectedResult is { } first
+                ? Strings.Format(Strings.WorkspaceRowsReturned, first.Rows.Count, summary.DurationMilliseconds)
+                : summary.RowsAffected is { } affected
+                    ? Strings.Format(Strings.WorkspaceRowsAffected, affected, summary.DurationMilliseconds)
+                    : Strings.Format(Strings.WorkspaceCompleted, summary.DurationMilliseconds);
+        }
+        finally
+        {
+            IsRunning = false;
+            _owner.OnTabRunningChanged();
+        }
+    }
+}

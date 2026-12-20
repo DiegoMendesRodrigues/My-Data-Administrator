@@ -15,6 +15,19 @@ public sealed class WorkspaceHost
     /// <summary>Raised when a workspace closes.</summary>
     public event EventHandler<SessionWorkspaceViewModel>? Closed;
 
+    /// <summary>Raised when an open workspace should be shown (e.g. after the history adds a command to it).</summary>
+    public event EventHandler<SessionWorkspaceViewModel>? Activated;
+
+    /// <summary>Shows an open workspace.</summary>
+    public void Activate(SessionWorkspaceViewModel workspace)
+    {
+        ArgumentNullException.ThrowIfNull(workspace);
+        if (Workspaces.Contains(workspace))
+        {
+            Activated?.Invoke(this, workspace);
+        }
+    }
+
     /// <summary>Adds and shows a workspace.</summary>
     public void Open(SessionWorkspaceViewModel workspace)
     {

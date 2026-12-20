@@ -28,6 +28,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<QueryHistorySettingsStore>();
         services.AddScoped<QueryHistoryRecorder>();
         services.AddScoped<IQueryHistoryUseCases, QueryHistoryUseCases>();
+        services.AddScoped<IEditorDraftUseCases, Editor.EditorDraftUseCases>();
 
         services.AddScoped<ICreateConnectionUseCase, CreateConnectionUseCase>();
         services.AddScoped<IListConnectionsUseCase, ListConnectionsUseCase>();

@@ -4,6 +4,7 @@ using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.Domain.Editor;
 using MyDataAdministrator.Domain.Queries;
 using MyDataAdministrator.Engines.Sql;
 using MyDataAdministrator.Security;
@@ -147,6 +148,22 @@ internal sealed class InMemoryQueryHistoryRepository : IQueryHistoryRepository
         }
 
         return Task.FromResult(Result<int>.Success(removed + extra.Length));
+    }
+}
+
+internal sealed class InMemoryEditorDraftRepository : IEditorDraftRepository
+{
+    public List<EditorDraft> Items { get; } = [];
+
+    public Task<Result<IReadOnlyList<EditorDraft>>> ListAsync(ConnectionId connectionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<EditorDraft>>.Success(
+            Items.Where(d => d.ConnectionId == connectionId).OrderBy(d => d.Order).ToArray()));
+
+    public Task<Result<Unit>> ReplaceAsync(ConnectionId connectionId, IReadOnlyList<EditorDraft> drafts, CancellationToken cancellationToken)
+    {
+        Items.RemoveAll(d => d.ConnectionId == connectionId);
+        Items.AddRange(drafts);
+        return Task.FromResult(Result.Success());
     }
 }
 

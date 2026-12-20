@@ -85,8 +85,12 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Snapshot(window, "01-home");
 
             var navigation = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "Navigation");
-            Assert.Equal(3, navigation.ItemCount);
+            Assert.Equal(4, navigation.ItemCount);
             Assert.Contains(window.GetVisualDescendants().OfType<HomeView>(), _ => true);
+            navigation.SelectedIndex = 2;
+            Pump();
+            Assert.Contains(window.GetVisualDescendants().OfType<QueryHistoryView>(), _ => true);
+            Snapshot(window, "01b-history");
             window.Close();
         },
         Ct);
@@ -307,8 +311,12 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Assert.True(sql.IsKeyboardFocusWithin);
             Snapshot(window, "05-query-results");
 
-            // Close the session: back to the connections page, no session left open.
+            // Close the session: the typed text is unsaved, so it asks first; then back to the connections page.
             await workspace.CloseCommand.ExecuteAsync(null);
+            Pump();
+            Assert.True(workspace.HasPendingSessionClose);
+            Snapshot(window, "06-close-confirmation");
+            await workspace.ConfirmCloseSessionCommand.ExecuteAsync(null);
             Pump();
             Assert.Same(connections, shell.CurrentPage);
             Assert.DoesNotContain(workspace, shell.NavigationItems);

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using MyDataAdministrator.Presentation.ViewModels.History;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
 
@@ -18,6 +19,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton<WorkspaceHost>();
         services.AddSingleton<HomeViewModel>();
         services.AddSingleton<ConnectionsViewModel>();
+        services.AddSingleton<QueryHistoryViewModel>();
         services.AddSingleton<AboutViewModel>();
         services.AddSingleton<ShellViewModel>();
         return services;

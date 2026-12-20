@@ -393,4 +393,163 @@
   <data name="PropertyNo" xml:space="preserve">
     <value>No</value>
   </data>
+  <data name="NavHistory" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="HistoryAllConnections" xml:space="preserve">
+    <value>All connections</value>
+  </data>
+  <data name="HistoryConnectionLabel" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>No executions recorded.</value>
+  </data>
+  <data name="HistoryLoadFailed" xml:space="preserve">
+    <value>Could not load the history: {0}</value>
+  </data>
+  <data name="HistoryTextNotKept" xml:space="preserve">
+    <value>(text not kept)</value>
+  </data>
+  <data name="HistoryDeletedConnection" xml:space="preserve">
+    <value>(deleted connection)</value>
+  </data>
+  <data name="HistoryOutcomeSucceeded" xml:space="preserve">
+    <value>Succeeded</value>
+  </data>
+  <data name="HistoryOutcomeFailed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="HistoryOutcomeCancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="HistoryOutcomeBlocked" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="HistoryOpen" xml:space="preserve">
+    <value>Open in editor</value>
+  </data>
+  <data name="HistoryDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="HistoryClear" xml:space="preserve">
+    <value>Clear history</value>
+  </data>
+  <data name="HistoryClearConfirm" xml:space="preserve">
+    <value>Delete the history of {0}? This cannot be undone.</value>
+  </data>
+  <data name="HistoryConfirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="HistoryCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="HistoryCleared" xml:space="preserve">
+    <value>{0} entries removed.</value>
+  </data>
+  <data name="HistoryNoSession" xml:space="preserve">
+    <value>Open a session for the connection "{0}" to use this command.</value>
+  </data>
+  <data name="HistoryOpened" xml:space="preserve">
+    <value>Command added to the editor of "{0}".</value>
+  </data>
+  <data name="HistoryActionFailed" xml:space="preserve">
+    <value>The action could not be completed: {0}</value>
+  </data>
+  <data name="HistoryLoadMore" xml:space="preserve">
+    <value>Show more</value>
+  </data>
+  <data name="HistorySettingsTitle" xml:space="preserve">
+    <value>History settings</value>
+  </data>
+  <data name="HistoryMode" xml:space="preserve">
+    <value>Mode</value>
+  </data>
+  <data name="HistoryModeFull" xml:space="preserve">
+    <value>Full text</value>
+  </data>
+  <data name="HistoryModeMetadataOnly" xml:space="preserve">
+    <value>Metadata only</value>
+  </data>
+  <data name="HistoryModeOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="HistoryModeFullHelp" xml:space="preserve">
+    <value>Keeps the command text, except for commands that look like they carry credentials (CREATE USER, SET PASSWORD...). The text stays on this computer's disk.</value>
+  </data>
+  <data name="HistoryModeMetadataOnlyHelp" xml:space="preserve">
+    <value>Keeps only the date, duration, outcome and a hash of the command, never the text.</value>
+  </data>
+  <data name="HistoryModeOffHelp" xml:space="preserve">
+    <value>Keeps nothing. Editor drafts are not saved automatically either.</value>
+  </data>
+  <data name="HistoryRetentionDays" xml:space="preserve">
+    <value>Retention (days)</value>
+  </data>
+  <data name="HistoryMaxEntries" xml:space="preserve">
+    <value>Maximum entries</value>
+  </data>
+  <data name="HistorySave" xml:space="preserve">
+    <value>Save settings</value>
+  </data>
+  <data name="HistorySaved" xml:space="preserve">
+    <value>Settings saved.</value>
+  </data>
+  <data name="HistoryRows" xml:space="preserve">
+    <value>{0} rows</value>
+  </data>
+  <data name="HistoryDuration" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
+  <data name="HistoryStatements" xml:space="preserve">
+    <value>{0} statements</value>
+  </data>
+  <data name="EditorUntitled" xml:space="preserve">
+    <value>Untitled {0}</value>
+  </data>
+  <data name="EditorSqlFiles" xml:space="preserve">
+    <value>SQL scripts</value>
+  </data>
+  <data name="EditorLatin1Fallback" xml:space="preserve">
+    <value>{0} is not valid UTF-8; it was read as Latin-1 and will be saved that way.</value>
+  </data>
+  <data name="ScriptOpenFailed" xml:space="preserve">
+    <value>The file could not be opened: {0}</value>
+  </data>
+  <data name="ScriptSaveFailed" xml:space="preserve">
+    <value>The file could not be saved: {0}</value>
+  </data>
+  <data name="EditorSaved" xml:space="preserve">
+    <value>{0} saved.</value>
+  </data>
+  <data name="TabSavePrompt" xml:space="preserve">
+    <value>Save the changes to {0} before closing?</value>
+  </data>
+  <data name="TabSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="TabDiscard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="TabKeepOpen" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="TabNew" xml:space="preserve">
+    <value>New tab</value>
+  </data>
+  <data name="TabClose" xml:space="preserve">
+    <value>Close tab</value>
+  </data>
+  <data name="TabOpenFile" xml:space="preserve">
+    <value>Open file…</value>
+  </data>
+  <data name="TabSaveAs" xml:space="preserve">
+    <value>Save as…</value>
+  </data>
+  <data name="SessionCloseUnsaved" xml:space="preserve">
+    <value>{0} tab(s) with unsaved changes. If you close the session, those changes will be lost.</value>
+  </data>
+  <data name="SessionCloseAnyway" xml:space="preserve">
+    <value>Close anyway</value>
+  </data>
 </root>

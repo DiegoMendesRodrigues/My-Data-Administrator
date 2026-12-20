@@ -27,6 +27,7 @@ public sealed class DependencyInjectionTests
             .AddSingleton<ISecretStore, InMemorySecretStore>()
             .AddScoped<IConnectionProfileRepository, InMemoryConnectionProfileRepository>()
             .AddScoped<IQueryHistoryRepository, InMemoryQueryHistoryRepository>()
+            .AddScoped<IEditorDraftRepository, InMemoryEditorDraftRepository>()
             .AddScoped<IPreferenceRepository, InMemoryPreferenceRepository>()
             .AddMdaSql()
             .AddMdaApplication();

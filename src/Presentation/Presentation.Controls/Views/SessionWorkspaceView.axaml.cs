@@ -1,8 +1,10 @@
+using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using MyDataAdministrator.Presentation.Controls.Editor;
+using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.Controls.Views;
 
@@ -23,6 +25,32 @@ public partial class SessionWorkspaceView : UserControl
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Control) && !e.KeyModifiers.HasFlag(KeyModifiers.Alt) && DataContext is SessionWorkspaceViewModel workspace)
+        {
+            var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+            ICommand? command = e.Key switch
+            {
+                Key.T when !shift => workspace.NewTabCommand,
+                Key.W when !shift => workspace.CloseTabCommand,
+                Key.O when !shift => workspace.OpenFileCommand,
+                Key.S => shift ? workspace.SaveAsCommand : workspace.SaveCommand,
+                Key.Tab => shift ? workspace.PreviousTabCommand : workspace.NextTabCommand,
+                _ => null,
+            };
+
+            if (command is not null)
+            {
+                var parameter = ReferenceEquals(command, workspace.CloseTabCommand) ? workspace.ActiveTab : null;
+                if (command.CanExecute(parameter))
+                {
+                    command.Execute(parameter);
+                }
+
+                e.Handled = true;
+                return;
+            }
+        }
+
         if (e.Key != Key.F6 || e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Alt))
         {
             return;
