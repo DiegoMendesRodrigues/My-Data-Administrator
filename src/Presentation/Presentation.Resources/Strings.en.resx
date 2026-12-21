@@ -987,4 +987,40 @@
   <data name="AdminNoteNoOffset" xml:space="preserve">
     <value>This database does not keep the zone offset: the column will be DATETIME(6).</value>
   </data>
+  <data name="NavAudit" xml:space="preserve">
+    <value>Audit</value>
+  </data>
+  <data name="AuditAllOutcomes" xml:space="preserve">
+    <value>All outcomes</value>
+  </data>
+  <data name="AuditOutcomeLabel" xml:space="preserve">
+    <value>Outcome</value>
+  </data>
+  <data name="AuditEmpty" xml:space="preserve">
+    <value>No audit events.</value>
+  </data>
+  <data name="AuditClearConfirm" xml:space="preserve">
+    <value>Delete the audit events of the selection? This cannot be undone.</value>
+  </data>
+  <data name="AuditSettingsTitle" xml:space="preserve">
+    <value>Audit trail</value>
+  </data>
+  <data name="AuditEnabled" xml:space="preserve">
+    <value>Record audit events</value>
+  </data>
+  <data name="AuditMaxEntries" xml:space="preserve">
+    <value>Most events kept</value>
+  </data>
+  <data name="AuditSaved" xml:space="preserve">
+    <value>Audit preferences saved.</value>
+  </data>
+  <data name="AuditCleared" xml:space="preserve">
+    <value>{0} event(s) deleted.</value>
+  </data>
+  <data name="AuditActionFailed" xml:space="preserve">
+    <value>Failed: {0}</value>
+  </data>
+  <data name="AuditExplanation" xml:space="preserve">
+    <value>Records only operations that change data or schema, blocks and confirmations: operation, target, environment, risk, outcome and a hash of the text. It never keeps SQL text or values. It is a local accident-prevention record; the final authorization belongs to the database.</value>
+  </data>
 </root>

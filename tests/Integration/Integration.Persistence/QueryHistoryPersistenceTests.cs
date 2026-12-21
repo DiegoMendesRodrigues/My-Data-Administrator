@@ -316,6 +316,25 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
     }
 
     [Fact]
+    public async Task Audit_FiltersAndClears()
+    {
+        using var services = await CreateAsync();
+        await using var scope = services.CreateAsyncScope();
+        var profiles = scope.ServiceProvider.GetRequiredService<IConnectionProfileRepository>();
+        var profile = NewProfile();
+        Assert.True((await profiles.AddAsync(profile, Ct)).IsSuccess);
+        var repo = scope.ServiceProvider.GetRequiredService<IAuditRepository>();
+        await repo.AddAsync(Audit(profile.Id, _time.GetUtcNow()), Ct);
+        await repo.AddAsync(Audit(null, _time.GetUtcNow().AddMinutes(-1)) with { Operation = "admin.table.drop", Outcome = AuditOutcome.Blocked }, Ct);
+
+        Assert.Single((await repo.ListAsync(profile.Id, null, null, 0, 10, Ct)).Value);
+        Assert.Single((await repo.ListAsync(null, AuditOutcome.Blocked, null, 0, 10, Ct)).Value);
+        Assert.Single((await repo.ListAsync(null, null, "admin.", 0, 10, Ct)).Value);
+        Assert.Equal(1, (await repo.ClearAsync(profile.Id, Ct)).Value);
+        Assert.Equal(1, (await repo.ClearAsync(null, Ct)).Value);
+    }
+
+    [Fact]
     public async Task Audit_DeletingTheConnection_KeepsEventsWithNullConnection()
     {
         using var services = await CreateAsync();

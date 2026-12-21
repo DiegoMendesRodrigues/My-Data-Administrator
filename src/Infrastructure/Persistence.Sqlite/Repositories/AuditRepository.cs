@@ -54,6 +54,46 @@ internal sealed class AuditRepository(MdaDbContext db) : IAuditRepository
         return records.Select(ToDomain).ToArray();
     }
 
+    public async Task<Result<IReadOnlyList<AuditEvent>>> ListAsync(
+        ConnectionId? connectionId, AuditOutcome? outcome, string? operationPrefix, int skip, int take, CancellationToken cancellationToken)
+    {
+        var query = db.AuditEvents.AsNoTracking();
+        if (connectionId is { } id)
+        {
+            var text = id.Value.ToString("D");
+            query = query.Where(x => x.ConnectionId == text);
+        }
+
+        if (outcome is { } o)
+        {
+            var name = o.ToString();
+            query = query.Where(x => x.Outcome == name);
+        }
+
+        if (!string.IsNullOrEmpty(operationPrefix))
+        {
+            query = query.Where(x => x.Operation.StartsWith(operationPrefix));
+        }
+
+        var records = await query
+            .OrderByDescending(x => x.OccurredAtUtc).ThenByDescending(x => x.Id)
+            .Skip(skip).Take(take)
+            .ToListAsync(cancellationToken);
+        return records.Select(ToDomain).ToArray();
+    }
+
+    public async Task<Result<int>> ClearAsync(ConnectionId? connectionId, CancellationToken cancellationToken)
+    {
+        var query = db.AuditEvents.AsQueryable();
+        if (connectionId is { } id)
+        {
+            var text = id.Value.ToString("D");
+            query = query.Where(x => x.ConnectionId == text);
+        }
+
+        return await query.ExecuteDeleteAsync(cancellationToken);
+    }
+
     public async Task<Result<int>> PurgeAsync(DateTimeOffset olderThanUtc, int maxEntries, CancellationToken cancellationToken)
     {
         var cutoff = Format(olderThanUtc);

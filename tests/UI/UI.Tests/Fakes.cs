@@ -198,8 +198,35 @@ internal sealed class FakeBackend :
     IUpdateConnectionUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase,
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
-    MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase
+    MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
+    MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases
 {
+    public List<MyDataAdministrator.Application.Contracts.Audit.AuditEventDto> AuditEvents { get; } = [];
+
+    public MyDataAdministrator.Application.Contracts.Audit.AuditSettingsDto AuditSettings { get; set; } = new(true, 7, 1_500);
+
+    Task<Result<int>> MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases.PurgeAsync(CancellationToken cancellationToken) => Task.FromResult(Result<int>.Success(0));
+
+    Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Audit.AuditEventDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases.ListAsync(
+        MyDataAdministrator.Application.Contracts.Audit.AuditFilter filter, int skip, int take, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Audit.AuditEventDto>>.Success(AuditEvents.Skip(skip).Take(take).ToArray()));
+
+    Task<Result<int>> MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases.ClearAsync(Guid? connectionId, CancellationToken cancellationToken)
+    {
+        var count = AuditEvents.Count;
+        AuditEvents.Clear();
+        return Task.FromResult(Result<int>.Success(count));
+    }
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Audit.AuditSettingsDto>> MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases.GetSettingsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Audit.AuditSettingsDto>.Success(AuditSettings));
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases.SaveSettingsAsync(MyDataAdministrator.Application.Contracts.Audit.AuditSettingsDto settings, CancellationToken cancellationToken)
+    {
+        AuditSettings = settings;
+        return Task.FromResult(Result.Success());
+    }
+
     public List<MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest> AdminRequests { get; } = [];
 
     public Func<MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest, Result<MyDataAdministrator.Application.Contracts.Admin.AdminPreviewDto>> AdminPreview { get; set; } =

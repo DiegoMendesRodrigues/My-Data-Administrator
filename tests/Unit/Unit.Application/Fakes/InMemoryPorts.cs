@@ -196,6 +196,17 @@ internal sealed class InMemoryAuditRepository : IAuditRepository
         Task.FromResult(Result<IReadOnlyList<AuditEvent>>.Success(
             Items.OrderByDescending(e => e.OccurredAtUtc).Skip(skip).Take(take).ToArray()));
 
+    public Task<Result<IReadOnlyList<AuditEvent>>> ListAsync(
+        ConnectionId? connectionId, AuditOutcome? outcome, string? operationPrefix, int skip, int take, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<AuditEvent>>.Success(
+            Items.Where(e => (connectionId is null || e.ConnectionId == connectionId)
+                    && (outcome is null || e.Outcome == outcome)
+                    && (string.IsNullOrEmpty(operationPrefix) || e.Operation.StartsWith(operationPrefix, StringComparison.Ordinal)))
+                .OrderByDescending(e => e.OccurredAtUtc).Skip(skip).Take(take).ToArray()));
+
+    public Task<Result<int>> ClearAsync(ConnectionId? connectionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<int>.Success(Items.RemoveAll(e => connectionId is null || e.ConnectionId == connectionId)));
+
     public Task<Result<int>> PurgeAsync(DateTimeOffset olderThanUtc, int maxEntries, CancellationToken cancellationToken)
     {
         var removed = Items.RemoveAll(e => e.OccurredAtUtc < olderThanUtc);

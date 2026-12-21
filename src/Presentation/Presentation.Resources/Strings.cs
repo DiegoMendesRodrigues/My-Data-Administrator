@@ -399,6 +399,42 @@ public static class Strings
     /// <summary>Histórico</summary>
     public static string NavHistory => Get(nameof(NavHistory));
 
+    /// <summary>Audit</summary>
+    public static string NavAudit => Get(nameof(NavAudit));
+
+    /// <summary>All outcomes</summary>
+    public static string AuditAllOutcomes => Get(nameof(AuditAllOutcomes));
+
+    /// <summary>Outcome</summary>
+    public static string AuditOutcomeLabel => Get(nameof(AuditOutcomeLabel));
+
+    /// <summary>No audit events.</summary>
+    public static string AuditEmpty => Get(nameof(AuditEmpty));
+
+    /// <summary>Delete the audit events of the selection? This cannot be undone.</summary>
+    public static string AuditClearConfirm => Get(nameof(AuditClearConfirm));
+
+    /// <summary>Audit trail</summary>
+    public static string AuditSettingsTitle => Get(nameof(AuditSettingsTitle));
+
+    /// <summary>Record audit events</summary>
+    public static string AuditEnabled => Get(nameof(AuditEnabled));
+
+    /// <summary>Most events kept</summary>
+    public static string AuditMaxEntries => Get(nameof(AuditMaxEntries));
+
+    /// <summary>Audit preferences saved.</summary>
+    public static string AuditSaved => Get(nameof(AuditSaved));
+
+    /// <summary>{0} event(s) deleted.</summary>
+    public static string AuditCleared => Get(nameof(AuditCleared));
+
+    /// <summary>Failed: {0}</summary>
+    public static string AuditActionFailed => Get(nameof(AuditActionFailed));
+
+    /// <summary>Records only operations that change data or schema, blocks and confirmations: operation, target, environment, risk, outcome and a hash of the text. It never keeps SQL text or values. It is a local accident-prevention record; the final authorization belongs to the database.</summary>
+    public static string AuditExplanation => Get(nameof(AuditExplanation));
+
     /// <summary>Todas as conexões</summary>
     public static string HistoryAllConnections => Get(nameof(HistoryAllConnections));
 

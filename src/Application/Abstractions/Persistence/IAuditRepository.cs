@@ -1,5 +1,6 @@
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Audit;
+using MyDataAdministrator.Domain.Common;
 
 namespace MyDataAdministrator.Application.Abstractions.Persistence;
 
@@ -11,6 +12,13 @@ public interface IAuditRepository
 
     /// <summary>Lists events, newest first.</summary>
     Task<Result<IReadOnlyList<AuditEvent>>> ListAsync(int skip, int take, CancellationToken cancellationToken);
+
+    /// <summary>Lists events that match the filter, newest first. Null filters match everything.</summary>
+    Task<Result<IReadOnlyList<AuditEvent>>> ListAsync(
+        ConnectionId? connectionId, AuditOutcome? outcome, string? operationPrefix, int skip, int take, CancellationToken cancellationToken);
+
+    /// <summary>Deletes every event, or only those of one connection. Returns how many were removed.</summary>
+    Task<Result<int>> ClearAsync(ConnectionId? connectionId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Removes events before <paramref name="olderThanUtc"/>, then the oldest ones beyond

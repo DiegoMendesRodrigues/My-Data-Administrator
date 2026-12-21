@@ -23,7 +23,7 @@ public sealed class ShellAndPagesTests
     {
         var workspaces = new WorkspaceHost();
         var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory(), scripts ?? new FakeScriptFileService(), new FakeStatementSplitter(), new FakeDialectRegistry(), new FakeCompletionService());
-        return (new ShellViewModel(new HomeViewModel(), connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new AboutViewModel(Info), workspaces), connections, workspaces);
+        return (new ShellViewModel(new HomeViewModel(), connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new AboutViewModel(Info), workspaces), connections, workspaces);
     }
 
     [Fact]
@@ -37,6 +37,7 @@ public sealed class ShellAndPagesTests
             p => Assert.IsType<HomeViewModel>(p),
             p => Assert.IsType<ConnectionsViewModel>(p),
             p => Assert.IsType<QueryHistoryViewModel>(p),
+            p => Assert.IsType<MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel>(p),
             p => Assert.IsType<AboutViewModel>(p));
     }
 
