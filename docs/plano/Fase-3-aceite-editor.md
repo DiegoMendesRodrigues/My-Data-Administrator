@@ -69,7 +69,7 @@ A latência por tecla cresce de forma linear com o tamanho da linha (cerca de 0,
 
 ## 4. Decisão de acessibilidade (RNF-MDA-009)
 
-**Pendente, e bloqueia o encerramento da fase.** Falta o resultado do roteiro com NVDA e Orca sobre o `SqlEditorAutomationPeer` e sobre o `TextBox` de referência, e o teste do candidato CodeMirror 6 (ver [Fase-3-gate-acessibilidade.md](Fase-3-gate-acessibilidade.md)). Com esses dados o responsável pelo produto escolhe: manter o AvaloniaEdit, substituir o ADR-001 por contingência em WebView ou aceitar a limitação, em ADR.
+**Decidido (2026-12-21): manter o AvaloniaEdit**, registrado no ADR-MDA-001 (seção "Decisão de acessibilidade"). A decisão não torna o RNF-MDA-009 atendido: o editor lê o texto inteiro, mas não expõe linha, caractere e seleção a NVDA e Orca (limitação do Avalonia 12.2.2, ver [Fase-3-gate-acessibilidade.md](Fase-3-gate-acessibilidade.md)), e isso fica como limitação conhecida da primeira versão. A contingência CodeMirror 6 em WebView (ADR-MDA-014) continua disponível se o Avalonia não entregar o suporte a texto ou a limitação se mostrar inaceitável. Os resultados do roteiro com NVDA e Orca, quando executados, entram nesta seção.
 
 ## 5. Matriz Linux
 
@@ -77,4 +77,4 @@ A latência por tecla cresce de forma linear com o tamanho da linha (cerca de 0,
 
 ## 6. Multicursor
 
-**Pendente**, investigação com prazo fixo; não bloqueia a saída. Se não couber, vira limitação conhecida.
+**Limitação conhecida (decisão do responsável pelo produto, 2026-12-21).** A investigação de múltiplos cursores tinha prazo fixo e não bloqueava a saída da fase; como não coube, fica registrada como limitação conhecida: o editor funciona com um cursor e uma seleção. Não há critério de aceite nem trabalho planejado para o multicursor; pode ser reavaliado depois, se houver demanda.
