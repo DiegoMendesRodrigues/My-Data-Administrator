@@ -57,3 +57,46 @@ public sealed class DocumentCommandTests
         Assert.Equal(StatementIntent.Unknown, Classifier.Classify("mongodb", "DELETE FROM items"));
     }
 }
+
+/// <summary>The read-only JSON command of the Redis connector (ADR-MDA-024).</summary>
+public sealed class KeyValueCommandTests
+{
+    private static readonly ConservativeStatementClassifier Classifier = new(new SqlDialectRegistry());
+
+    [Fact]
+    public void Scan_Read_AndInfo_Parse()
+    {
+        var scan = KeyValueCommand.Parse("""{"scan":"user:*","type":"HASH","database":2,"skip":5,"limit":20}""").Value;
+        Assert.Equal((KeyValueCommandKind.Scan, "user:*", 2, "hash", 5, 20), (scan.Kind, scan.Argument, scan.Database, scan.Type, scan.Skip, scan.Limit));
+
+        var read = KeyValueCommand.Parse("""{"read":"user:1"}""").Value;
+        Assert.Equal((KeyValueCommandKind.Read, KeyValueCommand.DefaultLimit), (read.Kind, read.Limit));
+
+        Assert.Equal(KeyValueCommandKind.Info, KeyValueCommand.Parse("""{"info":"Memory"}""").Value.Kind);
+    }
+
+    [Theory]
+    [InlineData("""{"set":"a"}""")]
+    [InlineData("""{"scan":"*","read":"a"}""")]
+    [InlineData("""{"scan":"*","del":"a"}""")]
+    [InlineData("""{"scan":""}""")]
+    [InlineData("""{"scan":"*","type":"json"}""")]
+    [InlineData("""{"scan":"*","database":256}""")]
+    [InlineData("""{"scan":"*","limit":0}""")]
+    [InlineData("""{"read":"a","skip":1}""")]
+    [InlineData("""{"read":"a","type":"hash"}""")]
+    [InlineData("""{"info":"all"}""")]
+    [InlineData("""{"info":"keyspace\r\nFLUSHALL"}""")]
+    [InlineData("""{"limit":5}""")]
+    [InlineData("""["scan"]""")]
+    [InlineData("FLUSHALL")]
+    public void Anything_ElseIsRefused(string text) => Assert.True(KeyValueCommand.Parse(text).IsFailure);
+
+    [Fact]
+    public void TheClassifier_CallsOnlyTheValidCommandARead()
+    {
+        Assert.Equal(StatementIntent.Read, Classifier.Classify("redis", """{"scan":"*"}"""));
+        Assert.Equal(StatementIntent.Unknown, Classifier.Classify("redis", "FLUSHALL"));
+        Assert.Equal(StatementIntent.Unknown, Classifier.Classify("redis", """{"set":"a"}"""));
+    }
+}

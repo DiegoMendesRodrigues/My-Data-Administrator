@@ -609,6 +609,11 @@
         "resolved": "1.0.10",
         "contentHash": "eujNEpEhCl4UiqHTG0CeG/sWS8v/iYXGqUpaVkgBmYRZp3Utmz/aw38fuFL2rcnhj1FNfHwHaxGDeLY34a3nEA=="
       },
+      "RESPite": {
+        "type": "Transitive",
+        "resolved": "3.6.0",
+        "contentHash": "yn9EZ/10lrBOOjLwhwKFSlm1CxHjNhwGSnTk/UyarvY0JL4x863xobl6Cy4ySJejCV9ExA10IWM5e8dPv0choQ=="
+      },
       "Serilog.Extensions.Logging": {
         "type": "Transitive",
         "resolved": "10.0.0",
@@ -696,6 +701,11 @@
           "Microsoft.IdentityModel.JsonWebTokens": "8.16.0",
           "Microsoft.IdentityModel.Tokens": "8.16.0"
         }
+      },
+      "System.IO.Hashing": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "bu1jJucgnXHL1SYdQhNoIc996eWpeq8VibqDpXvd2k31/jpSpBCJHk+ABh78tI0OuUcPtMv0ZX9apZS0h70P8w=="
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "Transitive",
@@ -791,6 +801,14 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )",
           "Npgsql": "[10.0.4, )"
+        }
+      },
+      "MyDataAdministrator.Connectors.Redis": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "StackExchange.Redis": "[3.6.0, )"
         }
       },
       "MyDataAdministrator.Connectors.Relational.Common": {
@@ -1108,6 +1126,17 @@
         "requested": "[1.29.0, )",
         "resolved": "1.29.0",
         "contentHash": "y4F2nvc6V516pn+MQ+MWgCf99caFa7DZJ1ggJEMCYpUrGH0ZDklN5JWD17KccO+Xrsz6q9r8WgNhyMq7VNZxIg=="
+      },
+      "StackExchange.Redis": {
+        "type": "CentralTransitive",
+        "requested": "[3.6.0, )",
+        "resolved": "3.6.0",
+        "contentHash": "wq/8v23ec2My8tL9DePEHSXt8/H6yPMAszOwAIx+xPUd9tQ5AOJ4X2+SAy0IdBugIOghNWv1fFrI8DTd6cD78g==",
+        "dependencies": {
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.16",
+          "RESPite": "3.6.0",
+          "System.IO.Hashing": "10.0.16"
+        }
       },
       "Sylvan.Data.Excel": {
         "type": "CentralTransitive",
