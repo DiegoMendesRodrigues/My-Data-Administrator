@@ -33,6 +33,7 @@ public sealed class WorkspaceHost
     {
         ArgumentNullException.ThrowIfNull(workspace);
         Workspaces.Add(workspace);
+        Renumber(workspace.Profile.Id);
         Opened?.Invoke(this, workspace);
     }
 
@@ -42,7 +43,24 @@ public sealed class WorkspaceHost
         ArgumentNullException.ThrowIfNull(workspace);
         if (Workspaces.Remove(workspace))
         {
+            Renumber(workspace.Profile.Id);
             Closed?.Invoke(this, workspace);
+        }
+    }
+
+    /// <summary>Whether the connection has an open session.</summary>
+    public bool IsOpen(Guid connectionId) => Workspaces.Any(w => w.Profile.Id == connectionId);
+
+    /// <summary>The oldest open session of a connection, if any.</summary>
+    public SessionWorkspaceViewModel? FirstOf(Guid connectionId) => Workspaces.FirstOrDefault(w => w.Profile.Id == connectionId);
+
+    // Sessions of one connection read "Name (1)", "Name (2)"...; a lone session keeps the plain name.
+    private void Renumber(Guid connectionId)
+    {
+        var same = Workspaces.Where(w => w.Profile.Id == connectionId).ToList();
+        for (var i = 0; i < same.Count; i++)
+        {
+            same[i].SetOrdinal(same.Count > 1 ? i + 1 : null);
         }
     }
 }

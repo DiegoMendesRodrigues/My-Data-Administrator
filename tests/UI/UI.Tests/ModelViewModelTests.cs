@@ -85,6 +85,19 @@ public sealed class ModelViewModelTests
     }
 
     [Fact]
+    public async Task AfterTheRead_TheExportButtonsAreEnabled()
+    {
+        var (page, _, _, _) = await BuildAsync();
+        await page.OnNavigatedToAsync();
+
+        await page.ReadCommand.ExecuteAsync(null);
+
+        Assert.True(page.ExportPngCommand.CanExecute(null));
+        Assert.True(page.ExportSvgCommand.CanExecute(null));
+        Assert.True(page.ExportPdfCommand.CanExecute(null));
+    }
+
+    [Fact]
     public async Task WithoutAnOpenConnection_ReadIsDisabled_AndThePageExplainsWhy()
     {
         var (page, _, _, _) = await BuildAsync(open: false);

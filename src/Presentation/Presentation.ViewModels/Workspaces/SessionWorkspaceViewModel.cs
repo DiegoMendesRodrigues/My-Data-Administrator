@@ -279,7 +279,19 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     public ConnectionProfileDto Profile { get; }
 
     /// <inheritdoc />
-    public override string Title => Profile.Name;
+    public override string Title => _ordinal is { } n ? $"{Profile.Name} ({n})" : Profile.Name;
+
+    private int? _ordinal;
+
+    /// <summary>Numbers the session when the same connection has more than one open (<c>null</c> when it is the only one).</summary>
+    internal void SetOrdinal(int? ordinal)
+    {
+        if (_ordinal != ordinal)
+        {
+            _ordinal = ordinal;
+            OnPropertyChanged(nameof(Title));
+        }
+    }
 
     /// <summary>Server identity, version and environment.</summary>
     public string Subtitle => $"{Profile.ConnectorId} · {Session.ServerIdentity} {Session.ServerVersion} · {Profile.Environment}";

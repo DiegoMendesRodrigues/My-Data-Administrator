@@ -1391,6 +1391,12 @@ public static class Strings
     /// <summary>UI text ModelDiagramSaved.</summary>
     public static string ModelDiagramSaved => Get(nameof(ModelDiagramSaved));
 
+    /// <summary>UI text ConnectionsNewSession.</summary>
+    public static string ConnectionsNewSession => Get(nameof(ConnectionsNewSession));
+
+    /// <summary>UI text ConnectionsAlreadyOpen.</summary>
+    public static string ConnectionsAlreadyOpen => Get(nameof(ConnectionsAlreadyOpen));
+
     private static string Get(string key) =>
         Manager.GetString(key, Culture) ?? throw new MissingManifestResourceException($"Missing UI string '{key}'.");
 }

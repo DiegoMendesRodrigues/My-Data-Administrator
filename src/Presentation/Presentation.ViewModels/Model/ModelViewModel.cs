@@ -66,7 +66,7 @@ public sealed partial class ModelViewModel(
 
     /// <summary>Whether a read is running.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ReadCommand), nameof(SaveCommand), nameof(OpenCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ReadCommand), nameof(SaveCommand), nameof(OpenCommand), nameof(ExportPngCommand), nameof(ExportSvgCommand), nameof(ExportPdfCommand))]
     private bool _isBusy;
 
     /// <summary>Message of the last action.</summary>
