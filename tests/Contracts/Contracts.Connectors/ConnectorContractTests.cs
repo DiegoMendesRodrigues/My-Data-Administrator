@@ -417,7 +417,21 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         Assert.Equal(["a", "b"], await KeyColumnsAsync());
 
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.CreateIndex, created.Value, "rowkey_one", IndexColumns: ["b"], Unique: true));
-        Assert.Equal(["b"], await KeyColumnsAsync());
+        var keyColumns = await KeyColumnsAsync();
+        if (!keyColumns.SequenceEqual(["b"]) && Connector.Descriptor.Id is "mysql" or "mariadb")
+        {
+            var dump = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(
+                "SELECT INDEX_NAME, COLUMN_NAME, NON_UNIQUE, SEQ_IN_INDEX FROM information_schema.STATISTICS WHERE TABLE_NAME = 'rowkey_items' ORDER BY 1, 4", new Dictionary<string, object?>(), 30, true), null, Ct);
+            var lines = new List<string>();
+            await foreach (var row in dump.Value.ResultSets[0].Rows)
+            {
+                lines.Add(string.Join("|", row));
+            }
+
+            Assert.Fail("row key = [" + string.Join(",", keyColumns) + "]; statistics: " + string.Join("; ", lines));
+        }
+
+        Assert.Equal(["b"], keyColumns);
 
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.DropTable, created.Value));
     }
