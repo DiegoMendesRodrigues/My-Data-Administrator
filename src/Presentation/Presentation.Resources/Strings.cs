@@ -1298,6 +1298,81 @@ public static class Strings
     /// <summary>UI text MigrationCancelled.</summary>
     public static string MigrationCancelled => Get(nameof(MigrationCancelled));
 
+    /// <summary>UI text NavTransfer.</summary>
+    public static string NavTransfer => Get(nameof(NavTransfer));
+
+    /// <summary>UI text TransferIntro.</summary>
+    public static string TransferIntro => Get(nameof(TransferIntro));
+
+    /// <summary>UI text TransferSource.</summary>
+    public static string TransferSource => Get(nameof(TransferSource));
+
+    /// <summary>UI text TransferTarget.</summary>
+    public static string TransferTarget => Get(nameof(TransferTarget));
+
+    /// <summary>UI text TransferSourceTable.</summary>
+    public static string TransferSourceTable => Get(nameof(TransferSourceTable));
+
+    /// <summary>UI text TransferTargetTable.</summary>
+    public static string TransferTargetTable => Get(nameof(TransferTargetTable));
+
+    /// <summary>UI text TransferAnalyze.</summary>
+    public static string TransferAnalyze => Get(nameof(TransferAnalyze));
+
+    /// <summary>UI text TransferNeedTwo.</summary>
+    public static string TransferNeedTwo => Get(nameof(TransferNeedTwo));
+
+    /// <summary>UI text TransferAnalyzing.</summary>
+    public static string TransferAnalyzing => Get(nameof(TransferAnalyzing));
+
+    /// <summary>UI text TransferAskConfirm.</summary>
+    public static string TransferAskConfirm => Get(nameof(TransferAskConfirm));
+
+    /// <summary>UI text TransferConfirmButton.</summary>
+    public static string TransferConfirmButton => Get(nameof(TransferConfirmButton));
+
+    /// <summary>UI text TransferCancelRun.</summary>
+    public static string TransferCancelRun => Get(nameof(TransferCancelRun));
+
+    /// <summary>UI text TransferRunning.</summary>
+    public static string TransferRunning => Get(nameof(TransferRunning));
+
+    /// <summary>UI text TransferProgress.</summary>
+    public static string TransferProgress => Get(nameof(TransferProgress));
+
+    /// <summary>UI text TransferCancelled.</summary>
+    public static string TransferCancelled => Get(nameof(TransferCancelled));
+
+    /// <summary>UI text TransferDone.</summary>
+    public static string TransferDone => Get(nameof(TransferDone));
+
+    /// <summary>UI text TransferFailedRolledBack.</summary>
+    public static string TransferFailedRolledBack => Get(nameof(TransferFailedRolledBack));
+
+    /// <summary>UI text TransferFailedPartial.</summary>
+    public static string TransferFailedPartial => Get(nameof(TransferFailedPartial));
+
+    /// <summary>UI text TransferSummaryRows.</summary>
+    public static string TransferSummaryRows => Get(nameof(TransferSummaryRows));
+
+    /// <summary>UI text TransferSummaryMapping.</summary>
+    public static string TransferSummaryMapping => Get(nameof(TransferSummaryMapping));
+
+    /// <summary>UI text TransferSummaryTransaction.</summary>
+    public static string TransferSummaryTransaction => Get(nameof(TransferSummaryTransaction));
+
+    /// <summary>UI text TransferSummaryNoTransaction.</summary>
+    public static string TransferSummaryNoTransaction => Get(nameof(TransferSummaryNoTransaction));
+
+    /// <summary>UI text TransferSummaryUnmappedTarget.</summary>
+    public static string TransferSummaryUnmappedTarget => Get(nameof(TransferSummaryUnmappedTarget));
+
+    /// <summary>UI text TransferSummaryUnmappedSource.</summary>
+    public static string TransferSummaryUnmappedSource => Get(nameof(TransferSummaryUnmappedSource));
+
+    /// <summary>UI text TransferSummaryProduction.</summary>
+    public static string TransferSummaryProduction => Get(nameof(TransferSummaryProduction));
+
     private static string Get(string key) =>
         Manager.GetString(key, Culture) ?? throw new MissingManifestResourceException($"Missing UI string '{key}'.");
 }

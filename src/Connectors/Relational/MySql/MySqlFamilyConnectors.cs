@@ -77,6 +77,7 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.SchemaRead, CapabilityState.Complete),
+                new(CapabilityKeys.DataTransfer, CapabilityState.Complete),
                 new(CapabilityKeys.SchemaSync, CapabilityState.Complete),
                 new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Unsupported, "MySQL and MariaDB commit each DDL statement on its own; a failure in the middle leaves the earlier steps applied."),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),

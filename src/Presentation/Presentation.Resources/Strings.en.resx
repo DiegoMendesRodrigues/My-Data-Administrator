@@ -1290,4 +1290,79 @@
   <data name="MigrationCancelled" xml:space="preserve">
     <value>Cancelled</value>
   </data>
+  <data name="NavTransfer" xml:space="preserve">
+    <value>Transfer</value>
+  </data>
+  <data name="TransferIntro" xml:space="preserve">
+    <value>Copies the rows of a table of an open connection into an existing table of another connection. The analysis comes first and nothing is written until you confirm; to create the target table, compare the structures and apply in Compare first.</value>
+  </data>
+  <data name="TransferSource" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="TransferTarget" xml:space="preserve">
+    <value>Target</value>
+  </data>
+  <data name="TransferSourceTable" xml:space="preserve">
+    <value>Source table</value>
+  </data>
+  <data name="TransferTargetTable" xml:space="preserve">
+    <value>Target table</value>
+  </data>
+  <data name="TransferAnalyze" xml:space="preserve">
+    <value>Analyze</value>
+  </data>
+  <data name="TransferNeedTwo" xml:space="preserve">
+    <value>Open two connections in Connections: one source and one target.</value>
+  </data>
+  <data name="TransferAnalyzing" xml:space="preserve">
+    <value>Counting the rows and checking the columns…</value>
+  </data>
+  <data name="TransferAskConfirm" xml:space="preserve">
+    <value>Check the summary and confirm to copy.</value>
+  </data>
+  <data name="TransferConfirmButton" xml:space="preserve">
+    <value>Confirm and copy</value>
+  </data>
+  <data name="TransferCancelRun" xml:space="preserve">
+    <value>Cancel the copy</value>
+  </data>
+  <data name="TransferRunning" xml:space="preserve">
+    <value>Copying the rows…</value>
+  </data>
+  <data name="TransferProgress" xml:space="preserve">
+    <value>{0} of {1} row(s)</value>
+  </data>
+  <data name="TransferCancelled" xml:space="preserve">
+    <value>Copy cancelled: the target is as it was (when there was a transaction).</value>
+  </data>
+  <data name="TransferDone" xml:space="preserve">
+    <value>Copy finished: {0} row(s) in {1} ms.</value>
+  </data>
+  <data name="TransferFailedRolledBack" xml:space="preserve">
+    <value>The copy failed near row {0} and everything was undone: {2}</value>
+  </data>
+  <data name="TransferFailedPartial" xml:space="preserve">
+    <value>WARNING: the copy failed near row {0}; {1} row(s) were already written and this database cannot undo them: {2}</value>
+  </data>
+  <data name="TransferSummaryRows" xml:space="preserve">
+    <value>{0} row(s) from {1} to {2}.</value>
+  </data>
+  <data name="TransferSummaryMapping" xml:space="preserve">
+    <value>Columns copied: {0}.</value>
+  </data>
+  <data name="TransferSummaryTransaction" xml:space="preserve">
+    <value>Everything runs in one transaction: if anything fails, nothing is kept.</value>
+  </data>
+  <data name="TransferSummaryNoTransaction" xml:space="preserve">
+    <value>WARNING: the target has no transaction; if anything fails, the rows already written stay.</value>
+  </data>
+  <data name="TransferSummaryUnmappedTarget" xml:space="preserve">
+    <value>Target columns with no value (they take their default or NULL): {0}.</value>
+  </data>
+  <data name="TransferSummaryUnmappedSource" xml:space="preserve">
+    <value>Source columns not copied: {0}.</value>
+  </data>
+  <data name="TransferSummaryProduction" xml:space="preserve">
+    <value>WARNING, PRODUCTION: the target is a production connection.</value>
+  </data>
 </root>

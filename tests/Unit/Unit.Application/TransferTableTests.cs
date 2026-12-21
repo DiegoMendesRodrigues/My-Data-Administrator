@@ -1,0 +1,247 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Security;
+using MyDataAdministrator.Application.Audit;
+using MyDataAdministrator.Application.Contracts.Transfer;
+using MyDataAdministrator.Application.DataTransfer;
+using MyDataAdministrator.Application.QueryExecution;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Audit;
+using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Databases;
+using MyDataAdministrator.UnitTests.Application.Fakes;
+
+namespace MyDataAdministrator.UnitTests.Application;
+
+/// <summary>Copying a table into a table of another connection: analysis first, batches, one transaction, no values in reports (RF-MDA-044, ADR-MDA-027).</summary>
+public sealed class TransferTableTests
+{
+    private static readonly CapabilityDescriptor Transfer = new(CapabilityKeys.DataTransfer, CapabilityState.Complete);
+    private static readonly CapabilityDescriptor Transactions = new(CapabilityKeys.Transactions, CapabilityState.Complete);
+
+    private readonly FakeConnector _source = new("src");
+    private readonly FakeConnector _target = new("dst");
+    private readonly FakeSessionManager _sessions = new();
+    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 21, 12, 0, 0, TimeSpan.Zero));
+    private readonly InMemoryPreferenceRepository _preferences = new();
+    private readonly InMemoryAuditRepository _audit = new();
+    private readonly IServiceProvider _security;
+    private readonly long _count = 3;
+
+    public TransferTableTests()
+    {
+        _security = QueryUseCaseFactory.NewSecurity(_time);
+        _source.Objects = [Column("a", "INTEGER", key: true), Column("b", "VARCHAR(20)")];
+        _target.Objects = [Column("A", "INTEGER", key: true), Column("B", "VARCHAR(20)"), Column("c", "VARCHAR(20)")];
+        _source.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult(
+            [new QueryResultSet([new ColumnDefinition("n", "bigint", typeof(long), false)], Rows([_count]))], null, TimeSpan.Zero, null)));
+        _target.OnExecute = (command, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], command.Text.Split(';').Length, TimeSpan.Zero, null)));
+        _target.InsertBatchRows = 2;
+    }
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private static async IAsyncEnumerable<IReadOnlyList<object?>> Rows(params object?[] first)
+    {
+        yield return first;
+        await Task.CompletedTask;
+    }
+
+    private static DatabaseObject Column(string name, string type, bool key = false) =>
+        new($"column/main/t/{name}", name, DatabaseObjectKind.Column, "table/main/t", null, type, null, key, type, new Dictionary<string, string?>());
+
+    private TransferTableUseCase UseCase() => new(
+        _sessions, SqlEngine.Classifier, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
+        new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time, NullLogger<AuditRecorder>.Instance),
+        new QueryExecutionLimits());
+
+    private (TransferRequest Request, FakeSession Target) Open(bool readOnly = false, bool transactions = true, bool capability = true)
+    {
+        var source = _sessions.Add(_source, false, capability ? [Transfer] : []);
+        var target = _sessions.Add(_target, readOnly, transactions ? [Transfer, Transactions] : [Transfer]);
+        return (new TransferRequest(source.Session.Descriptor.SessionId.Value, "table/main/t", target.Session.Descriptor.SessionId.Value, "table/main/u"), (FakeSession)target.Session);
+    }
+
+    private async Task<TransferReportDto> ConfirmAndRunAsync(TransferRequest request)
+    {
+        var asked = await UseCase().ExecuteAsync(request, null, Ct);
+        Assert.NotNull(asked.Value.Confirmation);
+        return (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Value.Confirmation!.Token }, null, Ct)).Value;
+    }
+
+    [Fact]
+    public async Task FirstCall_OnlyAnalyses_AndTheTokenThenCopiesInBatchesInOneTransaction()
+    {
+        var (request, target) = Open();
+        _source.StreamRows = [[1, "x"], [2, "y"], [3, null]];
+
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+
+        Assert.False(asked.Applied);
+        Assert.Equal(3, asked.Analysis.SourceRows);
+        Assert.Equal([("a", "A"), ("b", "B")], asked.Analysis.Mapping.Select(m => (m.SourceColumn, m.TargetColumn)));
+        Assert.Equal(["c"], asked.Analysis.UnmappedTargetColumns);
+        Assert.Empty(asked.Analysis.UnmappedSourceColumns);
+        Assert.True(asked.Analysis.Transactional);
+        Assert.Empty(_target.Commands);
+        Assert.Equal(0, target.Begins);
+        Assert.Empty(_audit.Items);
+
+        var report = (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.True(report.Applied);
+        Assert.Equal((3, 3), (report.RowsRead, report.RowsInserted));
+        Assert.Equal(["insert A=1,B=x;A=2,B=y", "insert A=3,B="], _target.Commands.Select(c => c.Text));
+        Assert.Equal((1, 1, 0), (target.Begins, target.Commits, target.Rollbacks));
+        var audited = Assert.Single(_audit.Items);
+        Assert.Equal(("data.transfer", AuditOutcome.Succeeded), (audited.Operation, audited.Outcome));
+        Assert.DoesNotContain("x", audited.DetailsJson, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ADatabaseErrorInTheMiddle_UndoesEverything_AndSaysWhereItFailed()
+    {
+        var (request, target) = Open();
+        _source.StreamRows = [[1, "x"], [2, "y"], [3, "z"], [4, "w"]];
+        var runs = 0;
+        _target.OnExecute = (command, _) => Task.FromResult(++runs == 2
+            ? Result<QueryExecutionResult>.Failure(Error.Conflict("db.duplicate_key", "duplicate"))
+            : Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 2, TimeSpan.Zero, null)));
+
+        var report = await ConfirmAndRunAsync(request);
+
+        Assert.False(report.Applied);
+        Assert.Equal(("db.duplicate_key", 3, 0), (report.ErrorCode, report.FailedRow, report.RowsInserted));
+        Assert.Equal((1, 0, 1), (target.Begins, target.Commits, target.Rollbacks));
+        Assert.Equal(AuditOutcome.Failed, Assert.Single(_audit.Items).Outcome);
+    }
+
+    [Fact]
+    public async Task WithoutTransactions_TheRowsAlreadyWrittenStay_AndTheReportSaysSo()
+    {
+        var (request, target) = Open(transactions: false);
+        _source.StreamRows = [[1, "x"], [2, "y"], [3, "z"]];
+        var runs = 0;
+        _target.OnExecute = (_, _) => Task.FromResult(++runs == 2
+            ? Result<QueryExecutionResult>.Failure(Error.Conflict("db.duplicate_key", "duplicate"))
+            : Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 2, TimeSpan.Zero, null)));
+
+        var report = await ConfirmAndRunAsync(request);
+
+        Assert.False(report.Applied);
+        Assert.Equal((false, 2L), (report.Transactional, report.RowsInserted));
+        Assert.Equal((0, 0, 0), (target.Begins, target.Commits, target.Rollbacks));
+    }
+
+    [Fact]
+    public async Task AValueThatDoesNotFit_StopsAndUndoesEverything_WithoutEchoingTheValue()
+    {
+        var (request, target) = Open();
+        _source.StreamRows = [[1, "x"], ["not a number", "y"]];
+
+        var report = await ConfirmAndRunAsync(request);
+
+        Assert.False(report.Applied);
+        Assert.Equal(("transfer.value_invalid", 2L, 0L), (report.ErrorCode, report.FailedRow, report.RowsInserted));
+        Assert.DoesNotContain("not a number", report.Message, StringComparison.Ordinal);
+        Assert.Empty(_target.Commands);
+        Assert.Equal((1, 0, 1), (target.Begins, target.Commits, target.Rollbacks));
+    }
+
+    [Fact]
+    public async Task MaxRows_StopsTheRead()
+    {
+        var (request, _) = Open();
+        _source.StreamRows = [[1, "x"], [2, "y"], [3, "z"]];
+
+        var report = await ConfirmAndRunAsync(request with { MaxRows = 2 });
+
+        Assert.True(report.Applied);
+        Assert.Equal((2, 2), (report.RowsRead, report.RowsInserted));
+    }
+
+    [Fact]
+    public async Task TheTokenIsTiedToTheRequest_AndIsUsedOnce()
+    {
+        var (request, _) = Open();
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+
+        var other = (await UseCase().ExecuteAsync(
+            request with { ConfirmationToken = asked.Confirmation!.Token, Mapping = [new TransferColumnMapping("a", "A")] }, null, Ct)).Value;
+
+        Assert.False(other.Applied);
+        Assert.NotNull(other.Confirmation);
+        Assert.Empty(_target.Commands);
+    }
+
+    [Fact]
+    public async Task ReadOnlyTarget_IsBlockedAndAudited()
+    {
+        var (request, target) = Open(readOnly: true);
+
+        var result = await UseCase().ExecuteAsync(request, null, Ct);
+
+        Assert.Equal("query.read_only_violation", result.Error!.Code);
+        Assert.Equal(0, target.Begins);
+        var audited = Assert.Single(_audit.Items);
+        Assert.Equal((AuditOutcome.Blocked, "data.transfer"), (audited.Outcome, audited.Operation));
+    }
+
+    [Fact]
+    public async Task SameSession_WithoutTheCapability_AndWithAnInvalidMapping_AreRefused()
+    {
+        var (request, _) = Open();
+
+        Assert.Equal("transfer.same_session", (await UseCase().ExecuteAsync(request with { TargetSessionId = request.SourceSessionId }, null, Ct)).Error!.Code);
+        Assert.Equal("transfer.mapping_invalid", (await UseCase().ExecuteAsync(request with { Mapping = [new TransferColumnMapping("a", "nope")] }, null, Ct)).Error!.Code);
+        Assert.Equal("transfer.request_invalid", (await UseCase().ExecuteAsync(request with { BatchRows = 0 }, null, Ct)).Error!.Code);
+    }
+
+    [Fact]
+    public async Task WithoutTheCapability_ItIsUnsupported()
+    {
+        var (request, _) = Open(capability: false);
+
+        var result = await UseCase().ExecuteAsync(request, null, Ct);
+
+        Assert.Equal(ErrorCategory.UnsupportedCapability, result.Error!.Category);
+    }
+
+    [Fact]
+    public async Task Cancelling_UndoesTheTransaction()
+    {
+        var (request, target) = Open();
+        _source.StreamRows = [[1, "x"], [2, "y"], [3, "z"]];
+        using var cts = new CancellationTokenSource();
+        _target.OnExecute = (_, _) =>
+        {
+            cts.Cancel();
+            return Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 2, TimeSpan.Zero, null)));
+        };
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+
+        var result = await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, cts.Token);
+
+        Assert.True(result.IsCancelled);
+        Assert.Equal((1, 0, 1), (target.Begins, target.Commits, target.Rollbacks));
+        Assert.Equal(AuditOutcome.Cancelled, Assert.Single(_audit.Items).Outcome);
+    }
+
+    [Fact]
+    public async Task ListTables_WalksTheTreeDownToTheTables()
+    {
+        var (request, _) = Open();
+        _source.Objects =
+        [
+            new("schema/main", "main", DatabaseObjectKind.Schema, null, null, null, null, null, null, new Dictionary<string, string?>()),
+            new("table/main/t", "t", DatabaseObjectKind.Table, "schema/main", "main", null, null, null, null, new Dictionary<string, string?>()),
+        ];
+        var useCase = new ListTablesUseCase(_sessions);
+
+        var tables = (await useCase.ExecuteAsync(request.SourceSessionId, Ct)).Value;
+
+        Assert.Contains(tables, t => t is { ObjectId: "table/main/t", Name: "t", Schema: "main" });
+    }
+}

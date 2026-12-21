@@ -82,6 +82,7 @@ public sealed class SqliteConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.SchemaRead, CapabilityState.Complete),
+                new(CapabilityKeys.DataTransfer, CapabilityState.Complete),
                 new(CapabilityKeys.SchemaSync, CapabilityState.Partial, "SQLite cannot alter or drop a column's type, nullability or default, nor add or drop a constraint on an existing table; those steps appear as incompatibilities and block the script."),
                 new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Complete),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),

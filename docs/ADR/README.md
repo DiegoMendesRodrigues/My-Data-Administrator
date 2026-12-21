@@ -43,3 +43,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-022](ADR-MDA-022-importacao-em-volume.md) | Importação em volume (INSERT multilinha; carga nativa adiada) | Aprovado (emenda o ADR-019) |
 | [ADR-MDA-025](ADR-MDA-025-modelo-de-esquema.md) | Modelo de esquema estruturado e arquivo do modelo | Aprovado |
 | [ADR-MDA-026](ADR-MDA-026-ddl-comparacao-e-sincronizacao.md) | DDL a partir do modelo, comparação e sincronização de esquema | Aprovado (comparação e sincronização entram nas Sprints 29 e 30) |
+| [ADR-MDA-027](ADR-MDA-027-transferencia-de-tabelas.md) | Transferência de tabelas entre conexões | Aprovado (Sprint 31) |

@@ -84,6 +84,7 @@ public sealed class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvide
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.SchemaRead, CapabilityState.Complete),
+                new(CapabilityKeys.DataTransfer, CapabilityState.Complete),
                 new(CapabilityKeys.SchemaSync, CapabilityState.Complete),
                 new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Complete),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),

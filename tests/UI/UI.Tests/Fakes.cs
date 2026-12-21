@@ -239,7 +239,8 @@ internal sealed class FakeBackend :
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
-    MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases
+    MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases,
+    MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase
 {
     /// <summary>What the preview returns.</summary>
     public Result<SyncPreviewDto> PreviewResult { get; set; } = new SyncPreviewDto(
@@ -272,6 +273,12 @@ internal sealed class FakeBackend :
 
     Task<Result<IReadOnlyList<MigrationRunDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases.ListAsync(Guid? connectionId, int take, CancellationToken cancellationToken) =>
         Task.FromResult(Result<IReadOnlyList<MigrationRunDto>>.Success(MigrationRuns.ToArray()));
+
+    Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.TableRefDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase.ExecuteAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.TableRefDto>>.Success([]));
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Transfer.TransferReportDto>> MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase.ExecuteAsync(MyDataAdministrator.Application.Contracts.Transfer.TransferRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Transfer.TransferReportDto>.Failure(Error.Unsupported("fake", "fake")));
 
     Task<Result<int>> MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases.PurgeAsync(CancellationToken cancellationToken) =>
         Task.FromResult(Result<int>.Success(0));

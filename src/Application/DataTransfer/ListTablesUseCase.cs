@@ -1,0 +1,85 @@
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Sessions;
+using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Common;
+using MyDataAdministrator.Application.Contracts.Transfer;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Domain.Databases;
+
+namespace MyDataAdministrator.Application.DataTransfer;
+
+/// <summary>Walks the metadata tree of a session down to its tables (databases and schemas on the way), at most three levels deep.</summary>
+internal sealed class ListTablesUseCase(ISessionManager sessions) : IListTablesUseCase
+{
+    private const int MaxDepth = 3;
+    private const int MaxTables = 5_000;
+
+    public async Task<Result<IReadOnlyList<TableRefDto>>> ExecuteAsync(Guid sessionId, CancellationToken cancellationToken)
+    {
+        if (!sessions.TryGet(new SessionId(sessionId), out var handle))
+        {
+            return ApplicationErrors.SessionNotFound;
+        }
+
+        if (!handle.Lifetime.TryBeginOperation(out var lifetime))
+        {
+            return ApplicationErrors.SessionNotFound;
+        }
+
+        using (lifetime)
+        {
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, handle.Lifetime.Closing);
+            var tables = new List<TableRefDto>();
+            try
+            {
+                var failure = await WalkAsync(handle, null, 0, tables, linked.Token);
+                if (failure is not null)
+                {
+                    return failure;
+                }
+            }
+            catch (OperationCanceledException) when (linked.IsCancellationRequested)
+            {
+                return Result<IReadOnlyList<TableRefDto>>.Cancelled();
+            }
+
+            return tables.OrderBy(t => t.Schema, StringComparer.OrdinalIgnoreCase).ThenBy(t => t.Name, StringComparer.OrdinalIgnoreCase).ToArray();
+        }
+    }
+
+    private static async Task<Error?> WalkAsync(SessionHandle handle, string? parentId, int depth, List<TableRefDto> tables, CancellationToken cancellationToken)
+    {
+        string? token = null;
+        do
+        {
+            var page = await handle.Connector.MetadataProvider.GetChildrenAsync(
+                handle.Session, new MetadataQuery(parentId, null, null, 500, token), cancellationToken);
+            if (page.IsFailure)
+            {
+                return page.Error;
+            }
+
+            foreach (var item in page.Value)
+            {
+                if (item.Kind == DatabaseObjectKind.Table && tables.Count < MaxTables)
+                {
+                    tables.Add(new TableRefDto(item.Id, item.Schema, item.Name));
+                }
+                else if (item.Kind is DatabaseObjectKind.Server or DatabaseObjectKind.Catalog or DatabaseObjectKind.Schema && depth < MaxDepth)
+                {
+                    var failure = await WalkAsync(handle, item.Id, depth + 1, tables, cancellationToken);
+                    if (failure is not null)
+                    {
+                        return failure;
+                    }
+                }
+            }
+
+            token = page.Value.Count == 500 ? ((token is null ? 0 : int.Parse(token, System.Globalization.CultureInfo.InvariantCulture)) + 500).ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
+        }
+        while (token is not null);
+
+        return null;
+    }
+}

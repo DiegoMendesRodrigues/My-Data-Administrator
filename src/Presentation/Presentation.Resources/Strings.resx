@@ -1290,4 +1290,79 @@
   <data name="MigrationCancelled" xml:space="preserve">
     <value>Cancelada</value>
   </data>
+  <data name="NavTransfer" xml:space="preserve">
+    <value>Transferir</value>
+  </data>
+  <data name="TransferIntro" xml:space="preserve">
+    <value>Copia as linhas de uma tabela de uma conexão aberta para uma tabela existente de outra conexão. A análise vem primeiro e nada é gravado até você confirmar; para criar a tabela de destino, compare as estruturas e aplique em Comparar antes.</value>
+  </data>
+  <data name="TransferSource" xml:space="preserve">
+    <value>Origem</value>
+  </data>
+  <data name="TransferTarget" xml:space="preserve">
+    <value>Destino</value>
+  </data>
+  <data name="TransferSourceTable" xml:space="preserve">
+    <value>Tabela de origem</value>
+  </data>
+  <data name="TransferTargetTable" xml:space="preserve">
+    <value>Tabela de destino</value>
+  </data>
+  <data name="TransferAnalyze" xml:space="preserve">
+    <value>Analisar</value>
+  </data>
+  <data name="TransferNeedTwo" xml:space="preserve">
+    <value>Abra duas conexões em Conexões: uma de origem e uma de destino.</value>
+  </data>
+  <data name="TransferAnalyzing" xml:space="preserve">
+    <value>Contando as linhas e conferindo as colunas…</value>
+  </data>
+  <data name="TransferAskConfirm" xml:space="preserve">
+    <value>Confira o resumo e confirme para copiar.</value>
+  </data>
+  <data name="TransferConfirmButton" xml:space="preserve">
+    <value>Confirmar e copiar</value>
+  </data>
+  <data name="TransferCancelRun" xml:space="preserve">
+    <value>Cancelar a cópia</value>
+  </data>
+  <data name="TransferRunning" xml:space="preserve">
+    <value>Copiando as linhas…</value>
+  </data>
+  <data name="TransferProgress" xml:space="preserve">
+    <value>{0} de {1} linha(s)</value>
+  </data>
+  <data name="TransferCancelled" xml:space="preserve">
+    <value>Cópia cancelada: o destino ficou como estava (se houve transação).</value>
+  </data>
+  <data name="TransferDone" xml:space="preserve">
+    <value>Cópia concluída: {0} linha(s) em {1} ms.</value>
+  </data>
+  <data name="TransferFailedRolledBack" xml:space="preserve">
+    <value>A cópia falhou perto da linha {0} e tudo foi desfeito: {2}</value>
+  </data>
+  <data name="TransferFailedPartial" xml:space="preserve">
+    <value>ATENÇÃO: a cópia falhou perto da linha {0}; {1} linha(s) já estavam gravadas e este banco não desfaz: {2}</value>
+  </data>
+  <data name="TransferSummaryRows" xml:space="preserve">
+    <value>{0} linha(s) de {1} para {2}.</value>
+  </data>
+  <data name="TransferSummaryMapping" xml:space="preserve">
+    <value>Colunas copiadas: {0}.</value>
+  </data>
+  <data name="TransferSummaryTransaction" xml:space="preserve">
+    <value>Tudo roda em uma transação: se algo falhar, nada é mantido.</value>
+  </data>
+  <data name="TransferSummaryNoTransaction" xml:space="preserve">
+    <value>ATENÇÃO: o destino não tem transação; se algo falhar, as linhas já gravadas ficam.</value>
+  </data>
+  <data name="TransferSummaryUnmappedTarget" xml:space="preserve">
+    <value>Colunas do destino sem valor (usam o padrão ou NULL): {0}.</value>
+  </data>
+  <data name="TransferSummaryUnmappedSource" xml:space="preserve">
+    <value>Colunas da origem não copiadas: {0}.</value>
+  </data>
+  <data name="TransferSummaryProduction" xml:space="preserve">
+    <value>ATENÇÃO, PRODUÇÃO: o destino é uma conexão de produção.</value>
+  </data>
 </root>

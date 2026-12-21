@@ -7,6 +7,7 @@ using MyDataAdministrator.Presentation.ViewModels.History;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Model;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.Presentation.ViewModels.Transfer;
 
 namespace MyDataAdministrator.Presentation.ViewModels;
 
@@ -14,10 +15,10 @@ namespace MyDataAdministrator.Presentation.ViewModels;
 public sealed partial class ShellViewModel : ViewModelBase
 {
     /// <summary>Creates the shell with its pages, starting on the home page.</summary>
-    public ShellViewModel(HomeViewModel home, ConnectionsViewModel connections, QueryHistoryViewModel history, AuditViewModel audit, ModelViewModel model, CompareViewModel compare, AboutViewModel about, WorkspaceHost workspaces)
+    public ShellViewModel(HomeViewModel home, ConnectionsViewModel connections, QueryHistoryViewModel history, AuditViewModel audit, ModelViewModel model, CompareViewModel compare, TransferViewModel transfer, AboutViewModel about, WorkspaceHost workspaces)
     {
         ArgumentNullException.ThrowIfNull(workspaces);
-        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, history, audit, model, compare, about]);
+        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, history, audit, model, compare, transfer, about]);
         NavigationItems = [.. Pages];
         _currentPage = home;
         _connections = connections;

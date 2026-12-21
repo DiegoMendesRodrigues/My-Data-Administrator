@@ -123,6 +123,7 @@ Cada ADR nasce no mesmo PR da sprint que o usa e só é considerado aprovado dep
 - `TransferTableUseCase` (`Application`; contrato em `Application.Abstractions`): origem e destino são sessões abertas; destino existente (mapeamento de colunas como na importação) ou novo (DDL do snapshot, com a prévia da Sprint 28).
 - Análise sem escrever (contagem estimada e resumo de impacto) → confirmação → aplicação em lotes; progresso, cancelamento e relatório.
 - Chave `data.transfer`. Interface: painel na tabela aberta ("Transferir para…").
+- **Feita (ADR-MDA-027), com desvios deliberados:** só destino existente (criar a tabela é Comparar/Aplicar) e a interface é a página "Transferir" (duas conexões abertas e escolha das tabelas), não um painel na grade.
 - **Critérios:** transferência de 100 mil linhas com relatório e memória limitada; precisão de decimal, data e fuso preservada na ida e volta entre dialetos que a suportam; erro do banco desfaz tudo.
 
 ## Sprint 32: diagrama ER

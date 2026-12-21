@@ -54,6 +54,9 @@ public static class CapabilityKeys
     /// <summary>The database undoes a failed DDL script as a whole (transactional DDL).</summary>
     public const string SchemaTransactionalDdl = "schema.transactional_ddl";
 
+    /// <summary>Copy the rows of a table into a table of another open connection (RF-MDA-044).</summary>
+    public const string DataTransfer = "data.transfer";
+
     /// <summary>Open a table or view as a paged, sorted and filtered grid.</summary>
     public const string DataBrowse = "data.browse";
 }

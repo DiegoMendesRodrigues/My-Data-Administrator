@@ -84,6 +84,7 @@ public sealed class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.SchemaRead, CapabilityState.Complete),
+                new(CapabilityKeys.DataTransfer, CapabilityState.Complete),
                 new(CapabilityKeys.SchemaSync, CapabilityState.Partial, "SQL Server keeps a default as a named constraint, so a change of default is not scripted."),
                 new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Complete),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),

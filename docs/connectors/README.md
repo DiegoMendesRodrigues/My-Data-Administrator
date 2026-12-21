@@ -48,6 +48,7 @@ A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTest
 | `schema.read` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
 | `schema.sync` | Parcial | Completa | Parcial | Completa | Completa | Parcial | Não suportada | Não suportada |
 | `schema.transactional_ddl` | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Não suportada | Não suportada |
+| `data.transfer` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
 | `data.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial |
 | `query.execute` (perfil somente leitura) | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura |
 
@@ -76,6 +77,7 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **MongoDB**, `metadata.create_script`: Collections have no create script.
 - **MongoDB**, `data.browse`: Paged by offset, sorted by _id unless a sort is chosen; nested values appear as JSON.
 - **MongoDB**, `schema.read`: The connector has no relational structure to read.
+- **MongoDB**, `data.transfer`: The connector is read-only and has no tables to write.
 - **MongoDB**, `schema.sync`: The connector has no relational structure to change.
 - **MongoDB**, `schema.transactional_ddl`: The connector has no DDL.
 - **MongoDB**, `data.edit`: The MongoDB connector is read-only (ADR-MDA-023).
@@ -95,6 +97,7 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Redis**, `metadata.create_script`: Keys have no create script.
 - **Redis**, `data.browse`: Keys in order over the first 100,000 matches; filter by key and type only; no sort.
 - **Redis**, `schema.read`: The connector has no relational structure to read.
+- **Redis**, `data.transfer`: The connector is read-only and has no tables to write.
 - **Redis**, `schema.sync`: The connector has no relational structure to change.
 - **Redis**, `schema.transactional_ddl`: The connector has no DDL.
 - **Redis**, `data.edit`: The Redis connector is read-only (ADR-MDA-024).

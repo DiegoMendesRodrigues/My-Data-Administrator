@@ -1,0 +1,75 @@
+using MyDataAdministrator.Application.Contracts.Queries;
+
+namespace MyDataAdministrator.Application.Contracts.Transfer;
+
+/// <summary>One column of the source goes to one column of the target (RF-MDA-044).</summary>
+/// <param name="SourceColumn">Column of the source table.</param>
+/// <param name="TargetColumn">Column of the target table.</param>
+public sealed record TransferColumnMapping(string SourceColumn, string TargetColumn);
+
+/// <summary>A table of an open session, as the transfer lists it.</summary>
+/// <param name="ObjectId">Object ID of the table in its connector.</param>
+/// <param name="Schema">Schema or database, when the connector has one.</param>
+/// <param name="Name">Table name.</param>
+public sealed record TableRefDto(string ObjectId, string? Schema, string Name);
+
+/// <summary>Copies the rows of a table of one open session into a table of another open session (RF-MDA-044, ADR-MDA-027).</summary>
+/// <param name="SourceSessionId">Session that reads.</param>
+/// <param name="SourceObjectId">Table to read.</param>
+/// <param name="TargetSessionId">Session that writes; it must be another session than the source.</param>
+/// <param name="TargetObjectId">Existing table to write.</param>
+/// <param name="Mapping">Columns to copy; null maps the columns that have the same name, ignoring case.</param>
+/// <param name="MaxRows">Most rows to copy; null copies every row.</param>
+/// <param name="BatchRows">Most rows of each multi-row INSERT.</param>
+/// <param name="ConfirmationToken">Token of the analysis, tied to the whole request.</param>
+public sealed record TransferRequest(
+    Guid SourceSessionId,
+    string SourceObjectId,
+    Guid TargetSessionId,
+    string TargetObjectId,
+    IReadOnlyList<TransferColumnMapping>? Mapping = null,
+    long? MaxRows = null,
+    int BatchRows = 1000,
+    string? ConfirmationToken = null);
+
+/// <summary>What a transfer would do, found without writing anything.</summary>
+/// <param name="Source">Name of the source table.</param>
+/// <param name="Target">Name of the target table.</param>
+/// <param name="SourceRows">Rows in the source table (a count, taken when analysing).</param>
+/// <param name="Mapping">The columns that will be copied.</param>
+/// <param name="UnmappedTargetColumns">Columns of the target that get no value (they take their default, or NULL).</param>
+/// <param name="UnmappedSourceColumns">Columns of the source that are not copied.</param>
+/// <param name="Transactional">Whether the writes run in one transaction.</param>
+/// <param name="Production">Whether the target is a production connection.</param>
+public sealed record TransferAnalysisDto(
+    string Source,
+    string Target,
+    long SourceRows,
+    IReadOnlyList<TransferColumnMapping> Mapping,
+    IReadOnlyList<string> UnmappedTargetColumns,
+    IReadOnlyList<string> UnmappedSourceColumns,
+    bool Transactional,
+    bool Production);
+
+/// <summary>How a transfer went. It never has a value of any row.</summary>
+/// <param name="Applied">Whether the rows are in the target.</param>
+/// <param name="RowsRead">Rows read from the source.</param>
+/// <param name="RowsInserted">Rows that stay in the target (0 after a rollback).</param>
+/// <param name="Transactional">Whether the writes ran in one transaction.</param>
+/// <param name="ErrorCode">Error code, when it did not apply.</param>
+/// <param name="Message">Error message.</param>
+/// <param name="FailedRow">1-based number of the first row of the batch that failed.</param>
+/// <param name="ElapsedMilliseconds">Time taken.</param>
+/// <param name="Analysis">The analysis the report is about.</param>
+/// <param name="Confirmation">The confirmation to send back, when the run needs one.</param>
+public sealed record TransferReportDto(
+    bool Applied,
+    long RowsRead,
+    long RowsInserted,
+    bool Transactional,
+    string? ErrorCode,
+    string? Message,
+    long? FailedRow,
+    long ElapsedMilliseconds,
+    TransferAnalysisDto Analysis,
+    ConfirmationRequestDto? Confirmation);

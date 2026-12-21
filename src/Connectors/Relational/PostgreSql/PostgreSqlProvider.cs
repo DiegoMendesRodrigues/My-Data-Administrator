@@ -8,6 +8,12 @@ namespace MyDataAdministrator.Connectors.PostgreSql;
 /// <summary>Npgsql specifics: SQLSTATE mapping (https://www.postgresql.org/docs/current/errcodes-appendix.html).</summary>
 internal sealed class PostgreSqlProvider() : AdoNetProvider(PostgreSqlConnector.Id, "PostgreSQL")
 {
+    /// <summary>
+    /// Npgsql writes a <see cref="DateTimeOffset"/> to <c>timestamptz</c> only with offset zero (PostgreSQL keeps the instant, not the
+    /// offset), so the value goes as the same instant in UTC.
+    /// </summary>
+    public override object? NormalizeParameter(object? value) => value is DateTimeOffset offset ? offset.ToUniversalTime() : value;
+
     public override Error MapException(DbException exception)
     {
         ArgumentNullException.ThrowIfNull(exception);
