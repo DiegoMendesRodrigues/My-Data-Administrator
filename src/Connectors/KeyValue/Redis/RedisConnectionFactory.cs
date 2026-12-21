@@ -67,7 +67,7 @@ internal sealed class RedisConnectionFactory(TimeProvider timeProvider) : IConne
             SyncTimeout = 30_000,
             AsyncTimeout = 30_000,
             ClientName = "MyDataAdministrator",
-            AllowAdmin = false,
+            AllowAdmin = true, // The driver gates INFO behind admin mode; the connector only ever sends scan, read and info (KeyValueCommand).
             ConnectRetry = 1,
         };
         foreach (var host in endpoint.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
