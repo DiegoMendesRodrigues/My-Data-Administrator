@@ -121,6 +121,13 @@ public sealed class LayerDependencyTests
                 "MongoDB.Driver", "MongoDB.Bson", "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
+        {
+            Name(RedisConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                "StackExchange.Redis", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
         { Name(ResourcesAssembly), [] },
         {
             Name(ViewModelsAssembly),

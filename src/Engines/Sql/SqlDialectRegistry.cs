@@ -20,6 +20,7 @@ internal sealed class SqlDialectRegistry : ISqlDialectRegistry
         new(SqlDialectIds.Sqlite, "SQLite"),
         new(SqlDialectIds.DuckDb, "DuckDB"),
         new(SqlDialectIds.MongoDb, "MongoDB (JSON)"),
+        new(SqlDialectIds.Redis, "Redis (JSON)"),
     ];
 
     private static readonly Dictionary<string, string> ConnectorDialects = new(StringComparer.Ordinal)
@@ -31,6 +32,7 @@ internal sealed class SqlDialectRegistry : ISqlDialectRegistry
         ["sqlite"] = SqlDialectIds.Sqlite,
         ["duckdb"] = SqlDialectIds.DuckDb,
         ["mongodb"] = SqlDialectIds.MongoDb,
+        ["redis"] = SqlDialectIds.Redis,
     };
 
     public IReadOnlyList<SqlDialectInfo> Dialects => All;

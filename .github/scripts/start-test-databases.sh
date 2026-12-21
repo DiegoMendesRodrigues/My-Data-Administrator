@@ -44,3 +44,8 @@ echo "MDA_TEST_MARIADB=Server=localhost;Port=3307;User ID=root;Password=${passwo
 docker run -d --name mda-mongodb -p 27017:27017 mongo:8 >/dev/null
 wait_until mda-mongodb docker exec mda-mongodb mongosh --quiet --eval "db.runCommand({ping:1}).ok"
 echo "MDA_TEST_MONGODB=localhost:27017" >> "${GITHUB_ENV}"
+
+# Redis 7 without authentication (ADR-MDA-024): the connector tests use their own database number and clean up their keys.
+docker run -d --name mda-redis -p 6379:6379 redis:7-alpine >/dev/null
+wait_until mda-redis docker exec mda-redis redis-cli ping
+echo "MDA_TEST_REDIS=localhost:6379" >> "${GITHUB_ENV}"

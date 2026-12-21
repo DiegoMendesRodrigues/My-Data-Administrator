@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\src\Connectors\Relational\MySql\Connector.MySql.csproj" />
     <ProjectReference Include="..\..\src\Connectors\Relational\DuckDb\Connector.DuckDb.csproj" />
     <ProjectReference Include="..\..\src\Connectors\Document\MongoDb\Connector.MongoDb.csproj" />
+    <ProjectReference Include="..\..\src\Connectors\KeyValue\Redis\Connector.Redis.csproj" />
     <ProjectReference Include="..\..\src\Desktop\Desktop\Desktop.csproj" />
   </ItemGroup>
   <ItemGroup>

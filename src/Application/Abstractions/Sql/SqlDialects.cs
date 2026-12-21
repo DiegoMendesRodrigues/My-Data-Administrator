@@ -26,6 +26,9 @@ public static class SqlDialectIds
 
     /// <summary>MongoDB: the JSON read command of ADR-MDA-023, not SQL.</summary>
     public const string MongoDb = "mongodb";
+
+    /// <summary>Redis: the JSON read command of ADR-MDA-024, not SQL.</summary>
+    public const string Redis = "redis";
 }
 
 /// <summary>A SQL dialect as the interface sees it.</summary>
