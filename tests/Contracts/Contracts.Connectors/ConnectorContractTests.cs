@@ -421,7 +421,7 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         if (!keyColumns.SequenceEqual(["b"]) && Connector.Descriptor.Id is "mysql" or "mariadb")
         {
             var dump = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(
-                "SELECT INDEX_NAME, COLUMN_NAME, NON_UNIQUE, SEQ_IN_INDEX FROM information_schema.STATISTICS WHERE TABLE_NAME = 'rowkey_items' ORDER BY 1, 4", new Dictionary<string, object?>(), 30, true), null, Ct);
+                "SELECT s.INDEX_NAME, s.COLUMN_NAME, COALESCE(c.IS_NULLABLE, 'YES'), CASE WHEN s.SUB_PART IS NULL THEN 0 ELSE 1 END, s.TABLE_SCHEMA FROM information_schema.STATISTICS s LEFT JOIN information_schema.COLUMNS c ON c.TABLE_SCHEMA = s.TABLE_SCHEMA AND c.TABLE_NAME = s.TABLE_NAME AND c.COLUMN_NAME = s.COLUMN_NAME WHERE s.TABLE_NAME = 'rowkey_items' ORDER BY 1, s.SEQ_IN_INDEX", new Dictionary<string, object?>(), 30, true), null, Ct);
             var lines = new List<string>();
             await foreach (var row in dump.Value.ResultSets[0].Rows)
             {
