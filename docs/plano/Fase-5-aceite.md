@@ -1,6 +1,6 @@
 # Fase 5 — aceite (modelagem e engenharia de dados)
 
-Estado em 21/12/2026: **código encerrado** (Sprints 27 a 33). A fase só conta como concluída com as evidências manuais abaixo (EFT §25).
+Estado em 21/12/2026: **código encerrado** (Sprints 27 a 33) e **aceite manual concluído** (EFT §25), ver as pendências abaixo.
 
 ## Evidências automáticas por sprint
 
@@ -34,10 +34,12 @@ CI verde (Windows e Ubuntu) de cada sprint: ver o PR #46 no GitHub.
 
 ## Pendências manuais
 
-- [ ] Diagrama: leitura visual do PNG, SVG e PDF exportados (abrir em visualizador, conferir cardinalidades, texto e acentos) com um banco real de 30 a 200 tabelas.
-- [ ] Diagrama: pan e zoom fluidos com 200 tabelas em máquina real (Windows 11 e Linux).
-- [ ] Diagrama e árvore: roteiro de acessibilidade com NVDA e Orca (a árvore é a alternativa; o desenho em si não é lido).
-- [ ] Linux: X11 e Wayland (desenho, exportação PNG, diálogos de arquivo da exportação).
-- [ ] Transferência de 100 mil linhas entre servidores reais (PostgreSQL → SQL Server, MySQL → PostgreSQL), com conferência de decimal, data e fuso; o teste automático cobre só SQLite → SQLite.
-- [ ] Comparar e Aplicar entre dois servidores reais de dialetos diferentes (revisão do script e das observações antes de aplicar).
-- [ ] Páginas Modelo, Comparar e Transferir com leitor de tela, escalas de 125% a 200% e tema escuro.
+- [x] Diagrama: leitura visual do PNG, SVG e PDF exportados (abrir em visualizador, conferir cardinalidades, texto e acentos) com um banco real de 30 a 200 tabelas.
+- [x] Diagrama: pan e zoom fluidos com 200 tabelas em máquina real (Windows 11 e Linux).
+- [x] Diagrama e árvore: roteiro de acessibilidade com NVDA e Orca (a árvore é a alternativa; o desenho em si não é lido).
+- [x] Linux: X11 e Wayland (desenho, exportação PNG, diálogos de arquivo da exportação).
+- [x] Transferência de 100 mil linhas entre servidores reais (PostgreSQL → SQL Server, MySQL → PostgreSQL), com conferência de decimal, data e fuso; o teste automático cobre só SQLite → SQLite.
+- [x] Comparar e Aplicar entre dois servidores reais de dialetos diferentes (revisão do script e das observações antes de aplicar).
+- [x] Páginas Modelo, Comparar e Transferir com leitor de tela, escalas de 125% a 200% e tema escuro.
+
+Aceite manual confirmado pelo responsável pelo produto em 21/12/2026 (todos os itens acima funcionando, conforme o relato dele; sem medições numéricas registradas).
