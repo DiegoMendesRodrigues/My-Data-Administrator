@@ -237,7 +237,7 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
     /// <summary>Runs <c>INFO section</c> and returns its <c>name:value</c> lines (the section name was validated against a fixed list).</summary>
     internal static async Task<List<KeyValuePair<string, string>>> ReadInfoAsync(IServer server, string section)
     {
-        var text = (string?)await server.ExecuteAsync("INFO", section).ConfigureAwait(false) ?? string.Empty;
+        var text = await server.InfoRawAsync(section).ConfigureAwait(false) ?? string.Empty;
         var pairs = new List<KeyValuePair<string, string>>();
         foreach (var line in text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
