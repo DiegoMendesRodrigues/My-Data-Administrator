@@ -7,6 +7,7 @@ using MyDataAdministrator.Connectors.DuckDb;
 using MyDataAdministrator.Connectors.MongoDb;
 using MyDataAdministrator.Connectors.MySql;
 using MyDataAdministrator.Connectors.PostgreSql;
+using MyDataAdministrator.Connectors.Redis;
 using MyDataAdministrator.Connectors.Sqlite;
 using MyDataAdministrator.Connectors.SqlServer;
 using MyDataAdministrator.Engines.Connectivity;
@@ -66,6 +67,7 @@ internal static class DesktopHost
         builder.Services.AddMdaMySqlConnectors();
         builder.Services.AddMdaDuckDbConnector();
         builder.Services.AddMdaMongoDbConnector();
+        builder.Services.AddMdaRedisConnector();
         builder.Services.AddMdaPresentation(new AppInfo(ProductVersion(), paths.DataDirectory));
         builder.Services.AddSingleton<IFileDialogService, AvaloniaFileDialogService>();
         builder.Services.AddSingleton<IScriptFileService, AvaloniaScriptFileService>();

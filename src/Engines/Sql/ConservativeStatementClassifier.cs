@@ -45,6 +45,12 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
             return DocumentCommand.Parse(commandText).IsSuccess ? StatementIntent.Read : StatementIntent.Unknown;
         }
 
+        if (dialect == SqlDialectIds.Redis)
+        {
+            // Not SQL: the only readable text is the read-only JSON command (ADR-MDA-024).
+            return KeyValueCommand.Parse(commandText).IsSuccess ? StatementIntent.Read : StatementIntent.Unknown;
+        }
+
         var profile = SqlLexerProfile.For(dialect);
 
         var intent = ClassifyReading(commandText, profile, backslashEscapes: false);

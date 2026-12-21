@@ -5,6 +5,7 @@ using MyDataAdministrator.Connectors.DuckDb;
 using MyDataAdministrator.Connectors.MongoDb;
 using MyDataAdministrator.Connectors.MySql;
 using MyDataAdministrator.Connectors.PostgreSql;
+using MyDataAdministrator.Connectors.Redis;
 using MyDataAdministrator.Connectors.Sqlite;
 using MyDataAdministrator.Connectors.SqlServer;
 using MyDataAdministrator.Domain.Capabilities;
@@ -32,6 +33,7 @@ public sealed class CapabilityMatrixTests
         new MariaDbConnector(TimeProvider.System),
         new DuckDbConnector(TimeProvider.System),
         new MongoDbConnector(TimeProvider.System),
+        new RedisConnector(TimeProvider.System),
     ];
 
     private static readonly IReadOnlyList<string> AllKeys = typeof(CapabilityKeys)

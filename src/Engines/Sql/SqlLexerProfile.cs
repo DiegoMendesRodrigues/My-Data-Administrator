@@ -68,6 +68,7 @@ internal sealed record SqlLexerProfile(string DialectId)
         SqlDialectIds.Sqlite => Sqlite,
         SqlDialectIds.DuckDb => DuckDb,
         SqlDialectIds.MongoDb => Ansi with { DialectId = SqlDialectIds.MongoDb },
+        SqlDialectIds.Redis => Ansi with { DialectId = SqlDialectIds.Redis },
         _ => Ansi,
     };
 
