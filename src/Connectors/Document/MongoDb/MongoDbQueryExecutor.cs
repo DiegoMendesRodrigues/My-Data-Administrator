@@ -44,7 +44,7 @@ internal sealed class MongoDbQueryExecutor : IQueryExecutor, IStreamingQueryExec
         try
         {
             var collection = mongo.Client.GetDatabase(databaseName).GetCollection<BsonDocument>(request.Collection);
-            var filter = request.Filter is null ? FilterDefinition<BsonDocument>.Empty : new JsonFilterDefinition<BsonDocument>(request.Filter);
+            var filter = request.Filter is null ? FilterDefinition<BsonDocument>.Empty : new BsonDocumentFilterDefinition<BsonDocument>(BsonDocument.Parse(request.Filter));
             var maxTime = command.TimeoutSeconds is > 0 ? TimeSpan.FromSeconds(command.TimeoutSeconds.Value) : (TimeSpan?)null;
             if (request.Kind == DocumentCommandKind.Count)
             {
@@ -58,8 +58,8 @@ internal sealed class MongoDbQueryExecutor : IQueryExecutor, IStreamingQueryExec
                 Skip = request.Skip,
                 Limit = request.Limit,
                 MaxTime = maxTime,
-                Projection = request.Projection is null ? null : new JsonProjectionDefinition<BsonDocument>(request.Projection),
-                Sort = request.Sort is null ? null : new JsonSortDefinition<BsonDocument>(request.Sort),
+                Projection = request.Projection is null ? null : new BsonDocumentProjectionDefinition<BsonDocument, BsonDocument>(BsonDocument.Parse(request.Projection)),
+                Sort = request.Sort is null ? null : new BsonDocumentSortDefinition<BsonDocument>(BsonDocument.Parse(request.Sort)),
             };
             using var cursor = await collection.FindAsync(filter, options, cancellationToken).ConfigureAwait(false);
             var documents = new List<BsonDocument>();

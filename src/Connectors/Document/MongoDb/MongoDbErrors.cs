@@ -44,8 +44,8 @@ internal static class MongoDbErrors
             MongoExecutionTimeoutException => new Error("mongodb.timeout", "The command exceeded the time limit.", ErrorCategory.Timeout),
             TimeoutException or MongoConnectionException => new Error("mongodb.unreachable", "Could not reach the MongoDB server (address, network, TLS or timeout).", ErrorCategory.Network),
             FormatException or MongoCommandException { Code: 2 or 4 or 9 } => new Error("mongodb.command_rejected", "The server rejected the command (check the filter, projection and sort).", ErrorCategory.Syntax),
-            MongoException => new Error("mongodb.error", "The MongoDB server reported an error.", ErrorCategory.Provider),
-            _ => new Error("mongodb.error", "The MongoDB driver reported an error.", ErrorCategory.Provider),
+            MongoException => new Error("mongodb.error", $"The MongoDB server reported an error ({exception.GetType().Name}).", ErrorCategory.Provider),
+            _ => new Error("mongodb.error", $"The MongoDB driver reported an error ({exception.GetType().Name}).", ErrorCategory.Provider),
         };
     }
 }

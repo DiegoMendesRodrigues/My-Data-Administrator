@@ -35,18 +35,21 @@ internal sealed class MySqlFamilyMetadataProvider(MySqlFamilyProvider provider) 
 
     // Smallest unique index without prefixes or functional parts whose columns are all NOT NULL; only used when the table has no primary key.
     private const string RowKeySql = """
-        SELECT s.COLUMN_NAME FROM information_schema.STATISTICS s
-        WHERE s.TABLE_SCHEMA = @schema AND s.TABLE_NAME = @name AND s.INDEX_NAME = (
-            SELECT t.INDEX_NAME FROM (
-                SELECT x.INDEX_NAME, COUNT(*) AS PART_COUNT FROM information_schema.STATISTICS x
-                LEFT JOIN information_schema.COLUMNS cc ON cc.TABLE_SCHEMA = x.TABLE_SCHEMA AND cc.TABLE_NAME = x.TABLE_NAME AND cc.COLUMN_NAME = x.COLUMN_NAME
-                WHERE x.TABLE_SCHEMA = @schema AND x.TABLE_NAME = @name AND x.NON_UNIQUE = 0 AND x.INDEX_NAME <> 'PRIMARY'
-                GROUP BY x.INDEX_NAME
-                HAVING SUM(CASE WHEN cc.IS_NULLABLE IS NULL OR cc.IS_NULLABLE = 'YES' THEN 1 ELSE 0 END) = 0
-                   AND SUM(CASE WHEN x.SUB_PART IS NOT NULL THEN 1 ELSE 0 END) = 0
-            ) t ORDER BY t.PART_COUNT, t.INDEX_NAME LIMIT 1)
-        ORDER BY s.SEQ_IN_INDEX
+        SELECT s.INDEX_NAME, s.COLUMN_NAME, COALESCE(c.IS_NULLABLE, 'YES'), CASE WHEN s.SUB_PART IS NULL THEN 0 ELSE 1 END
+        FROM information_schema.STATISTICS s
+        LEFT JOIN information_schema.COLUMNS c ON c.TABLE_SCHEMA = s.TABLE_SCHEMA AND c.TABLE_NAME = s.TABLE_NAME AND c.COLUMN_NAME = s.COLUMN_NAME
+        WHERE s.TABLE_SCHEMA = @schema AND s.TABLE_NAME = @name AND s.NON_UNIQUE = 0 AND s.INDEX_NAME <> 'PRIMARY'
+        ORDER BY s.INDEX_NAME, s.SEQ_IN_INDEX
         """;
+
+    /// <summary>The unique index whose columns are all NOT NULL and whole (no prefix), with the fewest columns, then the smallest name (ADR-MDA-021).</summary>
+    private static HashSet<string> ChooseRowKey(IReadOnlyList<(string Index, string Column, bool Nullable, bool Prefix)> parts) =>
+        new(
+            parts.GroupBy(p => p.Index, StringComparer.Ordinal)
+                .Where(g => g.All(p => !p.Nullable && !p.Prefix))
+                .OrderBy(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal)
+                .FirstOrDefault()?.Select(p => p.Column) ?? [],
+            StringComparer.Ordinal);
 
     private const string IndexesSql = """
         SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS
@@ -108,7 +111,7 @@ internal sealed class MySqlFamilyMetadataProvider(MySqlFamilyProvider provider) 
             r => (Name: Text(r, 0)!, Type: Text(r, 1), Nullable: Text(r, 2) == "YES", Pk: Text(r, 3) == "PRI"),
             cancellationToken, args).ConfigureAwait(false);
         var rowKey = parent.Kind == DatabaseObjectKind.Table && !columns.Any(c => c.Pk)
-            ? new HashSet<string>(await QueryAsync(connection, transaction, RowKeySql, r => Text(r, 0)!, cancellationToken, args).ConfigureAwait(false), StringComparer.Ordinal)
+            ? ChooseRowKey(await QueryAsync(connection, transaction, RowKeySql, r => (Index: Text(r, 0)!, Column: Text(r, 1)!, Nullable: Text(r, 2) != "NO", Prefix: Text(r, 3) != "0"), cancellationToken, args).ConfigureAwait(false))
             : [];
         items.AddRange(columns.Select(c =>
             Node(RelationalObjectId.Create(DatabaseObjectKind.Column, s, t, c.Name), c.Name, parent, s, c.Type, c.Nullable, c.Pk, rowKey.Contains(c.Name))));
