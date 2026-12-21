@@ -222,7 +222,7 @@
         </Border>
 
         <Border Grid.Row="3" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
-          <editor:SqlEditorHost Name="SqlEditorHost" Document="{Binding ActiveTab.Document}" ExecuteCommand="{Binding ActiveTab.ExecuteCommand}"
+          <editor:SqlEditorHost Name="SqlEditorHost" Document="{Binding ActiveTab.Document}" ExecuteCommand="{Binding ActiveTab.ExecuteCommand}" BreakLongLinesCommand="{Binding ActiveTab.BreakLongLinesCommand}"
                                 CompletionSource="{Binding}" Hint="{Binding SqlHintText}" />
         </Border>
 

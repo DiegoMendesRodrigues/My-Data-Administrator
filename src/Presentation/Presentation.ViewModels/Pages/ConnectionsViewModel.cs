@@ -20,7 +20,7 @@ namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 /// </summary>
 public sealed partial class ConnectionsViewModel(
     IUseCaseRunner useCases, WorkspaceHost workspaces, IFileDialogService files, IEditorDocumentFactory documents,
-    IScriptFileService scripts, IStatementSplitter splitter, ISqlDialectRegistry dialects, ISqlCompletionService completion, ISimpleSelectAnalyzer simpleSelect)
+    IScriptFileService scripts, IStatementSplitter splitter, ISqlDialectRegistry dialects, ISqlCompletionService completion, ISimpleSelectAnalyzer simpleSelect, ISqlLineBreaker lineBreaker)
     : PageViewModel
 {
     /// <inheritdoc />
@@ -189,7 +189,7 @@ public sealed partial class ConnectionsViewModel(
             return;
         }
 
-        var workspace = new SessionWorkspaceViewModel(useCases, workspaces, result.Value, item.Profile, documents, scripts, splitter, dialects, completion, simpleSelect);
+        var workspace = new SessionWorkspaceViewModel(useCases, workspaces, result.Value, item.Profile, documents, scripts, splitter, dialects, completion, simpleSelect, lineBreaker);
         await workspace.RestoreDraftsAsync();
         workspaces.Open(workspace);
     }

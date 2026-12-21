@@ -487,3 +487,9 @@ internal sealed class FakeSimpleSelectAnalyzer : MyDataAdministrator.Application
             ? new MyDataAdministrator.Application.Abstractions.Sql.SimpleSelectSource(null, "customers")
             : null;
 }
+
+internal sealed class FakeLineBreaker : ISqlLineBreaker
+{
+    public SqlLineBreakResult Break(string dialectId, string sql, int maxLineLength) =>
+        new(sql.Replace(", ", ",\n", StringComparison.Ordinal), 1, 5, Complete: true);
+}

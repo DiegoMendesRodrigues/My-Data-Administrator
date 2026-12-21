@@ -60,6 +60,7 @@ public sealed class SqlEditorHost : UserControl
         new("Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace");
 
     private readonly Grid _layout = new() { RowDefinitions = new RowDefinitions("Auto,*") };
+    private readonly Button _breakButton = new() { IsVisible = false, Margin = new Thickness(8, 0, 0, 4), VerticalAlignment = VerticalAlignment.Top };
     private readonly TextBlock _banner = new() { TextWrapping = TextWrapping.Wrap, IsVisible = false, Margin = new Thickness(0, 0, 0, 4), Opacity = 0.8 };
     private readonly TextBlock _hint = new() { IsHitTestVisible = false, Opacity = 0.5, Margin = new Thickness(6, 3), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly Grid _surface = new();
@@ -79,9 +80,15 @@ public sealed class SqlEditorHost : UserControl
     public SqlEditorHost()
     {
         EditorLocalization.Apply();
-        Grid.SetRow(_banner, 0);
+        _breakButton.Content = Strings.EditorBreakLines;
+        _breakButton.Click += (_, _) => BreakLongLinesCommand?.Execute(null);
+        var bannerBar = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        Grid.SetColumn(_breakButton, 1);
+        bannerBar.Children.Add(_banner);
+        bannerBar.Children.Add(_breakButton);
+        Grid.SetRow(bannerBar, 0);
         Grid.SetRow(_surface, 1);
-        _layout.Children.Add(_banner);
+        _layout.Children.Add(bannerBar);
         _layout.Children.Add(_surface);
         Content = _layout;
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
@@ -106,6 +113,17 @@ public sealed class SqlEditorHost : UserControl
     /// text is still shown, copied, saved and executed, but not edited.
     /// </summary>
     public const int DefaultLongLineLimit = 100_000;
+
+    /// <summary>Property of <see cref="BreakLongLinesCommand"/>.</summary>
+    public static readonly StyledProperty<ICommand?> BreakLongLinesCommandProperty =
+        AvaloniaProperty.Register<SqlEditorHost, ICommand?>(nameof(BreakLongLinesCommand));
+
+    /// <summary>Action offered next to the long-line notice: breaks the very long lines so the text can be edited again.</summary>
+    public ICommand? BreakLongLinesCommand
+    {
+        get => GetValue(BreakLongLinesCommandProperty);
+        set => SetValue(BreakLongLinesCommandProperty, value);
+    }
 
     /// <summary>The line length above which the editor is read-only.</summary>
     internal int LongLineLimit { get; set; } = DefaultLongLineLimit;
@@ -161,6 +179,10 @@ public sealed class SqlEditorHost : UserControl
         else if (change.Property == HintProperty)
         {
             _hint.Text = change.GetNewValue<string?>();
+        }
+        else if (change.Property == BreakLongLinesCommandProperty)
+        {
+            UpdateBreakButton();
         }
     }
 
@@ -251,6 +273,7 @@ public sealed class SqlEditorHost : UserControl
         editor.LayoutUpdated += (_, _) => PositionHint(editor);
 
         _longLine = false;
+        UpdateBreakButton();
         if (LongestLine(document.Document, 0, document.Length) > LongLineLimit)
         {
             EnterLongLine(editor, document.Document);
@@ -310,7 +333,10 @@ public sealed class SqlEditorHost : UserControl
         editor.WordWrap = true;
         _banner.Text = Strings.Format(Strings.EditorLongLine, LongestLine(document, 0, document.TextLength));
         _banner.IsVisible = true;
+        UpdateBreakButton();
     }
+
+    private void UpdateBreakButton() => _breakButton.IsVisible = _longLine && BreakLongLinesCommand is not null;
 
     // Typing or pasting a line past the limit makes the editor read-only; the line has to shrink well below it
     // (only a programmatic replacement can do that, since the text is no longer editable) to bring editing back.
@@ -331,6 +357,7 @@ public sealed class SqlEditorHost : UserControl
         else if (LongestLine(document.Document, 0, document.Length) <= LongLineLimit / 5 * 4)
         {
             _longLine = false;
+            UpdateBreakButton();
             _editor.IsReadOnly = false;
             _editor.WordWrap = false;
             _banner.IsVisible = _largeDocument;

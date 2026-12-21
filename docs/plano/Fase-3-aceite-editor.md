@@ -57,7 +57,9 @@ A latência por tecla cresce de forma linear com o tamanho da linha (cerca de 0,
 
 **Limites desta medição:** só Windows, headless (sem tela real nem GPU), máquina de desenvolvimento; os tempos de CPU do tokenizador mudam com o processador, e as medições de linha única variaram até 20% entre rodadas. Falta a medição em Linux e em máquina real com janela de verdade. Também não foram medidos o uso de CPU com a janela ativa durante a rolagem (só o tempo por salto) e linhas muito longas dentro de documentos com muitas linhas.
 
-**Pendente:** repetir em Linux e em máquina real; decidir se a proteção de linha longa deve oferecer uma ação ("quebrar em linhas") em vez de só somente leitura.
+**Ação "Quebrar em linhas" (decidida em 2026-12-21).** O aviso da linha longa tem o botão **Quebrar em linhas**: o `ISqlLineBreaker` (`Engines/Sql/SqlLineBreaker.cs`) insere quebras de linha, com alvo de 2.000 caracteres por linha, só entre tokens do mesmo lexer do divisor de instruções: nunca dentro de string, identificador entre aspas, comentário ou operador (`<=`, `||`, `<>`), nem entre um prefixo e sua string (`E'..'`). A quebra só ocorre onde já havia espaço entre os tokens ou logo depois de vírgula ou terminador; `GO` e `DELIMITER` nunca vão para o começo de uma linha; onde a leitura de barra invertida é ambígua (MySQL, MariaDB) só valem os pontos em que as duas leituras concordam, e texto com aspas ou comentário sem fechar não é alterado. Com as linhas curtas o editor volta a ser editável. Se não houver ponto seguro (uma string de centenas de KB, por exemplo), o aviso diz isso e a linha continua como estava. Cinco milhões de caracteres numa linha são quebrados em menos de 1 s. Testes: `SqlLineBreakerTests` (8), `BreakLongLines_ReplacesTheTextThroughTheLineBreaker_AndReportsIt` e `SqlEditor_VeryLongLine_...`.
+
+**Pendente:** repetir em Linux e em máquina real; o consumo de memória ao abrir uma linha de 1 MB (~324 MB) continua alto, e a ação de quebrar resolve o uso do editor, não esse custo de abrir.
 
 ## 2. IME preedit (AvaloniaEdit #524)
 

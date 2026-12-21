@@ -564,6 +564,18 @@
   <data name="EditorLongLine" xml:space="preserve">
     <value>Uma linha do documento tem {0} caracteres. Para manter o editor ágil, ele ficou somente leitura e com quebra de linha; você ainda pode executar, copiar e salvar.</value>
   </data>
+  <data name="EditorBreakLines" xml:space="preserve">
+    <value>Quebrar em linhas</value>
+  </data>
+  <data name="EditorBreakDone" xml:space="preserve">
+    <value>{0} quebras de linha inseridas; a linha mais longa agora tem {1} caracteres.</value>
+  </data>
+  <data name="EditorBreakNothing" xml:space="preserve">
+    <value>Não há ponto seguro para quebrar a linha (por exemplo, um texto entre aspas muito longo).</value>
+  </data>
+  <data name="EditorBreakIncomplete" xml:space="preserve">
+    <value>O texto tem aspas ou comentário sem fechar; corrija antes de quebrar as linhas.</value>
+  </data>
   <data name="EditorLargeDocument" xml:space="preserve">
     <value>O documento é grande: o realce de sintaxe foi desligado para manter o editor ágil.</value>
   </data>

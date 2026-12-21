@@ -164,6 +164,20 @@ public sealed class VerticalFlowViewModelTests
     }
 
     [Fact]
+    public async Task BreakLongLines_ReplacesTheTextThroughTheLineBreaker_AndReportsIt()
+    {
+        var (workspace, _, _) = await OpenWorkspaceAsync(new FakeBackend());
+        var tab = workspace.ActiveTab;
+        tab.Document.SetText("SELECT 1, 2, 3");
+
+        tab.BreakLongLinesCommand.Execute(null);
+
+        Assert.Equal("SELECT 1,\n2,\n3", tab.Document.GetText());
+        Assert.Equal(Strings.Format(Strings.EditorBreakDone, 1, 5), tab.Status);
+        Assert.False(tab.StatusIsError);
+    }
+
+    [Fact]
     public async Task Open_AddsWorkspaceToNavigationAndLoadsRootObjects()
     {
         var backend = new FakeBackend();
