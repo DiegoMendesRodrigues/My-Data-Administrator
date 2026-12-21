@@ -48,6 +48,7 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
             e.Property(x => x.RequireTls).HasColumnName("require_tls").HasDefaultValue(true);
             e.Property(x => x.ConnectTimeoutSeconds).HasColumnName("connect_timeout_seconds").HasDefaultValue(15);
             e.Property(x => x.GroupName).HasColumnName("group_name");
+            e.Property(x => x.ProviderOptions).HasColumnName("provider_options");
             e.Property(x => x.CreatedAtUtc).HasColumnName("created_at_utc");
             e.Property(x => x.UpdatedAtUtc).HasColumnName("updated_at_utc");
             e.HasIndex(x => x.Name).HasDatabaseName("ix_connection_profiles_name");

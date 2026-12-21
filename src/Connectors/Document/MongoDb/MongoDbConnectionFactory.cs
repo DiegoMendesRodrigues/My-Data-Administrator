@@ -12,7 +12,7 @@ namespace MyDataAdministrator.Connectors.MongoDb;
 /// Opens MongoDB clients (ADR-MDA-023). The address is <c>host[:port]</c> or a <c>mongodb://</c>/<c>mongodb+srv://</c> address
 /// <b>without</b> credentials: the user comes from the profile and the password only from the secret lease. TLS follows the profile.
 /// </summary>
-internal sealed class MongoDbConnectionFactory(TimeProvider timeProvider) : IConnectionFactory
+internal sealed class MongoDbConnectionFactory(string connectorId, TimeProvider timeProvider) : IConnectionFactory
 {
     private const int DefaultPort = 27017;
 
@@ -42,7 +42,7 @@ internal sealed class MongoDbConnectionFactory(TimeProvider timeProvider) : ICon
         var descriptor = new SessionDescriptor(
             SessionId.New(),
             options.ConnectionId,
-            new ConnectorId(MongoDbConnector.Id),
+            new ConnectorId(connectorId),
             opened.Value.Identity,
             opened.Value.Version,
             timeProvider.GetUtcNow(),

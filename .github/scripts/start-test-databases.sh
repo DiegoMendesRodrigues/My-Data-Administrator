@@ -49,3 +49,20 @@ echo "MDA_TEST_MONGODB=localhost:27017" >> "${GITHUB_ENV}"
 docker run -d --name mda-redis -p 6379:6379 redis:7-alpine >/dev/null
 wait_until mda-redis docker exec mda-redis redis-cli ping
 echo "MDA_TEST_REDIS=localhost:6379" >> "${GITHUB_ENV}"
+
+# Valkey 8 without authentication (ADR-MDA-029): same protocol as Redis.
+docker run -d --name mda-valkey -p 6380:6379 valkey/valkey:8-alpine >/dev/null
+wait_until mda-valkey docker exec mda-valkey valkey-cli ping
+echo "MDA_TEST_VALKEY=localhost:6380" >> "${GITHUB_ENV}"
+
+# FerretDB (ADR-MDA-029), best effort: the image needs its bundled PostgreSQL, and the test is skipped when the variable is absent.
+if docker run -d --name mda-ferretdb -e FERRETDB_AUTH=false -p 27018:27017 ghcr.io/ferretdb/ferretdb-eval:2 >/dev/null 2>&1; then
+  for _ in $(seq 1 45); do
+    if (exec 3<>/dev/tcp/127.0.0.1/27018) 2>/dev/null; then
+      echo "MDA_TEST_FERRETDB=localhost:27018" >> "${GITHUB_ENV}"
+      echo "FerretDB is listening."
+      break
+    fi
+    sleep 2
+  done
+fi

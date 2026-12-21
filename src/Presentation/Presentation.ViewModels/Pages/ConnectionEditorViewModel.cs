@@ -350,6 +350,8 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         ["mariadb"] = 3306,
         ["mongodb"] = 27017,
         ["redis"] = 6379,
+        ["valkey"] = 6379,
+        ["ferretdb"] = 27017,
     };
 
     /// <summary>Joins host and port into the <c>host:port</c> the connectors read.</summary>

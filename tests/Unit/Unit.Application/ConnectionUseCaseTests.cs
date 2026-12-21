@@ -55,6 +55,21 @@ public sealed class ConnectionUseCaseTests
     }
 
     [Fact]
+    public async Task Create_AcceptsOnlyTheOptionsTheConnectorDeclares()
+    {
+        var accepted = await CreateUseCase().ExecuteAsync(
+            Request(authentication: "None", secret: "") with { ProviderOptions = new Dictionary<string, string> { ["region"] = "sa-east-1" } }, Ct);
+        var unknown = await CreateUseCase().ExecuteAsync(
+            Request(authentication: "None", secret: "") with { ProviderOptions = new Dictionary<string, string> { ["tenant"] = "x" } }, Ct);
+        var sensitive = await CreateUseCase().ExecuteAsync(
+            Request(authentication: "None", secret: "") with { ProviderOptions = new Dictionary<string, string> { ["region"] = "x", ["password"] = "x" } }, Ct);
+
+        Assert.Equal("sa-east-1", accepted.Value.ProviderOptions!["region"]);
+        Assert.Equal("connection.option_unknown", unknown.Error!.Code);
+        Assert.Equal("connection.option_unknown", sensitive.Error!.Code);
+    }
+
+    [Fact]
     public async Task Create_WithoutSecret_StoresNothing()
     {
         var result = await CreateUseCase().ExecuteAsync(Request(authentication: "None", secret: ""), Ct);

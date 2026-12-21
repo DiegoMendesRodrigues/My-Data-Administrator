@@ -112,7 +112,8 @@ public sealed class LocalDatabaseTests : IDisposable
             var loaded = (await repo.GetAsync(original.Id, Ct)).Value;
             Assert.True(loaded.Update(
                 "Sales EU", EnvironmentKind.Staging, AuthenticationKind.UsernamePassword, "db-eu:5432", null, "bia",
-                readOnly: false, requireTls: true, 30, "Europa", _time.GetUtcNow().AddHours(1)).IsSuccess);
+                readOnly: false, requireTls: true, 30, "Europa", _time.GetUtcNow().AddHours(1),
+                new Dictionary<string, string> { ["region"] = "sa-east-1" }).IsSuccess);
             loaded.ReplaceSecret(new SecretReference("os", "mda/43"), _time.GetUtcNow().AddHours(1));
             Assert.True((await repo.UpdateAsync(loaded, Ct)).IsSuccess);
         }
@@ -123,6 +124,7 @@ public sealed class LocalDatabaseTests : IDisposable
             var loaded = (await repo.GetAsync(original.Id, Ct)).Value;
             Assert.Equal(("Sales EU", EnvironmentKind.Staging, "db-eu:5432", (string?)null, "Europa", 30), (loaded.Name, loaded.Environment, loaded.Endpoint, loaded.DatabaseOrCatalog, loaded.Group, loaded.ConnectTimeoutSeconds));
             Assert.Equal(new SecretReference("os", "mda/43"), loaded.Secret);
+            Assert.Equal("sa-east-1", Assert.Single(loaded.ProviderOptions).Value);
             Assert.Equal(original.CreatedAtUtc, loaded.CreatedAtUtc);
             Assert.Equal(_time.GetUtcNow().AddHours(1), loaded.UpdatedAtUtc);
 

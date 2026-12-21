@@ -34,6 +34,8 @@ public sealed class CapabilityMatrixTests
         new DuckDbConnector(TimeProvider.System),
         new MongoDbConnector(TimeProvider.System),
         new RedisConnector(TimeProvider.System),
+        new ValkeyConnector(TimeProvider.System),
+        new FerretDbConnector(TimeProvider.System),
     ];
 
     private static readonly IReadOnlyList<string> AllKeys = typeof(CapabilityKeys)

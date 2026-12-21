@@ -20,6 +20,43 @@ public sealed class ConnectionProfileTests
             name, new ConnectorId("sqlite"), environment, authentication, endpoint, database, user,
             secret: null, readOnly: false, requireTls: false, timeout, Now);
 
+    private static Result<ConnectionProfile> WithOptions(IReadOnlyDictionary<string, string> options) =>
+        ConnectionProfile.Create(
+            "Nuvem", new ConnectorId("sqlite"), EnvironmentKind.Local, AuthenticationKind.None, "host", null, null,
+            secret: null, readOnly: false, requireTls: false, 15, Now, providerOptions: options);
+
+    [Fact]
+    public void ProviderOptions_AreTrimmed_AndCopiedByDuplicate()
+    {
+        var profile = WithOptions(new Dictionary<string, string> { [" region "] = " sa-east-1 " }).Value;
+
+        Assert.Equal("sa-east-1", profile.ProviderOptions["region"]);
+        Assert.Equal("sa-east-1", profile.Duplicate("Copia", Now).Value.ProviderOptions["region"]);
+    }
+
+    [Theory]
+    [InlineData("password", "connection.option_sensitive")]
+    [InlineData("aws_secret_key", "connection.option_sensitive")]
+    [InlineData("AccessToken", "connection.option_sensitive")]
+    [InlineData("1abc", "connection.option_invalid")]
+    [InlineData("a b", "connection.option_invalid")]
+    public void ProviderOptions_RefuseSecretsAndBadNames(string key, string code)
+    {
+        var result = WithOptions(new Dictionary<string, string> { [key] = "x" });
+
+        Assert.Equal(code, result.Error!.Code);
+    }
+
+    [Fact]
+    public void ProviderOptions_AreLimitedInCountAndLength()
+    {
+        var many = Enumerable.Range(0, ConnectionProfile.MaxProviderOptions + 1).ToDictionary(i => "k" + i, _ => "v");
+        var longValue = new Dictionary<string, string> { ["region"] = new string('x', ConnectionProfile.MaxProviderOptionValueLength + 1) };
+
+        Assert.Equal("connection.options_too_many", WithOptions(many).Error!.Code);
+        Assert.Equal("connection.option_invalid", WithOptions(longValue).Error!.Code);
+    }
+
     [Fact]
     public void Create_TrimsInputAndStoresUtcTimestamps()
     {

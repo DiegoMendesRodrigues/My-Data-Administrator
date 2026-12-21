@@ -14,6 +14,7 @@ namespace MyDataAdministrator.Application.Contracts.Connections;
 /// <param name="ConnectTimeoutSeconds">Connection timeout, in seconds.</param>
 /// <param name="HasStoredSecret">Whether a secret is stored for the profile.</param>
 /// <param name="Group">Folder the profile is listed under, if any.</param>
+/// <param name="ProviderOptions">Connector-specific options, never secrets.</param>
 public sealed record ConnectionProfileDto(
     Guid Id,
     string Name,
@@ -27,7 +28,8 @@ public sealed record ConnectionProfileDto(
     bool RequireTls,
     int ConnectTimeoutSeconds,
     bool HasStoredSecret,
-    string? Group = null);
+    string? Group = null,
+    IReadOnlyDictionary<string, string>? ProviderOptions = null);
 
 /// <summary>
 /// Request to create a profile. <see cref="SecretValue"/> is consumed immediately by the use case,
@@ -45,6 +47,7 @@ public sealed record ConnectionProfileDto(
 /// <param name="RequireTls">Whether validated TLS is required.</param>
 /// <param name="ConnectTimeoutSeconds">Connection timeout, in seconds.</param>
 /// <param name="Group">Folder the profile is listed under, if any.</param>
+/// <param name="ProviderOptions">Connector-specific options, never secrets.</param>
 public sealed record CreateConnectionRequest(
     string Name,
     string ConnectorId,
@@ -57,7 +60,8 @@ public sealed record CreateConnectionRequest(
     bool ReadOnly,
     bool RequireTls,
     int ConnectTimeoutSeconds,
-    string? Group = null)
+    string? Group = null,
+    IReadOnlyDictionary<string, string>? ProviderOptions = null)
 {
     /// <summary>Never reveals the secret.</summary>
     public override string ToString() =>
@@ -95,6 +99,7 @@ public enum SecretUpdate
 /// <param name="RequireTls">Whether validated TLS is required.</param>
 /// <param name="ConnectTimeoutSeconds">Connection timeout, in seconds.</param>
 /// <param name="Group">Folder the profile is listed under, if any.</param>
+/// <param name="ProviderOptions">Connector-specific options; the update replaces the whole set.</param>
 public sealed record UpdateConnectionRequest(
     Guid Id,
     string Name,
@@ -108,7 +113,8 @@ public sealed record UpdateConnectionRequest(
     bool ReadOnly,
     bool RequireTls,
     int ConnectTimeoutSeconds,
-    string? Group)
+    string? Group,
+    IReadOnlyDictionary<string, string>? ProviderOptions = null)
 {
     /// <summary>Never reveals the secret.</summary>
     public override string ToString() =>

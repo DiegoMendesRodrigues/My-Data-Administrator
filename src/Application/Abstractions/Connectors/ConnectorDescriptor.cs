@@ -7,10 +7,12 @@ namespace MyDataAdministrator.Application.Abstractions.Connectors;
 /// <param name="Version">Connector version.</param>
 /// <param name="SupportedPlatforms">Platforms the connector runs on.</param>
 /// <param name="SupportedAuthenticationKinds">Authentication methods the connector accepts.</param>
+/// <param name="ProviderOptionKeys">Keys of the connector-specific options a profile may carry (ADR-MDA-028); none when the connector has no options.</param>
 public sealed record ConnectorDescriptor(
     string Id,
     string DisplayName,
     string Family,
     string Version,
     IReadOnlyList<string> SupportedPlatforms,
-    IReadOnlyList<string> SupportedAuthenticationKinds);
+    IReadOnlyList<string> SupportedAuthenticationKinds,
+    IReadOnlyList<string>? ProviderOptionKeys = null);

@@ -33,6 +33,8 @@ internal sealed class SqlDialectRegistry : ISqlDialectRegistry
         ["duckdb"] = SqlDialectIds.DuckDb,
         ["mongodb"] = SqlDialectIds.MongoDb,
         ["redis"] = SqlDialectIds.Redis,
+        ["valkey"] = SqlDialectIds.Redis,
+        ["ferretdb"] = SqlDialectIds.MongoDb,
     };
 
     public IReadOnlyList<SqlDialectInfo> Dialects => All;

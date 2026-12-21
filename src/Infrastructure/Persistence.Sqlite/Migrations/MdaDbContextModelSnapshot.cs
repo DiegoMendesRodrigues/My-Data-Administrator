@@ -121,6 +121,10 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("name");
 
+                    b.Property<string>("ProviderOptions")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("provider_options");
+
                     b.Property<bool>("RequireTls")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")

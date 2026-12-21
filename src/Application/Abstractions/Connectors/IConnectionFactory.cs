@@ -55,7 +55,7 @@ public sealed record ConnectionOptions(
             profile.ReadOnly,
             profile.RequireTls,
             TimeSpan.FromSeconds(profile.ConnectTimeoutSeconds),
-            new Dictionary<string, string>())
+            new Dictionary<string, string>(profile.ProviderOptions))
         {
             ConnectionId = profile.Id,
         };

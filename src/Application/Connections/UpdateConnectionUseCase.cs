@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Common;
@@ -17,6 +18,7 @@ namespace MyDataAdministrator.Application.Connections;
 /// </summary>
 internal sealed partial class UpdateConnectionUseCase(
     IConnectionProfileRepository profiles,
+    IConnectorRegistry connectors,
     ISecretStore secrets,
     TimeProvider timeProvider,
     ILogger<UpdateConnectionUseCase> logger) : IUpdateConnectionUseCase
@@ -51,10 +53,15 @@ internal sealed partial class UpdateConnectionUseCase(
         }
 
         var profile = found.Value;
+        if (connectors.TryGet(profile.ConnectorId, out var connector) && ProviderOptionRules.Check(connector.Descriptor, request.ProviderOptions) is { } optionError)
+        {
+            return optionError;
+        }
+
         var oldSecret = profile.Secret;
         var updated = profile.Update(
             request.Name, environment, authentication, request.Endpoint, request.DatabaseOrCatalog, request.UserName,
-            request.ReadOnly, request.RequireTls, request.ConnectTimeoutSeconds, request.Group, timeProvider.GetUtcNow());
+            request.ReadOnly, request.RequireTls, request.ConnectTimeoutSeconds, request.Group, timeProvider.GetUtcNow(), request.ProviderOptions);
         if (updated.IsFailure)
         {
             return updated.Error;

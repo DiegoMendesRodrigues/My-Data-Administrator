@@ -68,7 +68,7 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
         new DatabaseCommand("delete " + string.Join(",", key), new Dictionary<string, object?>(), null, false);
 
     public FakeConnector(string id = "fake") =>
-        Descriptor = new ConnectorDescriptor(id, "Fake", "Relational", "1.0.0", ["windows", "linux"], ["None"]);
+        Descriptor = new ConnectorDescriptor(id, "Fake", "Relational", "1.0.0", ["windows", "linux"], ["None"], ["region", "cloud_profile"]);
 
     public ConnectorDescriptor Descriptor { get; }
 

@@ -25,32 +25,32 @@ A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTest
 | `metadata.create_script` | Gerar o DDL de um objeto (RF-MDA-011) |
 
 <!-- capability-matrix:start -->
-| | SQLite | PostgreSQL | SQL Server | MySQL | MariaDB | DuckDB | MongoDB | Redis |
-|---|---|---|---|---|---|---|---|---|
-| Id | `sqlite` | `postgresql` | `sqlserver` | `mysql` | `mariadb` | `duckdb` | `mongodb` | `redis` |
-| Versão do conector | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
-| Autenticação | None | UsernamePassword, Integrated | UsernamePassword, Integrated | UsernamePassword | UsernamePassword | None | None, UsernamePassword | None, UsernamePassword |
-| Plataformas | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux |
-| `query.execute` | Completa | Completa | Completa | Completa | Completa | Completa | Somente leitura | Somente leitura |
-| `query.cancel` | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Parcial |
-| `transactions` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `metadata.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial |
-| `metadata.create_script` | Completa | Parcial | Parcial | Completa | Completa | Parcial | Não suportada | Não suportada |
-| `data.edit` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `data.export` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `data.import` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `admin.table.create` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `admin.table.rename` | Completa | Completa | Completa | Completa | Completa | Parcial | Não suportada | Não suportada |
-| `admin.table.truncate` | Parcial | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `admin.table.drop` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `admin.index.create` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `admin.index.drop` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `schema.read` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `schema.sync` | Parcial | Completa | Parcial | Completa | Completa | Parcial | Não suportada | Não suportada |
-| `schema.transactional_ddl` | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Não suportada | Não suportada |
-| `data.transfer` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `data.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial |
-| `query.execute` (perfil somente leitura) | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura |
+| | SQLite | PostgreSQL | SQL Server | MySQL | MariaDB | DuckDB | MongoDB | Redis | Valkey | FerretDB |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Id | `sqlite` | `postgresql` | `sqlserver` | `mysql` | `mariadb` | `duckdb` | `mongodb` | `redis` | `valkey` | `ferretdb` |
+| Versão do conector | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| Autenticação | None | UsernamePassword, Integrated | UsernamePassword, Integrated | UsernamePassword | UsernamePassword | None | None, UsernamePassword | None, UsernamePassword | None, UsernamePassword | None, UsernamePassword |
+| Plataformas | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux |
+| `query.execute` | Completa | Completa | Completa | Completa | Completa | Completa | Somente leitura | Somente leitura | Somente leitura | Somente leitura |
+| `query.cancel` | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial | Completa |
+| `transactions` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada |
+| `metadata.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial | Parcial | Parcial |
+| `metadata.create_script` | Completa | Parcial | Parcial | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Não suportada |
+| `data.edit` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada |
+| `data.export` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada |
+| `data.import` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada |
+| `admin.table.create` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada |
+| `admin.table.rename` | Completa | Completa | Completa | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Não suportada |
+| `admin.table.truncate` | Parcial | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada |
+| `admin.table.drop` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada |
+| `admin.index.create` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada |
+| `admin.index.drop` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada |
+| `schema.read` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada |
+| `schema.sync` | Parcial | Completa | Parcial | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Não suportada |
+| `schema.transactional_ddl` | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Não suportada | Não suportada | Não suportada | Não suportada |
+| `data.transfer` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada |
+| `data.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial | Parcial | Parcial |
+| `query.execute` (perfil somente leitura) | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura |
 
 Observações declaradas pelos conectores (texto do manifesto):
 
@@ -110,6 +110,45 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Redis**, `admin.index.create`: The Redis connector is read-only (ADR-MDA-024).
 - **Redis**, `admin.index.drop`: The Redis connector is read-only (ADR-MDA-024).
 - **Redis**, `query.execute` (somente leitura): Only scan, read and info, written as a JSON command; no SQL.
+- **Valkey**, `query.execute`: Only scan, read and info, written as a JSON command; no SQL.
+- **Valkey**, `query.cancel`: The call stops waiting at once; the server finishes the command.
+- **Valkey**, `transactions`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `metadata.browse`: Databases with keys and one table of keys per database; values are read with the read command.
+- **Valkey**, `metadata.create_script`: Keys have no create script.
+- **Valkey**, `data.browse`: Keys in order over the first 100,000 matches; filter by key and type only; no sort.
+- **Valkey**, `schema.read`: The connector has no relational structure to read.
+- **Valkey**, `data.transfer`: The connector is read-only and has no tables to write.
+- **Valkey**, `schema.sync`: The connector has no relational structure to change.
+- **Valkey**, `schema.transactional_ddl`: The connector has no DDL.
+- **Valkey**, `data.edit`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `data.export`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `data.import`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `admin.table.create`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `admin.table.rename`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `admin.table.truncate`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `admin.table.drop`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `admin.index.create`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `admin.index.drop`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `query.execute` (somente leitura): Only scan, read and info, written as a JSON command; no SQL.
+- **FerretDB**, `query.execute`: Only find and countDocuments, written as a JSON command; no SQL.
+- **FerretDB**, `transactions`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `metadata.browse`: Fields are inferred from a sample of 100 documents.
+- **FerretDB**, `metadata.create_script`: Collections have no create script.
+- **FerretDB**, `data.browse`: Paged by offset, sorted by _id unless a sort is chosen; nested values appear as JSON.
+- **FerretDB**, `schema.read`: The connector has no relational structure to read.
+- **FerretDB**, `data.transfer`: The connector is read-only and has no tables to write.
+- **FerretDB**, `schema.sync`: The connector has no relational structure to change.
+- **FerretDB**, `schema.transactional_ddl`: The connector has no DDL.
+- **FerretDB**, `data.edit`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `data.export`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `data.import`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `admin.table.create`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `admin.table.rename`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `admin.table.truncate`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `admin.table.drop`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `admin.index.create`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `admin.index.drop`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `query.execute` (somente leitura): Only find and countDocuments, written as a JSON command; no SQL.
 <!-- capability-matrix:end -->
 
 ## O que vale para todos

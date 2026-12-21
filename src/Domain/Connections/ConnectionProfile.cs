@@ -39,8 +39,10 @@ public sealed class ConnectionProfile
         int connectTimeoutSeconds,
         DateTimeOffset createdAtUtc,
         DateTimeOffset updatedAtUtc,
-        string? group)
+        string? group,
+        IReadOnlyDictionary<string, string> providerOptions)
     {
+        ProviderOptions = providerOptions;
         Id = id;
         Group = group;
         Name = name;
@@ -103,6 +105,26 @@ public sealed class ConnectionProfile
     /// <summary>Last update time (UTC).</summary>
     public DateTimeOffset UpdatedAtUtc { get; private set; }
 
+    /// <summary>
+    /// Connector-specific options (cloud region, tenant, provider profile name...). Never secrets: the keys are
+    /// checked against <see cref="IsSensitiveOptionKey"/> and the secret goes to the secret store (ADR-MDA-028).
+    /// </summary>
+    public IReadOnlyDictionary<string, string> ProviderOptions { get; private set; }
+
+    /// <summary>Most options a profile may carry.</summary>
+    public const int MaxProviderOptions = 20;
+
+    /// <summary>Longest option value.</summary>
+    public const int MaxProviderOptionValueLength = 256;
+
+    /// <summary>Whether the key looks like it would hold a secret; such keys are refused.</summary>
+    public static bool IsSensitiveOptionKey(string key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        string[] words = ["password", "passwd", "pwd", "secret", "token", "credential", "apikey", "api_key", "api-key", "accesskey", "access_key", "access-key", "privatekey", "private_key", "sas"];
+        return words.Any(w => key.Contains(w, StringComparison.OrdinalIgnoreCase));
+    }
+
     /// <summary>Whether a secret is stored for this profile.</summary>
     public bool HasStoredSecret => Secret is not null;
 
@@ -123,9 +145,11 @@ public sealed class ConnectionProfile
         bool requireTls,
         int connectTimeoutSeconds,
         DateTimeOffset nowUtc,
-        string? group = null)
+        string? group = null,
+        IReadOnlyDictionary<string, string>? providerOptions = null)
     {
-        var error = Validate(name, connectorId, environment, authentication, endpoint, connectTimeoutSeconds, group);
+        var error = Validate(name, connectorId, environment, authentication, endpoint, connectTimeoutSeconds, group)
+            ?? ValidateOptions(providerOptions);
         if (error is not null)
         {
             return error;
@@ -146,7 +170,8 @@ public sealed class ConnectionProfile
             connectTimeoutSeconds,
             nowUtc.ToUniversalTime(),
             nowUtc.ToUniversalTime(),
-            NullIfBlank(group));
+            NullIfBlank(group),
+            CopyOptions(providerOptions));
     }
 
     /// <summary>
@@ -168,7 +193,8 @@ public sealed class ConnectionProfile
         int connectTimeoutSeconds,
         DateTimeOffset createdAtUtc,
         DateTimeOffset updatedAtUtc,
-        string? group = null)
+        string? group = null,
+        IReadOnlyDictionary<string, string>? providerOptions = null)
     {
         var error = Validate(name, connectorId, environment, authentication, endpoint, connectTimeoutSeconds, group);
         if (error is not null)
@@ -178,7 +204,7 @@ public sealed class ConnectionProfile
 
         return new ConnectionProfile(
             id, name, connectorId, environment, authentication, endpoint, databaseOrCatalog, userName,
-            secret, readOnly, requireTls, connectTimeoutSeconds, createdAtUtc, updatedAtUtc, NullIfBlank(group));
+            secret, readOnly, requireTls, connectTimeoutSeconds, createdAtUtc, updatedAtUtc, NullIfBlank(group), CopyOptions(providerOptions));
     }
 
     /// <summary>
@@ -196,9 +222,11 @@ public sealed class ConnectionProfile
         bool requireTls,
         int connectTimeoutSeconds,
         string? group,
-        DateTimeOffset nowUtc)
+        DateTimeOffset nowUtc,
+        IReadOnlyDictionary<string, string>? providerOptions = null)
     {
-        var error = Validate(name, ConnectorId, environment, authentication, endpoint, connectTimeoutSeconds, group);
+        var error = Validate(name, ConnectorId, environment, authentication, endpoint, connectTimeoutSeconds, group)
+            ?? ValidateOptions(providerOptions);
         if (error is not null)
         {
             return error;
@@ -214,6 +242,7 @@ public sealed class ConnectionProfile
         RequireTls = requireTls;
         ConnectTimeoutSeconds = connectTimeoutSeconds;
         Group = NullIfBlank(group);
+        ProviderOptions = CopyOptions(providerOptions);
         UpdatedAtUtc = nowUtc.ToUniversalTime();
         return Result.Success();
     }
@@ -225,7 +254,7 @@ public sealed class ConnectionProfile
     public Result<ConnectionProfile> Duplicate(string name, DateTimeOffset nowUtc) =>
         Create(
             name, ConnectorId, Environment, Authentication, Endpoint, DatabaseOrCatalog, UserName,
-            secret: null, ReadOnly, RequireTls, ConnectTimeoutSeconds, nowUtc, Group);
+            secret: null, ReadOnly, RequireTls, ConnectTimeoutSeconds, nowUtc, Group, ProviderOptions);
 
     /// <summary>Replaces the secret reference, e.g. after the user changes the password.</summary>
     public void ReplaceSecret(SecretReference? secret, DateTimeOffset nowUtc)
@@ -294,6 +323,44 @@ public sealed class ConnectionProfile
             return Error.Validation(
                 "connection.timeout_out_of_range",
                 $"Connection timeout must be between {MinConnectTimeoutSeconds} and {MaxConnectTimeoutSeconds} seconds.");
+        }
+
+        return null;
+    }
+
+    private static Dictionary<string, string> CopyOptions(IReadOnlyDictionary<string, string>? options) =>
+        options is null ? [] : options.ToDictionary(o => o.Key.Trim(), o => o.Value.Trim(), StringComparer.OrdinalIgnoreCase);
+
+    private static Error? ValidateOptions(IReadOnlyDictionary<string, string>? options)
+    {
+        if (options is null || options.Count == 0)
+        {
+            return null;
+        }
+
+        if (options.Count > MaxProviderOptions)
+        {
+            return Error.Validation("connection.options_too_many", $"A connection may have at most {MaxProviderOptions} options.");
+        }
+
+        var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (key, value) in options)
+        {
+            var name = key?.Trim() ?? string.Empty;
+            if (name.Length is 0 or > 40 || !name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '.') || !char.IsAsciiLetter(name[0]))
+            {
+                return Error.Validation("connection.option_invalid", "An option name must start with a letter and use only letters, digits, '_', '-' or '.'.");
+            }
+
+            if (IsSensitiveOptionKey(name))
+            {
+                return Error.Validation("connection.option_sensitive", "Options never hold secrets: use the password field, which goes to the secret store.");
+            }
+
+            if (!keys.Add(name) || value is null || value.Trim().Length > MaxProviderOptionValueLength)
+            {
+                return Error.Validation("connection.option_invalid", "An option is repeated or its value is too long.");
+            }
         }
 
         return null;
