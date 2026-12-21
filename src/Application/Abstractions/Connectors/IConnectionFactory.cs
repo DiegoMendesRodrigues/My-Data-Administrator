@@ -43,6 +43,9 @@ public sealed record ConnectionOptions(
     /// <summary>Profile the options come from; empty when the connector is used without a saved profile.</summary>
     public ConnectionId ConnectionId { get; init; }
 
+    /// <summary>Whether <see cref="Secret"/> is an access token from a cloud identity and not a password (ADR-MDA-031).</summary>
+    public bool UsesAccessToken { get; init; }
+
     /// <summary>Builds options from a profile and an optional secret lease.</summary>
     public static ConnectionOptions FromProfile(ConnectionProfile profile, SecretLease? secret)
     {
@@ -58,6 +61,7 @@ public sealed record ConnectionOptions(
             new Dictionary<string, string>(profile.ProviderOptions))
         {
             ConnectionId = profile.Id,
+            UsesAccessToken = profile.Authentication is AuthenticationKind.ExternalIdentity or AuthenticationKind.Token,
         };
     }
 

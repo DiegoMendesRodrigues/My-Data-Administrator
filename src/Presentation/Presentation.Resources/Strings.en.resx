@@ -1389,4 +1389,13 @@
   <data name="ConnectionsAlreadyOpen" xml:space="preserve">
     <value>This connection already has an open session; I showed the existing one. Use "New session" to open another.</value>
   </data>
+  <data name="EditorOptions" xml:space="preserve">
+    <value>Connector options</value>
+  </data>
+  <data name="EditorOptionsHint" xml:space="preserve">
+    <value>One per line as key=value. Accepted keys: {0}. Never put passwords or tokens here.</value>
+  </data>
+  <data name="EditorOptionsInvalid" xml:space="preserve">
+    <value>Each option must be key=value, one per line, with no repeated keys.</value>
+  </data>
 </root>

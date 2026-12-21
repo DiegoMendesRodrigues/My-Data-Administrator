@@ -43,11 +43,17 @@
       <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12" IsVisible="{Binding ShowCredentials}">
         <Label Content="{Binding UserNameText}" Target="UserBox" VerticalAlignment="Center" />
         <TextBox Grid.Column="1" Name="UserBox" Text="{Binding UserName}" />
-        <Label Grid.Row="1" Content="{Binding SecretText}" Target="SecretBox" VerticalAlignment="Center" />
-        <TextBox Grid.Row="1" Grid.Column="1" Name="SecretBox" Text="{Binding Secret}" PasswordChar="●" RevealPassword="False" />
-        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SecretHintText}" Opacity="0.7" TextWrapping="Wrap" FontSize="12" />
+        <Label Grid.Row="1" Content="{Binding SecretText}" Target="SecretBox" VerticalAlignment="Center" IsVisible="{Binding ShowSecret}" />
+        <TextBox Grid.Row="1" Grid.Column="1" Name="SecretBox" Text="{Binding Secret}" PasswordChar="●" RevealPassword="False" IsVisible="{Binding ShowSecret}" />
+        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SecretHintText}" Opacity="0.7" TextWrapping="Wrap" FontSize="12" IsVisible="{Binding ShowSecret}" />
         <CheckBox Grid.Row="3" Grid.Column="1" Name="ClearSecretBox" Content="{Binding ClearSecretText}" IsChecked="{Binding ClearSecret}"
                   IsVisible="{Binding HasStoredSecret}" />
+      </Grid>
+
+      <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto" RowSpacing="4" ColumnSpacing="12" IsVisible="{Binding ShowOptions}">
+        <Label Content="{Binding OptionsLabelText}" Target="OptionsBox" VerticalAlignment="Top" />
+        <TextBox Grid.Column="1" Name="OptionsBox" Text="{Binding OptionsText}" AcceptsReturn="True" Height="72" TextWrapping="Wrap" />
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OptionsHintText}" Opacity="0.7" TextWrapping="Wrap" FontSize="12" />
       </Grid>
 
       <StackPanel Orientation="Horizontal" Spacing="24">

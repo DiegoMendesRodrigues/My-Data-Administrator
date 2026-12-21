@@ -37,6 +37,7 @@ public sealed class CapabilityMatrixTests
         new ValkeyConnector(TimeProvider.System),
         new AuroraPostgreSqlConnector(TimeProvider.System),
         new AlloyDbConnector(TimeProvider.System),
+        new AuroraDsqlConnector(TimeProvider.System),
         new CloudSqlPostgreSqlConnector(TimeProvider.System),
         new AuroraMySqlConnector(TimeProvider.System),
         new CloudSqlMySqlConnector(TimeProvider.System),

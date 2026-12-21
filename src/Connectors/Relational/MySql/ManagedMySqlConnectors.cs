@@ -2,18 +2,19 @@ using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Connections;
 
 namespace MyDataAdministrator.Connectors.MySql;
 
 /// <summary>Amazon Aurora MySQL-Compatible (ADR-MDA-030): the MySQL protocol and dialect; user and password.</summary>
-public sealed class AuroraMySqlConnector(TimeProvider timeProvider) : MySqlFamilyConnector(Id, "Amazon Aurora MySQL", timeProvider, MySqlServerConnector.Id)
+public sealed class AuroraMySqlConnector(TimeProvider timeProvider) : MySqlFamilyConnector(Id, "Amazon Aurora MySQL", timeProvider, MySqlServerConnector.Id, [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.ExternalIdentity)], ["region", "aws_profile"])
 {
     /// <summary>Connector ID stored in connection profiles.</summary>
     public const string Id = "aurora-mysql";
 }
 
 /// <summary>Google Cloud SQL for MySQL (ADR-MDA-030): the MySQL protocol and dialect; user and password.</summary>
-public sealed class CloudSqlMySqlConnector(TimeProvider timeProvider) : MySqlFamilyConnector(Id, "Google Cloud SQL for MySQL", timeProvider, MySqlServerConnector.Id)
+public sealed class CloudSqlMySqlConnector(TimeProvider timeProvider) : MySqlFamilyConnector(Id, "Google Cloud SQL for MySQL", timeProvider, MySqlServerConnector.Id, [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.ExternalIdentity)])
 {
     /// <summary>Connector ID stored in connection profiles.</summary>
     public const string Id = "cloudsql-mysql";

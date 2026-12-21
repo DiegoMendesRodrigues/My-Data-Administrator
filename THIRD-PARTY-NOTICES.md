@@ -19,6 +19,10 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | SharpCompress | 0.48.0 | MIT | Dependência transitiva do MongoDB.Driver, fixada acima da versão com vulnerabilidade conhecida (GHSA-6c8g-7p36-r338) | https://github.com/adamhathcock/sharpcompress |
 | Snappier | 1.3.1 | BSD 3-Clause | Dependência transitiva do MongoDB.Driver, fixada acima da versão com vulnerabilidade conhecida (GHSA-pggp-6c3x-2xmx) | https://github.com/brantburnett/Snappier |
 | StackExchange.Redis | 3.6.0 | MIT | Driver do conector Redis (ADR-MDA-024) | https://github.com/StackExchange/StackExchange.Redis |
+| AWSSDK.RDS (com AWSSDK.Core) | 4.1.100.1 | Apache 2.0 | Token IAM do RDS e do Aurora (ADR-MDA-031) | https://github.com/aws/aws-sdk-net |
+| AWSSDK.DSQL | 4.1.101.1 | Apache 2.0 | Token IAM do Aurora DSQL (ADR-MDA-031) | https://github.com/aws/aws-sdk-net |
+| Azure.Identity | 1.21.0 | MIT | Token do Microsoft Entra ID para o Azure SQL (ADR-MDA-031) | https://github.com/Azure/azure-sdk-for-net |
+| Google.Apis.Auth | 1.80.0 | Apache 2.0 | Token do Google Cloud IAM para o Cloud SQL e o AlloyDB (ADR-MDA-031) | https://github.com/googleapis/google-api-dotnet-client |
 | MySqlConnector | 2.6.2 | MIT | Driver dos conectores MySQL e MariaDB (ADR-MDA-012) | https://github.com/mysql-net/MySqlConnector |
 | Npgsql | 10.0.4 | PostgreSQL License | Driver do conector PostgreSQL (ADR-MDA-010) | https://github.com/npgsql/npgsql |
 | Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | 12.2.2 | MIT | Interface multiplataforma | https://github.com/AvaloniaUI/Avalonia |

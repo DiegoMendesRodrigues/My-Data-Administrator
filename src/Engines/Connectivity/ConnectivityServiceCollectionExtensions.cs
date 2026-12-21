@@ -18,6 +18,7 @@ public static class ConnectivityServiceCollectionExtensions
 
         services.TryAddSingleton(options ?? new ConnectivityOptions());
         services.AddSingleton<IConnectorRegistry, ConnectorRegistry>();
+        services.AddSingleton<ICredentialSource, CredentialSource>();
         services.AddSingleton<SessionManager>();
         services.AddSingleton<ISessionManager>(sp => sp.GetRequiredService<SessionManager>());
         return services;

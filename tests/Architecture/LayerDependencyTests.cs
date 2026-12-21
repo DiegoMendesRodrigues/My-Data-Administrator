@@ -48,6 +48,18 @@ public sealed class LayerDependencyTests
             [Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions"]
         },
         {
+            Name(CloudAwsAssembly),
+            [Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions", "AWSSDK.Core", "AWSSDK.RDS", "AWSSDK.DSQL"]
+        },
+        {
+            Name(CloudAzureAssembly),
+            [Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions", "Azure.Identity", "Azure.Core"]
+        },
+        {
+            Name(CloudGoogleAssembly),
+            [Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions", "Google.Apis.Auth", "Google.Apis", "Google.Apis.Core"]
+        },
+        {
             Name(ConnectivityAssembly),
             [
                 Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),

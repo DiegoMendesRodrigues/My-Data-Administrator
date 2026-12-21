@@ -12,6 +12,9 @@
     <ProjectReference Include="..\..\src\Presentation\Presentation.Controls\Presentation.Controls.csproj" />
     <ProjectReference Include="..\..\src\Infrastructure\Security.Windows\Security.Windows.csproj" />
     <ProjectReference Include="..\..\src\Infrastructure\Security.Linux\Security.Linux.csproj" />
+    <ProjectReference Include="..\..\src\Infrastructure\Cloud.Aws\Cloud.Aws.csproj" />
+    <ProjectReference Include="..\..\src\Infrastructure\Cloud.Azure\Cloud.Azure.csproj" />
+    <ProjectReference Include="..\..\src\Infrastructure\Cloud.Google\Cloud.Google.csproj" />
     <ProjectReference Include="..\..\src\Engines\Connectivity\Connectivity.csproj" />
     <ProjectReference Include="..\..\src\Engines\Sql\Sql.csproj" />
     <ProjectReference Include="..\..\src\Engines\Security\Engine.Security.csproj" />

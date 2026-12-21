@@ -53,9 +53,14 @@ internal sealed partial class UpdateConnectionUseCase(
         }
 
         var profile = found.Value;
-        if (connectors.TryGet(profile.ConnectorId, out var connector) && ProviderOptionRules.Check(connector.Descriptor, request.ProviderOptions) is { } optionError)
+        if (connectors.TryGet(profile.ConnectorId, out var connector))
         {
-            return optionError;
+            var invalid = ProviderOptionRules.CheckAuthentication(connector.Descriptor, authentication, request.RequireTls)
+                ?? ProviderOptionRules.Check(connector.Descriptor, request.ProviderOptions);
+            if (invalid is not null)
+            {
+                return invalid;
+            }
         }
 
         var oldSecret = profile.Secret;

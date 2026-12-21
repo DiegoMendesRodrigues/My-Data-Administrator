@@ -6,7 +6,7 @@ Serviço gerenciado que fala o protocolo do SQL Server. Decisão: [ADR-MDA-030](
 |---|---|
 | Driver | O mesmo do SQL Server (Microsoft.Data.SqlClient); nenhum pacote novo |
 | Endereço | `host[:porta]` (porta padrão 1433) |
-| Autenticação | `UsernamePassword` (a senha só no cofre do sistema); identidade da nuvem (IAM, Entra ID) na Sprint 36 |
+| Autenticação | `UsernamePassword` (a senha só no cofre do sistema); `ExternalIdentity` (Microsoft Entra ID, ADR-MDA-031) |
 | Dialeto | O do SQL Server no editor e na sincronização de esquema |
 
 ## Diferenças em relação ao SQL Server
@@ -14,3 +14,10 @@ Serviço gerenciado que fala o protocolo do SQL Server. Decisão: [ADR-MDA-030](
 - Tudo o que vale para o SQL Server vale aqui (capacidades e limites): [sqlserver.md](sqlserver.md).
 
 O manifesto próprio está na matriz de [README.md](README.md).
+
+## Identidade da nuvem (Microsoft Entra ID)
+
+- Autenticação `ExternalIdentity`: o aplicativo pede um token de curta duração a cada abertura e o usa no lugar da senha; nada é gravado (cofre, banco local ou log).
+- Credenciais: só as que a máquina já tem, por Azure CLI (`az login`). Sem credencial, o erro diz como entrar.
+- Opções do conector (campo "Opções do conector", `chave=valor`): `tenant`.
+- Exige "Exigir TLS" ligado. O usuário é o usuário do banco ligado à identidade.

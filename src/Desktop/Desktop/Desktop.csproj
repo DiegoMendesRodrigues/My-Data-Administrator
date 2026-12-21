@@ -13,6 +13,9 @@
     <ProjectReference Include="..\..\Infrastructure\Logging\Logging.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Security.Windows\Security.Windows.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Security.Linux\Security.Linux.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\Cloud.Aws\Cloud.Aws.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\Cloud.Azure\Cloud.Azure.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\Cloud.Google\Cloud.Google.csproj" />
     <ProjectReference Include="..\..\Engines\Connectivity\Connectivity.csproj" />
     <ProjectReference Include="..\..\Engines\Sql\Sql.csproj" />
     <ProjectReference Include="..\..\Engines\Security\Engine.Security.csproj" />

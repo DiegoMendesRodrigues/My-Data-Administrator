@@ -44,6 +44,11 @@ internal sealed partial class CreateConnectionUseCase(
             return ApplicationErrors.AuthenticationInvalid(request.Authentication);
         }
 
+        if (ProviderOptionRules.CheckAuthentication(connector.Descriptor, authentication, request.RequireTls) is { } authError)
+        {
+            return authError;
+        }
+
         if (ProviderOptionRules.Check(connector.Descriptor, request.ProviderOptions) is { } optionError)
         {
             return optionError;

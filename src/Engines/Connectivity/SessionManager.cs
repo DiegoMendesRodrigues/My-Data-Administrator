@@ -21,7 +21,7 @@ namespace MyDataAdministrator.Engines.Connectivity;
 internal sealed partial class SessionManager(
     IServiceScopeFactory scopes,
     IConnectorRegistry connectors,
-    ISecretStore secrets,
+    ICredentialSource credentials,
     ConnectivityOptions options,
     ILogger<SessionManager> logger) : ISessionManager, IAsyncDisposable
 {
@@ -178,16 +178,13 @@ internal sealed partial class SessionManager(
         SecretLease? lease = null;
         try
         {
-            if (profile.Secret is not null)
+            var acquired = await credentials.AcquireAsync(profile, cancellationToken).ConfigureAwait(false);
+            if (acquired.IsFailure)
             {
-                var acquired = await secrets.AcquireAsync(profile.Secret, cancellationToken).ConfigureAwait(false);
-                if (acquired.IsFailure)
-                {
-                    return acquired.Error;
-                }
-
-                lease = acquired.Value;
+                return acquired.Error;
             }
+
+            lease = acquired.Value;
 
             return await connector.ConnectionFactory
                 .OpenAsync(ConnectionOptions.FromProfile(profile, lease), cancellationToken)

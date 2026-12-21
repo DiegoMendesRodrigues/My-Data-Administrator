@@ -1389,4 +1389,13 @@
   <data name="ConnectionsAlreadyOpen" xml:space="preserve">
     <value>Esta conexão já tem uma sessão aberta; mostrei a sessão existente. Use "Nova sessão" para abrir outra.</value>
   </data>
+  <data name="EditorOptions" xml:space="preserve">
+    <value>Opções do conector</value>
+  </data>
+  <data name="EditorOptionsHint" xml:space="preserve">
+    <value>Uma por linha, no formato chave=valor. Chaves aceitas: {0}. Nunca coloque senhas ou tokens aqui.</value>
+  </data>
+  <data name="EditorOptionsInvalid" xml:space="preserve">
+    <value>Cada opção deve ser chave=valor, uma por linha, sem chaves repetidas.</value>
+  </data>
 </root>

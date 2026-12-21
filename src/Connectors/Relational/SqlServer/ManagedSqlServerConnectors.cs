@@ -2,11 +2,12 @@ using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Connections;
 
 namespace MyDataAdministrator.Connectors.SqlServer;
 
 /// <summary>Azure SQL Database (ADR-MDA-030): one connection sees one database; there is no <c>USE</c> across databases.</summary>
-public sealed class AzureSqlConnector(TimeProvider timeProvider) : SqlServerConnector(Id, "Azure SQL Database", timeProvider)
+public sealed class AzureSqlConnector(TimeProvider timeProvider) : SqlServerConnector(Id, "Azure SQL Database", timeProvider, [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.ExternalIdentity)], ["tenant"])
 {
     /// <summary>Connector ID stored in connection profiles.</summary>
     public new const string Id = "azure-sql";
@@ -19,7 +20,7 @@ public sealed class AzureSqlConnector(TimeProvider timeProvider) : SqlServerConn
 }
 
 /// <summary>Azure SQL Managed Instance (ADR-MDA-030): the SQL Server engine with cross-database access, as in SQL Server.</summary>
-public sealed class AzureSqlManagedInstanceConnector(TimeProvider timeProvider) : SqlServerConnector(Id, "Azure SQL Managed Instance", timeProvider)
+public sealed class AzureSqlManagedInstanceConnector(TimeProvider timeProvider) : SqlServerConnector(Id, "Azure SQL Managed Instance", timeProvider, [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.ExternalIdentity)], ["tenant"])
 {
     /// <summary>Connector ID stored in connection profiles.</summary>
     public new const string Id = "azure-sql-mi";

@@ -13,11 +13,17 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
     public const string Version = "1.0.0";
 
     /// <summary>Creates the connector with its profile ID and product name.</summary>
-    private protected MySqlFamilyConnector(string id, string displayName, TimeProvider timeProvider, string? dialectId = null)
+    private protected MySqlFamilyConnector(
+        string id,
+        string displayName,
+        TimeProvider timeProvider,
+        string? dialectId = null,
+        IReadOnlyList<string>? authenticationKinds = null,
+        IReadOnlyList<string>? providerOptionKeys = null)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
         var provider = new MySqlFamilyProvider(id, displayName, dialectId);
-        Descriptor = new ConnectorDescriptor(id, displayName, "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.UsernamePassword)]);
+        Descriptor = new ConnectorDescriptor(id, displayName, "Relational", Version, ["windows", "linux"], authenticationKinds ?? [nameof(AuthenticationKind.UsernamePassword)], providerOptionKeys);
         ConnectionFactory = new MySqlFamilyConnectionFactory(provider, timeProvider);
         MetadataProvider = new MySqlFamilyMetadataProvider(provider);
         SchemaReader = new MySqlFamilySchemaReader(provider);

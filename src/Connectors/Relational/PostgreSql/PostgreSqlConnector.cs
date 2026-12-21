@@ -22,12 +22,18 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
     }
 
     /// <summary>Creates a connector for a managed service that speaks the PostgreSQL protocol (ADR-MDA-030).</summary>
-    private protected PostgreSqlConnector(string id, string displayName, TimeProvider timeProvider)
+    private protected PostgreSqlConnector(
+        string id,
+        string displayName,
+        TimeProvider timeProvider,
+        IReadOnlyList<string>? authenticationKinds = null,
+        IReadOnlyList<string>? providerOptionKeys = null)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
         Descriptor = new ConnectorDescriptor(
             id, displayName, "Relational", Version, ["windows", "linux"],
-            [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.Integrated)]);
+            authenticationKinds ?? [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.Integrated)],
+            providerOptionKeys);
         var provider = new PostgreSqlProvider(id, displayName);
         ConnectionFactory = new PostgreSqlConnectionFactory(provider, timeProvider);
         MetadataProvider = new PostgreSqlMetadataProvider(provider);

@@ -141,4 +141,10 @@ public sealed record ConnectionTestDto(
 /// <param name="DisplayName">Name shown to the user.</param>
 /// <param name="Family">Family (Relational, Document...).</param>
 /// <param name="AuthenticationKinds">Names of the supported <c>AuthenticationKind</c> values.</param>
-public sealed record ConnectorDto(string Id, string DisplayName, string Family, IReadOnlyList<string> AuthenticationKinds);
+/// <param name="ProviderOptionKeys">Keys of the connector-specific options the profile may carry.</param>
+public sealed record ConnectorDto(
+    string Id,
+    string DisplayName,
+    string Family,
+    IReadOnlyList<string> AuthenticationKinds,
+    IReadOnlyList<string>? ProviderOptionKeys = null);

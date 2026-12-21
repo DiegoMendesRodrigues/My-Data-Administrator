@@ -78,7 +78,12 @@ internal sealed class SqlServerConnectionFactory(SqlServerProvider provider, Tim
             ApplicationIntent = options.ReadOnly ? ApplicationIntent.ReadOnly : ApplicationIntent.ReadWrite,
         };
 
-        if (options.Secret is { IsDisposed: false } secret)
+        if (options.UsesAccessToken)
+        {
+            // The Entra token goes in SqlConnection.AccessToken, which refuses a user, a password or integrated security.
+            builder.IntegratedSecurity = false;
+        }
+        else if (options.Secret is { IsDisposed: false } secret)
         {
             builder.IntegratedSecurity = false;
             builder.UserID = options.UserName?.Trim() ?? string.Empty;
@@ -108,6 +113,17 @@ internal sealed class SqlServerConnectionFactory(SqlServerProvider provider, Tim
         }
 
         var connection = new SqlConnection(builder.Value.ConnectionString);
+        if (options.UsesAccessToken)
+        {
+            if (options.Secret is not { IsDisposed: false } token)
+            {
+                await connection.DisposeAsync().ConfigureAwait(false);
+                return Error.Validation($"{provider.ErrorPrefix}.token_required", "The connection needs an access token from the cloud identity.");
+            }
+
+            connection.AccessToken = new string(token.Value.Span);
+        }
+
         try
         {
             await connection.OpenAsync(cancellationToken).ConfigureAwait(false);

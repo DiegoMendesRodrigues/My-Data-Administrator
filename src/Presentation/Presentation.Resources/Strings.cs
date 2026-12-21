@@ -129,6 +129,15 @@ public static class Strings
     /// <summary>Guardada no cofre do sistema operacional, nunca no banco local.</summary>
     public static string EditorSecretHint => Get(nameof(EditorSecretHint));
 
+    /// <summary>Opções do conector</summary>
+    public static string EditorOptions => Get(nameof(EditorOptions));
+
+    /// <summary>Uma por linha, no formato chave=valor.</summary>
+    public static string EditorOptionsHint => Get(nameof(EditorOptionsHint));
+
+    /// <summary>Opção inválida.</summary>
+    public static string EditorOptionsInvalid => Get(nameof(EditorOptionsInvalid));
+
     /// <summary>Somente leitura</summary>
     public static string EditorReadOnly => Get(nameof(EditorReadOnly));
 

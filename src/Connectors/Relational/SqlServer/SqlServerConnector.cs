@@ -22,12 +22,18 @@ public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
     }
 
     /// <summary>Creates a connector for a managed service that speaks the SQL Server protocol (ADR-MDA-030).</summary>
-    private protected SqlServerConnector(string id, string displayName, TimeProvider timeProvider)
+    private protected SqlServerConnector(
+        string id,
+        string displayName,
+        TimeProvider timeProvider,
+        IReadOnlyList<string>? authenticationKinds = null,
+        IReadOnlyList<string>? providerOptionKeys = null)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
         Descriptor = new ConnectorDescriptor(
             id, displayName, "Relational", Version, ["windows", "linux"],
-            [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.Integrated)]);
+            authenticationKinds ?? [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.Integrated)],
+            providerOptionKeys);
         var provider = new SqlServerProvider(id, displayName);
         ConnectionFactory = new SqlServerConnectionFactory(provider, timeProvider);
         MetadataProvider = new SqlServerMetadataProvider(provider);

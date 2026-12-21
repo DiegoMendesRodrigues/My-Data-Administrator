@@ -36,6 +36,7 @@ internal sealed class SqlDialectRegistry : ISqlDialectRegistry
         ["valkey"] = SqlDialectIds.Redis,
         ["aurora-postgresql"] = SqlDialectIds.PgSql,
         ["alloydb"] = SqlDialectIds.PgSql,
+        ["aurora-dsql"] = SqlDialectIds.PgSql,
         ["cloudsql-postgresql"] = SqlDialectIds.PgSql,
         ["aurora-mysql"] = SqlDialectIds.MySql,
         ["cloudsql-mysql"] = SqlDialectIds.MySql,

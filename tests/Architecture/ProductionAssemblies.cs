@@ -17,6 +17,9 @@ using MyDataAdministrator.Engines.Migration;
 using MyDataAdministrator.Engines.Modeling;
 using MyDataAdministrator.Engines.Security;
 using MyDataAdministrator.Engines.Sql;
+using MyDataAdministrator.Infrastructure.Cloud.Aws;
+using MyDataAdministrator.Infrastructure.Cloud.Azure;
+using MyDataAdministrator.Infrastructure.Cloud.Google;
 using MyDataAdministrator.Infrastructure.Logging;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 using MyDataAdministrator.Infrastructure.Security.Linux;
@@ -42,6 +45,9 @@ internal static class ProductionAssemblies
     public static readonly Assembly LoggingAssembly = typeof(MdaLogging).Assembly;
     public static readonly Assembly SecurityWindowsAssembly = typeof(WindowsSecurityServiceCollectionExtensions).Assembly;
     public static readonly Assembly SecurityLinuxAssembly = typeof(LinuxSecurityServiceCollectionExtensions).Assembly;
+    public static readonly Assembly CloudAwsAssembly = typeof(AwsIdentityServiceCollectionExtensions).Assembly;
+    public static readonly Assembly CloudAzureAssembly = typeof(AzureIdentityServiceCollectionExtensions).Assembly;
+    public static readonly Assembly CloudGoogleAssembly = typeof(GoogleIdentityServiceCollectionExtensions).Assembly;
     public static readonly Assembly ConnectivityAssembly = typeof(ConnectorRegistry).Assembly;
     public static readonly Assembly SqlEngineAssembly = typeof(SqlServiceCollectionExtensions).Assembly;
     public static readonly Assembly SecurityEngineAssembly = typeof(SecurityServiceCollectionExtensions).Assembly;
@@ -69,7 +75,8 @@ internal static class ProductionAssemblies
 
     public static IEnumerable<Assembly> All =>
         [
-            .. Core, PersistenceAssembly, LoggingAssembly, SecurityWindowsAssembly, SecurityLinuxAssembly, ConnectivityAssembly,
+            .. Core, PersistenceAssembly, LoggingAssembly, SecurityWindowsAssembly, SecurityLinuxAssembly, CloudAwsAssembly, CloudAzureAssembly,
+            CloudGoogleAssembly, ConnectivityAssembly,
             SqlEngineAssembly, SecurityEngineAssembly, ImportExportEngineAssembly, ModelingEngineAssembly, MigrationEngineAssembly,
             SqliteConnectorAssembly, RelationalCommonAssembly, PostgreSqlConnectorAssembly, SqlServerConnectorAssembly,
             MySqlConnectorAssembly, DuckDbConnectorAssembly, MongoDbConnectorAssembly, RedisConnectorAssembly, ResourcesAssembly, ViewModelsAssembly, ControlsAssembly, DesktopAssembly,

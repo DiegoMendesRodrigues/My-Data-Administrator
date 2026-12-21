@@ -7,6 +7,7 @@ using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Domain.Databases;
+using MyDataAdministrator.Security;
 
 namespace MyDataAdministrator.UnitTests.Application.Fakes;
 
@@ -68,7 +69,7 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
         new DatabaseCommand("delete " + string.Join(",", key), new Dictionary<string, object?>(), null, false);
 
     public FakeConnector(string id = "fake") =>
-        Descriptor = new ConnectorDescriptor(id, "Fake", "Relational", "1.0.0", ["windows", "linux"], ["None"], ["region", "cloud_profile"]);
+        Descriptor = new ConnectorDescriptor(id, "Fake", "Relational", "1.0.0", ["windows", "linux"], ["None", "ExternalIdentity"], ["region", "cloud_profile"]);
 
     public ConnectorDescriptor Descriptor { get; }
 
@@ -330,5 +331,20 @@ internal sealed class FakePlanner : MyDataAdministrator.Application.Abstractions
     {
         LastCompare = (desired, current);
         return Comparison;
+    }
+}
+
+/// <summary>Credential source that only reads the stored password, as before the cloud identities.</summary>
+internal sealed class StoreCredentialSource(ISecretStore secrets) : ICredentialSource
+{
+    public async Task<Result<SecretLease?>> AcquireAsync(ConnectionProfile profile, CancellationToken cancellationToken)
+    {
+        if (profile.Secret is null)
+        {
+            return Result<SecretLease?>.Success(null);
+        }
+
+        var acquired = await secrets.AcquireAsync(profile.Secret, cancellationToken);
+        return acquired.IsFailure ? acquired.Error : Result<SecretLease?>.Success(acquired.Value);
     }
 }
