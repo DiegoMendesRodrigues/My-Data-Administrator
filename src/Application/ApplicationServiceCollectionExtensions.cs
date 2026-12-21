@@ -45,6 +45,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IListMetadataUseCase, ListMetadataUseCase>();
         services.AddScoped<IBrowseTableDataUseCase, DataBrowsing.BrowseTableDataUseCase>();
         services.AddScoped<IReadSchemaUseCase, Schema.ReadSchemaUseCase>();
+        services.AddScoped<IGenerateSchemaScriptUseCase, Schema.GenerateSchemaScriptUseCase>();
         services.AddScoped<IExportDataUseCase, DataExport.ExportDataUseCase>();
         services.AddScoped<IPreviewImportUseCase, DataImport.PreviewImportUseCase>();
         services.AddScoped<IImportDataUseCase, DataImport.ImportDataUseCase>();

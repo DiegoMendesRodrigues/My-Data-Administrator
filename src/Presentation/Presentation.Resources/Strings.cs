@@ -1156,6 +1156,30 @@ public static class Strings
     /// <summary>Structure</summary>
     public static string ModelTree => Get(nameof(ModelTree));
 
+    /// <summary>Generate DDL for</summary>
+    public static string ModelScriptTarget => Get(nameof(ModelScriptTarget));
+
+    /// <summary>Generate DDL</summary>
+    public static string ModelScriptGenerate => Get(nameof(ModelScriptGenerate));
+
+    /// <summary>DDL preview (nothing is run)</summary>
+    public static string ModelScriptTitle => Get(nameof(ModelScriptTitle));
+
+    /// <summary>{0} statements generated for {1}.</summary>
+    public static string ModelScriptDone => Get(nameof(ModelScriptDone));
+
+    /// <summary>{0} statements generated, but {1} incompatibilities prevent applying them as they are.</summary>
+    public static string ModelScriptBlocked => Get(nameof(ModelScriptBlocked));
+
+    /// <summary>Incompatible</summary>
+    public static string ModelScriptIncompatible => Get(nameof(ModelScriptIncompatible));
+
+    /// <summary>Warning</summary>
+    public static string ModelScriptWarning => Get(nameof(ModelScriptWarning));
+
+    /// <summary>DDL notes</summary>
+    public static string ModelScriptNotes => Get(nameof(ModelScriptNotes));
+
     /// <summary>Formats a localized string with the current culture.</summary>
     public static string Format(string format, params object?[] args) =>
         string.Format(Culture ?? CultureInfo.CurrentCulture, format, args);

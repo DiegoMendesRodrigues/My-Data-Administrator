@@ -171,7 +171,8 @@ internal sealed class PostgreSqlSchemaReader(PostgreSqlProvider provider) : ISch
             {
                 if (i.Expression)
                 {
-                    warnings.Add(new("schema.index_expression", "An index with an expression keeps the expression text as its column.", $"{schemaName}.{table}.{i.Name}"));
+                    warnings.Add(new("schema.index_expression", "An index on an expression was left out.", $"{schemaName}.{table}.{i.Name}"));
+                    continue;
                 }
 
                 if (i.Partial)

@@ -238,8 +238,20 @@ internal sealed class FakeBackend :
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
-    MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase
+    MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase
 {
+    /// <summary>What the DDL generation returns; the last request is kept.</summary>
+    public Result<SchemaScript> ScriptResult { get; set; } = new SchemaScript([new("CREATE TABLE t", "t", false)], []);
+
+    /// <summary>Snapshot and connector of the last generation.</summary>
+    public (SchemaSnapshot Model, string Target)? LastScript { get; private set; }
+
+    Result<SchemaScript> IGenerateSchemaScriptUseCase.Execute(SchemaSnapshot model, string targetConnectorId)
+    {
+        LastScript = (model, targetConnectorId);
+        return ScriptResult;
+    }
+
     /// <summary>What the schema read returns; <see cref="SchemaError"/> makes it fail.</summary>
     public SchemaSnapshot Schema { get; set; } = new("fake", "1.0", "db", [], []);
 

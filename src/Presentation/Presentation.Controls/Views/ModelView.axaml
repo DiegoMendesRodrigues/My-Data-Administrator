@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels.Model"
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             xmlns:pg="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ModelView"
              x:DataType="vm:ModelViewModel">
   <DockPanel>
@@ -33,7 +34,30 @@
         </TextBlock.Styles>
       </TextBlock>
       <TextBlock Text="{Binding Summary}" IsVisible="{Binding HasModel}" Opacity="0.7" />
+      <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasModel}">
+        <TextBlock Text="{Binding ScriptTargetLabel}" VerticalAlignment="Center" />
+        <ComboBox Name="ModelScriptTargetBox" ItemsSource="{Binding ScriptTargets}" SelectedItem="{Binding SelectedScriptTarget}" MinWidth="200"
+                  AutomationProperties.Name="{Binding ScriptTargetLabel}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate DataType="pg:ChoiceItem">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button Name="ModelScriptButton" Content="{Binding ScriptGenerateText}" Command="{Binding GenerateScriptCommand}" />
+      </StackPanel>
     </StackPanel>
+
+    <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasScript}" Margin="0,8,0,0" Padding="8" CornerRadius="4" MaxHeight="260"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding ScriptTitle}" FontWeight="SemiBold" />
+        <ListBox DockPanel.Dock="Bottom" Name="ModelScriptNotesList" IsVisible="{Binding HasScriptNotes}" ItemsSource="{Binding ScriptNotes}" MaxHeight="90"
+                 AutomationProperties.Name="{Binding ScriptNotesText}" />
+        <TextBox Name="ModelScriptBox" Text="{Binding ScriptText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                 FontFamily="Consolas,Menlo,monospace" AutomationProperties.Name="{Binding ScriptTitle}" />
+      </DockPanel>
+    </Border>
 
     <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasWarnings}" Margin="0,8,0,0" Padding="8" CornerRadius="4" MaxHeight="140"
             BorderBrush="{DynamicResource SystemFillColorCautionBrush}" BorderThickness="1">

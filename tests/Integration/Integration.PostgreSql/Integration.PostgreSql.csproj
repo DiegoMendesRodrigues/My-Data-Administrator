@@ -8,5 +8,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)../../Shared/TestServers.cs" Link="Shared/TestServers.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/SchemaRoundTrip.cs" Link="Shared/SchemaRoundTrip.cs" />
   </ItemGroup>
 </Project>

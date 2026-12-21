@@ -1,4 +1,5 @@
 using MyDataAdministrator.Application.Contracts.Admin;
+using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.BuildingBlocks;
 
 namespace MyDataAdministrator.Application.Abstractions.Connectors;
@@ -11,4 +12,14 @@ public interface IAdminActionProvider
 {
     /// <summary>Builds the script; fails with a validation error for a bad name or type, or an unsupported action.</summary>
     Result<AdminScript> Build(AdminActionRequest request);
+
+    /// <summary>
+    /// Renders a change of structure as DDL for this dialect (ADR-MDA-026). <paramref name="sourceDialect"/> is the dialect the
+    /// model was read from: the same dialect keeps the native types, defaults and checks as they are; another one goes through
+    /// the portable types and reports what has no equivalent as notes.
+    /// </summary>
+    /// <param name="change">The change.</param>
+    /// <param name="sourceDialect">Dialect of the model.</param>
+    /// <returns>The script, or a failure for a name or change that is not valid or not supported.</returns>
+    Result<SchemaScript> BuildSchemaScript(SchemaChange change, string sourceDialect);
 }

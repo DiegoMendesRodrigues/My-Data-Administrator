@@ -45,7 +45,7 @@ A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTest
 | `admin.table.drop` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
 | `admin.index.create` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
 | `admin.index.drop` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `schema.read` | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `schema.read` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
 | `data.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial |
 | `query.execute` (perfil somente leitura) | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura |
 
@@ -55,15 +55,11 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **SQLite**, `query.execute` (somente leitura): The database file is opened read-only.
 - **PostgreSQL**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes.
 - **PostgreSQL**, `query.execute` (somente leitura): Sessions run with default_transaction_read_only=on.
-- **SQL Server**, `schema.read`: Reading the structure of the database arrives in Sprint 28.
 - **SQL Server**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, keys, foreign keys, checks, defaults and indexes.
 - **SQL Server**, `query.execute` (somente leitura): Each command runs in a transaction that is rolled back if it changed data.
-- **MySQL**, `schema.read`: Reading the structure of the database arrives in Sprint 28.
 - **MySQL**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
-- **MariaDB**, `schema.read`: Reading the structure of the database arrives in Sprint 28.
 - **MariaDB**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
 - **DuckDB**, `transactions`: Snapshot isolation only.
-- **DuckDB**, `schema.read`: Reading the structure of the database arrives in Sprint 28.
 - **DuckDB**, `admin.table.rename`: DuckDB refuses to rename a table that an index or another catalog entry depends on.
 - **DuckDB**, `metadata.create_script`: Constraints have no separate script; they are part of the table.
 - **DuckDB**, `query.execute` (somente leitura): The database file is opened with ACCESS_MODE=READ_ONLY.

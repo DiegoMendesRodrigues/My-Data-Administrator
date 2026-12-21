@@ -1152,4 +1152,28 @@
   <data name="ModelTree" xml:space="preserve">
     <value>Structure</value>
   </data>
+  <data name="ModelScriptTarget" xml:space="preserve">
+    <value>Generate DDL for</value>
+  </data>
+  <data name="ModelScriptGenerate" xml:space="preserve">
+    <value>Generate DDL</value>
+  </data>
+  <data name="ModelScriptTitle" xml:space="preserve">
+    <value>DDL preview (nothing is run)</value>
+  </data>
+  <data name="ModelScriptDone" xml:space="preserve">
+    <value>{0} statements generated for {1}.</value>
+  </data>
+  <data name="ModelScriptBlocked" xml:space="preserve">
+    <value>{0} statements generated, but {1} incompatibilities prevent applying them as they are.</value>
+  </data>
+  <data name="ModelScriptIncompatible" xml:space="preserve">
+    <value>Incompatible</value>
+  </data>
+  <data name="ModelScriptWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="ModelScriptNotes" xml:space="preserve">
+    <value>DDL notes</value>
+  </data>
 </root>

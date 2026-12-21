@@ -23,6 +23,7 @@ public sealed class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
         ConnectionFactory = new SqlServerConnectionFactory(provider, timeProvider);
         MetadataProvider = new SqlServerMetadataProvider(provider);
         QueryExecutor = new SqlServerQueryExecutor(provider);
+        SchemaReader = new SqlServerSchemaReader(provider);
     }
 
     /// <inheritdoc />
@@ -53,7 +54,7 @@ public sealed class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
     public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.SqlServer, AdminFlavor.SqlServer);
 
     /// <inheritdoc />
-    public ISchemaReader SchemaReader { get; } = new UnsupportedSchemaReader();
+    public ISchemaReader SchemaReader { get; }
 
     /// <inheritdoc />
     public IStreamingQueryExecutor StreamingExecutor => (IStreamingQueryExecutor)QueryExecutor;
@@ -82,7 +83,7 @@ public sealed class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.Transactions, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Complete),
-                new(CapabilityKeys.SchemaRead, CapabilityState.Unsupported, "Reading the structure of the database arrives in Sprint 28."),
+                new(CapabilityKeys.SchemaRead, CapabilityState.Complete),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Complete),

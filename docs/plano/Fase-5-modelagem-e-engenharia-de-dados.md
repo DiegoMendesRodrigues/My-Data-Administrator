@@ -92,6 +92,8 @@ Cada ADR nasce no mesmo PR da sprint que o usa e só é considerado aprovado dep
 
 ## Sprint 28: demais leitores e DDL a partir do modelo
 
+> **Situação (21/12/2026):** feita no código (ADR-MDA-026): leitores do SQL Server, MySQL, MariaDB e DuckDB (`schema.read` completa nos 6 relacionais), `SchemaChange`/`SchemaScript`, `IAdminActionProvider.BuildSchemaScript` (`RelationalSchemaDdl`), `IGenerateSchemaScriptUseCase` (ordem por FK, ciclo, referência ausente) e a prévia na página "Modelo". Ida e volta testada nos 6 conectores (SQLite, DuckDB e SQL Server no LocalDB rodam localmente; PostgreSQL, MySQL e MariaDB no CI). Índices por expressão ficam fora do modelo (aviso).
+
 - Leitores do SQL Server, MySQL, MariaDB e DuckDB.
 - Gerar o DDL de um modelo para o dialeto escolhido, **só com prévia** (não executa); tipos sem equivalente aparecem como incompatibilidade na prévia.
 - O `RelationalAdminBuilder` ganha criar tabela completa (PK, UK, FK, `CHECK`, identity) com os testes por dialeto.

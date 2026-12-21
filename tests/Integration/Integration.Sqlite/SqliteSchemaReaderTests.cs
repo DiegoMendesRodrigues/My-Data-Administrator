@@ -3,6 +3,7 @@ using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.Connectors.Sqlite;
+using MyDataAdministrator.TestSupport;
 
 namespace MyDataAdministrator.IntegrationTests.Sqlite;
 
@@ -65,6 +66,29 @@ public sealed class SqliteSchemaReaderTests : IAsyncLifetime
         var result = await _connector.SchemaReader.ReadAsync(_session!, schema, Ct);
         Assert.True(result.IsSuccess, result.Error?.ToString());
         return result.Value;
+    }
+
+    [Fact]
+    public async Task RoundTrip_ModelToDdlToEmptyDatabaseToModel_IsTheSameModel()
+    {
+        var original = await ReadAsync();
+        var copyPath = Path.Combine(_directory, "copy.db");
+        await using (var connection = new SqliteConnection($"Data Source={copyPath};Pooling=False"))
+        {
+            await connection.OpenAsync(Ct);
+            foreach (var statement in SchemaRoundTrip.Script(_connector, original))
+            {
+                await using var command = connection.CreateCommand();
+                command.CommandText = statement;
+                await command.ExecuteNonQueryAsync(Ct);
+            }
+        }
+
+        var options = new ConnectionOptions(copyPath, null, null, null, true, false, TimeSpan.FromSeconds(5), new Dictionary<string, string>());
+        await using var copy = (await _connector.ConnectionFactory.OpenAsync(options, Ct)).Value;
+        var again = (await _connector.SchemaReader.ReadAsync(copy, null, Ct)).Value;
+
+        Assert.Equal(SchemaRoundTrip.Canonical(original), SchemaRoundTrip.Canonical(again));
     }
 
     [Fact]

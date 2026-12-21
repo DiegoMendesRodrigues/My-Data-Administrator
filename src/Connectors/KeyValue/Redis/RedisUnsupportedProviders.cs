@@ -27,6 +27,8 @@ internal sealed class RedisUnsupportedProviders : IDataEditProvider, IAdminActio
 
     public Result<AdminScript> Build(AdminActionRequest request) => RedisErrors.Unsupported("administrative actions");
 
+    public Result<SchemaScript> BuildSchemaScript(SchemaChange change, string sourceDialect) => RedisErrors.Unsupported("schema scripts");
+
     public string QuoteIdentifier(string name) => "\"" + name.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 
     public string? QuoteObject(string objectId) => null;

@@ -3,11 +3,13 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Files;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Pages;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Model;
@@ -86,6 +88,40 @@ public sealed partial class ModelViewModel(
     /// <summary>Whether the read left something out.</summary>
     public bool HasWarnings => Warnings.Count > 0;
 
+    /// <summary>Relational connectors a script can be generated for.</summary>
+    public ObservableCollection<ChoiceItem> ScriptTargets { get; } = [];
+
+    /// <summary>The dialect chosen for the script.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(GenerateScriptCommand))]
+    private ChoiceItem? _selectedScriptTarget;
+
+    /// <summary>The generated DDL (a preview; it is never run).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasScript))]
+    private string _scriptText = string.Empty;
+
+    /// <summary>Warnings and incompatibilities of the generated DDL.</summary>
+    public ObservableCollection<string> ScriptNotes { get; } = [];
+
+    /// <summary>Whether a script is showing.</summary>
+    public bool HasScript => ScriptText.Length > 0;
+
+    /// <summary>Whether the script has notes.</summary>
+    public bool HasScriptNotes => ScriptNotes.Count > 0;
+
+    /// <summary>Label of the target list.</summary>
+    public string ScriptTargetLabel => Strings.ModelScriptTarget;
+
+    /// <summary>Generate button.</summary>
+    public string ScriptGenerateText => Strings.ModelScriptGenerate;
+
+    /// <summary>Title of the script preview.</summary>
+    public string ScriptTitle => Strings.ModelScriptTitle;
+
+    /// <summary>Title of the script notes.</summary>
+    public string ScriptNotesText => Strings.ModelScriptNotes;
+
     /// <summary>Whether a message is showing.</summary>
     public bool HasStatus => !string.IsNullOrEmpty(Status);
 
@@ -122,15 +158,24 @@ public sealed partial class ModelViewModel(
         : Strings.Format(Strings.ModelSummary, Snapshot.Dialect, Snapshot.ServerVersion ?? "?", Snapshot.DatabaseName ?? "?");
 
     /// <inheritdoc />
-    public override Task OnNavigatedToAsync()
+    public override async Task OnNavigatedToAsync()
     {
+        if (ScriptTargets.Count == 0)
+        {
+            var connectors = await useCases.RunAsync<IListConnectorsUseCase, IReadOnlyList<ConnectorDto>>(uc => Task.FromResult(uc.Execute()));
+            foreach (var connector in connectors.Where(c => c.Family == "Relational"))
+            {
+                ScriptTargets.Add(new ChoiceItem(connector.Id, connector.DisplayName));
+            }
+
+            SelectedScriptTarget ??= ScriptTargets.FirstOrDefault();
+        }
+
         SelectedConnection ??= Connections.FirstOrDefault();
         if (SelectedConnection is null && Snapshot is null)
         {
             ShowStatus(Strings.ModelNoConnection, error: false);
         }
-
-        return Task.CompletedTask;
     }
 
     private bool CanRead() => !IsBusy && SelectedConnection is not null;
@@ -164,6 +209,50 @@ public sealed partial class ModelViewModel(
         {
             IsBusy = false;
         }
+    }
+
+    private bool CanGenerate() => Snapshot is not null && SelectedScriptTarget is not null;
+
+    /// <summary>Generates the DDL of the model for the chosen dialect, as a preview.</summary>
+    [RelayCommand(CanExecute = nameof(CanGenerate))]
+    private async Task GenerateScriptAsync()
+    {
+        if (Snapshot is not { } model || SelectedScriptTarget is not { } target)
+        {
+            return;
+        }
+
+        var result = await useCases.RunAsync<IGenerateSchemaScriptUseCase, Result<SchemaScript>>(
+            uc => Task.FromResult(uc.Execute(model, target.Value)));
+        if (result.IsFailure)
+        {
+            ShowStatus(result.Error!.Message, error: true);
+            return;
+        }
+
+        var script = result.Value;
+        ScriptText = string.Join("\n\n", script.Statements.Select(s => s.Text + ";"));
+        ScriptNotes.Clear();
+        foreach (var note in script.Notes)
+        {
+            ScriptNotes.Add($"{(note.Blocking ? Strings.ModelScriptIncompatible : Strings.ModelScriptWarning)}: {note.Target}: {note.Message}");
+        }
+
+        OnPropertyChanged(nameof(HasScriptNotes));
+        var blocking = script.Notes.Count(n => n.Blocking);
+        ShowStatus(
+            blocking > 0
+                ? Strings.Format(Strings.ModelScriptBlocked, script.Statements.Count, blocking)
+                : Strings.Format(Strings.ModelScriptDone, script.Statements.Count, target.Label),
+            error: blocking > 0);
+    }
+
+    partial void OnSnapshotChanged(SchemaSnapshot? value)
+    {
+        ScriptText = string.Empty;
+        ScriptNotes.Clear();
+        OnPropertyChanged(nameof(HasScriptNotes));
+        GenerateScriptCommand.NotifyCanExecuteChanged();
     }
 
     private bool CanSave() => !IsBusy && Snapshot is not null;

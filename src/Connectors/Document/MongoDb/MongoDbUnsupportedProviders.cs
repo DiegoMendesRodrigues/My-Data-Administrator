@@ -27,6 +27,8 @@ internal sealed class MongoDbUnsupportedProviders : IDataEditProvider, IAdminAct
 
     public Result<AdminScript> Build(AdminActionRequest request) => MongoDbErrors.Unsupported("administrative actions");
 
+    public Result<SchemaScript> BuildSchemaScript(SchemaChange change, string sourceDialect) => MongoDbErrors.Unsupported("schema scripts");
+
     public string QuoteIdentifier(string name) => "\"" + name.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 
     public string? QuoteObject(string objectId) => null;

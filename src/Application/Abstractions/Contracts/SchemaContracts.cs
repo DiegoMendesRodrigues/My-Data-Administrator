@@ -93,3 +93,47 @@ public sealed record SchemaCheck(string? Name, string Expression);
 /// <param name="Message">Text for the user.</param>
 /// <param name="Target">Object concerned, when there is one.</param>
 public sealed record SchemaWarning(string Code, string Message, string? Target);
+
+/// <summary>One change of structure that a dialect renders as DDL (ADR-MDA-026). Sprint 28 uses creation; the comparison adds the rest.</summary>
+/// <param name="Table">The table concerned (for a creation, its full definition).</param>
+public abstract record SchemaChange(SchemaTable Table);
+
+/// <summary>Creates a table with its columns, keys, checks, the foreign keys that can go inline, and its indexes.</summary>
+/// <param name="Table">Table to create.</param>
+/// <param name="DeferredForeignKeys">Foreign keys left out of the table (they refer to a table created later).</param>
+public sealed record CreateTableChange(SchemaTable Table, IReadOnlySet<SchemaForeignKey> DeferredForeignKeys) : SchemaChange(Table)
+{
+    /// <summary>Creates the table with every foreign key inline.</summary>
+    /// <param name="table">Table to create.</param>
+    public CreateTableChange(SchemaTable table)
+        : this(table, new HashSet<SchemaForeignKey>())
+    {
+    }
+}
+
+/// <summary>Adds a foreign key to a table that already exists.</summary>
+/// <param name="Table">Table that owns the foreign key.</param>
+/// <param name="ForeignKey">Foreign key to add.</param>
+public sealed record AddForeignKeyChange(SchemaTable Table, SchemaForeignKey ForeignKey) : SchemaChange(Table);
+
+/// <summary>One statement of a schema script.</summary>
+/// <param name="Text">The statement, exactly as it would run.</param>
+/// <param name="Target">Table or object it acts on.</param>
+/// <param name="Destructive">Whether it drops or loses data.</param>
+public sealed record SchemaScriptStatement(string Text, string Target, bool Destructive);
+
+/// <summary>A remark on a script: something translated, dropped or impossible in the target dialect.</summary>
+/// <param name="Code">Stable code (<c>ddl.type_no_equivalent</c>...).</param>
+/// <param name="Target">Object concerned.</param>
+/// <param name="Message">Text for the user.</param>
+/// <param name="Blocking">Whether the script cannot be applied as it is (an incompatibility, not a warning).</param>
+public sealed record SchemaScriptNote(string Code, string Target, string Message, bool Blocking);
+
+/// <summary>The DDL of one or more changes, with what the dialect could not carry over.</summary>
+/// <param name="Statements">Statements in the order they must run.</param>
+/// <param name="Notes">Warnings and incompatibilities.</param>
+public sealed record SchemaScript(IReadOnlyList<SchemaScriptStatement> Statements, IReadOnlyList<SchemaScriptNote> Notes)
+{
+    /// <summary>Whether some note blocks the script.</summary>
+    public bool HasBlockingNotes => Notes.Any(n => n.Blocking);
+}

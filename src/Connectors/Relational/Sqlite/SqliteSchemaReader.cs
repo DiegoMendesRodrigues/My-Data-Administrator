@@ -195,7 +195,8 @@ internal sealed class SqliteSchemaReader : ISchemaReader
             }
         }
 
-        return new SchemaTable(schema, table, columns, keyColumns.Length == 0 ? null : new SchemaKey(null, keyColumns), uniques, foreignKeys, indexes, []);
+        return new SchemaTable(schema, table, columns, keyColumns.Length == 0 ? null : new SchemaKey(null, keyColumns), [.. uniques.OrderBy(u => string.Join(',', u.Columns), StringComparer.Ordinal)], foreignKeys,
+            [.. indexes.OrderBy(i => i.Name, StringComparer.Ordinal)], []);
     }
 
     private static SchemaTable ResolveImplicitReferences(SchemaTable table, List<SchemaTable> all)

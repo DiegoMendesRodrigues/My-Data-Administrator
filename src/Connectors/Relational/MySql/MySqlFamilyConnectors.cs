@@ -20,6 +20,8 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
         Descriptor = new ConnectorDescriptor(id, displayName, "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.UsernamePassword)]);
         ConnectionFactory = new MySqlFamilyConnectionFactory(provider, timeProvider);
         MetadataProvider = new MySqlFamilyMetadataProvider(provider);
+        SchemaReader = new MySqlFamilySchemaReader(provider);
+        AdminActions = new RelationalAdminBuilder(BrowseDialect.MySql, AdminFlavor.MySql, id);
         QueryExecutor = new AdoNetQueryExecutor(provider);
     }
 
@@ -42,10 +44,10 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
     public IDataEditProvider DataEditor { get; } = new RelationalEditBuilder(BrowseDialect.MySql);
 
     /// <inheritdoc />
-    public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.MySql, AdminFlavor.MySql);
+    public IAdminActionProvider AdminActions { get; }
 
     /// <inheritdoc />
-    public ISchemaReader SchemaReader { get; } = new UnsupportedSchemaReader();
+    public ISchemaReader SchemaReader { get; }
 
     /// <inheritdoc />
     public IStreamingQueryExecutor StreamingExecutor => (IStreamingQueryExecutor)QueryExecutor;
@@ -74,7 +76,7 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
                 new(CapabilityKeys.Transactions, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Complete),
-                new(CapabilityKeys.SchemaRead, CapabilityState.Unsupported, "Reading the structure of the database arrives in Sprint 28."),
+                new(CapabilityKeys.SchemaRead, CapabilityState.Complete),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Complete),

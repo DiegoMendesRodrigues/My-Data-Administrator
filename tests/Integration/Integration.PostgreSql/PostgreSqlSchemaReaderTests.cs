@@ -2,6 +2,7 @@ using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.Connectors.PostgreSql;
+using MyDataAdministrator.TestSupport;
 
 namespace MyDataAdministrator.IntegrationTests.PostgreSql;
 
@@ -141,6 +142,25 @@ public sealed class PostgreSqlSchemaReaderTests : IAsyncLifetime
         Assert.DoesNotContain(orders.Indexes, i => i.Name.EndsWith("_pkey", StringComparison.Ordinal));
         Assert.Contains(snapshot.Warnings, w => w.Code == "schema.partial_index" && w.Target == "sales.orders.ux_orders_ref");
         Assert.Contains(snapshot.Warnings, w => w.Code == "schema.index_expression" && w.Target == "sales.orders.ix_orders_expr");
+        Assert.DoesNotContain(orders.Indexes, i => i.Name == "ix_orders_expr");
         Assert.Empty(snapshot.Tables.Single(t => t.Name == "customers").Indexes);
+    }
+
+    [Fact]
+    public async Task RoundTrip_ModelToDdlToEmptyDatabaseToModel_IsTheSameModel()
+    {
+        var original = await ReadAsync("sales");
+        await using var target = new PostgreSqlServer();
+        await target.InitializeAsync();
+        await target.SeedAsync("CREATE SCHEMA sales;");
+        foreach (var statement in SchemaRoundTrip.Script(_connector, original))
+        {
+            await target.SeedAsync(statement);
+        }
+
+        await using var copy = (await _connector.ConnectionFactory.OpenAsync(target.Options(readOnly: true), Ct)).Value;
+        var again = (await _connector.SchemaReader.ReadAsync(copy, "sales", Ct)).Value;
+
+        Assert.Equal(SchemaRoundTrip.Canonical(original), SchemaRoundTrip.Canonical(again));
     }
 }

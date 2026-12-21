@@ -112,6 +112,50 @@ public sealed class ModelViewModelTests
     }
 
     [Fact]
+    public async Task GenerateScript_ShowsThePreviewAndTheNotes_ForTheChosenDialect()
+    {
+        var (page, backend, _, _) = await BuildAsync();
+        await page.OnNavigatedToAsync();
+        Assert.Equal(["sqlite", "pg"], page.ScriptTargets.Select(t => t.Value));
+        Assert.False(page.GenerateScriptCommand.CanExecute(null));
+        await page.ReadCommand.ExecuteAsync(null);
+        Assert.True(page.GenerateScriptCommand.CanExecute(null));
+        backend.ScriptResult = new SchemaScript(
+            [new("CREATE TABLE a (x int)", "a", false), new("CREATE INDEX i ON a (x)", "a", false)],
+            [new("ddl.type_no_equivalent", "a.y", "no type", true), new("ddl.identity_unsupported", "a.z", "no identity", false)]);
+        page.SelectedScriptTarget = page.ScriptTargets[1];
+
+        await page.GenerateScriptCommand.ExecuteAsync(null);
+
+        Assert.Equal("pg", backend.LastScript!.Value.Target);
+        Assert.Equal("CREATE TABLE a (x int);\n\nCREATE INDEX i ON a (x);", page.ScriptText);
+        Assert.True(page.HasScript);
+        Assert.Equal(
+            [$"{Strings.ModelScriptIncompatible}: a.y: no type", $"{Strings.ModelScriptWarning}: a.z: no identity"],
+            page.ScriptNotes);
+        Assert.True(page.StatusIsError);
+        Assert.Equal(Strings.Format(Strings.ModelScriptBlocked, 2, 1), page.Status);
+    }
+
+    [Fact]
+    public async Task ANewModel_ClearsThePreviousScript()
+    {
+        var (page, _, files, _) = await BuildAsync();
+        await page.OnNavigatedToAsync();
+        await page.ReadCommand.ExecuteAsync(null);
+        await page.GenerateScriptCommand.ExecuteAsync(null);
+        Assert.True(page.HasScript);
+        Assert.False(page.StatusIsError);
+
+        files.Files["a.mdamodel.json"] = "sqlite|t";
+        files.NextOpenPath = "a.mdamodel.json";
+        await page.OpenCommand.ExecuteAsync(null);
+
+        Assert.False(page.HasScript);
+        Assert.Empty(page.ScriptNotes);
+    }
+
+    [Fact]
     public async Task Save_IsDisabledUntilAModelIsShown()
     {
         var (page, _, _, _) = await BuildAsync();

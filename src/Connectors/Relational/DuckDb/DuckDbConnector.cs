@@ -26,6 +26,7 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
         ConnectionFactory = new DuckDbConnectionFactory(provider, timeProvider);
         MetadataProvider = new DuckDbMetadataProvider(provider);
         QueryExecutor = new DuckDbQueryExecutor(provider);
+        SchemaReader = new DuckDbSchemaReader(provider);
     }
 
     /// <inheritdoc />
@@ -50,7 +51,7 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
     public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.DuckDb, AdminFlavor.DuckDb);
 
     /// <inheritdoc />
-    public ISchemaReader SchemaReader { get; } = new UnsupportedSchemaReader();
+    public ISchemaReader SchemaReader { get; }
 
     /// <inheritdoc />
     public IStreamingQueryExecutor StreamingExecutor => (IStreamingQueryExecutor)QueryExecutor;
@@ -79,7 +80,7 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.Transactions, CapabilityState.Complete, "Snapshot isolation only."),
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Complete),
-                new(CapabilityKeys.SchemaRead, CapabilityState.Unsupported, "Reading the structure of the database arrives in Sprint 28."),
+                new(CapabilityKeys.SchemaRead, CapabilityState.Complete),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Complete),

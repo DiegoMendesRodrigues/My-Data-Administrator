@@ -1,4 +1,5 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.MySql;
 using MyDataAdministrator.Connectors.Relational;
@@ -107,6 +108,77 @@ public abstract class MySqlFamilyConnectorTests : IAsyncLifetime
         Assert.Contains(children, c => c.Kind == DatabaseObjectKind.Constraint && c.Name == "fk_customers_region");
         Assert.Contains(children, c => c.Kind == DatabaseObjectKind.Trigger && c.Name == "trg_customers");
     }
+
+    [Fact]
+    public async Task SchemaReader_ReadsTheCurrentDatabase_WithoutAServerGeneratedForeignKeyIndex()
+    {
+        var session = await OpenAsync(readOnly: true);
+
+        var snapshot = (await Connector.SchemaReader.ReadAsync(session, null, Ct)).Value;
+
+        Assert.Equal(Connector.Descriptor.Id, snapshot.Dialect);
+        Assert.Equal(Database, snapshot.DatabaseName);
+        Assert.Equal(["customers", "regions"], snapshot.Tables.Select(t => t.Name));
+        Assert.All(snapshot.Tables, t => Assert.Null(t.Schema));
+        var customers = snapshot.Tables[0];
+        Assert.Equal(["id", "email", "region", "score", "city"], customers.Columns.Select(c => c.Name));
+        Assert.Equal((AdminColumnType.BigInteger, false, true), (customers.Columns[0].PortableType, customers.Columns[0].IsNullable, customers.Columns[0].IsIdentity));
+        Assert.Equal(("varchar(200)", AdminColumnType.Text, 200), (customers.Columns[1].NativeType, customers.Columns[1].PortableType, customers.Columns[1].Length));
+        Assert.Equal(("decimal(10,2)", 10, 2), (customers.Columns[3].NativeType, customers.Columns[3].Precision, customers.Columns[3].Scale));
+        Assert.Equal("'Recife'", customers.Columns[4].DefaultValue);
+        Assert.Equal(["id"], customers.PrimaryKey!.Columns);
+        Assert.Equal("uq_customers_email", Assert.Single(customers.UniqueKeys).Name);
+        var fk = Assert.Single(customers.ForeignKeys);
+        Assert.Equal(("fk_customers_region", "regions", "SET NULL", "NO ACTION"), (fk.Name, fk.ReferencedTable, fk.OnDelete, fk.OnUpdate));
+        Assert.Equal(["region"], fk.Columns);
+        Assert.Equal(["code"], fk.ReferencedColumns);
+        Assert.Equal("ix_customers_city", Assert.Single(customers.Indexes).Name);
+        Assert.Empty(snapshot.Tables[1].Indexes);
+    }
+
+    [Fact]
+    public async Task RoundTrip_ModelToDdlToEmptyDatabaseToModel_IsTheSameModel()
+    {
+        var original = (await Connector.SchemaReader.ReadAsync(await OpenAsync(readOnly: true), null, Ct)).Value;
+        var copyName = Database + "_copy";
+        await ExecuteAdminAsync(_admin!.ConnectionString, $"CREATE DATABASE `{copyName}`");
+        try
+        {
+            var copyConnection = new MySqlConnectionStringBuilder(_admin.ConnectionString) { Database = copyName }.ConnectionString;
+            foreach (var statement in SchemaRoundTrip.Script(Connector, original))
+            {
+                await ExecuteAdminAsync(copyConnection, statement);
+            }
+
+            var again = (await Connector.SchemaReader.ReadAsync(await OpenAsync(readOnly: true), copyName, Ct)).Value;
+
+            Assert.Equal(SchemaRoundTrip.Canonical(original), SchemaRoundTrip.Canonical(again));
+        }
+        finally
+        {
+            await ExecuteAdminAsync(_admin.ConnectionString, $"DROP DATABASE IF EXISTS `{copyName}`");
+        }
+    }
+
+    [Fact]
+    public async Task SchemaReader_FiltersBySchema()
+    {
+        var session = await OpenAsync(readOnly: true);
+
+        Assert.Equal(2, (await Connector.SchemaReader.ReadAsync(session, Database, Ct)).Value.Tables.Count);
+        Assert.Empty((await Connector.SchemaReader.ReadAsync(session, "mda_missing_db", Ct)).Value.Tables);
+    }
+
+    [Theory]
+    [InlineData("Recife", "", "varchar", false, "'Recife'")]
+    [InlineData("O'Neil", "", "varchar", false, "'O''Neil'")]
+    [InlineData("0", "", "int", false, "0")]
+    [InlineData("uuid()", "DEFAULT_GENERATED", "varchar", false, "uuid()")]
+    [InlineData("'Recife'", "", "varchar", true, "'Recife'")]
+    [InlineData("NULL", "", "varchar", true, null)]
+    [InlineData(null, "", "varchar", false, null)]
+    public void DefaultOf_NormalizesTheLiteralOfEachServer(string? raw, string extra, string dataType, bool mariaDb, string? expected) =>
+        Assert.Equal(expected, MySqlFamilySchemaReader.DefaultOf(raw, extra, dataType, mariaDb));
 
     [Fact]
     public async Task CreateScripts_ComeFromTheServer()
