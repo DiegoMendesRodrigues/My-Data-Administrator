@@ -1,0 +1,330 @@
+using System.Globalization;
+using System.Text;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Contracts.Admin;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Databases;
+
+namespace MyDataAdministrator.Connectors.Relational;
+
+/// <summary>Where the dialects of the administrative scripts differ.</summary>
+public enum AdminFlavor
+{
+    /// <summary>SQLite.</summary>
+    Sqlite,
+
+    /// <summary>PostgreSQL.</summary>
+    PostgreSql,
+
+    /// <summary>DuckDB.</summary>
+    DuckDb,
+
+    /// <summary>SQL Server.</summary>
+    SqlServer,
+
+    /// <summary>MySQL and MariaDB.</summary>
+    MySql,
+}
+
+/// <summary>
+/// Scripts of the administrative actions (ADR-MDA-020): plain text, no parameters, every identifier quoted by the dialect and
+/// validated first, and no <c>IF EXISTS</c>, <c>CASCADE</c> or online options. The text the user previews is the text that runs.
+/// </summary>
+public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor flavor) : IAdminActionProvider
+{
+    /// <summary>Notes the dialects attach to a preview.</summary>
+    public const string NoteSqliteTruncate = "sqlite_truncate_is_delete";
+
+    /// <summary>MySQL and MariaDB commit the statement at once.</summary>
+    public const string NoteImplicitCommit = "implicit_commit";
+
+    /// <summary>The tool does not update views or procedures that use the table.</summary>
+    public const string NoteRenameDependents = "rename_dependents";
+
+    /// <summary>A quoted name with capitals differs from the unquoted one.</summary>
+    public const string NoteCaseSensitive = "case_sensitive";
+
+    /// <summary>The type has no time zone offset in this dialect.</summary>
+    public const string NoteNoOffset = "no_offset";
+
+    /// <inheritdoc />
+    public Result<AdminScript> Build(AdminActionRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (!RelationalObjectId.TryParse(request.TargetObjectId, out var target))
+        {
+            return Error.Validation("admin.target_invalid", "The target object is not valid.");
+        }
+
+        var notes = new List<string>();
+        return request.Kind switch
+        {
+            AdminActionKind.CreateTable => CreateTable(request, target, notes),
+            AdminActionKind.RenameTable => RenameTable(request, target, notes),
+            AdminActionKind.TruncateTable => OnTable(target, notes, t => flavor == AdminFlavor.Sqlite ? "DELETE FROM " + t : "TRUNCATE TABLE " + t, destructive: true,
+                note: flavor == AdminFlavor.Sqlite ? NoteSqliteTruncate : flavor == AdminFlavor.MySql ? NoteImplicitCommit : null),
+            AdminActionKind.DropTable => OnTable(target, notes, t => "DROP TABLE " + t, destructive: true, note: flavor == AdminFlavor.MySql ? NoteImplicitCommit : null),
+            AdminActionKind.CreateIndex => CreateIndex(request, target, notes),
+            AdminActionKind.DropIndex => DropIndex(request, target, notes),
+            _ => Error.Validation("admin.action_invalid", "The action is not valid."),
+        };
+    }
+
+    private int MaxName => flavor switch
+    {
+        AdminFlavor.PostgreSql => 63,
+        AdminFlavor.MySql => 64,
+        _ => 128,
+    };
+
+    private Result<string> Name(string? name)
+    {
+        if (string.IsNullOrEmpty(name) || name != name.Trim() || name.Any(char.IsControl)
+            || Encoding.UTF8.GetByteCount(name) > MaxName || name.Contains('\0', StringComparison.Ordinal))
+        {
+            return Error.Validation("admin.name_invalid", "The name is empty, has spaces at its ends or control characters, or is too long.");
+        }
+
+        return name;
+    }
+
+    private string Qualified(RelationalObjectId id) => string.Join('.', id.Parts.Select(dialect.Quote));
+
+    private Result<AdminScript> OnTable(RelationalObjectId target, List<string> notes, Func<string, string> text, bool destructive, string? note)
+    {
+        if (target.Kind != DatabaseObjectKind.Table)
+        {
+            return Error.Validation("admin.target_invalid", "The action needs a table.");
+        }
+
+        if (note is not null)
+        {
+            notes.Add(note);
+        }
+
+        return new AdminScript(text(Qualified(target)), destructive, string.Join('.', target.Parts), notes);
+    }
+
+    private Result<AdminScript> CreateTable(AdminActionRequest request, RelationalObjectId target, List<string> notes)
+    {
+        if (target.Kind != DatabaseObjectKind.Schema)
+        {
+            return Error.Validation("admin.target_invalid", "A table is created in a schema or database.");
+        }
+
+        var name = Name(request.Name);
+        if (name.IsFailure)
+        {
+            return name.Error!;
+        }
+
+        if (request.Columns is not { Count: > 0 } columns || columns.Count > 1_024)
+        {
+            return Error.Validation("admin.columns_invalid", "A table needs at least one column.");
+        }
+
+        var definitions = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var column in columns)
+        {
+            var columnName = Name(column.Name);
+            if (columnName.IsFailure || !seen.Add(column.Name))
+            {
+                return Error.Validation("admin.columns_invalid", "A column name is not valid or is repeated.");
+            }
+
+            var type = TypeOf(column, notes);
+            if (type.IsFailure)
+            {
+                return type.Error!;
+            }
+
+            definitions.Add($"{dialect.Quote(column.Name)} {type.Value}{(column.Nullable && !column.PrimaryKey ? string.Empty : " NOT NULL")}");
+        }
+
+        var key = columns.Where(c => c.PrimaryKey).Select(c => dialect.Quote(c.Name)).ToArray();
+        if (key.Length > 0)
+        {
+            definitions.Add($"PRIMARY KEY ({string.Join(", ", key)})");
+        }
+
+        var table = Qualified(target) + "." + dialect.Quote(name.Value);
+        if (flavor == AdminFlavor.PostgreSql && (name.Value.Any(char.IsUpper) || columns.Any(c => c.Name.Any(char.IsUpper))))
+        {
+            notes.Add(NoteCaseSensitive);
+        }
+
+        var text = $"CREATE TABLE {table} ({string.Join(", ", definitions)})";
+        return new AdminScript(text, false, string.Join('.', target.Parts.Append(name.Value)), notes);
+    }
+
+    private Result<string> TypeOf(AdminColumnSpec column, List<string> notes)
+    {
+        string Fixed(string sqlite, string pg, string duck, string mssql, string mysql) => flavor switch
+        {
+            AdminFlavor.Sqlite => sqlite,
+            AdminFlavor.PostgreSql => pg,
+            AdminFlavor.DuckDb => duck,
+            AdminFlavor.SqlServer => mssql,
+            _ => mysql,
+        };
+
+        switch (column.Type)
+        {
+            case AdminColumnType.Integer:
+                return Fixed("INTEGER", "integer", "INTEGER", "int", "INT");
+            case AdminColumnType.BigInteger:
+                return Fixed("INTEGER", "bigint", "BIGINT", "bigint", "BIGINT");
+            case AdminColumnType.Decimal:
+                var precision = column.Precision ?? 18;
+                var scale = column.Scale ?? 2;
+                if (precision is < 1 or > 38 || scale < 0 || scale > precision)
+                {
+                    return Error.Validation("admin.type_invalid", "The decimal precision or scale is not valid.");
+                }
+
+                var decimalType = flavor == AdminFlavor.Sqlite ? "NUMERIC" : "DECIMAL";
+                return string.Create(CultureInfo.InvariantCulture, $"{decimalType}({precision},{scale})");
+            case AdminColumnType.Text:
+                if (column.Length is { } length)
+                {
+                    var max = flavor switch { AdminFlavor.SqlServer => 4_000, AdminFlavor.MySql => 16_000, _ => 1_000_000 };
+                    if (length < 1 || length > max)
+                    {
+                        return Error.Validation("admin.type_invalid", "The text length is not valid.");
+                    }
+
+                    return flavor switch
+                    {
+                        AdminFlavor.Sqlite => "TEXT",
+                        AdminFlavor.PostgreSql => string.Create(CultureInfo.InvariantCulture, $"varchar({length})"),
+                        AdminFlavor.DuckDb => string.Create(CultureInfo.InvariantCulture, $"VARCHAR({length})"),
+                        AdminFlavor.SqlServer => string.Create(CultureInfo.InvariantCulture, $"nvarchar({length})"),
+                        _ => string.Create(CultureInfo.InvariantCulture, $"VARCHAR({length})"),
+                    };
+                }
+
+                return Fixed("TEXT", "text", "VARCHAR", "nvarchar(max)", "TEXT");
+            case AdminColumnType.Boolean:
+                return Fixed("INTEGER", "boolean", "BOOLEAN", "bit", "BOOLEAN");
+            case AdminColumnType.Date:
+                return Fixed("TEXT", "date", "DATE", "date", "DATE");
+            case AdminColumnType.DateTime:
+                return Fixed("TEXT", "timestamp", "TIMESTAMP", "datetime2", "DATETIME(6)");
+            case AdminColumnType.DateTimeOffset:
+                if (flavor == AdminFlavor.MySql)
+                {
+                    notes.Add(NoteNoOffset);
+                }
+
+                return Fixed("TEXT", "timestamptz", "TIMESTAMPTZ", "datetimeoffset", "DATETIME(6)");
+            case AdminColumnType.Guid:
+                return Fixed("TEXT", "uuid", "UUID", "uniqueidentifier", "CHAR(36)");
+            case AdminColumnType.Binary:
+                return Fixed("BLOB", "bytea", "BLOB", "varbinary(max)", "BLOB");
+            default:
+                return Error.Validation("admin.type_invalid", "The column type is not valid.");
+        }
+    }
+
+    private Result<AdminScript> RenameTable(AdminActionRequest request, RelationalObjectId target, List<string> notes)
+    {
+        if (target.Kind != DatabaseObjectKind.Table)
+        {
+            return Error.Validation("admin.target_invalid", "The action needs a table.");
+        }
+
+        var name = Name(request.Name);
+        if (name.IsFailure)
+        {
+            return name.Error!;
+        }
+
+        var parent = string.Join('.', target.Parts.Take(target.Parts.Count - 1).Select(dialect.Quote));
+        string text;
+        switch (flavor)
+        {
+            case AdminFlavor.SqlServer:
+                // sp_rename takes strings: the old name as a quoted identifier inside a string, the new one bare.
+                text = $"EXEC sp_rename N'{Qualified(target).Replace("'", "''", StringComparison.Ordinal)}', N'{name.Value.Replace("'", "''", StringComparison.Ordinal)}'";
+                notes.Add(NoteRenameDependents);
+                break;
+            case AdminFlavor.MySql:
+                text = $"RENAME TABLE {Qualified(target)} TO {parent}.{dialect.Quote(name.Value)}";
+                notes.Add(NoteImplicitCommit);
+                notes.Add(NoteRenameDependents);
+                break;
+            default:
+                text = $"ALTER TABLE {Qualified(target)} RENAME TO {dialect.Quote(name.Value)}";
+                notes.Add(NoteRenameDependents);
+                break;
+        }
+
+        if (flavor == AdminFlavor.PostgreSql && name.Value.Any(char.IsUpper))
+        {
+            notes.Add(NoteCaseSensitive);
+        }
+
+        return new AdminScript(text, false, string.Join('.', target.Parts), notes);
+    }
+
+    private Result<AdminScript> CreateIndex(AdminActionRequest request, RelationalObjectId target, List<string> notes)
+    {
+        if (target.Kind != DatabaseObjectKind.Table)
+        {
+            return Error.Validation("admin.target_invalid", "An index is created on a table.");
+        }
+
+        var name = Name(request.Name);
+        if (name.IsFailure)
+        {
+            return name.Error!;
+        }
+
+        if (request.IndexColumns is not { Count: > 0 } columns || columns.Count > 32 || columns.Distinct(StringComparer.Ordinal).Count() != columns.Count
+            || columns.Any(c => Name(c).IsFailure))
+        {
+            return Error.Validation("admin.columns_invalid", "An index needs one or more distinct columns.");
+        }
+
+        var list = string.Join(", ", columns.Select(dialect.Quote));
+        var unique = request.Unique ? "UNIQUE " : string.Empty;
+        var index = flavor == AdminFlavor.Sqlite
+            ? string.Join('.', target.Parts.Take(target.Parts.Count - 1).Select(dialect.Quote).Append(dialect.Quote(name.Value)))
+            : dialect.Quote(name.Value);
+        var onTable = flavor == AdminFlavor.Sqlite ? dialect.Quote(target.Parts[^1]) : Qualified(target);
+        if (flavor == AdminFlavor.PostgreSql && name.Value.Any(char.IsUpper))
+        {
+            notes.Add(NoteCaseSensitive);
+        }
+
+        return new AdminScript($"CREATE {unique}INDEX {index} ON {onTable} ({list})", false, string.Join('.', target.Parts), notes);
+    }
+
+    private Result<AdminScript> DropIndex(AdminActionRequest request, RelationalObjectId target, List<string> notes)
+    {
+        if (target.Kind != DatabaseObjectKind.Table)
+        {
+            return Error.Validation("admin.target_invalid", "An index is dropped through its table.");
+        }
+
+        var name = Name(request.Name);
+        if (name.IsFailure)
+        {
+            return name.Error!;
+        }
+
+        var schema = string.Join('.', target.Parts.Take(target.Parts.Count - 1).Select(dialect.Quote));
+        var text = flavor switch
+        {
+            AdminFlavor.SqlServer or AdminFlavor.MySql => $"DROP INDEX {dialect.Quote(name.Value)} ON {Qualified(target)}",
+            _ => $"DROP INDEX {schema}.{dialect.Quote(name.Value)}",
+        };
+        if (flavor == AdminFlavor.MySql)
+        {
+            notes.Add(NoteImplicitCommit);
+        }
+
+        return new AdminScript(text, true, string.Join('.', target.Parts.Append(name.Value)), notes);
+    }
+}

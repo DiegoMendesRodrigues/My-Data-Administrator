@@ -879,4 +879,112 @@
   <data name="ImportPartial" xml:space="preserve">
     <value>{0} linha(s) já inseridas permanecem.</value>
   </data>
+  <data name="AdminActionsTitle" xml:space="preserve">
+    <value>Administração</value>
+  </data>
+  <data name="AdminCreateTable" xml:space="preserve">
+    <value>Criar tabela…</value>
+  </data>
+  <data name="AdminRenameTable" xml:space="preserve">
+    <value>Renomear tabela…</value>
+  </data>
+  <data name="AdminTruncateTable" xml:space="preserve">
+    <value>Esvaziar tabela…</value>
+  </data>
+  <data name="AdminDropTable" xml:space="preserve">
+    <value>Excluir tabela…</value>
+  </data>
+  <data name="AdminCreateIndex" xml:space="preserve">
+    <value>Criar índice…</value>
+  </data>
+  <data name="AdminDropIndex" xml:space="preserve">
+    <value>Excluir índice…</value>
+  </data>
+  <data name="AdminName" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="AdminNewName" xml:space="preserve">
+    <value>Novo nome</value>
+  </data>
+  <data name="AdminIndexName" xml:space="preserve">
+    <value>Nome do índice</value>
+  </data>
+  <data name="AdminIndexColumns" xml:space="preserve">
+    <value>Colunas do índice (separadas por vírgula)</value>
+  </data>
+  <data name="AdminUnique" xml:space="preserve">
+    <value>Índice único</value>
+  </data>
+  <data name="AdminAddColumn" xml:space="preserve">
+    <value>Adicionar coluna</value>
+  </data>
+  <data name="AdminRemoveColumn" xml:space="preserve">
+    <value>Remover</value>
+  </data>
+  <data name="AdminColumnName" xml:space="preserve">
+    <value>Coluna</value>
+  </data>
+  <data name="AdminColumnPk" xml:space="preserve">
+    <value>Chave primária</value>
+  </data>
+  <data name="AdminColumnNotNull" xml:space="preserve">
+    <value>Não nulo</value>
+  </data>
+  <data name="AdminColumnLength" xml:space="preserve">
+    <value>Tamanho</value>
+  </data>
+  <data name="AdminPreview" xml:space="preserve">
+    <value>Ver script</value>
+  </data>
+  <data name="AdminScriptTitle" xml:space="preserve">
+    <value>Script que será executado</value>
+  </data>
+  <data name="AdminRun" xml:space="preserve">
+    <value>Executar</value>
+  </data>
+  <data name="AdminCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="AdminDone" xml:space="preserve">
+    <value>Ação concluída.</value>
+  </data>
+  <data name="AdminExpired" xml:space="preserve">
+    <value>O script mudou ou a confirmação expirou; confira o script de novo.</value>
+  </data>
+  <data name="AdminBlocked" xml:space="preserve">
+    <value>A conexão é somente leitura: esta ação não pode ser executada.</value>
+  </data>
+  <data name="AdminFailed" xml:space="preserve">
+    <value>Falha: {0}</value>
+  </data>
+  <data name="AdminErrPermission" xml:space="preserve">
+    <value>O servidor recusou a operação por falta de permissão: {0}</value>
+  </data>
+  <data name="AdminErrDependency" xml:space="preserve">
+    <value>Outros objetos dependem deste: {0}</value>
+  </data>
+  <data name="AdminErrExists" xml:space="preserve">
+    <value>O objeto já existe: {0}</value>
+  </data>
+  <data name="AdminErrNotFound" xml:space="preserve">
+    <value>O objeto não existe (ou não é visível para este usuário): {0}</value>
+  </data>
+  <data name="AdminErrUnsupported" xml:space="preserve">
+    <value>Esta ação não é suportada por este banco: {0}</value>
+  </data>
+  <data name="AdminNoteSqliteTruncate" xml:space="preserve">
+    <value>O SQLite não tem TRUNCATE: as linhas são removidas com DELETE (gatilhos disparam e contadores AUTOINCREMENT não reiniciam).</value>
+  </data>
+  <data name="AdminNoteImplicitCommit" xml:space="preserve">
+    <value>Este banco confirma a instrução na hora: não há como desfazer.</value>
+  </data>
+  <data name="AdminNoteRenameDependents" xml:space="preserve">
+    <value>A ferramenta não atualiza views, procedures ou outros objetos que usam a tabela.</value>
+  </data>
+  <data name="AdminNoteCaseSensitive" xml:space="preserve">
+    <value>No PostgreSQL, um nome com maiúsculas entre aspas passa a diferenciar maiúsculas de minúsculas.</value>
+  </data>
+  <data name="AdminNoteNoOffset" xml:space="preserve">
+    <value>Este banco não guarda o deslocamento de fuso: a coluna será DATETIME(6).</value>
+  </data>
 </root>

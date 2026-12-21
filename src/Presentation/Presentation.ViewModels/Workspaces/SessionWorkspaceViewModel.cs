@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.Editor;
 using MyDataAdministrator.BuildingBlocks;
@@ -286,6 +287,12 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [NotifyPropertyChangedFor(nameof(HasSelection))]
     [NotifyCanExecuteChangedFor(nameof(ShowDdlCommand))]
     [NotifyCanExecuteChangedFor(nameof(OpenDataCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CreateTableCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RenameTableCommand))]
+    [NotifyCanExecuteChangedFor(nameof(TruncateTableCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DropTableCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CreateIndexCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DropIndexCommand))]
     private MetadataNodeViewModel? _selectedNode;
 
     /// <summary>Text that filters the loaded objects of the explorer.</summary>
@@ -371,6 +378,24 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     /// <summary>Label.</summary>
     public string OpenDataText => Strings.BrowseOpenData;
+
+    /// <summary>Label.</summary>
+    public string CreateTableText => Strings.AdminCreateTable;
+
+    /// <summary>Label.</summary>
+    public string RenameTableText => Strings.AdminRenameTable;
+
+    /// <summary>Label.</summary>
+    public string TruncateTableText => Strings.AdminTruncateTable;
+
+    /// <summary>Label.</summary>
+    public string DropTableText => Strings.AdminDropTable;
+
+    /// <summary>Label.</summary>
+    public string CreateIndexText => Strings.AdminCreateIndex;
+
+    /// <summary>Label.</summary>
+    public string DropIndexText => Strings.AdminDropIndex;
 
     /// <summary>Label.</summary>
     public string DdlToEditorText => Strings.WorkspaceDdlToEditor;
@@ -477,6 +502,104 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         tab.Results.Add(browser.Grid);
         tab.SelectedResult = browser.Grid;
         await browser.OpenAsync();
+    }
+
+    /// <summary>The administrative action in progress on the selected object, if any.</summary>
+    [ObservableProperty]
+    private AdminActionViewModel? _admin;
+
+    private bool CanAdmin(DatabaseObjectKind kind) =>
+        !Profile.ReadOnly && SelectedNode is { IsPlaceholder: false } node && node.Object.Kind == kind;
+
+    private bool CanCreateTable() => CanAdmin(DatabaseObjectKind.Schema);
+
+    private bool CanAdminTable() => CanAdmin(DatabaseObjectKind.Table);
+
+    private Task StartAdminAsync(AdminActionKind kind)
+    {
+        Admin = new AdminActionViewModel(this, SelectedNode!, kind);
+        return Admin.StartAsync();
+    }
+
+    /// <summary>Creates a table in the selected schema (RF-MDA-012).</summary>
+    [RelayCommand(CanExecute = nameof(CanCreateTable))]
+    private Task CreateTableAsync() => StartAdminAsync(AdminActionKind.CreateTable);
+
+    /// <summary>Renames the selected table.</summary>
+    [RelayCommand(CanExecute = nameof(CanAdminTable))]
+    private Task RenameTableAsync() => StartAdminAsync(AdminActionKind.RenameTable);
+
+    /// <summary>Removes every row of the selected table.</summary>
+    [RelayCommand(CanExecute = nameof(CanAdminTable))]
+    private Task TruncateTableAsync() => StartAdminAsync(AdminActionKind.TruncateTable);
+
+    /// <summary>Drops the selected table.</summary>
+    [RelayCommand(CanExecute = nameof(CanAdminTable))]
+    private Task DropTableAsync() => StartAdminAsync(AdminActionKind.DropTable);
+
+    /// <summary>Creates an index on the selected table.</summary>
+    [RelayCommand(CanExecute = nameof(CanAdminTable))]
+    private Task CreateIndexAsync() => StartAdminAsync(AdminActionKind.CreateIndex);
+
+    /// <summary>Drops an index of the selected table.</summary>
+    [RelayCommand(CanExecute = nameof(CanAdminTable))]
+    private Task DropIndexAsync() => StartAdminAsync(AdminActionKind.DropIndex);
+
+    internal void CloseAdmin() => Admin = null;
+
+    /// <summary>Refreshes the explorer after an administrative action and closes what showed the old table.</summary>
+    internal async Task AfterAdminActionAsync(MetadataNodeViewModel node, AdminActionKind kind)
+    {
+        var container = kind == AdminActionKind.CreateTable ? node : FindParent(node);
+        if (kind is AdminActionKind.RenameTable or AdminActionKind.DropTable)
+        {
+            foreach (var browser in Tabs.SelectMany(t => t.Results).Select(r => r.Browser).Where(b => b is not null && b.ObjectId == node.Object.Id).ToList())
+            {
+                CloseBrowser(browser!);
+            }
+        }
+
+        if (container is not null)
+        {
+            await container.ReloadChildrenAsync();
+        }
+        else
+        {
+            var roots = await LoadChildrenAsync(null);
+            Objects.Clear();
+            foreach (var root in roots)
+            {
+                Objects.Add(root);
+            }
+        }
+
+        if (kind is AdminActionKind.RenameTable or AdminActionKind.DropTable)
+        {
+            SelectedNode = null;
+        }
+    }
+
+    private MetadataNodeViewModel? FindParent(MetadataNodeViewModel node)
+    {
+        MetadataNodeViewModel? Search(IEnumerable<MetadataNodeViewModel> level)
+        {
+            foreach (var candidate in level)
+            {
+                if (candidate.Children.Contains(node))
+                {
+                    return candidate;
+                }
+
+                if (Search(candidate.Children) is { } found)
+                {
+                    return found;
+                }
+            }
+
+            return null;
+        }
+
+        return Search(Objects);
     }
 
     /// <summary>Removes an opened table from the tab that shows it.</summary>

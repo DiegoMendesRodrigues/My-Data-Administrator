@@ -47,6 +47,9 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
     public IDataEditProvider DataEditor { get; } = new RelationalEditBuilder(BrowseDialect.DuckDb);
 
     /// <inheritdoc />
+    public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.DuckDb, AdminFlavor.DuckDb);
+
+    /// <inheritdoc />
     public IStreamingQueryExecutor StreamingExecutor => (IStreamingQueryExecutor)QueryExecutor;
 
     /// <inheritdoc />
@@ -76,6 +79,12 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableCreate, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableRename, CapabilityState.Partial, "DuckDB refuses to rename a table that an index or another catalog entry depends on."),
+                new(CapabilityKeys.AdminTableTruncate, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableDrop, CapabilityState.Complete),
+                new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
+                new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Partial, "Constraints have no separate script; they are part of the table."),
             ]);
     }

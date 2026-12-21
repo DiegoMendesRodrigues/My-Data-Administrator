@@ -68,6 +68,75 @@
                 <Button Name="ShowDdlButton" Content="{Binding ShowDdlText}" Command="{Binding ShowDdlCommand}" />
               </StackPanel>
             </Grid>
+            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+              <Button Name="CreateTableButton" Content="{Binding CreateTableText}" Command="{Binding CreateTableCommand}" Margin="0,0,6,4" />
+              <Button Name="RenameTableButton" Content="{Binding RenameTableText}" Command="{Binding RenameTableCommand}" Margin="0,0,6,4" />
+              <Button Name="TruncateTableButton" Content="{Binding TruncateTableText}" Command="{Binding TruncateTableCommand}" Margin="0,0,6,4" />
+              <Button Name="DropTableButton" Content="{Binding DropTableText}" Command="{Binding DropTableCommand}" Margin="0,0,6,4" />
+              <Button Name="CreateIndexButton" Content="{Binding CreateIndexText}" Command="{Binding CreateIndexCommand}" Margin="0,0,6,4" />
+              <Button Name="DropIndexButton" Content="{Binding DropIndexText}" Command="{Binding DropIndexCommand}" Margin="0,0,6,4" />
+            </WrapPanel>
+            <Border DockPanel.Dock="Top" Name="AdminPanel" IsVisible="{Binding Admin, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,6">
+              <ContentControl Content="{Binding Admin}">
+                <ContentControl.DataTemplates>
+                  <DataTemplate DataType="ws:AdminActionViewModel">
+                    <StackPanel Spacing="6">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                      <StackPanel IsVisible="{Binding NeedsName}" Spacing="2">
+                        <TextBlock Text="{Binding NameLabel}" FontSize="12" />
+                        <TextBox Name="AdminNameBox" Text="{Binding Name}" AutomationProperties.Name="{Binding NameLabel}" />
+                      </StackPanel>
+                      <StackPanel IsVisible="{Binding NeedsIndexColumns}" Spacing="2">
+                        <TextBlock Text="{Binding IndexColumnsText}" FontSize="12" />
+                        <TextBox Name="AdminIndexColumnsBox" Text="{Binding IndexColumns}" AutomationProperties.Name="{Binding IndexColumnsText}" />
+                        <CheckBox Content="{Binding UniqueText}" IsChecked="{Binding Unique}" />
+                      </StackPanel>
+                      <StackPanel IsVisible="{Binding NeedsColumns}" Spacing="4">
+                        <ItemsControl ItemsSource="{Binding Columns}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="ws:AdminColumnRowViewModel">
+                              <WrapPanel Margin="0,0,0,4">
+                                <TextBox Text="{Binding Name}" Width="140" Margin="0,0,6,0" Watermark="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).ColumnNameText}" />
+                                <ComboBox ItemsSource="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).Types}" SelectedItem="{Binding Type}" Width="150" Margin="0,0,6,0" DisplayMemberBinding="{Binding Label}" />
+                                <TextBox Text="{Binding Length}" Width="70" Margin="0,0,6,0" Watermark="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).LengthText}" />
+                                <CheckBox IsChecked="{Binding PrimaryKey}" Content="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).PrimaryKeyText}" Margin="0,0,6,0" />
+                                <CheckBox IsChecked="{Binding NotNull}" Content="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).NotNullText}" Margin="0,0,6,0" />
+                                <Button Content="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).RemoveColumnText}"
+                                        Command="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).RemoveColumnCommand}" CommandParameter="{Binding}" />
+                              </WrapPanel>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="{Binding AddColumnText}" Command="{Binding AddColumnCommand}" HorizontalAlignment="Left" />
+                      </StackPanel>
+                      <Button Name="AdminPreviewButton" Content="{Binding PreviewText}" Command="{Binding PreviewCommand}" HorizontalAlignment="Left" />
+                      <StackPanel IsVisible="{Binding HasScript}" Spacing="4">
+                        <TextBlock Text="{Binding ScriptTitle}" FontSize="12" Opacity="0.7" />
+                        <TextBox Name="AdminScriptBox" Text="{Binding Script, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60"
+                                 FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace" FontSize="12" AutomationProperties.Name="{Binding ScriptTitle}" />
+                        <ItemsControl ItemsSource="{Binding Notes}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="x:String">
+                              <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" Opacity="0.85" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                      <StackPanel IsVisible="{Binding Confirmation, Converter={x:Static ObjectConverters.IsNotNull}}" Spacing="6">
+                        <TextBlock Text="{Binding Confirmation.Message}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <Button Name="AdminRunButton" Content="{Binding RunText}" Command="{Binding RunCommand}" Classes="accent" />
+                          <Button Name="AdminCancelButton" Content="{Binding CancelText}" Command="{Binding CancelRunCommand}" />
+                        </StackPanel>
+                      </StackPanel>
+                      <SelectableTextBlock Name="AdminStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" />
+                      <Button Name="AdminCloseButton" Content="{Binding CloseText}" Command="{Binding CloseCommand}" HorizontalAlignment="Left" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ContentControl.DataTemplates>
+              </ContentControl>
+            </Border>
             <TextBlock DockPanel.Dock="Top" Text="{Binding SelectObjectText}" IsVisible="{Binding !HasSelection}" Opacity="0.7" TextWrapping="Wrap" />
             <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Properties}">
               <ItemsControl.ItemTemplate>

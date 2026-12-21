@@ -57,7 +57,9 @@ internal sealed class DuckDbProvider() : AdoNetProvider(DuckDbConnector.Id, "Duc
         return kind switch
         {
             "Parser" or "Syntax" or "Binder" or "Parameter Not Resolved" => new Error(code, message, ErrorCategory.Syntax),
+            "Catalog" when message.Contains("already exists", StringComparison.OrdinalIgnoreCase) => Error.Conflict(code, message),
             "Catalog" => Error.NotFound(code, message),
+            "Dependency" => new Error(code, message, ErrorCategory.Dependency),
             "Constraint" => new Error(code, message, ErrorCategory.Constraint),
             "Conversion" or "Out of Range" or "Mismatch Type" or "Invalid Type" => new Error(code, message, ErrorCategory.Conversion),
             "Interrupt" or "INTERRUPT" => Error.Cancelled,

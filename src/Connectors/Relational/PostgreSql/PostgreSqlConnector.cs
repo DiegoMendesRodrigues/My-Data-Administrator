@@ -50,6 +50,9 @@ public sealed class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvide
     public IDataEditProvider DataEditor { get; } = new RelationalEditBuilder(BrowseDialect.PostgreSql);
 
     /// <inheritdoc />
+    public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.PostgreSql, AdminFlavor.PostgreSql);
+
+    /// <inheritdoc />
     public IStreamingQueryExecutor StreamingExecutor => (IStreamingQueryExecutor)QueryExecutor;
 
     /// <inheritdoc />
@@ -79,6 +82,12 @@ public sealed class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvide
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableCreate, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableRename, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableTruncate, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableDrop, CapabilityState.Complete),
+                new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
+                new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Partial,
                     "Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes."),
             ]);

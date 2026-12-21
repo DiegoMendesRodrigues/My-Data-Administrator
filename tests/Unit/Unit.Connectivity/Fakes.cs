@@ -28,6 +28,8 @@ internal sealed class StubConnector(string id) : IDatabaseConnector, IConnection
 
     public IDataBrowseProvider DataBrowser => throw new NotSupportedException();
     public IDataEditProvider DataEditor => throw new NotSupportedException();
+
+    public IAdminActionProvider AdminActions => throw new NotSupportedException();
     public IStreamingQueryExecutor StreamingExecutor => throw new NotSupportedException();
     public ISqlLiteralFormatter LiteralFormatter => throw new NotSupportedException();
 

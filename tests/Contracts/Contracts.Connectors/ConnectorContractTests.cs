@@ -1,5 +1,7 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
@@ -377,6 +379,56 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         Assert.Equal(0, await AffectedAsync(Connector.DataEditor.BuildUpdate(target, [new EditValue(name.Name, "x")], [id + 1000])));
         Assert.Equal(1, await AffectedAsync(Connector.DataEditor.BuildDelete(target, [id])));
         Assert.Equal(0, await AffectedAsync(Connector.DataEditor.BuildDelete(target, [id])));
+    }
+
+    [Fact]
+    public async Task Admin_CreateIndexRenameTruncateAndDrop_RunInOrder()
+    {
+        var session = await OpenAsync(readOnly: false);
+        var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+        Assert.True(RelationalObjectId.TryParse(table.Id, out var existing));
+        var schemaParts = existing!.Parts.Take(existing.Parts.Count - 1).ToArray();
+        var schema = RelationalObjectId.Create(DatabaseObjectKind.Schema, schemaParts).Value;
+        RelationalObjectId TableOf(string name) => RelationalObjectId.Create(DatabaseObjectKind.Table, [.. schemaParts, name]);
+
+        async Task RunAsync(AdminActionRequest request)
+        {
+            var script = Connector.AdminActions.Build(request);
+            Assert.True(script.IsSuccess, script.Error?.Message);
+            var run = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(script.Value.Text, new Dictionary<string, object?>(), 60, false), null, Ct);
+            Assert.True(run.IsSuccess, script.Value.Text + " -> " + run.Error?.Message);
+        }
+
+        async Task<long> CountAsync(RelationalObjectId id)
+        {
+            var read = await Connector.QueryExecutor.ExecuteAsync(
+                session, new DatabaseCommand("SELECT COUNT(*) FROM " + Connector.LiteralFormatter.QuoteObject(id.Value), new Dictionary<string, object?>(), null, true), null, Ct);
+            Assert.True(read.IsSuccess, read.Error?.Message);
+            return Convert.ToInt64((await read.Value.ResultSets[0].Rows.FirstAsync(Ct))[0], System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        var created = TableOf("adm_items");
+        await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.CreateTable, schema, "adm_items",
+            [new AdminColumnSpec("id", AdminColumnType.Integer, PrimaryKey: true), new AdminColumnSpec("na\"me", AdminColumnType.Text, Length: 50, Nullable: false), new AdminColumnSpec("price", AdminColumnType.Decimal, Precision: 10, Scale: 2)]));
+        Assert.Equal(0, await CountAsync(created));
+
+        var target = new DataEditTarget(created.Value, ["id", "na\"me", "price"], ["id"]);
+        var insert = Connector.DataEditor.BuildInsert(target, [new EditValue("id", 1L), new EditValue("na\"me", "a"), new EditValue("price", 1.5m)]);
+        Assert.True((await Connector.QueryExecutor.ExecuteAsync(session, insert.Value, null, Ct)).IsSuccess);
+        Assert.Equal(1, await CountAsync(created));
+
+        await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.CreateIndex, created.Value, "adm_ix", IndexColumns: ["na\"me"], Unique: true));
+        await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.DropIndex, created.Value, "adm_ix"));
+        await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.RenameTable, created.Value, "adm_items2"));
+        var renamed = TableOf("adm_items2");
+        Assert.Equal(1, await CountAsync(renamed));
+        await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.TruncateTable, renamed.Value));
+        Assert.Equal(0, await CountAsync(renamed));
+        await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.DropTable, renamed.Value));
+
+        var gone = await Connector.QueryExecutor.ExecuteAsync(
+            session, new DatabaseCommand("SELECT COUNT(*) FROM " + Connector.LiteralFormatter.QuoteObject(renamed.Value), new Dictionary<string, object?>(), null, true), null, Ct);
+        Assert.True(gone.IsFailure);
     }
 
     [Fact]

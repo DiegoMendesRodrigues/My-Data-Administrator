@@ -24,6 +24,9 @@ public interface IDatabaseConnector
     /// <summary>Builds the commands that edit rows of a table.</summary>
     IDataEditProvider DataEditor { get; }
 
+    /// <summary>Scripts of the administrative actions (create, rename, truncate and drop table; create and drop index).</summary>
+    IAdminActionProvider AdminActions { get; }
+
     /// <summary>Streams the rows of a read to a sink (exports).</summary>
     IStreamingQueryExecutor StreamingExecutor { get; }
 

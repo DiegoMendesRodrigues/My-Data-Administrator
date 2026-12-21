@@ -39,11 +39,18 @@ A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTest
 | `data.edit` | Completa | Completa | Completa | Completa | Completa | Completa |
 | `data.export` | Completa | Completa | Completa | Completa | Completa | Completa |
 | `data.import` | Completa | Completa | Completa | Completa | Completa | Completa |
+| `admin.table.create` | Completa | Completa | Completa | Completa | Completa | Completa |
+| `admin.table.rename` | Completa | Completa | Completa | Completa | Completa | Parcial |
+| `admin.table.truncate` | Parcial | Completa | Completa | Completa | Completa | Completa |
+| `admin.table.drop` | Completa | Completa | Completa | Completa | Completa | Completa |
+| `admin.index.create` | Completa | Completa | Completa | Completa | Completa | Completa |
+| `admin.index.drop` | Completa | Completa | Completa | Completa | Completa | Completa |
 | `data.browse` | Completa | Completa | Completa | Completa | Completa | Completa |
 | `query.execute` (perfil somente leitura) | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura |
 
 Observações declaradas pelos conectores (texto do manifesto):
 
+- **SQLite**, `admin.table.truncate`: SQLite has no TRUNCATE: the rows are removed with DELETE, so triggers fire and AUTOINCREMENT counters do not restart.
 - **SQLite**, `query.execute` (somente leitura): The database file is opened read-only.
 - **PostgreSQL**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes.
 - **PostgreSQL**, `query.execute` (somente leitura): Sessions run with default_transaction_read_only=on.
@@ -52,6 +59,7 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **MySQL**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
 - **MariaDB**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
 - **DuckDB**, `transactions`: Snapshot isolation only.
+- **DuckDB**, `admin.table.rename`: DuckDB refuses to rename a table that an index or another catalog entry depends on.
 - **DuckDB**, `metadata.create_script`: Constraints have no separate script; they are part of the table.
 - **DuckDB**, `query.execute` (somente leitura): The database file is opened with ACCESS_MODE=READ_ONLY.
 <!-- capability-matrix:end -->

@@ -30,3 +30,7 @@ SELECT * FROM read_json_auto('eventos.json');
 - Só isolamento snapshot. Valores aninhados (LIST, STRUCT, MAP) aparecem como texto (`[1, NULL, 3]`, `{x: 5}`).
 - No mesmo processo, um arquivo aberto em leitura e escrita não pode ser aberto somente leitura ao mesmo tempo.
 - A biblioteca nativa roda no processo: uma falha nativa derruba o aplicativo (insumo do ADR-MDA-004).
+
+## Administração (Sprint 21, ADR-MDA-020)
+
+Todas as ações geram DDL do dialeto. **Renomear tabela** é Parcial: falha se um índice ou outro objeto depende dela.

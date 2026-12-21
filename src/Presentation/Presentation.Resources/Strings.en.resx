@@ -879,4 +879,112 @@
   <data name="ImportPartial" xml:space="preserve">
     <value>{0} row(s) already inserted stay.</value>
   </data>
+  <data name="AdminActionsTitle" xml:space="preserve">
+    <value>Administration</value>
+  </data>
+  <data name="AdminCreateTable" xml:space="preserve">
+    <value>Create table…</value>
+  </data>
+  <data name="AdminRenameTable" xml:space="preserve">
+    <value>Rename table…</value>
+  </data>
+  <data name="AdminTruncateTable" xml:space="preserve">
+    <value>Empty table…</value>
+  </data>
+  <data name="AdminDropTable" xml:space="preserve">
+    <value>Drop table…</value>
+  </data>
+  <data name="AdminCreateIndex" xml:space="preserve">
+    <value>Create index…</value>
+  </data>
+  <data name="AdminDropIndex" xml:space="preserve">
+    <value>Drop index…</value>
+  </data>
+  <data name="AdminName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="AdminNewName" xml:space="preserve">
+    <value>New name</value>
+  </data>
+  <data name="AdminIndexName" xml:space="preserve">
+    <value>Index name</value>
+  </data>
+  <data name="AdminIndexColumns" xml:space="preserve">
+    <value>Index columns (comma separated)</value>
+  </data>
+  <data name="AdminUnique" xml:space="preserve">
+    <value>Unique index</value>
+  </data>
+  <data name="AdminAddColumn" xml:space="preserve">
+    <value>Add column</value>
+  </data>
+  <data name="AdminRemoveColumn" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="AdminColumnName" xml:space="preserve">
+    <value>Column</value>
+  </data>
+  <data name="AdminColumnPk" xml:space="preserve">
+    <value>Primary key</value>
+  </data>
+  <data name="AdminColumnNotNull" xml:space="preserve">
+    <value>Not null</value>
+  </data>
+  <data name="AdminColumnLength" xml:space="preserve">
+    <value>Length</value>
+  </data>
+  <data name="AdminPreview" xml:space="preserve">
+    <value>Show script</value>
+  </data>
+  <data name="AdminScriptTitle" xml:space="preserve">
+    <value>Script that will run</value>
+  </data>
+  <data name="AdminRun" xml:space="preserve">
+    <value>Run</value>
+  </data>
+  <data name="AdminCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="AdminDone" xml:space="preserve">
+    <value>Action completed.</value>
+  </data>
+  <data name="AdminExpired" xml:space="preserve">
+    <value>The script changed or the confirmation expired; check the script again.</value>
+  </data>
+  <data name="AdminBlocked" xml:space="preserve">
+    <value>The connection is read-only: this action cannot run.</value>
+  </data>
+  <data name="AdminFailed" xml:space="preserve">
+    <value>Failed: {0}</value>
+  </data>
+  <data name="AdminErrPermission" xml:space="preserve">
+    <value>The server refused the operation for lack of permission: {0}</value>
+  </data>
+  <data name="AdminErrDependency" xml:space="preserve">
+    <value>Other objects depend on it: {0}</value>
+  </data>
+  <data name="AdminErrExists" xml:space="preserve">
+    <value>The object already exists: {0}</value>
+  </data>
+  <data name="AdminErrNotFound" xml:space="preserve">
+    <value>The object does not exist (or is not visible to this user): {0}</value>
+  </data>
+  <data name="AdminErrUnsupported" xml:space="preserve">
+    <value>This action is not supported by this database: {0}</value>
+  </data>
+  <data name="AdminNoteSqliteTruncate" xml:space="preserve">
+    <value>SQLite has no TRUNCATE: rows are removed with DELETE (triggers fire and AUTOINCREMENT counters do not restart).</value>
+  </data>
+  <data name="AdminNoteImplicitCommit" xml:space="preserve">
+    <value>This database commits the statement at once: it cannot be undone.</value>
+  </data>
+  <data name="AdminNoteRenameDependents" xml:space="preserve">
+    <value>The tool does not update views, procedures or other objects that use the table.</value>
+  </data>
+  <data name="AdminNoteCaseSensitive" xml:space="preserve">
+    <value>In PostgreSQL a quoted name with capitals becomes case sensitive.</value>
+  </data>
+  <data name="AdminNoteNoOffset" xml:space="preserve">
+    <value>This database does not keep the zone offset: the column will be DATETIME(6).</value>
+  </data>
 </root>

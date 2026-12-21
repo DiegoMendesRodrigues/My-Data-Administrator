@@ -22,3 +22,7 @@ Dois conectores sobre a mesma implementação (`Connectors/Relational/MySql`), q
 
 - `AllowZeroDateTime=true`: datas zeradas (`0000-00-00`) são lidas sem erro, em vez de interromper a leitura.
 - O `READ ONLY` de sessão pode ser desligado por quem tem permissão; a proteção definitiva é um usuário só com `SELECT`.
+
+## Administração (Sprint 21, ADR-MDA-020)
+
+Todas as ações geram DDL do dialeto; o MySQL e o MariaDB confirmam DDL na hora (aviso na prévia) e `DATETIMEOFFSET` vira `DATETIME(6)` sem fuso.
