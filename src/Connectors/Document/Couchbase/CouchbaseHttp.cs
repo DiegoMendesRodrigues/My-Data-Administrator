@@ -32,6 +32,9 @@ internal static class CouchbaseHttp
                 json.WriteStartObject();
                 json.WriteString("statement", statement);
                 json.WriteBoolean("readonly", true);
+
+                // Index scans see what was just written (the default would not wait for the index to catch up).
+                json.WriteString("scan_consistency", "request_plus");
                 if (timeoutSeconds is > 0)
                 {
                     json.WriteString("timeout", $"{timeoutSeconds}s");

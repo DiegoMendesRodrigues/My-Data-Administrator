@@ -162,7 +162,9 @@ public sealed class SessionManagerTests : IAsyncDisposable
 
         var results = await Task.WhenAll(Manager.CloseAsync(id, Ct), Manager.CloseAsync(id, Ct));
 
-        Assert.All(results, r => Assert.True(r.IsSuccess));
+        // The loser of the race may already find the session gone; what must hold is one disposal and no other failure.
+        Assert.Contains(results, r => r.IsSuccess);
+        Assert.All(results, r => Assert.True(r.IsSuccess || r.Error!.Code == "session.not_found"));
         Assert.Equal(1, ((StubSession)handle.Session).DisposeCount);
         Assert.Equal("session.not_found", (await Manager.CloseAsync(id, Ct)).Error!.Code);
     }

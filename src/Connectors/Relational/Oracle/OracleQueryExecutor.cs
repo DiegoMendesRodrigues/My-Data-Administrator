@@ -75,6 +75,14 @@ internal sealed class OracleQueryExecutor(OracleProvider provider) : AdoNetQuery
             {
                 result = await base.StreamCoreAsync(session, connection, guard, command, sink, cancellationToken).ConfigureAwait(false);
             }
+            catch (DbException ex) when (attempt < MaxAttempts && ex.Message.Contains("ORA-01466", StringComparison.Ordinal))
+            {
+                // Thrown by the reader before the first row, so nothing reached the sink yet: run it again.
+                result = default!;
+                await RollbackAsync(guard).ConfigureAwait(false);
+                await Task.Delay(RetryDelay, cancellationToken).ConfigureAwait(false);
+                continue;
+            }
             finally
             {
                 await RollbackAsync(guard).ConfigureAwait(false);
