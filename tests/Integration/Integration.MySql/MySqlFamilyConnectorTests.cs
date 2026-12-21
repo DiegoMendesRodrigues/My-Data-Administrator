@@ -129,7 +129,8 @@ public abstract class MySqlFamilyConnectorTests : IAsyncLifetime
         Assert.Equal(["id"], customers.PrimaryKey!.Columns);
         Assert.Equal("uq_customers_email", Assert.Single(customers.UniqueKeys).Name);
         var fk = Assert.Single(customers.ForeignKeys);
-        Assert.Equal(("fk_customers_region", "regions", "SET NULL", "NO ACTION"), (fk.Name, fk.ReferencedTable, fk.OnDelete, fk.OnUpdate));
+        Assert.Equal(("fk_customers_region", "regions", "SET NULL"), (fk.Name, fk.ReferencedTable, fk.OnDelete));
+        Assert.Contains(fk.OnUpdate, new[] { "NO ACTION", "RESTRICT" }); // MariaDB reports the default as RESTRICT.
         Assert.Equal(["region"], fk.Columns);
         Assert.Equal(["code"], fk.ReferencedColumns);
         Assert.Equal("ix_customers_city", Assert.Single(customers.Indexes).Name);

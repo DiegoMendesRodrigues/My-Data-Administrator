@@ -17,7 +17,7 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
 {
     private static readonly string[] Actions = ["NO ACTION", "RESTRICT", "CASCADE", "SET NULL", "SET DEFAULT"];
 
-    public Result<SchemaScript> Build(SchemaChange change, string sourceDialect)
+    public Result<SchemaScript> Build(ISchemaChange change, string sourceDialect)
     {
         ArgumentNullException.ThrowIfNull(change);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceDialect);

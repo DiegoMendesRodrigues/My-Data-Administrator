@@ -38,10 +38,10 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
     public Func<MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest, Result<MyDataAdministrator.Application.Contracts.Admin.AdminScript>> OnAdminBuild { get; set; } =
         _ => new MyDataAdministrator.Application.Contracts.Admin.AdminScript("DROP TABLE \"main\".\"t\"", true, "main.t", []);
 
-    public Func<SchemaChange, string, Result<SchemaScript>> OnSchemaScript { get; set; } =
+    public Func<ISchemaChange, string, Result<SchemaScript>> OnSchemaScript { get; set; } =
         (change, _) => new SchemaScript([new SchemaScriptStatement("CREATE TABLE " + change.Table.Name, change.Table.Name, false)], []);
 
-    public Result<SchemaScript> BuildSchemaScript(SchemaChange change, string sourceDialect) => OnSchemaScript(change, sourceDialect);
+    public Result<SchemaScript> BuildSchemaScript(ISchemaChange change, string sourceDialect) => OnSchemaScript(change, sourceDialect);
 
     public Result<MyDataAdministrator.Application.Contracts.Admin.AdminScript> Build(MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest request) => OnAdminBuild(request);
 

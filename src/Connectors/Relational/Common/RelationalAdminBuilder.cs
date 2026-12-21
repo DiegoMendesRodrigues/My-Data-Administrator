@@ -74,7 +74,7 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
     }
 
     /// <inheritdoc />
-    public Result<SchemaScript> BuildSchemaScript(SchemaChange change, string sourceDialect) => _schemaDdl.Build(change, sourceDialect);
+    public Result<SchemaScript> BuildSchemaScript(ISchemaChange change, string sourceDialect) => _schemaDdl.Build(change, sourceDialect);
 
     private static string DefaultId(AdminFlavor flavor) => flavor switch
     {

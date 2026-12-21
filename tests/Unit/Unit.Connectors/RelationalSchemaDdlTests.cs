@@ -44,7 +44,7 @@ public sealed class RelationalSchemaDdlTests
         [],
         []);
 
-    private static SchemaScript Build(RelationalAdminBuilder builder, SchemaChange change, string source)
+    private static SchemaScript Build(RelationalAdminBuilder builder, ISchemaChange change, string source)
     {
         var result = builder.BuildSchemaScript(change, source);
         Assert.True(result.IsSuccess, result.Error?.ToString());

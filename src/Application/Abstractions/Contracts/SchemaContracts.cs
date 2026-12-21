@@ -95,13 +95,16 @@ public sealed record SchemaCheck(string? Name, string Expression);
 public sealed record SchemaWarning(string Code, string Message, string? Target);
 
 /// <summary>One change of structure that a dialect renders as DDL (ADR-MDA-026). Sprint 28 uses creation; the comparison adds the rest.</summary>
-/// <param name="Table">The table concerned (for a creation, its full definition).</param>
-public abstract record SchemaChange(SchemaTable Table);
+public interface ISchemaChange
+{
+    /// <summary>The table concerned (for a creation, its full definition).</summary>
+    SchemaTable Table { get; }
+}
 
 /// <summary>Creates a table with its columns, keys, checks, the foreign keys that can go inline, and its indexes.</summary>
 /// <param name="Table">Table to create.</param>
 /// <param name="DeferredForeignKeys">Foreign keys left out of the table (they refer to a table created later).</param>
-public sealed record CreateTableChange(SchemaTable Table, IReadOnlySet<SchemaForeignKey> DeferredForeignKeys) : SchemaChange(Table)
+public sealed record CreateTableChange(SchemaTable Table, IReadOnlySet<SchemaForeignKey> DeferredForeignKeys) : ISchemaChange
 {
     /// <summary>Creates the table with every foreign key inline.</summary>
     /// <param name="table">Table to create.</param>
@@ -114,7 +117,7 @@ public sealed record CreateTableChange(SchemaTable Table, IReadOnlySet<SchemaFor
 /// <summary>Adds a foreign key to a table that already exists.</summary>
 /// <param name="Table">Table that owns the foreign key.</param>
 /// <param name="ForeignKey">Foreign key to add.</param>
-public sealed record AddForeignKeyChange(SchemaTable Table, SchemaForeignKey ForeignKey) : SchemaChange(Table);
+public sealed record AddForeignKeyChange(SchemaTable Table, SchemaForeignKey ForeignKey) : ISchemaChange;
 
 /// <summary>One statement of a schema script.</summary>
 /// <param name="Text">The statement, exactly as it would run.</param>

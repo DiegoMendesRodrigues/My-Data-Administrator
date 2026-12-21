@@ -21,5 +21,5 @@ public interface IAdminActionProvider
     /// <param name="change">The change.</param>
     /// <param name="sourceDialect">Dialect of the model.</param>
     /// <returns>The script, or a failure for a name or change that is not valid or not supported.</returns>
-    Result<SchemaScript> BuildSchemaScript(SchemaChange change, string sourceDialect);
+    Result<SchemaScript> BuildSchemaScript(ISchemaChange change, string sourceDialect);
 }
