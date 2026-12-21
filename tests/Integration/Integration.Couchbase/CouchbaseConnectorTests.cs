@@ -81,7 +81,8 @@ public sealed class CouchbaseConnectorTests : IAsyncLifetime
 
     private static async Task Retry(Func<Task<string?>> action)
     {
-        for (var attempt = 0; attempt < 30; attempt++)
+        var last = "no answer";
+        for (var attempt = 0; attempt < 45; attempt++)
         {
             try
             {
@@ -89,16 +90,18 @@ public sealed class CouchbaseConnectorTests : IAsyncLifetime
                 {
                     return;
                 }
+
+                last = "the condition was not met yet";
             }
-            catch (InvalidOperationException) when (attempt < 29)
+            catch (InvalidOperationException ex)
             {
-                // Not ready yet.
+                last = ex.Message.Length > 500 ? ex.Message[..500] : ex.Message;
             }
 
             await Task.Delay(1000, Ct);
         }
 
-        Assert.Fail("The Couchbase cluster did not get ready for the test.");
+        Assert.Fail("The Couchbase cluster did not get ready for the test. Last answer: " + last);
     }
 
     private ConnectionOptions Options(string? password = null) =>
