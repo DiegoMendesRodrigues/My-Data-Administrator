@@ -72,4 +72,13 @@ Resultados da PoC-01 em `poc/POC-01-editor/` (fora da solution; só Windows até
 
 Os resultados entram nesta seção e alimentam as metas da EFT §12.3. Itens com leitor de tela, IME e VMs Linux são manuais e não rodam no CI.
 
+### Decisão de acessibilidade (2026-12-21): manter o AvaloniaEdit
+
+O responsável pelo produto decidiu **manter o AvaloniaEdit** como editor, sem acionar a contingência (CodeMirror 6 em `Avalonia.Controls.WebView`). Estado da acessibilidade que esta decisão aceita, registrado para não ser lido como requisito atendido:
+
+- Pela leitura do código do Avalonia 12.2.2 (`docs/plano/Fase-3-gate-acessibilidade.md`), nenhuma plataforma expõe caret e seleção de um controle de texto aos leitores de tela, e isso vale também para o `TextBox`; o `SqlEditorAutomationPeer` expõe papel, nome e valor (o texto inteiro) e nada além, porque a limitação está na camada interna do Avalonia.
+- **O RNF-MDA-009 não está plenamente atendido** para leitura de linha, caractere e seleção com NVDA e Orca. É uma limitação conhecida e aceita da primeira versão, não um critério cumprido. Não declare o RNF-MDA-009 atendido por causa desta decisão.
+- A contingência continua disponível: se o Avalonia não entregar um `ITextProvider` público e o handler AT-SPI com caret e seleção (AvaloniaUI/Avalonia#22168 e #22178), ou se a limitação se mostrar inaceitável para usuários de leitor de tela, a troca por CodeMirror 6 em WebView exige um novo ADR (ADR-MDA-014) e nova revisão da EFT §6.4. A frente de contribuição ao Avalonia segue em aberto, sem prazo.
+- Os demais critérios da seção acima (IME, teclas mortas, escalas, temas, matriz Linux, documentos grandes) seguem como aceite manual da Fase 3; múltiplos cursores são limitação conhecida.
+
 **Aprovação:** aprovado em 2026-12-20 pelo merge do PR #14, que registra a EFT 1.2 e este ADR. A validação no Linux e os testes de acessibilidade seguem como critérios de aceite da Fase 3.
