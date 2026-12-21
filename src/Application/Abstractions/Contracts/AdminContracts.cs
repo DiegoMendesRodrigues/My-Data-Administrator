@@ -1,0 +1,130 @@
+using MyDataAdministrator.Application.Contracts.Queries;
+
+namespace MyDataAdministrator.Application.Contracts.Admin;
+
+/// <summary>The closed set of administrative actions (ADR-MDA-020).</summary>
+public enum AdminActionKind
+{
+    /// <summary>Creates a table in a schema or database.</summary>
+    CreateTable,
+
+    /// <summary>Renames a table.</summary>
+    RenameTable,
+
+    /// <summary>Removes every row of a table.</summary>
+    TruncateTable,
+
+    /// <summary>Drops a table.</summary>
+    DropTable,
+
+    /// <summary>Creates an index on a table.</summary>
+    CreateIndex,
+
+    /// <summary>Drops an index of a table.</summary>
+    DropIndex,
+}
+
+/// <summary>Portable column types of "create table"; each dialect maps them to its own type.</summary>
+public enum AdminColumnType
+{
+    /// <summary>32-bit integer.</summary>
+    Integer,
+
+    /// <summary>64-bit integer.</summary>
+    BigInteger,
+
+    /// <summary>Exact decimal (precision and scale).</summary>
+    Decimal,
+
+    /// <summary>Text (optional maximum length).</summary>
+    Text,
+
+    /// <summary>True or false.</summary>
+    Boolean,
+
+    /// <summary>Date.</summary>
+    Date,
+
+    /// <summary>Date and time without a zone.</summary>
+    DateTime,
+
+    /// <summary>Date and time with a zone offset.</summary>
+    DateTimeOffset,
+
+    /// <summary>Unique identifier.</summary>
+    Guid,
+
+    /// <summary>Binary data.</summary>
+    Binary,
+}
+
+/// <summary>One column of a new table.</summary>
+/// <param name="Name">Column name.</param>
+/// <param name="Type">Portable type.</param>
+/// <param name="Length">Maximum length of a text, or <c>null</c> for unlimited.</param>
+/// <param name="Precision">Digits of a decimal (default 18).</param>
+/// <param name="Scale">Decimals of a decimal (default 2).</param>
+/// <param name="Nullable">Whether it accepts NULL (a primary key column never does).</param>
+/// <param name="PrimaryKey">Whether it is part of the primary key.</param>
+public sealed record AdminColumnSpec(
+    string Name,
+    AdminColumnType Type,
+    int? Length = null,
+    int? Precision = null,
+    int? Scale = null,
+    bool Nullable = true,
+    bool PrimaryKey = false);
+
+/// <summary>
+/// An administrative action. There is no script in it: the application generates the script from these fields, both for
+/// the preview and for the execution, so what the user confirmed is what runs.
+/// </summary>
+/// <param name="SessionId">Open session.</param>
+/// <param name="Kind">Action.</param>
+/// <param name="TargetObjectId">Schema or database (create table), table (the other table actions, create and drop index).</param>
+/// <param name="Name">New table name, new name (rename), index name (create and drop index).</param>
+/// <param name="Columns">Columns of the new table.</param>
+/// <param name="IndexColumns">Columns of the new index.</param>
+/// <param name="Unique">Whether the new index is unique.</param>
+/// <param name="ConfirmationToken">Token of the preview the user confirmed.</param>
+public sealed record AdminActionRequest(
+    Guid SessionId,
+    AdminActionKind Kind,
+    string TargetObjectId,
+    string? Name = null,
+    IReadOnlyList<AdminColumnSpec>? Columns = null,
+    IReadOnlyList<string>? IndexColumns = null,
+    bool Unique = false,
+    string? ConfirmationToken = null);
+
+/// <summary>The script of an action (always one statement of plain text, no parameters).</summary>
+/// <param name="Text">The statement.</param>
+/// <param name="Destructive">Whether it destroys data or structure.</param>
+/// <param name="Target">Readable target, for example <c>main.items</c>.</param>
+/// <param name="Notes">Codes of the warnings the dialect needs to show (see the interface strings).</param>
+public sealed record AdminScript(string Text, bool Destructive, string Target, IReadOnlyList<string> Notes);
+
+/// <summary>What the user sees before confirming (RF-MDA-014, CA-MDA-007).</summary>
+/// <param name="Script">The exact statement that will run.</param>
+/// <param name="Target">Readable target.</param>
+/// <param name="Destructive">Whether it destroys data or structure.</param>
+/// <param name="Production">Whether the connection is production.</param>
+/// <param name="Blocked">Whether the connection is read-only: the action cannot run.</param>
+/// <param name="Notes">Warning codes.</param>
+/// <param name="Confirmation">Token to send back to run it; absent when blocked.</param>
+public sealed record AdminPreviewDto(
+    string Script,
+    string Target,
+    bool Destructive,
+    bool Production,
+    bool Blocked,
+    IReadOnlyList<string> Notes,
+    ConfirmationRequestDto? Confirmation);
+
+/// <summary>Outcome of an action.</summary>
+/// <param name="Applied">Whether it ran.</param>
+/// <param name="ErrorCode">Error code, when not.</param>
+/// <param name="Message">Error message, when not.</param>
+/// <param name="ErrorKind">Why it failed, for the message the user sees: <c>permission</c>, <c>dependency</c>, <c>exists</c>, <c>not_found</c>, <c>unsupported</c> or <c>other</c>.</param>
+/// <param name="Confirmation">Set when nothing ran because the user must confirm first.</param>
+public sealed record AdminResultDto(bool Applied, string? ErrorCode, string? Message, string? ErrorKind, ConfirmationRequestDto? Confirmation);

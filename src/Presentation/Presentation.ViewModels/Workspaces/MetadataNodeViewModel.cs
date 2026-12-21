@@ -74,6 +74,14 @@ public sealed partial class MetadataNodeViewModel : ViewModelBase
         return Loading;
     }
 
+    /// <summary>Loads the children again (after an administrative action changed them).</summary>
+    internal Task ReloadChildrenAsync()
+    {
+        _loaded = true;
+        Loading = LoadAsync();
+        return Loading;
+    }
+
     partial void OnIsExpandedChanged(bool value)
     {
         if (value && !_loaded)

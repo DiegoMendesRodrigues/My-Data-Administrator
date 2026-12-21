@@ -22,6 +22,9 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
 
     private readonly SessionWorkspaceViewModel _owner;
     private readonly string _objectId;
+
+    /// <summary>Object ID of the table or view shown.</summary>
+    internal string ObjectId => _objectId;
     private readonly bool _isTable;
     private readonly List<IReadOnlyList<object?>?> _keys = [null];
     private IReadOnlyList<BrowseColumnDto>? _columns;

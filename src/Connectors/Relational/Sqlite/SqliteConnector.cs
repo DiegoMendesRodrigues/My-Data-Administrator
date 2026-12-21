@@ -49,6 +49,9 @@ public sealed class SqliteConnector : IDatabaseConnector, ICapabilityProvider
     public IDataEditProvider DataEditor { get; } = new RelationalEditBuilder(BrowseDialect.Sqlite);
 
     /// <inheritdoc />
+    public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.Sqlite, AdminFlavor.Sqlite);
+
+    /// <inheritdoc />
     public IStreamingQueryExecutor StreamingExecutor => (IStreamingQueryExecutor)QueryExecutor;
 
     /// <inheritdoc />
@@ -78,6 +81,12 @@ public sealed class SqliteConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableCreate, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableRename, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableTruncate, CapabilityState.Partial, "SQLite has no TRUNCATE: the rows are removed with DELETE, so triggers fire and AUTOINCREMENT counters do not restart."),
+                new(CapabilityKeys.AdminTableDrop, CapabilityState.Complete),
+                new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
+                new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Complete),
             ]);
     }

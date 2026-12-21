@@ -23,3 +23,7 @@ O conector compara as linhas afetadas e os bloqueios de escrita (X, IX, SIX, Sch
 - Metadados exigem SQL Server 2017 ou posterior (`STRING_AGG`).
 - A proteção de somente leitura previne acidentes; a definitiva é um login só com `db_datareader`.
 - Testes locais no Windows: `MDA_TEST_SQLSERVER=Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=True`. Os testes de senha errada são pulados com autenticação integrada.
+
+## Administração (Sprint 21, ADR-MDA-020)
+
+Todas as ações geram T-SQL; renomear usa `sp_rename` e não atualiza objetos dependentes (aviso na prévia).

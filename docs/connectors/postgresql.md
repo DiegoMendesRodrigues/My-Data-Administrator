@@ -17,3 +17,7 @@ Conector P1. Decisão do driver: [ADR-MDA-010](../ADR/ADR-MDA-010-driver-postgre
 
 - O DDL de tabela é reconstruído e não cobre tudo: partições, `ALTER TABLE ... OWNER`, permissões e opções de armazenamento ficam de fora (capacidade `Parcial`).
 - Quem tem permissão pode desligar o `default_transaction_read_only` com `SET`. O classificador da aplicação bloqueia isso em perfis somente leitura, mas a proteção definitiva é um login sem escrita.
+
+## Administração (Sprint 21, ADR-MDA-020)
+
+Todas as ações geram DDL do dialeto (`TRUNCATE`, `ALTER TABLE ... RENAME`, `DROP INDEX schema.nome`). Nomes com maiúsculas entre aspas diferenciam maiúsculas de minúsculas (aviso na prévia).

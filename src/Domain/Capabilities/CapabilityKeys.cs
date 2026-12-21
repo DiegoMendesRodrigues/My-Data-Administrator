@@ -27,6 +27,24 @@ public static class CapabilityKeys
     /// <summary>Import a file into a table.</summary>
     public const string DataImport = "data.import";
 
+    /// <summary>Create a table.</summary>
+    public const string AdminTableCreate = "admin.table.create";
+
+    /// <summary>Rename a table.</summary>
+    public const string AdminTableRename = "admin.table.rename";
+
+    /// <summary>Remove every row of a table.</summary>
+    public const string AdminTableTruncate = "admin.table.truncate";
+
+    /// <summary>Drop a table.</summary>
+    public const string AdminTableDrop = "admin.table.drop";
+
+    /// <summary>Create an index.</summary>
+    public const string AdminIndexCreate = "admin.index.create";
+
+    /// <summary>Drop an index.</summary>
+    public const string AdminIndexDrop = "admin.index.drop";
+
     /// <summary>Open a table or view as a paged, sorted and filtered grid.</summary>
     public const string DataBrowse = "data.browse";
 }

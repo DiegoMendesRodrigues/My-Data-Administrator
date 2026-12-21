@@ -197,8 +197,28 @@ internal sealed class FakeBackend :
     IOpenSessionUseCase, ICloseSessionUseCase, IExecuteQueryUseCase, IListMetadataUseCase,
     IUpdateConnectionUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase,
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
-    MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase
+    MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
+    MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase
 {
+    public List<MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest> AdminRequests { get; } = [];
+
+    public Func<MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest, Result<MyDataAdministrator.Application.Contracts.Admin.AdminPreviewDto>> AdminPreview { get; set; } =
+        _ => Error.Unsupported("capability.unsupported", "No.");
+
+    public Func<MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest, Result<MyDataAdministrator.Application.Contracts.Admin.AdminResultDto>> AdminRun { get; set; } =
+        _ => Error.Unsupported("capability.unsupported", "No.");
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Admin.AdminPreviewDto>> MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase.ExecuteAsync(
+        MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest request, CancellationToken cancellationToken) =>
+        Task.FromResult(AdminPreview(request));
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Admin.AdminResultDto>> MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase.ExecuteAsync(
+        MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest request, CancellationToken cancellationToken)
+    {
+        AdminRequests.Add(request);
+        return Task.FromResult(AdminRun(request));
+    }
+
     public List<MyDataAdministrator.Application.Contracts.Import.ImportRequest> ImportRequests { get; } = [];
 
     public Func<MyDataAdministrator.Application.Contracts.Import.ImportRequest, Result<MyDataAdministrator.Application.Contracts.Import.ImportReportDto>> ImportData { get; set; } =

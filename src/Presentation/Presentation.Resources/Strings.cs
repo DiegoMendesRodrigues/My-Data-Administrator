@@ -595,6 +595,114 @@ public static class Strings
     /// <summary>Open data</summary>
     public static string BrowseOpenData => Get(nameof(BrowseOpenData));
 
+    /// <summary>Administration</summary>
+    public static string AdminActionsTitle => Get(nameof(AdminActionsTitle));
+
+    /// <summary>Create table…</summary>
+    public static string AdminCreateTable => Get(nameof(AdminCreateTable));
+
+    /// <summary>Rename table…</summary>
+    public static string AdminRenameTable => Get(nameof(AdminRenameTable));
+
+    /// <summary>Empty table…</summary>
+    public static string AdminTruncateTable => Get(nameof(AdminTruncateTable));
+
+    /// <summary>Drop table…</summary>
+    public static string AdminDropTable => Get(nameof(AdminDropTable));
+
+    /// <summary>Create index…</summary>
+    public static string AdminCreateIndex => Get(nameof(AdminCreateIndex));
+
+    /// <summary>Drop index…</summary>
+    public static string AdminDropIndex => Get(nameof(AdminDropIndex));
+
+    /// <summary>Name</summary>
+    public static string AdminName => Get(nameof(AdminName));
+
+    /// <summary>New name</summary>
+    public static string AdminNewName => Get(nameof(AdminNewName));
+
+    /// <summary>Index name</summary>
+    public static string AdminIndexName => Get(nameof(AdminIndexName));
+
+    /// <summary>Index columns (comma separated)</summary>
+    public static string AdminIndexColumns => Get(nameof(AdminIndexColumns));
+
+    /// <summary>Unique index</summary>
+    public static string AdminUnique => Get(nameof(AdminUnique));
+
+    /// <summary>Add column</summary>
+    public static string AdminAddColumn => Get(nameof(AdminAddColumn));
+
+    /// <summary>Remove</summary>
+    public static string AdminRemoveColumn => Get(nameof(AdminRemoveColumn));
+
+    /// <summary>Column</summary>
+    public static string AdminColumnName => Get(nameof(AdminColumnName));
+
+    /// <summary>Primary key</summary>
+    public static string AdminColumnPk => Get(nameof(AdminColumnPk));
+
+    /// <summary>Not null</summary>
+    public static string AdminColumnNotNull => Get(nameof(AdminColumnNotNull));
+
+    /// <summary>Length</summary>
+    public static string AdminColumnLength => Get(nameof(AdminColumnLength));
+
+    /// <summary>Show script</summary>
+    public static string AdminPreview => Get(nameof(AdminPreview));
+
+    /// <summary>Script that will run</summary>
+    public static string AdminScriptTitle => Get(nameof(AdminScriptTitle));
+
+    /// <summary>Run</summary>
+    public static string AdminRun => Get(nameof(AdminRun));
+
+    /// <summary>Cancel</summary>
+    public static string AdminCancel => Get(nameof(AdminCancel));
+
+    /// <summary>Action completed.</summary>
+    public static string AdminDone => Get(nameof(AdminDone));
+
+    /// <summary>The script changed or the confirmation expired; check the script again.</summary>
+    public static string AdminExpired => Get(nameof(AdminExpired));
+
+    /// <summary>The connection is read-only: this action cannot run.</summary>
+    public static string AdminBlocked => Get(nameof(AdminBlocked));
+
+    /// <summary>Failed: {0}</summary>
+    public static string AdminFailed => Get(nameof(AdminFailed));
+
+    /// <summary>The server refused the operation for lack of permission: {0}</summary>
+    public static string AdminErrPermission => Get(nameof(AdminErrPermission));
+
+    /// <summary>Other objects depend on it: {0}</summary>
+    public static string AdminErrDependency => Get(nameof(AdminErrDependency));
+
+    /// <summary>The object already exists: {0}</summary>
+    public static string AdminErrExists => Get(nameof(AdminErrExists));
+
+    /// <summary>The object does not exist (or is not visible to this user): {0}</summary>
+    public static string AdminErrNotFound => Get(nameof(AdminErrNotFound));
+
+    /// <summary>This action is not supported by this database: {0}</summary>
+    public static string AdminErrUnsupported => Get(nameof(AdminErrUnsupported));
+
+    /// <summary>SQLite has no TRUNCATE: rows are removed with DELETE (triggers fire and AUTOINCREMENT counters do not restart).</summary>
+    public static string AdminNoteSqliteTruncate => Get(nameof(AdminNoteSqliteTruncate));
+
+    /// <summary>This database commits the statement at once: it cannot be undone.</summary>
+    public static string AdminNoteImplicitCommit => Get(nameof(AdminNoteImplicitCommit));
+
+    /// <summary>The tool does not update views, procedures or other objects that use the table.</summary>
+    public static string AdminNoteRenameDependents => Get(nameof(AdminNoteRenameDependents));
+
+    /// <summary>In PostgreSQL a quoted name with capitals becomes case sensitive.</summary>
+    public static string AdminNoteCaseSensitive => Get(nameof(AdminNoteCaseSensitive));
+
+    /// <summary>This database does not keep the zone offset: the column will be DATETIME(6).</summary>
+    public static string AdminNoteNoOffset => Get(nameof(AdminNoteNoOffset));
+
     /// <summary>Import file</summary>
     public static string ImportButton => Get(nameof(ImportButton));
 

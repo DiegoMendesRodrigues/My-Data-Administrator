@@ -16,3 +16,7 @@ Conector de referência da Fase 1 e banco embutido. Decisão do driver: [ADR-MDA
 
 - Bloqueios de arquivo seguem o SQLite: outro processo com transação de escrita aberta pode causar `SQLITE_BUSY`, reportado como erro.
 - Tipos seguem a afinidade do SQLite; a grade mostra o tipo declarado da coluna.
+
+## Administração (Sprint 21, ADR-MDA-020)
+
+Criar, renomear, excluir tabela e criar/excluir índice geram DDL do dialeto. **Esvaziar** é `DELETE FROM` (Parcial): gatilhos disparam e contadores AUTOINCREMENT não reiniciam.

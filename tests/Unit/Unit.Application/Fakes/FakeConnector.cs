@@ -13,9 +13,17 @@ internal delegate Task<Result<QueryExecutionResult>> ExecuteHandler(
     DatabaseCommand command, CancellationToken cancellationToken);
 
 internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQueryExecutor, IMetadataProvider,
-    ICapabilityProvider, ITypeMapper, IDataBrowseProvider, IStreamingQueryExecutor, ISqlLiteralFormatter, IDataEditProvider
+    ICapabilityProvider, ITypeMapper, IDataBrowseProvider, IStreamingQueryExecutor, ISqlLiteralFormatter, IDataEditProvider, IAdminActionProvider
 {
     public IDataEditProvider DataEditor => this;
+
+    public IAdminActionProvider AdminActions => this;
+
+    /// <summary>Builds the script of an administrative action; by default a table drop.</summary>
+    public Func<MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest, Result<MyDataAdministrator.Application.Contracts.Admin.AdminScript>> OnAdminBuild { get; set; } =
+        _ => new MyDataAdministrator.Application.Contracts.Admin.AdminScript("DROP TABLE \"main\".\"t\"", true, "main.t", []);
+
+    public Result<MyDataAdministrator.Application.Contracts.Admin.AdminScript> Build(MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest request) => OnAdminBuild(request);
 
     /// <summary>Every command the executor received.</summary>
     public List<DatabaseCommand> Commands { get; } = [];

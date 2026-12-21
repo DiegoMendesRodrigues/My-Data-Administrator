@@ -76,6 +76,8 @@ Cada ADR nasce no mesmo PR da sprint que o usa. Os ADRs 015 a 020 foram aprovado
 
 ## Sprint 21: administração básica e aceite
 
+> **Situação (20/12/2026):** feita no código (ADR-MDA-020, Aprovado): `IAdminActionProvider` e `RelationalAdminBuilder` nos 6 conectores, `PreviewAdminActionUseCase` e `ExecuteAdminActionUseCase` (token ligado ao hash do script, somente leitura bloqueia e audita `admin.*`), mapeamento de erros por categoria nos 5 providers e o `AdminActionViewModel` no explorador. Evidências e pendências manuais em `Fase-4-aceite.md`.
+
 - Ações do ADR-020 habilitadas pelas capacidades e permissões efetivas; prévia do script; confirmação com o alvo; mensagem que distingue "não suportado" de "indisponível por permissão" (RF-MDA-015; conferir se o `AdoNetProvider` já separa o erro de permissão).
 - Fecha a fase: matriz de capacidades e `docs/connectors/` atualizados, evidências em `docs/plano/Fase-4-aceite.md` e roteiro de aceite do CA-MDA-007.
 

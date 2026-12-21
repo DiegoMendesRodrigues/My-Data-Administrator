@@ -42,6 +42,9 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
     public IDataEditProvider DataEditor { get; } = new RelationalEditBuilder(BrowseDialect.MySql);
 
     /// <inheritdoc />
+    public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.MySql, AdminFlavor.MySql);
+
+    /// <inheritdoc />
     public IStreamingQueryExecutor StreamingExecutor => (IStreamingQueryExecutor)QueryExecutor;
 
     /// <inheritdoc />
@@ -71,6 +74,12 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableCreate, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableRename, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableTruncate, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableDrop, CapabilityState.Complete),
+                new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
+                new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Complete),
             ]);
     }

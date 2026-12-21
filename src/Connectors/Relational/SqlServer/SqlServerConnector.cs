@@ -50,6 +50,9 @@ public sealed class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
     public IDataEditProvider DataEditor { get; } = new RelationalEditBuilder(BrowseDialect.SqlServer);
 
     /// <inheritdoc />
+    public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.SqlServer, AdminFlavor.SqlServer);
+
+    /// <inheritdoc />
     public IStreamingQueryExecutor StreamingExecutor => (IStreamingQueryExecutor)QueryExecutor;
 
     /// <inheritdoc />
@@ -79,6 +82,12 @@ public sealed class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableCreate, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableRename, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableTruncate, CapabilityState.Complete),
+                new(CapabilityKeys.AdminTableDrop, CapabilityState.Complete),
+                new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
+                new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Partial,
                     "Table scripts are rebuilt from the catalog: columns, keys, foreign keys, checks, defaults and indexes."),
             ]);
