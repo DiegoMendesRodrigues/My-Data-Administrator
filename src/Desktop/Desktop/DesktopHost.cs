@@ -20,6 +20,7 @@ using MyDataAdministrator.Infrastructure.Logging;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 using MyDataAdministrator.Infrastructure.Security.Linux;
 using MyDataAdministrator.Infrastructure.Security.Windows;
+using MyDataAdministrator.Presentation.Controls.Diagram;
 using MyDataAdministrator.Presentation.Controls.Editor;
 using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.ViewModels;
@@ -76,6 +77,7 @@ internal static class DesktopHost
         builder.Services.AddSingleton<IFileDialogService, AvaloniaFileDialogService>();
         builder.Services.AddSingleton<IScriptFileService, AvaloniaScriptFileService>();
         builder.Services.AddSingleton<IModelFileService, AvaloniaModelFileService>();
+        builder.Services.AddSingleton<IDiagramImageRenderer, AvaloniaDiagramImageRenderer>();
         builder.Services.AddSingleton<IEditorDocumentFactory, AvaloniaEditDocumentFactory>();
 
         return builder.Build();

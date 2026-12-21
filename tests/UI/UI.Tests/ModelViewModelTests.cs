@@ -34,8 +34,54 @@ public sealed class ModelViewModelTests
             await connections.Connections[0].OpenCommand.ExecuteAsync(null);
         }
 
-        var page = new ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), files);
+        var page = new ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), files, new FakeDiagrams(), new FakeImages());
         return (page, backend, files, workspaces.Workspaces.FirstOrDefault()!);
+    }
+
+    [Fact]
+    public async Task TheTreeAndTheDiagramSelectTheSameTable()
+    {
+        var (page, _, _, _) = await BuildAsync();
+        await page.OnNavigatedToAsync();
+        await page.ReadCommand.ExecuteAsync(null);
+        Assert.True(page.HasDiagram);
+        var table = Assert.Single(page.Tables);
+
+        page.SelectedNode = table;
+        Assert.Equal("main.orders", page.SelectedTableId);
+
+        page.SelectedNode = null;
+        page.SelectedTableId = null;
+        page.SelectedTableId = "main.orders";
+        Assert.Same(table, page.SelectedNode);
+    }
+
+    [Fact]
+    public async Task TheDiagramExports_AsPng_Svg_AndPdf()
+    {
+        var (page, _, files, _) = await BuildAsync();
+        await page.OnNavigatedToAsync();
+        await page.ReadCommand.ExecuteAsync(null);
+
+        files.NextDiagramPath = "d.png";
+        await page.ExportPngCommand.ExecuteAsync(null);
+        files.NextDiagramPath = "d.pdf";
+        await page.ExportPdfCommand.ExecuteAsync(null);
+        files.NextDiagramPath = "d.svg";
+        await page.ExportSvgCommand.ExecuteAsync(null);
+
+        Assert.Equal([0x89, 0x50, 0x4E, 0x47], files.Binary["d.png"]);
+        Assert.Equal([37, 80, 68, 70], files.Binary["d.pdf"]);
+        Assert.Equal("<svg/>", System.Text.Encoding.UTF8.GetString(files.Binary["d.svg"]));
+        Assert.Equal(Strings.Format(Strings.ModelDiagramSaved, "d.svg"), page.Status);
+    }
+
+    [Fact]
+    public async Task WithoutADiagram_TheExportIsDisabled()
+    {
+        var (page, _, _, _) = await BuildAsync();
+
+        Assert.False(page.ExportPngCommand.CanExecute(null));
     }
 
     [Fact]

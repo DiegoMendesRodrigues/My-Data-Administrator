@@ -3,6 +3,7 @@
              xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels.Model"
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
              xmlns:pg="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+             xmlns:diagram="using:MyDataAdministrator.Presentation.Controls.Diagram"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ModelView"
              x:DataType="vm:ModelViewModel">
   <DockPanel>
@@ -68,8 +69,9 @@
     </Border>
 
     <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" Opacity="0.7" TextWrapping="Wrap" />
-    <Border IsVisible="{Binding HasModel}" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
-      <TreeView Name="ModelTree" ItemsSource="{Binding Tables}" AutomationProperties.Name="{Binding TreeText}">
+    <Grid IsVisible="{Binding HasModel}" ColumnDefinitions="360,6,*">
+    <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
+      <TreeView Name="ModelTree" ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedNode}" AutomationProperties.Name="{Binding TreeText}">
         <TreeView.ItemTemplate>
           <TreeDataTemplate DataType="vm:ModelNodeViewModel" ItemsSource="{Binding Children}">
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -80,5 +82,20 @@
         </TreeView.ItemTemplate>
       </TreeView>
     </Border>
+    <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+    <DockPanel Grid.Column="2" IsVisible="{Binding HasDiagram}">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,4">
+        <TextBlock Text="{Binding DiagramText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <Button Name="ModelExportPngButton" Content="{Binding ExportPngText}" Command="{Binding ExportPngCommand}" />
+        <Button Name="ModelExportSvgButton" Content="{Binding ExportSvgText}" Command="{Binding ExportSvgCommand}" />
+        <Button Name="ModelExportPdfButton" Content="{Binding ExportPdfText}" Command="{Binding ExportPdfCommand}" />
+        <TextBlock Text="{Binding DiagramHint}" Opacity="0.6" FontSize="12" VerticalAlignment="Center" />
+      </StackPanel>
+      <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
+        <diagram:ErDiagramControl Name="ModelDiagram" Model="{Binding Diagram}" SelectedId="{Binding SelectedTableId, Mode=TwoWay}"
+                                  AutomationProperties.Name="{Binding DiagramText}" />
+      </Border>
+    </DockPanel>
+    </Grid>
   </DockPanel>
 </UserControl>

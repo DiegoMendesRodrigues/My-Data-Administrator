@@ -131,6 +131,7 @@ Cada ADR nasce no mesmo PR da sprint que o usa e só é considerado aprovado dep
 - Só depois da aprovação do ADR-005. `Control` próprio no `Presentation.Controls`, layout automático (opção escolhida pela PoC), pan e zoom, notação Crow's Foot, exportação PNG, SVG e PDF.
 - Diagrama e árvore sincronizados; a árvore continua sendo a alternativa acessível.
 - Pacote novo, se a PoC o escolher, só depois de aviso e confirmação do responsável, com linha em `THIRD-PARTY-NOTICES.md`.
+- **Feita (ADR-MDA-005, Aprovado):** desenho próprio, sem pacote novo; layout em camadas em `Engines/Modeling`, `ErDiagramControl` e `ErPainter` em `Presentation.Controls`, PNG pelo mesmo desenhista, SVG e PDF por escritores próprios. Sem edição visual; a árvore segue como alternativa acessível.
 
 ## Sprint 33: encerramento
 

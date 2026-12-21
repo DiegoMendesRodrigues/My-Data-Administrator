@@ -144,6 +144,25 @@ internal sealed class FakeCompletionService : ISqlCompletionService
     }
 }
 
+/// <summary>One box per table, in a row; the diagram renderers return fixed text.</summary>
+internal sealed class FakeDiagrams : MyDataAdministrator.Application.Abstractions.Schema.IErDiagramService
+{
+    public MyDataAdministrator.Application.Abstractions.Schema.ErDiagramModel Layout(MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot snapshot) =>
+        new([.. snapshot.Tables.Select((t, i) => new MyDataAdministrator.Application.Abstractions.Schema.ErBox(KeyOf(t), KeyOf(t), [], i * 100, 0, 80, 40))], [], 100 * snapshot.Tables.Count + 20, 100);
+
+    public string ToSvg(MyDataAdministrator.Application.Abstractions.Schema.ErDiagramModel diagram) => "<svg/>";
+
+    public byte[] ToPdf(MyDataAdministrator.Application.Abstractions.Schema.ErDiagramModel diagram) => [37, 80, 68, 70];
+
+    public string KeyOf(MyDataAdministrator.Application.Contracts.Schema.SchemaTable table) => table.Schema is null ? table.Name : table.Schema + "." + table.Name;
+}
+
+/// <summary>PNG renderer that returns the PNG signature.</summary>
+internal sealed class FakeImages : MyDataAdministrator.Presentation.ViewModels.Files.IDiagramImageRenderer
+{
+    public byte[] RenderPng(MyDataAdministrator.Application.Abstractions.Schema.ErDiagramModel diagram) => [0x89, 0x50, 0x4E, 0x47];
+}
+
 /// <summary>Text form of a snapshot for the model page tests: the dialect and the table names.</summary>
 internal sealed class FakeModelSerializer : ISchemaModelSerializer
 {
@@ -170,6 +189,18 @@ internal sealed class FakeModelFileService : IModelFileService
     public Task<string?> PickOpenPathAsync(CancellationToken cancellationToken) => Task.FromResult(NextOpenPath);
 
     public Task<string?> PickSavePathAsync(string suggestedName, CancellationToken cancellationToken) => Task.FromResult(NextSavePath);
+
+    public Dictionary<string, byte[]> Binary { get; } = [];
+
+    public string? NextDiagramPath { get; set; }
+
+    public Task<string?> PickDiagramSavePathAsync(string suggestedName, string extension, CancellationToken cancellationToken) => Task.FromResult(NextDiagramPath);
+
+    public Task<Result<Unit>> WriteBytesAsync(string path, byte[] content, CancellationToken cancellationToken)
+    {
+        Binary[path] = content;
+        return Task.FromResult(Result.Success());
+    }
 
     public Task<Result<string>> ReadAsync(string path, CancellationToken cancellationToken) =>
         Task.FromResult(Files.TryGetValue(path, out var text) ? Result<string>.Success(text) : Error.NotFound("model.file_unreadable", "Missing."));

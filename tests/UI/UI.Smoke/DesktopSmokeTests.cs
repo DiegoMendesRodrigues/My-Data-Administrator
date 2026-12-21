@@ -100,6 +100,35 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
         Ct);
 
     [Fact]
+    public Task ErDiagram_DrawsSelectsAndExportsPng() => HeadlessSession.Current.Dispatch(
+        () =>
+        {
+            var model = new MyDataAdministrator.Application.Abstractions.Schema.ErDiagramModel(
+                [
+                    new("a", "a", [new("PK id  integer", true, false)], 24, 24, 160, 44),
+                    new("b", "b", [new("   x  text", false, false)], 280, 24, 160, 44),
+                ],
+                [new("b", "a", [new(280, 40, 184, 40)], null)],
+                480,
+                100);
+            var control = new MyDataAdministrator.Presentation.Controls.Diagram.ErDiagramControl { Model = model };
+            var window = new Window { Content = control, Width = 500, Height = 200 };
+            window.Show();
+            Pump();
+            Snapshot(window, "diagram");
+            control.SelectedId = "a";
+            Pump();
+
+            var png = new MyDataAdministrator.Presentation.Controls.Diagram.AvaloniaDiagramImageRenderer().RenderPng(model);
+
+            Assert.Equal([0x89, 0x50, 0x4E, 0x47], png.Take(4));
+            Assert.True(png.Length > 200);
+            window.Close();
+            return Task.CompletedTask;
+        },
+        Ct);
+
+    [Fact]
     public Task SqlEditor_ExposesNameAndValueToAutomation() => HeadlessSession.Current.Dispatch(
         () =>
         {

@@ -46,6 +46,47 @@ public sealed class AvaloniaModelFileService : IModelFileService
     }
 
     /// <inheritdoc />
+    public async Task<string?> PickDiagramSavePathAsync(string suggestedName, string extension, CancellationToken cancellationToken)
+    {
+        if (Window() is not { } window)
+        {
+            return null;
+        }
+
+        var file = await window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            SuggestedFileName = suggestedName,
+            DefaultExtension = extension,
+            FileTypeChoices = [new FilePickerFileType(extension.ToUpperInvariant()) { Patterns = ["*." + extension] }],
+            ShowOverwritePrompt = true,
+        });
+        return file?.TryGetLocalPath();
+    }
+
+    /// <inheritdoc />
+    public async Task<Result<Unit>> WriteBytesAsync(string path, byte[] content, CancellationToken cancellationToken)
+    {
+        var temporary = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".", $".{Path.GetFileName(path)}.{Guid.NewGuid():N}.tmp");
+        try
+        {
+            await File.WriteAllBytesAsync(temporary, content, cancellationToken).ConfigureAwait(false);
+            File.Move(temporary, path, overwrite: true);
+            return Result.Success();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return Error.Validation("model.file_unwritable", "The file could not be saved: " + ex.Message);
+        }
+        finally
+        {
+            if (File.Exists(temporary))
+            {
+                File.Delete(temporary);
+            }
+        }
+    }
+
+    /// <inheritdoc />
     public async Task<Result<string>> ReadAsync(string path, CancellationToken cancellationToken)
     {
         try

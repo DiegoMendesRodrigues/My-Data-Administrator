@@ -1,3 +1,4 @@
+using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.BuildingBlocks;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Files;
@@ -14,6 +15,19 @@ public interface IModelFileService
     /// <summary>Reads the text of a model file (UTF-8, at most 64 MiB).</summary>
     Task<Result<string>> ReadAsync(string path, CancellationToken cancellationToken);
 
+    /// <summary>Asks where to save the diagram as <paramref name="extension"/> (<c>png</c>, <c>svg</c> or <c>pdf</c>); <c>null</c> when the user cancels.</summary>
+    Task<string?> PickDiagramSavePathAsync(string suggestedName, string extension, CancellationToken cancellationToken);
+
+    /// <summary>Writes binary content (a PNG or a PDF) through a temporary file, so a failure never leaves a partial file.</summary>
+    Task<Result<Unit>> WriteBytesAsync(string path, byte[] content, CancellationToken cancellationToken);
+
     /// <summary>Writes the text of a model file (UTF-8 without BOM) through a temporary file, so a failure never leaves a partial file.</summary>
     Task<Result<Unit>> WriteAsync(string path, string text, CancellationToken cancellationToken);
+}
+
+/// <summary>Draws the ER diagram as a PNG (implemented over the screen painter in <c>Presentation.Controls</c>, ADR-MDA-005).</summary>
+public interface IDiagramImageRenderer
+{
+    /// <summary>The diagram as PNG bytes.</summary>
+    byte[] RenderPng(ErDiagramModel diagram);
 }

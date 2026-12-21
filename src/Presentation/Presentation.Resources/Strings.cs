@@ -1373,6 +1373,24 @@ public static class Strings
     /// <summary>UI text TransferSummaryProduction.</summary>
     public static string TransferSummaryProduction => Get(nameof(TransferSummaryProduction));
 
+    /// <summary>UI text ModelDiagram.</summary>
+    public static string ModelDiagram => Get(nameof(ModelDiagram));
+
+    /// <summary>UI text ModelDiagramHint.</summary>
+    public static string ModelDiagramHint => Get(nameof(ModelDiagramHint));
+
+    /// <summary>UI text ModelExportPng.</summary>
+    public static string ModelExportPng => Get(nameof(ModelExportPng));
+
+    /// <summary>UI text ModelExportSvg.</summary>
+    public static string ModelExportSvg => Get(nameof(ModelExportSvg));
+
+    /// <summary>UI text ModelExportPdf.</summary>
+    public static string ModelExportPdf => Get(nameof(ModelExportPdf));
+
+    /// <summary>UI text ModelDiagramSaved.</summary>
+    public static string ModelDiagramSaved => Get(nameof(ModelDiagramSaved));
+
     private static string Get(string key) =>
         Manager.GetString(key, Culture) ?? throw new MissingManifestResourceException($"Missing UI string '{key}'.");
 }

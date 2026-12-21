@@ -1365,4 +1365,22 @@
   <data name="TransferSummaryProduction" xml:space="preserve">
     <value>ATENÇÃO, PRODUÇÃO: o destino é uma conexão de produção.</value>
   </data>
+  <data name="ModelDiagram" xml:space="preserve">
+    <value>Diagrama (Crow's Foot)</value>
+  </data>
+  <data name="ModelDiagramHint" xml:space="preserve">
+    <value>Arraste para mover, roda do mouse ou +/− para o zoom, 0 para ajustar, clique para selecionar. A árvore ao lado é a alternativa com teclado e leitor de tela.</value>
+  </data>
+  <data name="ModelExportPng" xml:space="preserve">
+    <value>Exportar PNG</value>
+  </data>
+  <data name="ModelExportSvg" xml:space="preserve">
+    <value>Exportar SVG</value>
+  </data>
+  <data name="ModelExportPdf" xml:space="preserve">
+    <value>Exportar PDF</value>
+  </data>
+  <data name="ModelDiagramSaved" xml:space="preserve">
+    <value>Diagrama salvo em {0}.</value>
+  </data>
 </root>

@@ -12,6 +12,7 @@ public static class ModelingServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.TryAddSingleton<ISchemaModelSerializer, SchemaModelSerializer>();
+        services.TryAddSingleton<IErDiagramService, ErDiagramService>();
         return services;
     }
 }

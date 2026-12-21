@@ -15,8 +15,11 @@ using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 namespace MyDataAdministrator.Presentation.ViewModels.Model;
 
 /// <summary>One line of the structure tree: a table, a column, a key, an index or a check.</summary>
-public sealed class ModelNodeViewModel(string name, string detail, IEnumerable<ModelNodeViewModel>? children = null) : ViewModelBase
+public sealed class ModelNodeViewModel(string name, string detail, IEnumerable<ModelNodeViewModel>? children = null, string? id = null) : ViewModelBase
 {
+    /// <summary>Key of the table this line is (the one the diagram uses); <c>null</c> for the lines below a table.</summary>
+    public string? Id { get; } = id;
+
     /// <summary>What the line is.</summary>
     public string Name { get; } = name;
 
@@ -36,7 +39,9 @@ public sealed partial class ModelViewModel(
     IUseCaseRunner useCases,
     WorkspaceHost workspaces,
     ISchemaModelSerializer serializer,
-    IModelFileService files) : PageViewModel
+    IModelFileService files,
+    IErDiagramService diagrams,
+    IDiagramImageRenderer images) : PageViewModel
 {
     /// <inheritdoc />
     public override string Title => Strings.NavModel;
@@ -75,6 +80,38 @@ public sealed partial class ModelViewModel(
 
     /// <summary>The structure: one node per table.</summary>
     public ObservableCollection<ModelNodeViewModel> Tables { get; } = [];
+
+    /// <summary>The diagram of the snapshot, laid out.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDiagram))]
+    [NotifyCanExecuteChangedFor(nameof(ExportPngCommand), nameof(ExportSvgCommand), nameof(ExportPdfCommand))]
+    private ErDiagramModel? _diagram;
+
+    /// <summary>Key of the table selected in the tree or in the diagram; the two are kept in step.</summary>
+    [ObservableProperty]
+    private string? _selectedTableId;
+
+    /// <summary>The line selected in the tree.</summary>
+    [ObservableProperty]
+    private ModelNodeViewModel? _selectedNode;
+
+    /// <summary>Whether a diagram is showing.</summary>
+    public bool HasDiagram => Diagram is not null && Diagram.Boxes.Count > 0;
+
+    /// <summary>Title of the diagram area.</summary>
+    public string DiagramText => Strings.ModelDiagram;
+
+    /// <summary>Hint on how to use the diagram.</summary>
+    public string DiagramHint => Strings.ModelDiagramHint;
+
+    /// <summary>PNG button.</summary>
+    public string ExportPngText => Strings.ModelExportPng;
+
+    /// <summary>SVG button.</summary>
+    public string ExportSvgText => Strings.ModelExportSvg;
+
+    /// <summary>PDF button.</summary>
+    public string ExportPdfText => Strings.ModelExportPdf;
 
     /// <summary>What the reader left out or could not read.</summary>
     public ObservableCollection<string> Warnings { get; } = [];
@@ -255,6 +292,55 @@ public sealed partial class ModelViewModel(
         GenerateScriptCommand.NotifyCanExecuteChanged();
     }
 
+    partial void OnSelectedNodeChanged(ModelNodeViewModel? value)
+    {
+        if (value?.Id is { } id && id != SelectedTableId)
+        {
+            SelectedTableId = id;
+        }
+    }
+
+    partial void OnSelectedTableIdChanged(string? value)
+    {
+        if (value is null || SelectedNode?.Id == value)
+        {
+            return;
+        }
+
+        SelectedNode = Tables.FirstOrDefault(t => t.Id == value);
+    }
+
+    private bool CanExport() => !IsBusy && HasDiagram;
+
+    /// <summary>Exports the diagram as PNG.</summary>
+    [RelayCommand(CanExecute = nameof(CanExport))]
+    private Task ExportPngAsync() => ExportDiagramAsync("png", d => images.RenderPng(d));
+
+    /// <summary>Exports the diagram as SVG.</summary>
+    [RelayCommand(CanExecute = nameof(CanExport))]
+    private Task ExportSvgAsync() => ExportDiagramAsync("svg", d => System.Text.Encoding.UTF8.GetBytes(diagrams.ToSvg(d)));
+
+    /// <summary>Exports the diagram as a one-page PDF.</summary>
+    [RelayCommand(CanExecute = nameof(CanExport))]
+    private Task ExportPdfAsync() => ExportDiagramAsync("pdf", diagrams.ToPdf);
+
+    private async Task ExportDiagramAsync(string extension, Func<ErDiagramModel, byte[]> render)
+    {
+        if (Diagram is not { } diagram || Snapshot is not { } snapshot)
+        {
+            return;
+        }
+
+        var path = await files.PickDiagramSavePathAsync((snapshot.DatabaseName ?? "model") + "." + extension, extension, CancellationToken.None);
+        if (path is null)
+        {
+            return;
+        }
+
+        var written = await files.WriteBytesAsync(path, render(diagram), CancellationToken.None);
+        ShowStatus(written.IsFailure ? written.Error!.Message : Strings.Format(Strings.ModelDiagramSaved, path), written.IsFailure);
+    }
+
     private bool CanSave() => !IsBusy && Snapshot is not null;
 
     /// <summary>Saves the snapshot to a model file.</summary>
@@ -327,6 +413,9 @@ public sealed partial class ModelViewModel(
         }
 
         Snapshot = snapshot;
+        SelectedTableId = null;
+        SelectedNode = null;
+        Diagram = diagrams.Layout(snapshot);
         OnPropertyChanged(nameof(HasWarnings));
     }
 
@@ -352,7 +441,7 @@ public sealed partial class ModelViewModel(
         children.AddRange(table.Indexes.Select(i => new ModelNodeViewModel(
             i.IsUnique ? Strings.ModelUniqueIndex : Strings.ModelIndex, $"{i.Name} {Join(i.Columns)}")));
         children.AddRange(table.Checks.Select(c => new ModelNodeViewModel(Strings.ModelCheck, c.Name is null ? c.Expression : $"{c.Name}: {c.Expression}")));
-        return new ModelNodeViewModel(Qualified(table.Schema, table.Name).TrimEnd('.'), Strings.Format(Strings.ModelColumnCount, table.Columns.Count), children);
+        return new ModelNodeViewModel(Qualified(table.Schema, table.Name).TrimEnd('.'), Strings.Format(Strings.ModelColumnCount, table.Columns.Count), children, Qualified(table.Schema, table.Name));
     }
 
     private static ModelNodeViewModel ColumnNode(SchemaColumn column)
