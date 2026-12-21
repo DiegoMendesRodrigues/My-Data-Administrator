@@ -1383,4 +1383,10 @@
   <data name="ModelDiagramSaved" xml:space="preserve">
     <value>Diagram saved to {0}.</value>
   </data>
+  <data name="ConnectionsNewSession" xml:space="preserve">
+    <value>New session</value>
+  </data>
+  <data name="ConnectionsAlreadyOpen" xml:space="preserve">
+    <value>This connection already has an open session; I showed the existing one. Use "New session" to open another.</value>
+  </data>
 </root>

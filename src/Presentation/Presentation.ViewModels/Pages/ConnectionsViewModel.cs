@@ -26,6 +26,16 @@ public sealed partial class ConnectionsViewModel(
     /// <inheritdoc />
     public override string Title => Strings.NavConnections;
 
+    private bool _watching;
+
+    private void RefreshOpenFlags()
+    {
+        foreach (var item in Connections)
+        {
+            item.HasOpenSession = workspaces.IsOpen(item.Id);
+        }
+    }
+
     /// <summary>Saved profiles, ordered by name.</summary>
     public ObservableCollection<ConnectionItemViewModel> Connections { get; } = [];
 
@@ -111,6 +121,14 @@ public sealed partial class ConnectionsViewModel(
             {
                 Connections.Add(new ConnectionItemViewModel(dto, this));
             }
+
+            if (!_watching)
+            {
+                _watching = true;
+                workspaces.Workspaces.CollectionChanged += (_, _) => RefreshOpenFlags();
+            }
+
+            RefreshOpenFlags();
         }
         finally
         {
@@ -177,9 +195,17 @@ public sealed partial class ConnectionsViewModel(
         item.ShowError(Strings.Format(Strings.ConnectionsTestFailed, result.IsSuccess ? result.Value.ErrorMessage : result.Error.Message));
     }
 
-    internal async Task OpenAsync(ConnectionItemViewModel item)
+    internal async Task OpenAsync(ConnectionItemViewModel item, bool forceNew)
     {
         item.Status = null;
+        if (!forceNew && workspaces.FirstOf(item.Id) is { } existing)
+        {
+            workspaces.Activate(existing);
+            item.StatusIsError = false;
+            item.Status = Strings.ConnectionsAlreadyOpen;
+            return;
+        }
+
         var result = await useCases.RunAsync<IOpenSessionUseCase, Result<SessionDescriptor>>(
             uc => uc.ExecuteAsync(item.Id, CancellationToken.None));
 
@@ -286,6 +312,9 @@ public sealed partial class ConnectionItemViewModel : ViewModelBase
     /// <summary>Open button text.</summary>
     public string OpenText => Strings.ConnectionsOpen;
 
+    /// <summary>New-session button text.</summary>
+    public string NewSessionText => Strings.ConnectionsNewSession;
+
     /// <summary>Edit button text.</summary>
     public string EditText => Strings.ConnectionsEdit;
 
@@ -312,6 +341,10 @@ public sealed partial class ConnectionItemViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isTesting;
 
+    /// <summary>Whether the connection already has an open session (the page then offers "new session").</summary>
+    [ObservableProperty]
+    private bool _hasOpenSession;
+
     /// <summary>Whether the delete confirmation is shown.</summary>
     [ObservableProperty]
     private bool _isConfirmingDelete;
@@ -336,7 +369,10 @@ public sealed partial class ConnectionItemViewModel : ViewModelBase
     private Task TestAsync() => _owner.TestAsync(this);
 
     [RelayCommand(AllowConcurrentExecutions = false)]
-    private Task OpenAsync() => _owner.OpenAsync(this);
+    private Task OpenAsync() => _owner.OpenAsync(this, forceNew: false);
+
+    [RelayCommand(AllowConcurrentExecutions = false)]
+    private Task OpenNewAsync() => _owner.OpenAsync(this, forceNew: true);
 
     [RelayCommand]
     private Task EditAsync() => _owner.EditAsync(this);

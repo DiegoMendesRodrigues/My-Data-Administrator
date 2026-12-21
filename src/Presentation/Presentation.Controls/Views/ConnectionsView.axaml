@@ -57,6 +57,7 @@
                           <Button Content="{Binding EditText}" Command="{Binding EditCommand}" />
                           <Button Content="{Binding DuplicateText}" Command="{Binding DuplicateCommand}" />
                           <Button Content="{Binding DeleteText}" Command="{Binding DeleteCommand}" />
+                          <Button Content="{Binding NewSessionText}" Command="{Binding OpenNewCommand}" IsVisible="{Binding HasOpenSession}" />
                           <Button Content="{Binding OpenText}" Command="{Binding OpenCommand}" Classes="accent" />
                         </StackPanel>
                         <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="confirm" IsVisible="{Binding IsConfirmingDelete}">
