@@ -85,7 +85,7 @@ O protótipo fica em `poc/POC-01-editor/host`, fora da solution e sem mexer no C
 
 ## Sprint 15 — Robustez e aceite
 
-**Situação:** documentos grandes feitos (realce desligado acima de 5 Mi caracteres, com a medição e seus limites em [Fase-3-aceite-editor.md](Fase-3-aceite-editor.md)); IME, roteiro manual, decisão de acessibilidade, matriz Linux e multicursor seguem pendentes e dependem de máquinas, leitores de tela e do responsável pelo produto; a documentação (EAS §9.3, DADS e README) foi atualizada, faltando só o fechamento das evidências.
+**Situação:** documentos grandes feitos (realce desligado acima de 2 Mi caracteres, com a medição e seus limites em [Fase-3-aceite-editor.md](Fase-3-aceite-editor.md)); IME, roteiro manual, decisão de acessibilidade, matriz Linux e multicursor seguem pendentes e dependem de máquinas, leitores de tela e do responsável pelo produto; a documentação (EAS §9.3, DADS e README) foi atualizada, faltando só o fechamento das evidências.
 
 - **IME preedit** (AvaloniaEdit #524), por correção no projeto ou contribuição ao AvaloniaEdit.
 - **Documentos de 10 a 20 MB** (#547): desligar realce e folding acima de um limite e medir abertura, digitação, rolagem e memória com 1 e 10 abas.
