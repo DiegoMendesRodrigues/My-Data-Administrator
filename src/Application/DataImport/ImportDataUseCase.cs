@@ -194,7 +194,7 @@ internal sealed class ImportDataUseCase(
         long inserted = 0;
         try
         {
-            var pass = await RunAsync(handle, request, columns, file, transactional, async (command, line) =>
+            var pass = await RunAsync(handle, request, columns, file, transactional, async (command, line, rowCount) =>
             {
                 var executed = await handle.Connector.QueryExecutor.ExecuteAsync(handle.Session, command, null, cancellationToken);
                 if (executed.IsCancelled)
@@ -207,12 +207,12 @@ internal sealed class ImportDataUseCase(
                     return new PassFatal(executed.Error!.Code, executed.Error.Message, line);
                 }
 
-                if (executed.Value.RowsAffected != 1)
+                if (executed.Value.RowsAffected != rowCount)
                 {
-                    return new PassFatal("import.row_not_inserted", "The database did not insert exactly one row.", line);
+                    return new PassFatal("import.row_not_inserted", "The database did not insert exactly the rows sent.", line);
                 }
 
-                inserted++;
+                inserted += rowCount;
                 return null;
             }, progress, cancellationToken);
             if (pass.IsFailure)
@@ -276,7 +276,7 @@ internal sealed class ImportDataUseCase(
     /// </summary>
     private async Task<Result<PassResult>> RunAsync(
         SessionHandle handle, ImportRequest request, IReadOnlyList<BrowseColumnDto> columns, FileStream file, bool transactional,
-        Func<DatabaseCommand, long, Task<PassFatal?>>? insert, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+        Func<DatabaseCommand, long, int, Task<PassFatal?>>? insert, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
         file.Position = 0;
         var opened = await readers.OpenAsync(file, request.Options, cancellationToken);
@@ -294,10 +294,34 @@ internal sealed class ImportDataUseCase(
         var mapped = request.Mapping.Select(m => (m.SourceIndex, Column: columns.First(c => c.Name == m.TargetColumn))).ToArray();
         var target = new DataEditTarget(request.ObjectId, [.. columns.Select(c => c.Name)], []);
         var maxRows = request.MaxRows ?? ImportSupport.DefaultMaxRows;
+        PassFatal? fatal = null;
+        var columnNames = mapped.Select(m => m.Column.Name).ToArray();
+        var rowsPerInsert = insert is null ? 1 : handle.Connector.DataEditor.MaxRowsPerInsert(columnNames.Length);
+        var batch = new List<IReadOnlyList<object?>>(rowsPerInsert);
+        long batchFirstLine = 0;
+
+        // Sends the rows gathered so far as one multi-row INSERT (ADR-MDA-022); a failure carries the line of the first row of the batch.
+        async Task<Result<Unit>> FlushAsync()
+        {
+            if (batch.Count == 0)
+            {
+                return Result.Success();
+            }
+
+            var built = handle.Connector.DataEditor.BuildInsertBatch(target, columnNames, batch);
+            if (built.IsFailure)
+            {
+                return built.Error!;
+            }
+
+            var count = batch.Count;
+            batch.Clear();
+            fatal = await insert!(built.Value with { TimeoutSeconds = limits.DefaultCommandTimeoutSeconds }, batchFirstLine, count);
+            return Result.Success();
+        }
         var errors = new Dictionary<(string Column, string Code), ErrorAggregate>();
         long read = 0, valid = 0, invalidRows = 0;
         var truncated = false;
-        PassFatal? fatal = null;
         void NoteError(string column, string code, long line)
         {
             if (!errors.TryGetValue((column, code), out var aggregate))
@@ -361,13 +385,16 @@ internal sealed class ImportDataUseCase(
                     valid++;
                     if (insert is not null)
                     {
-                        var built = handle.Connector.DataEditor.BuildInsert(target, values);
-                        if (built.IsFailure)
+                        if (batch.Count == 0)
                         {
-                            return built.Error!;
+                            batchFirstLine = line;
                         }
 
-                        fatal = await insert(built.Value with { TimeoutSeconds = limits.DefaultCommandTimeoutSeconds }, line);
+                        batch.Add([.. values.Select(v => v.Value)]);
+                        if (batch.Count >= rowsPerInsert && await FlushAsync() is { IsFailure: true } failed)
+                        {
+                            return failed.Error!;
+                        }
                     }
                 }
                 else
@@ -387,6 +414,11 @@ internal sealed class ImportDataUseCase(
                 cancellationToken.ThrowIfCancellationRequested();
                 progress?.Report(new OperationProgress(insert is null ? "analyze" : "import", read, null, null));
             }
+        }
+
+        if (insert is not null && fatal is null && await FlushAsync() is { IsFailure: true } last)
+        {
+            return last.Error!;
         }
 
         var summary = new ImportAnalysisDto(

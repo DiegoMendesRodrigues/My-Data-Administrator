@@ -17,6 +17,8 @@ namespace MyDataAdministrator.Connectors.Relational;
 /// <param name="BooleanAsInteger">Whether booleans are written as 1 and 0.</param>
 /// <param name="Bytes">How binary values are written as literals.</param>
 /// <param name="OffsetInDateTime">Whether date and time literals may carry a UTC offset.</param>
+/// <param name="MaxInsertParameters">Most parameters one multi-row INSERT may carry (SQL Server allows 2,100).</param>
+/// <param name="MaxInsertRows">Most rows one multi-row INSERT may carry (SQL Server allows 1,000).</param>
 public sealed record BrowseDialect(
     Func<string, string> Quote,
     string ParameterPrefix,
@@ -27,7 +29,9 @@ public sealed record BrowseDialect(
     string StringPrefix = "",
     bool BooleanAsInteger = false,
     BytesLiteralStyle Bytes = BytesLiteralStyle.XQuote,
-    bool OffsetInDateTime = true)
+    bool OffsetInDateTime = true,
+    int MaxInsertParameters = 30_000,
+    int MaxInsertRows = 1_000)
 {
     /// <summary>SQLite.</summary>
     public static BrowseDialect Sqlite { get; } = new(SqlIdentifier.DoubleQuoted, "@", "TEXT", false, false, BooleanAsInteger: true);
@@ -39,7 +43,7 @@ public sealed record BrowseDialect(
     public static BrowseDialect DuckDb { get; } = new(SqlIdentifier.DoubleQuoted, "$", "VARCHAR", false, false, Bytes: BytesLiteralStyle.DuckDbBlob);
 
     /// <summary>SQL Server.</summary>
-    public static BrowseDialect SqlServer { get; } = new(SqlIdentifier.Bracketed, "@", "nvarchar(max)", true, true, StringPrefix: "N", BooleanAsInteger: true, Bytes: BytesLiteralStyle.Hex0x);
+    public static BrowseDialect SqlServer { get; } = new(SqlIdentifier.Bracketed, "@", "nvarchar(max)", true, true, StringPrefix: "N", BooleanAsInteger: true, Bytes: BytesLiteralStyle.Hex0x, MaxInsertParameters: 2_000);
 
     /// <summary>MySQL and MariaDB.</summary>
     public static BrowseDialect MySql { get; } = new(SqlIdentifier.Backticked, "@", "CHAR", false, false, BackslashEscapes: true, OffsetInDateTime: false);

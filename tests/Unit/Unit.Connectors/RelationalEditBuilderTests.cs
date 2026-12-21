@@ -26,6 +26,38 @@ public sealed class RelationalEditBuilderTests
         Assert.False(result.Value.IsReadOnlyIntent);
     }
 
+    [Theory]
+    [InlineData(2_000, 4, 500)]
+    [InlineData(2_000, 1, 1_000)]
+    [InlineData(2_000, 3_000, 1)]
+    public void SqlServer_KeepsTheBatchWithinItsParameterAndRowLimits(int _, int columns, int rows) =>
+        Assert.Equal(rows, new RelationalEditBuilder(BrowseDialect.SqlServer).MaxRowsPerInsert(columns));
+
+    [Fact]
+    public void Batch_IsOneInsertWithOneParameterPerValue()
+    {
+        var builder = new RelationalEditBuilder(BrowseDialect.PostgreSql);
+
+        var result = builder.BuildInsertBatch(Target(), ["id", "na\"me"], [[1L, "a"], [2L, null], [3L, "c"]]);
+
+        Assert.True(result.IsSuccess, result.Error?.Message);
+        Assert.Equal("INSERT INTO \"dbo\".\"it\"\"ems\" (\"id\", \"na\"\"me\") VALUES (@p0, @p1), (@p2, @p3), (@p4, @p5)", result.Value.Text);
+        Assert.Equal(6, result.Value.Parameters.Count);
+        Assert.Null(result.Value.Parameters["p3"]);
+    }
+
+    [Fact]
+    public void Batch_RefusesTooManyRowsUnknownColumnsAndRaggedRows()
+    {
+        var builder = new RelationalEditBuilder(BrowseDialect.SqlServer);
+        var many = Enumerable.Range(0, builder.MaxRowsPerInsert(2) + 1).Select(i => (IReadOnlyList<object?>)[(long)i, "x"]).ToArray();
+
+        Assert.Equal("edit.batch_invalid", builder.BuildInsertBatch(Target(), ["id", "tenant"], many).Error!.Code);
+        Assert.Equal("edit.column_unknown", builder.BuildInsertBatch(Target(), ["nope"], [[1L]]).Error!.Code);
+        Assert.Equal("edit.batch_invalid", builder.BuildInsertBatch(Target(), ["id", "tenant"], [[1L]]).Error!.Code);
+        Assert.Equal("edit.batch_invalid", builder.BuildInsertBatch(Target(), ["id"], []).Error!.Code);
+    }
+
     [Fact]
     public void CompositeKey_IsAnAndOfEveryKeyColumn()
     {
