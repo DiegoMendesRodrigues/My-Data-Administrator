@@ -20,6 +20,8 @@ public sealed class OracleConnectorContractTests : ConnectorContractTests
 
     protected override string LongRunningSql => "BEGIN DBMS_SESSION.SLEEP(30); END;";
 
+    protected override string OddColumn => "na me";
+
     protected override string LiteralSelectSuffix => " FROM DUAL";
 
     protected override string SelectItemByIdSql => "SELECT name FROM contract_items WHERE id = :id";

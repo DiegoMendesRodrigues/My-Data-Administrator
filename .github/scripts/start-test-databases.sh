@@ -41,7 +41,7 @@ echo "MDA_TEST_MYSQL=Server=localhost;Port=3306;User ID=root;Password=${password
 echo "MDA_TEST_MARIADB=Server=localhost;Port=3307;User ID=root;Password=${password};SslMode=Required" >> "${GITHUB_ENV}"
 
 # Firebird 5 (ADR-MDA-033): the connector tests create and drop their own database files next to the admin one.
-docker run -d --name mda-firebird -e FIREBIRD_ROOT_PASSWORD="${password}" -e FIREBIRD_DATABASE=mda_admin.fdb -p 3050:3050 firebirdsql/firebird:5.0 >/dev/null
+docker run -d --name mda-firebird -e FIREBIRD_ROOT_PASSWORD="${password}" -e FIREBIRD_DATABASE=mda_admin.fdb -p 3050:3050 firebirdsql/firebird:5.0.4 >/dev/null
 wait_until mda-firebird docker exec mda-firebird sh -c 'echo "select 1 from rdb\$database;" | /opt/firebird/bin/isql -user SYSDBA -password "$FIREBIRD_ROOT_PASSWORD" localhost:/var/lib/firebird/data/mda_admin.fdb'
 echo "MDA_TEST_FIREBIRD=DataSource=localhost;Port=3050;User=SYSDBA;Password=${password};Database=/var/lib/firebird/data/mda_admin.fdb" >> "${GITHUB_ENV}"
 

@@ -22,6 +22,9 @@ internal sealed class OracleProvider(string connectorId, string displayName) : A
     /// <summary>CANCEL stops the statement; the transaction stays.</summary>
     public override bool CancelAbortsTransaction => false;
 
+    /// <inheritdoc />
+    public override bool CancelWithCommand => true;
+
     /// <summary>Parameters are bound by name, without the colon of the text.</summary>
     public override string ParameterName(string name)
     {

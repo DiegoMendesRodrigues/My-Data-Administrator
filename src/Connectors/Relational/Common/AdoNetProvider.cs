@@ -86,6 +86,12 @@ public abstract class AdoNetProvider
     /// </summary>
     public virtual bool CancelAbortsTransaction => true;
 
+    /// <summary>
+    /// Whether the driver ignores the token of <c>ExecuteReaderAsync</c> while the statement runs, so the executor must call
+    /// <see cref="DbCommand.Cancel"/> itself when the token fires (ODP.NET).
+    /// </summary>
+    public virtual bool CancelWithCommand => false;
+
     /// <summary>Converts a driver exception into an error. Must never include connection secrets.</summary>
     public abstract Error MapException(DbException exception);
 

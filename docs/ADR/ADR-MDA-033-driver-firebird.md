@@ -21,7 +21,7 @@ O Firebird tem dialeto próprio (PSQL, `SET TERM`, `EXECUTE BLOCK`), catálogo p
 7. **Metadados e esquema** pelas tabelas `RDB$RELATIONS`, `RDB$RELATION_FIELDS`, `RDB$FIELDS`, `RDB$RELATION_CONSTRAINTS`, `RDB$INDICES`, `RDB$INDEX_SEGMENTS`, `RDB$REF_CONSTRAINTS`, `RDB$CHECK_CONSTRAINTS`, `RDB$TRIGGERS`, `RDB$GENERATORS`, `RDB$PROCEDURES` e `RDB$FUNCTIONS`, sempre com `TRIM` nos nomes (campos `CHAR`). O script de criação é remontado do catálogo (tabela, view, sequência, índice) ou é o corpo guardado (gatilho, procedimento, função), por isso a capacidade é Parcial. Índices sobre expressão viram aviso na leitura de esquema.
 8. **Tipos.** `NUMERIC/DECIMAL` vêm do subtipo e da escala; `BLOB SUB_TYPE TEXT` é texto e `BLOB SUB_TYPE BINARY` é binário; GUID é `CHAR(16) CHARACTER SET OCTETS`; data e hora com fuso vão como o mesmo instante em UTC.
 9. **Limitações conhecidas.** Sem `TRUNCATE` (esvaziar usa `DELETE`, com a nota ao usuário), sem renomear tabela (capacidade não suportada), sem criar tabela pelo explorador (não há nó de esquema; usa-se comparar/sincronizar ou script), uma linha por `INSERT` em transferência e importação, `DROP` de coluna sem a palavra `COLUMN`.
-10. **Testes.** Unitários para o dialeto, os tipos e os construtores; a suíte de contrato roda contra o Firebird 5 (`firebirdsql/firebird:5.0`) no job Ubuntu pelo `MDA_TEST_FIREBIRD` (connection string do SYSDBA), com um banco `.fdb` descartável por teste.
+10. **Testes.** Unitários para o dialeto, os tipos e os construtores; a suíte de contrato roda contra o Firebird 5 (`firebirdsql/firebird:5.0.4`) no job Ubuntu pelo `MDA_TEST_FIREBIRD` (connection string do SYSDBA), com um banco `.fdb` descartável por teste.
 
 ## Consequências
 

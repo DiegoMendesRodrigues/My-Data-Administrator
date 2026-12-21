@@ -84,6 +84,7 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
     {
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(sink);
+        await using var registration = RegisterCancel(command, cancellationToken);
         var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         var stopped = false;
         long rows = 0;
@@ -130,6 +131,23 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
         }
 
         return new StreamSummary(rows, stopped);
+    }
+
+    private CancellationTokenRegistration RegisterCancel(DbCommand command, CancellationToken cancellationToken) =>
+        Provider.CancelWithCommand
+            ? cancellationToken.Register(static state => TryCancel((DbCommand)state!), command)
+            : default;
+
+    private static void TryCancel(DbCommand command)
+    {
+        try
+        {
+            command.Cancel();
+        }
+        catch (Exception ex) when (ex is DbException or InvalidOperationException or ObjectDisposedException)
+        {
+            // The command already finished.
+        }
     }
 
     /// <summary>Runs the command; override to wrap it (for example in a read-only guard).</summary>
@@ -179,6 +197,7 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
         var started = Stopwatch.GetTimestamp();
         var resultSets = new List<QueryResultSet>();
         long? affected;
+        await using var registration = RegisterCancel(command, cancellationToken);
         var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         var truncated = false;
         try

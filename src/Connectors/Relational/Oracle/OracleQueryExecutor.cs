@@ -13,6 +13,9 @@ namespace MyDataAdministrator.Connectors.Oracle;
 /// </summary>
 internal sealed class OracleQueryExecutor(OracleProvider provider) : AdoNetQueryExecutor(provider)
 {
+    private const int MaxAttempts = 3;
+    private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(1.2);
+
     protected override async Task<Result<QueryExecutionResult>> ExecuteCoreAsync(
         AdoNetSession session,
         DbConnection connection,
@@ -26,15 +29,28 @@ internal sealed class OracleQueryExecutor(OracleProvider provider) : AdoNetQuery
             return await base.ExecuteCoreAsync(session, connection, transaction, command, cancellationToken).ConfigureAwait(false);
         }
 
-        await using var guard = await BeginReadOnlyAsync(connection, cancellationToken).ConfigureAwait(false);
-        try
+        Result<QueryExecutionResult> result = default!;
+        for (var attempt = 1; attempt <= MaxAttempts; attempt++)
         {
-            return await base.ExecuteCoreAsync(session, connection, guard, command, cancellationToken).ConfigureAwait(false);
+            await using var guard = await BeginReadOnlyAsync(connection, cancellationToken).ConfigureAwait(false);
+            try
+            {
+                result = await base.ExecuteCoreAsync(session, connection, guard, command, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                await RollbackAsync(guard).ConfigureAwait(false);
+            }
+
+            if (!IsTableChanged(result.Error) || attempt == MaxAttempts)
+            {
+                break;
+            }
+
+            await Task.Delay(RetryDelay, cancellationToken).ConfigureAwait(false);
         }
-        finally
-        {
-            await RollbackAsync(guard).ConfigureAwait(false);
-        }
+
+        return result;
     }
 
     protected override async Task<Result<StreamSummary>> StreamCoreAsync(
@@ -51,16 +67,32 @@ internal sealed class OracleQueryExecutor(OracleProvider provider) : AdoNetQuery
             return await base.StreamCoreAsync(session, connection, transaction, command, sink, cancellationToken).ConfigureAwait(false);
         }
 
-        await using var guard = await BeginReadOnlyAsync(connection, cancellationToken).ConfigureAwait(false);
-        try
+        Result<StreamSummary> result = default!;
+        for (var attempt = 1; attempt <= MaxAttempts; attempt++)
         {
-            return await base.StreamCoreAsync(session, connection, guard, command, sink, cancellationToken).ConfigureAwait(false);
+            await using var guard = await BeginReadOnlyAsync(connection, cancellationToken).ConfigureAwait(false);
+            try
+            {
+                result = await base.StreamCoreAsync(session, connection, guard, command, sink, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                await RollbackAsync(guard).ConfigureAwait(false);
+            }
+
+            if (!IsTableChanged(result.Error) || attempt == MaxAttempts)
+            {
+                break;
+            }
+
+            await Task.Delay(RetryDelay, cancellationToken).ConfigureAwait(false);
         }
-        finally
-        {
-            await RollbackAsync(guard).ConfigureAwait(false);
-        }
+
+        return result;
     }
+
+    // ORA-01466: a read-only transaction that starts right after a DDL on the table cannot read it; a second later it can.
+    private static bool IsTableChanged(Error? error) => error is { } e && e.Code.EndsWith("ORA-01466", StringComparison.Ordinal);
 
     private static async Task<DbTransaction> BeginReadOnlyAsync(DbConnection connection, CancellationToken cancellationToken)
     {

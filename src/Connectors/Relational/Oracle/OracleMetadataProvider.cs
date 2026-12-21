@@ -43,19 +43,22 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
         ORDER BY c.column_id
         """;
 
-    // Smallest enabled unique constraint whose columns are all NOT NULL; only used when the table has no primary key.
+    // Smallest usable unique index (a plain unique index or the one behind a unique constraint) whose columns are all NOT NULL table
+    // columns; only used when the table has no primary key.
     private const string RowKeySql = """
-        SELECT cc.column_name FROM all_cons_columns cc
-        WHERE cc.owner = :owner AND cc.constraint_name = (
-            SELECT constraint_name FROM (
-                SELECT c.constraint_name FROM all_constraints c
-                WHERE c.owner = :owner AND c.table_name = :name AND c.constraint_type = 'U' AND c.status = 'ENABLED'
+        SELECT ic.column_name FROM all_ind_columns ic
+        WHERE ic.index_owner = :owner AND ic.index_name = (
+            SELECT index_name FROM (
+                SELECT i.index_name FROM all_indexes i
+                WHERE i.table_owner = :owner AND i.table_name = :name AND i.uniqueness = 'UNIQUE' AND i.index_type = 'NORMAL'
+                  AND i.status = 'VALID' AND i.visibility = 'VISIBLE'
                   AND NOT EXISTS (
-                      SELECT 1 FROM all_cons_columns x JOIN all_tab_columns t
-                        ON t.owner = x.owner AND t.table_name = x.table_name AND t.column_name = x.column_name
-                      WHERE x.owner = c.owner AND x.constraint_name = c.constraint_name AND t.nullable = 'Y')
-                ORDER BY (SELECT COUNT(*) FROM all_cons_columns y WHERE y.owner = c.owner AND y.constraint_name = c.constraint_name), c.constraint_name)
+                      SELECT 1 FROM all_ind_columns x LEFT JOIN all_tab_columns t
+                        ON t.owner = x.table_owner AND t.table_name = x.table_name AND t.column_name = x.column_name
+                      WHERE x.index_owner = i.owner AND x.index_name = i.index_name AND (t.column_name IS NULL OR t.nullable = 'Y'))
+                ORDER BY (SELECT COUNT(*) FROM all_ind_columns y WHERE y.index_owner = i.owner AND y.index_name = i.index_name), i.index_name)
             WHERE ROWNUM = 1)
+        ORDER BY ic.column_position
         """;
 
     private const string IndexesSql = """

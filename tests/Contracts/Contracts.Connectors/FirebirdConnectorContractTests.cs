@@ -20,6 +20,8 @@ public sealed class FirebirdConnectorContractTests : ConnectorContractTests
     // No sleep function: a cross join of the system types runs for far longer than the test waits.
     protected override string LongRunningSql => "SELECT COUNT(*) FROM RDB$TYPES a, RDB$TYPES b, RDB$TYPES c, RDB$TYPES d";
 
+    protected override string OddColumn => "na me";
+
     protected override string LiteralSelectSuffix => " FROM RDB$DATABASE";
 
     protected override async Task<IDatabaseConnector> CreateConnectorAsync()
