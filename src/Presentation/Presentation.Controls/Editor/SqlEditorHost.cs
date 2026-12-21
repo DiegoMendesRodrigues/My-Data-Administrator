@@ -231,13 +231,7 @@ public sealed class SqlEditorHost : UserControl
         _surface.Children.Add(_hint);
 
         // The hint starts after the line-number gutter instead of being drawn over it.
-        editor.TextArea.TextView.PropertyChanged += (_, e) =>
-        {
-            if (e.Property == BoundsProperty)
-            {
-                PositionHint(editor);
-            }
-        };
+        editor.LayoutUpdated += (_, _) => PositionHint(editor);
 
         if (document.Length > HighlightLimit)
         {
@@ -415,10 +409,10 @@ public sealed class SqlEditorHost : UserControl
 
     private void PositionHint(SqlTextEditor editor)
     {
-        if (editor.TextArea.TextView.TranslatePoint(default, _surface) is { } origin)
-        {
-            _hint.Margin = new Thickness(origin.X + 6, origin.Y + 3, 0, 0);
-        }
+        // The line numbers are drawn in the left margins over the text view, which starts at x = 0.
+        var gutter = editor.TextArea.LeftMargins.OfType<Control>().Select(m => m.Bounds.Right).DefaultIfEmpty(0).Max();
+        var origin = editor.TextArea.TranslatePoint(default, _surface) ?? default;
+        _hint.Margin = new Thickness(origin.X + gutter + 6, origin.Y + 3, 0, 0);
     }
 
     private void OnDocumentChanged(object? sender, EditorDocumentChangedEventArgs e)
