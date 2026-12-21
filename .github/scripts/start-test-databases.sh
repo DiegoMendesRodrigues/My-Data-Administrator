@@ -58,11 +58,12 @@ echo "MDA_TEST_VALKEY=localhost:6380" >> "${GITHUB_ENV}"
 # FerretDB (ADR-MDA-029), best effort: the image needs its bundled PostgreSQL, and the test is skipped when the variable is absent.
 if docker run -d --name mda-ferretdb -e FERRETDB_AUTH=false -p 27018:27017 ghcr.io/ferretdb/ferretdb-eval:2 >/dev/null 2>&1; then
   for _ in $(seq 1 45); do
-    if (exec 3<>/dev/tcp/127.0.0.1/27018) 2>/dev/null; then
+    if docker exec mda-mongodb mongosh --quiet --host host.docker.internal --port 27018 --eval "db.runCommand({ping:1}).ok" >/dev/null 2>&1 \
+       || docker run --rm --network host mongo:8 mongosh --quiet --port 27018 --eval "db.runCommand({ping:1}).ok" >/dev/null 2>&1; then
       echo "MDA_TEST_FERRETDB=localhost:27018" >> "${GITHUB_ENV}"
-      echo "FerretDB is listening."
+      echo "FerretDB answers the MongoDB ping."
       break
     fi
-    sleep 2
+    sleep 3
   done
 fi
