@@ -80,7 +80,7 @@ public sealed partial class CompareViewModel(
 
     /// <summary>Whether a comparison is running.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(CompareCommand), nameof(OpenDesiredCommand), nameof(OpenCurrentCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CompareCommand), nameof(OpenDesiredCommand), nameof(OpenCurrentCommand), nameof(ApplyCommand), nameof(ConfirmApplyCommand))]
     private bool _isBusy;
 
     /// <summary>Message of the last action.</summary>
@@ -102,6 +102,43 @@ public sealed partial class CompareViewModel(
 
     /// <summary>Warnings of the script.</summary>
     public ObservableCollection<string> ScriptNotes { get; } = [];
+
+    /// <summary>The structure the last comparison wanted, to synchronize the current database with.</summary>
+    private SchemaSnapshot? _lastDesired;
+
+    /// <summary>The preview the user is asked to confirm; null when nothing waits for an answer.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPendingConfirmation), nameof(PendingText))]
+    [NotifyCanExecuteChangedFor(nameof(ConfirmApplyCommand), nameof(CancelApplyCommand))]
+    private SyncPreviewDto? _pending;
+
+    /// <summary>Past runs of synchronizations, newest first.</summary>
+    public ObservableCollection<string> History { get; } = [];
+
+    /// <summary>Whether there is a history to show.</summary>
+    public bool HasHistory => History.Count > 0;
+
+    /// <summary>Whether the user is being asked to confirm a synchronization.</summary>
+    public bool HasPendingConfirmation => Pending is not null;
+
+    /// <summary>What the confirmation says: how many steps, how many destroy something, where.</summary>
+    public string PendingText => Pending is null
+        ? string.Empty
+        : Strings.Format(
+            Pending.Production ? Strings.CompareConfirmProduction : Strings.CompareConfirm,
+            Pending.Plan.Script.Statements.Count, Pending.Plan.Script.Statements.Count(s => s.Destructive), Current?.Label ?? string.Empty);
+
+    /// <summary>Apply button.</summary>
+    public string ApplyText => Strings.CompareApply;
+
+    /// <summary>Confirm button.</summary>
+    public string ConfirmText => Strings.CompareConfirmButton;
+
+    /// <summary>Cancel button.</summary>
+    public string CancelText => Strings.CompareCancelButton;
+
+    /// <summary>Title of the history.</summary>
+    public string HistoryText => Strings.CompareHistory;
 
     /// <summary>Whether a message is showing.</summary>
     public bool HasStatus => !string.IsNullOrEmpty(Status);
@@ -160,7 +197,143 @@ public sealed partial class CompareViewModel(
             ShowStatus(Strings.CompareNoSource, error: false);
         }
 
-        return Task.CompletedTask;
+        return LoadHistoryAsync();
+    }
+
+    private async Task LoadHistoryAsync()
+    {
+        var runs = await useCases.RunAsync<IMigrationHistoryUseCases, Result<IReadOnlyList<MigrationRunDto>>>(uc => uc.ListAsync(null, 20, CancellationToken.None));
+        History.Clear();
+        if (runs.IsSuccess)
+        {
+            foreach (var run in runs.Value)
+            {
+                History.Add(Strings.Format(
+                    Strings.CompareHistoryLine, run.StartedAtUtc.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture),
+                    StatusText(run.Status), run.StepsApplied, run.StepsTotal));
+            }
+        }
+
+        OnPropertyChanged(nameof(HasHistory));
+    }
+
+    private static string StatusText(Domain.Migration.MigrationStatus status) => status switch
+    {
+        Domain.Migration.MigrationStatus.Applied => Strings.MigrationApplied,
+        Domain.Migration.MigrationStatus.PartiallyApplied => Strings.MigrationPartiallyApplied,
+        Domain.Migration.MigrationStatus.RolledBack => Strings.MigrationRolledBack,
+        Domain.Migration.MigrationStatus.Cancelled => Strings.MigrationCancelled,
+        _ => Strings.MigrationFailed,
+    };
+
+    private bool CanApply() => !IsBusy && Pending is null && _lastDesired is not null && Current?.Workspace is not null && HasScript && !_lastBlocking;
+
+    private bool _lastBlocking;
+
+    /// <summary>Asks for the preview of the synchronization of the current connection with the structure compared.</summary>
+    [RelayCommand(CanExecute = nameof(CanApply))]
+    private async Task ApplyAsync()
+    {
+        if (_lastDesired is not { } desired || Current?.Workspace is not { } workspace)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var request = new SyncRequest(workspace.Session.SessionId.Value, desired);
+            var preview = await useCases.RunAsync<IPreviewSyncUseCase, Result<SyncPreviewDto>>(uc => uc.ExecuteAsync(request, CancellationToken.None));
+            if (preview.IsFailure)
+            {
+                ShowStatus(preview.Error!.Message, error: true);
+                return;
+            }
+
+            if (preview.Value.Blocked is { } blocked)
+            {
+                ShowStatus(blocked == "sync.read_only" ? Strings.CompareReadOnly : Strings.CompareIncompatible, error: true);
+                return;
+            }
+
+            if (preview.Value.Confirmation is null)
+            {
+                ShowStatus(Strings.CompareNoChanges, error: false);
+                return;
+            }
+
+            Pending = preview.Value;
+            ShowStatus(Strings.CompareAskConfirm, error: false);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private bool CanAnswer() => !IsBusy && Pending is not null;
+
+    /// <summary>Drops the confirmation; nothing runs.</summary>
+    [RelayCommand(CanExecute = nameof(CanAnswer))]
+    private void CancelApply()
+    {
+        Pending = null;
+        ShowStatus(Strings.CompareCancelled, error: false);
+        ApplyCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>Runs the synchronization the user confirmed.</summary>
+    [RelayCommand(CanExecute = nameof(CanAnswer))]
+    private async Task ConfirmApplyAsync()
+    {
+        if (Pending?.Confirmation is not { } confirmation || _lastDesired is not { } desired || Current?.Workspace is not { } workspace)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        ShowStatus(Strings.CompareApplying, error: false);
+        try
+        {
+            var request = new SyncRequest(workspace.Session.SessionId.Value, desired, confirmation.Token);
+            var result = await useCases.RunAsync<IExecuteSyncUseCase, Result<SyncResultDto>>(uc => uc.ExecuteAsync(request, CancellationToken.None));
+            Pending = null;
+            if (result.IsFailure)
+            {
+                ShowStatus(result.IsCancelled ? Strings.CompareCancelled : result.Error!.Message, error: !result.IsCancelled);
+                return;
+            }
+
+            var sync = result.Value;
+            switch (sync.Status)
+            {
+                case SyncStatus.Applied:
+                    ShowStatus(Strings.Format(Strings.CompareApplied, sync.StepsApplied), error: false);
+                    break;
+                case SyncStatus.NothingToDo:
+                    ShowStatus(Strings.CompareNoChanges, error: false);
+                    break;
+                case SyncStatus.ConfirmationRequired:
+                    ShowStatus(Strings.CompareChanged, error: true);
+                    break;
+                case SyncStatus.RolledBack:
+                    ShowStatus(Strings.Format(Strings.CompareRolledBack, sync.FailedStep ?? 0, sync.Message ?? sync.ErrorCode ?? string.Empty), error: true);
+                    break;
+                case SyncStatus.PartiallyApplied:
+                    ShowStatus(Strings.Format(Strings.ComparePartial, sync.StepsApplied, sync.StepsTotal, sync.FailedStep ?? 0, sync.Message ?? sync.ErrorCode ?? string.Empty), error: true);
+                    break;
+                default:
+                    ShowStatus(Strings.Format(Strings.CompareFailedFirst, sync.Message ?? sync.ErrorCode ?? string.Empty), error: true);
+                    break;
+            }
+
+            await LoadHistoryAsync();
+        }
+        finally
+        {
+            IsBusy = false;
+            ApplyCommand.NotifyCanExecuteChanged();
+        }
     }
 
     private bool CanCompare() => !IsBusy && Desired is not null && Current is not null;
@@ -231,6 +404,7 @@ public sealed partial class CompareViewModel(
                 return;
             }
 
+            _lastDesired = desired.Value;
             Show(result.Value);
         }
         finally
@@ -261,6 +435,9 @@ public sealed partial class CompareViewModel(
         }
 
         OnPropertyChanged(nameof(HasScriptNotes));
+        _lastBlocking = plan.Script.HasBlockingNotes;
+        Pending = null;
+        ApplyCommand.NotifyCanExecuteChanged();
         var destructive = plan.Differences.Count(d => d.Destructive);
         ShowStatus(
             plan.HasNoChanges

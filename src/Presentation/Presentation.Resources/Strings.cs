@@ -1232,6 +1232,72 @@ public static class Strings
     /// <summary>UI text CompareResults.</summary>
     public static string CompareResults => Get(nameof(CompareResults));
 
+    /// <summary>UI text CompareApply.</summary>
+    public static string CompareApply => Get(nameof(CompareApply));
+
+    /// <summary>UI text CompareAskConfirm.</summary>
+    public static string CompareAskConfirm => Get(nameof(CompareAskConfirm));
+
+    /// <summary>UI text CompareConfirm.</summary>
+    public static string CompareConfirm => Get(nameof(CompareConfirm));
+
+    /// <summary>UI text CompareConfirmProduction.</summary>
+    public static string CompareConfirmProduction => Get(nameof(CompareConfirmProduction));
+
+    /// <summary>UI text CompareConfirmButton.</summary>
+    public static string CompareConfirmButton => Get(nameof(CompareConfirmButton));
+
+    /// <summary>UI text CompareCancelButton.</summary>
+    public static string CompareCancelButton => Get(nameof(CompareCancelButton));
+
+    /// <summary>UI text CompareCancelled.</summary>
+    public static string CompareCancelled => Get(nameof(CompareCancelled));
+
+    /// <summary>UI text CompareApplying.</summary>
+    public static string CompareApplying => Get(nameof(CompareApplying));
+
+    /// <summary>UI text CompareReadOnly.</summary>
+    public static string CompareReadOnly => Get(nameof(CompareReadOnly));
+
+    /// <summary>UI text CompareIncompatible.</summary>
+    public static string CompareIncompatible => Get(nameof(CompareIncompatible));
+
+    /// <summary>UI text CompareApplied.</summary>
+    public static string CompareApplied => Get(nameof(CompareApplied));
+
+    /// <summary>UI text CompareChanged.</summary>
+    public static string CompareChanged => Get(nameof(CompareChanged));
+
+    /// <summary>UI text CompareRolledBack.</summary>
+    public static string CompareRolledBack => Get(nameof(CompareRolledBack));
+
+    /// <summary>UI text ComparePartial.</summary>
+    public static string ComparePartial => Get(nameof(ComparePartial));
+
+    /// <summary>UI text CompareFailedFirst.</summary>
+    public static string CompareFailedFirst => Get(nameof(CompareFailedFirst));
+
+    /// <summary>UI text CompareHistory.</summary>
+    public static string CompareHistory => Get(nameof(CompareHistory));
+
+    /// <summary>UI text CompareHistoryLine.</summary>
+    public static string CompareHistoryLine => Get(nameof(CompareHistoryLine));
+
+    /// <summary>UI text MigrationApplied.</summary>
+    public static string MigrationApplied => Get(nameof(MigrationApplied));
+
+    /// <summary>UI text MigrationPartiallyApplied.</summary>
+    public static string MigrationPartiallyApplied => Get(nameof(MigrationPartiallyApplied));
+
+    /// <summary>UI text MigrationRolledBack.</summary>
+    public static string MigrationRolledBack => Get(nameof(MigrationRolledBack));
+
+    /// <summary>UI text MigrationFailed.</summary>
+    public static string MigrationFailed => Get(nameof(MigrationFailed));
+
+    /// <summary>UI text MigrationCancelled.</summary>
+    public static string MigrationCancelled => Get(nameof(MigrationCancelled));
+
     private static string Get(string key) =>
         Manager.GetString(key, Culture) ?? throw new MissingManifestResourceException($"Missing UI string '{key}'.");
 }

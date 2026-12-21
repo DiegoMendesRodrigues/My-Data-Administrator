@@ -48,6 +48,12 @@ public static class CapabilityKeys
     /// <summary>Read the structure of the database (tables, columns, keys, indexes) as a neutral snapshot.</summary>
     public const string SchemaRead = "schema.read";
 
+    /// <summary>Apply the differences between two structures to a database (RF-MDA-043).</summary>
+    public const string SchemaSync = "schema.sync";
+
+    /// <summary>The database undoes a failed DDL script as a whole (transactional DDL).</summary>
+    public const string SchemaTransactionalDdl = "schema.transactional_ddl";
+
     /// <summary>Open a table or view as a paged, sorted and filtered grid.</summary>
     public const string DataBrowse = "data.browse";
 }

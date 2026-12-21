@@ -81,6 +81,8 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.SchemaRead, CapabilityState.Complete),
+                new(CapabilityKeys.SchemaSync, CapabilityState.Partial, "DuckDB cannot add or drop constraints on an existing table; those steps appear as incompatibilities and block the script."),
+                new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Complete),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Complete),

@@ -91,6 +91,22 @@ public sealed class SqliteSchemaReaderTests : IAsyncLifetime
         Assert.Equal(SchemaRoundTrip.Canonical(original), SchemaRoundTrip.Canonical(again));
 
         SchemaRoundTrip.AssertNoDifferences(original, again);
+
+        // Synchronization: the copy is taken to a structure with a new table, column and index, and then reads back as that structure.
+        var desired = SchemaRoundTrip.Extend(original);
+        await using (var connection = new SqliteConnection($"Data Source={copyPath};Pooling=False"))
+        {
+            await connection.OpenAsync(Ct);
+            foreach (var statement in SchemaRoundTrip.SyncScript(_connector, desired, again))
+            {
+                await using var command = connection.CreateCommand();
+                command.CommandText = statement;
+                await command.ExecuteNonQueryAsync(Ct);
+            }
+        }
+
+        await using var synced = (await _connector.ConnectionFactory.OpenAsync(options, Ct)).Value;
+        SchemaRoundTrip.AssertNoDifferences(desired, (await _connector.SchemaReader.ReadAsync(synced, null, Ct)).Value);
     }
 
     [Fact]

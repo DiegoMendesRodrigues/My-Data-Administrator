@@ -130,4 +130,103 @@ public sealed class CompareViewModelTests
         Assert.True(page.StatusIsError);
         Assert.Null(page.Current);
     }
+
+    private static SchemaPlan Runnable() => new(
+        [new(SchemaDifferenceClass.Difference, "table.drop", "old", "will be dropped", true)],
+        new SchemaScript([new("DROP TABLE old", "old", true)], []));
+
+    private static async Task<(CompareViewModel Page, FakeBackend Backend)> ComparedAsync()
+    {
+        var (page, backend, files) = await BuildAsync();
+        backend.CompareResult = Runnable();
+        await page.OnNavigatedToAsync();
+        files.Files["m.mdamodel.json"] = "sqlite|a";
+        files.NextOpenPath = "m.mdamodel.json";
+        await page.OpenDesiredCommand.ExecuteAsync(null);
+        page.Current = page.Sources[0];
+        await page.CompareCommand.ExecuteAsync(null);
+        return (page, backend);
+    }
+
+    [Fact]
+    public async Task Apply_AsksForConfirmationFirst_AndRunsOnlyWhenConfirmed_WithTheTokenOfThePreview()
+    {
+        var (page, backend) = await ComparedAsync();
+        Assert.True(page.ApplyCommand.CanExecute(null));
+
+        await page.ApplyCommand.ExecuteAsync(null);
+
+        Assert.True(page.HasPendingConfirmation);
+        Assert.Contains("1", page.PendingText, StringComparison.Ordinal);
+        Assert.Null(backend.LastSync);
+        Assert.False(page.ApplyCommand.CanExecute(null));
+
+        backend.MigrationRuns.Add(new(Guid.NewGuid(), null, DateTimeOffset.UnixEpoch, MyDataAdministrator.Domain.Migration.MigrationStatus.Applied, 1, 1, true, null));
+        await page.ConfirmApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal("tok", backend.LastSync!.ConfirmationToken);
+        Assert.Equal(Strings.Format(Strings.CompareApplied, 1), page.Status);
+        Assert.False(page.StatusIsError);
+        Assert.False(page.HasPendingConfirmation);
+        Assert.Single(page.History);
+        Assert.Contains(Strings.MigrationApplied, page.History[0], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Apply_CanBeCancelled_AndNothingRuns()
+    {
+        var (page, backend) = await ComparedAsync();
+        await page.ApplyCommand.ExecuteAsync(null);
+
+        page.CancelApplyCommand.Execute(null);
+
+        Assert.False(page.HasPendingConfirmation);
+        Assert.Null(backend.LastSync);
+        Assert.Equal(Strings.CompareCancelled, page.Status);
+        Assert.True(page.ApplyCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Apply_IsOffForAFile_AndForAScriptTheDialectCannotRun()
+    {
+        var (page, _, files) = await BuildAsync();
+        await page.OnNavigatedToAsync();
+        files.Files["m.mdamodel.json"] = "sqlite|a";
+        files.NextOpenPath = "m.mdamodel.json";
+        await page.OpenDesiredCommand.ExecuteAsync(null);
+        await page.OpenCurrentCommand.ExecuteAsync(null);
+        await page.CompareCommand.ExecuteAsync(null);
+        Assert.False(page.ApplyCommand.CanExecute(null));
+
+        var (blocked, backend) = await ComparedAsync();
+        backend.CompareResult = new SchemaPlan([], new SchemaScript([new("X", "t", false)], [new("ddl.alter_column_unsupported", "t.c", "cannot", true)]));
+        await blocked.CompareCommand.ExecuteAsync(null);
+        Assert.False(blocked.ApplyCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Apply_OnAReadOnlyConnection_SaysItIsBlocked()
+    {
+        var (page, backend) = await ComparedAsync();
+        backend.PreviewResult = new SyncPreviewDto(Runnable(), true, false, true, "sync.read_only", null);
+
+        await page.ApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal(Strings.CompareReadOnly, page.Status);
+        Assert.True(page.StatusIsError);
+        Assert.False(page.HasPendingConfirmation);
+    }
+
+    [Fact]
+    public async Task APartialRun_IsShownAsAWarning_WithWhatStays()
+    {
+        var (page, backend) = await ComparedAsync();
+        backend.SyncResult = new SyncResultDto(SyncStatus.PartiallyApplied, 3, 1, "db.object_exists", "exists", 2, null);
+        await page.ApplyCommand.ExecuteAsync(null);
+
+        await page.ConfirmApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal(Strings.Format(Strings.ComparePartial, 1, 3, 2, "exists"), page.Status);
+        Assert.True(page.StatusIsError);
+    }
 }

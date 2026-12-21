@@ -81,6 +81,8 @@ public sealed class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Unsupported, "Collections have no create script."),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Partial, "Paged by offset, sorted by _id unless a sort is chosen; nested values appear as JSON."),
                 new(CapabilityKeys.SchemaRead, CapabilityState.Unsupported, "The connector has no relational structure to read."),
+                new(CapabilityKeys.SchemaSync, CapabilityState.Unsupported, "The connector has no relational structure to change."),
+                new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Unsupported, "The connector has no DDL."),
                 new(CapabilityKeys.DataEdit, CapabilityState.Unsupported, ReadOnlyNote),
                 new(CapabilityKeys.DataExport, CapabilityState.Unsupported, ReadOnlyNote),
                 new(CapabilityKeys.DataImport, CapabilityState.Unsupported, ReadOnlyNote),

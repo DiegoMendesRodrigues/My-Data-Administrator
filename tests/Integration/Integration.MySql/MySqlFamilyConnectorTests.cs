@@ -156,6 +156,15 @@ public abstract class MySqlFamilyConnectorTests : IAsyncLifetime
             Assert.Equal(SchemaRoundTrip.Canonical(original), SchemaRoundTrip.Canonical(again));
 
             SchemaRoundTrip.AssertNoDifferences(original, again);
+
+            var desired = SchemaRoundTrip.Extend(original);
+            foreach (var statement in SchemaRoundTrip.SyncScript(Connector, desired, again))
+            {
+                await ExecuteAdminAsync(copyConnection, statement);
+            }
+
+            var synced = (await Connector.SchemaReader.ReadAsync(await OpenAsync(readOnly: true), copyName, Ct)).Value;
+            SchemaRoundTrip.AssertNoDifferences(desired, synced);
         }
         finally
         {

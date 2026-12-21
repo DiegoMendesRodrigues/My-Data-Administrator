@@ -1224,4 +1224,70 @@
   <data name="CompareResults" xml:space="preserve">
     <value>Resultado da comparação</value>
   </data>
+  <data name="CompareApply" xml:space="preserve">
+    <value>Aplicar à conexão atual…</value>
+  </data>
+  <data name="CompareAskConfirm" xml:space="preserve">
+    <value>Confira o resumo e confirme para executar.</value>
+  </data>
+  <data name="CompareConfirm" xml:space="preserve">
+    <value>Executar {0} passo(s), {1} destrutivo(s), em {2}? O texto do script é o mostrado abaixo.</value>
+  </data>
+  <data name="CompareConfirmProduction" xml:space="preserve">
+    <value>ATENÇÃO, PRODUÇÃO: executar {0} passo(s), {1} destrutivo(s), em {2}? O texto do script é o mostrado abaixo.</value>
+  </data>
+  <data name="CompareConfirmButton" xml:space="preserve">
+    <value>Confirmar e executar</value>
+  </data>
+  <data name="CompareCancelButton" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="CompareCancelled" xml:space="preserve">
+    <value>Cancelado. Nada foi executado.</value>
+  </data>
+  <data name="CompareApplying" xml:space="preserve">
+    <value>Aplicando a sincronização…</value>
+  </data>
+  <data name="CompareReadOnly" xml:space="preserve">
+    <value>A conexão é somente leitura: a sincronização está bloqueada.</value>
+  </data>
+  <data name="CompareIncompatible" xml:space="preserve">
+    <value>O script tem passos que este banco não executa (veja as incompatibilidades): nada foi executado.</value>
+  </data>
+  <data name="CompareApplied" xml:space="preserve">
+    <value>Sincronização aplicada: {0} passo(s).</value>
+  </data>
+  <data name="CompareChanged" xml:space="preserve">
+    <value>O banco mudou desde a prévia: compare de novo e confirme outra vez.</value>
+  </data>
+  <data name="CompareRolledBack" xml:space="preserve">
+    <value>O passo {0} falhou e tudo foi desfeito (transação): {1}</value>
+  </data>
+  <data name="ComparePartial" xml:space="preserve">
+    <value>ATENÇÃO: {0} de {1} passo(s) ficaram aplicados; o passo {2} falhou e este banco não desfaz DDL: {3}</value>
+  </data>
+  <data name="CompareFailedFirst" xml:space="preserve">
+    <value>O primeiro passo falhou; nada mudou: {0}</value>
+  </data>
+  <data name="CompareHistory" xml:space="preserve">
+    <value>Histórico de sincronizações</value>
+  </data>
+  <data name="CompareHistoryLine" xml:space="preserve">
+    <value>{0} · {1} · {2} de {3} passo(s)</value>
+  </data>
+  <data name="MigrationApplied" xml:space="preserve">
+    <value>Aplicada</value>
+  </data>
+  <data name="MigrationPartiallyApplied" xml:space="preserve">
+    <value>Parcialmente aplicada</value>
+  </data>
+  <data name="MigrationRolledBack" xml:space="preserve">
+    <value>Desfeita</value>
+  </data>
+  <data name="MigrationFailed" xml:space="preserve">
+    <value>Falhou</value>
+  </data>
+  <data name="MigrationCancelled" xml:space="preserve">
+    <value>Cancelada</value>
+  </data>
 </root>

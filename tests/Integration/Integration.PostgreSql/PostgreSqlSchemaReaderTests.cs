@@ -164,5 +164,14 @@ public sealed class PostgreSqlSchemaReaderTests : IAsyncLifetime
         Assert.Equal(SchemaRoundTrip.Canonical(original), SchemaRoundTrip.Canonical(again));
 
         SchemaRoundTrip.AssertNoDifferences(original, again);
+
+        var desired = SchemaRoundTrip.Extend(original);
+        foreach (var statement in SchemaRoundTrip.SyncScript(_connector, desired, again))
+        {
+            await target.SeedAsync(statement);
+        }
+
+        await using var synced = (await _connector.ConnectionFactory.OpenAsync(target.Options(readOnly: true), Ct)).Value;
+        SchemaRoundTrip.AssertNoDifferences(desired, (await _connector.SchemaReader.ReadAsync(synced, "sales", Ct)).Value);
     }
 }

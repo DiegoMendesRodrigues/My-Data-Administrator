@@ -238,8 +238,44 @@ internal sealed class FakeBackend :
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
-    MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase
+    MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
+    MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases
 {
+    /// <summary>What the preview returns.</summary>
+    public Result<SyncPreviewDto> PreviewResult { get; set; } = new SyncPreviewDto(
+        new SchemaPlan([], new SchemaScript([new("DROP TABLE t", "t", true)], [])), true, false, true, null,
+        new MyDataAdministrator.Application.Contracts.Queries.ConfirmationRequestDto("tok", "db", "SchemaChange", true, false, DateTimeOffset.UnixEpoch));
+
+    /// <summary>What the run returns.</summary>
+    public Result<SyncResultDto> SyncResult { get; set; } = new SyncResultDto(SyncStatus.Applied, 1, 1, null, null, null, null);
+
+    /// <summary>The requests of the last preview and run.</summary>
+    public SyncRequest? LastPreview { get; private set; }
+
+    /// <summary>The request of the last run.</summary>
+    public SyncRequest? LastSync { get; private set; }
+
+    /// <summary>Runs shown in the history.</summary>
+    public List<MigrationRunDto> MigrationRuns { get; } = [];
+
+    Task<Result<SyncPreviewDto>> MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase.ExecuteAsync(SyncRequest request, CancellationToken cancellationToken)
+    {
+        LastPreview = request;
+        return Task.FromResult(PreviewResult);
+    }
+
+    Task<Result<SyncResultDto>> MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase.ExecuteAsync(SyncRequest request, CancellationToken cancellationToken)
+    {
+        LastSync = request;
+        return Task.FromResult(SyncResult);
+    }
+
+    Task<Result<IReadOnlyList<MigrationRunDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases.ListAsync(Guid? connectionId, int take, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<MigrationRunDto>>.Success(MigrationRuns.ToArray()));
+
+    Task<Result<int>> MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases.PurgeAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Result<int>.Success(0));
+
     /// <summary>What the comparison returns.</summary>
     public Result<SchemaPlan> CompareResult { get; set; } = new SchemaPlan([], new SchemaScript([], []));
 

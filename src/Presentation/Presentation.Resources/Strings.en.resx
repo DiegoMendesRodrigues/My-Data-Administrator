@@ -1224,4 +1224,70 @@
   <data name="CompareResults" xml:space="preserve">
     <value>Comparison result</value>
   </data>
+  <data name="CompareApply" xml:space="preserve">
+    <value>Apply to the current connection…</value>
+  </data>
+  <data name="CompareAskConfirm" xml:space="preserve">
+    <value>Check the summary and confirm to run.</value>
+  </data>
+  <data name="CompareConfirm" xml:space="preserve">
+    <value>Run {0} step(s), {1} destructive, on {2}? The script text is the one shown below.</value>
+  </data>
+  <data name="CompareConfirmProduction" xml:space="preserve">
+    <value>WARNING, PRODUCTION: run {0} step(s), {1} destructive, on {2}? The script text is the one shown below.</value>
+  </data>
+  <data name="CompareConfirmButton" xml:space="preserve">
+    <value>Confirm and run</value>
+  </data>
+  <data name="CompareCancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="CompareCancelled" xml:space="preserve">
+    <value>Cancelled. Nothing was run.</value>
+  </data>
+  <data name="CompareApplying" xml:space="preserve">
+    <value>Applying the synchronization…</value>
+  </data>
+  <data name="CompareReadOnly" xml:space="preserve">
+    <value>The connection is read-only: the synchronization is blocked.</value>
+  </data>
+  <data name="CompareIncompatible" xml:space="preserve">
+    <value>The script has steps this database cannot run (see the incompatibilities): nothing was run.</value>
+  </data>
+  <data name="CompareApplied" xml:space="preserve">
+    <value>Synchronization applied: {0} step(s).</value>
+  </data>
+  <data name="CompareChanged" xml:space="preserve">
+    <value>The database changed since the preview: compare again and confirm again.</value>
+  </data>
+  <data name="CompareRolledBack" xml:space="preserve">
+    <value>Step {0} failed and everything was undone (transaction): {1}</value>
+  </data>
+  <data name="ComparePartial" xml:space="preserve">
+    <value>WARNING: {0} of {1} step(s) stay applied; step {2} failed and this database does not undo DDL: {3}</value>
+  </data>
+  <data name="CompareFailedFirst" xml:space="preserve">
+    <value>The first step failed; nothing changed: {0}</value>
+  </data>
+  <data name="CompareHistory" xml:space="preserve">
+    <value>Synchronization history</value>
+  </data>
+  <data name="CompareHistoryLine" xml:space="preserve">
+    <value>{0} · {1} · {2} of {3} step(s)</value>
+  </data>
+  <data name="MigrationApplied" xml:space="preserve">
+    <value>Applied</value>
+  </data>
+  <data name="MigrationPartiallyApplied" xml:space="preserve">
+    <value>Partially applied</value>
+  </data>
+  <data name="MigrationRolledBack" xml:space="preserve">
+    <value>Rolled back</value>
+  </data>
+  <data name="MigrationFailed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="MigrationCancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
 </root>

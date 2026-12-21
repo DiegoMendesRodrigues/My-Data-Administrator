@@ -30,9 +30,20 @@
         <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="8">
           <Button Name="CompareOpenCurrentButton" Content="{Binding OpenModelText}" Command="{Binding OpenCurrentCommand}" />
           <Button Name="CompareRunButton" Content="{Binding CompareText}" Command="{Binding CompareCommand}" Classes="accent" />
+          <Button Name="CompareApplyButton" Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" />
         </StackPanel>
       </Grid>
       <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+      <Border IsVisible="{Binding HasPendingConfirmation}" Padding="8" CornerRadius="4" BorderThickness="1"
+              BorderBrush="{DynamicResource SystemFillColorCautionBrush}">
+        <StackPanel Spacing="8">
+          <TextBlock Name="CompareConfirmText" Text="{Binding PendingText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Name="CompareConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmApplyCommand}" Classes="accent" />
+            <Button Name="CompareCancelApplyButton" Content="{Binding CancelText}" Command="{Binding CancelApplyCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
       <TextBlock Name="CompareStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Classes.error="{Binding StatusIsError}">
         <TextBlock.Styles>
           <Style Selector="TextBlock.error">
@@ -50,6 +61,14 @@
                  AutomationProperties.Name="{Binding ScriptNotesText}" />
         <TextBox Name="CompareScriptBox" Text="{Binding ScriptText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
                  FontFamily="Consolas,Menlo,monospace" AutomationProperties.Name="{Binding ScriptTitle}" />
+      </DockPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasHistory}" Margin="0,8,0,0" Padding="8" CornerRadius="4" MaxHeight="130"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding HistoryText}" FontWeight="SemiBold" />
+        <ListBox Name="CompareHistoryList" ItemsSource="{Binding History}" AutomationProperties.Name="{Binding HistoryText}" />
       </DockPanel>
     </Border>
 

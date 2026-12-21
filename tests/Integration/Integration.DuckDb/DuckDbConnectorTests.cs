@@ -302,11 +302,28 @@ public sealed class DuckDbConnectorTests : IAsyncLifetime
             }
         }
 
-        var again = (await _connector.SchemaReader.ReadAsync(await OpenAsync(copyPath, readOnly: true), null, Ct)).Value;
+        var againSession = await OpenAsync(copyPath, readOnly: true);
+        var again = (await _connector.SchemaReader.ReadAsync(againSession, null, Ct)).Value;
+        await againSession.DisposeAsync();
 
         Assert.Equal(SchemaRoundTrip.Canonical(original), SchemaRoundTrip.Canonical(again));
 
         SchemaRoundTrip.AssertNoDifferences(original, again);
+
+        var desired = SchemaRoundTrip.Extend(original);
+        using (var connection = new DuckDBConnection($"Data Source={copyPath}"))
+        {
+            connection.Open();
+            foreach (var statement in SchemaRoundTrip.SyncScript(_connector, desired, again))
+            {
+                using var command = connection.CreateCommand();
+                command.CommandText = statement;
+                command.ExecuteNonQuery();
+            }
+        }
+
+        var synced = (await _connector.SchemaReader.ReadAsync(await OpenAsync(copyPath, readOnly: true), null, Ct)).Value;
+        SchemaRoundTrip.AssertNoDifferences(desired, synced);
     }
 
     [Fact]

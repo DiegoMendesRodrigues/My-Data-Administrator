@@ -111,6 +111,8 @@ Cada ADR nasce no mesmo PR da sprint que o usa e só é considerado aprovado dep
 
 ## Sprint 30: aplicar a sincronização e histórico
 
+> **Situação (21/12/2026):** feita no código (ADR-MDA-026): `IPreviewSyncUseCase`/`IExecuteSyncUseCase` (token ligado ao hash do script, confirmação sempre, transação conforme `schema.transactional_ddl`, `PartiallyApplied` no MySQL/MariaDB, somente leitura bloqueia e audita `schema.sync`), `migration_runs` com `IMigrationHistoryRepository`, retenção em segundo plano, histórico e botão "Aplicar" na página Comparar, chaves `schema.sync` e `schema.transactional_ddl` nos 8 manifestos. **Desvio consciente:** a retenção do histórico é fixa (365 dias e 500 execuções), sem configuração. Evidências: `SyncSchemaTests` (13), `ConfirmationRuleTests`, `CompareViewModelTests` e os testes de convergência nos 6 relacionais.
+
 - `PreviewSyncUseCase` e `ExecuteSyncUseCase` no padrão do ADR-020: token ligado ao hash do plano, regeneração e conferência, avaliação do Security Engine, um comando por passo, transação conforme `schema.transactional_ddl`, auditoria `schema.sync`.
 - `migration_runs` (migration EF, `IMigrationHistoryRepository`, retenção em segundo plano) e a lista do histórico na interface.
 - Chaves `schema.sync` e `schema.transactional_ddl` nos 8 manifestos.
