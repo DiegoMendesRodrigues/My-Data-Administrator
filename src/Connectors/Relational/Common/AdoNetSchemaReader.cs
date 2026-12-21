@@ -56,6 +56,7 @@ public abstract class AdoNetSchemaReader(AdoNetProvider provider) : ISchemaReade
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = sql;
+        provider.ConfigureCommand(command);
         foreach (var (name, value) in parameters)
         {
             var parameter = command.CreateParameter();

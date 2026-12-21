@@ -108,12 +108,49 @@ internal sealed class SqlLexer(string sql, SqlLexerProfile profile, bool backsla
                     return new LexToken(SqlTokenKind.Opaque, start, _position);
                 }
 
+                // q'[...]' and nq'[...]' (Oracle): the delimiter after the quote decides where the literal ends.
+                if (profile.AlternativeQuoting && Peek(_position) == '\'' && IsAlternativeQuotePrefix(start) && TryReadAlternativeQuoted())
+                {
+                    return new LexToken(SqlTokenKind.Opaque, start, _position);
+                }
+
                 return new LexToken(SqlTokenKind.Word, start, _position);
             }
 
             _position++;
             return new LexToken(SqlTokenKind.Symbol, start, _position);
         }
+    }
+
+    private bool IsAlternativeQuotePrefix(int start) =>
+        _position - start == 1 ? char.ToUpperInvariant(sql[start]) == 'Q'
+        : _position - start == 2 && char.ToUpperInvariant(sql[start]) == 'N' && char.ToUpperInvariant(sql[start + 1]) == 'Q';
+
+    /// <summary>At the quote of <c>q'X...X'</c>; false (and nothing consumed) when the delimiter is not valid.</summary>
+    private bool TryReadAlternativeQuoted()
+    {
+        var delimiter = Peek(_position + 1);
+        if (delimiter == '\0' || char.IsWhiteSpace(delimiter) || delimiter == '\'')
+        {
+            return false;
+        }
+
+        var closing = delimiter switch { '[' => ']', '{' => '}', '(' => ')', '<' => '>', _ => delimiter };
+        var i = _position + 2;
+        while (i + 1 < sql.Length)
+        {
+            if (sql[i] == closing && sql[i + 1] == '\'')
+            {
+                _position = i + 2;
+                return true;
+            }
+
+            i++;
+        }
+
+        _position = sql.Length;
+        Unterminated = true;
+        return true;
     }
 
     private bool BackslashApplies(char quote) => backslashEscapes && quote is '\'' or '"';

@@ -4,6 +4,7 @@ using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.DuckDb;
 using MyDataAdministrator.Connectors.MongoDb;
 using MyDataAdministrator.Connectors.MySql;
+using MyDataAdministrator.Connectors.Oracle;
 using MyDataAdministrator.Connectors.PostgreSql;
 using MyDataAdministrator.Connectors.Redis;
 using MyDataAdministrator.Connectors.Sqlite;
@@ -46,6 +47,7 @@ public sealed class CapabilityMatrixTests
         new AzureSqlManagedInstanceConnector(TimeProvider.System),
         new CloudSqlSqlServerConnector(TimeProvider.System),
         new FerretDbConnector(TimeProvider.System),
+        new OracleConnector(TimeProvider.System),
     ];
 
     private static readonly IReadOnlyList<string> AllKeys = typeof(CapabilityKeys)

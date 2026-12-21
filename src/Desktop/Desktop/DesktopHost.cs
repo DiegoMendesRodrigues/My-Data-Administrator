@@ -6,6 +6,7 @@ using MyDataAdministrator.Application;
 using MyDataAdministrator.Connectors.DuckDb;
 using MyDataAdministrator.Connectors.MongoDb;
 using MyDataAdministrator.Connectors.MySql;
+using MyDataAdministrator.Connectors.Oracle;
 using MyDataAdministrator.Connectors.PostgreSql;
 using MyDataAdministrator.Connectors.Redis;
 using MyDataAdministrator.Connectors.Sqlite;
@@ -80,6 +81,7 @@ internal static class DesktopHost
         builder.Services.AddMdaAzureIdentity();
         builder.Services.AddMdaGoogleIdentity();
         builder.Services.AddMdaDuckDbConnector();
+        builder.Services.AddMdaOracleConnector();
         builder.Services.AddMdaMongoDbConnector();
         builder.Services.AddMdaRedisConnector();
         builder.Services.AddMdaPresentation(new AppInfo(ProductVersion(), paths.DataDirectory));

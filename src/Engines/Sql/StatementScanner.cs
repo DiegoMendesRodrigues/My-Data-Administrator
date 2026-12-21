@@ -23,8 +23,9 @@ internal static class StatementScanner
         var start = -1;
         var end = -1;
         var inBody = false;
+        var plsqlBody = false;
         var caseDepth = 0;
-        var firstWords = new List<string>(4);
+        var firstWords = new List<string>(6);
         var previousWord = string.Empty;
         var batchRepeat = false;
 
@@ -39,6 +40,7 @@ internal static class StatementScanner
             start = -1;
             end = -1;
             inBody = false;
+            plsqlBody = false;
             caseDepth = 0;
             firstWords.Clear();
             previousWord = string.Empty;
@@ -53,7 +55,13 @@ internal static class StatementScanner
                 break;
             }
 
-            if (token.Kind == SqlTokenKind.Terminator && !inBody)
+            if (profile.SlashTerminator && token.Kind == SqlTokenKind.Symbol && sql[token.Start] == '/' && IsAloneOnLine(sql, token))
+            {
+                Flush();
+                continue;
+            }
+
+            if (token.Kind == SqlTokenKind.Terminator && !inBody && !plsqlBody)
             {
                 Flush();
                 continue;
@@ -108,9 +116,10 @@ internal static class StatementScanner
                 continue;
             }
 
-            if (firstWords.Count < 4)
+            if (firstWords.Count < 6)
             {
                 firstWords.Add(upper);
+                plsqlBody |= profile.SlashTerminator && IsPlsqlStart(firstWords);
             }
 
             if (!inBody)
@@ -210,6 +219,57 @@ internal static class StatementScanner
         command = LineCommand.Go;
         argument = count.ToString().TrimStart('0');
         return true;
+    }
+
+    /// <summary>A <c>/</c> that is the only thing on its line (SQL*Plus runs the buffer there).</summary>
+    private static bool IsAloneOnLine(string sql, LexToken token)
+    {
+        for (var i = token.Start - 1; i >= 0 && sql[i] != '\n'; i--)
+        {
+            if (!char.IsWhiteSpace(sql[i]))
+            {
+                return false;
+            }
+        }
+
+        for (var i = token.End; i < sql.Length && sql[i] != '\n'; i++)
+        {
+            if (!char.IsWhiteSpace(sql[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static readonly HashSet<string> PlsqlKinds = ["PROCEDURE", "FUNCTION", "PACKAGE", "TRIGGER", "TYPE", "LIBRARY"];
+
+    /// <summary>An Oracle PL/SQL block: <c>BEGIN</c>, <c>DECLARE</c> or <c>CREATE [OR REPLACE] [EDITIONABLE] PROCEDURE|FUNCTION|PACKAGE|TRIGGER|TYPE</c>.</summary>
+    private static bool IsPlsqlStart(List<string> words)
+    {
+        if (words[0] is "BEGIN" or "DECLARE")
+        {
+            return true;
+        }
+
+        if (words[0] != "CREATE")
+        {
+            return false;
+        }
+
+        var i = 1;
+        if (words.Count > i + 1 && words[i] == "OR" && words[i + 1] == "REPLACE")
+        {
+            i += 2;
+        }
+
+        if (words.Count > i && words[i] is "EDITIONABLE" or "NONEDITIONABLE")
+        {
+            i++;
+        }
+
+        return words.Count > i && PlsqlKinds.Contains(words[i]);
     }
 
     private static bool IsCreateTrigger(List<string> words) =>

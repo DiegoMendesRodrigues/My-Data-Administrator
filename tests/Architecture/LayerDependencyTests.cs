@@ -12,7 +12,7 @@ public sealed class LayerDependencyTests
     private static readonly string[] ForbiddenEverywhereInCore =
     [
         "Avalonia", "Microsoft.EntityFrameworkCore", "Microsoft.Data.Sqlite", "System.Data.SQLite", "Npgsql",
-        "Microsoft.Data.SqlClient", "MySqlConnector", "MySql.Data", "DuckDB", "Dapper", "Serilog",
+        "Microsoft.Data.SqlClient", "MySqlConnector", "MySql.Data", "Oracle.ManagedDataAccess", "DuckDB", "Dapper", "Serilog",
     ];
 
     public static TheoryData<string, string[]> AllowedReferences => new()
@@ -131,6 +131,13 @@ public sealed class LayerDependencyTests
             [
                 Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
                 Name(RelationalCommonAssembly), "MySqlConnector", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        {
+            Name(OracleConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                Name(RelationalCommonAssembly), "Oracle.ManagedDataAccess", "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
         {

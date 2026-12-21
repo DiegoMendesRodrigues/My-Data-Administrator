@@ -48,8 +48,12 @@ public sealed class SqlLiteralFormatter(BrowseDialect dialect) : ISqlLiteralForm
                 }
 
                 return value is float f ? f.ToString("R", CultureInfo.InvariantCulture) : number.ToString("R", CultureInfo.InvariantCulture);
+            case DateTime dt when dialect.TypedDateLiterals:
+                return "TIMESTAMP '" + dt.ToString("yyyy-MM-dd HH:mm:ss.FFFFFF", CultureInfo.InvariantCulture) + "'";
             case DateTime dt:
                 return "'" + dt.ToString("yyyy-MM-ddTHH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture) + "'";
+            case DateTimeOffset dto when dialect.TypedDateLiterals:
+                return "TIMESTAMP '" + dto.ToString("yyyy-MM-dd HH:mm:ss.FFFFFF zzz", CultureInfo.InvariantCulture) + "'";
             case DateTimeOffset dto:
                 if (dialect.OffsetInDateTime)
                 {
@@ -58,6 +62,8 @@ public sealed class SqlLiteralFormatter(BrowseDialect dialect) : ISqlLiteralForm
 
                 warning = "offset_converted_to_utc";
                 return "'" + dto.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture) + "'";
+            case DateOnly date when dialect.TypedDateLiterals:
+                return "DATE '" + date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "'";
             case DateOnly date:
                 return "'" + date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "'";
             case TimeOnly time:
@@ -98,6 +104,7 @@ public sealed class SqlLiteralFormatter(BrowseDialect dialect) : ISqlLiteralForm
             BytesLiteralStyle.Hex0x => bytes.Length == 0 ? "0x" : "0x" + hex,
             BytesLiteralStyle.PostgresBytea => "'\\x" + hex + "'::bytea",
             BytesLiteralStyle.DuckDbBlob => "'\\x" + hex + "'::BLOB",
+            BytesLiteralStyle.OracleRaw => "HEXTORAW('" + hex + "')",
             _ => "X'" + hex + "'",
         };
     }

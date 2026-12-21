@@ -9,6 +9,7 @@
     <ProjectReference Include="..\..\..\src\Connectors\Relational\SqlServer\Connector.SqlServer.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Relational\MySql\Connector.MySql.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Relational\DuckDb\Connector.DuckDb.csproj" />
+    <ProjectReference Include="..\..\..\src\Connectors\Relational\Oracle\Connector.Oracle.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Document\MongoDb\Connector.MongoDb.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\KeyValue\Redis\Connector.Redis.csproj" />
   </ItemGroup>

@@ -18,7 +18,9 @@ namespace MyDataAdministrator.Connectors.Relational;
 /// <param name="Bytes">How binary values are written as literals.</param>
 /// <param name="OffsetInDateTime">Whether date and time literals may carry a UTC offset.</param>
 /// <param name="MaxInsertParameters">Most parameters one multi-row INSERT may carry (SQL Server allows 2,100).</param>
-/// <param name="MaxInsertRows">Most rows one multi-row INSERT may carry (SQL Server allows 1,000).</param>
+/// <param name="MaxInsertRows">Most rows one multi-row INSERT may carry (SQL Server allows 1,000; Oracle has no multi-row <c>VALUES</c>, so 1).</param>
+/// <param name="UnorderedKey">What to order by when there is no key and no sort, only to make paging legal.</param>
+/// <param name="TypedDateLiterals">Whether date and time literals carry their type (<c>DATE '...'</c>, <c>TIMESTAMP '...'</c>), as Oracle needs.</param>
 public sealed record BrowseDialect(
     Func<string, string> Quote,
     string ParameterPrefix,
@@ -31,7 +33,9 @@ public sealed record BrowseDialect(
     BytesLiteralStyle Bytes = BytesLiteralStyle.XQuote,
     bool OffsetInDateTime = true,
     int MaxInsertParameters = 30_000,
-    int MaxInsertRows = 1_000)
+    int MaxInsertRows = 1_000,
+    string UnorderedKey = "(SELECT NULL)",
+    bool TypedDateLiterals = false)
 {
     /// <summary>SQLite.</summary>
     public static BrowseDialect Sqlite { get; } = new(SqlIdentifier.DoubleQuoted, "@", "TEXT", false, false, BooleanAsInteger: true);
@@ -47,6 +51,11 @@ public sealed record BrowseDialect(
 
     /// <summary>MySQL and MariaDB.</summary>
     public static BrowseDialect MySql { get; } = new(SqlIdentifier.Backticked, "@", "CHAR", false, false, BackslashEscapes: true, OffsetInDateTime: false);
+
+    /// <summary>Oracle 12c or later: <c>OFFSET ... FETCH</c>, <c>:name</c> parameters, no multi-row INSERT before 23ai.</summary>
+    public static BrowseDialect Oracle { get; } = new(
+        SqlIdentifier.DoubleQuoted, ":", "VARCHAR2(4000)", true, false, BooleanAsInteger: true, Bytes: BytesLiteralStyle.OracleRaw,
+        MaxInsertParameters: 30_000, MaxInsertRows: 1, UnorderedKey: "1", TypedDateLiterals: true);
 }
 
 /// <summary>How binary values are written as SQL literals.</summary>
@@ -63,6 +72,9 @@ public enum BytesLiteralStyle
 
     /// <summary><c>'\x0A0B'::BLOB</c> (DuckDB).</summary>
     DuckDbBlob,
+
+    /// <summary><c>HEXTORAW('0A0B')</c> (Oracle).</summary>
+    OracleRaw,
 }
 
 /// <summary>
@@ -180,7 +192,7 @@ public sealed class RelationalBrowseBuilder(BrowseDialect dialect) : IDataBrowse
         }
         else if (dialect.OffsetFetch)
         {
-            text.Append(" ORDER BY ").Append(orderBy.Count > 0 ? string.Join(", ", orderBy) : "(SELECT NULL)");
+            text.Append(" ORDER BY ").Append(orderBy.Count > 0 ? string.Join(", ", orderBy) : dialect.UnorderedKey);
             text.Append(CultureInfo.InvariantCulture, $" OFFSET {offset} ROWS FETCH NEXT {fetch} ROWS ONLY");
         }
         else

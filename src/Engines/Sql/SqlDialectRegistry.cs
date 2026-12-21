@@ -19,6 +19,7 @@ internal sealed class SqlDialectRegistry : ISqlDialectRegistry
         new(SqlDialectIds.MariaDb, "MariaDB"),
         new(SqlDialectIds.Sqlite, "SQLite"),
         new(SqlDialectIds.DuckDb, "DuckDB"),
+        new(SqlDialectIds.Oracle, "Oracle (SQL, PL/SQL)"),
         new(SqlDialectIds.MongoDb, "MongoDB (JSON)"),
         new(SqlDialectIds.Redis, "Redis (JSON)"),
     ];
@@ -31,6 +32,7 @@ internal sealed class SqlDialectRegistry : ISqlDialectRegistry
         ["mariadb"] = SqlDialectIds.MariaDb,
         ["sqlite"] = SqlDialectIds.Sqlite,
         ["duckdb"] = SqlDialectIds.DuckDb,
+        ["oracle"] = SqlDialectIds.Oracle,
         ["mongodb"] = SqlDialectIds.MongoDb,
         ["redis"] = SqlDialectIds.Redis,
         ["valkey"] = SqlDialectIds.Redis,

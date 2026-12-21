@@ -33,6 +33,9 @@ public abstract class ConnectorContractTests : IAsyncLifetime
     /// <summary>The connector under test.</summary>
     protected IDatabaseConnector Connector { get; private set; } = null!;
 
+    /// <summary>Text after a <c>SELECT literal</c> that a dialect needs (<c> FROM DUAL</c> in Oracle).</summary>
+    protected virtual string LiteralSelectSuffix => string.Empty;
+
     /// <summary>Selects every row of <c>contract_items</c> ordered by <c>id</c>.</summary>
     protected virtual string SelectItemsSql => "SELECT id, name FROM contract_items ORDER BY id";
 
@@ -534,7 +537,7 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         Assert.Null(warning);
 
         var result = await Connector.QueryExecutor.ExecuteAsync(
-            session, new DatabaseCommand("SELECT " + literal, new Dictionary<string, object?>(), null, true), null, Ct);
+            session, new DatabaseCommand("SELECT " + literal + LiteralSelectSuffix, new Dictionary<string, object?>(), null, true), null, Ct);
 
         Assert.True(result.IsSuccess, result.Error?.Message);
         var row = await result.Value.ResultSets[0].Rows.FirstAsync(Ct);

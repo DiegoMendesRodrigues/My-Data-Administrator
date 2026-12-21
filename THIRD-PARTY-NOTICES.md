@@ -25,6 +25,7 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | Google.Apis.Auth | 1.80.0 | Apache 2.0 | Token do Google Cloud IAM para o Cloud SQL e o AlloyDB (ADR-MDA-031) | https://github.com/googleapis/google-api-dotnet-client |
 | MySqlConnector | 2.6.2 | MIT | Driver dos conectores MySQL e MariaDB (ADR-MDA-012) | https://github.com/mysql-net/MySqlConnector |
 | Npgsql | 10.0.4 | PostgreSQL License | Driver do conector PostgreSQL (ADR-MDA-010) | https://github.com/npgsql/npgsql |
+| Oracle.ManagedDataAccess.Core | 23.26.401 | Oracle Free Use Terms and Conditions (FUTC; não OSI) | Driver do conector Oracle (ADR-MDA-032); termos de uso e redistribuição em https://www.oracle.com/downloads/licenses/oracle-free-license.html | https://www.nuget.org/packages/Oracle.ManagedDataAccess.Core |
 | Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | 12.2.2 | MIT | Interface multiplataforma | https://github.com/AvaloniaUI/Avalonia |
 | SkiaSharp, HarfBuzzSharp | transitivo | MIT | Renderização e texto (Avalonia) | https://github.com/mono/SkiaSharp |
 | Avalonia.Fonts.Inter (fonte Inter) | 12.2.2 | MIT (pacote) / SIL OFL 1.1 (fonte) | Fonte padrão da interface | https://github.com/rsms/inter |

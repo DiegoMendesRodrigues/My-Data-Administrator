@@ -5,6 +5,7 @@ using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.DuckDb;
 using MyDataAdministrator.Connectors.MongoDb;
 using MyDataAdministrator.Connectors.MySql;
+using MyDataAdministrator.Connectors.Oracle;
 using MyDataAdministrator.Connectors.PostgreSql;
 using MyDataAdministrator.Connectors.Redis;
 using MyDataAdministrator.Connectors.Relational;
@@ -61,6 +62,7 @@ internal static class ProductionAssemblies
     public static readonly Assembly PostgreSqlConnectorAssembly = typeof(PostgreSqlConnector).Assembly;
     public static readonly Assembly SqlServerConnectorAssembly = typeof(SqlServerConnector).Assembly;
     public static readonly Assembly MySqlConnectorAssembly = typeof(MySqlFamilyConnector).Assembly;
+    public static readonly Assembly OracleConnectorAssembly = typeof(OracleConnector).Assembly;
     public static readonly Assembly DuckDbConnectorAssembly = typeof(DuckDbConnector).Assembly;
     public static readonly Assembly MongoDbConnectorAssembly = typeof(MongoDbConnector).Assembly;
     public static readonly Assembly RedisConnectorAssembly = typeof(RedisConnector).Assembly;
@@ -79,11 +81,11 @@ internal static class ProductionAssemblies
             CloudGoogleAssembly, ConnectivityAssembly,
             SqlEngineAssembly, SecurityEngineAssembly, ImportExportEngineAssembly, ModelingEngineAssembly, MigrationEngineAssembly,
             SqliteConnectorAssembly, RelationalCommonAssembly, PostgreSqlConnectorAssembly, SqlServerConnectorAssembly,
-            MySqlConnectorAssembly, DuckDbConnectorAssembly, MongoDbConnectorAssembly, RedisConnectorAssembly, ResourcesAssembly, ViewModelsAssembly, ControlsAssembly, DesktopAssembly,
+            MySqlConnectorAssembly, OracleConnectorAssembly, DuckDbConnectorAssembly, MongoDbConnectorAssembly, RedisConnectorAssembly, ResourcesAssembly, ViewModelsAssembly, ControlsAssembly, DesktopAssembly,
         ];
 
     /// <summary>Official connectors.</summary>
-    public static IEnumerable<Assembly> ConnectorAssemblies => [SqliteConnectorAssembly, PostgreSqlConnectorAssembly, SqlServerConnectorAssembly, MySqlConnectorAssembly, DuckDbConnectorAssembly, MongoDbConnectorAssembly, RedisConnectorAssembly];
+    public static IEnumerable<Assembly> ConnectorAssemblies => [SqliteConnectorAssembly, PostgreSqlConnectorAssembly, SqlServerConnectorAssembly, MySqlConnectorAssembly, OracleConnectorAssembly, DuckDbConnectorAssembly, MongoDbConnectorAssembly, RedisConnectorAssembly];
 
     /// <summary>Libraries shared by connectors; not connectors themselves.</summary>
     public static IEnumerable<Assembly> ConnectorLibraries => [RelationalCommonAssembly];

@@ -395,6 +395,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         ["sqlserver"] = 1433,
         ["mysql"] = 3306,
         ["mariadb"] = 3306,
+        ["oracle"] = 1521,
         ["mongodb"] = 27017,
         ["redis"] = 6379,
         ["valkey"] = 6379,

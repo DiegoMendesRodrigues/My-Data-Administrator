@@ -9,6 +9,22 @@ internal static class TestServers
 {
     public const string RequireVariable = "MDA_REQUIRE_TEST_SERVERS";
 
+    /// <summary>
+    /// Like <see cref="ConnectionString"/>, but a missing variable always skips: for servers too heavy for the regular CI job
+    /// (Oracle), which run in their own workflow that sets the variable.
+    /// </summary>
+    public static string OptionalConnectionString(string variable, string purpose)
+    {
+        var connectionString = Environment.GetEnvironmentVariable(variable);
+        if (!string.IsNullOrWhiteSpace(connectionString))
+        {
+            return connectionString;
+        }
+
+        Assert.Skip($"{variable} is not set: no server for the {purpose}.");
+        return string.Empty;
+    }
+
     public static string ConnectionString(string variable, string purpose)
     {
         var connectionString = Environment.GetEnvironmentVariable(variable);

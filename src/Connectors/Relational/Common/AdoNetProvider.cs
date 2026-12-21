@@ -102,6 +102,19 @@ public abstract class AdoNetProvider
     /// <summary>The value to bind for a parameter; a driver that cannot take a type as it is converts it here (never concatenated into SQL).</summary>
     public virtual object? NormalizeParameter(object? value) => value;
 
+    /// <summary>Lets a driver configure a command before it runs (for example bind by name). Never changes the text or the values.</summary>
+    public virtual void ConfigureCommand(DbCommand command)
+    {
+    }
+
+    /// <summary>Lets a driver type a bound parameter that it would infer badly (long text, binary, fractions of seconds).</summary>
+    public virtual void ConfigureParameter(DbParameter parameter, object? value)
+    {
+    }
+
+    /// <summary>The text the driver receives for a statement; a driver that refuses a trailing terminator removes it here.</summary>
+    public virtual string PrepareCommandText(string text) => text;
+
     /// <summary>The name a parameter has in the command text.</summary>
     public virtual string ParameterName(string name)
     {

@@ -131,6 +131,12 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
             return StatementIntent.SchemaChange;
         }
 
+        if (profile.SlashTerminator && keyword == "BEGIN")
+        {
+            // A PL/SQL block runs procedures that the lexer cannot see into.
+            return StatementIntent.Administrative;
+        }
+
         if (TransactionStarts.Contains(keyword))
         {
             // Transaction control changes nothing by itself; a T-SQL BEGIN ... END block might.

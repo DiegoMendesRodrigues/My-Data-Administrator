@@ -152,13 +152,16 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
         ArgumentNullException.ThrowIfNull(command);
         var dbCommand = connection.CreateCommand();
         dbCommand.Transaction = transaction;
-        dbCommand.CommandText = command.Text;
+        dbCommand.CommandText = Provider.PrepareCommandText(command.Text);
         dbCommand.CommandTimeout = command.TimeoutSeconds ?? AdoNetProvider.DefaultTimeoutSeconds;
+        Provider.ConfigureCommand(dbCommand);
         foreach (var (name, value) in command.Parameters)
         {
             var parameter = dbCommand.CreateParameter();
             parameter.ParameterName = Provider.ParameterName(name);
-            parameter.Value = Provider.NormalizeParameter(value) ?? DBNull.Value;
+            var bound = Provider.NormalizeParameter(value);
+            parameter.Value = bound ?? DBNull.Value;
+            Provider.ConfigureParameter(parameter, bound);
             dbCommand.Parameters.Add(parameter);
         }
 
