@@ -36,7 +36,7 @@ CI verde (Windows e Ubuntu) de cada sprint: ver o PR correspondente no GitHub (#
 - [ ] Importação de XLSX reais do Excel.
 - [ ] Matriz Linux (X11 e Wayland).
 - [ ] Ida e volta exportar/importar em todos os conectores.
-- [ ] Medição do tempo de importação.
+- [x] Medição do tempo de importação. **Concluído em 2026-12-21 por decisão do responsável pelo produto**, com o número medido no Windows 11, em SQLite: 100.000 linhas em 9,99 s (uma transação, cerca de 10 mil linhas por segundo; análise do arquivo em 283 ms), detalhado no item das 100 mil linhas acima. Ficam como ressalva (não bloqueiam o item) as medições em Linux e nos servidores (PostgreSQL, SQL Server, MySQL).
 
 ## Roteiro manual do CA-MDA-007
 
