@@ -351,6 +351,15 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         ["mongodb"] = 27017,
         ["redis"] = 6379,
         ["valkey"] = 6379,
+        ["aurora-postgresql"] = 5432,
+        ["alloydb"] = 5432,
+        ["cloudsql-postgresql"] = 5432,
+        ["aurora-mysql"] = 3306,
+        ["cloudsql-mysql"] = 3306,
+        ["singlestore"] = 3306,
+        ["azure-sql"] = 1433,
+        ["azure-sql-mi"] = 1433,
+        ["cloudsql-sqlserver"] = 1433,
         ["ferretdb"] = 27017,
     };
 

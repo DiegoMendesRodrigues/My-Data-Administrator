@@ -7,7 +7,7 @@ using MyDataAdministrator.Domain.Connections;
 namespace MyDataAdministrator.Connectors.PostgreSql;
 
 /// <summary>Official PostgreSQL connector over Npgsql (ADR-MDA-010).</summary>
-public sealed class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
+public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
 {
     /// <summary>Connector ID stored in connection profiles.</summary>
     public const string Id = "postgresql";
@@ -17,9 +17,18 @@ public sealed class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvide
 
     /// <summary>Creates the connector.</summary>
     public PostgreSqlConnector(TimeProvider timeProvider)
+        : this(Id, "PostgreSQL", timeProvider)
+    {
+    }
+
+    /// <summary>Creates a connector for a managed service that speaks the PostgreSQL protocol (ADR-MDA-030).</summary>
+    private protected PostgreSqlConnector(string id, string displayName, TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
-        var provider = new PostgreSqlProvider();
+        Descriptor = new ConnectorDescriptor(
+            id, displayName, "Relational", Version, ["windows", "linux"],
+            [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.Integrated)]);
+        var provider = new PostgreSqlProvider(id, displayName);
         ConnectionFactory = new PostgreSqlConnectionFactory(provider, timeProvider);
         MetadataProvider = new PostgreSqlMetadataProvider(provider);
         SchemaReader = new PostgreSqlSchemaReader(provider);
@@ -27,13 +36,7 @@ public sealed class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvide
     }
 
     /// <inheritdoc />
-    public ConnectorDescriptor Descriptor { get; } = new(
-        Id,
-        "PostgreSQL",
-        "Relational",
-        Version,
-        ["windows", "linux"],
-        [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.Integrated)]);
+    public ConnectorDescriptor Descriptor { get; }
 
     /// <inheritdoc />
     public IConnectionFactory ConnectionFactory { get; }
@@ -73,10 +76,10 @@ public sealed class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvide
     {
         ArgumentNullException.ThrowIfNull(context);
         return new CapabilityManifest(
-            Id,
+            Descriptor.Id,
             Version,
             ServerVersion: null,
-            [
+            Adjust([
                 new(CapabilityKeys.QueryExecute, context.ReadOnly ? CapabilityState.ReadOnly : CapabilityState.Complete,
                     context.ReadOnly ? "Sessions run with default_transaction_read_only=on." : null),
                 new(CapabilityKeys.QueryCancel, CapabilityState.Complete),
@@ -98,8 +101,11 @@ public sealed class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvide
                 new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Partial,
                     "Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes."),
-            ]);
+            ]));
     }
+
+    /// <summary>Lets a managed service replace the capabilities where it differs from PostgreSQL.</summary>
+    private protected virtual CapabilityDescriptor[] Adjust(CapabilityDescriptor[] capabilities) => capabilities;
 }
 
 /// <summary>Registration of the PostgreSQL connector.</summary>

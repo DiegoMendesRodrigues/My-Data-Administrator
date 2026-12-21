@@ -6,7 +6,7 @@ using Npgsql;
 namespace MyDataAdministrator.Connectors.PostgreSql;
 
 /// <summary>Npgsql specifics: SQLSTATE mapping (https://www.postgresql.org/docs/current/errcodes-appendix.html).</summary>
-internal sealed class PostgreSqlProvider() : AdoNetProvider(PostgreSqlConnector.Id, "PostgreSQL")
+internal sealed class PostgreSqlProvider(string connectorId, string displayName) : AdoNetProvider(connectorId, displayName)
 {
     /// <summary>
     /// Npgsql writes a <see cref="DateTimeOffset"/> to <c>timestamptz</c> only with offset zero (PostgreSQL keeps the instant, not the

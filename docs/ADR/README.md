@@ -46,3 +46,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-027](ADR-MDA-027-transferencia-de-tabelas.md) | Transferência de tabelas entre conexões | Aprovado (Sprint 31) |
 | [ADR-MDA-028](ADR-MDA-028-opcoes-do-conector-e-identidade-externa.md) | Opções do conector e autenticação por identidade externa | Aprovado (opções na Sprint 34; tokens na Sprint 36) |
 | [ADR-MDA-029](ADR-MDA-029-valkey-e-ferretdb.md) | Valkey e FerretDB | Aprovado (Sprint 34) |
+| [ADR-MDA-030](ADR-MDA-030-servicos-gerenciados-com-usuario-e-senha.md) | Serviços gerenciados com usuário e senha | Aprovado (Sprint 35) |

@@ -10,7 +10,7 @@ namespace MyDataAdministrator.ContractTests.Connectors;
 /// Contract suite against a disposable SQL Server database. The server comes from
 /// <c>MDA_TEST_SQLSERVER</c> (an admin connection string, set by the CI); without it the tests are skipped.
 /// </summary>
-public sealed class SqlServerConnectorContractTests : ConnectorContractTests
+public class SqlServerConnectorContractTests : ConnectorContractTests
 {
     private const string Variable = "MDA_TEST_SQLSERVER";
     private readonly string _database = "mda_contract_" + Guid.NewGuid().ToString("N")[..12];
@@ -29,8 +29,10 @@ public sealed class SqlServerConnectorContractTests : ConnectorContractTests
             seeded.ConnectionString,
             "CREATE TABLE contract_items (id int IDENTITY(1,1) PRIMARY KEY, name nvarchar(100) NOT NULL);" +
             "INSERT INTO contract_items (name) VALUES (N'alpha'), (N'beta'), (N'gamma');");
-        return new SqlServerConnector(TimeProvider.System);
+        return Create();
     }
+
+    protected virtual SqlServerConnector Create() => new(TimeProvider.System);
 
     protected override ConnectionOptions ValidOptions(bool readOnly, SecretLease? secret = null) =>
         new(

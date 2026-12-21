@@ -70,6 +70,9 @@ internal static class DesktopHost
         builder.Services.AddMdaPostgreSqlConnector();
         builder.Services.AddMdaSqlServerConnector();
         builder.Services.AddMdaMySqlConnectors();
+        builder.Services.AddMdaManagedPostgreSqlConnectors();
+        builder.Services.AddMdaManagedSqlServerConnectors();
+        builder.Services.AddMdaManagedMySqlConnectors();
         builder.Services.AddMdaDuckDbConnector();
         builder.Services.AddMdaMongoDbConnector();
         builder.Services.AddMdaRedisConnector();

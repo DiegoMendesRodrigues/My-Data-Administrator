@@ -34,6 +34,15 @@ internal sealed class SqlDialectRegistry : ISqlDialectRegistry
         ["mongodb"] = SqlDialectIds.MongoDb,
         ["redis"] = SqlDialectIds.Redis,
         ["valkey"] = SqlDialectIds.Redis,
+        ["aurora-postgresql"] = SqlDialectIds.PgSql,
+        ["alloydb"] = SqlDialectIds.PgSql,
+        ["cloudsql-postgresql"] = SqlDialectIds.PgSql,
+        ["aurora-mysql"] = SqlDialectIds.MySql,
+        ["cloudsql-mysql"] = SqlDialectIds.MySql,
+        ["singlestore"] = SqlDialectIds.MySql,
+        ["azure-sql"] = SqlDialectIds.TSql,
+        ["azure-sql-mi"] = SqlDialectIds.TSql,
+        ["cloudsql-sqlserver"] = SqlDialectIds.TSql,
         ["ferretdb"] = SqlDialectIds.MongoDb,
     };
 

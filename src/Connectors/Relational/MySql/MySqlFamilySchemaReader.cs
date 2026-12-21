@@ -62,7 +62,7 @@ internal sealed class MySqlFamilySchemaReader(MySqlFamilyProvider provider) : Ad
     {
         var args = new Dictionary<string, object?> { ["schema"] = schema };
         var warnings = new List<SchemaWarning>();
-        var mariaDb = provider.ConnectorId == MariaDbConnector.Id;
+        var mariaDb = provider.DialectId == MariaDbConnector.Id;
         var names = await QueryAsync(connection, transaction, TablesSql, args, r => r.GetString(0), cancellationToken).ConfigureAwait(false);
         var columns = (await QueryAsync(connection, transaction, ColumnsSql, args,
             r => (Table: r.GetString(0), Column: r.GetString(1), Type: r.GetString(2), Nullable: r.GetString(3) == "YES", Default: Text(r, 4), Extra: Text(r, 5) ?? string.Empty,
@@ -149,7 +149,7 @@ internal sealed class MySqlFamilySchemaReader(MySqlFamilyProvider provider) : Ad
                 [.. checks[table].Select(c => new SchemaCheck(c.Name, c.Expression))]));
         }
 
-        return new SchemaSnapshot(provider.ConnectorId, connection.ServerVersion, schema ?? connection.Database, tables, warnings);
+        return new SchemaSnapshot(provider.DialectId, connection.ServerVersion, schema ?? connection.Database, tables, warnings);
     }
 
     /// <summary>

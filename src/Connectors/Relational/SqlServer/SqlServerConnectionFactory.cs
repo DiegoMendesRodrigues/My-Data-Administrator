@@ -41,7 +41,7 @@ internal sealed class SqlServerConnectionFactory(SqlServerProvider provider, Tim
         var descriptor = new SessionDescriptor(
             SessionId.New(),
             options.ConnectionId,
-            new ConnectorId(SqlServerConnector.Id),
+            new ConnectorId(provider.ErrorPrefix),
             identity,
             version,
             timeProvider.GetUtcNow(),

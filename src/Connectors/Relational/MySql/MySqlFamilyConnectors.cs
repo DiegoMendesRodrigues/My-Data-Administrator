@@ -13,15 +13,15 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
     public const string Version = "1.0.0";
 
     /// <summary>Creates the connector with its profile ID and product name.</summary>
-    private protected MySqlFamilyConnector(string id, string displayName, TimeProvider timeProvider)
+    private protected MySqlFamilyConnector(string id, string displayName, TimeProvider timeProvider, string? dialectId = null)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
-        var provider = new MySqlFamilyProvider(id, displayName);
+        var provider = new MySqlFamilyProvider(id, displayName, dialectId);
         Descriptor = new ConnectorDescriptor(id, displayName, "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.UsernamePassword)]);
         ConnectionFactory = new MySqlFamilyConnectionFactory(provider, timeProvider);
         MetadataProvider = new MySqlFamilyMetadataProvider(provider);
         SchemaReader = new MySqlFamilySchemaReader(provider);
-        AdminActions = new RelationalAdminBuilder(BrowseDialect.MySql, AdminFlavor.MySql, id);
+        AdminActions = new RelationalAdminBuilder(BrowseDialect.MySql, AdminFlavor.MySql, provider.DialectId);
         QueryExecutor = new AdoNetQueryExecutor(provider);
     }
 
@@ -69,7 +69,7 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
             Descriptor.Id,
             Version,
             ServerVersion: null,
-            [
+            Adjust([
                 new(CapabilityKeys.QueryExecute, context.ReadOnly ? CapabilityState.ReadOnly : CapabilityState.Complete,
                     context.ReadOnly ? "Sessions run SET SESSION TRANSACTION READ ONLY." : null),
                 new(CapabilityKeys.QueryCancel, CapabilityState.Complete),
@@ -90,8 +90,11 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
                 new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Complete),
-            ]);
+            ]));
     }
+
+    /// <summary>Lets a managed service replace the capabilities where it differs from MySQL.</summary>
+    private protected virtual CapabilityDescriptor[] Adjust(CapabilityDescriptor[] capabilities) => capabilities;
 }
 
 /// <summary>Official MySQL connector.</summary>

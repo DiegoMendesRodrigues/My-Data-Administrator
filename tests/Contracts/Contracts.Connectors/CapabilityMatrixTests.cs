@@ -35,6 +35,15 @@ public sealed class CapabilityMatrixTests
         new MongoDbConnector(TimeProvider.System),
         new RedisConnector(TimeProvider.System),
         new ValkeyConnector(TimeProvider.System),
+        new AuroraPostgreSqlConnector(TimeProvider.System),
+        new AlloyDbConnector(TimeProvider.System),
+        new CloudSqlPostgreSqlConnector(TimeProvider.System),
+        new AuroraMySqlConnector(TimeProvider.System),
+        new CloudSqlMySqlConnector(TimeProvider.System),
+        new SingleStoreConnector(TimeProvider.System),
+        new AzureSqlConnector(TimeProvider.System),
+        new AzureSqlManagedInstanceConnector(TimeProvider.System),
+        new CloudSqlSqlServerConnector(TimeProvider.System),
         new FerretDbConnector(TimeProvider.System),
     ];
 

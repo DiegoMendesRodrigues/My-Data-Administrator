@@ -9,12 +9,15 @@ namespace MyDataAdministrator.Connectors.MySql;
 /// MySqlConnector specifics shared by MySQL and MariaDB: server error numbers
 /// (https://dev.mysql.com/doc/mysql-errors/8.4/en/server-error-reference.html).
 /// </summary>
-internal sealed class MySqlFamilyProvider(string connectorId, string displayName) : AdoNetProvider(connectorId, displayName)
+internal sealed class MySqlFamilyProvider(string connectorId, string displayName, string? dialectId = null) : AdoNetProvider(connectorId, displayName)
 {
     /// <summary>KILL QUERY interrupts the statement, not the transaction.</summary>
     public override bool CancelAbortsTransaction => false;
 
     public string ConnectorId { get; } = connectorId;
+
+    /// <summary>Dialect of the structure it reads and writes: a managed MySQL service shares the dialect of MySQL.</summary>
+    public string DialectId { get; } = dialectId ?? connectorId;
 
     public override Error MapException(DbException exception)
     {

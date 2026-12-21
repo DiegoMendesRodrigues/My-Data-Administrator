@@ -8,7 +8,7 @@ namespace MyDataAdministrator.IntegrationTests.PostgreSql;
 /// <summary>Connection-string rules of ADR-MDA-010; no server needed.</summary>
 public sealed class ConnectionStringTests
 {
-    private static readonly PostgreSqlConnectionFactory Factory = new(new PostgreSqlProvider(), TimeProvider.System);
+    private static readonly PostgreSqlConnectionFactory Factory = new(new PostgreSqlProvider("postgresql", "PostgreSQL"), TimeProvider.System);
 
     private static ConnectionOptions Options(string endpoint, bool readOnly = false, bool tls = false, string? database = null) =>
         new(endpoint, database, "app", null, readOnly, tls, TimeSpan.FromSeconds(7), new Dictionary<string, string>());

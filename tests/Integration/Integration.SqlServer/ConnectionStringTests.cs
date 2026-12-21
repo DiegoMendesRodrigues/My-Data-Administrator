@@ -8,7 +8,7 @@ namespace MyDataAdministrator.IntegrationTests.SqlServer;
 /// <summary>Connection-string rules of ADR-MDA-011; no server needed.</summary>
 public sealed class ConnectionStringTests
 {
-    private static readonly SqlServerConnectionFactory Factory = new(new SqlServerProvider(), TimeProvider.System);
+    private static readonly SqlServerConnectionFactory Factory = new(new SqlServerProvider("sqlserver", "SQL Server"), TimeProvider.System);
 
     private static ConnectionOptions Options(string endpoint, SecretLease? secret = null, bool readOnly = false, bool tls = false) =>
         new(endpoint, null, "app", secret, readOnly, tls, TimeSpan.FromSeconds(9), new Dictionary<string, string>());
@@ -52,7 +52,7 @@ public sealed class ConnectionStringTests
     [Fact]
     public void IsolationLevels_IncludeSnapshotAndDefaultToReadCommitted()
     {
-        var provider = new SqlServerProvider();
+        var provider = new SqlServerProvider("sqlserver", "SQL Server");
 
         Assert.Equal(System.Data.IsolationLevel.Snapshot, provider.ParseIsolationLevel("snapshot").Value);
         Assert.Equal(System.Data.IsolationLevel.ReadCommitted, provider.ParseIsolationLevel(null).Value);
