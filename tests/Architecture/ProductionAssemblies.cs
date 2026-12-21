@@ -3,6 +3,7 @@ using MyDataAdministrator.Application;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Cassandra;
+using MyDataAdministrator.Connectors.Couchbase;
 using MyDataAdministrator.Connectors.CouchDb;
 using MyDataAdministrator.Connectors.DuckDb;
 using MyDataAdministrator.Connectors.Firebird;
@@ -68,6 +69,7 @@ internal static class ProductionAssemblies
     public static readonly Assembly OracleConnectorAssembly = typeof(OracleConnector).Assembly;
     public static readonly Assembly FirebirdConnectorAssembly = typeof(FirebirdConnector).Assembly;
     public static readonly Assembly CouchDbConnectorAssembly = typeof(CouchDbConnector).Assembly;
+    public static readonly Assembly CouchbaseConnectorAssembly = typeof(CouchbaseConnector).Assembly;
     public static readonly Assembly CassandraConnectorAssembly = typeof(CassandraConnector).Assembly;
     public static readonly Assembly DuckDbConnectorAssembly = typeof(DuckDbConnector).Assembly;
     public static readonly Assembly MongoDbConnectorAssembly = typeof(MongoDbConnector).Assembly;
@@ -87,11 +89,11 @@ internal static class ProductionAssemblies
             CloudGoogleAssembly, ConnectivityAssembly,
             SqlEngineAssembly, SecurityEngineAssembly, ImportExportEngineAssembly, ModelingEngineAssembly, MigrationEngineAssembly,
             SqliteConnectorAssembly, RelationalCommonAssembly, PostgreSqlConnectorAssembly, SqlServerConnectorAssembly,
-            MySqlConnectorAssembly, OracleConnectorAssembly, FirebirdConnectorAssembly, CouchDbConnectorAssembly, CassandraConnectorAssembly, DuckDbConnectorAssembly, MongoDbConnectorAssembly, RedisConnectorAssembly, ResourcesAssembly, ViewModelsAssembly, ControlsAssembly, DesktopAssembly,
+            MySqlConnectorAssembly, OracleConnectorAssembly, FirebirdConnectorAssembly, CouchDbConnectorAssembly, CouchbaseConnectorAssembly, CassandraConnectorAssembly, DuckDbConnectorAssembly, MongoDbConnectorAssembly, RedisConnectorAssembly, ResourcesAssembly, ViewModelsAssembly, ControlsAssembly, DesktopAssembly,
         ];
 
     /// <summary>Official connectors.</summary>
-    public static IEnumerable<Assembly> ConnectorAssemblies => [SqliteConnectorAssembly, PostgreSqlConnectorAssembly, SqlServerConnectorAssembly, MySqlConnectorAssembly, OracleConnectorAssembly, FirebirdConnectorAssembly, CouchDbConnectorAssembly, CassandraConnectorAssembly, DuckDbConnectorAssembly, MongoDbConnectorAssembly, RedisConnectorAssembly];
+    public static IEnumerable<Assembly> ConnectorAssemblies => [SqliteConnectorAssembly, PostgreSqlConnectorAssembly, SqlServerConnectorAssembly, MySqlConnectorAssembly, OracleConnectorAssembly, FirebirdConnectorAssembly, CouchDbConnectorAssembly, CouchbaseConnectorAssembly, CassandraConnectorAssembly, DuckDbConnectorAssembly, MongoDbConnectorAssembly, RedisConnectorAssembly];
 
     /// <summary>Libraries shared by connectors; not connectors themselves.</summary>
     public static IEnumerable<Assembly> ConnectorLibraries => [RelationalCommonAssembly];

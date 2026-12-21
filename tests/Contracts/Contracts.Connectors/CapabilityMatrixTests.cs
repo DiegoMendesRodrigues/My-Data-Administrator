@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Cassandra;
+using MyDataAdministrator.Connectors.Couchbase;
 using MyDataAdministrator.Connectors.CouchDb;
 using MyDataAdministrator.Connectors.DuckDb;
 using MyDataAdministrator.Connectors.Firebird;
@@ -53,6 +54,7 @@ public sealed class CapabilityMatrixTests
         new OracleConnector(TimeProvider.System),
         new FirebirdConnector(TimeProvider.System),
         new CouchDbConnector(TimeProvider.System),
+        new CouchbaseConnector(TimeProvider.System),
         new CassandraConnector(TimeProvider.System),
     ];
 

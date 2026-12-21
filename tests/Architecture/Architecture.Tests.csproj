@@ -27,6 +27,7 @@
     <ProjectReference Include="..\..\src\Connectors\Relational\Firebird\Connector.Firebird.csproj" />
     <ProjectReference Include="..\..\src\Connectors\Distributed/Cassandra\Connector.Cassandra.csproj" />
     <ProjectReference Include="..\..\src\Connectors\Document/CouchDb\Connector.CouchDb.csproj" />
+    <ProjectReference Include="..\..\src\Connectors\Document/Couchbase\Connector.Couchbase.csproj" />
     <ProjectReference Include="..\..\src\Connectors\Relational\DuckDb\Connector.DuckDb.csproj" />
     <ProjectReference Include="..\..\src\Connectors\Document\MongoDb\Connector.MongoDb.csproj" />
     <ProjectReference Include="..\..\src\Connectors\KeyValue\Redis\Connector.Redis.csproj" />

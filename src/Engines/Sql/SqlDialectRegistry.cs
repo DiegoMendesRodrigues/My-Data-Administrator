@@ -36,6 +36,7 @@ internal sealed class SqlDialectRegistry : ISqlDialectRegistry
         ["oracle"] = SqlDialectIds.Oracle,
         ["firebird"] = SqlDialectIds.Firebird,
         ["couchdb"] = SqlDialectIds.MongoDb,
+        ["couchbase"] = SqlDialectIds.Ansi,
         ["cassandra"] = SqlDialectIds.Ansi,
         ["mongodb"] = SqlDialectIds.MongoDb,
         ["redis"] = SqlDialectIds.Redis,

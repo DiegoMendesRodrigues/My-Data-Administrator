@@ -913,6 +913,7 @@
           "MyDataAdministrator.Application": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Cassandra": "[1.0.0, )",
           "MyDataAdministrator.Connectors.CouchDb": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Couchbase": "[1.0.0, )",
           "MyDataAdministrator.Connectors.DuckDb": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Firebird": "[1.0.0, )",
           "MyDataAdministrator.Connectors.MongoDb": "[1.0.0, )",
@@ -965,6 +966,13 @@
         "type": "Project",
         "dependencies": {
           "CassandraCSharpDriver": "[3.23.0, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Connectors.Couchbase": {
+        "type": "Project",
+        "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
         }

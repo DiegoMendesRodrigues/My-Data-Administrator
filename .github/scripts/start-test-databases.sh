@@ -50,6 +50,15 @@ docker run -d --name mda-couchdb -e COUCHDB_USER=admin -e COUCHDB_PASSWORD="${pa
 wait_until mda-couchdb curl -fsS -u "admin:${password}" http://localhost:5984/_up
 echo "MDA_TEST_COUCHDB=localhost:5984;admin;${password}" >> "${GITHUB_ENV}"
 
+# Couchbase Server Community (ADR-MDA-036): one node with data, index and query, and a bucket the connector tests fill with their own scope.
+docker run -d --name mda-couchbase -p 8091-8096:8091-8096 -p 11210:11210 couchbase:community-7.6.2 >/dev/null
+wait_until mda-couchbase curl -fsS http://localhost:8091/pools
+docker exec mda-couchbase couchbase-cli cluster-init -c localhost --cluster-username Administrator --cluster-password "${password}" \
+  --services data,index,query --cluster-ramsize 512 --cluster-index-ramsize 256 --index-storage-setting default >/dev/null
+docker exec mda-couchbase couchbase-cli bucket-create -c localhost -u Administrator -p "${password}" --bucket mda --bucket-type couchbase --bucket-ramsize 128 >/dev/null
+wait_until mda-couchbase curl -fsS -u "Administrator:${password}" http://localhost:8093/admin/ping
+echo "MDA_TEST_COUCHBASE=localhost;Administrator;${password}" >> "${GITHUB_ENV}"
+
 # Cassandra 5 without authentication (ADR-MDA-035), with a small heap: the connector tests create and drop their own keyspace.
 docker run -d --name mda-cassandra -e MAX_HEAP_SIZE=512M -e HEAP_NEWSIZE=128M -p 9042:9042 cassandra:5.0 >/dev/null
 wait_until mda-cassandra docker exec mda-cassandra cqlsh -e "describe keyspaces"
