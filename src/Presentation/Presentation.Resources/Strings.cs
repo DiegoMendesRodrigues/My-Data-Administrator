@@ -624,6 +624,18 @@ public static class Strings
     /// <summary>Fechar mesmo assim</summary>
     public static string SessionCloseAnyway => Get(nameof(SessionCloseAnyway));
 
+    /// <summary>Quebrar em linhas</summary>
+    public static string EditorBreakLines => Get(nameof(EditorBreakLines));
+
+    /// <summary>{0} quebras de linha inseridas; a linha mais longa agora tem {1} caracteres.</summary>
+    public static string EditorBreakDone => Get(nameof(EditorBreakDone));
+
+    /// <summary>Não há ponto seguro para quebrar a linha (por exemplo, um texto entre aspas muito longo).</summary>
+    public static string EditorBreakNothing => Get(nameof(EditorBreakNothing));
+
+    /// <summary>O texto tem aspas ou comentário sem fechar; corrija antes de quebrar as linhas.</summary>
+    public static string EditorBreakIncomplete => Get(nameof(EditorBreakIncomplete));
+
     /// <summary>Uma linha do documento tem {0} caracteres. Para manter o editor ágil, ele ficou somente leitura e com quebra de linha; você ainda pode executar, copiar e salvar.</summary>
     public static string EditorLongLine => Get(nameof(EditorLongLine));
 

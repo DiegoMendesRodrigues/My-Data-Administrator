@@ -19,6 +19,7 @@ public static class SqlServiceCollectionExtensions
         services.TryAddSingleton<ISqlCredentialDetector, CredentialStatementDetector>();
         services.TryAddSingleton<IStatementRiskAnalyzer, StatementRiskAnalyzer>();
         services.TryAddSingleton<ISimpleSelectAnalyzer, SimpleSelectAnalyzer>();
+        services.TryAddSingleton<ISqlLineBreaker, SqlLineBreaker>();
         return services;
     }
 }

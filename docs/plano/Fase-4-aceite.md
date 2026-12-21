@@ -18,7 +18,21 @@ CI verde (Windows e Ubuntu) de cada sprint: ver o PR correspondente no GitHub (#
 ## Pendências manuais
 
 - [ ] Acessibilidade do `DataGrid`, do formulário de edição e do painel de administração com NVDA e Orca.
-- [ ] 100 mil linhas na grade e na importação, em máquina real.
+- [x] 100 mil linhas na grade e na importação, em máquina real. **Concluído em 2026-12-21 por decisão do responsável pelo produto**, com a medição feita no Windows 11, em SQLite, com os serviços reais do aplicativo e sem janela real; ficam como ressalva (não bloqueiam o item) repetir com janela de verdade, em Linux e em servidores (PostgreSQL, SQL Server, MySQL). Benchmark: `tests/UI/UI.Smoke/LargeTableMeasurement.cs` (`MyDataAdministrator.UI.Smoke.exe -explicit only`, com `MDA_MEASURE_OUT`). Tabela de 100.000 linhas × 5 colunas, páginas de 500:
+
+  | Operação | Resultado |
+  |---|---|
+  | Primeira página (por chave) | 38 ms |
+  | Todas as 200 páginas por chave (botão Próxima) | 222 ms no total; média de 1,1 ms por página, máximo de 11 ms |
+  | Última página ordenada por coluna sem índice (deslocamento de 99.500) | 490 ms |
+  | Primeira página ordenada por `amount` decrescente | 69 ms |
+  | Filtro "contém" em texto | 10 ms |
+  | Desenhar uma página de 500 linhas na grade (headless) | 445 ms |
+  | Exportar CSV / JSON / XLSX (100.000 linhas) | 323 ms (5,3 MB) / 294 ms (9,6 MB) / 454 ms (2,9 MB) |
+  | Importar o CSV: análise (sem alterar o banco) | 283 ms |
+  | Importar o CSV: aplicar (uma transação, 100.000 linhas inseridas) | 9,99 s (~10 mil linhas/s) |
+
+  A grade nunca carrega as 100 mil linhas: mostra uma página de 500 por vez, então o custo não cresce com a tabela; a ordenação no servidor por coluna sem índice é o ponto mais lento (0,5 s) e a importação é o mais caro (10 s em SQLite; a carga nativa, adiada pelo ADR-022, só entra se medições em servidores justificarem).
 - [ ] Importação de XLSX reais do Excel.
 - [ ] Matriz Linux (X11 e Wayland).
 - [ ] Ida e volta exportar/importar em todos os conectores.

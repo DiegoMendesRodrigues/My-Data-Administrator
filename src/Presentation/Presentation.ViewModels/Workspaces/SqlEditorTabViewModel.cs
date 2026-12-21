@@ -117,6 +117,29 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         Status = message;
     }
 
+    /// <summary>
+    /// Inserts line breaks into the very long lines, between tokens only (the editor is read-only while a
+    /// line is too long; with shorter lines it becomes editable again).
+    /// </summary>
+    [RelayCommand]
+    private void BreakLongLines()
+    {
+        var result = _owner.BreakLongLines(Document.GetText());
+        if (!result.Complete)
+        {
+            ShowStatus(Strings.EditorBreakIncomplete, error: true);
+        }
+        else if (result.BreaksInserted == 0)
+        {
+            ShowStatus(Strings.EditorBreakNothing, error: true);
+        }
+        else
+        {
+            Document.SetText(result.Text);
+            ShowStatus(Strings.Format(Strings.EditorBreakDone, result.BreaksInserted, result.LongestLine), error: false);
+        }
+    }
+
     internal void RefreshCanExecute() => ExecuteCommand.NotifyCanExecuteChanged();
 
     // Only a change between empty and not empty matters for Run, and dirtiness for the tab title: never each key stroke.

@@ -564,6 +564,18 @@
   <data name="EditorLongLine" xml:space="preserve">
     <value>A line of the document has {0} characters. To keep the editor responsive it is now read-only and wrapped; you can still run, copy and save.</value>
   </data>
+  <data name="EditorBreakLines" xml:space="preserve">
+    <value>Break into lines</value>
+  </data>
+  <data name="EditorBreakDone" xml:space="preserve">
+    <value>{0} line breaks inserted; the longest line now has {1} characters.</value>
+  </data>
+  <data name="EditorBreakNothing" xml:space="preserve">
+    <value>There is no safe place to break the line (for example, a very long quoted string).</value>
+  </data>
+  <data name="EditorBreakIncomplete" xml:space="preserve">
+    <value>The text has an unclosed quote or comment; fix it before breaking the lines.</value>
+  </data>
   <data name="EditorLargeDocument" xml:space="preserve">
     <value>The document is large: syntax highlighting was turned off to keep the editor responsive.</value>
   </data>

@@ -33,6 +33,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     private readonly ISqlDialectRegistry _dialects;
     private readonly ISqlCompletionService _completion;
     private readonly ISimpleSelectAnalyzer _simpleSelect;
+    private readonly ISqlLineBreaker _lineBreaker;
     private bool _metadataLoaded;
     private readonly IEditorDocumentFactory _documents;
     private readonly IScriptFileService _files;
@@ -51,8 +52,10 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         IStatementSplitter splitter,
         ISqlDialectRegistry dialects,
         ISqlCompletionService completion,
-        ISimpleSelectAnalyzer simpleSelect)
+        ISimpleSelectAnalyzer simpleSelect,
+        ISqlLineBreaker lineBreaker)
     {
+        _lineBreaker = lineBreaker;
         _simpleSelect = simpleSelect;
         _completion = completion;
         _splitter = splitter;
@@ -121,6 +124,11 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     internal IStatementSplitter Splitter => _splitter;
 
     internal string DialectId => _dialects.Resolve(Profile.ConnectorId).Id;
+
+    /// <summary>Longest line the "break lines" action aims for.</summary>
+    internal const int LineBreakTarget = 2000;
+
+    internal SqlLineBreakResult BreakLongLines(string text) => _lineBreaker.Break(DialectId, text, LineBreakTarget);
 
     partial void OnActiveTabChanged(SqlEditorTabViewModel value)
     {

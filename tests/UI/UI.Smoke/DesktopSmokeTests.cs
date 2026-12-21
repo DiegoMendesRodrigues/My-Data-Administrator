@@ -204,6 +204,12 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Assert.True(editor.WordWrap);
             Assert.Equal(9 + 1 + 1001 + 1 + 9, document.Length);
 
+            // The notice offers the action only when a command is bound.
+            var button = host.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, Strings.EditorBreakLines));
+            Assert.False(button.IsVisible);
+            host.BreakLongLinesCommand = new CommunityToolkit.Mvvm.Input.RelayCommand(() => { });
+            Assert.True(button.IsVisible);
+
             // Well under the limit (80%): editing returns.
             document.SetText("SELECT 1;");
             Pump();
