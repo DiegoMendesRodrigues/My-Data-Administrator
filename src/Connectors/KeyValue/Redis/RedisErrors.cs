@@ -44,6 +44,7 @@ internal static class RedisErrors
                 => new Error("redis.authentication_failed", "The server rejected the user or password.", ErrorCategory.Authentication),
             RedisServerException when Has(message, "NOPERM")
                 => new Error("redis.not_authorized", "The user is not allowed to run this command.", ErrorCategory.Authorization),
+            RedisCommandException => new Error("redis.command_rejected", $"The driver refused the command: {message}", ErrorCategory.Provider),
             RedisTimeoutException or TimeoutException => new Error("redis.timeout", "The command exceeded the time limit.", ErrorCategory.Timeout),
             RedisConnectionException => new Error("redis.unreachable", "Could not reach the Redis server (address, network, TLS or password).", ErrorCategory.Network),
             _ => new Error("redis.error", $"The Redis driver reported an error ({exception.GetType().Name}).", ErrorCategory.Provider),
