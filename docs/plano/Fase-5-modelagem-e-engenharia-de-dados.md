@@ -25,7 +25,7 @@
 | 29 | Comparação banco × banco e arquivo × banco: **só exibe** as diferenças e o plano de DDL, não aplica nada | RF-MDA-042 | 28, ADR-026 |
 | 30 | Aplicar a sincronização: Security Engine, token, auditoria e histórico de migrações | RF-MDA-043, RF-MDA-044, CA-MDA-007 | 29 |
 | 31 | Transferência de uma tabela entre duas sessões abertas (destino existente ou novo) | RF-MDA-033 a 035, RN-MDA-009 | 27, 28, ADR-027; pode correr junto com 29 e 30 |
-| 32 | Diagrama ER (notação Crow's Foot) com exportação PNG e SVG, sincronizado com a árvore | RF-MDA-040 (diagramas, EFT §5.7) | ADR-005 aprovado |
+| 32 | Diagrama ER (notação Crow's Foot) com exportação PNG, SVG e PDF, sincronizado com a árvore | RF-MDA-040 (diagramas, EFT §5.7) | ADR-005 aprovado |
 | 33 | Encerramento: matriz de capacidades, `docs/connectors/`, `Fase-5-aceite.md` | CA-MDA-007 | todas |
 
 **Dependências:** a dura é 27 → 28 → 29 → 30. A 31 só precisa dos leitores (27 e 28) e anda em paralelo com a 29 e a 30. A 32 depende da aprovação do ADR-005 (a PoC roda durante a 27) e não bloqueia as outras: se a PoC reprovar, a fase fecha com a árvore como visualização e a 32 vira a contingência por novo ADR.
@@ -34,7 +34,7 @@
 
 Cada ADR nasce no mesmo PR da sprint que o usa e só é considerado aprovado depois da decisão do responsável pelo produto.
 
-- **ADR-MDA-005, Diagramas e modelagem visual** (bloqueia 32). Recomendação: desenho próprio num `Control` do Avalonia (`Render`/`DrawingContext`), **sem pacote novo**; PNG por `RenderTargetBitmap` e SVG por escritor próprio (retângulos, linhas e texto). A alternativa acessível é a árvore da Sprint 27, com teclado e leitor de tela. Para o layout automático, a PoC compara um layout em camadas próprio com o MSAGL (`AutomaticGraphLayout`, MIT); se o MSAGL entrar, ele é citado no ADR e em `THIRD-PARTY-NOTICES.md`, com aviso ao responsável antes de o pacote entrar. Bibliotecas de editor de nós (Nodify e similares) ficam descartadas: o porte para o Avalonia 12 é incerto e elas resolvem outro problema. Critérios da PoC: 200 tabelas e 400 FKs com layout em menos de 2 s; pan e zoom fluidos; PNG e SVG legíveis; Windows e Linux (X11 e Wayland); licença compatível com a Apache 2.0; diagrama e lista sincronizados (selecionar num seleciona no outro).
+- **ADR-MDA-005, Diagramas e modelagem visual** (bloqueia 32). Recomendação: desenho próprio num `Control` do Avalonia (`Render`/`DrawingContext`), **sem pacote novo**; PNG por `RenderTargetBitmap`, SVG por escritor próprio (retângulos, linhas e texto) e **PDF** (decisão do responsável em 2026-12-21, reincluído no escopo): a PoC verifica se o Skia que o Avalonia já traz (`SKDocument`) gera o PDF a partir do mesmo desenho, sem pacote novo; se não gerar, o PDF só entra com ADR de licença e aviso ao responsável antes de qualquer pacote. A alternativa acessível é a árvore da Sprint 27, com teclado e leitor de tela. Para o layout automático, a PoC compara um layout em camadas próprio com o MSAGL (`AutomaticGraphLayout`, MIT); se o MSAGL entrar, ele é citado no ADR e em `THIRD-PARTY-NOTICES.md`, com aviso ao responsável antes de o pacote entrar. Bibliotecas de editor de nós (Nodify e similares) ficam descartadas: o porte para o Avalonia 12 é incerto e elas resolvem outro problema. Critérios da PoC: 200 tabelas e 400 FKs com layout em menos de 2 s; pan e zoom fluidos; PNG, SVG e PDF legíveis; Windows e Linux (X11 e Wayland); licença compatível com a Apache 2.0; diagrama e lista sincronizados (selecionar num seleciona no outro).
 - **ADR-MDA-025, Modelo de esquema estruturado** (bloqueia 27). Define o `SchemaSnapshot`, os tipos e o formato do arquivo (abaixo).
 - **ADR-MDA-026, Comparação, sincronização e histórico de migrações** (bloqueia 29 e 30).
 - **ADR-MDA-027, Transferência entre bancos** (bloqueia 31).
@@ -119,7 +119,7 @@ Cada ADR nasce no mesmo PR da sprint que o usa e só é considerado aprovado dep
 
 ## Sprint 32: diagrama ER
 
-- Só depois da aprovação do ADR-005. `Control` próprio no `Presentation.Controls`, layout automático (opção escolhida pela PoC), pan e zoom, notação Crow's Foot, exportação PNG e SVG.
+- Só depois da aprovação do ADR-005. `Control` próprio no `Presentation.Controls`, layout automático (opção escolhida pela PoC), pan e zoom, notação Crow's Foot, exportação PNG, SVG e PDF.
 - Diagrama e árvore sincronizados; a árvore continua sendo a alternativa acessível.
 - Pacote novo, se a PoC o escolher, só depois de aviso e confirmação do responsável, com linha em `THIRD-PARTY-NOTICES.md`.
 
@@ -128,9 +128,13 @@ Cada ADR nasce no mesmo PR da sprint que o usa e só é considerado aprovado dep
 - Matriz de capacidades e `docs/connectors/` atualizados (`CapabilityMatrixTests` com `MDA_UPDATE_DOCS=true`).
 - `docs/plano/Fase-5-aceite.md` com as evidências e o roteiro do aceite manual; `CLAUDE.md` atualizado.
 
+## Reservado para implantação futura
+
+**Modelo conceitual e lógico** (decisão do responsável em 2026-12-21: fica registrado no projeto para implantação futura, fora da Fase 5). A fase cobre só o modelo físico. Esses dois níveis exigem uma camada de transformação (conceitual → lógico → físico) e uma ferramenta de edição visual do modelo. O plano só lê o banco e gera DDL, o que é bem menor. Sem a edição, não há como criar um modelo conceitual. O arquivo `*.mdamodel.json` da Sprint 27 já tem `formatVersion`, para o modelo físico poder servir de base a essa evolução (EFT §5.7).
+
 ## Fora da fase
 
-Notação Chen; modelos conceitual e lógico (a fase cobre o modelo físico); edição visual do modelo no diagrama; exportação em PDF; modelos para NoSQL (MongoDB e Redis ficam `Unsupported`); detecção de renomeação; comparação de dados; views, procedures, triggers e sequences no diff (aparecem como "não comparado"); rollback automático; integração com Liquibase ou Flyway; sincronização bidirecional; carga nativa na transferência (segue o ADR-022); versionamento Git do modelo (Fase futura, RF-MDA-061); parser e AST (ADR-008).
+Notação Chen; edição visual do modelo no diagrama; modelos para NoSQL (MongoDB e Redis ficam `Unsupported`); detecção de renomeação; comparação de dados; views, procedures, triggers e sequences no diff (aparecem como "não comparado"); rollback automático; integração com Liquibase ou Flyway; sincronização bidirecional; carga nativa na transferência (segue o ADR-022); versionamento Git do modelo (Fase futura, RF-MDA-061); parser e AST (ADR-008).
 
 ## Testes
 
