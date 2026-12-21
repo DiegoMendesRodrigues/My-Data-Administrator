@@ -52,7 +52,7 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
             {
                 KeyValueCommandKind.Scan => ScanAsync(server, database, number, request, cancellationToken),
                 KeyValueCommandKind.Read => ReadAsync(database, request, cancellationToken),
-                _ => InfoAsync(server, request),
+                _ => InfoAsync(database, request),
             };
             var (columns, rows) = await work.WaitAsync(cancellationToken).ConfigureAwait(false);
             return new QueryExecutionResult([new QueryResultSet(columns, EnumerateAsync(rows))], null, Stopwatch.GetElapsedTime(started), null);
@@ -145,7 +145,7 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
                     continue;
                 }
 
-                rows.Add([chunk[i], type, null]);
+                rows.Add(new object?[] { chunk[i], type, null });
             }
         }
 
@@ -177,12 +177,12 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
                 var value = length > MaxStringBytes
                     ? await database.StringGetRangeAsync(key, 0, MaxStringBytes - 1).ConfigureAwait(false)
                     : await database.StringGetAsync(key).ConfigureAwait(false);
-                rows.Add([Text(value), length]);
+                rows.Add(new object?[] { Text(value), length });
                 return (Columns(("value", typeof(string)), ("length", typeof(long))), rows);
             case RedisType.Hash:
                 await foreach (var entry in database.HashScanAsync(key, pageSize: 250).WithCancellation(cancellationToken).ConfigureAwait(false))
                 {
-                    rows.Add([Text(entry.Name), Text(entry.Value)]);
+                    rows.Add(new object?[] { Text(entry.Name), Text(entry.Value) });
                     if (rows.Count >= limit)
                     {
                         break;
@@ -198,7 +198,7 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
             case RedisType.Set:
                 await foreach (var member in database.SetScanAsync(key, pageSize: 250).WithCancellation(cancellationToken).ConfigureAwait(false))
                 {
-                    rows.Add([Text(member)]);
+                    rows.Add(new object?[] { Text(member) });
                     if (rows.Count >= limit)
                     {
                         break;
@@ -222,16 +222,33 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
             case RedisType.None:
                 throw new KeyNotFoundException();
             default:
-                rows.Add([type.ToString().ToLowerInvariant(), "Values of this type are not shown."]);
+                rows.Add(new object?[] { type.ToString().ToLowerInvariant(), "Values of this type are not shown." });
                 return (Columns(("type", typeof(string)), ("note", typeof(string))), rows);
         }
     }
 
-    private static async Task<(List<ColumnDefinition>, List<IReadOnlyList<object?>>)> InfoAsync(IServer server, KeyValueCommand request)
+    private static async Task<(List<ColumnDefinition>, List<IReadOnlyList<object?>>)> InfoAsync(IDatabase database, KeyValueCommand request)
     {
-        var groups = await server.InfoAsync(request.Argument.ToLowerInvariant()).ConfigureAwait(false);
-        var rows = groups.SelectMany(g => g).Select(p => (IReadOnlyList<object?>)new object?[] { p.Key, p.Value }).ToList();
+        var rows = (await ReadInfoAsync(database, request.Argument.ToLowerInvariant()).ConfigureAwait(false))
+            .Select(p => (IReadOnlyList<object?>)new object?[] { p.Key, p.Value }).ToList();
         return ([new("property", "string", typeof(string), false), new("value", "string", typeof(string), true)], rows);
+    }
+
+    /// <summary>Runs <c>INFO section</c> and returns its <c>name:value</c> lines (the section name was validated against a fixed list).</summary>
+    internal static async Task<List<KeyValuePair<string, string>>> ReadInfoAsync(IDatabase database, string section)
+    {
+        var text = (string?)await database.ExecuteAsync("INFO", section).ConfigureAwait(false) ?? string.Empty;
+        var pairs = new List<KeyValuePair<string, string>>();
+        foreach (var line in text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var colon = line.IndexOf(':', StringComparison.Ordinal);
+            if (line[0] != '#' && colon > 0)
+            {
+                pairs.Add(new(line[..colon], line[(colon + 1)..]));
+            }
+        }
+
+        return pairs;
     }
 
     private static async IAsyncEnumerable<IReadOnlyList<object?>> EnumerateAsync(List<IReadOnlyList<object?>> rows)

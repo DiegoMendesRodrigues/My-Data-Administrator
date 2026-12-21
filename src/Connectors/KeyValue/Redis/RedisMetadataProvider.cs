@@ -84,9 +84,8 @@ internal sealed class RedisMetadataProvider : IMetadataProvider
         }
         else
         {
-            var server = session.Multiplexer.GetServer(session.Multiplexer.GetEndPoints()[0]);
-            var info = await server.InfoAsync("keyspace").ConfigureAwait(false);
-            foreach (var pair in info.SelectMany(g => g))
+            var info = await RedisQueryExecutor.ReadInfoAsync(session.Multiplexer.GetDatabase(), "keyspace").ConfigureAwait(false);
+            foreach (var pair in info)
             {
                 if (pair.Key.StartsWith("db", StringComparison.Ordinal)
                     && int.TryParse(pair.Key.AsSpan(2), NumberStyles.None, CultureInfo.InvariantCulture, out var number))
