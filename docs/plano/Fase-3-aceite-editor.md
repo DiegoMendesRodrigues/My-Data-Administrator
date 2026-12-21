@@ -29,7 +29,7 @@ Registro da Sprint 15 (ADR-MDA-001, seção Validação; RNF-MDA-001, RNF-MDA-00
 
 ## 4. Decisão de acessibilidade (RNF-MDA-009)
 
-**Pendente, e bloqueia o encerramento da fase.** Falta o resultado do roteiro com NVDA e Orca sobre o `SqlEditorAutomationPeer` e sobre o `TextBox` de referência, e o teste do candidato CodeMirror 6 (ver [Fase-3-gate-acessibilidade.md](Fase-3-gate-acessibilidade.md)). Com esses dados o responsável pelo produto escolhe: manter o AvaloniaEdit, substituir o ADR-001 por contingência em WebView ou aceitar a limitação, em ADR.
+**Decidido (2026-12-21): manter o AvaloniaEdit**, registrado no ADR-MDA-001 (seção "Decisão de acessibilidade"). A decisão não torna o RNF-MDA-009 atendido: o editor lê o texto inteiro, mas não expõe linha, caractere e seleção a NVDA e Orca (limitação do Avalonia 12.2.2, ver [Fase-3-gate-acessibilidade.md](Fase-3-gate-acessibilidade.md)), e isso fica como limitação conhecida da primeira versão. A contingência CodeMirror 6 em WebView (ADR-MDA-014) continua disponível se o Avalonia não entregar o suporte a texto ou a limitação se mostrar inaceitável. Os resultados do roteiro com NVDA e Orca, quando executados, entram nesta seção.
 
 ## 5. Matriz Linux
 
