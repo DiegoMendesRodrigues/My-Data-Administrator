@@ -18,7 +18,7 @@ CI verde (Windows e Ubuntu) de cada sprint: ver o PR correspondente no GitHub (#
 ## Pendências manuais
 
 - [ ] Acessibilidade do `DataGrid`, do formulário de edição e do painel de administração com NVDA e Orca.
-- [ ] 100 mil linhas na grade e na importação, em máquina real. **Medido em 2026-12-21** (Windows 11, SQLite, serviços reais do aplicativo, sem janela real); falta repetir com janela de verdade, em Linux e em servidores (PostgreSQL, SQL Server, MySQL). Benchmark: `tests/UI/UI.Smoke/LargeTableMeasurement.cs` (`MyDataAdministrator.UI.Smoke.exe -explicit only`, com `MDA_MEASURE_OUT`). Tabela de 100.000 linhas × 5 colunas, páginas de 500:
+- [x] 100 mil linhas na grade e na importação, em máquina real. **Concluído em 2026-12-21 por decisão do responsável pelo produto**, com a medição feita no Windows 11, em SQLite, com os serviços reais do aplicativo e sem janela real; ficam como ressalva (não bloqueiam o item) repetir com janela de verdade, em Linux e em servidores (PostgreSQL, SQL Server, MySQL). Benchmark: `tests/UI/UI.Smoke/LargeTableMeasurement.cs` (`MyDataAdministrator.UI.Smoke.exe -explicit only`, com `MDA_MEASURE_OUT`). Tabela de 100.000 linhas × 5 colunas, páginas de 500:
 
   | Operação | Resultado |
   |---|---|
