@@ -399,6 +399,30 @@ public static class Strings
     /// <summary>Histórico</summary>
     public static string NavHistory => Get(nameof(NavHistory));
 
+    /// <summary>hexadecimal, up to 8 KiB</summary>
+    public static string EditBinaryHint => Get(nameof(EditBinaryHint));
+
+    /// <summary>Paste cells</summary>
+    public static string EditPaste => Get(nameof(EditPaste));
+
+    /// <summary>Select the first row to paste into.</summary>
+    public static string EditPasteNeedsRow => Get(nameof(EditPasteNeedsRow));
+
+    /// <summary>The pasted text has more rows than the page has from the selected row.</summary>
+    public static string EditPasteTooManyRows => Get(nameof(EditPasteTooManyRows));
+
+    /// <summary>The pasted text has more columns than the table has from the first column.</summary>
+    public static string EditPasteTooManyColumns => Get(nameof(EditPasteTooManyColumns));
+
+    /// <summary>The pasted text falls on a column that cannot be edited: {0}.</summary>
+    public static string EditPasteNotEditable => Get(nameof(EditPasteNotEditable));
+
+    /// <summary>{0} row(s) changed in the pending list.</summary>
+    public static string EditPasted => Get(nameof(EditPasted));
+
+    /// <summary>Edit the source table</summary>
+    public static string WorkspaceEditSource => Get(nameof(WorkspaceEditSource));
+
     /// <summary>Audit</summary>
     public static string NavAudit => Get(nameof(NavAudit));
 

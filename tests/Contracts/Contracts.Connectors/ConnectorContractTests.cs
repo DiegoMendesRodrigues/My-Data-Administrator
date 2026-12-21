@@ -382,6 +382,47 @@ public abstract class ConnectorContractTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task RowKey_ComesFromAUniqueNotNullIndex_WhenThereIsNoPrimaryKey()
+    {
+        var session = await OpenAsync(readOnly: false);
+        var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+        Assert.True(RelationalObjectId.TryParse(table.Id, out var existing));
+        var schemaParts = existing!.Parts.Take(existing.Parts.Count - 1).ToArray();
+        var schema = RelationalObjectId.Create(DatabaseObjectKind.Schema, schemaParts).Value;
+        var created = RelationalObjectId.Create(DatabaseObjectKind.Table, [.. schemaParts, "rowkey_items"]);
+
+        async Task RunAsync(AdminActionRequest request)
+        {
+            var script = Connector.AdminActions.Build(request);
+            Assert.True(script.IsSuccess, script.Error?.Message);
+            var run = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(script.Value.Text, new Dictionary<string, object?>(), 60, false), null, Ct);
+            Assert.True(run.IsSuccess, script.Value.Text + " -> " + run.Error?.Message);
+        }
+
+        async Task<string[]> KeyColumnsAsync()
+        {
+            var children = await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(created.Value, DatabaseObjectKind.Column, null, 100, null), Ct);
+            Assert.True(children.IsSuccess, children.Error?.Message);
+            return [.. children.Value.Where(c => c.IsRowKey).Select(c => c.Name)];
+        }
+
+        await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.CreateTable, schema, "rowkey_items",
+            [new AdminColumnSpec("a", AdminColumnType.Integer, Nullable: false), new AdminColumnSpec("b", AdminColumnType.Integer, Nullable: false), new AdminColumnSpec("c", AdminColumnType.Integer)]));
+        Assert.Empty(await KeyColumnsAsync());
+
+        await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.CreateIndex, created.Value, "rowkey_nullable", IndexColumns: ["c"], Unique: true));
+        Assert.Empty(await KeyColumnsAsync());
+
+        await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.CreateIndex, created.Value, "rowkey_two", IndexColumns: ["a", "b"], Unique: true));
+        Assert.Equal(["a", "b"], await KeyColumnsAsync());
+
+        await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.CreateIndex, created.Value, "rowkey_one", IndexColumns: ["b"], Unique: true));
+        Assert.Equal(["b"], await KeyColumnsAsync());
+
+        await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.DropTable, created.Value));
+    }
+
+    [Fact]
     public async Task Admin_CreateIndexRenameTruncateAndDrop_RunInOrder()
     {
         var session = await OpenAsync(readOnly: false);

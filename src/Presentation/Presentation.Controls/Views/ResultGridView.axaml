@@ -45,6 +45,7 @@
           <Button Name="NewRowButton" Content="{Binding NewRowText}" Command="{Binding NewRowCommand}" />
           <Button Name="EditRowButton" Content="{Binding EditRowText}" Command="{Binding EditSelectedCommand}" />
           <Button Name="DeleteRowButton" Content="{Binding DeleteRowText}" Command="{Binding DeleteSelectedCommand}" />
+          <Button Name="PasteCellsButton" Content="{Binding PasteText}" Click="OnPasteCellsClickAsync" />
           <Button Name="SaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" Classes="accent" />
           <Button Name="DiscardButton" Content="{Binding DiscardText}" Command="{Binding DiscardAllCommand}" IsVisible="{Binding HasPending}" />
         </StackPanel>
@@ -180,6 +181,8 @@
         <TextBlock Name="EditStatus" Text="{Binding EditStatus}" IsVisible="{Binding HasEditStatus}" TextWrapping="Wrap" />
       </StackPanel>
     </StackPanel>
+    <Button DockPanel.Dock="Top" Name="EditSourceButton" Content="{Binding EditSourceText}" Command="{Binding EditSource}"
+            IsVisible="{Binding CanEditSource}" HorizontalAlignment="Left" Margin="0,0,0,4" />
     <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,4" Name="ExportBar" IsVisible="{Binding CanExport}">
       <StackPanel DataContext="{Binding Export}" x:DataType="ws:ExportViewModel" Spacing="4">
         <StackPanel Orientation="Horizontal" Spacing="8">

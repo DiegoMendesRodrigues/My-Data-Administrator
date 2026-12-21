@@ -22,7 +22,7 @@ public sealed class ShellAndPagesTests
         FakeBackend backend, FakeFileDialog? files = null, FakeScriptFileService? scripts = null)
     {
         var workspaces = new WorkspaceHost();
-        var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory(), scripts ?? new FakeScriptFileService(), new FakeStatementSplitter(), new FakeDialectRegistry(), new FakeCompletionService());
+        var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory(), scripts ?? new FakeScriptFileService(), new FakeStatementSplitter(), new FakeDialectRegistry(), new FakeCompletionService(), new FakeSimpleSelectAnalyzer());
         return (new ShellViewModel(new HomeViewModel(), connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new AboutViewModel(Info), workspaces), connections, workspaces);
     }
 

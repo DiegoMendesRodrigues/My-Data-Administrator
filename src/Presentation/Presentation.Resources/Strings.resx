@@ -1023,4 +1023,28 @@
   <data name="AuditExplanation" xml:space="preserve">
     <value>Registra só operações que alteram dados ou esquema, bloqueios e confirmações: operação, alvo, ambiente, risco, resultado e um hash do texto. Nunca guarda o texto SQL nem valores. É um registro local de prevenção de acidentes; a autorização final é do banco.</value>
   </data>
+  <data name="EditBinaryHint" xml:space="preserve">
+    <value>hexadecimal, até 8 KiB</value>
+  </data>
+  <data name="EditPaste" xml:space="preserve">
+    <value>Colar células</value>
+  </data>
+  <data name="EditPasteNeedsRow" xml:space="preserve">
+    <value>Selecione a primeira linha onde colar.</value>
+  </data>
+  <data name="EditPasteTooManyRows" xml:space="preserve">
+    <value>O texto colado tem mais linhas do que as da página, a partir da linha selecionada.</value>
+  </data>
+  <data name="EditPasteTooManyColumns" xml:space="preserve">
+    <value>O texto colado tem mais colunas do que as da tabela, a partir da coluna inicial.</value>
+  </data>
+  <data name="EditPasteNotEditable" xml:space="preserve">
+    <value>O texto colado cai em uma coluna que não pode ser editada: {0}.</value>
+  </data>
+  <data name="EditPasted" xml:space="preserve">
+    <value>{0} linha(s) alterada(s) na lista de pendências.</value>
+  </data>
+  <data name="WorkspaceEditSource" xml:space="preserve">
+    <value>Editar a tabela de origem</value>
+  </data>
 </root>

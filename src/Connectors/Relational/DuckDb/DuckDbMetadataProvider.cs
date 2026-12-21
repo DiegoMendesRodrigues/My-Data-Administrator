@@ -41,6 +41,19 @@ internal sealed class DuckDbMetadataProvider(DuckDbProvider provider) : Relation
         ORDER BY c.column_index
         """;
 
+    // UNIQUE constraints and unique indexes of the table with their columns, in creation order; the caller picks the smallest NOT NULL one.
+    private const string RowKeySql = """
+        SELECT constraint_name, constraint_column_names FROM duckdb_constraints()
+        WHERE database_name = $db AND schema_name = $schema AND table_name = $name AND constraint_type = 'UNIQUE'
+        ORDER BY constraint_name
+        """;
+
+    private const string UniqueIndexesSql = """
+        SELECT CAST(expressions AS VARCHAR) FROM duckdb_indexes()
+        WHERE database_name = $db AND schema_name = $schema AND table_name = $name AND is_unique
+        ORDER BY index_name
+        """;
+
     private const string IndexesSql = """
         SELECT index_name FROM duckdb_indexes() WHERE database_name = $db AND schema_name = $schema AND table_name = $name ORDER BY index_name
         """;
@@ -94,8 +107,26 @@ internal sealed class DuckDbMetadataProvider(DuckDbProvider provider) : Relation
                     connection, transaction, ColumnsSql,
                     r => (Name: r.GetString(0), Type: r.GetString(1), Nullable: r.GetBoolean(2), Pk: !r.IsDBNull(3) && r.GetBoolean(3)),
                     cancellationToken, args).ConfigureAwait(false);
+                var rowKey = new HashSet<string>(StringComparer.Ordinal);
+                if (parent.Kind == DatabaseObjectKind.Table && !columns.Any(c => c.Pk))
+                {
+                    var notNull = columns.Where(c => !c.Nullable).Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+                    var unique = (await QueryAsync(
+                        connection, transaction, RowKeySql, r => r.IsDBNull(1) ? [] : ((System.Collections.IEnumerable)r.GetValue(1)).Cast<object>().Select(o => o.ToString() ?? string.Empty).ToArray(),
+                        cancellationToken, args).ConfigureAwait(false)).ToList();
+                    var indexes = await QueryAsync(
+                        connection, transaction, UniqueIndexesSql,
+                        r => r.IsDBNull(0)
+                            ? []
+                            : r.GetString(0).Trim('[', ']').Split(',', StringSplitOptions.TrimEntries).Select(n => n.Trim('\'', '"')).ToArray(),
+                        cancellationToken, args).ConfigureAwait(false);
+                    unique.AddRange(indexes);
+                    var best = unique.Where(u => u.Length > 0 && u.All(notNull.Contains)).OrderBy(u => u.Length).FirstOrDefault();
+                    rowKey.UnionWith(best ?? []);
+                }
+
                 items.AddRange(columns.Select(c => Node(
-                    RelationalObjectId.Create(DatabaseObjectKind.Column, parts[0], parts[1], parts[2], c.Name), c.Name, parent, parts[1], c.Type, c.Nullable, c.Pk)));
+                    RelationalObjectId.Create(DatabaseObjectKind.Column, parts[0], parts[1], parts[2], c.Name), c.Name, parent, parts[1], c.Type, c.Nullable, c.Pk, rowKey.Contains(c.Name))));
                 if (parent.Kind == DatabaseObjectKind.Table)
                 {
                     foreach (var (sql, kind) in new[] { (IndexesSql, DatabaseObjectKind.Index), (ConstraintsSql, DatabaseObjectKind.Constraint) })

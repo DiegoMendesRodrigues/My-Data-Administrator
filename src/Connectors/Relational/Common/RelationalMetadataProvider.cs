@@ -113,12 +113,18 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
         string? schema,
         string? dataType = null,
         bool? isNullable = null,
-        bool? isPrimaryKey = null)
+        bool? isPrimaryKey = null,
+        bool rowKey = false)
     {
         ArgumentNullException.ThrowIfNull(id);
-        return new DatabaseObject(
-            id.Value, name, id.Kind, parent?.Value, schema, dataType, isNullable, isPrimaryKey, dataType,
-            new Dictionary<string, string?>());
+        var properties = new Dictionary<string, string?>();
+        if (rowKey)
+        {
+            // A column of the unique, non-null index that identifies the rows of a table without primary key (ADR-MDA-021).
+            properties[DatabaseObject.RowKeyProperty] = "true";
+        }
+
+        return new DatabaseObject(id.Value, name, id.Kind, parent?.Value, schema, dataType, isNullable, isPrimaryKey, dataType, properties);
     }
 
     /// <summary>Runs a catalog query with bound parameters and maps each row.</summary>

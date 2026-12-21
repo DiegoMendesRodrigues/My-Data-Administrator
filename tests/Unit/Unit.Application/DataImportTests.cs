@@ -252,7 +252,6 @@ public sealed class DataImportTests : IDisposable
     }
 
     [Theory]
-    [InlineData("photo", "import.mapping_invalid")]
     [InlineData("nope", "import.mapping_invalid")]
     public async Task ABadMapping_IsRefused(string column, string code)
     {
@@ -278,7 +277,7 @@ public sealed class DataImportTests : IDisposable
         Assert.Equal(["ID", "Name", "other"], result.Value.SourceColumns);
         Assert.Single(result.Value.Rows);
         Assert.Equal([("id", 0), ("name", 1)], result.Value.SuggestedMapping.Select(m => (m.TargetColumn, m.SourceIndex)));
-        Assert.False(result.Value.TargetColumns.Single(c => c.Name == "photo").Mappable);
+        Assert.True(result.Value.TargetColumns.Single(c => c.Name == "photo").Mappable);
     }
 
     [Fact]

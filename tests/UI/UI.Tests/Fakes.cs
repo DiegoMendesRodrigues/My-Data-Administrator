@@ -478,3 +478,12 @@ internal sealed class FakeBackend :
     Task<Result<string>> IGetCreateScriptUseCase.ExecuteAsync(Guid sessionId, string objectId, CancellationToken cancellationToken) =>
         Task.FromResult(CreateScript(objectId));
 }
+
+/// <summary>Recognizes only "select * from customers" as a simple select.</summary>
+internal sealed class FakeSimpleSelectAnalyzer : MyDataAdministrator.Application.Abstractions.Sql.ISimpleSelectAnalyzer
+{
+    public MyDataAdministrator.Application.Abstractions.Sql.SimpleSelectSource? Analyze(string connectorId, string sql) =>
+        sql.Trim().Equals("select * from customers", StringComparison.OrdinalIgnoreCase)
+            ? new MyDataAdministrator.Application.Abstractions.Sql.SimpleSelectSource(null, "customers")
+            : null;
+}

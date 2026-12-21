@@ -209,11 +209,16 @@ public sealed partial class TableBrowserViewModel
         bool b => b ? "true" : "false",
         double d => d.ToString("R", CultureInfo.InvariantCulture),
         float f => f.ToString("R", CultureInfo.InvariantCulture),
+        byte[] bytes => "0x" + Convert.ToHexString(bytes),
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
         _ => value.ToString() ?? string.Empty,
     };
 
-    private static bool IsEditableKind(BrowseValueKind kind) => kind is not (BrowseValueKind.Binary or BrowseValueKind.Other);
+    private static bool IsEditableKind(BrowseValueKind kind) => kind != BrowseValueKind.Other;
+
+    /// <summary>A binary value is edited as hexadecimal text, up to 8 KiB; bigger ones stay read-only.</summary>
+    private static bool IsEditableValue(BrowseValueKind kind, object? value) =>
+        IsEditableKind(kind) && (kind != BrowseValueKind.Binary || value is not byte[] { Length: > 8 * 1024 });
 
     private IReadOnlyList<object?>? KeyOf(IReadOnlyList<object?> raw)
     {
@@ -242,11 +247,13 @@ public sealed partial class TableBrowserViewModel
         for (var i = 0; i < _columns!.Count; i++)
         {
             var column = _columns[i];
-            var editable = IsEditableKind(column.Kind) && (kind == RowChangeKind.Insert || !column.IsPrimaryKey);
+            var value = raw?[i];
+            var editable = IsEditableValue(column.Kind, value) && (kind == RowChangeKind.Insert || !column.IsPrimaryKey);
             var note = column.IsPrimaryKey && kind != RowChangeKind.Insert
                 ? Strings.EditKeyReadOnly
-                : IsEditableKind(column.Kind) ? column.DataType ?? string.Empty : Strings.EditNotEditable;
-            var value = raw?[i];
+                : IsEditableValue(column.Kind, value)
+                    ? (column.Kind == BrowseValueKind.Binary ? (column.DataType ?? string.Empty) + " · " + Strings.EditBinaryHint : column.DataType ?? string.Empty)
+                    : Strings.EditNotEditable;
             Fields.Add(new FieldEditViewModel(
                 column.Name, note, editable, column.IsPrimaryKey, EditText(value), raw is not null && value is null));
         }
@@ -307,6 +314,107 @@ public sealed partial class TableBrowserViewModel
         var key = KeyOf(raw)!;
         AddPending(new PendingChangeViewModel(
             new RowChangeDto(RowChangeKind.Delete, key, []), KeyText(key), Strings.Format(Strings.EditSummaryDelete, KeyText(key))));
+    }
+
+    /// <summary>Label.</summary>
+    public string PasteText => Strings.EditPaste;
+
+    /// <summary>
+    /// Pastes tab-separated text (as copied from a spreadsheet) from the selected row and <paramref name="startColumn"/>
+    /// (the first column that is not a key when null). One pending change per row; the whole paste is refused when
+    /// any piece falls outside the page or on a column that cannot be edited, so nothing is half applied.
+    /// </summary>
+    /// <returns>How many rows were put in the pending list; 0 when nothing changed or it was refused.</returns>
+    public int PasteCells(string text, int? startColumn)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        if (!CanEdit || _columns is null)
+        {
+            return 0;
+        }
+
+        var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n').Split('\n');
+        if (lines.Length == 0 || (lines.Length == 1 && lines[0].Length == 0))
+        {
+            return 0;
+        }
+
+        var first = SelectedGrid.SelectedRow is { } selected ? SelectedGrid.Rows.ToList().IndexOf(selected) : -1;
+        if (first < 0)
+        {
+            return RefusePaste(Strings.EditPasteNeedsRow);
+        }
+
+        if (first + lines.Length > SelectedGrid.Rows.Count)
+        {
+            return RefusePaste(Strings.EditPasteTooManyRows);
+        }
+
+        var firstColumn = startColumn ?? _columns.ToList().FindIndex(c => !c.IsPrimaryKey);
+        if (firstColumn < 0)
+        {
+            return RefusePaste(Strings.EditPasteTooManyColumns);
+        }
+
+        var changes = new List<PendingChangeViewModel>();
+        for (var r = 0; r < lines.Length; r++)
+        {
+            var raw = SelectedGrid.Rows[first + r].Raw;
+            if (raw is null)
+            {
+                return RefusePaste(Strings.EditPasteNeedsRow);
+            }
+
+            var pieces = lines[r].Split('\t');
+            if (firstColumn + pieces.Length > _columns.Count)
+            {
+                return RefusePaste(Strings.EditPasteTooManyColumns);
+            }
+
+            var cells = new List<CellEditDto>();
+            for (var c = 0; c < pieces.Length; c++)
+            {
+                var column = _columns[firstColumn + c];
+                var value = raw[firstColumn + c];
+                if (column.IsPrimaryKey || !IsEditableValue(column.Kind, value))
+                {
+                    return RefusePaste(Strings.Format(Strings.EditPasteNotEditable, column.Name));
+                }
+
+                // An empty piece is NULL, except in a text column where it is the empty text.
+                var piece = pieces[c];
+                string? newText = piece.Length == 0 && column.Kind != BrowseValueKind.Text ? null : piece;
+                var same = newText is null ? value is null : value is not null && newText == EditText(value);
+                if (!same)
+                {
+                    cells.Add(new CellEditDto(column.Name, newText));
+                }
+            }
+
+            if (cells.Count > 0)
+            {
+                var key = KeyOf(raw)!;
+                var summary = string.Join(", ", cells.Select(c => c.Column + "=" + (c.Text ?? "NULL")));
+                changes.Add(new PendingChangeViewModel(
+                    new RowChangeDto(RowChangeKind.Update, key, cells), KeyText(key), Strings.Format(Strings.EditSummaryUpdate, KeyText(key), summary)));
+            }
+        }
+
+        foreach (var change in changes)
+        {
+            AddPending(change);
+        }
+
+        EditStatusIsError = false;
+        EditStatus = Strings.Format(Strings.EditPasted, changes.Count);
+        return changes.Count;
+    }
+
+    private int RefusePaste(string message)
+    {
+        EditStatusIsError = true;
+        EditStatus = message;
+        return 0;
     }
 
     /// <summary>Adds the form to the pending changes.</summary>

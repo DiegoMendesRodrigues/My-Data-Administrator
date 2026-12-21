@@ -175,7 +175,13 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
     {
         for (var i = 0; i < summary.ResultPages.Count; i++)
         {
-            Results.Add(new ResultGridViewModel(i + 1, summary.ResultPages[i]) { Export = CreateExport(sql) });
+            var grid = new ResultGridViewModel(i + 1, summary.ResultPages[i]) { Export = CreateExport(sql) };
+            if (sql is not null && _owner.FindSourceTable(sql) is { } source)
+            {
+                grid.EditSource = new CommunityToolkit.Mvvm.Input.AsyncRelayCommand(() => _owner.OpenTableAsync(source));
+            }
+
+            Results.Add(grid);
         }
 
         SelectedResult = Results.FirstOrDefault();

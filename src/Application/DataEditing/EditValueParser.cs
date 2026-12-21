@@ -11,7 +11,10 @@ namespace MyDataAdministrator.Application.DataEditing;
 internal static class EditValueParser
 {
     /// <summary>Whether cells of this kind can be edited as text.</summary>
-    public static bool IsEditable(BrowseValueKind kind) => kind is not (BrowseValueKind.Binary or BrowseValueKind.Other);
+    public static bool IsEditable(BrowseValueKind kind) => kind is not BrowseValueKind.Other;
+
+    /// <summary>Largest binary value accepted as hexadecimal text, in bytes (ADR-MDA-021).</summary>
+    public const int MaxBinaryBytes = 8 * 1024;
 
     /// <summary>Parses <paramref name="text"/>; <c>null</c> is SQL NULL.</summary>
     public static Result<object?> Parse(BrowseValueKind kind, string? text)
@@ -45,8 +48,34 @@ internal static class EditValueParser
                 }
 
                 return DateTime.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date) ? date : invalid;
+            case BrowseValueKind.Binary:
+                return ParseHex(text);
             default:
                 return Error.Validation("edit.column_not_editable", "This column cannot be edited.");
+        }
+    }
+
+    /// <summary>Hexadecimal text, with or without <c>0x</c> and with white space between bytes; an empty text is an empty value.</summary>
+    private static Result<object?> ParseHex(string text)
+    {
+        var hex = new string([.. text.Where(c => !char.IsWhiteSpace(c))]);
+        if (hex.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+        {
+            hex = hex[2..];
+        }
+
+        if (hex.Length % 2 != 0 || hex.Length / 2 > MaxBinaryBytes)
+        {
+            return Error.Validation("edit.binary_invalid", "The binary value must be hexadecimal with an even number of digits and at most 8 KiB.");
+        }
+
+        try
+        {
+            return Convert.FromHexString(hex);
+        }
+        catch (FormatException)
+        {
+            return Error.Validation("edit.binary_invalid", "The binary value must be hexadecimal with an even number of digits and at most 8 KiB.");
         }
     }
 

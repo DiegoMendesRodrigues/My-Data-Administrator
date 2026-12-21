@@ -32,6 +32,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     private readonly IStatementSplitter _splitter;
     private readonly ISqlDialectRegistry _dialects;
     private readonly ISqlCompletionService _completion;
+    private readonly ISimpleSelectAnalyzer _simpleSelect;
     private bool _metadataLoaded;
     private readonly IEditorDocumentFactory _documents;
     private readonly IScriptFileService _files;
@@ -49,8 +50,10 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         IScriptFileService files,
         IStatementSplitter splitter,
         ISqlDialectRegistry dialects,
-        ISqlCompletionService completion)
+        ISqlCompletionService completion,
+        ISimpleSelectAnalyzer simpleSelect)
     {
+        _simpleSelect = simpleSelect;
         _completion = completion;
         _splitter = splitter;
         _dialects = dialects;
@@ -494,9 +497,40 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     /// <summary>Opens the selected table or view as a paged grid in the active tab (RF-MDA-030).</summary>
     [RelayCommand(CanExecute = nameof(CanOpenData))]
-    private async Task OpenDataAsync()
+    private Task OpenDataAsync() => OpenTableAsync(SelectedNode!);
+
+    /// <summary>The loaded table that a simple single-table <c>SELECT</c> reads, when there is exactly one (ADR-MDA-021).</summary>
+    internal MetadataNodeViewModel? FindSourceTable(string sql)
     {
-        var node = SelectedNode!;
+        var source = _simpleSelect.Analyze(Profile.ConnectorId, sql);
+        if (source is null)
+        {
+            return null;
+        }
+
+        var found = new List<MetadataNodeViewModel>();
+        void Walk(IEnumerable<MetadataNodeViewModel> level)
+        {
+            foreach (var node in level)
+            {
+                if (!node.IsPlaceholder && node.Object.Kind == DatabaseObjectKind.Table
+                    && string.Equals(node.Object.Name, source.Table, StringComparison.OrdinalIgnoreCase)
+                    && (source.Schema is null || string.Equals(node.Object.Schema, source.Schema, StringComparison.OrdinalIgnoreCase)))
+                {
+                    found.Add(node);
+                }
+
+                Walk(node.Children);
+            }
+        }
+
+        Walk(Objects);
+        return found.Count == 1 ? found[0] : null;
+    }
+
+    /// <summary>Opens a table or view as a paged, editable grid in the active tab.</summary>
+    internal async Task OpenTableAsync(MetadataNodeViewModel node)
+    {
         var browser = new TableBrowserViewModel(this, node.Object.Id, node.Object.Name, node.Object.Kind == DatabaseObjectKind.Table);
         var tab = ActiveTab;
         tab.Results.Add(browser.Grid);

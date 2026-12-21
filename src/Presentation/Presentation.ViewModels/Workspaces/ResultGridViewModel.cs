@@ -37,6 +37,15 @@ public sealed partial class ResultGridViewModel : ViewModelBase
     /// <summary>Export of this result or table to a file; <c>null</c> when it cannot be exported.</summary>
     public ExportViewModel? Export { get; internal set; }
 
+    /// <summary>Opens the source table of this result in an editable grid; <c>null</c> when the result does not lead to one table.</summary>
+    public System.Windows.Input.ICommand? EditSource { get; internal set; }
+
+    /// <summary>Whether <see cref="EditSource"/> is available.</summary>
+    public bool CanEditSource => EditSource is not null;
+
+    /// <summary>Label of <see cref="EditSource"/>.</summary>
+    public string EditSourceText => Strings.WorkspaceEditSource;
+
     /// <summary>Whether the grid can be exported.</summary>
     public bool CanExport => Export is not null;
 

@@ -161,7 +161,7 @@ internal sealed class BrowseTableDataUseCase(
 
             columns = [.. loaded.Value
                 .Where(c => c.Kind == DatabaseObjectKind.Column)
-                .Select(c => new BrowseColumnDto(c.Name, c.DataType, c.IsPrimaryKey == true, KindOf(c)))];
+                .Select(c => new BrowseColumnDto(c.Name, c.DataType, c.IsRowKey, KindOf(c)))];
         }
 
         if (columns.Count == 0)

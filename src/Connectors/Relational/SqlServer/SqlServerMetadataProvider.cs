@@ -33,6 +33,20 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
         WHERE s.name = @schema AND o.name = @name
         """;
 
+    // Smallest unique index without filter whose key columns are all NOT NULL; only used when the table has no primary key.
+    private const string RowKeySql = """
+        SELECT c.name FROM sys.index_columns ic
+        JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+        WHERE ic.is_included_column = 0 AND ic.object_id = OBJECT_ID(QUOTENAME(@schema) + N'.' + QUOTENAME(@name)) AND ic.index_id = (
+            SELECT TOP 1 i.index_id FROM sys.indexes i
+            WHERE i.object_id = OBJECT_ID(QUOTENAME(@schema) + N'.' + QUOTENAME(@name))
+              AND i.is_unique = 1 AND i.is_primary_key = 0 AND i.has_filter = 0 AND i.type IN (1, 2)
+              AND NOT EXISTS (SELECT 1 FROM sys.index_columns x JOIN sys.columns xc ON xc.object_id = x.object_id AND xc.column_id = x.column_id
+                              WHERE x.object_id = i.object_id AND x.index_id = i.index_id AND x.is_included_column = 0 AND xc.is_nullable = 1)
+            ORDER BY (SELECT COUNT(*) FROM sys.index_columns y WHERE y.object_id = i.object_id AND y.index_id = i.index_id AND y.is_included_column = 0), i.name)
+        ORDER BY ic.key_ordinal
+        """;
+
     private static readonly string ColumnsSql = """
         SELECT c.name,
                TYPE_NAME(c.user_type_id) + CASE
@@ -134,8 +148,13 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
         var definition = await LoadTableAsync(connection, transaction, parent.Parts[0], parent.Parts[1], cancellationToken).ConfigureAwait(false);
         var (s, t) = (parent.Parts[0], parent.Parts[1]);
         var items = new List<DatabaseObject>();
+        var rowKey = parent.Kind == DatabaseObjectKind.Table && !definition.Columns.Any(c => c.PrimaryKey)
+            ? new HashSet<string>(
+                await QueryAsync(connection, transaction, RowKeySql, r => r.GetString(0), cancellationToken, ("schema", s), ("name", t)).ConfigureAwait(false),
+                StringComparer.Ordinal)
+            : [];
         items.AddRange(definition.Columns.Select(c =>
-            Node(RelationalObjectId.Create(DatabaseObjectKind.Column, s, t, c.Name), c.Name, parent, s, c.Type, c.Nullable, c.PrimaryKey)));
+            Node(RelationalObjectId.Create(DatabaseObjectKind.Column, s, t, c.Name), c.Name, parent, s, c.Type, c.Nullable, c.PrimaryKey, rowKey.Contains(c.Name))));
         items.AddRange(definition.Indexes.Select(i => Node(RelationalObjectId.Create(DatabaseObjectKind.Index, s, t, i.Name), i.Name, parent, s)));
         items.AddRange(definition.ConstraintNames().Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, s, t, n), n, parent, s)));
         items.AddRange(definition.Triggers.Select(tr => Node(RelationalObjectId.Create(DatabaseObjectKind.Trigger, s, t, tr.Name), tr.Name, parent, s)));
