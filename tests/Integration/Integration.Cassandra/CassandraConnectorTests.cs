@@ -90,8 +90,8 @@ public sealed class CassandraConnectorTests : IAsyncLifetime
         Assert.Equal(DatabaseObjectKind.Table, items.Kind);
 
         var columns = (await provider.GetChildrenAsync(_session!, new MetadataQuery(items.Id, DatabaseObjectKind.Column, null, 100, null), Ct)).Value;
-        Assert.Contains(columns, c => c is { Name: "id", IsPrimaryKey: true });
-        Assert.Contains(columns, c => c is { Name: "name", IsPrimaryKey: false });
+        Assert.Contains(columns, c => c.Name == "id" && c.Properties.TryGetValue("key", out var key) && key == "true");
+        Assert.Contains(columns, c => c.Name == "name" && !c.Properties.ContainsKey("key"));
     }
 
     [Fact]

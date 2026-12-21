@@ -42,7 +42,7 @@ public sealed class CouchbaseConnectorTests : IAsyncLifetime
         await Retry(async () => (string?)await Statement($"CREATE PRIMARY INDEX ON {Keyspace}"));
         await Retry(async () => (string?)await Statement(
             $"INSERT INTO {Keyspace} (KEY, VALUE) VALUES ('a', {{\"name\":\"ana\",\"qty\":3,\"tags\":[\"x\"]}}), ('b', {{\"name\":\"bia\",\"qty\":7}}), ('c', {{\"name\":\"cid\",\"qty\":9,\"extra\":true}})"));
-        await Retry(async () => (await Statement($"SELECT COUNT(*) AS n FROM {Keyspace} USE KEYS ['a','b','c']")).Contains("\"n\": 3", StringComparison.Ordinal) ? string.Empty : null);
+        await Retry(async () => (await Statement($"SELECT COUNT(*) AS n FROM {Keyspace} USE KEYS ['a','b','c']")).Replace(" ", string.Empty, StringComparison.Ordinal).Contains("\"n\":3", StringComparison.Ordinal) ? string.Empty : null);
 
         var opened = await _connector.ConnectionFactory.OpenAsync(Options(), Ct);
         Assert.True(opened.IsSuccess, opened.Error?.Message);

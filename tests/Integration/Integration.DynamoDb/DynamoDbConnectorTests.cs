@@ -108,10 +108,12 @@ public sealed class DynamoDbConnectorTests : IAsyncLifetime
     {
         var (columns, rows) = await RunAsync(Command($"SELECT \"id\", \"name\", \"qty\" FROM \"{_table}\" WHERE \"id\" = 2"));
 
-        Assert.Equal(["id", "name", "qty"], columns.Select(c => c.Name));
+        // The service does not promise the order of the attributes of an item.
+        var names = columns.Select(c => c.Name).ToList();
+        Assert.Equal(["id", "name", "qty"], names.Order(StringComparer.Ordinal));
         var row = Assert.Single(rows);
-        Assert.Equal(2m, row[0]);
-        Assert.Equal("bia", row[1]);
+        Assert.Equal(2m, row[names.IndexOf("id")]);
+        Assert.Equal("bia", row[names.IndexOf("name")]);
     }
 
     [Theory]
