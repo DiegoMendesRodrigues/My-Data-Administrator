@@ -15,32 +15,49 @@ Registro da Sprint 15 (ADR-MDA-001, seção Validação; RNF-MDA-001, RNF-MDA-00
 
 **Limites da medição:** o ambiente headless desenha uma janela pequena e não espera o termo do tokenizador TextMate, que roda em segundo plano; portanto o custo de CPU e de memória do realce sobre o documento inteiro **não foi medido**. A memória cresce cerca de 7 bytes por caractere só com o texto. Rolagem, abertura com 10 abas e linhas muito longas (uma única linha de vários MB) **não foram medidas**.
 
-**Medição com o realce TextMate esperando o tokenizador (2026-12-21, Windows 11, build Release, `Avalonia.Headless` + Skia, janela 1000×700).** Mesmo método, agora com o realce ligado e esperando o uso de CPU do processo ficar quieto (teto de 180 s). Benchmark reaproveitável: `tests/UI/UI.Smoke/LargeDocumentMeasurement.cs` (teste explícito: `MyDataAdministrator.UI.Smoke.exe -explicit only`, com `MDA_MEASURE_OUT`). Texto de linhas de `SELECT` com comentário (~84 caracteres por linha).
+**Medição com o realce TextMate esperando o tokenizador (2026-12-21, Windows 11, build Release, `Avalonia.Headless` + Skia, janela 1000×700).** Mesmo método da tabela anterior, agora com o realce ligado e esperando o uso de CPU do processo ficar quieto (teto de 30 minutos, que nenhum caso atingiu: o maior levou 354 s; os valores abaixo são exatos, não limites inferiores). Benchmark reaproveitável: `tests/UI/UI.Smoke/LargeDocumentMeasurement.cs` (testes explícitos, fora da execução normal: `MyDataAdministrator.UI.Smoke.exe -explicit only`, com `MDA_MEASURE_OUT` e, se quiser, `MDA_MEASURE_CAP_S`). Texto de linhas de `SELECT` com comentário (~84 caracteres por linha).
 
-| Documento | Realce | Definir texto + render | CPU do realce em segundo plano | Digitar (média / máx.) | Rolagem (média) |
+| Documento | Realce | Definir texto + render | CPU do realce em segundo plano (tempo até terminar) | Digitar (média / máx.) | Rolagem (média) |
 |---|---|---|---|---|---|
-| 1 MB | desligado | 105 ms | 0 | 0,6 / 2,1 ms | 20 ms |
-| 1 MB | ligado | 30 ms | **19,6 s** (1 núcleo ocupado ~19 s) | 0,5 / 2,3 ms | 16 ms |
-| 5 MB | desligado | 152 ms | 0 | 2,9 / 3,9 ms | 21 ms |
-| 5 MB | ligado | 58 ms | **94,5 s** | 1,7 / 3,3 ms | 20 ms |
-| 10 MB | desligado | 406 ms | 0 | 3,6 / 4,9 ms | 12 ms |
-| 10 MB | ligado | 111 ms | **> 180 s** (não terminou) | 4,2 / 7,3 ms | 24 ms |
-| 20 MB | desligado | 645 ms | 0 | 6,8 / 10,0 ms | 9 ms |
-| 20 MB | ligado | 186 ms | **> 180 s** (não terminou) | 8,2 / 14,8 ms | 79 ms |
-| 10 abas × 1 MB | ligado | 761 ms | 285 s | — | — |
-| 10 abas × 5 MB | ligado | 1.120 ms | > 1.456 s (esperou 161 s de relógio) | — | — |
+| 1 MB | desligado | 109 ms | 0 | 0,6 / 2,1 ms | 18 ms |
+| 1 MB | ligado | 12 ms | **18,1 s** (17,8 s) | 0,4 / 1,8 ms | 14 ms |
+| 5 MB | desligado | 166 ms | 0 | 2,6 / 3,5 ms | 19 ms |
+| 5 MB | ligado | 48 ms | **87,9 s** (88,4 s) | 1,6 / 3,0 ms | 14 ms |
+| 10 MB | desligado | 349 ms | 0 | 4,1 / 5,3 ms | 11 ms |
+| 10 MB | ligado | 92 ms | **175,7 s** (176,1 s) | 3,1 / 4,4 ms | 19 ms |
+| 20 MB | desligado | 619 ms | 0 | 6,5 / 8,3 ms | 6 ms |
+| 20 MB | ligado | 233 ms | **353,8 s** (354,4 s) | 6,8 / 10,9 ms | 25 ms |
+| 10 abas × 1 MB | ligado | 502 ms | 197,9 s de CPU em 21,9 s de relógio | — | — |
+| 10 abas × 5 MB | ligado | 989 ms | 1.011,8 s de CPU em 112,0 s de relógio | — | — |
 
-Memória (heap gerenciado) só com o realce desligado, pois as leituras com realce oscilaram com a coleta de lixo e foram descartadas: 13 MB (1 MB), 30 MB (5 MB), 59 MB (10 MB), 118 MB (20 MB); 10 abas × 1 MB, 67 MB; 10 abas × 5 MB, 278 MB (cerca de 6 bytes por caractere).
+O realce roda em segundo plano e é linear: cerca de **17,6 s de um núcleo por MB** (18,1 / 87,9 / 175,7 / 353,8 s para 1 / 5 / 10 / 20 MB). Com várias abas ele usa vários núcleos ao mesmo tempo (10 × 5 MB: ~9 núcleos durante 112 s).
 
-**Linha única longa (sem quebras):** é o pior caso, e independe do realce. 1 MB: digitar leva **235 ms** por tecla (realce desligado) e 318 ms (ligado); 5 MB: **865 ms** e 1.866 ms; o heap sobe a 453 MB (1 MB) e **5,2 GB (5 MB)** com realce desligado. O tokenizador não percorre a linha única (CPU em segundo plano ~0), mas o editor fica inutilizável.
+Memória (heap gerenciado) só com o realce desligado, pois as leituras com realce oscilaram com a coleta de lixo e continuam descartadas: 13 MB (1 MB), 30 MB (5 MB), 59 MB (10 MB), 118 MB (20 MB); 10 abas × 1 MB, 67 MB; 10 abas × 5 MB, 310 MB (cerca de 6 bytes por caractere).
 
-**Leitura dos números:** abrir, digitar e rolar continuam rápidos em qualquer tamanho; o custo do realce é CPU em segundo plano, cerca de **20 s de um núcleo por MB**, linear. A 5 MB isso é mais de um minuto e meio de um núcleo ocupado por documento aberto, e com várias abas soma (10 × 1 MB: ~285 s); a 10 MB o realce nem termina em 3 minutos. O realce chega depois do que o usuário já leu, e dumps grandes ganham pouco com cores.
+**Linha única longa (sem quebras):** latência por tecla com o realce desligado, em duas rodadas (variação de 20% entre rodadas): 1 MB, 235 a 286 ms; 5 MB, 865 a 1.443 ms; heap de 450 MB (1 MB) e 2,1 a 5,2 GB (5 MB). Com realce ligado, 566 ms (1 MB) e 2.890 ms (5 MB); o tokenizador não percorre a linha única, mas o editor fica inutilizável. Curva por tamanho de linha (realce desligado, 10 teclas no meio da linha; o heap é o do editor aberto):
 
-**Decisão implementada:** acima de **2 Mi caracteres** (`SqlEditorHost.DefaultHighlightLimit`, antes 5 Mi) o editor abre sem realce, com aviso; ao digitar ou colar além do limite o realce se desliga, e volta abaixo de 80% dele. Com 2 Mi o realce leva cerca de 40 s de um núcleo no pior caso, o que é tolerável; o valor anterior (5 Mi) custaria ~95 s. Não há dobramento de código (folding) no produto, então nada a desligar nele. Teste: `SqlEditor_LargeDocument_OpensWithoutHighlightingAndKeepsTheText`.
+| Linha | Editor: tecla / heap | Editor com quebra: tecla / heap | `TextBox`: tecla / heap |
+|---|---|---|---|
+| 10 mil caracteres | 20 ms / 9 MB | 7 ms / 4 MB | 4 ms / 1 MB |
+| 50 mil | 91 ms¹ / 23 MB | 22 ms / 9 MB | 13 ms / 2 MB |
+| 100 mil | 43 ms / 63 MB | 48 ms / 3 MB | 30 ms / 1 MB |
+| 250 mil | 81 ms / 125 MB | 103 ms / 8 MB | 57 ms / 6 MB |
+| 500 mil | 171 ms / 245 MB | 164 ms / 12 MB | 112 ms / −² |
+| 1 milhão | 300 ms / 497 MB | 284 ms / 30 MB | 214 ms / 8 MB |
 
-**Limites desta medição:** só Windows, headless (sem tela real nem GPU), máquina de desenvolvimento; os tempos de CPU do tokenizador mudam com o processador. 10 e 20 MB com realce e 10 abas × 5 MB atingiram o teto de espera, então os valores são limites inferiores. Falta a medição em Linux e em máquina real com janela de verdade.
+¹ Ponto fora da curva (na repetição com a proteção ativa deu 40 ms). ² Leitura negativa por coleta de lixo.
 
-**Pendente (achado novo):** linha única muito longa. O editor degrada a partir de ~1 MB numa só linha (235 ms por tecla, memória de GB em 5 MB), mesmo sem realce; é preciso decidir uma proteção (por exemplo, aviso e modo somente leitura ou quebra visual acima de um tamanho de linha) e medir de novo. Medir também em Linux.
+A latência por tecla cresce de forma linear com o tamanho da linha (cerca de 0,25 a 0,3 ms por mil caracteres) em qualquer variante: a quebra visual e o `TextBox` não resolvem a latência, só a memória (quebra visual: 15 vezes menos). Não existe, portanto, um modo que mantenha a edição fluida de uma linha de centenas de milhares de caracteres.
+
+**Leitura dos números:** abrir, digitar e rolar continuam rápidos em qualquer tamanho de documento com linhas normais; o custo do realce é CPU em segundo plano. A 5 MB isso é mais de um minuto e meio de um núcleo por documento aberto, a 10 MB passa de 3 minutos e a 20 MB de 5 minutos e meio, e com várias abas soma. O realce chega depois do que o usuário já leu, e dumps grandes ganham pouco com cores.
+
+**Decisão implementada (1): realce.** Acima de **2 Mi caracteres** (`SqlEditorHost.DefaultHighlightLimit`, antes 5 Mi) o editor abre sem realce, com aviso; ao digitar ou colar além do limite o realce se desliga, e volta abaixo de 80% dele. Com 2 Mi o realce leva cerca de 35 s de um núcleo no pior caso (o valor anterior custaria ~88 s). Não há dobramento de código (folding) no produto, então nada a desligar nele. Teste: `SqlEditor_LargeDocument_OpensWithoutHighlightingAndKeepsTheText`.
+
+**Decisão implementada (2): linha longa.** Quando uma linha passa de **100.000 caracteres** (`SqlEditorHost.DefaultLongLineLimit`; ~45 ms por tecla no editor, já o limiar em que a digitação deixa de parecer instantânea) o editor fica **somente leitura e com quebra de linha**, com aviso do tamanho da linha: o texto continua visível e pode ser executado, copiado e salvo, mas não editado. Vale ao abrir, ao colar e ao digitar além do limite; a edição volta quando a linha cai abaixo de 80% do limite, o que na prática exige trocar o texto inteiro ("Copiar para o editor" e abrir arquivo continuam funcionando, pois alteram o documento e não usam o teclado). Com a proteção ativa, a medição (edição programática, que ignora o somente leitura) deu 324 MB para 1 MB numa linha, contra 497 MB sem ela, bem acima dos 30 MB da quebra ligada desde o início: o consumo de memória ao abrir uma linha desse tamanho continua alto e é pendência. Teste: `SqlEditor_VeryLongLine_TurnsReadOnlyAndWrapped_AndComesBackWhenItShrinks`.
+
+**Limites desta medição:** só Windows, headless (sem tela real nem GPU), máquina de desenvolvimento; os tempos de CPU do tokenizador mudam com o processador, e as medições de linha única variaram até 20% entre rodadas. Falta a medição em Linux e em máquina real com janela de verdade. Também não foram medidos o uso de CPU com a janela ativa durante a rolagem (só o tempo por salto) e linhas muito longas dentro de documentos com muitas linhas.
+
+**Pendente:** repetir em Linux e em máquina real; decidir se a proteção de linha longa deve oferecer uma ação ("quebrar em linhas") em vez de só somente leitura.
 
 ## 2. IME preedit (AvaloniaEdit #524)
 

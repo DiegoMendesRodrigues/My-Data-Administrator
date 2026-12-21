@@ -561,6 +561,9 @@
   <data name="SessionCloseAnyway" xml:space="preserve">
     <value>Fechar mesmo assim</value>
   </data>
+  <data name="EditorLongLine" xml:space="preserve">
+    <value>Uma linha do documento tem {0} caracteres. Para manter o editor ágil, ele ficou somente leitura e com quebra de linha; você ainda pode executar, copiar e salvar.</value>
+  </data>
   <data name="EditorLargeDocument" xml:space="preserve">
     <value>O documento é grande: o realce de sintaxe foi desligado para manter o editor ágil.</value>
   </data>

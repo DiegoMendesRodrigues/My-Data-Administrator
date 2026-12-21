@@ -624,6 +624,9 @@ public static class Strings
     /// <summary>Fechar mesmo assim</summary>
     public static string SessionCloseAnyway => Get(nameof(SessionCloseAnyway));
 
+    /// <summary>Uma linha do documento tem {0} caracteres. Para manter o editor ágil, ele ficou somente leitura e com quebra de linha; você ainda pode executar, copiar e salvar.</summary>
+    public static string EditorLongLine => Get(nameof(EditorLongLine));
+
     /// <summary>O documento é grande: o realce de sintaxe foi desligado para manter o editor ágil.</summary>
     public static string EditorLargeDocument => Get(nameof(EditorLargeDocument));
 
