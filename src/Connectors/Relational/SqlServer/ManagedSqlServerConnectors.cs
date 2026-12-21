@@ -1,0 +1,47 @@
+using Microsoft.Extensions.DependencyInjection;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Connections;
+
+namespace MyDataAdministrator.Connectors.SqlServer;
+
+/// <summary>Azure SQL Database (ADR-MDA-030): one connection sees one database; there is no <c>USE</c> across databases.</summary>
+public sealed class AzureSqlConnector(TimeProvider timeProvider) : SqlServerConnector(Id, "Azure SQL Database", timeProvider, [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.ExternalIdentity)], ["tenant"])
+{
+    /// <summary>Connector ID stored in connection profiles.</summary>
+    public new const string Id = "azure-sql";
+
+    private protected override CapabilityDescriptor[] Adjust(CapabilityDescriptor[] capabilities) =>
+        CapabilityAdjustments.Replace(
+            capabilities,
+            new CapabilityDescriptor(CapabilityKeys.MetadataBrowse, CapabilityState.Partial,
+                "Azure SQL Database exposes only the database of the connection: the explorer lists that database, never the others of the server."));
+}
+
+/// <summary>Azure SQL Managed Instance (ADR-MDA-030): the SQL Server engine with cross-database access, as in SQL Server.</summary>
+public sealed class AzureSqlManagedInstanceConnector(TimeProvider timeProvider) : SqlServerConnector(Id, "Azure SQL Managed Instance", timeProvider, [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.ExternalIdentity)], ["tenant"])
+{
+    /// <summary>Connector ID stored in connection profiles.</summary>
+    public new const string Id = "azure-sql-mi";
+}
+
+/// <summary>Google Cloud SQL for SQL Server (ADR-MDA-030): the SQL Server engine; user and password.</summary>
+public sealed class CloudSqlSqlServerConnector(TimeProvider timeProvider) : SqlServerConnector(Id, "Google Cloud SQL for SQL Server", timeProvider)
+{
+    /// <summary>Connector ID stored in connection profiles.</summary>
+    public new const string Id = "cloudsql-sqlserver";
+}
+
+/// <summary>Registration of the managed SQL Server services.</summary>
+public static class ManagedSqlServerServiceCollectionExtensions
+{
+    /// <summary>Registers the Azure SQL, Azure SQL Managed Instance and Cloud SQL for SQL Server connectors (stateless singletons).</summary>
+    public static IServiceCollection AddMdaManagedSqlServerConnectors(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        services.AddSingleton<IDatabaseConnector, AzureSqlConnector>();
+        services.AddSingleton<IDatabaseConnector, AzureSqlManagedInstanceConnector>();
+        return services.AddSingleton<IDatabaseConnector, CloudSqlSqlServerConnector>();
+    }
+}

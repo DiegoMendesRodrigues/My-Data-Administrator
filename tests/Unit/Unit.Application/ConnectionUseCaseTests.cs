@@ -24,7 +24,7 @@ public sealed class ConnectionUseCaseTests
         NullLogger<CreateConnectionUseCase>.Instance);
 
     private TestConnectionUseCase TestUseCase() => new(
-        new FakeConnectorRegistry(_connector), _profiles, _secrets, NullLogger<TestConnectionUseCase>.Instance);
+        new FakeConnectorRegistry(_connector), _profiles, new StoreCredentialSource(_secrets), NullLogger<TestConnectionUseCase>.Instance);
 
     private static CreateConnectionRequest Request(
         string connector = "SQLITE",
@@ -52,6 +52,32 @@ public sealed class ConnectionUseCaseTests
         Assert.Equal(dto.Id, saved.Id.Value);
         Assert.Equal("p@ss", _secrets.Secrets[saved.Secret!]);
         Assert.Equal(_time.GetUtcNow(), saved.CreatedAtUtc);
+    }
+
+    [Fact]
+    public async Task Create_AcceptsOnlyTheOptionsTheConnectorDeclares()
+    {
+        var accepted = await CreateUseCase().ExecuteAsync(
+            Request(authentication: "None", secret: "") with { ProviderOptions = new Dictionary<string, string> { ["region"] = "sa-east-1" } }, Ct);
+        var unknown = await CreateUseCase().ExecuteAsync(
+            Request(authentication: "None", secret: "") with { ProviderOptions = new Dictionary<string, string> { ["tenant"] = "x" } }, Ct);
+        var sensitive = await CreateUseCase().ExecuteAsync(
+            Request(authentication: "None", secret: "") with { ProviderOptions = new Dictionary<string, string> { ["region"] = "x", ["password"] = "x" } }, Ct);
+
+        Assert.Equal("sa-east-1", accepted.Value.ProviderOptions!["region"]);
+        Assert.Equal("connection.option_unknown", unknown.Error!.Code);
+        Assert.Equal("connection.option_unknown", sensitive.Error!.Code);
+    }
+
+    [Fact]
+    public async Task Create_WithACloudIdentity_NeedsTls_AndAConnectorThatDeclaresIt()
+    {
+        var withoutTls = await CreateUseCase().ExecuteAsync(Request(authentication: "ExternalIdentity", secret: "") with { RequireTls = false }, Ct);
+        var withTls = await CreateUseCase().ExecuteAsync(Request(authentication: "ExternalIdentity", secret: "") with { RequireTls = true }, Ct);
+
+        Assert.Equal("connection.identity_requires_tls", withoutTls.Error!.Code);
+        Assert.True(withTls.IsSuccess);
+        Assert.Equal("ExternalIdentity", withTls.Value.Authentication);
     }
 
     [Fact]

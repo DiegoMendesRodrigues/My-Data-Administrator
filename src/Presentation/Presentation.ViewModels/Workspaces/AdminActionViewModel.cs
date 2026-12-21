@@ -355,6 +355,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
     private static string NoteText(string code) => code switch
     {
         "sqlite_truncate_is_delete" => Strings.AdminNoteSqliteTruncate,
+        "truncate_is_delete" => Strings.AdminNoteTruncateIsDelete,
         "implicit_commit" => Strings.AdminNoteImplicitCommit,
         "rename_dependents" => Strings.AdminNoteRenameDependents,
         "case_sensitive" => Strings.AdminNoteCaseSensitive,

@@ -1,0 +1,62 @@
+using Microsoft.Extensions.DependencyInjection;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Connections;
+
+namespace MyDataAdministrator.Connectors.MySql;
+
+/// <summary>Amazon Aurora MySQL-Compatible (ADR-MDA-030): the MySQL protocol and dialect; user and password.</summary>
+public sealed class AuroraMySqlConnector(TimeProvider timeProvider) : MySqlFamilyConnector(Id, "Amazon Aurora MySQL", timeProvider, MySqlServerConnector.Id, [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.ExternalIdentity)], ["region", "aws_profile"])
+{
+    /// <summary>Connector ID stored in connection profiles.</summary>
+    public const string Id = "aurora-mysql";
+}
+
+/// <summary>Google Cloud SQL for MySQL (ADR-MDA-030): the MySQL protocol and dialect; user and password.</summary>
+public sealed class CloudSqlMySqlConnector(TimeProvider timeProvider) : MySqlFamilyConnector(Id, "Google Cloud SQL for MySQL", timeProvider, MySqlServerConnector.Id, [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.ExternalIdentity)])
+{
+    /// <summary>Connector ID stored in connection profiles.</summary>
+    public const string Id = "cloudsql-mysql";
+}
+
+/// <summary>
+/// SingleStore (ADR-MDA-030): the MySQL protocol with its own engine. Foreign keys are accepted but not enforced, and the
+/// behaviour is not verified against a server in the CI (the service is paid), so the capabilities say so.
+/// </summary>
+public sealed class SingleStoreConnector(TimeProvider timeProvider) : MySqlFamilyConnector(Id, "SingleStore", timeProvider)
+{
+    private const string NotVerified = "Not verified against a SingleStore server (paid service, outside the CI).";
+
+    /// <summary>Connector ID stored in connection profiles.</summary>
+    public const string Id = "singlestore";
+
+    private protected override CapabilityDescriptor[] Adjust(CapabilityDescriptor[] capabilities) =>
+        CapabilityAdjustments.Replace(
+            capabilities,
+            new(CapabilityKeys.Transactions, CapabilityState.Partial, "Only READ COMMITTED transactions. " + NotVerified),
+            new(CapabilityKeys.SchemaRead, CapabilityState.Partial, "Foreign keys are read as declared but SingleStore does not enforce them. " + NotVerified),
+            new(CapabilityKeys.SchemaSync, CapabilityState.Partial, "Foreign keys are not enforced by the server, so a synchronized key only documents the model. " + NotVerified),
+            new(CapabilityKeys.DataTransfer, CapabilityState.Partial, NotVerified),
+            new(CapabilityKeys.DataEdit, CapabilityState.Partial, NotVerified),
+            new(CapabilityKeys.DataImport, CapabilityState.Partial, NotVerified),
+            new(CapabilityKeys.AdminTableCreate, CapabilityState.Partial, NotVerified),
+            new(CapabilityKeys.AdminTableRename, CapabilityState.Partial, NotVerified),
+            new(CapabilityKeys.AdminTableTruncate, CapabilityState.Partial, NotVerified),
+            new(CapabilityKeys.AdminTableDrop, CapabilityState.Partial, NotVerified),
+            new(CapabilityKeys.AdminIndexCreate, CapabilityState.Partial, NotVerified),
+            new(CapabilityKeys.AdminIndexDrop, CapabilityState.Partial, NotVerified));
+}
+
+/// <summary>Registration of the managed MySQL services.</summary>
+public static class ManagedMySqlServiceCollectionExtensions
+{
+    /// <summary>Registers the Aurora MySQL, Cloud SQL for MySQL and SingleStore connectors (stateless singletons).</summary>
+    public static IServiceCollection AddMdaManagedMySqlConnectors(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        services.AddSingleton<IDatabaseConnector, AuroraMySqlConnector>();
+        services.AddSingleton<IDatabaseConnector, CloudSqlMySqlConnector>();
+        return services.AddSingleton<IDatabaseConnector, SingleStoreConnector>();
+    }
+}

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.IntegrationTests.DynamoDb</AssemblyName>
+    <RootNamespace>MyDataAdministrator.IntegrationTests.DynamoDb</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Connectors\Distributed\DynamoDb\Connector.DynamoDb.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/TestServers.cs" Link="Shared/TestServers.cs" />
+  </ItemGroup>
+</Project>

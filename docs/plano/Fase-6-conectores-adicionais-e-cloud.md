@@ -29,7 +29,7 @@
 | 39 | **Cassandra (CQL) e CouchDB**, somente leitura | ADR dos drivers |
 | 40 | **Couchbase (SQL++)**, somente leitura | ADR do driver |
 | 41 | **DynamoDB e Cosmos DB (só a API NoSQL)**, somente leitura | 36, ADR dos drivers |
-| 42 | **Db2 e Informix**, só se os ADR-002 e ADR-004 forem aprovados antes; senão a sprint fica "Reservada" e a fase fecha sem eles | ADR-002, ADR-004 |
+| 42 | **Db2 e Informix**, só se os ADR-002 e ADR-004 forem aprovados antes; senão a sprint fica "Reservada" e a fase fecha sem eles. **Reservada em 21/12/2026**: os dois ADR continuam Pendentes | ADR-002, ADR-004 |
 | 43 | **Encerramento:** matriz de capacidades, `docs/connectors/`, `docs/plano/Fase-6-aceite.md`, `CLAUDE.md` | todas |
 
 ## Decisões de desenho

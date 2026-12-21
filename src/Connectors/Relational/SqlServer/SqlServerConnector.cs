@@ -7,7 +7,7 @@ using MyDataAdministrator.Domain.Connections;
 namespace MyDataAdministrator.Connectors.SqlServer;
 
 /// <summary>Official SQL Server connector over Microsoft.Data.SqlClient (ADR-MDA-011).</summary>
-public sealed class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
+public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
 {
     /// <summary>Connector ID stored in connection profiles.</summary>
     public const string Id = "sqlserver";
@@ -17,9 +17,24 @@ public sealed class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <summary>Creates the connector.</summary>
     public SqlServerConnector(TimeProvider timeProvider)
+        : this(Id, "SQL Server", timeProvider)
+    {
+    }
+
+    /// <summary>Creates a connector for a managed service that speaks the SQL Server protocol (ADR-MDA-030).</summary>
+    private protected SqlServerConnector(
+        string id,
+        string displayName,
+        TimeProvider timeProvider,
+        IReadOnlyList<string>? authenticationKinds = null,
+        IReadOnlyList<string>? providerOptionKeys = null)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
-        var provider = new SqlServerProvider();
+        Descriptor = new ConnectorDescriptor(
+            id, displayName, "Relational", Version, ["windows", "linux"],
+            authenticationKinds ?? [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.Integrated)],
+            providerOptionKeys);
+        var provider = new SqlServerProvider(id, displayName);
         ConnectionFactory = new SqlServerConnectionFactory(provider, timeProvider);
         MetadataProvider = new SqlServerMetadataProvider(provider);
         QueryExecutor = new SqlServerQueryExecutor(provider);
@@ -27,13 +42,7 @@ public sealed class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
     }
 
     /// <inheritdoc />
-    public ConnectorDescriptor Descriptor { get; } = new(
-        Id,
-        "SQL Server",
-        "Relational",
-        Version,
-        ["windows", "linux"],
-        [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.Integrated)]);
+    public ConnectorDescriptor Descriptor { get; }
 
     /// <inheritdoc />
     public IConnectionFactory ConnectionFactory { get; }
@@ -73,10 +82,10 @@ public sealed class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
     {
         ArgumentNullException.ThrowIfNull(context);
         return new CapabilityManifest(
-            Id,
+            Descriptor.Id,
             Version,
             ServerVersion: null,
-            [
+            Adjust([
                 new(CapabilityKeys.QueryExecute, context.ReadOnly ? CapabilityState.ReadOnly : CapabilityState.Complete,
                     context.ReadOnly ? "Each command runs in a transaction that is rolled back if it changed data." : null),
                 new(CapabilityKeys.QueryCancel, CapabilityState.Complete),
@@ -98,8 +107,11 @@ public sealed class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Partial,
                     "Table scripts are rebuilt from the catalog: columns, keys, foreign keys, checks, defaults and indexes."),
-            ]);
+            ]));
     }
+
+    /// <summary>Lets a managed service replace the capabilities where it differs from SQL Server.</summary>
+    private protected virtual CapabilityDescriptor[] Adjust(CapabilityDescriptor[] capabilities) => capabilities;
 }
 
 /// <summary>Registration of the SQL Server connector.</summary>

@@ -999,6 +999,9 @@
   <data name="AdminNoteSqliteTruncate" xml:space="preserve">
     <value>O SQLite não tem TRUNCATE: as linhas são removidas com DELETE (gatilhos disparam e contadores AUTOINCREMENT não reiniciam).</value>
   </data>
+  <data name="AdminNoteTruncateIsDelete" xml:space="preserve">
+    <value>Este banco não tem TRUNCATE: as linhas são removidas com DELETE (gatilhos disparam).</value>
+  </data>
   <data name="AdminNoteImplicitCommit" xml:space="preserve">
     <value>Este banco confirma a instrução na hora: não há como desfazer.</value>
   </data>
@@ -1388,5 +1391,14 @@
   </data>
   <data name="ConnectionsAlreadyOpen" xml:space="preserve">
     <value>Esta conexão já tem uma sessão aberta; mostrei a sessão existente. Use "Nova sessão" para abrir outra.</value>
+  </data>
+  <data name="EditorOptions" xml:space="preserve">
+    <value>Opções do conector</value>
+  </data>
+  <data name="EditorOptionsHint" xml:space="preserve">
+    <value>Uma por linha, no formato chave=valor. Chaves aceitas: {0}. Nunca coloque senhas ou tokens aqui.</value>
+  </data>
+  <data name="EditorOptionsInvalid" xml:space="preserve">
+    <value>Cada opção deve ser chave=valor, uma por linha, sem chaves repetidas.</value>
   </data>
 </root>

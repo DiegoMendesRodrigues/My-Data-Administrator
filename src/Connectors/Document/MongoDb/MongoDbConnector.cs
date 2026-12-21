@@ -9,7 +9,7 @@ namespace MyDataAdministrator.Connectors.MongoDb;
 /// Official MongoDB connector over the MongoDB .NET driver (ADR-MDA-023). Read-only: databases, collections, fields inferred
 /// from a sample, indexes, <c>find</c> and <c>countDocuments</c> as a JSON command, and paged reading of a collection.
 /// </summary>
-public sealed class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
+public class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
 {
     /// <summary>Connector ID stored in connection profiles.</summary>
     public const string Id = "mongodb";
@@ -24,13 +24,20 @@ public sealed class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <summary>Creates the connector.</summary>
     public MongoDbConnector(TimeProvider timeProvider)
+        : this(Id, "MongoDB", timeProvider)
+    {
+    }
+
+    /// <summary>Creates the connector for a server that speaks the MongoDB protocol under another product name (FerretDB, ADR-MDA-029).</summary>
+    private protected MongoDbConnector(string id, string displayName, TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
-        ConnectionFactory = new MongoDbConnectionFactory(timeProvider);
+        Descriptor = new ConnectorDescriptor(id, displayName, "Document", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)]);
+        ConnectionFactory = new MongoDbConnectionFactory(id, timeProvider);
     }
 
     /// <inheritdoc />
-    public ConnectorDescriptor Descriptor { get; } = new(Id, "MongoDB", "Document", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)]);
+    public ConnectorDescriptor Descriptor { get; }
 
     /// <inheritdoc />
     public IConnectionFactory ConnectionFactory { get; }
@@ -70,7 +77,7 @@ public sealed class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
     {
         ArgumentNullException.ThrowIfNull(context);
         return new CapabilityManifest(
-            Id,
+            Descriptor.Id,
             Version,
             ServerVersion: null,
             [
@@ -100,10 +107,11 @@ public sealed class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
 /// <summary>Registration of the MongoDB connector.</summary>
 public static class MongoDbServiceCollectionExtensions
 {
-    /// <summary>Registers <see cref="MongoDbConnector"/> (stateless singleton).</summary>
+    /// <summary>Registers <see cref="MongoDbConnector"/> and <see cref="FerretDbConnector"/> (stateless singleton).</summary>
     public static IServiceCollection AddMdaMongoDbConnector(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        return services.AddSingleton<IDatabaseConnector, MongoDbConnector>();
+        services.AddSingleton<IDatabaseConnector, MongoDbConnector>();
+        return services.AddSingleton<IDatabaseConnector, FerretDbConnector>();
     }
 }

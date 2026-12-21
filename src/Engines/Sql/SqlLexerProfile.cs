@@ -52,6 +52,21 @@ internal sealed record SqlLexerProfile(string DialectId)
     /// <summary>A function body may be <c>BEGIN ATOMIC ... END</c> with semicolons inside (PostgreSQL 14+).</summary>
     public bool AtomicBodies { get; init; }
 
+    /// <summary><c>q'[...]'</c> strings with a chosen delimiter (Oracle).</summary>
+    public bool AlternativeQuoting { get; init; }
+
+    /// <summary>
+    /// A line with only <c>/</c> ends a statement, and a PL/SQL block (<c>BEGIN</c>, <c>DECLARE</c>, <c>CREATE PROCEDURE</c>...)
+    /// ends only there, with its semicolons inside (Oracle).
+    /// </summary>
+    public bool SlashTerminator { get; init; }
+
+    /// <summary>
+    /// <c>SET TERM x y</c> changes the terminator, and <c>EXECUTE BLOCK</c>, <c>CREATE TRIGGER|PROCEDURE|FUNCTION|PACKAGE</c> bodies are
+    /// <c>BEGIN ... END</c> blocks, nested, with semicolons inside (Firebird).
+    /// </summary>
+    public bool PsqlBodies { get; init; }
+
     /// <summary>The semicolon is optional between statements, so a statement keyword inside a statement starts another one (T-SQL).</summary>
     public bool OptionalTerminator { get; init; }
 
@@ -67,6 +82,8 @@ internal sealed record SqlLexerProfile(string DialectId)
         SqlDialectIds.MariaDb => MySql with { DialectId = SqlDialectIds.MariaDb },
         SqlDialectIds.Sqlite => Sqlite,
         SqlDialectIds.DuckDb => DuckDb,
+        SqlDialectIds.Oracle => Oracle,
+        SqlDialectIds.Firebird => Firebird,
         SqlDialectIds.MongoDb => Ansi with { DialectId = SqlDialectIds.MongoDb },
         SqlDialectIds.Redis => Ansi with { DialectId = SqlDialectIds.Redis },
         _ => Ansi,
@@ -103,6 +120,18 @@ internal sealed record SqlLexerProfile(string DialectId)
         Brackets = true,
         Backticks = true,
         TriggerBodies = true,
+    };
+
+    private static readonly SqlLexerProfile Oracle = new(SqlDialectIds.Oracle)
+    {
+        AlternativeQuoting = true,
+        SlashTerminator = true,
+    };
+
+    private static readonly SqlLexerProfile Firebird = new(SqlDialectIds.Firebird)
+    {
+        AlternativeQuoting = true,
+        PsqlBodies = true,
     };
 
     private static readonly SqlLexerProfile DuckDb = new(SqlDialectIds.DuckDb)

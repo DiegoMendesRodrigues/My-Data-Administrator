@@ -16,6 +16,8 @@ public readonly record struct PortableTypeInfo(AdminColumnType? Type, int? Lengt
 /// </summary>
 public static class SchemaTypes
 {
+    private static string LeadingDigits(string text) => new(text.TakeWhile(char.IsAsciiDigit).ToArray());
+
     /// <summary>Reads a type such as <c>character varying(50)</c>, <c>numeric(10,2)</c> or <c>timestamp(6) with time zone</c>.</summary>
     public static PortableTypeInfo Map(string? nativeType)
     {
@@ -41,22 +43,22 @@ public static class SchemaTypes
             return default;
         }
 
-        int? first = args.Length > 0 && int.TryParse(args[0], NumberStyles.None, CultureInfo.InvariantCulture, out var a) ? a : null;
+        int? first = args.Length > 0 && int.TryParse(LeadingDigits(args[0]), NumberStyles.None, CultureInfo.InvariantCulture, out var a) ? a : null;
         int? second = args.Length > 1 && int.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out var b) ? b : null;
         return name switch
         {
             "int" or "integer" or "int4" or "smallint" or "int2" or "tinyint" or "mediumint" or "serial" or "smallserial" => new(AdminColumnType.Integer, null, null, null),
             "bigint" or "int8" or "bigserial" => new(AdminColumnType.BigInteger, null, null, null),
             "numeric" or "decimal" or "number" => new(AdminColumnType.Decimal, null, first, first is null ? null : second ?? 0),
-            "real" or "float" or "float4" or "float8" or "double" or "double precision" => new(AdminColumnType.Double, null, null, null),
-            "varchar" or "character varying" or "nvarchar" or "char" or "character" or "nchar" or "bpchar" or "varchar2"
-                or "text" or "ntext" or "clob" or "string" or "tinytext" or "mediumtext" or "longtext" => new(AdminColumnType.Text, first, null, null),
+            "real" or "float" or "float4" or "float8" or "double" or "double precision" or "binary_double" or "binary_float" => new(AdminColumnType.Double, null, null, null),
+            "blob sub_type text" or "blob sub_type 1" or "varchar" or "character varying" or "nvarchar" or "char" or "character" or "nchar" or "bpchar" or "varchar2" or "nvarchar2"
+                or "text" or "ntext" or "clob" or "nclob" or "long" or "string" or "tinytext" or "mediumtext" or "longtext" => new(AdminColumnType.Text, first, null, null),
             "boolean" or "bool" or "bit" => new(AdminColumnType.Boolean, null, null, null),
             "date" => new(AdminColumnType.Date, null, null, null),
             "timestamp" or "timestamp without time zone" or "datetime" or "datetime2" or "smalldatetime" => new(AdminColumnType.DateTime, null, null, null),
-            "timestamptz" or "timestamp with time zone" or "datetimeoffset" => new(AdminColumnType.DateTimeOffset, null, null, null),
+            "timestamptz" or "timestamp with time zone" or "timestamp with local time zone" or "datetimeoffset" => new(AdminColumnType.DateTimeOffset, null, null, null),
             "uuid" or "uniqueidentifier" => new(AdminColumnType.Guid, null, null, null),
-            "bytea" or "blob" or "binary" or "varbinary" or "image" or "tinyblob" or "mediumblob" or "longblob" => new(AdminColumnType.Binary, first, null, null),
+            "blob sub_type binary" or "blob sub_type 0" or "bytea" or "blob" or "binary" or "varbinary" or "raw" or "long raw" or "image" or "tinyblob" or "mediumblob" or "longblob" => new(AdminColumnType.Binary, first, null, null),
             _ => default,
         };
     }

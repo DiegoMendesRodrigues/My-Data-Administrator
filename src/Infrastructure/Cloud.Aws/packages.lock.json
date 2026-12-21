@@ -1,0 +1,74 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "AWSSDK.DSQL": {
+        "type": "Direct",
+        "requested": "[4.1.101.1, )",
+        "resolved": "4.1.101.1",
+        "contentHash": "1TMZSsz1vecdQBK1DtW/Ln8Sx3G7Vj+djbxIX+kOWGx4i4OHE3HQZRa71HipFqe2hOxx7Ts8vLFuOxTpCz2NWQ==",
+        "dependencies": {
+          "AWSSDK.Core": "[4.1.100.2, 5.0.0)"
+        }
+      },
+      "AWSSDK.RDS": {
+        "type": "Direct",
+        "requested": "[4.1.100.1, )",
+        "resolved": "4.1.100.1",
+        "contentHash": "Fadu6DJxDoqle7BGp9qTCip8jkwanK+3PiL/YmFJz0+LK7s5nRN+njxkPdxLlG92X3EcXV24WdDdvz4VJwgmag==",
+        "dependencies": {
+          "AWSSDK.Core": "[4.1.100.2, 5.0.0)"
+        }
+      },
+      "Microsoft.Extensions.DependencyInjection.Abstractions": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "kKh8j78Ec09QGH5Vp82pHxlPIa6U1svZPpGDdKSLK9/3sj02Ot93CDLGZQe8rX8T0ga8dGmD4cOJM302qwMzxw=="
+      },
+      "AWSSDK.Core": {
+        "type": "Transitive",
+        "resolved": "4.1.100.2",
+        "contentHash": "RFr59X/zFZuhAVDdUOY3O/WKTobh0DYDGwm4XTQojYEMbXKkkdAfIWBXYC60TIRsFJp7GS1cLKErPpRwB/86SQ==",
+        "dependencies": {
+          "AWSSDK.Extensions.Numerics": "[4.1.100, 5.0.0)",
+          "System.IO.Hashing": "11.0.0"
+        }
+      },
+      "AWSSDK.Extensions.Numerics": {
+        "type": "Transitive",
+        "resolved": "4.1.100",
+        "contentHash": "NrBfkUSdDNYI3HmFqPiK0RDVbEnTaXiu29JIPUCqftLhLxaFAy1DaZCzSMQeMSYPI22u+C6mUW6GVOSp7L+lRA=="
+      },
+      "System.IO.Hashing": {
+        "type": "Transitive",
+        "resolved": "11.0.0",
+        "contentHash": "U+Bv2qCYt6eONi+arSP0QIp4uTO6os6uceBsqiAwruZ+Wo2HrRhO/0tj38M9URJtS+4DhAtT3ka2TGNFYsnhyQ=="
+      },
+      "MyDataAdministrator.Application.Abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )",
+          "MyDataAdministrator.Domain": "[1.0.0, )",
+          "MyDataAdministrator.Security.Abstractions": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.BuildingBlocks.Primitives": {
+        "type": "Project"
+      },
+      "MyDataAdministrator.Domain": {
+        "type": "Project",
+        "dependencies": {
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Security.Abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )",
+          "MyDataAdministrator.Domain": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}

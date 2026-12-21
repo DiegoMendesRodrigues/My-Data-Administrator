@@ -9,5 +9,5 @@ internal sealed class ListConnectorsUseCase(IConnectorRegistry connectors) : ILi
     public IReadOnlyList<ConnectorDto> Execute() =>
         [.. connectors.GetAll()
             .OrderBy(d => d.DisplayName, StringComparer.CurrentCulture)
-            .Select(d => new ConnectorDto(d.Id, d.DisplayName, d.Family, d.SupportedAuthenticationKinds))];
+            .Select(d => new ConnectorDto(d.Id, d.DisplayName, d.Family, d.SupportedAuthenticationKinds, d.ProviderOptionKeys))];
 }

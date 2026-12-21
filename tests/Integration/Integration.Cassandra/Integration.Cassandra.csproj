@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.IntegrationTests.Cassandra</AssemblyName>
+    <RootNamespace>MyDataAdministrator.IntegrationTests.Cassandra</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Connectors\Distributed\Cassandra\Connector.Cassandra.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/TestServers.cs" Link="Shared/TestServers.cs" />
+  </ItemGroup>
+</Project>

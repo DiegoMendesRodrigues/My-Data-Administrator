@@ -13,6 +13,9 @@
     <ProjectReference Include="..\..\Infrastructure\Logging\Logging.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Security.Windows\Security.Windows.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Security.Linux\Security.Linux.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\Cloud.Aws\Cloud.Aws.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\Cloud.Azure\Cloud.Azure.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\Cloud.Google\Cloud.Google.csproj" />
     <ProjectReference Include="..\..\Engines\Connectivity\Connectivity.csproj" />
     <ProjectReference Include="..\..\Engines\Sql\Sql.csproj" />
     <ProjectReference Include="..\..\Engines\Security\Engine.Security.csproj" />
@@ -23,6 +26,13 @@
     <ProjectReference Include="..\..\Connectors\Relational\PostgreSql\Connector.PostgreSql.csproj" />
     <ProjectReference Include="..\..\Connectors\Relational\SqlServer\Connector.SqlServer.csproj" />
     <ProjectReference Include="..\..\Connectors\Relational\MySql\Connector.MySql.csproj" />
+    <ProjectReference Include="..\..\Connectors\Relational\Oracle\Connector.Oracle.csproj" />
+    <ProjectReference Include="..\..\Connectors\Relational\Firebird\Connector.Firebird.csproj" />
+    <ProjectReference Include="..\..\Connectors\Distributed/Cassandra\Connector.Cassandra.csproj" />
+    <ProjectReference Include="..\..\Connectors\Distributed/DynamoDb\Connector.DynamoDb.csproj" />
+    <ProjectReference Include="..\..\Connectors\Document/CouchDb\Connector.CouchDb.csproj" />
+    <ProjectReference Include="..\..\Connectors\Document/Couchbase\Connector.Couchbase.csproj" />
+    <ProjectReference Include="..\..\Connectors\Document/CosmosDb\Connector.CosmosDb.csproj" />
     <ProjectReference Include="..\..\Connectors\Relational\DuckDb\Connector.DuckDb.csproj" />
     <ProjectReference Include="..\..\Connectors\Document\MongoDb\Connector.MongoDb.csproj" />
     <ProjectReference Include="..\..\Connectors\KeyValue\Redis\Connector.Redis.csproj" />

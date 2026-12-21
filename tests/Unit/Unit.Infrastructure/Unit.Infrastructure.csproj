@@ -6,5 +6,9 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Infrastructure\Logging\Logging.csproj" />
     <ProjectReference Include="..\..\..\src\Infrastructure\Security.Linux\Security.Linux.csproj" />
+    <ProjectReference Include="..\..\..\src\Application\Abstractions\Application.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\src\Infrastructure\Cloud.Aws\Cloud.Aws.csproj" />
+    <ProjectReference Include="..\..\..\src\Infrastructure\Cloud.Azure\Cloud.Azure.csproj" />
+    <ProjectReference Include="..\..\..\src\Infrastructure\Cloud.Google\Cloud.Google.csproj" />
   </ItemGroup>
 </Project>

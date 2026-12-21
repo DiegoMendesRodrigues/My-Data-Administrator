@@ -12,6 +12,9 @@
     <ProjectReference Include="..\..\src\Presentation\Presentation.Controls\Presentation.Controls.csproj" />
     <ProjectReference Include="..\..\src\Infrastructure\Security.Windows\Security.Windows.csproj" />
     <ProjectReference Include="..\..\src\Infrastructure\Security.Linux\Security.Linux.csproj" />
+    <ProjectReference Include="..\..\src\Infrastructure\Cloud.Aws\Cloud.Aws.csproj" />
+    <ProjectReference Include="..\..\src\Infrastructure\Cloud.Azure\Cloud.Azure.csproj" />
+    <ProjectReference Include="..\..\src\Infrastructure\Cloud.Google\Cloud.Google.csproj" />
     <ProjectReference Include="..\..\src\Engines\Connectivity\Connectivity.csproj" />
     <ProjectReference Include="..\..\src\Engines\Sql\Sql.csproj" />
     <ProjectReference Include="..\..\src\Engines\Security\Engine.Security.csproj" />
@@ -20,6 +23,13 @@
     <ProjectReference Include="..\..\src\Connectors\Relational\PostgreSql\Connector.PostgreSql.csproj" />
     <ProjectReference Include="..\..\src\Connectors\Relational\SqlServer\Connector.SqlServer.csproj" />
     <ProjectReference Include="..\..\src\Connectors\Relational\MySql\Connector.MySql.csproj" />
+    <ProjectReference Include="..\..\src\Connectors\Relational\Oracle\Connector.Oracle.csproj" />
+    <ProjectReference Include="..\..\src\Connectors\Relational\Firebird\Connector.Firebird.csproj" />
+    <ProjectReference Include="..\..\src\Connectors\Distributed/Cassandra\Connector.Cassandra.csproj" />
+    <ProjectReference Include="..\..\src\Connectors\Distributed/DynamoDb\Connector.DynamoDb.csproj" />
+    <ProjectReference Include="..\..\src\Connectors\Document/CouchDb\Connector.CouchDb.csproj" />
+    <ProjectReference Include="..\..\src\Connectors\Document/Couchbase\Connector.Couchbase.csproj" />
+    <ProjectReference Include="..\..\src\Connectors\Document/CosmosDb\Connector.CosmosDb.csproj" />
     <ProjectReference Include="..\..\src\Connectors\Relational\DuckDb\Connector.DuckDb.csproj" />
     <ProjectReference Include="..\..\src\Connectors\Document\MongoDb\Connector.MongoDb.csproj" />
     <ProjectReference Include="..\..\src\Connectors\KeyValue\Redis\Connector.Redis.csproj" />

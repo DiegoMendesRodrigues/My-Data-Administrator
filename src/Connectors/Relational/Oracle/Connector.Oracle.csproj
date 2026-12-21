@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.Connectors.Oracle</AssemblyName>
+    <RootNamespace>MyDataAdministrator.Connectors.Oracle</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MyDataAdministrator.IntegrationTests.Oracle" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Common\Connector.Relational.Common.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Oracle.ManagedDataAccess.Core" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+</Project>

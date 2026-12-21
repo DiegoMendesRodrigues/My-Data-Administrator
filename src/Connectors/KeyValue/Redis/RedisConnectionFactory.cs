@@ -13,7 +13,7 @@ namespace MyDataAdministrator.Connectors.Redis;
 /// Opens Redis connections (ADR-MDA-024). The address is <c>host[:port]</c>, never a URL with a password: the password
 /// comes only from the secret lease. TLS follows the profile.
 /// </summary>
-internal sealed class RedisConnectionFactory(TimeProvider timeProvider) : IConnectionFactory
+internal sealed class RedisConnectionFactory(string connectorId, TimeProvider timeProvider) : IConnectionFactory
 {
     private const int DefaultPort = 6379;
 
@@ -41,7 +41,7 @@ internal sealed class RedisConnectionFactory(TimeProvider timeProvider) : IConne
         }
 
         var descriptor = new SessionDescriptor(
-            SessionId.New(), options.ConnectionId, new ConnectorId(RedisConnector.Id), opened.Value.Identity, opened.Value.Version,
+            SessionId.New(), options.ConnectionId, new ConnectorId(connectorId), opened.Value.Identity, opened.Value.Version,
             timeProvider.GetUtcNow(), SessionState.Open);
         return new RedisSession(opened.Value.Multiplexer, opened.Value.Database, descriptor);
     }

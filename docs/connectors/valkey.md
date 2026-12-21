@@ -1,0 +1,15 @@
+# Valkey (`valkey`)
+
+Somente leitura. Decisão: [ADR-MDA-029](../ADR/ADR-MDA-029-valkey-e-ferretdb.md).
+
+Valkey fala o protocolo do Redis; o conector reaproveita o do Redis com ID, manifesto, dialeto e porta próprios. Tudo o que vale para o Redis vale aqui: [redis.md](redis.md).
+
+## O que muda em relação ao redis
+
+- ID de conector `valkey` (perfis, matriz de capacidades e dialeto do editor próprios).
+- Porta padrão 6379.
+- Sem driver novo e sem pacote novo.
+
+## Limitações
+
+- As do redis; além disso, o servidor pode não implementar tudo o que o redis implementa (a leitura do que faltar volta como erro do servidor, não como falha do conector).

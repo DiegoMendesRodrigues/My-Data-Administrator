@@ -9,7 +9,7 @@ namespace MyDataAdministrator.Connectors.Redis;
 /// Official Redis connector over StackExchange.Redis (ADR-MDA-024). Read-only: databases with keys, the keys of a database
 /// (SCAN, never KEYS), the value of one key and sections of INFO, written as a JSON command.
 /// </summary>
-public sealed class RedisConnector : IDatabaseConnector, ICapabilityProvider
+public class RedisConnector : IDatabaseConnector, ICapabilityProvider
 {
     /// <summary>Connector ID stored in connection profiles.</summary>
     public const string Id = "redis";
@@ -24,13 +24,20 @@ public sealed class RedisConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <summary>Creates the connector.</summary>
     public RedisConnector(TimeProvider timeProvider)
+        : this(Id, "Redis", timeProvider)
+    {
+    }
+
+    /// <summary>Creates the connector for a server that speaks the Redis protocol under another product name (Valkey, ADR-MDA-029).</summary>
+    private protected RedisConnector(string id, string displayName, TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
-        ConnectionFactory = new RedisConnectionFactory(timeProvider);
+        Descriptor = new ConnectorDescriptor(id, displayName, "KeyValue", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)]);
+        ConnectionFactory = new RedisConnectionFactory(id, timeProvider);
     }
 
     /// <inheritdoc />
-    public ConnectorDescriptor Descriptor { get; } = new(Id, "Redis", "KeyValue", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)]);
+    public ConnectorDescriptor Descriptor { get; }
 
     /// <inheritdoc />
     public IConnectionFactory ConnectionFactory { get; }
@@ -70,7 +77,7 @@ public sealed class RedisConnector : IDatabaseConnector, ICapabilityProvider
     {
         ArgumentNullException.ThrowIfNull(context);
         return new CapabilityManifest(
-            Id,
+            Descriptor.Id,
             Version,
             ServerVersion: null,
             [
@@ -100,10 +107,11 @@ public sealed class RedisConnector : IDatabaseConnector, ICapabilityProvider
 /// <summary>Registration of the Redis connector.</summary>
 public static class RedisServiceCollectionExtensions
 {
-    /// <summary>Registers <see cref="RedisConnector"/> (stateless singleton).</summary>
+    /// <summary>Registers <see cref="RedisConnector"/> and <see cref="ValkeyConnector"/> (stateless singletons).</summary>
     public static IServiceCollection AddMdaRedisConnector(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        return services.AddSingleton<IDatabaseConnector, RedisConnector>();
+        services.AddSingleton<IDatabaseConnector, RedisConnector>();
+        return services.AddSingleton<IDatabaseConnector, ValkeyConnector>();
     }
 }

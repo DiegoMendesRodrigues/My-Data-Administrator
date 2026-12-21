@@ -33,6 +33,12 @@ public abstract class ConnectorContractTests : IAsyncLifetime
     /// <summary>The connector under test.</summary>
     protected IDatabaseConnector Connector { get; private set; } = null!;
 
+    /// <summary>Text after a <c>SELECT literal</c> that a dialect needs (<c> FROM DUAL</c> in Oracle).</summary>
+    protected virtual string LiteralSelectSuffix => string.Empty;
+
+    /// <summary>A column name that needs quoting; databases that cannot quote a double quote override it.</summary>
+    protected virtual string OddColumn => "na\"me";
+
     /// <summary>Selects every row of <c>contract_items</c> ordered by <c>id</c>.</summary>
     protected virtual string SelectItemsSql => "SELECT id, name FROM contract_items ORDER BY id";
 
@@ -388,6 +394,7 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
         Assert.True(RelationalObjectId.TryParse(table.Id, out var existing));
         var schemaParts = existing!.Parts.Take(existing.Parts.Count - 1).ToArray();
+        Assert.SkipWhen(schemaParts.Length == 0, "The connector has no schema to create tables in (object IDs of tables have a single part).");
         var schema = RelationalObjectId.Create(DatabaseObjectKind.Schema, schemaParts).Value;
         var created = RelationalObjectId.Create(DatabaseObjectKind.Table, [.. schemaParts, "rowkey_items"]);
 
@@ -429,6 +436,7 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
         Assert.True(RelationalObjectId.TryParse(table.Id, out var existing));
         var schemaParts = existing!.Parts.Take(existing.Parts.Count - 1).ToArray();
+        Assert.SkipWhen(schemaParts.Length == 0, "The connector has no schema to create tables in (object IDs of tables have a single part).");
         var schema = RelationalObjectId.Create(DatabaseObjectKind.Schema, schemaParts).Value;
         RelationalObjectId TableOf(string name) => RelationalObjectId.Create(DatabaseObjectKind.Table, [.. schemaParts, name]);
 
@@ -450,15 +458,15 @@ public abstract class ConnectorContractTests : IAsyncLifetime
 
         var created = TableOf("adm_items");
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.CreateTable, schema, "adm_items",
-            [new AdminColumnSpec("id", AdminColumnType.Integer, PrimaryKey: true), new AdminColumnSpec("na\"me", AdminColumnType.Text, Length: 50, Nullable: false), new AdminColumnSpec("price", AdminColumnType.Decimal, Precision: 10, Scale: 2)]));
+            [new AdminColumnSpec("id", AdminColumnType.Integer, PrimaryKey: true), new AdminColumnSpec(OddColumn, AdminColumnType.Text, Length: 50, Nullable: false), new AdminColumnSpec("price", AdminColumnType.Decimal, Precision: 10, Scale: 2)]));
         Assert.Equal(0, await CountAsync(created));
 
-        var target = new DataEditTarget(created.Value, ["id", "na\"me", "price"], ["id"]);
-        var insert = Connector.DataEditor.BuildInsert(target, [new EditValue("id", 1L), new EditValue("na\"me", "a"), new EditValue("price", 1.5m)]);
+        var target = new DataEditTarget(created.Value, ["id", OddColumn, "price"], ["id"]);
+        var insert = Connector.DataEditor.BuildInsert(target, [new EditValue("id", 1L), new EditValue(OddColumn, "a"), new EditValue("price", 1.5m)]);
         Assert.True((await Connector.QueryExecutor.ExecuteAsync(session, insert.Value, null, Ct)).IsSuccess);
         Assert.Equal(1, await CountAsync(created));
 
-        await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.CreateIndex, created.Value, "adm_ix", IndexColumns: ["na\"me"], Unique: true));
+        await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.CreateIndex, created.Value, "adm_ix", IndexColumns: [OddColumn], Unique: true));
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.DropIndex, created.Value, "adm_ix"));
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.RenameTable, created.Value, "adm_items2"));
         var renamed = TableOf("adm_items2");
@@ -534,7 +542,7 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         Assert.Null(warning);
 
         var result = await Connector.QueryExecutor.ExecuteAsync(
-            session, new DatabaseCommand("SELECT " + literal, new Dictionary<string, object?>(), null, true), null, Ct);
+            session, new DatabaseCommand("SELECT " + literal + LiteralSelectSuffix, new Dictionary<string, object?>(), null, true), null, Ct);
 
         Assert.True(result.IsSuccess, result.Error?.Message);
         var row = await result.Value.ResultSets[0].Rows.FirstAsync(Ct);

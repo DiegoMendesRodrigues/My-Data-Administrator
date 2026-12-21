@@ -20,5 +20,6 @@ internal static class ConnectionMapping
             profile.RequireTls,
             profile.ConnectTimeoutSeconds,
             profile.HasStoredSecret,
-            profile.Group);
+            profile.Group,
+            new Dictionary<string, string>(profile.ProviderOptions));
 }

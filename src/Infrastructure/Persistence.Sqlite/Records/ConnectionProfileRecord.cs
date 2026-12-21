@@ -34,6 +34,8 @@ internal sealed class ConnectionProfileRecord
 
     public string? GroupName { get; set; }
 
+    public string? ProviderOptions { get; set; }
+
     public required string CreatedAtUtc { get; set; }
 
     public required string UpdatedAtUtc { get; set; }

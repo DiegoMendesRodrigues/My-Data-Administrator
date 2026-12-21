@@ -17,7 +17,7 @@ namespace MyDataAdministrator.Application.Connections;
 internal sealed partial class TestConnectionUseCase(
     IConnectorRegistry connectors,
     IConnectionProfileRepository profiles,
-    ISecretStore secrets,
+    ICredentialSource credentials,
     ILogger<TestConnectionUseCase> logger) : ITestConnectionUseCase
 {
     public async Task<Result<ConnectionTestDto>> ExecuteAsync(Guid connectionId, CancellationToken cancellationToken)
@@ -42,16 +42,13 @@ internal sealed partial class TestConnectionUseCase(
         SecretLease? lease = null;
         try
         {
-            if (profile.Secret is not null)
+            var acquired = await credentials.AcquireAsync(profile, cancellationToken);
+            if (acquired.IsFailure)
             {
-                var acquired = await secrets.AcquireAsync(profile.Secret, cancellationToken);
-                if (acquired.IsFailure)
-                {
-                    return acquired.Error;
-                }
-
-                lease = acquired.Value;
+                return acquired.Error;
             }
+
+            lease = acquired.Value;
 
             var options = ConnectionOptions.FromProfile(profile, lease);
             var tested = await connector.ConnectionFactory.TestAsync(options, cancellationToken);

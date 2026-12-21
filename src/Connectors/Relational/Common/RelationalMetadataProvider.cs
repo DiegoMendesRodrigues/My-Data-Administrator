@@ -142,6 +142,7 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
         command.Transaction = transaction;
         command.CommandText = sql;
         command.CommandTimeout = AdoNetProvider.DefaultTimeoutSeconds;
+        Provider.ConfigureCommand(command);
         foreach (var (name, value) in parameters)
         {
             var parameter = command.CreateParameter();

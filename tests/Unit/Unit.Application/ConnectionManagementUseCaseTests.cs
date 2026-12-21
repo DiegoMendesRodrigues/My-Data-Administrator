@@ -21,7 +21,7 @@ public sealed class ConnectionManagementUseCaseTests
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private UpdateConnectionUseCase UpdateUseCase() => new(_profiles, _secrets, _time, NullLogger<UpdateConnectionUseCase>.Instance);
+    private UpdateConnectionUseCase UpdateUseCase() => new(_profiles, new FakeConnectorRegistry(new FakeConnector("sqlite")), _secrets, _time, NullLogger<UpdateConnectionUseCase>.Instance);
 
     private DuplicateConnectionUseCase DuplicateUseCase() => new(_profiles, _secrets, _time, NullLogger<DuplicateConnectionUseCase>.Instance);
 

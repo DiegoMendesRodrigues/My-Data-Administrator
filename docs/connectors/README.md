@@ -1,6 +1,6 @@
 # Conectores oficiais
 
-Conectores da Fase 2 (EFT §3.5 e §25). Todos rodam no processo do aplicativo, são registrados no `ConnectorRegistry` pelo composition root (`DesktopHost`) e passam pela mesma suíte de contrato (`ConnectorContractTests`). Não há carregamento de plugins (EFT §2.2).
+Conectores das Fases 2 e 6 (EFT §3.5 e §25). Todos rodam no processo do aplicativo, são registrados no `ConnectorRegistry` pelo composition root (`DesktopHost`) e passam pela mesma suíte de contrato (`ConnectorContractTests`). Não há carregamento de plugins (EFT §2.2).
 
 | Conector | Documento | Driver | ADR |
 |---|---|---|---|
@@ -9,6 +9,16 @@ Conectores da Fase 2 (EFT §3.5 e §25). Todos rodam no processo do aplicativo, 
 | SQL Server | [sqlserver.md](sqlserver.md) | Microsoft.Data.SqlClient 7.1 | [ADR-MDA-011](../ADR/ADR-MDA-011-driver-sqlserver.md) |
 | MySQL e MariaDB | [mysql-mariadb.md](mysql-mariadb.md) | MySqlConnector 2.6 | [ADR-MDA-012](../ADR/ADR-MDA-012-driver-mysql-mariadb.md) |
 | DuckDB | [duckdb.md](duckdb.md) | DuckDB.NET.Data.Full 2.0 | [ADR-MDA-013](../ADR/ADR-MDA-013-driver-duckdb.md) |
+| MongoDB, FerretDB | [mongodb.md](mongodb.md), [ferretdb.md](ferretdb.md) | MongoDB.Driver | [ADR-MDA-023](../ADR/ADR-MDA-023-conectores-de-documentos-mongodb.md), [029](../ADR/ADR-MDA-029-valkey-e-ferretdb.md) |
+| Redis, Valkey | [redis.md](redis.md), [valkey.md](valkey.md) | StackExchange.Redis | [ADR-MDA-024](../ADR/ADR-MDA-024-conectores-chave-valor-redis.md), [029](../ADR/ADR-MDA-029-valkey-e-ferretdb.md) |
+| Aurora (PostgreSQL, MySQL, DSQL), Cloud SQL (3), AlloyDB, Azure SQL (2), SingleStore | [aurora-postgresql.md](aurora-postgresql.md), [aurora-mysql.md](aurora-mysql.md), [aurora-dsql.md](aurora-dsql.md), [cloudsql-postgresql.md](cloudsql-postgresql.md), [cloudsql-mysql.md](cloudsql-mysql.md), [cloudsql-sqlserver.md](cloudsql-sqlserver.md), [alloydb.md](alloydb.md), [azure-sql.md](azure-sql.md), [azure-sql-mi.md](azure-sql-mi.md), [singlestore.md](singlestore.md) | os do PostgreSQL, MySQL e SQL Server, mais AWSSDK.RDS/DSQL, Azure.Identity e Google.Apis.Auth | [ADR-MDA-030](../ADR/ADR-MDA-030-servicos-gerenciados-com-usuario-e-senha.md), [031](../ADR/ADR-MDA-031-autenticacao-por-identidade-da-nuvem.md) |
+| Oracle | [oracle.md](oracle.md) | Oracle.ManagedDataAccess.Core | [ADR-MDA-032](../ADR/ADR-MDA-032-driver-oracle.md) |
+| Firebird | [firebird.md](firebird.md) | FirebirdSql.Data.FirebirdClient 10.3 | [ADR-MDA-033](../ADR/ADR-MDA-033-driver-firebird.md) |
+| CouchDB | [couchdb.md](couchdb.md) | HTTP (sem pacote) | [ADR-MDA-034](../ADR/ADR-MDA-034-couchdb.md) |
+| Cassandra | [cassandra.md](cassandra.md) | CassandraCSharpDriver 3.23 | [ADR-MDA-035](../ADR/ADR-MDA-035-driver-cassandra.md) |
+| Couchbase | [couchbase.md](couchbase.md) | HTTP (sem pacote) | [ADR-MDA-036](../ADR/ADR-MDA-036-couchbase.md) |
+| DynamoDB | [dynamodb.md](dynamodb.md) | AWSSDK.DynamoDBv2 4.1 | [ADR-MDA-037](../ADR/ADR-MDA-037-driver-dynamodb.md) |
+| Cosmos DB (API NoSQL) | [cosmosdb.md](cosmosdb.md) | Microsoft.Azure.Cosmos 3.65 | [ADR-MDA-038](../ADR/ADR-MDA-038-driver-cosmosdb.md) |
 
 ## Matriz de capacidades
 
@@ -25,32 +35,32 @@ A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTest
 | `metadata.create_script` | Gerar o DDL de um objeto (RF-MDA-011) |
 
 <!-- capability-matrix:start -->
-| | SQLite | PostgreSQL | SQL Server | MySQL | MariaDB | DuckDB | MongoDB | Redis |
-|---|---|---|---|---|---|---|---|---|
-| Id | `sqlite` | `postgresql` | `sqlserver` | `mysql` | `mariadb` | `duckdb` | `mongodb` | `redis` |
-| Versão do conector | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
-| Autenticação | None | UsernamePassword, Integrated | UsernamePassword, Integrated | UsernamePassword | UsernamePassword | None | None, UsernamePassword | None, UsernamePassword |
-| Plataformas | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux |
-| `query.execute` | Completa | Completa | Completa | Completa | Completa | Completa | Somente leitura | Somente leitura |
-| `query.cancel` | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Parcial |
-| `transactions` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `metadata.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial |
-| `metadata.create_script` | Completa | Parcial | Parcial | Completa | Completa | Parcial | Não suportada | Não suportada |
-| `data.edit` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `data.export` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `data.import` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `admin.table.create` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `admin.table.rename` | Completa | Completa | Completa | Completa | Completa | Parcial | Não suportada | Não suportada |
-| `admin.table.truncate` | Parcial | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `admin.table.drop` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `admin.index.create` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `admin.index.drop` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `schema.read` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `schema.sync` | Parcial | Completa | Parcial | Completa | Completa | Parcial | Não suportada | Não suportada |
-| `schema.transactional_ddl` | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Não suportada | Não suportada |
-| `data.transfer` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada |
-| `data.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial |
-| `query.execute` (perfil somente leitura) | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura |
+| | SQLite | PostgreSQL | SQL Server | MySQL | MariaDB | DuckDB | MongoDB | Redis | Valkey | Amazon Aurora PostgreSQL | Google AlloyDB for PostgreSQL | Amazon Aurora DSQL | Google Cloud SQL for PostgreSQL | Amazon Aurora MySQL | Google Cloud SQL for MySQL | SingleStore | Azure SQL Database | Azure SQL Managed Instance | Google Cloud SQL for SQL Server | FerretDB | Oracle Database | Firebird | CouchDB | Couchbase | Azure Cosmos DB (NoSQL API) | Amazon DynamoDB | Cassandra |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Id | `sqlite` | `postgresql` | `sqlserver` | `mysql` | `mariadb` | `duckdb` | `mongodb` | `redis` | `valkey` | `aurora-postgresql` | `alloydb` | `aurora-dsql` | `cloudsql-postgresql` | `aurora-mysql` | `cloudsql-mysql` | `singlestore` | `azure-sql` | `azure-sql-mi` | `cloudsql-sqlserver` | `ferretdb` | `oracle` | `firebird` | `couchdb` | `couchbase` | `cosmosdb` | `dynamodb` | `cassandra` |
+| Versão do conector | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| Autenticação | None | UsernamePassword, Integrated | UsernamePassword, Integrated | UsernamePassword | UsernamePassword | None | None, UsernamePassword | None, UsernamePassword | None, UsernamePassword | UsernamePassword, ExternalIdentity | UsernamePassword, ExternalIdentity | ExternalIdentity | UsernamePassword, ExternalIdentity | UsernamePassword, ExternalIdentity | UsernamePassword, ExternalIdentity | UsernamePassword | UsernamePassword, ExternalIdentity | UsernamePassword, ExternalIdentity | UsernamePassword, Integrated | None, UsernamePassword | UsernamePassword | UsernamePassword | None, UsernamePassword | None, UsernamePassword | UsernamePassword | None, UsernamePassword | None, UsernamePassword |
+| Plataformas | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux |
+| `query.execute` | Completa | Completa | Completa | Completa | Completa | Completa | Somente leitura | Somente leitura | Somente leitura | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Somente leitura | Completa | Completa | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura |
+| `query.cancel` | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Parcial |
+| `transactions` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `metadata.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial | Parcial | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Parcial | Completa | Completa | Parcial | Parcial | Parcial | Parcial | Parcial |
+| `metadata.create_script` | Completa | Parcial | Parcial | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Parcial | Completa | Completa | Completa | Parcial | Parcial | Parcial | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `data.edit` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `data.export` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `data.import` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `admin.table.create` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `admin.table.rename` | Completa | Completa | Completa | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `admin.table.truncate` | Parcial | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `admin.table.drop` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `admin.index.create` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `admin.index.drop` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `schema.read` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `schema.sync` | Parcial | Completa | Parcial | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Completa | Completa | Parcial | Parcial | Parcial | Parcial | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `schema.transactional_ddl` | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `data.transfer` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `data.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial | Parcial | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Parcial | Parcial | Parcial | Parcial | Parcial |
+| `query.execute` (perfil somente leitura) | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura |
 
 Observações declaradas pelos conectores (texto do manifesto):
 
@@ -110,6 +120,195 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Redis**, `admin.index.create`: The Redis connector is read-only (ADR-MDA-024).
 - **Redis**, `admin.index.drop`: The Redis connector is read-only (ADR-MDA-024).
 - **Redis**, `query.execute` (somente leitura): Only scan, read and info, written as a JSON command; no SQL.
+- **Valkey**, `query.execute`: Only scan, read and info, written as a JSON command; no SQL.
+- **Valkey**, `query.cancel`: The call stops waiting at once; the server finishes the command.
+- **Valkey**, `transactions`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `metadata.browse`: Databases with keys and one table of keys per database; values are read with the read command.
+- **Valkey**, `metadata.create_script`: Keys have no create script.
+- **Valkey**, `data.browse`: Keys in order over the first 100,000 matches; filter by key and type only; no sort.
+- **Valkey**, `schema.read`: The connector has no relational structure to read.
+- **Valkey**, `data.transfer`: The connector is read-only and has no tables to write.
+- **Valkey**, `schema.sync`: The connector has no relational structure to change.
+- **Valkey**, `schema.transactional_ddl`: The connector has no DDL.
+- **Valkey**, `data.edit`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `data.export`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `data.import`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `admin.table.create`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `admin.table.rename`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `admin.table.truncate`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `admin.table.drop`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `admin.index.create`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `admin.index.drop`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `query.execute` (somente leitura): Only scan, read and info, written as a JSON command; no SQL.
+- **Amazon Aurora PostgreSQL**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes.
+- **Amazon Aurora PostgreSQL**, `query.execute` (somente leitura): Sessions run with default_transaction_read_only=on.
+- **Google AlloyDB for PostgreSQL**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes.
+- **Google AlloyDB for PostgreSQL**, `query.execute` (somente leitura): Sessions run with default_transaction_read_only=on.
+- **Amazon Aurora DSQL**, `transactions`: Optimistic concurrency: a conflicting transaction fails and must be retried. Aurora DSQL has no foreign keys, one DDL statement per transaction and at most 3,000 rows changed per transaction.
+- **Amazon Aurora DSQL**, `schema.read`: No foreign keys exist to read. Not verified against the service (paid, outside the CI).
+- **Amazon Aurora DSQL**, `data.transfer`: Aurora DSQL has no foreign keys, one DDL statement per transaction and at most 3,000 rows changed per transaction.
+- **Amazon Aurora DSQL**, `schema.sync`: Aurora DSQL has no foreign keys, one DDL statement per transaction and at most 3,000 rows changed per transaction.
+- **Amazon Aurora DSQL**, `schema.transactional_ddl`: Aurora DSQL has no foreign keys, one DDL statement per transaction and at most 3,000 rows changed per transaction.
+- **Amazon Aurora DSQL**, `data.import`: Aurora DSQL has no foreign keys, one DDL statement per transaction and at most 3,000 rows changed per transaction.
+- **Amazon Aurora DSQL**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes.
+- **Amazon Aurora DSQL**, `query.execute` (somente leitura): Sessions run with default_transaction_read_only=on.
+- **Google Cloud SQL for PostgreSQL**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes.
+- **Google Cloud SQL for PostgreSQL**, `query.execute` (somente leitura): Sessions run with default_transaction_read_only=on.
+- **Amazon Aurora MySQL**, `schema.transactional_ddl`: MySQL and MariaDB commit each DDL statement on its own; a failure in the middle leaves the earlier steps applied.
+- **Amazon Aurora MySQL**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
+- **Google Cloud SQL for MySQL**, `schema.transactional_ddl`: MySQL and MariaDB commit each DDL statement on its own; a failure in the middle leaves the earlier steps applied.
+- **Google Cloud SQL for MySQL**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
+- **SingleStore**, `transactions`: Only READ COMMITTED transactions. Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `schema.read`: Foreign keys are read as declared but SingleStore does not enforce them. Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `data.transfer`: Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `schema.sync`: Foreign keys are not enforced by the server, so a synchronized key only documents the model. Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `schema.transactional_ddl`: MySQL and MariaDB commit each DDL statement on its own; a failure in the middle leaves the earlier steps applied.
+- **SingleStore**, `data.edit`: Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `data.import`: Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `admin.table.create`: Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `admin.table.rename`: Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `admin.table.truncate`: Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `admin.table.drop`: Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `admin.index.create`: Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `admin.index.drop`: Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
+- **Azure SQL Database**, `metadata.browse`: Azure SQL Database exposes only the database of the connection: the explorer lists that database, never the others of the server.
+- **Azure SQL Database**, `schema.sync`: SQL Server keeps a default as a named constraint, so a change of default is not scripted.
+- **Azure SQL Database**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, keys, foreign keys, checks, defaults and indexes.
+- **Azure SQL Database**, `query.execute` (somente leitura): Each command runs in a transaction that is rolled back if it changed data.
+- **Azure SQL Managed Instance**, `schema.sync`: SQL Server keeps a default as a named constraint, so a change of default is not scripted.
+- **Azure SQL Managed Instance**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, keys, foreign keys, checks, defaults and indexes.
+- **Azure SQL Managed Instance**, `query.execute` (somente leitura): Each command runs in a transaction that is rolled back if it changed data.
+- **Google Cloud SQL for SQL Server**, `schema.sync`: SQL Server keeps a default as a named constraint, so a change of default is not scripted.
+- **Google Cloud SQL for SQL Server**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, keys, foreign keys, checks, defaults and indexes.
+- **Google Cloud SQL for SQL Server**, `query.execute` (somente leitura): Each command runs in a transaction that is rolled back if it changed data.
+- **FerretDB**, `query.execute`: Only find and countDocuments, written as a JSON command; no SQL.
+- **FerretDB**, `transactions`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `metadata.browse`: Fields are inferred from a sample of 100 documents.
+- **FerretDB**, `metadata.create_script`: Collections have no create script.
+- **FerretDB**, `data.browse`: Paged by offset, sorted by _id unless a sort is chosen; nested values appear as JSON.
+- **FerretDB**, `schema.read`: The connector has no relational structure to read.
+- **FerretDB**, `data.transfer`: The connector is read-only and has no tables to write.
+- **FerretDB**, `schema.sync`: The connector has no relational structure to change.
+- **FerretDB**, `schema.transactional_ddl`: The connector has no DDL.
+- **FerretDB**, `data.edit`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `data.export`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `data.import`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `admin.table.create`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `admin.table.rename`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `admin.table.truncate`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `admin.table.drop`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `admin.index.create`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `admin.index.drop`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `query.execute` (somente leitura): Only find and countDocuments, written as a JSON command; no SQL.
+- **Oracle Database**, `data.transfer`: Oracle has no multi-row VALUES before 23ai; rows go one INSERT each.
+- **Oracle Database**, `schema.transactional_ddl`: Oracle commits each DDL statement on its own; a failure in the middle leaves the earlier steps applied.
+- **Oracle Database**, `data.import`: Rows go one INSERT each, so large imports are slower than in the other relational connectors.
+- **Oracle Database**, `metadata.create_script`: Scripts come from DBMS_METADATA and need access to the object; packages are not listed.
+- **Oracle Database**, `query.execute` (somente leitura): Each command runs in a SET TRANSACTION READ ONLY transaction that is rolled back; DDL commits on its own, so the statement classifier is the guard for it.
+- **Firebird**, `data.transfer`: Firebird has no multi-row VALUES; rows go one INSERT each.
+- **Firebird**, `data.import`: Rows go one INSERT each, so large imports are slower than in the other relational connectors.
+- **Firebird**, `admin.table.create`: A Firebird database has no schema node to create a table in; use the schema comparison or a script.
+- **Firebird**, `admin.table.rename`: Firebird has no statement to rename a table.
+- **Firebird**, `admin.table.truncate`: Firebird has no TRUNCATE: the rows are removed with DELETE and triggers fire.
+- **Firebird**, `metadata.create_script`: Tables, views, sequences and indexes are rebuilt from the catalog; routines and triggers come as the stored body without their header.
+- **Firebird**, `query.execute` (somente leitura): Each command runs in a READ ONLY transaction that is rolled back; the server refuses any write.
+- **CouchDB**, `query.execute`: Only find and countDocuments, written as a JSON command (Mango); no SQL.
+- **CouchDB**, `transactions`: The CouchDB connector is read-only (ADR-MDA-034).
+- **CouchDB**, `metadata.browse`: Databases are listed as collections of documents; fields are inferred from a sample of 100 documents. Without an administrator, name the database in the profile.
+- **CouchDB**, `metadata.create_script`: Databases have no create script.
+- **CouchDB**, `data.browse`: Paged by offset in _id order; sorting needs a Mango index on the field; nested values appear as JSON.
+- **CouchDB**, `schema.read`: The connector has no relational structure to read.
+- **CouchDB**, `data.transfer`: The connector is read-only and has no tables to write.
+- **CouchDB**, `schema.sync`: The connector has no relational structure to change.
+- **CouchDB**, `schema.transactional_ddl`: The connector has no DDL.
+- **CouchDB**, `data.edit`: The CouchDB connector is read-only (ADR-MDA-034).
+- **CouchDB**, `data.export`: The CouchDB connector is read-only (ADR-MDA-034).
+- **CouchDB**, `data.import`: The CouchDB connector is read-only (ADR-MDA-034).
+- **CouchDB**, `admin.table.create`: The CouchDB connector is read-only (ADR-MDA-034).
+- **CouchDB**, `admin.table.rename`: The CouchDB connector is read-only (ADR-MDA-034).
+- **CouchDB**, `admin.table.truncate`: The CouchDB connector is read-only (ADR-MDA-034).
+- **CouchDB**, `admin.table.drop`: The CouchDB connector is read-only (ADR-MDA-034).
+- **CouchDB**, `admin.index.create`: The CouchDB connector is read-only (ADR-MDA-034).
+- **CouchDB**, `admin.index.drop`: The CouchDB connector is read-only (ADR-MDA-034).
+- **CouchDB**, `query.execute` (somente leitura): Only find and countDocuments, written as a JSON command (Mango); no SQL.
+- **Couchbase**, `query.execute`: Only SELECT statements, refused before they leave the process and sent with readonly:true so the query service refuses writes too.
+- **Couchbase**, `transactions`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `metadata.browse`: Buckets, scopes and collections; fields are inferred from a sample of 100 documents and need a usable index on the collection. Indexes are not listed.
+- **Couchbase**, `metadata.create_script`: Collections have no create script.
+- **Couchbase**, `data.browse`: Paged by offset in document key order (the _id column); needs a usable index; nested values appear as JSON.
+- **Couchbase**, `schema.read`: The connector has no relational structure to read.
+- **Couchbase**, `data.transfer`: The connector is read-only and has no tables to write.
+- **Couchbase**, `schema.sync`: The connector has no relational structure to change.
+- **Couchbase**, `schema.transactional_ddl`: The connector has no DDL.
+- **Couchbase**, `data.edit`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `data.export`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `data.import`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `admin.table.create`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `admin.table.rename`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `admin.table.truncate`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `admin.table.drop`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `admin.index.create`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `admin.index.drop`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `query.execute` (somente leitura): Only SELECT statements, refused before they leave the process and sent with readonly:true so the query service refuses writes too.
+- **Azure Cosmos DB (NoSQL API)**, `query.execute`: Only SELECT statements of the NoSQL API, which cannot write; anything else is refused before it leaves the process. The container is the identifier after FROM.
+- **Azure Cosmos DB (NoSQL API)**, `transactions`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `metadata.browse`: Databases, containers (with the partition key), fields inferred from a sample of 100 items, and the included and composite index paths.
+- **Azure Cosmos DB (NoSQL API)**, `metadata.create_script`: Containers have no create script.
+- **Azure Cosmos DB (NoSQL API)**, `data.browse`: Paged by OFFSET/LIMIT; sorting needs an index on the property; nested values appear as JSON; system properties are hidden.
+- **Azure Cosmos DB (NoSQL API)**, `schema.read`: The connector has no relational structure to read.
+- **Azure Cosmos DB (NoSQL API)**, `data.transfer`: The connector is read-only and has no tables to write.
+- **Azure Cosmos DB (NoSQL API)**, `schema.sync`: The connector has no relational structure to change.
+- **Azure Cosmos DB (NoSQL API)**, `schema.transactional_ddl`: The connector has no DDL.
+- **Azure Cosmos DB (NoSQL API)**, `data.edit`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `data.export`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `data.import`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `admin.table.create`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `admin.table.rename`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `admin.table.truncate`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `admin.table.drop`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `admin.index.create`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `admin.index.drop`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `query.execute` (somente leitura): Only SELECT statements of the NoSQL API, which cannot write; anything else is refused before it leaves the process. The container is the identifier after FROM.
+- **Amazon DynamoDB**, `query.execute`: Only PartiQL SELECT statements; the connector refuses anything else before it reaches the SDK. A SELECT without the key reads (and bills) the whole table.
+- **Amazon DynamoDB**, `transactions`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `metadata.browse`: Tables, key attributes, attributes inferred from a sample of 100 items, and secondary indexes.
+- **Amazon DynamoDB**, `metadata.create_script`: Tables have no create script.
+- **Amazon DynamoDB**, `data.browse`: Paged by skipping rows (a filter or a page past the first reads the skipped items too); no sort; nested values appear as JSON.
+- **Amazon DynamoDB**, `schema.read`: The connector has no relational structure to read.
+- **Amazon DynamoDB**, `data.transfer`: The connector is read-only and has no tables to write.
+- **Amazon DynamoDB**, `schema.sync`: The connector has no relational structure to change.
+- **Amazon DynamoDB**, `schema.transactional_ddl`: The connector has no DDL.
+- **Amazon DynamoDB**, `data.edit`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `data.export`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `data.import`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `admin.table.create`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `admin.table.rename`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `admin.table.truncate`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `admin.table.drop`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `admin.index.create`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `admin.index.drop`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `query.execute` (somente leitura): Only PartiQL SELECT statements; the connector refuses anything else before it reaches the SDK. A SELECT without the key reads (and bills) the whole table.
+- **Cassandra**, `query.execute`: Only SELECT statements; the connector refuses anything else before it reaches the driver.
+- **Cassandra**, `query.cancel`: The call stops waiting at once; the server finishes the query.
+- **Cassandra**, `transactions`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `metadata.browse`: Keyspaces, tables, materialized views, columns (partition and clustering keys marked) and secondary indexes.
+- **Cassandra**, `metadata.create_script`: The create script is not rebuilt from the driver metadata.
+- **Cassandra**, `data.browse`: Paged by skipping rows; equals and comparison filters use ALLOW FILTERING; no sort; collections appear as JSON.
+- **Cassandra**, `schema.read`: The connector has no relational structure to read.
+- **Cassandra**, `data.transfer`: The connector is read-only and has no tables to write.
+- **Cassandra**, `schema.sync`: The connector has no relational structure to change.
+- **Cassandra**, `schema.transactional_ddl`: The connector has no DDL.
+- **Cassandra**, `data.edit`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `data.export`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `data.import`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `admin.table.create`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `admin.table.rename`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `admin.table.truncate`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `admin.table.drop`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `admin.index.create`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `admin.index.drop`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `query.execute` (somente leitura): Only SELECT statements; the connector refuses anything else before it reaches the driver.
 <!-- capability-matrix:end -->
 
 ## O que vale para todos
@@ -130,5 +329,12 @@ Observações declaradas pelos conectores (texto do manifesto):
 | SQL Server | Ubuntu, container `mssql/server:2022-latest` (Developer, só para testes) | `MDA_TEST_SQLSERVER` (no Windows, o LocalDB serve) |
 | MySQL | Ubuntu, container `mysql:8.4` | `MDA_TEST_MYSQL` |
 | MariaDB | Ubuntu, container `mariadb:11.4` | `MDA_TEST_MARIADB` |
+| Oracle | Workflow `oracle.yml` (container `gvenzl/oracle-free`) | `MDA_TEST_ORACLE` |
+| Firebird | Ubuntu, container `firebirdsql/firebird:5.0.4` | `MDA_TEST_FIREBIRD` |
+| CouchDB | Ubuntu, container `couchdb:3.4` | `MDA_TEST_COUCHDB` (`host:porta;usuário;senha`) |
+| Cassandra | Ubuntu, container `cassandra:5.0` | `MDA_TEST_CASSANDRA` (`host:porta`) |
+| Couchbase | Ubuntu, container `couchbase:community-7.6.2` | `MDA_TEST_COUCHBASE` (`host;usuário;senha`) |
+| DynamoDB | Ubuntu, container `amazon/dynamodb-local` | `MDA_TEST_DYNAMODB` (`host:porta`) |
+| Cosmos DB | Só com emulador ou conta de teste (ignorado sem a variável) | `MDA_TEST_COSMOSDB` (`host:porta;chave`) |
 
 A variável traz uma string de conexão de administração. Cada execução cria um banco próprio e o remove no fim. Sem a variável, os testes do servidor são pulados. No job Ubuntu do CI, `MDA_REQUIRE_TEST_SERVERS=true` transforma a falta de servidor em falha, para que a condição de saída da fase ("operações declaradas testadas") nunca seja cumprida por testes pulados.

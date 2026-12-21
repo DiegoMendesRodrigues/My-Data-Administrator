@@ -7,17 +7,17 @@ using MyDataAdministrator.Connectors.Relational;
 namespace MyDataAdministrator.Connectors.SqlServer;
 
 /// <summary>SqlClient specifics: error numbers (https://learn.microsoft.com/sql/relational-databases/errors-events/database-engine-events-and-errors).</summary>
-internal sealed class SqlServerProvider() : AdoNetProvider(SqlServerConnector.Id, "SQL Server")
+internal sealed class SqlServerProvider(string connectorId, string displayName) : AdoNetProvider(connectorId, displayName)
 {
     /// <summary>A cancelled statement leaves the transaction open (XACT_ABORT is off).</summary>
     public override bool CancelAbortsTransaction => false;
 
     public Error ReadOnlyViolation { get; } = Error.Forbidden(
-        $"{SqlServerConnector.Id}.read_only",
+        $"{connectorId}.read_only",
         "The session is read-only: the statement changed data, so it was rolled back.");
 
     public Error TransactionControlInReadOnly { get; } = Error.Forbidden(
-        $"{SqlServerConnector.Id}.read_only_transaction",
+        $"{connectorId}.read_only_transaction",
         "The session is read-only: the statement ended the protective transaction. Use a login without write permission for full protection.");
 
     public override Error MapException(DbException exception)

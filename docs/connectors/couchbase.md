@@ -1,0 +1,23 @@
+# Couchbase (`couchbase`)
+
+Conector de documentos, **somente leitura**, por HTTP (sem pacote). Decisão: [ADR-MDA-036](../ADR/ADR-MDA-036-couchbase.md).
+
+## Perfil
+
+| Campo | Valor |
+|---|---|
+| Endereço | `host` ou `host:porta` do gerenciador do cluster (padrão 8091; 18091 com TLS). Nunca usuário ou senha. |
+| Banco/catálogo | Bucket opcional. |
+| Opção `query_port` | Porta do serviço de consulta (padrão 8093; 18093 com TLS). |
+| Autenticação | Usuário e senha (senha no cofre). |
+
+## Editor
+
+Uma instrução SQL++ `SELECT` (ou `WITH … SELECT`) por execução. O que escreve é recusado antes de sair do processo, e o serviço de consulta recebe `readonly: true`. `SELECT RAW` devolve uma coluna `value`. Consultas sem índice utilizável na coleção falham no servidor; crie um índice primário fora do aplicativo.
+
+## Limitações
+
+- Somente leitura; sem exportação, edição, importação, transferência ou administração.
+- Os campos de uma coleção vêm de uma amostra de 100 documentos e exigem um índice utilizável.
+- Abrir dados pagina por deslocamento, na ordem da chave do documento (coluna `_id`).
+- Não verificado em Couchbase real localmente: a integração roda no job Ubuntu do CI.

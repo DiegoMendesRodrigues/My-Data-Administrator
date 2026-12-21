@@ -129,6 +129,15 @@ public static class Strings
     /// <summary>Guardada no cofre do sistema operacional, nunca no banco local.</summary>
     public static string EditorSecretHint => Get(nameof(EditorSecretHint));
 
+    /// <summary>Opções do conector</summary>
+    public static string EditorOptions => Get(nameof(EditorOptions));
+
+    /// <summary>Uma por linha, no formato chave=valor.</summary>
+    public static string EditorOptionsHint => Get(nameof(EditorOptionsHint));
+
+    /// <summary>Opção inválida.</summary>
+    public static string EditorOptionsInvalid => Get(nameof(EditorOptionsInvalid));
+
     /// <summary>Somente leitura</summary>
     public static string EditorReadOnly => Get(nameof(EditorReadOnly));
 
@@ -774,6 +783,9 @@ public static class Strings
 
     /// <summary>SQLite has no TRUNCATE: rows are removed with DELETE (triggers fire and AUTOINCREMENT counters do not restart).</summary>
     public static string AdminNoteSqliteTruncate => Get(nameof(AdminNoteSqliteTruncate));
+
+    /// <summary>The database has no TRUNCATE: rows are removed with DELETE (triggers fire).</summary>
+    public static string AdminNoteTruncateIsDelete => Get(nameof(AdminNoteTruncateIsDelete));
 
     /// <summary>This database commits the statement at once: it cannot be undone.</summary>
     public static string AdminNoteImplicitCommit => Get(nameof(AdminNoteImplicitCommit));

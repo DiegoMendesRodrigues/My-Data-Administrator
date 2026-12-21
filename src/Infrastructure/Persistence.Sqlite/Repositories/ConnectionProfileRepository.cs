@@ -105,6 +105,7 @@ internal sealed class ConnectionProfileRepository(MdaDbContext db) : IConnection
         RequireTls = p.RequireTls,
         ConnectTimeoutSeconds = p.ConnectTimeoutSeconds,
         GroupName = p.Group,
+        ProviderOptions = p.ProviderOptions.Count == 0 ? null : System.Text.Json.JsonSerializer.Serialize(p.ProviderOptions),
         CreatedAtUtc = FormatTimestamp(p.CreatedAtUtc),
         UpdatedAtUtc = FormatTimestamp(p.UpdatedAtUtc),
     };
@@ -125,7 +126,8 @@ internal sealed class ConnectionProfileRepository(MdaDbContext db) : IConnection
             r.ConnectTimeoutSeconds,
             ParseTimestamp(r.CreatedAtUtc),
             ParseTimestamp(r.UpdatedAtUtc),
-            r.GroupName);
+            r.GroupName,
+            r.ProviderOptions is null ? null : System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(r.ProviderOptions));
 
     private static string FormatTimestamp(DateTimeOffset value) =>
         value.UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture);

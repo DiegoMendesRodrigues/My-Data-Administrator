@@ -64,6 +64,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     /// <summary>Selected authentication kind.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowCredentials))]
+    [NotifyPropertyChangedFor(nameof(ShowSecret))]
     private ChoiceItem? _selectedAuthentication;
 
     /// <summary>Whether the connector is a server (file-based connectors have no port).</summary>
@@ -121,6 +122,25 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
 
     /// <summary>Whether user name and password apply.</summary>
     public bool ShowCredentials => SelectedAuthentication is { Value: not nameof(AuthenticationKind.None) and not nameof(AuthenticationKind.Integrated) };
+
+    /// <summary>Whether the password applies: a cloud identity issues its own token, so there is no password to keep.</summary>
+    public bool ShowSecret => ShowCredentials && SelectedAuthentication is not { Value: nameof(AuthenticationKind.ExternalIdentity) };
+
+    /// <summary>Connector-specific options, one <c>key=value</c> per line. Never secrets.</summary>
+    [ObservableProperty]
+    private string _optionsText = string.Empty;
+
+    /// <summary>Whether the selected connector declares options.</summary>
+    public bool ShowOptions => OptionKeys.Count > 0;
+
+    /// <summary>Label of the options field.</summary>
+    public string OptionsLabelText => Strings.EditorOptions;
+
+    /// <summary>Hint with the keys the connector accepts.</summary>
+    public string OptionsHintText => Strings.Format(Strings.EditorOptionsHint, string.Join(", ", OptionKeys));
+
+    private IReadOnlyList<string> OptionKeys =>
+        _connectors.FirstOrDefault(c => c.Id == SelectedConnector?.Value)?.ProviderOptionKeys ?? [];
 
     /// <summary>Whether <see cref="Message"/> is set.</summary>
     public bool HasMessage => Message is not null;
@@ -224,6 +244,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         Group = _existing.Group ?? string.Empty;
         ReadOnly = _existing.ReadOnly;
         RequireTls = _existing.RequireTls;
+        OptionsText = string.Join(Environment.NewLine, (_existing.ProviderOptions ?? new Dictionary<string, string>()).Select(o => $"{o.Key}={o.Value}"));
     }
 
     partial void OnSelectedConnectorChanged(ChoiceItem? value)
@@ -238,6 +259,8 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         }
 
         SelectedAuthentication = Authentications.FirstOrDefault();
+        OnPropertyChanged(nameof(ShowOptions));
+        OnPropertyChanged(nameof(OptionsHintText));
     }
 
     [RelayCommand]
@@ -292,11 +315,12 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
             ComposeEndpoint(),
             NullIfBlank(Database),
             ShowCredentials ? NullIfBlank(UserName) : null,
-            ShowCredentials && Secret.Length > 0 ? Secret : null,
+            ShowSecret && Secret.Length > 0 ? Secret : null,
             ReadOnly,
             RequireTls,
             ConnectTimeoutSeconds: 15,
-            NullIfBlank(Group));
+            NullIfBlank(Group),
+            ParseOptions());
         return _useCases.RunAsync<ICreateConnectionUseCase, Result<ConnectionProfileDto>>(
             uc => uc.ExecuteAsync(request, CancellationToken.None));
     }
@@ -304,7 +328,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     private Task<Result<ConnectionProfileDto>> UpdateAsync(ConnectionProfileDto existing)
     {
         // Without credentials (no password authentication) a stored password has no use.
-        var secret = !ShowCredentials ? (existing.HasStoredSecret ? SecretUpdate.Clear : SecretUpdate.Keep)
+        var secret = !ShowSecret ? (existing.HasStoredSecret ? SecretUpdate.Clear : SecretUpdate.Keep)
             : Secret.Length > 0 ? SecretUpdate.Replace
             : ClearSecret ? SecretUpdate.Clear
             : SecretUpdate.Keep;
@@ -321,7 +345,8 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
             ReadOnly,
             RequireTls,
             existing.ConnectTimeoutSeconds,
-            NullIfBlank(Group));
+            NullIfBlank(Group),
+            ParseOptions());
         return _useCases.RunAsync<IUpdateConnectionUseCase, Result<ConnectionProfileDto>>(
             uc => uc.ExecuteAsync(request, CancellationToken.None));
     }
@@ -338,7 +363,29 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         : SelectedConnector is null ? Strings.EditorConnectorRequired
         : string.IsNullOrWhiteSpace(Endpoint) ? Strings.EditorEndpointRequired
         : ShowPort && Port.Trim().Length > 0 && !(int.TryParse(Port.Trim(), out var port) && port is >= 1 and <= 65535) ? Strings.EditorPortInvalid
+        : ParseOptions() is null ? Strings.EditorOptionsInvalid
         : null;
+
+    /// <summary>Reads the options field; <c>null</c> when a line is not <c>key=value</c>. A connector without options sends none.</summary>
+    private Dictionary<string, string>? ParseOptions()
+    {
+        var options = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (!ShowOptions)
+        {
+            return options;
+        }
+
+        foreach (var line in OptionsText.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var equals = line.IndexOf('=', StringComparison.Ordinal);
+            if (equals <= 0 || !options.TryAdd(line[..equals].Trim(), line[(equals + 1)..].Trim()))
+            {
+                return null;
+            }
+        }
+
+        return options;
+    }
 
     private static readonly HashSet<string> FileConnectors = ["sqlite", "duckdb"];
 
@@ -348,8 +395,27 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         ["sqlserver"] = 1433,
         ["mysql"] = 3306,
         ["mariadb"] = 3306,
+        ["oracle"] = 1521,
+        ["firebird"] = 3050,
+        ["couchdb"] = 5984,
+        ["couchbase"] = 8091,
+        ["dynamodb"] = 8000,
+        ["cosmosdb"] = 443,
+        ["cassandra"] = 9042,
         ["mongodb"] = 27017,
         ["redis"] = 6379,
+        ["valkey"] = 6379,
+        ["aurora-postgresql"] = 5432,
+        ["alloydb"] = 5432,
+        ["aurora-dsql"] = 5432,
+        ["cloudsql-postgresql"] = 5432,
+        ["aurora-mysql"] = 3306,
+        ["cloudsql-mysql"] = 3306,
+        ["singlestore"] = 3306,
+        ["azure-sql"] = 1433,
+        ["azure-sql-mi"] = 1433,
+        ["cloudsql-sqlserver"] = 1433,
+        ["ferretdb"] = 27017,
     };
 
     /// <summary>Joins host and port into the <c>host:port</c> the connectors read.</summary>

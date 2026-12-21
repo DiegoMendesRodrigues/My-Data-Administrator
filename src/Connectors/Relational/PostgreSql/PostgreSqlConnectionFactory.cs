@@ -42,7 +42,7 @@ internal sealed class PostgreSqlConnectionFactory(PostgreSqlProvider provider, T
         var descriptor = new SessionDescriptor(
             SessionId.New(),
             options.ConnectionId,
-            new ConnectorId(PostgreSqlConnector.Id),
+            new ConnectorId(provider.ErrorPrefix),
             identity,
             version,
             timeProvider.GetUtcNow(),

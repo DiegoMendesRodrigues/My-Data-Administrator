@@ -12,7 +12,7 @@ public sealed class LayerDependencyTests
     private static readonly string[] ForbiddenEverywhereInCore =
     [
         "Avalonia", "Microsoft.EntityFrameworkCore", "Microsoft.Data.Sqlite", "System.Data.SQLite", "Npgsql",
-        "Microsoft.Data.SqlClient", "MySqlConnector", "MySql.Data", "DuckDB", "Dapper", "Serilog",
+        "Microsoft.Data.SqlClient", "MySqlConnector", "MySql.Data", "Oracle.ManagedDataAccess", "FirebirdSql", "Cassandra", "DuckDB", "Dapper", "Serilog",
     ];
 
     public static TheoryData<string, string[]> AllowedReferences => new()
@@ -46,6 +46,18 @@ public sealed class LayerDependencyTests
         {
             Name(SecurityLinuxAssembly),
             [Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions"]
+        },
+        {
+            Name(CloudAwsAssembly),
+            [Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions", "AWSSDK.Core", "AWSSDK.RDS", "AWSSDK.DSQL"]
+        },
+        {
+            Name(CloudAzureAssembly),
+            [Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions", "Azure.Identity", "Azure.Core"]
+        },
+        {
+            Name(CloudGoogleAssembly),
+            [Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions", "Google.Apis.Auth", "Google.Apis", "Google.Apis.Core"]
         },
         {
             Name(ConnectivityAssembly),
@@ -119,6 +131,52 @@ public sealed class LayerDependencyTests
             [
                 Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
                 Name(RelationalCommonAssembly), "MySqlConnector", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        {
+            Name(OracleConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                Name(RelationalCommonAssembly), "Oracle.ManagedDataAccess", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        {
+            Name(FirebirdConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                Name(RelationalCommonAssembly), "FirebirdSql.Data.FirebirdClient", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        {
+            Name(DynamoDbConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                "AWSSDK.DynamoDBv2", "AWSSDK.Core", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        {
+            Name(CosmosDbConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                "Microsoft.Azure.Cosmos.Client", "Azure.Core", "Newtonsoft.Json", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        {
+            Name(CouchbaseConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        {
+            Name(CouchDbConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        {
+            Name(CassandraConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), "CassandraCSharpDriver", "Cassandra", "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
         {

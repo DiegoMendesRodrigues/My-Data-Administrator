@@ -44,3 +44,14 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-025](ADR-MDA-025-modelo-de-esquema.md) | Modelo de esquema estruturado e arquivo do modelo | Aprovado |
 | [ADR-MDA-026](ADR-MDA-026-ddl-comparacao-e-sincronizacao.md) | DDL a partir do modelo, comparação e sincronização de esquema | Aprovado (comparação e sincronização entram nas Sprints 29 e 30) |
 | [ADR-MDA-027](ADR-MDA-027-transferencia-de-tabelas.md) | Transferência de tabelas entre conexões | Aprovado (Sprint 31) |
+| [ADR-MDA-028](ADR-MDA-028-opcoes-do-conector-e-identidade-externa.md) | Opções do conector e autenticação por identidade externa | Aprovado (opções na Sprint 34; tokens na Sprint 36) |
+| [ADR-MDA-029](ADR-MDA-029-valkey-e-ferretdb.md) | Valkey e FerretDB | Aprovado (Sprint 34) |
+| [ADR-MDA-030](ADR-MDA-030-servicos-gerenciados-com-usuario-e-senha.md) | Serviços gerenciados com usuário e senha | Aprovado (Sprint 35) |
+| [ADR-MDA-031](ADR-MDA-031-autenticacao-por-identidade-da-nuvem.md) | Autenticação por identidade da nuvem | Aprovado (Sprint 36) |
+| [ADR-MDA-032](ADR-MDA-032-driver-oracle.md) | Driver do conector Oracle (ODP.NET) | Aprovado (Sprint 37; licença do driver pede revisão) |
+| [ADR-MDA-033](ADR-MDA-033-driver-firebird.md) | Driver do conector Firebird (FirebirdClient) | Aprovado (Sprint 38) |
+| [ADR-MDA-034](ADR-MDA-034-couchdb.md) | Conector CouchDB (HTTP, sem pacote), somente leitura | Aprovado (Sprint 39) |
+| [ADR-MDA-035](ADR-MDA-035-driver-cassandra.md) | Driver do conector Cassandra (DataStax), somente leitura | Aprovado (Sprint 39) |
+| [ADR-MDA-036](ADR-MDA-036-couchbase.md) | Conector Couchbase por HTTP (SQL++), somente leitura | Aprovado (Sprint 40) |
+| [ADR-MDA-037](ADR-MDA-037-driver-dynamodb.md) | Driver do conector DynamoDB (AWSSDK.DynamoDBv2), somente leitura | Aprovado (Sprint 41) |
+| [ADR-MDA-038](ADR-MDA-038-driver-cosmosdb.md) | Driver do conector Cosmos DB (API NoSQL, modo Gateway), somente leitura | Aprovado (Sprint 41) |

@@ -1,9 +1,16 @@
 using System.Reflection;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Connectors.Cassandra;
+using MyDataAdministrator.Connectors.CosmosDb;
+using MyDataAdministrator.Connectors.Couchbase;
+using MyDataAdministrator.Connectors.CouchDb;
 using MyDataAdministrator.Connectors.DuckDb;
+using MyDataAdministrator.Connectors.DynamoDb;
+using MyDataAdministrator.Connectors.Firebird;
 using MyDataAdministrator.Connectors.MongoDb;
 using MyDataAdministrator.Connectors.MySql;
+using MyDataAdministrator.Connectors.Oracle;
 using MyDataAdministrator.Connectors.PostgreSql;
 using MyDataAdministrator.Connectors.Redis;
 using MyDataAdministrator.Connectors.Sqlite;
@@ -34,6 +41,25 @@ public sealed class CapabilityMatrixTests
         new DuckDbConnector(TimeProvider.System),
         new MongoDbConnector(TimeProvider.System),
         new RedisConnector(TimeProvider.System),
+        new ValkeyConnector(TimeProvider.System),
+        new AuroraPostgreSqlConnector(TimeProvider.System),
+        new AlloyDbConnector(TimeProvider.System),
+        new AuroraDsqlConnector(TimeProvider.System),
+        new CloudSqlPostgreSqlConnector(TimeProvider.System),
+        new AuroraMySqlConnector(TimeProvider.System),
+        new CloudSqlMySqlConnector(TimeProvider.System),
+        new SingleStoreConnector(TimeProvider.System),
+        new AzureSqlConnector(TimeProvider.System),
+        new AzureSqlManagedInstanceConnector(TimeProvider.System),
+        new CloudSqlSqlServerConnector(TimeProvider.System),
+        new FerretDbConnector(TimeProvider.System),
+        new OracleConnector(TimeProvider.System),
+        new FirebirdConnector(TimeProvider.System),
+        new CouchDbConnector(TimeProvider.System),
+        new CouchbaseConnector(TimeProvider.System),
+        new CosmosDbConnector(TimeProvider.System),
+        new DynamoDbConnector(TimeProvider.System),
+        new CassandraConnector(TimeProvider.System),
     ];
 
     private static readonly IReadOnlyList<string> AllKeys = typeof(CapabilityKeys)

@@ -172,7 +172,11 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
                 Directory.CreateDirectory(_directory);
                 await db.GetService<IMigrator>().MigrateAsync("20261219190809_AddConnectionGroups", Ct);
                 Assert.Contains("20261220120553_AddQueryHistoryAndPreferences", await db.Database.GetPendingMigrationsAsync(Ct));
-                await old.ServiceProvider.GetRequiredService<IConnectionProfileRepository>().AddAsync(NewProfile(), Ct);
+                // The current model has columns the old schema lacks, so the profile goes in as raw SQL.
+                await db.Database.ExecuteSqlRawAsync(
+                    "INSERT INTO connection_profiles (id, name, connector_id, environment, authentication_kind, endpoint, is_read_only, require_tls, connect_timeout_seconds, created_at_utc, updated_at_utc) "
+                    + "VALUES ('11111111-1111-1111-1111-111111111111', 'Sales', 'sqlite', 'Test', 'None', 'db.local', 0, 1, 15, '2026-12-20T00:00:00.0000000Z', '2026-12-20T00:00:00.0000000Z')",
+                    Ct);
             }
 
             await using var upgrade = services.CreateAsyncScope();
