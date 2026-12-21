@@ -85,12 +85,16 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Snapshot(window, "01-home");
 
             var navigation = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "Navigation");
-            Assert.Equal(5, navigation.ItemCount);
+            Assert.Equal(6, navigation.ItemCount);
             Assert.Contains(window.GetVisualDescendants().OfType<HomeView>(), _ => true);
             navigation.SelectedIndex = 2;
             Pump();
             Assert.Contains(window.GetVisualDescendants().OfType<QueryHistoryView>(), _ => true);
             Snapshot(window, "01b-history");
+            navigation.SelectedIndex = 4;
+            Pump();
+            Assert.Contains(window.GetVisualDescendants().OfType<ModelView>(), _ => true);
+            Snapshot(window, "01c-model");
             window.Close();
         },
         Ct);

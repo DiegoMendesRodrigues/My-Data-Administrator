@@ -821,6 +821,7 @@
           "MyDataAdministrator.Connectors.Sqlite": "[1.0.0, )",
           "MyDataAdministrator.Engines.Connectivity": "[1.0.0, )",
           "MyDataAdministrator.Engines.ImportExport": "[1.0.0, )",
+          "MyDataAdministrator.Engines.Modeling": "[1.0.0, )",
           "MyDataAdministrator.Engines.Security": "[1.0.0, )",
           "MyDataAdministrator.Engines.Sql": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Logging": "[1.0.0, )",
@@ -939,6 +940,13 @@
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
           "SpreadCheetah": "[1.29.0, )",
           "Sylvan.Data.Excel": "[0.5.8, )"
+        }
+      },
+      "MyDataAdministrator.Engines.Modeling": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
         }
       },
       "MyDataAdministrator.Engines.Security": {

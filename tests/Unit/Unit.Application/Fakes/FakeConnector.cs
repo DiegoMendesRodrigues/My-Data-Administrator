@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Sessions;
+using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Common;
@@ -13,8 +14,22 @@ internal delegate Task<Result<QueryExecutionResult>> ExecuteHandler(
     DatabaseCommand command, CancellationToken cancellationToken);
 
 internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQueryExecutor, IMetadataProvider,
-    ICapabilityProvider, ITypeMapper, IDataBrowseProvider, IStreamingQueryExecutor, ISqlLiteralFormatter, IDataEditProvider, IAdminActionProvider
+    ICapabilityProvider, ITypeMapper, IDataBrowseProvider, IStreamingQueryExecutor, ISqlLiteralFormatter, IDataEditProvider, IAdminActionProvider, ISchemaReader
 {
+    public ISchemaReader SchemaReader => this;
+
+    /// <summary>The snapshot the schema reader returns.</summary>
+    public SchemaSnapshot Schema { get; set; } = new("fake", "1.2.3", "db", [], []);
+
+    /// <summary>The schema asked for in the last read.</summary>
+    public string? LastSchemaRead { get; private set; }
+
+    public Task<Result<SchemaSnapshot>> ReadAsync(IDatabaseSession session, string? schema, CancellationToken cancellationToken)
+    {
+        LastSchemaRead = schema;
+        return Task.FromResult(Result<SchemaSnapshot>.Success(Schema));
+    }
+
     public IDataEditProvider DataEditor => this;
 
     public IAdminActionProvider AdminActions => this;

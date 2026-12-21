@@ -1,12 +1,16 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.Admin;
+using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.BuildingBlocks;
 
 namespace MyDataAdministrator.Connectors.MongoDb;
 
 /// <summary>The write side does not exist in this connector (ADR-MDA-023): every call is refused and the capability says so.</summary>
-internal sealed class MongoDbUnsupportedProviders : IDataEditProvider, IAdminActionProvider, ISqlLiteralFormatter
+internal sealed class MongoDbUnsupportedProviders : IDataEditProvider, IAdminActionProvider, ISqlLiteralFormatter, ISchemaReader
 {
+    public Task<Result<SchemaSnapshot>> ReadAsync(IDatabaseSession session, string? schema, CancellationToken cancellationToken) =>
+        Task.FromResult<Result<SchemaSnapshot>>(MongoDbErrors.Unsupported("schema reads"));
+
     public Result<DatabaseCommand> BuildUpdate(DataEditTarget target, IReadOnlyList<EditValue> values, IReadOnlyList<object?> key) =>
         MongoDbErrors.Unsupported("edits");
 

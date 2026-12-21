@@ -185,6 +185,8 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
 
                 var decimalType = flavor == AdminFlavor.Sqlite ? "NUMERIC" : "DECIMAL";
                 return string.Create(CultureInfo.InvariantCulture, $"{decimalType}({precision},{scale})");
+            case AdminColumnType.Double:
+                return Fixed("REAL", "double precision", "DOUBLE", "float", "DOUBLE");
             case AdminColumnType.Text:
                 if (column.Length is { } length)
                 {

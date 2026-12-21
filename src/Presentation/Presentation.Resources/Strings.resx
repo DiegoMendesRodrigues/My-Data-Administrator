@@ -1071,4 +1071,85 @@
   <data name="WorkspaceEditSource" xml:space="preserve">
     <value>Editar a tabela de origem</value>
   </data>
+  <data name="NavModel" xml:space="preserve">
+    <value>Modelo</value>
+  </data>
+  <data name="ModelIntro" xml:space="preserve">
+    <value>Leia a estrutura do banco de uma conexão aberta (tabelas, colunas, chaves, índices) e guarde-a num arquivo de modelo, ou abra um modelo salvo. Nada é alterado no banco.</value>
+  </data>
+  <data name="ModelConnection" xml:space="preserve">
+    <value>Conexão aberta</value>
+  </data>
+  <data name="ModelSchemaFilter" xml:space="preserve">
+    <value>Schema (opcional)</value>
+  </data>
+  <data name="ModelRead" xml:space="preserve">
+    <value>Ler estrutura</value>
+  </data>
+  <data name="ModelSave" xml:space="preserve">
+    <value>Salvar modelo...</value>
+  </data>
+  <data name="ModelOpen" xml:space="preserve">
+    <value>Abrir modelo...</value>
+  </data>
+  <data name="ModelReading" xml:space="preserve">
+    <value>Lendo a estrutura...</value>
+  </data>
+  <data name="ModelReadDone" xml:space="preserve">
+    <value>{0} tabelas lidas de {1}.</value>
+  </data>
+  <data name="ModelSaved" xml:space="preserve">
+    <value>Modelo salvo em {0}.</value>
+  </data>
+  <data name="ModelOpened" xml:space="preserve">
+    <value>Modelo aberto de {0}: {1} tabelas.</value>
+  </data>
+  <data name="ModelEmpty" xml:space="preserve">
+    <value>Leia a estrutura de uma conexão aberta ou abra um arquivo de modelo.</value>
+  </data>
+  <data name="ModelNoConnection" xml:space="preserve">
+    <value>Abra uma conexão em Conexões para ler a estrutura.</value>
+  </data>
+  <data name="ModelSummary" xml:space="preserve">
+    <value>Dialeto {0} · versão {1} · banco {2}</value>
+  </data>
+  <data name="ModelWarnings" xml:space="preserve">
+    <value>Avisos da leitura</value>
+  </data>
+  <data name="ModelColumnCount" xml:space="preserve">
+    <value>{0} colunas</value>
+  </data>
+  <data name="ModelPrimaryKey" xml:space="preserve">
+    <value>Chave primária</value>
+  </data>
+  <data name="ModelUniqueKey" xml:space="preserve">
+    <value>Chave única</value>
+  </data>
+  <data name="ModelForeignKey" xml:space="preserve">
+    <value>Chave estrangeira</value>
+  </data>
+  <data name="ModelIndex" xml:space="preserve">
+    <value>Índice</value>
+  </data>
+  <data name="ModelUniqueIndex" xml:space="preserve">
+    <value>Índice único</value>
+  </data>
+  <data name="ModelCheck" xml:space="preserve">
+    <value>Restrição CHECK</value>
+  </data>
+  <data name="ModelNotNull" xml:space="preserve">
+    <value>NOT NULL</value>
+  </data>
+  <data name="ModelIdentity" xml:space="preserve">
+    <value>gerada pelo banco</value>
+  </data>
+  <data name="ModelDefault" xml:space="preserve">
+    <value>padrão {0}</value>
+  </data>
+  <data name="ModelFileType" xml:space="preserve">
+    <value>Modelos do My Data Administrator</value>
+  </data>
+  <data name="ModelTree" xml:space="preserve">
+    <value>Estrutura</value>
+  </data>
 </root>

@@ -27,6 +27,9 @@ public interface IDatabaseConnector
     /// <summary>Scripts of the administrative actions (create, rename, truncate and drop table; create and drop index).</summary>
     IAdminActionProvider AdminActions { get; }
 
+    /// <summary>Reads the structure of the database (tables, keys, indexes) for reverse engineering and comparison (ADR-MDA-025).</summary>
+    ISchemaReader SchemaReader { get; }
+
     /// <summary>Streams the rows of a read to a sink (exports).</summary>
     IStreamingQueryExecutor StreamingExecutor { get; }
 

@@ -45,6 +45,9 @@ public static class CapabilityKeys
     /// <summary>Drop an index.</summary>
     public const string AdminIndexDrop = "admin.index.drop";
 
+    /// <summary>Read the structure of the database (tables, columns, keys, indexes) as a neutral snapshot.</summary>
+    public const string SchemaRead = "schema.read";
+
     /// <summary>Open a table or view as a paged, sorted and filtered grid.</summary>
     public const string DataBrowse = "data.browse";
 }

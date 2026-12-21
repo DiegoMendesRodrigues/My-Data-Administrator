@@ -12,6 +12,7 @@ using MyDataAdministrator.Connectors.Sqlite;
 using MyDataAdministrator.Connectors.SqlServer;
 using MyDataAdministrator.Engines.Connectivity;
 using MyDataAdministrator.Engines.ImportExport;
+using MyDataAdministrator.Engines.Modeling;
 using MyDataAdministrator.Engines.Security;
 using MyDataAdministrator.Engines.Sql;
 using MyDataAdministrator.Infrastructure.Logging;
@@ -61,6 +62,7 @@ internal static class DesktopHost
         builder.Services.AddMdaSql();
         builder.Services.AddMdaSecurity();
         builder.Services.AddMdaImportExport();
+        builder.Services.AddMdaModeling();
         builder.Services.AddMdaSqliteConnector();
         builder.Services.AddMdaPostgreSqlConnector();
         builder.Services.AddMdaSqlServerConnector();
@@ -71,6 +73,7 @@ internal static class DesktopHost
         builder.Services.AddMdaPresentation(new AppInfo(ProductVersion(), paths.DataDirectory));
         builder.Services.AddSingleton<IFileDialogService, AvaloniaFileDialogService>();
         builder.Services.AddSingleton<IScriptFileService, AvaloniaScriptFileService>();
+        builder.Services.AddSingleton<IModelFileService, AvaloniaModelFileService>();
         builder.Services.AddSingleton<IEditorDocumentFactory, AvaloniaEditDocumentFactory>();
 
         return builder.Build();

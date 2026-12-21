@@ -45,6 +45,9 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
     public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.MySql, AdminFlavor.MySql);
 
     /// <inheritdoc />
+    public ISchemaReader SchemaReader { get; } = new UnsupportedSchemaReader();
+
+    /// <inheritdoc />
     public IStreamingQueryExecutor StreamingExecutor => (IStreamingQueryExecutor)QueryExecutor;
 
     /// <inheritdoc />
@@ -71,6 +74,7 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
                 new(CapabilityKeys.Transactions, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Complete),
+                new(CapabilityKeys.SchemaRead, CapabilityState.Unsupported, "Reading the structure of the database arrives in Sprint 28."),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Complete),

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.UnitTests.Modeling</AssemblyName>
+    <RootNamespace>MyDataAdministrator.UnitTests.Modeling</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Engines\Modeling\Engine.Modeling.csproj" />
+  </ItemGroup>
+</Project>

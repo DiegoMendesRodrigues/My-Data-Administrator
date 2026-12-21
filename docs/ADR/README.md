@@ -41,3 +41,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-023](ADR-MDA-023-conectores-de-documentos-mongodb.md) | Família de documentos: MongoDB (somente leitura primeiro) | Aprovado |
 | [ADR-MDA-024](ADR-MDA-024-conectores-chave-valor-redis.md) | Família chave-valor: Redis (somente leitura primeiro) | Aprovado |
 | [ADR-MDA-022](ADR-MDA-022-importacao-em-volume.md) | Importação em volume (INSERT multilinha; carga nativa adiada) | Aprovado (emenda o ADR-019) |
+| [ADR-MDA-025](ADR-MDA-025-modelo-de-esquema.md) | Modelo de esquema estruturado e arquivo do modelo | Aprovado |

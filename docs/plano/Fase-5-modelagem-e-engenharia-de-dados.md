@@ -81,6 +81,8 @@ Cada ADR nasce no mesmo PR da sprint que o usa e só é considerado aprovado dep
 
 ## Sprint 27: esquema estruturado e primeira engenharia reversa
 
+> **Situação (21/12/2026):** feita no código (ADR-MDA-025, Aprovado): `ISchemaReader`/`SchemaSnapshot`, leitores do SQLite e do PostgreSQL, `IReadSchemaUseCase`, `Engines/Modeling` (arquivo `*.mdamodel.json` determinístico) e a página "Modelo" em árvore; `schema.read` nos 8 manifestos (SQL Server, MySQL, MariaDB e DuckDB declaram `Unsupported` até a Sprint 28). **Desvio consciente:** a PoC do ADR-005 não rodou em paralelo; ela abre a Sprint 32, antes de o diagrama ser implementado. Evidências: `SqliteSchemaReaderTests` (7), `PostgreSqlSchemaReaderTests` (6, rodam com `MDA_TEST_POSTGRES`), `SchemaModelSerializerTests`, `ReadSchemaTests` e `ModelViewModelTests`.
+
 - Projeto novo `Engines/Modeling` (`dotnet sln add`, `ProductionAssemblies.cs` e `LayerDependencyTests`; registro por `AddMdaModeling()` no Desktop), só se a sprint criar lógica própria; os contratos ficam em `Application.Abstractions`.
 - `ISchemaReader` no `IDatabaseConnector`; leitores do SQLite e do PostgreSQL por catálogo; `SchemaSnapshot` com avisos de completude.
 - Tela "Modelo": árvore de entidades, colunas, chaves e FKs, com teclado e leitor de tela; salvar e abrir `*.mdamodel.json` (`IScriptFileService` ou serviço equivalente de arquivo).
