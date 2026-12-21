@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Proposto** (aguarda decisão do responsável pelo produto) |
+| Status | **Aprovado** pelo responsável pelo produto em 2026-12-21 |
 | Data | 2026-12-21 |
 | Requisitos | RNF-MDA-012, RNF-MDA-014, EAS §7.4, §18, §27; EFT §3.4 |
 | Substitui | — |
@@ -25,15 +25,15 @@ Situação atual (Fases 1 a 6):
 2. **Embutir os gerenciados e deixar os nativos proprietários por conta do usuário.** O instalador leva o que a licença permite; para Db2 (e Informix, se um dia entrar) o usuário instala o cliente da IBM por conta própria e informa o caminho (opção do provedor do perfil, ADR-MDA-028), com verificação de versão e mensagem clara se faltar. Prós: respeita licenças, o projeto não redistribui binário proprietário. Contras: atrito de instalação e de suporte, e depende do ADR-MDA-004 para isolar o componente nativo.
 3. **Download sob demanda dos drivers por um gerenciador do aplicativo.** Prós: instalador pequeno e atualização independente. Contras: exige um canal de distribuição assinado, verificação de integridade, tratamento de licença por download, e se aproxima de um marketplace, que a EAS exclui. Fora de escopo agora.
 
-## Decisão proposta
+## Decisão
 
-**Opção 2**, com estas regras:
+**Opção 2** (aprovada), com estas regras:
 
 1. **Embutidos no instalador**: todo driver gerenciado e o DuckDB nativo, cuja licença permite a redistribuição. Versões travadas em `Directory.Packages.props` e em `packages.lock.json`; o restore travado do CI impede mudança silenciosa.
 2. **Não redistribuídos**: componentes nativos proprietários (Db2 `clidriver`, SDK do Informix). O usuário os instala; o perfil guarda só o caminho (opção do provedor, sem segredo). O conector verifica a presença e a versão na abertura, e a ausência é um erro `Dependency` com instruções, nunca uma falha obscura. Esses conectores só rodam após o ADR-MDA-004 definir o isolamento.
 3. **Revisão de licença antes de cada driver entrar**: o ADR do driver registra a licença e, se não for OSI (caso do Oracle), o responsável aprova explicitamente. Nenhum driver novo sem esse registro.
 4. **Registro por driver** (EAS §7.4): o ADR do driver traz pacote e versão, fornecedor, licença, plataformas, dependências e limitações; `THIRD-PARTY-NOTICES.md` guarda o resumo de licenças. Uma tabela única em `docs/connectors/README.md` já liga conector, driver e ADR.
-5. **Atualização**: o driver muda apenas com uma versão do aplicativo (sem atualização automática de drivers). Revisão de dependências e CVEs a cada versão e, no mínimo, mensal: `dotnet list package --vulnerable --include-transitive` no CI (falha em vulnerabilidade alta ou crítica) e Dependabot ou equivalente abrindo PRs. Um CVE crítico num driver gera uma versão de correção do aplicativo; a regra de pacotes fixados acima das versões vulneráveis (como SharpCompress e Snappier) continua valendo.
+5. **Atualização**: o driver muda apenas com uma nova versão do aplicativo (sem atualização automática de drivers). O critério de CVE é **alta ou crítica** (decisão do responsável). Revisão de dependências e CVEs a cada versão: `dotnet list package --vulnerable --include-transitive` no CI (falha em vulnerabilidade alta ou crítica) e Dependabot ou equivalente abrindo PRs. Um CVE crítico num driver gera uma versão de correção do aplicativo; a regra de pacotes fixados acima das versões vulneráveis (como SharpCompress e Snappier) continua valendo.
 6. **Atualização automática do aplicativo** não é decidida aqui: pertence ao ADR-MDA-007 (empacotamento, assinatura e atualização por plataforma).
 
 ## Consequências
@@ -50,8 +50,13 @@ Situação atual (Fases 1 a 6):
 - Quando Db2 entrar: teste de que a ausência do cliente nativo gera o erro `Dependency` esperado, em Windows e Linux.
 - Revisão deste ADR a cada release maior ou quando uma licença de driver mudar.
 
-## Pendências de decisão do responsável
+## Decisões do responsável (2026-12-21)
 
-- Aceitar não redistribuir componentes nativos proprietários (opção 2), ou exigir a opção 1 ou 3.
-- Aprovar ou rejeitar a licença Oracle FUTC para o Oracle já distribuído.
-- Definir o rigor do critério de CVE (alta ou crítica) e a cadência de revisão.
+- Aceito não redistribuir componentes nativos proprietários (Db2, Informix): o usuário os instala.
+- Aprovada a licença Oracle FUTC para o `Oracle.ManagedDataAccess.Core` já distribuído (ADR-MDA-032).
+- Rigor de CVE: alta ou crítica; correções chegam apenas com uma nova versão do aplicativo.
+
+## Trabalho decorrente (ainda não feito)
+
+- Verificação de dependências vulneráveis no CI e Dependabot (regra 5).
+- O ADR-MDA-004 (isolamento de conectores nativos) continua Pendente e ainda bloqueia Db2 e Informix.
