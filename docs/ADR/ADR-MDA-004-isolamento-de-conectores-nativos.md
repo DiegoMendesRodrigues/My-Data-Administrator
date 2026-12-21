@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Proposto** (aguarda decisão do responsável pelo produto; recomenda-se uma PoC antes de aprovar) |
+| Status | **Aprovado** pelo responsável pelo produto em 2026-12-21, **condicionado à PoC** da seção Validação (a Sprint 42 só começa depois dela) |
 | Data | 2026-12-21 |
 | Requisitos | EFT §9.5 e §21.6, RNF de estabilidade e segurança; EAS §27 |
 | Substitui | — |
@@ -25,9 +25,9 @@ Situação atual:
 3. **Processo auxiliar em outra tecnologia (JDBC ou ODBC).** A EFT §21 lista o modelo JDBC como decisão aberta. Prós: abre mais bancos. Contras: runtime Java para distribuir, outro modelo de falhas e de segurança; fora do escopo atual.
 4. **Isolar todos os conectores.** Prós: uniformidade. Contras: custo de IPC e de memória em conectores sem risco (Npgsql, MongoDB, etc.), contra a decisão "individual" da EFT.
 
-## Decisão proposta
+## Decisão
 
-**Opção 2**, aplicada conector a conector:
+**Opção 2** (aprovada), aplicada conector a conector:
 
 1. **Critério de gatilho.** Isola-se um conector que carrega **biblioteca nativa de terceiros que o projeto não controla** (hoje: Db2 e Informix). Ficam no processo: drivers gerenciados e SDKs de nuvem (falha vira exceção tratável) e o DuckDB (exceção já aprovada no ADR-MDA-013). Reavalia-se o DuckDB se houver crash reproduzido em produção.
 2. **Modelo.** Um host auxiliar por **sessão** aberta de conector isolado, iniciado ao abrir a sessão e encerrado ao fechá-la (ou se o aplicativo morrer). Executável publicado junto do aplicativo, sem shell, com caminho fixo ao lado do executável principal.
@@ -58,8 +58,8 @@ PoC obrigatória antes de aprovar (a EAS marca este ADR como Condicional):
 
 Revisar este ADR se um conector gerenciado passar a depender de biblioteca nativa instável ou se o DuckDB tiver falha reproduzida.
 
-## Pendências de decisão do responsável
+## Decisões do responsável (2026-12-21)
 
-- Aceitar o modelo de processo auxiliar .NET por sessão (opção 2) e o critério de gatilho (biblioteca nativa de terceiros fora do controle do projeto).
-- Aceitar o custo de um segundo executável no instalador e na assinatura.
-- Confirmar que o DuckDB permanece no processo e que a PoC vem antes da aprovação definitiva.
+- Aprovado o modelo de processo auxiliar .NET por sessão (opção 2) e o critério de gatilho (biblioteca nativa de terceiros fora do controle do projeto).
+- Aceito o custo de um segundo executável no instalador e na assinatura.
+- Confirmado que o DuckDB permanece no processo e que a PoC vem antes da aprovação definitiva: o desenho está aprovado, mas Db2 e Informix só entram depois de a PoC passar nos seis pontos da Validação.
