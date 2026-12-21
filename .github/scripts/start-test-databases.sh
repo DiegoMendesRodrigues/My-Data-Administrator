@@ -39,3 +39,8 @@ wait_until mda-mysql docker exec mda-mysql mysqladmin ping -h 127.0.0.1 -uroot -
 wait_until mda-mariadb docker exec mda-mariadb mariadb-admin ping -h 127.0.0.1 -uroot -p"${password}" --silent
 echo "MDA_TEST_MYSQL=Server=localhost;Port=3306;User ID=root;Password=${password};SslMode=Required" >> "${GITHUB_ENV}"
 echo "MDA_TEST_MARIADB=Server=localhost;Port=3307;User ID=root;Password=${password};SslMode=Required" >> "${GITHUB_ENV}"
+
+# MongoDB 8 without authentication (ADR-MDA-023): the connector tests create and drop their own database.
+docker run -d --name mda-mongodb -p 27017:27017 mongo:8 >/dev/null
+wait_until mda-mongodb docker exec mda-mongodb mongosh --quiet --eval "db.runCommand({ping:1}).ok"
+echo "MDA_TEST_MONGODB=localhost:27017" >> "${GITHUB_ENV}"

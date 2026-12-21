@@ -232,7 +232,7 @@ public sealed class SecurityConfirmationTests
     {
         var recorder = new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time,
             Microsoft.Extensions.Logging.Abstractions.NullLogger<AuditRecorder>.Instance);
-        var useCases = new AuditUseCases(new AuditSettingsStore(_preferences), recorder);
+        var useCases = new AuditUseCases(new AuditSettingsStore(_preferences), recorder, _audit);
         _audit.Items.Add(new AuditEvent(Guid.NewGuid(), null, "query.execute", null, AuditOutcome.Succeeded, _time.GetUtcNow().AddDays(-181), Guid.NewGuid(), null));
         _audit.Items.Add(new AuditEvent(Guid.NewGuid(), null, "query.execute", null, AuditOutcome.Succeeded, _time.GetUtcNow().AddDays(-1), Guid.NewGuid(), null));
 

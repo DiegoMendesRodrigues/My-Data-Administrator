@@ -1,3 +1,4 @@
+using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Sql;
 
 namespace MyDataAdministrator.Engines.Sql;
@@ -37,7 +38,14 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
     public StatementIntent Classify(string connectorId, string commandText)
     {
         ArgumentNullException.ThrowIfNull(commandText);
-        var profile = SqlLexerProfile.For(dialects.Resolve(connectorId).Id);
+        var dialect = dialects.Resolve(connectorId).Id;
+        if (dialect == SqlDialectIds.MongoDb)
+        {
+            // Not SQL: the only readable text is the read-only JSON command (ADR-MDA-023); anything else is unknown.
+            return DocumentCommand.Parse(commandText).IsSuccess ? StatementIntent.Read : StatementIntent.Unknown;
+        }
+
+        var profile = SqlLexerProfile.For(dialect);
 
         var intent = ClassifyReading(commandText, profile, backslashEscapes: false);
         if (!profile.BackslashAmbiguous)

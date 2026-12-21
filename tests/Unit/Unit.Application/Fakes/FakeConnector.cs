@@ -34,6 +34,16 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
     public Result<DatabaseCommand> BuildInsert(DataEditTarget target, IReadOnlyList<EditValue> values) =>
         new DatabaseCommand("insert " + string.Join(",", values.Select(v => v.Column + "=" + Convert.ToString(v.Value, System.Globalization.CultureInfo.InvariantCulture))), new Dictionary<string, object?>(), null, false);
 
+    /// <summary>Rows per multi-row insert the fake allows; 1 keeps one command per row.</summary>
+    public int InsertBatchRows { get; set; } = 1;
+
+    public int MaxRowsPerInsert(int columnCount) => InsertBatchRows;
+
+    public Result<DatabaseCommand> BuildInsertBatch(DataEditTarget target, IReadOnlyList<string> columns, IReadOnlyList<IReadOnlyList<object?>> rows) =>
+        new DatabaseCommand(
+            "insert " + string.Join(";", rows.Select(r => string.Join(",", columns.Select((c, i) => c + "=" + Convert.ToString(r[i], System.Globalization.CultureInfo.InvariantCulture))))),
+            new Dictionary<string, object?>(), null, false);
+
     public Result<DatabaseCommand> BuildDelete(DataEditTarget target, IReadOnlyList<object?> key) =>
         new DatabaseCommand("delete " + string.Join(",", key), new Dictionary<string, object?>(), null, false);
 

@@ -399,6 +399,66 @@ public static class Strings
     /// <summary>Histórico</summary>
     public static string NavHistory => Get(nameof(NavHistory));
 
+    /// <summary>hexadecimal, up to 8 KiB</summary>
+    public static string EditBinaryHint => Get(nameof(EditBinaryHint));
+
+    /// <summary>Paste cells</summary>
+    public static string EditPaste => Get(nameof(EditPaste));
+
+    /// <summary>Select the first row to paste into.</summary>
+    public static string EditPasteNeedsRow => Get(nameof(EditPasteNeedsRow));
+
+    /// <summary>The pasted text has more rows than the page has from the selected row.</summary>
+    public static string EditPasteTooManyRows => Get(nameof(EditPasteTooManyRows));
+
+    /// <summary>The pasted text has more columns than the table has from the first column.</summary>
+    public static string EditPasteTooManyColumns => Get(nameof(EditPasteTooManyColumns));
+
+    /// <summary>The pasted text falls on a column that cannot be edited: {0}.</summary>
+    public static string EditPasteNotEditable => Get(nameof(EditPasteNotEditable));
+
+    /// <summary>{0} row(s) changed in the pending list.</summary>
+    public static string EditPasted => Get(nameof(EditPasted));
+
+    /// <summary>Edit the source table</summary>
+    public static string WorkspaceEditSource => Get(nameof(WorkspaceEditSource));
+
+    /// <summary>Audit</summary>
+    public static string NavAudit => Get(nameof(NavAudit));
+
+    /// <summary>All outcomes</summary>
+    public static string AuditAllOutcomes => Get(nameof(AuditAllOutcomes));
+
+    /// <summary>Outcome</summary>
+    public static string AuditOutcomeLabel => Get(nameof(AuditOutcomeLabel));
+
+    /// <summary>No audit events.</summary>
+    public static string AuditEmpty => Get(nameof(AuditEmpty));
+
+    /// <summary>Delete the audit events of the selection? This cannot be undone.</summary>
+    public static string AuditClearConfirm => Get(nameof(AuditClearConfirm));
+
+    /// <summary>Audit trail</summary>
+    public static string AuditSettingsTitle => Get(nameof(AuditSettingsTitle));
+
+    /// <summary>Record audit events</summary>
+    public static string AuditEnabled => Get(nameof(AuditEnabled));
+
+    /// <summary>Most events kept</summary>
+    public static string AuditMaxEntries => Get(nameof(AuditMaxEntries));
+
+    /// <summary>Audit preferences saved.</summary>
+    public static string AuditSaved => Get(nameof(AuditSaved));
+
+    /// <summary>{0} event(s) deleted.</summary>
+    public static string AuditCleared => Get(nameof(AuditCleared));
+
+    /// <summary>Failed: {0}</summary>
+    public static string AuditActionFailed => Get(nameof(AuditActionFailed));
+
+    /// <summary>Records only operations that change data or schema, blocks and confirmations: operation, target, environment, risk, outcome and a hash of the text. It never keeps SQL text or values. It is a local accident-prevention record; the final authorization belongs to the database.</summary>
+    public static string AuditExplanation => Get(nameof(AuditExplanation));
+
     /// <summary>Todas as conexões</summary>
     public static string HistoryAllConnections => Get(nameof(HistoryAllConnections));
 

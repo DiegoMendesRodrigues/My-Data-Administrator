@@ -47,12 +47,30 @@ public sealed class EditValueParserTests
     public void Boolean_AcceptsTheShortForms(string text, bool expected) =>
         Assert.Equal(expected, EditValueParser.Parse(BrowseValueKind.Boolean, text).Value);
 
-    [Theory]
-    [InlineData(BrowseValueKind.Binary)]
-    [InlineData(BrowseValueKind.Other)]
-    public void BinaryAndOtherKinds_AreNotEditable(BrowseValueKind kind)
+    [Fact]
+    public void OtherKind_IsNotEditable()
     {
-        Assert.False(EditValueParser.IsEditable(kind));
-        Assert.Equal("edit.column_not_editable", EditValueParser.Parse(kind, "x").Error!.Code);
+        Assert.False(EditValueParser.IsEditable(BrowseValueKind.Other));
+        Assert.Equal("edit.column_not_editable", EditValueParser.Parse(BrowseValueKind.Other, "x").Error!.Code);
     }
+
+    [Theory]
+    [InlineData("0xDEADBEEF", new byte[] { 0xDE, 0xAD, 0xBE, 0xEF })]
+    [InlineData("de ad be ef", new byte[] { 0xDE, 0xAD, 0xBE, 0xEF })]
+    [InlineData("", new byte[0])]
+    public void Binary_IsParsedFromHexadecimalText(string text, byte[] expected)
+    {
+        Assert.True(EditValueParser.IsEditable(BrowseValueKind.Binary));
+        Assert.Equal(expected, (byte[])EditValueParser.Parse(BrowseValueKind.Binary, text).Value!);
+    }
+
+    [Theory]
+    [InlineData("0xABC")]
+    [InlineData("zz")]
+    public void Binary_RefusesBadHexadecimal(string text) =>
+        Assert.Equal("edit.binary_invalid", EditValueParser.Parse(BrowseValueKind.Binary, text).Error!.Code);
+
+    [Fact]
+    public void Binary_RefusesMoreThanTheLimit() =>
+        Assert.Equal("edit.binary_invalid", EditValueParser.Parse(BrowseValueKind.Binary, new string('A', (EditValueParser.MaxBinaryBytes + 1) * 2)).Error!.Code);
 }

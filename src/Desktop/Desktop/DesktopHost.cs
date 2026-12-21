@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application;
 using MyDataAdministrator.Connectors.DuckDb;
+using MyDataAdministrator.Connectors.MongoDb;
 using MyDataAdministrator.Connectors.MySql;
 using MyDataAdministrator.Connectors.PostgreSql;
 using MyDataAdministrator.Connectors.Sqlite;
@@ -64,6 +65,7 @@ internal static class DesktopHost
         builder.Services.AddMdaSqlServerConnector();
         builder.Services.AddMdaMySqlConnectors();
         builder.Services.AddMdaDuckDbConnector();
+        builder.Services.AddMdaMongoDbConnector();
         builder.Services.AddMdaPresentation(new AppInfo(ProductVersion(), paths.DataDirectory));
         builder.Services.AddSingleton<IFileDialogService, AvaloniaFileDialogService>();
         builder.Services.AddSingleton<IScriptFileService, AvaloniaScriptFileService>();

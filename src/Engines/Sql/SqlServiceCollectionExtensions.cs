@@ -18,6 +18,7 @@ public static class SqlServiceCollectionExtensions
         services.TryAddSingleton<IStatementClassifier, ConservativeStatementClassifier>();
         services.TryAddSingleton<ISqlCredentialDetector, CredentialStatementDetector>();
         services.TryAddSingleton<IStatementRiskAnalyzer, StatementRiskAnalyzer>();
+        services.TryAddSingleton<ISimpleSelectAnalyzer, SimpleSelectAnalyzer>();
         return services;
     }
 }

@@ -20,6 +20,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton<HomeViewModel>();
         services.AddSingleton<ConnectionsViewModel>();
         services.AddSingleton<QueryHistoryViewModel>();
+        services.AddSingleton<Audit.AuditViewModel>();
         services.AddSingleton<AboutViewModel>();
         services.AddSingleton<ShellViewModel>();
         return services;

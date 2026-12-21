@@ -57,6 +57,22 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
         ORDER BY a.attnum
         """;
 
+    // Smallest unique index without predicate, expressions or included columns whose columns are all NOT NULL; only used when the table has no primary key.
+    private const string RowKeySql = """
+        SELECT a.attname
+        FROM pg_catalog.pg_index i
+        JOIN pg_catalog.pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY (i.indkey::int2[])
+        WHERE i.indexrelid = (
+            SELECT x.indexrelid FROM pg_catalog.pg_index x
+            JOIN pg_catalog.pg_class xc ON xc.oid = x.indrelid
+            JOIN pg_catalog.pg_namespace xn ON xn.oid = xc.relnamespace
+            JOIN pg_catalog.pg_class xi ON xi.oid = x.indexrelid
+            WHERE xn.nspname = @schema AND xc.relname = @name
+              AND x.indisunique AND x.indisvalid AND x.indpred IS NULL AND x.indexprs IS NULL AND x.indnatts = x.indnkeyatts
+              AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_attribute b WHERE b.attrelid = x.indrelid AND b.attnum = ANY (x.indkey::int2[]) AND NOT b.attnotnull)
+            ORDER BY x.indnkeyatts, xi.relname LIMIT 1)
+        """;
+
     private const string IndexesSql = """
         SELECT ic.relname, pg_catalog.pg_get_indexdef(i.indexrelid),
                EXISTS (SELECT 1 FROM pg_catalog.pg_constraint co WHERE co.conindid = i.indexrelid)
@@ -190,8 +206,11 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
         var columns = await QueryAsync(
             connection, transaction, ColumnsSql, r => (Name: r.GetString(0), Type: r.GetString(1), Nullable: r.GetBoolean(2), Pk: r.GetBoolean(3)),
             cancellationToken, args).ConfigureAwait(false);
+        var rowKey = parent.Kind == DatabaseObjectKind.Table && !columns.Any(c => c.Pk)
+            ? new HashSet<string>(await QueryAsync(connection, transaction, RowKeySql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false), StringComparer.Ordinal)
+            : [];
         items.AddRange(columns.Select(c =>
-            Node(RelationalObjectId.Create(DatabaseObjectKind.Column, schema, table, c.Name), c.Name, parent, schema, c.Type, c.Nullable, c.Pk)));
+            Node(RelationalObjectId.Create(DatabaseObjectKind.Column, schema, table, c.Name), c.Name, parent, schema, c.Type, c.Nullable, c.Pk, rowKey.Contains(c.Name))));
 
         if (parent.Kind == DatabaseObjectKind.View)
         {

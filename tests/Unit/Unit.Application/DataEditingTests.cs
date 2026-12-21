@@ -198,7 +198,7 @@ public sealed class DataEditingTests
     }
 
     [Theory]
-    [InlineData("photo", "x", "edit.column_not_editable")]
+    [InlineData("photo", "x", "edit.binary_invalid")]
     [InlineData("price", "12,5x", "edit.value_invalid")]
     [InlineData("nope", "x", "edit.column_unknown")]
     public async Task ABadCell_IsRefusedBeforeAnythingRuns(string column, string text, string code)

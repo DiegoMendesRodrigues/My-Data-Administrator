@@ -15,6 +15,9 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | SQLite | transitivo | Domínio público | Motor do banco local | https://sqlite.org |
 | Microsoft.Data.SqlClient (com SNI nativo no Windows) | 7.1.2 | MIT | Driver do conector SQL Server (ADR-MDA-011) | https://github.com/dotnet/SqlClient |
 | DuckDB.NET.Data.Full (inclui DuckDB.NET.Bindings.Full e o motor DuckDB nativo) | 2.0.1 | MIT (DuckDB.NET e DuckDB) | Conector DuckDB embutido (ADR-MDA-013) | https://github.com/Giorgi/DuckDB.NET · https://duckdb.org |
+| MongoDB.Driver (com MongoDB.Bson) | 3.5.0 | Apache 2.0 | Driver do conector MongoDB (ADR-MDA-023) | https://github.com/mongodb/mongo-csharp-driver |
+| SharpCompress | 0.48.0 | MIT | Dependência transitiva do MongoDB.Driver, fixada acima da versão com vulnerabilidade conhecida (GHSA-6c8g-7p36-r338) | https://github.com/adamhathcock/sharpcompress |
+| Snappier | 1.3.1 | BSD 3-Clause | Dependência transitiva do MongoDB.Driver, fixada acima da versão com vulnerabilidade conhecida (GHSA-pggp-6c3x-2xmx) | https://github.com/brantburnett/Snappier |
 | MySqlConnector | 2.6.2 | MIT | Driver dos conectores MySQL e MariaDB (ADR-MDA-012) | https://github.com/mysql-net/MySqlConnector |
 | Npgsql | 10.0.4 | PostgreSQL License | Driver do conector PostgreSQL (ADR-MDA-010) | https://github.com/npgsql/npgsql |
 | Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | 12.2.2 | MIT | Interface multiplataforma | https://github.com/AvaloniaUI/Avalonia |

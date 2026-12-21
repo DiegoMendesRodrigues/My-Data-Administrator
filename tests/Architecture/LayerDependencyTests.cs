@@ -114,6 +114,13 @@ public sealed class LayerDependencyTests
                 Name(RelationalCommonAssembly), "DuckDB.NET.Data", "DuckDB.NET.Bindings", "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
+        {
+            Name(MongoDbConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                "MongoDB.Driver", "MongoDB.Bson", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
         { Name(ResourcesAssembly), [] },
         {
             Name(ViewModelsAssembly),

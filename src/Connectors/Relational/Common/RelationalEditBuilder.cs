@@ -81,6 +81,55 @@ public sealed class RelationalEditBuilder(BrowseDialect dialect) : IDataEditProv
     }
 
     /// <inheritdoc />
+    public int MaxRowsPerInsert(int columnCount) =>
+        Math.Clamp(dialect.MaxInsertParameters / Math.Max(1, columnCount), 1, dialect.MaxInsertRows);
+
+    /// <inheritdoc />
+    public Result<DatabaseCommand> BuildInsertBatch(
+        DataEditTarget target, IReadOnlyList<string> columns, IReadOnlyList<IReadOnlyList<object?>> rows)
+    {
+        ArgumentNullException.ThrowIfNull(columns);
+        ArgumentNullException.ThrowIfNull(rows);
+        var table = Table(target, null);
+        if (table.IsFailure)
+        {
+            return table.Error!;
+        }
+
+        if (columns.Count == 0 || rows.Count == 0 || rows.Count > MaxRowsPerInsert(columns.Count) || rows.Any(r => r.Count != columns.Count))
+        {
+            return Error.Validation("edit.batch_invalid", "The rows do not fit one INSERT.");
+        }
+
+        var names = new List<string>(columns.Count);
+        foreach (var name in columns)
+        {
+            var column = Column(target, name, allowKey: true);
+            if (column.IsFailure)
+            {
+                return column.Error!;
+            }
+
+            names.Add(column.Value);
+        }
+
+        var parameters = new Dictionary<string, object?>();
+        var text = new StringBuilder("INSERT INTO ").Append(table.Value).Append(" (").AppendJoin(", ", names).Append(") VALUES ");
+        for (var r = 0; r < rows.Count; r++)
+        {
+            text.Append(r == 0 ? "(" : ", (");
+            for (var c = 0; c < columns.Count; c++)
+            {
+                text.Append(c == 0 ? string.Empty : ", ").Append(Parameter(parameters, rows[r][c]));
+            }
+
+            text.Append(')');
+        }
+
+        return new DatabaseCommand(text.ToString(), parameters, null, false);
+    }
+
+    /// <inheritdoc />
     public Result<DatabaseCommand> BuildDelete(DataEditTarget target, IReadOnlyList<object?> key)
     {
         ArgumentNullException.ThrowIfNull(key);

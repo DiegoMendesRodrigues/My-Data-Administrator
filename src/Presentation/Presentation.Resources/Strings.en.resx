@@ -987,4 +987,64 @@
   <data name="AdminNoteNoOffset" xml:space="preserve">
     <value>This database does not keep the zone offset: the column will be DATETIME(6).</value>
   </data>
+  <data name="NavAudit" xml:space="preserve">
+    <value>Audit</value>
+  </data>
+  <data name="AuditAllOutcomes" xml:space="preserve">
+    <value>All outcomes</value>
+  </data>
+  <data name="AuditOutcomeLabel" xml:space="preserve">
+    <value>Outcome</value>
+  </data>
+  <data name="AuditEmpty" xml:space="preserve">
+    <value>No audit events.</value>
+  </data>
+  <data name="AuditClearConfirm" xml:space="preserve">
+    <value>Delete the audit events of the selection? This cannot be undone.</value>
+  </data>
+  <data name="AuditSettingsTitle" xml:space="preserve">
+    <value>Audit trail</value>
+  </data>
+  <data name="AuditEnabled" xml:space="preserve">
+    <value>Record audit events</value>
+  </data>
+  <data name="AuditMaxEntries" xml:space="preserve">
+    <value>Most events kept</value>
+  </data>
+  <data name="AuditSaved" xml:space="preserve">
+    <value>Audit preferences saved.</value>
+  </data>
+  <data name="AuditCleared" xml:space="preserve">
+    <value>{0} event(s) deleted.</value>
+  </data>
+  <data name="AuditActionFailed" xml:space="preserve">
+    <value>Failed: {0}</value>
+  </data>
+  <data name="AuditExplanation" xml:space="preserve">
+    <value>Records only operations that change data or schema, blocks and confirmations: operation, target, environment, risk, outcome and a hash of the text. It never keeps SQL text or values. It is a local accident-prevention record; the final authorization belongs to the database.</value>
+  </data>
+  <data name="EditBinaryHint" xml:space="preserve">
+    <value>hexadecimal, up to 8 KiB</value>
+  </data>
+  <data name="EditPaste" xml:space="preserve">
+    <value>Paste cells</value>
+  </data>
+  <data name="EditPasteNeedsRow" xml:space="preserve">
+    <value>Select the first row to paste into.</value>
+  </data>
+  <data name="EditPasteTooManyRows" xml:space="preserve">
+    <value>The pasted text has more rows than the page has from the selected row.</value>
+  </data>
+  <data name="EditPasteTooManyColumns" xml:space="preserve">
+    <value>The pasted text has more columns than the table has from the first column.</value>
+  </data>
+  <data name="EditPasteNotEditable" xml:space="preserve">
+    <value>The pasted text falls on a column that cannot be edited: {0}.</value>
+  </data>
+  <data name="EditPasted" xml:space="preserve">
+    <value>{0} row(s) changed in the pending list.</value>
+  </data>
+  <data name="WorkspaceEditSource" xml:space="preserve">
+    <value>Edit the source table</value>
+  </data>
 </root>

@@ -25,6 +25,18 @@ public interface IDataEditProvider
     /// <summary>Inserts a row with only <paramref name="values"/>; omitted columns take their default.</summary>
     Result<DatabaseCommand> BuildInsert(DataEditTarget target, IReadOnlyList<EditValue> values);
 
+    /// <summary>
+    /// Most rows one multi-row <c>INSERT</c> may carry for a table with <paramref name="columnCount"/> columns, within the
+    /// parameter and row limits of the server (ADR-MDA-022). At least 1.
+    /// </summary>
+    int MaxRowsPerInsert(int columnCount);
+
+    /// <summary>
+    /// One <c>INSERT ... VALUES (...), (...)</c> with <paramref name="rows"/> (each with a value per column of
+    /// <paramref name="columns"/>, in that order). Fails when the rows exceed <see cref="MaxRowsPerInsert"/>.
+    /// </summary>
+    Result<DatabaseCommand> BuildInsertBatch(DataEditTarget target, IReadOnlyList<string> columns, IReadOnlyList<IReadOnlyList<object?>> rows);
+
     /// <summary>Deletes the row whose key columns hold <paramref name="key"/>.</summary>
     Result<DatabaseCommand> BuildDelete(DataEditTarget target, IReadOnlyList<object?> key);
 }

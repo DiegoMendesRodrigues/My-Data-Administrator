@@ -1,5 +1,6 @@
 using System.Globalization;
 using MyDataAdministrator.Application.Abstractions.Persistence;
+using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Audit;
 
 namespace MyDataAdministrator.Application.Audit;
@@ -25,6 +26,24 @@ internal sealed class AuditSettingsStore(IPreferenceRepository preferences)
             int.TryParse(max, NumberStyles.None, CultureInfo.InvariantCulture, out var m) ? m : defaults.MaxEntries);
 
         return settings.IsValid ? settings : defaults;
+    }
+
+    /// <summary>Saves the switch and the retention.</summary>
+    public async Task<Result<Unit>> SaveAsync(AuditSettings settings, CancellationToken cancellationToken)
+    {
+        var saved = await preferences.SetAsync(EnabledKey, settings.Enabled.ToString(), cancellationToken);
+        if (saved.IsFailure)
+        {
+            return saved;
+        }
+
+        saved = await preferences.SetAsync(RetentionDaysKey, settings.RetentionDays.ToString(CultureInfo.InvariantCulture), cancellationToken);
+        if (saved.IsFailure)
+        {
+            return saved;
+        }
+
+        return await preferences.SetAsync(MaxEntriesKey, settings.MaxEntries.ToString(CultureInfo.InvariantCulture), cancellationToken);
     }
 
     private async Task<string?> ReadAsync(string key, CancellationToken cancellationToken)

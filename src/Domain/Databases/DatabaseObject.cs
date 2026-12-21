@@ -70,4 +70,11 @@ public sealed record DatabaseObject(
     bool? IsNullable,
     bool? IsPrimaryKey,
     string? NativeType,
-    IReadOnlyDictionary<string, string?> Properties);
+    IReadOnlyDictionary<string, string?> Properties)
+{
+    /// <summary>Property that marks a column of the unique, non-null index that identifies the rows of a table without primary key.</summary>
+    public const string RowKeyProperty = "row_key";
+
+    /// <summary>Whether the column identifies the rows: part of the primary key or of the row-key index.</summary>
+    public bool IsRowKey => IsPrimaryKey == true || (Properties.TryGetValue(RowKeyProperty, out var value) && value == "true");
+}

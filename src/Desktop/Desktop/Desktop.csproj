@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\Connectors\Relational\SqlServer\Connector.SqlServer.csproj" />
     <ProjectReference Include="..\..\Connectors\Relational\MySql\Connector.MySql.csproj" />
     <ProjectReference Include="..\..\Connectors\Relational\DuckDb\Connector.DuckDb.csproj" />
+    <ProjectReference Include="..\..\Connectors\Document\MongoDb\Connector.MongoDb.csproj" />
     <ProjectReference Include="..\..\Presentation\Presentation.ViewModels\Presentation.ViewModels.csproj" />
     <ProjectReference Include="..\..\Presentation\Presentation.Controls\Presentation.Controls.csproj" />
   </ItemGroup>

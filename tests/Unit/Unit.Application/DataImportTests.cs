@@ -43,7 +43,7 @@ public sealed class DataImportTests : IDisposable
         [
             Column("id", "INTEGER", key: true), Column("name", "VARCHAR(20)"), Column("price", "DECIMAL(10,2)"), Column("photo", "BLOB"),
         ];
-        _connector.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 1, TimeSpan.Zero, null)));
+        _connector.OnExecute = (command, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], command.Text.Split(';').Length, TimeSpan.Zero, null)));
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -239,6 +239,40 @@ public sealed class DataImportTests : IDisposable
     }
 
     [Fact]
+    public async Task Rows_AreSentInMultiRowInserts_AndTheCountsStayExact()
+    {
+        _connector.InsertBatchRows = 2;
+        var (id, session) = Open();
+        var path = File("id,name,price\n1,Ana,1\n2,Bia,2\n3,Cid,3\n4,Dai,4\n5,Eva,5\n");
+
+        var report = await ConfirmAndRunAsync(id, Request(id, path));
+
+        Assert.True(report.Applied);
+        Assert.Equal(5, report.RowsInserted);
+        Assert.Equal(3, _connector.Commands.Count);
+        Assert.Equal(1, session.Commits);
+    }
+
+    [Fact]
+    public async Task AFailingBatch_UndoesEverythingAndNamesTheFirstLineOfTheBatch()
+    {
+        _connector.InsertBatchRows = 2;
+        var (id, session) = Open();
+        var calls = 0;
+        _connector.OnExecute = (_, _) => ++calls == 2
+            ? Task.FromResult(Result<QueryExecutionResult>.Failure(Error.Validation("db.fail", "no")))
+            : Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 2, TimeSpan.Zero, null)));
+        var path = File("id,name,price\n1,Ana,1\n2,Bia,2\n3,Cid,3\n4,Dai,4\n");
+
+        var report = await ConfirmAndRunAsync(id, Request(id, path));
+
+        Assert.False(report.Applied);
+        Assert.Equal("db.fail", report.ErrorCode);
+        Assert.Equal(4, report.FailedLine);
+        Assert.Equal(1, session.Rollbacks);
+    }
+
+    [Fact]
     public async Task WithoutTransactions_ItStillAsks_AndTheReportIsNotTransactional()
     {
         var (id, session) = Open(transactions: false);
@@ -252,7 +286,6 @@ public sealed class DataImportTests : IDisposable
     }
 
     [Theory]
-    [InlineData("photo", "import.mapping_invalid")]
     [InlineData("nope", "import.mapping_invalid")]
     public async Task ABadMapping_IsRefused(string column, string code)
     {
@@ -278,7 +311,7 @@ public sealed class DataImportTests : IDisposable
         Assert.Equal(["ID", "Name", "other"], result.Value.SourceColumns);
         Assert.Single(result.Value.Rows);
         Assert.Equal([("id", 0), ("name", 1)], result.Value.SuggestedMapping.Select(m => (m.TargetColumn, m.SourceIndex)));
-        Assert.False(result.Value.TargetColumns.Single(c => c.Name == "photo").Mappable);
+        Assert.True(result.Value.TargetColumns.Single(c => c.Name == "photo").Mappable);
     }
 
     [Fact]

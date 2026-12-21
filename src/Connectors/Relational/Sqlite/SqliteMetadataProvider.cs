@@ -189,7 +189,63 @@ internal sealed class SqliteMetadataProvider : IMetadataProvider
                 properties));
         }
 
+        reader.Close();
+        if (result.Count > 0 && !result.Any(c => c.IsPrimaryKey == true))
+        {
+            MarkRowKey(connection, transaction, table, result);
+        }
+
         return result;
+    }
+
+    /// <summary>Marks the columns of the smallest unique index without predicate whose columns are all NOT NULL (ADR-MDA-021).</summary>
+    private static void MarkRowKey(SqliteConnection connection, SqliteTransaction? transaction, SqliteObjectId table, List<DatabaseObject> columns)
+    {
+        var notNull = columns.Where(c => c.IsNullable == false).Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+        var candidates = new List<string>();
+        using (var list = Command(
+            connection, transaction, "SELECT name FROM pragma_index_list($table, $schema) WHERE \"unique\" = 1 AND partial = 0 AND origin <> 'pk'"))
+        {
+            list.Parameters.AddWithValue("$table", table.Name);
+            list.Parameters.AddWithValue("$schema", table.Schema);
+            using var reader = list.ExecuteReader();
+            while (reader.Read())
+            {
+                candidates.Add(reader.GetString(0));
+            }
+        }
+
+        List<string>? best = null;
+        foreach (var index in candidates.Order(StringComparer.Ordinal))
+        {
+            var names = new List<string>();
+            using var info = Command(connection, transaction, "SELECT name FROM pragma_index_info($index, $schema) ORDER BY seqno");
+            info.Parameters.AddWithValue("$index", index);
+            info.Parameters.AddWithValue("$schema", table.Schema);
+            using var reader = info.ExecuteReader();
+            while (reader.Read())
+            {
+                names.Add(reader.IsDBNull(0) ? string.Empty : reader.GetString(0));
+            }
+
+            if (names.Count > 0 && names.All(n => n.Length > 0 && notNull.Contains(n)) && (best is null || names.Count < best.Count))
+            {
+                best = names;
+            }
+        }
+
+        if (best is null)
+        {
+            return;
+        }
+
+        for (var i = 0; i < columns.Count; i++)
+        {
+            if (best.Contains(columns[i].Name))
+            {
+                columns[i] = columns[i] with { Properties = new Dictionary<string, string?>(columns[i].Properties) { [DatabaseObject.RowKeyProperty] = "true" } };
+            }
+        }
     }
 
     private static List<DatabaseObject> Indexes(SqliteConnection connection, SqliteTransaction? transaction, SqliteObjectId table)

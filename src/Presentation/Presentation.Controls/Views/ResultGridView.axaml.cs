@@ -21,6 +21,21 @@ public partial class ResultGridView : UserControl
         Grid.Sorting += OnSorting;
     }
 
+    private async void OnPasteCellsClickAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (_model?.Browser is not { } browser || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
+        {
+            return;
+        }
+
+        var text = await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(clipboard);
+        if (!string.IsNullOrEmpty(text))
+        {
+            var column = Grid.CurrentColumn is { } current ? Grid.Columns.IndexOf(current) : -1;
+            browser.PasteCells(text, column >= 0 ? column : null);
+        }
+    }
+
     private void Attach()
     {
         if (_model is not null)
