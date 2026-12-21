@@ -1,5 +1,6 @@
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Model;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -47,7 +48,7 @@ public sealed class ModelViewModelTests
         Assert.False(page.ReadCommand.CanExecute(null));
         Assert.True(page.IsEmpty);
         Assert.False(page.StatusIsError);
-        Assert.Contains("Conex", page.Status, StringComparison.Ordinal);
+        Assert.Equal(Strings.ModelNoConnection, page.Status);
     }
 
     [Fact]
@@ -64,10 +65,10 @@ public sealed class ModelViewModelTests
         var table = Assert.Single(page.Tables);
         Assert.Equal("main.orders", table.Name);
         Assert.Equal(
-            ["id", "note", "Chave primária", "Chave única", "Chave estrangeira", "Índice", "Restrição CHECK"],
+            ["id", "note", Strings.ModelPrimaryKey, Strings.ModelUniqueKey, Strings.ModelForeignKey, Strings.ModelIndex, Strings.ModelCheck],
             table.Children.Select(c => c.Name));
-        Assert.Contains("NOT NULL", table.Children[0].Detail, StringComparison.Ordinal);
-        Assert.Contains("padrão 'x'", table.Children[1].Detail, StringComparison.Ordinal);
+        Assert.Contains(Strings.ModelNotNull, table.Children[0].Detail, StringComparison.Ordinal);
+        Assert.Contains(Strings.Format(Strings.ModelDefault, "'x'"), table.Children[1].Detail, StringComparison.Ordinal);
         Assert.Contains("main.customers(id)", table.Children[4].Detail, StringComparison.Ordinal);
         Assert.Contains("ON DELETE CASCADE", table.Children[4].Detail, StringComparison.Ordinal);
         Assert.Single(page.Warnings);
