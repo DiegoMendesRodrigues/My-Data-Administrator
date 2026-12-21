@@ -52,20 +52,17 @@ public sealed class FirebirdConnectorContractTests : ConnectorContractTests
     protected override ConnectionOptions UnreachableOptions(SecretLease? secret = null) =>
         ValidOptions(false, secret) with { Endpoint = "127.0.0.1:1", ConnectTimeout = TimeSpan.FromSeconds(3) };
 
-    protected override async Task DisposeDatabaseAsync()
+    protected override Task DisposeDatabaseAsync()
     {
         if (_admin is null)
         {
-            return;
+            return Task.CompletedTask;
         }
 
         var target = new FbConnectionStringBuilder(_admin.ConnectionString) { Database = _path };
-        await using var connection = new FbConnection(target.ConnectionString);
-        await connection.OpenAsync(Ct);
         FbConnection.ClearAllPools();
-        await using var command = connection.CreateCommand();
-        command.CommandText = "DROP DATABASE";
-        await command.ExecuteNonQueryAsync(Ct);
+        FbConnection.DropDatabase(target.ConnectionString);
+        return Task.CompletedTask;
     }
 
     private static async Task ExecuteAsync(string connectionString, string sql)
