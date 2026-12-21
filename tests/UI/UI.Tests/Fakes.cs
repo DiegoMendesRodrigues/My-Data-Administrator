@@ -303,14 +303,35 @@ internal sealed class FakeBackend :
 
     public List<EditorDraftDto> Drafts { get; set; } = [];
 
-    public List<IReadOnlyList<EditorDraftDto>> SavedDrafts { get; } = [];
+    private readonly object _savedDraftsLock = new();
+    private readonly List<IReadOnlyList<EditorDraftDto>> _savedDrafts = [];
+
+    /// <summary>
+    /// The batches saved so far, as a snapshot. The save runs on a thread-pool continuation while the test
+    /// polls from its own thread, so the list is only touched under a lock (a bare <see cref="List{T}"/>
+    /// can show a not yet stored <c>null</c> element to a concurrent reader).
+    /// </summary>
+    public IReadOnlyList<IReadOnlyList<EditorDraftDto>> SavedDrafts
+    {
+        get
+        {
+            lock (_savedDraftsLock)
+            {
+                return _savedDrafts.ToArray();
+            }
+        }
+    }
 
     Task<Result<IReadOnlyList<EditorDraftDto>>> IEditorDraftUseCases.ListAsync(Guid connectionId, CancellationToken cancellationToken) =>
         Task.FromResult(Result<IReadOnlyList<EditorDraftDto>>.Success(Drafts.ToArray()));
 
     Task<Result<Unit>> IEditorDraftUseCases.SaveAsync(Guid connectionId, string connectorId, IReadOnlyList<EditorDraftDto> tabs, CancellationToken cancellationToken)
     {
-        SavedDrafts.Add(tabs);
+        lock (_savedDraftsLock)
+        {
+            _savedDrafts.Add(tabs);
+        }
+
         return Task.FromResult(Result.Success());
     }
 
