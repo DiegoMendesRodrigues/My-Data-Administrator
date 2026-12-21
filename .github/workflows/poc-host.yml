@@ -1,0 +1,43 @@
+name: PoC host auxiliar
+
+# POC-02 (ADR-MDA-004): roda os critérios do host auxiliar em Windows e Linux. Fora do CI do produto.
+on:
+  pull_request:
+    paths:
+      - 'poc/POC-02-host-auxiliar/**'
+      - '.github/workflows/poc-host.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  poc:
+    name: POC-02 (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        working-directory: poc/POC-02-host-auxiliar
+        run: dotnet build -c Release
+
+      - name: Run the criteria
+        working-directory: poc/POC-02-host-auxiliar
+        run: dotnet bin/Release/net10.0/Poc02.dll
