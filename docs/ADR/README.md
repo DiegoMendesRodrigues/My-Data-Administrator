@@ -38,6 +38,6 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-019](ADR-MDA-019-importacao-e-exportacao.md) | Importação e exportação de dados | Aprovado (Sylvan.Data.Excel para ler XLSX) |
 | [ADR-MDA-020](ADR-MDA-020-administracao-e-previa-de-ddl.md) | Administração básica e prévia de DDL | Aprovado |
 | [ADR-MDA-021](ADR-MDA-021-edicao-de-dados-v2.md) | Edição de dados, versão 2 | Aprovado (emenda o ADR-018) |
-| [ADR-MDA-023](ADR-MDA-023-conectores-de-documentos-mongodb.md) | Família de documentos: MongoDB (somente leitura primeiro) | Proposto |
+| [ADR-MDA-023](ADR-MDA-023-conectores-de-documentos-mongodb.md) | Família de documentos: MongoDB (somente leitura primeiro) | Aprovado |
 | [ADR-MDA-024](ADR-MDA-024-conectores-chave-valor-redis.md) | Família chave-valor: Redis (somente leitura primeiro) | Proposto |
 | [ADR-MDA-022](ADR-MDA-022-importacao-em-volume.md) | Importação em volume (INSERT multilinha; carga nativa adiada) | Aprovado (emenda o ADR-019) |

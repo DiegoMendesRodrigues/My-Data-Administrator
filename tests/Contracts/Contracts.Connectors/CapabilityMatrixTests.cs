@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.DuckDb;
+using MyDataAdministrator.Connectors.MongoDb;
 using MyDataAdministrator.Connectors.MySql;
 using MyDataAdministrator.Connectors.PostgreSql;
 using MyDataAdministrator.Connectors.Sqlite;
@@ -30,6 +31,7 @@ public sealed class CapabilityMatrixTests
         new MySqlServerConnector(TimeProvider.System),
         new MariaDbConnector(TimeProvider.System),
         new DuckDbConnector(TimeProvider.System),
+        new MongoDbConnector(TimeProvider.System),
     ];
 
     private static readonly IReadOnlyList<string> AllKeys = typeof(CapabilityKeys)

@@ -25,28 +25,28 @@ A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTest
 | `metadata.create_script` | Gerar o DDL de um objeto (RF-MDA-011) |
 
 <!-- capability-matrix:start -->
-| | SQLite | PostgreSQL | SQL Server | MySQL | MariaDB | DuckDB |
-|---|---|---|---|---|---|---|
-| Id | `sqlite` | `postgresql` | `sqlserver` | `mysql` | `mariadb` | `duckdb` |
-| Versão do conector | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
-| Autenticação | None | UsernamePassword, Integrated | UsernamePassword, Integrated | UsernamePassword | UsernamePassword | None |
-| Plataformas | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux |
-| `query.execute` | Completa | Completa | Completa | Completa | Completa | Completa |
-| `query.cancel` | Completa | Completa | Completa | Completa | Completa | Completa |
-| `transactions` | Completa | Completa | Completa | Completa | Completa | Completa |
-| `metadata.browse` | Completa | Completa | Completa | Completa | Completa | Completa |
-| `metadata.create_script` | Completa | Parcial | Parcial | Completa | Completa | Parcial |
-| `data.edit` | Completa | Completa | Completa | Completa | Completa | Completa |
-| `data.export` | Completa | Completa | Completa | Completa | Completa | Completa |
-| `data.import` | Completa | Completa | Completa | Completa | Completa | Completa |
-| `admin.table.create` | Completa | Completa | Completa | Completa | Completa | Completa |
-| `admin.table.rename` | Completa | Completa | Completa | Completa | Completa | Parcial |
-| `admin.table.truncate` | Parcial | Completa | Completa | Completa | Completa | Completa |
-| `admin.table.drop` | Completa | Completa | Completa | Completa | Completa | Completa |
-| `admin.index.create` | Completa | Completa | Completa | Completa | Completa | Completa |
-| `admin.index.drop` | Completa | Completa | Completa | Completa | Completa | Completa |
-| `data.browse` | Completa | Completa | Completa | Completa | Completa | Completa |
-| `query.execute` (perfil somente leitura) | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura |
+| | SQLite | PostgreSQL | SQL Server | MySQL | MariaDB | DuckDB | MongoDB |
+|---|---|---|---|---|---|---|---|
+| Id | `sqlite` | `postgresql` | `sqlserver` | `mysql` | `mariadb` | `duckdb` | `mongodb` |
+| Versão do conector | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| Autenticação | None | UsernamePassword, Integrated | UsernamePassword, Integrated | UsernamePassword | UsernamePassword | None | None, UsernamePassword |
+| Plataformas | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux | windows, linux |
+| `query.execute` | Completa | Completa | Completa | Completa | Completa | Completa | Somente leitura |
+| `query.cancel` | Completa | Completa | Completa | Completa | Completa | Completa | Completa |
+| `transactions` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada |
+| `metadata.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial |
+| `metadata.create_script` | Completa | Parcial | Parcial | Completa | Completa | Parcial | Não suportada |
+| `data.edit` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada |
+| `data.export` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada |
+| `data.import` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada |
+| `admin.table.create` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada |
+| `admin.table.rename` | Completa | Completa | Completa | Completa | Completa | Parcial | Não suportada |
+| `admin.table.truncate` | Parcial | Completa | Completa | Completa | Completa | Completa | Não suportada |
+| `admin.table.drop` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada |
+| `admin.index.create` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada |
+| `admin.index.drop` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada |
+| `data.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial |
+| `query.execute` (perfil somente leitura) | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura |
 
 Observações declaradas pelos conectores (texto do manifesto):
 
@@ -62,6 +62,21 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **DuckDB**, `admin.table.rename`: DuckDB refuses to rename a table that an index or another catalog entry depends on.
 - **DuckDB**, `metadata.create_script`: Constraints have no separate script; they are part of the table.
 - **DuckDB**, `query.execute` (somente leitura): The database file is opened with ACCESS_MODE=READ_ONLY.
+- **MongoDB**, `query.execute`: Only find and countDocuments, written as a JSON command; no SQL.
+- **MongoDB**, `transactions`: The MongoDB connector is read-only (ADR-MDA-023).
+- **MongoDB**, `metadata.browse`: Fields are inferred from a sample of 100 documents.
+- **MongoDB**, `metadata.create_script`: Collections have no create script.
+- **MongoDB**, `data.browse`: Paged by offset, sorted by _id unless a sort is chosen; nested values appear as JSON.
+- **MongoDB**, `data.edit`: The MongoDB connector is read-only (ADR-MDA-023).
+- **MongoDB**, `data.export`: The MongoDB connector is read-only (ADR-MDA-023).
+- **MongoDB**, `data.import`: The MongoDB connector is read-only (ADR-MDA-023).
+- **MongoDB**, `admin.table.create`: The MongoDB connector is read-only (ADR-MDA-023).
+- **MongoDB**, `admin.table.rename`: The MongoDB connector is read-only (ADR-MDA-023).
+- **MongoDB**, `admin.table.truncate`: The MongoDB connector is read-only (ADR-MDA-023).
+- **MongoDB**, `admin.table.drop`: The MongoDB connector is read-only (ADR-MDA-023).
+- **MongoDB**, `admin.index.create`: The MongoDB connector is read-only (ADR-MDA-023).
+- **MongoDB**, `admin.index.drop`: The MongoDB connector is read-only (ADR-MDA-023).
+- **MongoDB**, `query.execute` (somente leitura): Only find and countDocuments, written as a JSON command; no SQL.
 <!-- capability-matrix:end -->
 
 ## O que vale para todos

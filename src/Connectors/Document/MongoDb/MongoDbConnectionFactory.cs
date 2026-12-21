@@ -1,0 +1,148 @@
+using System.Diagnostics;
+using MongoDB.Bson;
+using MongoDB.Driver;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Domain.Connections;
+
+namespace MyDataAdministrator.Connectors.MongoDb;
+
+/// <summary>
+/// Opens MongoDB clients (ADR-MDA-023). The address is <c>host[:port]</c> or a <c>mongodb://</c>/<c>mongodb+srv://</c> address
+/// <b>without</b> credentials: the user comes from the profile and the password only from the secret lease. TLS follows the profile.
+/// </summary>
+internal sealed class MongoDbConnectionFactory(TimeProvider timeProvider) : IConnectionFactory
+{
+    private const int DefaultPort = 27017;
+
+    public async Task<Result<ConnectionTestInfo>> TestAsync(ConnectionOptions options, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var started = Stopwatch.GetTimestamp();
+        var opened = await ConnectAsync(options, cancellationToken).ConfigureAwait(false);
+        if (opened.IsFailure)
+        {
+            return opened.Error;
+        }
+
+        opened.Value.Client.Dispose();
+        return new ConnectionTestInfo(opened.Value.Identity, opened.Value.Version, Stopwatch.GetElapsedTime(started));
+    }
+
+    public async Task<Result<IDatabaseSession>> OpenAsync(ConnectionOptions options, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var opened = await ConnectAsync(options, cancellationToken).ConfigureAwait(false);
+        if (opened.IsFailure)
+        {
+            return opened.Error;
+        }
+
+        var descriptor = new SessionDescriptor(
+            SessionId.New(),
+            options.ConnectionId,
+            new ConnectorId(MongoDbConnector.Id),
+            opened.Value.Identity,
+            opened.Value.Version,
+            timeProvider.GetUtcNow(),
+            SessionState.Open);
+        var database = string.IsNullOrWhiteSpace(options.DatabaseOrCatalog) ? null : options.DatabaseOrCatalog.Trim();
+        return new MongoDbSession(opened.Value.Client, database, descriptor);
+    }
+
+    internal static Result<MongoClientSettings> BuildSettings(ConnectionOptions options)
+    {
+        var endpoint = options.Endpoint?.Trim();
+        if (string.IsNullOrEmpty(endpoint))
+        {
+            return MongoDbErrors.EndpointRequired;
+        }
+
+        MongoClientSettings settings;
+        try
+        {
+            if (endpoint.StartsWith("mongodb://", StringComparison.OrdinalIgnoreCase)
+                || endpoint.StartsWith("mongodb+srv://", StringComparison.OrdinalIgnoreCase))
+            {
+                var url = new MongoUrl(endpoint);
+                if (url.Username is not null || url.Password is not null)
+                {
+                    return MongoDbErrors.CredentialsInEndpoint;
+                }
+
+                settings = MongoClientSettings.FromUrl(url);
+            }
+            else
+            {
+                if (endpoint.Contains('@', StringComparison.Ordinal))
+                {
+                    return MongoDbErrors.CredentialsInEndpoint;
+                }
+
+                var hosts = endpoint.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                if (hosts.Length == 0)
+                {
+                    return MongoDbErrors.EndpointInvalid;
+                }
+
+                settings = new MongoClientSettings
+                {
+                    Servers = [.. hosts.Select(h => MongoServerAddress.Parse(h.Contains(':', StringComparison.Ordinal) ? h : $"{h}:{DefaultPort}"))],
+                };
+            }
+        }
+        catch (Exception ex) when (ex is FormatException or MongoConfigurationException or ArgumentException)
+        {
+            return MongoDbErrors.EndpointInvalid;
+        }
+
+        var user = options.UserName?.Trim();
+        if (!string.IsNullOrEmpty(user))
+        {
+            if (options.Secret is null)
+            {
+                return Error.Validation("mongodb.password_required", "Enter the password of the user.");
+            }
+
+            var authSource = settings.Credential?.Source ?? "admin";
+            settings.Credential = MongoCredential.CreateCredential(authSource, user, new string(options.Secret.Value.Span));
+        }
+
+        settings.UseTls = options.RequireTls;
+        settings.ConnectTimeout = options.ConnectTimeout;
+        settings.ServerSelectionTimeout = options.ConnectTimeout;
+        settings.ApplicationName = "MyDataAdministrator";
+        return settings;
+    }
+
+    private static async Task<Result<(IMongoClient Client, string Identity, string? Version)>> ConnectAsync(
+        ConnectionOptions options, CancellationToken cancellationToken)
+    {
+        var settings = BuildSettings(options);
+        if (settings.IsFailure)
+        {
+            return settings.Error;
+        }
+
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return Error.Cancelled;
+        }
+
+        var client = new MongoClient(settings.Value);
+        try
+        {
+            var admin = client.GetDatabase("admin");
+            var info = await admin.RunCommandAsync<BsonDocument>(new BsonDocument("buildInfo", 1), cancellationToken: cancellationToken).ConfigureAwait(false);
+            var version = info.TryGetValue("version", out var v) && v.IsString ? v.AsString : null;
+            var identity = string.Join(',', settings.Value.Servers.Select(s => s.ToString()));
+            return (client, identity, version);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            client.Dispose();
+            return MongoDbErrors.From(ex, cancellationToken.IsCancellationRequested);
+        }
+    }
+}

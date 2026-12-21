@@ -23,6 +23,9 @@ public static class SqlDialectIds
 
     /// <summary>DuckDB.</summary>
     public const string DuckDb = "duckdb";
+
+    /// <summary>MongoDB: the JSON read command of ADR-MDA-023, not SQL.</summary>
+    public const string MongoDb = "mongodb";
 }
 
 /// <summary>A SQL dialect as the interface sees it.</summary>
