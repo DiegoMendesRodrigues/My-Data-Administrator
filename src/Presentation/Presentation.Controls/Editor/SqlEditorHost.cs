@@ -90,11 +90,12 @@ public sealed class SqlEditorHost : UserControl
     internal Func<SqlEditorMode, bool>? FaultInjector { get; set; }
 
     /// <summary>
-    /// Characters above which highlighting is switched off (ADR-MDA-001, large documents): 5 Mi is about 5 MB
-    /// of SQL, where the editor still opens in well under a second but the tokenizer would keep a state per
-    /// line for the whole text. Measurements are in <c>docs/plano/Fase-3-aceite-editor.md</c>.
+    /// Characters above which highlighting is switched off (ADR-MDA-001, large documents): 2 Mi is about 2 MB of
+    /// SQL. The TextMate tokenizer runs in the background and takes about 20 s of one CPU core per MB (measured
+    /// on Windows: 1 MB in 19 s, 5 MB in 95 s, 10 MB and above not done in 3 minutes), so beyond a couple of MB
+    /// the colors arrive too late to be worth the CPU. Measurements are in <c>docs/plano/Fase-3-aceite-editor.md</c>.
     /// </summary>
-    public const int DefaultHighlightLimit = 5 * 1024 * 1024;
+    public const int DefaultHighlightLimit = 2 * 1024 * 1024;
 
     /// <summary>The size above which the text is shown without highlighting.</summary>
     internal int HighlightLimit { get; set; } = DefaultHighlightLimit;
