@@ -47,7 +47,7 @@ Situação atual:
 
 ## Validação
 
-PoC obrigatória antes de aprovar (a EAS marca este ADR como Condicional):
+PoC obrigatória antes da aprovação definitiva (a EAS marca este ADR como Condicional). **Executada em 21/12/2026 (POC-02, `poc/POC-02-host-auxiliar/`)**: os seis pontos passaram em Windows 11 e em Ubuntu, com o DuckDB no papel do `clidriver`. Detalhes e números no README da PoC; o que ela **não** cobre é o driver real da IBM, que a Sprint 42 confere com a instalação do usuário. Os seis pontos:
 
 1. Host mínimo que carrega o `clidriver` do Db2 (ou outra biblioteca nativa de teste), abre uma sessão, executa uma consulta e devolve linhas por streaming ao pai, em Windows e Linux.
 2. Matar o host durante a consulta: o pai recebe erro tipado, encerra a sessão e continua de pé.
@@ -63,3 +63,9 @@ Revisar este ADR se um conector gerenciado passar a depender de biblioteca nativ
 - Aprovado o modelo de processo auxiliar .NET por sessão (opção 2) e o critério de gatilho (biblioteca nativa de terceiros fora do controle do projeto).
 - Aceito o custo de um segundo executável no instalador e na assinatura.
 - Confirmado que o DuckDB permanece no processo e que a PoC vem antes da aprovação definitiva: o desenho está aprovado, mas Db2 e Informix só entram depois de a PoC passar nos seis pontos da Validação.
+
+## Resultado da PoC (21/12/2026)
+
+- Os seis pontos da validação passaram em Windows e Linux (partida do host de 79 a 102 ms; latência p99 do canal abaixo de 100 µs; 1 milhão de linhas em 1,6 a 1,7 vezes o tempo do conector no processo; queda e travamento do host viram erro tipado sem derrubar o pai; cancelamento cooperativo em 4 ms; host não fica órfão; nenhum segredo fora do canal).
+- **Regras de implementação que a PoC impôs ao desenho:** nunca chamar `Flush` no pipe; buffers explícitos no servidor do pipe; prazo por corrida contra o relógio e morte do host quando vence (a leitura e a escrita não são canceláveis pelo token); o host libera a consulta antes do quadro final.
+- **Pendente da Sprint 42:** repetir os critérios de queda, cancelamento e vazamento com o driver real do Db2 e com valores grandes (LOBs), e medir a concorrência de várias sessões.

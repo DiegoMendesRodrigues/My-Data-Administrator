@@ -19,7 +19,7 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | ADR-MDA-004 | Isolamento de conectores nativos | Conectores que exigem isolamento | [Aprovado](ADR-MDA-004-isolamento-de-conectores-nativos.md) (processo auxiliar por sessão; condicionado à PoC) |
 | [ADR-MDA-005](ADR-MDA-005-diagramas-er.md) | Biblioteca de diagramas | Modelagem visual | Aprovado (desenho próprio, Sprint 32) |
 | ADR-MDA-006 | Retenção do histórico SQL | Política final de histórico | [Aprovado](ADR-MDA-006-historico-sql.md) |
-| ADR-MDA-007 | Assinatura e atualização | Release pública | Pendente |
+| ADR-MDA-007 | Assinatura e atualização | Release pública | [Proposto](ADR-MDA-007-empacotamento-assinatura-e-atualizacao.md) (aguarda decisão) |
 | ADR-MDA-008 | Parsing e LSP por dialeto | Diagnósticos avançados | Pendente |
 
 ## Outros ADRs
