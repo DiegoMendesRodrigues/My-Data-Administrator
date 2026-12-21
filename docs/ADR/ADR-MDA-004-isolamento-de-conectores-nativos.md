@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aprovado** pelo responsável pelo produto em 2026-12-21, **condicionado à PoC** da seção Validação (a Sprint 42 só começa depois dela) |
+| Status | **Aprovado** pelo responsável pelo produto em 2026-12-21; a PoC da seção Validação foi executada e a aprovação ficou **definitiva** (sem condição) em 2026-12-21 |
 | Data | 2026-12-21 |
 | Requisitos | EFT §9.5 e §21.6, RNF de estabilidade e segurança; EAS §27 |
 | Substitui | — |
@@ -69,3 +69,7 @@ Revisar este ADR se um conector gerenciado passar a depender de biblioteca nativ
 - Os seis pontos da validação passaram em Windows e Linux (partida do host de 79 a 102 ms; latência p99 do canal abaixo de 100 µs; 1 milhão de linhas em 1,6 a 1,7 vezes o tempo do conector no processo; queda e travamento do host viram erro tipado sem derrubar o pai; cancelamento cooperativo em 4 ms; host não fica órfão; nenhum segredo fora do canal).
 - **Regras de implementação que a PoC impôs ao desenho:** nunca chamar `Flush` no pipe; buffers explícitos no servidor do pipe; prazo por corrida contra o relógio e morte do host quando vence (a leitura e a escrita não são canceláveis pelo token); o host libera a consulta antes do quadro final.
 - **Pendente da Sprint 42:** repetir os critérios de queda, cancelamento e vazamento com o driver real do Db2 e com valores grandes (LOBs), e medir a concorrência de várias sessões.
+
+## Aprovação definitiva (2026-12-21)
+
+O responsável aprovou tudo o que faltava do ADR: a PoC (POC-02) passou em Windows e Linux e as regras de implementação acima passam a valer. A conferência com o driver real do Db2 e do Informix, com LOBs e com várias sessões é critério de aceite da Sprint 42 (entregas 42.3 e 42.4), não condição deste ADR.

@@ -16,10 +16,10 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | ADR-MDA-001 | Editor SQL (AvaloniaEdit) e integração Avalonia | Editor SQL completo | [Aprovado](ADR-MDA-001-editor-sql.md) (AvaloniaEdit; validação no Linux na Fase 3) |
 | ADR-MDA-002 | Distribuição e atualização de drivers | Empacotamento dos conectores | [Aprovado](ADR-MDA-002-distribuicao-e-atualizacao-de-drivers.md) (componentes nativos proprietários não são redistribuídos) |
 | ADR-MDA-003 | Secret Service e Windows Credential Manager | Armazenamento de credenciais | [Aprovado](ADR-MDA-003-cofre-de-segredos.md) |
-| ADR-MDA-004 | Isolamento de conectores nativos | Conectores que exigem isolamento | [Aprovado](ADR-MDA-004-isolamento-de-conectores-nativos.md) (processo auxiliar por sessão; condicionado à PoC) |
+| ADR-MDA-004 | Isolamento de conectores nativos | Conectores que exigem isolamento | [Aprovado](ADR-MDA-004-isolamento-de-conectores-nativos.md) (processo auxiliar por sessão; PoC concluída) |
 | [ADR-MDA-005](ADR-MDA-005-diagramas-er.md) | Biblioteca de diagramas | Modelagem visual | Aprovado (desenho próprio, Sprint 32) |
 | ADR-MDA-006 | Retenção do histórico SQL | Política final de histórico | [Aprovado](ADR-MDA-006-historico-sql.md) |
-| ADR-MDA-007 | Assinatura e atualização | Release pública | [Proposto](ADR-MDA-007-empacotamento-assinatura-e-atualizacao.md) (aguarda decisão) |
+| ADR-MDA-007 | Assinatura e atualização | Release pública | [Aprovado](ADR-MDA-007-empacotamento-assinatura-e-atualizacao.md) (assinatura ainda não contratada) |
 | ADR-MDA-008 | Parsing e LSP por dialeto | Diagnósticos avançados | Pendente |
 
 ## Outros ADRs

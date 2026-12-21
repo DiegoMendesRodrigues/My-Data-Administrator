@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Proposto** (aguarda decisão do responsável pelo produto; itens que dependem de conta, certificado ou custo estão marcados) |
+| Status | **Aprovado** em 2026-12-21 pela escolha recomendada neste ADR (o responsável delegou as aprovações pendentes à sugestão); a **contratação** do serviço de assinatura continua ação do responsável |
 | Data | 2026-12-21 |
 | Requisitos | EFT §11 e §11.1, RNF-MDA-001, RNF-MDA-013, RNF-MDA-014; EAS §18 |
 | Substitui | — |
@@ -70,8 +70,6 @@ Fatos do estado atual:
 - Teste que falha se o manifesto de hashes não bater com o host ou se o host sair da pasta do executável principal.
 - Medir o tamanho do pacote e o tempo de partida; revisar o ADR se o instalador passar de um limite acordado.
 
-## Pendências de decisão do responsável
+## Decisões (2026-12-21)
 
-- Origem da assinatura: SignPath Foundation, Azure Trusted Signing, certificado comprado ou sem assinatura na primeira versão (e quem arca com o custo, se houver).
-- Aceitar MSIX fora da primeira versão e Inno Setup como instalador do Windows.
-- Aceitar atualização apenas por aviso opcional, sem atualização automática, na primeira versão.
+Aprovadas as recomendações: Inno Setup e ZIP no Windows, MSIX fora da primeira versão, `nfpm` no Linux, publicação autocontida com o host ao lado e hash conferido, SBOM, checksums e atestação, atualização só por aviso opcional e **SignPath Foundation** como origem da assinatura. Cadastrar o projeto no SignPath (ou outro serviço) exige conta e termos em nome do responsável e **não foi feito**: até lá as versões saem sem assinatura de código, com checksums, SBOM e atestação, e o SmartScreen avisa.
