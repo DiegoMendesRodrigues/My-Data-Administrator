@@ -150,6 +150,15 @@ public static class Strings
     /// <summary>Informe o endereço ou arquivo.</summary>
     public static string EditorEndpointRequired => Get(nameof(EditorEndpointRequired));
 
+    /// <summary>Porta</summary>
+    public static string EditorPort => Get(nameof(EditorPort));
+
+    /// <summary>Padrão: {0}</summary>
+    public static string EditorPortDefault => Get(nameof(EditorPortDefault));
+
+    /// <summary>Informe uma porta entre 1 e 65535.</summary>
+    public static string EditorPortInvalid => Get(nameof(EditorPortInvalid));
+
     /// <summary>Escolha um conector.</summary>
     public static string EditorConnectorRequired => Get(nameof(EditorConnectorRequired));
 

@@ -91,6 +91,44 @@ public sealed class VerticalFlowViewModelTests
     }
 
     [Fact]
+    public async Task Editor_PortIsSeparateFromHost_AndJoinedOnSave()
+    {
+        var backend = new FakeBackend();
+        var connections = Build(backend).Connections;
+        await connections.NewConnectionCommand.ExecuteAsync(null);
+        var editor = connections.Editor!;
+        editor.SelectedConnector = editor.Connectors.Single(c => c.Value == "pg");
+        Assert.True(editor.ShowPort);
+        editor.Name = "srv";
+        editor.Endpoint = "db.local";
+        editor.Port = "6543";
+
+        await editor.SaveCommand.ExecuteAsync(null);
+
+        Assert.Equal("db.local:6543", Assert.Single(backend.Created).Endpoint);
+    }
+
+    [Fact]
+    public async Task Editor_InvalidPort_IsRejected_AndFileConnectorsHaveNoPort()
+    {
+        var backend = new FakeBackend();
+        var connections = Build(backend).Connections;
+        await connections.NewConnectionCommand.ExecuteAsync(null);
+        var editor = connections.Editor!;
+        editor.SelectedConnector = editor.Connectors.Single(c => c.Value == "pg");
+        editor.Name = "srv";
+        editor.Endpoint = "db.local";
+        editor.Port = "70000";
+
+        await editor.SaveCommand.ExecuteAsync(null);
+
+        Assert.Equal(Strings.EditorPortInvalid, editor.Message);
+        Assert.Empty(backend.Created);
+        editor.SelectedConnector = editor.Connectors.Single(c => c.Value == "sqlite");
+        Assert.False(editor.ShowPort);
+    }
+
+    [Fact]
     public async Task Editor_SaveFailure_KeepsFormOpenWithMessage()
     {
         var backend = new FakeBackend { CreateError = Error.Validation("secret.store_unavailable", "No keyring.") };
@@ -115,8 +153,9 @@ public sealed class VerticalFlowViewModelTests
         var item = connections.Connections[0];
 
         await item.TestCommand.ExecuteAsync(null);
-        Assert.Contains("app.db", item.Status, StringComparison.Ordinal);
+        Assert.Equal(Strings.ConnectionsTestSucceeded, item.Status);
         Assert.False(item.StatusIsError);
+        Assert.False(item.IsTesting);
 
         backend.TestResult = new Application.Contracts.Connections.ConnectionTestDto(false, null, null, null, "sqlite.file_not_found", "File missing.");
         await item.TestCommand.ExecuteAsync(null);

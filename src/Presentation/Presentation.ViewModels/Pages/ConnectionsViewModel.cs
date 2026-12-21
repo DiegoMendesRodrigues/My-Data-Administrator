@@ -156,13 +156,21 @@ public sealed partial class ConnectionsViewModel(
     {
         item.Status = Strings.ConnectionsTesting;
         item.StatusIsError = false;
-        var result = await useCases.RunAsync<ITestConnectionUseCase, Result<ConnectionTestDto>>(
-            uc => uc.ExecuteAsync(item.Id, CancellationToken.None));
+        item.IsTesting = true;
+        Result<ConnectionTestDto> result;
+        try
+        {
+            result = await useCases.RunAsync<ITestConnectionUseCase, Result<ConnectionTestDto>>(
+                uc => uc.ExecuteAsync(item.Id, CancellationToken.None));
+        }
+        finally
+        {
+            item.IsTesting = false;
+        }
 
         if (result.IsSuccess && result.Value.Succeeded)
         {
-            var test = result.Value;
-            item.Status = Strings.Format(Strings.ConnectionsTestSucceeded, test.ServerIdentity, test.ServerVersion, test.LatencyMilliseconds);
+            item.Status = Strings.ConnectionsTestSucceeded;
             return;
         }
 
@@ -299,6 +307,10 @@ public sealed partial class ConnectionItemViewModel : ViewModelBase
     /// <summary>Whether <see cref="Status"/> reports a failure.</summary>
     [ObservableProperty]
     private bool _statusIsError;
+
+    /// <summary>Whether a connection test is running (shows the progress indicator).</summary>
+    [ObservableProperty]
+    private bool _isTesting;
 
     /// <summary>Whether the delete confirmation is shown.</summary>
     [ObservableProperty]

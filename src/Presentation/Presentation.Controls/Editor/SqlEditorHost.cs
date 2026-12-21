@@ -230,6 +230,15 @@ public sealed class SqlEditorHost : UserControl
         _surface.Children.Add(editor);
         _surface.Children.Add(_hint);
 
+        // The hint starts after the line-number gutter instead of being drawn over it.
+        editor.TextArea.TextView.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == BoundsProperty)
+            {
+                PositionHint(editor);
+            }
+        };
+
         if (document.Length > HighlightLimit)
         {
             ShowPlainBecauseLarge();
@@ -343,6 +352,7 @@ public sealed class SqlEditorHost : UserControl
         Mode = SqlEditorMode.TextBox;
         _surface.Children.Clear();
         _surface.Children.Add(box);
+        _hint.Margin = new Thickness(6, 3);
         _surface.Children.Add(_hint);
         _banner.Text = banner;
         _banner.IsVisible = banner is not null;
@@ -400,6 +410,14 @@ public sealed class SqlEditorHost : UserControl
         finally
         {
             _syncing = false;
+        }
+    }
+
+    private void PositionHint(SqlTextEditor editor)
+    {
+        if (editor.TextArea.TextView.TranslatePoint(default, _surface) is { } origin)
+        {
+            _hint.Margin = new Thickness(origin.X + 6, origin.Y + 3, 0, 0);
         }
     }
 
