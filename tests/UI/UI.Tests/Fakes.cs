@@ -238,8 +238,20 @@ internal sealed class FakeBackend :
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
-    MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase
+    MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase
 {
+    /// <summary>What the comparison returns.</summary>
+    public Result<SchemaPlan> CompareResult { get; set; } = new SchemaPlan([], new SchemaScript([], []));
+
+    /// <summary>The structures of the last comparison.</summary>
+    public (SchemaSnapshot Desired, SchemaSnapshot Current)? LastCompare { get; private set; }
+
+    Result<SchemaPlan> MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase.Execute(SchemaSnapshot desired, SchemaSnapshot current)
+    {
+        LastCompare = (desired, current);
+        return CompareResult;
+    }
+
     /// <summary>What the DDL generation returns; the last request is kept.</summary>
     public Result<SchemaScript> ScriptResult { get; set; } = new SchemaScript([new("CREATE TABLE t", "t", false)], []);
 

@@ -213,4 +213,165 @@ public sealed class RelationalSchemaDdlTests
 
         Assert.StartsWith("CREATE TABLE \"t\"\"; DROP TABLE x; --\" (", script.Statements[0].Text, StringComparison.Ordinal);
     }
+
+    private static SchemaTable Simple(string? schema = "sales") => new(schema, "t", [Col("id", "integer", AdminColumnType.Integer, nullable: false), Col("c", "varchar(50)", AdminColumnType.Text, length: 50)], null, [], [], [], []);
+
+    private static string Text(SchemaScript script) => string.Join(" | ", script.Statements.Select(s => s.Text));
+
+    [Theory]
+    [InlineData(AdminFlavor.PostgreSql, "ALTER TABLE \"sales\".\"t\" ADD COLUMN \"n\" integer NOT NULL DEFAULT 0")]
+    [InlineData(AdminFlavor.SqlServer, "ALTER TABLE [sales].[t] ADD [n] int NOT NULL DEFAULT 0")]
+    [InlineData(AdminFlavor.MySql, "ALTER TABLE `t` ADD COLUMN `n` INT NOT NULL DEFAULT 0")]
+    [InlineData(AdminFlavor.DuckDb, "ALTER TABLE \"sales\".\"t\" ADD COLUMN \"n\" INTEGER NOT NULL DEFAULT 0")]
+    public void AddColumn_UsesTheSyntaxOfTheDialect(AdminFlavor flavor, string expected)
+    {
+        var script = Build(For(flavor), new AddColumnChange(Simple(), Col("n", "integer", AdminColumnType.Integer, nullable: false, defaultValue: "0")), "other");
+
+        Assert.Equal(expected, Text(script));
+        Assert.False(script.Statements[0].Destructive);
+    }
+
+    [Fact]
+    public void AddColumn_NotNullWithoutADefault_IsDestructive_AndSqliteCannotDoIt()
+    {
+        var change = new AddColumnChange(Simple("main"), Col("n", "integer", AdminColumnType.Integer, nullable: false));
+
+        var pg = Build(For(AdminFlavor.PostgreSql), change, "postgresql");
+        var sqlite = Build(For(AdminFlavor.Sqlite), change, "sqlite");
+
+        Assert.True(pg.Statements[0].Destructive);
+        Assert.Empty(sqlite.Statements);
+        Assert.Equal("ddl.add_column_unsupported", Assert.Single(sqlite.Notes).Code);
+    }
+
+    [Theory]
+    [InlineData(AdminFlavor.PostgreSql, "ALTER TABLE \"sales\".\"t\" DROP COLUMN \"c\"")]
+    [InlineData(AdminFlavor.SqlServer, "ALTER TABLE [sales].[t] DROP COLUMN [c]")]
+    [InlineData(AdminFlavor.MySql, "ALTER TABLE `t` DROP COLUMN `c`")]
+    public void DropColumnAndDropTable_AreDestructive(AdminFlavor flavor, string expected)
+    {
+        var drop = Build(For(flavor), new DropColumnChange(Simple(), Col("c", "varchar(50)", AdminColumnType.Text)), "postgresql");
+        var table = Build(For(flavor), new DropTableChange(Simple()), "postgresql");
+
+        Assert.Equal(expected, Text(drop));
+        Assert.True(drop.Statements[0].Destructive);
+        Assert.StartsWith("DROP TABLE ", Text(table), StringComparison.Ordinal);
+        Assert.True(table.Statements[0].Destructive);
+    }
+
+    [Fact]
+    public void AlterColumn_RendersTypeNullabilityAndDefaultPerDialect()
+    {
+        var before = Col("c", "varchar(50)", AdminColumnType.Text, nullable: true, length: 50);
+        var after = Col("c", "varchar(80)", AdminColumnType.Text, nullable: false, defaultValue: "'x'", length: 80);
+        var change = new AlterColumnChange(Simple(), before, after, Destructive: true);
+
+        var pg = Build(For(AdminFlavor.PostgreSql), change, "postgresql");
+        var duck = Build(For(AdminFlavor.DuckDb), new AlterColumnChange(Simple(), before, Col("c", "VARCHAR(80)", AdminColumnType.Text, nullable: false, defaultValue: "'x'", length: 80), true), "duckdb");
+        var mysql = Build(For(AdminFlavor.MySql, "mysql"), change, "mysql");
+        var mssql = Build(For(AdminFlavor.SqlServer), new AlterColumnChange(Simple(), before, Col("c", "nvarchar(80)", AdminColumnType.Text, nullable: false, length: 80), true), "sqlserver");
+
+        Assert.Equal(
+            "ALTER TABLE \"sales\".\"t\" ALTER COLUMN \"c\" TYPE varchar(80) | ALTER TABLE \"sales\".\"t\" ALTER COLUMN \"c\" SET NOT NULL | ALTER TABLE \"sales\".\"t\" ALTER COLUMN \"c\" SET DEFAULT 'x'",
+            Text(pg));
+        Assert.All(pg.Statements, s => Assert.True(s.Destructive));
+        Assert.Contains("SET DATA TYPE VARCHAR(80)", Text(duck), StringComparison.Ordinal);
+        Assert.Equal("ALTER TABLE `sales`.`t` MODIFY COLUMN `c` varchar(80) NOT NULL DEFAULT 'x'", Text(mysql));
+        Assert.Equal("ALTER TABLE [sales].[t] ALTER COLUMN [c] nvarchar(80) NOT NULL", Text(mssql));
+    }
+
+    [Fact]
+    public void AlterColumn_SqliteCannot_AndSqlServerCannotChangeADefault()
+    {
+        var before = Col("c", "integer", AdminColumnType.Integer);
+        var after = Col("c", "integer", AdminColumnType.Integer, defaultValue: "1");
+
+        var sqlite = Build(For(AdminFlavor.Sqlite), new AlterColumnChange(Simple("main"), before, after, false), "sqlite");
+        var mssql = Build(For(AdminFlavor.SqlServer), new AlterColumnChange(Simple(), before, after, false), "sqlserver");
+
+        Assert.Equal("ddl.alter_column_unsupported", Assert.Single(sqlite.Notes).Code);
+        Assert.Equal("ddl.alter_default_unsupported", Assert.Single(mssql.Notes).Code);
+        Assert.True(sqlite.HasBlockingNotes && mssql.HasBlockingNotes);
+        Assert.Empty(sqlite.Statements);
+    }
+
+    [Theory]
+    [InlineData(AdminFlavor.PostgreSql, "DROP INDEX \"sales\".\"ix\"")]
+    [InlineData(AdminFlavor.SqlServer, "DROP INDEX [ix] ON [sales].[t]")]
+    [InlineData(AdminFlavor.MySql, "DROP INDEX `ix` ON `t`")]
+    public void CreateAndDropIndex_PerDialect(AdminFlavor flavor, string expectedDrop)
+    {
+        var index = new SchemaIndex("ix", ["c"], true);
+
+        var create = Build(For(flavor), new CreateIndexChange(Simple(), index), "postgresql");
+        var drop = Build(For(flavor), new DropIndexChange(Simple(), index), "postgresql");
+
+        Assert.StartsWith("CREATE UNIQUE INDEX ", Text(create), StringComparison.Ordinal);
+        Assert.Equal(expectedDrop, Text(drop));
+        Assert.True(drop.Statements[0].Destructive);
+    }
+
+    [Theory]
+    [InlineData(AdminFlavor.PostgreSql, "ALTER TABLE \"sales\".\"t\" ADD CONSTRAINT \"pk\" PRIMARY KEY (\"id\")", "ALTER TABLE \"sales\".\"t\" DROP CONSTRAINT \"pk\"")]
+    [InlineData(AdminFlavor.SqlServer, "ALTER TABLE [sales].[t] ADD CONSTRAINT [pk] PRIMARY KEY ([id])", "ALTER TABLE [sales].[t] DROP CONSTRAINT [pk]")]
+    [InlineData(AdminFlavor.MySql, "ALTER TABLE `t` ADD PRIMARY KEY (`id`)", "ALTER TABLE `t` DROP PRIMARY KEY")]
+    public void PrimaryKeyChanges_PerDialect(AdminFlavor flavor, string expectedAdd, string expectedDrop)
+    {
+        var key = new SchemaKey("pk", ["id"]);
+
+        Assert.Equal(expectedAdd, Text(Build(For(flavor), new AddPrimaryKeyChange(Simple(), key), "postgresql")));
+        Assert.Equal(expectedDrop, Text(Build(For(flavor), new DropPrimaryKeyChange(Simple(), key), "postgresql")));
+    }
+
+    [Fact]
+    public void ConstraintDrops_NeedANameAndADialectThatCanDoIt()
+    {
+        var unnamed = new SchemaKey(null, ["c"]);
+
+        var pg = Build(For(AdminFlavor.PostgreSql), new DropUniqueChange(Simple(), unnamed), "postgresql");
+        var sqlite = Build(For(AdminFlavor.Sqlite), new DropUniqueChange(Simple("main"), new SchemaKey("u", ["c"])), "sqlite");
+        var duck = Build(For(AdminFlavor.DuckDb), new DropForeignKeyChange(Simple(), new("fk", ["c"], null, "o", ["id"], "NO ACTION", "NO ACTION")), "duckdb");
+
+        Assert.Equal("ddl.constraint_unnamed", Assert.Single(pg.Notes).Code);
+        Assert.Equal("ddl.drop_constraint_unsupported", Assert.Single(sqlite.Notes).Code);
+        Assert.Equal("ddl.drop_constraint_unsupported", Assert.Single(duck.Notes).Code);
+        Assert.True(pg.HasBlockingNotes && sqlite.HasBlockingNotes && duck.HasBlockingNotes);
+    }
+
+    [Theory]
+    [InlineData(AdminFlavor.PostgreSql, "postgresql", "ALTER TABLE \"sales\".\"t\" DROP CONSTRAINT \"fk\"", "ALTER TABLE \"sales\".\"t\" DROP CONSTRAINT \"ck\"", "ALTER TABLE \"sales\".\"t\" DROP CONSTRAINT \"u\"")]
+    [InlineData(AdminFlavor.MySql, "mysql", "ALTER TABLE `sales`.`t` DROP FOREIGN KEY `fk`", "ALTER TABLE `sales`.`t` DROP CHECK `ck`", "ALTER TABLE `sales`.`t` DROP INDEX `u`")]
+    [InlineData(AdminFlavor.MySql, "mariadb", "ALTER TABLE `sales`.`t` DROP FOREIGN KEY `fk`", "ALTER TABLE `sales`.`t` DROP CONSTRAINT `ck`", "ALTER TABLE `sales`.`t` DROP INDEX `u`")]
+    [InlineData(AdminFlavor.SqlServer, "sqlserver", "ALTER TABLE [sales].[t] DROP CONSTRAINT [fk]", "ALTER TABLE [sales].[t] DROP CONSTRAINT [ck]", "ALTER TABLE [sales].[t] DROP CONSTRAINT [u]")]
+    public void DropOfForeignKeysChecksAndUniques_PerDialect(AdminFlavor flavor, string id, string fk, string check, string unique)
+    {
+        var builder = For(flavor, id);
+
+        Assert.Equal(fk, Text(Build(builder, new DropForeignKeyChange(Simple(), new("fk", ["c"], null, "o", ["id"], "NO ACTION", "NO ACTION")), id)));
+        Assert.Equal(check, Text(Build(builder, new DropCheckChange(Simple(), new SchemaCheck("ck", "(c > 0)")), id)));
+        Assert.Equal(unique, Text(Build(builder, new DropUniqueChange(Simple(), new SchemaKey("u", ["c"])), id)));
+    }
+
+    [Fact]
+    public void AddCheckAndUnique_KeepTheExpressionOnlyInTheSameDialect()
+    {
+        var check = new SchemaCheck("ck", "(c > 0)");
+
+        var same = Build(For(AdminFlavor.PostgreSql), new AddCheckChange(Simple(), check), "postgresql");
+        var other = Build(For(AdminFlavor.PostgreSql), new AddCheckChange(Simple(), check), "sqlserver");
+        var unique = Build(For(AdminFlavor.PostgreSql), new AddUniqueChange(Simple(), new SchemaKey("u", ["c"])), "sqlserver");
+
+        Assert.Equal("ALTER TABLE \"sales\".\"t\" ADD CONSTRAINT \"ck\" CHECK ((c > 0))", Text(same));
+        Assert.Equal("ddl.check_not_translated", Assert.Single(other.Notes).Code);
+        Assert.Equal("ALTER TABLE \"sales\".\"t\" ADD CONSTRAINT \"u\" UNIQUE (\"c\")", Text(unique));
+    }
+
+    [Fact]
+    public void ADefaultSchemaOfAnotherDialect_IsLeftOut_WithoutANote()
+    {
+        var script = Build(For(AdminFlavor.SqlServer), new DropTableChange(Simple("public")), "postgresql");
+
+        Assert.Equal("DROP TABLE [t]", Text(script));
+        Assert.Empty(script.Notes);
+    }
 }

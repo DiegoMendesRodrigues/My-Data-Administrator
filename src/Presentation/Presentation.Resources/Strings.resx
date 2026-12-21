@@ -1176,4 +1176,52 @@
   <data name="ModelScriptNotes" xml:space="preserve">
     <value>Observações do DDL</value>
   </data>
+  <data name="NavCompare" xml:space="preserve">
+    <value>Comparar</value>
+  </data>
+  <data name="CompareIntro" xml:space="preserve">
+    <value>Compara a estrutura desejada (um arquivo de modelo ou outra conexão) com a atual e propõe o script que leva a atual até a desejada. Nada é executado.</value>
+  </data>
+  <data name="CompareDesired" xml:space="preserve">
+    <value>Estrutura desejada</value>
+  </data>
+  <data name="CompareCurrent" xml:space="preserve">
+    <value>Estrutura atual</value>
+  </data>
+  <data name="CompareOpenModel" xml:space="preserve">
+    <value>Abrir modelo…</value>
+  </data>
+  <data name="CompareRun" xml:space="preserve">
+    <value>Comparar</value>
+  </data>
+  <data name="CompareNoSource" xml:space="preserve">
+    <value>Abra uma conexão em Conexões ou abra um arquivo de modelo para comparar.</value>
+  </data>
+  <data name="CompareReading" xml:space="preserve">
+    <value>Lendo e comparando as estruturas…</value>
+  </data>
+  <data name="CompareDifferences" xml:space="preserve">
+    <value>Diferenças</value>
+  </data>
+  <data name="CompareIncompatibilities" xml:space="preserve">
+    <value>Incompatibilidades</value>
+  </data>
+  <data name="CompareNotVerifiable" xml:space="preserve">
+    <value>Não verificável</value>
+  </data>
+  <data name="CompareDestructive" xml:space="preserve">
+    <value>Destrutivo</value>
+  </data>
+  <data name="CompareNoChanges" xml:space="preserve">
+    <value>As estruturas são equivalentes: não há o que sincronizar.</value>
+  </data>
+  <data name="CompareDone" xml:space="preserve">
+    <value>Script com {0} comando(s), {1} destrutivo(s). É só uma prévia: nada foi executado.</value>
+  </data>
+  <data name="CompareScriptTitle" xml:space="preserve">
+    <value>Script proposto (prévia)</value>
+  </data>
+  <data name="CompareResults" xml:space="preserve">
+    <value>Resultado da comparação</value>
+  </data>
 </root>

@@ -1176,4 +1176,52 @@
   <data name="ModelScriptNotes" xml:space="preserve">
     <value>DDL notes</value>
   </data>
+  <data name="NavCompare" xml:space="preserve">
+    <value>Compare</value>
+  </data>
+  <data name="CompareIntro" xml:space="preserve">
+    <value>Compares the wanted structure (a model file or another connection) with the current one and proposes the script that takes the current one to the wanted one. Nothing is run.</value>
+  </data>
+  <data name="CompareDesired" xml:space="preserve">
+    <value>Wanted structure</value>
+  </data>
+  <data name="CompareCurrent" xml:space="preserve">
+    <value>Current structure</value>
+  </data>
+  <data name="CompareOpenModel" xml:space="preserve">
+    <value>Open model…</value>
+  </data>
+  <data name="CompareRun" xml:space="preserve">
+    <value>Compare</value>
+  </data>
+  <data name="CompareNoSource" xml:space="preserve">
+    <value>Open a connection in Connections or open a model file to compare.</value>
+  </data>
+  <data name="CompareReading" xml:space="preserve">
+    <value>Reading and comparing the structures…</value>
+  </data>
+  <data name="CompareDifferences" xml:space="preserve">
+    <value>Differences</value>
+  </data>
+  <data name="CompareIncompatibilities" xml:space="preserve">
+    <value>Incompatibilities</value>
+  </data>
+  <data name="CompareNotVerifiable" xml:space="preserve">
+    <value>Not verifiable</value>
+  </data>
+  <data name="CompareDestructive" xml:space="preserve">
+    <value>Destructive</value>
+  </data>
+  <data name="CompareNoChanges" xml:space="preserve">
+    <value>The structures are equivalent: there is nothing to synchronize.</value>
+  </data>
+  <data name="CompareDone" xml:space="preserve">
+    <value>Script with {0} statement(s), {1} destructive. It is only a preview: nothing was run.</value>
+  </data>
+  <data name="CompareScriptTitle" xml:space="preserve">
+    <value>Proposed script (preview)</value>
+  </data>
+  <data name="CompareResults" xml:space="preserve">
+    <value>Comparison result</value>
+  </data>
 </root>

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Audit;
+using MyDataAdministrator.Presentation.ViewModels.Compare;
 using MyDataAdministrator.Presentation.ViewModels.History;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Model;
@@ -13,10 +14,10 @@ namespace MyDataAdministrator.Presentation.ViewModels;
 public sealed partial class ShellViewModel : ViewModelBase
 {
     /// <summary>Creates the shell with its pages, starting on the home page.</summary>
-    public ShellViewModel(HomeViewModel home, ConnectionsViewModel connections, QueryHistoryViewModel history, AuditViewModel audit, ModelViewModel model, AboutViewModel about, WorkspaceHost workspaces)
+    public ShellViewModel(HomeViewModel home, ConnectionsViewModel connections, QueryHistoryViewModel history, AuditViewModel audit, ModelViewModel model, CompareViewModel compare, AboutViewModel about, WorkspaceHost workspaces)
     {
         ArgumentNullException.ThrowIfNull(workspaces);
-        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, history, audit, model, about]);
+        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, history, audit, model, compare, about]);
         NavigationItems = [.. Pages];
         _currentPage = home;
         _connections = connections;

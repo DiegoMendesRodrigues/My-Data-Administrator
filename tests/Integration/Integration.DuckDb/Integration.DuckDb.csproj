@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Connectors\Relational\DuckDb\Connector.DuckDb.csproj" />
+    <ProjectReference Include="..\..\..\src\Engines\Migration\Engine.Migration.csproj" />
     <ProjectReference Include="..\..\..\src\Engines\ImportExport\Engine.ImportExport.csproj" />
   </ItemGroup>
   <ItemGroup>

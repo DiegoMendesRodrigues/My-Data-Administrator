@@ -4,6 +4,7 @@
     <RootNamespace>MyDataAdministrator.IntegrationTests.MySql</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Engines\Migration\Engine.Migration.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Relational\MySql\Connector.MySql.csproj" />
   </ItemGroup>
   <ItemGroup>

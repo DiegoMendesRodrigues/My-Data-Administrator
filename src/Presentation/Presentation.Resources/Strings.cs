@@ -1184,6 +1184,54 @@ public static class Strings
     public static string Format(string format, params object?[] args) =>
         string.Format(Culture ?? CultureInfo.CurrentCulture, format, args);
 
+    /// <summary>UI text NavCompare.</summary>
+    public static string NavCompare => Get(nameof(NavCompare));
+
+    /// <summary>UI text CompareIntro.</summary>
+    public static string CompareIntro => Get(nameof(CompareIntro));
+
+    /// <summary>UI text CompareDesired.</summary>
+    public static string CompareDesired => Get(nameof(CompareDesired));
+
+    /// <summary>UI text CompareCurrent.</summary>
+    public static string CompareCurrent => Get(nameof(CompareCurrent));
+
+    /// <summary>UI text CompareOpenModel.</summary>
+    public static string CompareOpenModel => Get(nameof(CompareOpenModel));
+
+    /// <summary>UI text CompareRun.</summary>
+    public static string CompareRun => Get(nameof(CompareRun));
+
+    /// <summary>UI text CompareNoSource.</summary>
+    public static string CompareNoSource => Get(nameof(CompareNoSource));
+
+    /// <summary>UI text CompareReading.</summary>
+    public static string CompareReading => Get(nameof(CompareReading));
+
+    /// <summary>UI text CompareDifferences.</summary>
+    public static string CompareDifferences => Get(nameof(CompareDifferences));
+
+    /// <summary>UI text CompareIncompatibilities.</summary>
+    public static string CompareIncompatibilities => Get(nameof(CompareIncompatibilities));
+
+    /// <summary>UI text CompareNotVerifiable.</summary>
+    public static string CompareNotVerifiable => Get(nameof(CompareNotVerifiable));
+
+    /// <summary>UI text CompareDestructive.</summary>
+    public static string CompareDestructive => Get(nameof(CompareDestructive));
+
+    /// <summary>UI text CompareNoChanges.</summary>
+    public static string CompareNoChanges => Get(nameof(CompareNoChanges));
+
+    /// <summary>UI text CompareDone.</summary>
+    public static string CompareDone => Get(nameof(CompareDone));
+
+    /// <summary>UI text CompareScriptTitle.</summary>
+    public static string CompareScriptTitle => Get(nameof(CompareScriptTitle));
+
+    /// <summary>UI text CompareResults.</summary>
+    public static string CompareResults => Get(nameof(CompareResults));
+
     private static string Get(string key) =>
         Manager.GetString(key, Culture) ?? throw new MissingManifestResourceException($"Missing UI string '{key}'.");
 }

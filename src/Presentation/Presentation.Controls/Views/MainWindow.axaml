@@ -4,6 +4,7 @@
         xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
         xmlns:audit="using:MyDataAdministrator.Presentation.ViewModels.Audit"
         xmlns:model="using:MyDataAdministrator.Presentation.ViewModels.Model"
+        xmlns:compare="using:MyDataAdministrator.Presentation.ViewModels.Compare"
         xmlns:hist="using:MyDataAdministrator.Presentation.ViewModels.History"
         xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
         xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
@@ -21,6 +22,9 @@
     </DataTemplate>
     <DataTemplate DataType="model:ModelViewModel">
       <views:ModelView />
+    </DataTemplate>
+    <DataTemplate DataType="compare:CompareViewModel">
+      <views:CompareView />
     </DataTemplate>
     <DataTemplate DataType="audit:AuditViewModel">
       <views:AuditView />

@@ -12,6 +12,7 @@ using MyDataAdministrator.Connectors.Sqlite;
 using MyDataAdministrator.Connectors.SqlServer;
 using MyDataAdministrator.Engines.Connectivity;
 using MyDataAdministrator.Engines.ImportExport;
+using MyDataAdministrator.Engines.Migration;
 using MyDataAdministrator.Engines.Modeling;
 using MyDataAdministrator.Engines.Security;
 using MyDataAdministrator.Engines.Sql;
@@ -63,6 +64,7 @@ internal static class DesktopHost
         builder.Services.AddMdaSecurity();
         builder.Services.AddMdaImportExport();
         builder.Services.AddMdaModeling();
+        builder.Services.AddMdaMigration();
         builder.Services.AddMdaSqliteConnector();
         builder.Services.AddMdaPostgreSqlConnector();
         builder.Services.AddMdaSqlServerConnector();

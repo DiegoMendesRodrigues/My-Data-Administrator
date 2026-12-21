@@ -4,6 +4,7 @@
     <RootNamespace>MyDataAdministrator.IntegrationTests.Sqlite</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Engines\Migration\Engine.Migration.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Relational\Sqlite\Connector.Sqlite.csproj" />
   </ItemGroup>
   <ItemGroup>

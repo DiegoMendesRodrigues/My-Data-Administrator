@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels.Compare"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.CompareView"
+             x:DataType="vm:CompareViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
+      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
+      <Grid ColumnDefinitions="Auto,260,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+        <TextBlock Text="{Binding DesiredLabel}" VerticalAlignment="Center" />
+        <ComboBox Grid.Column="1" Name="CompareDesiredBox" ItemsSource="{Binding Sources}" SelectedItem="{Binding Desired}"
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding DesiredLabel}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate DataType="vm:CompareSource">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button Grid.Column="2" Name="CompareOpenDesiredButton" Content="{Binding OpenModelText}" Command="{Binding OpenDesiredCommand}" />
+        <TextBlock Grid.Row="1" Text="{Binding CurrentLabel}" VerticalAlignment="Center" />
+        <ComboBox Grid.Row="1" Grid.Column="1" Name="CompareCurrentBox" ItemsSource="{Binding Sources}" SelectedItem="{Binding Current}"
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding CurrentLabel}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate DataType="vm:CompareSource">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="8">
+          <Button Name="CompareOpenCurrentButton" Content="{Binding OpenModelText}" Command="{Binding OpenCurrentCommand}" />
+          <Button Name="CompareRunButton" Content="{Binding CompareText}" Command="{Binding CompareCommand}" Classes="accent" />
+        </StackPanel>
+      </Grid>
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+      <TextBlock Name="CompareStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Classes.error="{Binding StatusIsError}">
+        <TextBlock.Styles>
+          <Style Selector="TextBlock.error">
+            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+          </Style>
+        </TextBlock.Styles>
+      </TextBlock>
+    </StackPanel>
+
+    <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasScript}" Margin="0,8,0,0" Padding="8" CornerRadius="4" MaxHeight="260"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding ScriptTitle}" FontWeight="SemiBold" />
+        <ListBox DockPanel.Dock="Bottom" Name="CompareScriptNotesList" IsVisible="{Binding HasScriptNotes}" ItemsSource="{Binding ScriptNotes}" MaxHeight="90"
+                 AutomationProperties.Name="{Binding ScriptNotesText}" />
+        <TextBox Name="CompareScriptBox" Text="{Binding ScriptText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                 FontFamily="Consolas,Menlo,monospace" AutomationProperties.Name="{Binding ScriptTitle}" />
+      </DockPanel>
+    </Border>
+
+    <ScrollViewer>
+      <ItemsControl Name="CompareGroups" ItemsSource="{Binding Groups}" AutomationProperties.Name="{Binding ResultsText}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:CompareGroupViewModel">
+            <StackPanel Margin="0,0,0,8" Spacing="4">
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+              <ItemsControl ItemsSource="{Binding Lines}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="12,0,0,0" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

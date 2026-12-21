@@ -313,3 +313,22 @@ internal sealed class FakeSessionManager : ISessionManager
     public IReadOnlyCollection<SessionDescriptor> GetActiveSessions() =>
         Handles.Values.Select(h => h.Session.Descriptor).ToArray();
 }
+
+/// <summary>A planner that returns what the test set up and records what it was asked.</summary>
+internal sealed class FakePlanner : MyDataAdministrator.Application.Abstractions.Schema.ISchemaPlanner
+{
+    public MyDataAdministrator.Application.Contracts.Schema.SchemaChangePlan Create { get; set; } = new([], []);
+
+    public MyDataAdministrator.Application.Contracts.Schema.SchemaComparison Comparison { get; set; } = new([], new([], []));
+
+    public (MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot Desired, MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot Current)? LastCompare { get; private set; }
+
+    public MyDataAdministrator.Application.Contracts.Schema.SchemaChangePlan PlanCreate(MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot model) => Create;
+
+    public MyDataAdministrator.Application.Contracts.Schema.SchemaComparison Compare(
+        MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot desired, MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot current)
+    {
+        LastCompare = (desired, current);
+        return Comparison;
+    }
+}

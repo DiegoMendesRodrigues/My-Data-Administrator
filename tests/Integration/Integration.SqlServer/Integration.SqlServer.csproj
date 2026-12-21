@@ -4,6 +4,7 @@
     <RootNamespace>MyDataAdministrator.IntegrationTests.SqlServer</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Engines\Migration\Engine.Migration.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Relational\SqlServer\Connector.SqlServer.csproj" />
   </ItemGroup>
   <ItemGroup>

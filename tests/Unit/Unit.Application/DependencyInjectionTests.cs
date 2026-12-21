@@ -26,6 +26,7 @@ public sealed class DependencyInjectionTests
             .AddSingleton<IConnectorRegistry>(new FakeConnectorRegistry(new FakeConnector()))
             .AddSingleton<ISessionManager, FakeSessionManager>()
             .AddSingleton<IStatementClassifier, FixedStatementClassifier>()
+            .AddSingleton<MyDataAdministrator.Application.Abstractions.Schema.ISchemaPlanner, FakePlanner>()
             .AddSingleton<ISecretStore, InMemorySecretStore>()
             .AddScoped<IConnectionProfileRepository, InMemoryConnectionProfileRepository>()
             .AddScoped<IQueryHistoryRepository, InMemoryQueryHistoryRepository>()

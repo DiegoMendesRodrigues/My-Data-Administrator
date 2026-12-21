@@ -154,6 +154,8 @@ public abstract class MySqlFamilyConnectorTests : IAsyncLifetime
             var again = (await Connector.SchemaReader.ReadAsync(await OpenAsync(readOnly: true), copyName, Ct)).Value;
 
             Assert.Equal(SchemaRoundTrip.Canonical(original), SchemaRoundTrip.Canonical(again));
+
+            SchemaRoundTrip.AssertNoDifferences(original, again);
         }
         finally
         {

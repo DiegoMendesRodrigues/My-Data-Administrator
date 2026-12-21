@@ -162,5 +162,7 @@ public sealed class PostgreSqlSchemaReaderTests : IAsyncLifetime
         var again = (await _connector.SchemaReader.ReadAsync(copy, "sales", Ct)).Value;
 
         Assert.Equal(SchemaRoundTrip.Canonical(original), SchemaRoundTrip.Canonical(again));
+
+        SchemaRoundTrip.AssertNoDifferences(original, again);
     }
 }

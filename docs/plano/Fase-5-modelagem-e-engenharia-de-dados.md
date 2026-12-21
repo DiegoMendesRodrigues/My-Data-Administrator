@@ -102,6 +102,8 @@ Cada ADR nasce no mesmo PR da sprint que o usa e só é considerado aprovado dep
 
 ## Sprint 29: comparação (só exibe)
 
+> **Situação (21/12/2026):** feita no código (ADR-MDA-026): `Engines/Migration` (`ISchemaPlanner`, `SchemaComparer`), `ICompareSchemaUseCase`, DDL das 13 mudanças de esquema em `RelationalSchemaDdl` (prévia; SQLite e outros registram o que não fazem como observação bloqueante), página "Comparar" e comparação vazia nos testes de ida e volta dos 6 relacionais. Evidências: `Unit.Migration` (40), `RelationalSchemaDdlTests`, `GenerateSchemaScriptTests`, `CompareViewModelTests`.
+
 - `Engines/Migration` (projeto novo): diff de dois `SchemaSnapshot` (banco × banco, arquivo × banco), classificação e plano de DDL ordenado, **sem executar**.
 - Tela de comparação: diferenças agrupadas, incompatibilidades, itens não verificáveis, passos destrutivos destacados, script proposto.
 - Teste de arquitetura do novo projeto; corpus do diff (aliases de tipo, defaults formatados de jeitos diferentes, ciclo de FKs).

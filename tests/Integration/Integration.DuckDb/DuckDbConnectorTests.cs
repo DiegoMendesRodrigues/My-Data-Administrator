@@ -305,6 +305,8 @@ public sealed class DuckDbConnectorTests : IAsyncLifetime
         var again = (await _connector.SchemaReader.ReadAsync(await OpenAsync(copyPath, readOnly: true), null, Ct)).Value;
 
         Assert.Equal(SchemaRoundTrip.Canonical(original), SchemaRoundTrip.Canonical(again));
+
+        SchemaRoundTrip.AssertNoDifferences(original, again);
     }
 
     [Fact]

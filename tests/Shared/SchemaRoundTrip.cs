@@ -1,6 +1,7 @@
 using System.Text.Json;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.Schema;
+using MyDataAdministrator.Engines.Migration;
 
 namespace MyDataAdministrator.TestSupport;
 
@@ -30,4 +31,13 @@ internal static class SchemaRoundTrip
     /// <summary>The structure as text, without the server version and the database name, to compare two reads.</summary>
     public static string Canonical(SchemaSnapshot snapshot) =>
         JsonSerializer.Serialize(snapshot with { ServerVersion = null, DatabaseName = null, Warnings = [] });
+
+    /// <summary>The comparison of two reads of the same structure finds nothing to change and nothing it could not check by mistake (RF-MDA-042).</summary>
+    public static void AssertNoDifferences(SchemaSnapshot original, SchemaSnapshot again)
+    {
+        var comparison = new SchemaPlanner().Compare(original, again);
+        Assert.True(
+            comparison.Plan.Changes.Count == 0 && comparison.Differences.All(d => d.Class == SchemaDifferenceClass.NotVerifiable),
+            string.Join("; ", comparison.Differences.Select(d => $"{d.Code} {d.Target}: {d.Description}")));
+    }
 }

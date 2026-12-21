@@ -140,3 +140,109 @@ public sealed record SchemaScript(IReadOnlyList<SchemaScriptStatement> Statement
     /// <summary>Whether some note blocks the script.</summary>
     public bool HasBlockingNotes => Notes.Any(n => n.Blocking);
 }
+
+/// <summary>Drops a table.</summary>
+/// <param name="Table">Table to drop, as it is now.</param>
+public sealed record DropTableChange(SchemaTable Table) : ISchemaChange;
+
+/// <summary>Adds a column to an existing table.</summary>
+/// <param name="Table">The table (desired definition).</param>
+/// <param name="Column">Column to add.</param>
+public sealed record AddColumnChange(SchemaTable Table, SchemaColumn Column) : ISchemaChange;
+
+/// <summary>Drops a column of an existing table.</summary>
+/// <param name="Table">The table (current definition).</param>
+/// <param name="Column">Column to drop.</param>
+public sealed record DropColumnChange(SchemaTable Table, SchemaColumn Column) : ISchemaChange;
+
+/// <summary>Changes the type, nullability or default of a column.</summary>
+/// <param name="Table">The table (desired definition).</param>
+/// <param name="Before">The column as it is now.</param>
+/// <param name="After">The column as it must become.</param>
+/// <param name="Destructive">Whether the change can lose or reject data (a narrower type, NOT NULL over existing rows).</param>
+public sealed record AlterColumnChange(SchemaTable Table, SchemaColumn Before, SchemaColumn After, bool Destructive) : ISchemaChange;
+
+/// <summary>Creates an index on an existing table.</summary>
+/// <param name="Table">The table.</param>
+/// <param name="Index">Index to create.</param>
+public sealed record CreateIndexChange(SchemaTable Table, SchemaIndex Index) : ISchemaChange;
+
+/// <summary>Drops an index.</summary>
+/// <param name="Table">The table.</param>
+/// <param name="Index">Index to drop.</param>
+public sealed record DropIndexChange(SchemaTable Table, SchemaIndex Index) : ISchemaChange;
+
+/// <summary>Adds a primary key.</summary>
+/// <param name="Table">The table.</param>
+/// <param name="Key">Key to add.</param>
+public sealed record AddPrimaryKeyChange(SchemaTable Table, SchemaKey Key) : ISchemaChange;
+
+/// <summary>Drops the primary key.</summary>
+/// <param name="Table">The table.</param>
+/// <param name="Key">Key to drop, as it is now.</param>
+public sealed record DropPrimaryKeyChange(SchemaTable Table, SchemaKey Key) : ISchemaChange;
+
+/// <summary>Adds a unique constraint.</summary>
+/// <param name="Table">The table.</param>
+/// <param name="Key">Constraint to add.</param>
+public sealed record AddUniqueChange(SchemaTable Table, SchemaKey Key) : ISchemaChange;
+
+/// <summary>Drops a unique constraint.</summary>
+/// <param name="Table">The table.</param>
+/// <param name="Key">Constraint to drop, as it is now.</param>
+public sealed record DropUniqueChange(SchemaTable Table, SchemaKey Key) : ISchemaChange;
+
+/// <summary>Adds a check constraint.</summary>
+/// <param name="Table">The table.</param>
+/// <param name="Check">Constraint to add.</param>
+public sealed record AddCheckChange(SchemaTable Table, SchemaCheck Check) : ISchemaChange;
+
+/// <summary>Drops a check constraint.</summary>
+/// <param name="Table">The table.</param>
+/// <param name="Check">Constraint to drop, as it is now.</param>
+public sealed record DropCheckChange(SchemaTable Table, SchemaCheck Check) : ISchemaChange;
+
+/// <summary>Drops a foreign key.</summary>
+/// <param name="Table">The table that owns it.</param>
+/// <param name="ForeignKey">Foreign key to drop, as it is now.</param>
+public sealed record DropForeignKeyChange(SchemaTable Table, SchemaForeignKey ForeignKey) : ISchemaChange;
+
+/// <summary>How a result of the comparison must be read.</summary>
+public enum SchemaDifferenceClass
+{
+    /// <summary>The two sides differ and the script changes it.</summary>
+    Difference,
+
+    /// <summary>The dialect cannot express the change by script (for example, SQLite cannot alter a column).</summary>
+    Incompatibility,
+
+    /// <summary>Something could not be compared (a type with no equivalent, a check across dialects, a part the reader left out).</summary>
+    NotVerifiable,
+}
+
+/// <summary>One item of the comparison.</summary>
+/// <param name="Class">What kind of item it is.</param>
+/// <param name="Code">Stable code (<c>table.add</c>, <c>column.type</c>, <c>compare.check_not_verifiable</c>...).</param>
+/// <param name="Target">Object concerned (<c>schema.table.column</c>).</param>
+/// <param name="Description">Text for the user.</param>
+/// <param name="Destructive">Whether applying it drops data or can reject existing rows.</param>
+public sealed record SchemaDifference(SchemaDifferenceClass Class, string Code, string Target, string Description, bool Destructive);
+
+/// <summary>Changes in the order they must run, with the remarks of the planning itself.</summary>
+/// <param name="Changes">Changes in execution order.</param>
+/// <param name="Notes">Remarks (a reference to a table outside the model...).</param>
+public sealed record SchemaChangePlan(IReadOnlyList<ISchemaChange> Changes, IReadOnlyList<SchemaScriptNote> Notes);
+
+/// <summary>The result of comparing two models: what differs and the changes that make the current one equal to the desired one.</summary>
+/// <param name="Differences">Items, grouped by the user interface.</param>
+/// <param name="Plan">Ordered changes.</param>
+public sealed record SchemaComparison(IReadOnlyList<SchemaDifference> Differences, SchemaChangePlan Plan);
+
+/// <summary>The comparison with its script for the dialect of the current database.</summary>
+/// <param name="Differences">Differences, incompatibilities (including those the dialect found while rendering) and items not verifiable.</param>
+/// <param name="Script">The proposed script, in order; never run by the comparison.</param>
+public sealed record SchemaPlan(IReadOnlyList<SchemaDifference> Differences, SchemaScript Script)
+{
+    /// <summary>Whether the two sides are the same (nothing to change and nothing left unchecked is not implied: see <see cref="SchemaDifferenceClass.NotVerifiable"/>).</summary>
+    public bool HasNoChanges => Script.Statements.Count == 0 && Differences.All(d => d.Class == SchemaDifferenceClass.NotVerifiable);
+}

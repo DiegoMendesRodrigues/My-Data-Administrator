@@ -5,113 +5,118 @@ using MyDataAdministrator.UnitTests.Application.Fakes;
 
 namespace MyDataAdministrator.UnitTests.Application;
 
-/// <summary>The DDL of a model for a dialect: order of the tables, cycles, references outside the model (RF-MDA-041, ADR-MDA-026).</summary>
+/// <summary>The DDL of a model for a dialect, and the comparison of two structures (RF-MDA-041, RF-MDA-042, ADR-MDA-026).</summary>
 public sealed class GenerateSchemaScriptTests
 {
     private readonly FakeConnector _connector = new("target");
-    private readonly List<(string Table, string[] Deferred)> _created = [];
-    private readonly List<string> _added = [];
+    private readonly FakePlanner _planner = new();
+    private readonly List<(string Kind, string Table, string Source)> _rendered = [];
 
-    public GenerateSchemaScriptTests()
-    {
-        _connector.OnSchemaScript = (change, _) =>
+    public GenerateSchemaScriptTests() =>
+        _connector.OnSchemaScript = (change, source) =>
         {
-            switch (change)
-            {
-                case CreateTableChange create:
-                    _created.Add((create.Table.Name, [.. create.DeferredForeignKeys.Select(f => f.Name!)]));
-                    return new SchemaScript([new("CREATE " + create.Table.Name, create.Table.Name, false)], []);
-                case AddForeignKeyChange add:
-                    _added.Add(add.Table.Name + "." + add.ForeignKey.Name);
-                    return new SchemaScript([new("ALTER " + add.Table.Name, add.Table.Name, false)], []);
-                default:
-                    return Error.Validation("x", "x");
-            }
+            _rendered.Add((change.GetType().Name, change.Table.Name, source));
+            return new SchemaScript([new(change.GetType().Name + " " + change.Table.Name, change.Table.Name, change is DropTableChange)], []);
         };
-    }
 
-    private static SchemaTable Table(string name, params (string Name, string Target)[] references) => new(
-        null,
-        name,
-        [],
-        null,
-        [],
-        [.. references.Select(r => new SchemaForeignKey(r.Name, ["c"], null, r.Target, ["id"], "NO ACTION", "NO ACTION"))],
-        [],
-        []);
+    private static SchemaTable Table(string name) => new(null, name, [], null, [], [], [], []);
 
-    private Result<SchemaScript> Run(params SchemaTable[] tables) =>
-        new GenerateSchemaScriptUseCase(new FakeConnectorRegistry(_connector)).Execute(new SchemaSnapshot("source", null, null, tables, []), "target");
+    private static SchemaSnapshot Model(string dialect, params SchemaTable[] tables) => new(dialect, null, null, tables, []);
+
+    private GenerateSchemaScriptUseCase Generate() => new(new FakeConnectorRegistry(_connector), _planner);
+
+    private CompareSchemaUseCase Compare() => new(new FakeConnectorRegistry(_connector), _planner);
 
     [Fact]
-    public void TablesGoReferencedFirst()
+    public void Generate_RendersTheChangesOfThePlanInOrder_WithTheDialectOfTheModelAsSource()
     {
-        var result = Run(Table("items", ("fk_items_orders", "orders")), Table("orders", ("fk_orders_customers", "customers")), Table("customers"));
+        var a = Table("a");
+        var b = Table("b");
+        _planner.Create = new SchemaChangePlan([new CreateTableChange(a), new CreateTableChange(b), new AddForeignKeyChange(a, new("fk", ["c"], null, "b", ["id"], "NO ACTION", "NO ACTION"))], []);
+
+        var result = Generate().Execute(Model("postgresql", a, b), "target");
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(["customers", "orders", "items"], _created.Select(c => c.Table));
-        Assert.Equal(["CREATE customers", "CREATE orders", "CREATE items"], result.Value.Statements.Select(s => s.Text));
-        Assert.Empty(_added);
+        Assert.Equal(["CreateTableChange a", "CreateTableChange b", "AddForeignKeyChange a"], result.Value.Statements.Select(s => s.Text));
+        Assert.All(_rendered, r => Assert.Equal("postgresql", r.Source));
     }
 
     [Fact]
-    public void ASelfReferenceStaysInline()
+    public void Generate_KeepsTheNotesOfThePlanAndOfTheDialect()
     {
-        var result = Run(Table("nodes", ("fk_parent", "nodes")));
+        _planner.Create = new SchemaChangePlan([new CreateTableChange(Table("a"))], [new("ddl.reference_missing", "a.fk", "missing", true)]);
+        _connector.OnSchemaScript = (change, _) => new SchemaScript([new("CREATE", "a", false)], [new("ddl.type_no_equivalent", "a.c", "no", false)]);
 
-        Assert.True(result.IsSuccess);
-        Assert.Equal(("nodes", Array.Empty<string>()), (_created[0].Table, _created[0].Deferred));
-        Assert.Empty(_added);
-    }
+        var result = Generate().Execute(Model("postgresql", Table("a")), "target");
 
-    [Fact]
-    public void ACycleDefersTheForeignKeyOfTheFirstTable_AndAddsItAfterTheTables()
-    {
-        var result = Run(Table("a", ("fk_a_b", "b")), Table("b", ("fk_b_a", "a")));
-
-        Assert.True(result.IsSuccess);
-        Assert.Equal(["a", "b"], _created.Select(c => c.Table));
-        Assert.Equal(["fk_a_b"], _created[0].Deferred);
-        Assert.Empty(_created[1].Deferred);
-        Assert.Equal(["a.fk_a_b"], _added);
-        Assert.Equal(["CREATE a", "CREATE b", "ALTER a"], result.Value.Statements.Select(s => s.Text));
-    }
-
-    [Fact]
-    public void AReferenceOutsideTheModel_IsABlockingNote_AndDoesNotReorder()
-    {
-        var result = Run(Table("orders", ("fk_orders_customers", "customers")));
-
-        Assert.True(result.IsSuccess);
-        var note = Assert.Single(result.Value.Notes);
-        Assert.Equal(("ddl.reference_missing", true), (note.Code, note.Blocking));
-        Assert.Empty(_created[0].Deferred);
-    }
-
-    [Fact]
-    public void ANoteOfTheDialectIsKept()
-    {
-        _connector.OnSchemaScript = (change, _) => new SchemaScript([new("CREATE", change.Table.Name, false)], [new("ddl.type_no_equivalent", "t.c", "no", true)]);
-
-        var result = Run(Table("t"));
-
+        Assert.Equal(["ddl.reference_missing", "ddl.type_no_equivalent"], result.Value.Notes.Select(n => n.Code));
         Assert.True(result.Value.HasBlockingNotes);
     }
 
     [Fact]
-    public void AFailureOfTheDialectIsReturned()
+    public void Generate_ReturnsTheFailureOfTheDialect()
     {
+        _planner.Create = new SchemaChangePlan([new CreateTableChange(Table("t"))], []);
         _connector.OnSchemaScript = (_, _) => Error.Validation("ddl.name_invalid", "bad");
 
-        var result = Run(Table("t"));
-
-        Assert.Equal("ddl.name_invalid", result.Error!.Code);
+        Assert.Equal("ddl.name_invalid", Generate().Execute(Model("postgresql", Table("t")), "target").Error!.Code);
     }
 
     [Fact]
-    public void AnUnknownTarget_IsNotFound()
+    public void Generate_WithAnUnknownTarget_IsNotFound()
     {
-        var result = new GenerateSchemaScriptUseCase(new FakeConnectorRegistry()).Execute(new SchemaSnapshot("source", null, null, [], []), "nope");
+        var result = new GenerateSchemaScriptUseCase(new FakeConnectorRegistry(), _planner).Execute(Model("postgresql"), "nope");
+
+        Assert.Equal(ErrorCategory.NotFound, result.Error!.Category);
+    }
+
+    [Fact]
+    public void Compare_RendersThePlanWithTheDialectOfTheCurrentDatabase()
+    {
+        var desired = Model("postgresql", Table("a"));
+        var current = Model("target", Table("b"));
+        _planner.Comparison = new SchemaComparison(
+            [new(SchemaDifferenceClass.Difference, "table.add", "a", "added", false), new(SchemaDifferenceClass.NotVerifiable, "compare.not_read", "x", "left out", false)],
+            new SchemaChangePlan([new CreateTableChange(Table("a")), new DropTableChange(Table("b"))], []));
+
+        var result = Compare().Execute(desired, current);
+
+        Assert.True(result.IsSuccess);
+        Assert.Same(desired, _planner.LastCompare!.Value.Desired);
+        Assert.Same(current, _planner.LastCompare.Value.Current);
+        Assert.Equal(["CreateTableChange a", "DropTableChange b"], result.Value.Script.Statements.Select(s => s.Text));
+        Assert.True(result.Value.Script.Statements[1].Destructive);
+        Assert.All(_rendered, r => Assert.Equal("postgresql", r.Source));
+        Assert.Equal(["table.add", "compare.not_read"], result.Value.Differences.Select(d => d.Code));
+        Assert.False(result.Value.HasNoChanges);
+    }
+
+    [Fact]
+    public void Compare_TurnsEveryBlockingNoteIntoAnIncompatibility()
+    {
+        _planner.Comparison = new SchemaComparison([new(SchemaDifferenceClass.Difference, "column.alter", "t.c", "changes", false)], new SchemaChangePlan([new CreateTableChange(Table("t"))], []));
+        _connector.OnSchemaScript = (_, _) => new SchemaScript([], [new("ddl.alter_column_unsupported", "t.c", "SQLite cannot alter a column.", true), new("ddl.identity_unsupported", "t.d", "warn", false)]);
+
+        var result = Compare().Execute(Model("postgresql"), Model("target"));
+
+        var incompatibility = Assert.Single(result.Value.Differences, d => d.Class == SchemaDifferenceClass.Incompatibility);
+        Assert.Equal(("ddl.alter_column_unsupported", "t.c"), (incompatibility.Code, incompatibility.Target));
+        Assert.Equal(2, result.Value.Script.Notes.Count);
+    }
+
+    [Fact]
+    public void Compare_OfTheSameStructure_HasNoChanges()
+    {
+        var result = Compare().Execute(Model("target"), Model("target"));
+
+        Assert.True(result.Value.HasNoChanges);
+        Assert.Empty(result.Value.Script.Statements);
+    }
+
+    [Fact]
+    public void Compare_WithAnUnknownCurrentDialect_IsNotFound()
+    {
+        var result = Compare().Execute(Model("target"), Model("nope"));
 
         Assert.Equal(ErrorCategory.NotFound, result.Error!.Category);
     }

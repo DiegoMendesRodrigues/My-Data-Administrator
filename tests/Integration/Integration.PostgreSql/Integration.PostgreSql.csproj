@@ -4,6 +4,7 @@
     <RootNamespace>MyDataAdministrator.IntegrationTests.PostgreSql</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Engines\Migration\Engine.Migration.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Relational\PostgreSql\Connector.PostgreSql.csproj" />
   </ItemGroup>
   <ItemGroup>
