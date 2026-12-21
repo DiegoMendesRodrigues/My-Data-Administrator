@@ -4,10 +4,10 @@
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ConnectionEditorView"
              x:DataType="pages:ConnectionEditorViewModel">
   <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
-    <StackPanel Spacing="12" MaxWidth="720" HorizontalAlignment="Left">
+    <StackPanel Spacing="12" HorizontalAlignment="Stretch">
       <TextBlock Text="{Binding TitleText}" FontSize="18" FontWeight="SemiBold" />
 
-      <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+      <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
         <Label Content="{Binding NameText}" Target="NameBox" VerticalAlignment="Center" />
         <TextBox Grid.Column="1" Name="NameBox" Text="{Binding Name}" MaxLength="200" />
 
@@ -29,11 +29,15 @@
           <Button Grid.Column="1" Content="{Binding BrowseText}" Command="{Binding BrowseCommand}" />
         </Grid>
 
-        <Label Grid.Row="5" Content="{Binding DatabaseText}" Target="DatabaseBox" VerticalAlignment="Center" />
-        <TextBox Grid.Row="5" Grid.Column="1" Name="DatabaseBox" Text="{Binding Database}" />
+        <Label Grid.Row="5" Content="{Binding PortText}" Target="PortBox" VerticalAlignment="Center" IsVisible="{Binding ShowPort}" />
+        <TextBox Grid.Row="5" Grid.Column="1" Name="PortBox" Text="{Binding Port}" MaxLength="5" Watermark="{Binding DefaultPortText}"
+                 IsVisible="{Binding ShowPort}" />
 
-        <Label Grid.Row="6" Content="{Binding GroupText}" Target="GroupBox" VerticalAlignment="Center" />
-        <TextBox Grid.Row="6" Grid.Column="1" Name="GroupBox" Text="{Binding Group}" MaxLength="100" />
+        <Label Grid.Row="6" Content="{Binding DatabaseText}" Target="DatabaseBox" VerticalAlignment="Center" />
+        <TextBox Grid.Row="6" Grid.Column="1" Name="DatabaseBox" Text="{Binding Database}" />
+
+        <Label Grid.Row="7" Content="{Binding GroupText}" Target="GroupBox" VerticalAlignment="Center" />
+        <TextBox Grid.Row="7" Grid.Column="1" Name="GroupBox" Text="{Binding Group}" MaxLength="100" />
       </Grid>
 
       <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12" IsVisible="{Binding ShowCredentials}">

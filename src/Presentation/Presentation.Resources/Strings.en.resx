@@ -85,10 +85,10 @@
     <value>Testing...</value>
   </data>
   <data name="ConnectionsTestSucceeded" xml:space="preserve">
-    <value>Connection OK: {0} {1} ({2} ms)</value>
+    <value>Connection successful.</value>
   </data>
   <data name="ConnectionsTestFailed" xml:space="preserve">
-    <value>Test failed: {0}</value>
+    <value>Could not connect. {0}</value>
   </data>
   <data name="ConnectionsOpenFailed" xml:space="preserve">
     <value>Could not open the session: {0}</value>
@@ -146,6 +146,15 @@
   </data>
   <data name="EditorEndpointRequired" xml:space="preserve">
     <value>Enter the address or file.</value>
+  </data>
+  <data name="EditorPort" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="EditorPortDefault" xml:space="preserve">
+    <value>Default: {0}</value>
+  </data>
+  <data name="EditorPortInvalid" xml:space="preserve">
+    <value>Enter a port between 1 and 65535.</value>
   </data>
   <data name="EditorConnectorRequired" xml:space="preserve">
     <value>Choose a connector.</value>

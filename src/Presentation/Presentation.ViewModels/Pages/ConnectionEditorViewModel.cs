@@ -66,9 +66,21 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(ShowCredentials))]
     private ChoiceItem? _selectedAuthentication;
 
+    /// <summary>Whether the connector is a server (file-based connectors have no port).</summary>
+    public bool ShowPort => SelectedConnector is { } c && !FileConnectors.Contains(c.Value);
+
+    /// <summary>Hint with the default port of the selected connector.</summary>
+    public string? DefaultPortText => SelectedConnector is { } c && DefaultPorts.TryGetValue(c.Value, out var p)
+        ? Strings.Format(Strings.EditorPortDefault, p)
+        : null;
+
     /// <summary>Host, address or file path.</summary>
     [ObservableProperty]
     private string _endpoint = string.Empty;
+
+    /// <summary>Server port; blank uses the connector default.</summary>
+    [ObservableProperty]
+    private string _port = string.Empty;
 
     /// <summary>Database or catalog.</summary>
     [ObservableProperty]
@@ -145,6 +157,9 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     public string BrowseText => Strings.EditorBrowse;
 
     /// <summary>Label.</summary>
+    public string PortText => Strings.EditorPort;
+
+    /// <summary>Label.</summary>
     public string DatabaseText => Strings.EditorDatabase;
 
     /// <summary>Label.</summary>
@@ -203,7 +218,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         Name = _existing.Name;
         SelectedEnvironment = Environments.FirstOrDefault(e => e.Value == _existing.Environment) ?? Environments[0];
         SelectedAuthentication = Authentications.FirstOrDefault(a => a.Value == _existing.Authentication) ?? SelectedAuthentication;
-        Endpoint = _existing.Endpoint;
+        (Endpoint, Port) = SplitEndpoint(_existing.Endpoint);
         Database = _existing.DatabaseOrCatalog ?? string.Empty;
         UserName = _existing.UserName ?? string.Empty;
         Group = _existing.Group ?? string.Empty;
@@ -213,6 +228,8 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
 
     partial void OnSelectedConnectorChanged(ChoiceItem? value)
     {
+        OnPropertyChanged(nameof(ShowPort));
+        OnPropertyChanged(nameof(DefaultPortText));
         Authentications.Clear();
         var connector = _connectors.FirstOrDefault(c => c.Id == value?.Value);
         foreach (var kind in connector?.AuthenticationKinds ?? [])
@@ -272,7 +289,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
             SelectedConnector!.Value,
             SelectedEnvironment.Value,
             SelectedAuthentication?.Value ?? nameof(AuthenticationKind.None),
-            Endpoint.Trim(),
+            ComposeEndpoint(),
             NullIfBlank(Database),
             ShowCredentials ? NullIfBlank(UserName) : null,
             ShowCredentials && Secret.Length > 0 ? Secret : null,
@@ -296,7 +313,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
             Name.Trim(),
             SelectedEnvironment.Value,
             SelectedAuthentication?.Value ?? nameof(AuthenticationKind.None),
-            Endpoint.Trim(),
+            ComposeEndpoint(),
             NullIfBlank(Database),
             ShowCredentials ? NullIfBlank(UserName) : null,
             secret,
@@ -320,7 +337,50 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         string.IsNullOrWhiteSpace(Name) ? Strings.EditorNameRequired
         : SelectedConnector is null ? Strings.EditorConnectorRequired
         : string.IsNullOrWhiteSpace(Endpoint) ? Strings.EditorEndpointRequired
+        : ShowPort && Port.Trim().Length > 0 && !(int.TryParse(Port.Trim(), out var port) && port is >= 1 and <= 65535) ? Strings.EditorPortInvalid
         : null;
+
+    private static readonly HashSet<string> FileConnectors = ["sqlite", "duckdb"];
+
+    private static readonly Dictionary<string, int> DefaultPorts = new()
+    {
+        ["postgresql"] = 5432,
+        ["sqlserver"] = 1433,
+        ["mysql"] = 3306,
+        ["mariadb"] = 3306,
+        ["mongodb"] = 27017,
+        ["redis"] = 6379,
+    };
+
+    /// <summary>Joins host and port into the <c>host:port</c> the connectors read.</summary>
+    private string ComposeEndpoint()
+    {
+        var host = Endpoint.Trim();
+        var port = Port.Trim();
+        if (!ShowPort || port.Length == 0)
+        {
+            return host;
+        }
+
+        // A bare IPv6 address needs brackets before a port.
+        return host.Contains(':', StringComparison.Ordinal) && !host.StartsWith('[') ? $"[{host}]:{port}" : $"{host}:{port}";
+    }
+
+    /// <summary>Splits a saved <c>host:port</c> back into the two fields (a bare IPv6 address stays whole).</summary>
+    private static (string Host, string Port) SplitEndpoint(string endpoint)
+    {
+        var value = endpoint.Trim();
+        if (value.StartsWith('['))
+        {
+            var close = value.IndexOf("]:", StringComparison.Ordinal);
+            return close > 0 && int.TryParse(value[(close + 2)..], out _) ? (value[1..close], value[(close + 2)..]) : (endpoint, string.Empty);
+        }
+
+        var colon = value.LastIndexOf(':');
+        return colon > 0 && value.IndexOf(':', StringComparison.Ordinal) == colon && int.TryParse(value[(colon + 1)..], out _)
+            ? (value[..colon], value[(colon + 1)..])
+            : (endpoint, string.Empty);
+    }
 
     private static string? NullIfBlank(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
