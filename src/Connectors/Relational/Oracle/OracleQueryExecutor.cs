@@ -13,7 +13,7 @@ namespace MyDataAdministrator.Connectors.Oracle;
 /// </summary>
 internal sealed class OracleQueryExecutor(OracleProvider provider) : AdoNetQueryExecutor(provider)
 {
-    private const int MaxAttempts = 3;
+    private const int MaxAttempts = 5;
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(1.2);
 
     protected override async Task<Result<QueryExecutionResult>> ExecuteCoreAsync(
@@ -92,7 +92,8 @@ internal sealed class OracleQueryExecutor(OracleProvider provider) : AdoNetQuery
     }
 
     // ORA-01466: a read-only transaction that starts right after a DDL on the table cannot read it; a second later it can.
-    private static bool IsTableChanged(Error? error) => error is { } e && e.Code.EndsWith("ORA-01466", StringComparison.Ordinal);
+    private static bool IsTableChanged(Error? error) =>
+        error is { } e && (e.Code.EndsWith("ORA-01466", StringComparison.Ordinal) || e.Message.Contains("ORA-01466", StringComparison.Ordinal));
 
     private static async Task<DbTransaction> BeginReadOnlyAsync(DbConnection connection, CancellationToken cancellationToken)
     {

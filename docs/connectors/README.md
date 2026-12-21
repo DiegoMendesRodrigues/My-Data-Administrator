@@ -1,6 +1,6 @@
 # Conectores oficiais
 
-Conectores da Fase 2 (EFT §3.5 e §25). Todos rodam no processo do aplicativo, são registrados no `ConnectorRegistry` pelo composition root (`DesktopHost`) e passam pela mesma suíte de contrato (`ConnectorContractTests`). Não há carregamento de plugins (EFT §2.2).
+Conectores das Fases 2 e 6 (EFT §3.5 e §25). Todos rodam no processo do aplicativo, são registrados no `ConnectorRegistry` pelo composition root (`DesktopHost`) e passam pela mesma suíte de contrato (`ConnectorContractTests`). Não há carregamento de plugins (EFT §2.2).
 
 | Conector | Documento | Driver | ADR |
 |---|---|---|---|
@@ -9,6 +9,16 @@ Conectores da Fase 2 (EFT §3.5 e §25). Todos rodam no processo do aplicativo, 
 | SQL Server | [sqlserver.md](sqlserver.md) | Microsoft.Data.SqlClient 7.1 | [ADR-MDA-011](../ADR/ADR-MDA-011-driver-sqlserver.md) |
 | MySQL e MariaDB | [mysql-mariadb.md](mysql-mariadb.md) | MySqlConnector 2.6 | [ADR-MDA-012](../ADR/ADR-MDA-012-driver-mysql-mariadb.md) |
 | DuckDB | [duckdb.md](duckdb.md) | DuckDB.NET.Data.Full 2.0 | [ADR-MDA-013](../ADR/ADR-MDA-013-driver-duckdb.md) |
+| MongoDB, FerretDB | [mongodb.md](mongodb.md), [ferretdb.md](ferretdb.md) | MongoDB.Driver | [ADR-MDA-023](../ADR/ADR-MDA-023-conectores-de-documentos-mongodb.md), [029](../ADR/ADR-MDA-029-valkey-e-ferretdb.md) |
+| Redis, Valkey | [redis.md](redis.md), [valkey.md](valkey.md) | StackExchange.Redis | [ADR-MDA-024](../ADR/ADR-MDA-024-conectores-chave-valor-redis.md), [029](../ADR/ADR-MDA-029-valkey-e-ferretdb.md) |
+| Aurora (PostgreSQL, MySQL, DSQL), Cloud SQL (3), AlloyDB, Azure SQL (2), SingleStore | [aurora-postgresql.md](aurora-postgresql.md), [aurora-mysql.md](aurora-mysql.md), [aurora-dsql.md](aurora-dsql.md), [cloudsql-postgresql.md](cloudsql-postgresql.md), [cloudsql-mysql.md](cloudsql-mysql.md), [cloudsql-sqlserver.md](cloudsql-sqlserver.md), [alloydb.md](alloydb.md), [azure-sql.md](azure-sql.md), [azure-sql-mi.md](azure-sql-mi.md), [singlestore.md](singlestore.md) | os do PostgreSQL, MySQL e SQL Server, mais AWSSDK.RDS/DSQL, Azure.Identity e Google.Apis.Auth | [ADR-MDA-030](../ADR/ADR-MDA-030-servicos-gerenciados-com-usuario-e-senha.md), [031](../ADR/ADR-MDA-031-autenticacao-por-identidade-da-nuvem.md) |
+| Oracle | [oracle.md](oracle.md) | Oracle.ManagedDataAccess.Core | [ADR-MDA-032](../ADR/ADR-MDA-032-driver-oracle.md) |
+| Firebird | [firebird.md](firebird.md) | FirebirdSql.Data.FirebirdClient 10.3 | [ADR-MDA-033](../ADR/ADR-MDA-033-driver-firebird.md) |
+| CouchDB | [couchdb.md](couchdb.md) | HTTP (sem pacote) | [ADR-MDA-034](../ADR/ADR-MDA-034-couchdb.md) |
+| Cassandra | [cassandra.md](cassandra.md) | CassandraCSharpDriver 3.23 | [ADR-MDA-035](../ADR/ADR-MDA-035-driver-cassandra.md) |
+| Couchbase | [couchbase.md](couchbase.md) | HTTP (sem pacote) | [ADR-MDA-036](../ADR/ADR-MDA-036-couchbase.md) |
+| DynamoDB | [dynamodb.md](dynamodb.md) | AWSSDK.DynamoDBv2 4.1 | [ADR-MDA-037](../ADR/ADR-MDA-037-driver-dynamodb.md) |
+| Cosmos DB (API NoSQL) | [cosmosdb.md](cosmosdb.md) | Microsoft.Azure.Cosmos 3.65 | [ADR-MDA-038](../ADR/ADR-MDA-038-driver-cosmosdb.md) |
 
 ## Matriz de capacidades
 
@@ -319,5 +329,12 @@ Observações declaradas pelos conectores (texto do manifesto):
 | SQL Server | Ubuntu, container `mssql/server:2022-latest` (Developer, só para testes) | `MDA_TEST_SQLSERVER` (no Windows, o LocalDB serve) |
 | MySQL | Ubuntu, container `mysql:8.4` | `MDA_TEST_MYSQL` |
 | MariaDB | Ubuntu, container `mariadb:11.4` | `MDA_TEST_MARIADB` |
+| Oracle | Workflow `oracle.yml` (container `gvenzl/oracle-free`) | `MDA_TEST_ORACLE` |
+| Firebird | Ubuntu, container `firebirdsql/firebird:5.0.4` | `MDA_TEST_FIREBIRD` |
+| CouchDB | Ubuntu, container `couchdb:3.4` | `MDA_TEST_COUCHDB` (`host:porta;usuário;senha`) |
+| Cassandra | Ubuntu, container `cassandra:5.0` | `MDA_TEST_CASSANDRA` (`host:porta`) |
+| Couchbase | Ubuntu, container `couchbase:community-7.6.2` | `MDA_TEST_COUCHBASE` (`host;usuário;senha`) |
+| DynamoDB | Ubuntu, container `amazon/dynamodb-local` | `MDA_TEST_DYNAMODB` (`host:porta`) |
+| Cosmos DB | Só com emulador ou conta de teste (ignorado sem a variável) | `MDA_TEST_COSMOSDB` (`host:porta;chave`) |
 
 A variável traz uma string de conexão de administração. Cada execução cria um banco próprio e o remove no fim. Sem a variável, os testes do servidor são pulados. No job Ubuntu do CI, `MDA_REQUIRE_TEST_SERVERS=true` transforma a falta de servidor em falha, para que a condição de saída da fase ("operações declaradas testadas") nunca seja cumprida por testes pulados.
