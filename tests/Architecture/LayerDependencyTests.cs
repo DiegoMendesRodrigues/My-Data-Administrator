@@ -12,7 +12,7 @@ public sealed class LayerDependencyTests
     private static readonly string[] ForbiddenEverywhereInCore =
     [
         "Avalonia", "Microsoft.EntityFrameworkCore", "Microsoft.Data.Sqlite", "System.Data.SQLite", "Npgsql",
-        "Microsoft.Data.SqlClient", "MySqlConnector", "MySql.Data", "Oracle.ManagedDataAccess", "FirebirdSql", "DuckDB", "Dapper", "Serilog",
+        "Microsoft.Data.SqlClient", "MySqlConnector", "MySql.Data", "Oracle.ManagedDataAccess", "FirebirdSql", "Cassandra", "DuckDB", "Dapper", "Serilog",
     ];
 
     public static TheoryData<string, string[]> AllowedReferences => new()
@@ -145,6 +145,18 @@ public sealed class LayerDependencyTests
             [
                 Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
                 Name(RelationalCommonAssembly), "FirebirdSql.Data.FirebirdClient", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        {
+            Name(CouchDbConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        {
+            Name(CassandraConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), "CassandraCSharpDriver", "Cassandra", "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
         {

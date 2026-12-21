@@ -25,6 +25,7 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | Google.Apis.Auth | 1.80.0 | Apache 2.0 | Token do Google Cloud IAM para o Cloud SQL e o AlloyDB (ADR-MDA-031) | https://github.com/googleapis/google-api-dotnet-client |
 | MySqlConnector | 2.6.2 | MIT | Driver dos conectores MySQL e MariaDB (ADR-MDA-012) | https://github.com/mysql-net/MySqlConnector |
 | Npgsql | 10.0.4 | PostgreSQL License | Driver do conector PostgreSQL (ADR-MDA-010) | https://github.com/npgsql/npgsql |
+| CassandraCSharpDriver | 3.23.0 | Apache 2.0 | Driver do conector Cassandra (ADR-MDA-035) | https://github.com/datastax/csharp-driver |
 | FirebirdSql.Data.FirebirdClient | 10.3.4 | Initial Developer's Public License v1.0 (IDPL, derivada da MPL) | Driver do conector Firebird (ADR-MDA-033) | https://github.com/FirebirdSQL/NETProvider |
 | Oracle.ManagedDataAccess.Core | 23.26.401 | Oracle Free Use Terms and Conditions (FUTC; não OSI) | Driver do conector Oracle (ADR-MDA-032); termos de uso e redistribuição em https://www.oracle.com/downloads/licenses/oracle-free-license.html | https://www.nuget.org/packages/Oracle.ManagedDataAccess.Core |
 | Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | 12.2.2 | MIT | Interface multiplataforma | https://github.com/AvaloniaUI/Avalonia |

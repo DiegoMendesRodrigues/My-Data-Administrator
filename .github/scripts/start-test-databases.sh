@@ -45,6 +45,16 @@ docker run -d --name mda-firebird -e FIREBIRD_ROOT_PASSWORD="${password}" -e FIR
 wait_until mda-firebird docker exec mda-firebird sh -c 'echo "select 1 from rdb\$database;" | /opt/firebird/bin/isql -user SYSDBA -password "$FIREBIRD_ROOT_PASSWORD" localhost:/var/lib/firebird/data/mda_admin.fdb'
 echo "MDA_TEST_FIREBIRD=DataSource=localhost;Port=3050;User=SYSDBA;Password=${password};Database=/var/lib/firebird/data/mda_admin.fdb" >> "${GITHUB_ENV}"
 
+# CouchDB 3 with an administrator (ADR-MDA-034): the connector tests create and drop their own database.
+docker run -d --name mda-couchdb -e COUCHDB_USER=admin -e COUCHDB_PASSWORD="${password}" -p 5984:5984 couchdb:3.4 >/dev/null
+wait_until mda-couchdb curl -fsS -u "admin:${password}" http://localhost:5984/_up
+echo "MDA_TEST_COUCHDB=localhost:5984;admin;${password}" >> "${GITHUB_ENV}"
+
+# Cassandra 5 without authentication (ADR-MDA-035), with a small heap: the connector tests create and drop their own keyspace.
+docker run -d --name mda-cassandra -e MAX_HEAP_SIZE=512M -e HEAP_NEWSIZE=128M -p 9042:9042 cassandra:5.0 >/dev/null
+wait_until mda-cassandra docker exec mda-cassandra cqlsh -e "describe keyspaces"
+echo "MDA_TEST_CASSANDRA=localhost:9042" >> "${GITHUB_ENV}"
+
 # MongoDB 8 without authentication (ADR-MDA-023): the connector tests create and drop their own database.
 docker run -d --name mda-mongodb -p 27017:27017 mongo:8 >/dev/null
 wait_until mda-mongodb docker exec mda-mongodb mongosh --quiet --eval "db.runCommand({ping:1}).ok"

@@ -1,6 +1,8 @@
 using System.Reflection;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Connectors.Cassandra;
+using MyDataAdministrator.Connectors.CouchDb;
 using MyDataAdministrator.Connectors.DuckDb;
 using MyDataAdministrator.Connectors.Firebird;
 using MyDataAdministrator.Connectors.MongoDb;
@@ -50,6 +52,8 @@ public sealed class CapabilityMatrixTests
         new FerretDbConnector(TimeProvider.System),
         new OracleConnector(TimeProvider.System),
         new FirebirdConnector(TimeProvider.System),
+        new CouchDbConnector(TimeProvider.System),
+        new CassandraConnector(TimeProvider.System),
     ];
 
     private static readonly IReadOnlyList<string> AllKeys = typeof(CapabilityKeys)

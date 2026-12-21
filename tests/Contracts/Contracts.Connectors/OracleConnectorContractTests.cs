@@ -18,7 +18,8 @@ public sealed class OracleConnectorContractTests : ConnectorContractTests
     private readonly string _password = "Mda_" + Guid.NewGuid().ToString("N")[..16] + "_1";
     private OracleConnectionStringBuilder? _admin;
 
-    protected override string LongRunningSql => "BEGIN DBMS_SESSION.SLEEP(30); END;";
+    // A heavy query, not DBMS_SESSION.SLEEP: the break of ODP.NET interrupts a statement that is working.
+    protected override string LongRunningSql => "SELECT COUNT(*) FROM all_objects a, all_objects b, all_objects c, all_objects d";
 
     protected override string OddColumn => "na me";
 

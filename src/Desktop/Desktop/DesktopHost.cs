@@ -3,6 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application;
+using MyDataAdministrator.Connectors.Cassandra;
+using MyDataAdministrator.Connectors.CouchDb;
 using MyDataAdministrator.Connectors.DuckDb;
 using MyDataAdministrator.Connectors.Firebird;
 using MyDataAdministrator.Connectors.MongoDb;
@@ -84,6 +86,8 @@ internal static class DesktopHost
         builder.Services.AddMdaDuckDbConnector();
         builder.Services.AddMdaOracleConnector();
         builder.Services.AddMdaFirebirdConnector();
+        builder.Services.AddMdaCassandraConnector();
+        builder.Services.AddMdaCouchDbConnector();
         builder.Services.AddMdaMongoDbConnector();
         builder.Services.AddMdaRedisConnector();
         builder.Services.AddMdaPresentation(new AppInfo(ProductVersion(), paths.DataDirectory));
