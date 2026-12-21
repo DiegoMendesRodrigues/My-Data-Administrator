@@ -1,0 +1,47 @@
+name: Dependencies
+
+# ADR-MDA-002: a driver or package with a known High or Critical vulnerability blocks the pull request.
+# Lower severities are listed as warnings. Also runs weekly, because advisories appear after a package was added.
+on:
+  pull_request:
+    paths:
+      - 'Directory.Packages.props'
+      - '**/*.csproj'
+      - '**/packages.lock.json'
+      - '.github/workflows/dependencies.yml'
+      - '.github/scripts/check_vulnerabilities.py'
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  vulnerabilities:
+    name: NuGet vulnerabilities
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore MyDataAdministrator.sln --locked-mode
+
+      - name: List vulnerable packages
+        run: dotnet list MyDataAdministrator.sln package --vulnerable --include-transitive --format json > vulnerabilities.json
+
+      - name: Fail on High or Critical
+        run: python3 .github/scripts/check_vulnerabilities.py vulnerabilities.json

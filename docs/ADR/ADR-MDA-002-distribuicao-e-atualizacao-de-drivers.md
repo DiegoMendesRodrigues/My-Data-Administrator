@@ -58,5 +58,5 @@ Situação atual (Fases 1 a 6):
 
 ## Trabalho decorrente (ainda não feito)
 
-- Verificação de dependências vulneráveis no CI e Dependabot (regra 5).
+- Feito: workflow `dependencies.yml` (`dotnet list package --vulnerable --include-transitive`, falha em alta ou crítica, também semanal) e o Dependabot semanal já existente em `.github/dependabot.yml` (regra 5).
 - O ADR-MDA-004 (isolamento de conectores nativos) continua Pendente e ainda bloqueia Db2 e Informix.
