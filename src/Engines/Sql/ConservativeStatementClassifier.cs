@@ -14,7 +14,7 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
 {
     private static readonly HashSet<string> ReadStarts = ["SELECT", "VALUES", "WITH", "SHOW", "DESCRIBE", "DESC", "TABLE"];
     private static readonly HashSet<string> WriteStarts = ["INSERT", "UPDATE", "DELETE", "REPLACE", "MERGE", "UPSERT"];
-    private static readonly HashSet<string> SchemaStarts = ["CREATE", "ALTER", "DROP", "TRUNCATE", "RENAME", "COMMENT"];
+    private static readonly HashSet<string> SchemaStarts = ["CREATE", "ALTER", "DROP", "TRUNCATE", "RENAME", "COMMENT", "RECREATE"];
     private static readonly HashSet<string> TransactionStarts = ["BEGIN", "COMMIT", "END", "ROLLBACK", "SAVEPOINT", "RELEASE", "START"];
     private static readonly HashSet<string> AdministrativeStarts =
     [

@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.DuckDb;
+using MyDataAdministrator.Connectors.Firebird;
 using MyDataAdministrator.Connectors.MongoDb;
 using MyDataAdministrator.Connectors.MySql;
 using MyDataAdministrator.Connectors.Oracle;
@@ -48,6 +49,7 @@ public sealed class CapabilityMatrixTests
         new CloudSqlSqlServerConnector(TimeProvider.System),
         new FerretDbConnector(TimeProvider.System),
         new OracleConnector(TimeProvider.System),
+        new FirebirdConnector(TimeProvider.System),
     ];
 
     private static readonly IReadOnlyList<string> AllKeys = typeof(CapabilityKeys)

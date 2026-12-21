@@ -25,6 +25,8 @@ internal static class StatementScanner
         var inBody = false;
         var plsqlBody = false;
         var caseDepth = 0;
+        var psqlDepth = 0;
+        var psqlStarted = false;
         var firstWords = new List<string>(6);
         var previousWord = string.Empty;
         var batchRepeat = false;
@@ -42,6 +44,8 @@ internal static class StatementScanner
             inBody = false;
             plsqlBody = false;
             caseDepth = 0;
+            psqlDepth = 0;
+            psqlStarted = false;
             firstWords.Clear();
             previousWord = string.Empty;
         }
@@ -83,6 +87,13 @@ internal static class StatementScanner
                 continue;
             }
 
+            if (profile.PsqlBodies && start < 0 && token.Kind == SqlTokenKind.Word && TrySetTerm(sql, token, out var terminator, out var afterSetTerm))
+            {
+                lexer.Delimiter = terminator;
+                lexer.Position = afterSetTerm;
+                continue;
+            }
+
             if (start < 0)
             {
                 start = token.Start;
@@ -120,6 +131,41 @@ internal static class StatementScanner
             {
                 firstWords.Add(upper);
                 plsqlBody |= profile.SlashTerminator && IsPlsqlStart(firstWords);
+            }
+
+            if (profile.PsqlBodies)
+            {
+                if (!inBody)
+                {
+                    // The body of a routine or EXECUTE BLOCK starts at AS (declarations come before BEGIN, with semicolons).
+                    inBody = upper == "AS" && IsPsqlRoutine(firstWords);
+                    psqlDepth = 0;
+                    psqlStarted = false;
+                }
+                else if (upper == "BEGIN")
+                {
+                    psqlDepth++;
+                    psqlStarted = true;
+                }
+                else if (upper == "CASE")
+                {
+                    caseDepth++;
+                }
+                else if (upper == "END")
+                {
+                    if (caseDepth > 0)
+                    {
+                        caseDepth--;
+                    }
+                    else
+                    {
+                        psqlDepth--;
+                        inBody = !(psqlStarted && psqlDepth <= 0);
+                    }
+                }
+
+                previousWord = upper;
+                continue;
             }
 
             if (!inBody)
@@ -270,6 +316,65 @@ internal static class StatementScanner
         }
 
         return words.Count > i && PlsqlKinds.Contains(words[i]);
+    }
+
+    /// <summary><c>SET TERM new old</c> (isql): the new terminator and the offset after the old one.</summary>
+    private static bool TrySetTerm(string sql, LexToken token, out string terminator, out int next)
+    {
+        terminator = string.Empty;
+        next = 0;
+        if (!sql.AsSpan(token.Start, token.End - token.Start).Equals("SET", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        var i = token.End;
+        string? Word()
+        {
+            while (i < sql.Length && sql[i] is ' ' or '\t')
+            {
+                i++;
+            }
+
+            var from = i;
+            while (i < sql.Length && !char.IsWhiteSpace(sql[i]))
+            {
+                i++;
+            }
+
+            return i > from ? sql[from..i] : null;
+        }
+
+        if (!string.Equals(Word(), "TERM", StringComparison.OrdinalIgnoreCase) || Word() is not { } newTerminator)
+        {
+            return false;
+        }
+
+        _ = Word();
+        terminator = newTerminator;
+        next = i;
+        return true;
+    }
+
+    private static bool IsPsqlRoutine(List<string> words)
+    {
+        if (words.Count >= 2 && words[0] == "EXECUTE" && words[1] == "BLOCK")
+        {
+            return true;
+        }
+
+        if (words.Count < 2 || words[0] is not ("CREATE" or "RECREATE" or "ALTER"))
+        {
+            return false;
+        }
+
+        var i = 1;
+        if (words.Count > i + 1 && words[i] == "OR" && words[i + 1] == "ALTER")
+        {
+            i += 2;
+        }
+
+        return words.Count > i && words[i] is "TRIGGER" or "PROCEDURE" or "FUNCTION" or "PACKAGE";
     }
 
     private static bool IsCreateTrigger(List<string> words) =>

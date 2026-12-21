@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application;
 using MyDataAdministrator.Connectors.DuckDb;
+using MyDataAdministrator.Connectors.Firebird;
 using MyDataAdministrator.Connectors.MongoDb;
 using MyDataAdministrator.Connectors.MySql;
 using MyDataAdministrator.Connectors.Oracle;
@@ -82,6 +83,7 @@ internal static class DesktopHost
         builder.Services.AddMdaGoogleIdentity();
         builder.Services.AddMdaDuckDbConnector();
         builder.Services.AddMdaOracleConnector();
+        builder.Services.AddMdaFirebirdConnector();
         builder.Services.AddMdaMongoDbConnector();
         builder.Services.AddMdaRedisConnector();
         builder.Services.AddMdaPresentation(new AppInfo(ProductVersion(), paths.DataDirectory));

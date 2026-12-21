@@ -999,6 +999,9 @@
   <data name="AdminNoteSqliteTruncate" xml:space="preserve">
     <value>SQLite has no TRUNCATE: rows are removed with DELETE (triggers fire and AUTOINCREMENT counters do not restart).</value>
   </data>
+  <data name="AdminNoteTruncateIsDelete" xml:space="preserve">
+    <value>This database has no TRUNCATE: rows are removed with DELETE (triggers fire).</value>
+  </data>
   <data name="AdminNoteImplicitCommit" xml:space="preserve">
     <value>This database commits the statement at once: it cannot be undone.</value>
   </data>

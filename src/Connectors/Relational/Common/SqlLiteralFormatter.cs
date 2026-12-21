@@ -52,8 +52,11 @@ public sealed class SqlLiteralFormatter(BrowseDialect dialect) : ISqlLiteralForm
                 return "TIMESTAMP '" + dt.ToString("yyyy-MM-dd HH:mm:ss.FFFFFF", CultureInfo.InvariantCulture) + "'";
             case DateTime dt:
                 return "'" + dt.ToString("yyyy-MM-ddTHH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture) + "'";
-            case DateTimeOffset dto when dialect.TypedDateLiterals:
+            case DateTimeOffset dto when dialect.TypedDateLiterals && dialect.OffsetInDateTime:
                 return "TIMESTAMP '" + dto.ToString("yyyy-MM-dd HH:mm:ss.FFFFFF zzz", CultureInfo.InvariantCulture) + "'";
+            case DateTimeOffset dto when dialect.TypedDateLiterals:
+                warning = "offset_converted_to_utc";
+                return "TIMESTAMP '" + dto.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss.FFFFFF", CultureInfo.InvariantCulture) + "'";
             case DateTimeOffset dto:
                 if (dialect.OffsetInDateTime)
                 {

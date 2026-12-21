@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Connectors\Relational\Common\Connector.Relational.Common.csproj" />
+    <ProjectReference Include="..\..\..\src\Connectors\Relational\Firebird\Connector.Firebird.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Document\MongoDb\Connector.MongoDb.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\KeyValue\Redis\Connector.Redis.csproj" />
   </ItemGroup>

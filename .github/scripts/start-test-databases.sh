@@ -40,6 +40,11 @@ wait_until mda-mariadb docker exec mda-mariadb mariadb-admin ping -h 127.0.0.1 -
 echo "MDA_TEST_MYSQL=Server=localhost;Port=3306;User ID=root;Password=${password};SslMode=Required" >> "${GITHUB_ENV}"
 echo "MDA_TEST_MARIADB=Server=localhost;Port=3307;User ID=root;Password=${password};SslMode=Required" >> "${GITHUB_ENV}"
 
+# Firebird 5 (ADR-MDA-033): the connector tests create and drop their own database files next to the admin one.
+docker run -d --name mda-firebird -e FIREBIRD_ROOT_PASSWORD="${password}" -e FIREBIRD_DATABASE=mda_admin.fdb -p 3050:3050 firebirdsql/firebird:5.0 >/dev/null
+wait_until mda-firebird docker exec mda-firebird sh -c 'echo "select 1 from rdb\$database;" | /opt/firebird/bin/isql -user SYSDBA -password "$FIREBIRD_ROOT_PASSWORD" localhost:/var/lib/firebird/data/mda_admin.fdb'
+echo "MDA_TEST_FIREBIRD=DataSource=localhost;Port=3050;User=SYSDBA;Password=${password};Database=/var/lib/firebird/data/mda_admin.fdb" >> "${GITHUB_ENV}"
+
 # MongoDB 8 without authentication (ADR-MDA-023): the connector tests create and drop their own database.
 docker run -d --name mda-mongodb -p 27017:27017 mongo:8 >/dev/null
 wait_until mda-mongodb docker exec mda-mongodb mongosh --quiet --eval "db.runCommand({ping:1}).ok"

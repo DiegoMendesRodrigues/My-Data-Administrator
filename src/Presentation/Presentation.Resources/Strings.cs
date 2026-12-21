@@ -784,6 +784,9 @@ public static class Strings
     /// <summary>SQLite has no TRUNCATE: rows are removed with DELETE (triggers fire and AUTOINCREMENT counters do not restart).</summary>
     public static string AdminNoteSqliteTruncate => Get(nameof(AdminNoteSqliteTruncate));
 
+    /// <summary>The database has no TRUNCATE: rows are removed with DELETE (triggers fire).</summary>
+    public static string AdminNoteTruncateIsDelete => Get(nameof(AdminNoteTruncateIsDelete));
+
     /// <summary>This database commits the statement at once: it cannot be undone.</summary>
     public static string AdminNoteImplicitCommit => Get(nameof(AdminNoteImplicitCommit));
 

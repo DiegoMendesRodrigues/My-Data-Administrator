@@ -56,6 +56,11 @@ public sealed record BrowseDialect(
     public static BrowseDialect Oracle { get; } = new(
         SqlIdentifier.DoubleQuoted, ":", "VARCHAR2(4000)", true, false, BooleanAsInteger: true, Bytes: BytesLiteralStyle.OracleRaw,
         MaxInsertParameters: 30_000, MaxInsertRows: 1, UnorderedKey: "1", TypedDateLiterals: true);
+
+    /// <summary>Firebird 3 or later: <c>OFFSET ... FETCH</c>, <c>@name</c> parameters, no multi-row INSERT, no schemas.</summary>
+    public static BrowseDialect Firebird { get; } = new(
+        SqlIdentifier.DoubleQuoted, "@", "VARCHAR(8000)", true, false, OffsetInDateTime: false, MaxInsertParameters: 30_000, MaxInsertRows: 1,
+        UnorderedKey: "1", TypedDateLiterals: true);
 }
 
 /// <summary>How binary values are written as SQL literals.</summary>

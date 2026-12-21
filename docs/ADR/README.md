@@ -49,3 +49,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-030](ADR-MDA-030-servicos-gerenciados-com-usuario-e-senha.md) | Serviços gerenciados com usuário e senha | Aprovado (Sprint 35) |
 | [ADR-MDA-031](ADR-MDA-031-autenticacao-por-identidade-da-nuvem.md) | Autenticação por identidade da nuvem | Aprovado (Sprint 36) |
 | [ADR-MDA-032](ADR-MDA-032-driver-oracle.md) | Driver do conector Oracle (ODP.NET) | Aprovado (Sprint 37; licença do driver pede revisão) |
+| [ADR-MDA-033](ADR-MDA-033-driver-firebird.md) | Driver do conector Firebird (FirebirdClient) | Aprovado (Sprint 38) |

@@ -27,6 +27,9 @@ public static class SqlDialectIds
     /// <summary>Oracle Database (SQL and PL/SQL).</summary>
     public const string Oracle = "oracle";
 
+    /// <summary>Firebird (SQL and PSQL).</summary>
+    public const string Firebird = "firebird";
+
     /// <summary>MongoDB: the JSON read command of ADR-MDA-023, not SQL.</summary>
     public const string MongoDb = "mongodb";
 
