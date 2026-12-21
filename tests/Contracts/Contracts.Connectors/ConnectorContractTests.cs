@@ -394,6 +394,7 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
         Assert.True(RelationalObjectId.TryParse(table.Id, out var existing));
         var schemaParts = existing!.Parts.Take(existing.Parts.Count - 1).ToArray();
+        Assert.SkipWhen(schemaParts.Length == 0, "The connector has no schema to create tables in (object IDs of tables have a single part).");
         var schema = RelationalObjectId.Create(DatabaseObjectKind.Schema, schemaParts).Value;
         var created = RelationalObjectId.Create(DatabaseObjectKind.Table, [.. schemaParts, "rowkey_items"]);
 
@@ -435,6 +436,7 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
         Assert.True(RelationalObjectId.TryParse(table.Id, out var existing));
         var schemaParts = existing!.Parts.Take(existing.Parts.Count - 1).ToArray();
+        Assert.SkipWhen(schemaParts.Length == 0, "The connector has no schema to create tables in (object IDs of tables have a single part).");
         var schema = RelationalObjectId.Create(DatabaseObjectKind.Schema, schemaParts).Value;
         RelationalObjectId TableOf(string name) => RelationalObjectId.Create(DatabaseObjectKind.Table, [.. schemaParts, name]);
 

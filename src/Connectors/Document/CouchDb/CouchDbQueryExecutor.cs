@@ -255,6 +255,16 @@ internal sealed class CouchDbQueryExecutor : IQueryExecutor, IStreamingQueryExec
             {
                 count = info.Value.RootElement.TryGetProperty("doc_count", out var c) ? c.GetInt64() : 0;
             }
+
+            // doc_count also counts design documents (the Mango indexes), which _find never returns.
+            var design = await CouchDbHttp.GetAsync(session.Client, Uri.EscapeDataString(request.Collection) + "/_design_docs?limit=0", cancellationToken).ConfigureAwait(false);
+            if (design.IsSuccess)
+            {
+                using (design.Value)
+                {
+                    count -= design.Value.RootElement.TryGetProperty("total_rows", out var rows) ? rows.GetInt64() : 0;
+                }
+            }
         }
         else
         {
