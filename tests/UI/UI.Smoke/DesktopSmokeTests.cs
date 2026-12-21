@@ -183,6 +183,43 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
         Ct);
 
     [Fact]
+    public Task SqlEditor_VeryLongLine_TurnsReadOnlyAndWrapped_AndComesBackWhenItShrinks() => HeadlessSession.Current.Dispatch(
+        () =>
+        {
+            var document = new AvaloniaEditDocument();
+            document.SetText("SELECT 1;");
+            var host = new SqlEditorHost { Document = document, LongLineLimit = 1000 };
+            var window = new Window { Content = host, Width = 600, Height = 300 };
+            window.Show();
+            Pump();
+            var editor = host.GetVisualDescendants().OfType<TextEditor>().Single();
+            Assert.False(host.IsLongLine);
+            Assert.False(editor.IsReadOnly);
+
+            // A long line among many short ones is enough; the text is kept.
+            document.SetText("SELECT 1;\n" + new string('x', 1001) + "\nSELECT 2;");
+            Pump();
+            Assert.True(host.IsLongLine);
+            Assert.True(editor.IsReadOnly);
+            Assert.True(editor.WordWrap);
+            Assert.Equal(9 + 1 + 1001 + 1 + 9, document.Length);
+
+            // Well under the limit (80%): editing returns.
+            document.SetText("SELECT 1;");
+            Pump();
+            Assert.False(host.IsLongLine);
+            Assert.False(editor.IsReadOnly);
+            Assert.False(editor.WordWrap);
+
+            // Typing or pasting across the limit turns it read-only again.
+            document.Replace(document.Length, 0, new string('y', 1001));
+            Pump();
+            Assert.True(host.IsLongLine);
+            window.Close();
+        },
+        Ct);
+
+    [Fact]
     public Task SqlEditor_FailingHighlighting_KeepsEditorWithoutColors() => HeadlessSession.Current.Dispatch(
         () =>
         {

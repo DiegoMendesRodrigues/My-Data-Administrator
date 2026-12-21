@@ -48,6 +48,62 @@ public sealed class LargeDocumentMeasurement
         },
         TestContext.Current.CancellationToken);
 
+    [Fact(Explicit = true)]
+    public Task MeasureLongLines() => HeadlessSession.Current.Dispatch(
+        () =>
+        {
+            var output = Environment.GetEnvironmentVariable("MDA_MEASURE_OUT") ?? Path.Combine(Path.GetTempPath(), "mda-measure-lines.txt");
+            File.WriteAllText(output, string.Empty);
+            void Log(string text) => File.AppendAllText(output, text + Environment.NewLine);
+
+            Log("mode;line_chars;open_ms;type_avg_ms;type_max_ms;heap_mb");
+            foreach (var mode in new[] { "editor", "editor-wrap", "textbox" })
+            {
+                foreach (var chars in new[] { 10_000, 50_000, 100_000, 250_000, 500_000, 1_000_000 })
+                {
+                    LongLine(Log, mode, chars);
+                }
+            }
+        },
+        TestContext.Current.CancellationToken);
+
+    private static void LongLine(Action<string> log, string mode, int chars)
+    {
+        var before = HeapMb();
+        var text = Build(chars, singleLine: true);
+        var document = new AvaloniaEditDocument();
+        var host = new SqlEditorHost
+        {
+            Document = document,
+            HighlightLimit = 1,
+            FaultInjector = mode == "textbox" ? m => m == SqlEditorMode.Plain : null,
+        };
+        var window = new Window { Content = host, Width = 1000, Height = 700 };
+        window.Show();
+        Pump();
+        if (mode == "editor-wrap")
+        {
+            host.GetVisualDescendants().OfType<TextEditor>().First().WordWrap = true;
+        }
+
+        var sw = Stopwatch.StartNew();
+        document.SetText(text);
+        Pump();
+        var openMs = sw.Elapsed.TotalMilliseconds;
+        var times = new List<double>();
+        for (var i = 0; i < 10; i++)
+        {
+            sw.Restart();
+            document.Replace((text.Length / 2) + i, 0, "x");
+            Pump();
+            times.Add(sw.Elapsed.TotalMilliseconds);
+        }
+
+        var heap = HeapMb() - before;
+        log(string.Create(CultureInfo.InvariantCulture, $"{mode};{chars};{openMs:F0};{times.Average():F1};{times.Max():F1};{heap:F0}"));
+        window.Close();
+    }
+
     private static string Build(int chars, bool singleLine)
     {
         var builder = new StringBuilder(chars + 100);
@@ -66,6 +122,9 @@ public sealed class LargeDocumentMeasurement
         Dispatcher.UIThread.RunJobs();
     }
 
+    // Longest wait for the highlighter to go quiet; set MDA_MEASURE_CAP_S to change it (default 30 minutes).
+    private static double CapSeconds { get; } = double.TryParse(Environment.GetEnvironmentVariable("MDA_MEASURE_CAP_S"), CultureInfo.InvariantCulture, out var cap) ? cap : 1800;
+
     private static double Cpu() => Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds;
 
     private static double HeapMb()
@@ -82,7 +141,7 @@ public sealed class LargeDocumentMeasurement
         var cpuStart = Cpu();
         var calm = 0;
         var lastCpu = cpuStart;
-        while (wall.Elapsed.TotalSeconds < 180 && calm < 3)
+        while (wall.Elapsed.TotalSeconds < CapSeconds && calm < 3)
         {
             var slice = Stopwatch.StartNew();
             while (slice.ElapsedMilliseconds < 500)
@@ -138,6 +197,8 @@ public sealed class LargeDocumentMeasurement
         var heap = HeapMb() - before;
         log(string.Create(CultureInfo.InvariantCulture, $"{name};{text.Length};{highlight};{setMs:F0};{quiet:F1};{cpu:F1};{times.Average():F1};{times.Max():F1};{scroll.Average():F1};{heap:F0}"));
         window.Close();
+        Pump();
+        _ = HeapMb();
     }
 
     private static void Tabs(Action<string> log, int count, int chars, bool highlight)
@@ -165,5 +226,8 @@ public sealed class LargeDocumentMeasurement
         {
             window.Close();
         }
+
+        Pump();
+        _ = HeapMb();
     }
 }

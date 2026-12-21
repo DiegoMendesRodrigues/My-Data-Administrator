@@ -10,6 +10,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
+using AvaloniaEdit.Document;
 using AvaloniaEdit.Search;
 using AvaloniaEdit.TextMate;
 using MyDataAdministrator.Presentation.Resources;
@@ -66,6 +67,7 @@ public sealed class SqlEditorHost : UserControl
     private TextBox? _box;
     private TextMate.Installation? _installation;
     private bool _largeDocument;
+    private bool _longLine;
     private SearchPanel? _search;
     private RegistryOptions? _registry;
     private IEditorDocument? _document;
@@ -96,6 +98,20 @@ public sealed class SqlEditorHost : UserControl
     /// the colors arrive too late to be worth the CPU. Measurements are in <c>docs/plano/Fase-3-aceite-editor.md</c>.
     /// </summary>
     public const int DefaultHighlightLimit = 2 * 1024 * 1024;
+
+    /// <summary>
+    /// Characters in a single line above which the editor turns read-only and wraps the line. Typing in one very
+    /// long line gets slower with its length (measured: about 0.25 ms per 1,000 characters per key, 45 ms at
+    /// 100,000; 1 MB in one line takes 300 ms per key and about 500 MB, 30 MB when wrapped), so beyond this the
+    /// text is still shown, copied, saved and executed, but not edited.
+    /// </summary>
+    public const int DefaultLongLineLimit = 100_000;
+
+    /// <summary>The line length above which the editor is read-only.</summary>
+    internal int LongLineLimit { get; set; } = DefaultLongLineLimit;
+
+    /// <summary>Whether a very long line put the editor in read-only, wrapped mode.</summary>
+    public bool IsLongLine => _longLine;
 
     /// <summary>The size above which the text is shown without highlighting.</summary>
     internal int HighlightLimit { get; set; } = DefaultHighlightLimit;
@@ -234,6 +250,12 @@ public sealed class SqlEditorHost : UserControl
         // The hint starts after the line-number gutter instead of being drawn over it.
         editor.LayoutUpdated += (_, _) => PositionHint(editor);
 
+        _longLine = false;
+        if (LongestLine(document.Document, 0, document.Length) > LongLineLimit)
+        {
+            EnterLongLine(editor, document.Document);
+        }
+
         if (document.Length > HighlightLimit)
         {
             ShowPlainBecauseLarge();
@@ -261,8 +283,62 @@ public sealed class SqlEditorHost : UserControl
         DisposeHighlighting();
         Mode = SqlEditorMode.Plain;
         _largeDocument = true;
-        _banner.Text = Strings.EditorLargeDocument;
+        if (!_longLine)
+        {
+            _banner.Text = Strings.EditorLargeDocument;
+            _banner.IsVisible = true;
+        }
+    }
+
+    private static int LongestLine(TextDocument document, int offset, int length)
+    {
+        var start = Math.Clamp(offset, 0, document.TextLength);
+        var end = Math.Clamp(offset + length, start, document.TextLength);
+        var longest = 0;
+        for (var line = document.GetLineByOffset(start); line is not null && line.Offset <= end; line = line.NextLine)
+        {
+            longest = Math.Max(longest, line.Length);
+        }
+
+        return longest;
+    }
+
+    private void EnterLongLine(TextEditor editor, TextDocument document)
+    {
+        _longLine = true;
+        editor.IsReadOnly = true;
+        editor.WordWrap = true;
+        _banner.Text = Strings.Format(Strings.EditorLongLine, LongestLine(document, 0, document.TextLength));
         _banner.IsVisible = true;
+    }
+
+    // Typing or pasting a line past the limit makes the editor read-only; the line has to shrink well below it
+    // (only a programmatic replacement can do that, since the text is no longer editable) to bring editing back.
+    private void AdjustLongLine(EditorDocumentChangedEventArgs e)
+    {
+        if (_editor is null || _document is not AvaloniaEditDocument document)
+        {
+            return;
+        }
+
+        if (!_longLine)
+        {
+            if (LongestLine(document.Document, e.Offset, e.InsertedLength) > LongLineLimit)
+            {
+                EnterLongLine(_editor, document.Document);
+            }
+        }
+        else if (LongestLine(document.Document, 0, document.Length) <= LongLineLimit / 5 * 4)
+        {
+            _longLine = false;
+            _editor.IsReadOnly = false;
+            _editor.WordWrap = false;
+            _banner.IsVisible = _largeDocument;
+            if (_largeDocument)
+            {
+                _banner.Text = Strings.EditorLargeDocument;
+            }
+        }
     }
 
     // Typing or pasting across the limit switches the colors off; going well below it brings them back.
@@ -425,6 +501,7 @@ public sealed class SqlEditorHost : UserControl
             _hint.IsVisible = empty;
         }
 
+        AdjustLongLine(e);
         AdjustHighlightingToSize();
 
         if (_box is not null && !_syncing && _document is not null)

@@ -561,6 +561,9 @@
   <data name="SessionCloseAnyway" xml:space="preserve">
     <value>Close anyway</value>
   </data>
+  <data name="EditorLongLine" xml:space="preserve">
+    <value>A line of the document has {0} characters. To keep the editor responsive it is now read-only and wrapped; you can still run, copy and save.</value>
+  </data>
   <data name="EditorLargeDocument" xml:space="preserve">
     <value>The document is large: syntax highlighting was turned off to keep the editor responsive.</value>
   </data>
