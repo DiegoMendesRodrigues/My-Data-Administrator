@@ -37,6 +37,8 @@ internal sealed class SqlDialectRegistry : ISqlDialectRegistry
         ["firebird"] = SqlDialectIds.Firebird,
         ["couchdb"] = SqlDialectIds.MongoDb,
         ["couchbase"] = SqlDialectIds.Ansi,
+        ["dynamodb"] = SqlDialectIds.Ansi,
+        ["cosmosdb"] = SqlDialectIds.Ansi,
         ["cassandra"] = SqlDialectIds.Ansi,
         ["mongodb"] = SqlDialectIds.MongoDb,
         ["redis"] = SqlDialectIds.Redis,

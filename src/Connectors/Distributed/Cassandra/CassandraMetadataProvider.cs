@@ -68,7 +68,10 @@ internal sealed class CassandraMetadataProvider : IMetadataProvider
                     .Concat((table?.ClusteringKeys ?? view!.ClusteringKeys).Select(c => c.Item1.Name)).ToHashSet(StringComparer.Ordinal);
                 objects = [.. columns.Select(c => new DatabaseObject(
                     query.ParentId + "/column/" + Uri.EscapeDataString(c.Name), c.Name, DatabaseObjectKind.Column, query.ParentId, keyspace,
-                    c.TypeCode.ToString().ToLowerInvariant(), !keys.Contains(c.Name), keys.Contains(c.Name), c.TypeCode.ToString().ToLowerInvariant(), NoProperties))];
+                    c.TypeCode.ToString().ToLowerInvariant(), !keys.Contains(c.Name),
+                    false, // Browsing pages by offset, so no column may be reported as the key (the use case would page by key).
+                    c.TypeCode.ToString().ToLowerInvariant(),
+                    keys.Contains(c.Name) ? new Dictionary<string, string?> { ["key"] = "true" } : NoProperties))];
                 if (table is not null)
                 {
                     objects.AddRange(table.Indexes.Values.Select(i => new DatabaseObject(

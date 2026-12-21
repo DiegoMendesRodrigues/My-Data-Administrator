@@ -148,6 +148,20 @@ public sealed class LayerDependencyTests
             ]
         },
         {
+            Name(DynamoDbConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                "AWSSDK.DynamoDBv2", "AWSSDK.Core", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        {
+            Name(CosmosDbConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                "Microsoft.Azure.Cosmos.Client", "Azure.Core", "Newtonsoft.Json", "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        {
             Name(CouchbaseConnectorAssembly),
             [
                 Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions",

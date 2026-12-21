@@ -2,9 +2,11 @@ using System.Reflection;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Cassandra;
+using MyDataAdministrator.Connectors.CosmosDb;
 using MyDataAdministrator.Connectors.Couchbase;
 using MyDataAdministrator.Connectors.CouchDb;
 using MyDataAdministrator.Connectors.DuckDb;
+using MyDataAdministrator.Connectors.DynamoDb;
 using MyDataAdministrator.Connectors.Firebird;
 using MyDataAdministrator.Connectors.MongoDb;
 using MyDataAdministrator.Connectors.MySql;
@@ -55,6 +57,8 @@ public sealed class CapabilityMatrixTests
         new FirebirdConnector(TimeProvider.System),
         new CouchDbConnector(TimeProvider.System),
         new CouchbaseConnector(TimeProvider.System),
+        new CosmosDbConnector(TimeProvider.System),
+        new DynamoDbConnector(TimeProvider.System),
         new CassandraConnector(TimeProvider.System),
     ];
 

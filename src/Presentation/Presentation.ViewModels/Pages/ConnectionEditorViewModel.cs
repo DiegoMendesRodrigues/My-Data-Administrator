@@ -399,6 +399,8 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         ["firebird"] = 3050,
         ["couchdb"] = 5984,
         ["couchbase"] = 8091,
+        ["dynamodb"] = 8000,
+        ["cosmosdb"] = 443,
         ["cassandra"] = 9042,
         ["mongodb"] = 27017,
         ["redis"] = 6379,

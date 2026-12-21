@@ -59,6 +59,11 @@ docker exec mda-couchbase couchbase-cli bucket-create -c localhost -u Administra
 wait_until mda-couchbase curl -fsS -u "Administrator:${password}" http://localhost:8093/admin/ping
 echo "MDA_TEST_COUCHBASE=localhost;Administrator;${password}" >> "${GITHUB_ENV}"
 
+# DynamoDB Local (ADR-MDA-037): in memory, no credentials; the connector tests create and delete their own table.
+docker run -d --name mda-dynamodb -p 8000:8000 amazon/dynamodb-local:latest -jar DynamoDBLocal.jar -inMemory -sharedDb >/dev/null
+wait_until mda-dynamodb curl -sS -o /dev/null http://localhost:8000/
+echo "MDA_TEST_DYNAMODB=localhost:8000" >> "${GITHUB_ENV}"
+
 # Cassandra 5 without authentication (ADR-MDA-035), with a small heap: the connector tests create and drop their own keyspace.
 docker run -d --name mda-cassandra -e MAX_HEAP_SIZE=512M -e HEAP_NEWSIZE=128M -p 9042:9042 cassandra:5.0 >/dev/null
 wait_until mda-cassandra docker exec mda-cassandra cqlsh -e "describe keyspaces"
