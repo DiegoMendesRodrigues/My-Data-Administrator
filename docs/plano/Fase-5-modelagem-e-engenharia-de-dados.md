@@ -137,6 +137,7 @@ Cada ADR nasce no mesmo PR da sprint que o usa e só é considerado aprovado dep
 
 - Matriz de capacidades e `docs/connectors/` atualizados (`CapabilityMatrixTests` com `MDA_UPDATE_DOCS=true`).
 - `docs/plano/Fase-5-aceite.md` com as evidências e o roteiro do aceite manual; `CLAUDE.md` atualizado.
+- **Feita:** matriz regenerada (`data.transfer`, `schema.*`), `Fase-5-aceite.md` escrito e `CLAUDE.md` com a Fase 5 encerrada no código.
 
 ## Reservado para implantação futura
 

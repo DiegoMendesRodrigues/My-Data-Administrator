@@ -142,4 +142,78 @@ public sealed class DesktopCompositionTests : IAsyncLifetime
         Assert.True(blocked.IsFailure);
         Assert.Equal("query.read_only_violation", blocked.Error.Code);
     }
+
+    [Fact]
+    public async Task Transfer_OfOneHundredThousandRows_CopiesEverythingWithAReport_AndAFailureUndoesAll()
+    {
+        var sourcePath = Path.Combine(_directory, "source.db");
+        var destinationPath = Path.Combine(_directory, "destination.db");
+        await using (var connection = new SqliteConnection($"Data Source={sourcePath};Pooling=False"))
+        {
+            await connection.OpenAsync(Ct);
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                CREATE TABLE big (id INTEGER PRIMARY KEY, name TEXT, amount NUMERIC, at TEXT);
+                WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 100000)
+                INSERT INTO big SELECT i, 'row ' || i, i / 4.0, '2026-12-21T10:30:45.1234567-03:00' FROM n;
+                """;
+            await command.ExecuteNonQueryAsync(Ct);
+        }
+
+        await using (var connection = new SqliteConnection($"Data Source={destinationPath};Pooling=False"))
+        {
+            await connection.OpenAsync(Ct);
+            await using var command = connection.CreateCommand();
+            command.CommandText = "CREATE TABLE big (id INTEGER PRIMARY KEY, name TEXT, amount NUMERIC, at TEXT); CREATE TABLE strict_big (id INTEGER PRIMARY KEY, name TEXT CHECK (name <> 'row 99999'));";
+            await command.ExecuteNonQueryAsync(Ct);
+        }
+
+        async Task<Guid> OpenAsync(string name, string path)
+        {
+            var created = (await RunAsync<ICreateConnectionUseCase, Result<ConnectionProfileDto>>(u => u.ExecuteAsync(
+                new CreateConnectionRequest(name, "sqlite", "Local", "None", path, null, null, null, false, false, 15), Ct))).Value;
+            return (await RunAsync<IOpenSessionUseCase, Result<Domain.Connections.SessionDescriptor>>(u => u.ExecuteAsync(created.Id, Ct))).Value.SessionId.Value;
+        }
+
+        var source = await OpenAsync("Origem", sourcePath);
+        var destination = await OpenAsync("Destino", destinationPath);
+        var request = new Application.Contracts.Transfer.TransferRequest(source, "table/main/big", destination, "table/main/big");
+
+        var asked = (await RunAsync<ITransferTableUseCase, Result<Application.Contracts.Transfer.TransferReportDto>>(u => u.ExecuteAsync(request, null, Ct))).Value;
+        Assert.False(asked.Applied);
+        Assert.Equal(100_000, asked.Analysis.SourceRows);
+        var report = (await RunAsync<ITransferTableUseCase, Result<Application.Contracts.Transfer.TransferReportDto>>(u => u.ExecuteAsync(
+            request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct))).Value;
+
+        Assert.True(report.Applied, report.Message);
+        Assert.Equal((100_000, 100_000, true), (report.RowsRead, report.RowsInserted, report.Transactional));
+        await using (var connection = new SqliteConnection($"Data Source={destinationPath};Pooling=False"))
+        {
+            await connection.OpenAsync(Ct);
+            await using var command = connection.CreateCommand();
+            command.CommandText = "SELECT COUNT(*), SUM(amount), MIN(at), MAX(name) FROM big";
+            await using var reader = await command.ExecuteReaderAsync(Ct);
+            Assert.True(await reader.ReadAsync(Ct));
+            Assert.Equal(100_000, reader.GetInt64(0));
+            Assert.Equal(1_250_012_500.0, reader.GetDouble(1), 0);
+            Assert.Equal("2026-12-21T10:30:45.1234567-03:00", reader.GetString(2));
+        }
+
+        // A value the destination refuses in the middle undoes every row that was already written.
+        var strictRequest = request with { TargetObjectId = "table/main/strict_big", Mapping = [new("id", "id"), new("name", "name")] };
+        var strictAsked = (await RunAsync<ITransferTableUseCase, Result<Application.Contracts.Transfer.TransferReportDto>>(u => u.ExecuteAsync(strictRequest, null, Ct))).Value;
+        var failed = (await RunAsync<ITransferTableUseCase, Result<Application.Contracts.Transfer.TransferReportDto>>(u => u.ExecuteAsync(
+            strictRequest with { ConfirmationToken = strictAsked.Confirmation!.Token }, null, Ct))).Value;
+
+        Assert.False(failed.Applied);
+        Assert.Equal(0, failed.RowsInserted);
+        Assert.NotNull(failed.FailedRow);
+        await using (var connection = new SqliteConnection($"Data Source={destinationPath};Pooling=False"))
+        {
+            await connection.OpenAsync(Ct);
+            await using var command = connection.CreateCommand();
+            command.CommandText = "SELECT COUNT(*) FROM strict_big";
+            Assert.Equal(0L, await command.ExecuteScalarAsync(Ct));
+        }
+    }
 }
