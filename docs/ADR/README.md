@@ -14,7 +14,7 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | ADR | Tema | Bloqueia | Status |
 |---|---|---|---|
 | ADR-MDA-001 | Editor SQL (AvaloniaEdit) e integração Avalonia | Editor SQL completo | [Aprovado](ADR-MDA-001-editor-sql.md) (AvaloniaEdit; validação no Linux na Fase 3) |
-| ADR-MDA-002 | Distribuição e atualização de drivers | Empacotamento dos conectores | Pendente |
+| ADR-MDA-002 | Distribuição e atualização de drivers | Empacotamento dos conectores | [Proposto](ADR-MDA-002-distribuicao-e-atualizacao-de-drivers.md) (aguarda decisão) |
 | ADR-MDA-003 | Secret Service e Windows Credential Manager | Armazenamento de credenciais | [Aprovado](ADR-MDA-003-cofre-de-segredos.md) |
 | ADR-MDA-004 | Isolamento de conectores nativos | Conectores que exigem isolamento | Pendente |
 | [ADR-MDA-005](ADR-MDA-005-diagramas-er.md) | Biblioteca de diagramas | Modelagem visual | Aprovado (desenho próprio, Sprint 32) |
