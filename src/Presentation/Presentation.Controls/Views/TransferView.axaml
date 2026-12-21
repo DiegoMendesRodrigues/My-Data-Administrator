@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels.Transfer"
+             xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.TransferView"
+             x:DataType="vm:TransferViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="8" Margin="0,0,0,8">
+      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
+      <Grid ColumnDefinitions="Auto,240,Auto,300" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+        <TextBlock Text="{Binding SourceLabel}" VerticalAlignment="Center" />
+        <ComboBox Grid.Column="1" Name="TransferSourceBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding SourceConnection}"
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding SourceLabel}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate DataType="ws:SessionWorkspaceViewModel">
+              <TextBlock Text="{Binding Title}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Grid.Column="2" Text="{Binding SourceTableLabel}" VerticalAlignment="Center" />
+        <ComboBox Grid.Column="3" Name="TransferSourceTableBox" ItemsSource="{Binding SourceTables}" SelectedItem="{Binding SourceTable}"
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding SourceTableLabel}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate DataType="vm:TransferTableItem">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Grid.Row="1" Text="{Binding TargetLabel}" VerticalAlignment="Center" />
+        <ComboBox Grid.Row="1" Grid.Column="1" Name="TransferTargetBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding TargetConnection}"
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding TargetLabel}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate DataType="ws:SessionWorkspaceViewModel">
+              <TextBlock Text="{Binding Title}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding TargetTableLabel}" VerticalAlignment="Center" />
+        <ComboBox Grid.Row="1" Grid.Column="3" Name="TransferTargetTableBox" ItemsSource="{Binding TargetTables}" SelectedItem="{Binding TargetTable}"
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding TargetTableLabel}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate DataType="vm:TransferTableItem">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </Grid>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Name="TransferAnalyzeButton" Content="{Binding AnalyzeText}" Command="{Binding AnalyzeCommand}" Classes="accent" />
+        <Button Name="TransferCancelRunButton" Content="{Binding CancelRunText}" Command="{Binding CancelRunCommand}" IsVisible="{Binding IsBusy}" />
+      </StackPanel>
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+      <TextBlock Name="TransferProgressText" Text="{Binding ProgressText}" IsVisible="{Binding IsBusy}" />
+      <TextBlock Name="TransferStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Classes.error="{Binding StatusIsError}">
+        <TextBlock.Styles>
+          <Style Selector="TextBlock.error">
+            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+          </Style>
+        </TextBlock.Styles>
+      </TextBlock>
+      <Border IsVisible="{Binding HasPendingConfirmation}" Padding="8" CornerRadius="4" BorderThickness="1"
+              BorderBrush="{DynamicResource SystemFillColorCautionBrush}">
+        <StackPanel Spacing="8">
+          <ItemsControl Name="TransferSummary" ItemsSource="{Binding SummaryLines}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Name="TransferConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" Classes="accent" />
+            <Button Name="TransferDismissButton" Content="{Binding DismissText}" Command="{Binding DismissCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

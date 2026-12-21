@@ -158,7 +158,7 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
         {
             var parameter = dbCommand.CreateParameter();
             parameter.ParameterName = Provider.ParameterName(name);
-            parameter.Value = value ?? DBNull.Value;
+            parameter.Value = Provider.NormalizeParameter(value) ?? DBNull.Value;
             dbCommand.Parameters.Add(parameter);
         }
 

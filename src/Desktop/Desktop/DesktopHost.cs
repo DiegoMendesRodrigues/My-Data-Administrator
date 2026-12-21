@@ -12,12 +12,15 @@ using MyDataAdministrator.Connectors.Sqlite;
 using MyDataAdministrator.Connectors.SqlServer;
 using MyDataAdministrator.Engines.Connectivity;
 using MyDataAdministrator.Engines.ImportExport;
+using MyDataAdministrator.Engines.Migration;
+using MyDataAdministrator.Engines.Modeling;
 using MyDataAdministrator.Engines.Security;
 using MyDataAdministrator.Engines.Sql;
 using MyDataAdministrator.Infrastructure.Logging;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 using MyDataAdministrator.Infrastructure.Security.Linux;
 using MyDataAdministrator.Infrastructure.Security.Windows;
+using MyDataAdministrator.Presentation.Controls.Diagram;
 using MyDataAdministrator.Presentation.Controls.Editor;
 using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.ViewModels;
@@ -61,6 +64,8 @@ internal static class DesktopHost
         builder.Services.AddMdaSql();
         builder.Services.AddMdaSecurity();
         builder.Services.AddMdaImportExport();
+        builder.Services.AddMdaModeling();
+        builder.Services.AddMdaMigration();
         builder.Services.AddMdaSqliteConnector();
         builder.Services.AddMdaPostgreSqlConnector();
         builder.Services.AddMdaSqlServerConnector();
@@ -71,6 +76,8 @@ internal static class DesktopHost
         builder.Services.AddMdaPresentation(new AppInfo(ProductVersion(), paths.DataDirectory));
         builder.Services.AddSingleton<IFileDialogService, AvaloniaFileDialogService>();
         builder.Services.AddSingleton<IScriptFileService, AvaloniaScriptFileService>();
+        builder.Services.AddSingleton<IModelFileService, AvaloniaModelFileService>();
+        builder.Services.AddSingleton<IDiagramImageRenderer, AvaloniaDiagramImageRenderer>();
         builder.Services.AddSingleton<IEditorDocumentFactory, AvaloniaEditDocumentFactory>();
 
         return builder.Build();

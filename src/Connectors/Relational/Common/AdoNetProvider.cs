@@ -99,7 +99,10 @@ public abstract class AdoNetProvider
         _ => null,
     };
 
-    /// <summary>Parameter name as the driver expects it in the command text.</summary>
+    /// <summary>The value to bind for a parameter; a driver that cannot take a type as it is converts it here (never concatenated into SQL).</summary>
+    public virtual object? NormalizeParameter(object? value) => value;
+
+    /// <summary>The name a parameter has in the command text.</summary>
     public virtual string ParameterName(string name)
     {
         ArgumentNullException.ThrowIfNull(name);

@@ -207,6 +207,61 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                     b.ToTable("editor_drafts", (string)null);
                 });
 
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.MigrationRunRecord", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ConnectionId")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("connection_id");
+
+                    b.Property<bool>("Destructive")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("destructive");
+
+                    b.Property<string>("ErrorCode")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("error_code");
+
+                    b.Property<string>("ScriptHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("script_hash");
+
+                    b.Property<string>("StartedAtUtc")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("started_at_utc");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("status");
+
+                    b.Property<int>("StepsApplied")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("steps_applied");
+
+                    b.Property<int>("StepsTotal")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("steps_total");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConnectionId")
+                        .HasDatabaseName("ix_migration_runs_connection_id");
+
+                    b.HasIndex("StartedAtUtc")
+                        .HasDatabaseName("ix_migration_runs_started_at_utc");
+
+                    b.ToTable("migration_runs", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_migration_runs_destructive", "destructive IN (0,1)");
+                        });
+                });
+
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.PreferenceRecord", b =>
                 {
                     b.Property<string>("Key")
@@ -315,6 +370,14 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                         .HasForeignKey("ConnectionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.MigrationRunRecord", b =>
+                {
+                    b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ConnectionProfileRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ConnectionId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.QueryHistoryRecord", b =>

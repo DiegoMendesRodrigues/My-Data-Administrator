@@ -1071,4 +1071,316 @@
   <data name="WorkspaceEditSource" xml:space="preserve">
     <value>Editar a tabela de origem</value>
   </data>
+  <data name="NavModel" xml:space="preserve">
+    <value>Modelo</value>
+  </data>
+  <data name="ModelIntro" xml:space="preserve">
+    <value>Leia a estrutura do banco de uma conexão aberta (tabelas, colunas, chaves, índices) e guarde-a num arquivo de modelo, ou abra um modelo salvo. Nada é alterado no banco.</value>
+  </data>
+  <data name="ModelConnection" xml:space="preserve">
+    <value>Conexão aberta</value>
+  </data>
+  <data name="ModelSchemaFilter" xml:space="preserve">
+    <value>Schema (opcional)</value>
+  </data>
+  <data name="ModelRead" xml:space="preserve">
+    <value>Ler estrutura</value>
+  </data>
+  <data name="ModelSave" xml:space="preserve">
+    <value>Salvar modelo...</value>
+  </data>
+  <data name="ModelOpen" xml:space="preserve">
+    <value>Abrir modelo...</value>
+  </data>
+  <data name="ModelReading" xml:space="preserve">
+    <value>Lendo a estrutura...</value>
+  </data>
+  <data name="ModelReadDone" xml:space="preserve">
+    <value>{0} tabelas lidas de {1}.</value>
+  </data>
+  <data name="ModelSaved" xml:space="preserve">
+    <value>Modelo salvo em {0}.</value>
+  </data>
+  <data name="ModelOpened" xml:space="preserve">
+    <value>Modelo aberto de {0}: {1} tabelas.</value>
+  </data>
+  <data name="ModelEmpty" xml:space="preserve">
+    <value>Leia a estrutura de uma conexão aberta ou abra um arquivo de modelo.</value>
+  </data>
+  <data name="ModelNoConnection" xml:space="preserve">
+    <value>Abra uma conexão em Conexões para ler a estrutura.</value>
+  </data>
+  <data name="ModelSummary" xml:space="preserve">
+    <value>Dialeto {0} · versão {1} · banco {2}</value>
+  </data>
+  <data name="ModelWarnings" xml:space="preserve">
+    <value>Avisos da leitura</value>
+  </data>
+  <data name="ModelColumnCount" xml:space="preserve">
+    <value>{0} colunas</value>
+  </data>
+  <data name="ModelPrimaryKey" xml:space="preserve">
+    <value>Chave primária</value>
+  </data>
+  <data name="ModelUniqueKey" xml:space="preserve">
+    <value>Chave única</value>
+  </data>
+  <data name="ModelForeignKey" xml:space="preserve">
+    <value>Chave estrangeira</value>
+  </data>
+  <data name="ModelIndex" xml:space="preserve">
+    <value>Índice</value>
+  </data>
+  <data name="ModelUniqueIndex" xml:space="preserve">
+    <value>Índice único</value>
+  </data>
+  <data name="ModelCheck" xml:space="preserve">
+    <value>Restrição CHECK</value>
+  </data>
+  <data name="ModelNotNull" xml:space="preserve">
+    <value>NOT NULL</value>
+  </data>
+  <data name="ModelIdentity" xml:space="preserve">
+    <value>gerada pelo banco</value>
+  </data>
+  <data name="ModelDefault" xml:space="preserve">
+    <value>padrão {0}</value>
+  </data>
+  <data name="ModelFileType" xml:space="preserve">
+    <value>Modelos do My Data Administrator</value>
+  </data>
+  <data name="ModelTree" xml:space="preserve">
+    <value>Estrutura</value>
+  </data>
+  <data name="ModelScriptTarget" xml:space="preserve">
+    <value>Gerar DDL para</value>
+  </data>
+  <data name="ModelScriptGenerate" xml:space="preserve">
+    <value>Gerar DDL</value>
+  </data>
+  <data name="ModelScriptTitle" xml:space="preserve">
+    <value>Prévia do DDL (nada é executado)</value>
+  </data>
+  <data name="ModelScriptDone" xml:space="preserve">
+    <value>{0} comandos gerados para {1}.</value>
+  </data>
+  <data name="ModelScriptBlocked" xml:space="preserve">
+    <value>{0} comandos gerados, mas {1} incompatibilidades impedem aplicá-los como estão.</value>
+  </data>
+  <data name="ModelScriptIncompatible" xml:space="preserve">
+    <value>Incompatível</value>
+  </data>
+  <data name="ModelScriptWarning" xml:space="preserve">
+    <value>Aviso</value>
+  </data>
+  <data name="ModelScriptNotes" xml:space="preserve">
+    <value>Observações do DDL</value>
+  </data>
+  <data name="NavCompare" xml:space="preserve">
+    <value>Comparar</value>
+  </data>
+  <data name="CompareIntro" xml:space="preserve">
+    <value>Compara a estrutura desejada (um arquivo de modelo ou outra conexão) com a atual e propõe o script que leva a atual até a desejada. Nada é executado.</value>
+  </data>
+  <data name="CompareDesired" xml:space="preserve">
+    <value>Estrutura desejada</value>
+  </data>
+  <data name="CompareCurrent" xml:space="preserve">
+    <value>Estrutura atual</value>
+  </data>
+  <data name="CompareOpenModel" xml:space="preserve">
+    <value>Abrir modelo…</value>
+  </data>
+  <data name="CompareRun" xml:space="preserve">
+    <value>Comparar</value>
+  </data>
+  <data name="CompareNoSource" xml:space="preserve">
+    <value>Abra uma conexão em Conexões ou abra um arquivo de modelo para comparar.</value>
+  </data>
+  <data name="CompareReading" xml:space="preserve">
+    <value>Lendo e comparando as estruturas…</value>
+  </data>
+  <data name="CompareDifferences" xml:space="preserve">
+    <value>Diferenças</value>
+  </data>
+  <data name="CompareIncompatibilities" xml:space="preserve">
+    <value>Incompatibilidades</value>
+  </data>
+  <data name="CompareNotVerifiable" xml:space="preserve">
+    <value>Não verificável</value>
+  </data>
+  <data name="CompareDestructive" xml:space="preserve">
+    <value>Destrutivo</value>
+  </data>
+  <data name="CompareNoChanges" xml:space="preserve">
+    <value>As estruturas são equivalentes: não há o que sincronizar.</value>
+  </data>
+  <data name="CompareDone" xml:space="preserve">
+    <value>Script com {0} comando(s), {1} destrutivo(s). É só uma prévia: nada foi executado.</value>
+  </data>
+  <data name="CompareScriptTitle" xml:space="preserve">
+    <value>Script proposto (prévia)</value>
+  </data>
+  <data name="CompareResults" xml:space="preserve">
+    <value>Resultado da comparação</value>
+  </data>
+  <data name="CompareApply" xml:space="preserve">
+    <value>Aplicar à conexão atual…</value>
+  </data>
+  <data name="CompareAskConfirm" xml:space="preserve">
+    <value>Confira o resumo e confirme para executar.</value>
+  </data>
+  <data name="CompareConfirm" xml:space="preserve">
+    <value>Executar {0} passo(s), {1} destrutivo(s), em {2}? O texto do script é o mostrado abaixo.</value>
+  </data>
+  <data name="CompareConfirmProduction" xml:space="preserve">
+    <value>ATENÇÃO, PRODUÇÃO: executar {0} passo(s), {1} destrutivo(s), em {2}? O texto do script é o mostrado abaixo.</value>
+  </data>
+  <data name="CompareConfirmButton" xml:space="preserve">
+    <value>Confirmar e executar</value>
+  </data>
+  <data name="CompareCancelButton" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="CompareCancelled" xml:space="preserve">
+    <value>Cancelado. Nada foi executado.</value>
+  </data>
+  <data name="CompareApplying" xml:space="preserve">
+    <value>Aplicando a sincronização…</value>
+  </data>
+  <data name="CompareReadOnly" xml:space="preserve">
+    <value>A conexão é somente leitura: a sincronização está bloqueada.</value>
+  </data>
+  <data name="CompareIncompatible" xml:space="preserve">
+    <value>O script tem passos que este banco não executa (veja as incompatibilidades): nada foi executado.</value>
+  </data>
+  <data name="CompareApplied" xml:space="preserve">
+    <value>Sincronização aplicada: {0} passo(s).</value>
+  </data>
+  <data name="CompareChanged" xml:space="preserve">
+    <value>O banco mudou desde a prévia: compare de novo e confirme outra vez.</value>
+  </data>
+  <data name="CompareRolledBack" xml:space="preserve">
+    <value>O passo {0} falhou e tudo foi desfeito (transação): {1}</value>
+  </data>
+  <data name="ComparePartial" xml:space="preserve">
+    <value>ATENÇÃO: {0} de {1} passo(s) ficaram aplicados; o passo {2} falhou e este banco não desfaz DDL: {3}</value>
+  </data>
+  <data name="CompareFailedFirst" xml:space="preserve">
+    <value>O primeiro passo falhou; nada mudou: {0}</value>
+  </data>
+  <data name="CompareHistory" xml:space="preserve">
+    <value>Histórico de sincronizações</value>
+  </data>
+  <data name="CompareHistoryLine" xml:space="preserve">
+    <value>{0} · {1} · {2} de {3} passo(s)</value>
+  </data>
+  <data name="MigrationApplied" xml:space="preserve">
+    <value>Aplicada</value>
+  </data>
+  <data name="MigrationPartiallyApplied" xml:space="preserve">
+    <value>Parcialmente aplicada</value>
+  </data>
+  <data name="MigrationRolledBack" xml:space="preserve">
+    <value>Desfeita</value>
+  </data>
+  <data name="MigrationFailed" xml:space="preserve">
+    <value>Falhou</value>
+  </data>
+  <data name="MigrationCancelled" xml:space="preserve">
+    <value>Cancelada</value>
+  </data>
+  <data name="NavTransfer" xml:space="preserve">
+    <value>Transferir</value>
+  </data>
+  <data name="TransferIntro" xml:space="preserve">
+    <value>Copia as linhas de uma tabela de uma conexão aberta para uma tabela existente de outra conexão. A análise vem primeiro e nada é gravado até você confirmar; para criar a tabela de destino, compare as estruturas e aplique em Comparar antes.</value>
+  </data>
+  <data name="TransferSource" xml:space="preserve">
+    <value>Origem</value>
+  </data>
+  <data name="TransferTarget" xml:space="preserve">
+    <value>Destino</value>
+  </data>
+  <data name="TransferSourceTable" xml:space="preserve">
+    <value>Tabela de origem</value>
+  </data>
+  <data name="TransferTargetTable" xml:space="preserve">
+    <value>Tabela de destino</value>
+  </data>
+  <data name="TransferAnalyze" xml:space="preserve">
+    <value>Analisar</value>
+  </data>
+  <data name="TransferNeedTwo" xml:space="preserve">
+    <value>Abra duas conexões em Conexões: uma de origem e uma de destino.</value>
+  </data>
+  <data name="TransferAnalyzing" xml:space="preserve">
+    <value>Contando as linhas e conferindo as colunas…</value>
+  </data>
+  <data name="TransferAskConfirm" xml:space="preserve">
+    <value>Confira o resumo e confirme para copiar.</value>
+  </data>
+  <data name="TransferConfirmButton" xml:space="preserve">
+    <value>Confirmar e copiar</value>
+  </data>
+  <data name="TransferCancelRun" xml:space="preserve">
+    <value>Cancelar a cópia</value>
+  </data>
+  <data name="TransferRunning" xml:space="preserve">
+    <value>Copiando as linhas…</value>
+  </data>
+  <data name="TransferProgress" xml:space="preserve">
+    <value>{0} de {1} linha(s)</value>
+  </data>
+  <data name="TransferCancelled" xml:space="preserve">
+    <value>Cópia cancelada: o destino ficou como estava (se houve transação).</value>
+  </data>
+  <data name="TransferDone" xml:space="preserve">
+    <value>Cópia concluída: {0} linha(s) em {1} ms.</value>
+  </data>
+  <data name="TransferFailedRolledBack" xml:space="preserve">
+    <value>A cópia falhou perto da linha {0} e tudo foi desfeito: {2}</value>
+  </data>
+  <data name="TransferFailedPartial" xml:space="preserve">
+    <value>ATENÇÃO: a cópia falhou perto da linha {0}; {1} linha(s) já estavam gravadas e este banco não desfaz: {2}</value>
+  </data>
+  <data name="TransferSummaryRows" xml:space="preserve">
+    <value>{0} linha(s) de {1} para {2}.</value>
+  </data>
+  <data name="TransferSummaryMapping" xml:space="preserve">
+    <value>Colunas copiadas: {0}.</value>
+  </data>
+  <data name="TransferSummaryTransaction" xml:space="preserve">
+    <value>Tudo roda em uma transação: se algo falhar, nada é mantido.</value>
+  </data>
+  <data name="TransferSummaryNoTransaction" xml:space="preserve">
+    <value>ATENÇÃO: o destino não tem transação; se algo falhar, as linhas já gravadas ficam.</value>
+  </data>
+  <data name="TransferSummaryUnmappedTarget" xml:space="preserve">
+    <value>Colunas do destino sem valor (usam o padrão ou NULL): {0}.</value>
+  </data>
+  <data name="TransferSummaryUnmappedSource" xml:space="preserve">
+    <value>Colunas da origem não copiadas: {0}.</value>
+  </data>
+  <data name="TransferSummaryProduction" xml:space="preserve">
+    <value>ATENÇÃO, PRODUÇÃO: o destino é uma conexão de produção.</value>
+  </data>
+  <data name="ModelDiagram" xml:space="preserve">
+    <value>Diagrama (Crow's Foot)</value>
+  </data>
+  <data name="ModelDiagramHint" xml:space="preserve">
+    <value>Arraste para mover, roda do mouse ou +/− para o zoom, 0 para ajustar, clique para selecionar. A árvore ao lado é a alternativa com teclado e leitor de tela.</value>
+  </data>
+  <data name="ModelExportPng" xml:space="preserve">
+    <value>Exportar PNG</value>
+  </data>
+  <data name="ModelExportSvg" xml:space="preserve">
+    <value>Exportar SVG</value>
+  </data>
+  <data name="ModelExportPdf" xml:space="preserve">
+    <value>Exportar PDF</value>
+  </data>
+  <data name="ModelDiagramSaved" xml:space="preserve">
+    <value>Diagrama salvo em {0}.</value>
+  </data>
 </root>

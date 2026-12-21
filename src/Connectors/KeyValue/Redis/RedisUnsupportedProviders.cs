@@ -1,12 +1,16 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.Admin;
+using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.BuildingBlocks;
 
 namespace MyDataAdministrator.Connectors.Redis;
 
 /// <summary>The write side does not exist in this connector (ADR-MDA-024): every call is refused and the capability says so.</summary>
-internal sealed class RedisUnsupportedProviders : IDataEditProvider, IAdminActionProvider, ISqlLiteralFormatter
+internal sealed class RedisUnsupportedProviders : IDataEditProvider, IAdminActionProvider, ISqlLiteralFormatter, ISchemaReader
 {
+    public Task<Result<SchemaSnapshot>> ReadAsync(IDatabaseSession session, string? schema, CancellationToken cancellationToken) =>
+        Task.FromResult<Result<SchemaSnapshot>>(RedisErrors.Unsupported("schema reads"));
+
     public Result<DatabaseCommand> BuildUpdate(DataEditTarget target, IReadOnlyList<EditValue> values, IReadOnlyList<object?> key) =>
         RedisErrors.Unsupported("edits");
 
@@ -22,6 +26,8 @@ internal sealed class RedisUnsupportedProviders : IDataEditProvider, IAdminActio
         RedisErrors.Unsupported("edits");
 
     public Result<AdminScript> Build(AdminActionRequest request) => RedisErrors.Unsupported("administrative actions");
+
+    public Result<SchemaScript> BuildSchemaScript(ISchemaChange change, string sourceDialect) => RedisErrors.Unsupported("schema scripts");
 
     public string QuoteIdentifier(string name) => "\"" + name.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 

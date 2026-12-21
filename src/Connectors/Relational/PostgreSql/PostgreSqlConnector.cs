@@ -22,6 +22,7 @@ public sealed class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvide
         var provider = new PostgreSqlProvider();
         ConnectionFactory = new PostgreSqlConnectionFactory(provider, timeProvider);
         MetadataProvider = new PostgreSqlMetadataProvider(provider);
+        SchemaReader = new PostgreSqlSchemaReader(provider);
         QueryExecutor = new AdoNetQueryExecutor(provider);
     }
 
@@ -53,6 +54,9 @@ public sealed class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvide
     public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.PostgreSql, AdminFlavor.PostgreSql);
 
     /// <inheritdoc />
+    public ISchemaReader SchemaReader { get; }
+
+    /// <inheritdoc />
     public IStreamingQueryExecutor StreamingExecutor => (IStreamingQueryExecutor)QueryExecutor;
 
     /// <inheritdoc />
@@ -79,6 +83,10 @@ public sealed class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvide
                 new(CapabilityKeys.Transactions, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Complete),
+                new(CapabilityKeys.SchemaRead, CapabilityState.Complete),
+                new(CapabilityKeys.DataTransfer, CapabilityState.Complete),
+                new(CapabilityKeys.SchemaSync, CapabilityState.Complete),
+                new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Complete),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Complete),

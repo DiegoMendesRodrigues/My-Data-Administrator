@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.UnitTests.Migration</AssemblyName>
+    <RootNamespace>MyDataAdministrator.UnitTests.Migration</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Engines\Migration\Engine.Migration.csproj" />
+  </ItemGroup>
+</Project>

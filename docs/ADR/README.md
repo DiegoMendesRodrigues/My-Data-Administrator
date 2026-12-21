@@ -17,7 +17,7 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | ADR-MDA-002 | Distribuição e atualização de drivers | Empacotamento dos conectores | Pendente |
 | ADR-MDA-003 | Secret Service e Windows Credential Manager | Armazenamento de credenciais | [Aprovado](ADR-MDA-003-cofre-de-segredos.md) |
 | ADR-MDA-004 | Isolamento de conectores nativos | Conectores que exigem isolamento | Pendente |
-| ADR-MDA-005 | Biblioteca de diagramas | Modelagem visual | Pendente |
+| [ADR-MDA-005](ADR-MDA-005-diagramas-er.md) | Biblioteca de diagramas | Modelagem visual | Aprovado (desenho próprio, Sprint 32) |
 | ADR-MDA-006 | Retenção do histórico SQL | Política final de histórico | [Aprovado](ADR-MDA-006-historico-sql.md) |
 | ADR-MDA-007 | Assinatura e atualização | Release pública | Pendente |
 | ADR-MDA-008 | Parsing e LSP por dialeto | Diagnósticos avançados | Pendente |
@@ -41,3 +41,6 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-023](ADR-MDA-023-conectores-de-documentos-mongodb.md) | Família de documentos: MongoDB (somente leitura primeiro) | Aprovado |
 | [ADR-MDA-024](ADR-MDA-024-conectores-chave-valor-redis.md) | Família chave-valor: Redis (somente leitura primeiro) | Aprovado |
 | [ADR-MDA-022](ADR-MDA-022-importacao-em-volume.md) | Importação em volume (INSERT multilinha; carga nativa adiada) | Aprovado (emenda o ADR-019) |
+| [ADR-MDA-025](ADR-MDA-025-modelo-de-esquema.md) | Modelo de esquema estruturado e arquivo do modelo | Aprovado |
+| [ADR-MDA-026](ADR-MDA-026-ddl-comparacao-e-sincronizacao.md) | DDL a partir do modelo, comparação e sincronização de esquema | Aprovado (comparação e sincronização entram nas Sprints 29 e 30) |
+| [ADR-MDA-027](ADR-MDA-027-transferencia-de-tabelas.md) | Transferência de tabelas entre conexões | Aprovado (Sprint 31) |

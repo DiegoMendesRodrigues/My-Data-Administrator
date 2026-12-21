@@ -1,10 +1,12 @@
 using System.Data.Common;
 using DuckDB.NET.Data;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.DuckDb;
 using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Domain.Databases;
+using MyDataAdministrator.TestSupport;
 
 namespace MyDataAdministrator.IntegrationTests.DuckDb;
 
@@ -255,6 +257,111 @@ public sealed class DuckDbConnectorTests : IAsyncLifetime
 
     private static ConnectionOptions Options(string endpoint, bool readOnly = false) =>
         new(endpoint, null, null, null, readOnly, false, TimeSpan.FromSeconds(5), new Dictionary<string, string>());
+
+    private string CreateSchemaDatabase()
+    {
+        var path = Path.Combine(_directory, "schema.duckdb");
+        using (var connection = new DuckDBConnection($"Data Source={path}"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = """
+                CREATE TABLE customers (
+                    id INTEGER PRIMARY KEY,
+                    email VARCHAR NOT NULL UNIQUE,
+                    score DECIMAL(10,2) DEFAULT 0 CHECK (score >= 0),
+                    tags VARCHAR[]);
+                CREATE TABLE orders (
+                    id INTEGER,
+                    line INTEGER,
+                    customer_id INTEGER REFERENCES customers (id),
+                    PRIMARY KEY (id, line));
+                CREATE INDEX ix_customers_score ON customers (score);
+                CREATE UNIQUE INDEX ux_orders_customer ON orders (customer_id, line);
+                CREATE VIEW v_customers AS SELECT email FROM customers;
+                """;
+            command.ExecuteNonQuery();
+        }
+
+        return path;
+    }
+
+    [Fact]
+    public async Task RoundTrip_ModelToDdlToEmptyDatabaseToModel_IsTheSameModel()
+    {
+        var original = (await _connector.SchemaReader.ReadAsync(await OpenAsync(CreateSchemaDatabase(), readOnly: true), null, Ct)).Value;
+        var copyPath = Path.Combine(_directory, "copy.duckdb");
+        using (var connection = new DuckDBConnection($"Data Source={copyPath}"))
+        {
+            connection.Open();
+            foreach (var statement in SchemaRoundTrip.Script(_connector, original))
+            {
+                using var command = connection.CreateCommand();
+                command.CommandText = statement;
+                command.ExecuteNonQuery();
+            }
+        }
+
+        var againSession = await OpenAsync(copyPath, readOnly: true);
+        var again = (await _connector.SchemaReader.ReadAsync(againSession, null, Ct)).Value;
+        await againSession.DisposeAsync();
+
+        Assert.Equal(SchemaRoundTrip.Canonical(original), SchemaRoundTrip.Canonical(again));
+
+        SchemaRoundTrip.AssertNoDifferences(original, again);
+
+        var desired = SchemaRoundTrip.Extend(original);
+        using (var connection = new DuckDBConnection($"Data Source={copyPath}"))
+        {
+            connection.Open();
+            foreach (var statement in SchemaRoundTrip.SyncScript(_connector, desired, again))
+            {
+                using var command = connection.CreateCommand();
+                command.CommandText = statement;
+                command.ExecuteNonQuery();
+            }
+        }
+
+        var synced = (await _connector.SchemaReader.ReadAsync(await OpenAsync(copyPath, readOnly: true), null, Ct)).Value;
+        SchemaRoundTrip.AssertNoDifferences(desired, synced);
+    }
+
+    [Fact]
+    public async Task SchemaReader_ReadsKeysChecksAndIndexes()
+    {
+        var session = await OpenAsync(CreateSchemaDatabase(), readOnly: true);
+        var snapshot = (await _connector.SchemaReader.ReadAsync(session, null, Ct)).Value;
+
+        Assert.Equal("duckdb", snapshot.Dialect);
+        Assert.Equal(["customers", "orders"], snapshot.Tables.Select(t => t.Name));
+        var customers = snapshot.Tables[0];
+        Assert.Equal("main", customers.Schema);
+        Assert.Equal(["id", "email", "score", "tags"], customers.Columns.Select(c => c.Name));
+        Assert.Equal((AdminColumnType.Integer, false), (customers.Columns[0].PortableType, customers.Columns[0].IsNullable));
+        Assert.Equal(("DECIMAL(10,2)", 10, 2, "0"), (customers.Columns[2].NativeType, customers.Columns[2].Precision, customers.Columns[2].Scale, customers.Columns[2].DefaultValue));
+        Assert.Null(customers.Columns[3].PortableType);
+        Assert.Equal(["id"], customers.PrimaryKey!.Columns);
+        Assert.Equal(["email"], Assert.Single(customers.UniqueKeys).Columns);
+        Assert.Contains("score", Assert.Single(customers.Checks).Expression, StringComparison.Ordinal);
+        Assert.Equal(("ix_customers_score", false), (customers.Indexes[0].Name, customers.Indexes[0].IsUnique));
+        var orders = snapshot.Tables[1];
+        Assert.Equal(["id", "line"], orders.PrimaryKey!.Columns);
+        var fk = Assert.Single(orders.ForeignKeys);
+        Assert.Equal("customers", fk.ReferencedTable);
+        Assert.Equal(["customer_id"], fk.Columns);
+        Assert.Equal(["id"], fk.ReferencedColumns);
+        var unique = Assert.Single(orders.Indexes);
+        Assert.Equal(["customer_id", "line"], unique.Columns);
+        Assert.True(unique.IsUnique);
+    }
+
+    [Theory]
+    [InlineData("CREATE INDEX ix ON t(a)", new[] { "a" })]
+    [InlineData("CREATE UNIQUE INDEX ix ON main.t(a, \"B c\")", new[] { "a", "B c" })]
+    [InlineData("CREATE INDEX ix ON t(lower(a))", new string[0])]
+    [InlineData(null, new string[0])]
+    public void IndexColumns_ReadsOnlyAPlainColumnList(string? sql, string[] expected) =>
+        Assert.Equal(expected, DuckDbSchemaReader.IndexColumns(sql));
 
     private async Task<IDatabaseSession> OpenAsync(string endpoint, bool readOnly = false)
     {

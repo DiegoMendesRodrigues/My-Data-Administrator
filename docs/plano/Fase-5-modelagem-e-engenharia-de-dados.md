@@ -81,6 +81,8 @@ Cada ADR nasce no mesmo PR da sprint que o usa e só é considerado aprovado dep
 
 ## Sprint 27: esquema estruturado e primeira engenharia reversa
 
+> **Situação (21/12/2026):** feita no código (ADR-MDA-025, Aprovado): `ISchemaReader`/`SchemaSnapshot`, leitores do SQLite e do PostgreSQL, `IReadSchemaUseCase`, `Engines/Modeling` (arquivo `*.mdamodel.json` determinístico) e a página "Modelo" em árvore; `schema.read` nos 8 manifestos (SQL Server, MySQL, MariaDB e DuckDB declaram `Unsupported` até a Sprint 28). **Desvio consciente:** a PoC do ADR-005 não rodou em paralelo; ela abre a Sprint 32, antes de o diagrama ser implementado. Evidências: `SqliteSchemaReaderTests` (7), `PostgreSqlSchemaReaderTests` (6, rodam com `MDA_TEST_POSTGRES`), `SchemaModelSerializerTests`, `ReadSchemaTests` e `ModelViewModelTests`.
+
 - Projeto novo `Engines/Modeling` (`dotnet sln add`, `ProductionAssemblies.cs` e `LayerDependencyTests`; registro por `AddMdaModeling()` no Desktop), só se a sprint criar lógica própria; os contratos ficam em `Application.Abstractions`.
 - `ISchemaReader` no `IDatabaseConnector`; leitores do SQLite e do PostgreSQL por catálogo; `SchemaSnapshot` com avisos de completude.
 - Tela "Modelo": árvore de entidades, colunas, chaves e FKs, com teclado e leitor de tela; salvar e abrir `*.mdamodel.json` (`IScriptFileService` ou serviço equivalente de arquivo).
@@ -90,6 +92,8 @@ Cada ADR nasce no mesmo PR da sprint que o usa e só é considerado aprovado dep
 
 ## Sprint 28: demais leitores e DDL a partir do modelo
 
+> **Situação (21/12/2026):** feita no código (ADR-MDA-026): leitores do SQL Server, MySQL, MariaDB e DuckDB (`schema.read` completa nos 6 relacionais), `ISchemaChange`/`SchemaScript`, `IAdminActionProvider.BuildSchemaScript` (`RelationalSchemaDdl`), `IGenerateSchemaScriptUseCase` (ordem por FK, ciclo, referência ausente) e a prévia na página "Modelo". Ida e volta testada nos 6 conectores (SQLite, DuckDB e SQL Server no LocalDB rodam localmente; PostgreSQL, MySQL e MariaDB no CI). Índices por expressão ficam fora do modelo (aviso).
+
 - Leitores do SQL Server, MySQL, MariaDB e DuckDB.
 - Gerar o DDL de um modelo para o dialeto escolhido, **só com prévia** (não executa); tipos sem equivalente aparecem como incompatibilidade na prévia.
 - O `RelationalAdminBuilder` ganha criar tabela completa (PK, UK, FK, `CHECK`, identity) com os testes por dialeto.
@@ -98,12 +102,16 @@ Cada ADR nasce no mesmo PR da sprint que o usa e só é considerado aprovado dep
 
 ## Sprint 29: comparação (só exibe)
 
+> **Situação (21/12/2026):** feita no código (ADR-MDA-026): `Engines/Migration` (`ISchemaPlanner`, `SchemaComparer`), `ICompareSchemaUseCase`, DDL das 13 mudanças de esquema em `RelationalSchemaDdl` (prévia; SQLite e outros registram o que não fazem como observação bloqueante), página "Comparar" e comparação vazia nos testes de ida e volta dos 6 relacionais. Evidências: `Unit.Migration` (40), `RelationalSchemaDdlTests`, `GenerateSchemaScriptTests`, `CompareViewModelTests`.
+
 - `Engines/Migration` (projeto novo): diff de dois `SchemaSnapshot` (banco × banco, arquivo × banco), classificação e plano de DDL ordenado, **sem executar**.
 - Tela de comparação: diferenças agrupadas, incompatibilidades, itens não verificáveis, passos destrutivos destacados, script proposto.
 - Teste de arquitetura do novo projeto; corpus do diff (aliases de tipo, defaults formatados de jeitos diferentes, ciclo de FKs).
 - **Critério:** diff vazio entre dois bancos iguais, em cada dialeto.
 
 ## Sprint 30: aplicar a sincronização e histórico
+
+> **Situação (21/12/2026):** feita no código (ADR-MDA-026): `IPreviewSyncUseCase`/`IExecuteSyncUseCase` (token ligado ao hash do script, confirmação sempre, transação conforme `schema.transactional_ddl`, `PartiallyApplied` no MySQL/MariaDB, somente leitura bloqueia e audita `schema.sync`), `migration_runs` com `IMigrationHistoryRepository`, retenção em segundo plano, histórico e botão "Aplicar" na página Comparar, chaves `schema.sync` e `schema.transactional_ddl` nos 8 manifestos. **Desvio consciente:** a retenção do histórico é fixa (365 dias e 500 execuções), sem configuração. Evidências: `SyncSchemaTests` (13), `ConfirmationRuleTests`, `CompareViewModelTests` e os testes de convergência nos 6 relacionais.
 
 - `PreviewSyncUseCase` e `ExecuteSyncUseCase` no padrão do ADR-020: token ligado ao hash do plano, regeneração e conferência, avaliação do Security Engine, um comando por passo, transação conforme `schema.transactional_ddl`, auditoria `schema.sync`.
 - `migration_runs` (migration EF, `IMigrationHistoryRepository`, retenção em segundo plano) e a lista do histórico na interface.
@@ -115,6 +123,7 @@ Cada ADR nasce no mesmo PR da sprint que o usa e só é considerado aprovado dep
 - `TransferTableUseCase` (`Application`; contrato em `Application.Abstractions`): origem e destino são sessões abertas; destino existente (mapeamento de colunas como na importação) ou novo (DDL do snapshot, com a prévia da Sprint 28).
 - Análise sem escrever (contagem estimada e resumo de impacto) → confirmação → aplicação em lotes; progresso, cancelamento e relatório.
 - Chave `data.transfer`. Interface: painel na tabela aberta ("Transferir para…").
+- **Feita (ADR-MDA-027), com desvios deliberados:** só destino existente (criar a tabela é Comparar/Aplicar) e a interface é a página "Transferir" (duas conexões abertas e escolha das tabelas), não um painel na grade.
 - **Critérios:** transferência de 100 mil linhas com relatório e memória limitada; precisão de decimal, data e fuso preservada na ida e volta entre dialetos que a suportam; erro do banco desfaz tudo.
 
 ## Sprint 32: diagrama ER
@@ -122,11 +131,13 @@ Cada ADR nasce no mesmo PR da sprint que o usa e só é considerado aprovado dep
 - Só depois da aprovação do ADR-005. `Control` próprio no `Presentation.Controls`, layout automático (opção escolhida pela PoC), pan e zoom, notação Crow's Foot, exportação PNG, SVG e PDF.
 - Diagrama e árvore sincronizados; a árvore continua sendo a alternativa acessível.
 - Pacote novo, se a PoC o escolher, só depois de aviso e confirmação do responsável, com linha em `THIRD-PARTY-NOTICES.md`.
+- **Feita (ADR-MDA-005, Aprovado):** desenho próprio, sem pacote novo; layout em camadas em `Engines/Modeling`, `ErDiagramControl` e `ErPainter` em `Presentation.Controls`, PNG pelo mesmo desenhista, SVG e PDF por escritores próprios. Sem edição visual; a árvore segue como alternativa acessível.
 
 ## Sprint 33: encerramento
 
 - Matriz de capacidades e `docs/connectors/` atualizados (`CapabilityMatrixTests` com `MDA_UPDATE_DOCS=true`).
 - `docs/plano/Fase-5-aceite.md` com as evidências e o roteiro do aceite manual; `CLAUDE.md` atualizado.
+- **Feita:** matriz regenerada (`data.transfer`, `schema.*`), `Fase-5-aceite.md` escrito e `CLAUDE.md` com a Fase 5 encerrada no código.
 
 ## Reservado para implantação futura
 

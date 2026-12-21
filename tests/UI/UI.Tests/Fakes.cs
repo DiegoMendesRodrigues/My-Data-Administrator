@@ -1,10 +1,12 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.Editor;
 using MyDataAdministrator.Application.Contracts.History;
 using MyDataAdministrator.Application.Contracts.Queries;
+using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
@@ -142,6 +144,74 @@ internal sealed class FakeCompletionService : ISqlCompletionService
     }
 }
 
+/// <summary>One box per table, in a row; the diagram renderers return fixed text.</summary>
+internal sealed class FakeDiagrams : MyDataAdministrator.Application.Abstractions.Schema.IErDiagramService
+{
+    public MyDataAdministrator.Application.Abstractions.Schema.ErDiagramModel Layout(MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot snapshot) =>
+        new([.. snapshot.Tables.Select((t, i) => new MyDataAdministrator.Application.Abstractions.Schema.ErBox(KeyOf(t), KeyOf(t), [], i * 100, 0, 80, 40))], [], 100 * snapshot.Tables.Count + 20, 100);
+
+    public string ToSvg(MyDataAdministrator.Application.Abstractions.Schema.ErDiagramModel diagram) => "<svg/>";
+
+    public byte[] ToPdf(MyDataAdministrator.Application.Abstractions.Schema.ErDiagramModel diagram) => [37, 80, 68, 70];
+
+    public string KeyOf(MyDataAdministrator.Application.Contracts.Schema.SchemaTable table) => table.Schema is null ? table.Name : table.Schema + "." + table.Name;
+}
+
+/// <summary>PNG renderer that returns the PNG signature.</summary>
+internal sealed class FakeImages : MyDataAdministrator.Presentation.ViewModels.Files.IDiagramImageRenderer
+{
+    public byte[] RenderPng(MyDataAdministrator.Application.Abstractions.Schema.ErDiagramModel diagram) => [0x89, 0x50, 0x4E, 0x47];
+}
+
+/// <summary>Text form of a snapshot for the model page tests: the dialect and the table names.</summary>
+internal sealed class FakeModelSerializer : ISchemaModelSerializer
+{
+    public string Serialize(SchemaSnapshot snapshot) => snapshot.Dialect + "|" + string.Join(",", snapshot.Tables.Select(t => t.Name));
+
+    public Result<SchemaSnapshot> Deserialize(string text)
+    {
+        var parts = text.Split('|');
+        return parts.Length != 2
+            ? Error.Validation("model.invalid", "The file is not a valid model file.")
+            : new SchemaSnapshot(parts[0], null, "from-file", [.. parts[1].Split(',', StringSplitOptions.RemoveEmptyEntries).Select(n => new SchemaTable(null, n, [], null, [], [], [], []))], []);
+    }
+}
+
+/// <summary>In-memory model files, with the paths the next dialogs will return.</summary>
+internal sealed class FakeModelFileService : IModelFileService
+{
+    public Dictionary<string, string> Files { get; } = [];
+
+    public string? NextOpenPath { get; set; }
+
+    public string? NextSavePath { get; set; }
+
+    public Task<string?> PickOpenPathAsync(CancellationToken cancellationToken) => Task.FromResult(NextOpenPath);
+
+    public Task<string?> PickSavePathAsync(string suggestedName, CancellationToken cancellationToken) => Task.FromResult(NextSavePath);
+
+    public Dictionary<string, byte[]> Binary { get; } = [];
+
+    public string? NextDiagramPath { get; set; }
+
+    public Task<string?> PickDiagramSavePathAsync(string suggestedName, string extension, CancellationToken cancellationToken) => Task.FromResult(NextDiagramPath);
+
+    public Task<Result<Unit>> WriteBytesAsync(string path, byte[] content, CancellationToken cancellationToken)
+    {
+        Binary[path] = content;
+        return Task.FromResult(Result.Success());
+    }
+
+    public Task<Result<string>> ReadAsync(string path, CancellationToken cancellationToken) =>
+        Task.FromResult(Files.TryGetValue(path, out var text) ? Result<string>.Success(text) : Error.NotFound("model.file_unreadable", "Missing."));
+
+    public Task<Result<Unit>> WriteAsync(string path, string text, CancellationToken cancellationToken)
+    {
+        Files[path] = text;
+        return Task.FromResult(Result.Success());
+    }
+}
+
 /// <summary>In-memory script files, with the paths the next dialogs will return.</summary>
 internal sealed class FakeScriptFileService : IScriptFileService
 {
@@ -199,8 +269,90 @@ internal sealed class FakeBackend :
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
-    MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases
+    MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
+    MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases,
+    MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase
 {
+    /// <summary>What the preview returns.</summary>
+    public Result<SyncPreviewDto> PreviewResult { get; set; } = new SyncPreviewDto(
+        new SchemaPlan([], new SchemaScript([new("DROP TABLE t", "t", true)], [])), true, false, true, null,
+        new MyDataAdministrator.Application.Contracts.Queries.ConfirmationRequestDto("tok", "db", "SchemaChange", true, false, DateTimeOffset.UnixEpoch));
+
+    /// <summary>What the run returns.</summary>
+    public Result<SyncResultDto> SyncResult { get; set; } = new SyncResultDto(SyncStatus.Applied, 1, 1, null, null, null, null);
+
+    /// <summary>The requests of the last preview and run.</summary>
+    public SyncRequest? LastPreview { get; private set; }
+
+    /// <summary>The request of the last run.</summary>
+    public SyncRequest? LastSync { get; private set; }
+
+    /// <summary>Runs shown in the history.</summary>
+    public List<MigrationRunDto> MigrationRuns { get; } = [];
+
+    Task<Result<SyncPreviewDto>> MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase.ExecuteAsync(SyncRequest request, CancellationToken cancellationToken)
+    {
+        LastPreview = request;
+        return Task.FromResult(PreviewResult);
+    }
+
+    Task<Result<SyncResultDto>> MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase.ExecuteAsync(SyncRequest request, CancellationToken cancellationToken)
+    {
+        LastSync = request;
+        return Task.FromResult(SyncResult);
+    }
+
+    Task<Result<IReadOnlyList<MigrationRunDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases.ListAsync(Guid? connectionId, int take, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<MigrationRunDto>>.Success(MigrationRuns.ToArray()));
+
+    Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.TableRefDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase.ExecuteAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.TableRefDto>>.Success([]));
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Transfer.TransferReportDto>> MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase.ExecuteAsync(MyDataAdministrator.Application.Contracts.Transfer.TransferRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Transfer.TransferReportDto>.Failure(Error.Unsupported("fake", "fake")));
+
+    Task<Result<int>> MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases.PurgeAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Result<int>.Success(0));
+
+    /// <summary>What the comparison returns.</summary>
+    public Result<SchemaPlan> CompareResult { get; set; } = new SchemaPlan([], new SchemaScript([], []));
+
+    /// <summary>The structures of the last comparison.</summary>
+    public (SchemaSnapshot Desired, SchemaSnapshot Current)? LastCompare { get; private set; }
+
+    Result<SchemaPlan> MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase.Execute(SchemaSnapshot desired, SchemaSnapshot current)
+    {
+        LastCompare = (desired, current);
+        return CompareResult;
+    }
+
+    /// <summary>What the DDL generation returns; the last request is kept.</summary>
+    public Result<SchemaScript> ScriptResult { get; set; } = new SchemaScript([new("CREATE TABLE t", "t", false)], []);
+
+    /// <summary>Snapshot and connector of the last generation.</summary>
+    public (SchemaSnapshot Model, string Target)? LastScript { get; private set; }
+
+    Result<SchemaScript> IGenerateSchemaScriptUseCase.Execute(SchemaSnapshot model, string targetConnectorId)
+    {
+        LastScript = (model, targetConnectorId);
+        return ScriptResult;
+    }
+
+    /// <summary>What the schema read returns; <see cref="SchemaError"/> makes it fail.</summary>
+    public SchemaSnapshot Schema { get; set; } = new("fake", "1.0", "db", [], []);
+
+    /// <summary>When set, the schema read fails with it.</summary>
+    public Error? SchemaError { get; set; }
+
+    /// <summary>The session and schema of the last read.</summary>
+    public (Guid Session, string? Schema)? LastSchemaRead { get; private set; }
+
+    Task<Result<SchemaSnapshot>> IReadSchemaUseCase.ExecuteAsync(Guid sessionId, string? schema, CancellationToken cancellationToken)
+    {
+        LastSchemaRead = (sessionId, schema);
+        return Task.FromResult(SchemaError is null ? Result<SchemaSnapshot>.Success(Schema) : Result<SchemaSnapshot>.Failure(SchemaError));
+    }
+
     public List<MyDataAdministrator.Application.Contracts.Audit.AuditEventDto> AuditEvents { get; } = [];
 
     public MyDataAdministrator.Application.Contracts.Audit.AuditSettingsDto AuditSettings { get; set; } = new(true, 7, 1_500);

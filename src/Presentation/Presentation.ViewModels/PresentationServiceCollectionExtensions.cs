@@ -21,6 +21,9 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton<ConnectionsViewModel>();
         services.AddSingleton<QueryHistoryViewModel>();
         services.AddSingleton<Audit.AuditViewModel>();
+        services.AddSingleton<Model.ModelViewModel>();
+        services.AddSingleton<Compare.CompareViewModel>();
+        services.AddSingleton<Transfer.TransferViewModel>();
         services.AddSingleton<AboutViewModel>();
         services.AddSingleton<ShellViewModel>();
         return services;

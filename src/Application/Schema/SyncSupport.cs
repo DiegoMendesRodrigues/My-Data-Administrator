@@ -1,0 +1,116 @@
+using System.Security.Cryptography;
+using System.Text;
+using MyDataAdministrator.Application.Abstractions.Schema;
+using MyDataAdministrator.Application.Abstractions.Security;
+using MyDataAdministrator.Application.Abstractions.Sessions;
+using MyDataAdministrator.Application.Abstractions.Sql;
+using MyDataAdministrator.Application.Common;
+using MyDataAdministrator.Application.Contracts.Schema;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Capabilities;
+
+namespace MyDataAdministrator.Application.Schema;
+
+/// <summary>What the script of a synchronization is, how risky it is and whether it can run (RF-MDA-043, ADR-MDA-026).</summary>
+/// <param name="Plan">Differences and the script.</param>
+/// <param name="Hash">SHA-256 of the script, to which the confirmation is tied.</param>
+/// <param name="Destructive">Whether any step removes something.</param>
+/// <param name="Assessment">What the Security Engine decided.</param>
+/// <param name="Transactional">Whether the dialect undoes a failed script as a whole.</param>
+/// <param name="Blocked">Why it cannot run; null when it can.</param>
+internal sealed record PreparedSync(SchemaPlan Plan, string Hash, bool Destructive, RiskAssessment Assessment, bool Transactional, string? Blocked)
+{
+    /// <summary>Blocked because the connection is read-only.</summary>
+    public const string ReadOnly = "sync.read_only";
+
+    /// <summary>Blocked because a step is something the dialect cannot do.</summary>
+    public const string Incompatible = "sync.incompatible";
+}
+
+/// <summary>What the preview and the execution share: reading the current structure, the plan, its script, its risk and its hash.</summary>
+internal static class SyncSupport
+{
+    /// <summary>Canonical hash of the script the user sees.</summary>
+    public static string HashOf(IReadOnlyList<SchemaScriptStatement> statements) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n;\n", statements.Select(s => s.Text)))));
+
+    /// <summary>
+    /// Reads the structure of the session now (never a copy from before), compares it with the desired one and renders the
+    /// script. The risk is the highest of the plan's own flags and of what the SQL engine finds in each statement, so the
+    /// engine can only raise it (defense in depth).
+    /// </summary>
+    public static async Task<Result<PreparedSync>> PrepareAsync(
+        SessionHandle handle,
+        SyncRequest request,
+        ISchemaPlanner planner,
+        IStatementClassifier classifier,
+        IStatementRiskAnalyzer analyzer,
+        IRiskEvaluator evaluator,
+        CancellationToken cancellationToken)
+    {
+        if (!handle.Capabilities.GetState(CapabilityKeys.SchemaSync).IsUsable())
+        {
+            return ApplicationErrors.CapabilityUnsupported(CapabilityKeys.SchemaSync);
+        }
+
+        if (!handle.Lifetime.TryBeginOperation(out var lifetime))
+        {
+            return ApplicationErrors.SessionNotFound;
+        }
+
+        Result<SchemaSnapshot> current;
+        using (lifetime)
+        {
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, handle.Lifetime.Closing);
+            try
+            {
+                current = await handle.Connector.SchemaReader.ReadAsync(handle.Session, null, linked.Token);
+            }
+            catch (OperationCanceledException) when (linked.IsCancellationRequested)
+            {
+                return Result<PreparedSync>.Cancelled();
+            }
+        }
+
+        if (current.IsFailure)
+        {
+            return current.IsCancelled ? Result<PreparedSync>.Cancelled() : current.Error!;
+        }
+
+        var comparison = planner.Compare(request.Desired, current.Value);
+        var script = SchemaScripts.Render(handle.Connector, comparison.Plan.Changes, comparison.Plan.Notes, request.Desired.Dialect);
+        if (script.IsFailure)
+        {
+            return script.Error!;
+        }
+
+        var differences = new List<SchemaDifference>(comparison.Differences);
+        differences.AddRange(script.Value.Notes.Where(n => n.Blocking)
+            .Select(n => new SchemaDifference(SchemaDifferenceClass.Incompatibility, n.Code, n.Target, n.Message, Destructive: false)));
+        var plan = new SchemaPlan(differences, script.Value);
+
+        var connectorId = handle.Context.ConnectorId.Value;
+        foreach (var statement in plan.Script.Statements)
+        {
+            if (classifier.Classify(connectorId, statement.Text) == StatementIntent.Read)
+            {
+                return Error.Validation("sync.script_inconsistent", "The generated script is not a change; it was not run.");
+            }
+        }
+
+        var destructive = plan.Script.Statements.Any(s => s.Destructive)
+            || plan.Script.Statements.Any(s => analyzer.Analyze(connectorId, s.Text).Risk == StatementRisk.Destructive);
+        var target = handle.Context.DatabaseOrCatalog ?? connectorId;
+        var assessment = evaluator.Evaluate(new RiskRequest(
+            StatementIntent.SchemaChange,
+            new SqlRiskFacts(destructive ? StatementRisk.Destructive : StatementRisk.None, target),
+            handle.Context.Environment,
+            handle.Context.ReadOnly));
+
+        var blocked = handle.Context.ReadOnly || assessment.Decision == RiskDecision.Block
+            ? PreparedSync.ReadOnly
+            : plan.Script.HasBlockingNotes ? PreparedSync.Incompatible : null;
+        var transactional = handle.Capabilities.GetState(CapabilityKeys.SchemaTransactionalDdl).IsUsable();
+        return new PreparedSync(plan, HashOf(plan.Script.Statements), destructive, assessment, transactional, blocked);
+    }
+}

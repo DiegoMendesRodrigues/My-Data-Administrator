@@ -85,13 +85,46 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Snapshot(window, "01-home");
 
             var navigation = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "Navigation");
-            Assert.Equal(5, navigation.ItemCount);
+            Assert.Equal(8, navigation.ItemCount);
             Assert.Contains(window.GetVisualDescendants().OfType<HomeView>(), _ => true);
             navigation.SelectedIndex = 2;
             Pump();
             Assert.Contains(window.GetVisualDescendants().OfType<QueryHistoryView>(), _ => true);
             Snapshot(window, "01b-history");
+            navigation.SelectedIndex = 4;
+            Pump();
+            Assert.Contains(window.GetVisualDescendants().OfType<ModelView>(), _ => true);
+            Snapshot(window, "01c-model");
             window.Close();
+        },
+        Ct);
+
+    [Fact]
+    public Task ErDiagram_DrawsSelectsAndExportsPng() => HeadlessSession.Current.Dispatch(
+        () =>
+        {
+            var model = new MyDataAdministrator.Application.Abstractions.Schema.ErDiagramModel(
+                [
+                    new("a", "a", [new("PK id  integer", true, false)], 24, 24, 160, 44),
+                    new("b", "b", [new("   x  text", false, false)], 280, 24, 160, 44),
+                ],
+                [new("b", "a", [new(280, 40, 184, 40)], null)],
+                480,
+                100);
+            var control = new MyDataAdministrator.Presentation.Controls.Diagram.ErDiagramControl { Model = model };
+            var window = new Window { Content = control, Width = 500, Height = 200 };
+            window.Show();
+            Pump();
+            Snapshot(window, "diagram");
+            control.SelectedId = "a";
+            Pump();
+
+            var png = new MyDataAdministrator.Presentation.Controls.Diagram.AvaloniaDiagramImageRenderer().RenderPng(model);
+
+            Assert.Equal([0x89, 0x50, 0x4E, 0x47], png.Take(4));
+            Assert.True(png.Length > 200);
+            window.Close();
+            return Task.CompletedTask;
         },
         Ct);
 

@@ -4,9 +4,11 @@
     <RootNamespace>MyDataAdministrator.IntegrationTests.MySql</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Engines\Migration\Engine.Migration.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Relational\MySql\Connector.MySql.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)../../Shared/TestServers.cs" Link="Shared/TestServers.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/SchemaRoundTrip.cs" Link="Shared/SchemaRoundTrip.cs" />
   </ItemGroup>
 </Project>

@@ -15,6 +15,8 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
 
     internal DbSet<AuditEventRecord> AuditEvents => Set<AuditEventRecord>();
 
+    internal DbSet<MigrationRunRecord> MigrationRuns => Set<MigrationRunRecord>();
+
     internal DbSet<EditorDraftRecord> EditorDrafts => Set<EditorDraftRecord>();
 
     internal DbSet<PreferenceRecord> Preferences => Set<PreferenceRecord>();
@@ -94,6 +96,27 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
                 .OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(x => x.OccurredAtUtc).HasDatabaseName("ix_audit_events_occurred_at_utc");
             e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_audit_events_connection_id");
+        });
+
+        modelBuilder.Entity<MigrationRunRecord>(e =>
+        {
+            e.ToTable("migration_runs", t => t.HasCheckConstraint("ck_migration_runs_destructive", "destructive IN (0,1)"));
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.Property(x => x.StartedAtUtc).HasColumnName("started_at_utc");
+            e.Property(x => x.Status).HasColumnName("status");
+            e.Property(x => x.StepsTotal).HasColumnName("steps_total");
+            e.Property(x => x.StepsApplied).HasColumnName("steps_applied");
+            e.Property(x => x.Destructive).HasColumnName("destructive");
+            e.Property(x => x.ScriptHash).HasColumnName("script_hash");
+            e.Property(x => x.ErrorCode).HasColumnName("error_code");
+            e.HasOne<ConnectionProfileRecord>()
+                .WithMany()
+                .HasForeignKey(x => x.ConnectionId)
+                .OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => x.StartedAtUtc).HasDatabaseName("ix_migration_runs_started_at_utc");
+            e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_migration_runs_connection_id");
         });
 
         modelBuilder.Entity<EditorDraftRecord>(e =>

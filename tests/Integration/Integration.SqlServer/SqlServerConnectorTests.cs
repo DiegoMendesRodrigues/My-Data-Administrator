@@ -1,8 +1,10 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Connectors.SqlServer;
 using MyDataAdministrator.Domain.Databases;
+using MyDataAdministrator.TestSupport;
 
 namespace MyDataAdministrator.IntegrationTests.SqlServer;
 
@@ -208,6 +210,86 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
         Assert.Equal(AdoNetProvider.MaxBufferedRowsPerSet, (await ReadAsync(result.ResultSets.Single())).Count);
         Assert.True((await ExecuteAsync(session, "SELECT 1")).IsSuccess);
     }
+
+    [Fact]
+    public async Task SchemaReader_ReadsTablesKeysIndexesAndChecks_AndWarnsAboutWhatItCannotRead()
+    {
+        var session = await OpenAsync(readOnly: true);
+
+        var snapshot = (await _connector.SchemaReader.ReadAsync(session, null, Ct)).Value;
+
+        Assert.Equal("sqlserver", snapshot.Dialect);
+        Assert.Equal(["sales.customers", "sales.regions"], snapshot.Tables.Select(t => $"{t.Schema}.{t.Name}"));
+        var customers = snapshot.Tables[0];
+        Assert.Equal(["id", "email", "region", "score", "city", "email_upper"], customers.Columns.Select(c => c.Name));
+        var id = customers.Columns[0];
+        Assert.Equal(("bigint", AdminColumnType.BigInteger, false, true), (id.NativeType, id.PortableType, id.IsNullable, id.IsIdentity));
+        var email = customers.Columns[1];
+        Assert.Equal(("nvarchar(200)", AdminColumnType.Text, 200), (email.NativeType, email.PortableType, email.Length));
+        Assert.Equal("decimal(10,2)", customers.Columns[3].NativeType);
+        Assert.Equal((10, 2), (customers.Columns[3].Precision, customers.Columns[3].Scale));
+        Assert.Equal("N'Recife'", customers.Columns[4].DefaultValue);
+        Assert.Equal("pk_customers", customers.PrimaryKey!.Name);
+        Assert.Equal(["id"], customers.PrimaryKey.Columns);
+        Assert.Equal("uq_customers_email", Assert.Single(customers.UniqueKeys).Name);
+        var fk = Assert.Single(customers.ForeignKeys);
+        Assert.Equal(("fk_customers_region", "sales", "regions", "SET NULL", "NO ACTION"), (fk.Name, fk.ReferencedSchema, fk.ReferencedTable, fk.OnDelete, fk.OnUpdate));
+        Assert.Equal(["region"], fk.Columns);
+        Assert.Equal(["code"], fk.ReferencedColumns);
+        var index = Assert.Single(customers.Indexes);
+        Assert.Equal(("ix_customers_city", false), (index.Name, index.IsUnique));
+        Assert.Equal("ck_customers_score", Assert.Single(customers.Checks).Name);
+        Assert.Contains(snapshot.Warnings, w => w.Code == "schema.computed_column");
+        Assert.Contains(snapshot.Warnings, w => w.Code == "schema.partial_index");
+        Assert.Equal("char(2)", snapshot.Tables[1].Columns[0].NativeType);
+    }
+
+    [Fact]
+    public async Task RoundTrip_ModelToDdlToEmptyDatabaseToModel_IsTheSameModel()
+    {
+        var original = (await _connector.SchemaReader.ReadAsync(await OpenAsync(readOnly: true), null, Ct)).Value;
+        await using var target = new SqlServerServer();
+        await target.InitializeAsync();
+        await target.SeedAsync("CREATE SCHEMA sales;");
+        foreach (var statement in SchemaRoundTrip.Script(_connector, original))
+        {
+            await target.SeedAsync(statement);
+        }
+
+        await using var copy = (await _connector.ConnectionFactory.OpenAsync(target.Options(readOnly: true), Ct)).Value;
+        var again = (await _connector.SchemaReader.ReadAsync(copy, null, Ct)).Value;
+
+        Assert.Equal(SchemaRoundTrip.Canonical(original), SchemaRoundTrip.Canonical(again));
+
+        SchemaRoundTrip.AssertNoDifferences(original, again);
+
+        var desired = SchemaRoundTrip.Extend(original);
+        foreach (var statement in SchemaRoundTrip.SyncScript(_connector, desired, again))
+        {
+            await target.SeedAsync(statement);
+        }
+
+        await using var synced = (await _connector.ConnectionFactory.OpenAsync(target.Options(readOnly: true), Ct)).Value;
+        SchemaRoundTrip.AssertNoDifferences(desired, (await _connector.SchemaReader.ReadAsync(synced, null, Ct)).Value);
+    }
+
+    [Fact]
+    public async Task SchemaReader_FiltersBySchema()
+    {
+        var session = await OpenAsync(readOnly: true);
+
+        Assert.Equal(2, (await _connector.SchemaReader.ReadAsync(session, "sales", Ct)).Value.Tables.Count);
+        Assert.Empty((await _connector.SchemaReader.ReadAsync(session, "dbo", Ct)).Value.Tables);
+    }
+
+    [Theory]
+    [InlineData("((0))", "0")]
+    [InlineData("(N'Recife')", "N'Recife'")]
+    [InlineData("(getdate())", "getdate()")]
+    [InlineData("((1)+(2))", "(1)+(2)")]
+    [InlineData(null, null)]
+    public void UnwrapDefault_DropsTheRedundantParentheses(string? raw, string? expected) =>
+        Assert.Equal(expected, SqlServerSchemaReader.UnwrapDefault(raw));
 
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)
     {

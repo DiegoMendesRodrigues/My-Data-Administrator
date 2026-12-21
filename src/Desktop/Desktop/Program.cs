@@ -32,6 +32,7 @@ internal static class Program
             {
                 PurgeQueryHistoryInBackground(host.Services);
                 PurgeAuditInBackground(host.Services);
+                PurgeMigrationHistoryInBackground(host.Services);
             }
 
             var exitCode = BuildAvaloniaApp(() => new App(host.Services, startupError))
@@ -106,6 +107,25 @@ internal static class Program
             catch (Exception ex)
             {
                 Log.Warning(ex, "Audit retention could not run");
+            }
+        });
+
+    private static void PurgeMigrationHistoryInBackground(IServiceProvider services) =>
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var scope = services.CreateScope();
+                var purged = await scope.ServiceProvider.GetRequiredService<IMigrationHistoryUseCases>()
+                    .PurgeAsync(CancellationToken.None);
+                if (purged.IsSuccess && purged.Value > 0)
+                {
+                    Log.Information("Migration history retention removed {Count} runs", purged.Value);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Migration history retention could not run");
             }
         });
 

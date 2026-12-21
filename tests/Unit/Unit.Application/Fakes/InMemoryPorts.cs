@@ -271,3 +271,30 @@ internal static class SqlEngine
 
     public static IStatementRiskAnalyzer RiskAnalyzer => Provider.GetRequiredService<IStatementRiskAnalyzer>();
 }
+
+internal sealed class InMemoryMigrationHistory : MyDataAdministrator.Application.Abstractions.Persistence.IMigrationHistoryRepository
+{
+    public List<MyDataAdministrator.Domain.Migration.MigrationRun> Items { get; } = [];
+
+    public Task<Result<Unit>> AddAsync(MyDataAdministrator.Domain.Migration.MigrationRun run, CancellationToken cancellationToken)
+    {
+        Items.Add(run);
+        return Task.FromResult(Result.Success());
+    }
+
+    public Task<Result<IReadOnlyList<MyDataAdministrator.Domain.Migration.MigrationRun>>> ListAsync(ConnectionId? connectionId, int take, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Domain.Migration.MigrationRun>>.Success(
+            Items.Where(r => connectionId is null || r.ConnectionId == connectionId).OrderByDescending(r => r.StartedAtUtc).Take(take).ToArray()));
+
+    public Task<Result<int>> PurgeAsync(DateTimeOffset olderThanUtc, int maxEntries, CancellationToken cancellationToken)
+    {
+        var removed = Items.RemoveAll(r => r.StartedAtUtc < olderThanUtc);
+        var extra = Items.OrderByDescending(r => r.StartedAtUtc).Skip(maxEntries).ToArray();
+        foreach (var run in extra)
+        {
+            Items.Remove(run);
+        }
+
+        return Task.FromResult(Result<int>.Success(removed + extra.Length));
+    }
+}

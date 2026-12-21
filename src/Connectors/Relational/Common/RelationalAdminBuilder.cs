@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.Admin;
+using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Databases;
 
@@ -30,8 +31,10 @@ public enum AdminFlavor
 /// Scripts of the administrative actions (ADR-MDA-020): plain text, no parameters, every identifier quoted by the dialect and
 /// validated first, and no <c>IF EXISTS</c>, <c>CASCADE</c> or online options. The text the user previews is the text that runs.
 /// </summary>
-public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor flavor) : IAdminActionProvider
+public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor flavor, string? dialectId = null) : IAdminActionProvider
 {
+    private readonly RelationalSchemaDdl _schemaDdl = new(dialect, flavor, dialectId ?? DefaultId(flavor));
+
     /// <summary>Notes the dialects attach to a preview.</summary>
     public const string NoteSqliteTruncate = "sqlite_truncate_is_delete";
 
@@ -69,6 +72,18 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
             _ => Error.Validation("admin.action_invalid", "The action is not valid."),
         };
     }
+
+    /// <inheritdoc />
+    public Result<SchemaScript> BuildSchemaScript(ISchemaChange change, string sourceDialect) => _schemaDdl.Build(change, sourceDialect);
+
+    private static string DefaultId(AdminFlavor flavor) => flavor switch
+    {
+        AdminFlavor.Sqlite => "sqlite",
+        AdminFlavor.PostgreSql => "postgresql",
+        AdminFlavor.DuckDb => "duckdb",
+        AdminFlavor.SqlServer => "sqlserver",
+        _ => "mysql",
+    };
 
     private int MaxName => flavor switch
     {
@@ -158,7 +173,10 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
         return new AdminScript(text, false, string.Join('.', target.Parts.Append(name.Value)), notes);
     }
 
-    private Result<string> TypeOf(AdminColumnSpec column, List<string> notes)
+    private Result<string> TypeOf(AdminColumnSpec column, List<string> notes) => RenderType(flavor, column, notes);
+
+    /// <summary>The portable type of a column in the dialect (shared with the schema scripts).</summary>
+    internal static Result<string> RenderType(AdminFlavor flavor, AdminColumnSpec column, List<string> notes)
     {
         string Fixed(string sqlite, string pg, string duck, string mssql, string mysql) => flavor switch
         {
@@ -185,6 +203,8 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
 
                 var decimalType = flavor == AdminFlavor.Sqlite ? "NUMERIC" : "DECIMAL";
                 return string.Create(CultureInfo.InvariantCulture, $"{decimalType}({precision},{scale})");
+            case AdminColumnType.Double:
+                return Fixed("REAL", "double precision", "DOUBLE", "float", "DOUBLE");
             case AdminColumnType.Text:
                 if (column.Length is { } length)
                 {

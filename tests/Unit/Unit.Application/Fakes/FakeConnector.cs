@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Sessions;
+using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Common;
@@ -13,8 +14,22 @@ internal delegate Task<Result<QueryExecutionResult>> ExecuteHandler(
     DatabaseCommand command, CancellationToken cancellationToken);
 
 internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQueryExecutor, IMetadataProvider,
-    ICapabilityProvider, ITypeMapper, IDataBrowseProvider, IStreamingQueryExecutor, ISqlLiteralFormatter, IDataEditProvider, IAdminActionProvider
+    ICapabilityProvider, ITypeMapper, IDataBrowseProvider, IStreamingQueryExecutor, ISqlLiteralFormatter, IDataEditProvider, IAdminActionProvider, ISchemaReader
 {
+    public ISchemaReader SchemaReader => this;
+
+    /// <summary>The snapshot the schema reader returns.</summary>
+    public SchemaSnapshot Schema { get; set; } = new("fake", "1.2.3", "db", [], []);
+
+    /// <summary>The schema asked for in the last read.</summary>
+    public string? LastSchemaRead { get; private set; }
+
+    public Task<Result<SchemaSnapshot>> ReadAsync(IDatabaseSession session, string? schema, CancellationToken cancellationToken)
+    {
+        LastSchemaRead = schema;
+        return Task.FromResult(Result<SchemaSnapshot>.Success(Schema));
+    }
+
     public IDataEditProvider DataEditor => this;
 
     public IAdminActionProvider AdminActions => this;
@@ -22,6 +37,11 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
     /// <summary>Builds the script of an administrative action; by default a table drop.</summary>
     public Func<MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest, Result<MyDataAdministrator.Application.Contracts.Admin.AdminScript>> OnAdminBuild { get; set; } =
         _ => new MyDataAdministrator.Application.Contracts.Admin.AdminScript("DROP TABLE \"main\".\"t\"", true, "main.t", []);
+
+    public Func<ISchemaChange, string, Result<SchemaScript>> OnSchemaScript { get; set; } =
+        (change, _) => new SchemaScript([new SchemaScriptStatement("CREATE TABLE " + change.Table.Name, change.Table.Name, false)], []);
+
+    public Result<SchemaScript> BuildSchemaScript(ISchemaChange change, string sourceDialect) => OnSchemaScript(change, sourceDialect);
 
     public Result<MyDataAdministrator.Application.Contracts.Admin.AdminScript> Build(MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest request) => OnAdminBuild(request);
 
@@ -292,4 +312,23 @@ internal sealed class FakeSessionManager : ISessionManager
 
     public IReadOnlyCollection<SessionDescriptor> GetActiveSessions() =>
         Handles.Values.Select(h => h.Session.Descriptor).ToArray();
+}
+
+/// <summary>A planner that returns what the test set up and records what it was asked.</summary>
+internal sealed class FakePlanner : MyDataAdministrator.Application.Abstractions.Schema.ISchemaPlanner
+{
+    public MyDataAdministrator.Application.Contracts.Schema.SchemaChangePlan Create { get; set; } = new([], []);
+
+    public MyDataAdministrator.Application.Contracts.Schema.SchemaComparison Comparison { get; set; } = new([], new([], []));
+
+    public (MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot Desired, MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot Current)? LastCompare { get; private set; }
+
+    public MyDataAdministrator.Application.Contracts.Schema.SchemaChangePlan PlanCreate(MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot model) => Create;
+
+    public MyDataAdministrator.Application.Contracts.Schema.SchemaComparison Compare(
+        MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot desired, MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot current)
+    {
+        LastCompare = (desired, current);
+        return Comparison;
+    }
 }

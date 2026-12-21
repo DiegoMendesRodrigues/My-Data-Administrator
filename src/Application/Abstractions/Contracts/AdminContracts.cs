@@ -36,6 +36,9 @@ public enum AdminColumnType
     /// <summary>Exact decimal (precision and scale).</summary>
     Decimal,
 
+    /// <summary>Double-precision floating point.</summary>
+    Double,
+
     /// <summary>Text (optional maximum length).</summary>
     Text,
 
