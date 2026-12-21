@@ -52,7 +52,7 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
             {
                 KeyValueCommandKind.Scan => ScanAsync(server, database, number, request, cancellationToken),
                 KeyValueCommandKind.Read => ReadAsync(database, request, cancellationToken),
-                _ => InfoAsync(database, request),
+                _ => InfoAsync(server, request),
             };
             var (columns, rows) = await work.WaitAsync(cancellationToken).ConfigureAwait(false);
             return new QueryExecutionResult([new QueryResultSet(columns, EnumerateAsync(rows))], null, Stopwatch.GetElapsedTime(started), null);
@@ -227,17 +227,17 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
         }
     }
 
-    private static async Task<(List<ColumnDefinition>, List<IReadOnlyList<object?>>)> InfoAsync(IDatabase database, KeyValueCommand request)
+    private static async Task<(List<ColumnDefinition>, List<IReadOnlyList<object?>>)> InfoAsync(IServer server, KeyValueCommand request)
     {
-        var rows = (await ReadInfoAsync(database, request.Argument.ToLowerInvariant()).ConfigureAwait(false))
+        var rows = (await ReadInfoAsync(server, request.Argument.ToLowerInvariant()).ConfigureAwait(false))
             .Select(p => (IReadOnlyList<object?>)new object?[] { p.Key, p.Value }).ToList();
         return ([new("property", "string", typeof(string), false), new("value", "string", typeof(string), true)], rows);
     }
 
     /// <summary>Runs <c>INFO section</c> and returns its <c>name:value</c> lines (the section name was validated against a fixed list).</summary>
-    internal static async Task<List<KeyValuePair<string, string>>> ReadInfoAsync(IDatabase database, string section)
+    internal static async Task<List<KeyValuePair<string, string>>> ReadInfoAsync(IServer server, string section)
     {
-        var text = (string?)await database.ExecuteAsync("INFO", section).ConfigureAwait(false) ?? string.Empty;
+        var text = (string?)await server.ExecuteAsync("INFO", section).ConfigureAwait(false) ?? string.Empty;
         var pairs = new List<KeyValuePair<string, string>>();
         foreach (var line in text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
