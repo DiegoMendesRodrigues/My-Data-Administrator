@@ -29,8 +29,12 @@ internal sealed class MySqlFamilyMetadataProvider(MySqlFamilyProvider provider) 
         """;
 
     private const string ColumnsSql = """
-        SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_KEY FROM information_schema.COLUMNS
-        WHERE TABLE_SCHEMA = @schema AND TABLE_NAME = @name ORDER BY ORDINAL_POSITION
+        -- COLUMN_KEY shows PRI for the first unique NOT NULL index of a table without primary key, so the real key comes from STATISTICS.
+        SELECT c.COLUMN_NAME, c.COLUMN_TYPE, c.IS_NULLABLE,
+               (SELECT 'PRI' FROM information_schema.STATISTICS p
+                WHERE p.TABLE_SCHEMA = c.TABLE_SCHEMA AND p.TABLE_NAME = c.TABLE_NAME AND p.COLUMN_NAME = c.COLUMN_NAME AND p.INDEX_NAME = 'PRIMARY' LIMIT 1)
+        FROM information_schema.COLUMNS c
+        WHERE c.TABLE_SCHEMA = @schema AND c.TABLE_NAME = @name ORDER BY c.ORDINAL_POSITION
         """;
 
     // Smallest unique index without prefixes or functional parts whose columns are all NOT NULL; only used when the table has no primary key.

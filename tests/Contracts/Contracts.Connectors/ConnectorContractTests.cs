@@ -417,21 +417,7 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         Assert.Equal(["a", "b"], await KeyColumnsAsync());
 
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.CreateIndex, created.Value, "rowkey_one", IndexColumns: ["b"], Unique: true));
-        var keyColumns = await KeyColumnsAsync();
-        if (!keyColumns.SequenceEqual(["b"]) && Connector.Descriptor.Id is "mysql" or "mariadb")
-        {
-            var dump = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(
-                "SELECT s.INDEX_NAME, s.COLUMN_NAME, COALESCE(c.IS_NULLABLE, 'YES'), CASE WHEN s.SUB_PART IS NULL THEN 0 ELSE 1 END, s.TABLE_SCHEMA FROM information_schema.STATISTICS s LEFT JOIN information_schema.COLUMNS c ON c.TABLE_SCHEMA = s.TABLE_SCHEMA AND c.TABLE_NAME = s.TABLE_NAME AND c.COLUMN_NAME = s.COLUMN_NAME WHERE s.TABLE_NAME = 'rowkey_items' ORDER BY 1, s.SEQ_IN_INDEX", new Dictionary<string, object?>(), 30, true), null, Ct);
-            var lines = new List<string>();
-            await foreach (var row in dump.Value.ResultSets[0].Rows)
-            {
-                lines.Add(string.Join("|", row));
-            }
-
-            Assert.Fail("row key = [" + string.Join(",", keyColumns) + "]; statistics: " + string.Join("; ", lines));
-        }
-
-        Assert.Equal(["b"], keyColumns);
+        Assert.Equal(["b"], await KeyColumnsAsync());
 
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.DropTable, created.Value));
     }
