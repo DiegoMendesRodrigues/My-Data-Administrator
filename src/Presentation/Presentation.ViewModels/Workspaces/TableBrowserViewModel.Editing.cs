@@ -89,7 +89,7 @@ public sealed partial class TableBrowserViewModel
     public ImportViewModel Import { get; }
 
     /// <summary>Whether a file can be imported into this table (a table, on a connection that is not read-only).</summary>
-    public bool CanImport => _isTable && !_owner.Profile.ReadOnly;
+    public bool CanImport => _isTable && !_attached && !_owner.Profile.ReadOnly;
 
     /// <summary>Whether the rows of this table can be changed.</summary>
     [ObservableProperty]
@@ -178,7 +178,7 @@ public sealed partial class TableBrowserViewModel
 
     private void UpdateEditability()
     {
-        var hasKey = _columns?.Any(c => c.IsPrimaryKey) == true;
+        var hasKey = _attached ? _keyOrder.Count > 0 : _columns?.Any(c => c.IsPrimaryKey) == true;
         if (!_isTable)
         {
             (CanEdit, EditNotice) = (false, Strings.EditNotTable);
@@ -223,6 +223,12 @@ public sealed partial class TableBrowserViewModel
             return null;
         }
 
+        if (_attached)
+        {
+            // The use case reads the key in the order of the table, not of the result.
+            return [.. _keyOrder.Select(i => raw[i])];
+        }
+
         var key = new List<object?>();
         for (var i = 0; i < _columns.Count; i++)
         {
@@ -242,6 +248,11 @@ public sealed partial class TableBrowserViewModel
         Fields.Clear();
         for (var i = 0; i < _columns!.Count; i++)
         {
+            if (_unmapped.Contains(i))
+            {
+                continue;
+            }
+
             var column = _columns[i];
             var value = raw?[i];
             var editable = IsEditableValue(column.Kind, value) && (kind == RowChangeKind.Insert || !column.IsPrimaryKey);
@@ -255,7 +266,7 @@ public sealed partial class TableBrowserViewModel
         }
 
         _editKind = kind;
-        _editKey = raw is null ? null : KeyOf(raw);
+        _editKey = raw is null || kind == RowChangeKind.Insert ? null : KeyOf(raw);
         _editRowKey = _editKey is null ? string.Empty : KeyText(_editKey);
         EditTitle = title;
         IsEditing = true;
@@ -289,6 +300,65 @@ public sealed partial class TableBrowserViewModel
         {
             OpenForm(Strings.EditNewRow, RowChangeKind.Insert, null);
         }
+    }
+
+    /// <summary>Opens a new row filled with the selected one; the key is left for the database or the user to fill.</summary>
+    [RelayCommand]
+    private void DuplicateSelected()
+    {
+        if (!CanEdit || _columns is null)
+        {
+            return;
+        }
+
+        if (SelectedGrid.SelectedRow?.Raw is not { } raw)
+        {
+            EditStatus = Strings.EditSelectRow;
+            EditStatusIsError = true;
+            return;
+        }
+
+        OpenForm(Strings.EditNewRow, RowChangeKind.Insert, raw);
+        var keys = _columns.Where(c => c.IsPrimaryKey).Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+        foreach (var field in Fields.Where(f => keys.Contains(f.Name)))
+        {
+            field.Text = string.Empty;
+            field.IsNull = false;
+        }
+    }
+
+    /// <summary>Whether the cell of <paramref name="column"/> in <paramref name="raw"/> can be changed.</summary>
+    internal bool CanEditCell(IReadOnlyList<object?>? raw, int column) =>
+        CanEdit && _columns is not null && raw is not null && column >= 0 && column < _columns.Count && !_unmapped.Contains(column)
+        && !_columns[column].IsPrimaryKey && IsEditableValue(_columns[column].Kind, raw[column]);
+
+    /// <summary>The text that edits the value of a cell, as the save reads it back.</summary>
+    internal static string CellText(object? value) => EditText(value);
+
+    /// <summary>Puts the new value of one cell in the pending changes; <c>null</c> is NULL.</summary>
+    internal bool SetCell(IReadOnlyList<object?>? raw, int column, string? text)
+    {
+        if (!CanEditCell(raw, column))
+        {
+            return false;
+        }
+
+        var value = raw![column];
+        var same = text is null ? value is null : value is not null && text == EditText(value);
+        var key = KeyOf(raw)!;
+        var rowKey = KeyText(key);
+        var earlier = Pending.FirstOrDefault(p => p.RowKey == rowKey && p.Change.Kind == RowChangeKind.Update);
+        if (same && earlier?.Change.Values.Any(c => c.Column == _columns![column].Name) != true)
+        {
+            return false;
+        }
+
+        var cell = new CellEditDto(_columns![column].Name, text);
+        List<CellEditDto> cells = [.. earlier?.Change.Values.Where(c => c.Column != cell.Column) ?? [], cell];
+        var summary = string.Join(", ", cells.Select(c => c.Column + "=" + (c.Text ?? "NULL")));
+        AddPending(new PendingChangeViewModel(
+            new RowChangeDto(RowChangeKind.Update, key, cells), rowKey, Strings.Format(Strings.EditSummaryUpdate, rowKey, summary)));
+        return true;
     }
 
     /// <summary>Marks the selected row for deletion.</summary>
@@ -567,7 +637,7 @@ public sealed partial class TableBrowserViewModel
                 Pending.Clear();
                 PendingChanged();
                 EditStatus = Strings.Format(Strings.EditApplied, outcome.ChangesApplied);
-                await LoadAsync();
+                await ReloadDataAsync();
                 return;
             }
 

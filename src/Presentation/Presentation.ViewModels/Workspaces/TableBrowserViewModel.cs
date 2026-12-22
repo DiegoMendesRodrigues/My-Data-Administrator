@@ -20,7 +20,10 @@ namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 /// </summary>
 public sealed partial class TableBrowserViewModel : ViewModelBase
 {
-    private const int PageSize = 500;
+    /// <summary>Rows of a page until the user chooses another number.</summary>
+    internal const int DefaultResultSize = 200;
+
+    private const int MaxResultSize = 1000;
 
     private readonly SessionWorkspaceViewModel _owner;
     private readonly string _objectId;
@@ -36,15 +39,73 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
     private bool _usesKeyset;
     private IReadOnlyList<object?>? _nextKey;
     private bool _hasMore;
+    private int _resultSize = DefaultResultSize;
+    private readonly bool _attached;
+    private readonly Func<Task>? _reload;
+    private readonly HashSet<int> _unmapped = [];
+    private readonly IReadOnlyList<int> _keyOrder = [];
+
+    /// <summary>
+    /// The editing of the rows of a query result that reads one table (ADR-MDA-057): the columns are those of the result, matched by
+    /// name to those of the table. A result column with no match, or with a repeated name, stays read-only.
+    /// </summary>
+    internal TableBrowserViewModel(
+        SessionWorkspaceViewModel owner, string objectId, string name, ResultGridViewModel grid,
+        IReadOnlyList<BrowseColumnDto> tableColumns, Func<Task> reload)
+        : this(owner, objectId, name, isTable: true, grid)
+    {
+        _attached = true;
+        _reload = reload;
+        var names = grid.Columns;
+        var mapped = new BrowseColumnDto[names.Count];
+        var keys = new SortedList<int, int>();
+        var keyCount = tableColumns.Count(c => c.IsPrimaryKey);
+        for (var i = 0; i < names.Count; i++)
+        {
+            var matches = Enumerable.Range(0, tableColumns.Count)
+                .Where(t => string.Equals(tableColumns[t].Name, names[i], StringComparison.OrdinalIgnoreCase)).ToList();
+            var unique = names.Count(n => string.Equals(n, names[i], StringComparison.OrdinalIgnoreCase)) == 1;
+            if (matches.Count == 1 && unique)
+            {
+                mapped[i] = tableColumns[matches[0]];
+                if (mapped[i].IsPrimaryKey)
+                {
+                    keys.Add(matches[0], i);
+                }
+            }
+            else
+            {
+                mapped[i] = new BrowseColumnDto(names[i], null, false, BrowseValueKind.Other);
+                _unmapped.Add(i);
+            }
+        }
+
+        _columns = mapped;
+        _keyOrder = keys.Count == keyCount ? [.. keys.Values] : [];
+        UpdateEditability();
+    }
 
     internal TableBrowserViewModel(SessionWorkspaceViewModel owner, string objectId, string name, bool isTable = false)
+        : this(owner, objectId, name, isTable, null)
+    {
+    }
+
+    private TableBrowserViewModel(SessionWorkspaceViewModel owner, string objectId, string name, bool isTable, ResultGridViewModel? grid)
     {
         _isTable = isTable;
         _owner = owner;
         _objectId = objectId;
         Name = name;
-        Grid = new ResultGridViewModel(name, this) { CloseTab = CloseCommand };
-        Grid.Export = new ExportViewModel(owner, name, CreateExportRequest);
+        if (grid is null)
+        {
+            Grid = new ResultGridViewModel(name, this) { CloseTab = CloseCommand };
+            Grid.Export = new ExportViewModel(owner, name, CreateExportRequest);
+        }
+        else
+        {
+            Grid = grid;
+        }
+
         Import = new ImportViewModel(owner, objectId, () => LoadAsync());
         Operators =
         [
@@ -224,6 +285,43 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
         return LoadAsync();
     }
 
+    /// <summary>Rows of each page; changing it goes back to the first page.</summary>
+    internal int ResultSize => _resultSize;
+
+    /// <summary>Whether there is a page after the one shown.</summary>
+    internal bool HasNextPage => !_attached && _hasMore;
+
+    /// <summary>Whether there is a page before the one shown.</summary>
+    internal bool HasPreviousPage => !_attached && _pageIndex > 0;
+
+    internal Task SetResultSizeAsync(int value)
+    {
+        if (HasPending)
+        {
+            return RefuseWhilePendingAsync();
+        }
+
+        _resultSize = Math.Clamp(value, 1, MaxResultSize);
+        return ResetAndLoadAsync();
+    }
+
+    internal Task FirstPageAsync() => HasPending ? RefuseWhilePendingAsync() : ResetAndLoadAsync();
+
+    /// <summary>Applies the filters and the order chosen in the filter window.</summary>
+    internal Task ApplyCriteriaAsync(IReadOnlyList<BrowseFilterDto> filters, IReadOnlyList<BrowseSort> sort)
+    {
+        if (HasPending)
+        {
+            return RefuseWhilePendingAsync();
+        }
+
+        _filters = filters;
+        _sort = sort;
+        return ResetAndLoadAsync();
+    }
+
+    private Task ReloadDataAsync() => _reload is null ? LoadAsync() : _reload();
+
     /// <summary>Removes the grid from the tab it was opened in.</summary>
     [RelayCommand]
     private void Close()
@@ -273,8 +371,8 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
         try
         {
             var request = new BrowseTableRequest(
-                _owner.Session.SessionId.Value, _objectId, _columns, _sort, _filters, PageSize,
-                _usesKeyset ? _keys[^1] : null, _usesKeyset ? 0 : _pageIndex * PageSize);
+                _owner.Session.SessionId.Value, _objectId, _columns, _sort, _filters, _resultSize,
+                _usesKeyset ? _keys[^1] : null, _usesKeyset ? 0 : _pageIndex * _resultSize);
             var result = await _owner.RunAsync<IBrowseTableDataUseCase, Result<DataPageDto>>(
                 uc => uc.ExecuteAsync(request, CancellationToken.None));
 

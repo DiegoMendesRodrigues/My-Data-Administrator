@@ -3,6 +3,7 @@
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
              xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ResultGridView"
              x:DataType="ws:ResultGridViewModel">
   <UserControl.Styles>
@@ -10,9 +11,36 @@
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="SeparatorBrush" Value="Transparent" />
     </Style>
-    <Style Selector="ToggleButton.view">
+    <!-- Compact grid: small text, short rows, every other row shaded. -->
+    <Style Selector="DataGrid">
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="RowHeight" Value="22" />
+    </Style>
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="Padding" Value="6,0" />
+    </Style>
+    <Style Selector="DataGridCell">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="MinHeight" Value="22" />
+    </Style>
+    <Style Selector="DataGridRow.odd">
+      <Setter Property="Background" Value="{DynamicResource SystemListLowColor}" />
+    </Style>
+    <Style Selector="ToggleButton.view">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Padding" Value="8,3" />
+    </Style>
+    <Style Selector="Button.tool">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="6,4" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="Margin" Value="0,0,2,2" />
+    </Style>
+    <Style Selector="Button:disabled PathIcon">
+      <Setter Property="Opacity" Value="0.4" />
     </Style>
     <Style Selector="Button.close">
       <Setter Property="Background" Value="Transparent" />
@@ -22,44 +50,30 @@
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
   </UserControl.Styles>
-  <!-- Virtualized read-only grid (ADR-MDA-017). Columns are dynamic, so they are built in code-behind. -->
+  <!-- Virtualized read-only grid (ADR-MDA-017). Columns are dynamic, so they are built in code-behind. Layout: ADR-MDA-057. -->
   <DockPanel>
     <!-- The data did not load: one message and one way out. -->
     <StackPanel DockPanel.Dock="Top" Name="LoadFailure" IsVisible="{Binding LoadFailed}" Spacing="8" Margin="4,12">
       <SelectableTextBlock Text="{Binding Browser.Status}" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
-      <Button Content="{Binding RetryText}" Command="{Binding Browser.ReloadCommand}" />
+      <Button services:ButtonIcon.Name="Refresh" Content="{Binding RetryText}" Command="{Binding Browser.ReloadCommand}" />
     </StackPanel>
 
-    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,4" Name="BrowserBar" IsVisible="{Binding ShowBrowserBar}">
-      <StackPanel DataContext="{Binding Browser}" x:DataType="ws:TableBrowserViewModel" Spacing="4">
-        <WrapPanel>
-          <ComboBox Name="FilterColumn" ItemsSource="{Binding FilterColumns}" SelectedItem="{Binding SelectedFilterColumn}"
-                    AutomationProperties.Name="{Binding FilterColumnLabel}" MinWidth="140">
-            <ComboBox.ItemTemplate>
-              <DataTemplate x:DataType="pages:ChoiceItem">
-                <TextBlock Text="{Binding Label}" />
-              </DataTemplate>
-            </ComboBox.ItemTemplate>
-          </ComboBox>
-          <ComboBox Name="FilterOperator" ItemsSource="{Binding Operators}" SelectedItem="{Binding SelectedOperator}" MinWidth="140"
-                    AutomationProperties.Name="{Binding FilterColumnLabel}">
-            <ComboBox.ItemTemplate>
-              <DataTemplate x:DataType="pages:ChoiceItem">
-                <TextBlock Text="{Binding Label}" />
-              </DataTemplate>
-            </ComboBox.ItemTemplate>
-          </ComboBox>
-          <TextBox Name="FilterValue" Text="{Binding FilterValue}" IsVisible="{Binding NeedsValue}" MinWidth="180"
-                   PlaceholderText="{Binding FilterValueLabel}" AutomationProperties.Name="{Binding FilterValueLabel}" />
-          <Button Name="ApplyFilterButton" Margin="4,0" Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" Classes="accent" />
-          <Button Content="{Binding ClearText}" Command="{Binding ClearCommand}" />
-        </WrapPanel>
-        <TextBlock Text="{Binding OrderWarning}" IsVisible="{Binding HasOrderWarning}" TextWrapping="Wrap"
+    <!-- Header: the command of these rows and the filter buttons. -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="2" IsVisible="{Binding !LoadFailed}" Margin="0,0,0,2">
+      <TextBlock Text="{Binding Statement}" FontSize="12" Opacity="0.75" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="4,0" />
+        <Button Name="RemoveFiltersButton" Classes="tool" Command="{Binding RemoveFiltersCommand}" ToolTip.Tip="{x:Static res:Strings.FilterRemoveAll}" AutomationProperties.Name="{x:Static res:Strings.FilterRemoveAll}" Grid.Column="1" IsEnabled="{Binding HasFilters}">
+          <PathIcon Data="{StaticResource IconFilter}" Foreground="{DynamicResource IconRedBrush}" Width="14" Height="14" />
+        </Button>
+        <Button Name="CustomizeFiltersButton" Classes="tool" ToolTip.Tip="{x:Static res:Strings.FilterCustomize}" AutomationProperties.Name="{x:Static res:Strings.FilterCustomize}" Grid.Column="2" Click="OnCustomizeFiltersAsync">
+          <PathIcon Data="{StaticResource IconFilter}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+        </Button>
+    </Grid>
+
+    <StackPanel DockPanel.Dock="Top" Name="BrowserBar" IsVisible="{Binding Editor, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <StackPanel DataContext="{Binding Editor}" x:DataType="ws:TableBrowserViewModel" Spacing="4">
+        <TextBlock Text="{Binding OrderWarning}" IsVisible="{Binding HasOrderWarning}" TextWrapping="Wrap" FontSize="12"
                    Foreground="{DynamicResource SystemFillColorCautionBrush}" />
-        <TextBlock Name="EditNotice" Text="{Binding EditNotice}" IsVisible="{Binding HasEditNotice}" TextWrapping="Wrap" Opacity="0.8" />
-        <StackPanel Name="ImportBar" Orientation="Horizontal" Spacing="6" IsVisible="{Binding CanImport}">
-          <Button Name="ImportButton" Content="{Binding Import.ImportText}" Command="{Binding Import.ChooseCommand}" />
-        </StackPanel>
+        <TextBlock Name="EditNotice" Text="{Binding EditNotice}" IsVisible="{Binding HasEditNotice}" TextWrapping="Wrap" Opacity="0.8" FontSize="12" />
         <Border Name="ImportPanel" IsVisible="{Binding IsOpen}" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" Padding="8"
                 DataContext="{Binding Import}" x:DataType="ws:ImportViewModel">
           <StackPanel Spacing="6">
@@ -126,9 +140,9 @@
                 <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <Button Name="ConfirmImportButton" Content="{Binding ConfirmText}" Classes="accent"
-                          Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Browser.Import.ConfirmImportCommand}" />
+                          Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Editor.Import.ConfirmImportCommand}" />
                   <Button Content="{Binding CancelText}"
-                          Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Browser.Import.CancelImportCommand}" />
+                          Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Editor.Import.CancelImportCommand}" />
                 </StackPanel>
               </StackPanel>
             </Border>
@@ -172,7 +186,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" />
                   <Button Content="{Binding RemoveText}"
-                          Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Browser.RemovePendingCommand}"
+                          Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Editor.RemovePendingCommand}"
                           CommandParameter="{Binding}" />
                 </StackPanel>
               </DataTemplate>
@@ -185,50 +199,97 @@
             <TextBlock Name="SaveConfirmationMessage" Text="{Binding Message}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="6">
               <Button Name="ConfirmSaveButton" Content="{Binding ConfirmText}" Classes="accent"
-                      Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Browser.ConfirmSaveCommand}" />
+                      Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Editor.ConfirmSaveCommand}" />
               <Button Content="{Binding CancelText}"
-                      Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Browser.CancelSaveCommand}" />
+                      Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Editor.CancelSaveCommand}" />
             </StackPanel>
           </StackPanel>
         </Border>
-        <TextBlock Name="EditStatus" Text="{Binding EditStatus}" IsVisible="{Binding HasEditStatus}" TextWrapping="Wrap" />
+        <TextBlock Name="EditStatus" Text="{Binding EditStatus}" IsVisible="{Binding HasEditStatus}" TextWrapping="Wrap" FontSize="12" />
       </StackPanel>
     </StackPanel>
-    <Button DockPanel.Dock="Top" Name="EditSourceButton" Content="{Binding EditSourceText}" Command="{Binding EditSource}"
-            IsVisible="{Binding CanEditSource}" HorizontalAlignment="Left" Margin="0,0,0,4" />
-    <TextBlock DockPanel.Dock="Bottom" Text="{Binding MoreRowsText}" IsVisible="{Binding HasMoreRows}" Opacity="0.7" Margin="0,4,0,0" />
-    <!-- Bottom bar: how to see the rows, then the rows of an opened table and export. -->
+
+    <!-- Left: how to see the rows. -->
+    <ScrollViewer DockPanel.Dock="Left" IsVisible="{Binding !LoadFailed}" Margin="0,0,2,0" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="2">
+        <LayoutTransformControl>
+          <LayoutTransformControl.LayoutTransform>
+            <RotateTransform Angle="-90" />
+          </LayoutTransformControl.LayoutTransform>
+          <ToggleButton Name="GridViewButton" Classes="view" IsChecked="{Binding IsGridView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="grid"
+                        AutomationProperties.Name="{x:Static res:Strings.ResultViewGrid}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="{x:Static res:Strings.ResultViewGrid}" />
+              <PathIcon Data="{StaticResource IconTable}" Foreground="{DynamicResource IconBlueBrush}" Width="12" Height="12" />
+            </StackPanel>
+          </ToggleButton>
+        </LayoutTransformControl>
+        <LayoutTransformControl>
+          <LayoutTransformControl.LayoutTransform>
+            <RotateTransform Angle="-90" />
+          </LayoutTransformControl.LayoutTransform>
+          <ToggleButton Name="TextViewButton" Classes="view" IsChecked="{Binding IsTextView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="text"
+                        AutomationProperties.Name="{x:Static res:Strings.ResultViewText}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="{x:Static res:Strings.ResultViewText}" />
+              <PathIcon Data="{StaticResource IconText}" Foreground="{DynamicResource IconBlueBrush}" Width="12" Height="12" />
+            </StackPanel>
+          </ToggleButton>
+        </LayoutTransformControl>
+        <LayoutTransformControl>
+          <LayoutTransformControl.LayoutTransform>
+            <RotateTransform Angle="-90" />
+          </LayoutTransformControl.LayoutTransform>
+          <ToggleButton Name="RecordViewButton" Classes="view" IsChecked="{Binding IsRecordView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="record"
+                        AutomationProperties.Name="{x:Static res:Strings.ResultViewRecord}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="{x:Static res:Strings.ResultViewRecord}" />
+              <PathIcon Data="{StaticResource IconIndex}" Foreground="{DynamicResource IconBlueBrush}" Width="12" Height="12" />
+            </StackPanel>
+          </ToggleButton>
+        </LayoutTransformControl>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Footer: the actions on the rows. -->
     <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,1,0,0" Padding="0,4,0,0" IsVisible="{Binding !LoadFailed}">
       <StackPanel Spacing="2">
-        <WrapPanel>
-          <StackPanel Orientation="Horizontal" Spacing="2" Margin="0,0,12,2">
-            <ToggleButton Name="GridViewButton" Classes="view" IsChecked="{Binding IsGridView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="grid" Content="{Binding GridViewText}" />
-            <ToggleButton Name="TextViewButton" Classes="view" IsChecked="{Binding IsTextView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="text" Content="{Binding TextViewText}" />
-            <ToggleButton Name="RecordViewButton" Classes="view" IsChecked="{Binding IsRecordView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="record" Content="{Binding RecordViewText}" />
-            <ToggleButton Name="ValueButton" Classes="view" IsChecked="{Binding ShowValue}" Content="{Binding ValuePanelText}" />
-          </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,12,2" IsVisible="{Binding CanSort}">
-            <StackPanel Orientation="Horizontal" Spacing="4" DataContext="{Binding Browser}" x:DataType="ws:TableBrowserViewModel">
-              <Button Content="{Binding ReloadText}" Command="{Binding ReloadCommand}" />
-              <StackPanel Name="EditBar" Orientation="Horizontal" Spacing="4" IsVisible="{Binding CanEdit}">
-                <Button Name="NewRowButton" Content="{Binding NewRowText}" Command="{Binding NewRowCommand}" />
-                <Button Name="EditRowButton" Content="{Binding EditRowText}" Command="{Binding EditSelectedCommand}" />
-                <Button Name="DeleteRowButton" Content="{Binding DeleteRowText}" Command="{Binding DeleteSelectedCommand}" />
-                <Button Name="PasteCellsButton" Content="{Binding PasteText}" Click="OnPasteCellsClickAsync" />
-                <Button Name="SaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" Classes="accent" />
-                <Button Name="DiscardButton" Content="{Binding DiscardText}" Command="{Binding DiscardAllCommand}" IsVisible="{Binding HasPending}" />
-              </StackPanel>
-              <Button Name="PreviousPageButton" Content="{Binding PreviousText}" Command="{Binding PreviousCommand}" />
-              <Button Name="NextPageButton" Content="{Binding NextText}" Command="{Binding NextCommand}" />
-              <TextBlock Text="{Binding PageText}" VerticalAlignment="Center" />
-              <TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" VerticalAlignment="Center" Opacity="0.8" />
-            </StackPanel>
-          </StackPanel>
-          <StackPanel Name="ExportBar" IsVisible="{Binding CanExport}" Margin="0,0,0,2">
-            <StackPanel Orientation="Horizontal" Spacing="8" DataContext="{Binding Export}" x:DataType="ws:ExportViewModel">
-              <Button Name="ExportButton" Content="{Binding ExportText}" Command="{Binding ExportCommand}" />
-              <Button Name="ExportOptionsButton" ToolTip.Tip="{x:Static res:Strings.ExportOptions}" AutomationProperties.Name="{x:Static res:Strings.ExportOptions}">
-                <PathIcon Data="{StaticResource IconSettings}" Width="14" Height="14" />
+        <WrapPanel Name="EditBar">
+        <Button Name="RefreshButton" Classes="tool" services:ButtonIcon.Name="Refresh" Content="{x:Static res:Strings.GridRefresh}" Command="{Binding RefreshCommand}" IsEnabled="{Binding CanRefresh}" />
+        <Button Name="SaveButton" Classes="tool" services:ButtonIcon.Name="Save" Content="{x:Static res:Strings.GridSave}" Command="{Binding Editor.SaveCommand}" IsEnabled="{Binding HasPendingChanges}" />
+        <Button Name="DiscardButton" Classes="tool" services:ButtonIcon.Name="Close" Content="{x:Static res:Strings.GridCancel}" Command="{Binding Editor.DiscardAllCommand}" IsEnabled="{Binding HasPendingChanges}" />
+        <Button Name="EditRowButton" Classes="tool" Command="{Binding EditCellCommand}" ToolTip.Tip="{x:Static res:Strings.GridEditCell}" AutomationProperties.Name="{x:Static res:Strings.GridEditCell}" IsEnabled="{Binding CanEditRows}">
+          <PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+        </Button>
+        <Button Name="NewRowButton" Classes="tool" Command="{Binding Editor.NewRowCommand}" ToolTip.Tip="{x:Static res:Strings.GridAddRow}" AutomationProperties.Name="{x:Static res:Strings.GridAddRow}" IsEnabled="{Binding CanEditRows}">
+          <PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+        </Button>
+        <Button Name="DuplicateRowButton" Classes="tool" Command="{Binding Editor.DuplicateSelectedCommand}" ToolTip.Tip="{x:Static res:Strings.GridDuplicateRow}" AutomationProperties.Name="{x:Static res:Strings.GridDuplicateRow}" IsEnabled="{Binding CanEditRows}">
+          <PathIcon Data="{StaticResource IconCopy}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+        </Button>
+        <Button Name="DeleteRowButton" Classes="tool" Command="{Binding Editor.DeleteSelectedCommand}" ToolTip.Tip="{x:Static res:Strings.GridDeleteRow}" AutomationProperties.Name="{x:Static res:Strings.GridDeleteRow}" IsEnabled="{Binding CanEditRows}">
+          <PathIcon Data="{StaticResource IconDelete}" Foreground="{DynamicResource IconRedBrush}" Width="14" Height="14" />
+        </Button>
+        <Button Name="PasteCellsButton" Classes="tool" Click="OnPasteCellsClickAsync" IsEnabled="{Binding CanEditRows}" ToolTip.Tip="{Binding Editor.PasteText}" AutomationProperties.Name="{Binding Editor.PasteText}">
+          <PathIcon Data="{StaticResource IconPaste}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+        </Button>
+        <Button Name="FirstRowButton" Classes="tool" Command="{Binding FirstRowCommand}" ToolTip.Tip="{x:Static res:Strings.GridFirstRow}" AutomationProperties.Name="{x:Static res:Strings.GridFirstRow}">
+          <PathIcon Data="{StaticResource IconFirst}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+        </Button>
+        <Button Name="PreviousRowButton" Classes="tool" Command="{Binding PreviousRowCommand}" ToolTip.Tip="{x:Static res:Strings.GridPreviousRow}" AutomationProperties.Name="{x:Static res:Strings.GridPreviousRow}">
+          <PathIcon Data="{StaticResource IconPrevious}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+        </Button>
+        <Button Name="NextRowButton" Classes="tool" Command="{Binding NextRowCommand}" ToolTip.Tip="{x:Static res:Strings.GridNextRow}" AutomationProperties.Name="{x:Static res:Strings.GridNextRow}">
+          <PathIcon Data="{StaticResource IconNext}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+        </Button>
+        <Button Name="LastRowButton" Classes="tool" Command="{Binding LastRowCommand}" ToolTip.Tip="{x:Static res:Strings.GridLastRow}" AutomationProperties.Name="{x:Static res:Strings.GridLastRow}">
+          <PathIcon Data="{StaticResource IconLast}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+        </Button>
+        <StackPanel Name="ExportBar" Orientation="Horizontal" IsVisible="{Binding CanExport}">
+          <StackPanel Orientation="Horizontal" DataContext="{Binding Export}" x:DataType="ws:ExportViewModel">
+            <Button Name="ExportButton" Classes="tool" services:ButtonIcon.Name="Export" Content="{x:Static res:Strings.GridExport}" Command="{Binding ExportCommand}" />
+            <Button Name="ExportOptionsButton" Classes="tool" ToolTip.Tip="{x:Static res:Strings.ExportOptions}" AutomationProperties.Name="{x:Static res:Strings.ExportOptions}">
+              <PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
                 <Button.Flyout>
                   <Flyout>
                     <StackPanel Spacing="4">
@@ -238,15 +299,33 @@
                     </StackPanel>
                   </Flyout>
                 </Button.Flyout>
-              </Button>
-              <Button Content="{Binding CancelText}" Command="{Binding ExportCancelCommand}" IsVisible="{Binding IsExporting}" />
-              <TextBlock Name="ExportStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Opacity="0.85" VerticalAlignment="Center" />
-            </StackPanel>
+            </Button>
+            <Button Classes="tool" services:ButtonIcon.Name="Stop" Content="{Binding CancelText}" Command="{Binding ExportCancelCommand}" IsVisible="{Binding IsExporting}" />
           </StackPanel>
+        </StackPanel>
+        <Button Name="ImportButton" Classes="tool" services:ButtonIcon.Name="Folder" Content="{Binding Editor.Import.ImportText}" Command="{Binding Editor.Import.ChooseCommand}"
+                IsVisible="{Binding Editor.CanImport, FallbackValue=False}" />
+        <TextBox Name="ResultSizeBox" Text="{Binding ResultSizeText, Mode=OneWay}" Width="64" MinHeight="26" FontSize="12" Padding="6,3" Margin="6,0,6,2"
+                 ToolTip.Tip="{x:Static res:Strings.GridResultSize}" AutomationProperties.Name="{x:Static res:Strings.GridResultSize}" />
+        <TextBlock Text="{Binding Browser.PageText}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,2" />
+        <TextBlock Text="{Binding Browser.Status}" FontSize="12" Opacity="0.8" VerticalAlignment="Center" Margin="0,0,8,2" />
+        <TextBlock Name="ExportStatus" Text="{Binding Export.Status}" FontSize="12" Opacity="0.85" VerticalAlignment="Center" />
         </WrapPanel>
-        <TextBlock Text="{Binding MoreRowsText}" IsVisible="{Binding HasMoreRows}" Opacity="0.7" />
+        <TextBlock Text="{Binding MoreRowsText}" IsVisible="{Binding HasMoreRows}" Opacity="0.7" FontSize="12" />
       </StackPanel>
     </Border>
+
+    <!-- Right: the panels strip; today only the value. -->
+    <StackPanel DockPanel.Dock="Right" IsVisible="{Binding !LoadFailed}" Margin="2,0,0,0">
+      <LayoutTransformControl>
+        <LayoutTransformControl.LayoutTransform>
+          <RotateTransform Angle="90" />
+        </LayoutTransformControl.LayoutTransform>
+        <ToggleButton Name="ValueButton" Classes="view" IsChecked="{Binding ShowValue}" AutomationProperties.Name="{x:Static res:Strings.ResultValue}">
+          <TextBlock Text="{x:Static res:Strings.ResultValue}" />
+        </ToggleButton>
+      </LayoutTransformControl>
+    </StackPanel>
 
     <Grid ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding !LoadFailed}">
       <DataGrid Name="Grid" IsVisible="{Binding IsGridView}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}" IsReadOnly="True" AutoGenerateColumns="False" CanUserReorderColumns="True"
@@ -268,12 +347,24 @@
         </ItemsControl>
       </ScrollViewer>
       <GridSplitter Grid.Column="1" Width="3" IsVisible="{Binding ShowValue}" />
-      <DockPanel Grid.Column="2" Name="ValuePanel" Width="260" IsVisible="{Binding ShowValue}">
+      <DockPanel Grid.Column="2" Name="ValuePanel" Width="220" IsVisible="{Binding ShowValue}">
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="4,0">
-          <TextBlock Text="{Binding ValuePanelText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding ValuePanelText}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
           <Button Classes="close" Command="{Binding CloseValueCommand}" ToolTip.Tip="{x:Static res:Strings.TabCloseTip}" AutomationProperties.Name="{x:Static res:Strings.TabCloseTip}" Grid.Column="1"><PathIcon Data="{StaticResource IconClose}" Width="9" Height="9" /></Button>
         </Grid>
-        <TextBox Text="{Binding ValueText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{Binding ValuePanelText}" />
+        <WrapPanel DockPanel.Dock="Bottom" IsVisible="{Binding CanEditValue}" Margin="4,2,0,0">
+          <Button Name="ApplyValueButton" Classes="tool" services:ButtonIcon.Name="Save" Content="{x:Static res:Strings.ValueApply}" Command="{Binding ApplyValueCommand}" />
+          <Button Name="NullValueButton" Classes="tool" services:ButtonIcon.Name="Delete" Content="{x:Static res:Strings.ValueSetNull}" Command="{Binding SetValueNullCommand}" />
+          <Button Classes="tool" services:ButtonIcon.Name="Undo" Content="{x:Static res:Strings.ValueRevert}" Command="{Binding RevertValueCommand}" />
+        </WrapPanel>
+        <Panel>
+          <TextBox Name="ValueBox" Text="{Binding ValueEdit, Mode=TwoWay}" IsReadOnly="{Binding IsValueReadOnly}" AcceptsReturn="True" TextWrapping="Wrap" FontSize="12"
+                   IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNotNull}}" AutomationProperties.Name="{Binding ValuePanelText}" />
+          <StackPanel Name="ValueHint" Spacing="12" VerticalAlignment="Center" Margin="8" IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNull}}">
+            <TextBlock Text="{x:Static res:Strings.ValueHint}" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" />
+            <TextBlock Text="{x:Static res:Strings.ValueHideHint}" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
+          </StackPanel>
+        </Panel>
       </DockPanel>
     </Grid>
   </DockPanel>

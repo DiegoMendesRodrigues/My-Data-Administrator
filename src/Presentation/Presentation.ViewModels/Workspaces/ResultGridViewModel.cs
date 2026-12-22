@@ -17,6 +17,7 @@ public sealed partial class ResultGridViewModel : ViewModelBase
     public ResultGridViewModel(int index, QueryResultPageDto page)
     {
         Title = Strings.Format(Strings.WorkspaceResultSet, index);
+        Columns = [];
         Show(page);
     }
 
@@ -25,6 +26,8 @@ public sealed partial class ResultGridViewModel : ViewModelBase
     {
         Title = title;
         Browser = browser;
+        Statement = title;
+        Listen(browser);
         Columns = [];
         Rows = [];
         MoreRowsText = string.Empty;
@@ -38,15 +41,6 @@ public sealed partial class ResultGridViewModel : ViewModelBase
 
     /// <summary>Export of this result or table to a file; <c>null</c> when it cannot be exported.</summary>
     public ExportViewModel? Export { get; internal set; }
-
-    /// <summary>Opens the source table of this result in an editable grid; <c>null</c> when the result does not lead to one table.</summary>
-    public System.Windows.Input.ICommand? EditSource { get; internal set; }
-
-    /// <summary>Whether <see cref="EditSource"/> is available.</summary>
-    public bool CanEditSource => EditSource is not null;
-
-    /// <summary>Label of <see cref="EditSource"/>.</summary>
-    public string EditSourceText => Strings.WorkspaceEditSource;
 
     /// <summary>Whether the grid can be exported.</summary>
     public bool CanExport => Export is not null;
@@ -96,7 +90,7 @@ public sealed partial class ResultGridViewModel : ViewModelBase
 
     /// <summary>Whether the value panel is open.</summary>
     [ObservableProperty]
-    private bool _showValue;
+    private bool _showValue = true;
 
     /// <summary>Icon name of the type of each column.</summary>
     public IReadOnlyList<string> ColumnIcons { get; private set; } = [];
@@ -113,7 +107,7 @@ public sealed partial class ResultGridViewModel : ViewModelBase
 
     /// <summary>The whole value of the current cell.</summary>
     public string ValueText => SelectedRow is { } row && CurrentColumn >= 0 && CurrentColumn < row.Cells.Count
-        ? row.Values is { } values && CurrentColumn < values.Count ? Full(values[CurrentColumn]) : row.Cells[CurrentColumn]
+        ? row.Raw is { } values && CurrentColumn < values.Count ? Full(values[CurrentColumn]) : row.Cells[CurrentColumn]
         : string.Empty;
 
 #pragma warning disable CA1822 // Bound from XAML.
@@ -132,6 +126,11 @@ public sealed partial class ResultGridViewModel : ViewModelBase
 
     [RelayCommand]
     private void CloseValue() => ShowValue = false;
+
+    /// <summary>Label of the strip on the right that opens the value panel.</summary>
+#pragma warning disable CA1822 // Bound from XAML.
+    public string PanelsText => Strings.ResultPanels;
+#pragma warning restore CA1822
 
     /// <summary>Label of the button that reads the table again.</summary>
 #pragma warning disable CA1822 // Bound from XAML.
@@ -191,12 +190,24 @@ public sealed partial class ResultGridViewModel : ViewModelBase
     {
         ArgumentNullException.ThrowIfNull(page);
         var names = page.Columns.Select(c => c.Name).ToArray();
-        var rows = page.Rows.Select(r => new ResultRowViewModel([.. r.Select(Format)], Browser is null ? null : r) { Values = r }).ToArray();
+        var rows = page.Rows.Select(r => new ResultRowViewModel([.. r.Select(Format)], r)).ToArray();
         ColumnIcons = [.. page.Columns.Select(c => MetadataNodeViewModel.ColumnIcon(c.DataType))];
+        _allRows = rows;
+        SelectedRow = null;
+        var sameColumns = names.AsSpan().SequenceEqual(Columns.ToArray());
+        if (!sameColumns)
+        {
+            ResetSettings(names);
+        }
+
         Rows = rows;
-        if (!names.AsSpan().SequenceEqual(Columns.ToArray()))
+        if (!sameColumns)
         {
             Columns = names;
+        }
+        else if (Browser is null && HasFilters)
+        {
+            FilterLoadedRows();
         }
 
         HasMoreRows = page.HasMoreRows && Browser is null;
@@ -208,12 +219,8 @@ public sealed partial class ResultGridViewModel : ViewModelBase
 
 /// <summary>One row of formatted cells.</summary>
 /// <param name="Cells">Cell texts, in column order.</param>
-/// <param name="Raw">The values as read, for editing; <c>null</c> when the grid is not editable.</param>
-public sealed record ResultRowViewModel(IReadOnlyList<string> Cells, IReadOnlyList<object?>? Raw = null)
-{
-    /// <summary>The values as read, for the value panel.</summary>
-    public IReadOnlyList<object?>? Values { get; init; }
-}
+/// <param name="Raw">The values as read, for editing, filtering and the value panel.</param>
+public sealed record ResultRowViewModel(IReadOnlyList<string> Cells, IReadOnlyList<object?>? Raw = null);
 
 /// <summary>A field of the record view.</summary>
 /// <param name="Name">Column name.</param>

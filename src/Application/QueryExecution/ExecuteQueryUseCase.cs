@@ -76,6 +76,11 @@ internal sealed partial class ExecuteQueryUseCase(
         var connectorId = handle.Context.ConnectorId.Value;
         var intent = classifier.Classify(connectorId, request.Sql);
         var isReadOnlyIntent = intent == StatementIntent.Read;
+        if (request.RequireRead && !isReadOnlyIntent)
+        {
+            return ApplicationErrors.NotARead;
+        }
+
         var facts = riskAnalyzer.Analyze(connectorId, request.Sql);
         var assessment = riskEvaluator.Evaluate(new RiskRequest(intent, facts, handle.Context.Environment, handle.Context.ReadOnly));
         var sqlHash = TextHash.Sha256(request.Sql);
@@ -218,7 +223,7 @@ internal sealed partial class ExecuteQueryUseCase(
                 }
                 else
                 {
-                    statementPages = await ReadFirstPagesAsync(executed.Value.ResultSets, limits.MaxResultSets - pages.Count, linked.Token);
+                    statementPages = await ReadFirstPagesAsync(executed.Value.ResultSets, limits.MaxResultSets - pages.Count, request.MaxRows, linked.Token);
                     affected = executed.Value.RowsAffected;
                 }
             }
@@ -295,15 +300,22 @@ internal sealed partial class ExecuteQueryUseCase(
             return ApplicationErrors.TimeoutOutOfRange(limits.MaxCommandTimeoutSeconds);
         }
 
+        if (request.MaxRows is < 1)
+        {
+            return ApplicationErrors.RowsOutOfRange;
+        }
+
         return null;
     }
 
     private async Task<IReadOnlyList<QueryResultPageDto>> ReadFirstPagesAsync(
         IReadOnlyList<QueryResultSet> resultSets,
         int room,
+        int? maxRows,
         CancellationToken cancellationToken)
     {
         room = Math.Max(0, room);
+        var limit = Math.Min(maxRows ?? limits.MaxRowsPerPage, limits.MaxRowsPerPage);
         var pages = new List<QueryResultPageDto>(Math.Min(resultSets.Count, room));
         foreach (var resultSet in resultSets.Take(room))
         {
@@ -312,7 +324,7 @@ internal sealed partial class ExecuteQueryUseCase(
 
             await foreach (var row in resultSet.Rows.WithCancellation(cancellationToken))
             {
-                if (rows.Count == limits.MaxRowsPerPage)
+                if (rows.Count == limit)
                 {
                     hasMore = true;
                     break;

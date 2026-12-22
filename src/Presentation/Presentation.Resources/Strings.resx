@@ -2577,4 +2577,118 @@
   <data name="SessionReconnected" xml:space="preserve">
     <value>A conexão tinha caído e foi reaberta; variáveis, banco escolhido com USE e tabelas temporárias voltaram ao padrão.</value>
   </data>
+  <data name="NavigatorHide" xml:space="preserve">
+    <value>Ocultar o painel de conexões</value>
+  </data>
+  <data name="NavigatorShow" xml:space="preserve">
+    <value>Mostrar o painel de conexões</value>
+  </data>
+  <data name="ResultPanels" xml:space="preserve">
+    <value>Painéis</value>
+  </data>
+  <data name="FilterRemoveAll" xml:space="preserve">
+    <value>Remover todos os filtros</value>
+  </data>
+  <data name="FilterCustomize" xml:space="preserve">
+    <value>Personalizar filtros</value>
+  </data>
+  <data name="FilterTitle" xml:space="preserve">
+    <value>Ordenação e filtro do resultado</value>
+  </data>
+  <data name="FilterSearch" xml:space="preserve">
+    <value>Buscar coluna por nome</value>
+  </data>
+  <data name="FilterColName" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="FilterColVisible" xml:space="preserve">
+    <value>Visível</value>
+  </data>
+  <data name="FilterColPinned" xml:space="preserve">
+    <value>Fixada</value>
+  </data>
+  <data name="FilterColOrder" xml:space="preserve">
+    <value>Ordem</value>
+  </data>
+  <data name="FilterColCriterion" xml:space="preserve">
+    <value>Critério</value>
+  </data>
+  <data name="FilterColValue" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="FilterApply" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="FilterOrderAscending" xml:space="preserve">
+    <value>Crescente</value>
+  </data>
+  <data name="FilterOrderDescending" xml:space="preserve">
+    <value>Decrescente</value>
+  </data>
+  <data name="FilterScopeServer" xml:space="preserve">
+    <value>O filtro é aplicado pelo banco de dados, à tabela inteira.</value>
+  </data>
+  <data name="FilterScopeLoaded" xml:space="preserve">
+    <value>O filtro vale só para as linhas já carregadas; o comando não é executado de novo.</value>
+  </data>
+  <data name="GridRefresh" xml:space="preserve">
+    <value>Atualizar</value>
+  </data>
+  <data name="GridSave" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="GridCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="GridEditCell" xml:space="preserve">
+    <value>Editar célula</value>
+  </data>
+  <data name="GridAddRow" xml:space="preserve">
+    <value>Adicionar linha</value>
+  </data>
+  <data name="GridDuplicateRow" xml:space="preserve">
+    <value>Duplicar linha</value>
+  </data>
+  <data name="GridDeleteRow" xml:space="preserve">
+    <value>Excluir linha</value>
+  </data>
+  <data name="GridFirstRow" xml:space="preserve">
+    <value>Primeira linha</value>
+  </data>
+  <data name="GridPreviousRow" xml:space="preserve">
+    <value>Linha anterior</value>
+  </data>
+  <data name="GridNextRow" xml:space="preserve">
+    <value>Próxima linha</value>
+  </data>
+  <data name="GridLastRow" xml:space="preserve">
+    <value>Última linha</value>
+  </data>
+  <data name="GridExport" xml:space="preserve">
+    <value>Exportar dados</value>
+  </data>
+  <data name="GridResultSize" xml:space="preserve">
+    <value>Tamanho do conjunto de resultados</value>
+  </data>
+  <data name="ValueHint" xml:space="preserve">
+    <value>Selecione uma célula para ver/editar o valor</value>
+  </data>
+  <data name="ValueHideHint" xml:space="preserve">
+    <value>Pressione F7 para ocultar este painel</value>
+  </data>
+  <data name="ValueApply" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="ValueSetNull" xml:space="preserve">
+    <value>Definir NULL</value>
+  </data>
+  <data name="ValueRevert" xml:space="preserve">
+    <value>Desfazer</value>
+  </data>
+  <data name="ShortcutEditCell" xml:space="preserve">
+    <value>Editar o valor da célula</value>
+  </data>
+  <data name="ShortcutToggleValue" xml:space="preserve">
+    <value>Mostrar ou ocultar o painel Valor</value>
+  </data>
 </root>

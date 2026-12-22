@@ -95,23 +95,62 @@ public sealed class EditV2ViewModelTests
     }
 
     [Fact]
-    public async Task AResultOfASimpleSelect_OffersTheSourceTable_AndOthersDoNot()
+    public async Task AResultOfASimpleSelect_IsEditedWhereItIs_AndOthersAreNot()
     {
         var (backend, workspace) = await OpenAsync();
         backend.Execute = (_, _) => Task.FromResult<MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.Application.Contracts.Queries.QueryExecutionSummaryDto>>(
-            FakeBackend.Summary(new QueryResultPageDto([new("id", "INTEGER", false)], [[1L]], null, false)));
+            FakeBackend.Summary(new QueryResultPageDto([new("Name", "TEXT", true), new("ID", "INTEGER", false)], [["Ana", 1L]], null, false)));
 
         workspace.Document.SetText("select * from customers");
         await workspace.ExecuteCommand.ExecuteAsync(null);
         var grid = workspace.Results[0];
-        Assert.NotNull(grid.EditSource);
+        Assert.True(grid.CanEditRows);
 
-        grid.EditSource!.Execute(null);
-        await Wait.ForAsync(() => workspace.Results.Any(r => r.Browser is not null));
-        Assert.Contains(workspace.Results, r => r.Browser is not null);
+        grid.SelectedRow = grid.Rows[0];
+        grid.CurrentColumn = 0;
+        Assert.True(grid.CanEditValue);
+        grid.ValueEdit = "Carla";
+        grid.ApplyValueCommand.Execute(null);
+        var change = Assert.Single(grid.Editor!.Pending);
+        Assert.Contains("Name=Carla", change.Summary, StringComparison.OrdinalIgnoreCase);
 
+        // The key of the row cannot be typed over.
+        grid.CurrentColumn = 1;
+        Assert.False(grid.CanEditValue);
+
+        // Running again would drop the change.
+        await workspace.ExecuteCommand.ExecuteAsync(null);
+        Assert.Same(grid, workspace.Results[0]);
+
+        grid.Editor.DiscardAllCommand.Execute(null);
         workspace.Document.SetText("select * from customers c join other o on o.id = c.id");
         await workspace.ExecuteCommand.ExecuteAsync(null);
-        Assert.All(workspace.Results.Where(r => r.Browser is null), r => Assert.Null(r.EditSource));
+        Assert.All(workspace.Results, r => Assert.False(r.CanEditRows));
+    }
+
+    [Fact]
+    public async Task Filters_OfAQueryResult_ActOnTheLoadedRows()
+    {
+        var (backend, workspace) = await OpenAsync();
+        backend.Execute = (_, _) => Task.FromResult<MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.Application.Contracts.Queries.QueryExecutionSummaryDto>>(
+            FakeBackend.Summary(new QueryResultPageDto([new("n", "INTEGER", false)], [[2L], [10L], [1L]], null, false)));
+        workspace.Document.SetText("select n from numbers");
+        await workspace.ExecuteCommand.ExecuteAsync(null);
+        var grid = workspace.Results[0];
+
+        var filter = grid.CreateFilter();
+        filter.Columns[0].Order = filter.Columns[0].Orders[2];
+        filter.Columns[0].Operator = filter.Columns[0].Operators.First(o => o.Value == "Greater");
+        filter.Columns[0].Value = "1";
+        await filter.ApplyCommand.ExecuteAsync(null);
+        Assert.Equal(["10", "2"], grid.Rows.Select(r => r.Cells[0]));
+
+        grid.NextRowCommand.Execute(null);
+        Assert.Same(grid.Rows[0], grid.SelectedRow);
+        grid.LastRowCommand.Execute(null);
+        Assert.Same(grid.Rows[^1], grid.SelectedRow);
+
+        await grid.RemoveFiltersCommand.ExecuteAsync(null);
+        Assert.Equal(["2", "10", "1"], grid.Rows.Select(r => r.Cells[0]));
     }
 }

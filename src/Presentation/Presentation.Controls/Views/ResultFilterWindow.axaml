@@ -1,0 +1,52 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+        xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+        xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+        xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.ResultFilterWindow"
+        x:DataType="ws:ResultFilterViewModel"
+        Title="{x:Static res:Strings.FilterTitle}"
+        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/logotipo_proposta_4_64x64.png"
+        Width="860" Height="520" MinWidth="720" MinHeight="320"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="16">
+    <TextBox DockPanel.Dock="Top" Name="FilterSearchBox" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.FilterSearch}"
+             AutomationProperties.Name="{x:Static res:Strings.FilterSearch}" Margin="0,0,0,8" />
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,40,70,70,160,170,170" ColumnSpacing="8" Margin="0,0,14,4">
+      <TextBlock Text="{x:Static res:Strings.FilterColName}" FontWeight="SemiBold" />
+      <TextBlock Grid.Column="1" Text="#" FontWeight="SemiBold" />
+      <TextBlock Grid.Column="2" Text="{x:Static res:Strings.FilterColVisible}" FontWeight="SemiBold" />
+      <TextBlock Grid.Column="3" Text="{x:Static res:Strings.FilterColPinned}" FontWeight="SemiBold" />
+      <TextBlock Grid.Column="4" Text="{x:Static res:Strings.FilterColOrder}" FontWeight="SemiBold" />
+      <TextBlock Grid.Column="5" Text="{x:Static res:Strings.FilterColCriterion}" FontWeight="SemiBold" />
+      <TextBlock Grid.Column="6" Text="{x:Static res:Strings.FilterColValue}" FontWeight="SemiBold" />
+    </Grid>
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
+      <TextBlock Text="{Binding Scope}" Opacity="0.75" TextWrapping="Wrap" FontSize="12" />
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+        <Button Name="FilterApplyButton" services:ButtonIcon.Name="Search" Content="{x:Static res:Strings.FilterApply}" Click="OnApplyAsync" Classes="accent" IsDefault="True" />
+        <Button Name="FilterCancelButton" services:ButtonIcon.Name="Close" Content="{x:Static res:Strings.GridCancel}" Click="OnCancel" IsCancel="True" />
+      </StackPanel>
+    </StackPanel>
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Columns}" Margin="0,0,14,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="ws:ColumnSettingViewModel">
+            <Grid ColumnDefinitions="*,40,70,70,160,170,170" ColumnSpacing="8" Margin="0,2" IsVisible="{Binding Matches}">
+              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="1" Text="{Binding Number}" VerticalAlignment="Center" />
+              <CheckBox Grid.Column="2" IsChecked="{Binding IsVisible}" MinWidth="0" AutomationProperties.Name="{x:Static res:Strings.FilterColVisible}" />
+              <CheckBox Grid.Column="3" IsChecked="{Binding IsPinned}" MinWidth="0" AutomationProperties.Name="{x:Static res:Strings.FilterColPinned}" />
+              <ComboBox Grid.Column="4" ItemsSource="{Binding Orders}" SelectedItem="{Binding Order}" HorizontalAlignment="Stretch"
+                        DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" AutomationProperties.Name="{x:Static res:Strings.FilterColOrder}" />
+              <ComboBox Grid.Column="5" ItemsSource="{Binding Operators}" SelectedItem="{Binding Operator}" HorizontalAlignment="Stretch"
+                        DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" AutomationProperties.Name="{x:Static res:Strings.FilterColCriterion}" />
+              <TextBox Grid.Column="6" Text="{Binding Value}" AutomationProperties.Name="{x:Static res:Strings.FilterColValue}" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

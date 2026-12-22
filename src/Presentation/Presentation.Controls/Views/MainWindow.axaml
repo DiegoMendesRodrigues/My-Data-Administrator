@@ -450,14 +450,24 @@
     <Border Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" Padding="4">
     <Grid Name="MainGrid">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="300" />
+        <ColumnDefinition Width="250" />
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="*" MinWidth="400" />
       </Grid.ColumnDefinitions>
       <!-- The "Conexões" panel. -->
       <Border Grid.Column="0" Classes="panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" IsVisible="{Binding Appearance.ShowNavigator}">
-        <views:ConnectionTreeView Name="Explorer" DataContext="{Binding Explorer}" />
+        <Panel>
+          <views:ConnectionTreeView Name="Explorer" DataContext="{Binding Explorer}" />
+          <Button Name="HideNavigatorButton" Classes="tool" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4" Padding="4" MinWidth="0" Click="OnToggleNavigator"
+                  ToolTip.Tip="{x:Static res:Strings.NavigatorHide}" AutomationProperties.Name="{x:Static res:Strings.NavigatorHide}">
+            <PathIcon Data="{StaticResource IconBack}" Width="12" Height="12" />
+          </Button>
+        </Panel>
       </Border>
+      <Button Grid.Column="0" Name="ShowNavigatorButton" Classes="tool" VerticalAlignment="Top" Margin="0,4,4,0" Padding="4" MinWidth="0" Click="OnToggleNavigator"
+              IsVisible="{Binding !Appearance.ShowNavigator}" ToolTip.Tip="{x:Static res:Strings.NavigatorShow}" AutomationProperties.Name="{x:Static res:Strings.NavigatorShow}">
+        <PathIcon Data="{StaticResource IconForward}" Width="12" Height="12" />
+      </Button>
       <GridSplitter Grid.Column="1" Width="6" Background="Transparent" ResizeDirection="Columns" IsVisible="{Binding Appearance.ShowNavigator}" />
 
       <!-- Central area: the tabs of the open pages and sessions. -->

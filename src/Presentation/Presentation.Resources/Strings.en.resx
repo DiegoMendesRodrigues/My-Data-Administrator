@@ -2577,4 +2577,118 @@
   <data name="SessionReconnected" xml:space="preserve">
     <value>The connection had dropped and was opened again; variables, the database chosen with USE and temporary tables are back to default.</value>
   </data>
+  <data name="NavigatorHide" xml:space="preserve">
+    <value>Hide the connections panel</value>
+  </data>
+  <data name="NavigatorShow" xml:space="preserve">
+    <value>Show the connections panel</value>
+  </data>
+  <data name="ResultPanels" xml:space="preserve">
+    <value>Panels</value>
+  </data>
+  <data name="FilterRemoveAll" xml:space="preserve">
+    <value>Remove all filters</value>
+  </data>
+  <data name="FilterCustomize" xml:space="preserve">
+    <value>Customize filters</value>
+  </data>
+  <data name="FilterTitle" xml:space="preserve">
+    <value>Result sort and filter</value>
+  </data>
+  <data name="FilterSearch" xml:space="preserve">
+    <value>Find a column by name</value>
+  </data>
+  <data name="FilterColName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="FilterColVisible" xml:space="preserve">
+    <value>Visible</value>
+  </data>
+  <data name="FilterColPinned" xml:space="preserve">
+    <value>Pinned</value>
+  </data>
+  <data name="FilterColOrder" xml:space="preserve">
+    <value>Order</value>
+  </data>
+  <data name="FilterColCriterion" xml:space="preserve">
+    <value>Criterion</value>
+  </data>
+  <data name="FilterColValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="FilterApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="FilterOrderAscending" xml:space="preserve">
+    <value>Ascending</value>
+  </data>
+  <data name="FilterOrderDescending" xml:space="preserve">
+    <value>Descending</value>
+  </data>
+  <data name="FilterScopeServer" xml:space="preserve">
+    <value>The database applies the filter to the whole table.</value>
+  </data>
+  <data name="FilterScopeLoaded" xml:space="preserve">
+    <value>The filter applies only to the rows already loaded; the command is not run again.</value>
+  </data>
+  <data name="GridRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="GridSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="GridCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="GridEditCell" xml:space="preserve">
+    <value>Edit cell</value>
+  </data>
+  <data name="GridAddRow" xml:space="preserve">
+    <value>Add row</value>
+  </data>
+  <data name="GridDuplicateRow" xml:space="preserve">
+    <value>Duplicate row</value>
+  </data>
+  <data name="GridDeleteRow" xml:space="preserve">
+    <value>Delete row</value>
+  </data>
+  <data name="GridFirstRow" xml:space="preserve">
+    <value>First row</value>
+  </data>
+  <data name="GridPreviousRow" xml:space="preserve">
+    <value>Previous row</value>
+  </data>
+  <data name="GridNextRow" xml:space="preserve">
+    <value>Next row</value>
+  </data>
+  <data name="GridLastRow" xml:space="preserve">
+    <value>Last row</value>
+  </data>
+  <data name="GridExport" xml:space="preserve">
+    <value>Export data</value>
+  </data>
+  <data name="GridResultSize" xml:space="preserve">
+    <value>Result set size</value>
+  </data>
+  <data name="ValueHint" xml:space="preserve">
+    <value>Select a cell to see or edit its value</value>
+  </data>
+  <data name="ValueHideHint" xml:space="preserve">
+    <value>Press F7 to hide this panel</value>
+  </data>
+  <data name="ValueApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="ValueSetNull" xml:space="preserve">
+    <value>Set NULL</value>
+  </data>
+  <data name="ValueRevert" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="ShortcutEditCell" xml:space="preserve">
+    <value>Edit the cell value</value>
+  </data>
+  <data name="ShortcutToggleValue" xml:space="preserve">
+    <value>Show or hide the value panel</value>
+  </data>
 </root>

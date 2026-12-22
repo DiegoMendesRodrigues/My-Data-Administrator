@@ -20,7 +20,7 @@ public partial class MainWindow : Window
 {
     private static readonly TimeSpan StatusInterval = TimeSpan.FromMilliseconds(300);
     private DispatcherTimer? _statusTimer;
-    private GridLength _navigatorWidth = new(300);
+    private GridLength _navigatorWidth = new(250);
     private WindowState _stateBeforeFullScreen = WindowState.Normal;
 
     /// <summary>Creates the window.</summary>
@@ -117,16 +117,25 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnToggleNavigator(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (Shell is { } shell)
+        {
+            shell.Appearance.ShowNavigator = !shell.Appearance.ShowNavigator;
+        }
+    }
+
     // A hidden panel gives its column back; the width the user dragged comes back with it.
     private void ShowNavigatorColumn(bool show)
     {
         var column = MainGrid.ColumnDefinitions[0];
-        if (!show && column.Width.Value > 0)
+        if (!show && column.Width.IsAbsolute && column.Width.Value > 0)
         {
             _navigatorWidth = column.Width;
         }
 
-        column.Width = show ? _navigatorWidth : new GridLength(0);
+        // Hidden, the column keeps only the button that brings the panel back.
+        column.Width = show ? _navigatorWidth : GridLength.Auto;
     }
 
     private void OnAppearanceChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

@@ -1,7 +1,11 @@
 using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -21,13 +25,28 @@ public partial class ResultGridView : UserControl
         InitializeComponent();
         DataContextChanged += (_, _) => Attach();
         Grid.Sorting += OnSorting;
-        Grid.LoadingRow += (_, e) => e.Row.Header = new TextBlock
+        Grid.LoadingRow += (_, e) =>
         {
-            Text = (e.Row.Index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture),
-            FontSize = 11,
-            Margin = new Avalonia.Thickness(6, 0),
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            e.Row.Classes.Set("odd", e.Row.Index % 2 == 1);
+            e.Row.Header = new TextBlock
+            {
+                Text = (e.Row.Index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture),
+                FontSize = 11,
+                Margin = new Avalonia.Thickness(6, 0),
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            };
         };
+        Grid.AddHandler(DoubleTappedEvent, OnCellDoubleTapped, handledEventsToo: true);
+        ValueBox.AddHandler(KeyDownEvent, OnValueKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        ResultSizeBox.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter)
+            {
+                CommitResultSize();
+                e.Handled = true;
+            }
+        };
+        ResultSizeBox.LostFocus += (_, _) => CommitResultSize();
         Grid.CurrentCellChanged += (_, _) =>
         {
             if (_model is not null && Grid.CurrentColumn is { } current)
@@ -35,6 +54,78 @@ public partial class ResultGridView : UserControl
                 _model.CurrentColumn = Grid.Columns.IndexOf(current);
             }
         };
+    }
+
+    private void CommitResultSize()
+    {
+        if (_model is not null && ResultSizeBox.Text != _model.ResultSizeText)
+        {
+            _model.ResultSizeText = ResultSizeBox.Text ?? string.Empty;
+        }
+    }
+
+    // A double click on a cell edits its value in the value panel.
+    private void OnCellDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Source is Visual source && source.FindAncestorOfType<DataGridCell>(includeSelf: true) is not null)
+        {
+            _model?.EditCellCommand.Execute(null);
+        }
+    }
+
+    private void OnValueKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_model is not { CanEditValue: true })
+        {
+            return;
+        }
+
+        if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None)
+        {
+            _model.ApplyValueCommand.Execute(null);
+            Grid.Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            _model.RevertValueCommand.Execute(null);
+            Grid.Focus();
+            e.Handled = true;
+        }
+    }
+
+    private void OnValueFocusRequested(object? sender, EventArgs e) => Dispatcher.UIThread.Post(() =>
+    {
+        ValueBox.Focus();
+        ValueBox.SelectAll();
+    });
+
+    private async void OnCustomizeFiltersAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (_model is { } model && TopLevel.GetTopLevel(this) is Window owner)
+        {
+            await new ResultFilterWindow { DataContext = model.CreateFilter() }.ShowDialog(owner);
+        }
+    }
+
+    private void OnColumnLayoutChanged(object? sender, EventArgs e) => ApplyColumnLayout();
+
+    // Hidden columns disappear; pinned ones go to the left and do not scroll.
+    private void ApplyColumnLayout()
+    {
+        if (_model is null || _model.ColumnSettings.Count != Grid.Columns.Count)
+        {
+            return;
+        }
+
+        var position = 0;
+        foreach (var setting in _model.ColumnSettings.OrderByDescending(s => s.IsPinned))
+        {
+            Grid.Columns[setting.Index].IsVisible = setting.IsVisible;
+            Grid.Columns[setting.Index].DisplayIndex = position++;
+        }
+
+        Grid.FrozenColumnCount = _model.ColumnSettings.Count(s => s.IsPinned && s.IsVisible);
     }
 
     private async void OnPasteCellsClickAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -57,12 +148,16 @@ public partial class ResultGridView : UserControl
         if (_model is not null)
         {
             _model.PropertyChanged -= OnModelChanged;
+            _model.ValueFocusRequested -= OnValueFocusRequested;
+            _model.ColumnLayoutChanged -= OnColumnLayoutChanged;
         }
 
         _model = DataContext as ResultGridViewModel;
         if (_model is not null)
         {
             _model.PropertyChanged += OnModelChanged;
+            _model.ValueFocusRequested += OnValueFocusRequested;
+            _model.ColumnLayoutChanged += OnColumnLayoutChanged;
         }
 
         Grid.CanUserSortColumns = _model?.CanSort == true;
@@ -74,6 +169,10 @@ public partial class ResultGridView : UserControl
         if (e.PropertyName == nameof(ResultGridViewModel.Columns))
         {
             RebuildColumns();
+        }
+        else if (e.PropertyName == nameof(ResultGridViewModel.SelectedRow) && _model?.SelectedRow is { } row)
+        {
+            Grid.ScrollIntoView(row, null);
         }
     }
 
@@ -94,7 +193,7 @@ public partial class ResultGridView : UserControl
             {
                 Header = Header(name, index < _model.ColumnIcons.Count ? _model.ColumnIcons[index] : "Text"),
                 Tag = name,
-                Width = new DataGridLength(180),
+                Width = new DataGridLength(140),
                 CanUserSort = _model.CanSort,
                 CellTemplate = new FuncDataTemplate<ResultRowViewModel>((row, _) => new TextBlock
                 {
@@ -105,6 +204,8 @@ public partial class ResultGridView : UserControl
                 }),
             });
         }
+
+        ApplyColumnLayout();
     }
 
     private static StackPanel Header(string name, string icon)

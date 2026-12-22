@@ -41,6 +41,12 @@ internal static class ApplicationErrors
     public static Error TimeoutOutOfRange(int max) =>
         Error.Validation("query.timeout_out_of_range", $"Command timeout must be between 1 and {max} seconds.");
 
+    public static Error RowsOutOfRange { get; } =
+        Error.Validation("query.rows_out_of_range", "The number of rows must be at least 1.");
+
+    public static Error NotARead { get; } =
+        Error.Validation("query.not_read", "Only a command that reads can be run again from its result.");
+
     public static Error ReadOnlyViolation { get; } =
         Error.Forbidden(
             "query.read_only_violation",

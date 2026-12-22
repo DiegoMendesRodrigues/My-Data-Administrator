@@ -1,4 +1,5 @@
 using System.Globalization;
+using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
@@ -481,6 +482,35 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             var cells = rows.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToArray();
             Assert.Contains("Ana", cells);
             Assert.Contains("NULL", cells);
+
+            // A double click on a cell edits it in the value panel; saving writes to the database and reads again (ADR-MDA-057).
+            var result = workspace.Results[0];
+            await WaitUntilAsync(() => result.CanEditRows);
+            foreach (var (from, to) in new[] { ("Bruno", "Beto"), ("Beto", "Bruno") })
+            {
+                Pump();
+                var cell = rows.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == from);
+                var center = cell.TranslatePoint(new Point(cell.Bounds.Width / 2, cell.Bounds.Height / 2), window)!.Value;
+                for (var click = 0; click < 2; click++)
+                {
+                    window.MouseDown(center, MouseButton.Left);
+                    window.MouseUp(center, MouseButton.Left);
+                }
+
+                Pump();
+                var value = Find<TextBox>(window, "ValueBox");
+                Assert.True(value.IsKeyboardFocusWithin);
+                Assert.Equal(from, value.Text);
+                value.Text = to;
+                window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+                Pump();
+                Assert.True(result.HasPendingChanges);
+                await result.Editor!.SaveCommand.ExecuteAsync(null);
+                await WaitUntilAsync(() => !result.HasPendingChanges && result.Rows.Any(r => r.Cells.Contains(to)));
+            }
+
+            sql.FocusTarget!.Focus();
+            Pump();
 
             // F6 cycles explorer -> editor -> results and back (Shift+F6 goes the other way).
             window.KeyPress(Key.F6, RawInputModifiers.None, PhysicalKey.F6, null);

@@ -93,3 +93,16 @@ Preferências guardadas só neste computador (tabela `preferences`): **Tema**, *
 
 - Todo botão das telas Nova conexão, Conectar, Sessões, Preferências, Alertas, Auditoria, Backup, Comparar, Consultas, Histórico, IA, Modelo, Monitoramento, Tarefas, Transferir, Teclas de atalho e Sobre tem o retângulo cinza do tema (a ação principal em azul) e um ícone, posto por `services:ButtonIcon.Name="..."` (ícone de `Assets/Icons.axaml`; o texto continua sendo o conteúdo do botão). Exceção: o botão do LinkedIn, que já é o próprio logotipo.
 - Campos e listas ocupam a largura da tela: linhas de rótulo e campo são grades com colunas proporcionais, sem largura máxima nas páginas.
+
+## Área de resultados (22/12/2026, ADR-MDA-057)
+
+- Painel Conexões: 250 px de largura inicial; a seta no canto superior direito oculta, e a seta na borda reexibe.
+- Cabeçalho: o comando que gerou as linhas e os botões "Remover todos os filtros" e "Personalizar filtros"
+  (janela com nome, posição, visível, fixada, ordem, critério e valor; "Aplicar" e "Cancelar").
+- Esquerda: abas verticais Grade, Texto e Registro. Direita: painel Valor, aberto por padrão (F7 oculta e mostra).
+- Grade compacta (fonte 12, linhas alternadas, número da linha e ícone do tipo da coluna).
+- Rodapé: Atualizar, Salvar, Cancelar, Editar célula, Adicionar, Duplicar e Excluir linha, Colar células,
+  Primeira, Anterior, Próxima e Última linha, Exportar dados e tamanho do conjunto de resultados (200).
+  Numa tabela aberta, "Próxima linha" no fim da página lê a página seguinte.
+- Duplo clique numa célula leva o valor ao painel Valor; Enter aplica, Esc desfaz; "Salvar" grava no banco.
+  O botão "Editar a tabela de origem" deixou de existir.

@@ -1490,6 +1490,114 @@ public static class Strings
     /// <summary>Barras de ferramentas</summary>
     public static string MenuShowToolbar => Get(nameof(MenuShowToolbar));
 
+    /// <summary>Painéis</summary>
+    public static string ResultPanels => Get(nameof(ResultPanels));
+
+    /// <summary>Remover todos os filtros</summary>
+    public static string FilterRemoveAll => Get(nameof(FilterRemoveAll));
+
+    /// <summary>Personalizar filtros</summary>
+    public static string FilterCustomize => Get(nameof(FilterCustomize));
+
+    /// <summary>Ordenação e filtro do resultado</summary>
+    public static string FilterTitle => Get(nameof(FilterTitle));
+
+    /// <summary>Buscar coluna por nome</summary>
+    public static string FilterSearch => Get(nameof(FilterSearch));
+
+    /// <summary>Nome</summary>
+    public static string FilterColName => Get(nameof(FilterColName));
+
+    /// <summary>Visível</summary>
+    public static string FilterColVisible => Get(nameof(FilterColVisible));
+
+    /// <summary>Fixada</summary>
+    public static string FilterColPinned => Get(nameof(FilterColPinned));
+
+    /// <summary>Ordem</summary>
+    public static string FilterColOrder => Get(nameof(FilterColOrder));
+
+    /// <summary>Critério</summary>
+    public static string FilterColCriterion => Get(nameof(FilterColCriterion));
+
+    /// <summary>Valor</summary>
+    public static string FilterColValue => Get(nameof(FilterColValue));
+
+    /// <summary>Aplicar</summary>
+    public static string FilterApply => Get(nameof(FilterApply));
+
+    /// <summary>Crescente</summary>
+    public static string FilterOrderAscending => Get(nameof(FilterOrderAscending));
+
+    /// <summary>Decrescente</summary>
+    public static string FilterOrderDescending => Get(nameof(FilterOrderDescending));
+
+    /// <summary>O filtro é aplicado pelo banco de dados, à tabela inteira.</summary>
+    public static string FilterScopeServer => Get(nameof(FilterScopeServer));
+
+    /// <summary>O filtro vale só para as linhas já carregadas; o comando não é executado de novo.</summary>
+    public static string FilterScopeLoaded => Get(nameof(FilterScopeLoaded));
+
+    /// <summary>Atualizar</summary>
+    public static string GridRefresh => Get(nameof(GridRefresh));
+
+    /// <summary>Salvar</summary>
+    public static string GridSave => Get(nameof(GridSave));
+
+    /// <summary>Cancelar</summary>
+    public static string GridCancel => Get(nameof(GridCancel));
+
+    /// <summary>Editar célula</summary>
+    public static string GridEditCell => Get(nameof(GridEditCell));
+
+    /// <summary>Adicionar linha</summary>
+    public static string GridAddRow => Get(nameof(GridAddRow));
+
+    /// <summary>Duplicar linha</summary>
+    public static string GridDuplicateRow => Get(nameof(GridDuplicateRow));
+
+    /// <summary>Excluir linha</summary>
+    public static string GridDeleteRow => Get(nameof(GridDeleteRow));
+
+    /// <summary>Primeira linha</summary>
+    public static string GridFirstRow => Get(nameof(GridFirstRow));
+
+    /// <summary>Linha anterior</summary>
+    public static string GridPreviousRow => Get(nameof(GridPreviousRow));
+
+    /// <summary>Próxima linha</summary>
+    public static string GridNextRow => Get(nameof(GridNextRow));
+
+    /// <summary>Última linha</summary>
+    public static string GridLastRow => Get(nameof(GridLastRow));
+
+    /// <summary>Exportar dados</summary>
+    public static string GridExport => Get(nameof(GridExport));
+
+    /// <summary>Tamanho do conjunto de resultados</summary>
+    public static string GridResultSize => Get(nameof(GridResultSize));
+
+    /// <summary>Selecione uma célula para ver/editar o valor</summary>
+    public static string ValueHint => Get(nameof(ValueHint));
+
+    /// <summary>Pressione F7 para ocultar este painel</summary>
+    public static string ValueHideHint => Get(nameof(ValueHideHint));
+
+    /// <summary>Aplicar</summary>
+    public static string ValueApply => Get(nameof(ValueApply));
+
+    /// <summary>Definir NULL</summary>
+    public static string ValueSetNull => Get(nameof(ValueSetNull));
+
+    /// <summary>Desfazer</summary>
+    public static string ValueRevert => Get(nameof(ValueRevert));
+
+    /// <summary>Editar o valor da célula</summary>
+    public static string ShortcutEditCell => Get(nameof(ShortcutEditCell));
+
+    /// <summary>Mostrar ou ocultar o painel Valor</summary>
+    public static string ShortcutToggleValue => Get(nameof(ShortcutToggleValue));
+
     /// <summary>Barra de status</summary>
     public static string MenuShowStatusBar => Get(nameof(MenuShowStatusBar));
 
@@ -1516,6 +1624,12 @@ public static class Strings
 
     /// <summary>Barra de status</summary>
     public static string StatusWindow => Get(nameof(StatusWindow));
+
+    /// <summary>Ocultar o painel de conexões</summary>
+    public static string NavigatorHide => Get(nameof(NavigatorHide));
+
+    /// <summary>Mostrar o painel de conexões</summary>
+    public static string NavigatorShow => Get(nameof(NavigatorShow));
 
     /// <summary>Sem sessão ativa</summary>
     public static string ContextNoSession => Get(nameof(ContextNoSession));
