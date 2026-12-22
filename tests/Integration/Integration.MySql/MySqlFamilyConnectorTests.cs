@@ -277,6 +277,28 @@ public abstract class MySqlFamilyConnectorTests : IAsyncLifetime
             TimeSpan.FromSeconds(10),
             new Dictionary<string, string>());
 
+    [Fact]
+    public async Task Monitoring_ListsSessionsWithTheCurrentOne_AndRunsTheLocksQuery()
+    {
+        var session = await OpenAsync();
+        var monitoring = Connector.Monitoring!;
+
+        var sessions = (await Connector.QueryExecutor.ExecuteAsync(session, monitoring.BuildSessionsCommand(), null, Ct)).Value;
+        var set = sessions.ResultSets.Single();
+        var names = set.Columns.Select(c => c.Name.ToLowerInvariant()).ToArray();
+        foreach (var column in new[] { "session_id", "user_name", "state", "duration_seconds", "query_text", "is_current" })
+        {
+            Assert.Contains(column, names);
+        }
+
+        var rows = await ReadAsync(set);
+        var current = Array.IndexOf(names, "is_current");
+        Assert.Contains(rows, r => Convert.ToInt64(r[current], System.Globalization.CultureInfo.InvariantCulture) == 1);
+
+        var locks = await Connector.QueryExecutor.ExecuteAsync(session, monitoring.BuildLocksCommand(), null, Ct);
+        Assert.True(locks.IsSuccess, locks.Error?.Message);
+    }
+
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)
     {
         var session = (await Connector.ConnectionFactory.OpenAsync(Options(readOnly), Ct)).Value;

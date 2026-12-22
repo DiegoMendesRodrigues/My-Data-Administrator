@@ -1611,4 +1611,91 @@
   <data name="NavPreferences" xml:space="preserve">
     <value>Preferences</value>
   </data>
+  <data name="NavMonitor" xml:space="preserve">
+    <value>Sessions</value>
+  </data>
+  <data name="MonitorIntro" xml:space="preserve">
+    <value>Who is connected to the server and who blocks whom, read from the server's own views. Ending a session always asks for confirmation and is audited.</value>
+  </data>
+  <data name="MonitorConnection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="MonitorSessionsTitle" xml:space="preserve">
+    <value>Open sessions</value>
+  </data>
+  <data name="MonitorLocksTitle" xml:space="preserve">
+    <value>Lock waits</value>
+  </data>
+  <data name="MonitorRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="MonitorEnd" xml:space="preserve">
+    <value>End session</value>
+  </data>
+  <data name="MonitorConfirmEnd" xml:space="preserve">
+    <value>End anyway</value>
+  </data>
+  <data name="MonitorKeep" xml:space="preserve">
+    <value>Keep</value>
+  </data>
+  <data name="MonitorEndPrompt" xml:space="preserve">
+    <value>End session {0}? What it is doing will be interrupted.</value>
+  </data>
+  <data name="MonitorEndPromptProduction" xml:space="preserve">
+    <value>End session {0} in PRODUCTION? What it is doing will be interrupted.</value>
+  </data>
+  <data name="MonitorEnded" xml:space="preserve">
+    <value>Session {0} ended.</value>
+  </data>
+  <data name="MonitorNeedConnection" xml:space="preserve">
+    <value>Open a connection to see the server's sessions.</value>
+  </data>
+  <data name="MonitorUnsupported" xml:space="preserve">
+    <value>This connector has no session view.</value>
+  </data>
+  <data name="MonitorSource" xml:space="preserve">
+    <value>Source: {0} · {1} · read at {2}</value>
+  </data>
+  <data name="MonitorGranularityInstantaneous" xml:space="preserve">
+    <value>instantaneous</value>
+  </data>
+  <data name="MonitorNoLocks" xml:space="preserve">
+    <value>No session is waiting for another.</value>
+  </data>
+  <data name="MonitorColId" xml:space="preserve">
+    <value>Id</value>
+  </data>
+  <data name="MonitorColUser" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="MonitorColDatabase" xml:space="preserve">
+    <value>Database</value>
+  </data>
+  <data name="MonitorColHost" xml:space="preserve">
+    <value>Client</value>
+  </data>
+  <data name="MonitorColState" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="MonitorColDuration" xml:space="preserve">
+    <value>Duration (s)</value>
+  </data>
+  <data name="MonitorColWait" xml:space="preserve">
+    <value>Wait</value>
+  </data>
+  <data name="MonitorColQuery" xml:space="preserve">
+    <value>Statement</value>
+  </data>
+  <data name="MonitorColBlocked" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="MonitorColBlocking" xml:space="preserve">
+    <value>Blocking</value>
+  </data>
+  <data name="MonitorColLockMode" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="MonitorColObject" xml:space="preserve">
+    <value>Object</value>
+  </data>
 </root>

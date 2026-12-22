@@ -38,13 +38,14 @@ public sealed partial class ShellViewModel : ViewModelBase
         ModelViewModel model,
         CompareViewModel compare,
         TransferViewModel transfer,
+        MonitorViewModel monitor,
         PreferencesViewModel preferences,
         AboutViewModel about,
         WorkspaceHost workspaces)
     {
         ArgumentNullException.ThrowIfNull(workspaces);
         ArgumentNullException.ThrowIfNull(preferences);
-        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, history, audit, model, compare, transfer, preferences, about]);
+        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, history, audit, model, compare, transfer, monitor, preferences, about]);
         NavigationItems = [.. Pages];
         OpenTabs = [home];
         Appearance = preferences;

@@ -60,6 +60,9 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
     public IDataEditProvider DataEditor { get; } = new RelationalEditBuilder(BrowseDialect.PostgreSql);
 
     /// <inheritdoc />
+    public virtual IMonitoringProvider? Monitoring { get; } = new RelationalMonitoringProvider(MonitorFlavor.PostgreSql);
+
+    /// <inheritdoc />
     public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.PostgreSql, AdminFlavor.PostgreSql);
 
     /// <inheritdoc />

@@ -58,3 +58,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-039](ADR-MDA-039-provedor-ado-net-remoto.md) | Provedor ADO.NET remoto e host auxiliar (refina o ADR-MDA-004) | Aprovado (Sprint 42) |
 | [ADR-MDA-040](ADR-MDA-040-driver-db2.md) | Driver do conector IBM Db2 (cliente do usuário, carregado no host) | Aprovado (Sprint 42) |
 | [ADR-MDA-041](ADR-MDA-041-informix-reservado.md) | Informix adiado até haver servidor e cliente para validar | Aprovado (Sprint 42) |
+| [ADR-MDA-042](ADR-MDA-042-porta-de-monitoramento.md) | Porta de monitoramento: origem, granularidade e sessão própria | Aprovado (Sprint 44) |

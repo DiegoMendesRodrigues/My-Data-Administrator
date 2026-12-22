@@ -34,6 +34,9 @@ public sealed class CloudSqlPostgreSqlConnector(TimeProvider timeProvider) : Pos
 public sealed class AuroraDsqlConnector(TimeProvider timeProvider)
     : PostgreSqlConnector(Id, "Amazon Aurora DSQL", timeProvider, [nameof(AuthenticationKind.ExternalIdentity)], ["region", "aws_profile"])
 {
+    /// <inheritdoc />
+    public override IMonitoringProvider? Monitoring => null;
+
     private const string Limits = "Aurora DSQL has no foreign keys, one DDL statement per transaction and at most 3,000 rows changed per transaction.";
 
     /// <summary>Connector ID stored in connection profiles.</summary>

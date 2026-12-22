@@ -39,6 +39,9 @@ public interface IDatabaseConnector
     /// <summary>Declares capabilities.</summary>
     ICapabilityProvider CapabilityProvider { get; }
 
+    /// <summary>Sessions, locks and ending a session (RF-MDA-050); <c>null</c> when the connector has no such view.</summary>
+    IMonitoringProvider? Monitoring => null;
+
     /// <summary>Maps provider types.</summary>
     ITypeMapper TypeMapper { get; }
 }
