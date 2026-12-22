@@ -68,7 +68,7 @@ public static class ShortcutRegistry
     public static IReadOnlyList<ShortcutCommand> All { get; } =
     [
         new("newConnection", ShortcutArea.File, _ => Strings.MenuNewConnection, "Ctrl+Shift+N", Run: s => (s.NewConnectionCommand, null)),
-        new("newScript", ShortcutArea.File, _ => Strings.MenuNewScript, "Ctrl+T", Run: s => (s.CurrentWorkspace?.NewTabCommand, null), Scope: ShortcutScope.Workspace),
+        new("newScript", ShortcutArea.File, _ => Strings.MenuNewScript, "Ctrl+E", Run: s => (s.NewEditorCommand, null)),
         new("openScript", ShortcutArea.File, _ => Strings.MenuOpenScript, "Ctrl+O", Run: s => (s.CurrentWorkspace?.OpenFileCommand, null), Scope: ShortcutScope.Workspace),
         new("save", ShortcutArea.File, _ => Strings.MenuSave, "Ctrl+S", Run: s => (s.CurrentWorkspace?.SaveCommand, null), Scope: ShortcutScope.Workspace),
         new("saveAs", ShortcutArea.File, _ => Strings.MenuSaveAs, "Ctrl+Shift+S", Run: s => (s.CurrentWorkspace?.SaveAsCommand, null), Scope: ShortcutScope.Workspace),
@@ -104,6 +104,7 @@ public static class ShortcutRegistry
         new("pageMetrics", ShortcutArea.Tools, s => s.MetricsPage.Title, null, Run: s => (s.NavigateCommand, s.MetricsPage)),
         new("pageTasks", ShortcutArea.Tools, s => s.TasksPage.Title, null, Run: s => (s.NavigateCommand, s.TasksPage)),
         new("pageTransfer", ShortcutArea.Tools, s => s.TransferPage.Title, null, Run: s => (s.NavigateCommand, s.TransferPage)),
+        new("generateUuid", ShortcutArea.Tools, _ => Strings.MenuGenerateUuid, "Ctrl+Shift+U"),
         new("undo", ShortcutArea.Edit, _ => Strings.MenuUndo, "Ctrl+Z", Fixed: true),
         new("redo", ShortcutArea.Edit, _ => Strings.MenuRedo, "Ctrl+Y", Fixed: true),
         new("cut", ShortcutArea.Edit, _ => Strings.MenuCut, "Ctrl+X", Fixed: true),

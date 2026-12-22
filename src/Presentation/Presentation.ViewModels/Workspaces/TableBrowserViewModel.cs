@@ -379,6 +379,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
             if (result.IsFailure)
             {
                 Status = result.IsCancelled ? Strings.BrowseCancelled : Strings.Format(Strings.BrowseFailed, ErrorTexts.Describe(result.Error.Code, result.Error.Message));
+                UserNotices.Post(!result.IsCancelled, Status);
                 StatusIsError = !result.IsCancelled;
                 // With nothing read yet there is nothing to filter, page or export.
                 SetLoadFailed(!result.IsCancelled && Grid.Rows.Count == 0);

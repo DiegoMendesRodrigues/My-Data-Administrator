@@ -252,6 +252,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
 
         StatusIsError = true;
         Status = Strings.Format(Strings.WorkspaceFailed, result.IsFailure ? ErrorTexts.Describe(result.Error.Code, result.Error.Message) : ErrorTexts.Describe(result.Value.ErrorCode, result.Value.ErrorMessage));
+        UserNotices.Post(true, Status);
         return null;
     }
 
@@ -321,6 +322,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
             {
                 StatusIsError = true;
                 Status = Strings.Format(Strings.WorkspaceFailed, ErrorTexts.Describe(result.Error.Code, result.Error.Message));
+                UserNotices.Post(true, Status);
                 return;
             }
 
@@ -342,6 +344,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
                 Status = failed.Statements is { Count: > 1 } ran
                     ? Strings.Format(Strings.WorkspaceStatementFailed, ran.Count, ErrorTexts.Describe(failed.ErrorCode, failed.ErrorMessage))
                     : Strings.Format(Strings.WorkspaceFailed, ErrorTexts.Describe(failed.ErrorCode, failed.ErrorMessage));
+                UserNotices.Post(true, Status);
                 return;
             }
 

@@ -7,6 +7,7 @@ using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Editing;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -200,7 +201,10 @@ public sealed partial class TableBrowserViewModel
     private static string EditText(object? value) => value switch
     {
         null => string.Empty,
+        DateTime { Kind: DateTimeKind.Unspecified } dt => dt.ToString("yyyy-MM-dd HH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture),
         DateTime dt => dt.ToString("O", CultureInfo.InvariantCulture),
+        DateOnly day => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        TimeOnly time => time.ToString("HH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture),
         DateTimeOffset dto => dto.ToString("O", CultureInfo.InvariantCulture),
         bool b => b ? "true" : "false",
         double d => d.ToString("R", CultureInfo.InvariantCulture),
@@ -616,6 +620,7 @@ public sealed partial class TableBrowserViewModel
             {
                 EditStatusIsError = !result.IsCancelled;
                 EditStatus = result.IsCancelled ? Strings.BrowseCancelled : Strings.Format(Strings.EditFailed, result.Error.Message);
+                UserNotices.Post(EditStatusIsError, EditStatus);
                 return;
             }
 
@@ -637,6 +642,7 @@ public sealed partial class TableBrowserViewModel
                 Pending.Clear();
                 PendingChanged();
                 EditStatus = Strings.Format(Strings.EditApplied, outcome.ChangesApplied);
+                UserNotices.Post(false, EditStatus);
                 await ReloadDataAsync();
                 return;
             }
@@ -658,6 +664,7 @@ public sealed partial class TableBrowserViewModel
             }
 
             EditStatus = message;
+            UserNotices.Post(true, EditStatus);
         }
         finally
         {

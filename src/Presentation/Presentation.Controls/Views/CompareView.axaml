@@ -8,7 +8,7 @@
   <views:PageScrollViewer>
     <DockPanel Margin="0,0,14,0">
       <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
-        <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
+        <services:NoticeBox Icon="Sync" Text="{Binding Intro}" />
         <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
           <TextBlock Text="{Binding DesiredLabel}" VerticalAlignment="Center" />
           <ComboBox Grid.Column="1" Name="CompareDesiredBox" ItemsSource="{Binding Sources}" SelectedItem="{Binding Desired}"

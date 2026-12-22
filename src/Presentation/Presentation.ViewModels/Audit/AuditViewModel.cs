@@ -7,6 +7,7 @@ using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Audit;
 
@@ -257,6 +258,7 @@ public sealed partial class AuditViewModel(IUseCaseRunner useCases) : PageViewMo
     {
         StatusIsError = error;
         Status = message;
+        UserNotices.Post(error, message);
     }
 
     /// <summary>Label.</summary>

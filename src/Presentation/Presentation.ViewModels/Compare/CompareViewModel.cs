@@ -8,6 +8,7 @@ using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Files;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Compare;
@@ -313,6 +314,7 @@ public sealed partial class CompareViewModel(
             {
                 case SyncStatus.Applied:
                     ShowStatus(Strings.Format(Strings.CompareApplied, sync.StepsApplied), error: false);
+                    UserNotices.Post(false, Status);
                     break;
                 case SyncStatus.NothingToDo:
                     ShowStatus(Strings.CompareNoChanges, error: false);
@@ -467,5 +469,9 @@ public sealed partial class CompareViewModel(
     {
         Status = message;
         StatusIsError = error;
+        if (error)
+        {
+            UserNotices.Post(true, message);
+        }
     }
 }

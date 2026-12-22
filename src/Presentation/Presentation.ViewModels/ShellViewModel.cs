@@ -30,6 +30,7 @@ public sealed partial class ShellViewModel : ViewModelBase
     private readonly List<PageViewModel> _forward = [];
     private bool _navigatingInHistory;
     private readonly AlertSignal _alertSignal;
+    private readonly WorkspaceHost _workspaces;
     private SessionWorkspaceViewModel? _watched;
     private (IEditorDocument? Document, int Version, int Caret) _shownPlace;
 
@@ -57,6 +58,7 @@ public sealed partial class ShellViewModel : ViewModelBase
     {
         ArgumentNullException.ThrowIfNull(workspaces);
         ArgumentNullException.ThrowIfNull(preferences);
+        _workspaces = workspaces;
         _alertSignal = alertSignal;
         Pages = new ReadOnlyCollection<PageViewModel>([connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, tasks, ai, preferences, connect]);
         NavigationItems = [];
@@ -315,6 +317,21 @@ public sealed partial class ShellViewModel : ViewModelBase
         {
             _connections.NewConnectionCommand.Execute(null);
         }
+    }
+
+    /// <summary>A new SQL editor tab in the open session; with no session, the list of connections to open one.</summary>
+    [RelayCommand]
+    private void NewEditor()
+    {
+        var workspace = CurrentWorkspace ?? _workspaces.Workspaces.LastOrDefault();
+        if (workspace is null)
+        {
+            CurrentPage = ConnectPage;
+            return;
+        }
+
+        CurrentPage = workspace;
+        workspace.NewTabCommand.Execute(null);
     }
 
     /// <summary>Records that the user clicked or typed in the current page.</summary>

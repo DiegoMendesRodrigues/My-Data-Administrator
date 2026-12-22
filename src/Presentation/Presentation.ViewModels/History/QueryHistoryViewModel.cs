@@ -7,6 +7,7 @@ using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.History;
 
@@ -276,6 +277,7 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
     {
         StatusIsError = error;
         Status = message;
+        UserNotices.Post(error, message);
     }
 
     /// <summary>Localized texts for the view.</summary>

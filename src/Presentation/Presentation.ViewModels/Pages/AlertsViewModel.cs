@@ -7,6 +7,7 @@ using MyDataAdministrator.Application.Contracts.Monitoring;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Pages;
@@ -192,6 +193,7 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
         if (!TryNumber(ThresholdText, out var threshold) || !TryNumber(WindowMinutesText, out var minutes))
         {
             Status = Strings.AlertsInvalidNumber;
+            UserNotices.Post(true, Status);
             return;
         }
 
@@ -201,6 +203,7 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
         if (created.IsFailure)
         {
             Status = created.Error!.Message;
+            UserNotices.Post(true, Status);
         }
     }
 

@@ -7,6 +7,7 @@ using MyDataAdministrator.Application.Contracts.Schedule;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Pages;
@@ -69,7 +70,7 @@ public sealed partial class TasksViewModel(IUseCaseRunner useCases, WorkspaceHos
 
     /// <summary>Kind of the new task.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PayloadLabel))]
+    [NotifyPropertyChangedFor(nameof(PayloadLabel), nameof(PayloadExample))]
     private ChoiceItem? _selectedKind;
 
     /// <summary>The statement or the backup path.</summary>
@@ -78,6 +79,7 @@ public sealed partial class TasksViewModel(IUseCaseRunner useCases, WorkspaceHos
 
     /// <summary>Kind of schedule.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowInterval), nameof(ShowTime), nameof(ShowDay))]
     private ChoiceItem? _selectedSchedule;
 
     /// <summary>Minutes between runs, as typed.</summary>
@@ -128,6 +130,18 @@ public sealed partial class TasksViewModel(IUseCaseRunner useCases, WorkspaceHos
 
     /// <summary>Label of the connection list.</summary>
     public string ConnectionLabel => Strings.MonitorConnection;
+
+    /// <summary>Whether the schedule asks for minutes between runs.</summary>
+    public bool ShowInterval => SelectedSchedule is null or { Value: ScheduleKinds.Interval };
+
+    /// <summary>Whether the schedule asks for a time of day.</summary>
+    public bool ShowTime => !ShowInterval;
+
+    /// <summary>Whether the schedule asks for a day of the week.</summary>
+    public bool ShowDay => SelectedSchedule is { Value: ScheduleKinds.Weekly };
+
+    /// <summary>Example of what to type.</summary>
+    public string PayloadExample => SelectedKind?.Value == TaskKinds.Backup ? string.Empty : "SELECT * FROM invites WHERE used_at IS NULL";
 
     /// <summary>Name label.</summary>
     public string NameLabel => Strings.TasksName;
@@ -276,6 +290,7 @@ public sealed partial class TasksViewModel(IUseCaseRunner useCases, WorkspaceHos
             || !TryInt(TimeoutText, out var timeout) || !TryInt(AttemptsText, out var attempts) || !TryInt(RetryWaitText, out var wait))
         {
             Status = Strings.TasksInvalidNumber;
+            UserNotices.Post(true, Status);
             return;
         }
 
@@ -313,6 +328,7 @@ public sealed partial class TasksViewModel(IUseCaseRunner useCases, WorkspaceHos
         if (result.IsFailure)
         {
             Status = result.Error!.Message;
+            UserNotices.Post(true, Status);
             return;
         }
 
@@ -352,6 +368,7 @@ public sealed partial class TasksViewModel(IUseCaseRunner useCases, WorkspaceHos
         var run = await useCases.RunAsync<IScheduleUseCases, Result<ScheduledRunDto>>(uc => uc.RunNowAsync(row.Id, CancellationToken.None));
         await RefreshAsync();
         Status = run.IsFailure ? run.Error!.Message : Strings.Format(Strings.TasksRunDone, run.Value.Outcome);
+        UserNotices.Post(run.IsFailure, Status);
     }
 
     [RelayCommand]

@@ -7,6 +7,7 @@ using MyDataAdministrator.Application.Contracts.Transfer;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Transfer;
@@ -271,6 +272,7 @@ public sealed partial class TransferViewModel(IUseCaseRunner useCases, Workspace
             if (result.IsFailure)
             {
                 ShowStatus(result.IsCancelled ? Strings.TransferCancelled : result.Error!.Message, error: !result.IsCancelled);
+                UserNotices.Post(false, Status);
                 return;
             }
 
@@ -278,6 +280,7 @@ public sealed partial class TransferViewModel(IUseCaseRunner useCases, Workspace
             if (report.Applied)
             {
                 ShowStatus(Strings.Format(Strings.TransferDone, report.RowsInserted, report.ElapsedMilliseconds), error: false);
+                UserNotices.Post(false, Status);
             }
             else if (report.Confirmation is not null)
             {
@@ -336,5 +339,9 @@ public sealed partial class TransferViewModel(IUseCaseRunner useCases, Workspace
     {
         Status = message;
         StatusIsError = error;
+        if (error)
+        {
+            UserNotices.Post(true, message);
+        }
     }
 }

@@ -42,6 +42,13 @@ public sealed class EditValueParserTests
     }
 
     [Theory]
+    [InlineData("01/02/2026")]
+    [InlineData("1.2.2026 10:00")]
+    [InlineData("22-12-2026")]
+    public void ADateInDayMonthNotation_IsRefused_NotGuessed(string text) =>
+        Assert.True(EditValueParser.Parse(BrowseValueKind.DateTime, text).IsFailure);
+
+    [Theory]
     [InlineData("true", true)]
     [InlineData("0", false)]
     public void Boolean_AcceptsTheShortForms(string text, bool expected) =>

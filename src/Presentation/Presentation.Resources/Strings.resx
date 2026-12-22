@@ -1021,7 +1021,7 @@
     <value>Falha: {0}</value>
   </data>
   <data name="AuditExplanation" xml:space="preserve">
-    <value>Registra só operações que alteram dados ou esquema, bloqueios e confirmações: operação, alvo, ambiente, risco, resultado e um hash do texto. Nunca guarda o texto SQL nem valores. É um registro local de prevenção de acidentes; a autorização final é do banco.</value>
+    <value>A auditoria guarda no seu computador o que alterou, ou tentou alterar, os bancos. Entram operações que mudam dados ou estrutura, bloqueios e confirmações. Cada registro traz a operação, o alvo, o ambiente, o risco, o resultado e um código de conferência do texto. O texto SQL e os valores nunca são guardados. Use os filtros por conexão e resultado para procurar um registro. Os dias de retenção e o máximo de eventos definem quando os registros antigos são apagados. Este registro ajuda a prevenir acidentes, mas a autorização final é do banco.</value>
   </data>
   <data name="EditBinaryHint" xml:space="preserve">
     <value>hexadecimal, até 8 KiB</value>
@@ -1051,7 +1051,7 @@
     <value>Modelo</value>
   </data>
   <data name="ModelIntro" xml:space="preserve">
-    <value>Leia a estrutura do banco de uma conexão aberta (tabelas, colunas, chaves, índices) e guarde-a num arquivo de modelo, ou abra um modelo salvo. Nada é alterado no banco.</value>
+    <value>O Modelo mostra a estrutura de um banco: tabelas, colunas, chaves e índices. Escolha uma conexão aberta e leia a estrutura. Depois, consulte a árvore ou o diagrama de relacionamentos. Você pode salvar o modelo num arquivo e abri-lo mais tarde, mesmo sem conexão. O diagrama pode ser exportado como imagem. Nada é alterado no banco.</value>
   </data>
   <data name="ModelConnection" xml:space="preserve">
     <value>Conexão aberta</value>
@@ -1156,7 +1156,7 @@
     <value>Comparar</value>
   </data>
   <data name="CompareIntro" xml:space="preserve">
-    <value>Compara a estrutura desejada (um arquivo de modelo ou outra conexão) com a atual e propõe o script que leva a atual até a desejada. Nada é executado.</value>
+    <value>Comparar mostra o que falta para uma estrutura ficar igual a outra. Escolha a estrutura desejada, que pode ser um arquivo de modelo ou outra conexão. Escolha também a conexão que você quer atualizar. O aplicativo lista as diferenças e gera o script que as resolve. Comandos que apagam dados são marcados. Nada é executado sem a sua confirmação.</value>
   </data>
   <data name="CompareDesired" xml:space="preserve">
     <value>Estrutura desejada</value>
@@ -1270,7 +1270,7 @@
     <value>Transferir</value>
   </data>
   <data name="TransferIntro" xml:space="preserve">
-    <value>Copia as linhas de uma tabela de uma conexão aberta para uma tabela existente de outra conexão. A análise vem primeiro e nada é gravado até você confirmar; para criar a tabela de destino, compare as estruturas e aplique em Comparar antes.</value>
+    <value>Transferir copia as linhas de uma tabela de um banco para uma tabela de outro. Abra as duas conexões antes. Escolha a origem, o destino e as tabelas, e clique em Analisar. A análise mostra quantas linhas serão copiadas e como as colunas se correspondem. Nada é gravado até você confirmar. A tabela de destino precisa existir; para criá-la, use a área Comparar.</value>
   </data>
   <data name="TransferSource" xml:space="preserve">
     <value>Origem</value>
@@ -1399,7 +1399,7 @@
     <value>Nova conexão…</value>
   </data>
   <data name="MenuNewScript" xml:space="preserve">
-    <value>Novo script SQL</value>
+    <value>Novo Editor SQL</value>
   </data>
   <data name="MenuOpenScript" xml:space="preserve">
     <value>Abrir script…</value>
@@ -1570,7 +1570,7 @@
     <value>Sessões</value>
   </data>
   <data name="MonitorIntro" xml:space="preserve">
-    <value>Quem está conectado ao servidor e quem bloqueia quem, lido das visões do próprio servidor. Encerrar uma sessão sempre pede confirmação e fica na auditoria.</value>
+    <value>Sessões mostra quem está conectado ao servidor neste momento. Também mostra quem está bloqueando quem. Os dados vêm das visões do próprio servidor, e o botão Atualizar os lê de novo. Você pode encerrar uma sessão travada. Encerrar sempre pede confirmação e fica registrado na auditoria.</value>
   </data>
   <data name="MonitorConnection" xml:space="preserve">
     <value>Conexão</value>
@@ -1657,7 +1657,7 @@
     <value>Monitoramento</value>
   </data>
   <data name="MetricsIntro" xml:space="preserve">
-    <value>Contadores do servidor ao longo do tempo, coletados a cada 30 segundos enquanto a conexão está aberta e guardados só neste computador por 7 dias.</value>
+    <value>O Monitoramento mostra como o servidor se comporta ao longo do tempo. As medidas são coletadas a cada 30 segundos enquanto a conexão está aberta. Escolha a conexão e o período. Cada gráfico traz o valor atual, o mínimo, a média e o máximo. Passe o mouse sobre a linha para ver o valor de um horário. Os dados ficam só neste computador, por 7 dias.</value>
   </data>
   <data name="MetricsWindow" xml:space="preserve">
     <value>Período</value>
@@ -1723,7 +1723,7 @@
     <value>Consultas</value>
   </data>
   <data name="QueriesIntro" xml:space="preserve">
-    <value>Consultas mais custosas segundo as estatísticas do próprio servidor (números acumulados desde que foram criadas ou zeradas), plano de execução sem executar a instrução e índices que o servidor aponta com evidência. O texto das consultas vem do servidor e não é gravado em log nem na auditoria.</value>
+    <value>Consultas ajuda a descobrir o que deixa o banco lento. A lista mostra as consultas mais custosas segundo as estatísticas do próprio servidor. Os números são acumulados desde que as estatísticas foram criadas ou zeradas. Você pode ver o plano de execução de uma instrução sem executá-la. O servidor também aponta índices que podem faltar ou sobrar. O texto das consultas não é gravado em log nem na auditoria.</value>
   </data>
   <data name="QueriesTop" xml:space="preserve">
     <value>Mais custosas</value>
@@ -1765,7 +1765,7 @@
     <value>Alertas</value>
   </data>
   <data name="AlertsIntro" xml:space="preserve">
-    <value>Regras locais sobre as métricas do servidor: dispara quando a condição vale durante toda a janela e resolve quando deixa de valer. Nada sai deste computador (sem e-mail nem webhook); a avaliação roda a cada coleta, enquanto a conexão está aberta.</value>
+    <value>Os Alertas avisam quando uma medida do servidor passa do limite que você definir. Escolha a conexão, a métrica, a comparação, o limite e por quanto tempo a condição deve durar. O alerta dispara quando a condição vale por todo esse tempo. Ele se resolve sozinho quando a condição deixa de valer. Os avisos aparecem na barra de status. A avaliação só roda com o aplicativo aberto e a conexão ativa. Nada é enviado por e-mail nem para fora deste computador.</value>
   </data>
   <data name="AlertsRules" xml:space="preserve">
     <value>Regras</value>
@@ -1846,7 +1846,7 @@
     <value>Backup</value>
   </data>
   <data name="BackupIntro" xml:space="preserve">
-    <value>Backup e restauração com os comandos do próprio servidor (SQL Server: BACKUP/RESTORE em arquivo da máquina do servidor; SQLite: cópia do arquivo; DuckDB: exportar/importar pasta). Sempre pede confirmação e é auditado; restaurar substitui dados. PostgreSQL e MySQL/MariaDB (pg_dump, mysqldump) ficam para uma versão futura.</value>
+    <value>Backup cria uma cópia do banco para você recuperar os dados depois. O aplicativo usa os comandos do próprio servidor. No SQL Server, o arquivo é gravado na máquina do servidor. No SQLite, é feita uma cópia do arquivo do banco. No DuckDB, o banco é exportado para uma pasta. Restaurar substitui os dados atuais, por isso sempre pede confirmação. Backups e restaurações ficam na auditoria. PostgreSQL, MySQL e MariaDB ainda não têm backup neste aplicativo.</value>
   </data>
   <data name="BackupPath" xml:space="preserve">
     <value>Arquivo ou pasta de destino</value>
@@ -1912,7 +1912,7 @@
     <value>Tarefas</value>
   </data>
   <data name="TasksIntro" xml:space="preserve">
-    <value>Agenda local de consultas somente leitura (só contam as linhas) e de backups. Só roda enquanto o aplicativo está aberto e a conexão tem sessão aberta; o que venceu com o aplicativo fechado é registrado como perdido e não é executado depois. Restaurar e comandos que alteram dados nunca são agendados. Backup agendado é confirmado uma vez, ao criar.</value>
+    <value>Tarefas repete sozinho, em um horário ou intervalo, uma consulta ou um backup. A consulta precisa ser um SELECT; o histórico registra se deu certo e quantas linhas vieram, sem guardar os dados. Preencha o formulário e clique em Criar tarefa. A tarefa só roda com o aplicativo aberto e a conexão ativa. O que venceu com o aplicativo fechado é marcado como perdido. O backup agendado é confirmado uma vez, ao criar. Restaurações e comandos que alteram dados nunca são agendados.</value>
   </data>
   <data name="TasksName" xml:space="preserve">
     <value>Nome</value>
@@ -2035,7 +2035,7 @@
     <value>IA - Inteligência Artificial</value>
   </data>
   <data name="AiIntro" xml:space="preserve">
-    <value>A IA vem desligada. Nada é enviado sem um provedor configurado e sem você ver antes exatamente o que vai sair. A IA só devolve texto: não executa comandos.</value>
+    <value>A IA ajuda a escrever e explicar SQL, e vem desligada. Ligue os recursos e cadastre um provedor. Você pode usar um modelo neste computador ou um serviço remoto. Antes de cada envio, o aplicativo mostra exatamente o texto que vai sair. Linhas de dados nunca são enviadas. A IA só devolve texto e não executa comandos.</value>
   </data>
   <data name="AiEnabled" xml:space="preserve">
     <value>Ligar os recursos de IA</value>
@@ -2203,7 +2203,7 @@
     <value>Provedor</value>
   </data>
   <data name="AiKindAnthropic" xml:space="preserve">
-    <value>Anthropic (remoto)</value>
+    <value>Claude, da Anthropic (remoto)</value>
   </data>
   <data name="AiKindOpenAi" xml:space="preserve">
     <value>OpenAI (remoto)</value>
@@ -2690,5 +2690,68 @@
   </data>
   <data name="ShortcutToggleValue" xml:space="preserve">
     <value>Mostrar ou ocultar o painel Valor</value>
+  </data>
+  <data name="ProgressLoading" xml:space="preserve">
+    <value>Lendo os dados</value>
+  </data>
+  <data name="ProgressExporting" xml:space="preserve">
+    <value>Exportando</value>
+  </data>
+  <data name="MetricsSummary" xml:space="preserve">
+    <value>Mínimo {0} · Média {1} · Máximo {2}</value>
+  </data>
+  <data name="MetricsHelpConnections" xml:space="preserve">
+    <value>Quantas conexões de clientes o servidor tem abertas. Perto do limite do servidor, novas conexões passam a ser recusadas.</value>
+  </data>
+  <data name="MetricsHelpActiveSessions" xml:space="preserve">
+    <value>Sessões executando um comando agora. Um valor alto por muito tempo indica fila ou consultas lentas; veja a área Sessões.</value>
+  </data>
+  <data name="MetricsHelpTransactions" xml:space="preserve">
+    <value>Quantas transações o servidor conclui por segundo. Mostra o volume de trabalho; quedas bruscas merecem atenção.</value>
+  </data>
+  <data name="MetricsHelpCache" xml:space="preserve">
+    <value>Parte das leituras atendidas pela memória, sem ir ao disco. Quanto mais perto de 100%, melhor; abaixo de 90% vale investigar.</value>
+  </data>
+  <data name="MetricsHelpSize" xml:space="preserve">
+    <value>Espaço ocupado por todos os bancos do servidor. Acompanhe o crescimento para não faltar disco.</value>
+  </data>
+  <data name="TasksNew" xml:space="preserve">
+    <value>Nova tarefa</value>
+  </data>
+  <data name="TasksStepWhat" xml:space="preserve">
+    <value>1. O que repetir</value>
+  </data>
+  <data name="TasksStepWhen" xml:space="preserve">
+    <value>2. Quando</value>
+  </data>
+  <data name="TasksStepOptions" xml:space="preserve">
+    <value>3. Opções (os valores sugeridos costumam bastar)</value>
+  </data>
+  <data name="MenuGenerateUuid" xml:space="preserve">
+    <value>Gerar UUID</value>
+  </data>
+  <data name="UuidCopied" xml:space="preserve">
+    <value>UUID gerado e copiado para a área de transferência: {0}</value>
+  </data>
+  <data name="MessageTitle" xml:space="preserve">
+    <value>Aviso</value>
+  </data>
+  <data name="MessageErrorTitle" xml:space="preserve">
+    <value>Não foi possível concluir</value>
+  </data>
+  <data name="AiKindDeepSeek" xml:space="preserve">
+    <value>DeepSeek (remoto)</value>
+  </data>
+  <data name="AiKindGemini" xml:space="preserve">
+    <value>Gemini, do Google (remoto)</value>
+  </data>
+  <data name="AiKindMistral" xml:space="preserve">
+    <value>Mistral (remoto)</value>
+  </data>
+  <data name="AiEndpointFixedNote" xml:space="preserve">
+    <value>Endereço fixo do fornecedor: não precisa ser informado.</value>
+  </data>
+  <data name="AiEndpointLocalNote" xml:space="preserve">
+    <value>Deixe em branco para usar o endereço sugerido. Só são aceitos endereços deste computador.</value>
   </data>
 </root>

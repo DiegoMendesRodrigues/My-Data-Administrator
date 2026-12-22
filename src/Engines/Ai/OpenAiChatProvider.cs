@@ -7,14 +7,14 @@ using MyDataAdministrator.BuildingBlocks;
 namespace MyDataAdministrator.Engines.Ai;
 
 /// <summary>The OpenAI chat completions protocol (server-sent events), spoken by OpenAI and by many local servers.</summary>
-internal sealed class OpenAiChatProvider(string kind, HttpClient client) : IAiProvider
+internal sealed class OpenAiChatProvider(string kind, HttpClient client, string prefix = "v1/") : IAiProvider
 {
     public string Kind => kind;
 
     public Task<Result<IReadOnlyList<string>>> ListModelsAsync(AiEndpoint endpoint, CancellationToken cancellationToken) =>
         AiHttp.SendAsync<IReadOnlyList<string>>(
             client,
-            AiHttp.Json(HttpMethod.Get, AiHttp.Combine(endpoint.Endpoint, "v1/models"), bearer: endpoint.ApiKey),
+            AiHttp.Json(HttpMethod.Get, AiHttp.Combine(endpoint.Endpoint, prefix + "models"), bearer: endpoint.ApiKey),
             async (response, token) => Result<IReadOnlyList<string>>.Success(await AiHttp.ReadNamesAsync(response, "data", "id", token)),
             cancellationToken);
 
@@ -23,13 +23,13 @@ internal sealed class OpenAiChatProvider(string kind, HttpClient client) : IAiPr
         ArgumentNullException.ThrowIfNull(request);
         var messages = request.Messages.Select(m => new { role = m.Role, content = m.Text });
 
-        // OpenAI only counts the tokens of a stream when asked; a local server may not know the option.
-        object body = kind == AiProviderKinds.OpenAi
+        // These only count the tokens of a stream when asked; a local server or another service may not know the option.
+        object body = kind is AiProviderKinds.OpenAi or AiProviderKinds.DeepSeek or AiProviderKinds.Gemini
             ? new { model = request.Model, stream = true, stream_options = new { include_usage = true }, messages }
             : new { model = request.Model, stream = true, messages };
         return AiHttp.SendAsync<AiCompletion>(
             client,
-            AiHttp.Json(HttpMethod.Post, AiHttp.Combine(request.Endpoint.Endpoint, "v1/chat/completions"), body, request.Endpoint.ApiKey),
+            AiHttp.Json(HttpMethod.Post, AiHttp.Combine(request.Endpoint.Endpoint, prefix + "chat/completions"), body, request.Endpoint.ApiKey),
             async (response, token) =>
             {
                 var answer = new StringBuilder();

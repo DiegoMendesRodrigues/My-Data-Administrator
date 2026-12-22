@@ -10,6 +10,7 @@ using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Files;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Model;
@@ -349,6 +350,7 @@ public sealed partial class ModelViewModel(
 
         var written = await files.WriteBytesAsync(path, render(diagram), CancellationToken.None);
         ShowStatus(written.IsFailure ? written.Error!.Message : Strings.Format(Strings.ModelDiagramSaved, path), written.IsFailure);
+        UserNotices.Post(false, Status);
     }
 
     /// <summary>Saves the data dictionary as Markdown.</summary>
@@ -377,6 +379,7 @@ public sealed partial class ModelViewModel(
             Strings.DictIndexes, Strings.DictChecks, Strings.DictUnique, Strings.DictPrimaryKey, Strings.DictIdentity, Strings.DictYes, Strings.DictNo, Strings.DictWarnings);
         var written = await files.WriteAsync(path, render(snapshot, labels), CancellationToken.None);
         ShowStatus(written.IsFailure ? written.Error!.Message : Strings.Format(Strings.DictSaved, path), written.IsFailure);
+        UserNotices.Post(false, Status);
     }
 
     private bool CanSave() => !IsBusy && Snapshot is not null;
@@ -404,6 +407,7 @@ public sealed partial class ModelViewModel(
         }
 
         ShowStatus(Strings.Format(Strings.ModelSaved, path), error: false);
+        UserNotices.Post(false, Status);
     }
 
     private bool CanOpen() => !IsBusy;
@@ -461,6 +465,10 @@ public sealed partial class ModelViewModel(
     {
         Status = message;
         StatusIsError = error;
+        if (error)
+        {
+            UserNotices.Post(true, message);
+        }
     }
 
     private static ModelNodeViewModel NodeOf(SchemaTable table)

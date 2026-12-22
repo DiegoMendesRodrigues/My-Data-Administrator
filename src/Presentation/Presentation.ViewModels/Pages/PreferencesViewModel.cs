@@ -6,6 +6,7 @@ using MyDataAdministrator.Application.Contracts.Appearance;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 
@@ -214,6 +215,7 @@ public sealed partial class PreferencesViewModel(IUseCaseRunner useCases, IDataL
 
         var done = restart ? Strings.PrefRestart : Strings.PrefSaved;
         Status = hasDatabase ? done + " " + Strings.PrefFolderHasDatabase : done;
+        UserNotices.Post(false, Status);
         if (!restart)
         {
             Closing?.Invoke(this, EventArgs.Empty);

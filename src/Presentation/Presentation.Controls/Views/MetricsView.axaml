@@ -8,7 +8,7 @@
              x:DataType="pages:MetricsViewModel">
   <ScrollViewer>
     <StackPanel Spacing="8" Margin="0,0,14,8">
-      <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
+      <services:NoticeBox Icon="Chart" Text="{Binding Intro}" />
       <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,Auto" ColumnSpacing="8">
         <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
         <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="MetricsConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}"
@@ -36,7 +36,9 @@
                   <TextBlock Text="{Binding LatestText}" />
                   <TextBlock Text="{Binding ChangeText}" Opacity="0.7" />
                 </StackPanel>
-                <diagram:MetricChart Points="{Binding Points}" Height="80" />
+                <TextBlock Text="{Binding Help}" TextWrapping="Wrap" Opacity="0.8" />
+                <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" />
+                <diagram:MetricChart Points="{Binding Points}" Unit="{Binding Unit}" Height="130" AutomationProperties.Name="{Binding Title}" />
                 <TextBlock Text="{Binding GranularityText}" FontSize="12" Opacity="0.65" />
               </StackPanel>
             </Border>

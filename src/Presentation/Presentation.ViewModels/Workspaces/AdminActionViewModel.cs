@@ -6,6 +6,7 @@ using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -290,6 +291,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
                 ResetPreview();
                 StatusIsError = true;
                 Status = Strings.AdminExpired;
+                UserNotices.Post(true, Status);
                 return;
             }
 
@@ -297,6 +299,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
             {
                 StatusIsError = true;
                 Status = FailureText(outcome.ErrorKind, outcome.Message);
+                UserNotices.Post(true, Status);
                 Confirmation = null;
                 return;
             }
@@ -305,6 +308,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
             IsDone = true;
             StatusIsError = false;
             Status = Strings.AdminDone;
+            UserNotices.Post(false, Status);
             await _owner.AfterAdminActionAsync(_node, Kind);
         }
         finally
@@ -325,6 +329,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
     {
         StatusIsError = true;
         Status = FailureText(AdminErrorKind.Of(error), error.Message);
+        UserNotices.Post(true, Status);
     }
 
     private static string FailureText(string? kind, string? message) => kind switch

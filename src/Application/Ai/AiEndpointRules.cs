@@ -8,13 +8,7 @@ namespace MyDataAdministrator.Application.Ai;
 internal static class AiEndpointRules
 {
     /// <summary>Default address of a kind, shown when the field is empty.</summary>
-    public static string DefaultFor(string kind) => kind switch
-    {
-        AiProviderKinds.Anthropic => "https://api.anthropic.com/",
-        AiProviderKinds.OpenAi => "https://api.openai.com/",
-        AiProviderKinds.Ollama => "http://localhost:11434",
-        _ => "http://localhost:1234",
-    };
+    public static string DefaultFor(string kind) => AiProviderKinds.DefaultEndpoint(kind);
 
     /// <summary>The address to use: fixed for remote kinds, checked for local ones.</summary>
     public static Result<Uri> Resolve(string kind, string? typed) => AiProviderKinds.IsRemote(kind)

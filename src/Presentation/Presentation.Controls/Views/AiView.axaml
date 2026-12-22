@@ -8,7 +8,7 @@
              x:DataType="pages:AiViewModel">
   <ScrollViewer>
     <StackPanel Spacing="8" Margin="0,0,14,8">
-      <TextBlock Text="{x:Static res:Strings.AiIntro}" TextWrapping="Wrap" Opacity="0.8" />
+      <services:NoticeBox Icon="Sparkle" Text="{x:Static res:Strings.AiIntro}" />
       <CheckBox Name="AiEnabledBox" Content="{x:Static res:Strings.AiEnabled}" IsChecked="{Binding Enabled}" />
       <CheckBox Name="AiMaskNamesBox" Content="{x:Static res:Strings.AiMaskNames}" IsChecked="{Binding MaskNames}" />
       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
@@ -36,7 +36,10 @@
         <TextBlock Grid.Row="1" Text="{x:Static res:Strings.AiName}" VerticalAlignment="Center" />
         <TextBox Grid.Row="1" Grid.Column="1" Name="AiNameBox" Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.AiName}" />
         <TextBlock Grid.Row="2" Text="{x:Static res:Strings.AiEndpoint}" VerticalAlignment="Center" />
-        <TextBox Grid.Row="2" Grid.Column="1" Name="AiEndpointBox" Text="{Binding Endpoint}" IsEnabled="{Binding CanEditEndpoint}" PlaceholderText="http://localhost:11434" AutomationProperties.Name="{x:Static res:Strings.AiEndpoint}" />
+        <StackPanel Grid.Row="2" Grid.Column="1" Spacing="2">
+          <TextBox Name="AiEndpointBox" Text="{Binding Endpoint}" IsEnabled="{Binding CanEditEndpoint}" PlaceholderText="{Binding EndpointHint}" AutomationProperties.Name="{x:Static res:Strings.AiEndpoint}" />
+          <TextBlock Text="{Binding EndpointNote}" TextWrapping="Wrap" FontSize="11" Opacity="0.7" />
+        </StackPanel>
         <TextBlock Grid.Row="3" Text="{x:Static res:Strings.AiModel}" VerticalAlignment="Center" />
         <StackPanel Grid.Row="3" Grid.Column="1" Spacing="4">
           <TextBox Name="AiModelBox" Text="{Binding Model}" AutomationProperties.Name="{x:Static res:Strings.AiModel}" />

@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="MyDataAdministrator.IntegrationTests.MySql" />
+    <InternalsVisibleTo Include="MyDataAdministrator.UnitTests.Connectors" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Common\Connector.Relational.Common.csproj" />

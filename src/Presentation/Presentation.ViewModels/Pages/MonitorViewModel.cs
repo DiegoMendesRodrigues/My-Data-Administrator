@@ -6,6 +6,7 @@ using MyDataAdministrator.Application.Contracts.Monitoring;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Pages;
@@ -258,6 +259,7 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
             }
 
             ShowStatus(Strings.Format(Strings.MonitorEnded, request.TargetSessionId), error: false);
+            UserNotices.Post(false, Status);
         }
         finally
         {
@@ -280,5 +282,9 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
     {
         Status = message;
         StatusIsError = error;
+        if (error)
+        {
+            UserNotices.Post(true, message);
+        }
     }
 }

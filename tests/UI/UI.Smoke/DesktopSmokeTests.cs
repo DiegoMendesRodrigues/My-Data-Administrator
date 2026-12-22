@@ -512,6 +512,15 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             sql.FocusTarget!.Focus();
             Pump();
 
+            // Ctrl+Shift+U writes a new UUID where the cursor is.
+            var before = workspace.Document.GetText();
+            window.KeyPress(Key.U, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.U, null);
+            Pump();
+            Assert.Matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", workspace.Document.GetText());
+            window.KeyPress(Key.Z, RawInputModifiers.Control, PhysicalKey.Z, null);
+            Pump();
+            Assert.Equal(before, workspace.Document.GetText());
+
             // F6 cycles explorer -> editor -> results and back (Shift+F6 goes the other way).
             window.KeyPress(Key.F6, RawInputModifiers.None, PhysicalKey.F6, null);
             Pump();

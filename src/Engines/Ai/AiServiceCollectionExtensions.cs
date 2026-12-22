@@ -26,6 +26,9 @@ public static class AiServiceCollectionExtensions
                 new OpenAiChatProvider(AiProviderKinds.OpenAiLocal, local),
                 new AnthropicProvider(remote),
                 new OpenAiChatProvider(AiProviderKinds.OpenAi, remote),
+                new OpenAiChatProvider(AiProviderKinds.DeepSeek, remote, prefix: string.Empty),
+                new OpenAiChatProvider(AiProviderKinds.Gemini, remote, prefix: string.Empty),
+                new OpenAiChatProvider(AiProviderKinds.Mistral, remote),
             ]);
     }
 }

@@ -10,6 +10,7 @@ using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Editor;
 using MyDataAdministrator.Presentation.ViewModels.Files;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Pages;
@@ -370,6 +371,7 @@ public sealed partial class ConnectionItemViewModel : ViewModelBase
     {
         StatusIsError = true;
         Status = message;
+        UserNotices.Post(true, message);
     }
 
     [RelayCommand(AllowConcurrentExecutions = false)]

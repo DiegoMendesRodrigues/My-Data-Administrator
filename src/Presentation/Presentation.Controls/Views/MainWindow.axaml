@@ -77,6 +77,11 @@
   </Window.DataTemplates>
 
   <Window.Styles>
+    <!-- The central areas use smaller text than the menus; controls of the theme need it said one by one. -->
+    <Style Selector="ContentControl#PageContent Button, ContentControl#PageContent TextBox, ContentControl#PageContent ComboBox, ContentControl#PageContent CheckBox, ContentControl#PageContent RadioButton, ContentControl#PageContent NumericUpDown, ContentControl#PageContent ListBoxItem, ContentControl#PageContent ComboBoxItem, ContentControl#PageContent ToggleButton">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="MinHeight" Value="26" />
+    </Style>
     <Style Selector="Border.bar">
       <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
@@ -141,7 +146,7 @@
         <MenuItem Header="{x:Static res:Strings.MenuNewConnection}" InputGesture="{Binding Shortcuts.Keys[newConnection], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NewConnectionCommand}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconPlugAdd}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
-        <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="{Binding Shortcuts.Keys[newScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}">
+        <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="{Binding Shortcuts.Keys[newScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NewEditorCommand}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
         <MenuItem Header="{x:Static res:Strings.MenuOpenScript}" InputGesture="{Binding Shortcuts.Keys[openScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}">
@@ -191,7 +196,7 @@
         </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuSql}">
-        <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="{Binding Shortcuts.Keys[newScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}">
+        <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="{Binding Shortcuts.Keys[newScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NewEditorCommand}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
         <MenuItem Header="{x:Static res:Strings.MenuOpenScript}" InputGesture="{Binding Shortcuts.Keys[openScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}">
@@ -248,6 +253,10 @@
         </MenuItem>
         <MenuItem Name="MenuTransferPage" Header="{Binding TransferPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageTransfer], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem Name="MenuGenerateUuid" Header="{x:Static res:Strings.MenuGenerateUuid}" InputGesture="{Binding Shortcuts.Keys[generateUuid], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnGenerateUuid">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconKey}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>
         </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuEdit}">
@@ -357,7 +366,7 @@
           <PathIcon Data="{StaticResource IconPlug}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Border Classes="separator" />
-        <Button Classes="tool" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}" ToolTip.Tip="{x:Static res:Strings.MenuNewScript}" AutomationProperties.Name="{x:Static res:Strings.MenuNewScript}">
+        <Button Classes="tool" Command="{Binding NewEditorCommand}" ToolTip.Tip="{x:Static res:Strings.MenuNewScript}" AutomationProperties.Name="{x:Static res:Strings.MenuNewScript}">
           <PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Button Classes="tool" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}" ToolTip.Tip="{x:Static res:Strings.MenuOpenScript}" AutomationProperties.Name="{x:Static res:Strings.MenuOpenScript}">
@@ -493,7 +502,7 @@
             </TabStrip.ItemTemplate>
           </TabStrip>
         </Border>
-        <ContentControl Name="PageContent" Content="{Binding CurrentPage}" Margin="4" />
+        <ContentControl Name="PageContent" Content="{Binding CurrentPage}" Margin="14,4,4,4" FontSize="12" />
       </DockPanel>
       </Border>
     </Grid>

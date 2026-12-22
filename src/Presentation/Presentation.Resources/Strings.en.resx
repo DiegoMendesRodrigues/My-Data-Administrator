@@ -1021,7 +1021,7 @@
     <value>Failed: {0}</value>
   </data>
   <data name="AuditExplanation" xml:space="preserve">
-    <value>Records only operations that change data or schema, blocks and confirmations: operation, target, environment, risk, outcome and a hash of the text. It never keeps SQL text or values. It is a local accident-prevention record; the final authorization belongs to the database.</value>
+    <value>The audit keeps, on your computer, what changed or tried to change the databases. It records operations that change data or structure, blocks and confirmations. Each entry has the operation, the target, the environment, the risk, the result and a check code of the text. The SQL text and the values are never stored. Use the connection and result filters to find an entry. The retention days and the maximum number of events decide when old entries are deleted. This record helps to prevent accidents, but the database has the final say on permissions.</value>
   </data>
   <data name="EditBinaryHint" xml:space="preserve">
     <value>hexadecimal, up to 8 KiB</value>
@@ -1051,7 +1051,7 @@
     <value>Model</value>
   </data>
   <data name="ModelIntro" xml:space="preserve">
-    <value>Read the structure of the database of an open connection (tables, columns, keys, indexes) and keep it in a model file, or open a saved model. Nothing is changed in the database.</value>
+    <value>The Model shows the structure of a database: tables, columns, keys and indexes. Choose an open connection and read the structure. Then browse the tree or the relationship diagram. You can save the model to a file and open it later, even without a connection. The diagram can be exported as a picture. Nothing is changed in the database.</value>
   </data>
   <data name="ModelConnection" xml:space="preserve">
     <value>Open connection</value>
@@ -1156,7 +1156,7 @@
     <value>Compare</value>
   </data>
   <data name="CompareIntro" xml:space="preserve">
-    <value>Compares the wanted structure (a model file or another connection) with the current one and proposes the script that takes the current one to the wanted one. Nothing is run.</value>
+    <value>Compare shows what is missing for one structure to match another. Choose the desired structure, which can be a model file or another connection. Choose also the connection you want to update. The application lists the differences and writes the script that resolves them. Commands that delete data are marked. Nothing runs without your confirmation.</value>
   </data>
   <data name="CompareDesired" xml:space="preserve">
     <value>Wanted structure</value>
@@ -1270,7 +1270,7 @@
     <value>Transfer</value>
   </data>
   <data name="TransferIntro" xml:space="preserve">
-    <value>Copies the rows of a table of an open connection into an existing table of another connection. The analysis comes first and nothing is written until you confirm; to create the target table, compare the structures and apply in Compare first.</value>
+    <value>Transfer copies the rows of a table in one database into a table of another. Open both connections first. Choose the source, the target and the tables, then click Analyze. The analysis shows how many rows will be copied and how the columns match. Nothing is written until you confirm. The target table must exist; to create it, use the Compare area.</value>
   </data>
   <data name="TransferSource" xml:space="preserve">
     <value>Source</value>
@@ -1399,7 +1399,7 @@
     <value>New connection…</value>
   </data>
   <data name="MenuNewScript" xml:space="preserve">
-    <value>New SQL script</value>
+    <value>New SQL editor</value>
   </data>
   <data name="MenuOpenScript" xml:space="preserve">
     <value>Open script…</value>
@@ -1570,7 +1570,7 @@
     <value>Sessions</value>
   </data>
   <data name="MonitorIntro" xml:space="preserve">
-    <value>Who is connected to the server and who blocks whom, read from the server's own views. Ending a session always asks for confirmation and is audited.</value>
+    <value>Sessions shows who is connected to the server right now. It also shows who is blocking whom. The data comes from the views of the server itself, and the Refresh button reads it again. You can end a stuck session. Ending one always asks for confirmation and is recorded in the audit.</value>
   </data>
   <data name="MonitorConnection" xml:space="preserve">
     <value>Connection</value>
@@ -1657,7 +1657,7 @@
     <value>Monitoring</value>
   </data>
   <data name="MetricsIntro" xml:space="preserve">
-    <value>Server counters over time, collected every 30 seconds while the connection is open and kept only on this computer for 7 days.</value>
+    <value>Monitoring shows how the server behaves over time. Measures are collected every 30 seconds while the connection is open. Choose the connection and the period. Each chart has the current, minimum, average and maximum values. Move the mouse over the line to see the value at a given time. The data stays on this computer only, for 7 days.</value>
   </data>
   <data name="MetricsWindow" xml:space="preserve">
     <value>Period</value>
@@ -1723,7 +1723,7 @@
     <value>Queries</value>
   </data>
   <data name="QueriesIntro" xml:space="preserve">
-    <value>Costliest queries by the server's own statistics (cumulative since they were created or reset), execution plan without running the statement, and indexes the server points at with evidence. Query text comes from the server and is never written to logs or audit.</value>
+    <value>Queries helps to find what makes the database slow. The list shows the most expensive queries according to the statistics of the server itself. The numbers add up since the statistics were created or reset. You can see the execution plan of a statement without running it. The server also points out indexes that may be missing or unused. The query text is written neither to logs nor to the audit.</value>
   </data>
   <data name="QueriesTop" xml:space="preserve">
     <value>Costliest</value>
@@ -1765,7 +1765,7 @@
     <value>Alerts</value>
   </data>
   <data name="AlertsIntro" xml:space="preserve">
-    <value>Local rules on the server metrics: fires when the condition holds for the whole window and resolves when it stops. Nothing leaves this computer (no e-mail, no webhook); evaluation runs at every collection while the connection is open.</value>
+    <value>Alerts warn you when a server measure crosses a limit that you set. Choose the connection, the metric, the comparison, the limit and how long the condition must last. The alert fires when the condition holds for all that time. It resolves by itself when the condition no longer holds. Warnings appear in the status bar. Evaluation only runs with the application open and the connection active. Nothing is sent by e-mail or outside this computer.</value>
   </data>
   <data name="AlertsRules" xml:space="preserve">
     <value>Rules</value>
@@ -1846,7 +1846,7 @@
     <value>Backup</value>
   </data>
   <data name="BackupIntro" xml:space="preserve">
-    <value>Backup and restore with the server's own commands (SQL Server: BACKUP/RESTORE to a file on the server machine; SQLite: file copy; DuckDB: export/import a folder). It always asks for confirmation and is audited; restoring replaces data. PostgreSQL and MySQL/MariaDB (pg_dump, mysqldump) come in a future version.</value>
+    <value>Backup makes a copy of the database so that you can recover the data later. The application uses the commands of the server itself. On SQL Server, the file is written on the server machine. On SQLite, the database file is copied. On DuckDB, the database is exported to a folder. Restoring replaces the current data, so it always asks for confirmation. Backups and restores are recorded in the audit. PostgreSQL, MySQL and MariaDB have no backup in this application yet.</value>
   </data>
   <data name="BackupPath" xml:space="preserve">
     <value>File or folder</value>
@@ -1912,7 +1912,7 @@
     <value>Tasks</value>
   </data>
   <data name="TasksIntro" xml:space="preserve">
-    <value>Local schedule for read-only queries (rows are only counted) and backups. It only runs while the application is open and the connection has an open session; whatever was due while the application was closed is recorded as missed and not run later. Restores and statements that change data are never scheduled. A scheduled backup is confirmed once, when it is created.</value>
+    <value>Tasks repeats on its own, at a time or interval, a query or a backup. The query must be a SELECT; the history records whether it worked and how many rows came back, without keeping the data. Fill in the form and click Create task. The task only runs with the application open and the connection active. What came due while the application was closed is marked as missed. A scheduled backup is confirmed once, when it is created. Restores and commands that change data are never scheduled.</value>
   </data>
   <data name="TasksName" xml:space="preserve">
     <value>Name</value>
@@ -2035,7 +2035,7 @@
     <value>AI - Artificial Intelligence</value>
   </data>
   <data name="AiIntro" xml:space="preserve">
-    <value>AI is off by default. Nothing is sent without a configured provider and without you first seeing exactly what will leave. AI only returns text: it runs no command.</value>
+    <value>AI helps to write and explain SQL, and comes turned off. Turn the features on and add a provider. You can use a model on this computer or a remote service. Before each request, the application shows exactly the text that will leave. Data rows are never sent. The AI only returns text and runs no commands.</value>
   </data>
   <data name="AiEnabled" xml:space="preserve">
     <value>Turn on AI features</value>
@@ -2203,7 +2203,7 @@
     <value>Provider</value>
   </data>
   <data name="AiKindAnthropic" xml:space="preserve">
-    <value>Anthropic (remote)</value>
+    <value>Claude, by Anthropic (remote)</value>
   </data>
   <data name="AiKindOpenAi" xml:space="preserve">
     <value>OpenAI (remote)</value>
@@ -2690,5 +2690,68 @@
   </data>
   <data name="ShortcutToggleValue" xml:space="preserve">
     <value>Show or hide the value panel</value>
+  </data>
+  <data name="ProgressLoading" xml:space="preserve">
+    <value>Reading the data</value>
+  </data>
+  <data name="ProgressExporting" xml:space="preserve">
+    <value>Exporting</value>
+  </data>
+  <data name="MetricsSummary" xml:space="preserve">
+    <value>Minimum {0} · Average {1} · Maximum {2}</value>
+  </data>
+  <data name="MetricsHelpConnections" xml:space="preserve">
+    <value>How many client connections the server has open. Near the server limit, new connections start to be refused.</value>
+  </data>
+  <data name="MetricsHelpActiveSessions" xml:space="preserve">
+    <value>Sessions running a statement right now. A high value for a long time means a queue or slow queries; see the Sessions area.</value>
+  </data>
+  <data name="MetricsHelpTransactions" xml:space="preserve">
+    <value>How many transactions the server completes per second. It shows the workload; sharp drops deserve attention.</value>
+  </data>
+  <data name="MetricsHelpCache" xml:space="preserve">
+    <value>Share of reads served from memory, without going to disk. The closer to 100%, the better; below 90% is worth a look.</value>
+  </data>
+  <data name="MetricsHelpSize" xml:space="preserve">
+    <value>Space taken by all databases of the server. Watch the growth so that the disk does not fill up.</value>
+  </data>
+  <data name="TasksNew" xml:space="preserve">
+    <value>New task</value>
+  </data>
+  <data name="TasksStepWhat" xml:space="preserve">
+    <value>1. What to repeat</value>
+  </data>
+  <data name="TasksStepWhen" xml:space="preserve">
+    <value>2. When</value>
+  </data>
+  <data name="TasksStepOptions" xml:space="preserve">
+    <value>3. Options (the suggested values are usually enough)</value>
+  </data>
+  <data name="MenuGenerateUuid" xml:space="preserve">
+    <value>Generate UUID</value>
+  </data>
+  <data name="UuidCopied" xml:space="preserve">
+    <value>UUID generated and copied to the clipboard: {0}</value>
+  </data>
+  <data name="MessageTitle" xml:space="preserve">
+    <value>Notice</value>
+  </data>
+  <data name="MessageErrorTitle" xml:space="preserve">
+    <value>Could not finish</value>
+  </data>
+  <data name="AiKindDeepSeek" xml:space="preserve">
+    <value>DeepSeek (remote)</value>
+  </data>
+  <data name="AiKindGemini" xml:space="preserve">
+    <value>Gemini, by Google (remote)</value>
+  </data>
+  <data name="AiKindMistral" xml:space="preserve">
+    <value>Mistral (remote)</value>
+  </data>
+  <data name="AiEndpointFixedNote" xml:space="preserve">
+    <value>Fixed address of the vendor: nothing to type.</value>
+  </data>
+  <data name="AiEndpointLocalNote" xml:space="preserve">
+    <value>Leave empty to use the suggested address. Only addresses of this computer are accepted.</value>
   </data>
 </root>

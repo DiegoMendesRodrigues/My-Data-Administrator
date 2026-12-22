@@ -820,7 +820,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     /// <summary>Opens a tab with this text, as an unsaved script.</summary>
     public void OpenInNewTab(string text) => AddTab(text);
 
-    /// <summary>Opens an empty tab (Ctrl+T).</summary>
+    /// <summary>Opens an empty tab (Ctrl+E).</summary>
     [RelayCommand]
     private void NewTab() => AddTab();
 

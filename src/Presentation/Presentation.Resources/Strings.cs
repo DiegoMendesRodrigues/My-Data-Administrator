@@ -1598,6 +1598,69 @@ public static class Strings
     /// <summary>Mostrar ou ocultar o painel Valor</summary>
     public static string ShortcutToggleValue => Get(nameof(ShortcutToggleValue));
 
+    /// <summary>Lendo os dados</summary>
+    public static string ProgressLoading => Get(nameof(ProgressLoading));
+
+    /// <summary>Exportando</summary>
+    public static string ProgressExporting => Get(nameof(ProgressExporting));
+
+    /// <summary>Texto MetricsSummary.</summary>
+    public static string MetricsSummary => Get(nameof(MetricsSummary));
+
+    /// <summary>Texto MetricsHelpConnections.</summary>
+    public static string MetricsHelpConnections => Get(nameof(MetricsHelpConnections));
+
+    /// <summary>Texto MetricsHelpActiveSessions.</summary>
+    public static string MetricsHelpActiveSessions => Get(nameof(MetricsHelpActiveSessions));
+
+    /// <summary>Texto MetricsHelpTransactions.</summary>
+    public static string MetricsHelpTransactions => Get(nameof(MetricsHelpTransactions));
+
+    /// <summary>Texto MetricsHelpCache.</summary>
+    public static string MetricsHelpCache => Get(nameof(MetricsHelpCache));
+
+    /// <summary>Texto MetricsHelpSize.</summary>
+    public static string MetricsHelpSize => Get(nameof(MetricsHelpSize));
+
+    /// <summary>Texto TasksNew.</summary>
+    public static string TasksNew => Get(nameof(TasksNew));
+
+    /// <summary>Texto TasksStepWhat.</summary>
+    public static string TasksStepWhat => Get(nameof(TasksStepWhat));
+
+    /// <summary>Texto TasksStepWhen.</summary>
+    public static string TasksStepWhen => Get(nameof(TasksStepWhen));
+
+    /// <summary>Texto TasksStepOptions.</summary>
+    public static string TasksStepOptions => Get(nameof(TasksStepOptions));
+
+    /// <summary>Texto MenuGenerateUuid.</summary>
+    public static string MenuGenerateUuid => Get(nameof(MenuGenerateUuid));
+
+    /// <summary>Texto UuidCopied.</summary>
+    public static string UuidCopied => Get(nameof(UuidCopied));
+
+    /// <summary>Texto MessageTitle.</summary>
+    public static string MessageTitle => Get(nameof(MessageTitle));
+
+    /// <summary>Texto MessageErrorTitle.</summary>
+    public static string MessageErrorTitle => Get(nameof(MessageErrorTitle));
+
+    /// <summary>Texto AiKindDeepSeek.</summary>
+    public static string AiKindDeepSeek => Get(nameof(AiKindDeepSeek));
+
+    /// <summary>Texto AiKindGemini.</summary>
+    public static string AiKindGemini => Get(nameof(AiKindGemini));
+
+    /// <summary>Texto AiKindMistral.</summary>
+    public static string AiKindMistral => Get(nameof(AiKindMistral));
+
+    /// <summary>Texto AiEndpointFixedNote.</summary>
+    public static string AiEndpointFixedNote => Get(nameof(AiEndpointFixedNote));
+
+    /// <summary>Texto AiEndpointLocalNote.</summary>
+    public static string AiEndpointLocalNote => Get(nameof(AiEndpointLocalNote));
+
     /// <summary>Barra de status</summary>
     public static string MenuShowStatusBar => Get(nameof(MenuShowStatusBar));
 

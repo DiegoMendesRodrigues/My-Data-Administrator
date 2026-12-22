@@ -9,6 +9,7 @@ using MyDataAdministrator.Application.Contracts.Import;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -297,6 +298,7 @@ public sealed partial class ImportViewModel : ViewModelBase
     {
         StatusIsError = true;
         Status = message;
+        UserNotices.Post(true, message);
     }
 
     private ImportRequest? BuildRequest()
@@ -391,6 +393,7 @@ public sealed partial class ImportViewModel : ViewModelBase
             {
                 ResetAnalysis();
                 Status = Strings.Format(Strings.ImportDone, report.RowsInserted, report.RowsSkipped);
+                UserNotices.Post(false, Status);
                 await _reloadGrid();
                 return;
             }
@@ -399,6 +402,7 @@ public sealed partial class ImportViewModel : ViewModelBase
             Status = report.FailedLine is { } line
                 ? Strings.Format(Strings.ImportFailedLine, line, report.Message)
                 : Strings.Format(Strings.ImportFailed, report.Message);
+            UserNotices.Post(true, Status);
             if (!report.Transactional && report.RowsInserted > 0)
             {
                 Status += " " + Strings.Format(Strings.ImportPartial, report.RowsInserted);

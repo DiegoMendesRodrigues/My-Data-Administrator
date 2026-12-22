@@ -28,6 +28,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
+        StartMessages();
 
         // A click or a key inside a page is what keeps its tab open when another page opens.
         PageContent.AddHandler(PointerPressedEvent, (_, _) => Shell?.MarkPageUsed(), RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -221,6 +222,9 @@ public partial class MainWindow : Window
                 break;
             case "shortcuts":
                 OnShortcutsAsync(this, new RoutedEventArgs());
+                break;
+            case "generateUuid":
+                GenerateUuid();
                 break;
             case "about":
                 OnAboutAsync(this, new RoutedEventArgs());

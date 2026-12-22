@@ -5,6 +5,7 @@ using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Export;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -113,6 +114,7 @@ public sealed partial class ExportViewModel : ViewModelBase
             if (result.IsCancelled)
             {
                 Status = Strings.ExportCancelled;
+                UserNotices.Post(false, Status);
                 return;
             }
 
@@ -120,6 +122,7 @@ public sealed partial class ExportViewModel : ViewModelBase
             {
                 StatusIsError = true;
                 Status = Strings.Format(Strings.ExportFailed, result.Error.Message);
+                UserNotices.Post(true, Status);
                 return;
             }
 
@@ -139,6 +142,7 @@ public sealed partial class ExportViewModel : ViewModelBase
             }
 
             Status = text;
+            UserNotices.Post(StatusIsError, Status);
         }
         finally
         {

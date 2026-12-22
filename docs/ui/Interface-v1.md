@@ -106,3 +106,18 @@ Preferências guardadas só neste computador (tabela `preferences`): **Tema**, *
   Numa tabela aberta, "Próxima linha" no fim da página lê a página seguinte.
 - Duplo clique numa célula leva o valor ao painel Valor; Enter aplica, Esc desfaz; "Salvar" grava no banco.
   O botão "Editar a tabela de origem" deixou de existir.
+
+## Mensagens, avisos e apoio ao usuário (22/12/2026)
+
+- Resultado de uma ação (salvo, excluído, aplicado, exportado, transferido, falha) abre uma janela (`UserNotices` e
+  `MessageWindow`). Validação de formulário, progresso, contagem de linhas e o texto de cada área continuam na própria tela.
+- Cada área central abre com uma caixa de aviso (`NoticeBox`): ícone da área num círculo e uma frase por linha.
+  As áreas centrais usam fonte 12 e mais 10 px de margem à esquerda; os botões têm ícone.
+- Barra de progresso em "Abrir dados", na exportação e na transferência.
+- Monitoramento: cada gráfico explica a métrica, mostra mínimo, média e máximo, valores e horários nos eixos, a linha
+  da média e o valor do ponto sob o mouse.
+- Tarefas: a lista primeiro e o formulário em três passos; só aparecem os campos da agenda escolhida.
+- Ferramentas, "Gerar UUID" (Ctrl+Shift+U; no Linux com IBus a tecla pode ser capturada pelo método de entrada):
+  escreve no campo, no editor ou na célula onde o usuário estava; sem lugar, copia para a área de transferência.
+- Novo editor SQL: Ctrl+E (antes Ctrl+T); sem conexão aberta, leva à lista de conexões.
+- Datas digitadas na edição seguem o formato AAAA-MM-DD; a notação dia/mês é recusada em vez de adivinhada.

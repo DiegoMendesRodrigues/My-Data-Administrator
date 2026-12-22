@@ -7,6 +7,7 @@
     <ProjectReference Include="..\..\..\src\Connectors\Relational\Common\Connector.Relational.Common.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Relational\Firebird\Connector.Firebird.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Relational\Db2\Connector.Db2.csproj" />
+    <ProjectReference Include="..\..\..\src\Connectors\Relational\MySql\Connector.MySql.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Distributed/Cassandra\Connector.Cassandra.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Distributed/DynamoDb\Connector.DynamoDb.csproj" />
     <ProjectReference Include="..\..\..\src\Connectors\Document/CouchDb\Connector.CouchDb.csproj" />

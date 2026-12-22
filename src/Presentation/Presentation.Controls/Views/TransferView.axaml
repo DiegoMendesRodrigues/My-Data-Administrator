@@ -7,7 +7,7 @@
              x:DataType="vm:TransferViewModel">
   <ScrollViewer>
     <StackPanel Spacing="8" Margin="0,0,14,8">
-      <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
+      <services:NoticeBox Icon="Forward" Text="{Binding Intro}" />
       <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
         <TextBlock Text="{Binding SourceLabel}" VerticalAlignment="Center" />
         <ComboBox Grid.Column="1" Name="TransferSourceBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding SourceConnection}"
