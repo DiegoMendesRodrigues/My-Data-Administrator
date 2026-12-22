@@ -1,6 +1,6 @@
 # Interface v1 — proposta e primeira versão
 
-Referências: telas e informações do DBeaver Community e do DataGrip. Público: administradores de banco de dados. A janela abre direto na área de trabalho (menu, barras, área central com abas), sem tela inicial separada: a página **Início** é só a primeira aba.
+Referências: telas e informações do DBeaver Community e do DataGrip. Público: administradores de banco de dados. A janela abre direto na área de trabalho (menu, barras, área central com abas), sem tela inicial separada: a área central começa vazia.
 
 ## 1. Avaliação do rascunho de menus
 
@@ -59,9 +59,17 @@ Itens ainda sem função ficam desabilitados com dica "Disponível em uma versã
 | Ambiente | Perfil da sessão | Ao trocar de página |
 | Linhas, tempo, erro | Resultado da execução | Ao fim de cada execução |
 
-## 5. Área central
+## 5. Área central e painel Conexões
 
-Não há tela inicial: o aplicativo abre em **Conectar**, que também volta quando a última aba fecha. O painel de navegação mostra só as sessões abertas; as demais páginas abrem pelos menus, como abas. Uma aba em que o usuário não clicou nem digitou fecha quando outra página abre (o Retroceder leva de volta a ela); sessões nunca fecham sozinhas. **Conectar** tem só a lista das conexões e o filtro; **Nova conexão…** e **Editar** abrem só o formulário. Importar e exportar vivem na grade da tabela. Páginas que não cabem na altura têm barra de rolagem vertical (`PageScrollViewer` nas que preenchem a janela).
+Não há tela inicial. À esquerda fica o painel **Conexões** (filtro por nome e árvore); a área central começa vazia, com os atalhos principais. As demais páginas abrem pelos menus, como abas. Uma aba em que o usuário não clicou nem digitou fecha quando outra abre (o Retroceder leva de volta); sessões nunca fecham sozinhas. **Banco de Dados → Conectar** abre a lista das conexões com o filtro.
+
+**Árvore.** Grupos, conexões (ponto verde quando conectada) e, abaixo de cada conexão aberta, os objetos em pastas: Tabelas, Views, Coleções, Índices, Sequências, Funções e procedimentos, Triggers; por tabela, Colunas (ícone por tipo), Chaves estrangeiras, Chaves, Índices e Triggers. Expandir uma conexão fechada conecta. Banco com um só esquema mostra as pastas direto. Pasta sem objetos não aparece: depende do que cada conector lê. **Ficaram para depois:** Referências, Tipos de dados e as pastas de índices e triggers do esquema.
+
+**Editor e resultados.** Botões verticais à esquerda (executar, cancelar, abrir, salvar, salvar como, propriedades, assistente, fechar sessão), editor em cima e resultados embaixo com divisor ajustável. Na grade: ícone do tipo por coluna, número da linha, visões **Grade, Texto e Registro** (somente leitura), painel **Valor** e barra inferior (recarregar, edição, paginação, exportação). Propriedades, DDL e ações de tabela ficam num painel lateral.
+
+**Conexão.** Nova conexão e edição abrem uma janela própria: passo 1 escolhe o tipo de banco; passo 2 tem as abas Principal, Avançado e Propriedades do driver (só as opções que o conector declara) e os botões **Testar** (não grava nada), Voltar, Concluir e Cancelar. Os ícones são próprios, sem marcas dos fabricantes; túnel SSH não existe.
+
+**Barra de status.** À direita: fuso horário, idioma, gravável ou somente leitura, conector e codificação.
 
 ### 5.1 Teclas de atalho
 
