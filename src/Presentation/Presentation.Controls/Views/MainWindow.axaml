@@ -85,6 +85,16 @@
       <Setter Property="Width" Value="16" />
       <Setter Property="Height" Value="16" />
     </Style>
+    <Style Selector="MenuItem:disabled /template/ ContentPresenter#PART_IconPresenter">
+      <Setter Property="Opacity" Value="0.35" />
+    </Style>
+    <Style Selector="Button.tool:disabled PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource IconGrayBrush}" />
+      <Setter Property="Opacity" Value="0.5" />
+    </Style>
+    <Style Selector="Button.tool:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
     <Style Selector="Border.separator">
       <Setter Property="Width" Value="1" />
       <Setter Property="Margin" Value="6,4" />
@@ -109,80 +119,186 @@
     <!-- Menu: Arquivo, Banco de Dados, Editor SQL, Ferramentas, Editar, Navegar, Janela, Ajuda. -->
     <Menu DockPanel.Dock="Top" Name="MainMenu">
       <MenuItem Header="{x:Static res:Strings.MenuFile}">
-        <MenuItem Header="{x:Static res:Strings.MenuNewConnection}" InputGesture="{Binding Shortcuts.Keys[newConnection], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NewConnectionCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="{Binding Shortcuts.Keys[newScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuOpenScript}" InputGesture="{Binding Shortcuts.Keys[openScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuNewConnection}" InputGesture="{Binding Shortcuts.Keys[newConnection], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NewConnectionCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconPlugAdd}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="{Binding Shortcuts.Keys[newScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuOpenScript}" InputGesture="{Binding Shortcuts.Keys[openScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuSave}" InputGesture="{Binding Shortcuts.Keys[save], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuSaveAs}" InputGesture="{Binding Shortcuts.Keys[saveAs], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveAsCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuCloseTab}" InputGesture="{Binding Shortcuts.Keys[closePage], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding CloseTabCommand}" CommandParameter="{Binding CurrentPage}" />
+        <MenuItem Header="{x:Static res:Strings.MenuSave}" InputGesture="{Binding Shortcuts.Keys[save], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconSave}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuSaveAs}" InputGesture="{Binding Shortcuts.Keys[saveAs], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveAsCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconSave}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuCloseTab}" InputGesture="{Binding Shortcuts.Keys[closePage], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding CloseTabCommand}" CommandParameter="{Binding CurrentPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconClose}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuRefresh}" InputGesture="{Binding Shortcuts.Keys[refresh], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding RefreshCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuImport}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
-        <MenuItem Header="{x:Static res:Strings.MenuExport}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
+        <MenuItem Header="{x:Static res:Strings.MenuRefresh}" InputGesture="{Binding Shortcuts.Keys[refresh], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding RefreshCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconRefresh}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuImport}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconExport}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuExport}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconExport}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuPreferences}" InputGesture="{Binding Shortcuts.Keys[preferences], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Appearance}" />
+        <MenuItem Header="{x:Static res:Strings.MenuPreferences}" InputGesture="{Binding Shortcuts.Keys[preferences], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Appearance}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuExit}" InputGesture="{Binding Shortcuts.Keys[exit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnExit" />
+        <MenuItem Header="{x:Static res:Strings.MenuExit}" InputGesture="{Binding Shortcuts.Keys[exit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnExit">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconExit}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+        </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuDatabase}">
-        <MenuItem Header="{x:Static res:Strings.MenuNewConnection}" InputGesture="{Binding Shortcuts.Keys[newConnection], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NewConnectionCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuConnect}" InputGesture="{Binding Shortcuts.Keys[connect], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectPage}" />
-        <MenuItem Header="{Binding MonitorPage.Title}" InputGesture="{Binding Shortcuts.Keys[sessions], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MonitorPage}" />
-        <MenuItem Header="{x:Static res:Strings.MenuDisconnect}" InputGesture="{Binding Shortcuts.Keys[disconnect], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding DisconnectCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuNewConnection}" InputGesture="{Binding Shortcuts.Keys[newConnection], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NewConnectionCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconPlugAdd}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuConnect}" InputGesture="{Binding Shortcuts.Keys[connect], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconPlug}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{Binding MonitorPage.Title}" InputGesture="{Binding Shortcuts.Keys[sessions], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MonitorPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconTasks}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuDisconnect}" InputGesture="{Binding Shortcuts.Keys[disconnect], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding DisconnectCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconPlugOff}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+        </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuSql}">
-        <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="{Binding Shortcuts.Keys[newScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuOpenScript}" InputGesture="{Binding Shortcuts.Keys[openScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="{Binding Shortcuts.Keys[newScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuOpenScript}" InputGesture="{Binding Shortcuts.Keys[openScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuExecute}" InputGesture="{Binding Shortcuts.Keys[execute], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:True}" />
-        <MenuItem Header="{x:Static res:Strings.MenuExecuteScript}" InputGesture="{Binding Shortcuts.Keys[executeScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:False}" />
-        <MenuItem Header="{x:Static res:Strings.MenuCancelExecution}" InputGesture="{Binding Shortcuts.Keys[cancelExecution], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCancelCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuExecute}" InputGesture="{Binding Shortcuts.Keys[execute], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:True}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconPlay}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuExecuteScript}" InputGesture="{Binding Shortcuts.Keys[executeScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:False}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconScript}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuCancelExecution}" InputGesture="{Binding Shortcuts.Keys[cancelExecution], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCancelCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconStop}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuNextTab}" InputGesture="{Binding Shortcuts.Keys[nextTab], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NextTabCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuPreviousTab}" InputGesture="{Binding Shortcuts.Keys[previousTab], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.PreviousTabCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuNextTab}" InputGesture="{Binding Shortcuts.Keys[nextTab], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NextTabCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuPreviousTab}" InputGesture="{Binding Shortcuts.Keys[previousTab], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.PreviousTabCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconBack}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
+        </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuTools}" Name="ToolsMenu">
-        <MenuItem Name="MenuAlertsPage" Header="{Binding AlertsPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageAlerts], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AlertsPage}" />
-        <MenuItem Name="MenuAuditPage" Header="{Binding AuditPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageAudit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AuditPage}" />
-        <MenuItem Name="MenuBackupPage" Header="{Binding BackupPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageBackup], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding BackupPage}" />
-        <MenuItem Name="MenuComparePage" Header="{Binding ComparePage.Title}" InputGesture="{Binding Shortcuts.Keys[pageCompare], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ComparePage}" />
-        <MenuItem Name="MenuQueriesPage" Header="{Binding QueriesPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageQueries], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding QueriesPage}" />
-        <MenuItem Name="MenuHistoryPage" Header="{Binding HistoryPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageHistory], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding HistoryPage}" />
-        <MenuItem Name="MenuAiPage" Header="{Binding AiPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageAi], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AiPage}" />
-        <MenuItem Name="MenuModelPage" Header="{Binding ModelPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageModel], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ModelPage}" />
-        <MenuItem Name="MenuMetricsPage" Header="{Binding MetricsPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageMetrics], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MetricsPage}" />
-        <MenuItem Name="MenuTasksPage" Header="{Binding TasksPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageTasks], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TasksPage}" />
-        <MenuItem Name="MenuTransferPage" Header="{Binding TransferPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageTransfer], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}" />
+        <MenuItem Name="MenuAlertsPage" Header="{Binding AlertsPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageAlerts], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AlertsPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconBell}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="MenuAuditPage" Header="{Binding AuditPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageAudit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AuditPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconShield}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="MenuBackupPage" Header="{Binding BackupPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageBackup], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding BackupPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconBackup}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="MenuComparePage" Header="{Binding ComparePage.Title}" InputGesture="{Binding Shortcuts.Keys[pageCompare], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ComparePage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconSync}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="MenuQueriesPage" Header="{Binding QueriesPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageQueries], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding QueriesPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="MenuHistoryPage" Header="{Binding HistoryPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageHistory], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding HistoryPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconHistory}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="MenuAiPage" Header="{Binding AiPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageAi], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AiPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconSparkle}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="MenuModelPage" Header="{Binding ModelPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageModel], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ModelPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconDiagram}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="MenuMetricsPage" Header="{Binding MetricsPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageMetrics], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MetricsPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconChart}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="MenuTasksPage" Header="{Binding TasksPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageTasks], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TasksPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconTasks}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="MenuTransferPage" Header="{Binding TransferPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageTransfer], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+        </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuEdit}">
-        <MenuItem Header="{x:Static res:Strings.MenuUndo}" InputGesture="{Binding Shortcuts.Keys[undo], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnUndo" />
-        <MenuItem Header="{x:Static res:Strings.MenuRedo}" InputGesture="{Binding Shortcuts.Keys[redo], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnRedo" />
+        <MenuItem Header="{x:Static res:Strings.MenuUndo}" InputGesture="{Binding Shortcuts.Keys[undo], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnUndo">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconUndo}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuRedo}" InputGesture="{Binding Shortcuts.Keys[redo], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnRedo">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconRedo}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuCut}" InputGesture="{Binding Shortcuts.Keys[cut], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnCut" />
-        <MenuItem Header="{x:Static res:Strings.MenuCopy}" InputGesture="{Binding Shortcuts.Keys[copy], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnCopy" />
-        <MenuItem Header="{x:Static res:Strings.MenuPaste}" InputGesture="{Binding Shortcuts.Keys[paste], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnPaste" />
+        <MenuItem Header="{x:Static res:Strings.MenuCut}" InputGesture="{Binding Shortcuts.Keys[cut], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnCut">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconCut}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuCopy}" InputGesture="{Binding Shortcuts.Keys[copy], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnCopy">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconCopy}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuPaste}" InputGesture="{Binding Shortcuts.Keys[paste], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnPaste">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconPaste}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuSelectAll}" InputGesture="{Binding Shortcuts.Keys[selectAll], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnSelectAll" />
+        <MenuItem Header="{x:Static res:Strings.MenuSelectAll}" InputGesture="{Binding Shortcuts.Keys[selectAll], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnSelectAll">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconSelectAll}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuNavigate}">
-        <MenuItem Header="{x:Static res:Strings.MenuBack}" InputGesture="{Binding Shortcuts.Keys[back], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding BackCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuForward}" InputGesture="{Binding Shortcuts.Keys[forward], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding ForwardCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuBack}" InputGesture="{Binding Shortcuts.Keys[back], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding BackCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconBack}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuForward}" InputGesture="{Binding Shortcuts.Keys[forward], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding ForwardCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuGoTo}">
           <MenuItem Header="{Binding ConnectPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectPage}" />
-          <MenuItem Header="{Binding MonitorPage.Title}" InputGesture="{Binding Shortcuts.Keys[sessions], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MonitorPage}" />
-          <MenuItem Header="{Binding AlertsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AlertsPage}" />
-          <MenuItem Header="{Binding AuditPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AuditPage}" />
-          <MenuItem Header="{Binding BackupPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding BackupPage}" />
-          <MenuItem Header="{Binding ComparePage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ComparePage}" />
-          <MenuItem Header="{Binding QueriesPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding QueriesPage}" />
-          <MenuItem Header="{Binding HistoryPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding HistoryPage}" />
-          <MenuItem Header="{Binding AiPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AiPage}" />
-          <MenuItem Header="{Binding ModelPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ModelPage}" />
-          <MenuItem Header="{Binding MetricsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MetricsPage}" />
-          <MenuItem Header="{Binding TasksPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TasksPage}" />
-          <MenuItem Header="{Binding TransferPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}" />
+          <MenuItem Header="{Binding MonitorPage.Title}" InputGesture="{Binding Shortcuts.Keys[sessions], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MonitorPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconTasks}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{Binding AlertsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AlertsPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconBell}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{Binding AuditPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AuditPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconShield}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{Binding BackupPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding BackupPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconBackup}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{Binding ComparePage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ComparePage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconSync}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{Binding QueriesPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding QueriesPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{Binding HistoryPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding HistoryPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconHistory}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{Binding AiPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AiPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconSparkle}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{Binding ModelPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ModelPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconDiagram}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{Binding MetricsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MetricsPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconChart}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{Binding TasksPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TasksPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconTasks}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{Binding TransferPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+          </MenuItem>
           <MenuItem Header="{Binding Appearance.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Appearance}" />
         </MenuItem>
       </MenuItem>
@@ -191,14 +307,24 @@
         <MenuItem Header="{x:Static res:Strings.MenuShowToolbar}" InputGesture="{Binding Shortcuts.Keys[showToolbar], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowToolbar}" />
         <MenuItem Header="{x:Static res:Strings.MenuShowStatusBar}" InputGesture="{Binding Shortcuts.Keys[showStatusBar], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowStatusBar}" />
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuFullScreen}" InputGesture="{Binding Shortcuts.Keys[fullScreen], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnFullScreen" />
+        <MenuItem Header="{x:Static res:Strings.MenuFullScreen}" InputGesture="{Binding Shortcuts.Keys[fullScreen], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnFullScreen">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconFullscreen}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuHelp}">
-        <MenuItem Header="{x:Static res:Strings.MenuUserManual}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
-        <MenuItem Name="MenuShortcuts" Header="{x:Static res:Strings.MenuShortcuts}" InputGesture="{Binding Shortcuts.Keys[shortcuts], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnShortcutsAsync" />
-        <MenuItem Header="{x:Static res:Strings.MenuCheckUpdates}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
+        <MenuItem Header="{x:Static res:Strings.MenuUserManual}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconHelp}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="MenuShortcuts" Header="{x:Static res:Strings.MenuShortcuts}" InputGesture="{Binding Shortcuts.Keys[shortcuts], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnShortcutsAsync">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconKeyboard}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuCheckUpdates}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconSync}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <Separator />
-        <MenuItem Name="MenuAbout" Header="{x:Static res:Strings.NavAbout}" InputGesture="{Binding Shortcuts.Keys[about], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnAboutAsync" />
+        <MenuItem Name="MenuAbout" Header="{x:Static res:Strings.NavAbout}" InputGesture="{Binding Shortcuts.Keys[about], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnAboutAsync">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconHelp}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
       </MenuItem>
     </Menu>
 
@@ -206,57 +332,57 @@
     <Border DockPanel.Dock="Top" Classes="bar" BorderThickness="0,0,0,1" IsVisible="{Binding Appearance.ShowToolbar}">
       <StackPanel Name="MainToolbar" Orientation="Horizontal" AutomationProperties.Name="{x:Static res:Strings.ToolbarMain}">
         <Button Classes="tool" Command="{Binding NewConnectionCommand}" ToolTip.Tip="{x:Static res:Strings.MenuNewConnection}" AutomationProperties.Name="{x:Static res:Strings.MenuNewConnection}">
-          <PathIcon Data="{StaticResource IconDatabase}" />
+          <PathIcon Data="{StaticResource IconPlugAdd}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectPage}" ToolTip.Tip="{x:Static res:Strings.MenuConnect}" AutomationProperties.Name="{x:Static res:Strings.MenuConnect}">
-          <PathIcon Data="{StaticResource IconFolder}" />
+          <PathIcon Data="{StaticResource IconPlug}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Border Classes="separator" />
         <Button Classes="tool" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}" ToolTip.Tip="{x:Static res:Strings.MenuNewScript}" AutomationProperties.Name="{x:Static res:Strings.MenuNewScript}">
-          <PathIcon Data="{StaticResource IconScript}" />
+          <PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Button Classes="tool" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}" ToolTip.Tip="{x:Static res:Strings.MenuOpenScript}" AutomationProperties.Name="{x:Static res:Strings.MenuOpenScript}">
-          <PathIcon Data="{StaticResource IconFolder}" />
+          <PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Button Classes="tool" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveCommand}" ToolTip.Tip="{x:Static res:Strings.MenuSave}" AutomationProperties.Name="{x:Static res:Strings.MenuSave}">
-          <PathIcon Data="{StaticResource IconSave}" />
+          <PathIcon Data="{StaticResource IconSave}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Border Classes="separator" />
         <Button Classes="tool" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:True}" ToolTip.Tip="{x:Static res:Strings.MenuExecute}" AutomationProperties.Name="{x:Static res:Strings.MenuExecute}">
-          <PathIcon Data="{StaticResource IconPlay}" Foreground="{DynamicResource SystemFillColorSuccessBrush}" />
+          <PathIcon Data="{StaticResource IconPlay}" Foreground="{DynamicResource IconOrangeBrush}" />
         </Button>
         <Button Classes="tool" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCancelCommand}" ToolTip.Tip="{x:Static res:Strings.MenuCancelExecution}" AutomationProperties.Name="{x:Static res:Strings.MenuCancelExecution}">
           <PathIcon Data="{StaticResource IconStop}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
         </Button>
         <Border Classes="separator" />
         <Button Classes="tool" Command="{Binding BackCommand}" ToolTip.Tip="{x:Static res:Strings.MenuBack}" AutomationProperties.Name="{x:Static res:Strings.MenuBack}">
-          <PathIcon Data="{StaticResource IconBack}" />
+          <PathIcon Data="{StaticResource IconBack}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Button Classes="tool" Command="{Binding ForwardCommand}" ToolTip.Tip="{x:Static res:Strings.MenuForward}" AutomationProperties.Name="{x:Static res:Strings.MenuForward}">
-          <PathIcon Data="{StaticResource IconForward}" />
+          <PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Button Classes="tool" Command="{Binding RefreshCommand}" ToolTip.Tip="{x:Static res:Strings.MenuRefresh}" AutomationProperties.Name="{x:Static res:Strings.MenuRefresh}">
-          <PathIcon Data="{StaticResource IconRefresh}" />
+          <PathIcon Data="{StaticResource IconRefresh}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Border Classes="separator" />
         <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding HistoryPage}" ToolTip.Tip="{Binding HistoryPage.Title}" AutomationProperties.Name="{Binding HistoryPage.Title}">
-          <PathIcon Data="{StaticResource IconHistory}" />
+          <PathIcon Data="{StaticResource IconHistory}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding AuditPage}" ToolTip.Tip="{Binding AuditPage.Title}" AutomationProperties.Name="{Binding AuditPage.Title}">
-          <PathIcon Data="{StaticResource IconShield}" />
+          <PathIcon Data="{StaticResource IconShield}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding ModelPage}" ToolTip.Tip="{Binding ModelPage.Title}" AutomationProperties.Name="{Binding ModelPage.Title}">
-          <PathIcon Data="{StaticResource IconDiagram}" />
+          <PathIcon Data="{StaticResource IconDiagram}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding ComparePage}" ToolTip.Tip="{Binding ComparePage.Title}" AutomationProperties.Name="{Binding ComparePage.Title}">
-          <PathIcon Data="{StaticResource IconSync}" />
+          <PathIcon Data="{StaticResource IconSync}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}" ToolTip.Tip="{Binding TransferPage.Title}" AutomationProperties.Name="{Binding TransferPage.Title}">
-          <PathIcon Data="{StaticResource IconExport}" />
+          <PathIcon Data="{StaticResource IconExport}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Border Classes="separator" />
         <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding Appearance}" ToolTip.Tip="{x:Static res:Strings.MenuPreferences}" AutomationProperties.Name="{x:Static res:Strings.MenuPreferences}">
-          <PathIcon Data="{StaticResource IconSettings}" />
+          <PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconGrayBrush}" />
         </Button>
       </StackPanel>
     </Border>
