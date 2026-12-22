@@ -1962,4 +1962,127 @@
   <data name="BackupOutcomeCancelled" xml:space="preserve">
     <value>cancelled</value>
   </data>
+  <data name="NavTasks" xml:space="preserve">
+    <value>Tasks</value>
+  </data>
+  <data name="TasksIntro" xml:space="preserve">
+    <value>Local schedule for read-only queries (rows are only counted) and backups. It only runs while the application is open and the connection has an open session; whatever was due while the application was closed is recorded as missed and not run later. Restores and statements that change data are never scheduled. A scheduled backup is confirmed once, when it is created.</value>
+  </data>
+  <data name="TasksName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="TasksKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="TasksKindQuery" xml:space="preserve">
+    <value>Query (read-only)</value>
+  </data>
+  <data name="TasksKindBackup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="TasksPayloadQuery" xml:space="preserve">
+    <value>SELECT statement</value>
+  </data>
+  <data name="TasksPayloadBackup" xml:space="preserve">
+    <value>Backup file or folder</value>
+  </data>
+  <data name="TasksSchedule" xml:space="preserve">
+    <value>Schedule</value>
+  </data>
+  <data name="TasksScheduleInterval" xml:space="preserve">
+    <value>Every N minutes</value>
+  </data>
+  <data name="TasksScheduleDaily" xml:space="preserve">
+    <value>Every day</value>
+  </data>
+  <data name="TasksScheduleWeekly" xml:space="preserve">
+    <value>Every week</value>
+  </data>
+  <data name="TasksEvery" xml:space="preserve">
+    <value>Minutes</value>
+  </data>
+  <data name="TasksTimeOfDay" xml:space="preserve">
+    <value>Time (HH:mm)</value>
+  </data>
+  <data name="TasksDay" xml:space="preserve">
+    <value>Day of week</value>
+  </data>
+  <data name="TasksTimeout" xml:space="preserve">
+    <value>Timeout (s)</value>
+  </data>
+  <data name="TasksAttempts" xml:space="preserve">
+    <value>Attempts</value>
+  </data>
+  <data name="TasksRetryWait" xml:space="preserve">
+    <value>Wait between attempts (s)</value>
+  </data>
+  <data name="TasksAllowProduction" xml:space="preserve">
+    <value>Allow on a production connection</value>
+  </data>
+  <data name="TasksCreate" xml:space="preserve">
+    <value>Create task</value>
+  </data>
+  <data name="TasksConfirmBackup" xml:space="preserve">
+    <value>Schedule the backup to {0}? It will run without further confirmation, on the schedule.</value>
+  </data>
+  <data name="TasksConfirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="TasksCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="TasksEnable" xml:space="preserve">
+    <value>Turn on</value>
+  </data>
+  <data name="TasksDisable" xml:space="preserve">
+    <value>Turn off</value>
+  </data>
+  <data name="TasksRunNow" xml:space="preserve">
+    <value>Run now</value>
+  </data>
+  <data name="TasksDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="TasksNone" xml:space="preserve">
+    <value>No tasks.</value>
+  </data>
+  <data name="TasksNeedConnection" xml:space="preserve">
+    <value>Open a connection to create tasks.</value>
+  </data>
+  <data name="TasksInvalidNumber" xml:space="preserve">
+    <value>Enter valid numbers and time.</value>
+  </data>
+  <data name="TasksList" xml:space="preserve">
+    <value>Tasks</value>
+  </data>
+  <data name="TasksHistory" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="TasksTaskText" xml:space="preserve">
+    <value>{0} ({1}, {2}) — next: {3}</value>
+  </data>
+  <data name="TasksNextOff" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="TasksRunText" xml:space="preserve">
+    <value>{0}: {1} — {2} ({3}, {4} attempt(s)){5}</value>
+  </data>
+  <data name="TasksOutcomeSucceeded" xml:space="preserve">
+    <value>succeeded</value>
+  </data>
+  <data name="TasksOutcomeFailed" xml:space="preserve">
+    <value>failed</value>
+  </data>
+  <data name="TasksOutcomeSkipped" xml:space="preserve">
+    <value>skipped (no open session)</value>
+  </data>
+  <data name="TasksOutcomeMissed" xml:space="preserve">
+    <value>missed (application closed)</value>
+  </data>
+  <data name="TasksRowsText" xml:space="preserve">
+    <value>, {0} rows</value>
+  </data>
+  <data name="TasksRunDone" xml:space="preserve">
+    <value>Run recorded: {0}.</value>
+  </data>
 </root>

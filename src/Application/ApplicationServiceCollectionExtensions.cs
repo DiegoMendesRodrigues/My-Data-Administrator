@@ -37,6 +37,9 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IMetricsUseCases, Monitoring.MetricsUseCases>();
         services.AddScoped<IAlertUseCases, Monitoring.AlertUseCases>();
         services.AddScoped<IBackupUseCases, Monitoring.BackupUseCases>();
+        services.AddScoped<IScheduleUseCases, Monitoring.ScheduleUseCases>();
+        services.AddSingleton<Monitoring.ScheduleRunGuard>();
+        services.AddSingleton<IScheduleLoop, Monitoring.ScheduleLoop>();
         services.AddSingleton<AlertSignal>();
         services.AddScoped<IQueryAnalysisUseCases, Monitoring.QueryAnalysisUseCases>();
         services.AddSingleton<IMetricsCollectionLoop, Monitoring.MetricsCollectionLoop>();
