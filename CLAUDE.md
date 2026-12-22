@@ -20,9 +20,9 @@ Em conflito, vale a ordem EFT > EAS > DADS; ADRs aprovados (`docs/ADR/`, modelo 
 
 # Modelos e subagentes
 
-O desenvolvimento roda no Sonnet 5.5 com esforço médio (`.claude/settings.json`). Dois subagentes de projeto (`.claude/agents/`) dividem o trabalho:
+O desenvolvimento roda no Sonnet 5.6 com esforço médio (`.claude/settings.json`). Dois subagentes de projeto (`.claude/agents/`) dividem o trabalho:
 - `consultor` (Opus 5.5, esforço médio, só leitura): consulte antes de implementar algo não trivial e em toda tomada de decisão (desenho, escolha entre abordagens, impacto em camadas, conectores, segurança, ADRs, desvios do DADS). Ele devolve uma recomendação; a sessão principal decide e implementa.
-- `executor` (Haiku 4.5): delegue tarefas mecânicas já decididas, com arquivos e resultado esperado explícitos (aplicar mudança especificada, escrever testes descritos, rodar build/format/testes, atualizar textos e docs). Ele não decide desenho nem faz commit; confira o relatório e o diff antes de seguir.
+- `executor` (Haiku 5.5): delegue tarefas mecânicas já decididas, com arquivos e resultado esperado explícitos (aplicar mudança especificada, escrever testes descritos, rodar build/format/testes, atualizar textos e docs). Ele não decide desenho nem faz commit; confira o relatório e o diff antes de seguir.
 
 # Stack
 
