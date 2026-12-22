@@ -26,6 +26,9 @@ public sealed class Db2ConnectorContractTests : ConnectorContractTests
 
     protected override async Task<IDatabaseConnector> CreateConnectorAsync()
     {
+        // The IBM client belongs to the user and is not in the public CI: skip even where servers are required.
+        Assert.SkipWhen(string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(Variable)) || string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(ClientVariable)),
+            $"{Variable} and {ClientVariable} are not set: no Db2 server and client for the contract tests.");
         _parts = TestServers.ConnectionString(Variable, "contract tests").Split(';');
         _client = TestServers.ConnectionString(ClientVariable, "contract tests");
         var connector = new Db2Connector(TimeProvider.System);
