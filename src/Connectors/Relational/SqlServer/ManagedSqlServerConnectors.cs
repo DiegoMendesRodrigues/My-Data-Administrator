@@ -12,6 +12,12 @@ public sealed class AzureSqlConnector(TimeProvider timeProvider) : SqlServerConn
     /// <summary>Connector ID stored in connection profiles.</summary>
     public new const string Id = "azure-sql";
 
+    /// <inheritdoc />
+    public override IMonitoringProvider? Monitoring { get; } = new RelationalMonitoringProvider(MonitorFlavor.SqlServer, singleDatabase: true);
+
+    /// <summary>None: Azure SQL Database has no <c>BACKUP</c> or <c>RESTORE</c>; the service keeps its own backups.</summary>
+    public override IBackupProvider? Backup => null;
+
     private protected override CapabilityDescriptor[] Adjust(CapabilityDescriptor[] capabilities) =>
         CapabilityAdjustments.Replace(
             capabilities,
@@ -24,6 +30,9 @@ public sealed class AzureSqlManagedInstanceConnector(TimeProvider timeProvider) 
 {
     /// <summary>Connector ID stored in connection profiles.</summary>
     public new const string Id = "azure-sql-mi";
+
+    /// <summary>None: the service backs up only to a URL and restores without options, not to a path of the server.</summary>
+    public override IBackupProvider? Backup => null;
 }
 
 /// <summary>Google Cloud SQL for SQL Server (ADR-MDA-030): the SQL Server engine; user and password.</summary>

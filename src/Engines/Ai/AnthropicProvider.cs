@@ -77,7 +77,7 @@ internal sealed class AnthropicProvider(HttpClient client) : IAiProvider
                     return new Error("ai.refused", "The model declined to answer this request.", ErrorCategory.Provider);
                 }
 
-                return finished && stop != "max_tokens"
+                return finished && stop is not ("max_tokens" or "model_context_window_exceeded")
                     ? new AiCompletion(answer.ToString(), input, output)
                     : throw new InvalidDataException("The answer was cut off.");
             },

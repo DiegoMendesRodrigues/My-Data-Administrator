@@ -30,7 +30,7 @@
         </Grid>
 
         <Label Grid.Row="5" Content="{Binding PortText}" Target="PortBox" VerticalAlignment="Center" IsVisible="{Binding ShowPort}" />
-        <TextBox Grid.Row="5" Grid.Column="1" Name="PortBox" Text="{Binding Port}" MaxLength="5" Watermark="{Binding DefaultPortText}"
+        <TextBox Grid.Row="5" Grid.Column="1" Name="PortBox" Text="{Binding Port}" MaxLength="5" PlaceholderText="{Binding DefaultPortText}"
                  IsVisible="{Binding ShowPort}" />
 
         <Label Grid.Row="6" Content="{Binding DatabaseText}" Target="DatabaseBox" VerticalAlignment="Center" />

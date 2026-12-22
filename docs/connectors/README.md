@@ -325,11 +325,11 @@ Observações declaradas pelos conectores (texto do manifesto):
 | Conector | Sessões, bloqueios, métricas, consultas e planos | Backup e restauração |
 |---|---|---|
 | PostgreSQL | Sim (`pg_stat_activity`, `pg_stat_statements` quando existe) | Adiado (`pg_dump`/`pg_restore`) |
-| SQL Server | Sim (DMVs, Query Store, `SHOWPLAN_TEXT`) | Sim (`BACKUP`/`RESTORE DATABASE`, caminho do servidor) |
+| SQL Server | Sim (DMVs, `SHOWPLAN_TEXT`) | Sim (`BACKUP`/`RESTORE DATABASE`, caminho do servidor) |
 | MySQL e MariaDB | Sim (`performance_schema`) | Adiado (`mysqldump`) |
 | SQLite | Não | Sim (`VACUUM INTO`) |
 | DuckDB | Não | Sim (`EXPORT`/`IMPORT DATABASE`) |
-| Serviços gerenciados derivados (Aurora, AlloyDB, Cloud SQL, Azure SQL e SQL MI) | Herdam o código do motor, **sem teste próprio**; privilégios de monitoramento costumam ser restritos pelo provedor (capacidade parcial) | Os de SQL Server herdam `BACKUP`/`RESTORE`, que o provedor pode não permitir (Azure SQL Database não aceita `BACKUP` manual); sem teste |
+| Serviços gerenciados derivados (Aurora, AlloyDB, Cloud SQL, Azure SQL e SQL MI) | Herdam o código do motor, **sem teste próprio**; privilégios de monitoramento costumam ser restritos pelo provedor (capacidade parcial) | Não nos do Azure (o Azure SQL Database não tem `BACKUP`/`RESTORE`; o SQL MI só faz cópia para URL); o Cloud SQL para SQL Server herda os comandos, que o provedor pode não permitir; sem teste |
 | Aurora DSQL, SingleStore (sem a porta), Oracle, Firebird, Db2, NoSQL | Não | Não |
 
 Regras comuns:

@@ -83,7 +83,7 @@ internal sealed class Db2ConnectionFactory(Db2Provider provider, TimeProvider ti
             "Server=" + Value($"{endpoint.Host}:{endpoint.Port ?? DefaultPort}"),
             "Database=" + Value(database),
             "Pooling=false",
-            "ConnectTimeout=" + ((int)Math.Clamp(options.ConnectTimeout.TotalSeconds, 1, 600)).ToString(System.Globalization.CultureInfo.InvariantCulture),
+            "Connect Timeout=" + ((int)Math.Clamp(options.ConnectTimeout.TotalSeconds, 1, 600)).ToString(System.Globalization.CultureInfo.InvariantCulture),
         };
         if (options.RequireTls)
         {

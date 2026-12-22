@@ -169,6 +169,33 @@ public sealed class RelationalSchemaDdlTests
     }
 
     [Theory]
+    [InlineData(AdminFlavor.SqlServer, "RESTRICT", "NO ACTION", "ON DELETE")]
+    [InlineData(AdminFlavor.MySql, "SET DEFAULT", "NO ACTION", "ON DELETE")]
+    [InlineData(AdminFlavor.Oracle, "NO ACTION", "CASCADE", "ON UPDATE")]
+    public void ReferentialActions_TheDialectRefuses_BecomeNoAction(AdminFlavor flavor, string onDelete, string onUpdate, string clause)
+    {
+        var table = Orders();
+        var foreignKey = table.ForeignKeys[0] with { OnDelete = onDelete, OnUpdate = onUpdate };
+
+        var script = Build(For(flavor), new AddForeignKeyChange(table, foreignKey), "postgresql");
+
+        Assert.DoesNotContain(clause, Text(script), StringComparison.Ordinal);
+        Assert.Contains(script.Notes, n => n.Code == "ddl.action_unsupported");
+    }
+
+    [Fact]
+    public void ReferentialActions_MySqlKeepsRestrict_AndSqlServerKeepsSetDefault()
+    {
+        var table = Orders();
+
+        var mysql = Build(For(AdminFlavor.MySql), new AddForeignKeyChange(table, table.ForeignKeys[0] with { OnDelete = "RESTRICT" }), "postgresql");
+        var sqlServer = Build(For(AdminFlavor.SqlServer), new AddForeignKeyChange(table, table.ForeignKeys[0] with { OnDelete = "SET DEFAULT" }), "postgresql");
+
+        Assert.EndsWith("ON DELETE RESTRICT", Text(mysql), StringComparison.Ordinal);
+        Assert.EndsWith("ON DELETE SET DEFAULT", Text(sqlServer), StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("now()", AdminFlavor.PostgreSql, "postgresql", "DEFAULT now()")]
     [InlineData("now()", AdminFlavor.SqlServer, "postgresql", null)]
     [InlineData("0", AdminFlavor.SqlServer, "postgresql", "DEFAULT 0")]

@@ -430,9 +430,15 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
         {
             AdminFlavor.DuckDb => new[] { "NO ACTION" },
             AdminFlavor.Oracle => ["NO ACTION", "CASCADE", "SET NULL"],
-            AdminFlavor.Firebird => ["NO ACTION", "CASCADE", "SET NULL", "SET DEFAULT"],
+            AdminFlavor.Firebird or AdminFlavor.SqlServer => ["NO ACTION", "CASCADE", "SET NULL", "SET DEFAULT"],
+
+            // The parser takes SET DEFAULT, but InnoDB rejects the table.
+            AdminFlavor.MySql => ["NO ACTION", "RESTRICT", "CASCADE", "SET NULL"],
             _ => Actions,
         };
+
+        // Oracle has no ON UPDATE clause.
+        var allowedOnUpdate = flavor == AdminFlavor.Oracle ? ["NO ACTION"] : allowed;
         if (!ValidName(foreignKey.ReferencedTable, MaxName) || foreignKey.Columns.Count is 0 or > 32 || foreignKey.Columns.Count != foreignKey.ReferencedColumns.Count
             || foreignKey.Columns.Concat(foreignKey.ReferencedColumns).Any(c => !ValidName(c, MaxName)) || (foreignKey.Name is not null && !ValidName(foreignKey.Name, MaxName)))
         {
@@ -440,7 +446,7 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
         }
 
         var onDelete = Action(foreignKey.OnDelete, allowed, $"{target}.{foreignKey.Name}", "ON DELETE", context);
-        var onUpdate = Action(foreignKey.OnUpdate, allowed, $"{target}.{foreignKey.Name}", "ON UPDATE", context);
+        var onUpdate = Action(foreignKey.OnUpdate, allowedOnUpdate, $"{target}.{foreignKey.Name}", "ON UPDATE", context);
         // SQLite takes only a bare table name after REFERENCES.
         var referenced = flavor == AdminFlavor.Sqlite
             ? dialect.Quote(foreignKey.ReferencedTable)

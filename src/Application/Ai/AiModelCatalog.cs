@@ -10,7 +10,7 @@ internal static class AiModelCatalog
 {
     internal static readonly DateOnly CollectedOn = new(2026, 12, 22);
 
-    // Source: platform.claude.com/docs/en/about-claude/pricing. Haiku 5.5 is the price up to 100,000 input tokens.
+    // Source: platform.claude.com/docs/en/about-claude/pricing. Haiku 5.5 is the price up to HaikuTier input tokens.
     private static readonly Dictionary<(string Kind, string Model), (decimal Input, decimal Output)> Prices = new()
     {
         [(AiProviderKinds.Anthropic, "claude-fable-5-2")] = (8m, 40m),
@@ -19,8 +19,20 @@ internal static class AiModelCatalog
         [(AiProviderKinds.Anthropic, "claude-haiku-5-5")] = (0.10m, 0.50m),
     };
 
-    public static AiCostEstimate? Estimate(string kind, string model, int inputTokens) =>
-        Prices.TryGetValue((kind, model), out var price)
-            ? new AiCostEstimate(inputTokens * price.Input / 1_000_000m, price.Output, CollectedOn)
-            : null;
+    private const int HaikuTier = 100_000;
+
+    public static AiCostEstimate? Estimate(string kind, string model, int inputTokens)
+    {
+        if (!Prices.TryGetValue((kind, model), out var price))
+        {
+            return null;
+        }
+
+        if (model == "claude-haiku-5-5" && inputTokens > HaikuTier)
+        {
+            price = (0.50m, 2.50m);
+        }
+
+        return new AiCostEstimate(inputTokens * price.Input / 1_000_000m, price.Output, CollectedOn);
+    }
 }

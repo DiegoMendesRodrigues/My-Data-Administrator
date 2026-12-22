@@ -21,7 +21,12 @@ internal sealed class OpenAiChatProvider(string kind, HttpClient client) : IAiPr
     public Task<Result<AiCompletion>> CompleteAsync(AiChatRequest request, IAiTextSink? sink, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var body = new { model = request.Model, stream = true, messages = request.Messages.Select(m => new { role = m.Role, content = m.Text }) };
+        var messages = request.Messages.Select(m => new { role = m.Role, content = m.Text });
+
+        // OpenAI only counts the tokens of a stream when asked; a local server may not know the option.
+        object body = kind == AiProviderKinds.OpenAi
+            ? new { model = request.Model, stream = true, stream_options = new { include_usage = true }, messages }
+            : new { model = request.Model, stream = true, messages };
         return AiHttp.SendAsync<AiCompletion>(
             client,
             AiHttp.Json(HttpMethod.Post, AiHttp.Combine(request.Endpoint.Endpoint, "v1/chat/completions"), body, request.Endpoint.ApiKey),
@@ -31,6 +36,7 @@ internal sealed class OpenAiChatProvider(string kind, HttpClient client) : IAiPr
                 int? input = null;
                 int? output = null;
                 var finished = false;
+                var cut = false;
                 await foreach (var line in AiHttp.ReadLinesAsync(response, token))
                 {
                     if (!line.StartsWith("data:", StringComparison.Ordinal))
@@ -66,11 +72,15 @@ internal sealed class OpenAiChatProvider(string kind, HttpClient client) : IAiPr
                             AiHttp.Append(answer, content.GetString(), sink);
                         }
 
-                        finished |= choice.TryGetProperty("finish_reason", out var reason) && reason.ValueKind == JsonValueKind.String;
+                        if (choice.TryGetProperty("finish_reason", out var reason) && reason.ValueKind == JsonValueKind.String)
+                        {
+                            finished = true;
+                            cut |= reason.GetString() is "length" or "content_filter";
+                        }
                     }
                 }
 
-                return finished ? new AiCompletion(answer.ToString(), input, output) : throw new InvalidDataException("The answer was cut off.");
+                return finished && !cut ? new AiCompletion(answer.ToString(), input, output) : throw new InvalidDataException("The answer was cut off.");
             },
             cancellationToken);
     }
