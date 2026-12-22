@@ -66,3 +66,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-047](ADR-MDA-047-agendamento-local.md) | Agendamento local de tarefas | Aprovado (Sprint 49) |
 | [ADR-MDA-048](ADR-MDA-048-provedores-de-ia-locais.md) | Porta de IA, provedores locais e adesão | Aprovado (Sprint 51) |
 | [ADR-MDA-049](ADR-MDA-049-context-broker-e-mascaramento.md) | Context Broker, mascaramento, prévia e consentimento | Aprovado (Sprint 52) |
+| [ADR-MDA-050](ADR-MDA-050-sql-assistant-devolve-texto.md) | SQL Assistant devolve texto | Aprovado (Sprint 53) |

@@ -2157,4 +2157,103 @@
   <data name="AiInvalidLimit" xml:space="preserve">
     <value>O limite precisa ser um número.</value>
   </data>
+  <data name="AiAssistantTitle" xml:space="preserve">
+    <value>Assistente de IA</value>
+  </data>
+  <data name="AiTask" xml:space="preserve">
+    <value>Tarefa</value>
+  </data>
+  <data name="AiTaskGenerate" xml:space="preserve">
+    <value>Gerar SQL</value>
+  </data>
+  <data name="AiTaskExplain" xml:space="preserve">
+    <value>Explicar</value>
+  </data>
+  <data name="AiTaskFix" xml:space="preserve">
+    <value>Corrigir</value>
+  </data>
+  <data name="AiTaskFormat" xml:space="preserve">
+    <value>Formatar</value>
+  </data>
+  <data name="AiLevel" xml:space="preserve">
+    <value>Contexto enviado</value>
+  </data>
+  <data name="AiLevelNone" xml:space="preserve">
+    <value>Só o que eu escrever</value>
+  </data>
+  <data name="AiLevelStructure" xml:space="preserve">
+    <value>Estrutura das tabelas</value>
+  </data>
+  <data name="AiLevelQuery" xml:space="preserve">
+    <value>Estrutura e instrução</value>
+  </data>
+  <data name="AiLevelPlan" xml:space="preserve">
+    <value>Estrutura, instrução e plano</value>
+  </data>
+  <data name="AiInstruction" xml:space="preserve">
+    <value>O que você precisa?</value>
+  </data>
+  <data name="AiTables" xml:space="preserve">
+    <value>Tabelas, separadas por vírgula</value>
+  </data>
+  <data name="AiPreview" xml:space="preserve">
+    <value>Ver o que será enviado</value>
+  </data>
+  <data name="AiPreviewInfo" xml:space="preserve">
+    <value>Destino: {0}; modelo: {1}; {2} caracteres, cerca de {3} tokens; {4} valores ou nomes mascarados.</value>
+  </data>
+  <data name="AiTruncated" xml:space="preserve">
+    <value>Algumas tabelas ficaram de fora pelo limite de tamanho.</value>
+  </data>
+  <data name="AiAuthorize" xml:space="preserve">
+    <value>Autorizar este provedor</value>
+  </data>
+  <data name="AiConsentNeeded" xml:space="preserve">
+    <value>Autorize o envio para {0} antes de enviar.</value>
+  </data>
+  <data name="AiSend" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
+  <data name="AiDiscard" xml:space="preserve">
+    <value>Descartar</value>
+  </data>
+  <data name="AiWaiting" xml:space="preserve">
+    <value>Aguardando a resposta…</value>
+  </data>
+  <data name="AiPreparing" xml:space="preserve">
+    <value>Montando o contexto…</value>
+  </data>
+  <data name="AiCancelled" xml:space="preserve">
+    <value>Cancelado.</value>
+  </data>
+  <data name="AiReviewNote" xml:space="preserve">
+    <value>Resposta gerada por IA: revise antes de usar. Nada foi executado.</value>
+  </data>
+  <data name="AiInsert" xml:space="preserve">
+    <value>Inserir na aba</value>
+  </data>
+  <data name="AiInserted" xml:space="preserve">
+    <value>Texto acrescentado ao fim da aba. Nada foi executado.</value>
+  </data>
+  <data name="AiEditorBusy" xml:space="preserve">
+    <value>Há uma execução em andamento; insira depois.</value>
+  </data>
+  <data name="AiRiskDestructive" xml:space="preserve">
+    <value>Atenção: remove dados ou objetos.</value>
+  </data>
+  <data name="AiRiskChanges" xml:space="preserve">
+    <value>Altera dados ou estrutura.</value>
+  </data>
+  <data name="AiRiskUnknown" xml:space="preserve">
+    <value>Não foi possível classificar; trate como alteração.</value>
+  </data>
+  <data name="AiOff" xml:space="preserve">
+    <value>A IA está desligada. Ligue na página IA.</value>
+  </data>
+  <data name="AiNoProvider" xml:space="preserve">
+    <value>Cadastre um provedor na página IA.</value>
+  </data>
+  <data name="AiProvider" xml:space="preserve">
+    <value>Provedor</value>
+  </data>
 </root>

@@ -2167,4 +2167,103 @@ public static class Strings
     /// <summary>AiInvalidLimit</summary>
     public static string AiInvalidLimit => Get(nameof(AiInvalidLimit));
 
+    /// <summary>AiAssistantTitle</summary>
+    public static string AiAssistantTitle => Get(nameof(AiAssistantTitle));
+
+    /// <summary>AiTask</summary>
+    public static string AiTask => Get(nameof(AiTask));
+
+    /// <summary>AiTaskGenerate</summary>
+    public static string AiTaskGenerate => Get(nameof(AiTaskGenerate));
+
+    /// <summary>AiTaskExplain</summary>
+    public static string AiTaskExplain => Get(nameof(AiTaskExplain));
+
+    /// <summary>AiTaskFix</summary>
+    public static string AiTaskFix => Get(nameof(AiTaskFix));
+
+    /// <summary>AiTaskFormat</summary>
+    public static string AiTaskFormat => Get(nameof(AiTaskFormat));
+
+    /// <summary>AiLevel</summary>
+    public static string AiLevel => Get(nameof(AiLevel));
+
+    /// <summary>AiLevelNone</summary>
+    public static string AiLevelNone => Get(nameof(AiLevelNone));
+
+    /// <summary>AiLevelStructure</summary>
+    public static string AiLevelStructure => Get(nameof(AiLevelStructure));
+
+    /// <summary>AiLevelQuery</summary>
+    public static string AiLevelQuery => Get(nameof(AiLevelQuery));
+
+    /// <summary>AiLevelPlan</summary>
+    public static string AiLevelPlan => Get(nameof(AiLevelPlan));
+
+    /// <summary>AiInstruction</summary>
+    public static string AiInstruction => Get(nameof(AiInstruction));
+
+    /// <summary>AiTables</summary>
+    public static string AiTables => Get(nameof(AiTables));
+
+    /// <summary>AiPreview</summary>
+    public static string AiPreview => Get(nameof(AiPreview));
+
+    /// <summary>AiPreviewInfo</summary>
+    public static string AiPreviewInfo => Get(nameof(AiPreviewInfo));
+
+    /// <summary>AiTruncated</summary>
+    public static string AiTruncated => Get(nameof(AiTruncated));
+
+    /// <summary>AiAuthorize</summary>
+    public static string AiAuthorize => Get(nameof(AiAuthorize));
+
+    /// <summary>AiConsentNeeded</summary>
+    public static string AiConsentNeeded => Get(nameof(AiConsentNeeded));
+
+    /// <summary>AiSend</summary>
+    public static string AiSend => Get(nameof(AiSend));
+
+    /// <summary>AiDiscard</summary>
+    public static string AiDiscard => Get(nameof(AiDiscard));
+
+    /// <summary>AiWaiting</summary>
+    public static string AiWaiting => Get(nameof(AiWaiting));
+
+    /// <summary>AiPreparing</summary>
+    public static string AiPreparing => Get(nameof(AiPreparing));
+
+    /// <summary>AiCancelled</summary>
+    public static string AiCancelled => Get(nameof(AiCancelled));
+
+    /// <summary>AiReviewNote</summary>
+    public static string AiReviewNote => Get(nameof(AiReviewNote));
+
+    /// <summary>AiInsert</summary>
+    public static string AiInsert => Get(nameof(AiInsert));
+
+    /// <summary>AiInserted</summary>
+    public static string AiInserted => Get(nameof(AiInserted));
+
+    /// <summary>AiEditorBusy</summary>
+    public static string AiEditorBusy => Get(nameof(AiEditorBusy));
+
+    /// <summary>AiRiskDestructive</summary>
+    public static string AiRiskDestructive => Get(nameof(AiRiskDestructive));
+
+    /// <summary>AiRiskChanges</summary>
+    public static string AiRiskChanges => Get(nameof(AiRiskChanges));
+
+    /// <summary>AiRiskUnknown</summary>
+    public static string AiRiskUnknown => Get(nameof(AiRiskUnknown));
+
+    /// <summary>AiOff</summary>
+    public static string AiOff => Get(nameof(AiOff));
+
+    /// <summary>AiNoProvider</summary>
+    public static string AiNoProvider => Get(nameof(AiNoProvider));
+
+    /// <summary>AiProvider</summary>
+    public static string AiProvider => Get(nameof(AiProvider));
+
 }

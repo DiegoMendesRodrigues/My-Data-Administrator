@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ai="using:MyDataAdministrator.Presentation.ViewModels.Assistant"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.AiAssistantView"
+             x:DataType="ai:AiAssistantViewModel">
+  <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4" Padding="8">
+    <ScrollViewer>
+      <StackPanel Spacing="8">
+        <TextBlock Text="{Binding TitleText}" FontWeight="SemiBold" />
+        <ComboBox Name="AiProviderBox" ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider}" DisplayMemberBinding="{Binding DisplayName}"
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.AiProvider}" />
+        <ComboBox ItemsSource="{Binding Tasks}" SelectedItem="{Binding SelectedTask}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch"
+                  AutomationProperties.Name="{x:Static res:Strings.AiTask}" />
+        <ComboBox ItemsSource="{Binding Levels}" SelectedItem="{Binding SelectedLevel}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch"
+                  AutomationProperties.Name="{x:Static res:Strings.AiLevel}" />
+        <TextBox Name="AiInstructionBox" Text="{Binding Instruction}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60"
+                 PlaceholderText="{x:Static res:Strings.AiInstruction}" AutomationProperties.Name="{x:Static res:Strings.AiInstruction}" />
+        <TextBox Text="{Binding Tables}" PlaceholderText="{x:Static res:Strings.AiTables}" AutomationProperties.Name="{x:Static res:Strings.AiTables}" />
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Button Name="AiPreviewButton" Content="{x:Static res:Strings.AiPreview}" Command="{Binding PrepareCommand}" />
+          <Button Content="{x:Static res:Strings.EditorCancel}" Command="{Binding SendCancelCommand}" IsEnabled="{Binding SendCommand.IsRunning}" />
+        </StackPanel>
+        <StackPanel IsVisible="{Binding HasPreview}" Spacing="6">
+          <TextBlock Text="{Binding PreviewInfo}" TextWrapping="Wrap" FontSize="12" />
+          <TextBox Name="AiPreviewBox" Text="{Binding PreviewText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="220"
+                   FontSize="12" AutomationProperties.Name="{x:Static res:Strings.AiPreview}" />
+          <Button Name="AiAuthorizeButton" Content="{x:Static res:Strings.AiAuthorize}" Command="{Binding AuthorizeCommand}" IsVisible="{Binding NeedsConsent}" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Name="AiSendButton" Content="{x:Static res:Strings.AiSend}" Command="{Binding SendCommand}" Classes="accent" />
+            <Button Content="{x:Static res:Strings.AiDiscard}" Command="{Binding DiscardCommand}" />
+          </StackPanel>
+        </StackPanel>
+        <SelectableTextBlock Name="AiStatus" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+        <StackPanel IsVisible="{Binding HasAnswer}" Spacing="6">
+          <TextBlock Text="{x:Static res:Strings.AiReviewNote}" TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
+          <SelectableTextBlock Name="AiAnswerText" Text="{Binding Answer}" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding Blocks}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="ai:AiBlockItem">
+                <StackPanel Spacing="4" Margin="0,4">
+                  <TextBlock Text="{Binding Badge}" IsVisible="{Binding HasBadge}" FontWeight="SemiBold"
+                             Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" />
+                  <TextBox Text="{Binding Sql, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontSize="12"
+                           FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace" AutomationProperties.Name="SQL" />
+                  <Button Content="{x:Static res:Strings.AiInsert}"
+                          Command="{Binding $parent[UserControl].((ai:AiAssistantViewModel)DataContext).InsertCommand}" CommandParameter="{Binding}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Border>
+</UserControl>

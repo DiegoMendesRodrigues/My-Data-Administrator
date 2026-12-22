@@ -23,11 +23,16 @@ public sealed class AiRuleTests
         Ports + "UseCases.IScheduleUseCases", "MyDataAdministrator.Domain.Connections.ConnectionProfile",
     ];
 
+    // The assistant panel sees the editor through IAiEditorContext only, never the workspace that can execute.
+    private const string Workspace = "MyDataAdministrator.Presentation.ViewModels.Workspaces.SessionWorkspaceViewModel";
+
     public static TheoryData<string, string> AiCode => new()
     {
         { Name(AiEngineAssembly), "MyDataAdministrator.Engines.Ai" },
         { Name(ApplicationAssembly), "MyDataAdministrator.Application.Ai" },
         { Name(ViewModelsAssembly), "MyDataAdministrator.Presentation.ViewModels.Pages.Ai" },
+        { Name(ViewModelsAssembly), "MyDataAdministrator.Presentation.ViewModels.Assistant" },
+        { Name(ViewModelsAssembly), "MyDataAdministrator.Presentation.ViewModels.Assistant" },
     };
 
     [Theory]
@@ -38,7 +43,7 @@ public sealed class AiRuleTests
             prefix.EndsWith(".Ai", StringComparison.Ordinal) && prefix.Contains(".Pages.", StringComparison.Ordinal) ? "MyDataAdministrator.Presentation.ViewModels.Pages" : prefix);
         var subject = prefix.Contains(".Pages.", StringComparison.Ordinal) ? types.And().HaveNameStartingWith("Ai") : types;
 
-        var result = subject.ShouldNot().HaveDependencyOnAny(Forbidden).GetResult();
+        var result = subject.ShouldNot().HaveDependencyOnAny(prefix.EndsWith("Assistant", StringComparison.Ordinal) ? [.. Forbidden, Workspace] : Forbidden).GetResult();
 
         Assert.True(result.IsSuccessful, string.Join(", ", result.FailingTypeNames ?? []));
     }

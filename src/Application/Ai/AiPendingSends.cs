@@ -3,7 +3,7 @@ using System.Collections.Concurrent;
 namespace MyDataAdministrator.Application.Ai;
 
 /// <summary>What a preview keeps until it is sent: facts for the audit and the values to put back. Memory only.</summary>
-internal sealed record PendingSend(int Level, int MaskedValues, IReadOnlyDictionary<string, string> Originals, DateTimeOffset CreatedAtUtc);
+internal sealed record PendingSend(string ConnectorId, int Level, int MaskedValues, IReadOnlyDictionary<string, string> Originals, DateTimeOffset CreatedAtUtc);
 
 /// <summary>Previews waiting for approval, by token.</summary>
 internal sealed class AiPendingSends

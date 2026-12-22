@@ -53,6 +53,7 @@ public sealed class AiAssistantUseCasesTests
             _providers, new FakeAiRegistry(_adapter), _consents, settings, new InMemorySecretStore(),
             _engines.GetRequiredService<MyDataAdministrator.Application.Abstractions.Security.IConfirmationTokens>(),
             _engines.GetRequiredService<ISqlLiteralMasker>(), _engines.GetRequiredService<ISqlCredentialDetector>(),
+            _engines.GetRequiredService<IStatementClassifier>(), _engines.GetRequiredService<MyDataAdministrator.Application.Abstractions.Security.IStatementRiskAnalyzer>(),
             _schema, _analysis, new AiPendingSends(), _audit, new AuditSettingsStore(_preferences), _time);
     }
 
@@ -92,6 +93,19 @@ public sealed class AiAssistantUseCasesTests
         Assert.Equal("ai.send", audit.Operation);
         Assert.DoesNotContain("customers", audit.DetailsJson!, StringComparison.Ordinal);
         Assert.DoesNotContain("Maria", audit.DetailsJson!, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SuggestedSqlComesBackAsTextWithItsRisk()
+    {
+        var useCases = await CreateAsync();
+        var preview = (await useCases.PrepareAsync(Request(AiContextLevel.None), Token)).Value;
+        _adapter.Answer = "Try:\n```sql\nSELECT 1\n```\nor\n```sql\nDELETE FROM customers\n```\n```python\nprint(1)\n```";
+
+        var answer = await useCases.SendAsync(new AiSendRequest(_providerId, preview.Messages, preview.Token), null, Token);
+
+        Assert.Equal([AiRisks.Read, AiRisks.Destructive], answer.Value.Blocks.Select(b => b.Risk));
+        Assert.Equal("DELETE FROM customers", answer.Value.Blocks[1].Sql);
     }
 
     [Fact]

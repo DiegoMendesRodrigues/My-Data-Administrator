@@ -31,6 +31,8 @@ internal sealed class AiAssistantUseCases(
     IConfirmationTokens tokens,
     ISqlLiteralMasker masker,
     ISqlCredentialDetector credentials,
+    IStatementClassifier classifier,
+    IStatementRiskAnalyzer risks,
     IReadSchemaUseCase readSchema,
     IQueryAnalysisUseCases analysis,
     AiPendingSends pending,
@@ -165,7 +167,7 @@ internal sealed class AiAssistantUseCases(
             new AiMessage(AiRoles.User, user),
         };
         var ticket = tokens.Issue(provider.Id, HashOf(provider, messages));
-        pending.Add(ticket.Token, new PendingSend((int)request.Level, originals.Count, originals, timeProvider.GetUtcNow()));
+        pending.Add(ticket.Token, new PendingSend(request.ConnectorId, (int)request.Level, originals.Count, originals, timeProvider.GetUtcNow()));
         var characters = messages.Sum(m => m.Text.Length);
         return new AiPreviewDto(
             provider.Id, provider.DisplayName, new Uri(provider.Endpoint).Authority, provider.IsRemote,
@@ -242,7 +244,8 @@ internal sealed class AiAssistantUseCases(
             return completion.IsCancelled ? Result<AiAnswerDto>.Cancelled() : completion.Error!;
         }
 
-        return new AiAnswerDto(Restore(completion.Value.Text, approved.Originals), provider.Model);
+        var answer = Restore(completion.Value.Text, approved.Originals);
+        return new AiAnswerDto(answer, provider.Model, [.. CodeBlocks(answer).Select(sql => new AiCodeBlockDto(sql, RiskOf(approved.ConnectorId, sql)))]);
     }
 
     internal static string Restore(string answer, IReadOnlyDictionary<string, string> originals)
@@ -255,6 +258,37 @@ internal sealed class AiAssistantUseCases(
         }
 
         return text.ToString();
+    }
+
+    /// <summary>The fenced blocks of an answer that are SQL (marked sql, or unmarked).</summary>
+    internal static IEnumerable<string> CodeBlocks(string answer)
+    {
+        var parts = answer.Split("```");
+        for (var i = 1; i < parts.Length; i += 2)
+        {
+            var end = parts[i].IndexOf('\n');
+            var language = end < 0 ? string.Empty : parts[i][..end].Trim();
+            var body = (end < 0 ? parts[i] : parts[i][(end + 1)..]).Trim();
+            if (body.Length > 0 && (language.Length == 0 || language.EndsWith("sql", StringComparison.OrdinalIgnoreCase)))
+            {
+                yield return body;
+            }
+        }
+    }
+
+    private string RiskOf(string connectorId, string sql)
+    {
+        if (risks.Analyze(connectorId, sql).Risk == StatementRisk.Destructive)
+        {
+            return AiRisks.Destructive;
+        }
+
+        return classifier.Classify(connectorId, sql) switch
+        {
+            StatementIntent.Read => AiRisks.Read,
+            StatementIntent.Unknown => AiRisks.Unknown,
+            _ => AiRisks.Changes,
+        };
     }
 
     private static IEnumerable<SchemaTable> Select(SchemaSnapshot snapshot, IReadOnlyList<string> chosen, string? query)

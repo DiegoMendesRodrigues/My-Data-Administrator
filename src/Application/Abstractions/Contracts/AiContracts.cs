@@ -149,4 +149,26 @@ public sealed record AiSendRequest(Guid ProviderId, IReadOnlyList<AiMessage> Mes
 /// <summary>The answer, with the masked values put back. It is text to review.</summary>
 /// <param name="Text">Answer.</param>
 /// <param name="Model">Model that answered.</param>
-public sealed record AiAnswerDto(string Text, string Model);
+/// <param name="Blocks">SQL blocks found in the answer, each with its risk.</param>
+public sealed record AiAnswerDto(string Text, string Model, IReadOnlyList<AiCodeBlockDto> Blocks);
+
+/// <summary>A block of SQL the model suggested. It is only text.</summary>
+/// <param name="Sql">The text.</param>
+/// <param name="Risk">One of <see cref="AiRisks"/>.</param>
+public sealed record AiCodeBlockDto(string Sql, string Risk);
+
+/// <summary>How risky a suggested statement looks, by the same analysis as the editor's.</summary>
+public static class AiRisks
+{
+    /// <summary>Only reads.</summary>
+    public const string Read = "read";
+
+    /// <summary>Changes data, structure or settings.</summary>
+    public const string Changes = "changes";
+
+    /// <summary>Removes data or objects.</summary>
+    public const string Destructive = "destructive";
+
+    /// <summary>Could not be classified.</summary>
+    public const string Unknown = "unknown";
+}
