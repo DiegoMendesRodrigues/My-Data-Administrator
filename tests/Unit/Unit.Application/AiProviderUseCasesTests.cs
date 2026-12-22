@@ -11,6 +11,7 @@ namespace MyDataAdministrator.UnitTests.Application;
 public sealed class AiProviderUseCasesTests
 {
     private readonly MemoryAiProviders _providers = new();
+    private readonly MemoryAiConsents _consents = new();
     private readonly FakeAiProvider _adapter = new();
     private readonly InMemorySecretStore _secrets = new();
     private readonly InMemoryPreferenceRepository _preferences = new();
@@ -18,7 +19,7 @@ public sealed class AiProviderUseCasesTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     private AiProviderUseCases Create() =>
-        new(_providers, new FakeAiRegistry(_adapter), new AiSettingsStore(_preferences), _secrets, new FakeTimeProvider());
+        new(_providers, new FakeAiRegistry(_adapter), _consents, new AiSettingsStore(_preferences), _secrets, new FakeTimeProvider());
 
     private static SaveAiProviderRequest Request(string endpoint = "", string? key = null, Guid? id = null) =>
         new(id, AiProviderKinds.Ollama, "Local", endpoint, "llama", key);

@@ -20,6 +20,7 @@ public static class SqlServiceCollectionExtensions
         services.TryAddSingleton<IStatementRiskAnalyzer, StatementRiskAnalyzer>();
         services.TryAddSingleton<ISimpleSelectAnalyzer, SimpleSelectAnalyzer>();
         services.TryAddSingleton<ISqlLineBreaker, SqlLineBreaker>();
+        services.TryAddSingleton<ISqlLiteralMasker, SqlLiteralMasker>();
         return services;
     }
 }

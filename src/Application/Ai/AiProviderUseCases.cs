@@ -12,16 +12,18 @@ namespace MyDataAdministrator.Application.Ai;
 internal sealed class AiProviderUseCases(
     IAiProviderRepository providers,
     IAiProviderRegistry registry,
+    IAiConsentRepository consents,
     AiSettingsStore settings,
     ISecretStore secrets,
     TimeProvider timeProvider) : IAiProviderUseCases
 {
     public async Task<Result<AiSettingsDto>> GetSettingsAsync(CancellationToken cancellationToken) => await settings.LoadAsync(cancellationToken);
 
-    public Task<Result<Unit>> SaveSettingsAsync(AiSettingsDto value, CancellationToken cancellationToken)
+    public async Task<Result<Unit>> SaveSettingsAsync(AiSettingsDto value, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(value);
-        return settings.SaveAsync(value, cancellationToken);
+        var saved = await settings.SaveAsync(value, cancellationToken);
+        return saved.IsSuccess && !value.Enabled ? await consents.ClearAsync(cancellationToken) : saved;
     }
 
     public async Task<Result<IReadOnlyList<AiProviderDto>>> ListAsync(CancellationToken cancellationToken)

@@ -16,6 +16,27 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AiConsentRecord", b =>
+                {
+                    b.Property<string>("ProviderId")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("provider_id");
+
+                    b.Property<string>("EndpointHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("endpoint_hash");
+
+                    b.Property<string>("GrantedAtUtc")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("granted_at_utc");
+
+                    b.HasKey("ProviderId");
+
+                    b.ToTable("ai_consents", (string)null);
+                });
+
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AiProviderRecord", b =>
                 {
                     b.Property<string>("Id")
@@ -765,6 +786,15 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
 
                             t.HasCheckConstraint("ck_scheduled_tasks_schedule", "schedule_kind IN ('interval','daily','weekly')");
                         });
+                });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AiConsentRecord", b =>
+                {
+                    b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AiProviderRecord", null)
+                        .WithOne()
+                        .HasForeignKey("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AiConsentRecord", "ProviderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AlertEventRecord", b =>

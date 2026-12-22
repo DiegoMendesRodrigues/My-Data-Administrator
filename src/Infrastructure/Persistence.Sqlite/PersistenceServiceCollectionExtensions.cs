@@ -29,6 +29,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IScheduleRepository, ScheduleRepository>();
         services.AddScoped<IPreferenceRepository, PreferenceRepository>();
         services.AddScoped<IAiProviderRepository, AiProviderRepository>();
+        services.AddScoped<IAiConsentRepository, AiConsentRepository>();
         services.AddScoped<LocalDatabaseInitializer>();
         return services;
     }

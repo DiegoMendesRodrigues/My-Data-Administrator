@@ -35,6 +35,8 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
 
     internal DbSet<AiProviderRecord> AiProviders => Set<AiProviderRecord>();
 
+    internal DbSet<AiConsentRecord> AiConsents => Set<AiConsentRecord>();
+
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -214,6 +216,16 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
             e.Property(x => x.SecretKey).HasColumnName("secret_key");
             e.Property(x => x.CreatedAtUtc).HasColumnName("created_at_utc");
             e.Property(x => x.UpdatedAtUtc).HasColumnName("updated_at_utc");
+        });
+
+        modelBuilder.Entity<AiConsentRecord>(e =>
+        {
+            e.ToTable("ai_consents");
+            e.HasKey(x => x.ProviderId);
+            e.Property(x => x.ProviderId).HasColumnName("provider_id");
+            e.Property(x => x.EndpointHash).HasColumnName("endpoint_hash");
+            e.Property(x => x.GrantedAtUtc).HasColumnName("granted_at_utc");
+            e.HasOne<AiProviderRecord>().WithOne().HasForeignKey<AiConsentRecord>(x => x.ProviderId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<BackupRunRecord>(e =>

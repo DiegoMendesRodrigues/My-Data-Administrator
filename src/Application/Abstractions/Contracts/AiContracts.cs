@@ -76,3 +76,77 @@ public sealed record AiMessage(string Role, string Text);
 /// <param name="InputTokens">Tokens read, when the server says.</param>
 /// <param name="OutputTokens">Tokens written, when the server says.</param>
 public sealed record AiCompletion(string Text, int? InputTokens, int? OutputTokens);
+
+/// <summary>What the assistant is asked to do.</summary>
+public static class AiTasks
+{
+    /// <summary>Write SQL from a description.</summary>
+    public const string Generate = "generate";
+
+    /// <summary>Explain a statement.</summary>
+    public const string Explain = "explain";
+
+    /// <summary>Correct a statement.</summary>
+    public const string Fix = "fix";
+
+    /// <summary>Format a statement.</summary>
+    public const string Format = "format";
+}
+
+/// <summary>How much goes into the context. Rows of data are never part of it.</summary>
+public enum AiContextLevel
+{
+    /// <summary>Only what the user typed.</summary>
+    None,
+
+    /// <summary>Structure of the chosen tables.</summary>
+    Structure,
+
+    /// <summary>Structure and the statement.</summary>
+    StructureAndQuery,
+
+    /// <summary>Structure, statement and its plan (which is not run).</summary>
+    StructureAndPlan,
+}
+
+/// <summary>Asks for the preview of what would be sent.</summary>
+/// <param name="ProviderId">Provider.</param>
+/// <param name="Task">One of <see cref="AiTasks"/>.</param>
+/// <param name="Instruction">What the user typed.</param>
+/// <param name="ConnectorId">Connector, which gives the SQL dialect.</param>
+/// <param name="Level">How much context.</param>
+/// <param name="SessionId">Open session, to read structure and plan.</param>
+/// <param name="Tables">Chosen tables, as <c>schema.name</c> or <c>name</c>; tables named in the statement are added.</param>
+/// <param name="Query">The statement.</param>
+public sealed record AiContextRequest(
+    Guid ProviderId, string Task, string Instruction, string ConnectorId, AiContextLevel Level,
+    Guid? SessionId = null, IReadOnlyList<string>? Tables = null, string? Query = null);
+
+/// <summary>Exactly what would leave, to be approved. Sending needs the token and the same messages.</summary>
+/// <param name="ProviderId">Provider.</param>
+/// <param name="ProviderName">Its name.</param>
+/// <param name="Host">Destination host.</param>
+/// <param name="IsRemote">Whether it leaves this computer.</param>
+/// <param name="NeedsConsent">Whether the provider still has to be authorized.</param>
+/// <param name="Model">Model.</param>
+/// <param name="Messages">The text, word for word.</param>
+/// <param name="Characters">Size.</param>
+/// <param name="EstimatedTokens">Rough estimate.</param>
+/// <param name="MaskedValues">How many values and comments were replaced.</param>
+/// <param name="NamesMasked">Whether names were replaced.</param>
+/// <param name="Truncated">Whether tables were left out to respect the limit.</param>
+/// <param name="Token">Single-use approval.</param>
+public sealed record AiPreviewDto(
+    Guid ProviderId, string ProviderName, string Host, bool IsRemote, bool NeedsConsent, string Model, IReadOnlyList<AiMessage> Messages,
+    int Characters, int EstimatedTokens, int MaskedValues, bool NamesMasked, bool Truncated, string Token);
+
+/// <summary>Sends what was approved.</summary>
+/// <param name="ProviderId">Provider.</param>
+/// <param name="Messages">The messages of the preview.</param>
+/// <param name="Token">The token of the preview.</param>
+public sealed record AiSendRequest(Guid ProviderId, IReadOnlyList<AiMessage> Messages, string Token);
+
+/// <summary>The answer, with the masked values put back. It is text to review.</summary>
+/// <param name="Text">Answer.</param>
+/// <param name="Model">Model that answered.</param>
+public sealed record AiAnswerDto(string Text, string Model);
