@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.PreferencesView"
+             x:DataType="pages:PreferencesViewModel">
+  <StackPanel Spacing="14" MaxWidth="560" HorizontalAlignment="Left">
+    <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
+    <TextBlock Text="{Binding AppearanceText}" FontWeight="SemiBold" Opacity="0.85" />
+    <StackPanel Spacing="6">
+      <TextBlock Text="{Binding ThemeText}" />
+      <ComboBox Name="ThemeBox" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" MinWidth="240"
+                AutomationProperties.Name="{Binding ThemeText}" />
+    </StackPanel>
+    <TextBlock Text="{Binding VisibleText}" FontWeight="SemiBold" Opacity="0.85" Margin="0,8,0,0" />
+    <CheckBox Name="NavigatorCheck" Content="{Binding NavigatorText}" IsChecked="{Binding ShowNavigator}" />
+    <CheckBox Name="ToolbarCheck" Content="{Binding ToolbarText}" IsChecked="{Binding ShowToolbar}" />
+    <CheckBox Name="StatusBarCheck" Content="{Binding StatusBarText}" IsChecked="{Binding ShowStatusBar}" />
+    <TextBlock Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" />
+    <TextBlock Text="{Binding NoteText}" Opacity="0.7" TextWrapping="Wrap" />
+  </StackPanel>
+</UserControl>

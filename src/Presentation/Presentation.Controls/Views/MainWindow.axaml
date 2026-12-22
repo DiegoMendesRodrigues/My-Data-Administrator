@@ -9,10 +9,12 @@
         xmlns:hist="using:MyDataAdministrator.Presentation.ViewModels.History"
         xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
         xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
+        xmlns:res="using:MyDataAdministrator.Presentation.Resources"
         x:Class="MyDataAdministrator.Presentation.Controls.Views.MainWindow"
         x:DataType="vm:ShellViewModel"
         Title="{Binding Title}"
-        Width="1100" Height="720" MinWidth="720" MinHeight="480"
+        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/logotipo_proposta_4_64x64.png"
+        Width="1280" Height="800" MinWidth="720" MinHeight="480"
         WindowStartupLocation="CenterScreen">
   <Window.DataTemplates>
     <DataTemplate DataType="pages:HomeViewModel">
@@ -36,6 +38,9 @@
     <DataTemplate DataType="hist:QueryHistoryViewModel">
       <views:QueryHistoryView />
     </DataTemplate>
+    <DataTemplate DataType="pages:PreferencesViewModel">
+      <views:PreferencesView />
+    </DataTemplate>
     <DataTemplate DataType="pages:AboutViewModel">
       <views:AboutView />
     </DataTemplate>
@@ -44,20 +49,258 @@
     </DataTemplate>
   </Window.DataTemplates>
 
-  <Grid ColumnDefinitions="220,*">
-    <Border Grid.Column="0" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-      <ListBox Name="Navigation"
-               ItemsSource="{Binding NavigationItems}"
-               SelectedItem="{Binding CurrentPage}"
-               Margin="8"
-               AutomationProperties.Name="Navigation">
-        <ListBox.ItemTemplate>
-          <DataTemplate DataType="vm:PageViewModel">
-            <TextBlock Text="{Binding Title}" Margin="4,6" />
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
+  <Window.Styles>
+    <Style Selector="Border.bar">
+      <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+      <Setter Property="Padding" Value="6,3" />
+    </Style>
+    <Style Selector="Button.tool">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="MinWidth" Value="34" />
+    </Style>
+    <Style Selector="Button.tool PathIcon">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+    </Style>
+    <Style Selector="Border.separator">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Margin" Value="6,4" />
+      <Setter Property="Background" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+    </Style>
+    <Style Selector="TextBlock.status">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Opacity" Value="0.85" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.env">
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="6,1" />
+      <Setter Property="Background" Value="{DynamicResource SystemFillColorSuccessBackgroundBrush}" />
+    </Style>
+    <Style Selector="Border.env.production">
+      <Setter Property="Background" Value="{DynamicResource SystemFillColorCriticalBackgroundBrush}" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <!-- Menu: Arquivo, Editar, Navegar, Editor SQL, Banco de Dados, Janela, Ajuda. -->
+    <Menu DockPanel.Dock="Top" Name="MainMenu">
+      <MenuItem Header="{x:Static res:Strings.MenuFile}">
+        <MenuItem Header="{x:Static res:Strings.MenuNewConnection}" Command="{Binding NewConnectionCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="Ctrl+T" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuOpenScript}" InputGesture="Ctrl+O" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuSave}" InputGesture="Ctrl+S" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuSaveAs}" InputGesture="Ctrl+Shift+S" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveAsCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuCloseTab}" InputGesture="Ctrl+W" Command="{Binding CloseTabCommand}" CommandParameter="{Binding CurrentPage}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuRefresh}" Command="{Binding RefreshCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuImport}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
+        <MenuItem Header="{x:Static res:Strings.MenuExport}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuPreferences}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Appearance}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuExit}" InputGesture="Alt+F4" Click="OnExit" />
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuEdit}">
+        <MenuItem Header="{x:Static res:Strings.MenuUndo}" InputGesture="Ctrl+Z" Click="OnUndo" />
+        <MenuItem Header="{x:Static res:Strings.MenuRedo}" InputGesture="Ctrl+Y" Click="OnRedo" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuCut}" InputGesture="Ctrl+X" Click="OnCut" />
+        <MenuItem Header="{x:Static res:Strings.MenuCopy}" InputGesture="Ctrl+C" Click="OnCopy" />
+        <MenuItem Header="{x:Static res:Strings.MenuPaste}" InputGesture="Ctrl+V" Click="OnPaste" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuSelectAll}" InputGesture="Ctrl+A" Click="OnSelectAll" />
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuNavigate}">
+        <MenuItem Header="{x:Static res:Strings.MenuBack}" InputGesture="Alt+Left" Command="{Binding BackCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuForward}" InputGesture="Alt+Right" Command="{Binding ForwardCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuGoTo}">
+          <MenuItem Header="{Binding Pages[0].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[0]}" />
+          <MenuItem Header="{Binding Pages[1].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[1]}" />
+          <MenuItem Header="{Binding Pages[2].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[2]}" />
+          <MenuItem Header="{Binding Pages[3].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[3]}" />
+          <MenuItem Header="{Binding Pages[4].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[4]}" />
+          <MenuItem Header="{Binding Pages[5].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[5]}" />
+          <MenuItem Header="{Binding Pages[6].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[6]}" />
+          <MenuItem Header="{Binding Pages[7].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[7]}" />
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuSql}">
+        <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="Ctrl+T" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuOpenScript}" InputGesture="Ctrl+O" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuExecute}" InputGesture="Ctrl+Enter" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:True}" />
+        <MenuItem Header="{x:Static res:Strings.MenuExecuteScript}" InputGesture="F5" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:False}" />
+        <MenuItem Header="{x:Static res:Strings.MenuCancelExecution}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCancelCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuNextTab}" InputGesture="Ctrl+Tab" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NextTabCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuPreviousTab}" InputGesture="Ctrl+Shift+Tab" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.PreviousTabCommand}" />
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuDatabase}">
+        <MenuItem Header="{x:Static res:Strings.MenuNewConnection}" Command="{Binding NewConnectionCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuConnect}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectionsPage}" />
+        <MenuItem Header="{x:Static res:Strings.MenuDisconnect}" Command="{Binding DisconnectCommand}" />
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuWindow}">
+        <MenuItem Header="{x:Static res:Strings.MenuShowNavigator}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowNavigator}" />
+        <MenuItem Header="{x:Static res:Strings.MenuShowToolbar}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowToolbar}" />
+        <MenuItem Header="{x:Static res:Strings.MenuShowStatusBar}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowStatusBar}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuFullScreen}" InputGesture="F11" Click="OnFullScreen" />
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuHelp}">
+        <MenuItem Header="{x:Static res:Strings.MenuUserManual}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
+        <MenuItem Header="{x:Static res:Strings.MenuShortcuts}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
+        <MenuItem Header="{x:Static res:Strings.MenuCheckUpdates}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.NavAbout}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[8]}" />
+      </MenuItem>
+    </Menu>
+
+    <!-- Main toolbar: connections, SQL editor, transaction, tools. -->
+    <Border DockPanel.Dock="Top" Classes="bar" BorderThickness="0,0,0,1" IsVisible="{Binding Appearance.ShowToolbar}">
+      <StackPanel Name="MainToolbar" Orientation="Horizontal" AutomationProperties.Name="{x:Static res:Strings.ToolbarMain}">
+        <Button Classes="tool" Command="{Binding NewConnectionCommand}" ToolTip.Tip="{x:Static res:Strings.MenuNewConnection}" AutomationProperties.Name="{x:Static res:Strings.MenuNewConnection}">
+          <PathIcon Data="{StaticResource IconDatabase}" />
+        </Button>
+        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectionsPage}" ToolTip.Tip="{x:Static res:Strings.MenuConnect}" AutomationProperties.Name="{x:Static res:Strings.MenuConnect}">
+          <PathIcon Data="{StaticResource IconFolder}" />
+        </Button>
+        <Border Classes="separator" />
+        <Button Classes="tool" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}" ToolTip.Tip="{x:Static res:Strings.MenuNewScript}" AutomationProperties.Name="{x:Static res:Strings.MenuNewScript}">
+          <PathIcon Data="{StaticResource IconScript}" />
+        </Button>
+        <Button Classes="tool" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}" ToolTip.Tip="{x:Static res:Strings.MenuOpenScript}" AutomationProperties.Name="{x:Static res:Strings.MenuOpenScript}">
+          <PathIcon Data="{StaticResource IconFolder}" />
+        </Button>
+        <Button Classes="tool" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveCommand}" ToolTip.Tip="{x:Static res:Strings.MenuSave}" AutomationProperties.Name="{x:Static res:Strings.MenuSave}">
+          <PathIcon Data="{StaticResource IconSave}" />
+        </Button>
+        <Border Classes="separator" />
+        <Button Classes="tool" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:True}" ToolTip.Tip="{x:Static res:Strings.MenuExecute}" AutomationProperties.Name="{x:Static res:Strings.MenuExecute}">
+          <PathIcon Data="{StaticResource IconPlay}" Foreground="{DynamicResource SystemFillColorSuccessBrush}" />
+        </Button>
+        <Button Classes="tool" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCancelCommand}" ToolTip.Tip="{x:Static res:Strings.MenuCancelExecution}" AutomationProperties.Name="{x:Static res:Strings.MenuCancelExecution}">
+          <PathIcon Data="{StaticResource IconStop}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+        </Button>
+        <Border Classes="separator" />
+        <Button Classes="tool" Command="{Binding BackCommand}" ToolTip.Tip="{x:Static res:Strings.MenuBack}" AutomationProperties.Name="{x:Static res:Strings.MenuBack}">
+          <PathIcon Data="{StaticResource IconBack}" />
+        </Button>
+        <Button Classes="tool" Command="{Binding ForwardCommand}" ToolTip.Tip="{x:Static res:Strings.MenuForward}" AutomationProperties.Name="{x:Static res:Strings.MenuForward}">
+          <PathIcon Data="{StaticResource IconForward}" />
+        </Button>
+        <Button Classes="tool" Command="{Binding RefreshCommand}" ToolTip.Tip="{x:Static res:Strings.MenuRefresh}" AutomationProperties.Name="{x:Static res:Strings.MenuRefresh}">
+          <PathIcon Data="{StaticResource IconRefresh}" />
+        </Button>
+        <Border Classes="separator" />
+        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[2]}" ToolTip.Tip="{Binding Pages[2].Title}" AutomationProperties.Name="{Binding Pages[2].Title}">
+          <PathIcon Data="{StaticResource IconHistory}" />
+        </Button>
+        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[3]}" ToolTip.Tip="{Binding Pages[3].Title}" AutomationProperties.Name="{Binding Pages[3].Title}">
+          <PathIcon Data="{StaticResource IconShield}" />
+        </Button>
+        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[4]}" ToolTip.Tip="{Binding Pages[4].Title}" AutomationProperties.Name="{Binding Pages[4].Title}">
+          <PathIcon Data="{StaticResource IconDiagram}" />
+        </Button>
+        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[5]}" ToolTip.Tip="{Binding Pages[5].Title}" AutomationProperties.Name="{Binding Pages[5].Title}">
+          <PathIcon Data="{StaticResource IconSync}" />
+        </Button>
+        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[6]}" ToolTip.Tip="{Binding Pages[6].Title}" AutomationProperties.Name="{Binding Pages[6].Title}">
+          <PathIcon Data="{StaticResource IconExport}" />
+        </Button>
+        <Border Classes="separator" />
+        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding Appearance}" ToolTip.Tip="{x:Static res:Strings.MenuPreferences}" AutomationProperties.Name="{x:Static res:Strings.MenuPreferences}">
+          <PathIcon Data="{StaticResource IconSettings}" />
+        </Button>
+      </StackPanel>
     </Border>
-    <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" Margin="24" />
-  </Grid>
+
+    <!-- Window status bar: cursor, selection, encoding, dialect. -->
+    <Border DockPanel.Dock="Bottom" Classes="bar" BorderThickness="0,1,0,0" IsVisible="{Binding Appearance.ShowStatusBar}">
+      <Grid Name="StatusBar" ColumnDefinitions="*,Auto" AutomationProperties.Name="{x:Static res:Strings.StatusWindow}">
+        <StackPanel Orientation="Horizontal" Spacing="18">
+          <TextBlock Classes="status" Text="{Binding StatusText}" />
+          <TextBlock Classes="status" Text="{Binding EditorPosition}" IsVisible="{Binding HasWorkspace}" />
+          <TextBlock Classes="status" Text="{Binding EditorSelection}" IsVisible="{Binding HasWorkspace}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="18">
+          <TextBlock Classes="status" Text="{Binding EditorDialect}" IsVisible="{Binding HasWorkspace}" />
+          <TextBlock Classes="status" Text="{Binding EditorEncoding}" IsVisible="{Binding HasWorkspace}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Context bar (bottom toolbar): progress, tasks and the active connection. -->
+    <Border DockPanel.Dock="Bottom" Classes="bar" BorderThickness="0,1,0,0" IsVisible="{Binding Appearance.ShowToolbar}">
+      <Grid Name="ContextBar" ColumnDefinitions="Auto,Auto,*,Auto" AutomationProperties.Name="{x:Static res:Strings.ToolbarContext}">
+        <Button Classes="tool" ToolTip.Tip="{x:Static res:Strings.ContextTasks}" AutomationProperties.Name="{x:Static res:Strings.ContextTasks}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Data="{StaticResource IconTasks}" Width="16" Height="16" />
+            <TextBlock Text="{x:Static res:Strings.ContextTasks}" VerticalAlignment="Center" />
+          </StackPanel>
+          <Button.Flyout>
+            <Flyout>
+              <TextBlock Text="{Binding TasksText}" />
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <ProgressBar Grid.Column="1" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="120" Height="4" Margin="8,0" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Classes="status" Text="{Binding ContextConnection}" TextTrimming="CharacterEllipsis" Margin="8,0" />
+        <Border Grid.Column="3" Classes="env" Classes.production="{Binding IsProduction}" IsVisible="{Binding HasEnvironment}">
+          <TextBlock Text="{Binding ContextEnvironment}" FontSize="11" FontWeight="SemiBold" />
+        </Border>
+      </Grid>
+    </Border>
+
+    <Grid ColumnDefinitions="Auto,Auto,*">
+      <!-- Navigation panel. -->
+      <Border Grid.Column="0" Width="220" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" IsVisible="{Binding Appearance.ShowNavigator}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="12,10,12,4">
+            <Image Source="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/logotipo_proposta_4_64x64.png" Width="28" Height="28"
+                   AutomationProperties.Name="{x:Static res:Strings.AppTitle}" />
+            <TextBlock Text="{x:Static res:Strings.AppTitle}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <ListBox Name="Navigation"
+                   ItemsSource="{Binding NavigationItems}"
+                   SelectedItem="{Binding CurrentPage}"
+                   Margin="8"
+                   AutomationProperties.Name="Navigation">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="vm:PageViewModel">
+                <TextBlock Text="{Binding Title}" Margin="4,6" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+      <GridSplitter Grid.Column="1" Width="3" IsVisible="{Binding Appearance.ShowNavigator}" />
+
+      <!-- Central area: the tabs of the open pages and sessions. -->
+      <DockPanel Grid.Column="2">
+        <TabStrip Name="Tabs" DockPanel.Dock="Top" ItemsSource="{Binding OpenTabs}" SelectedItem="{Binding CurrentPage}"
+                  AutomationProperties.Name="Tabs">
+          <TabStrip.ItemTemplate>
+            <DataTemplate DataType="vm:PageViewModel">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                <Button Classes="tool" Padding="2" MinWidth="0" Width="20" Height="20" ToolTip.Tip="{x:Static res:Strings.TabCloseTip}"
+                        AutomationProperties.Name="{x:Static res:Strings.TabCloseTip}"
+                        Command="{Binding $parent[TabStrip].((vm:ShellViewModel)DataContext).CloseTabCommand}" CommandParameter="{Binding}">
+                  <PathIcon Data="{StaticResource IconClose}" Width="10" Height="10" />
+                </Button>
+              </StackPanel>
+            </DataTemplate>
+          </TabStrip.ItemTemplate>
+        </TabStrip>
+        <ContentControl Content="{Binding CurrentPage}" Margin="16" />
+      </DockPanel>
+    </Grid>
+  </DockPanel>
 </Window>

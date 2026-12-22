@@ -1,11 +1,31 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels"
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.HomeView"
              x:DataType="pages:HomeViewModel">
-  <StackPanel Spacing="12" MaxWidth="720" HorizontalAlignment="Left">
-    <TextBlock Text="{Binding Heading}" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap" />
-    <TextBlock Text="{Binding Subtitle}" TextWrapping="Wrap" Opacity="0.85" />
-    <TextBlock Text="{Binding Hint}" TextWrapping="Wrap" Opacity="0.7" />
-  </StackPanel>
+  <ScrollViewer>
+    <StackPanel Spacing="14" MaxWidth="720" HorizontalAlignment="Left" Margin="8">
+      <StackPanel Orientation="Horizontal" Spacing="18">
+        <Image Source="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/logotipo_proposta_4_128x128.png" Width="96" Height="96"
+               AutomationProperties.Name="{x:Static res:Strings.AppTitle}" />
+        <StackPanel VerticalAlignment="Center" Spacing="4">
+          <TextBlock Text="{Binding Heading}" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Subtitle}" TextWrapping="Wrap" Opacity="0.85" />
+        </StackPanel>
+      </StackPanel>
+      <TextBlock Text="{x:Static res:Strings.HomeStart}" FontWeight="SemiBold" Opacity="0.85" Margin="0,8,0,0" />
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Button Name="HomeNewConnection" Content="{x:Static res:Strings.HomeNewConnection}" Classes="accent"
+                Command="{Binding $parent[Window].((vm:ShellViewModel)DataContext).NewConnectionCommand}" />
+        <Button Name="HomeOpenConnections" Content="{x:Static res:Strings.HomeOpenConnections}"
+                Command="{Binding $parent[Window].((vm:ShellViewModel)DataContext).NavigateCommand}"
+                CommandParameter="{Binding $parent[Window].((vm:ShellViewModel)DataContext).ConnectionsPage}" />
+      </StackPanel>
+      <TextBlock Text="{Binding Hint}" TextWrapping="Wrap" Opacity="0.7" />
+      <TextBlock Text="{x:Static res:Strings.HomeShortcutsTitle}" FontWeight="SemiBold" Opacity="0.85" Margin="0,8,0,0" />
+      <TextBlock Text="{x:Static res:Strings.HomeShortcutsText}" TextWrapping="Wrap" Opacity="0.75" />
+    </StackPanel>
+  </ScrollViewer>
 </UserControl>
