@@ -365,10 +365,12 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
     public async Task Backup_VerifiesTheFile_AndRestoreBringsTheDataBack()
     {
         var backup = _connector.Backup!;
-        var file = Path.Combine(Path.GetTempPath(), "mda-" + Guid.NewGuid().ToString("N") + ".bak");
+        var session = await OpenAsync();
+        // The file lives on the machine of the server (a container in CI), so it goes to the server's own backup folder.
+        var folder = Convert.ToString((await ReadAsync((await ExecuteAsync(session, "SELECT CAST(SERVERPROPERTY('InstanceDefaultBackupPath') AS nvarchar(512))")).Value.ResultSets.Single()))[0][0], System.Globalization.CultureInfo.InvariantCulture)!;
+        var file = folder.TrimEnd('/', '\\') + (folder.Contains('\\', StringComparison.Ordinal) ? "\\" : "/") + "mda-" + Guid.NewGuid().ToString("N") + ".bak";
         try
         {
-            var session = await OpenAsync();
             var name = Convert.ToString((await ReadAsync((await ExecuteAsync(session, "SELECT DB_NAME() AS database_name")).Value.ResultSets.Single()))[0][0], System.Globalization.CultureInfo.InvariantCulture);
             var before = await CountAsync(session);
 
@@ -396,7 +398,10 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
         }
         finally
         {
-            File.Delete(file);
+            if (File.Exists(file))
+            {
+                File.Delete(file);
+            }
         }
     }
 
