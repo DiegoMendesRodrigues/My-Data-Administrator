@@ -68,4 +68,31 @@
     </ItemGroup>
     <Copy SourceFiles="@(_HostFiles)" DestinationFiles="@(_HostFiles->'$(OutDir)connector-host\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
+
+  <!-- RNF-MDA-014: the application ships its own license, the notices and the license files the packages bring. -->
+  <ItemGroup>
+    <None Include="..\..\..\LICENSE;..\..\..\NOTICE;..\..\..\THIRD-PARTY-NOTICES.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="AddPackageLicenses" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <_ShippedAsset Include="@(RuntimeCopyLocalItems);@(NativeCopyLocalItems);@(RuntimeTargetsCopyLocalItems)" />
+      <_ShippedPackage Include="@(_ShippedAsset->'%(NuGetPackageId)')" Version="%(_ShippedAsset.NuGetPackageVersion)" />
+    </ItemGroup>
+    <RemoveDuplicates Inputs="@(_ShippedPackage)">
+      <Output TaskParameter="Filtered" ItemName="_LicensedPackage" />
+    </RemoveDuplicates>
+    <ItemGroup>
+      <_LicensedPackage Update="@(_LicensedPackage)" Folder="$(NuGetPackageRoot)$([System.String]::Copy('%(Identity)').ToLowerInvariant())/$([System.String]::Copy('%(Version)').ToLowerInvariant())/" />
+    </ItemGroup>
+    <!-- One batch per package: the globs are expanded with the folder of each one. -->
+    <CreateItem Include="%(_LicensedPackage.Folder)*icense*;%(_LicensedPackage.Folder)*ICENSE*;%(_LicensedPackage.Folder)*otice*.txt;%(_LicensedPackage.Folder)*NOTICES*;%(_LicensedPackage.Folder)ThirdPartyNotices/*.txt" AdditionalMetadata="Package=%(_LicensedPackage.Identity)">
+      <Output TaskParameter="Include" ItemName="_LicenseCandidate" />
+    </CreateItem>
+    <RemoveDuplicates Inputs="@(_LicenseCandidate)">
+      <Output TaskParameter="Filtered" ItemName="_LicenseFile" />
+    </RemoveDuplicates>
+    <ItemGroup>
+      <None Include="@(_LicenseFile)" Link="licenses/%(_LicenseFile.Package)/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 </Project>

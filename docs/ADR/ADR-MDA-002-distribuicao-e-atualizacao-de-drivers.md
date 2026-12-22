@@ -46,7 +46,7 @@ Situação atual (Fases 1 a 6):
 ## Validação
 
 - Teste ou verificação de CI que lista as dependências vulneráveis (diretas e transitivas).
-- Conferência, a cada release, de que `THIRD-PARTY-NOTICES.md` cobre todo pacote de `Directory.Packages.props`.
+- Conferência, a cada release, de que `THIRD-PARTY-NOTICES.md` cobre todo pacote distribuído, inclusive os transitivos (teste `ThirdPartyNoticesTests`, sobre os `packages.lock.json` do Desktop e do host auxiliar).
 - Quando Db2 entrar: teste de que a ausência do cliente nativo gera o erro `Dependency` esperado, em Windows e Linux.
 - Revisão deste ADR a cada release maior ou quando uma licença de driver mudar.
 
