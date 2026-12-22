@@ -191,6 +191,33 @@ public sealed class ConnectionUseCaseTests
         Assert.True(result.IsCancelled);
     }
 
+    private TestConnectionSettingsUseCase SettingsUseCase() => new(
+        new FakeConnectorRegistry(_connector), _profiles, new StoreCredentialSource(_secrets), _time, NullLogger<TestConnectionSettingsUseCase>.Instance);
+
+    [Fact]
+    public async Task TestSettings_UsesTheTypedPasswordAndSavesNothing()
+    {
+        var result = await SettingsUseCase().ExecuteAsync(Request(), null, Ct);
+
+        Assert.True(result.Value.Succeeded);
+        Assert.Equal(Request().SecretValue, _connector.SecretSeenDuringTest);
+        Assert.Empty(_profiles.Items);
+        Assert.Empty(_secrets.Secrets);
+    }
+
+    [Fact]
+    public async Task TestSettings_WithoutPassword_UsesTheStoredOneOfTheEditedConnection()
+    {
+        var id = (await CreateUseCase().ExecuteAsync(Request(), Ct)).Value.Id;
+
+        var result = await SettingsUseCase().ExecuteAsync(Request(secret: ""), id, Ct);
+
+        Assert.True(result.Value.Succeeded);
+        Assert.Equal(Request().SecretValue, _connector.SecretSeenDuringTest);
+        Assert.All(_secrets.IssuedLeases, lease => Assert.True(lease.IsDisposed));
+        Assert.Single(_secrets.Secrets);
+    }
+
     [Fact]
     public async Task Test_UnknownProfile_Fails()
     {

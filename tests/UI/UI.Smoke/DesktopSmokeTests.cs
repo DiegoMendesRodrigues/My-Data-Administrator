@@ -374,14 +374,24 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             await WaitUntilAsync(() => connections.Editor is { Connectors.Count: > 0 });
             var editor = connections.Editor!;
             Pump();
-            var connectorBox = Find<ComboBox>(window, "ConnectorBox");
+            var dialog = ((MainWindow)window).ConnectionDialog!;
+            var connectorBox = Find<ListBox>(dialog, "ConnectorBox");
             connectorBox.SelectedItem = editor.Connectors.Single(c => c.Value == "sqlite");
             Pump();
             Assert.Equal("sqlite", editor.SelectedConnector?.Value);
-            Type(window, Find<TextBox>(window, "NameBox"), "Loja");
-            Type(window, Find<TextBox>(window, "EndpointBox"), TargetPath);
+            Snapshot(dialog, "02-new-connection-type");
+            Find<Button>(dialog, "NextButton").Command!.Execute(null);
+            Pump();
+            Type(dialog, Find<TextBox>(dialog, "NameBox"), "Loja");
+            Type(dialog, Find<TextBox>(dialog, "EndpointBox"), TargetPath);
             Assert.Equal("Loja", editor.Name);
-            Snapshot(window, "02-new-connection");
+
+            // The settings are tested before anything is saved.
+            await editor.TestCommand.ExecuteAsync(null);
+            Assert.False(editor.TestFailed, editor.TestResult);
+            Assert.Empty(connections.Connections);
+            Pump();
+            Snapshot(dialog, "02-new-connection");
 
             await editor.SaveCommand.ExecuteAsync(null);
             Assert.Null(editor.Message);
@@ -397,11 +407,14 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             await item.EditCommand.ExecuteAsync(null);
             await WaitUntilAsync(() => connections.Editor is { IsEditMode: true, Connectors.Count: > 0 });
             Pump();
-            Type(window, Find<TextBox>(window, "GroupBox"), "Lojas");
+            dialog = ((MainWindow)window).ConnectionDialog!;
+            Find<TabControl>(dialog, "EditorTabsControl").SelectedIndex = 1;
+            Pump();
+            Type(dialog, Find<TextBox>(dialog, "GroupBox"), "Lojas");
             await connections.Editor!.SaveCommand.ExecuteAsync(null);
             await WaitUntilAsync(() => connections.Groups is [{ Header: "Lojas" }]);
             Pump();
-            Assert.Contains(Find<ItemsControl>(window, "ConnectionGroups").GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Lojas");
+            Assert.Contains(Find<TreeView>(window, "ObjectTree").GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Lojas");
             item = connections.Connections[0];
 
             // Open the session: the workspace becomes the current page and lists the schema.

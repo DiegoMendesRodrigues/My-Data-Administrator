@@ -3,71 +3,130 @@
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ConnectionEditorView"
              x:DataType="pages:ConnectionEditorViewModel">
-  <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
-    <StackPanel Spacing="12" HorizontalAlignment="Stretch">
-      <TextBlock Text="{Binding TitleText}" FontSize="18" FontWeight="SemiBold" />
-
-      <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
-        <Label Content="{Binding NameText}" Target="NameBox" VerticalAlignment="Center" />
-        <TextBox Grid.Column="1" Name="NameBox" Text="{Binding Name}" MaxLength="200" />
-
-        <Label Grid.Row="1" Content="{Binding ConnectorText}" Target="ConnectorBox" VerticalAlignment="Center" />
-        <ComboBox Grid.Row="1" Grid.Column="1" Name="ConnectorBox" ItemsSource="{Binding Connectors}"
-                  SelectedItem="{Binding SelectedConnector}" IsEnabled="{Binding CanChooseConnector}" HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" />
-
-        <Label Grid.Row="2" Content="{Binding EnvironmentText}" Target="EnvironmentBox" VerticalAlignment="Center" />
-        <ComboBox Grid.Row="2" Grid.Column="1" Name="EnvironmentBox" ItemsSource="{Binding Environments}"
-                  SelectedItem="{Binding SelectedEnvironment}" HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" />
-
-        <Label Grid.Row="3" Content="{Binding AuthenticationText}" Target="AuthenticationBox" VerticalAlignment="Center" />
-        <ComboBox Grid.Row="3" Grid.Column="1" Name="AuthenticationBox" ItemsSource="{Binding Authentications}"
-                  SelectedItem="{Binding SelectedAuthentication}" HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" />
-
-        <Label Grid.Row="4" Content="{Binding EndpointText}" Target="EndpointBox" VerticalAlignment="Center" />
-        <Grid Grid.Row="4" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-          <TextBox Name="EndpointBox" Text="{Binding Endpoint}" MaxLength="2048" />
-          <Button Grid.Column="1" Content="{Binding BrowseText}" Command="{Binding BrowseCommand}" />
-        </Grid>
-
-        <Label Grid.Row="5" Content="{Binding PortText}" Target="PortBox" VerticalAlignment="Center" IsVisible="{Binding ShowPort}" />
-        <TextBox Grid.Row="5" Grid.Column="1" Name="PortBox" Text="{Binding Port}" MaxLength="5" PlaceholderText="{Binding DefaultPortText}"
-                 IsVisible="{Binding ShowPort}" />
-
-        <Label Grid.Row="6" Content="{Binding DatabaseText}" Target="DatabaseBox" VerticalAlignment="Center" />
-        <TextBox Grid.Row="6" Grid.Column="1" Name="DatabaseBox" Text="{Binding Database}" />
-
-        <Label Grid.Row="7" Content="{Binding GroupText}" Target="GroupBox" VerticalAlignment="Center" />
-        <TextBox Grid.Row="7" Grid.Column="1" Name="GroupBox" Text="{Binding Group}" MaxLength="100" />
+  <DockPanel Margin="16">
+    <!-- Buttons of both steps. -->
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8">
+      <TextBlock Text="{Binding Message}" IsVisible="{Binding HasMessage}" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+      <SelectableTextBlock Name="TestResultText" Text="{Binding TestResult}" IsVisible="{Binding HasTestResult}" TextWrapping="Wrap" Classes.error="{Binding TestFailed}" />
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button Name="TestButton" Content="{Binding TestText}" Command="{Binding TestCommand}" IsVisible="{Binding ShowFormStep}" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+          <Button Name="BackButton" Content="{Binding BackText}" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" />
+          <Button Name="NextButton" Content="{Binding NextText}" Command="{Binding NextCommand}" IsVisible="{Binding ShowTypeStep}" Classes="accent" IsDefault="{Binding ShowTypeStep}" />
+          <Button Name="SaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" IsVisible="{Binding ShowFormStep}" Classes="accent" IsDefault="{Binding ShowFormStep}" />
+          <Button Name="CancelButton" Content="{Binding CancelText}" Command="{Binding CancelCommand}" IsCancel="True" />
+        </StackPanel>
       </Grid>
-
-      <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12" IsVisible="{Binding ShowCredentials}">
-        <Label Content="{Binding UserNameText}" Target="UserBox" VerticalAlignment="Center" />
-        <TextBox Grid.Column="1" Name="UserBox" Text="{Binding UserName}" />
-        <Label Grid.Row="1" Content="{Binding SecretText}" Target="SecretBox" VerticalAlignment="Center" IsVisible="{Binding ShowSecret}" />
-        <TextBox Grid.Row="1" Grid.Column="1" Name="SecretBox" Text="{Binding Secret}" PasswordChar="●" RevealPassword="False" IsVisible="{Binding ShowSecret}" />
-        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SecretHintText}" Opacity="0.7" TextWrapping="Wrap" FontSize="12" IsVisible="{Binding ShowSecret}" />
-        <CheckBox Grid.Row="3" Grid.Column="1" Name="ClearSecretBox" Content="{Binding ClearSecretText}" IsChecked="{Binding ClearSecret}"
-                  IsVisible="{Binding HasStoredSecret}" />
-      </Grid>
-
-      <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto" RowSpacing="4" ColumnSpacing="12" IsVisible="{Binding ShowOptions}">
-        <Label Content="{Binding OptionsLabelText}" Target="OptionsBox" VerticalAlignment="Top" />
-        <TextBox Grid.Column="1" Name="OptionsBox" Text="{Binding OptionsText}" AcceptsReturn="True" Height="72" TextWrapping="Wrap" />
-        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OptionsHintText}" Opacity="0.7" TextWrapping="Wrap" FontSize="12" />
-      </Grid>
-
-      <StackPanel Orientation="Horizontal" Spacing="24">
-        <CheckBox Content="{Binding ReadOnlyText}" IsChecked="{Binding ReadOnly}" />
-        <CheckBox Content="{Binding RequireTlsText}" IsChecked="{Binding RequireTls}" />
-      </StackPanel>
-
-      <TextBlock Text="{Binding Message}" IsVisible="{Binding HasMessage}" TextWrapping="Wrap"
-                 Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
-
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button Name="SaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" Classes="accent" IsDefault="True" />
-        <Button Content="{Binding CancelText}" Command="{Binding CancelCommand}" IsCancel="True" />
-      </StackPanel>
     </StackPanel>
-  </Border>
+
+    <Panel Margin="0,0,0,12">
+      <!-- Step 1: the kind of database. -->
+      <DockPanel IsVisible="{Binding ShowTypeStep}">
+        <TextBlock DockPanel.Dock="Top" Text="{Binding ChooseTypeText}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+        <ListBox Name="ConnectorBox" ItemsSource="{Binding Connectors}" SelectedItem="{Binding SelectedConnector}" DoubleTapped="OnConnectorDoubleTapped"
+                 AutomationProperties.Name="{Binding ChooseTypeText}">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="pages:ChoiceItem">
+              <StackPanel Width="140" Spacing="6" Margin="4">
+                <PathIcon Data="{StaticResource IconDatabase}" Width="34" Height="34" Foreground="{DynamicResource IconBlueBrush}" />
+                <TextBlock Text="{Binding Label}" TextAlignment="Center" TextWrapping="Wrap" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <!-- Step 2: the connection. -->
+      <DockPanel IsVisible="{Binding ShowFormStep}">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,10">
+          <PathIcon Data="{StaticResource IconDatabase}" Width="36" Height="36" Foreground="{DynamicResource IconBlueBrush}" />
+          <StackPanel>
+            <TextBlock Text="{Binding TitleText}" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding SelectedConnectorName}" Opacity="0.7" />
+          </StackPanel>
+        </StackPanel>
+
+        <TabControl Name="EditorTabsControl">
+          <TabItem Name="MainTab" Header="{Binding MainTabText}">
+            <ScrollViewer>
+              <StackPanel Spacing="8" Margin="0,8">
+                <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+                  <Label Content="{Binding NameText}" Target="NameBox" VerticalAlignment="Center" />
+                  <TextBox Grid.Column="1" Name="NameBox" Text="{Binding Name}" MaxLength="200" />
+
+                  <Label Grid.Row="1" Content="{Binding EndpointText}" Target="EndpointBox" VerticalAlignment="Center" />
+                  <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBox Name="EndpointBox" Text="{Binding Endpoint}" MaxLength="2048" />
+                    <Button Grid.Column="1" Content="{Binding BrowseText}" Command="{Binding BrowseCommand}" />
+                  </Grid>
+
+                  <Label Grid.Row="2" Content="{Binding PortText}" Target="PortBox" VerticalAlignment="Center" IsVisible="{Binding ShowPort}" />
+                  <TextBox Grid.Row="2" Grid.Column="1" Name="PortBox" Text="{Binding Port}" MaxLength="5" PlaceholderText="{Binding DefaultPortText}"
+                           IsVisible="{Binding ShowPort}" />
+
+                  <Label Grid.Row="3" Content="{Binding DatabaseText}" Target="DatabaseBox" VerticalAlignment="Center" />
+                  <TextBox Grid.Row="3" Grid.Column="1" Name="DatabaseBox" Text="{Binding Database}" />
+
+                  <Label Grid.Row="4" Content="{Binding AuthenticationText}" Target="AuthenticationBox" VerticalAlignment="Center" />
+                  <ComboBox Grid.Row="4" Grid.Column="1" Name="AuthenticationBox" ItemsSource="{Binding Authentications}"
+                            SelectedItem="{Binding SelectedAuthentication}" HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" />
+                </Grid>
+
+                <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12" IsVisible="{Binding ShowCredentials}">
+                  <Label Content="{Binding UserNameText}" Target="UserBox" VerticalAlignment="Center" />
+                  <TextBox Grid.Column="1" Name="UserBox" Text="{Binding UserName}" />
+                  <Label Grid.Row="1" Content="{Binding SecretText}" Target="SecretBox" VerticalAlignment="Center" IsVisible="{Binding ShowSecret}" />
+                  <TextBox Grid.Row="1" Grid.Column="1" Name="SecretBox" Text="{Binding Secret}" PasswordChar="●" RevealPassword="False" IsVisible="{Binding ShowSecret}" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SecretHintText}" Opacity="0.7" TextWrapping="Wrap" FontSize="12" IsVisible="{Binding ShowSecret}" />
+                  <CheckBox Grid.Row="3" Grid.Column="1" Name="ClearSecretBox" Content="{Binding ClearSecretText}" IsChecked="{Binding ClearSecret}"
+                            IsVisible="{Binding HasStoredSecret}" />
+                </Grid>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <TabItem Name="AdvancedTab" Header="{Binding AdvancedTabText}">
+            <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12" Margin="0,8" VerticalAlignment="Top">
+              <Label Content="{Binding EnvironmentText}" Target="EnvironmentBox" VerticalAlignment="Center" />
+              <ComboBox Grid.Column="1" Name="EnvironmentBox" ItemsSource="{Binding Environments}"
+                        SelectedItem="{Binding SelectedEnvironment}" HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" />
+              <Label Grid.Row="1" Content="{Binding GroupText}" Target="GroupBox" VerticalAlignment="Center" />
+              <TextBox Grid.Row="1" Grid.Column="1" Name="GroupBox" Text="{Binding Group}" MaxLength="100" />
+              <CheckBox Grid.Row="2" Grid.Column="1" Content="{Binding ReadOnlyText}" IsChecked="{Binding ReadOnly}" />
+              <CheckBox Grid.Row="3" Grid.Column="1" Content="{Binding RequireTlsText}" IsChecked="{Binding RequireTls}" />
+            </Grid>
+          </TabItem>
+
+          <TabItem Name="DriverTab" Header="{Binding DriverTabText}">
+            <ScrollViewer>
+              <StackPanel Spacing="6" Margin="0,8">
+                <TextBlock Text="{Binding NoOptionsText}" IsVisible="{Binding !ShowOptions}" Opacity="0.7" />
+                <ItemsControl Name="DriverPropertyList" ItemsSource="{Binding DriverProperties}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="pages:DriverPropertyViewModel">
+                      <Grid ColumnDefinitions="200,*" ColumnSpacing="12" Margin="0,2">
+                        <TextBlock Text="{Binding Key}" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1" Text="{Binding Value}" AutomationProperties.Name="{Binding Key}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+      </DockPanel>
+    </Panel>
+  </DockPanel>
+
+  <UserControl.Styles>
+    <Style Selector="SelectableTextBlock.error">
+      <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+    </Style>
+  </UserControl.Styles>
 </UserControl>

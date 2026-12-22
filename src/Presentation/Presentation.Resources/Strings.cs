@@ -2512,4 +2512,23 @@ public static class Strings
     public static string ResultViewRecord => Get(nameof(ResultViewRecord));
     /// <summary>ResultValue</summary>
     public static string ResultValue => Get(nameof(ResultValue));
+
+    /// <summary>WizardFinish</summary>
+    public static string WizardFinish => Get(nameof(WizardFinish));
+    /// <summary>WizardChooseType</summary>
+    public static string WizardChooseType => Get(nameof(WizardChooseType));
+    /// <summary>WizardNext</summary>
+    public static string WizardNext => Get(nameof(WizardNext));
+    /// <summary>WizardBack</summary>
+    public static string WizardBack => Get(nameof(WizardBack));
+    /// <summary>WizardMain</summary>
+    public static string WizardMain => Get(nameof(WizardMain));
+    /// <summary>WizardAdvanced</summary>
+    public static string WizardAdvanced => Get(nameof(WizardAdvanced));
+    /// <summary>WizardDriver</summary>
+    public static string WizardDriver => Get(nameof(WizardDriver));
+    /// <summary>WizardNoOptions</summary>
+    public static string WizardNoOptions => Get(nameof(WizardNoOptions));
+    /// <summary>ConnectionsTestOk</summary>
+    public static string ConnectionsTestOk => Get(nameof(ConnectionsTestOk));
 }

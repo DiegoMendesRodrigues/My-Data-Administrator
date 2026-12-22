@@ -32,9 +32,6 @@
           <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding $parent[Window].((vm:ShellViewModel)DataContext).Shortcuts.Keys[shortcuts]}" />
       </Grid>
     </DataTemplate>
-    <DataTemplate DataType="pages:ConnectionsViewModel">
-      <views:ConnectionsView />
-    </DataTemplate>
     <DataTemplate DataType="model:ModelViewModel">
       <views:ModelView />
     </DataTemplate>

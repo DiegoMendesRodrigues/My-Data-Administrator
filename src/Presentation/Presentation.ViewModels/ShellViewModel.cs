@@ -100,31 +100,6 @@ public sealed partial class ShellViewModel : ViewModelBase
                 page.OnWorkspaceClosed(workspace);
             }
         };
-
-        // The connection form is a page of its own: opening it shows the page, closing it goes back to the list.
-        connections.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName != nameof(ConnectionsViewModel.Editor))
-            {
-                return;
-            }
-
-            if (connections.Editor is not null)
-            {
-                CurrentPage = connections;
-            }
-            else if (OpenTabs.Contains(connections))
-            {
-                var wasCurrent = CurrentPage == connections;
-                OpenTabs.Remove(connections);
-                if (wasCurrent)
-                {
-                    CurrentPage = ConnectPage;
-                }
-
-                ForgetInHistory(connections);
-            }
-        };
     }
 
     /// <summary>Window title.</summary>

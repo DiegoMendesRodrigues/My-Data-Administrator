@@ -35,6 +35,38 @@ public partial class MainWindow : Window
 
     private ShellViewModel? Shell => DataContext as ShellViewModel;
 
+    /// <summary>The window of the connection being created or edited, while it is open.</summary>
+    public ConnectionWindow? ConnectionDialog { get; private set; }
+
+    // The form exists while the view model has one; closing the window cancels it.
+    private void OnConnectionFormChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(ConnectionsViewModel.Editor) || Shell?.ConnectionsPage is not { } connections)
+        {
+            return;
+        }
+
+        var previous = ConnectionDialog;
+        ConnectionDialog = null;
+        previous?.Close();
+        if (connections.Editor is not { } editor)
+        {
+            return;
+        }
+
+        var window = new ConnectionWindow { DataContext = editor };
+        window.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ConnectionDialog, window))
+            {
+                ConnectionDialog = null;
+                editor.CancelCommand.Execute(null);
+            }
+        };
+        ConnectionDialog = window;
+        _ = window.ShowDialog(this);
+    }
+
     /// <inheritdoc />
     protected override void OnOpened(EventArgs e)
     {
@@ -43,6 +75,7 @@ public partial class MainWindow : Window
         if (Shell is { } shell)
         {
             shell.Appearance.PropertyChanged += OnAppearanceChanged;
+            shell.ConnectionsPage.PropertyChanged += OnConnectionFormChanged;
             _ = LoadAppearanceAsync(shell);
             _statusTimer = new DispatcherTimer(StatusInterval, DispatcherPriority.Background, (_, _) => Shell?.RefreshEditorStatus());
             _statusTimer.Start();

@@ -2532,4 +2532,31 @@
   <data name="ResultValue" xml:space="preserve">
     <value>Value</value>
   </data>
+  <data name="WizardFinish" xml:space="preserve">
+    <value>Finish</value>
+  </data>
+  <data name="WizardChooseType" xml:space="preserve">
+    <value>Choose the type of database</value>
+  </data>
+  <data name="WizardNext" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="WizardBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="WizardMain" xml:space="preserve">
+    <value>Main</value>
+  </data>
+  <data name="WizardAdvanced" xml:space="preserve">
+    <value>Advanced</value>
+  </data>
+  <data name="WizardDriver" xml:space="preserve">
+    <value>Driver properties</value>
+  </data>
+  <data name="WizardNoOptions" xml:space="preserve">
+    <value>This connector has no additional properties.</value>
+  </data>
+  <data name="ConnectionsTestOk" xml:space="preserve">
+    <value>Connected: {0} {1} ({2} ms)</value>
+  </data>
 </root>

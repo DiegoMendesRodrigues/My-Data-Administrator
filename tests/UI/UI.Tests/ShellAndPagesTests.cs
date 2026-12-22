@@ -70,19 +70,19 @@ public sealed class ShellAndPagesTests
     }
 
     [Fact]
-    public async Task Shell_TheConnectionFormIsAPageThatClosesToTheList()
+    public async Task Shell_TheConnectionFormIsAWindowAndKeepsThePage()
     {
         var shell = Build(new FakeBackend()).Shell;
 
         shell.NewConnectionCommand.Execute(null);
-        Assert.Same(shell.ConnectionsPage, shell.CurrentPage);
-        Assert.Equal(Strings.ConnectionsNew, shell.ConnectionsPage.Title);
         await shell.LastNavigation;
+        Assert.NotNull(shell.ConnectionsPage.Editor);
+        Assert.Same(shell.Empty, shell.CurrentPage);
 
         shell.ConnectionsPage.Editor!.CancelCommand.Execute(null);
 
-        Assert.Same(shell.ConnectPage, shell.CurrentPage);
-        Assert.DoesNotContain(shell.ConnectionsPage, shell.OpenTabs);
+        Assert.Null(shell.ConnectionsPage.Editor);
+        Assert.Empty(shell.OpenTabs);
     }
 
     [Fact]

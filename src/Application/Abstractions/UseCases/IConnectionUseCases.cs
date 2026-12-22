@@ -24,6 +24,16 @@ public interface ITestConnectionUseCase
     Task<Result<ConnectionTestDto>> ExecuteAsync(Guid connectionId, CancellationToken cancellationToken);
 }
 
+/// <summary>Tests what the connection form holds, without saving anything.</summary>
+public interface ITestConnectionSettingsUseCase
+{
+    /// <summary>
+    /// Connects with the data of <paramref name="request"/>. With <paramref name="existingId"/> and no typed password,
+    /// the stored password of that connection is used.
+    /// </summary>
+    Task<Result<ConnectionTestDto>> ExecuteAsync(CreateConnectionRequest request, Guid? existingId, CancellationToken cancellationToken);
+}
+
 /// <summary>Lists the official connectors available for new connections.</summary>
 public interface IListConnectorsUseCase
 {
