@@ -2266,4 +2266,13 @@ public static class Strings
     /// <summary>AiProvider</summary>
     public static string AiProvider => Get(nameof(AiProvider));
 
+    /// <summary>AiKindAnthropic</summary>
+    public static string AiKindAnthropic => Get(nameof(AiKindAnthropic));
+
+    /// <summary>AiKindOpenAi</summary>
+    public static string AiKindOpenAi => Get(nameof(AiKindOpenAi));
+
+    /// <summary>AiCost</summary>
+    public static string AiCost => Get(nameof(AiCost));
+
 }

@@ -54,6 +54,14 @@ internal static class AiHttp
         },
     };
 
+    /// <summary>A handler for the remote APIs: default TLS validation and system proxy, no redirect that could carry the key away.</summary>
+    public static SocketsHttpHandler CreateRemoteHandler() => new()
+    {
+        AllowAutoRedirect = false,
+        ConnectTimeout = TimeSpan.FromSeconds(20),
+        PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+    };
+
     /// <summary>Joins the base address and a path, without doubling a <c>/v1</c> the user already typed.</summary>
     public static Uri Combine(Uri endpoint, string path)
     {

@@ -159,6 +159,11 @@ public sealed partial class AiAssistantViewModel(IUseCaseRunner useCases, IAiEdi
         PreviewText = string.Join("\n\n", _preview.Messages.Select(m => $"[{m.Role}]\n{m.Text}"));
         var info = string.Format(
             CultureInfo.CurrentCulture, Strings.AiPreviewInfo, _preview.Host, _preview.Model, _preview.Characters, _preview.EstimatedTokens, _preview.MaskedValues);
+        if (_preview.Cost is { } cost)
+        {
+            info += " " + string.Format(CultureInfo.CurrentCulture, Strings.AiCost, cost.InputUsd, cost.OutputUsdPerMillion, cost.CatalogDate);
+        }
+
         PreviewInfo = _preview.Truncated ? $"{info} {Strings.AiTruncated}" : info;
         NeedsConsent = _preview.NeedsConsent;
         SendCommand.NotifyCanExecuteChanged();

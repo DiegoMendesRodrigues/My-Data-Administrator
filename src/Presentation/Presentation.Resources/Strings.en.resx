@@ -2256,4 +2256,13 @@
   <data name="AiProvider" xml:space="preserve">
     <value>Provider</value>
   </data>
+  <data name="AiKindAnthropic" xml:space="preserve">
+    <value>Anthropic (remote)</value>
+  </data>
+  <data name="AiKindOpenAi" xml:space="preserve">
+    <value>OpenAI (remote)</value>
+  </data>
+  <data name="AiCost" xml:space="preserve">
+    <value>Estimated input cost: US$ {0:0.0000}; the answer costs US$ {1:0.##} per million tokens (estimate, prices of {2:d}).</value>
+  </data>
 </root>

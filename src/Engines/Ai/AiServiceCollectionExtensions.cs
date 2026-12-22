@@ -19,10 +19,13 @@ public static class AiServiceCollectionExtensions
     internal static AiProviderRegistry CreateRegistry()
     {
         var local = new HttpClient(AiHttp.CreateLocalHandler()) { Timeout = Timeout.InfiniteTimeSpan };
+        var remote = new HttpClient(AiHttp.CreateRemoteHandler()) { Timeout = Timeout.InfiniteTimeSpan };
         return new AiProviderRegistry(
             [
                 new OllamaProvider(local),
                 new OpenAiChatProvider(AiProviderKinds.OpenAiLocal, local),
+                new AnthropicProvider(remote),
+                new OpenAiChatProvider(AiProviderKinds.OpenAi, remote),
             ]);
     }
 }

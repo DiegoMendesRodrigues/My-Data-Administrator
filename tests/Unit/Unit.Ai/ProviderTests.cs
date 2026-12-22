@@ -45,6 +45,62 @@ public sealed class ProviderTests
         Assert.Equal(["rules", "ask"], sent.RootElement.GetProperty("messages").EnumerateArray().Select(m => m.GetProperty("content").GetString()));
     }
 
+    private static readonly AiEndpoint Cloud = new(new Uri("https://api.anthropic.com/"), "key-for-test");
+
+    private const string AnthropicStream = """
+        event: message_start
+        data: {"type":"message_start","message":{"usage":{"input_tokens":11}}}
+
+        data: {"type":"content_block_delta","delta":{"type":"thinking_delta","thinking":"hm"}}
+
+        data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"SELECT 1"}}
+
+        data: {"type":"message_delta","delta":{"stop_reason":"STOP"},"usage":{"output_tokens":3}}
+
+        data: {"type":"message_stop"}
+        """;
+
+    [Fact]
+    public async Task Anthropic_SendsTheKeyInItsHeaderAndKeepsOnlyTheText()
+    {
+        var handler = new FakeHandler(AnthropicStream.Replace("STOP", "end_turn", StringComparison.Ordinal));
+
+        var result = await new AnthropicProvider(new HttpClient(handler)).CompleteAsync(Request(Cloud), null, Token);
+
+        Assert.Equal("SELECT 1", result.Value.Text);
+        Assert.Equal((11, 3), (result.Value.InputTokens, result.Value.OutputTokens));
+        Assert.Equal("https://api.anthropic.com/v1/messages", handler.Request!.RequestUri!.AbsoluteUri);
+        Assert.Equal("key-for-test", handler.Request.Headers.GetValues("x-api-key").Single());
+        Assert.DoesNotContain("key-for-test", handler.SentBody, StringComparison.Ordinal);
+        using var sent = JsonDocument.Parse(handler.SentBody);
+        Assert.Equal("rules", sent.RootElement.GetProperty("system").GetString());
+        Assert.Equal("user", sent.RootElement.GetProperty("messages").EnumerateArray().Single().GetProperty("role").GetString());
+    }
+
+    [Theory]
+    [InlineData("refusal", "ai.refused")]
+    [InlineData("max_tokens", "ai.bad_response")]
+    public async Task Anthropic_ARefusalOrACutAnswerIsAnError(string stop, string code)
+    {
+        var handler = new FakeHandler(AnthropicStream.Replace("STOP", stop, StringComparison.Ordinal));
+
+        var result = await new AnthropicProvider(new HttpClient(handler)).CompleteAsync(Request(Cloud), null, Token);
+
+        Assert.Equal(code, result.Error!.Code);
+    }
+
+    [Fact]
+    public async Task Anthropic_AnErrorNeverRepeatsTheBodyOrTheKey()
+    {
+        var handler = new FakeHandler("""{"error":{"message":"bad key-for-test, you sent: ask"}}""", HttpStatusCode.Unauthorized);
+
+        var result = await new AnthropicProvider(new HttpClient(handler)).CompleteAsync(Request(Cloud), null, Token);
+
+        Assert.Equal("ai.authentication", result.Error!.Code);
+        Assert.DoesNotContain("key-for-test", result.Error.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("ask", result.Error.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Ollama_ACutAnswerIsNotAnAnswer()
     {

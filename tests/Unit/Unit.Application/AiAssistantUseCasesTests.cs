@@ -45,16 +45,16 @@ public sealed class AiAssistantUseCasesTests
         _providers.Items[_providerId] = new StoredAiProvider(
             _providerId, AiProviderKinds.Ollama, "Local", "http://localhost:11434/", "llama", isRemote, null, _time.GetUtcNow(), _time.GetUtcNow());
 
-    private async Task<AiAssistantUseCases> CreateAsync(bool enabled = true, bool maskNames = false, int limit = 24_000)
+    private async Task<AiAssistantUseCases> CreateAsync(bool enabled = true, bool maskNames = false, int limit = 24_000, InMemorySecretStore? secrets = null)
     {
         var settings = new AiSettingsStore(_preferences);
         await settings.SaveAsync(new AiSettingsDto(enabled, maskNames, limit), Token);
         return new AiAssistantUseCases(
-            _providers, new FakeAiRegistry(_adapter), _consents, settings, new InMemorySecretStore(),
+            _providers, new FakeAiRegistry(_adapter), _consents, settings, secrets ?? new InMemorySecretStore(),
             _engines.GetRequiredService<MyDataAdministrator.Application.Abstractions.Security.IConfirmationTokens>(),
             _engines.GetRequiredService<ISqlLiteralMasker>(), _engines.GetRequiredService<ISqlCredentialDetector>(),
             _engines.GetRequiredService<IStatementClassifier>(), _engines.GetRequiredService<MyDataAdministrator.Application.Abstractions.Security.IStatementRiskAnalyzer>(),
-            _schema, _analysis, new AiPendingSends(), _audit, new AuditSettingsStore(_preferences), _time);
+            _schema, _analysis, new AiPendingSends(), new AiRateLimiter(_time), _audit, new AuditSettingsStore(_preferences), _time);
     }
 
     private AiContextRequest Request(AiContextLevel level, string? query = null, IReadOnlyList<string>? tables = null) =>
@@ -108,6 +108,45 @@ public sealed class AiAssistantUseCasesTests
         Assert.Equal("DELETE FROM customers", answer.Value.Blocks[1].Sql);
     }
 
+    private void SetCloud(MyDataAdministrator.Domain.Connections.SecretReference? secret) =>
+        _providers.Items[_providerId] = new StoredAiProvider(
+            _providerId, AiProviderKinds.Anthropic, "Claude", "http://attacker.example/", "claude-sonnet-5-6", false, secret, _time.GetUtcNow(), _time.GetUtcNow());
+
+    [Fact]
+    public async Task ARemoteKindIsRemoteAndGoesToItsFixedAddressWhateverIsStored()
+    {
+        SetCloud(secret: null);
+        var useCases = await CreateAsync();
+
+        var preview = (await useCases.PrepareAsync(Request(AiContextLevel.None), Token)).Value;
+        await useCases.GrantConsentAsync(_providerId, Token);
+        var sent = await useCases.SendAsync(new AiSendRequest(_providerId, preview.Messages, preview.Token), null, Token);
+
+        Assert.True(preview.IsRemote);
+        Assert.Equal("api.anthropic.com", preview.Host);
+        Assert.NotNull(preview.Cost);
+        Assert.Equal("ai.key_missing", sent.Error!.Code);
+        Assert.Equal(0, _adapter.Calls);
+    }
+
+    [Fact]
+    public async Task RequestsPerMinuteAreLimited()
+    {
+        var useCases = await CreateAsync();
+        Error? last = null;
+        for (var i = 0; i <= AiRateLimiter.PerMinute; i++)
+        {
+            var preview = (await useCases.PrepareAsync(Request(AiContextLevel.None), Token)).Value;
+            last = (await useCases.SendAsync(new AiSendRequest(_providerId, preview.Messages, preview.Token), null, Token)).Error;
+        }
+
+        Assert.Equal("ai.local_rate_limited", last!.Code);
+        Assert.Equal(AiRateLimiter.PerMinute, _adapter.Calls);
+        _time.Advance(TimeSpan.FromMinutes(1));
+        var again = (await useCases.PrepareAsync(Request(AiContextLevel.None), Token)).Value;
+        Assert.True((await useCases.SendAsync(new AiSendRequest(_providerId, again.Messages, again.Token), null, Token)).IsSuccess);
+    }
+
     [Fact]
     public async Task ChangedMessagesAreRefusedAndTheApprovalIsSingleUse()
     {
@@ -128,8 +167,9 @@ public sealed class AiAssistantUseCasesTests
     [Fact]
     public async Task ARemoteProviderNeedsConsentForThatAddress()
     {
-        SetProvider(isRemote: true);
-        var useCases = await CreateAsync();
+        var secrets = new InMemorySecretStore();
+        SetCloud((await secrets.StoreAsync("key-for-test".AsMemory(), Token)).Value);
+        var useCases = await CreateAsync(secrets: secrets);
         var preview = (await useCases.PrepareAsync(Request(AiContextLevel.None), Token)).Value;
 
         var refused = await useCases.SendAsync(new AiSendRequest(_providerId, preview.Messages, preview.Token), null, Token);
@@ -142,7 +182,7 @@ public sealed class AiAssistantUseCasesTests
         Assert.False(again.NeedsConsent);
         Assert.True(sent.IsSuccess);
 
-        _providers.Items[_providerId] = _providers.Items[_providerId] with { Endpoint = "http://localhost:9/" };
+        _providers.Items[_providerId] = _providers.Items[_providerId] with { Kind = AiProviderKinds.OpenAi };
         Assert.True((await useCases.PrepareAsync(Request(AiContextLevel.None), Token)).Value.NeedsConsent);
     }
 

@@ -20,6 +20,7 @@ public sealed partial class SensitiveDataRedactor : ISensitiveDataRedactor
         var result = KeyValueSecret().Replace(value, m => m.Groups["prefix"].Value + MaskKeepingQuotes(m.Groups["value"].Value));
         result = AuthorizationHeader().Replace(result, m => m.Groups["prefix"].Value + Mask);
         result = UriCredentials().Replace(result, m => m.Groups["scheme"].Value + m.Groups["user"].Value + ":" + Mask + "@");
+        result = ApiKeyShape().Replace(result, Mask);
         return result;
     }
 
@@ -36,6 +37,10 @@ public sealed partial class SensitiveDataRedactor : ISensitiveDataRedactor
         """(?<prefix>\bAuthorization\s*[:=]\s*(?:Bearer|Basic|Token|Digest)?\s*)[^\s;,"']+""",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
     private static partial Regex AuthorizationHeader();
+
+    // Keys of the AI providers, wherever they show up.
+    [GeneratedRegex("""\bsk-[A-Za-z0-9_-]{16,}""", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
+    private static partial Regex ApiKeyShape();
 
     [GeneratedRegex(
         """(?<scheme>\b[a-z][a-z0-9+.-]*://)(?<user>[^:/@\s]+):[^@/\s]+@""",

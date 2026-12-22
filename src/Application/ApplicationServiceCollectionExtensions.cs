@@ -37,6 +37,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IAiProviderUseCases, Ai.AiProviderUseCases>();
         services.AddScoped<IAiAssistantUseCases, Ai.AiAssistantUseCases>();
         services.AddSingleton<Ai.AiPendingSends>();
+        services.AddSingleton<Ai.AiRateLimiter>();
         services.AddScoped<IMonitoringUseCases, Monitoring.MonitoringUseCases>();
         services.AddScoped<IMetricsUseCases, Monitoring.MetricsUseCases>();
         services.AddScoped<IAlertUseCases, Monitoring.AlertUseCases>();

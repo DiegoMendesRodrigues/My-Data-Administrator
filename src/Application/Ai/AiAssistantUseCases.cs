@@ -36,6 +36,7 @@ internal sealed class AiAssistantUseCases(
     IReadSchemaUseCase readSchema,
     IQueryAnalysisUseCases analysis,
     AiPendingSends pending,
+    AiRateLimiter limiter,
     IAuditRepository audit,
     AuditSettingsStore auditSettings,
     TimeProvider timeProvider) : IAiAssistantUseCases
@@ -169,10 +170,19 @@ internal sealed class AiAssistantUseCases(
         var ticket = tokens.Issue(provider.Id, HashOf(provider, messages));
         pending.Add(ticket.Token, new PendingSend(request.ConnectorId, (int)request.Level, originals.Count, originals, timeProvider.GetUtcNow()));
         var characters = messages.Sum(m => m.Text.Length);
+        var target = AiEndpointRules.Resolve(provider.Kind, provider.Endpoint);
+        if (target.IsFailure)
+        {
+            return target.Error!;
+        }
+
+        var remote = AiProviderKinds.IsRemote(provider.Kind);
+        var estimatedTokens = (characters + 3) / 4;
         return new AiPreviewDto(
-            provider.Id, provider.DisplayName, new Uri(provider.Endpoint).Authority, provider.IsRemote,
-            provider.IsRemote && !await HasConsentAsync(provider, cancellationToken), provider.Model, messages,
-            characters, (characters + 3) / 4, originals.Count, settings.MaskNames, truncated, ticket.Token);
+            provider.Id, provider.DisplayName, target.Value.Authority, remote,
+            remote && !await HasConsentAsync(provider, cancellationToken), provider.Model, messages,
+            characters, estimatedTokens, originals.Count, settings.MaskNames, truncated, ticket.Token,
+            AiModelCatalog.Estimate(provider.Kind, provider.Model, estimatedTokens));
     }
 
     public async Task<Result<Unit>> GrantConsentAsync(Guid providerId, CancellationToken cancellationToken)
@@ -212,7 +222,14 @@ internal sealed class AiAssistantUseCases(
             return Error.NotFound("ai.provider_not_found", "The provider no longer exists.");
         }
 
-        if (provider.IsRemote && !await HasConsentAsync(provider, cancellationToken))
+        var endpoint = AiEndpointRules.Resolve(provider.Kind, provider.Endpoint);
+        if (endpoint.IsFailure)
+        {
+            return endpoint.Error!;
+        }
+
+        var remote = AiProviderKinds.IsRemote(provider.Kind);
+        if (remote && !await HasConsentAsync(provider, cancellationToken))
         {
             return Error.Forbidden("ai.consent_required", "Authorize this provider before sending.");
         }
@@ -230,6 +247,16 @@ internal sealed class AiAssistantUseCases(
             apiKey = held.Value.ToString();
         }
 
+        if (remote && string.IsNullOrEmpty(apiKey))
+        {
+            return AiErrors.KeyMissing;
+        }
+
+        if (!limiter.TryAcquire(provider.Id))
+        {
+            return AiErrors.TooManyRequests;
+        }
+
         var hash = HashOf(provider, request.Messages);
         if (!tokens.TryConsume(request.Token, provider.Id, hash) || pending.Take(request.Token) is not { } approved)
         {
@@ -237,7 +264,7 @@ internal sealed class AiAssistantUseCases(
         }
 
         var completion = await adapter.CompleteAsync(
-            new AiChatRequest(new AiEndpoint(new Uri(provider.Endpoint), apiKey), provider.Model, request.Messages), sink, cancellationToken);
+            new AiChatRequest(new AiEndpoint(endpoint.Value, apiKey), provider.Model, request.Messages), sink, cancellationToken);
         await AuditAsync(provider, approved, request.Messages.Sum(m => m.Text.Length), hash, completion.Error);
         if (completion.IsFailure)
         {
@@ -336,7 +363,7 @@ internal sealed class AiAssistantUseCases(
         {
             ["provider"] = provider.Kind,
             ["model"] = provider.Model,
-            ["remote"] = provider.IsRemote,
+            ["remote"] = AiProviderKinds.IsRemote(provider.Kind),
             ["contextLevel"] = ((AiContextLevel)approved.Level).ToString(),
             ["characters"] = characters,
             ["maskedValues"] = approved.MaskedValues,

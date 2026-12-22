@@ -52,8 +52,7 @@ internal sealed class AiProviderUseCases(
             return Error.Validation("ai.model_invalid", "The model name is too long.");
         }
 
-        var typed = string.IsNullOrWhiteSpace(request.Endpoint) ? AiEndpointRules.DefaultFor(request.Kind) : request.Endpoint;
-        var endpoint = AiEndpointRules.CheckLocal(typed);
+        var endpoint = AiEndpointRules.Resolve(request.Kind, request.Endpoint);
         if (endpoint.IsFailure)
         {
             return endpoint.Error!;
@@ -96,7 +95,7 @@ internal sealed class AiProviderUseCases(
 
         var now = timeProvider.GetUtcNow();
         var provider = new StoredAiProvider(
-            existing?.Id ?? Guid.NewGuid(), request.Kind, name, endpoint.Value.AbsoluteUri, model, false, secret, existing?.CreatedAtUtc ?? now, now);
+            existing?.Id ?? Guid.NewGuid(), request.Kind, name, endpoint.Value.AbsoluteUri, model, AiProviderKinds.IsRemote(request.Kind), secret, existing?.CreatedAtUtc ?? now, now);
         var saved = await providers.SaveAsync(provider, cancellationToken);
         if (saved.IsFailure)
         {
@@ -164,7 +163,13 @@ internal sealed class AiProviderUseCases(
             apiKey = held.Value.ToString();
         }
 
-        return await provider.ListModelsAsync(new AiEndpoint(new Uri(stored.Endpoint), apiKey), cancellationToken);
+        if (AiProviderKinds.IsRemote(stored.Kind) && string.IsNullOrEmpty(apiKey))
+        {
+            return AiErrors.KeyMissing;
+        }
+
+        var endpoint = AiEndpointRules.Resolve(stored.Kind, stored.Endpoint);
+        return endpoint.IsFailure ? endpoint.Error! : await provider.ListModelsAsync(new AiEndpoint(endpoint.Value, apiKey), cancellationToken);
     }
 
     private static AiProviderDto ToDto(StoredAiProvider p) => new(p.Id, p.Kind, p.DisplayName, p.Endpoint, p.Model, p.IsRemote, p.Secret is not null);

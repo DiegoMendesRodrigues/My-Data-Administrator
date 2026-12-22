@@ -18,7 +18,14 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
 
     /// <summary>The kinds of provider.</summary>
     public IReadOnlyList<ChoiceItem> Kinds { get; } =
-        [new(AiProviderKinds.Ollama, Strings.AiKindOllama), new(AiProviderKinds.OpenAiLocal, Strings.AiKindOpenAiLocal)];
+
+    [
+        new(AiProviderKinds.Ollama, Strings.AiKindOllama), new(AiProviderKinds.OpenAiLocal, Strings.AiKindOpenAiLocal),
+        new(AiProviderKinds.Anthropic, Strings.AiKindAnthropic), new(AiProviderKinds.OpenAi, Strings.AiKindOpenAi),
+    ];
+
+    /// <summary>Whether the address can be typed: remote providers have a fixed one.</summary>
+    public bool CanEditEndpoint => SelectedKind is null || !AiProviderKinds.IsRemote(SelectedKind.Value);
 
     /// <summary>Configured providers.</summary>
     public ObservableCollection<AiProviderDto> Providers { get; } = [];
@@ -45,6 +52,7 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
 
     /// <summary>Kind of the form.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanEditEndpoint))]
     private ChoiceItem? _selectedKind;
 
     /// <summary>Name of the form.</summary>

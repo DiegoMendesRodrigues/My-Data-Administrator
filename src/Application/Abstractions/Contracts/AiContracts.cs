@@ -8,6 +8,15 @@ public static class AiProviderKinds
 
     /// <summary>A server on this computer that speaks the OpenAI API.</summary>
     public const string OpenAiLocal = "openai-local";
+
+    /// <summary>Anthropic API (remote).</summary>
+    public const string Anthropic = "anthropic";
+
+    /// <summary>OpenAI API (remote).</summary>
+    public const string OpenAi = "openai";
+
+    /// <summary>Whether what is sent leaves this computer.</summary>
+    public static bool IsRemote(string kind) => kind is Anthropic or OpenAi;
 }
 
 /// <summary>A configured provider. The API key is never returned.</summary>
@@ -32,16 +41,6 @@ public sealed record SaveAiProviderRequest(Guid? Id, string Kind, string Display
     /// <summary>Never writes the key.</summary>
     public override string ToString() => $"SaveAiProviderRequest {{ Id = {Id}, Kind = {Kind} }}";
 }
-
-/// <summary>A model as the interface describes it (EFT 5.14: manufacturer, access provider, model and capabilities are separate).</summary>
-/// <param name="Manufacturer">Who made the model.</param>
-/// <param name="AccessProvider">Who serves it.</param>
-/// <param name="Model">Model name sent to the server.</param>
-/// <param name="Endpoint">Where it is served.</param>
-/// <param name="Modalities">Input and output kinds.</param>
-/// <param name="Capabilities">What it is used for.</param>
-public sealed record AiModelDescriptor(
-    string Manufacturer, string AccessProvider, string Model, string Endpoint, IReadOnlyList<string> Modalities, IReadOnlyList<string> Capabilities);
 
 /// <summary>AI preferences. Off unless the user turns it on (RF-MDA-062).</summary>
 /// <param name="Enabled">Whether any AI function works.</param>
@@ -136,9 +135,17 @@ public sealed record AiContextRequest(
 /// <param name="NamesMasked">Whether names were replaced.</param>
 /// <param name="Truncated">Whether tables were left out to respect the limit.</param>
 /// <param name="Token">Single-use approval.</param>
+/// <param name="Cost"></param>
 public sealed record AiPreviewDto(
     Guid ProviderId, string ProviderName, string Host, bool IsRemote, bool NeedsConsent, string Model, IReadOnlyList<AiMessage> Messages,
-    int Characters, int EstimatedTokens, int MaskedValues, bool NamesMasked, bool Truncated, string Token);
+    int Characters, int EstimatedTokens, int MaskedValues, bool NamesMasked, bool Truncated, string Token,
+    AiCostEstimate? Cost = null);
+
+/// <summary>A rough price from the catalog shipped with the application; not a bill.</summary>
+/// <param name="InputUsd">Estimated cost of what is sent.</param>
+/// <param name="OutputUsdPerMillion">Price of each million tokens of the answer.</param>
+/// <param name="CatalogDate">When the prices were collected.</param>
+public sealed record AiCostEstimate(decimal InputUsd, decimal OutputUsdPerMillion, DateOnly CatalogDate);
 
 /// <summary>Sends what was approved.</summary>
 /// <param name="ProviderId">Provider.</param>
