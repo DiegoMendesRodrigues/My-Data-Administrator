@@ -133,6 +133,9 @@ internal sealed class Db2ConnectionFactory(Db2Provider provider, TimeProvider ti
         }
     }
 
+    // The driver runs in a helper process and was never run against a real server: no reconnect there (ADR-MDA-056).
+    protected override bool SupportsReconnect => false;
+
     protected override IDatabaseSession CreateSession(DbConnection connection, SessionDescriptor descriptor, ConnectionOptions options) =>
         new AdoNetSession(connection, descriptor, provider, options.ReadOnly);
 }

@@ -9,6 +9,8 @@ using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Editor;
 using MyDataAdministrator.Presentation.ViewModels.Files;
 
+using MyDataAdministrator.Presentation.ViewModels.Services;
+
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 /// <summary>
@@ -199,6 +201,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         for (var i = 0; i < summary.ResultPages.Count; i++)
         {
             var grid = new ResultGridViewModel(i + 1, summary.ResultPages[i]) { Export = CreateExport(sql) };
+            grid.CloseTab = new RelayCommand(() => Results.Remove(grid));
             if (sql is not null && _owner.FindSourceTable(sql) is { } source)
             {
                 grid.EditSource = new CommunityToolkit.Mvvm.Input.AsyncRelayCommand(() => _owner.OpenTableAsync(source));
@@ -267,7 +270,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
             if (result.IsFailure)
             {
                 StatusIsError = true;
-                Status = Strings.Format(Strings.WorkspaceFailed, result.Error.Message);
+                Status = Strings.Format(Strings.WorkspaceFailed, ErrorTexts.Describe(result.Error.Code, result.Error.Message));
                 return;
             }
 
@@ -287,8 +290,8 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
                 AddResults(failed, null);
                 StatusIsError = true;
                 Status = failed.Statements is { Count: > 1 } ran
-                    ? Strings.Format(Strings.WorkspaceStatementFailed, ran.Count, failed.ErrorMessage)
-                    : Strings.Format(Strings.WorkspaceFailed, failed.ErrorMessage);
+                    ? Strings.Format(Strings.WorkspaceStatementFailed, ran.Count, ErrorTexts.Describe(failed.ErrorCode, failed.ErrorMessage))
+                    : Strings.Format(Strings.WorkspaceFailed, ErrorTexts.Describe(failed.ErrorCode, failed.ErrorMessage));
                 return;
             }
 
@@ -299,6 +302,10 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
                 : summary.RowsAffected is { } affected
                     ? Strings.Format(Strings.WorkspaceRowsAffected, affected, summary.DurationMilliseconds)
                     : Strings.Format(Strings.WorkspaceCompleted, summary.DurationMilliseconds);
+            if (summary.Reconnected)
+            {
+                Status = $"{Status} {Strings.SessionReconnected}";
+            }
         }
         finally
         {

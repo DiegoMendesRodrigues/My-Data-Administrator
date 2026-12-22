@@ -4,10 +4,22 @@
              xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.AiAssistantView"
              x:DataType="ai:AiAssistantViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.close">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
   <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4" Padding="8">
     <ScrollViewer>
       <StackPanel Spacing="8">
-        <TextBlock Text="{Binding TitleText}" FontWeight="SemiBold" />
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding TitleText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Classes="close" Command="{Binding ToggleCommand}" ToolTip.Tip="{x:Static res:Strings.TabCloseTip}" AutomationProperties.Name="{x:Static res:Strings.TabCloseTip}" Grid.Column="1" Name="AiCloseButton"><PathIcon Data="{StaticResource IconClose}" Width="9" Height="9" /></Button>
+        </Grid>
         <ComboBox Name="AiProviderBox" ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider}" DisplayMemberBinding="{Binding DisplayName}"
                   HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.AiProvider}" />
         <ComboBox ItemsSource="{Binding Tasks}" SelectedItem="{Binding SelectedTask}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch"

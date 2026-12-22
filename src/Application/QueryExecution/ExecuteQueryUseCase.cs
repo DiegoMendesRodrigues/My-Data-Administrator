@@ -129,6 +129,11 @@ internal sealed partial class ExecuteQueryUseCase(
             outcome = Result<QueryExecutionSummaryDto>.Cancelled();
         }
 
+        if (handle.Session is IReconnectableSession reconnectable && reconnectable.ConsumeReconnected() && outcome.IsSuccess)
+        {
+            outcome = outcome.Value with { Reconnected = true };
+        }
+
         await RecordHistoryAsync(handle, request.Sql, statementCount, outcome);
         if (AuditRecorder.ShouldAudit(intent, assessment))
         {

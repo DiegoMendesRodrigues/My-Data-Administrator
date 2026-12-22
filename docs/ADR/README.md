@@ -71,3 +71,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-052](ADR-MDA-052-assistentes-e-documentacao.md) | Assistentes e documentação | Aprovado (Sprints 55 e 56) |
 | [ADR-MDA-053](ADR-MDA-053-banco-local-cifrado.md) | Banco local cifrado | Aprovado (22/12/2026); não implementado |
 | [ADR-MDA-055](ADR-MDA-055-pasta-de-dados-configuravel.md) | Pasta de dados escolhida pelo usuário | Proposto (22/12/2026); implementado |
+| [ADR-MDA-056](ADR-MDA-056-reconexao-de-sessoes.md) | Reconexão e manutenção de sessões | Proposto |

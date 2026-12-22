@@ -102,10 +102,9 @@
             </Grid>
           </TabItem>
 
-          <TabItem Name="DriverTab" Header="{Binding DriverTabText}">
+          <TabItem Name="DriverTab" Header="{Binding DriverTabText}" IsVisible="{Binding ShowOptions}">
             <ScrollViewer>
               <StackPanel Spacing="6" Margin="0,8">
-                <TextBlock Text="{Binding NoOptionsText}" IsVisible="{Binding !ShowOptions}" Opacity="0.7" />
                 <ItemsControl Name="DriverPropertyList" ItemsSource="{Binding DriverProperties}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="pages:DriverPropertyViewModel">

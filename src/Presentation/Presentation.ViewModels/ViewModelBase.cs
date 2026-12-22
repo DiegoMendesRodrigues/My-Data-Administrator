@@ -8,6 +8,9 @@ public abstract class ViewModelBase : ObservableObject;
 /// <summary>A page shown in the main window's content area.</summary>
 public abstract class PageViewModel : ViewModelBase
 {
+    /// <summary>Whether the page is an open connection; its tab gets the database icon.</summary>
+    public virtual bool IsConnectionPage => false;
+
     /// <summary>Title shown in navigation and in the page header.</summary>
     public abstract string Title { get; }
 

@@ -78,3 +78,13 @@ As funções ficam no `ShortcutRegistry`; as escolhas do usuário, na tabela `pr
 ## 6. Temas e preferências
 
 Preferências guardadas só neste computador (tabela `preferences`): **Tema**, **Idioma** (sistema, pt-BR, en; vale ao reabrir), painel de navegação, barras de ferramentas, barra de status e **Pasta de dados** (ADR-MDA-055; vale ao reabrir). A página só aplica em **Salvar**; **Cancelar** descarta. Os itens do menu Janela valem e são gravados na hora. Sugeridas para as próximas versões: fonte e tamanho do editor, realce, limite de linhas por página, confirmação ao fechar, caminho de clientes nativos (Db2).
+
+## Ajustes de 22/12/2026
+
+- Painel Conexões e área central são dois quadros separados, com divisor arrastável.
+- Abas centrais compactas, com ícone de conexão ou ferramenta; as páginas não repetem o nome como título.
+- Toda aba e painel aberto tem **×**; sem abas a área central fica vazia, e sem resultados o editor ocupa a altura toda.
+- Preferências abre em janela própria.
+- Se os dados de uma tabela não carregam, a área mostra só o motivo e **Tentar de novo**.
+- A aba de propriedades do driver só aparece quando o conector tem opções.
+- A sessão é mantida viva e reaberta quando cai (ADR-MDA-056).

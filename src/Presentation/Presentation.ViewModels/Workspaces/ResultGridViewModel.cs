@@ -51,6 +51,21 @@ public sealed partial class ResultGridViewModel : ViewModelBase
     /// <summary>Whether the grid can be exported.</summary>
     public bool CanExport => Export is not null;
 
+    /// <summary>Closes the tab of this result.</summary>
+    public System.Windows.Input.ICommand? CloseTab { get; internal set; }
+
+    /// <summary>Whether the opened table could not be read; the view then shows only why and "try again".</summary>
+    public bool LoadFailed => Browser is { LoadFailed: true };
+
+    /// <summary>Whether the filter bar of an opened table shows.</summary>
+    public bool ShowBrowserBar => Browser is { LoadFailed: false };
+
+    internal void RaiseLoadState()
+    {
+        OnPropertyChanged(nameof(LoadFailed));
+        OnPropertyChanged(nameof(ShowBrowserBar));
+    }
+
     /// <summary>Whether the user can sort by the column headers (only opened tables, sorted by the server).</summary>
     public bool CanSort => Browser is not null;
 
@@ -113,6 +128,14 @@ public sealed partial class ResultGridViewModel : ViewModelBase
 
     /// <summary>Value panel label.</summary>
     public string ValuePanelText => Strings.ResultValue;
+#pragma warning restore CA1822
+
+    [RelayCommand]
+    private void CloseValue() => ShowValue = false;
+
+    /// <summary>Label of the button that reads the table again.</summary>
+#pragma warning disable CA1822 // Bound from XAML.
+    public string RetryText => Strings.ResultRetry;
 #pragma warning restore CA1822
 
     [RelayCommand]

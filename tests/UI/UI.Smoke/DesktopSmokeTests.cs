@@ -111,8 +111,11 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Snapshot(window, "01f-connect");
             shell.NavigateCommand.Execute(shell.Appearance);
             Pump();
-            Assert.Contains(window.GetVisualDescendants().OfType<PreferencesView>(), _ => true);
-            Snapshot(window, "01g-preferences");
+            var preferences = ((MainWindow)window).PreferencesDialog!;
+            Assert.Contains(preferences.GetVisualDescendants().OfType<PreferencesView>(), _ => true);
+            Assert.DoesNotContain(shell.Appearance, shell.OpenTabs);
+            Snapshot(preferences, "01g-preferences");
+            preferences.Close();
             window.Close();
 
             var about = new AboutWindow { DataContext = shell.About };

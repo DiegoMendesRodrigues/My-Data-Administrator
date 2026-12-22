@@ -68,9 +68,6 @@
     <DataTemplate DataType="pages:MonitorViewModel">
       <views:MonitorView />
     </DataTemplate>
-    <DataTemplate DataType="pages:PreferencesViewModel">
-      <views:PreferencesView />
-    </DataTemplate>
     <DataTemplate DataType="pages:ConnectViewModel">
       <views:ConnectView />
     </DataTemplate>
@@ -84,6 +81,18 @@
       <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
       <Setter Property="Padding" Value="6,3" />
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="TabStrip.documents > TabStripItem">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Padding" Value="10,2,6,2" />
+    </Style>
+    <Style Selector="TabStrip.documents > TabStripItem /template/ Border#PART_SelectedPipe">
+      <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
     <Style Selector="Button.tool">
       <Setter Property="Background" Value="Transparent" />
@@ -438,32 +447,46 @@
       </Grid>
     </Border>
 
-    <Grid ColumnDefinitions="Auto,Auto,*">
+    <Border Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" Padding="4">
+    <Grid Name="MainGrid">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="300" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" MinWidth="400" />
+      </Grid.ColumnDefinitions>
       <!-- The "Conexões" panel. -->
-      <Border Grid.Column="0" Width="300" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" IsVisible="{Binding Appearance.ShowNavigator}">
+      <Border Grid.Column="0" Classes="panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" IsVisible="{Binding Appearance.ShowNavigator}">
         <views:ConnectionTreeView Name="Explorer" DataContext="{Binding Explorer}" />
       </Border>
-      <GridSplitter Grid.Column="1" Width="3" IsVisible="{Binding Appearance.ShowNavigator}" />
+      <GridSplitter Grid.Column="1" Width="6" Background="Transparent" ResizeDirection="Columns" IsVisible="{Binding Appearance.ShowNavigator}" />
 
       <!-- Central area: the tabs of the open pages and sessions. -->
-      <DockPanel Grid.Column="2">
-        <TabStrip Name="Tabs" DockPanel.Dock="Top" ItemsSource="{Binding OpenTabs}" SelectedItem="{Binding SelectedTab}"
-                  AutomationProperties.Name="Tabs">
-          <TabStrip.ItemTemplate>
-            <DataTemplate DataType="vm:PageViewModel">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
-                <Button Classes="tool" Padding="2" MinWidth="0" Width="20" Height="20" ToolTip.Tip="{x:Static res:Strings.TabCloseTip}"
-                        AutomationProperties.Name="{x:Static res:Strings.TabCloseTip}"
-                        Command="{Binding $parent[TabStrip].((vm:ShellViewModel)DataContext).CloseTabCommand}" CommandParameter="{Binding}">
-                  <PathIcon Data="{StaticResource IconClose}" Width="10" Height="10" />
-                </Button>
-              </StackPanel>
-            </DataTemplate>
-          </TabStrip.ItemTemplate>
-        </TabStrip>
+      <Border Grid.Column="2" Classes="panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
+      <DockPanel>
+        <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                IsVisible="{Binding OpenTabs.Count}">
+          <TabStrip Name="Tabs" Classes="documents" ItemsSource="{Binding OpenTabs}" SelectedItem="{Binding SelectedTab}"
+                    AutomationProperties.Name="Tabs">
+            <TabStrip.ItemTemplate>
+              <DataTemplate DataType="vm:PageViewModel">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <PathIcon Data="{StaticResource IconDatabase}" Foreground="{DynamicResource IconBlueBrush}" Width="12" Height="12" IsVisible="{Binding IsConnectionPage}" />
+                  <PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconGrayBrush}" Width="12" Height="12" IsVisible="{Binding !IsConnectionPage}" />
+                  <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                  <Button Classes="tool" Padding="2" MinWidth="0" Width="18" Height="18" ToolTip.Tip="{x:Static res:Strings.TabCloseTip}"
+                          AutomationProperties.Name="{x:Static res:Strings.TabCloseTip}"
+                          Command="{Binding $parent[TabStrip].((vm:ShellViewModel)DataContext).CloseTabCommand}" CommandParameter="{Binding}">
+                    <PathIcon Data="{StaticResource IconClose}" Width="8" Height="8" />
+                  </Button>
+                </StackPanel>
+              </DataTemplate>
+            </TabStrip.ItemTemplate>
+          </TabStrip>
+        </Border>
         <ContentControl Name="PageContent" Content="{Binding CurrentPage}" Margin="4" />
       </DockPanel>
+      </Border>
     </Grid>
+    </Border>
   </DockPanel>
 </Window>

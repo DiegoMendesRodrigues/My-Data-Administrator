@@ -11,13 +11,17 @@ namespace MyDataAdministrator.Connectors.Relational;
 /// cancels the running command through the driver, and disposing cancels it and closes the
 /// connection.
 /// </summary>
-public class AdoNetSession : IDatabaseSession
+public class AdoNetSession : IReconnectableSession
 {
     private static readonly TimeSpan DisposeWait = TimeSpan.FromSeconds(10);
 
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly CancellationTokenSource _closing = new();
     private int _disposed;
+    private int _reconnected;
+    private long _lastUsed;
+    private ConnectionOptionsSource? _optionsSource;
+    private ITimer? _keepAlive;
 
     /// <summary>Creates a session over an open connection, which the session now owns.</summary>
     public AdoNetSession(DbConnection connection, SessionDescriptor descriptor, AdoNetProvider provider, bool readOnly)
@@ -41,7 +45,37 @@ public class AdoNetSession : IDatabaseSession
     public bool ReadOnly { get; }
 
     /// <inheritdoc />
-    public bool IsOpen => Volatile.Read(ref _disposed) == 0 && Connection.State == ConnectionState.Open;
+    public bool IsOpen => Volatile.Read(ref _disposed) == 0 && (CanReconnect || Connection.State == ConnectionState.Open);
+
+    /// <summary>Opens a new connection with the settings of this session; set by the factory.</summary>
+    internal Func<ConnectionOptions, CancellationToken, Task<Result<DbConnection>>>? Reopen { get; set; }
+
+    /// <summary>Clock of the keep-alive.</summary>
+    internal TimeProvider Clock { get; set; } = TimeProvider.System;
+
+    /// <summary>Idle time after which the connection is checked before it is used.</summary>
+    internal TimeSpan IdleBeforeCheck { get; set; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>How often an idle connection is pinged so that the server does not drop it.</summary>
+    internal TimeSpan KeepAliveInterval { get; set; } = TimeSpan.FromSeconds(45);
+
+    // An embedded engine keeps data in the connection (":memory:") and has no server to drop it.
+    private bool CanReconnect => Reopen is not null && _optionsSource is not null && !BlockingDriver;
+
+    /// <inheritdoc />
+    public void AttachReconnection(ConnectionOptionsSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        _optionsSource = source;
+        if (CanReconnect)
+        {
+            _lastUsed = Clock.GetTimestamp();
+            _keepAlive = Clock.CreateTimer(_ => _ = KeepAliveAsync(), null, KeepAliveInterval, KeepAliveInterval);
+        }
+    }
+
+    /// <inheritdoc />
+    public bool ConsumeReconnected() => Interlocked.Exchange(ref _reconnected, 0) != 0;
 
     /// <summary>Whether disposing has started: a command still running is being interrupted.</summary>
     internal bool Disposing => Volatile.Read(ref _disposed) != 0;
@@ -53,7 +87,7 @@ public class AdoNetSession : IDatabaseSession
     protected virtual bool BlockingDriver => false;
 
     /// <summary>The underlying connection; use it only inside <see cref="RunAsync{T}"/>.</summary>
-    protected DbConnection Connection { get; }
+    protected DbConnection Connection { get; private set; }
 
     /// <summary>The open explicit transaction, if any.</summary>
     protected DbTransaction? Transaction { get; private set; }
@@ -123,6 +157,11 @@ public class AdoNetSession : IDatabaseSession
             {
                 linked.Token.ThrowIfCancellationRequested();
                 var token = linked.Token;
+                if (CanReconnect && (await EnsureConnectedAsync(token).ConfigureAwait(false)) is { IsFailure: true } lost)
+                {
+                    return lost.Error;
+                }
+
                 return BlockingDriver
                     ? await Task.Run(() => work(Connection, Transaction, token), CancellationToken.None).ConfigureAwait(false)
                     : await work(Connection, Transaction, token).ConfigureAwait(false);
@@ -139,14 +178,126 @@ public class AdoNetSession : IDatabaseSession
             {
                 return error;
             }
-            catch (InvalidOperationException) when (!IsOpen)
+            catch (InvalidOperationException) when (!IsOpen || Connection.State != ConnectionState.Open)
             {
                 return Provider.SessionClosed;
             }
         }
         finally
         {
+            _lastUsed = Clock.GetTimestamp();
             _gate.Release();
+        }
+    }
+
+    /// <summary>Pings the idle connection and opens it again when it was dropped; nothing runs while an operation does.</summary>
+    internal async Task KeepAliveAsync()
+    {
+        if (Volatile.Read(ref _disposed) != 0 || !await _gate.WaitAsync(0).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        try
+        {
+            // A transaction is the user's: its loss is reported by the next operation, not repaired here.
+            if (Volatile.Read(ref _disposed) == 0 && Transaction is null)
+            {
+                await EnsureConnectedAsync(_closing.Token).ConfigureAwait(false);
+            }
+        }
+#pragma warning disable CA1031 // Best effort on a timer: the next operation reports what is wrong.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    // Called with the gate held.
+    private async Task<Result<Unit>> EnsureConnectedAsync(CancellationToken cancellationToken)
+    {
+        var alive = Connection.State == ConnectionState.Open;
+        if (alive && Transaction is null && Clock.GetElapsedTime(_lastUsed) >= IdleBeforeCheck)
+        {
+            alive = await PingAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        if (alive)
+        {
+            return Result.Success();
+        }
+
+        if (Transaction is not null)
+        {
+            await DiscardAsync(Transaction).ConfigureAwait(false);
+            Transaction = null;
+            return Provider.ConnectionLostInTransaction;
+        }
+
+        var reopen = Reopen!;
+        var reopened = await _optionsSource!(
+            async options =>
+            {
+                var opened = await reopen(options, cancellationToken).ConfigureAwait(false);
+                if (opened.IsFailure)
+                {
+                    return opened.Error;
+                }
+
+                var dropped = Connection;
+                Connection = opened.Value;
+                await DiscardAsync(dropped).ConfigureAwait(false);
+                return Result.Success();
+            },
+            cancellationToken).ConfigureAwait(false);
+        if (reopened.IsSuccess)
+        {
+            _lastUsed = Clock.GetTimestamp();
+            Interlocked.Exchange(ref _reconnected, 1);
+        }
+
+        return reopened;
+    }
+
+    private async Task<bool> PingAsync(CancellationToken cancellationToken)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            var command = Connection.CreateCommand();
+            await using (command.ConfigureAwait(false))
+            {
+                command.CommandText = Provider.PingCommandText;
+                command.CommandTimeout = 10;
+                await command.ExecuteScalarAsync(timeout.Token).ConfigureAwait(false);
+            }
+
+            return true;
+        }
+#pragma warning disable CA1031 // Any failure of a SELECT of a constant means the connection is not usable.
+        catch (Exception) when (!cancellationToken.IsCancellationRequested)
+#pragma warning restore CA1031
+        {
+            return false;
+        }
+    }
+
+    // A dead connection (or its transaction) can fail even to be disposed.
+    private static async Task DiscardAsync(IAsyncDisposable resource)
+    {
+        try
+        {
+            await resource.DisposeAsync().ConfigureAwait(false);
+        }
+#pragma warning disable CA1031
+        catch (Exception)
+#pragma warning restore CA1031
+        {
         }
     }
 
@@ -156,6 +307,11 @@ public class AdoNetSession : IDatabaseSession
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
+        }
+
+        if (_keepAlive is not null)
+        {
+            await _keepAlive.DisposeAsync().ConfigureAwait(false);
         }
 
         await _closing.CancelAsync().ConfigureAwait(false);

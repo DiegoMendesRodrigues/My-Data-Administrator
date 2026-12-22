@@ -2559,4 +2559,22 @@
   <data name="ConnectionsTestOk" xml:space="preserve">
     <value>Conectado: {0} {1} ({2} ms)</value>
   </data>
+  <data name="ExportOptions" xml:space="preserve">
+    <value>Opções de exportação</value>
+  </data>
+  <data name="ResultRetry" xml:space="preserve">
+    <value>Tentar de novo</value>
+  </data>
+  <data name="ErrorSessionNotOpen" xml:space="preserve">
+    <value>A sessão foi encerrada. Feche a aba da conexão e abra-a novamente.</value>
+  </data>
+  <data name="ErrorLostInTransaction" xml:space="preserve">
+    <value>A conexão caiu e o servidor desfez a transação. Execute de novo.</value>
+  </data>
+  <data name="ErrorUnreachable" xml:space="preserve">
+    <value>Não foi possível falar com o servidor. Verifique a rede e tente de novo. Detalhe: {0}</value>
+  </data>
+  <data name="SessionReconnected" xml:space="preserve">
+    <value>A conexão tinha caído e foi reaberta; variáveis, banco escolhido com USE e tabelas temporárias voltaram ao padrão.</value>
+  </data>
 </root>

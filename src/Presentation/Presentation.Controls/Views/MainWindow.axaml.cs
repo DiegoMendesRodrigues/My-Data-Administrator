@@ -20,6 +20,7 @@ public partial class MainWindow : Window
 {
     private static readonly TimeSpan StatusInterval = TimeSpan.FromMilliseconds(300);
     private DispatcherTimer? _statusTimer;
+    private GridLength _navigatorWidth = new(300);
     private WindowState _stateBeforeFullScreen = WindowState.Normal;
 
     /// <summary>Creates the window.</summary>
@@ -76,6 +77,7 @@ public partial class MainWindow : Window
         {
             shell.Appearance.PropertyChanged += OnAppearanceChanged;
             shell.ConnectionsPage.PropertyChanged += OnConnectionFormChanged;
+            shell.PreferencesRequested += OnPreferencesRequestedAsync;
             _ = LoadAppearanceAsync(shell);
             _statusTimer = new DispatcherTimer(StatusInterval, DispatcherPriority.Background, (_, _) => Shell?.RefreshEditorStatus());
             _statusTimer.Start();
@@ -89,6 +91,7 @@ public partial class MainWindow : Window
         if (Shell is { } shell)
         {
             shell.Appearance.PropertyChanged -= OnAppearanceChanged;
+            shell.PreferencesRequested -= OnPreferencesRequestedAsync;
         }
 
         base.OnClosed(e);
@@ -98,10 +101,41 @@ public partial class MainWindow : Window
     {
         await shell.InitializeAsync();
         ApplyTheme(shell.Appearance.ThemeValue);
+        ShowNavigatorColumn(shell.Appearance.ShowNavigator);
+    }
+
+    /// <summary>The preferences window, while it is open.</summary>
+    public PreferencesWindow? PreferencesDialog { get; private set; }
+
+    private async void OnPreferencesRequestedAsync(object? sender, EventArgs e)
+    {
+        if (Shell is { } shell && PreferencesDialog is null)
+        {
+            PreferencesDialog = new PreferencesWindow { DataContext = shell.Appearance };
+            await PreferencesDialog.ShowDialog(this);
+            PreferencesDialog = null;
+        }
+    }
+
+    // A hidden panel gives its column back; the width the user dragged comes back with it.
+    private void ShowNavigatorColumn(bool show)
+    {
+        var column = MainGrid.ColumnDefinitions[0];
+        if (!show && column.Width.Value > 0)
+        {
+            _navigatorWidth = column.Width;
+        }
+
+        column.Width = show ? _navigatorWidth : new GridLength(0);
     }
 
     private void OnAppearanceChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(PreferencesViewModel.ShowNavigator) && sender is PreferencesViewModel appearance)
+        {
+            ShowNavigatorColumn(appearance.ShowNavigator);
+        }
+
         if (e.PropertyName == nameof(PreferencesViewModel.ThemeValue) && sender is PreferencesViewModel preferences)
         {
             ApplyTheme(preferences.ThemeValue);

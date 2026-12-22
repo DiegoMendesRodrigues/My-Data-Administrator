@@ -293,11 +293,19 @@ public sealed partial class ShellViewModel : ViewModelBase
     [RelayCommand]
     private void Navigate(PageViewModel? page)
     {
-        if (page is not null)
+        // Preferences are a window of their own, not a tab of the central area.
+        if (page is not null && page == Appearance)
+        {
+            PreferencesRequested?.Invoke(this, EventArgs.Empty);
+        }
+        else if (page is not null)
         {
             CurrentPage = page;
         }
     }
+
+    /// <summary>The user asked for the preferences window.</summary>
+    public event EventHandler? PreferencesRequested;
 
     /// <summary>Opens the form of a new connection.</summary>
     [RelayCommand]

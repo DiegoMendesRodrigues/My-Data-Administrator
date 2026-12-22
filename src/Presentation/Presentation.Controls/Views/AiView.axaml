@@ -7,7 +7,6 @@
              x:DataType="pages:AiViewModel">
   <ScrollViewer>
     <StackPanel Spacing="8" Margin="0,0,0,8">
-      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
       <TextBlock Text="{x:Static res:Strings.AiIntro}" TextWrapping="Wrap" Opacity="0.8" />
       <CheckBox Name="AiEnabledBox" Content="{x:Static res:Strings.AiEnabled}" IsChecked="{Binding Enabled}" />
       <CheckBox Name="AiMaskNamesBox" Content="{x:Static res:Strings.AiMaskNames}" IsChecked="{Binding MaskNames}" />

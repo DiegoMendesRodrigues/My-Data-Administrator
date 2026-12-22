@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ResultGridView"
              x:DataType="ws:ResultGridViewModel">
   <UserControl.Styles>
@@ -10,16 +11,28 @@
       <Setter Property="SeparatorBrush" Value="Transparent" />
     </Style>
     <Style Selector="ToggleButton.view">
-      <Setter Property="HorizontalAlignment" Value="Stretch" />
-      <Setter Property="FontSize" Value="11" />
-      <Setter Property="Padding" Value="6,4" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="8,4" />
+    </Style>
+    <Style Selector="Button.close">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
   </UserControl.Styles>
   <!-- Virtualized read-only grid (ADR-MDA-017). Columns are dynamic, so they are built in code-behind. -->
   <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,4" Name="BrowserBar" IsVisible="{Binding CanSort}">
+    <!-- The data did not load: one message and one way out. -->
+    <StackPanel DockPanel.Dock="Top" Name="LoadFailure" IsVisible="{Binding LoadFailed}" Spacing="8" Margin="4,12">
+      <SelectableTextBlock Text="{Binding Browser.Status}" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+      <Button Content="{Binding RetryText}" Command="{Binding Browser.ReloadCommand}" />
+    </StackPanel>
+
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,4" Name="BrowserBar" IsVisible="{Binding ShowBrowserBar}">
       <StackPanel DataContext="{Binding Browser}" x:DataType="ws:TableBrowserViewModel" Spacing="4">
-        <StackPanel Orientation="Horizontal" Spacing="6">
+        <WrapPanel>
           <ComboBox Name="FilterColumn" ItemsSource="{Binding FilterColumns}" SelectedItem="{Binding SelectedFilterColumn}"
                     AutomationProperties.Name="{Binding FilterColumnLabel}" MinWidth="140">
             <ComboBox.ItemTemplate>
@@ -38,10 +51,9 @@
           </ComboBox>
           <TextBox Name="FilterValue" Text="{Binding FilterValue}" IsVisible="{Binding NeedsValue}" MinWidth="180"
                    PlaceholderText="{Binding FilterValueLabel}" AutomationProperties.Name="{Binding FilterValueLabel}" />
-          <Button Name="ApplyFilterButton" Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" Classes="accent" />
+          <Button Name="ApplyFilterButton" Margin="4,0" Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" Classes="accent" />
           <Button Content="{Binding ClearText}" Command="{Binding ClearCommand}" />
-          <Button Content="{Binding CloseText}" Command="{Binding CloseCommand}" />
-        </StackPanel>
+        </WrapPanel>
         <TextBlock Text="{Binding OrderWarning}" IsVisible="{Binding HasOrderWarning}" TextWrapping="Wrap"
                    Foreground="{DynamicResource SystemFillColorCautionBrush}" />
         <TextBlock Name="EditNotice" Text="{Binding EditNotice}" IsVisible="{Binding HasEditNotice}" TextWrapping="Wrap" Opacity="0.8" />
@@ -51,7 +63,10 @@
         <Border Name="ImportPanel" IsVisible="{Binding IsOpen}" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" Padding="8"
                 DataContext="{Binding Import}" x:DataType="ws:ImportViewModel">
           <StackPanel Spacing="6">
-            <TextBlock Text="{Binding FilePath}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding FilePath}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Button Classes="close" Command="{Binding CloseCommand}" ToolTip.Tip="{x:Static res:Strings.TabCloseTip}" AutomationProperties.Name="{x:Static res:Strings.TabCloseTip}" Grid.Column="1" Name="ImportCloseButton"><PathIcon Data="{StaticResource IconClose}" Width="9" Height="9" /></Button>
+            </Grid>
             <StackPanel Orientation="Horizontal" Spacing="12">
               <CheckBox Content="{Binding HeaderText}" IsChecked="{Binding HasHeader}" />
               <CheckBox Content="{Binding Latin1Text}" IsChecked="{Binding Latin1}" />
@@ -96,7 +111,6 @@
             <StackPanel Orientation="Horizontal" Spacing="6">
               <Button Name="AnalyzeImportButton" Content="{Binding AnalyzeText}" Command="{Binding AnalyzeCommand}" Classes="accent" />
               <Button Content="{Binding CancelText}" Command="{Binding AnalyzeCancelCommand}" IsVisible="{Binding IsBusy}" />
-              <Button Content="{Binding CloseText}" Command="{Binding CloseCommand}" />
             </StackPanel>
             <TextBlock Name="ImportSummary" Text="{Binding Summary}" IsVisible="{Binding Summary, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
             <ItemsControl ItemsSource="{Binding ErrorLines}">
@@ -123,7 +137,10 @@
         </Border>
         <Border Name="EditForm" IsVisible="{Binding IsEditing}" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" Padding="8">
           <StackPanel Spacing="6">
-            <TextBlock Text="{Binding EditTitle}" FontWeight="SemiBold" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding EditTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Classes="close" Command="{Binding CancelEditCommand}" ToolTip.Tip="{x:Static res:Strings.TabCloseTip}" AutomationProperties.Name="{x:Static res:Strings.TabCloseTip}" Grid.Column="1"><PathIcon Data="{StaticResource IconClose}" Width="9" Height="9" /></Button>
+            </Grid>
             <TextBlock Text="{Binding FieldHint}" TextWrapping="Wrap" Opacity="0.7" />
             <ScrollViewer MaxHeight="220">
               <ItemsControl ItemsSource="{Binding Fields}">
@@ -180,10 +197,16 @@
     <Button DockPanel.Dock="Top" Name="EditSourceButton" Content="{Binding EditSourceText}" Command="{Binding EditSource}"
             IsVisible="{Binding CanEditSource}" HorizontalAlignment="Left" Margin="0,0,0,4" />
     <TextBlock DockPanel.Dock="Bottom" Text="{Binding MoreRowsText}" IsVisible="{Binding HasMoreRows}" Opacity="0.7" Margin="0,4,0,0" />
-    <!-- Bottom bar: rows of an opened table (reload, edit, save, pages) and export. -->
-    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,1,0,0" Padding="0,4,0,0">
+    <!-- Bottom bar: how to see the rows, then the rows of an opened table and export. -->
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,1,0,0" Padding="0,4,0,0" IsVisible="{Binding !LoadFailed}">
       <StackPanel Spacing="2">
         <WrapPanel>
+          <StackPanel Orientation="Horizontal" Spacing="2" Margin="0,0,12,2">
+            <ToggleButton Name="GridViewButton" Classes="view" IsChecked="{Binding IsGridView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="grid" Content="{Binding GridViewText}" />
+            <ToggleButton Name="TextViewButton" Classes="view" IsChecked="{Binding IsTextView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="text" Content="{Binding TextViewText}" />
+            <ToggleButton Name="RecordViewButton" Classes="view" IsChecked="{Binding IsRecordView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="record" Content="{Binding RecordViewText}" />
+            <ToggleButton Name="ValueButton" Classes="view" IsChecked="{Binding ShowValue}" Content="{Binding ValuePanelText}" />
+          </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,12,2" IsVisible="{Binding CanSort}">
             <StackPanel Orientation="Horizontal" Spacing="4" DataContext="{Binding Browser}" x:DataType="ws:TableBrowserViewModel">
               <Button Content="{Binding ReloadText}" Command="{Binding ReloadCommand}" />
@@ -204,10 +227,19 @@
           <StackPanel Name="ExportBar" IsVisible="{Binding CanExport}" Margin="0,0,0,2">
             <StackPanel Orientation="Horizontal" Spacing="8" DataContext="{Binding Export}" x:DataType="ws:ExportViewModel">
               <Button Name="ExportButton" Content="{Binding ExportText}" Command="{Binding ExportCommand}" />
+              <Button Name="ExportOptionsButton" ToolTip.Tip="{x:Static res:Strings.ExportOptions}" AutomationProperties.Name="{x:Static res:Strings.ExportOptions}">
+                <PathIcon Data="{StaticResource IconSettings}" Width="14" Height="14" />
+                <Button.Flyout>
+                  <Flyout>
+                    <StackPanel Spacing="4">
+                      <CheckBox Content="{Binding HeaderText}" IsChecked="{Binding Header}" />
+                      <CheckBox Content="{Binding BomText}" IsChecked="{Binding Bom}" />
+                      <CheckBox Content="{Binding ProtectText}" IsChecked="{Binding ProtectFormulas}" />
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
               <Button Content="{Binding CancelText}" Command="{Binding ExportCancelCommand}" IsVisible="{Binding IsExporting}" />
-              <CheckBox Content="{Binding HeaderText}" IsChecked="{Binding Header}" />
-              <CheckBox Content="{Binding BomText}" IsChecked="{Binding Bom}" />
-              <CheckBox Content="{Binding ProtectText}" IsChecked="{Binding ProtectFormulas}" />
               <TextBlock Name="ExportStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Opacity="0.85" VerticalAlignment="Center" />
             </StackPanel>
           </StackPanel>
@@ -216,15 +248,7 @@
       </StackPanel>
     </Border>
 
-    <!-- Views of the page, at the left as in the other side bar. -->
-    <StackPanel DockPanel.Dock="Left" Spacing="2" Margin="0,0,4,0">
-      <ToggleButton Name="GridViewButton" Classes="view" IsChecked="{Binding IsGridView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="grid" Content="{Binding GridViewText}" />
-      <ToggleButton Name="TextViewButton" Classes="view" IsChecked="{Binding IsTextView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="text" Content="{Binding TextViewText}" />
-      <ToggleButton Name="RecordViewButton" Classes="view" IsChecked="{Binding IsRecordView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="record" Content="{Binding RecordViewText}" />
-      <ToggleButton Name="ValueButton" Classes="view" IsChecked="{Binding ShowValue}" Content="{Binding ValuePanelText}" />
-    </StackPanel>
-
-    <Grid ColumnDefinitions="*,Auto,Auto">
+    <Grid ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding !LoadFailed}">
       <DataGrid Name="Grid" IsVisible="{Binding IsGridView}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}" IsReadOnly="True" AutoGenerateColumns="False" CanUserReorderColumns="True"
                 CanUserResizeColumns="True" GridLinesVisibility="All" HeadersVisibility="All" SelectionMode="Extended" ClipboardCopyMode="IncludeHeader"
                 AutomationProperties.Name="Rows" />
@@ -245,7 +269,10 @@
       </ScrollViewer>
       <GridSplitter Grid.Column="1" Width="3" IsVisible="{Binding ShowValue}" />
       <DockPanel Grid.Column="2" Name="ValuePanel" Width="260" IsVisible="{Binding ShowValue}">
-        <TextBlock DockPanel.Dock="Top" Text="{Binding ValuePanelText}" FontWeight="SemiBold" Margin="4" />
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="4,0">
+          <TextBlock Text="{Binding ValuePanelText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Classes="close" Command="{Binding CloseValueCommand}" ToolTip.Tip="{x:Static res:Strings.TabCloseTip}" AutomationProperties.Name="{x:Static res:Strings.TabCloseTip}" Grid.Column="1"><PathIcon Data="{StaticResource IconClose}" Width="9" Height="9" /></Button>
+        </Grid>
         <TextBox Text="{Binding ValueText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{Binding ValuePanelText}" />
       </DockPanel>
     </Grid>

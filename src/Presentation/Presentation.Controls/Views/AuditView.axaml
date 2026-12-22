@@ -5,7 +5,6 @@
              x:DataType="aud:AuditViewModel">
   <ScrollViewer>
     <StackPanel Spacing="12" MaxWidth="980" HorizontalAlignment="Stretch">
-      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
       <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" Opacity="0.8" />
 
       <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4" Padding="12">

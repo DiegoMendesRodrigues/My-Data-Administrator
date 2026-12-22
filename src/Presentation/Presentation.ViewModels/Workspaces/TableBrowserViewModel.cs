@@ -9,6 +9,8 @@ using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
 
+using MyDataAdministrator.Presentation.ViewModels.Services;
+
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 /// <summary>
@@ -41,7 +43,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
         _owner = owner;
         _objectId = objectId;
         Name = name;
-        Grid = new ResultGridViewModel(name, this);
+        Grid = new ResultGridViewModel(name, this) { CloseTab = CloseCommand };
         Grid.Export = new ExportViewModel(owner, name, CreateExportRequest);
         Import = new ImportViewModel(owner, objectId, () => LoadAsync());
         Operators =
@@ -235,6 +237,15 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
         _owner.CloseBrowser(this);
     }
 
+    /// <summary>Whether the last read failed and there is nothing to show.</summary>
+    public bool LoadFailed { get; private set; }
+
+    private void SetLoadFailed(bool value)
+    {
+        LoadFailed = value;
+        Grid.RaiseLoadState();
+    }
+
     partial void OnSelectedOperatorChanged(ChoiceItem value) => OnPropertyChanged(nameof(NeedsValue));
 
     partial void OnOrderWarningChanged(string? value) => OnPropertyChanged(nameof(HasOrderWarning));
@@ -258,6 +269,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
         IsLoading = true;
         Status = null;
         StatusIsError = false;
+        SetLoadFailed(false);
         try
         {
             var request = new BrowseTableRequest(
@@ -268,8 +280,10 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
 
             if (result.IsFailure)
             {
-                Status = result.IsCancelled ? Strings.BrowseCancelled : Strings.Format(Strings.BrowseFailed, result.Error.Message);
+                Status = result.IsCancelled ? Strings.BrowseCancelled : Strings.Format(Strings.BrowseFailed, ErrorTexts.Describe(result.Error.Code, result.Error.Message));
                 StatusIsError = !result.IsCancelled;
+                // With nothing read yet there is nothing to filter, page or export.
+                SetLoadFailed(!result.IsCancelled && Grid.Rows.Count == 0);
                 if (_pageIndex > 0)
                 {
                     // Stay where we were: the page that failed was never shown.

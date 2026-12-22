@@ -6,7 +6,6 @@
              x:DataType="pages:QueriesViewModel">
   <ScrollViewer>
     <StackPanel Spacing="8" Margin="0,0,0,8">
-      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
       <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
       <StackPanel Orientation="Horizontal" Spacing="8">
         <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />

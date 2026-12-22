@@ -8,10 +8,37 @@ namespace MyDataAdministrator.Presentation.Controls.Views;
 /// <summary>Workspace of an open session.</summary>
 public partial class SessionWorkspaceView : UserControl
 {
+    private const double MinResultHeight = 220;
+    private GridLength _resultHeight = new(1, GridUnitType.Star);
+
     /// <summary>Creates the view.</summary>
     public SessionWorkspaceView()
     {
         InitializeComponent();
+        ShowResultArea();
+        ResultTabs.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == ItemsControl.ItemCountProperty)
+            {
+                ShowResultArea();
+            }
+        };
+    }
+
+    // Without results the editor takes the whole height; the height the user dragged comes back with the next result.
+    private void ShowResultArea()
+    {
+        var row = EditorGrid.RowDefinitions[5];
+        var show = ResultTabs.ItemCount > 0;
+        if (!show && row.Height.Value > 0)
+        {
+            _resultHeight = row.Height;
+        }
+
+        row.Height = show ? _resultHeight : new GridLength(0);
+        row.MinHeight = show ? MinResultHeight : 0;
+        ResultSplitter.IsVisible = show;
+        ResultTabs.IsVisible = show;
     }
 
     /// <summary>

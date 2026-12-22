@@ -66,6 +66,11 @@ internal sealed partial class SessionManager(
             }
 
             var session = opened.Value;
+            if (session is IReconnectableSession reconnectable)
+            {
+                reconnectable.AttachReconnection((use, token) => ReconnectAsync(profile, use, token));
+            }
+
             var lifetime = new SessionLifetime();
             var handle = new SessionHandle
             {
@@ -198,6 +203,22 @@ internal sealed partial class SessionManager(
         {
             lease?.Dispose();
         }
+    }
+
+    // The secret is read again on every reconnect and released right after: the session never keeps it.
+    private async Task<Result<Unit>> ReconnectAsync(
+        ConnectionProfile profile,
+        Func<ConnectionOptions, Task<Result<Unit>>> use,
+        CancellationToken cancellationToken)
+    {
+        var acquired = await credentials.AcquireAsync(profile, cancellationToken).ConfigureAwait(false);
+        if (acquired.IsFailure)
+        {
+            return acquired.Error;
+        }
+
+        using var lease = acquired.Value;
+        return await use(ConnectionOptions.FromProfile(profile, lease)).ConfigureAwait(false);
     }
 
     private async Task<Result<Unit>> CloseEntryAsync(SessionId sessionId, Entry entry)

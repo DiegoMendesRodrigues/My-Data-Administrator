@@ -146,6 +146,12 @@ public sealed partial class PreferencesViewModel(IUseCaseRunner useCases, IDataL
         Cancel();
     }
 
+    /// <summary>The window showing the preferences is done: the user cancelled or saved with nothing left to read.</summary>
+    public event EventHandler? Closing;
+
+    [RelayCommand]
+    private void Dismiss() => Closing?.Invoke(this, EventArgs.Empty);
+
     /// <summary>Throws away what was changed on the page.</summary>
     [RelayCommand]
     private void Cancel()
@@ -208,6 +214,10 @@ public sealed partial class PreferencesViewModel(IUseCaseRunner useCases, IDataL
 
         var done = restart ? Strings.PrefRestart : Strings.PrefSaved;
         Status = hasDatabase ? done + " " + Strings.PrefFolderHasDatabase : done;
+        if (!restart)
+        {
+            Closing?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private void Apply(AppearanceSettingsDto settings)

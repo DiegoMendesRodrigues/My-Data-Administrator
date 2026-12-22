@@ -117,6 +117,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     /// <summary>The text of the active tab.</summary>
     public IEditorDocument Document => ActiveTab.Document;
 
+    /// <inheritdoc />
+    public override bool IsConnectionPage => true;
+
     /// <summary>Result sets of the active tab.</summary>
     public ObservableCollection<ResultGridViewModel> Results => ActiveTab.Results;
 
@@ -991,6 +994,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         if (Tabs.Any(t => t.IsDirty || t.Results.Any(r => r.Browser?.HasPending == true)))
         {
             OnPropertyChanged(nameof(PendingSessionCloseText));
+            PendingClose = null;
             HasPendingSessionClose = true;
             return;
         }

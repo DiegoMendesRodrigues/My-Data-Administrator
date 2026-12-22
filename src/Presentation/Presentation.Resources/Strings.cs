@@ -2531,4 +2531,18 @@ public static class Strings
     public static string WizardNoOptions => Get(nameof(WizardNoOptions));
     /// <summary>ConnectionsTestOk</summary>
     public static string ConnectionsTestOk => Get(nameof(ConnectionsTestOk));
+
+    /// <summary>ExportOptions</summary>
+    public static string ExportOptions => Get(nameof(ExportOptions));
+    /// <summary>ResultRetry</summary>
+    public static string ResultRetry => Get(nameof(ResultRetry));
+
+    /// <summary>ErrorSessionNotOpen</summary>
+    public static string ErrorSessionNotOpen => Get(nameof(ErrorSessionNotOpen));
+    /// <summary>ErrorLostInTransaction</summary>
+    public static string ErrorLostInTransaction => Get(nameof(ErrorLostInTransaction));
+    /// <summary>ErrorUnreachable</summary>
+    public static string ErrorUnreachable => Get(nameof(ErrorUnreachable));
+    /// <summary>SessionReconnected</summary>
+    public static string SessionReconnected => Get(nameof(SessionReconnected));
 }
