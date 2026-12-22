@@ -314,6 +314,14 @@
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
         }
       },
+      "MyDataAdministrator.Connectors.Db2": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Connectors.Isolation": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
+        }
+      },
       "MyDataAdministrator.Connectors.DynamoDb": {
         "type": "Project",
         "dependencies": {
@@ -329,6 +337,9 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
         }
+      },
+      "MyDataAdministrator.Connectors.Isolation": {
+        "type": "Project"
       },
       "MyDataAdministrator.Connectors.MongoDb": {
         "type": "Project",

@@ -61,6 +61,11 @@ public sealed record BrowseDialect(
     public static BrowseDialect Firebird { get; } = new(
         SqlIdentifier.DoubleQuoted, "@", "VARCHAR(8000)", true, false, OffsetInDateTime: false, MaxInsertParameters: 30_000, MaxInsertRows: 1,
         UnorderedKey: "1", TypedDateLiterals: true);
+
+    /// <summary>Db2 LUW 11.1 or later: <c>OFFSET ... FETCH</c>, <c>@name</c> parameters, multi-row <c>VALUES</c>; booleans are <c>SMALLINT</c>.</summary>
+    public static BrowseDialect Db2 { get; } = new(
+        SqlIdentifier.DoubleQuoted, "@", "VARCHAR(4000)", true, false, BooleanAsInteger: true, OffsetInDateTime: false,
+        MaxInsertParameters: 30_000, MaxInsertRows: 1_000, UnorderedKey: "1", TypedDateLiterals: true);
 }
 
 /// <summary>How binary values are written as SQL literals.</summary>

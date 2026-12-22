@@ -84,6 +84,7 @@ internal sealed record SqlLexerProfile(string DialectId)
         SqlDialectIds.DuckDb => DuckDb,
         SqlDialectIds.Oracle => Oracle,
         SqlDialectIds.Firebird => Firebird,
+        SqlDialectIds.Db2 => Db2,
         SqlDialectIds.MongoDb => Ansi with { DialectId = SqlDialectIds.MongoDb },
         SqlDialectIds.Redis => Ansi with { DialectId = SqlDialectIds.Redis },
         _ => Ansi,
@@ -131,6 +132,12 @@ internal sealed record SqlLexerProfile(string DialectId)
     private static readonly SqlLexerProfile Firebird = new(SqlDialectIds.Firebird)
     {
         AlternativeQuoting = true,
+        PsqlBodies = true,
+    };
+
+    /// <summary>SQL PL: <c>BEGIN ... END</c> bodies of routines and triggers keep their semicolons.</summary>
+    private static readonly SqlLexerProfile Db2 = new(SqlDialectIds.Db2)
+    {
         PsqlBodies = true,
     };
 

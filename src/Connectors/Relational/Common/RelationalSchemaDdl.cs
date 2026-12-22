@@ -21,6 +21,11 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
     {
         ArgumentNullException.ThrowIfNull(change);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceDialect);
+        if (flavor == AdminFlavor.Db2)
+        {
+            return Error.Unsupported("ddl.db2_unsupported", "Schema scripts for Db2 are not available: the DDL was not validated against a real server.");
+        }
+
         var context = new Context(string.Equals(sourceDialect, dialectId, StringComparison.Ordinal), []);
         return change switch
         {

@@ -7,6 +7,7 @@ using MyDataAdministrator.Connectors.Cassandra;
 using MyDataAdministrator.Connectors.CosmosDb;
 using MyDataAdministrator.Connectors.Couchbase;
 using MyDataAdministrator.Connectors.CouchDb;
+using MyDataAdministrator.Connectors.Db2;
 using MyDataAdministrator.Connectors.DuckDb;
 using MyDataAdministrator.Connectors.DynamoDb;
 using MyDataAdministrator.Connectors.Firebird;
@@ -89,6 +90,7 @@ internal static class DesktopHost
         builder.Services.AddMdaDuckDbConnector();
         builder.Services.AddMdaOracleConnector();
         builder.Services.AddMdaFirebirdConnector();
+        builder.Services.AddMdaDb2Connector();
         builder.Services.AddMdaCassandraConnector();
         builder.Services.AddMdaCouchDbConnector();
         builder.Services.AddMdaCouchbaseConnector();

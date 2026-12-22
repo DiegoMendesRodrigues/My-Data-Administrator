@@ -5,6 +5,7 @@ using MyDataAdministrator.Connectors.Cassandra;
 using MyDataAdministrator.Connectors.CosmosDb;
 using MyDataAdministrator.Connectors.Couchbase;
 using MyDataAdministrator.Connectors.CouchDb;
+using MyDataAdministrator.Connectors.Db2;
 using MyDataAdministrator.Connectors.DuckDb;
 using MyDataAdministrator.Connectors.DynamoDb;
 using MyDataAdministrator.Connectors.Firebird;
@@ -55,6 +56,7 @@ public sealed class CapabilityMatrixTests
         new FerretDbConnector(TimeProvider.System),
         new OracleConnector(TimeProvider.System),
         new FirebirdConnector(TimeProvider.System),
+        new Db2Connector(TimeProvider.System),
         new CouchDbConnector(TimeProvider.System),
         new CouchbaseConnector(TimeProvider.System),
         new CosmosDbConnector(TimeProvider.System),

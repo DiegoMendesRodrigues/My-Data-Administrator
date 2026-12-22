@@ -21,6 +21,7 @@ internal sealed class SqlDialectRegistry : ISqlDialectRegistry
         new(SqlDialectIds.DuckDb, "DuckDB"),
         new(SqlDialectIds.Oracle, "Oracle (SQL, PL/SQL)"),
         new(SqlDialectIds.Firebird, "Firebird (SQL, PSQL)"),
+        new(SqlDialectIds.Db2, "IBM Db2 (SQL, SQL PL)"),
         new(SqlDialectIds.MongoDb, "MongoDB (JSON)"),
         new(SqlDialectIds.Redis, "Redis (JSON)"),
     ];
@@ -35,6 +36,7 @@ internal sealed class SqlDialectRegistry : ISqlDialectRegistry
         ["duckdb"] = SqlDialectIds.DuckDb,
         ["oracle"] = SqlDialectIds.Oracle,
         ["firebird"] = SqlDialectIds.Firebird,
+        ["db2"] = SqlDialectIds.Db2,
         ["couchdb"] = SqlDialectIds.MongoDb,
         ["couchbase"] = SqlDialectIds.Ansi,
         ["dynamodb"] = SqlDialectIds.Ansi,
