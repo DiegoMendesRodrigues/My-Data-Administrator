@@ -99,6 +99,15 @@ public sealed partial class QueriesViewModel(IUseCaseRunner useCases, WorkspaceH
         await Task.CompletedTask;
     }
 
+    /// <inheritdoc />
+    public override void OnWorkspaceClosed(SessionWorkspaceViewModel workspace)
+    {
+        if (Connection == workspace)
+        {
+            Connection = null;
+        }
+    }
+
     private bool CanRun() => Connection is not null && !IsBusy;
 
     [RelayCommand(CanExecute = nameof(CanRun))]

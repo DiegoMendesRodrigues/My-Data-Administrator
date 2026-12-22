@@ -179,14 +179,6 @@ public sealed partial class CompareViewModel(
     /// <inheritdoc />
     public override Task OnNavigatedToAsync()
     {
-        // Connections come and go; the files already loaded stay.
-        foreach (var gone in Sources.Where(s => s.Workspace is { } w && !workspaces.Workspaces.Contains(w)).ToList())
-        {
-            Sources.Remove(gone);
-            Desired = Desired == gone ? null : Desired;
-            Current = Current == gone ? null : Current;
-        }
-
         foreach (var workspace in workspaces.Workspaces.Where(w => Sources.All(s => s.Workspace != w)))
         {
             Sources.Add(new CompareSource(workspace));
@@ -198,6 +190,18 @@ public sealed partial class CompareViewModel(
         }
 
         return LoadHistoryAsync();
+    }
+
+    /// <inheritdoc />
+    public override void OnWorkspaceClosed(SessionWorkspaceViewModel workspace)
+    {
+        // Connections come and go; the files already loaded stay.
+        foreach (var gone in Sources.Where(s => s.Workspace == workspace).ToList())
+        {
+            Sources.Remove(gone);
+            Desired = Desired == gone ? null : Desired;
+            Current = Current == gone ? null : Current;
+        }
     }
 
     private async Task LoadHistoryAsync()

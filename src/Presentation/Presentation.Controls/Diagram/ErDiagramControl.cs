@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 using MyDataAdministrator.Application.Abstractions.Schema;
 
 namespace MyDataAdministrator.Presentation.Controls.Diagram;
@@ -25,6 +26,7 @@ public sealed class ErDiagramControl : Control
     private const double MaxZoom = 3.0;
     private double _zoom = 1;
     private Vector _offset;
+    private readonly Dictionary<(string Text, bool Bold), TextLayout> _texts = [];
     private Point? _dragFrom;
     private bool _dragged;
 
@@ -68,6 +70,7 @@ public sealed class ErDiagramControl : Control
         base.OnPropertyChanged(change);
         if (change.Property == ModelProperty)
         {
+            _texts.Clear();
             FitToView();
         }
         else if (change.Property == SelectedIdProperty && Model is { } model && model.Boxes.FirstOrDefault(b => b.Id == SelectedId) is { } box)
@@ -98,7 +101,7 @@ public sealed class ErDiagramControl : Control
         using (context.PushTransform(Matrix.CreateScale(_zoom, _zoom) * Matrix.CreateTranslation(_offset.X, _offset.Y)))
         {
             var visible = new Rect(-_offset.X / _zoom, -_offset.Y / _zoom, Bounds.Width / _zoom, Bounds.Height / _zoom);
-            ErPainter.Paint(context, model, SelectedId, visible, withText: _zoom >= 0.35);
+            ErPainter.Paint(context, model, SelectedId, visible, withText: _zoom >= 0.35, _texts);
         }
     }
 

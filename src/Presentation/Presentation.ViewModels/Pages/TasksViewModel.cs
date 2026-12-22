@@ -29,6 +29,7 @@ public sealed record TaskRunRow(string Text);
 public sealed partial class TasksViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces) : PageViewModel
 {
     private CreateScheduledTaskRequest? _pending;
+    private int _refresh;
 
     /// <inheritdoc />
     public override string Title => Strings.NavTasks;
@@ -189,6 +190,15 @@ public sealed partial class TasksViewModel(IUseCaseRunner useCases, WorkspaceHos
         await RefreshAsync();
     }
 
+    /// <inheritdoc />
+    public override void OnWorkspaceClosed(SessionWorkspaceViewModel workspace)
+    {
+        if (Connection == workspace)
+        {
+            Connection = null;
+        }
+    }
+
     partial void OnConnectionChanged(SessionWorkspaceViewModel? value)
     {
         CancelConfirmation();
@@ -199,16 +209,25 @@ public sealed partial class TasksViewModel(IUseCaseRunner useCases, WorkspaceHos
     [RelayCommand]
     private async Task RefreshAsync()
     {
-        Tasks.Clear();
-        Runs.Clear();
+        var refresh = ++_refresh;
         if (Connection is not { } connection)
         {
+            Tasks.Clear();
+            Runs.Clear();
             Status = Strings.TasksNeedConnection;
             return;
         }
 
         var id = connection.Session.ConnectionId.Value;
         var tasks = await useCases.RunAsync<IScheduleUseCases, Result<IReadOnlyList<ScheduledTaskDto>>>(uc => uc.ListTasksAsync(id, CancellationToken.None));
+        var runs = await useCases.RunAsync<IScheduleUseCases, Result<IReadOnlyList<ScheduledRunDto>>>(uc => uc.ListRunsAsync(null, CancellationToken.None));
+        if (refresh != _refresh)
+        {
+            return; // A newer refresh answers: two of them must not fill the lists twice.
+        }
+
+        Tasks.Clear();
+        Runs.Clear();
         if (tasks.IsSuccess)
         {
             foreach (var task in tasks.Value)
@@ -222,7 +241,6 @@ public sealed partial class TasksViewModel(IUseCaseRunner useCases, WorkspaceHos
         }
 
         var known = tasks.IsSuccess ? tasks.Value.Select(t => t.Id).ToHashSet() : [];
-        var runs = await useCases.RunAsync<IScheduleUseCases, Result<IReadOnlyList<ScheduledRunDto>>>(uc => uc.ListRunsAsync(null, CancellationToken.None));
         if (runs.IsSuccess)
         {
             foreach (var run in runs.Value.Where(r => known.Contains(r.TaskId)))

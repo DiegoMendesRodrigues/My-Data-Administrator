@@ -117,10 +117,24 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
         await RefreshAsync();
     }
 
+    /// <inheritdoc />
+    public override void OnWorkspaceClosed(SessionWorkspaceViewModel workspace)
+    {
+        if (Connection == workspace)
+        {
+            Connection = null;
+        }
+    }
+
     partial void OnConnectionChanged(SessionWorkspaceViewModel? value)
     {
         PendingEndText = null;
         _pendingRequest = null;
+
+        // The rows are of the previous server: ending one of them would hit another session here.
+        Sessions.Clear();
+        Locks.Clear();
+        SourceText = null;
         if (value is not null)
         {
             _ = RefreshAsync();
@@ -140,6 +154,11 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
         {
             var id = connection.Session.SessionId.Value;
             var sessions = await useCases.RunAsync<IMonitoringUseCases, Result<SessionsSnapshotDto>>(uc => uc.ListSessionsAsync(id, CancellationToken.None));
+            if (connection != Connection)
+            {
+                return; // Another connection was picked meanwhile: this answer is not about it.
+            }
+
             if (sessions.IsFailure)
             {
                 Sessions.Clear();
@@ -150,6 +169,11 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
             }
 
             var locks = await useCases.RunAsync<IMonitoringUseCases, Result<LocksSnapshotDto>>(uc => uc.ListLocksAsync(id, CancellationToken.None));
+            if (connection != Connection)
+            {
+                return;
+            }
+
             Replace(Sessions, sessions.Value.Sessions.Where(s => !s.IsCurrent));
             Replace(Locks, locks.IsSuccess ? locks.Value.Locks : []);
             SourceText = Strings.Format(

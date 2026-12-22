@@ -211,13 +211,14 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         Assert.True((await repo.AddAsync(Entry(), Ct)).IsSuccess);
         var removed = (await repo.PurgeAsync(_time.GetUtcNow().AddDays(-90), 10_000, Ct)).Value;
         var first = (await repo.ListAsync(null, 0, 50, Ct)).Value;
+        Assert.True((await repo.ListAsync(new ConnectionId(Guid.NewGuid()), 0, 50, Ct)).IsSuccess);
 
         Assert.Equal(total + 1 - 10_000, removed);
         Assert.Equal(50, first.Count);
 
         // The plan says whether the work grows with the table; a clock would only say how busy the machine is.
         var reads = log.Commands.Where(sql => sql.Contains("query_history", StringComparison.Ordinal) && !sql.StartsWith("INSERT", StringComparison.Ordinal)).ToArray();
-        Assert.Equal(4, reads.Length);
+        Assert.Equal(5, reads.Length);
         Assert.Equal(2, reads.Count(sql => sql.StartsWith("DELETE", StringComparison.Ordinal)));
         Assert.All(reads, sql =>
         {
@@ -227,6 +228,7 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
                 Assert.Contains("ix_query_history_executed_at_utc", plan, StringComparison.Ordinal);
             }
 
+            Assert.DoesNotContain("TEMP B-TREE", plan, StringComparison.Ordinal);
             Assert.DoesNotContain("CORRELATED", plan, StringComparison.Ordinal);
             Assert.DoesNotContain("LIST SUBQUERY", plan, StringComparison.Ordinal);
         });

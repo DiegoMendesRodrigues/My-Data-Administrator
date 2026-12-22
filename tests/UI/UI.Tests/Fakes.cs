@@ -305,7 +305,7 @@ internal sealed class FakeBackend :
         Task.FromResult(Result<IReadOnlyList<MigrationRunDto>>.Success(MigrationRuns.ToArray()));
 
     Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.TableRefDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase.ExecuteAsync(Guid sessionId, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.TableRefDto>>.Success([]));
+        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.TableRefDto>>.Success([new("table/t", null, "t-" + sessionId)]));
 
     Task<Result<MyDataAdministrator.Application.Contracts.Transfer.TransferReportDto>> MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase.ExecuteAsync(MyDataAdministrator.Application.Contracts.Transfer.TransferRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken) =>
         Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Transfer.TransferReportDto>.Failure(Error.Unsupported("fake", "fake")));

@@ -22,6 +22,7 @@ public sealed record BackupRunRow(string Text);
 public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces) : PageViewModel
 {
     private BackupRequest? _pending;
+    private int _historyLoad;
 
     /// <inheritdoc />
     public override string Title => Strings.NavBackup;
@@ -98,6 +99,15 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
     {
         Connection ??= Connections.FirstOrDefault();
         await LoadHistoryAsync();
+    }
+
+    /// <inheritdoc />
+    public override void OnWorkspaceClosed(SessionWorkspaceViewModel workspace)
+    {
+        if (Connection == workspace)
+        {
+            Connection = null;
+        }
     }
 
     partial void OnConnectionChanged(SessionWorkspaceViewModel? value)
@@ -211,9 +221,15 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
 
     private async Task LoadHistoryAsync()
     {
-        History.Clear();
+        var load = ++_historyLoad;
         var id = Connection?.Session.ConnectionId.Value;
         var runs = await useCases.RunAsync<IBackupUseCases, Result<IReadOnlyList<BackupRunDto>>>(uc => uc.ListRunsAsync(id, CancellationToken.None));
+        if (load != _historyLoad)
+        {
+            return; // A newer load answers: two of them must not fill the list twice.
+        }
+
+        History.Clear();
         if (runs.IsFailure)
         {
             return;

@@ -116,6 +116,39 @@ public sealed class MetricsUseCasesTests
     }
 
     [Fact]
+    public async Task Loop_CollectsAConnectionOnce_EvenWithTwoSessions()
+    {
+        Open();
+        var services = new ServiceCollection().AddScoped<IMetricsUseCases>(_ => UseCases()).BuildServiceProvider();
+        var loop = new MetricsCollectionLoop(_sessions, services.GetRequiredService<IServiceScopeFactory>(), NullLogger<MetricsCollectionLoop>.Instance);
+        await loop.TickAsync(Ct);
+        var one = _samples.Items.Count;
+        var connection = Assert.Single(_sessions.GetActiveSessions()).ConnectionId;
+        _sessions.AddFor(connection, _connector);
+        Assert.Equal(2, _sessions.GetActiveSessions().Count);
+        _samples.Items.Clear();
+
+        await loop.TickAsync(Ct);
+
+        Assert.True(one > 0);
+        Assert.Equal(one, _samples.Items.Count);
+    }
+
+    [Fact]
+    public async Task Loop_PurgesWhenItStarts_NotOnlyAfterAnHour()
+    {
+        var services = new ServiceCollection().AddScoped<IMetricsUseCases>(_ => UseCases()).BuildServiceProvider();
+        var loop = new MetricsCollectionLoop(_sessions, services.GetRequiredService<IServiceScopeFactory>(), NullLogger<MetricsCollectionLoop>.Instance);
+        using var closing = new CancellationTokenSource();
+
+        var running = loop.RunAsync(closing.Token);
+        await closing.CancelAsync();
+        await running;
+
+        Assert.NotNull(_samples.LastPurge);
+    }
+
+    [Fact]
     public async Task Purge_AppliesSevenDaysAndTheCap()
     {
         await UseCases().PurgeAsync(Ct);

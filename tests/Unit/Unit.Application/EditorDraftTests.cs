@@ -45,7 +45,7 @@ public sealed class EditorDraftTests
     [Fact]
     public async Task Save_DropsEmptyHugeAndCredentialTabs()
     {
-        var huge = new string('x', EditorDraftUseCases.MaxTextLength + 1);
+        var huge = new string('x', EditorDraftDto.MaxTextLength + 1);
 
         await UseCases().SaveAsync(
             _connection, "postgresql", [Tab(""), Tab(huge), Tab("CREATE USER bob PASSWORD 'secret'"), Tab("select 2")], Ct);

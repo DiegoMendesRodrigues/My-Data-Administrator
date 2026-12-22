@@ -113,16 +113,18 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
         }
     }
 
+    private int _reload;
+
     private Guid? SelectedConnectionId => SelectedConnection is { Value.Length: > 0 } c && Guid.TryParse(c.Value, out var id) ? id : null;
 
     private async Task LoadChoicesAsync()
     {
-        var keep = SelectedConnection?.Value ?? string.Empty;
         _loadingChoices = true;
         try
         {
             var result = await useCases.RunAsync<IListConnectionsUseCase, Result<IReadOnlyList<ConnectionProfileDto>>>(
                 uc => uc.ExecuteAsync(CancellationToken.None));
+            var keep = SelectedConnection?.Value ?? string.Empty;
             ConnectionChoices.Clear();
             _names.Clear();
             ConnectionChoices.Add(new ChoiceItem(string.Empty, Strings.HistoryAllConnections));
@@ -166,10 +168,23 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
 
     private async Task LoadPageAsync(bool reset)
     {
+        if (reset)
+        {
+            // Until the first page answers there is nothing to continue.
+            _reload++;
+            CanLoadMore = false;
+        }
+
+        var reload = _reload;
         var skip = reset ? 0 : Entries.Count;
         var connection = SelectedConnectionId;
         var result = await useCases.RunAsync<IQueryHistoryUseCases, Result<IReadOnlyList<QueryHistoryEntryDto>>>(
             uc => uc.ListAsync(connection, skip, PageSize, CancellationToken.None));
+        if (reload != _reload)
+        {
+            return; // The filter changed meanwhile: a newer list is on the way.
+        }
+
 
         if (reset)
         {

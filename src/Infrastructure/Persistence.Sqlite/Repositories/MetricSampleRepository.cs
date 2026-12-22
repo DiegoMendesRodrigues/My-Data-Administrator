@@ -43,9 +43,12 @@ internal sealed class MetricSampleRepository(MdaDbContext db) : IMetricSampleRep
         var since = Format(sinceUtc);
         var records = await db.MetricSamples.AsNoTracking()
             .Where(x => x.ConnectionId == id && string.Compare(x.SampledAtUtc, since) >= 0)
-            .OrderBy(x => x.SampledAtUtc).ThenBy(x => x.Id)
+            .OrderByDescending(x => x.SampledAtUtc).ThenByDescending(x => x.Id)
             .Take(max)
             .ToListAsync(cancellationToken);
+
+        // Read from the newest one, so the limit drops the oldest samples; returned in time order.
+        records.Reverse();
         return records.Select(r => new MetricSample(
             r.Metric, r.Value, r.Granularity,
             DateTimeOffset.ParseExact(r.SampledAtUtc, TimestampFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal))).ToArray();

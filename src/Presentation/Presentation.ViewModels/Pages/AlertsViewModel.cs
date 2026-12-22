@@ -33,6 +33,8 @@ public sealed record AlertEventRow(string Text);
 /// <summary>The Alerts page (RF-MDA-053, ADR-MDA-045): local rules on the metric history, their state and history.</summary>
 public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces) : PageViewModel
 {
+    private int _refresh;
+
     /// <inheritdoc />
     public override string Title => Strings.NavAlerts;
 
@@ -122,22 +124,40 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
         await RefreshAsync();
     }
 
+    /// <inheritdoc />
+    public override void OnWorkspaceClosed(SessionWorkspaceViewModel workspace)
+    {
+        if (Connection == workspace)
+        {
+            Connection = null;
+        }
+    }
+
     partial void OnConnectionChanged(SessionWorkspaceViewModel? value) => _ = RefreshAsync();
 
     /// <summary>Reloads the rules and the history of the connection.</summary>
     [RelayCommand]
     private async Task RefreshAsync()
     {
-        Rules.Clear();
-        Events.Clear();
+        var refresh = ++_refresh;
         if (Connection is not { } connection)
         {
+            Rules.Clear();
+            Events.Clear();
             Status = Strings.AlertsNeedConnection;
             return;
         }
 
         var id = connection.Session.ConnectionId.Value;
         var rules = await useCases.RunAsync<IAlertUseCases, Result<IReadOnlyList<AlertRuleDto>>>(uc => uc.ListRulesAsync(id, CancellationToken.None));
+        var events = await useCases.RunAsync<IAlertUseCases, Result<IReadOnlyList<AlertEventDto>>>(uc => uc.ListEventsAsync(id, CancellationToken.None));
+        if (refresh != _refresh)
+        {
+            return; // A newer refresh answers: two of them must not fill the lists twice.
+        }
+
+        Rules.Clear();
+        Events.Clear();
         if (rules.IsSuccess)
         {
             foreach (var rule in rules.Value)
@@ -146,7 +166,6 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
             }
         }
 
-        var events = await useCases.RunAsync<IAlertUseCases, Result<IReadOnlyList<AlertEventDto>>>(uc => uc.ListEventsAsync(id, CancellationToken.None));
         if (events.IsSuccess)
         {
             foreach (var e in events.Value)

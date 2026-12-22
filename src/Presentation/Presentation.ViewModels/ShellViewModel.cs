@@ -72,8 +72,6 @@ public sealed partial class ShellViewModel : ViewModelBase
         workspaces.Activated += (_, workspace) => CurrentPage = workspace;
         workspaces.Closed += (_, workspace) =>
         {
-            _back.Remove(workspace);
-            _forward.Remove(workspace);
             if (CurrentPage == workspace)
             {
                 CurrentPage = _connections;
@@ -81,7 +79,11 @@ public sealed partial class ShellViewModel : ViewModelBase
 
             OpenTabs.Remove(workspace);
             NavigationItems.Remove(workspace);
-            RaiseHistoryChanged();
+            ForgetInHistory(workspace);
+            foreach (var page in Pages)
+            {
+                page.OnWorkspaceClosed(workspace);
+            }
         };
     }
 
@@ -233,8 +235,6 @@ public sealed partial class ShellViewModel : ViewModelBase
 
         var index = OpenTabs.IndexOf(page);
         OpenTabs.Remove(page);
-        _back.Remove(page);
-        _forward.Remove(page);
         if (CurrentPage == page)
         {
             _navigatingInHistory = true;
@@ -248,7 +248,7 @@ public sealed partial class ShellViewModel : ViewModelBase
             }
         }
 
-        RaiseHistoryChanged();
+        ForgetInHistory(page);
     }
 
     /// <summary>Closes the session of the current workspace, if there is one.</summary>
@@ -381,6 +381,14 @@ public sealed partial class ShellViewModel : ViewModelBase
             _navigatingInHistory = false;
         }
 
+        RaiseHistoryChanged();
+    }
+
+    // A page may be in the history many times, and leaving it adds it once more: called after the current page changed.
+    private void ForgetInHistory(PageViewModel page)
+    {
+        _back.RemoveAll(p => p == page);
+        _forward.RemoveAll(p => p == page);
         RaiseHistoryChanged();
     }
 

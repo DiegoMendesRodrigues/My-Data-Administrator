@@ -25,6 +25,8 @@ public sealed record MetricCard(string Title, string LatestText, string ChangeTe
 /// </summary>
 public sealed partial class MetricsViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces) : PageViewModel
 {
+    private int _refresh;
+
     /// <inheritdoc />
     public override string Title => Strings.NavMetrics;
 
@@ -89,6 +91,15 @@ public sealed partial class MetricsViewModel(IUseCaseRunner useCases, WorkspaceH
         await RefreshAsync();
     }
 
+    /// <inheritdoc />
+    public override void OnWorkspaceClosed(SessionWorkspaceViewModel workspace)
+    {
+        if (Connection == workspace)
+        {
+            Connection = null;
+        }
+    }
+
     partial void OnConnectionChanged(SessionWorkspaceViewModel? value) => _ = RefreshAsync();
 
     partial void OnSelectedWindowChanged(ChoiceItem? value) => _ = RefreshAsync();
@@ -96,6 +107,7 @@ public sealed partial class MetricsViewModel(IUseCaseRunner useCases, WorkspaceH
     [RelayCommand(CanExecute = nameof(CanRefresh))]
     private async Task RefreshAsync()
     {
+        var refresh = ++_refresh;
         if (Connection is not { } connection)
         {
             Cards.Clear();
@@ -109,6 +121,11 @@ public sealed partial class MetricsViewModel(IUseCaseRunner useCases, WorkspaceH
             var id = connection.Session.SessionId.Value;
             var window = WindowOf(SelectedWindow?.Value);
             var result = await useCases.RunAsync<IMetricsUseCases, Result<MetricsReportDto>>(uc => uc.GetReportAsync(id, window, CancellationToken.None));
+            if (refresh != _refresh)
+            {
+                return; // The connection or the window changed meanwhile.
+            }
+
             Cards.Clear();
             if (result.IsFailure)
             {

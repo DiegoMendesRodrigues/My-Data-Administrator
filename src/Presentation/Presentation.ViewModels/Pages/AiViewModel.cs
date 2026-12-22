@@ -103,8 +103,8 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
             return;
         }
 
-        var saved = await useCases.RunAsync<IAiProviderUseCases, Result<Unit>>(
-            u => u.SaveSettingsAsync(new AiSettingsDto(Enabled, MaskNames, max), CancellationToken.None));
+        var settings = new AiSettingsDto(Enabled, MaskNames, max);
+        var saved = await useCases.RunAsync<IAiProviderUseCases, Result<Unit>>(u => u.SaveSettingsAsync(settings, CancellationToken.None));
         Status = saved.IsFailure ? saved.Error!.Message : Strings.AiSaved;
     }
 

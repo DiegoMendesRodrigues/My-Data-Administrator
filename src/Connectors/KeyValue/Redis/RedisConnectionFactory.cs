@@ -137,9 +137,11 @@ internal sealed class RedisConnectionFactory(string connectorId, TimeProvider ti
         }
 
         IConnectionMultiplexer? multiplexer = null;
+        Task<ConnectionMultiplexer>? connecting = null;
         try
         {
-            multiplexer = await ConnectionMultiplexer.ConnectAsync(built.Value.Configuration).WaitAsync(cancellationToken).ConfigureAwait(false);
+            connecting = ConnectionMultiplexer.ConnectAsync(built.Value.Configuration);
+            multiplexer = await connecting.WaitAsync(cancellationToken).ConfigureAwait(false);
             var server = multiplexer.GetServer(multiplexer.GetEndPoints()[0]);
             await server.PingAsync().WaitAsync(cancellationToken).ConfigureAwait(false);
             var identity = string.Join(",", built.Value.Configuration.EndPoints.Select(e => e is DnsEndPoint d ? $"{d.Host}:{d.Port}" : e.ToString()));
@@ -150,6 +152,23 @@ internal sealed class RedisConnectionFactory(string connectorId, TimeProvider ti
             if (multiplexer is not null)
             {
                 await multiplexer.DisposeAsync().ConfigureAwait(false);
+            }
+            else
+            {
+                // The driver takes no token: a connection that is made after the user gave up would stay open and reconnect forever.
+                _ = connecting?.ContinueWith(
+                    static task =>
+                    {
+                        if (task.IsCompletedSuccessfully)
+                        {
+                            task.Result.Dispose();
+                        }
+                        else
+                        {
+                            _ = task.Exception;
+                        }
+                    },
+                    CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
             }
 
             return RedisErrors.From(ex, cancellationToken.IsCancellationRequested);

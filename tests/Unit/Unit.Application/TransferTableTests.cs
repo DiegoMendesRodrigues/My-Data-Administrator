@@ -246,6 +246,18 @@ public sealed class TransferTableTests
     }
 
     [Fact]
+    public async Task ListTables_WithAConnectorThatIgnoresPages_ListsAFullLevelOnce()
+    {
+        var (request, _) = Open();
+        _source.Objects = [.. Enumerable.Range(0, 1_000).Select(i => new DatabaseObject(
+            "table/main/t" + i, "t" + i, DatabaseObjectKind.Table, null, "main", null, null, null, null, new Dictionary<string, string?>()))];
+
+        var tables = (await new ListTablesUseCase(_sessions).ExecuteAsync(request.SourceSessionId, Ct)).Value;
+
+        Assert.Equal(1_000, tables.Count);
+    }
+
+    [Fact]
     public async Task AnUnexpectedDriverException_StillUndoesTheTransactionOfTheTarget()
     {
         var (request, target) = Open();

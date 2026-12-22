@@ -91,8 +91,10 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
                 .WithMany()
                 .HasForeignKey(x => x.ConnectionId)
                 .OnDelete(DeleteBehavior.SetNull);
-            e.HasIndex(x => x.ExecutedAtUtc).HasDatabaseName("ix_query_history_executed_at_utc");
-            e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_query_history_connection_id");
+
+            // The list and the retention go by time and then by id: with both in the index nothing is sorted.
+            e.HasIndex(x => new { x.ExecutedAtUtc, x.Id }).HasDatabaseName("ix_query_history_executed_at_utc");
+            e.HasIndex(x => new { x.ConnectionId, x.ExecutedAtUtc, x.Id }).HasDatabaseName("ix_query_history_connection_id");
         });
 
         modelBuilder.Entity<AuditEventRecord>(e =>

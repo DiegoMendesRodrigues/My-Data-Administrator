@@ -140,6 +140,20 @@ public sealed partial class TransferViewModel(IUseCaseRunner useCases, Workspace
         return Task.CompletedTask;
     }
 
+    /// <inheritdoc />
+    public override void OnWorkspaceClosed(SessionWorkspaceViewModel workspace)
+    {
+        if (SourceConnection == workspace)
+        {
+            SourceConnection = null;
+        }
+
+        if (TargetConnection == workspace)
+        {
+            TargetConnection = null;
+        }
+    }
+
     partial void OnSourceConnectionChanged(SessionWorkspaceViewModel? value) => _ = LoadTablesAsync(value, SourceTables, isSource: true);
 
     partial void OnTargetConnectionChanged(SessionWorkspaceViewModel? value) => _ = LoadTablesAsync(value, TargetTables, isSource: false);
@@ -164,12 +178,18 @@ public sealed partial class TransferViewModel(IUseCaseRunner useCases, Workspace
 
         var id = connection.Session.SessionId.Value;
         var tables = await useCases.RunAsync<IListTablesUseCase, Result<IReadOnlyList<TableRefDto>>>(uc => uc.ExecuteAsync(id, CancellationToken.None));
+        if (connection != (isSource ? SourceConnection : TargetConnection))
+        {
+            return; // Another connection was picked meanwhile: these are not its tables.
+        }
+
         if (tables.IsFailure)
         {
             ShowStatus(tables.Error!.Message, error: true);
             return;
         }
 
+        into.Clear();
         foreach (var table in tables.Value)
         {
             into.Add(new TransferTableItem(table));

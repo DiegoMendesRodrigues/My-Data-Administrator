@@ -55,6 +55,7 @@ internal sealed class ListTablesUseCase(ISessionManager sessions) : IListTablesU
     private static async Task<Error?> WalkAsync(SessionHandle handle, string? parentId, int depth, List<TableRefDto> tables, CancellationToken cancellationToken)
     {
         var offset = 0;
+        string? previousFirst = null;
         while (tables.Count < MaxTables)
         {
             var token = offset == 0 ? null : offset.ToString(CultureInfo.InvariantCulture);
@@ -65,6 +66,14 @@ internal sealed class ListTablesUseCase(ISessionManager sessions) : IListTablesU
                 return page.Error;
             }
 
+            // A connector without paging answers the same list again: a level with exactly PageSize items would never end.
+            var first = page.Value.Count > 0 ? page.Value[0].Id : null;
+            if (first is null || first == previousFirst)
+            {
+                break;
+            }
+
+            previousFirst = first;
             foreach (var item in page.Value)
             {
                 if (item.Kind == DatabaseObjectKind.Table && tables.Count < MaxTables)

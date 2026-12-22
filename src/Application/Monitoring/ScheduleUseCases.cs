@@ -468,7 +468,8 @@ internal sealed class ScheduleLoop(
         {
             while (await timer.WaitForNextTickAsync(cancellationToken))
             {
-                await TickAsync(++ticks % PurgeEveryTicks == 0, cancellationToken);
+                // The first round purges too: an application that is never open for a whole hour would otherwise never do it.
+                await TickAsync(ticks++ % PurgeEveryTicks == 0, cancellationToken);
             }
         }
         catch (OperationCanceledException)
