@@ -136,9 +136,6 @@ public sealed partial class ImportViewModel : ViewModelBase
     public string ImportText => Strings.ImportButton;
 
     /// <summary>Label.</summary>
-    public string ChooseText => Strings.ImportChooseFile;
-
-    /// <summary>Label.</summary>
     public string HeaderText => Strings.ImportHasHeader;
 
     /// <summary>Label.</summary>

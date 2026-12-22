@@ -12,9 +12,6 @@ internal static class CouchDbErrors
     public static Error EndpointInvalid { get; } =
         Error.Validation("couchdb.endpoint_invalid", "The server address must be host or host:port, without http:// and without a password.");
 
-    public static Error DatabaseRequired { get; } =
-        Error.Validation("couchdb.database_required", "The command needs a database: name it in the command or in the profile.");
-
     public static Error SessionClosed { get; } =
         new("couchdb.session_closed", "The session is closed.", ErrorCategory.Provider);
 

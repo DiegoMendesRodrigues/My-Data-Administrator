@@ -189,7 +189,6 @@ public sealed partial class AuditViewModel(IUseCaseRunner useCases) : PageViewMo
     }
 
     /// <summary>Reloads the first page.</summary>
-    [RelayCommand]
     private Task ReloadAsync() => LoadPageAsync(reset: true);
 
     /// <summary>Adds the next page.</summary>

@@ -49,9 +49,6 @@ public sealed class ErDiagramControl : Control
         set => SetValue(SelectedIdProperty, value);
     }
 
-    /// <summary>Zoom factor (1 = 100%).</summary>
-    public double Zoom => _zoom;
-
     /// <summary>Scales the diagram so it fits the control.</summary>
     public void FitToView()
     {

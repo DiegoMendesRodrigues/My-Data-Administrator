@@ -13,12 +13,11 @@ namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 /// <summary>One cell of the row being edited.</summary>
 public sealed partial class FieldEditViewModel : ViewModelBase
 {
-    internal FieldEditViewModel(string name, string typeText, bool editable, bool isKey, string originalText, bool originalIsNull)
+    internal FieldEditViewModel(string name, string typeText, bool editable, string originalText, bool originalIsNull)
     {
         Name = name;
         TypeText = typeText;
         IsEditable = editable;
-        IsKey = isKey;
         OriginalText = originalText;
         OriginalIsNull = originalIsNull;
         _text = originalText;
@@ -33,9 +32,6 @@ public sealed partial class FieldEditViewModel : ViewModelBase
 
     /// <summary>Whether the user can change it.</summary>
     public bool IsEditable { get; }
-
-    /// <summary>Whether it is part of the primary key.</summary>
-    public bool IsKey { get; }
 
     /// <summary>Text when the row was read (invariant, ISO for dates).</summary>
     internal string OriginalText { get; }
@@ -255,7 +251,7 @@ public sealed partial class TableBrowserViewModel
                     ? (column.Kind == BrowseValueKind.Binary ? (column.DataType ?? string.Empty) + " · " + Strings.EditBinaryHint : column.DataType ?? string.Empty)
                     : Strings.EditNotEditable;
             Fields.Add(new FieldEditViewModel(
-                column.Name, note, editable, column.IsPrimaryKey, EditText(value), raw is not null && value is null));
+                column.Name, note, editable, EditText(value), raw is not null && value is null));
         }
 
         _editKind = kind;

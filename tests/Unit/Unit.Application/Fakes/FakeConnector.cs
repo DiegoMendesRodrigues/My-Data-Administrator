@@ -15,7 +15,7 @@ internal delegate Task<Result<QueryExecutionResult>> ExecuteHandler(
     DatabaseCommand command, CancellationToken cancellationToken);
 
 internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQueryExecutor, IMetadataProvider,
-    ICapabilityProvider, ITypeMapper, IDataBrowseProvider, IStreamingQueryExecutor, ISqlLiteralFormatter, IDataEditProvider, IAdminActionProvider, ISchemaReader
+    ICapabilityProvider, IDataBrowseProvider, IStreamingQueryExecutor, ISqlLiteralFormatter, IDataEditProvider, IAdminActionProvider, ISchemaReader
 {
     public ISchemaReader SchemaReader => this;
 
@@ -157,8 +157,6 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
 
     public ICapabilityProvider CapabilityProvider => this;
 
-    public ITypeMapper TypeMapper => this;
-
     public Result<ConnectionTestInfo> TestResult { get; set; } =
         new ConnectionTestInfo("fake-server", "1.2.3", TimeSpan.FromMilliseconds(12));
 
@@ -205,14 +203,6 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
 
     public CapabilityManifest GetManifest(ConnectionContext context) =>
         new(Descriptor.Id, Descriptor.Version, null, []);
-
-    public string GetDisplayType(Type providerType, string? nativeType) => nativeType ?? providerType.Name;
-
-    public bool TryConvertFromProvider(object? value, Type targetType, out object? converted)
-    {
-        converted = value;
-        return true;
-    }
 }
 
 internal sealed class FakeSession(SessionDescriptor descriptor) : IDatabaseSession
@@ -261,8 +251,6 @@ internal sealed class FakeConnectorRegistry(params IDatabaseConnector[] connecto
 
     public bool TryGet(ConnectorId id, [NotNullWhen(true)] out IDatabaseConnector? connector) =>
         _items.TryGetValue(id, out connector);
-
-    public IDatabaseConnector GetRequired(ConnectorId id) => _items[id];
 }
 
 internal sealed class FakeSessionManager : ISessionManager

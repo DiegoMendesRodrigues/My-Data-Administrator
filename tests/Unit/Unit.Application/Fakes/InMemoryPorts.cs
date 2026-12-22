@@ -192,10 +192,6 @@ internal sealed class InMemoryAuditRepository : IAuditRepository
         return Task.FromResult(Result.Success());
     }
 
-    public Task<Result<IReadOnlyList<AuditEvent>>> ListAsync(int skip, int take, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<IReadOnlyList<AuditEvent>>.Success(
-            Items.OrderByDescending(e => e.OccurredAtUtc).Skip(skip).Take(take).ToArray()));
-
     public Task<Result<IReadOnlyList<AuditEvent>>> ListAsync(
         ConnectionId? connectionId, AuditOutcome? outcome, string? operationPrefix, int skip, int take, CancellationToken cancellationToken) =>
         Task.FromResult(Result<IReadOnlyList<AuditEvent>>.Success(

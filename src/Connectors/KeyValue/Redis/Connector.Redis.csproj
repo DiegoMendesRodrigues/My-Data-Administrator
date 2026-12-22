@@ -4,7 +4,6 @@
     <RootNamespace>MyDataAdministrator.Connectors.Redis</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="MyDataAdministrator.IntegrationTests.Redis" />
     <InternalsVisibleTo Include="MyDataAdministrator.UnitTests.Connectors" />
   </ItemGroup>
   <ItemGroup>

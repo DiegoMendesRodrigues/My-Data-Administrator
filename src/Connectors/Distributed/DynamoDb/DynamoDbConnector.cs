@@ -64,9 +64,6 @@ public sealed class DynamoDbConnector : IDatabaseConnector, ICapabilityProvider
     public ICapabilityProvider CapabilityProvider => this;
 
     /// <inheritdoc />
-    public ITypeMapper TypeMapper { get; } = new DynamoDbTypeMapper();
-
-    /// <inheritdoc />
     public CapabilityManifest GetManifest(ConnectionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

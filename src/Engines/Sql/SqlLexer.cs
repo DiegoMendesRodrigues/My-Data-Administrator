@@ -46,8 +46,6 @@ internal sealed class SqlLexer(string sql, SqlLexerProfile profile, bool backsla
         set => _position = value;
     }
 
-    public string Text => sql;
-
     /// <summary>Reads the next token.</summary>
     public LexToken Next()
     {

@@ -54,13 +54,6 @@ internal sealed class FakeEditorDocument : IEditorDocument
     }
 
     public void SetText(string text) => Replace(0, _text.Length, text);
-
-    public IEditorSnapshot CreateSnapshot() => new Snapshot(_text);
-
-    private sealed record Snapshot(string Text) : IEditorSnapshot
-    {
-        public int Length => Text.Length;
-    }
 }
 
 internal sealed class FakeEditorDocumentFactory : IEditorDocumentFactory
@@ -154,7 +147,7 @@ internal sealed class FakeDiagrams : MyDataAdministrator.Application.Abstraction
 
     public byte[] ToPdf(MyDataAdministrator.Application.Abstractions.Schema.ErDiagramModel diagram) => [37, 80, 68, 70];
 
-    public string KeyOf(MyDataAdministrator.Application.Contracts.Schema.SchemaTable table) => table.Schema is null ? table.Name : table.Schema + "." + table.Name;
+    private static string KeyOf(MyDataAdministrator.Application.Contracts.Schema.SchemaTable table) => table.Schema is null ? table.Name : table.Schema + "." + table.Name;
 }
 
 /// <summary>PNG renderer that returns the PNG signature.</summary>

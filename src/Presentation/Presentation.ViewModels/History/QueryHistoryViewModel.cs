@@ -158,7 +158,6 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
     }
 
     /// <summary>Reloads the first page.</summary>
-    [RelayCommand]
     private Task ReloadAsync() => LoadPageAsync(reset: true);
 
     /// <summary>Adds the next page.</summary>

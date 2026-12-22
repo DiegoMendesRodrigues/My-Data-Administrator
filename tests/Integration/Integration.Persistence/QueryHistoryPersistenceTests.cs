@@ -311,7 +311,7 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         Assert.True((await repo.AddAsync(older, Ct)).IsSuccess);
         Assert.True((await repo.AddAsync(newer, Ct)).IsSuccess);
 
-        var listed = (await repo.ListAsync(0, 10, Ct)).Value;
+        var listed = (await repo.ListAsync(null, null, null, 0, 10, Ct)).Value;
         Assert.Equal([newer.Id, older.Id], listed.Select(e => e.Id));
         Assert.Equal("ORDERS", listed[0].Target);
         Assert.Equal(AuditOutcome.Succeeded, listed[0].Outcome);
@@ -351,7 +351,7 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
 
         Assert.True((await profiles.DeleteAsync(profile.Id, Ct)).IsSuccess);
 
-        var kept = Assert.Single((await repo.ListAsync(0, 10, Ct)).Value);
+        var kept = Assert.Single((await repo.ListAsync(null, null, null, 0, 10, Ct)).Value);
         Assert.Null(kept.ConnectionId);
     }
 
@@ -370,6 +370,6 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         var purged = await repo.PurgeAsync(_time.GetUtcNow().AddDays(-7), 3, Ct);
 
         Assert.Equal(1 + 2, purged.Value);
-        Assert.Equal(3, (await repo.ListAsync(0, 10, Ct)).Value.Count);
+        Assert.Equal(3, (await repo.ListAsync(null, null, null, 0, 10, Ct)).Value.Count);
     }
 }

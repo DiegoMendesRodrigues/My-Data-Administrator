@@ -64,9 +64,6 @@ public sealed class CouchDbConnector : IDatabaseConnector, ICapabilityProvider
     public ICapabilityProvider CapabilityProvider => this;
 
     /// <inheritdoc />
-    public ITypeMapper TypeMapper { get; } = new CouchDbTypeMapper();
-
-    /// <inheritdoc />
     public CapabilityManifest GetManifest(ConnectionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

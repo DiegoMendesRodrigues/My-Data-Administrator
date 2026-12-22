@@ -43,10 +43,4 @@ public sealed class ConnectorRegistry : IConnectorRegistry
     /// <inheritdoc />
     public bool TryGet(ConnectorId id, [NotNullWhen(true)] out IDatabaseConnector? connector) =>
         _connectors.TryGetValue(id, out connector);
-
-    /// <inheritdoc />
-    public IDatabaseConnector GetRequired(ConnectorId id) =>
-        _connectors.TryGetValue(id, out var connector)
-            ? connector
-            : throw new KeyNotFoundException($"Connector '{id}' is not registered.");
 }

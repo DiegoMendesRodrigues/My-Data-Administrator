@@ -64,9 +64,6 @@ public sealed class CassandraConnector : IDatabaseConnector, ICapabilityProvider
     public ICapabilityProvider CapabilityProvider => this;
 
     /// <inheritdoc />
-    public ITypeMapper TypeMapper { get; } = new CassandraTypeMapper();
-
-    /// <inheritdoc />
     public CapabilityManifest GetManifest(ConnectionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

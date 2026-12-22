@@ -244,20 +244,4 @@ public sealed class SqliteConnectorTests : IAsyncLifetime
         Assert.True((await provider.GetCreateScriptAsync(session, "column/main/numbers/n", Ct)).IsUnsupported);
     }
 
-    [Fact]
-    public void TypeMapper_ConvertsStorageClasses()
-    {
-        var mapper = _connector.TypeMapper;
-
-        Assert.Equal("INTEGER", mapper.GetDisplayType(typeof(long), null));
-        Assert.Equal("VARCHAR(10)", mapper.GetDisplayType(typeof(string), "VARCHAR(10)"));
-        Assert.True(mapper.TryConvertFromProvider(42L, typeof(int), out var asInt));
-        Assert.Equal(42, asInt);
-        Assert.True(mapper.TryConvertFromProvider(null, typeof(int?), out var none));
-        Assert.Null(none);
-        Assert.False(mapper.TryConvertFromProvider(null, typeof(int), out _));
-        Assert.False(mapper.TryConvertFromProvider("abc", typeof(int), out _));
-        Assert.True(mapper.TryConvertFromProvider("2026-12-19T10:00:00Z", typeof(DateTimeOffset), out var date));
-        Assert.Equal(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), date);
-    }
 }

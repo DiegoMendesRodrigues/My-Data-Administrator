@@ -80,7 +80,6 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
     private string? _status;
 
     /// <summary>Loads the preferences and providers.</summary>
-    [RelayCommand]
     public async Task LoadAsync()
     {
         SelectedKind ??= Kinds[0];

@@ -104,19 +104,6 @@ public sealed class RelationalCommonTests
         Assert.Equal("`a``b`", SqlIdentifier.Backticked("a`b"));
     }
 
-    [Fact]
-    public void TypeMapper_PrefersNativeNameAndConverts()
-    {
-        var mapper = new NativeTypeMapper();
-
-        Assert.Equal("jsonb", mapper.GetDisplayType(typeof(string), "jsonb"));
-        Assert.Equal("Int32", mapper.GetDisplayType(typeof(int), null));
-        Assert.True(mapper.TryConvertFromProvider(5L, typeof(int?), out var converted));
-        Assert.Equal(5, converted);
-        Assert.False(mapper.TryConvertFromProvider("x", typeof(int), out _));
-        Assert.False(mapper.TryConvertFromProvider(null, typeof(int), out _));
-    }
-
     private sealed class TestProvider() : AdoNetProvider("test", "Test")
     {
         public override MyDataAdministrator.BuildingBlocks.Error MapException(System.Data.Common.DbException exception) =>

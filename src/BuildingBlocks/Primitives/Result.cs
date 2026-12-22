@@ -66,13 +66,6 @@ public sealed class Result<T>
         return IsSuccess ? Result<TOut>.Success(map(_value!)) : Result<TOut>.Failure(Error);
     }
 
-    /// <summary>Chains an operation that can fail, propagating a failure unchanged.</summary>
-    public Result<TOut> Bind<TOut>(Func<T, Result<TOut>> bind)
-    {
-        ArgumentNullException.ThrowIfNull(bind);
-        return IsSuccess ? bind(_value!) : Result<TOut>.Failure(Error);
-    }
-
     /// <inheritdoc />
     public override string ToString() => IsSuccess ? $"Success({_value})" : $"Failure({Error.Code})";
 }

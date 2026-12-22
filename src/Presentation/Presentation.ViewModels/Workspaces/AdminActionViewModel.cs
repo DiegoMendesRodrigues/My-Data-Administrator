@@ -143,10 +143,6 @@ public sealed partial class AdminActionViewModel : ViewModelBase
     /// <summary>The column types to choose from.</summary>
     public IReadOnlyList<ChoiceItem> Types => TypeChoices;
 
-    /// <summary>Whether the script of a destructive action is shown.</summary>
-    [ObservableProperty]
-    private bool _isDestructive;
-
     /// <summary>Label.</summary>
     public string PreviewText => Strings.AdminPreview;
 
@@ -235,7 +231,6 @@ public sealed partial class AdminActionViewModel : ViewModelBase
 
             _preview = result.Value;
             Script = _preview.Script;
-            IsDestructive = _preview.Destructive;
             foreach (var note in _preview.Notes)
             {
                 Notes.Add(NoteText(note));

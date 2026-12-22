@@ -9,18 +9,16 @@ internal sealed class DelimitedImportReader : IImportReader
 {
     private readonly StreamReader _reader;
     private readonly char _delimiter;
-    private readonly bool _hasHeader;
     private readonly List<string?> _current = [];
     private readonly StringBuilder _field = new();
     private string[] _columns = [];
     private long _line;
     private bool _pendingFirst;
 
-    private DelimitedImportReader(StreamReader reader, char delimiter, bool hasHeader)
+    private DelimitedImportReader(StreamReader reader, char delimiter)
     {
         _reader = reader;
         _delimiter = delimiter;
-        _hasHeader = hasHeader;
     }
 
     public IReadOnlyList<string> Columns => _columns;
@@ -36,8 +34,7 @@ internal sealed class DelimitedImportReader : IImportReader
             : new UTF8Encoding(false, throwOnInvalidBytes: true);
         var reader = new DelimitedImportReader(
             new StreamReader(input, encoding, detectEncodingFromByteOrderMarks: true, bufferSize: 64 * 1024, leaveOpen: true),
-            options.Delimiter ?? (options.Format == ImportFormat.Tsv ? '\t' : ','),
-            options.HasHeader);
+            options.Delimiter ?? (options.Format == ImportFormat.Tsv ? '\t' : ','));
         var first = await reader.ReadRecordAsync(cancellationToken);
         if (first.IsFailure)
         {

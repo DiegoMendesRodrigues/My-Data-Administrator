@@ -64,9 +64,6 @@ public sealed class CosmosDbConnector : IDatabaseConnector, ICapabilityProvider
     public ICapabilityProvider CapabilityProvider => this;
 
     /// <inheritdoc />
-    public ITypeMapper TypeMapper { get; } = new CosmosDbTypeMapper();
-
-    /// <inheritdoc />
     public CapabilityManifest GetManifest(ConnectionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

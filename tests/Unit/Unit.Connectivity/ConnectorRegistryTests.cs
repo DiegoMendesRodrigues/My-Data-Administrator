@@ -25,9 +25,9 @@ public sealed class ConnectorRegistryTests
 
         Assert.True(registry.TryGet(new ConnectorId("ALPHA"), out var found));
         Assert.Same(a, found);
-        Assert.Same(b, registry.GetRequired(new ConnectorId("beta")));
+        Assert.True(registry.TryGet(new ConnectorId("beta"), out found));
+        Assert.Same(b, found);
         Assert.False(registry.TryGet(new ConnectorId("gamma"), out _));
-        Assert.Throws<KeyNotFoundException>(() => registry.GetRequired(new ConnectorId("gamma")));
         Assert.Equal(["ALPHA", "BETA"], registry.GetAll().Select(d => d.DisplayName));
     }
 }

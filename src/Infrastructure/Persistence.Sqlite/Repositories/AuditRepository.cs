@@ -45,15 +45,6 @@ internal sealed class AuditRepository(MdaDbContext db) : IAuditRepository
         }
     }
 
-    public async Task<Result<IReadOnlyList<AuditEvent>>> ListAsync(int skip, int take, CancellationToken cancellationToken)
-    {
-        var records = await db.AuditEvents.AsNoTracking()
-            .OrderByDescending(x => x.OccurredAtUtc).ThenByDescending(x => x.Id)
-            .Skip(skip).Take(take)
-            .ToListAsync(cancellationToken);
-        return records.Select(ToDomain).ToArray();
-    }
-
     public async Task<Result<IReadOnlyList<AuditEvent>>> ListAsync(
         ConnectionId? connectionId, AuditOutcome? outcome, string? operationPrefix, int skip, int take, CancellationToken cancellationToken)
     {

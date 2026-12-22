@@ -120,7 +120,7 @@ internal sealed class ImportDataUseCase(
             try
             {
                 file.Position = 0;
-                outcome = await ApplyAsync(handle, request, columns.Value, file, transactional, summary, progress, stopwatch, linked.Token);
+                outcome = await ApplyAsync(handle, request, columns.Value, file, transactional, progress, stopwatch, linked.Token);
             }
             catch (OperationCanceledException) when (linked.IsCancellationRequested)
             {
@@ -180,7 +180,7 @@ internal sealed class ImportDataUseCase(
 
     private async Task<Result<ImportReportDto>> ApplyAsync(
         SessionHandle handle, ImportRequest request, IReadOnlyList<BrowseColumnDto> columns, FileStream file, bool transactional,
-        ImportAnalysisDto summary, IProgress<OperationProgress>? progress, Stopwatch stopwatch, CancellationToken cancellationToken)
+        IProgress<OperationProgress>? progress, Stopwatch stopwatch, CancellationToken cancellationToken)
     {
         if (transactional)
         {

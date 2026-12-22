@@ -36,9 +36,6 @@ public static class Strings
     /// <summary>Comece pela página Conexões.</summary>
     public static string HomeConnectionsHint => Get(nameof(HomeConnectionsHint));
 
-    /// <summary>Conexões</summary>
-    public static string ConnectionsTitle => Get(nameof(ConnectionsTitle));
-
     /// <summary>Nenhuma conexão cadastrada.</summary>
     public static string ConnectionsEmpty => Get(nameof(ConnectionsEmpty));
 
@@ -53,9 +50,6 @@ public static class Strings
 
     /// <summary>Somente leitura</summary>
     public static string ConnectionsReadOnly => Get(nameof(ConnectionsReadOnly));
-
-    /// <summary>Sobre</summary>
-    public static string AboutTitle => Get(nameof(AboutTitle));
 
     /// <summary>Versão {0}</summary>
     public static string AboutVersion => Get(nameof(AboutVersion));
@@ -688,9 +682,6 @@ public static class Strings
     /// <summary>Open data</summary>
     public static string BrowseOpenData => Get(nameof(BrowseOpenData));
 
-    /// <summary>Administration</summary>
-    public static string AdminActionsTitle => Get(nameof(AdminActionsTitle));
-
     /// <summary>Create table…</summary>
     public static string AdminCreateTable => Get(nameof(AdminCreateTable));
 
@@ -801,9 +792,6 @@ public static class Strings
 
     /// <summary>Import file</summary>
     public static string ImportButton => Get(nameof(ImportButton));
-
-    /// <summary>Choose file…</summary>
-    public static string ImportChooseFile => Get(nameof(ImportChooseFile));
 
     /// <summary>The first row is the header</summary>
     public static string ImportHasHeader => Get(nameof(ImportHasHeader));
@@ -1565,9 +1553,6 @@ public static class Strings
     /// <summary>{0} selecionados</summary>
     public static string StatusSelected => Get(nameof(StatusSelected));
 
-    /// <summary>SQL</summary>
-    public static string StatusDialect => Get(nameof(StatusDialect));
-
     /// <summary>Pronto</summary>
     public static string StatusReady => Get(nameof(StatusReady));
 
@@ -1862,9 +1847,6 @@ public static class Strings
     /// <summary>AlertsNone</summary>
     public static string AlertsNone => Get(nameof(AlertsNone));
 
-    /// <summary>AlertsNoEvents</summary>
-    public static string AlertsNoEvents => Get(nameof(AlertsNoEvents));
-
     /// <summary>AlertsNeedConnection</summary>
     public static string AlertsNeedConnection => Get(nameof(AlertsNeedConnection));
 
@@ -1946,14 +1928,8 @@ public static class Strings
     /// <summary>BackupFailed</summary>
     public static string BackupFailed => Get(nameof(BackupFailed));
 
-    /// <summary>BackupNeedConnection</summary>
-    public static string BackupNeedConnection => Get(nameof(BackupNeedConnection));
-
     /// <summary>BackupHistory</summary>
     public static string BackupHistory => Get(nameof(BackupHistory));
-
-    /// <summary>BackupNoHistory</summary>
-    public static string BackupNoHistory => Get(nameof(BackupNoHistory));
 
     /// <summary>BackupRunText</summary>
     public static string BackupRunText => Get(nameof(BackupRunText));

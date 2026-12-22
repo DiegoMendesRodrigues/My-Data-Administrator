@@ -116,10 +116,6 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(HasMessage))]
     private string? _message;
 
-    /// <summary>Whether a save is running.</summary>
-    [ObservableProperty]
-    private bool _isSaving;
-
     /// <summary>Whether user name and password apply.</summary>
     public bool ShowCredentials => SelectedAuthentication is { Value: not nameof(AuthenticationKind.None) and not nameof(AuthenticationKind.Integrated) };
 
@@ -286,23 +282,15 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
             return;
         }
 
-        IsSaving = true;
-        try
+        var result = _existing is null ? await CreateAsync() : await UpdateAsync(_existing);
+        if (result.IsFailure)
         {
-            var result = _existing is null ? await CreateAsync() : await UpdateAsync(_existing);
-            if (result.IsFailure)
-            {
-                Message = Strings.Format(Strings.EditorSaveFailed, result.Error.Message);
-                return;
-            }
+            Message = Strings.Format(Strings.EditorSaveFailed, result.Error.Message);
+            return;
+        }
 
-            Secret = string.Empty;
-            await _saved(result.Value);
-        }
-        finally
-        {
-            IsSaving = false;
-        }
+        Secret = string.Empty;
+        await _saved(result.Value);
     }
 
     private Task<Result<ConnectionProfileDto>> CreateAsync()

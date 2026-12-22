@@ -25,17 +25,6 @@ internal sealed class SessionLifetime : ISessionLifetime, IDisposable
         }
     }
 
-    public bool IsClosing
-    {
-        get
-        {
-            lock (_gate)
-            {
-                return _isClosing;
-            }
-        }
-    }
-
     public bool TryBeginOperation([NotNullWhen(true)] out IDisposable? operation)
     {
         lock (_gate)

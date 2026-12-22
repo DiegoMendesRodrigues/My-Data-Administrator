@@ -33,9 +33,6 @@
   <data name="HomeConnectionsHint" xml:space="preserve">
     <value>Comece pela página Conexões.</value>
   </data>
-  <data name="ConnectionsTitle" xml:space="preserve">
-    <value>Conexões</value>
-  </data>
   <data name="ConnectionsEmpty" xml:space="preserve">
     <value>Nenhuma conexão cadastrada.</value>
   </data>
@@ -50,9 +47,6 @@
   </data>
   <data name="ConnectionsReadOnly" xml:space="preserve">
     <value>Somente leitura</value>
-  </data>
-  <data name="AboutTitle" xml:space="preserve">
-    <value>Sobre</value>
   </data>
   <data name="AboutVersion" xml:space="preserve">
     <value>Versão {0}</value>
@@ -816,9 +810,6 @@
   <data name="ImportButton" xml:space="preserve">
     <value>Importar arquivo</value>
   </data>
-  <data name="ImportChooseFile" xml:space="preserve">
-    <value>Escolher arquivo…</value>
-  </data>
   <data name="ImportHasHeader" xml:space="preserve">
     <value>A primeira linha é o cabeçalho</value>
   </data>
@@ -902,9 +893,6 @@
   </data>
   <data name="ImportPartial" xml:space="preserve">
     <value>{0} linha(s) já inseridas permanecem.</value>
-  </data>
-  <data name="AdminActionsTitle" xml:space="preserve">
-    <value>Administração</value>
   </data>
   <data name="AdminCreateTable" xml:space="preserve">
     <value>Criar tabela…</value>
@@ -1557,9 +1545,6 @@
   <data name="StatusSelected" xml:space="preserve">
     <value>{0} selecionados</value>
   </data>
-  <data name="StatusDialect" xml:space="preserve">
-    <value>SQL</value>
-  </data>
   <data name="StatusReady" xml:space="preserve">
     <value>Pronto</value>
   </data>
@@ -1851,9 +1836,6 @@
   <data name="AlertsNone" xml:space="preserve">
     <value>Nenhuma regra.</value>
   </data>
-  <data name="AlertsNoEvents" xml:space="preserve">
-    <value>Nenhum alerta ainda.</value>
-  </data>
   <data name="AlertsNeedConnection" xml:space="preserve">
     <value>Abra uma conexão para criar regras.</value>
   </data>
@@ -1935,14 +1917,8 @@
   <data name="BackupFailed" xml:space="preserve">
     <value>Falhou: {0}</value>
   </data>
-  <data name="BackupNeedConnection" xml:space="preserve">
-    <value>Abra uma conexão para fazer backup.</value>
-  </data>
   <data name="BackupHistory" xml:space="preserve">
     <value>Histórico</value>
-  </data>
-  <data name="BackupNoHistory" xml:space="preserve">
-    <value>Nenhum backup ou restauração ainda.</value>
   </data>
   <data name="BackupRunText" xml:space="preserve">
     <value>{0}: {1} {2} em {3} ({4})</value>

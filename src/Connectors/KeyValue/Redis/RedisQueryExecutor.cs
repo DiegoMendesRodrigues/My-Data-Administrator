@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Globalization;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
@@ -260,6 +259,4 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
 
         await Task.CompletedTask.ConfigureAwait(false);
     }
-
-    internal static string Invariant(long value) => value.ToString(CultureInfo.InvariantCulture);
 }

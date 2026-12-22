@@ -36,8 +36,6 @@ internal sealed class StubConnector(string id) : IDatabaseConnector, IConnection
 
     public ICapabilityProvider CapabilityProvider => this;
 
-    public ITypeMapper TypeMapper => throw new NotSupportedException();
-
     public CapabilityManifest GetManifest(ConnectionContext context) =>
         new(id, "1.0", null, [new CapabilityDescriptor(CapabilityKeys.QueryExecute, CapabilityState.Complete)]);
 

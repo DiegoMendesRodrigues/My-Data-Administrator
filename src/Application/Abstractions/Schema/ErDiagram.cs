@@ -87,7 +87,4 @@ public interface IErDiagramService
 
     /// <summary>The diagram as a one-page vector PDF.</summary>
     byte[] ToPdf(ErDiagramModel diagram);
-
-    /// <summary>Key of a table, as <see cref="ErBox.Id"/> uses it.</summary>
-    string KeyOf(SchemaTable table);
 }
