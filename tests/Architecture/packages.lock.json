@@ -1033,6 +1033,9 @@
           "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
         }
       },
+      "MyDataAdministrator.Connectors.Isolation": {
+        "type": "Project"
+      },
       "MyDataAdministrator.Connectors.MongoDb": {
         "type": "Project",
         "dependencies": {

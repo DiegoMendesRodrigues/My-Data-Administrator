@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.IntegrationTests.Isolation</AssemblyName>
+    <RootNamespace>MyDataAdministrator.IntegrationTests.Isolation</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Connectors\Isolation\Connector.Isolation.csproj" />
+    <ProjectReference Include="..\..\Support\Isolation.TestHost\Isolation.TestHost.csproj" />
+  </ItemGroup>
+
+</Project>
