@@ -22,6 +22,10 @@ internal sealed class JsonImportReader : IImportReader
     private Dictionary<string, int> _index = [];
     private bool[] _seen = [];
     private JsonElement? _first;
+    private readonly char[] _buffer = new char[16 * 1024];
+    private int _position;
+    private int _length;
+    private bool _afterCarriageReturn;
     private long _line;
 
     private JsonImportReader(IAsyncEnumerator<JsonElement>? array, StreamReader? lines)
@@ -174,7 +178,7 @@ internal sealed class JsonImportReader : IImportReader
             while (true)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var text = await _lines!.ReadLineAsync(cancellationToken);
+                var text = await ReadLineAsync(cancellationToken);
                 if (text is null)
                 {
                     return Result<JsonElement?>.Success(null);
@@ -186,16 +190,15 @@ internal sealed class JsonImportReader : IImportReader
                     continue;
                 }
 
-                if (text.Length > ImportLimits.MaxRecordChars)
-                {
-                    return Error.Validation("import.record_too_large", "A record is larger than the limit.");
-                }
-
                 using var document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = 3 });
                 return document.RootElement.ValueKind == JsonValueKind.Object
                     ? document.RootElement.Clone()
                     : Error.Validation("import.json_invalid", "Each line must be a JSON object.");
             }
+        }
+        catch (RecordTooLargeException)
+        {
+            return Error.Validation("import.record_too_large", "A record is larger than the limit.");
         }
         catch (JsonException)
         {
@@ -211,4 +214,49 @@ internal sealed class JsonImportReader : IImportReader
         }
     }
 
+    /// <summary>The next line, ended by LF, CR or CRLF; null at the end. It stops at the record limit instead of reading a line of any size.</summary>
+    private async Task<string?> ReadLineAsync(CancellationToken cancellationToken)
+    {
+        StringBuilder? line = null;
+        while (true)
+        {
+            if (_position == _length)
+            {
+                _length = await _lines!.ReadAsync(_buffer, cancellationToken);
+                _position = 0;
+                if (_length == 0)
+                {
+                    return line?.ToString();
+                }
+            }
+
+            if (_afterCarriageReturn)
+            {
+                _afterCarriageReturn = false;
+                if (_buffer[_position] == '\n')
+                {
+                    _position++;
+                    continue;
+                }
+            }
+
+            line ??= new StringBuilder();
+            var end = _buffer.AsSpan(_position, _length - _position).IndexOfAny('\r', '\n');
+            var count = end < 0 ? _length - _position : end;
+            if (line.Length + count > ImportLimits.MaxRecordChars)
+            {
+                throw new RecordTooLargeException();
+            }
+
+            line.Append(_buffer, _position, count);
+            _position += count;
+            if (end >= 0)
+            {
+                _afterCarriageReturn = _buffer[_position++] == '\r';
+                return line.ToString();
+            }
+        }
+    }
+
+    private sealed class RecordTooLargeException : Exception;
 }

@@ -26,17 +26,31 @@ internal interface ISecretToolRunner
 /// <summary>
 /// Starts <c>secret-tool</c> directly (no shell). Arguments go through
 /// <see cref="ProcessStartInfo.ArgumentList"/> and never contain the secret, which travels on stdin.
+/// The program is looked up only in the absolute folders of <c>PATH</c>: with a bare name, .NET also tries the application and the
+/// current folder first, where a planted <c>secret-tool</c> would receive the password.
 /// </summary>
 internal sealed class SecretToolRunner : ISecretToolRunner
 {
     public const string Executable = "secret-tool";
+
+    /// <summary>Full path of the tool in the first absolute folder of <paramref name="searchPath"/> that has it.</summary>
+    internal static string? Find(string? searchPath, Func<string, bool> exists) =>
+        (searchPath ?? string.Empty).Split(':', StringSplitOptions.RemoveEmptyEntries)
+            .Where(folder => folder[0] == '/')
+            .Select(folder => folder.TrimEnd('/') + "/" + Executable)
+            .FirstOrDefault(exists);
 
     public async Task<SecretToolOutcome> RunAsync(
         IReadOnlyList<string> arguments,
         ReadOnlyMemory<char> standardInput,
         CancellationToken cancellationToken)
     {
-        var startInfo = new ProcessStartInfo(Executable)
+        if (Find(Environment.GetEnvironmentVariable("PATH"), File.Exists) is not { } path)
+        {
+            return SecretToolOutcome.Missing;
+        }
+
+        var startInfo = new ProcessStartInfo(path)
         {
             UseShellExecute = false,
             RedirectStandardInput = true,

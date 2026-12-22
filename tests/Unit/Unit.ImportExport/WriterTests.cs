@@ -77,6 +77,14 @@ public sealed class WriterTests
     }
 
     [Fact]
+    public async Task Csv_ProtectsTheHeaderAndCharacters()
+    {
+        ColumnDefinition[] columns = [new("=1+1", "text", typeof(string), true), new("c", "char", typeof(char), true)];
+
+        Assert.Equal("'=1+1,c\r\n\"'\n=2\",'=\r\n", (await WriteAsync(ExportFormat.Csv, new ExportOptions(Bom: false), columns, ["\n=2", '='])).Text);
+    }
+
+    [Fact]
     public async Task Csv_DoesNotTouchNumbers_AndCanSkipTheProtection()
     {
         var numbers = await WriteAsync(ExportFormat.Csv, new ExportOptions(Bom: false), [new("n", "int", typeof(int), false)], [-5]);

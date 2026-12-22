@@ -300,6 +300,29 @@ public sealed class AiAssistantUseCasesTests
         Assert.DoesNotContain("999", sent, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("  Filter: (note = 'first", "secretline'::text)")]
+    [InlineData("  Filter: (note = 'it\\'s secretline')", "  -> Seq Scan")]
+    public async Task ALiteralWithALineBreakOrAnEscapedQuoteDoesNotLeakFromThePlan(string first, string second)
+    {
+        _analysis.Lines = ["Seq Scan on customers  (cost=0.00..35.50 rows=10 width=4)", first, second];
+        var preview = (await (await CreateAsync()).PrepareAsync(Request(AiContextLevel.StructureAndPlan, "SELECT * FROM customers"), Token)).Value;
+
+        Assert.DoesNotContain("secretline", preview.Messages[1].Text, StringComparison.Ordinal);
+        Assert.Contains("rows=10", preview.Messages[1].Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TheValuesOfAnEnumTypeAreMasked()
+    {
+        _schema.Tables.Clear();
+        _schema.Tables.Add(new SchemaTable(null, "customers", [new SchemaColumn("kind", "enum('defaulter','vip')", null, null, null, null, true, null, false)], null, [], [], [], []));
+        var preview = (await (await CreateAsync()).PrepareAsync(Request(AiContextLevel.Structure, tables: ["customers"]), Token)).Value;
+
+        Assert.Contains("kind", preview.Messages[1].Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("defaulter", preview.Messages[1].Text, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task TablesThatDoNotFitAreLeftOutWholeAndNamesCannotCloseTheDataBlock()
     {

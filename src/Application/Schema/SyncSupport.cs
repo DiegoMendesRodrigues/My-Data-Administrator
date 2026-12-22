@@ -44,6 +44,8 @@ internal static class SyncSupport
         SyncRequest request,
         ISchemaPlanner planner,
         IStatementClassifier classifier,
+        IStatementSplitter splitter,
+        ISqlDialectRegistry dialects,
         IStatementRiskAnalyzer analyzer,
         IRiskEvaluator evaluator,
         CancellationToken cancellationToken)
@@ -90,8 +92,17 @@ internal static class SyncSupport
         var plan = new SchemaPlan(differences, script.Value);
 
         var connectorId = handle.Context.ConnectorId.Value;
+        var dialect = dialects.Resolve(connectorId).Id;
         foreach (var statement in plan.Script.Statements)
         {
+            // Types, defaults and checks of a model of the same dialect go into the script as they are, and the model may come from a
+            // file: each step has to stay one complete statement.
+            var split = splitter.Split(dialect, statement.Text);
+            if (!split.IsComplete || split.Statements.Count != 1)
+            {
+                return Error.Validation("sync.script_inconsistent", "A step of the generated script is not one complete statement; it was not run.");
+            }
+
             if (classifier.Classify(connectorId, statement.Text) == StatementIntent.Read)
             {
                 return Error.Validation("sync.script_inconsistent", "The generated script is not a change; it was not run.");

@@ -50,6 +50,7 @@ internal sealed class ScheduleUseCases(
     ISessionManager sessions,
     IStatementClassifier classifier,
     IStatementSplitter splitter,
+    ISqlCredentialDetector credentials,
     ISqlDialectRegistry dialects,
     IConfirmationTokens confirmationTokens,
     IBackupUseCases backups,
@@ -360,9 +361,15 @@ internal sealed class ScheduleUseCases(
             return Error.Validation("schedule.query_single", "A query task is exactly one complete statement.");
         }
 
-        return classifier.Classify(connectorId, text) == StatementIntent.Read
-            ? null
-            : Error.Validation("schedule.query_not_read", "Only read-only statements can be scheduled.");
+        if (classifier.Classify(connectorId, text) != StatementIntent.Read)
+        {
+            return Error.Validation("schedule.query_not_read", "Only read-only statements can be scheduled.");
+        }
+
+        // The text of a task stays in the local database, where a password must never be (the same rule as the SQL history).
+        return credentials.MayContainCredentials(text)
+            ? Error.Validation("schedule.query_has_credentials", "The statement may carry a password or key, so it cannot be saved as a task.")
+            : null;
     }
 
     private static Error? Validate(CreateScheduledTaskRequest r)

@@ -6,8 +6,8 @@ namespace MyDataAdministrator.Engines.Sql;
 /// <summary>
 /// Finds destructive commands from the tokens of each statement (ADR-MDA-015): DROP, TRUNCATE, DELETE and UPDATE
 /// without WHERE, and ALTER ... DROP. There is no parser, so the heuristic is conservative: a DELETE that joins
-/// tables without a WHERE counts as destructive, and a T-SQL statement (where the semicolon is optional) with
-/// DROP or TRUNCATE anywhere inside counts too. Dynamic SQL inside strings is not seen.
+/// tables without a WHERE of its own counts as destructive, and a T-SQL statement (where the semicolon is optional)
+/// with DROP or TRUNCATE anywhere inside counts too. Dynamic SQL inside strings is not seen.
 /// </summary>
 internal sealed class StatementRiskAnalyzer(ISqlDialectRegistry dialects) : IStatementRiskAnalyzer
 {
@@ -57,32 +57,27 @@ internal sealed class StatementRiskAnalyzer(ISqlDialectRegistry dialects) : ISta
                 return Destructive(TargetAfterObjectWords(tokens, 1));
             case "TRUNCATE":
                 return Destructive(TargetAfter(tokens, 1, skip: ["TABLE"]));
-            case "DELETE":
-                return HasWhere(tokens) ? None : Destructive(TargetAfter(tokens, IndexOf(tokens, "FROM") + 1, skip: []));
-            case "UPDATE":
-                return HasWhere(tokens) ? None : Destructive(TargetAfter(tokens, 1, skip: []));
-            case "ALTER":
-                return tokens.Any(t => t.IsWord && t.Text == "DROP")
-                    ? Destructive(TargetAfterObjectWords(tokens, 1))
-                    : None;
+            case "ALTER" when tokens.Any(t => t.IsWord && t.Text == "DROP"):
+                return Destructive(TargetAfterObjectWords(tokens, 1));
+            case "ALTER" or "CREATE" or "RECREATE" when !profile.OptionalTerminator:
+                // The body of a routine or trigger is only stored, not run.
+                return None;
         }
 
-        if (profile.OptionalTerminator)
+        // DELETE and UPDATE may also come after WITH, EXPLAIN ANALYZE or BEGIN, and in T-SQL (where the semicolon is optional) after
+        // any other statement, like "SELECT 1 DROP TABLE t".
+        for (var i = 0; i < tokens.Count; i++)
         {
-            // T-SQL: "SELECT 1 DROP TABLE t" is two statements without a semicolon between them.
-            for (var i = 1; i < tokens.Count; i++)
+            if (profile.OptionalTerminator && tokens[i] is { IsWord: true, Text: "DROP" or "TRUNCATE" })
             {
-                if (tokens[i] is { IsWord: true, Text: "DROP" or "TRUNCATE" })
-                {
-                    return Destructive(tokens[i].Text == "TRUNCATE"
-                        ? TargetAfter(tokens, i + 1, skip: ["TABLE"])
-                        : TargetAfterObjectWords(tokens, i + 1));
-                }
+                return Destructive(tokens[i].Text == "TRUNCATE"
+                    ? TargetAfter(tokens, i + 1, skip: ["TABLE"])
+                    : TargetAfterObjectWords(tokens, i + 1));
+            }
 
-                if (tokens[i] is { IsWord: true, Text: "DELETE" or "UPDATE" } && !HasWhere(tokens))
-                {
-                    return Destructive(null);
-                }
+            if (StartsRowChange(tokens, i) && !HasWhere(tokens, i, out var from))
+            {
+                return Destructive(TargetAfter(tokens, from + 1, skip: []));
             }
         }
 
@@ -93,19 +88,80 @@ internal sealed class StatementRiskAnalyzer(ISqlDialectRegistry dialects) : ISta
 
     private static SqlRiskFacts Destructive(string? target) => new(StatementRisk.Destructive, target);
 
-    private static bool HasWhere(IReadOnlyList<SqlToken> tokens) => tokens.Any(t => t.IsWord && t.Text == "WHERE");
-
-    private static int IndexOf(IReadOnlyList<SqlToken> tokens, string word)
+    /// <summary>Whether a DELETE or UPDATE statement starts here, and not <c>ON DELETE CASCADE</c>, <c>FOR UPDATE</c>, <c>THEN DELETE</c> or a privilege.</summary>
+    private static bool StartsRowChange(IReadOnlyList<SqlToken> tokens, int index)
     {
-        for (var i = 0; i < tokens.Count; i++)
+        if (tokens[index] is not { IsWord: true, Text: "DELETE" or "UPDATE" })
         {
-            if (tokens[i].IsWord && tokens[i].Text == word)
+            return false;
+        }
+
+        if (index == 0)
+        {
+            return true;
+        }
+
+        if (index + 1 >= tokens.Count || tokens[index - 1].Text is "FOR" or "KEY" or "AFTER" or "BEFORE" or "." or ",")
+        {
+            return false;
+        }
+
+        var next = tokens[index + 1];
+        return next.IsWord
+            ? next.Text is not ("ON" or "AS" or "SET" or "NO" or "CASCADE" or "RESTRICT" or "WHEN" or "WHERE" or "OUTPUT" or "TO")
+            : next.Text is "?" or "#" or "@";
+    }
+
+    /// <summary>
+    /// Whether the statement that starts at <paramref name="index"/> has its own WHERE: one inside a subquery, or of the next statement
+    /// of the text, does not limit the rows. <paramref name="from"/> is the token before the table name.
+    /// </summary>
+    private static bool HasWhere(IReadOnlyList<SqlToken> tokens, int index, out int from)
+    {
+        from = index;
+        var delete = tokens[index].Text == "DELETE";
+        var depth = 0;
+        var cases = 0;
+        for (var i = index + 1; i < tokens.Count && depth >= 0; i++)
+        {
+            var token = tokens[i];
+            if (!token.IsWord)
             {
-                return i;
+                depth += token.Text == "(" ? 1 : token.Text == ")" ? -1 : 0;
+                if (depth == 0 && token.Text == ";")
+                {
+                    return false;
+                }
+            }
+            else if (depth == 0)
+            {
+                if (token.Text == "WHERE")
+                {
+                    return true;
+                }
+
+                if (token.Text == "CASE")
+                {
+                    cases++;
+                }
+                else if (token.Text == "END" && cases-- == 0)
+                {
+                    return false;
+                }
+
+                if (token.Text is "SELECT" or "INSERT" or "DELETE" or "UPDATE" or "MERGE" or "EXEC" or "EXECUTE" or "DROP" or "TRUNCATE")
+                {
+                    return false;
+                }
+
+                if (delete && from == index && token.Text == "FROM")
+                {
+                    from = i;
+                }
             }
         }
 
-        return tokens.Count - 1;
+        return false;
     }
 
     /// <summary>DROP TABLE [IF EXISTS] name, ALTER TABLE name ...: skips the object kind words, then reads the name.</summary>

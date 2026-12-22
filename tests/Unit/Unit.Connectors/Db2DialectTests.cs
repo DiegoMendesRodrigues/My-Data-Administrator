@@ -95,6 +95,12 @@ public sealed class Db2DialectTests
         Assert.Contains("Server=db.example.com:50001", built.Value, StringComparison.Ordinal);
         Assert.Contains("Security=SSL", built.Value, StringComparison.Ordinal);
         Assert.Contains("PWD=\"a;b\"\"c\"", built.Value, StringComparison.Ordinal);
+
+        foreach (var password in new[] { "'abc'", " abc", "abc " })
+        {
+            var quoted = factory.BuildConnectionString(options with { Secret = new SecretLease(password.ToCharArray()) });
+            Assert.EndsWith("PWD=\"" + password + "\"", quoted.Value, StringComparison.Ordinal);
+        }
     }
 
     [Theory]

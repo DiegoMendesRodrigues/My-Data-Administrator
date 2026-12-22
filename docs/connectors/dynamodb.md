@@ -10,6 +10,8 @@ Conector de família distribuída, **somente leitura**. Decisão: [ADR-MDA-037](
 | Opção `region` | Região a usar com um endereço `host:porta` (padrão `us-east-1`). |
 | Usuário e senha | ID da chave de acesso e chave secreta (a chave secreta fica no cofre). Vazios: credenciais do ambiente (variáveis, perfil, função). |
 
+TLS: uma região usa sempre HTTPS. Com `host:porta`, `Exigir TLS` usa HTTPS, exceto em um endereço desta máquina (`localhost`), onde o DynamoDB Local só fala HTTP.
+
 ## Editor
 
 Uma instrução PartiQL `SELECT` por execução (`SELECT * FROM "tabela" WHERE "id" = 1`); o resto é recusado antes de sair do processo. **Atenção ao custo:** um `SELECT` sem a chave de partição varre a tabela inteira e consome (e cobra) capacidade de leitura.

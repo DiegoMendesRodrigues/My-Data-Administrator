@@ -1,6 +1,8 @@
 using System.Data;
 using System.Data.Common;
 using System.IO.Pipes;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace MyDataAdministrator.Connectors.Isolation;
 
@@ -59,7 +61,7 @@ public static class HostServer
         }
 
         var helloBody = Wire.Body(hello);
-        if (helloBody.ReadString() != token || helloBody.ReadInt32() != Wire.ProtocolVersion)
+        if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(helloBody.ReadString()), Encoding.UTF8.GetBytes(token)) || helloBody.ReadInt32() != Wire.ProtocolVersion)
         {
             return 4;
         }

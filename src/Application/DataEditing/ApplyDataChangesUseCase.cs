@@ -132,7 +132,7 @@ internal sealed class ApplyDataChangesUseCase(
             Add(change.Kind.ToString());
             foreach (var key in change.Key ?? [])
             {
-                Add(key is null ? null : key.GetType().Name + "=" + Convert.ToString(key, CultureInfo.InvariantCulture));
+                Add(key is null ? null : key.GetType().Name + "=" + KeyText(key));
             }
 
             Add("#");
@@ -147,6 +147,14 @@ internal sealed class ApplyDataChangesUseCase(
 
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));
     }
+
+    // Two different keys must never give the same text: the default one is "System.Byte[]" for bytes and drops the fraction of a time.
+    private static string? KeyText(object key) => key switch
+    {
+        byte[] bytes => Convert.ToHexString(bytes),
+        DateTime or DateTimeOffset or TimeOnly => ((IFormattable)key).ToString("O", CultureInfo.InvariantCulture),
+        _ => Convert.ToString(key, CultureInfo.InvariantCulture),
+    };
 
     private async Task<Result<DataChangesResultDto>> RunAsync(
         SessionHandle handle, ApplyDataChangesRequest request, bool transactional, CancellationToken cancellationToken)

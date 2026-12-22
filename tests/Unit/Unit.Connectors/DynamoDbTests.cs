@@ -26,6 +26,8 @@ public sealed class DynamoDbTests
     [Fact]
     public void The_region_option_applies_to_a_local_endpoint()
     {
+        Assert.Equal("https", DynamoDbConnectionFactory.ParseAddress("db.example.com:8000", null, requireTls: true).Value.ServiceUrl!.Scheme);
+        Assert.Equal("http", DynamoDbConnectionFactory.ParseAddress("localhost:8000", null, requireTls: true).Value.ServiceUrl!.Scheme);
         var parsed = DynamoDbConnectionFactory.ParseAddress("localhost:8000", new Dictionary<string, string> { ["region"] = "eu-west-1" });
 
         Assert.Equal("eu-west-1", parsed.Value.Region);

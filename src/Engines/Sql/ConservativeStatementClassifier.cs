@@ -26,6 +26,16 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
     /// <summary>Words that make a read-looking statement write (FOR UPDATE, SELECT INTO, CTEs with DML).</summary>
     private static readonly HashSet<string> WriteAnywhere = ["INSERT", "UPDATE", "DELETE", "MERGE", "INTO"];
 
+    /// <summary>T-SQL statements that change something and may follow another one without a semicolon.</summary>
+    private static readonly HashSet<string> TSqlAdministrative = ["DENY", "DBCC", "RECONFIGURE", "RECEIVE", "REVERT", "WRITETEXT", "UPDATETEXT"];
+
+    /// <summary>The pragmas whose argument in parentheses is a question; in the others <c>PRAGMA name(value)</c> sets the value.</summary>
+    private static readonly HashSet<string> QueryArgumentPragmas =
+    [
+        "TABLE_INFO", "TABLE_XINFO", "TABLE_LIST", "INDEX_LIST", "INDEX_INFO", "INDEX_XINFO", "FOREIGN_KEY_LIST",
+        "INTEGRITY_CHECK", "QUICK_CHECK", "FOREIGN_KEY_CHECK",
+    ];
+
     /// <summary>SQLite pragmas that only report state when used without an assignment.</summary>
     private static readonly HashSet<string> ReadOnlyPragmas =
     [
@@ -109,6 +119,12 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
         {
             // EXPLAIN ANALYZE runs the statement in some dialects (PostgreSQL, MySQL).
             var rest = tokens.Skip(1).ToArray();
+            if (rest.Length > 0 && rest[0].Text == "(" && rest.TakeWhile(t => t.Text != ")").Any(t => t is { IsWord: false, Text: "?" }))
+            {
+                // EXPLAIN ("analyze") ...: a quoted option cannot be read here.
+                return StatementIntent.Unknown;
+            }
+
             return rest.Any(t => t.IsWord && t.Text is "ANALYZE" or "ANALYSE")
                 ? ClassifyStatement(profile, [.. rest.SkipWhile(t => t.IsWord && t.Text is "ANALYZE" or "ANALYSE" or "VERBOSE")])
                 : rest.Length > 0 ? StatementIntent.Read : StatementIntent.Unknown;
@@ -117,7 +133,7 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
         if (ReadStarts.Contains(keyword) || profile.ExtraReadStarts.Contains(keyword))
         {
             var found = profile.OptionalTerminator ? StrongestInside(tokens) : ContainsWrite(tokens) ? StatementIntent.Write : StatementIntent.Read;
-            return found;
+            return found < StatementIntent.Administrative && CallsSideEffectFunction(profile, tokens) ? StatementIntent.Administrative : found;
         }
 
         if (WriteStarts.Contains(keyword))
@@ -138,7 +154,19 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
 
         if (TransactionStarts.Contains(keyword))
         {
-            // Transaction control changes nothing by itself; a T-SQL BEGIN ... END block might.
+            if (tokens.Zip(tokens.Skip(1)).Any(p => p.First is { IsWord: true, Text: "READ" } && p.Second is { IsWord: true, Text: "WRITE" }))
+            {
+                // BEGIN READ WRITE lifts the read-only mode the server keeps for the session.
+                return StatementIntent.Administrative;
+            }
+
+            if (profile.OptionalTerminator)
+            {
+                // A T-SQL BEGIN ... END block, or COMMIT EXEC p: the statements inside count.
+                return StrongestInside(tokens);
+            }
+
+            // Transaction control changes nothing by itself.
             return ContainsWrite(tokens) || tokens.Any(t => t.IsWord && SchemaStarts.Contains(t.Text))
                 ? StatementIntent.Write
                 : StatementIntent.Read;
@@ -159,19 +187,45 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
     private static StatementIntent StrongestInside(IReadOnlyList<SqlToken> tokens)
     {
         var intent = ContainsWrite(tokens) ? StatementIntent.Write : StatementIntent.Read;
-        foreach (var token in tokens.Skip(1).Where(t => t.IsWord))
+        for (var i = 1; i < tokens.Count; i++)
         {
+            var token = tokens[i];
+            if (!token.IsWord)
+            {
+                continue;
+            }
+
             if (SchemaStarts.Contains(token.Text))
             {
                 intent = (StatementIntent)Math.Max((int)intent, (int)StatementIntent.SchemaChange);
             }
-            else if (AdministrativeStarts.Contains(token.Text) && token.Text is not ("SET" or "USE" or "DO" or "LOAD" or "LOCK" or "COPY" or "IMPORT"))
+            else if ((AdministrativeStarts.Contains(token.Text) && token.Text is not ("SET" or "USE" or "DO" or "LOAD" or "LOCK" or "COPY" or "IMPORT"))
+                || TSqlAdministrative.Contains(token.Text)
+                || (token.Text is "ENABLE" or "DISABLE" && i + 1 < tokens.Count && tokens[i + 1] is { IsWord: true, Text: "TRIGGER" }))
             {
                 intent = (StatementIntent)Math.Max((int)intent, (int)StatementIntent.Administrative);
             }
         }
 
         return intent;
+    }
+
+    private static bool CallsSideEffectFunction(SqlLexerProfile profile, IReadOnlyList<SqlToken> tokens)
+    {
+        if (profile.SideEffectFunctions.Count == 0)
+        {
+            return false;
+        }
+
+        for (var i = 0; i + 1 < tokens.Count; i++)
+        {
+            if (tokens[i].IsWord && tokens[i + 1].Text == "(" && profile.SideEffectFunctions.Contains(tokens[i].Text))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool ContainsWrite(IReadOnlyList<SqlToken> tokens)
@@ -201,7 +255,7 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
 
     private static bool IsReadOnlyPragma(IReadOnlyList<SqlToken> tokens)
     {
-        // PRAGMA [schema.]name [(argument)] — never with "=".
+        // PRAGMA [schema.]name [(argument)] — never with "=", and the argument only where it is a question.
         if (tokens.Any(t => t.Text == "="))
         {
             return false;
@@ -215,6 +269,6 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
 
         var hasSchema = tokens.Count > 3 && tokens[2].Text == ".";
         var name = hasSchema && words.Length > 1 ? words[1] : words[0];
-        return ReadOnlyPragmas.Contains(name);
+        return ReadOnlyPragmas.Contains(name) && (QueryArgumentPragmas.Contains(name) || tokens.All(t => t.Text != "("));
     }
 }

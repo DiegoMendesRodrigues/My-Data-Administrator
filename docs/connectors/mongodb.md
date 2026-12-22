@@ -7,7 +7,7 @@ Primeiro conector da família de documentos, **somente leitura**. Decisão: [ADR
 | Driver | MongoDB.Driver 3.5 (oficial, Apache 2.0) |
 | Endereço | `host[:porta][,host2...]` (porta padrão 27017) ou `mongodb://` / `mongodb+srv://` **sem usuário nem senha**: o usuário vai no campo próprio e a senha só no cofre do sistema (`mongodb.credentials_in_endpoint`) |
 | Autenticação | `None` ou `UsernamePassword` (banco de autenticação: `authSource` do endereço, senão `admin`) |
-| TLS | Segue a opção do perfil (validado) |
+| TLS | `Exigir TLS` liga o TLS com certificado validado; uma opção do endereço (`tlsInsecure=true`) não enfraquece isso. Sem ela, vale o que o endereço pedir (`tls=true`, `mongodb+srv`) |
 | Banco | O campo "banco" do perfil limita o explorador a ele; vazio lista todos os bancos |
 | Explorador | Bancos → coleções e views → campos (inferidos de 100 documentos) e índices |
 | Dados | "Abrir dados" pagina por deslocamento, ordenado por `_id` (ou pela coluna escolhida); valores aninhados aparecem como JSON |

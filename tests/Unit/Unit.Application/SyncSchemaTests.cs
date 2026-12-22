@@ -48,10 +48,10 @@ public sealed class SyncSchemaTests
     private static SchemaSnapshot Desired() => new("fake", null, "db", [Table("a")], []);
 
     private PreviewSyncUseCase Preview() => new(
-        _sessions, _planner, SqlEngine.Classifier, SqlEngine.RiskAnalyzer, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>());
+        _sessions, _planner, SqlEngine.Classifier, SqlEngine.Splitter, SqlEngine.Dialects, SqlEngine.RiskAnalyzer, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>());
 
     private ExecuteSyncUseCase Execute() => new(
-        _sessions, _planner, SqlEngine.Classifier, SqlEngine.RiskAnalyzer, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
+        _sessions, _planner, SqlEngine.Classifier, SqlEngine.Splitter, SqlEngine.Dialects, SqlEngine.RiskAnalyzer, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
         new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time, NullLogger<AuditRecorder>.Instance),
         new MigrationRecorder(_history, _time, NullLogger<MigrationRecorder>.Instance),
         _time,
@@ -70,6 +70,20 @@ public sealed class SyncSchemaTests
     private SyncRequest Request(string? token = null) => new(Session, Desired(), token);
 
     private async Task<string> TokenAsync() => (await Preview().ExecuteAsync(Request(), Ct)).Value.Confirmation!.Token;
+
+    // A model file can carry any text as the type, default or check of a column of the same dialect.
+    [Theory]
+    [InlineData("CREATE TABLE a (x int); DROP TABLE customers; --)")]
+    [InlineData("CREATE TABLE a (x int DEFAULT 'open)")]
+    public async Task AStepThatIsNotOneStatement_NeverRuns(string text)
+    {
+        Open();
+        _connector.OnSchemaScript = (change, _) => new SchemaScript([new SchemaScriptStatement(text, change.Table.Name, false)], []);
+
+        Assert.Equal("sync.script_inconsistent", (await Preview().ExecuteAsync(Request(), Ct)).Error!.Code);
+        Assert.Equal("sync.script_inconsistent", (await Execute().ExecuteAsync(Request(), Ct)).Error!.Code);
+        Assert.Empty(_connector.Commands);
+    }
 
     [Fact]
     public async Task Preview_ShowsTheScriptAndTheRisk_AndRunsNothing()

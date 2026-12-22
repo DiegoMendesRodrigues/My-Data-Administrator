@@ -125,7 +125,7 @@ internal sealed class Db2ConnectionFactory(Db2Provider provider, TimeProvider ti
     }
 
     private static string Value(string text) =>
-        text.Contains(';', StringComparison.Ordinal) || text.Contains('"', StringComparison.Ordinal) || text.Contains('=', StringComparison.Ordinal)
+        text.AsSpan().IndexOfAny(";\"'=") >= 0 || text != text.Trim()
             ? "\"" + text.Replace("\"", "\"\"", StringComparison.Ordinal) + "\""
             : text;
 

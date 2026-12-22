@@ -30,6 +30,8 @@ internal sealed class ExecuteSyncUseCase(
     ISessionManager sessions,
     ISchemaPlanner planner,
     IStatementClassifier classifier,
+    IStatementSplitter splitter,
+    ISqlDialectRegistry dialects,
     IStatementRiskAnalyzer analyzer,
     IRiskEvaluator evaluator,
     IConfirmationTokens confirmationTokens,
@@ -48,7 +50,7 @@ internal sealed class ExecuteSyncUseCase(
             return ApplicationErrors.SessionNotFound;
         }
 
-        var prepared = await SyncSupport.PrepareAsync(handle, request, planner, classifier, analyzer, evaluator, cancellationToken);
+        var prepared = await SyncSupport.PrepareAsync(handle, request, planner, classifier, splitter, dialects, analyzer, evaluator, cancellationToken);
         if (prepared.IsFailure)
         {
             return prepared.IsCancelled ? Result<SyncResultDto>.Cancelled() : prepared.Error!;

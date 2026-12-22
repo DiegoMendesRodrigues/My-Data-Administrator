@@ -55,6 +55,41 @@ public sealed class ImportReaderTests
     }
 
     [Fact]
+    public async Task JsonLines_AcceptsEveryLineEnd_AndStopsAtALineAboveTheLimit()
+    {
+        var pad = new string(' ', 16 * 1024 - 8);
+        var (_, rows, _) = await ReadAsync(Utf8("{\"a\":1}" + pad[..^1] + "\r\n{\"a\":2}\r{\"a\":3}\n\n{\"a\":4}"), new ImportFileOptions(ImportFormat.JsonLines));
+        Assert.Equal(["1", "2", "3", "4"], rows.Select(r => r[0]!));
+
+        // An endless line: only a little more than the limit may be read from the file.
+        await using var endless = new EndlessStream();
+        var opened = await new ImportReaderFactory().OpenAsync(endless, new ImportFileOptions(ImportFormat.JsonLines), Ct);
+        Assert.Equal("import.record_too_large", opened.Error!.Code);
+        Assert.InRange(endless.Position, 1, 8L * 1024 * 1024);
+    }
+
+    private sealed class EndlessStream : MemoryStream
+    {
+        private long _read;
+
+        public override long Position { get => _read; set => _read = value; }
+
+        public override long Length => 1024L * 1024 * 1024;
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (_read >= Length)
+            {
+                return ValueTask.FromResult(0);
+            }
+
+            buffer.Span.Fill((byte)'a');
+            _read += buffer.Length;
+            return ValueTask.FromResult(buffer.Length);
+        }
+    }
+
+    [Fact]
     public async Task Csv_WrongFieldCount_IsARowError_AndWithoutHeaderNamesTheColumns()
     {
         var (_, _, errors) = await ReadAsync(Utf8("a,b\n1,2,3\n4,5\n"), new ImportFileOptions(ImportFormat.Csv));
@@ -179,6 +214,54 @@ public sealed class ImportReaderTests
         bomb.Position = 0;
         var opened = await new ImportReaderFactory().OpenAsync(bomb, new ImportFileOptions(ImportFormat.Xlsx), Ct);
         Assert.Equal("import.zip_limits", opened.Error!.Code);
+    }
+
+    [Fact]
+    public async Task Xlsx_BrokenXml_IsRefused()
+    {
+        using var stream = new MemoryStream();
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            await using var part = await zip.CreateEntry("xl/workbook.xml").OpenAsync(Ct);
+            await part.WriteAsync(Utf8("<workbook><sheets>"), Ct);
+        }
+
+        stream.Position = 0;
+        var opened = await new ImportReaderFactory().OpenAsync(stream, new ImportFileOptions(ImportFormat.Xlsx), Ct);
+
+        Assert.Equal("import.file_invalid", opened.Error!.Code);
+    }
+
+    [Fact]
+    public async Task Xlsx_APartThatLiesAboutItsSize_GivesOnlyWhatItDeclares()
+    {
+        using var stream = new MemoryStream();
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            zip.CreateEntry("xl/workbook.xml");
+            await using var part = await zip.CreateEntry("xl/sharedStrings.xml", CompressionLevel.Fastest).OpenAsync(Ct);
+            var block = new byte[1024 * 1024];
+            for (var i = 0; i < 300; i++)
+            {
+                await part.WriteAsync(block, Ct);
+            }
+        }
+
+        // The size in the directory of the package is only a declaration: say that 300 MiB are 1,000 bytes.
+        var bytes = stream.ToArray();
+        var declared = BitConverter.GetBytes(300 * 1024 * 1024);
+        for (var at = bytes.AsSpan().IndexOf(declared); at >= 0; at = bytes.AsSpan().IndexOf(declared))
+        {
+            BitConverter.GetBytes(1_000).CopyTo(bytes, at);
+        }
+
+        // The runtime never gives more than the declared size, so the limits checked on it hold.
+        using var package = new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read);
+        await using var content = await package.GetEntry("xl/sharedStrings.xml")!.OpenAsync(Ct);
+        using var read = new MemoryStream();
+        await content.CopyToAsync(read, Ct);
+
+        Assert.Equal(1_000, read.Length);
     }
 
     private static async Task<byte[]> XlsxBytesAsync()

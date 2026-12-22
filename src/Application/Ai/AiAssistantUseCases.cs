@@ -133,7 +133,7 @@ internal sealed class AiAssistantUseCases(
                 return plan.IsCancelled ? Result<AiPreviewDto>.Cancelled() : plan.Error!;
             }
 
-            blocks.Add(AiContextText.Data("plan", string.Join('\n', plan.Value.Lines.Select(context.PlanLine))));
+            blocks.Add(AiContextText.Data("plan", context.Plan(plan.Value.Lines)));
         }
 
         var truncated = false;

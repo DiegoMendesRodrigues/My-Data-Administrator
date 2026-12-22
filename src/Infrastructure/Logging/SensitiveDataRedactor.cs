@@ -27,9 +27,10 @@ public sealed partial class SensitiveDataRedactor : ISensitiveDataRedactor
     private static string MaskKeepingQuotes(string value) =>
         value.Length > 0 && value[0] is '"' or '\'' ? value[0] + Mask + value[0] : Mask;
 
-    // password=..., pwd: "...", access_token=..., api-key=... (value up to ; & , whitespace or closing quote).
+    // password=..., "pwd": "...", DB_PASSWORD=..., access_token=..., api-key=... (a quoted value ends at its own closing quote, not at a
+    // doubled or escaped one; any other goes up to ; & , whitespace or quote).
     [GeneratedRegex(
-        """(?<prefix>\b(?:password|passwd|pwd|secret|client[_-]?secret|token|access[_-]?token|refresh[_-]?token|api[_-]?key|access[_-]?key|account[_-]?key|shared[_-]?access[_-]?key|sas)\s*[=:]\s*)(?<value>"[^"]*"?|'[^']*'?|[^;&,\s"']+)""",
+        """(?<prefix>(?<![A-Za-z0-9])(?:password|passwd|passphrase|pwd|secret|client[_-]?secret|token|access[_-]?token|refresh[_-]?token|api[_-]?key|access[_-]?key|account[_-]?key|shared[_-]?access[_-]?key|sas)["']?\s*[=:]\s*)(?<value>"(?:[^"\\]|\\.|"")*"?|'(?:[^'\\]|\\.|'')*'?|[^;&,\s"']+)""",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
     private static partial Regex KeyValueSecret();
 
@@ -43,7 +44,7 @@ public sealed partial class SensitiveDataRedactor : ISensitiveDataRedactor
     private static partial Regex ApiKeyShape();
 
     [GeneratedRegex(
-        """(?<scheme>\b[a-z][a-z0-9+.-]*://)(?<user>[^:/@\s]+):[^@/\s]+@""",
+        """(?<scheme>\b[a-z][a-z0-9+.-]*://)(?<user>[^:/@\s]*):[^@/\s]+@""",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
     private static partial Regex UriCredentials();
 }

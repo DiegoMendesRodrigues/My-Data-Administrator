@@ -4,9 +4,15 @@ using Serilog.Events;
 
 namespace MyDataAdministrator.Infrastructure.Logging;
 
-/// <summary>Passes every string property of a log event through the redactor.</summary>
+/// <summary>
+/// Passes every string property of a log event through the redactor, and adds the redacted text of the exception: the message of a
+/// driver may quote the connection string or the command.
+/// </summary>
 public sealed class RedactingEnricher(ISensitiveDataRedactor redactor) : ILogEventEnricher
 {
+    /// <summary>Property with the redacted exception; the output template uses it instead of <c>{Exception}</c>.</summary>
+    public const string ExceptionProperty = "RedactedException";
+
     /// <inheritdoc />
     public void Enrich(LogEvent logEvent, ILogEventPropertyFactory propertyFactory)
     {
@@ -19,6 +25,12 @@ public sealed class RedactingEnricher(ISensitiveDataRedactor redactor) : ILogEve
             {
                 logEvent.AddOrUpdateProperty(new LogEventProperty(name, redacted));
             }
+        }
+
+        if (logEvent.Exception is { } exception)
+        {
+            logEvent.AddOrUpdateProperty(new LogEventProperty(
+                ExceptionProperty, new ScalarValue(redactor.Redact(exception.ToString()) + Environment.NewLine)));
         }
     }
 

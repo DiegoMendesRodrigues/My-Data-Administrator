@@ -49,7 +49,7 @@ public sealed class ScheduleUseCasesTests
     }
 
     private ScheduleUseCases UseCases() => new(
-        _repo, _sessions, SqlEngine.Classifier, SqlEngine.Splitter, SqlEngine.Dialects, _security.GetRequiredService<IConfirmationTokens>(),
+        _repo, _sessions, SqlEngine.Classifier, SqlEngine.Splitter, SqlEngine.Detector, SqlEngine.Dialects, _security.GetRequiredService<IConfirmationTokens>(),
         _backups, new ScheduleRunGuard(), _time, NullLogger<ScheduleUseCases>.Instance);
 
     private Guid Open(bool readOnly = false, EnvironmentKind environment = EnvironmentKind.Test)
@@ -65,6 +65,7 @@ public sealed class ScheduleUseCasesTests
     [InlineData("DELETE FROM t", "schedule.query_not_read")]
     [InlineData("SELECT 1; SELECT 2", "schedule.query_single")]
     [InlineData("DROP TABLE t", "schedule.query_not_read")]
+    [InlineData("SELECT * FROM remote('ana', password => 'x')", "schedule.query_has_credentials")]
     public async Task Create_RefusesAnythingButOneReadOnlyStatement(string sql, string code)
     {
         var result = await UseCases().CreateAsync(Query(Open(), sql), Ct);

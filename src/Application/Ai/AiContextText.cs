@@ -42,13 +42,16 @@ internal sealed class AiContextText(ISqlLiteralMasker masker, string connectorId
     private string? Expression(string? expression) =>
         expression is null ? null : masker.Mask(connectorId, expression, maskNames, originals) is { IsSuccess: true } m ? m.Value.Text : "(hidden)";
 
+    // An enum type carries its values: enum('a','b').
+    private string? Type(string type) => type.Contains('\'', StringComparison.Ordinal) ? Expression(type) : type;
+
     public string Table(SchemaTable table) => JsonSerializer.Serialize(new
     {
         table = table.Schema is null ? Name(table.Name) : $"{Name(table.Schema)}.{Name(table.Name)}",
         columns = table.Columns.Select(c => new
         {
             name = Name(c.Name),
-            type = c.NativeType,
+            type = Type(c.NativeType),
             nullable = c.IsNullable,
             identity = c.IsIdentity,
             defaultValue = Expression(c.DefaultValue),
@@ -60,9 +63,14 @@ internal sealed class AiContextText(ISqlLiteralMasker masker, string connectorId
         checks = table.Checks.Select(c => Expression(c.Expression)),
     });
 
-    /// <summary>A plan line with quoted text and numbers hidden, keeping the cost, rows and width estimates.</summary>
-    public string PlanLine(string line)
+    /// <summary>
+    /// A plan with quoted text and numbers hidden, keeping the cost, rows and width estimates. It is read as one text, because a
+    /// literal may have line breaks; with an escaped quote the end of a literal is not certain, so everything up to the last quote goes.
+    /// </summary>
+    public string Plan(IEnumerable<string> lines)
     {
+        var line = string.Join('\n', lines);
+        var escaped = line.Contains("\\'", StringComparison.Ordinal) || line.Contains("\\\"", StringComparison.Ordinal);
         var text = new StringBuilder(line.Length);
         var i = 0;
         var keepNumbers = false;
@@ -71,8 +79,8 @@ internal sealed class AiContextText(ISqlLiteralMasker masker, string connectorId
             var c = line[i];
             if (c is '\'' or '"')
             {
-                var end = line.IndexOf(c, i + 1);
-                end = end < 0 ? line.Length - 1 : end;
+                var end = escaped ? line.LastIndexOf(c) : line.IndexOf(c, i + 1);
+                end = end <= i ? line.Length - 1 : end;
                 text.Append(c == '"' && !maskNames ? line[i..(end + 1)] : "?");
                 i = end + 1;
             }

@@ -18,6 +18,17 @@ public sealed class MongoDbConnectorTests
         new(MongoDbObjectId.Collection("shop", "it/ems"), Columns, sort ?? [], filters ?? [], 50, null, offset);
 
     [Fact]
+    public void AddressOptions_NeverWeakenTheTlsOfTheProfile()
+    {
+        var required = MongoDbConnectionFactory.BuildSettings(Options("mongodb://db/?tls=true&tlsInsecure=true")).Value;
+        Assert.True(required.UseTls);
+        Assert.False(required.AllowInsecureTls);
+
+        var optional = MongoDbConnectionFactory.BuildSettings(Options("mongodb://db/?tls=true") with { RequireTls = false }).Value;
+        Assert.True(optional.UseTls);
+    }
+
+    [Fact]
     public void ObjectIds_RoundTrip_EvenWithSlashes()
     {
         var id = MongoDbObjectId.Collection("sh/op", "it ems");

@@ -245,6 +245,10 @@ public sealed class DataEditingTests
         Assert.Equal(a, ApplyDataChangesUseCase.HashOf(Request(Guid.NewGuid(), "token", Update(1, "Ana"))));
         Assert.NotEqual(a, ApplyDataChangesUseCase.HashOf(Request(Guid.Empty, null, Update(1, "Ana "))));
         Assert.NotEqual(a, ApplyDataChangesUseCase.HashOf(Request(Guid.Empty, null, Update(2, "Ana"))));
+
+        static string OfKey(object key) => ApplyDataChangesUseCase.HashOf(Request(Guid.Empty, null, new RowChangeDto(RowChangeKind.Delete, [key], [])));
+        Assert.NotEqual(OfKey(new byte[] { 1 }), OfKey(new byte[] { 2 }));
+        Assert.NotEqual(OfKey(new DateTime(2026, 1, 1)), OfKey(new DateTime(2026, 1, 1).AddTicks(1)));
         Assert.NotEqual(a, ApplyDataChangesUseCase.HashOf(Request(Guid.Empty, null, new RowChangeDto(RowChangeKind.Update, [1L], [new CellEditDto("name", null)]))));
     }
 }
