@@ -56,6 +56,11 @@ Situação atual (Fases 1 a 6):
 - Aprovada a licença Oracle FUTC para o `Oracle.ManagedDataAccess.Core` já distribuído (ADR-MDA-032).
 - Rigor de CVE: alta ou crítica; correções chegam apenas com uma nova versão do aplicativo.
 
+## Decisões do responsável (2026-12-22)
+
+- Aprovados os termos do `Microsoft.Data.SqlClient.SNI.runtime` (Microsoft Software License Terms, não OSI), usado pelo driver do SQL Server no Windows. O instalador (Fase 9) precisa levar termos ao usuário final que protejam o componente ao menos tanto quanto o contrato.
+- Reconfirmada a aprovação do `Oracle.ManagedDataAccess.Core` sob os termos que o pacote realmente traz: *Oracle Free Distribution, Hosting, and Use Terms and Conditions* 1.0, e não a FUTC, como registrado em 21/12/2026.
+
 ## Trabalho decorrente (ainda não feito)
 
 - Feito: workflow `dependencies.yml` (`dotnet list package --vulnerable --include-transitive`, falha em alta ou crítica, também semanal) e o Dependabot semanal já existente em `.github/dependabot.yml` (regra 5).

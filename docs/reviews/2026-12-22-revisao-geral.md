@@ -15,6 +15,10 @@ Revisão de todo o código do projeto em oito áreas, feitas uma depois da outra
 | 7 | Consistência | Código duplicado unificado (`Connectors.Common`); dois defeitos de JSON corrigidos |
 | 8 | Dados e licenças | Nenhum segredo; textos de licença passam a ir no pacote |
 
+## Decisões posteriores (22/12/2026)
+
+Aprovados os termos do SNI e reconfirmada a licença Oracle; o logo é de autoria do responsável; CodeQL e varredura de segredos entram no CI; o banco cifrado está no ADR-MDA-053 (não implementado); a assinatura fica para a Fase 9.
+
 ## Limites desta revisão
 
 - É uma revisão feita por IA. Não substitui revisão humana nem auditoria de segurança independente.
