@@ -1890,4 +1890,76 @@
   <data name="StatusAlerts" xml:space="preserve">
     <value>{0} alert(s) firing</value>
   </data>
+  <data name="NavBackup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="BackupIntro" xml:space="preserve">
+    <value>Backup and restore with the server's own commands (SQL Server: BACKUP/RESTORE to a file on the server machine; SQLite: file copy; DuckDB: export/import a folder). It always asks for confirmation and is audited; restoring replaces data. PostgreSQL and MySQL/MariaDB (pg_dump, mysqldump) come in a future version.</value>
+  </data>
+  <data name="BackupPath" xml:space="preserve">
+    <value>File or folder</value>
+  </data>
+  <data name="BackupPathOnServer" xml:space="preserve">
+    <value>On this server the path is on the server machine, not on this computer.</value>
+  </data>
+  <data name="BackupShowCommands" xml:space="preserve">
+    <value>Show commands</value>
+  </data>
+  <data name="BackupDoBackup" xml:space="preserve">
+    <value>Back up</value>
+  </data>
+  <data name="BackupDoRestore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="BackupConfirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="BackupCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="BackupConfirmBackup" xml:space="preserve">
+    <value>Write the backup to {0}? An existing file may be overwritten.</value>
+  </data>
+  <data name="BackupConfirmRestore" xml:space="preserve">
+    <value>Restore from {0}? This REPLACES the current data of the database and may disconnect other sessions. It cannot be undone.</value>
+  </data>
+  <data name="BackupProduction" xml:space="preserve">
+    <value> WARNING: production connection.</value>
+  </data>
+  <data name="BackupDone" xml:space="preserve">
+    <value>Done.</value>
+  </data>
+  <data name="BackupDoneVerified" xml:space="preserve">
+    <value>Done and verified.</value>
+  </data>
+  <data name="BackupFailed" xml:space="preserve">
+    <value>Failed: {0}</value>
+  </data>
+  <data name="BackupNeedConnection" xml:space="preserve">
+    <value>Open a connection to back up.</value>
+  </data>
+  <data name="BackupHistory" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="BackupNoHistory" xml:space="preserve">
+    <value>No backup or restore yet.</value>
+  </data>
+  <data name="BackupRunText" xml:space="preserve">
+    <value>{0}: {1} {2} at {3} ({4})</value>
+  </data>
+  <data name="BackupKindBackup" xml:space="preserve">
+    <value>backup</value>
+  </data>
+  <data name="BackupKindRestore" xml:space="preserve">
+    <value>restore</value>
+  </data>
+  <data name="BackupOutcomeSucceeded" xml:space="preserve">
+    <value>succeeded</value>
+  </data>
+  <data name="BackupOutcomeFailed" xml:space="preserve">
+    <value>failed</value>
+  </data>
+  <data name="BackupOutcomeCancelled" xml:space="preserve">
+    <value>cancelled</value>
+  </data>
 </root>

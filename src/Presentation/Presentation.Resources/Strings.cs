@@ -1900,4 +1900,76 @@ public static class Strings
 
     /// <summary>StatusAlerts</summary>
     public static string StatusAlerts => Get(nameof(StatusAlerts));
+
+    /// <summary>NavBackup</summary>
+    public static string NavBackup => Get(nameof(NavBackup));
+
+    /// <summary>BackupIntro</summary>
+    public static string BackupIntro => Get(nameof(BackupIntro));
+
+    /// <summary>BackupPath</summary>
+    public static string BackupPath => Get(nameof(BackupPath));
+
+    /// <summary>BackupPathOnServer</summary>
+    public static string BackupPathOnServer => Get(nameof(BackupPathOnServer));
+
+    /// <summary>BackupShowCommands</summary>
+    public static string BackupShowCommands => Get(nameof(BackupShowCommands));
+
+    /// <summary>BackupDoBackup</summary>
+    public static string BackupDoBackup => Get(nameof(BackupDoBackup));
+
+    /// <summary>BackupDoRestore</summary>
+    public static string BackupDoRestore => Get(nameof(BackupDoRestore));
+
+    /// <summary>BackupConfirm</summary>
+    public static string BackupConfirm => Get(nameof(BackupConfirm));
+
+    /// <summary>BackupCancel</summary>
+    public static string BackupCancel => Get(nameof(BackupCancel));
+
+    /// <summary>BackupConfirmBackup</summary>
+    public static string BackupConfirmBackup => Get(nameof(BackupConfirmBackup));
+
+    /// <summary>BackupConfirmRestore</summary>
+    public static string BackupConfirmRestore => Get(nameof(BackupConfirmRestore));
+
+    /// <summary>BackupProduction</summary>
+    public static string BackupProduction => Get(nameof(BackupProduction));
+
+    /// <summary>BackupDone</summary>
+    public static string BackupDone => Get(nameof(BackupDone));
+
+    /// <summary>BackupDoneVerified</summary>
+    public static string BackupDoneVerified => Get(nameof(BackupDoneVerified));
+
+    /// <summary>BackupFailed</summary>
+    public static string BackupFailed => Get(nameof(BackupFailed));
+
+    /// <summary>BackupNeedConnection</summary>
+    public static string BackupNeedConnection => Get(nameof(BackupNeedConnection));
+
+    /// <summary>BackupHistory</summary>
+    public static string BackupHistory => Get(nameof(BackupHistory));
+
+    /// <summary>BackupNoHistory</summary>
+    public static string BackupNoHistory => Get(nameof(BackupNoHistory));
+
+    /// <summary>BackupRunText</summary>
+    public static string BackupRunText => Get(nameof(BackupRunText));
+
+    /// <summary>BackupKindBackup</summary>
+    public static string BackupKindBackup => Get(nameof(BackupKindBackup));
+
+    /// <summary>BackupKindRestore</summary>
+    public static string BackupKindRestore => Get(nameof(BackupKindRestore));
+
+    /// <summary>BackupOutcomeSucceeded</summary>
+    public static string BackupOutcomeSucceeded => Get(nameof(BackupOutcomeSucceeded));
+
+    /// <summary>BackupOutcomeFailed</summary>
+    public static string BackupOutcomeFailed => Get(nameof(BackupOutcomeFailed));
+
+    /// <summary>BackupOutcomeCancelled</summary>
+    public static string BackupOutcomeCancelled => Get(nameof(BackupOutcomeCancelled));
 }

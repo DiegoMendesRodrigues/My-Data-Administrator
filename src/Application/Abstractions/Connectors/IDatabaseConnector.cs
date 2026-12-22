@@ -42,6 +42,9 @@ public interface IDatabaseConnector
     /// <summary>Sessions, locks and ending a session (RF-MDA-050); <c>null</c> when the connector has no such view.</summary>
     IMonitoringProvider? Monitoring => null;
 
+    /// <summary>Backup and restore with the server's own commands (RF-MDA-054); <c>null</c> when the connector has none.</summary>
+    IBackupProvider? Backup => null;
+
     /// <summary>Maps provider types.</summary>
     ITypeMapper TypeMapper { get; }
 }

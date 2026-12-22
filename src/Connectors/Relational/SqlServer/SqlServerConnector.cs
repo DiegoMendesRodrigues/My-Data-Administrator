@@ -63,6 +63,9 @@ public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
     public IMonitoringProvider? Monitoring { get; } = new RelationalMonitoringProvider(MonitorFlavor.SqlServer);
 
     /// <inheritdoc />
+    public IBackupProvider? Backup { get; } = new RelationalBackupProvider(BackupFlavor.SqlServer);
+
+    /// <inheritdoc />
     public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.SqlServer, AdminFlavor.SqlServer);
 
     /// <inheritdoc />

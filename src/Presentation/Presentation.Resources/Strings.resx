@@ -1890,4 +1890,76 @@
   <data name="StatusAlerts" xml:space="preserve">
     <value>{0} alerta(s) disparado(s)</value>
   </data>
+  <data name="NavBackup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="BackupIntro" xml:space="preserve">
+    <value>Backup e restauração com os comandos do próprio servidor (SQL Server: BACKUP/RESTORE em arquivo da máquina do servidor; SQLite: cópia do arquivo; DuckDB: exportar/importar pasta). Sempre pede confirmação e é auditado; restaurar substitui dados. PostgreSQL e MySQL/MariaDB (pg_dump, mysqldump) ficam para uma versão futura.</value>
+  </data>
+  <data name="BackupPath" xml:space="preserve">
+    <value>Arquivo ou pasta de destino</value>
+  </data>
+  <data name="BackupPathOnServer" xml:space="preserve">
+    <value>Neste servidor o caminho é da máquina do servidor, não deste computador.</value>
+  </data>
+  <data name="BackupShowCommands" xml:space="preserve">
+    <value>Mostrar comandos</value>
+  </data>
+  <data name="BackupDoBackup" xml:space="preserve">
+    <value>Fazer backup</value>
+  </data>
+  <data name="BackupDoRestore" xml:space="preserve">
+    <value>Restaurar</value>
+  </data>
+  <data name="BackupConfirm" xml:space="preserve">
+    <value>Confirmar</value>
+  </data>
+  <data name="BackupCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="BackupConfirmBackup" xml:space="preserve">
+    <value>Gravar o backup em {0}? Um arquivo existente pode ser sobrescrito.</value>
+  </data>
+  <data name="BackupConfirmRestore" xml:space="preserve">
+    <value>Restaurar a partir de {0}? Isto SUBSTITUI os dados atuais do banco e pode desconectar outras sessões. Não há como desfazer.</value>
+  </data>
+  <data name="BackupProduction" xml:space="preserve">
+    <value> ATENÇÃO: conexão de produção.</value>
+  </data>
+  <data name="BackupDone" xml:space="preserve">
+    <value>Concluído.</value>
+  </data>
+  <data name="BackupDoneVerified" xml:space="preserve">
+    <value>Concluído e verificado.</value>
+  </data>
+  <data name="BackupFailed" xml:space="preserve">
+    <value>Falhou: {0}</value>
+  </data>
+  <data name="BackupNeedConnection" xml:space="preserve">
+    <value>Abra uma conexão para fazer backup.</value>
+  </data>
+  <data name="BackupHistory" xml:space="preserve">
+    <value>Histórico</value>
+  </data>
+  <data name="BackupNoHistory" xml:space="preserve">
+    <value>Nenhum backup ou restauração ainda.</value>
+  </data>
+  <data name="BackupRunText" xml:space="preserve">
+    <value>{0}: {1} {2} em {3} ({4})</value>
+  </data>
+  <data name="BackupKindBackup" xml:space="preserve">
+    <value>backup</value>
+  </data>
+  <data name="BackupKindRestore" xml:space="preserve">
+    <value>restauração</value>
+  </data>
+  <data name="BackupOutcomeSucceeded" xml:space="preserve">
+    <value>concluído</value>
+  </data>
+  <data name="BackupOutcomeFailed" xml:space="preserve">
+    <value>falhou</value>
+  </data>
+  <data name="BackupOutcomeCancelled" xml:space="preserve">
+    <value>cancelado</value>
+  </data>
 </root>

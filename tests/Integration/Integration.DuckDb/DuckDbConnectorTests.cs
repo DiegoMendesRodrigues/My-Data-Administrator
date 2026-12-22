@@ -186,6 +186,23 @@ public sealed class DuckDbConnectorTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Backup_ExportsTheDatabase_AndRestoreImportsItIntoAnEmptyOne()
+    {
+        var backup = _connector.Backup!;
+        var folder = Path.Combine(_directory, "export").Replace('\\', '/');
+        var source = await OpenAsync(DatabasePath);
+
+        var export = backup.BuildBackup(null, folder).Value;
+        Assert.True((await ExecuteAsync(source, export.Main.Text)).IsSuccess);
+
+        var target = await OpenAsync(":memory:");
+        var import = backup.BuildRestore(null, folder).Value;
+        var restored = await ExecuteAsync(target, import.Main.Text);
+        Assert.True(restored.IsSuccess, restored.Error?.ToString());
+        Assert.Equal(2L, Convert.ToInt64((await RowsAsync(target, "SELECT count(*) FROM sales.customers")).Single()[0], System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
     public async Task Values_NestedTypesAreReadableText()
     {
         var session = await OpenAsync(":memory:");

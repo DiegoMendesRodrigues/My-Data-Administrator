@@ -25,6 +25,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IMigrationHistoryRepository, MigrationHistoryRepository>();
         services.AddScoped<IMetricSampleRepository, MetricSampleRepository>();
         services.AddScoped<IAlertRepository, AlertRepository>();
+        services.AddScoped<IBackupRunRepository, BackupRunRepository>();
         services.AddScoped<IPreferenceRepository, PreferenceRepository>();
         services.AddScoped<LocalDatabaseInitializer>();
         return services;

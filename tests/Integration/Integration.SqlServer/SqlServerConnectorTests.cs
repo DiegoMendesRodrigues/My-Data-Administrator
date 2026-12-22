@@ -361,6 +361,48 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
         Assert.True(top.IsSuccess, top.Error?.Message);
     }
 
+    [Fact]
+    public async Task Backup_VerifiesTheFile_AndRestoreBringsTheDataBack()
+    {
+        var backup = _connector.Backup!;
+        var file = Path.Combine(Path.GetTempPath(), "mda-" + Guid.NewGuid().ToString("N") + ".bak");
+        try
+        {
+            var session = await OpenAsync();
+            var name = Convert.ToString((await ReadAsync((await ExecuteAsync(session, "SELECT DB_NAME() AS database_name")).Value.ResultSets.Single()))[0][0], System.Globalization.CultureInfo.InvariantCulture);
+            var before = await CountAsync(session);
+
+            var script = backup.BuildBackup(name, file).Value;
+            Assert.True((await ExecuteAsync(session, script.Main.Text)).IsSuccess);
+            Assert.True((await ExecuteAsync(session, script.Verify!.Text)).IsSuccess);
+            Assert.True((await ExecuteAsync(session, "DELETE FROM sales.customers WHERE email = N'bia@x'")).IsSuccess);
+            Assert.Equal(before - 1, await CountAsync(session));
+
+            var restore = backup.BuildRestore(name, file).Value;
+            foreach (var step in restore.Before)
+            {
+                Assert.True((await ExecuteAsync(session, step.Text)).IsSuccess);
+            }
+
+            var restored = await ExecuteAsync(session, restore.Main.Text);
+            foreach (var step in restore.After)
+            {
+                await ExecuteAsync(session, step.Text);
+            }
+
+            Assert.True(restored.IsSuccess, restored.Error?.ToString());
+            var check = await OpenAsync();
+            Assert.Equal(before, await CountAsync(check));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    private async Task<int> CountAsync(IDatabaseSession session) =>
+        Convert.ToInt32((await ReadAsync((await ExecuteAsync(session, "SELECT count(*) FROM sales.customers")).Value.ResultSets.Single()))[0][0], System.Globalization.CultureInfo.InvariantCulture);
+
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)
     {
         var session = (await _connector.ConnectionFactory.OpenAsync(_server.Options(readOnly), Ct)).Value;

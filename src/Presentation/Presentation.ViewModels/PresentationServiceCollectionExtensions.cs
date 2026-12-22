@@ -28,6 +28,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton<MetricsViewModel>();
         services.AddSingleton<QueriesViewModel>();
         services.AddSingleton<AlertsViewModel>();
+        services.AddSingleton<BackupViewModel>();
         services.AddSingleton<PreferencesViewModel>();
         services.AddSingleton<AboutViewModel>();
         services.AddSingleton<ShellViewModel>();
