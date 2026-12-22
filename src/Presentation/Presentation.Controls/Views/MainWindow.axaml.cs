@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using MyDataAdministrator.Application.Contracts.Appearance;
@@ -16,7 +17,14 @@ public partial class MainWindow : Window
     private WindowState _stateBeforeFullScreen = WindowState.Normal;
 
     /// <summary>Creates the window.</summary>
-    public MainWindow() => InitializeComponent();
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        // A click or a key inside a page is what keeps its tab open when another page opens.
+        PageContent.AddHandler(PointerPressedEvent, (_, _) => Shell?.MarkPageUsed(), RoutingStrategies.Tunnel, handledEventsToo: true);
+        PageContent.AddHandler(KeyDownEvent, (_, _) => Shell?.MarkPageUsed(), RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
 
     private ShellViewModel? Shell => DataContext as ShellViewModel;
 

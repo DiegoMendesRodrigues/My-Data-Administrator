@@ -18,9 +18,6 @@
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized">
   <Window.DataTemplates>
-    <DataTemplate DataType="pages:HomeViewModel">
-      <views:HomeView />
-    </DataTemplate>
     <DataTemplate DataType="pages:ConnectionsViewModel">
       <views:ConnectionsView />
     </DataTemplate>
@@ -172,8 +169,6 @@
         <MenuItem Header="{x:Static res:Strings.MenuForward}" InputGesture="Alt+Right" Command="{Binding ForwardCommand}" />
         <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuGoTo}">
-          <MenuItem Header="{Binding HomePage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding HomePage}" />
-          <MenuItem Header="{Binding ConnectionsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectionsPage}" />
           <MenuItem Header="{Binding ConnectPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectPage}" />
           <MenuItem Header="{Binding MonitorPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MonitorPage}" />
           <MenuItem Header="{Binding AlertsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AlertsPage}" />
@@ -350,7 +345,7 @@
             </DataTemplate>
           </TabStrip.ItemTemplate>
         </TabStrip>
-        <ContentControl Content="{Binding CurrentPage}" Margin="16" />
+        <ContentControl Name="PageContent" Content="{Binding CurrentPage}" Margin="16" />
       </DockPanel>
     </Grid>
   </DockPanel>

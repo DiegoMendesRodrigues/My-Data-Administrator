@@ -38,7 +38,4 @@ public sealed class AboutViewModel(AppInfo appInfo)
     /// <summary>License notice.</summary>
     public string License => Strings.AboutLicense;
 
-    /// <summary>Where local data is kept.</summary>
-    public string DataFolder => Strings.Format(Strings.AboutDataFolder, appInfo.DataDirectory);
-
 }

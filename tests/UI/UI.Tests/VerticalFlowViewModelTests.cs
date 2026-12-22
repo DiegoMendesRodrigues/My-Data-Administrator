@@ -505,7 +505,7 @@ public sealed class VerticalFlowViewModelTests
 
         await workspace.CloseCommand.ExecuteAsync(null);
 
-        Assert.Same(connections, shell.CurrentPage);
+        Assert.Same(shell.ConnectPage, shell.CurrentPage);
         Assert.DoesNotContain(workspace, shell.NavigationItems);
     }
 

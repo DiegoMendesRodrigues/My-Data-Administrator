@@ -15,23 +15,11 @@
   <data name="AppTitle" xml:space="preserve">
     <value>My Data Administrator</value>
   </data>
-  <data name="NavHome" xml:space="preserve">
-    <value>Início</value>
-  </data>
   <data name="NavConnections" xml:space="preserve">
     <value>Conexões</value>
   </data>
   <data name="NavAbout" xml:space="preserve">
     <value>Sobre</value>
-  </data>
-  <data name="HomeTitle" xml:space="preserve">
-    <value>Bem-vindo ao My Data Administrator</value>
-  </data>
-  <data name="HomeSubtitle" xml:space="preserve">
-    <value>Administre, desenvolva, explore e analise seus bancos de dados em um só lugar.</value>
-  </data>
-  <data name="HomeConnectionsHint" xml:space="preserve">
-    <value>Comece pela página Conexões.</value>
   </data>
   <data name="ConnectionsEmpty" xml:space="preserve">
     <value>Nenhuma conexão cadastrada.</value>
@@ -56,9 +44,6 @@
   </data>
   <data name="AboutLicense" xml:space="preserve">
     <value>Licenciado sob a Apache License 2.0.</value>
-  </data>
-  <data name="AboutDataFolder" xml:space="preserve">
-    <value>Pasta de dados: {0}</value>
   </data>
   <data name="StartupErrorTitle" xml:space="preserve">
     <value>Não foi possível iniciar</value>
@@ -1099,7 +1084,7 @@
     <value>Leia a estrutura de uma conexão aberta ou abra um arquivo de modelo.</value>
   </data>
   <data name="ModelNoConnection" xml:space="preserve">
-    <value>Abra uma conexão em Conexões para ler a estrutura.</value>
+    <value>Abra uma conexão em Banco de Dados, Conectar para ler a estrutura.</value>
   </data>
   <data name="ModelSummary" xml:space="preserve">
     <value>Dialeto {0} · versão {1} · banco {2}</value>
@@ -1186,7 +1171,7 @@
     <value>Comparar</value>
   </data>
   <data name="CompareNoSource" xml:space="preserve">
-    <value>Abra uma conexão em Conexões ou abra um arquivo de modelo para comparar.</value>
+    <value>Abra uma conexão em Banco de Dados, Conectar ou abra um arquivo de modelo para comparar.</value>
   </data>
   <data name="CompareReading" xml:space="preserve">
     <value>Lendo e comparando as estruturas…</value>
@@ -1303,7 +1288,7 @@
     <value>Analisar</value>
   </data>
   <data name="TransferNeedTwo" xml:space="preserve">
-    <value>Abra duas conexões em Conexões: uma de origem e uma de destino.</value>
+    <value>Abra duas conexões em Banco de Dados, Conectar: uma de origem e uma de destino.</value>
   </data>
   <data name="TransferAnalyzing" xml:space="preserve">
     <value>Contando as linhas e conferindo as colunas…</value>
@@ -1577,21 +1562,6 @@
   </data>
   <data name="PrefSaveFailed" xml:space="preserve">
     <value>Não foi possível salvar as preferências.</value>
-  </data>
-  <data name="HomeStart" xml:space="preserve">
-    <value>Comece por aqui</value>
-  </data>
-  <data name="HomeNewConnection" xml:space="preserve">
-    <value>Nova conexão</value>
-  </data>
-  <data name="HomeOpenConnections" xml:space="preserve">
-    <value>Abrir conexões salvas</value>
-  </data>
-  <data name="HomeShortcutsTitle" xml:space="preserve">
-    <value>Atalhos úteis</value>
-  </data>
-  <data name="HomeShortcutsText" xml:space="preserve">
-    <value>Ctrl+T nova aba · Ctrl+Enter executa a instrução · F5 executa o script · Ctrl+Espaço sugere · Ctrl+F busca</value>
   </data>
   <data name="NavPreferences" xml:space="preserve">
     <value>Preferências</value>
@@ -2322,9 +2292,6 @@
   <data name="NavConnect" xml:space="preserve">
     <value>Conectar</value>
   </data>
-  <data name="ConnectIntro" xml:space="preserve">
-    <value>Gerencie as conexões configuradas ou conecte-se a uma delas.</value>
-  </data>
   <data name="ConnectAction" xml:space="preserve">
     <value>Conectar</value>
   </data>
@@ -2465,5 +2432,8 @@
   </data>
   <data name="StartupUseDefaultFolder" xml:space="preserve">
     <value>Usar a pasta padrão</value>
+  </data>
+  <data name="NavEditConnection" xml:space="preserve">
+    <value>Editar conexão</value>
   </data>
 </root>

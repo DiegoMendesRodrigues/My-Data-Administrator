@@ -61,7 +61,6 @@
           <TextBlock Text="{Binding GitHubUri}" />
         </Button>
       </StackPanel>
-      <SelectableTextBlock Text="{Binding DataFolder}" TextWrapping="Wrap" Opacity="0.7" FontSize="12" />
       <Button Content="{x:Static res:Strings.CloseButton}" Click="OnClose" IsCancel="True" IsDefault="True"
               HorizontalAlignment="Right" MinWidth="130" HorizontalContentAlignment="Center" />
     </StackPanel>

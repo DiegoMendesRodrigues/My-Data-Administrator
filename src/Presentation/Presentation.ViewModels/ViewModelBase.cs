@@ -11,6 +11,9 @@ public abstract class PageViewModel : ViewModelBase
     /// <summary>Title shown in navigation and in the page header.</summary>
     public abstract string Title { get; }
 
+    /// <summary>Whether the user clicked or typed in the page since its tab opened. An unused tab closes when another opens.</summary>
+    public bool WasUsed { get; set; }
+
     /// <summary>Called each time the page becomes the current page.</summary>
     public virtual Task OnNavigatedToAsync() => Task.CompletedTask;
 

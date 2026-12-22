@@ -13,7 +13,7 @@ namespace MyDataAdministrator.UI.Tests;
 
 public sealed class ShellAndPagesTests
 {
-    private static readonly AppInfo Info = new("0.1.0", "/data/mda");
+    private static readonly AppInfo Info = new("0.1.0");
 
     internal static ConnectionProfileDto Dto(string name, bool readOnly = false) =>
         new(Guid.NewGuid(), name, "sqlite", "Local", "None", "C:/app.db", null, null, readOnly, false, 15, false);
@@ -23,18 +23,17 @@ public sealed class ShellAndPagesTests
     {
         var workspaces = new WorkspaceHost();
         var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory(), scripts ?? new FakeScriptFileService(), new FakeStatementSplitter(), new FakeDialectRegistry(), new FakeCompletionService(), new FakeSimpleSelectAnalyzer(), new FakeLineBreaker());
-        return (new ShellViewModel(new HomeViewModel(), connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages(), new FakeDictionary()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new MonitorViewModel(new FakeRunner(backend), workspaces), new MetricsViewModel(new FakeRunner(backend), workspaces), new QueriesViewModel(new FakeRunner(backend), workspaces), new AlertsViewModel(new FakeRunner(backend), workspaces), new BackupViewModel(new FakeRunner(backend), workspaces), new TasksViewModel(new FakeRunner(backend), workspaces), new AiViewModel(new FakeRunner(backend)), alertSignal ?? new MyDataAdministrator.Application.Contracts.Monitoring.AlertSignal(), new PreferencesViewModel(new FakeRunner(backend), new FakeDataLocation(), files ?? new FakeFileDialog()), new ConnectViewModel(connections), new AboutViewModel(Info), workspaces), connections, workspaces);
+        return (new ShellViewModel(connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages(), new FakeDictionary()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new MonitorViewModel(new FakeRunner(backend), workspaces), new MetricsViewModel(new FakeRunner(backend), workspaces), new QueriesViewModel(new FakeRunner(backend), workspaces), new AlertsViewModel(new FakeRunner(backend), workspaces), new BackupViewModel(new FakeRunner(backend), workspaces), new TasksViewModel(new FakeRunner(backend), workspaces), new AiViewModel(new FakeRunner(backend)), alertSignal ?? new MyDataAdministrator.Application.Contracts.Monitoring.AlertSignal(), new PreferencesViewModel(new FakeRunner(backend), new FakeDataLocation(), files ?? new FakeFileDialog()), new ConnectViewModel(connections), new AboutViewModel(Info), workspaces), connections, workspaces);
     }
 
     [Fact]
-    public void Shell_StartsOnHomeAndListsPagesInOrder()
+    public void Shell_StartsOnConnectAndListsPagesInOrder()
     {
         var shell = Build(new FakeBackend()).Shell;
 
-        Assert.IsType<HomeViewModel>(shell.CurrentPage);
+        Assert.IsType<ConnectViewModel>(shell.CurrentPage);
         Assert.Collection(
             shell.Pages,
-            p => Assert.IsType<HomeViewModel>(p),
             p => Assert.IsType<ConnectionsViewModel>(p),
             p => Assert.IsType<QueryHistoryViewModel>(p),
             p => Assert.IsType<MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel>(p),
@@ -50,11 +49,38 @@ public sealed class ShellAndPagesTests
             p => Assert.IsType<AiViewModel>(p),
             p => Assert.IsType<PreferencesViewModel>(p),
             p => Assert.IsType<ConnectViewModel>(p));
-        Assert.Collection(
-            shell.NavigationItems,
-            p => Assert.IsType<HomeViewModel>(p),
-            p => Assert.IsType<ConnectionsViewModel>(p),
-            p => Assert.IsType<MonitorViewModel>(p));
+        Assert.Empty(shell.NavigationItems);
+    }
+
+    [Fact]
+    public void Shell_AnUnusedPageClosesWhenAnotherOpensAndAUsedOneStays()
+    {
+        var shell = Build(new FakeBackend()).Shell;
+
+        shell.NavigateCommand.Execute(shell.AuditPage);
+        shell.MarkPageUsed();
+        shell.NavigateCommand.Execute(shell.ModelPage);
+        shell.NavigateCommand.Execute(shell.ComparePage);
+
+        Assert.Equal([shell.AuditPage, shell.ComparePage], shell.OpenTabs);
+        shell.BackCommand.Execute(null);
+        Assert.Same(shell.ModelPage, shell.CurrentPage);
+    }
+
+    [Fact]
+    public async Task Shell_TheConnectionFormIsAPageThatClosesToTheList()
+    {
+        var shell = Build(new FakeBackend()).Shell;
+
+        shell.NewConnectionCommand.Execute(null);
+        Assert.Same(shell.ConnectionsPage, shell.CurrentPage);
+        Assert.Equal(Strings.ConnectionsNew, shell.ConnectionsPage.Title);
+        await shell.LastNavigation;
+
+        shell.ConnectionsPage.Editor!.CancelCommand.Execute(null);
+
+        Assert.Same(shell.ConnectPage, shell.CurrentPage);
+        Assert.DoesNotContain(shell.ConnectionsPage, shell.OpenTabs);
     }
 
     [Fact]
@@ -74,12 +100,12 @@ public sealed class ShellAndPagesTests
     public void Shell_NavigationKeepsBackAndForwardHistory()
     {
         var shell = Build(new FakeBackend()).Shell;
-        var connections = shell.Pages[1];
+        var connections = shell.Pages[0];
 
         shell.NavigateCommand.Execute(connections);
         Assert.True(shell.CanGoBack);
         shell.BackCommand.Execute(null);
-        Assert.IsType<HomeViewModel>(shell.CurrentPage);
+        Assert.Same(shell.ConnectPage, shell.CurrentPage);
         Assert.True(shell.CanGoForward);
         shell.ForwardCommand.Execute(null);
         Assert.Same(connections, shell.CurrentPage);
@@ -186,7 +212,7 @@ public sealed class ShellAndPagesTests
     }
 
     [Fact]
-    public void About_ShowsVersionAndDataFolder()
+    public void About_ShowsVersionAndWebsiteLanguage()
     {
         var previous = CultureInfo.CurrentUICulture;
         try
@@ -204,7 +230,6 @@ public sealed class ShellAndPagesTests
         var about = new AboutViewModel(Info);
 
         Assert.Contains("0.1.0", about.Version, StringComparison.Ordinal);
-        Assert.Contains("/data/mda", about.DataFolder, StringComparison.Ordinal);
     }
 
     [Fact]

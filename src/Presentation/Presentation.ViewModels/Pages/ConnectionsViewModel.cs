@@ -24,7 +24,12 @@ public sealed partial class ConnectionsViewModel(
     : PageViewModel
 {
     /// <inheritdoc />
-    public override string Title => Strings.NavConnections;
+    public override string Title => Editor switch
+    {
+        null => Strings.NavConnections,
+        { IsEditMode: true } => Strings.NavEditConnection,
+        _ => Strings.ConnectionsNew,
+    };
 
     private bool _watching;
 
@@ -56,6 +61,7 @@ public sealed partial class ConnectionsViewModel(
     /// <summary>The connection form while it is open.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEditing))]
+    [NotifyPropertyChangedFor(nameof(Title))]
     private ConnectionEditorViewModel? _editor;
 
     /// <summary>Text that filters the list by name, group, connector or endpoint.</summary>
@@ -229,8 +235,9 @@ public sealed partial class ConnectionsViewModel(
 
     private async Task OnSavedAsync(ConnectionProfileDto saved)
     {
-        Editor = null;
+        // The list is current before the form closes: closing it shows the list.
         await RefreshCommand.ExecuteAsync(null);
+        Editor = null;
     }
 
     private void RebuildGroups()

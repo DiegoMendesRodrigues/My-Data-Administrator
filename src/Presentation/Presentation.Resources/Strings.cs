@@ -18,23 +18,11 @@ public static class Strings
     /// <summary>My Data Administrator</summary>
     public static string AppTitle => Get(nameof(AppTitle));
 
-    /// <summary>Início</summary>
-    public static string NavHome => Get(nameof(NavHome));
-
     /// <summary>Conexões</summary>
     public static string NavConnections => Get(nameof(NavConnections));
 
     /// <summary>Sobre</summary>
     public static string NavAbout => Get(nameof(NavAbout));
-
-    /// <summary>Bem-vindo ao My Data Administrator</summary>
-    public static string HomeTitle => Get(nameof(HomeTitle));
-
-    /// <summary>Administre, desenvolva, explore e analise seus bancos de dados em um só lugar.</summary>
-    public static string HomeSubtitle => Get(nameof(HomeSubtitle));
-
-    /// <summary>Comece pela página Conexões.</summary>
-    public static string HomeConnectionsHint => Get(nameof(HomeConnectionsHint));
 
     /// <summary>Nenhuma conexão cadastrada.</summary>
     public static string ConnectionsEmpty => Get(nameof(ConnectionsEmpty));
@@ -59,9 +47,6 @@ public static class Strings
 
     /// <summary>Licenciado sob a Apache License 2.0.</summary>
     public static string AboutLicense => Get(nameof(AboutLicense));
-
-    /// <summary>Pasta de dados: {0}</summary>
-    public static string AboutDataFolder => Get(nameof(AboutDataFolder));
 
     /// <summary>Não foi possível iniciar</summary>
     public static string StartupErrorTitle => Get(nameof(StartupErrorTitle));
@@ -1586,21 +1571,6 @@ public static class Strings
     /// <summary>Não foi possível salvar as preferências.</summary>
     public static string PrefSaveFailed => Get(nameof(PrefSaveFailed));
 
-    /// <summary>Comece por aqui</summary>
-    public static string HomeStart => Get(nameof(HomeStart));
-
-    /// <summary>Nova conexão</summary>
-    public static string HomeNewConnection => Get(nameof(HomeNewConnection));
-
-    /// <summary>Abrir conexões salvas</summary>
-    public static string HomeOpenConnections => Get(nameof(HomeOpenConnections));
-
-    /// <summary>Atalhos úteis</summary>
-    public static string HomeShortcutsTitle => Get(nameof(HomeShortcutsTitle));
-
-    /// <summary>Ctrl+T nova aba · Ctrl+Enter executa a instrução · F5 executa o script · Ctrl+Espaço sugere · Ctrl+F busca</summary>
-    public static string HomeShortcutsText => Get(nameof(HomeShortcutsText));
-
     /// <summary>Preferências</summary>
     public static string NavPreferences => Get(nameof(NavPreferences));
 
@@ -2332,9 +2302,6 @@ public static class Strings
     /// <summary>NavConnect</summary>
     public static string NavConnect => Get(nameof(NavConnect));
 
-    /// <summary>ConnectIntro</summary>
-    public static string ConnectIntro => Get(nameof(ConnectIntro));
-
     /// <summary>ConnectAction</summary>
     public static string ConnectAction => Get(nameof(ConnectAction));
 
@@ -2475,4 +2442,7 @@ public static class Strings
 
     /// <summary>StartupUseDefaultFolder</summary>
     public static string StartupUseDefaultFolder => Get(nameof(StartupUseDefaultFolder));
+
+    /// <summary>NavEditConnection</summary>
+    public static string NavEditConnection => Get(nameof(NavEditConnection));
 }

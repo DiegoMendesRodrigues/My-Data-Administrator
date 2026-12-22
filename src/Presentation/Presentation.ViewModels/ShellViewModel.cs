@@ -35,7 +35,6 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     /// <summary>Creates the shell with its pages, starting on the home page.</summary>
     public ShellViewModel(
-        HomeViewModel home,
         ConnectionsViewModel connections,
         QueryHistoryViewModel history,
         AuditViewModel audit,
@@ -58,8 +57,8 @@ public sealed partial class ShellViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(workspaces);
         ArgumentNullException.ThrowIfNull(preferences);
         _alertSignal = alertSignal;
-        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, tasks, ai, preferences, connect]);
-        NavigationItems = [home, connections, monitor];
+        Pages = new ReadOnlyCollection<PageViewModel>([connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, tasks, ai, preferences, connect]);
+        NavigationItems = [];
         About = about;
         ConnectPage = connect;
         HistoryPage = history;
@@ -74,10 +73,10 @@ public sealed partial class ShellViewModel : ViewModelBase
         BackupPage = backup;
         TasksPage = tasks;
         AiPage = ai;
-        HomePage = home;
-        OpenTabs = [home];
+
+        OpenTabs = [connect];
         Appearance = preferences;
-        _currentPage = home;
+        _currentPage = connect;
         _connections = connections;
 
         workspaces.Opened += (_, workspace) =>
@@ -90,7 +89,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         {
             if (CurrentPage == workspace)
             {
-                CurrentPage = _connections;
+                CurrentPage = ConnectPage;
             }
 
             OpenTabs.Remove(workspace);
@@ -99,6 +98,30 @@ public sealed partial class ShellViewModel : ViewModelBase
             foreach (var page in Pages)
             {
                 page.OnWorkspaceClosed(workspace);
+            }
+        };
+
+        // The connection form is a page of its own: opening it shows the page, closing it goes back to the list.
+        connections.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(ConnectionsViewModel.Editor))
+            {
+                return;
+            }
+
+            if (connections.Editor is not null)
+            {
+                CurrentPage = connections;
+            }
+            else if (OpenTabs.Contains(connections))
+            {
+                if (CurrentPage == connections)
+                {
+                    CurrentPage = ConnectPage;
+                }
+
+                OpenTabs.Remove(connections);
+                ForgetInHistory(connections);
             }
         };
     }
@@ -111,9 +134,6 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     /// <summary>What the About window shows.</summary>
     public AboutViewModel About { get; }
-
-    /// <summary>The home page.</summary>
-    public PageViewModel HomePage { get; }
 
     /// <summary>The list of saved connections to manage or connect to (Banco de Dados, Conectar).</summary>
     public PageViewModel ConnectPage { get; }
@@ -168,13 +188,13 @@ public sealed partial class ShellViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Fixed pages of the navigation panel followed by the open session workspaces.</summary>
+    /// <summary>The navigation panel: the open session workspaces.</summary>
     public ObservableCollection<PageViewModel> NavigationItems { get; }
 
     /// <summary>The tabs of the central area: the pages the user opened and the open workspaces.</summary>
     public ObservableCollection<PageViewModel> OpenTabs { get; }
 
-    /// <summary>The connections page (the home page links to it).</summary>
+    /// <summary>The page of the connection form.</summary>
     public ConnectionsViewModel ConnectionsPage => _connections;
 
     /// <summary>Whether the session of the current workspace is running something (the session runs one operation at a time).</summary>
@@ -249,8 +269,13 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// <summary>Whether the notice is shown.</summary>
     public bool HasAlertNotice => AlertNotice.Length > 0;
 
-    /// <summary>Loads what the window needs when it opens (the saved preferences).</summary>
-    public Task InitializeAsync() => Appearance.LoadAsync();
+    /// <summary>Loads what the window needs when it opens: the saved preferences and the first page.</summary>
+    public async Task InitializeAsync()
+    {
+        await Appearance.LoadAsync();
+        LastNavigation = CurrentPage.OnNavigatedToAsync();
+        await LastNavigation;
+    }
 
     /// <summary>Shows a page, opening its tab when it is not open.</summary>
     [RelayCommand]
@@ -262,16 +287,18 @@ public sealed partial class ShellViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Goes to the connections page and opens the form of a new connection.</summary>
+    /// <summary>Opens the form of a new connection.</summary>
     [RelayCommand]
     private void NewConnection()
     {
-        CurrentPage = _connections;
         if (_connections.NewConnectionCommand.CanExecute(null))
         {
             _connections.NewConnectionCommand.Execute(null);
         }
     }
+
+    /// <summary>Records that the user clicked or typed in the current page.</summary>
+    public void MarkPageUsed() => CurrentPage.WasUsed = true;
 
     /// <summary>Goes back to the page shown before.</summary>
     [RelayCommand(CanExecute = nameof(CanGoBack))]
@@ -300,19 +327,20 @@ public sealed partial class ShellViewModel : ViewModelBase
             return;
         }
 
-        if (page is HomeViewModel && OpenTabs.Count == 1)
+        if (page == ConnectPage && OpenTabs.Count == 1)
         {
             return;
         }
 
         var index = OpenTabs.IndexOf(page);
         OpenTabs.Remove(page);
+        page.WasUsed = false;
         if (CurrentPage == page)
         {
             _navigatingInHistory = true;
             try
             {
-                CurrentPage = OpenTabs.Count == 0 ? Pages[0] : OpenTabs[Math.Clamp(index - 1, 0, OpenTabs.Count - 1)];
+                CurrentPage = OpenTabs.Count == 0 ? ConnectPage : OpenTabs[Math.Clamp(index - 1, 0, OpenTabs.Count - 1)];
             }
             finally
             {
@@ -392,6 +420,12 @@ public sealed partial class ShellViewModel : ViewModelBase
             }
 
             _forward.Clear();
+        }
+
+        // A page the user only looked at closes when another one opens. The history still leads back to it.
+        if (oldValue is not null && oldValue != newValue && oldValue is not SessionWorkspaceViewModel && !oldValue.WasUsed)
+        {
+            OpenTabs.Remove(oldValue);
         }
 
         RaiseHistoryChanged();

@@ -80,15 +80,15 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
     }
 
     [Fact]
-    public Task MainWindow_ShowsNavigationAndHome() => HeadlessSession.Current.Dispatch(
+    public Task MainWindow_OpensOnConnectAndShowsEveryPage() => HeadlessSession.Current.Dispatch(
         () =>
         {
             var window = Show();
             Snapshot(window, "01-home");
 
             var navigation = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "Navigation");
-            Assert.Equal(3, navigation.ItemCount);
-            Assert.Contains(window.GetVisualDescendants().OfType<HomeView>(), _ => true);
+            Assert.Equal(0, navigation.ItemCount);
+            Assert.Contains(window.GetVisualDescendants().OfType<ConnectView>(), _ => true);
 
             var shell = (ShellViewModel)window.DataContext!;
             shell.NavigateCommand.Execute(shell.HistoryPage);
@@ -344,12 +344,9 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             var window = Show();
             var shell = (ShellViewModel)window.DataContext!;
 
-            // Connections page and the new-connection form.
-            var connections = shell.Pages.OfType<ConnectionsViewModel>().Single();
-            shell.CurrentPage = connections;
-            await shell.LastNavigation;
-            Pump();
-            Find<Button>(window, "NewConnectionButton").Command!.Execute(null);
+            // The new-connection form, opened as the menu does.
+            var connections = shell.ConnectionsPage;
+            shell.NewConnectionCommand.Execute(null);
             await WaitUntilAsync(() => connections.Editor is { Connectors.Count: > 0 });
             var editor = connections.Editor!;
             Pump();
@@ -451,7 +448,7 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Snapshot(window, "06-close-confirmation");
             await workspace.ConfirmCloseSessionCommand.ExecuteAsync(null);
             Pump();
-            Assert.Same(connections, shell.CurrentPage);
+            Assert.Same(shell.ConnectPage, shell.CurrentPage);
             Assert.DoesNotContain(workspace, shell.NavigationItems);
             window.Close();
             return true;
@@ -480,12 +477,12 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             {
                 var window = Show();
                 var shell = (ShellViewModel)window.DataContext!;
-                shell.CurrentPage = shell.ConnectionsPage;
-                await shell.LastNavigation;
+                await shell.ConnectPage.OnNavigatedToAsync();
                 var closed = await OpenRunAndCloseAsync(shell);
 
                 // AvaloniaEdit remembers the last focused element in a static field: the user goes on in another control.
-                Assert.True(Find<ListBox>(window, "Navigation").GetVisualDescendants().OfType<ListBoxItem>().First().Focus());
+                Pump();
+                Assert.True(Find<Avalonia.Controls.Primitives.TabStrip>(window, "Tabs").GetVisualDescendants().OfType<Avalonia.Controls.Primitives.TabStripItem>().First().Focus());
 
                 // The last answer, a frame and the layout may still hold it for a moment.
                 for (var attempt = 0; attempt < 50 && closed.IsAlive; attempt++)
