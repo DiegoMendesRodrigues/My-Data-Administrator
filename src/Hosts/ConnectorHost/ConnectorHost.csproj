@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>MyDataAdministrator.ConnectorHost</AssemblyName>
+    <RootNamespace>MyDataAdministrator.ConnectorHost</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Connectors\Isolation\Connector.Isolation.csproj" />
+  </ItemGroup>
+
+  <!-- ADR-MDA-007: manifest of hashes the application checks before it starts the helper. -->
+  <Target Name="WriteHostManifest" AfterTargets="Build">
+    <PropertyGroup>
+      <_ExeExtension Condition="$([MSBuild]::IsOSPlatform('Windows'))">.exe</_ExeExtension>
+    </PropertyGroup>
+    <ItemGroup>
+      <_HostFile Include="$(OutDir)$(AssemblyName).dll;$(OutDir)$(AssemblyName)$(_ExeExtension);$(OutDir)MyDataAdministrator.Connectors.Isolation.dll" />
+    </ItemGroup>
+    <GetFileHash Files="@(_HostFile)" Algorithm="SHA256" HashEncoding="hex">
+      <Output TaskParameter="Items" ItemName="_HostHash" />
+    </GetFileHash>
+    <WriteLinesToFile File="$(OutDir)host.sha256" Lines="@(_HostHash->'%(FileHash)  %(Filename)%(Extension)')" Overwrite="true" />
+  </Target>
+</Project>

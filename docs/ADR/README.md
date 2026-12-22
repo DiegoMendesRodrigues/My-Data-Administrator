@@ -55,3 +55,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-036](ADR-MDA-036-couchbase.md) | Conector Couchbase por HTTP (SQL++), somente leitura | Aprovado (Sprint 40) |
 | [ADR-MDA-037](ADR-MDA-037-driver-dynamodb.md) | Driver do conector DynamoDB (AWSSDK.DynamoDBv2), somente leitura | Aprovado (Sprint 41) |
 | [ADR-MDA-038](ADR-MDA-038-driver-cosmosdb.md) | Driver do conector Cosmos DB (API NoSQL, modo Gateway), somente leitura | Aprovado (Sprint 41) |
+| [ADR-MDA-039](ADR-MDA-039-provedor-ado-net-remoto.md) | Provedor ADO.NET remoto e host auxiliar (refina o ADR-MDA-004) | Aprovado (Sprint 42) |

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.Connectors.Isolation</AssemblyName>
+    <RootNamespace>MyDataAdministrator.Connectors.Isolation</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MyDataAdministrator.UnitTests.Connectors" />
+    <InternalsVisibleTo Include="MyDataAdministrator.IntegrationTests.Isolation" />
+    <InternalsVisibleTo Include="Isolation.TestHost" />
+  </ItemGroup>
+</Project>

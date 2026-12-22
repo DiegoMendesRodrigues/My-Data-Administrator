@@ -18,6 +18,7 @@ public sealed class LayerDependencyTests
     public static TheoryData<string, string[]> AllowedReferences => new()
     {
         { Name(PrimitivesAssembly), [] },
+        { Name(IsolationAssembly), [] },
         { Name(DomainAssembly), [Name(PrimitivesAssembly)] },
         { Name(SecurityAbstractionsAssembly), [Name(PrimitivesAssembly), Name(DomainAssembly)] },
         { Name(ApplicationAbstractionsAssembly), [Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly)] },
