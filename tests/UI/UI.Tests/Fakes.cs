@@ -269,7 +269,7 @@ internal sealed class FakeBackend :
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
-    MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
+    MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases,
     MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase
 {
@@ -351,6 +351,17 @@ internal sealed class FakeBackend :
     {
         LastSchemaRead = (sessionId, schema);
         return Task.FromResult(SchemaError is null ? Result<SchemaSnapshot>.Success(Schema) : Result<SchemaSnapshot>.Failure(SchemaError));
+    }
+
+    public MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto Appearance { get; set; } = MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto.Default;
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.GetAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto>.Success(Appearance));
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.SaveAsync(MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto settings, CancellationToken cancellationToken)
+    {
+        Appearance = settings;
+        return Task.FromResult(Result<Unit>.Success(Unit.Value));
     }
 
     public List<MyDataAdministrator.Application.Contracts.Audit.AuditEventDto> AuditEvents { get; } = [];

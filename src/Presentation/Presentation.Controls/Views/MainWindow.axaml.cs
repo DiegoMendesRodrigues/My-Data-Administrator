@@ -1,19 +1,132 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Styling;
+using Avalonia.Threading;
+using MyDataAdministrator.Application.Contracts.Appearance;
+using MyDataAdministrator.Presentation.ViewModels;
+using MyDataAdministrator.Presentation.ViewModels.Pages;
 
 namespace MyDataAdministrator.Presentation.Controls.Views;
 
 /// <summary>Main window; its data context is the shell view model.</summary>
 public partial class MainWindow : Window
 {
+    private static readonly TimeSpan StatusInterval = TimeSpan.FromMilliseconds(300);
+    private DispatcherTimer? _statusTimer;
+    private WindowState _stateBeforeFullScreen = WindowState.Normal;
+
     /// <summary>Creates the window.</summary>
     public MainWindow() => InitializeComponent();
+
+    private ShellViewModel? Shell => DataContext as ShellViewModel;
 
     /// <inheritdoc />
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
         FitToScreen();
+        if (Shell is { } shell)
+        {
+            shell.Appearance.PropertyChanged += OnAppearanceChanged;
+            _ = LoadAppearanceAsync(shell);
+            _statusTimer = new DispatcherTimer(StatusInterval, DispatcherPriority.Background, (_, _) => Shell?.RefreshEditorStatus());
+            _statusTimer.Start();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnClosed(EventArgs e)
+    {
+        _statusTimer?.Stop();
+        if (Shell is { } shell)
+        {
+            shell.Appearance.PropertyChanged -= OnAppearanceChanged;
+        }
+
+        base.OnClosed(e);
+    }
+
+    private async Task LoadAppearanceAsync(ShellViewModel shell)
+    {
+        await shell.InitializeAsync();
+        ApplyTheme(shell.Appearance.ThemeValue);
+    }
+
+    private void OnAppearanceChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PreferencesViewModel.ThemeValue) && sender is PreferencesViewModel preferences)
+        {
+            ApplyTheme(preferences.ThemeValue);
+        }
+    }
+
+    /// <summary>The theme follows the operating system unless the user picked one.</summary>
+    private static void ApplyTheme(string theme)
+    {
+        if (Avalonia.Application.Current is { } app)
+        {
+            app.RequestedThemeVariant = theme switch
+            {
+                AppearanceSettingsDto.ThemeLight => ThemeVariant.Light,
+                AppearanceSettingsDto.ThemeDark => ThemeVariant.Dark,
+                _ => ThemeVariant.Default,
+            };
+        }
+    }
+
+    private void OnExit(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Close();
+
+    private void OnFullScreen(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (WindowState == WindowState.FullScreen)
+        {
+            WindowState = _stateBeforeFullScreen;
+        }
+        else
+        {
+            _stateBeforeFullScreen = WindowState;
+            WindowState = WindowState.FullScreen;
+        }
+    }
+
+    private void OnUndo(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Edit(editor => editor.Undo(), box => box.Undo());
+
+    private void OnRedo(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Edit(editor => editor.Redo(), box => box.Redo());
+
+    private void OnCut(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Edit(editor => editor.Cut(), box => box.Cut());
+
+    private void OnCopy(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Edit(editor => editor.Copy(), box => box.Copy());
+
+    private void OnPaste(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Edit(editor => editor.Paste(), box => box.Paste());
+
+    private void OnSelectAll(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Edit(editor => editor.SelectAll(), box => box.SelectAll());
+
+    /// <summary>Applies an edit command to the control that has the focus: the SQL editor or a text box.</summary>
+    private void Edit(Action<AvaloniaEdit.TextEditor> onEditor, Action<TextBox> onBox)
+    {
+        var focused = FocusManager?.GetFocusedElement();
+        switch (focused)
+        {
+            case TextBox box:
+                onBox(box);
+                break;
+            case Avalonia.Visual visual when FindEditor(visual) is { } editor:
+                onEditor(editor);
+                break;
+        }
+    }
+
+    private static AvaloniaEdit.TextEditor? FindEditor(Avalonia.Visual visual)
+    {
+        for (var current = visual; current is not null; current = Avalonia.VisualTree.VisualExtensions.GetVisualParent(current))
+        {
+            if (current is AvaloniaEdit.TextEditor editor)
+            {
+                return editor;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>

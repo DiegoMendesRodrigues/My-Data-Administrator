@@ -1,25 +1,53 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Audit;
 using MyDataAdministrator.Presentation.ViewModels.Compare;
+using MyDataAdministrator.Presentation.ViewModels.Files;
 using MyDataAdministrator.Presentation.ViewModels.History;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Model;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
 using MyDataAdministrator.Presentation.ViewModels.Transfer;
+using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels;
 
-/// <summary>Main window: navigation list on the left, current page on the right.</summary>
+/// <summary>
+/// Main window: menu, toolbars, the navigation panel, the tabs of the central area and the status bars. The current page is
+/// always one of the open tabs; session workspaces open as tabs of their own.
+/// </summary>
 public sealed partial class ShellViewModel : ViewModelBase
 {
+    /// <summary>Largest document whose caret line is computed on every refresh of the status bar.</summary>
+    private const int MaxLineCountedLength = 2_000_000;
+
+    private readonly ConnectionsViewModel _connections;
+    private readonly List<PageViewModel> _back = [];
+    private readonly List<PageViewModel> _forward = [];
+    private bool _navigatingInHistory;
+    private SessionWorkspaceViewModel? _watched;
+
     /// <summary>Creates the shell with its pages, starting on the home page.</summary>
-    public ShellViewModel(HomeViewModel home, ConnectionsViewModel connections, QueryHistoryViewModel history, AuditViewModel audit, ModelViewModel model, CompareViewModel compare, TransferViewModel transfer, AboutViewModel about, WorkspaceHost workspaces)
+    public ShellViewModel(
+        HomeViewModel home,
+        ConnectionsViewModel connections,
+        QueryHistoryViewModel history,
+        AuditViewModel audit,
+        ModelViewModel model,
+        CompareViewModel compare,
+        TransferViewModel transfer,
+        PreferencesViewModel preferences,
+        AboutViewModel about,
+        WorkspaceHost workspaces)
     {
         ArgumentNullException.ThrowIfNull(workspaces);
-        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, history, audit, model, compare, transfer, about]);
+        ArgumentNullException.ThrowIfNull(preferences);
+        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, history, audit, model, compare, transfer, preferences, about]);
         NavigationItems = [.. Pages];
+        OpenTabs = [home];
+        Appearance = preferences;
         _currentPage = home;
         _connections = connections;
 
@@ -31,16 +59,18 @@ public sealed partial class ShellViewModel : ViewModelBase
         workspaces.Activated += (_, workspace) => CurrentPage = workspace;
         workspaces.Closed += (_, workspace) =>
         {
+            _back.Remove(workspace);
+            _forward.Remove(workspace);
             if (CurrentPage == workspace)
             {
                 CurrentPage = _connections;
             }
 
+            OpenTabs.Remove(workspace);
             NavigationItems.Remove(workspace);
+            RaiseHistoryChanged();
         };
     }
-
-    private readonly ConnectionsViewModel _connections;
 
     /// <summary>Window title.</summary>
     public string Title => Strings.AppTitle;
@@ -51,12 +81,283 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// <summary>Fixed pages followed by the open session workspaces.</summary>
     public ObservableCollection<PageViewModel> NavigationItems { get; }
 
+    /// <summary>The tabs of the central area: the pages the user opened and the open workspaces.</summary>
+    public ObservableCollection<PageViewModel> OpenTabs { get; }
+
+    /// <summary>The connections page (the home page links to it).</summary>
+    public ConnectionsViewModel ConnectionsPage => _connections;
+
+    /// <summary>Whether the session of the current workspace is running something (the session runs one operation at a time).</summary>
+    public bool IsBusy => CurrentWorkspace?.IsBusy == true;
+
+    /// <summary>What the "Tarefas" button of the context bar says: an operation is running or nothing is.</summary>
+    public string TasksText => IsBusy ? Strings.ContextRunning : Strings.ContextIdle;
+
+    /// <summary>The look of the window (Arquivo, Preferências); also the page of the same name.</summary>
+    public PreferencesViewModel Appearance { get; }
+
     /// <summary>The page shown in the content area.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CurrentWorkspace))]
+    [NotifyPropertyChangedFor(nameof(HasWorkspace))]
+    [NotifyPropertyChangedFor(nameof(ContextConnection))]
+    [NotifyPropertyChangedFor(nameof(ContextEnvironment))]
+    [NotifyPropertyChangedFor(nameof(HasEnvironment))]
     private PageViewModel _currentPage;
 
     /// <summary>Task of the last navigation, observable by tests.</summary>
     public Task LastNavigation { get; private set; } = Task.CompletedTask;
 
-    partial void OnCurrentPageChanged(PageViewModel value) => LastNavigation = value.OnNavigatedToAsync();
+    /// <summary>The open session whose workspace is the current page, if any.</summary>
+    public SessionWorkspaceViewModel? CurrentWorkspace => CurrentPage as SessionWorkspaceViewModel;
+
+    /// <summary>Whether the current page is a session workspace (the SQL menu and the transaction buttons need one).</summary>
+    public bool HasWorkspace => CurrentWorkspace is not null;
+
+    /// <summary>Whether there is a page to go back to.</summary>
+    public bool CanGoBack => _back.Count > 0;
+
+    /// <summary>Whether there is a page to go forward to.</summary>
+    public bool CanGoForward => _forward.Count > 0;
+
+    /// <summary>The connection of the current session, or the text that says there is none.</summary>
+    public string ContextConnection => CurrentWorkspace is { } w ? w.Subtitle : Strings.ContextNoSession;
+
+    /// <summary>The environment of the current session (Local, Produção...), or empty.</summary>
+    public string ContextEnvironment => CurrentWorkspace is { } w ? EnvironmentLabels.Label(w.Profile.Environment) : string.Empty;
+
+    /// <summary>Whether the current session has an environment to show.</summary>
+    public bool HasEnvironment => CurrentWorkspace is not null;
+
+    /// <summary>Whether the current session is in production: the context bar shows it in the critical color.</summary>
+    public bool IsProduction => CurrentWorkspace is { } w && EnvironmentLabels.IsProduction(w.Profile.Environment);
+
+    /// <summary>Cursor position of the active editor, for the status bar.</summary>
+    [ObservableProperty]
+    private string _editorPosition = string.Empty;
+
+    /// <summary>Size of the selection of the active editor, for the status bar.</summary>
+    [ObservableProperty]
+    private string _editorSelection = string.Empty;
+
+    /// <summary>Encoding and line ending of the active tab, for the status bar.</summary>
+    [ObservableProperty]
+    private string _editorEncoding = string.Empty;
+
+    /// <summary>SQL dialect of the active session, for the status bar.</summary>
+    [ObservableProperty]
+    private string _editorDialect = string.Empty;
+
+    /// <summary>The text of the status bar when there is no editor: what the window is doing.</summary>
+    public string StatusText => CurrentWorkspace is null ? Strings.StatusNoEditor : Strings.StatusReady;
+
+    /// <summary>Loads what the window needs when it opens (the saved preferences).</summary>
+    public Task InitializeAsync() => Appearance.LoadAsync();
+
+    /// <summary>Shows a page, opening its tab when it is not open.</summary>
+    [RelayCommand]
+    private void Navigate(PageViewModel? page)
+    {
+        if (page is not null)
+        {
+            CurrentPage = page;
+        }
+    }
+
+    /// <summary>Goes to the connections page and opens the form of a new connection.</summary>
+    [RelayCommand]
+    private void NewConnection()
+    {
+        CurrentPage = _connections;
+        if (_connections.NewConnectionCommand.CanExecute(null))
+        {
+            _connections.NewConnectionCommand.Execute(null);
+        }
+    }
+
+    /// <summary>Goes back to the page shown before.</summary>
+    [RelayCommand(CanExecute = nameof(CanGoBack))]
+    private void Back() => Step(_back, _forward);
+
+    /// <summary>Goes forward again after going back.</summary>
+    [RelayCommand(CanExecute = nameof(CanGoForward))]
+    private void Forward() => Step(_forward, _back);
+
+    /// <summary>Reloads the current page.</summary>
+    [RelayCommand]
+    private void Refresh() => LastNavigation = CurrentPage.OnNavigatedToAsync();
+
+    /// <summary>Closes a tab; a session workspace goes through its own close flow (it asks about unsaved scripts).</summary>
+    [RelayCommand]
+    private void CloseTab(PageViewModel? page)
+    {
+        if (page is null)
+        {
+            return;
+        }
+
+        if (page is SessionWorkspaceViewModel workspace)
+        {
+            workspace.CloseCommand.Execute(null);
+            return;
+        }
+
+        if (page is HomeViewModel && OpenTabs.Count == 1)
+        {
+            return;
+        }
+
+        var index = OpenTabs.IndexOf(page);
+        OpenTabs.Remove(page);
+        _back.Remove(page);
+        _forward.Remove(page);
+        if (CurrentPage == page)
+        {
+            _navigatingInHistory = true;
+            try
+            {
+                CurrentPage = OpenTabs.Count == 0 ? Pages[0] : OpenTabs[Math.Clamp(index - 1, 0, OpenTabs.Count - 1)];
+            }
+            finally
+            {
+                _navigatingInHistory = false;
+            }
+        }
+
+        RaiseHistoryChanged();
+    }
+
+    /// <summary>Closes the session of the current workspace, if there is one.</summary>
+    [RelayCommand(CanExecute = nameof(HasWorkspace))]
+    private void Disconnect() => CurrentWorkspace?.CloseCommand.Execute(null);
+
+    /// <summary>
+    /// Recomputes what the status bar shows about the active editor: line and column of the caret, the size of the selection,
+    /// encoding with line ending, and the dialect. Called by the window a few times a second.
+    /// </summary>
+    public void RefreshEditorStatus()
+    {
+        if (CurrentWorkspace is not { } workspace)
+        {
+            EditorPosition = string.Empty;
+            EditorSelection = string.Empty;
+            EditorEncoding = string.Empty;
+            EditorDialect = string.Empty;
+            return;
+        }
+
+        var document = workspace.Document;
+        var caret = Math.Clamp(document.CaretOffset, 0, document.Length);
+        if (document.Length <= MaxLineCountedLength)
+        {
+            var before = document.GetText(0, caret);
+            var line = 1 + before.Count(c => c == '\n');
+            var column = caret - (before.LastIndexOf('\n') + 1) + 1;
+            EditorPosition = Strings.Format(Strings.StatusPosition, line, column);
+        }
+        else
+        {
+            EditorPosition = caret.ToString(System.Globalization.CultureInfo.CurrentCulture);
+        }
+
+        var selection = document.Selection;
+        EditorSelection = selection.IsEmpty ? string.Empty : Strings.Format(Strings.StatusSelected, selection.Length);
+        var encoding = workspace.ActiveTab.Encoding;
+        EditorEncoding = $"{EncodingName(encoding.Kind)} · {(encoding.NewLine == "\r\n" ? "CRLF" : "LF")}";
+        EditorDialect = workspace.Profile.ConnectorId;
+    }
+
+    partial void OnCurrentPageChanged(PageViewModel? oldValue, PageViewModel newValue)
+    {
+        if (!OpenTabs.Contains(newValue))
+        {
+            OpenTabs.Add(newValue);
+        }
+
+        if (!_navigatingInHistory)
+        {
+            if (oldValue is not null && oldValue != newValue && OpenTabs.Contains(oldValue))
+            {
+                _back.Add(oldValue);
+            }
+
+            _forward.Clear();
+        }
+
+        RaiseHistoryChanged();
+        Watch(newValue as SessionWorkspaceViewModel);
+        OnPropertyChanged(nameof(IsProduction));
+        OnPropertyChanged(nameof(IsBusy));
+        OnPropertyChanged(nameof(TasksText));
+        OnPropertyChanged(nameof(StatusText));
+        DisconnectCommand.NotifyCanExecuteChanged();
+        RefreshEditorStatus();
+        LastNavigation = newValue.OnNavigatedToAsync();
+    }
+
+    private void Watch(SessionWorkspaceViewModel? workspace)
+    {
+        if (ReferenceEquals(_watched, workspace))
+        {
+            return;
+        }
+
+        if (_watched is not null)
+        {
+            _watched.PropertyChanged -= OnWorkspaceChanged;
+        }
+
+        _watched = workspace;
+        if (_watched is not null)
+        {
+            _watched.PropertyChanged += OnWorkspaceChanged;
+        }
+    }
+
+    private void OnWorkspaceChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SessionWorkspaceViewModel.IsBusy))
+        {
+            OnPropertyChanged(nameof(IsBusy));
+            OnPropertyChanged(nameof(TasksText));
+        }
+    }
+
+    private void Step(List<PageViewModel> from, List<PageViewModel> to)
+    {
+        if (from.Count == 0)
+        {
+            return;
+        }
+
+        var target = from[^1];
+        from.RemoveAt(from.Count - 1);
+        to.Add(CurrentPage);
+        _navigatingInHistory = true;
+        try
+        {
+            CurrentPage = target;
+        }
+        finally
+        {
+            _navigatingInHistory = false;
+        }
+
+        RaiseHistoryChanged();
+    }
+
+    private void RaiseHistoryChanged()
+    {
+        OnPropertyChanged(nameof(CanGoBack));
+        OnPropertyChanged(nameof(CanGoForward));
+        BackCommand.NotifyCanExecuteChanged();
+        ForwardCommand.NotifyCanExecuteChanged();
+    }
+
+    private static string EncodingName(ScriptEncodingKind kind) => kind switch
+    {
+        ScriptEncodingKind.Utf8Bom => "UTF-8 BOM",
+        ScriptEncodingKind.Latin1 => "Latin-1",
+        _ => "UTF-8",
+    };
 }

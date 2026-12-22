@@ -1401,4 +1401,214 @@
   <data name="EditorOptionsInvalid" xml:space="preserve">
     <value>Each option must be key=value, one per line, with no repeated keys.</value>
   </data>
+  <data name="MenuFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="MenuEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="MenuNavigate" xml:space="preserve">
+    <value>Navigate</value>
+  </data>
+  <data name="MenuSql" xml:space="preserve">
+    <value>SQL Editor</value>
+  </data>
+  <data name="MenuDatabase" xml:space="preserve">
+    <value>Database</value>
+  </data>
+  <data name="MenuWindow" xml:space="preserve">
+    <value>Window</value>
+  </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="MenuNewConnection" xml:space="preserve">
+    <value>New connection…</value>
+  </data>
+  <data name="MenuNewScript" xml:space="preserve">
+    <value>New SQL script</value>
+  </data>
+  <data name="MenuOpenScript" xml:space="preserve">
+    <value>Open script…</value>
+  </data>
+  <data name="MenuSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="MenuSaveAs" xml:space="preserve">
+    <value>Save as…</value>
+  </data>
+  <data name="MenuCloseTab" xml:space="preserve">
+    <value>Close tab</value>
+  </data>
+  <data name="MenuRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="MenuImport" xml:space="preserve">
+    <value>Import data…</value>
+  </data>
+  <data name="MenuExport" xml:space="preserve">
+    <value>Export data…</value>
+  </data>
+  <data name="MenuPreferences" xml:space="preserve">
+    <value>Preferences</value>
+  </data>
+  <data name="MenuExit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="MenuUndo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="MenuRedo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="MenuCut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="MenuCopy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="MenuPaste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="MenuSelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="MenuBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="MenuForward" xml:space="preserve">
+    <value>Forward</value>
+  </data>
+  <data name="MenuGoTo" xml:space="preserve">
+    <value>Go to</value>
+  </data>
+  <data name="MenuExecute" xml:space="preserve">
+    <value>Execute</value>
+  </data>
+  <data name="MenuExecuteScript" xml:space="preserve">
+    <value>Execute script</value>
+  </data>
+  <data name="MenuCancelExecution" xml:space="preserve">
+    <value>Cancel execution</value>
+  </data>
+  <data name="MenuNextTab" xml:space="preserve">
+    <value>Next editor tab</value>
+  </data>
+  <data name="MenuPreviousTab" xml:space="preserve">
+    <value>Previous editor tab</value>
+  </data>
+  <data name="MenuConnect" xml:space="preserve">
+    <value>Connect…</value>
+  </data>
+  <data name="MenuDisconnect" xml:space="preserve">
+    <value>Disconnect</value>
+  </data>
+  <data name="MenuShowNavigator" xml:space="preserve">
+    <value>Navigation panel</value>
+  </data>
+  <data name="MenuShowToolbar" xml:space="preserve">
+    <value>Toolbars</value>
+  </data>
+  <data name="MenuShowStatusBar" xml:space="preserve">
+    <value>Status bar</value>
+  </data>
+  <data name="MenuFullScreen" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
+  <data name="MenuUserManual" xml:space="preserve">
+    <value>User manual</value>
+  </data>
+  <data name="MenuShortcuts" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="MenuCheckUpdates" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="MenuSoon" xml:space="preserve">
+    <value>Available in a future version.</value>
+  </data>
+  <data name="ToolbarMain" xml:space="preserve">
+    <value>Main toolbar</value>
+  </data>
+  <data name="ToolbarContext" xml:space="preserve">
+    <value>Context bar</value>
+  </data>
+  <data name="StatusWindow" xml:space="preserve">
+    <value>Status bar</value>
+  </data>
+  <data name="ContextNoSession" xml:space="preserve">
+    <value>No active session</value>
+  </data>
+  <data name="ContextTasks" xml:space="preserve">
+    <value>Tasks</value>
+  </data>
+  <data name="ContextIdle" xml:space="preserve">
+    <value>No operation in progress</value>
+  </data>
+  <data name="ContextRunning" xml:space="preserve">
+    <value>Running…</value>
+  </data>
+  <data name="ContextEnvironment" xml:space="preserve">
+    <value>Environment</value>
+  </data>
+  <data name="StatusPosition" xml:space="preserve">
+    <value>Ln {0}, Col {1}</value>
+  </data>
+  <data name="StatusSelected" xml:space="preserve">
+    <value>{0} selected</value>
+  </data>
+  <data name="StatusDialect" xml:space="preserve">
+    <value>SQL</value>
+  </data>
+  <data name="StatusReady" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="StatusNoEditor" xml:space="preserve">
+    <value>No active editor</value>
+  </data>
+  <data name="TabCloseTip" xml:space="preserve">
+    <value>Close tab</value>
+  </data>
+  <data name="PrefAppearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="PrefTheme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="PrefThemeSystem" xml:space="preserve">
+    <value>Follow the system</value>
+  </data>
+  <data name="PrefThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="PrefThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="PrefVisible" xml:space="preserve">
+    <value>Visible elements</value>
+  </data>
+  <data name="PrefNote" xml:space="preserve">
+    <value>Preferences stay on this computer only.</value>
+  </data>
+  <data name="PrefSaveFailed" xml:space="preserve">
+    <value>Could not save the preferences.</value>
+  </data>
+  <data name="HomeStart" xml:space="preserve">
+    <value>Start here</value>
+  </data>
+  <data name="HomeNewConnection" xml:space="preserve">
+    <value>New connection</value>
+  </data>
+  <data name="HomeOpenConnections" xml:space="preserve">
+    <value>Open saved connections</value>
+  </data>
+  <data name="HomeShortcutsTitle" xml:space="preserve">
+    <value>Useful shortcuts</value>
+  </data>
+  <data name="HomeShortcutsText" xml:space="preserve">
+    <value>Ctrl+T new tab · Ctrl+Enter runs the statement · F5 runs the script · Ctrl+Space suggests · Ctrl+F searches</value>
+  </data>
+  <data name="NavPreferences" xml:space="preserve">
+    <value>Preferences</value>
+  </data>
 </root>

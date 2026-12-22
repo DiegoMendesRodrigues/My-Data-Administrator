@@ -1401,4 +1401,214 @@
   <data name="EditorOptionsInvalid" xml:space="preserve">
     <value>Cada opção deve ser chave=valor, uma por linha, sem chaves repetidas.</value>
   </data>
+  <data name="MenuFile" xml:space="preserve">
+    <value>Arquivo</value>
+  </data>
+  <data name="MenuEdit" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="MenuNavigate" xml:space="preserve">
+    <value>Navegar</value>
+  </data>
+  <data name="MenuSql" xml:space="preserve">
+    <value>Editor SQL</value>
+  </data>
+  <data name="MenuDatabase" xml:space="preserve">
+    <value>Banco de Dados</value>
+  </data>
+  <data name="MenuWindow" xml:space="preserve">
+    <value>Janela</value>
+  </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>Ajuda</value>
+  </data>
+  <data name="MenuNewConnection" xml:space="preserve">
+    <value>Nova conexão…</value>
+  </data>
+  <data name="MenuNewScript" xml:space="preserve">
+    <value>Novo script SQL</value>
+  </data>
+  <data name="MenuOpenScript" xml:space="preserve">
+    <value>Abrir script…</value>
+  </data>
+  <data name="MenuSave" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="MenuSaveAs" xml:space="preserve">
+    <value>Salvar como…</value>
+  </data>
+  <data name="MenuCloseTab" xml:space="preserve">
+    <value>Fechar aba</value>
+  </data>
+  <data name="MenuRefresh" xml:space="preserve">
+    <value>Atualizar</value>
+  </data>
+  <data name="MenuImport" xml:space="preserve">
+    <value>Importar dados…</value>
+  </data>
+  <data name="MenuExport" xml:space="preserve">
+    <value>Exportar dados…</value>
+  </data>
+  <data name="MenuPreferences" xml:space="preserve">
+    <value>Preferências</value>
+  </data>
+  <data name="MenuExit" xml:space="preserve">
+    <value>Sair</value>
+  </data>
+  <data name="MenuUndo" xml:space="preserve">
+    <value>Desfazer</value>
+  </data>
+  <data name="MenuRedo" xml:space="preserve">
+    <value>Refazer</value>
+  </data>
+  <data name="MenuCut" xml:space="preserve">
+    <value>Recortar</value>
+  </data>
+  <data name="MenuCopy" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="MenuPaste" xml:space="preserve">
+    <value>Colar</value>
+  </data>
+  <data name="MenuSelectAll" xml:space="preserve">
+    <value>Selecionar tudo</value>
+  </data>
+  <data name="MenuBack" xml:space="preserve">
+    <value>Retroceder</value>
+  </data>
+  <data name="MenuForward" xml:space="preserve">
+    <value>Avançar</value>
+  </data>
+  <data name="MenuGoTo" xml:space="preserve">
+    <value>Ir para</value>
+  </data>
+  <data name="MenuExecute" xml:space="preserve">
+    <value>Executar</value>
+  </data>
+  <data name="MenuExecuteScript" xml:space="preserve">
+    <value>Executar script</value>
+  </data>
+  <data name="MenuCancelExecution" xml:space="preserve">
+    <value>Cancelar execução</value>
+  </data>
+  <data name="MenuNextTab" xml:space="preserve">
+    <value>Próxima aba do editor</value>
+  </data>
+  <data name="MenuPreviousTab" xml:space="preserve">
+    <value>Aba anterior do editor</value>
+  </data>
+  <data name="MenuConnect" xml:space="preserve">
+    <value>Conectar…</value>
+  </data>
+  <data name="MenuDisconnect" xml:space="preserve">
+    <value>Desconectar</value>
+  </data>
+  <data name="MenuShowNavigator" xml:space="preserve">
+    <value>Painel de navegação</value>
+  </data>
+  <data name="MenuShowToolbar" xml:space="preserve">
+    <value>Barras de ferramentas</value>
+  </data>
+  <data name="MenuShowStatusBar" xml:space="preserve">
+    <value>Barra de status</value>
+  </data>
+  <data name="MenuFullScreen" xml:space="preserve">
+    <value>Tela cheia</value>
+  </data>
+  <data name="MenuUserManual" xml:space="preserve">
+    <value>Manual do usuário</value>
+  </data>
+  <data name="MenuShortcuts" xml:space="preserve">
+    <value>Teclas de atalho</value>
+  </data>
+  <data name="MenuCheckUpdates" xml:space="preserve">
+    <value>Verificar atualizações</value>
+  </data>
+  <data name="MenuSoon" xml:space="preserve">
+    <value>Disponível em uma versão futura.</value>
+  </data>
+  <data name="ToolbarMain" xml:space="preserve">
+    <value>Barra de ferramentas principal</value>
+  </data>
+  <data name="ToolbarContext" xml:space="preserve">
+    <value>Barra de contexto</value>
+  </data>
+  <data name="StatusWindow" xml:space="preserve">
+    <value>Barra de status</value>
+  </data>
+  <data name="ContextNoSession" xml:space="preserve">
+    <value>Sem sessão ativa</value>
+  </data>
+  <data name="ContextTasks" xml:space="preserve">
+    <value>Tarefas</value>
+  </data>
+  <data name="ContextIdle" xml:space="preserve">
+    <value>Nenhuma operação em andamento</value>
+  </data>
+  <data name="ContextRunning" xml:space="preserve">
+    <value>Executando…</value>
+  </data>
+  <data name="ContextEnvironment" xml:space="preserve">
+    <value>Ambiente</value>
+  </data>
+  <data name="StatusPosition" xml:space="preserve">
+    <value>Lin {0}, Col {1}</value>
+  </data>
+  <data name="StatusSelected" xml:space="preserve">
+    <value>{0} selecionados</value>
+  </data>
+  <data name="StatusDialect" xml:space="preserve">
+    <value>SQL</value>
+  </data>
+  <data name="StatusReady" xml:space="preserve">
+    <value>Pronto</value>
+  </data>
+  <data name="StatusNoEditor" xml:space="preserve">
+    <value>Sem editor ativo</value>
+  </data>
+  <data name="TabCloseTip" xml:space="preserve">
+    <value>Fechar aba</value>
+  </data>
+  <data name="PrefAppearance" xml:space="preserve">
+    <value>Aparência</value>
+  </data>
+  <data name="PrefTheme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="PrefThemeSystem" xml:space="preserve">
+    <value>Seguir o sistema</value>
+  </data>
+  <data name="PrefThemeLight" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="PrefThemeDark" xml:space="preserve">
+    <value>Escuro</value>
+  </data>
+  <data name="PrefVisible" xml:space="preserve">
+    <value>Elementos visíveis</value>
+  </data>
+  <data name="PrefNote" xml:space="preserve">
+    <value>As preferências ficam só neste computador.</value>
+  </data>
+  <data name="PrefSaveFailed" xml:space="preserve">
+    <value>Não foi possível salvar as preferências.</value>
+  </data>
+  <data name="HomeStart" xml:space="preserve">
+    <value>Comece por aqui</value>
+  </data>
+  <data name="HomeNewConnection" xml:space="preserve">
+    <value>Nova conexão</value>
+  </data>
+  <data name="HomeOpenConnections" xml:space="preserve">
+    <value>Abrir conexões salvas</value>
+  </data>
+  <data name="HomeShortcutsTitle" xml:space="preserve">
+    <value>Atalhos úteis</value>
+  </data>
+  <data name="HomeShortcutsText" xml:space="preserve">
+    <value>Ctrl+T nova aba · Ctrl+Enter executa a instrução · F5 executa o script · Ctrl+Espaço sugere · Ctrl+F busca</value>
+  </data>
+  <data name="NavPreferences" xml:space="preserve">
+    <value>Preferências</value>
+  </data>
 </root>

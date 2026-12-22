@@ -1409,6 +1409,216 @@ public static class Strings
     /// <summary>UI text ConnectionsAlreadyOpen.</summary>
     public static string ConnectionsAlreadyOpen => Get(nameof(ConnectionsAlreadyOpen));
 
+    /// <summary>Arquivo</summary>
+    public static string MenuFile => Get(nameof(MenuFile));
+
+    /// <summary>Editar</summary>
+    public static string MenuEdit => Get(nameof(MenuEdit));
+
+    /// <summary>Navegar</summary>
+    public static string MenuNavigate => Get(nameof(MenuNavigate));
+
+    /// <summary>Editor SQL</summary>
+    public static string MenuSql => Get(nameof(MenuSql));
+
+    /// <summary>Banco de Dados</summary>
+    public static string MenuDatabase => Get(nameof(MenuDatabase));
+
+    /// <summary>Janela</summary>
+    public static string MenuWindow => Get(nameof(MenuWindow));
+
+    /// <summary>Ajuda</summary>
+    public static string MenuHelp => Get(nameof(MenuHelp));
+
+    /// <summary>Nova conexão…</summary>
+    public static string MenuNewConnection => Get(nameof(MenuNewConnection));
+
+    /// <summary>Novo script SQL</summary>
+    public static string MenuNewScript => Get(nameof(MenuNewScript));
+
+    /// <summary>Abrir script…</summary>
+    public static string MenuOpenScript => Get(nameof(MenuOpenScript));
+
+    /// <summary>Salvar</summary>
+    public static string MenuSave => Get(nameof(MenuSave));
+
+    /// <summary>Salvar como…</summary>
+    public static string MenuSaveAs => Get(nameof(MenuSaveAs));
+
+    /// <summary>Fechar aba</summary>
+    public static string MenuCloseTab => Get(nameof(MenuCloseTab));
+
+    /// <summary>Atualizar</summary>
+    public static string MenuRefresh => Get(nameof(MenuRefresh));
+
+    /// <summary>Importar dados…</summary>
+    public static string MenuImport => Get(nameof(MenuImport));
+
+    /// <summary>Exportar dados…</summary>
+    public static string MenuExport => Get(nameof(MenuExport));
+
+    /// <summary>Preferências</summary>
+    public static string MenuPreferences => Get(nameof(MenuPreferences));
+
+    /// <summary>Sair</summary>
+    public static string MenuExit => Get(nameof(MenuExit));
+
+    /// <summary>Desfazer</summary>
+    public static string MenuUndo => Get(nameof(MenuUndo));
+
+    /// <summary>Refazer</summary>
+    public static string MenuRedo => Get(nameof(MenuRedo));
+
+    /// <summary>Recortar</summary>
+    public static string MenuCut => Get(nameof(MenuCut));
+
+    /// <summary>Copiar</summary>
+    public static string MenuCopy => Get(nameof(MenuCopy));
+
+    /// <summary>Colar</summary>
+    public static string MenuPaste => Get(nameof(MenuPaste));
+
+    /// <summary>Selecionar tudo</summary>
+    public static string MenuSelectAll => Get(nameof(MenuSelectAll));
+
+    /// <summary>Retroceder</summary>
+    public static string MenuBack => Get(nameof(MenuBack));
+
+    /// <summary>Avançar</summary>
+    public static string MenuForward => Get(nameof(MenuForward));
+
+    /// <summary>Ir para</summary>
+    public static string MenuGoTo => Get(nameof(MenuGoTo));
+
+    /// <summary>Executar</summary>
+    public static string MenuExecute => Get(nameof(MenuExecute));
+
+    /// <summary>Executar script</summary>
+    public static string MenuExecuteScript => Get(nameof(MenuExecuteScript));
+
+    /// <summary>Cancelar execução</summary>
+    public static string MenuCancelExecution => Get(nameof(MenuCancelExecution));
+
+    /// <summary>Próxima aba do editor</summary>
+    public static string MenuNextTab => Get(nameof(MenuNextTab));
+
+    /// <summary>Aba anterior do editor</summary>
+    public static string MenuPreviousTab => Get(nameof(MenuPreviousTab));
+
+    /// <summary>Conectar…</summary>
+    public static string MenuConnect => Get(nameof(MenuConnect));
+
+    /// <summary>Desconectar</summary>
+    public static string MenuDisconnect => Get(nameof(MenuDisconnect));
+
+    /// <summary>Painel de navegação</summary>
+    public static string MenuShowNavigator => Get(nameof(MenuShowNavigator));
+
+    /// <summary>Barras de ferramentas</summary>
+    public static string MenuShowToolbar => Get(nameof(MenuShowToolbar));
+
+    /// <summary>Barra de status</summary>
+    public static string MenuShowStatusBar => Get(nameof(MenuShowStatusBar));
+
+    /// <summary>Tela cheia</summary>
+    public static string MenuFullScreen => Get(nameof(MenuFullScreen));
+
+    /// <summary>Manual do usuário</summary>
+    public static string MenuUserManual => Get(nameof(MenuUserManual));
+
+    /// <summary>Teclas de atalho</summary>
+    public static string MenuShortcuts => Get(nameof(MenuShortcuts));
+
+    /// <summary>Verificar atualizações</summary>
+    public static string MenuCheckUpdates => Get(nameof(MenuCheckUpdates));
+
+    /// <summary>Disponível em uma versão futura.</summary>
+    public static string MenuSoon => Get(nameof(MenuSoon));
+
+    /// <summary>Barra de ferramentas principal</summary>
+    public static string ToolbarMain => Get(nameof(ToolbarMain));
+
+    /// <summary>Barra de contexto</summary>
+    public static string ToolbarContext => Get(nameof(ToolbarContext));
+
+    /// <summary>Barra de status</summary>
+    public static string StatusWindow => Get(nameof(StatusWindow));
+
+    /// <summary>Sem sessão ativa</summary>
+    public static string ContextNoSession => Get(nameof(ContextNoSession));
+
+    /// <summary>Tarefas</summary>
+    public static string ContextTasks => Get(nameof(ContextTasks));
+
+    /// <summary>Nenhuma operação em andamento</summary>
+    public static string ContextIdle => Get(nameof(ContextIdle));
+
+    /// <summary>Executando…</summary>
+    public static string ContextRunning => Get(nameof(ContextRunning));
+
+    /// <summary>Ambiente</summary>
+    public static string ContextEnvironment => Get(nameof(ContextEnvironment));
+
+    /// <summary>Lin {0}, Col {1}</summary>
+    public static string StatusPosition => Get(nameof(StatusPosition));
+
+    /// <summary>{0} selecionados</summary>
+    public static string StatusSelected => Get(nameof(StatusSelected));
+
+    /// <summary>SQL</summary>
+    public static string StatusDialect => Get(nameof(StatusDialect));
+
+    /// <summary>Pronto</summary>
+    public static string StatusReady => Get(nameof(StatusReady));
+
+    /// <summary>Sem editor ativo</summary>
+    public static string StatusNoEditor => Get(nameof(StatusNoEditor));
+
+    /// <summary>Fechar aba</summary>
+    public static string TabCloseTip => Get(nameof(TabCloseTip));
+
+    /// <summary>Aparência</summary>
+    public static string PrefAppearance => Get(nameof(PrefAppearance));
+
+    /// <summary>Tema</summary>
+    public static string PrefTheme => Get(nameof(PrefTheme));
+
+    /// <summary>Seguir o sistema</summary>
+    public static string PrefThemeSystem => Get(nameof(PrefThemeSystem));
+
+    /// <summary>Claro</summary>
+    public static string PrefThemeLight => Get(nameof(PrefThemeLight));
+
+    /// <summary>Escuro</summary>
+    public static string PrefThemeDark => Get(nameof(PrefThemeDark));
+
+    /// <summary>Elementos visíveis</summary>
+    public static string PrefVisible => Get(nameof(PrefVisible));
+
+    /// <summary>As preferências ficam só neste computador.</summary>
+    public static string PrefNote => Get(nameof(PrefNote));
+
+    /// <summary>Não foi possível salvar as preferências.</summary>
+    public static string PrefSaveFailed => Get(nameof(PrefSaveFailed));
+
+    /// <summary>Comece por aqui</summary>
+    public static string HomeStart => Get(nameof(HomeStart));
+
+    /// <summary>Nova conexão</summary>
+    public static string HomeNewConnection => Get(nameof(HomeNewConnection));
+
+    /// <summary>Abrir conexões salvas</summary>
+    public static string HomeOpenConnections => Get(nameof(HomeOpenConnections));
+
+    /// <summary>Atalhos úteis</summary>
+    public static string HomeShortcutsTitle => Get(nameof(HomeShortcutsTitle));
+
+    /// <summary>Ctrl+T nova aba · Ctrl+Enter executa a instrução · F5 executa o script · Ctrl+Espaço sugere · Ctrl+F busca</summary>
+    public static string HomeShortcutsText => Get(nameof(HomeShortcutsText));
+
+    /// <summary>Preferências</summary>
+    public static string NavPreferences => Get(nameof(NavPreferences));
+
     private static string Get(string key) =>
         Manager.GetString(key, Culture) ?? throw new MissingManifestResourceException($"Missing UI string '{key}'.");
 }

@@ -23,7 +23,7 @@ public sealed class ShellAndPagesTests
     {
         var workspaces = new WorkspaceHost();
         var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory(), scripts ?? new FakeScriptFileService(), new FakeStatementSplitter(), new FakeDialectRegistry(), new FakeCompletionService(), new FakeSimpleSelectAnalyzer(), new FakeLineBreaker());
-        return (new ShellViewModel(new HomeViewModel(), connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new AboutViewModel(Info), workspaces), connections, workspaces);
+        return (new ShellViewModel(new HomeViewModel(), connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new PreferencesViewModel(new FakeRunner(backend)), new AboutViewModel(Info), workspaces), connections, workspaces);
     }
 
     [Fact]
@@ -41,7 +41,39 @@ public sealed class ShellAndPagesTests
             p => Assert.IsType<MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel>(p),
             p => Assert.IsType<MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel>(p),
             p => Assert.IsType<MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel>(p),
+            p => Assert.IsType<PreferencesViewModel>(p),
             p => Assert.IsType<AboutViewModel>(p));
+    }
+
+    [Fact]
+    public void Shell_NavigationKeepsBackAndForwardHistory()
+    {
+        var shell = Build(new FakeBackend()).Shell;
+        var connections = shell.Pages[1];
+
+        shell.NavigateCommand.Execute(connections);
+        Assert.True(shell.CanGoBack);
+        shell.BackCommand.Execute(null);
+        Assert.IsType<HomeViewModel>(shell.CurrentPage);
+        Assert.True(shell.CanGoForward);
+        shell.ForwardCommand.Execute(null);
+        Assert.Same(connections, shell.CurrentPage);
+        Assert.Contains(connections, shell.OpenTabs);
+    }
+
+    [Fact]
+    public async Task Preferences_SaveWhenChangedAndLoadWhatWasSaved()
+    {
+        var backend = new FakeBackend();
+        var preferences = new PreferencesViewModel(new FakeRunner(backend));
+        await preferences.LoadAsync();
+
+        preferences.SelectedTheme = preferences.Themes.Single(t => t.Value == "dark");
+        preferences.ShowStatusBar = false;
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+
+        Assert.Equal("dark", backend.Appearance.Theme);
+        Assert.False(backend.Appearance.ShowStatusBar);
     }
 
     [Fact]
