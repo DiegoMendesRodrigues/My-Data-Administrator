@@ -280,4 +280,77 @@ public sealed class ImportReaderTests
 
         return stream.ToArray();
     }
+
+    // The first part of the sheet is fine: the damage only shows while the rows are read.
+    [Theory]
+    [InlineData("</sheetData>", "<c></sheetData>")]
+    [InlineData("</worksheet>", "")]
+    [InlineData("</sheetData></worksheet>", "")]
+    [InlineData("</row></sheetData>", "")]
+    [InlineData("</sheetData>", "\u0001</sheetData>")]
+    public async Task Xlsx_ASheetThatBreaksInTheMiddle_IsAResult_NeverAnException(string find, string replace)
+    {
+        using var stream = new MemoryStream();
+        await stream.WriteAsync(await XlsxBytesAsync(), Ct);
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            var entry = zip.Entries.Single(e => e.FullName.StartsWith("xl/worksheets/", StringComparison.Ordinal));
+            var name = entry.FullName;
+            string xml;
+            using (var reader = new StreamReader(entry.Open()))
+            {
+                xml = await reader.ReadToEndAsync(Ct);
+            }
+
+            var at = xml.LastIndexOf(find, StringComparison.Ordinal);
+            Assert.True(at > 0, xml);
+            entry.Delete();
+            await using var part = zip.CreateEntry(name).Open();
+            await part.WriteAsync(Utf8(xml[..at] + replace + (replace.Length == 0 ? string.Empty : xml[(at + find.Length)..])), Ct);
+        }
+
+        stream.Position = 0;
+        var opened = await new ImportReaderFactory().OpenAsync(stream, new ImportFileOptions(ImportFormat.Xlsx), Ct);
+        var codes = new List<string?> { opened.Error?.Code };
+        if (opened.IsSuccess)
+        {
+            await using (opened.Value)
+            {
+                for (var i = 0; i < 5; i++)
+                {
+                    var read = await opened.Value.ReadAsync(Ct);
+                    codes.Add(read.Error?.Code);
+                    if (read.IsFailure || read.Value.Status == ImportReadStatus.End)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+
+        Assert.Equal("import.file_invalid", codes[^1]);
+    }
+
+    [Fact]
+    public async Task Csv_ATableOfOneColumnWithNulls_ComesBackWithEveryRow()
+    {
+        using var stream = new MemoryStream();
+        var created = new ExportWriterFactory().Create(
+            stream, MyDataAdministrator.Application.Contracts.Export.ExportFormat.Csv, new MyDataAdministrator.Application.Contracts.Export.ExportOptions(), new WriterTests.NoLiterals());
+        await using (created.Value)
+        {
+            await created.Value.BeginAsync([new("name", "text", typeof(string), true)], Ct);
+            foreach (var value in new[] { "a", null, "", "b" })
+            {
+                await created.Value.WriteRowAsync([value], Ct);
+            }
+
+            await created.Value.CompleteAsync(Ct);
+        }
+
+        var (_, rows, _) = await ReadAsync(stream.ToArray(), new ImportFileOptions(ImportFormat.Csv));
+
+        Assert.Equal(4, rows.Count);
+        Assert.Equal(["a", "b"], [rows[0][0], rows[3][0]]);
+    }
 }

@@ -73,4 +73,41 @@ public sealed class EditValueParserTests
     [Fact]
     public void Binary_RefusesMoreThanTheLimit() =>
         Assert.Equal("edit.binary_invalid", EditValueParser.Parse(BrowseValueKind.Binary, new string('A', (EditValueParser.MaxBinaryBytes + 1) * 2)).Error!.Code);
+
+    // The result must not depend on the time zone of the computer, whatever the notation of the offset.
+    [Theory]
+    [InlineData("2026-12-20 08:30:00+02:00", 2)]
+    [InlineData("2026-12-20 08:30:00+02", 2)]
+    [InlineData("2026-12-20T08:30:00.0000000+02:00", 2)]
+    [InlineData("2026-12-20 08:30:00Z", 0)]
+    [InlineData("2026-12-20 08:30:00-11:00", -11)]
+    public void DateTime_WithAnOffsetInAnyNotation_KeepsTheTimeAndTheOffset(string text, int hours)
+    {
+        var value = Assert.IsType<DateTimeOffset>(EditValueParser.Parse(BrowseValueKind.DateTime, text).Value);
+
+        Assert.Equal(new DateTime(2026, 12, 20, 8, 30, 0), value.DateTime);
+        Assert.Equal(TimeSpan.FromHours(hours), value.Offset);
+    }
+
+    [Theory]
+    [InlineData("9223372036854775807", 9223372036854775807L)]
+    [InlineData("-9223372036854775808", -9223372036854775808L)]
+    [InlineData(" 7 ", 7L)]
+    public void Integer_AcceptsTheWholeRange(string text, long expected) =>
+        Assert.Equal(expected, EditValueParser.Parse(BrowseValueKind.Integer, text).Value);
+
+    [Theory]
+    [InlineData(BrowseValueKind.Integer, "9223372036854775808")]
+    [InlineData(BrowseValueKind.Integer, "1.0")]
+    [InlineData(BrowseValueKind.Integer, "1,000")]
+    [InlineData(BrowseValueKind.Decimal, "1,000.5")]
+    [InlineData(BrowseValueKind.Decimal, "79228162514264337593543950336")]
+    [InlineData(BrowseValueKind.Decimal, "NaN")]
+    [InlineData(BrowseValueKind.Boolean, "2")]
+    [InlineData(BrowseValueKind.Boolean, "")]
+    [InlineData(BrowseValueKind.DateTime, "2026-02-30")]
+    [InlineData(BrowseValueKind.DateTime, "")]
+    [InlineData(BrowseValueKind.DateTime, "31/12/2026")]
+    public void AValueOutOfTheRangeOrOfTheFormat_IsRefused(BrowseValueKind kind, string text) =>
+        Assert.Equal("edit.value_invalid", EditValueParser.Parse(kind, text).Error!.Code);
 }

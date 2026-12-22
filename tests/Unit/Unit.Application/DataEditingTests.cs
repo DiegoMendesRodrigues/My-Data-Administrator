@@ -78,13 +78,17 @@ public sealed class DataEditingTests
         Assert.Equal(AuditOutcome.Succeeded, Assert.Single(_audit.Items).Outcome);
     }
 
-    [Fact]
-    public async Task ARowThatIsNotExactlyOne_UndoesTheWholeSet()
+    // More than one is the dangerous case: a "key" that is not unique would change rows the user did not see.
+    [Theory]
+    [InlineData(0L)]
+    [InlineData(2L)]
+    [InlineData(null)]
+    public async Task ARowThatIsNotExactlyOne_UndoesTheWholeSet(long? affected)
     {
         var (id, session) = Open();
         var calls = 0;
         _connector.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Success(
-            new QueryExecutionResult([], ++calls == 2 ? 0 : 1, TimeSpan.Zero, null)));
+            new QueryExecutionResult([], ++calls == 2 ? affected : 1, TimeSpan.Zero, null)));
 
         var result = await UseCase().ExecuteAsync(Request(id, null, Update(1, "Ana"), Update(2, "Bia"), Update(3, "Cris")), Ct);
 
@@ -250,5 +254,116 @@ public sealed class DataEditingTests
         Assert.NotEqual(OfKey(new byte[] { 1 }), OfKey(new byte[] { 2 }));
         Assert.NotEqual(OfKey(new DateTime(2026, 1, 1)), OfKey(new DateTime(2026, 1, 1).AddTicks(1)));
         Assert.NotEqual(a, ApplyDataChangesUseCase.HashOf(Request(Guid.Empty, null, new RowChangeDto(RowChangeKind.Update, [1L], [new CellEditDto("name", null)]))));
+    }
+
+    [Fact]
+    public async Task AnUnexpectedDriverException_StillUndoesTheTransaction()
+    {
+        // A driver refuses some values with an exception of its own (InvalidCastException), which is not a Result.
+        var (id, session) = Open();
+        _connector.OnExecute = (_, _) => throw new InvalidCastException("driver");
+
+        await Assert.ThrowsAsync<InvalidCastException>(() => UseCase().ExecuteAsync(Request(id, null, Update(1, "Ana")), Ct));
+
+        Assert.False(session.InTransaction);
+        Assert.Equal((1, 0, 1), (session.Begins, session.Commits, session.Rollbacks));
+    }
+
+    [Fact]
+    public async Task ACommitThatFails_IsReportedAsNotApplied_AndLeavesNoTransactionOpen()
+    {
+        var (id, session) = Open();
+        session.FailCommitWith = Error.Conflict("db.serialization", "Retry.");
+
+        var result = await UseCase().ExecuteAsync(Request(id, null, Update(1, "Ana"), Update(2, "Bia")), Ct);
+
+        Assert.Equal((false, 0, "db.serialization"), (result.Value.Applied, result.Value.ChangesApplied, result.Value.ErrorCode));
+        Assert.False(session.InTransaction);
+        Assert.Equal(AuditOutcome.Failed, Assert.Single(_audit.Items).Outcome);
+    }
+
+    [Fact]
+    public async Task WhenTheTransactionCannotBegin_NothingRuns()
+    {
+        var (id, session) = Open();
+        session.FailBeginWith = Error.Conflict("db.transaction_open", "Open.");
+
+        var result = await UseCase().ExecuteAsync(Request(id, null, Update(1, "Ana")), Ct);
+
+        Assert.Equal("db.transaction_open", result.Error!.Code);
+        Assert.Empty(_connector.Commands);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CancellingOrClosingTheSession_InTheMiddle_UndoesEverything(bool closing)
+    {
+        var lifetime = _sessions.Lifetime = new FakeLifetime();
+        var (id, session) = Open();
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        _connector.OnExecute = (_, _) =>
+        {
+            if (closing)
+            {
+                lifetime.Close();
+            }
+            else
+            {
+                cts.Cancel();
+            }
+
+            return Task.FromResult(Result<QueryExecutionResult>.Cancelled());
+        };
+
+        var result = await UseCase().ExecuteAsync(Request(id, null, Update(1, "Ana"), Update(2, "Bia")), cts.Token);
+
+        Assert.True(result.IsCancelled);
+        Assert.Single(_connector.Commands);
+        Assert.False(session.InTransaction);
+        Assert.Equal((0, 1), (session.Commits, session.Rollbacks));
+        Assert.Equal(0, lifetime.Active);
+        Assert.Equal(AuditOutcome.Cancelled, Assert.Single(_audit.Items).Outcome);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(ApplyDataChangesUseCase.MaxChanges + 1)]
+    public async Task ASetThatIsEmptyOrTooLarge_IsRefused(int count)
+    {
+        var (id, _) = Open();
+
+        var result = await UseCase().ExecuteAsync(Request(id, null, [.. Enumerable.Range(1, count).Select(i => Update(i, "x"))]), Ct);
+
+        Assert.Equal("edit.request_invalid", result.Error!.Code);
+        Assert.Empty(_connector.Commands);
+    }
+
+    [Fact]
+    public async Task AnUpdateOrADeleteWithoutTheKey_IsRefused()
+    {
+        var (id, _) = Open();
+
+        var update = await UseCase().ExecuteAsync(Request(id, null, new RowChangeDto(RowChangeKind.Update, null, [new CellEditDto("name", "x")])), Ct);
+        var delete = new RowChangeDto(RowChangeKind.Delete, null, []);
+        var asked = await UseCase().ExecuteAsync(Request(id, null, delete), Ct);
+        var confirmed = await UseCase().ExecuteAsync(Request(id, asked.Value.Confirmation!.Token, delete), Ct);
+
+        Assert.Equal("edit.key_invalid", update.Error!.Code);
+        Assert.Equal("edit.key_invalid", confirmed.Error!.Code);
+        Assert.Empty(_connector.Commands);
+    }
+
+    [Fact]
+    public async Task ATokenOfAnotherSession_IsNotAccepted()
+    {
+        var (first, _) = Open(EnvironmentKind.Production);
+        var (second, _) = Open(EnvironmentKind.Production);
+        var asked = await UseCase().ExecuteAsync(Request(first, null, Update(1, "Ana")), Ct);
+
+        var other = await UseCase().ExecuteAsync(Request(second, asked.Value.Confirmation!.Token, Update(1, "Ana")), Ct);
+
+        Assert.NotNull(other.Value.Confirmation);
+        Assert.Empty(_connector.Commands);
     }
 }

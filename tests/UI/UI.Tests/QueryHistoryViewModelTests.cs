@@ -55,7 +55,7 @@ public sealed class QueryHistoryViewModelTests
         Assert.Equal(Strings.HistoryDeletedConnection, history.Entries[1].ConnectionName);
 
         history.SelectedConnection = history.ConnectionChoices.Single(c => c.Label == "Vendas");
-        await Task.Delay(50, TestContext.Current.CancellationToken);
+        await Wait.ForAsync(() => history.Entries.Count == 1);
 
         Assert.Single(history.Entries);
     }

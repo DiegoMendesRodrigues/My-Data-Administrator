@@ -374,4 +374,54 @@ public sealed class QueryAndSessionUseCaseTests
 
         Assert.True(result.IsCancelled);
     }
+
+    // The real connectors report a timeout as a cancelled Result; only a fake throws. The statements before it already ran.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Execute_ScriptThatTimesOutInTheMiddle_StillReportsWhatAlreadyRan(bool throws)
+    {
+        _connector.OnExecute = (command, token) =>
+        {
+            if (command.Text != "select 2")
+            {
+                return Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 4, TimeSpan.Zero, null)));
+            }
+
+            _time.Advance(TimeSpan.FromSeconds(10));
+            return throws ? throw new OperationCanceledException(token) : Task.FromResult(Result<QueryExecutionResult>.Cancelled());
+        };
+
+        var summary = (await QueryUseCase().ExecuteAsync(Request(OpenSession(), "select 1; select 2; select 3", timeout: 10), null, Ct)).Value;
+
+        Assert.Equal((false, "query.timeout"), (summary.Succeeded, summary.ErrorCode));
+        Assert.Equal([(true, null), (false, "query.timeout")], summary.Statements!.Select(s => (s.Succeeded, s.ErrorCode)));
+        Assert.Equal(4, summary.RowsAffected);
+        Assert.Equal(QueryOutcome.Failed, Assert.Single(_history.Items).Outcome);
+    }
+
+    [Fact]
+    public async Task Execute_ClosingTheSessionWhileItRuns_ReturnsCancelled_AndStopsTheScript()
+    {
+        var lifetime = _sessions.Lifetime = new FakeLifetime();
+        var active = 0;
+        _connector.OnExecute = (_, token) =>
+        {
+            active = lifetime.Active;
+            lifetime.Close();
+            Assert.True(token.IsCancellationRequested);
+            return Task.FromResult(Result<QueryExecutionResult>.Cancelled());
+        };
+        var session = OpenSession();
+
+        var result = await QueryUseCase().ExecuteAsync(Request(session, "select 1; select 2"), null, Ct);
+
+        Assert.True(result.IsCancelled);
+        Assert.Single(_connector.Commands);
+        Assert.Equal((1, 0), (active, lifetime.Active));
+        Assert.Equal(QueryOutcome.Cancelled, Assert.Single(_history.Items).Outcome);
+
+        Assert.Equal("session.not_found", (await QueryUseCase().ExecuteAsync(Request(session), null, Ct)).Error!.Code);
+        Assert.Single(_connector.Commands);
+    }
 }

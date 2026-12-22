@@ -7,8 +7,8 @@ namespace MyDataAdministrator.Engines.Security;
 /// <summary>
 /// The risk policy of ADR-MDA-015. It prevents accidents; authorization stays with the database server.
 /// A read-only connection never runs anything but reads (RN-MDA-003); a destructive command asks for
-/// confirmation everywhere and for the target typed in production (RN-MDA-002); other changes and commands
-/// that could not be classified ask for confirmation in production only.
+/// confirmation everywhere (RN-MDA-002); other changes and commands that could not be classified ask for
+/// confirmation in production only.
 /// </summary>
 internal sealed class RiskEvaluator : IRiskEvaluator
 {

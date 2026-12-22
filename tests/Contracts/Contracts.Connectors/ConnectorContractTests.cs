@@ -284,6 +284,54 @@ public abstract class ConnectorContractTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Transactions_ASecondBeginOrAnEndWithoutBegin_IsAnError_AndTheFirstOneGoesOn()
+    {
+        var session = await OpenAsync(readOnly: false);
+        Assert.SkipUnless(
+            Connector.CapabilityProvider.GetManifest(Context(false)).GetState(CapabilityKeys.Transactions).IsUsable(),
+            "Connector declares no transactions.");
+
+        Assert.True((await session.RollbackAsync(Ct)).IsFailure);
+        Assert.True((await session.BeginTransactionAsync(new TransactionOptions(null, false), Ct)).IsSuccess);
+        Assert.True((await ExecuteAsync(session, InsertItemSql, ("name", "temp"))).IsSuccess);
+        Assert.True((await session.BeginTransactionAsync(new TransactionOptions(null, false), Ct)).IsFailure);
+
+        Assert.Equal(4L, await CountAsync(session));
+        Assert.True((await session.RollbackAsync(Ct)).IsSuccess);
+        Assert.Equal(3L, await CountAsync(session));
+    }
+
+    [Fact]
+    public async Task Execute_ManyAtOnceOnOneSession_WaitForEachOther()
+    {
+        var session = await OpenAsync(readOnly: false);
+
+        var results = await Task.WhenAll(Enumerable.Range(0, 12).Select(i => Task.Run(
+            async () =>
+            {
+                var set = (await ExecuteAsync(session, SelectItemByIdSql, ("id", (i % 3) + 1))).Value.ResultSets.Single();
+                return (await ReadAllAsync(set)).Single()[0];
+            },
+            Ct)));
+
+        Assert.Equal(Enumerable.Range(0, 12).Select(i => new[] { "alpha", "beta", "gamma" }[i % 3]), results);
+    }
+
+    [Fact]
+    public async Task Dispose_WhileACommandRuns_EndsItWithAResult()
+    {
+        var session = await OpenAsync(readOnly: false);
+        var running = Task.Run(() => ExecuteAsync(session, LongRunningSql), Ct);
+        await Task.Delay(300, Ct);
+
+        await session.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(20), Ct);
+        var result = await running.WaitAsync(TimeSpan.FromSeconds(20), Ct);
+
+        Assert.True(result.IsFailure);
+        Assert.False(session.IsOpen);
+    }
+
+    [Fact]
     public async Task Metadata_FindsTheSeededTableAndItsColumns()
     {
         var session = await OpenAsync(readOnly: true);
@@ -594,7 +642,8 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         Assert.Single(roots);
 
         var bad = await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery("\u0000not-an-id", null, null, 10, null), Ct);
-        Assert.True(bad.IsFailure || bad.Value.Count == 0);
+        Assert.False(bad.IsCancelled);
+        Assert.True(bad.IsFailure, "An id that no provider wrote must be refused, not answered with an empty list.");
     }
 
     /// <summary>Creates the context of the seeded database.</summary>

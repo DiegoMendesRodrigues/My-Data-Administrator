@@ -42,12 +42,16 @@ internal static class EditValueParser
                 };
             case BrowseValueKind.DateTime:
                 var trimmed = text.Trim();
-                if (HasOffset(trimmed) && DateTimeOffset.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var offset))
+                if (!DateTime.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date))
                 {
-                    return offset;
+                    return invalid;
                 }
 
-                return DateTime.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date) ? date : invalid;
+                // A kind means that the text has an offset, in any notation ("Z", "+00", after a "T" or a space): DateTime would
+                // have moved the time to the time zone of this computer.
+                return date.Kind == DateTimeKind.Unspecified
+                    ? date
+                    : DateTimeOffset.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var offset) ? offset : invalid;
             case BrowseValueKind.Binary:
                 return ParseHex(text);
             default:
@@ -78,8 +82,4 @@ internal static class EditValueParser
             return Error.Validation("edit.binary_invalid", "The binary value must be hexadecimal with an even number of digits and at most 8 KiB.");
         }
     }
-
-    private static bool HasOffset(string text) =>
-        text.EndsWith('Z') || text.EndsWith('z')
-        || (text.Length > 6 && text.Contains('T', StringComparison.Ordinal) && (text[^6] is '+' or '-') && text[^3] == ':');
 }

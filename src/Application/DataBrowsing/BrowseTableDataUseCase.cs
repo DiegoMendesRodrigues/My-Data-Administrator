@@ -6,6 +6,7 @@ using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Application.Contracts.Browsing;
 using MyDataAdministrator.Application.Contracts.Queries;
+using MyDataAdministrator.Application.DataEditing;
 using MyDataAdministrator.Application.QueryExecution;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Capabilities;
@@ -132,7 +133,7 @@ internal sealed class BrowseTableDataUseCase(
                     _ => invalid,
                 };
             case BrowseValueKind.DateTime:
-                return DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var t) ? t : invalid;
+                return EditValueParser.Parse(kind, text) is { IsSuccess: true } moment ? moment : invalid;
             case BrowseValueKind.Binary:
                 return invalid;
             default:

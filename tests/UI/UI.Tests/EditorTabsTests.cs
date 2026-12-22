@@ -289,7 +289,7 @@ public sealed class EditorTabsTests
         scripts.NextOpenPath = path;
         await workspace.OpenFileCommand.ExecuteAsync(null);
 
-        await WaitForAsync(() => backend.SavedDrafts.Count > 0 && backend.SavedDrafts[^1].Any(t => t.FilePath == path));
+        await Wait.ForAsync(() => backend.SavedDrafts.Count > 0 && backend.SavedDrafts[^1].Any(t => t.FilePath == path));
 
         var last = backend.SavedDrafts[^1];
         Assert.Equal(2, last.Count);
@@ -397,16 +397,6 @@ public sealed class EditorTabsTests
         Assert.False(workspace.HasPendingSessionClose);
         Assert.Single(backend.Closed);
         Assert.Equal(path, Assert.Single(backend.SavedDrafts[^1]).FilePath);
-    }
-
-    private static async Task WaitForAsync(Func<bool> condition)
-    {
-        var deadline = DateTime.UtcNow.AddSeconds(5);
-        while (!condition())
-        {
-            Assert.True(DateTime.UtcNow < deadline, "Timed out waiting for the draft save.");
-            await Task.Delay(10, TestContext.Current.CancellationToken);
-        }
     }
 
     private static MyDataAdministrator.Application.Contracts.Queries.QueryResultPageDto MakePage() =>

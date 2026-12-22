@@ -255,8 +255,9 @@ internal sealed class ImportDataUseCase(
 
             return Report(true, pass.Value.Summary, inserted, transactional, null, null, null, stopwatch, null);
         }
-        catch (OperationCanceledException)
+        catch
         {
+            // Also for a file that stops being readable: the session must never be left inside the transaction.
             if (transactional)
             {
                 _ = await handle.Session.RollbackAsync(CancellationToken.None);

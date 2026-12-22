@@ -347,4 +347,89 @@ public sealed class DataImportTests : IDisposable
         Assert.Equal("import.path_invalid", (await UseCase().ExecuteAsync(Request(id, "data.csv"), null, Ct)).Error!.Code);
         Assert.Equal("import.file_unreadable", (await UseCase().ExecuteAsync(Request(id, Path.Combine(_dir, "none.csv")), null, Ct)).Error!.Code);
     }
+
+    [Fact]
+    public async Task AnUnexpectedException_StillUndoesTheTransaction()
+    {
+        var (id, session) = Open();
+        var request = Request(id, File("id,name,price\n1,Ana,1\n"));
+        var asked = await UseCase().ExecuteAsync(request, null, Ct);
+        _connector.OnExecute = (_, _) => throw new InvalidCastException("driver");
+
+        await Assert.ThrowsAsync<InvalidCastException>(
+            () => UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Value.Confirmation!.Token }, null, Ct));
+
+        Assert.False(session.InTransaction);
+        Assert.Equal((1, 0, 1), (session.Begins, session.Commits, session.Rollbacks));
+    }
+
+    [Fact]
+    public async Task ACommitThatFails_ReportsNoRow_AndLeavesNoTransactionOpen()
+    {
+        var (id, session) = Open();
+        session.FailCommitWith = Error.Conflict("db.serialization", "Retry.");
+
+        var report = await ConfirmAndRunAsync(id, Request(id, File("id,name,price\n1,Ana,1\n")));
+
+        Assert.Equal((false, 0L, "db.serialization"), (report.Applied, report.RowsInserted, report.ErrorCode));
+        Assert.False(session.InTransaction);
+        Assert.Equal(AuditOutcome.Failed, Assert.Single(_audit.Items).Outcome);
+    }
+
+    [Fact]
+    public async Task AnInsertThatWritesFewerRowsThanSent_UndoesEverything()
+    {
+        _connector.InsertBatchRows = 3;
+        _connector.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 2, TimeSpan.Zero, null)));
+        var (id, session) = Open();
+
+        var report = await ConfirmAndRunAsync(id, Request(id, File("id,name,price\n1,a,1\n2,b,2\n3,c,3\n")));
+
+        Assert.Equal((false, 0L, "import.row_not_inserted"), (report.Applied, report.RowsInserted, report.ErrorCode));
+        Assert.Equal((0, 1), (session.Commits, session.Rollbacks));
+    }
+
+    [Fact]
+    public async Task WithoutTransactions_AFailureSaysHowManyRowsStay()
+    {
+        var (id, _) = Open(transactions: false);
+        var calls = 0;
+        _connector.OnExecute = (_, _) => Task.FromResult(++calls == 3
+            ? Result<QueryExecutionResult>.Failure(Error.Validation("db.constraint", "Duplicate key."))
+            : Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 1, TimeSpan.Zero, null)));
+
+        var report = await ConfirmAndRunAsync(id, Request(id, File("id,name,price\n1,a,1\n2,b,2\n3,c,3\n4,d,4\n")));
+
+        Assert.Equal((false, 2L, 4L), (report.Applied, report.RowsInserted, report.FailedLine));
+        Assert.False(report.Transactional);
+        Assert.Equal(3, calls);
+    }
+
+    [Fact]
+    public async Task TheToken_IsUsedOnce_AndExpires()
+    {
+        var (id, _) = Open();
+        var request = Request(id, File("id,name,price\n1,Ana,1\n"));
+        var token = (await UseCase().ExecuteAsync(request, null, Ct)).Value.Confirmation!.Token;
+        Assert.True((await UseCase().ExecuteAsync(request with { ConfirmationToken = token }, null, Ct)).Value.Applied);
+        Assert.NotNull((await UseCase().ExecuteAsync(request with { ConfirmationToken = token }, null, Ct)).Value.Confirmation);
+        Assert.Single(_connector.Commands);
+
+        var late = (await UseCase().ExecuteAsync(request, null, Ct)).Value.Confirmation!.Token;
+        _time.Advance(TimeSpan.FromMinutes(2));
+        Assert.NotNull((await UseCase().ExecuteAsync(request with { ConfirmationToken = late }, null, Ct)).Value.Confirmation);
+        Assert.Single(_connector.Commands);
+    }
+
+    [Fact]
+    public async Task MaxErrors_IsInclusive()
+    {
+        var (id, _) = Open();
+        var path = File("id,name,price\n" + string.Concat(Enumerable.Range(1, 5).Select(i => $"{i},x,bad\n")) + "6,ok,1\n");
+
+        var asked = await UseCase().ExecuteAsync(Request(id, path, ImportErrorPolicy.Skip), null, Ct);
+
+        Assert.Equal(5, asked.Value.Analysis!.RowsInvalid);
+        Assert.NotNull(asked.Value.Confirmation);
+    }
 }

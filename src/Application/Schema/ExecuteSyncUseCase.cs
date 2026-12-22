@@ -177,6 +177,12 @@ internal sealed class ExecuteSyncUseCase(
 
             return (MigrationStatus.Cancelled, applied, null, null, null);
         }
+        catch when (transactional)
+        {
+            // What a driver throws unexpectedly must not leave the session inside the transaction.
+            _ = await handle.Session.RollbackAsync(CancellationToken.None);
+            throw;
+        }
     }
 
     private static async Task<(MigrationStatus Status, int Applied, string? ErrorCode, string? Message, int? FailedStep)> FailAsync(

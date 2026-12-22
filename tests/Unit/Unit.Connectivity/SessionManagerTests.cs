@@ -208,4 +208,97 @@ public sealed class SessionManagerTests : IAsyncDisposable
         Assert.Equal(1, ((StubSession)a.Session).DisposeCount);
         Assert.Equal(1, ((StubSession)b.Session).DisposeCount);
     }
+
+    [Fact]
+    public async Task Open_ManyAtOnce_NeverPassesTheLimit()
+    {
+        var profile = _repository.Add();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _connector.BeforeOpen = _ => release.Task;
+
+        var opening = Enumerable.Range(0, 16).Select(_ => Task.Run(() => Manager.OpenAsync(profile.Id, Ct), Ct)).ToArray();
+        while (opening.Count(t => t.IsCompleted) + _connector.OpenedCount < opening.Length)
+        {
+            await Task.Delay(5, Ct);
+        }
+
+        release.SetResult();
+        var results = await Task.WhenAll(opening);
+
+        Assert.Equal(2, results.Count(r => r.IsSuccess));
+        Assert.All(results.Where(r => r.IsFailure), r => Assert.Equal("session.limit_reached", r.Error!.Code));
+        Assert.Equal(2, _connector.OpenedWith.Count);
+        Assert.Equal(2, Manager.GetActiveSessions().Count);
+    }
+
+    [Fact]
+    public async Task Open_CancelledOrThrowing_FreesTheSlotAndTheSecret()
+    {
+        var profile = _repository.Add(secret: new SecretReference("stub", SecretKeys.New()));
+        for (var i = 0; i < 2; i++)
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+            _connector.BeforeOpen = token =>
+            {
+                cts.Cancel();
+                return Task.Delay(Timeout.Infinite, token);
+            };
+            Assert.True((await Manager.OpenAsync(profile.Id, cts.Token)).IsCancelled);
+
+            _connector.BeforeOpen = _ => throw new InvalidOperationException("driver");
+            await Assert.ThrowsAsync<InvalidOperationException>(() => Manager.OpenAsync(profile.Id, Ct));
+        }
+
+        Assert.All(_secrets.Leases, l => Assert.True(l.IsDisposed));
+        _connector.BeforeOpen = null;
+        Assert.True((await Manager.OpenAsync(profile.Id, Ct)).IsSuccess);
+        Assert.True((await Manager.OpenAsync(profile.Id, Ct)).IsSuccess);
+    }
+
+    [Fact]
+    public async Task Dispose_WhileASessionOpens_ClosesTheSessionThatArrivesLate()
+    {
+        var profile = _repository.Add();
+        var manager = Manager;
+        var started = new TaskCompletionSource();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _connector.BeforeOpen = _ =>
+        {
+            started.SetResult();
+            return release.Task;
+        };
+        var opening = manager.OpenAsync(profile.Id, Ct);
+        await started.Task;
+
+        await ((IAsyncDisposable)manager).DisposeAsync();
+        release.SetResult();
+
+        Assert.True((await opening).IsCancelled);
+        Assert.Equal(1, Assert.Single(_connector.Sessions).DisposeCount);
+        Assert.Empty(manager.GetActiveSessions());
+        Assert.True((await manager.OpenAsync(profile.Id, Ct)).IsFailure);
+    }
+
+    [Fact]
+    public async Task Close_CancellingTheWait_DoesNotAbandonTheClosing()
+    {
+        var profile = _repository.Add();
+        var handle = (await Manager.OpenAsync(profile.Id, Ct)).Value;
+        var id = handle.Session.Descriptor.SessionId;
+        Assert.True(handle.Lifetime.TryBeginOperation(out var operation));
+        using var cts = new CancellationTokenSource();
+
+        var closing = Manager.CloseAsync(id, cts.Token);
+        await cts.CancelAsync();
+
+        Assert.True((await closing).IsCancelled);
+        Assert.False(Manager.TryGet(id, out _));
+        Assert.Equal(0, ((StubSession)handle.Session).DisposeCount);
+
+        // The second caller joins the closing that goes on.
+        var second = Manager.CloseAsync(id, Ct);
+        operation.Dispose();
+        Assert.True((await second).IsSuccess);
+        Assert.Equal(1, ((StubSession)handle.Session).DisposeCount);
+    }
 }

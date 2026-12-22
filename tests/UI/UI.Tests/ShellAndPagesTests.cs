@@ -77,7 +77,7 @@ public sealed class ShellAndPagesTests
 
         preferences.SelectedTheme = preferences.Themes.Single(t => t.Value == "dark");
         preferences.ShowStatusBar = false;
-        await Task.Delay(100, TestContext.Current.CancellationToken);
+        await Wait.ForAsync(() => backend.Appearance is { Theme: "dark", ShowStatusBar: false });
 
         Assert.Equal("dark", backend.Appearance.Theme);
         Assert.False(backend.Appearance.ShowStatusBar);

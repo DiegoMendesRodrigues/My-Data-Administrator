@@ -107,7 +107,7 @@ public sealed class EditV2ViewModelTests
         Assert.NotNull(grid.EditSource);
 
         grid.EditSource!.Execute(null);
-        await Task.Delay(50, TestContext.Current.CancellationToken);
+        await Wait.ForAsync(() => workspace.Results.Any(r => r.Browser is not null));
         Assert.Contains(workspace.Results, r => r.Browser is not null);
 
         workspace.Document.SetText("select * from customers c join other o on o.id = c.id");

@@ -141,6 +141,37 @@ public sealed class BackupUseCasesTests
 
         private static DatabaseCommand Cmd(string text) => new(text, new Dictionary<string, object?>(), null, false);
     }
+
+    [Fact]
+    public async Task ClosingTheSessionDuringARestore_StillSendsTheCleanup_AndKeepsTheHistory()
+    {
+        // The cleanup takes a SQL Server database back to multi-user: it must go even when the restore was cancelled.
+        var lifetime = _sessions.Lifetime = new FakeLifetime();
+        var cleanupCancelled = true;
+        _connector.OnExecute = (command, token) =>
+        {
+            if (command.Text.StartsWith("restore", StringComparison.Ordinal))
+            {
+                lifetime.Close();
+                return Task.FromResult(Result<QueryExecutionResult>.Cancelled());
+            }
+
+            cleanupCancelled = token.IsCancellationRequested;
+            return Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 0, TimeSpan.Zero, null)));
+        };
+        var session = Open();
+        var uc = UseCases();
+        var asked = (await uc.RunAsync(new BackupRequest(session, BackupKinds.Restore, "/b/x.bak", null), Ct)).Value;
+
+        var result = await uc.RunAsync(new BackupRequest(session, BackupKinds.Restore, "/b/x.bak", asked.Confirmation!.Token), Ct);
+
+        Assert.True(result.IsCancelled);
+        Assert.Equal("after", _connector.Commands[^1].Text);
+        Assert.False(cleanupCancelled);
+        Assert.Equal("cancelled", Assert.Single(_runs.Items).Outcome);
+        Assert.Equal(AuditOutcome.Cancelled, Assert.Single(_audit.Items).Outcome);
+        Assert.Equal(0, lifetime.Active);
+    }
 }
 
 internal sealed class MemoryBackupRuns : IBackupRunRepository

@@ -75,6 +75,12 @@ internal sealed class DelimitedWriter(Stream output, char separator, ExportOptio
             Field(line, text, protect);
         }
 
+        if (line.Length == 0)
+        {
+            // The only column is empty: a blank line is not a record, so readers (the import too) would lose the row.
+            line.Append("\"\"");
+        }
+
         await _writer.WriteLineAsync(line, cancellationToken).ConfigureAwait(false);
     }
 

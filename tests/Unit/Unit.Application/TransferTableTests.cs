@@ -163,7 +163,7 @@ public sealed class TransferTableTests
     }
 
     [Fact]
-    public async Task TheTokenIsTiedToTheRequest_AndIsUsedOnce()
+    public async Task TheTokenIsTiedToTheRequest()
     {
         var (request, _) = Open();
         var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
@@ -243,5 +243,92 @@ public sealed class TransferTableTests
         var tables = (await useCase.ExecuteAsync(request.SourceSessionId, Ct)).Value;
 
         Assert.Contains(tables, t => t is { ObjectId: "table/main/t", Name: "t", Schema: "main" });
+    }
+
+    [Fact]
+    public async Task AnUnexpectedDriverException_StillUndoesTheTransactionOfTheTarget()
+    {
+        var (request, target) = Open();
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        _target.OnExecute = (_, _) => throw new InvalidCastException("driver");
+
+        await Assert.ThrowsAsync<InvalidCastException>(
+            () => UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct));
+
+        Assert.False(target.InTransaction);
+        Assert.Equal((1, 0, 1), (target.Begins, target.Commits, target.Rollbacks));
+    }
+
+    [Fact]
+    public async Task ASourceThatFailsInTheMiddle_UndoesEverything()
+    {
+        var (request, target) = Open();
+        _target.InsertBatchRows = 1;
+        _source.StreamFailure = new Error("db.lost", "Connection lost.", ErrorCategory.Network);
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+
+        var result = await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct);
+
+        Assert.Equal("db.lost", result.Error!.Code);
+        Assert.Equal((1, 0, 1), (target.Begins, target.Commits, target.Rollbacks));
+        Assert.Equal(AuditOutcome.Failed, Assert.Single(_audit.Items).Outcome);
+    }
+
+    [Fact]
+    public async Task WithoutTransactions_ASourceThatFails_StillReportsTheRowsThatStay()
+    {
+        var (request, _) = Open(transactions: false);
+        _target.InsertBatchRows = 1;
+        _source.StreamFailure = new Error("db.lost", "Connection lost.", ErrorCategory.Network);
+
+        var report = await ConfirmAndRunAsync(request);
+
+        Assert.Equal((false, false, 1L, "db.lost"), (report.Applied, report.Transactional, report.RowsInserted, report.ErrorCode));
+    }
+
+    [Fact]
+    public async Task ACommitThatFails_ReportsNoRow_AndLeavesNoTransactionOpen()
+    {
+        var (request, target) = Open();
+        target.FailCommitWith = Error.Conflict("db.serialization", "Retry.");
+
+        var report = await ConfirmAndRunAsync(request);
+
+        Assert.Equal((false, 0L, "db.serialization"), (report.Applied, report.RowsInserted, report.ErrorCode));
+        Assert.False(target.InTransaction);
+    }
+
+    [Fact]
+    public async Task ClosingTheSourceSession_InTheMiddle_UndoesTheTarget()
+    {
+        var lifetime = _sessions.Lifetime = new FakeLifetime();
+        var (request, target) = Open();
+        _target.InsertBatchRows = 1;
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        _target.OnExecute = (_, _) =>
+        {
+            lifetime.Close();
+            return Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 1, TimeSpan.Zero, null)));
+        };
+
+        var result = await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct);
+
+        Assert.True(result.IsCancelled);
+        Assert.False(target.InTransaction);
+        Assert.Equal((0, 1), (target.Commits, target.Rollbacks));
+        Assert.Equal(0, lifetime.Active);
+    }
+
+    [Fact]
+    public async Task TheToken_IsUsedOnce()
+    {
+        var (request, _) = Open();
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        var confirmed = request with { ConfirmationToken = asked.Confirmation!.Token };
+        Assert.True((await UseCase().ExecuteAsync(confirmed, null, Ct)).Value.Applied);
+        var sent = _target.Commands.Count;
+
+        Assert.NotNull((await UseCase().ExecuteAsync(confirmed, null, Ct)).Value.Confirmation);
+        Assert.Equal(sent, _target.Commands.Count);
     }
 }

@@ -312,7 +312,15 @@ internal sealed class TransferTableUseCase(
             if (streamed.IsFailure && sink.Fatal is null)
             {
                 await RollbackAsync(target, transactional);
-                return streamed.IsCancelled ? Result<TransferReportDto>.Cancelled() : streamed.Error!;
+                if (streamed.IsCancelled)
+                {
+                    return Result<TransferReportDto>.Cancelled();
+                }
+
+                // Without a transaction the rows already written stay, and the report says so.
+                return transactional || sink.Inserted == 0
+                    ? streamed.Error!
+                    : Report(false, sink, sink.Inserted, false, streamed.Error!.Code, streamed.Error.Message, null, analysis, stopwatch);
             }
 
             if (sink.Fatal is null)
@@ -339,8 +347,9 @@ internal sealed class TransferTableUseCase(
             progress?.Report(new OperationProgress("completed", sink.Read, analysis.SourceRows, null));
             return Report(true, sink, sink.Inserted, transactional, null, null, null, analysis, stopwatch);
         }
-        catch (OperationCanceledException)
+        catch
         {
+            // Also for what a driver throws unexpectedly: the session must never be left inside the transaction.
             await RollbackAsync(target, transactional);
             throw;
         }

@@ -35,7 +35,6 @@ public sealed class AiRuleTests
         { Name(ApplicationAssembly), "MyDataAdministrator.Application.Ai" },
         { Name(ViewModelsAssembly), "MyDataAdministrator.Presentation.ViewModels.Pages.Ai" },
         { Name(ViewModelsAssembly), "MyDataAdministrator.Presentation.ViewModels.Assistant" },
-        { Name(ViewModelsAssembly), "MyDataAdministrator.Presentation.ViewModels.Assistant" },
     };
 
     [Theory]
@@ -46,6 +45,8 @@ public sealed class AiRuleTests
             prefix.EndsWith(".Ai", StringComparison.Ordinal) && prefix.Contains(".Pages.", StringComparison.Ordinal) ? "MyDataAdministrator.Presentation.ViewModels.Pages" : prefix);
         var subject = prefix.Contains(".Pages.", StringComparison.Ordinal) ? types.And().HaveNameStartingWith("Ai") : types;
 
+        // A renamed namespace must not turn the rule into one that checks nothing.
+        Assert.NotEmpty(subject.GetTypes());
         var result = subject.ShouldNot().HaveDependencyOnAny(prefix.EndsWith("Assistant", StringComparison.Ordinal) ? [.. Forbidden, Workspace] : Forbidden).GetResult();
 
         Assert.True(result.IsSuccessful, string.Join(", ", result.FailingTypeNames ?? []));

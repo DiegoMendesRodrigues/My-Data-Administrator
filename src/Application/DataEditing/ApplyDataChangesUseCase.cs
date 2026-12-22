@@ -233,8 +233,9 @@ internal sealed class ApplyDataChangesUseCase(
 
             return new DataChangesResultDto(true, applied, transactional, null, null, null, null);
         }
-        catch (OperationCanceledException)
+        catch
         {
+            // Also for what a driver throws unexpectedly: the session must never be left inside the transaction.
             if (transactional)
             {
                 await RollbackQuietlyAsync(handle);
