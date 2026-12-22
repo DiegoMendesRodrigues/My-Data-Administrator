@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MyDataAdministrator.Application.Contracts.Monitoring;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Audit;
 using MyDataAdministrator.Presentation.ViewModels.Compare;
@@ -27,6 +28,7 @@ public sealed partial class ShellViewModel : ViewModelBase
     private readonly List<PageViewModel> _back = [];
     private readonly List<PageViewModel> _forward = [];
     private bool _navigatingInHistory;
+    private readonly AlertSignal _alertSignal;
     private SessionWorkspaceViewModel? _watched;
 
     /// <summary>Creates the shell with its pages, starting on the home page.</summary>
@@ -41,13 +43,16 @@ public sealed partial class ShellViewModel : ViewModelBase
         MonitorViewModel monitor,
         MetricsViewModel metrics,
         QueriesViewModel queries,
+        AlertsViewModel alerts,
+        AlertSignal alertSignal,
         PreferencesViewModel preferences,
         AboutViewModel about,
         WorkspaceHost workspaces)
     {
         ArgumentNullException.ThrowIfNull(workspaces);
         ArgumentNullException.ThrowIfNull(preferences);
-        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, history, audit, model, compare, transfer, monitor, metrics, queries, preferences, about]);
+        _alertSignal = alertSignal;
+        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, preferences, about]);
         NavigationItems = [.. Pages];
         OpenTabs = [home];
         Appearance = preferences;
@@ -154,6 +159,17 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// <summary>The text of the status bar when there is no editor: what the window is doing.</summary>
     public string StatusText => CurrentWorkspace is null ? Strings.StatusNoEditor : Strings.StatusReady;
 
+    /// <summary>The status-bar notice about firing alerts; empty when none (ADR-MDA-045).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAlertNotice))]
+    private string _alertNotice = string.Empty;
+
+    /// <summary>Whether the notice is shown.</summary>
+    public bool HasAlertNotice => AlertNotice.Length > 0;
+
+    /// <summary>The alerts page, opened when the notice is clicked.</summary>
+    public PageViewModel AlertsPage => Pages[10];
+
     /// <summary>Loads what the window needs when it opens (the saved preferences).</summary>
     public Task InitializeAsync() => Appearance.LoadAsync();
 
@@ -240,6 +256,13 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// </summary>
     public void RefreshEditorStatus()
     {
+        var firing = _alertSignal.Firing;
+        var notice = firing > 0 ? Strings.Format(Strings.StatusAlerts, firing) : string.Empty;
+        if (notice != AlertNotice)
+        {
+            AlertNotice = notice;
+        }
+
         if (CurrentWorkspace is not { } workspace)
         {
             EditorPosition = string.Empty;

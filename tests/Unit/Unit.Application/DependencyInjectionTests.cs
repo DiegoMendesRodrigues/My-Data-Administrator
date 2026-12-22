@@ -29,6 +29,7 @@ public sealed class DependencyInjectionTests
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Schema.ISchemaPlanner, FakePlanner>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.IMigrationHistoryRepository, InMemoryMigrationHistory>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.IMetricSampleRepository, MemorySamples>()
+            .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.IAlertRepository, MemoryAlerts>()
             .AddSingleton<ISecretStore, InMemorySecretStore>()
             .AddSingleton<ICredentialSource, StoreCredentialSource>()
             .AddScoped<IConnectionProfileRepository, InMemoryConnectionProfileRepository>()

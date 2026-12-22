@@ -1806,4 +1806,88 @@
   <data name="QueriesEvidence" xml:space="preserve">
     <value>evidence: {0}</value>
   </data>
+  <data name="NavAlerts" xml:space="preserve">
+    <value>Alerts</value>
+  </data>
+  <data name="AlertsIntro" xml:space="preserve">
+    <value>Local rules on the server metrics: fires when the condition holds for the whole window and resolves when it stops. Nothing leaves this computer (no e-mail, no webhook); evaluation runs at every collection while the connection is open.</value>
+  </data>
+  <data name="AlertsRules" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="AlertsHistory" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="AlertsMetric" xml:space="preserve">
+    <value>Metric</value>
+  </data>
+  <data name="AlertsComparator" xml:space="preserve">
+    <value>Condition</value>
+  </data>
+  <data name="AlertsThreshold" xml:space="preserve">
+    <value>Limit</value>
+  </data>
+  <data name="AlertsWindowMinutes" xml:space="preserve">
+    <value>Window (minutes)</value>
+  </data>
+  <data name="AlertsAdd" xml:space="preserve">
+    <value>Add rule</value>
+  </data>
+  <data name="AlertsEnable" xml:space="preserve">
+    <value>Turn on</value>
+  </data>
+  <data name="AlertsDisable" xml:space="preserve">
+    <value>Turn off</value>
+  </data>
+  <data name="AlertsSilence" xml:space="preserve">
+    <value>Silence 1 h</value>
+  </data>
+  <data name="AlertsUnsilence" xml:space="preserve">
+    <value>Remove silence</value>
+  </data>
+  <data name="AlertsDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="AlertsNone" xml:space="preserve">
+    <value>No rules.</value>
+  </data>
+  <data name="AlertsNoEvents" xml:space="preserve">
+    <value>No alerts yet.</value>
+  </data>
+  <data name="AlertsNeedConnection" xml:space="preserve">
+    <value>Open a connection to create rules.</value>
+  </data>
+  <data name="AlertsInvalidNumber" xml:space="preserve">
+    <value>Enter valid numbers for the limit and the window.</value>
+  </data>
+  <data name="AlertsGreater" xml:space="preserve">
+    <value>greater than</value>
+  </data>
+  <data name="AlertsLess" xml:space="preserve">
+    <value>less than</value>
+  </data>
+  <data name="AlertsStateFiring" xml:space="preserve">
+    <value>Firing</value>
+  </data>
+  <data name="AlertsStateOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="AlertsStateOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="AlertsSilencedUntil" xml:space="preserve">
+    <value>silenced until {0}</value>
+  </data>
+  <data name="AlertsRuleText" xml:space="preserve">
+    <value>{0} {1} {2}, for {3} min</value>
+  </data>
+  <data name="AlertsEventFired" xml:space="preserve">
+    <value>{0}: {1} fired (value {2})</value>
+  </data>
+  <data name="AlertsEventResolved" xml:space="preserve">
+    <value>{0}: {1} resolved (value {2})</value>
+  </data>
+  <data name="StatusAlerts" xml:space="preserve">
+    <value>{0} alert(s) firing</value>
+  </data>
 </root>

@@ -17,6 +17,10 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
 
     internal DbSet<MetricSampleRecord> MetricSamples => Set<MetricSampleRecord>();
 
+    internal DbSet<AlertRuleRecord> AlertRules => Set<AlertRuleRecord>();
+
+    internal DbSet<AlertEventRecord> AlertEvents => Set<AlertEventRecord>();
+
     internal DbSet<MigrationRunRecord> MigrationRuns => Set<MigrationRunRecord>();
 
     internal DbSet<EditorDraftRecord> EditorDrafts => Set<EditorDraftRecord>();
@@ -117,6 +121,44 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
                 .OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => new { x.ConnectionId, x.SampledAtUtc }).HasDatabaseName("ix_metric_samples_connection_sampled");
             e.HasIndex(x => x.SampledAtUtc).HasDatabaseName("ix_metric_samples_sampled_at_utc");
+        });
+
+        modelBuilder.Entity<AlertRuleRecord>(e =>
+        {
+            e.ToTable("alert_rules", t =>
+            {
+                t.HasCheckConstraint("ck_alert_rules_comparator", "comparator IN ('gt','lt')");
+                t.HasCheckConstraint("ck_alert_rules_flags", "enabled IN (0,1) AND firing IN (0,1)");
+            });
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.Property(x => x.Metric).HasColumnName("metric");
+            e.Property(x => x.Comparator).HasColumnName("comparator");
+            e.Property(x => x.Threshold).HasColumnName("threshold");
+            e.Property(x => x.WindowSeconds).HasColumnName("window_seconds");
+            e.Property(x => x.Enabled).HasColumnName("enabled");
+            e.Property(x => x.Firing).HasColumnName("firing");
+            e.Property(x => x.SilencedUntilUtc).HasColumnName("silenced_until_utc");
+            e.Property(x => x.CreatedAtUtc).HasColumnName("created_at_utc");
+            e.HasOne<ConnectionProfileRecord>().WithMany().HasForeignKey(x => x.ConnectionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_alert_rules_connection_id");
+        });
+
+        modelBuilder.Entity<AlertEventRecord>(e =>
+        {
+            e.ToTable("alert_events");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedOnAdd();
+            e.Property(x => x.RuleId).HasColumnName("rule_id");
+            e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.Property(x => x.Metric).HasColumnName("metric");
+            e.Property(x => x.State).HasColumnName("state");
+            e.Property(x => x.Value).HasColumnName("value");
+            e.Property(x => x.AtUtc).HasColumnName("at_utc");
+            e.HasOne<AlertRuleRecord>().WithMany().HasForeignKey(x => x.RuleId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.AtUtc).HasDatabaseName("ix_alert_events_at_utc");
+            e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_alert_events_connection_id");
         });
 
         modelBuilder.Entity<MigrationRunRecord>(e =>

@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Audit;
 using MyDataAdministrator.Application.Connections;
+using MyDataAdministrator.Application.Contracts.Monitoring;
 using MyDataAdministrator.Application.History;
 using MyDataAdministrator.Application.Metadata;
 using MyDataAdministrator.Application.QueryExecution;
@@ -34,6 +35,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IAuditUseCases, AuditUseCases>();
         services.AddScoped<IMonitoringUseCases, Monitoring.MonitoringUseCases>();
         services.AddScoped<IMetricsUseCases, Monitoring.MetricsUseCases>();
+        services.AddScoped<IAlertUseCases, Monitoring.AlertUseCases>();
+        services.AddSingleton<AlertSignal>();
         services.AddScoped<IQueryAnalysisUseCases, Monitoring.QueryAnalysisUseCases>();
         services.AddSingleton<IMetricsCollectionLoop, Monitoring.MetricsCollectionLoop>();
         services.AddScoped<IAppearanceUseCases, Appearance.AppearanceUseCases>();

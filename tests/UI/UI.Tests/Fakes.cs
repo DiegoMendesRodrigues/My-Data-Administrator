@@ -269,7 +269,7 @@ internal sealed class FakeBackend :
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
-    MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
+    MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases,
     MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase
 {
@@ -360,6 +360,30 @@ internal sealed class FakeBackend :
     ];
 
     public List<MyDataAdministrator.Application.Contracts.Monitoring.KillSessionRequest> KillRequests { get; } = [];
+
+    public List<MyDataAdministrator.Application.Contracts.Monitoring.CreateAlertRuleRequest> CreatedRules { get; } = [];
+
+    Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Monitoring.AlertRuleDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.ListRulesAsync(Guid? connectionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Monitoring.AlertRuleDto>>.Success(CreatedRules.Select(r => new MyDataAdministrator.Application.Contracts.Monitoring.AlertRuleDto(Guid.NewGuid(), r.ConnectionId, r.Metric, r.Comparator, r.Threshold, r.WindowSeconds, true, false, null)).ToArray()));
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.AlertRuleDto>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.CreateRuleAsync(MyDataAdministrator.Application.Contracts.Monitoring.CreateAlertRuleRequest request, CancellationToken cancellationToken)
+    {
+        CreatedRules.Add(request);
+        return Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.AlertRuleDto>.Success(new(Guid.NewGuid(), request.ConnectionId, request.Metric, request.Comparator, request.Threshold, request.WindowSeconds, true, false, null)));
+    }
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.SetEnabledAsync(Guid ruleId, bool enabled, CancellationToken cancellationToken) => Task.FromResult(Result.Success());
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.SilenceAsync(Guid ruleId, TimeSpan? duration, CancellationToken cancellationToken) => Task.FromResult(Result.Success());
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.DeleteRuleAsync(Guid ruleId, CancellationToken cancellationToken) => Task.FromResult(Result.Success());
+
+    Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Monitoring.AlertEventDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.ListEventsAsync(Guid? connectionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Monitoring.AlertEventDto>>.Success([]));
+
+    Task<Result<int>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.EvaluateAsync(Guid sessionId, CancellationToken cancellationToken) => Task.FromResult(Result<int>.Success(0));
+
+    Task<Result<int>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.PurgeAsync(CancellationToken cancellationToken) => Task.FromResult(Result<int>.Success(0));
 
     public List<string> Explained { get; } = [];
 

@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+             xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.AlertsView"
+             x:DataType="pages:AlertsViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="8" Margin="0,0,0,8">
+      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
+        <ComboBox Name="AlertsConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}" MinWidth="220"
+                  AutomationProperties.Name="{Binding ConnectionLabel}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate DataType="ws:SessionWorkspaceViewModel">
+              <TextBlock Text="{Binding Title}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{Binding MetricLabel}" VerticalAlignment="Center" />
+        <ComboBox Name="AlertsMetricBox" ItemsSource="{Binding Metrics}" SelectedItem="{Binding SelectedMetric}" MinWidth="170" AutomationProperties.Name="{Binding MetricLabel}" />
+        <TextBlock Text="{Binding ComparatorLabel}" VerticalAlignment="Center" />
+        <ComboBox Name="AlertsComparatorBox" ItemsSource="{Binding Comparators}" SelectedItem="{Binding SelectedComparator}" MinWidth="130" AutomationProperties.Name="{Binding ComparatorLabel}" />
+        <TextBlock Text="{Binding ThresholdLabel}" VerticalAlignment="Center" />
+        <TextBox Name="AlertsThresholdBox" Text="{Binding ThresholdText}" Width="100" AutomationProperties.Name="{Binding ThresholdLabel}" />
+        <TextBlock Text="{Binding WindowLabel}" VerticalAlignment="Center" />
+        <TextBox Name="AlertsWindowBox" Text="{Binding WindowMinutesText}" Width="60" AutomationProperties.Name="{Binding WindowLabel}" />
+        <Button Name="AlertsAddButton" Content="{Binding AddText}" Command="{Binding AddCommand}" />
+      </StackPanel>
+      <TextBlock Name="AlertsStatus" Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.85" />
+
+      <TextBlock Text="{Binding RulesText}" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <ItemsControl ItemsSource="{Binding Rules}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="pages:AlertRuleRow">
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,4">
+              <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding StateText}" VerticalAlignment="Center" Opacity="0.7" />
+              <Button Content="{Binding ToggleText}" Command="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).ToggleCommand}" CommandParameter="{Binding}" />
+              <Button Content="{Binding SilenceText}" Command="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).SilenceCommand}" CommandParameter="{Binding}" />
+              <Button Content="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).DeleteText}" Command="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <ItemsControl ItemsSource="{Binding Events}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="pages:AlertEventRow">
+            <TextBlock Text="{Binding Text}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
