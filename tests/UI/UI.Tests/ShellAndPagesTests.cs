@@ -23,7 +23,7 @@ public sealed class ShellAndPagesTests
     {
         var workspaces = new WorkspaceHost();
         var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory(), scripts ?? new FakeScriptFileService(), new FakeStatementSplitter(), new FakeDialectRegistry(), new FakeCompletionService(), new FakeSimpleSelectAnalyzer(), new FakeLineBreaker());
-        return (new ShellViewModel(new HomeViewModel(), connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new MonitorViewModel(new FakeRunner(backend), workspaces), new MetricsViewModel(new FakeRunner(backend), workspaces), new QueriesViewModel(new FakeRunner(backend), workspaces), new AlertsViewModel(new FakeRunner(backend), workspaces), alertSignal ?? new MyDataAdministrator.Application.Contracts.Monitoring.AlertSignal(), new PreferencesViewModel(new FakeRunner(backend)), new AboutViewModel(Info), workspaces), connections, workspaces);
+        return (new ShellViewModel(new HomeViewModel(), connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new MonitorViewModel(new FakeRunner(backend), workspaces), new MetricsViewModel(new FakeRunner(backend), workspaces), new QueriesViewModel(new FakeRunner(backend), workspaces), new AlertsViewModel(new FakeRunner(backend), workspaces), new BackupViewModel(new FakeRunner(backend), workspaces), alertSignal ?? new MyDataAdministrator.Application.Contracts.Monitoring.AlertSignal(), new PreferencesViewModel(new FakeRunner(backend)), new AboutViewModel(Info), workspaces), connections, workspaces);
     }
 
     [Fact]
@@ -45,6 +45,7 @@ public sealed class ShellAndPagesTests
             p => Assert.IsType<MetricsViewModel>(p),
             p => Assert.IsType<QueriesViewModel>(p),
             p => Assert.IsType<AlertsViewModel>(p),
+            p => Assert.IsType<BackupViewModel>(p),
             p => Assert.IsType<PreferencesViewModel>(p),
             p => Assert.IsType<AboutViewModel>(p));
     }

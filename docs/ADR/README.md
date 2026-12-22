@@ -62,3 +62,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-043](ADR-MDA-043-historico-de-metricas.md) | Histórico local de métricas | Aprovado (Sprint 45) |
 | [ADR-MDA-044](ADR-MDA-044-consultas-planos-e-indices.md) | Consultas custosas, planos e índices | Aprovado (Sprint 46) |
 | [ADR-MDA-045](ADR-MDA-045-alertas-locais.md) | Alertas locais | Aprovado (Sprint 47) |
+| [ADR-MDA-046](ADR-MDA-046-backup-e-restauracao.md) | Backup e restauração | Aprovado (Sprint 48) |

@@ -70,6 +70,26 @@ public sealed class SqliteConnectorTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Backup_CopiesTheDatabaseToANewFile_AndRestoreIsUnsupported()
+    {
+        var backup = _connector.Backup!;
+        var copy = Path.Combine(_directory, "copy.db");
+        var session = await OpenAsync();
+
+        var script = backup.BuildBackup(null, copy).Value;
+        var run = await _connector.QueryExecutor.ExecuteAsync(session, script.Main, null, Ct);
+
+        Assert.True(run.IsSuccess, run.Error?.ToString());
+        Assert.True(File.Exists(copy));
+        await using var check = new SqliteConnection($"Data Source={copy};Pooling=False;Mode=ReadOnly");
+        await check.OpenAsync(Ct);
+        await using var command = check.CreateCommand();
+        command.CommandText = "SELECT count(*) FROM numbers";
+        Assert.NotNull(await command.ExecuteScalarAsync(Ct));
+        Assert.Equal("backup.restore_unsupported", backup.BuildRestore(null, copy).Error!.Code);
+    }
+
+    [Fact]
     public async Task MissingFile_IsNotFoundAndIsNotCreated()
     {
         var missing = Path.Combine(_directory, "typo.db");

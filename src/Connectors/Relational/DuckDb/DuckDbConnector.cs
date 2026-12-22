@@ -51,6 +51,9 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
     public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.DuckDb, AdminFlavor.DuckDb);
 
     /// <inheritdoc />
+    public IBackupProvider? Backup { get; } = new RelationalBackupProvider(BackupFlavor.DuckDb);
+
+    /// <inheritdoc />
     public ISchemaReader SchemaReader { get; }
 
     /// <inheritdoc />

@@ -52,6 +52,9 @@ public sealed class SqliteConnector : IDatabaseConnector, ICapabilityProvider
     public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.Sqlite, AdminFlavor.Sqlite);
 
     /// <inheritdoc />
+    public IBackupProvider? Backup { get; } = new RelationalBackupProvider(BackupFlavor.Sqlite);
+
+    /// <inheritdoc />
     public ISchemaReader SchemaReader { get; } = new SqliteSchemaReader();
 
     /// <inheritdoc />

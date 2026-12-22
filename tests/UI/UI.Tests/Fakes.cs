@@ -269,7 +269,7 @@ internal sealed class FakeBackend :
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
-    MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
+    MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases,
     MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase
 {
@@ -360,6 +360,22 @@ internal sealed class FakeBackend :
     ];
 
     public List<MyDataAdministrator.Application.Contracts.Monitoring.KillSessionRequest> KillRequests { get; } = [];
+
+    public List<MyDataAdministrator.Application.Contracts.Backup.BackupRequest> BackupRequests { get; } = [];
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Backup.BackupPreviewDto>> MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases.PreviewAsync(MyDataAdministrator.Application.Contracts.Backup.BackupPreviewRequest request, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Backup.BackupPreviewDto>.Success(new(["VACUUM INTO 'x'"], false, false)));
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Backup.BackupResultDto>> MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases.RunAsync(MyDataAdministrator.Application.Contracts.Backup.BackupRequest request, CancellationToken cancellationToken)
+    {
+        BackupRequests.Add(request);
+        return Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Backup.BackupResultDto>.Success(request.ConfirmationToken is null
+            ? new(false, "query.confirmation_required", "confirm", null, new("tok", request.Path, "Administrative", request.Kind == "restore", false, DateTimeOffset.UtcNow.AddMinutes(2)))
+            : new(true, null, null, true, null)));
+    }
+
+    Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Backup.BackupRunDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases.ListRunsAsync(Guid? connectionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Backup.BackupRunDto>>.Success([]));
 
     public List<MyDataAdministrator.Application.Contracts.Monitoring.CreateAlertRuleRequest> CreatedRules { get; } = [];
 
