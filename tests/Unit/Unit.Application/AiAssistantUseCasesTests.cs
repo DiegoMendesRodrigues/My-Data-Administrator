@@ -276,6 +276,19 @@ public sealed class AiAssistantUseCasesTests
     }
 
     [Fact]
+    public void Masking_ReusesTheMarkerOfARepeatedText_AcrossCalls()
+    {
+        var masker = _engines.GetRequiredService<ISqlLiteralMasker>();
+        var originals = new Dictionary<string, string>();
+
+        Assert.Equal("SELECT [[n1]], [[n2]] FROM [[n3]] WHERE [[n1]] = [[v1]] OR [[n2]] = [[v2]]",
+            masker.Mask("postgresql", "SELECT a, b FROM t WHERE a = 1 OR b = 'x'", true, originals).Value.Text);
+        Assert.Equal("SELECT [[n2]], [[n4]] FROM [[n3]] WHERE [[n4]] IN ([[v2]], [[v3]])",
+            masker.Mask("postgresql", "SELECT b, c FROM t WHERE c IN ('x', 2)", true, originals).Value.Text);
+        Assert.Equal(7, originals.Count);
+    }
+
+    [Fact]
     public async Task ThePlanKeepsCostsAndHidesValues()
     {
         _analysis.Lines = ["Seq Scan on customers  (cost=0.00..35.50 rows=10 width=4)", "  Filter: ((name)::text = 'Maria'::text AND balance > 999)"];

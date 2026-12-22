@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using MyDataAdministrator.Application.Abstractions.Import;
@@ -19,6 +20,7 @@ internal sealed class JsonImportReader : IImportReader
     private readonly List<string?> _current = [];
     private string[] _columns = [];
     private Dictionary<string, int> _index = [];
+    private bool[] _seen = [];
     private JsonElement? _first;
     private long _line;
 
@@ -70,6 +72,7 @@ internal sealed class JsonImportReader : IImportReader
 
         reader._columns = names;
         reader._index = names.Select((n, i) => (n, i)).ToDictionary(x => x.n, x => x.i, StringComparer.Ordinal);
+        reader._seen = new bool[names.Length];
         reader._first = element;
         return reader;
     }
@@ -99,8 +102,9 @@ internal sealed class JsonImportReader : IImportReader
         }
 
         _current.Clear();
-        _current.AddRange(Enumerable.Repeat<string?>(null, _columns.Length));
-        var seen = new HashSet<string>(StringComparer.Ordinal);
+        CollectionsMarshal.SetCount(_current, _columns.Length);
+        CollectionsMarshal.AsSpan(_current).Clear();
+        Array.Clear(_seen);
         foreach (var property in element.EnumerateObject())
         {
             if (!_index.TryGetValue(property.Name, out var column))
@@ -108,10 +112,12 @@ internal sealed class JsonImportReader : IImportReader
                 return new ImportReadResult(ImportReadStatus.RowError, "import.unknown_key");
             }
 
-            if (!seen.Add(property.Name))
+            if (_seen[column])
             {
                 return new ImportReadResult(ImportReadStatus.RowError, "import.duplicate_key");
             }
+
+            _seen[column] = true;
 
             var value = property.Value;
             switch (value.ValueKind)

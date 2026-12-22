@@ -513,6 +513,11 @@ public sealed class SqlEditorHost : UserControl
 
     private void PositionHint(SqlTextEditor editor)
     {
+        if (!_hint.IsVisible)
+        {
+            return; // runs on every layout pass; showing the hint causes a new one
+        }
+
         // The line numbers are drawn in the left margins over the text view, which starts at x = 0.
         var gutter = editor.TextArea.LeftMargins.OfType<Control>().Select(m => m.Bounds.Right).DefaultIfEmpty(0).Max();
         var origin = editor.TextArea.TranslatePoint(default, _surface) ?? default;

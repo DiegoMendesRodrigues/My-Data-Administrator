@@ -17,6 +17,9 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
     internal const int MaxScannedKeys = 100_000;
 
     private const int MaxStringBytes = 1024 * 1024;
+    private const int TypeBatch = 500;
+
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
     public async Task<Result<QueryExecutionResult>> ExecuteAsync(
         IDatabaseSession session, DatabaseCommand command, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
@@ -102,7 +105,7 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
         var bytes = (byte[]?)value ?? [];
         try
         {
-            return new UTF8Encoding(false, true).GetString(bytes);
+            return StrictUtf8.GetString(bytes);
         }
         catch (ArgumentException)
         {
@@ -110,7 +113,7 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
         }
     }
 
-    private static async Task<(List<ColumnDefinition>, List<IReadOnlyList<object?>>)> ScanAsync(
+    internal static async Task<(List<ColumnDefinition>, List<IReadOnlyList<object?>>)> ScanAsync(
         IServer server, IDatabase database, int number, KeyValueCommand request, CancellationToken cancellationToken)
     {
         var keys = new List<string>();
@@ -125,15 +128,19 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
 
         keys.Sort(StringComparer.Ordinal);
         var rows = new List<IReadOnlyList<object?>>();
-        var skipped = 0;
-        for (var offset = 0; offset < keys.Count && rows.Count < request.Limit; offset += 500)
+
+        // Without a type filter the page is known from the sorted keys, so only its keys are asked for their type.
+        var filtered = request.Type is not null;
+        var skipped = filtered ? 0 : request.Skip;
+        for (var offset = skipped; offset < keys.Count && rows.Count < request.Limit; offset += TypeBatch)
         {
-            var chunk = keys.Skip(offset).Take(500).ToArray();
+            var size = Math.Min(filtered ? TypeBatch : Math.Min(TypeBatch, request.Limit - rows.Count), keys.Count - offset);
+            var chunk = keys.GetRange(offset, size);
             var types = await Task.WhenAll(chunk.Select(k => database.KeyTypeAsync(k))).ConfigureAwait(false);
-            for (var i = 0; i < chunk.Length && rows.Count < request.Limit; i++)
+            for (var i = 0; i < chunk.Count && rows.Count < request.Limit; i++)
             {
                 var type = types[i].ToString().ToLowerInvariant();
-                if (request.Type is not null && type != request.Type)
+                if (filtered && type != request.Type)
                 {
                     continue;
                 }

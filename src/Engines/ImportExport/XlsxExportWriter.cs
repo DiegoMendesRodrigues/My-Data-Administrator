@@ -18,13 +18,14 @@ internal sealed class XlsxExportWriter(Stream output) : IExportWriter
     public const long MaxWorksheetRows = 1_048_576;
 
     private const int MaxCellText = 32_767;
-    private const int MaxExactDigits = 15;
+    private const decimal MaxExactMantissa = 999_999_999_999_999m; // 15 digits, what a double keeps
 
     private readonly WarningCollector _warnings = new();
     private Spreadsheet? _sheet;
     private StyleId? _dateTime;
     private StyleId? _date;
     private string[] _names = [];
+    private Cell[] _cells = [];
     private long _row;
 
     public IReadOnlyList<ExportWarningDto> Warnings => _warnings.ToList();
@@ -44,13 +45,17 @@ internal sealed class XlsxExportWriter(Stream output) : IExportWriter
     public async Task WriteRowAsync(object?[] row, CancellationToken cancellationToken)
     {
         _row++;
-        var cells = new Cell[row.Length];
-        for (var i = 0; i < cells.Length; i++)
+        if (_cells.Length != row.Length)
         {
-            cells[i] = CellOf(row[i], _names[i]);
+            _cells = new Cell[row.Length];
         }
 
-        await _sheet!.AddRowAsync(cells, cancellationToken).ConfigureAwait(false);
+        for (var i = 0; i < _cells.Length; i++)
+        {
+            _cells[i] = CellOf(row[i], _names[i]);
+        }
+
+        await _sheet!.AddRowAsync(_cells, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task CompleteAsync(CancellationToken cancellationToken) =>
@@ -85,7 +90,7 @@ internal sealed class XlsxExportWriter(Stream output) : IExportWriter
             case double d:
                 return Number(d, column);
             case decimal m:
-                if (Digits(m) > MaxExactDigits)
+                if (Mantissa(m) > MaxExactMantissa)
                 {
                     _warnings.Add(column, "precision_loss", _row);
                 }
@@ -128,9 +133,11 @@ internal sealed class XlsxExportWriter(Stream output) : IExportWriter
         return new Cell(text);
     }
 
-    private static int Digits(decimal value)
+    /// <summary>The digits of the value as a whole number, without sign or decimal point.</summary>
+    private static decimal Mantissa(decimal value)
     {
-        var text = Math.Abs(value).ToString(CultureInfo.InvariantCulture).Replace(".", string.Empty, StringComparison.Ordinal).TrimStart('0');
-        return text.Length;
+        Span<int> bits = stackalloc int[4];
+        decimal.GetBits(value, bits);
+        return new decimal(bits[0], bits[1], bits[2], isNegative: false, scale: 0);
     }
 }

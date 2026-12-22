@@ -154,7 +154,8 @@ internal sealed class SqlLexer(string sql, SqlLexerProfile profile, bool backsla
     private bool BackslashApplies(char quote) => backslashEscapes && quote is '\'' or '"';
 
     private bool MatchesDelimiter(int index) =>
-        index + Delimiter.Length <= sql.Length && string.CompareOrdinal(sql, index, Delimiter, 0, Delimiter.Length) == 0;
+        // The first character settles almost every call: this runs once per character of every word.
+        sql[index] == Delimiter[0] && index + Delimiter.Length <= sql.Length && string.CompareOrdinal(sql, index, Delimiter, 0, Delimiter.Length) == 0;
 
     private char Peek(int index) => index < sql.Length ? sql[index] : '\0';
 

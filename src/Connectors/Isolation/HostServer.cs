@@ -313,8 +313,7 @@ public static class HostServer
         private async Task FlushAsync(MemoryStream batch, BinaryWriter writer, int rows)
         {
             writer.Flush();
-            var body = batch.ToArray();
-            await SendAsync(Wire.Build(Wire.Rows, w => { w.Write(rows); w.Write(body); })).ConfigureAwait(false);
+            await SendAsync(Wire.Build(Wire.Rows, w => { w.Write(rows); w.Write(batch.GetBuffer(), 0, (int)batch.Length); })).ConfigureAwait(false);
             batch.SetLength(0);
         }
 

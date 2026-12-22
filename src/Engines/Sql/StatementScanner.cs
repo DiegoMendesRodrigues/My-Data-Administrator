@@ -101,30 +101,20 @@ internal static class StatementScanner
 
             end = token.End;
 
-            SqlToken lexical;
-            string? upper = null;
-            switch (token.Kind)
+            if (token.Kind != SqlTokenKind.Word)
             {
-                case SqlTokenKind.Word:
-                    upper = sql.AsSpan(token.Start, token.End - token.Start).ToString().ToUpperInvariant();
-                    lexical = new SqlToken(upper, IsWord: true);
-                    break;
-                case SqlTokenKind.Opaque:
-                    lexical = new SqlToken("?", IsWord: false);
-                    break;
-                default:
-                    lexical = new SqlToken(sql[token.Start].ToString(), IsWord: false);
-                    break;
+                if (collectTokens)
+                {
+                    tokens.Add(new SqlToken(token.Kind == SqlTokenKind.Opaque ? "?" : SymbolText(sql[token.Start]), IsWord: false));
+                }
+
+                continue;
             }
 
+            var upper = Upper(sql, token);
             if (collectTokens)
             {
-                tokens.Add(lexical);
-            }
-
-            if (upper is null)
-            {
-                continue;
+                tokens.Add(new SqlToken(upper, IsWord: true));
             }
 
             if (firstWords.Count < 6)
@@ -201,6 +191,14 @@ internal static class StatementScanner
 
         return new ScanResult(result, !lexer.Unterminated, batchRepeat);
     }
+
+    private static readonly string[] AsciiSymbols = [.. Enumerable.Range(0, 128).Select(c => ((char)c).ToString())];
+
+    private static string SymbolText(char symbol) => symbol < AsciiSymbols.Length ? AsciiSymbols[symbol] : symbol.ToString();
+
+    private static string Upper(string sql, LexToken token) =>
+        string.Create(token.End - token.Start, (sql, token.Start), static (span, source) =>
+            source.sql.AsSpan(source.Start, span.Length).ToUpperInvariant(span));
 
     private enum LineCommand
     {

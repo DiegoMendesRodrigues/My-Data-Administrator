@@ -141,10 +141,15 @@ internal sealed class AlertUseCases(
 
         var now = timeProvider.GetUtcNow();
         var changes = 0;
+        var reports = new Dictionary<TimeSpan, Result<MetricsReportDto>>(); // rules with the same window read the samples once
         foreach (var rule in listed.Value.Where(r => r.Enabled))
         {
             var window = TimeSpan.FromSeconds(rule.WindowSeconds + MetricsUseCases.IntervalSeconds);
-            var report = await metrics.GetReportAsync(sessionId, window, cancellationToken);
+            if (!reports.TryGetValue(window, out var report))
+            {
+                reports[window] = report = await metrics.GetReportAsync(sessionId, window, cancellationToken);
+            }
+
             if (report.IsFailure)
             {
                 continue;

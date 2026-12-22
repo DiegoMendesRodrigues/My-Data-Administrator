@@ -14,6 +14,7 @@ internal sealed class DelimitedWriter(Stream output, char separator, ExportOptio
 {
     private readonly StreamWriter _writer = new(output, new UTF8Encoding(options.Bom), 64 * 1024, leaveOpen: true) { NewLine = "\r\n" };
     private readonly WarningCollector _warnings = new();
+    private readonly StringBuilder _line = new();
     private string[] _names = [];
     private long _row;
 
@@ -46,7 +47,7 @@ internal sealed class DelimitedWriter(Stream output, char separator, ExportOptio
     public async Task WriteRowAsync(object?[] row, CancellationToken cancellationToken)
     {
         _row++;
-        var line = new StringBuilder();
+        var line = _line.Clear();
         for (var i = 0; i < row.Length; i++)
         {
             if (i > 0)

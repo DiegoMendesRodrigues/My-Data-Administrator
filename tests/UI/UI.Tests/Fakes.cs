@@ -43,7 +43,13 @@ internal sealed class FakeEditorDocument : IEditorDocument
 
     public string GetText() => _text;
 
-    public string GetText(int offset, int length) => _text.Substring(offset, length);
+    public int RangeReads { get; private set; }
+
+    public string GetText(int offset, int length)
+    {
+        RangeReads++;
+        return _text.Substring(offset, length);
+    }
 
     public void Replace(int offset, int length, string text)
     {

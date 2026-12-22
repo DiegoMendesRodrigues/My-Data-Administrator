@@ -112,6 +112,31 @@ public sealed class DataImportTests : IDisposable
         Assert.Equal(AuditOutcome.Succeeded, audited.Outcome);
     }
 
+    [Theory]
+    [InlineData(true, new[] { "import" })]
+    [InlineData(false, new[] { "analyze", "import" })]
+    public async Task AConfirmedImport_AnalysesTheFileAgainOnlyWithoutATransaction(bool transactions, string[] stages)
+    {
+        var (id, _) = Open(transactions: transactions);
+        var request = Request(id, File("id,name,price\n1,Ana,1\n2,Bia,2\n"));
+        var asked = await UseCase().ExecuteAsync(request, null, Ct);
+        var progress = new RecordingProgress();
+
+        var report = (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Value.Confirmation!.Token }, progress, Ct)).Value;
+
+        Assert.True(report.Applied);
+        Assert.Equal(2, report.RowsInserted);
+        Assert.Equal(2, report.Analysis!.RowsRead);
+        Assert.Equal(stages, progress.Stages);
+    }
+
+    private sealed class RecordingProgress : IProgress<OperationProgress>
+    {
+        public List<string> Stages { get; } = [];
+
+        public void Report(OperationProgress value) => Stages.Add(value.Stage);
+    }
+
     [Fact]
     public async Task ATokenOfAnotherFileOrMapping_IsNotAccepted()
     {

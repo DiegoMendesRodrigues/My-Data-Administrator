@@ -164,6 +164,45 @@ public sealed class WriterTests
         Assert.Equal(3, JsonDocument.Parse(lines[2]).RootElement.GetProperty("id").GetInt32());
     }
 
+    [Theory]
+    [InlineData(ExportFormat.Json)]
+    [InlineData(ExportFormat.JsonLines)]
+    public async Task Json_ReachesTheStreamInBlocks_WithoutLosingRows(ExportFormat format)
+    {
+        const int Rows = 20_000;
+        using var stream = new WriteCountingStream();
+        var writer = new ExportWriterFactory().Create(stream, format, new ExportOptions(), new NoLiterals()).Value;
+        await using (writer)
+        {
+            await writer.BeginAsync(Columns, Ct);
+            for (var i = 0; i < Rows; i++)
+            {
+                await writer.WriteRowAsync([i, "row"], Ct);
+            }
+
+            await writer.CompleteAsync(Ct);
+        }
+
+        var text = Encoding.UTF8.GetString(stream.ToArray());
+        Assert.InRange(stream.Writes, 2, 20);
+        Assert.EndsWith("\n", text, StringComparison.Ordinal);
+        var ids = format == ExportFormat.Json
+            ? JsonDocument.Parse(text).RootElement.EnumerateArray().Select(e => e.GetProperty("id").GetInt32())
+            : text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => JsonDocument.Parse(l).RootElement.GetProperty("id").GetInt32());
+        Assert.Equal(Enumerable.Range(0, Rows), ids);
+    }
+
+    private sealed class WriteCountingStream : MemoryStream
+    {
+        public int Writes { get; private set; }
+
+        public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            Writes++;
+            return base.WriteAsync(buffer, cancellationToken);
+        }
+    }
+
     [Fact]
     public async Task Json_NonFiniteNumbers_AreTextWithAWarning()
     {

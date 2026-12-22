@@ -35,20 +35,20 @@ internal sealed class DelimitedImportReader : IImportReader
         var reader = new DelimitedImportReader(
             new StreamReader(input, encoding, detectEncodingFromByteOrderMarks: true, bufferSize: 64 * 1024, leaveOpen: true),
             options.Delimiter ?? (options.Format == ImportFormat.Tsv ? '\t' : ','));
-        var first = await reader.ReadRecordAsync(cancellationToken);
+        var first = reader.ReadRecord(cancellationToken);
         if (first.IsFailure)
         {
             await reader.DisposeAsync();
             return first.IsCancelled ? Result<IImportReader>.Cancelled() : first.Error!;
         }
 
-        if (first.Value is not { } record)
+        if (!first.Value)
         {
             await reader.DisposeAsync();
             return Error.Validation("import.file_empty", "The file has no rows.");
         }
 
-        if (record.Count > ImportLimits.MaxColumns)
+        if (reader._current.Count > ImportLimits.MaxColumns)
         {
             await reader.DisposeAsync();
             return Error.Validation("import.too_many_columns", "The file has too many columns.");
@@ -56,20 +56,20 @@ internal sealed class DelimitedImportReader : IImportReader
 
         if (options.HasHeader)
         {
-            reader._columns = [.. record.Select((c, i) => string.IsNullOrWhiteSpace(c) ? "Column " + (i + 1) : c!.Trim())];
+            reader._columns = [.. reader._current.Select((c, i) => string.IsNullOrWhiteSpace(c) ? "Column " + (i + 1) : c!.Trim())];
         }
         else
         {
-            reader._columns = [.. Enumerable.Range(1, record.Count).Select(i => "Column " + i)];
+            reader._columns = [.. Enumerable.Range(1, reader._current.Count).Select(i => "Column " + i)];
             reader._pendingFirst = true;
-            reader._current.Clear();
-            reader._current.AddRange(record);
         }
 
         return reader;
     }
 
-    public async ValueTask<Result<ImportReadResult>> ReadAsync(CancellationToken cancellationToken)
+    public ValueTask<Result<ImportReadResult>> ReadAsync(CancellationToken cancellationToken) => ValueTask.FromResult(Read(cancellationToken));
+
+    private Result<ImportReadResult> Read(CancellationToken cancellationToken)
     {
         if (_pendingFirst)
         {
@@ -77,20 +77,13 @@ internal sealed class DelimitedImportReader : IImportReader
             return Check();
         }
 
-        var read = await ReadRecordAsync(cancellationToken);
+        var read = ReadRecord(cancellationToken);
         if (read.IsFailure)
         {
             return read.IsCancelled ? Result<ImportReadResult>.Cancelled() : read.Error!;
         }
 
-        if (read.Value is not { } record)
-        {
-            return new ImportReadResult(ImportReadStatus.End);
-        }
-
-        _current.Clear();
-        _current.AddRange(record);
-        return Check();
+        return read.Value ? Check() : new ImportReadResult(ImportReadStatus.End);
     }
 
     public ValueTask DisposeAsync()
@@ -104,10 +97,11 @@ internal sealed class DelimitedImportReader : IImportReader
             ? new ImportReadResult(ImportReadStatus.Row)
             : new ImportReadResult(ImportReadStatus.RowError, "import.field_count");
 
-    /// <summary>Reads one record; <c>null</c> at the end. A blank line is skipped.</summary>
-    private async Task<Result<List<string?>?>> ReadRecordAsync(CancellationToken cancellationToken)
+    /// <summary>Reads one record into <see cref="_current"/>; <c>false</c> at the end. A blank line is skipped.</summary>
+    private Result<bool> ReadRecord(CancellationToken cancellationToken)
     {
-        var record = new List<string?>();
+        cancellationToken.ThrowIfCancellationRequested();
+        _current.Clear();
         _field.Clear();
         var inQuotes = false;
         var wasQuoted = false;
@@ -115,7 +109,6 @@ internal sealed class DelimitedImportReader : IImportReader
         var total = 0;
         while (true)
         {
-            cancellationToken.ThrowIfCancellationRequested();
             int c;
             try
             {
@@ -130,7 +123,7 @@ internal sealed class DelimitedImportReader : IImportReader
             {
                 if (!any)
                 {
-                    return Result<List<string?>?>.Success(null);
+                    return false;
                 }
 
                 if (inQuotes)
@@ -138,9 +131,9 @@ internal sealed class DelimitedImportReader : IImportReader
                     return Error.Validation("import.unclosed_quote", "A quoted field is not closed.");
                 }
 
-                record.Add(Finish());
+                _current.Add(Finish());
                 _line++;
-                return record;
+                return true;
             }
 
             var ch = (char)c;
@@ -181,11 +174,13 @@ internal sealed class DelimitedImportReader : IImportReader
                 _line++;
                 if (!any)
                 {
+                    // Only blank lines can keep this loop going without bound; a record has a size limit.
+                    cancellationToken.ThrowIfCancellationRequested();
                     continue;
                 }
 
-                record.Add(Finish());
-                return record;
+                _current.Add(Finish());
+                return true;
             }
 
             any = true;
@@ -196,7 +191,7 @@ internal sealed class DelimitedImportReader : IImportReader
             }
             else if (ch == _delimiter)
             {
-                record.Add(Finish());
+                _current.Add(Finish());
                 wasQuoted = false;
             }
             else

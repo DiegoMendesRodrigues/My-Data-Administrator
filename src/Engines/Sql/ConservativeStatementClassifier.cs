@@ -53,23 +53,23 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
 
         var profile = SqlLexerProfile.For(dialect);
 
-        var intent = ClassifyReading(commandText, profile, backslashEscapes: false);
-        if (!profile.BackslashAmbiguous)
+        var plain = StatementScanner.Scan(commandText, profile, backslashEscapes: false, collectTokens: true);
+        if (!profile.BackslashAmbiguous || !commandText.Contains('\\', StringComparison.Ordinal))
         {
-            return intent;
+            return ClassifyReading(plain, profile);
         }
 
         // The server decides whether a backslash escapes (NO_BACKSLASH_ESCAPES): read the text both ways and
         // keep the more restrictive result. If the two readings do not see the same statements, the text
         // is hiding something from one of them and counts as unknown.
-        var withEscapes = ClassifyReading(commandText, profile, backslashEscapes: true);
-        return SameStatements(commandText, profile) ? (StatementIntent)Math.Max((int)intent, (int)withEscapes) : StatementIntent.Unknown;
+        var escaped = StatementScanner.Scan(commandText, profile, backslashEscapes: true, collectTokens: true);
+        return SameStatements(plain, escaped)
+            ? (StatementIntent)Math.Max((int)ClassifyReading(plain, profile), (int)ClassifyReading(escaped, profile))
+            : StatementIntent.Unknown;
     }
 
-    private static bool SameStatements(string sql, SqlLexerProfile profile)
+    private static bool SameStatements(ScanResult plain, ScanResult escaped)
     {
-        var plain = StatementScanner.Scan(sql, profile, backslashEscapes: false, collectTokens: true);
-        var escaped = StatementScanner.Scan(sql, profile, backslashEscapes: true, collectTokens: true);
         if (plain.IsComplete != escaped.IsComplete || plain.Statements.Count != escaped.Statements.Count)
         {
             return false;
@@ -86,9 +86,8 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
         return true;
     }
 
-    private StatementIntent ClassifyReading(string sql, SqlLexerProfile profile, bool backslashEscapes)
+    private static StatementIntent ClassifyReading(ScanResult scan, SqlLexerProfile profile)
     {
-        var scan = StatementScanner.Scan(sql, profile, backslashEscapes, collectTokens: true);
         if (!scan.IsComplete || scan.Statements.Count == 0)
         {
             return StatementIntent.Unknown;
