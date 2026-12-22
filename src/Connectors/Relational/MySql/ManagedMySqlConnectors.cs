@@ -26,6 +26,9 @@ public sealed class CloudSqlMySqlConnector(TimeProvider timeProvider) : MySqlFam
 /// </summary>
 public sealed class SingleStoreConnector(TimeProvider timeProvider) : MySqlFamilyConnector(Id, "SingleStore", timeProvider)
 {
+    /// <inheritdoc />
+    public override IMonitoringProvider? Monitoring => null;
+
     private const string NotVerified = "Not verified against a SingleStore server (paid service, outside the CI).";
 
     /// <summary>Connector ID stored in connection profiles.</summary>

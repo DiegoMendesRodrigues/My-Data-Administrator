@@ -28,6 +28,7 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
         MetadataProvider = new MySqlFamilyMetadataProvider(provider);
         SchemaReader = new MySqlFamilySchemaReader(provider);
         AdminActions = new RelationalAdminBuilder(BrowseDialect.MySql, AdminFlavor.MySql, provider.DialectId);
+        Monitoring = new RelationalMonitoringProvider(provider.DialectId == "mariadb" ? MonitorFlavor.MariaDb : MonitorFlavor.MySql);
         QueryExecutor = new AdoNetQueryExecutor(provider);
     }
 
@@ -48,6 +49,9 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
 
     /// <inheritdoc />
     public IDataEditProvider DataEditor { get; } = new RelationalEditBuilder(BrowseDialect.MySql);
+
+    /// <inheritdoc />
+    public virtual IMonitoringProvider? Monitoring { get; protected set; }
 
     /// <inheritdoc />
     public IAdminActionProvider AdminActions { get; }

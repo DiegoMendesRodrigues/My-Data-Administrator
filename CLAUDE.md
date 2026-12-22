@@ -100,6 +100,8 @@ Detalhes que exigem ler vários arquivos:
 
 - Interface v1 (`docs/ui/Interface-v1.md`): `MainWindow` tem menu (Arquivo, Editar, Navegar, Editor SQL, Banco de Dados, Janela, Ajuda), barra principal, painel de navegação (`ListBox Navigation`), abas da área central (`ShellViewModel.OpenTabs`, histórico Retroceder/Avançar), barra de contexto e barra de status (cursor lido por temporizador de 300 ms, `RefreshEditorStatus`). Tema e visibilidade das barras ficam em `preferences` por `IAppearanceUseCases` (`PreferencesViewModel`; tema aplicado por `RequestedThemeVariant`). Logo em `Presentation.Controls/Assets/Logo`, ícones em `Assets/Icons.axaml`; itens sem função ficam desabilitados com a dica "versão futura".
 
+- Monitoramento (Fase 7, Sprint 44, ADR-MDA-042, RF-MDA-050): `IDatabaseConnector.Monitoring` (`IMonitoringProvider`, membro padrão `null`, sem chave de capacidade) gera os comandos de sessões, esperas e encerramento (`RelationalMonitoringProvider` em `Relational.Common` para PostgreSQL, SQL Server e MySQL/MariaDB; Aurora DSQL e SingleStore sem a porta); `IMonitoringUseCases` (`Application/Monitoring`) lê pelo `QueryExecutor`, devolve `Origin`, `Granularity` e hora, recusa encerrar a própria sessão e o somente leitura, confirma sempre (token ligado ao hash do comando) e audita `monitor.kill_session` sem texto; a página "Sessões" é o `MonitorViewModel`/`MonitorView`. Fase 7: plano em `docs/plano/Fase-7-monitoramento-e-dba.md` (Sprints 45 a 50 pendentes).
+
 # Convenções
 
 - Namespace raiz `MyDataAdministrator`; projetos `MyDataAdministrator.<Area>[.<SubArea>]`.

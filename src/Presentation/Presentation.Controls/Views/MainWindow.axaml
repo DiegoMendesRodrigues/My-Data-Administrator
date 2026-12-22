@@ -38,6 +38,9 @@
     <DataTemplate DataType="hist:QueryHistoryViewModel">
       <views:QueryHistoryView />
     </DataTemplate>
+    <DataTemplate DataType="pages:MonitorViewModel">
+      <views:MonitorView />
+    </DataTemplate>
     <DataTemplate DataType="pages:PreferencesViewModel">
       <views:PreferencesView />
     </DataTemplate>
@@ -128,6 +131,8 @@
           <MenuItem Header="{Binding Pages[5].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[5]}" />
           <MenuItem Header="{Binding Pages[6].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[6]}" />
           <MenuItem Header="{Binding Pages[7].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[7]}" />
+          <MenuItem Header="{Binding Pages[8].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[8]}" />
+          <MenuItem Header="{Binding Pages[9].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[9]}" />
         </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuSql}">
@@ -158,7 +163,7 @@
         <MenuItem Header="{x:Static res:Strings.MenuShortcuts}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
         <MenuItem Header="{x:Static res:Strings.MenuCheckUpdates}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.NavAbout}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[8]}" />
+        <MenuItem Header="{x:Static res:Strings.NavAbout}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[9]}" />
       </MenuItem>
     </Menu>
 

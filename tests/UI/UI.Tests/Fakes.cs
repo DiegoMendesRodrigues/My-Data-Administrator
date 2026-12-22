@@ -269,7 +269,7 @@ internal sealed class FakeBackend :
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
-    MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
+    MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases,
     MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase
 {
@@ -351,6 +351,30 @@ internal sealed class FakeBackend :
     {
         LastSchemaRead = (sessionId, schema);
         return Task.FromResult(SchemaError is null ? Result<SchemaSnapshot>.Success(Schema) : Result<SchemaSnapshot>.Failure(SchemaError));
+    }
+
+    public List<MyDataAdministrator.Application.Contracts.Monitoring.SessionInfoDto> MonitorSessions { get; } =
+    [
+        new("7", "me", "db", "h", "active", 1, null, "select 1", true),
+        new("8", "other", "db", "h", "idle", 90, null, "update t set a = 1", false),
+    ];
+
+    public List<MyDataAdministrator.Application.Contracts.Monitoring.KillSessionRequest> KillRequests { get; } = [];
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.SessionsSnapshotDto>> MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases.ListSessionsAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.SessionsSnapshotDto>.Success(new(MonitorSessions.ToArray(), "server", "instantaneous", DateTimeOffset.UtcNow)));
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.LocksSnapshotDto>> MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases.ListLocksAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.LocksSnapshotDto>.Success(new([], "server", "instantaneous", DateTimeOffset.UtcNow)));
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.KillSessionResultDto>> MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases.KillSessionAsync(
+        MyDataAdministrator.Application.Contracts.Monitoring.KillSessionRequest request, CancellationToken cancellationToken)
+    {
+        KillRequests.Add(request);
+        var answer = request.ConfirmationToken is null
+            ? new MyDataAdministrator.Application.Contracts.Monitoring.KillSessionResultDto(false, "query.confirmation_required", "confirm", new MyDataAdministrator.Application.Contracts.Queries.ConfirmationRequestDto("tok", request.TargetSessionId, "Administrative", true, false, DateTimeOffset.UtcNow.AddMinutes(2)))
+            : new MyDataAdministrator.Application.Contracts.Monitoring.KillSessionResultDto(true, null, null, null);
+        return Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.KillSessionResultDto>.Success(answer));
     }
 
     public MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto Appearance { get; set; } = MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto.Default;

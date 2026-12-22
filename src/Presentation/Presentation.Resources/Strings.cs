@@ -1619,6 +1619,93 @@ public static class Strings
     /// <summary>Preferências</summary>
     public static string NavPreferences => Get(nameof(NavPreferences));
 
+    /// <summary>Sessões</summary>
+    public static string NavMonitor => Get(nameof(NavMonitor));
+
+    /// <summary>Quem está conectado ao servidor e quem bloqueia quem, lido das visões do próprio servidor. Encerrar uma sessão sempre pede confirmação e fica na auditoria.</summary>
+    public static string MonitorIntro => Get(nameof(MonitorIntro));
+
+    /// <summary>Conexão</summary>
+    public static string MonitorConnection => Get(nameof(MonitorConnection));
+
+    /// <summary>Sessões abertas</summary>
+    public static string MonitorSessionsTitle => Get(nameof(MonitorSessionsTitle));
+
+    /// <summary>Esperas por bloqueio</summary>
+    public static string MonitorLocksTitle => Get(nameof(MonitorLocksTitle));
+
+    /// <summary>Atualizar</summary>
+    public static string MonitorRefresh => Get(nameof(MonitorRefresh));
+
+    /// <summary>Encerrar sessão</summary>
+    public static string MonitorEnd => Get(nameof(MonitorEnd));
+
+    /// <summary>Encerrar mesmo assim</summary>
+    public static string MonitorConfirmEnd => Get(nameof(MonitorConfirmEnd));
+
+    /// <summary>Manter</summary>
+    public static string MonitorKeep => Get(nameof(MonitorKeep));
+
+    /// <summary>Encerrar a sessão {0}? O que ela está fazendo será interrompido.</summary>
+    public static string MonitorEndPrompt => Get(nameof(MonitorEndPrompt));
+
+    /// <summary>Encerrar a sessão {0} em PRODUÇÃO? O que ela está fazendo será interrompido.</summary>
+    public static string MonitorEndPromptProduction => Get(nameof(MonitorEndPromptProduction));
+
+    /// <summary>Sessão {0} encerrada.</summary>
+    public static string MonitorEnded => Get(nameof(MonitorEnded));
+
+    /// <summary>Abra uma conexão para ver as sessões do servidor.</summary>
+    public static string MonitorNeedConnection => Get(nameof(MonitorNeedConnection));
+
+    /// <summary>Este conector não oferece a visão de sessões.</summary>
+    public static string MonitorUnsupported => Get(nameof(MonitorUnsupported));
+
+    /// <summary>Origem: {0} · {1} · lido às {2}</summary>
+    public static string MonitorSource => Get(nameof(MonitorSource));
+
+    /// <summary>instantâneo</summary>
+    public static string MonitorGranularityInstantaneous => Get(nameof(MonitorGranularityInstantaneous));
+
+    /// <summary>Nenhuma sessão está esperando por outra.</summary>
+    public static string MonitorNoLocks => Get(nameof(MonitorNoLocks));
+
+    /// <summary>Id</summary>
+    public static string MonitorColId => Get(nameof(MonitorColId));
+
+    /// <summary>Usuário</summary>
+    public static string MonitorColUser => Get(nameof(MonitorColUser));
+
+    /// <summary>Banco</summary>
+    public static string MonitorColDatabase => Get(nameof(MonitorColDatabase));
+
+    /// <summary>Origem</summary>
+    public static string MonitorColHost => Get(nameof(MonitorColHost));
+
+    /// <summary>Estado</summary>
+    public static string MonitorColState => Get(nameof(MonitorColState));
+
+    /// <summary>Duração (s)</summary>
+    public static string MonitorColDuration => Get(nameof(MonitorColDuration));
+
+    /// <summary>Espera</summary>
+    public static string MonitorColWait => Get(nameof(MonitorColWait));
+
+    /// <summary>Comando</summary>
+    public static string MonitorColQuery => Get(nameof(MonitorColQuery));
+
+    /// <summary>Bloqueada</summary>
+    public static string MonitorColBlocked => Get(nameof(MonitorColBlocked));
+
+    /// <summary>Bloqueadora</summary>
+    public static string MonitorColBlocking => Get(nameof(MonitorColBlocking));
+
+    /// <summary>Tipo</summary>
+    public static string MonitorColLockMode => Get(nameof(MonitorColLockMode));
+
+    /// <summary>Objeto</summary>
+    public static string MonitorColObject => Get(nameof(MonitorColObject));
+
     private static string Get(string key) =>
         Manager.GetString(key, Culture) ?? throw new MissingManifestResourceException($"Missing UI string '{key}'.");
 }
