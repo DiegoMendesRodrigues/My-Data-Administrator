@@ -1,0 +1,6 @@
+# Test values that look like keys: a password that is wrong on purpose and made-up secret identifiers.
+# Each line ignores one finding of one commit; anything new still fails the scan.
+0ae83919235de45fac055e3efd59a3492bcc23c5:tests/Integration/Integration.SqlServer/SqlServerConnectorTests.cs:generic-api-key:69
+081ec313a008d2c3b11673b6d84240dafc51e6f9:tests/Integration/Integration.PostgreSql/PostgreSqlConnectorTests.cs:generic-api-key:61
+0c9e63846f517fe1c9f534fc9154ec0d1570e33f:tests/Unit/Unit.Infrastructure/SecretServiceStoreTests.cs:generic-api-key:92
+0c9e63846f517fe1c9f534fc9154ec0d1570e33f:tests/Unit/Unit.Infrastructure/SecretServiceStoreTests.cs:generic-api-key:94
