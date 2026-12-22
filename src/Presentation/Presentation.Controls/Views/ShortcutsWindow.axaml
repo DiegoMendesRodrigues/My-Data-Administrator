@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:infra="using:MyDataAdministrator.Presentation.ViewModels.Infrastructure"
+        xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.ShortcutsWindow"
+        Title="{x:Static res:Strings.ShortcutsTitle}"
+        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/logotipo_proposta_4_64x64.png"
+        Width="940" Height="640" MinWidth="520" MinHeight="360"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Window.DataTemplates>
+    <DataTemplate DataType="infra:ShortcutGroup">
+      <StackPanel Spacing="6" Margin="0,0,0,16">
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Opacity="0.7" />
+        <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1,1,1,0" CornerRadius="4">
+          <ItemsControl ItemsSource="{Binding Items}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="infra:ShortcutItem">
+                <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,0,1" Padding="10,7">
+                  <Grid ColumnDefinitions="140,*" ColumnSpacing="12">
+                    <TextBlock Text="{Binding Keys}" FontFamily="Consolas,Menlo,monospace" FontSize="12" VerticalAlignment="Top" />
+                    <TextBlock Grid.Column="1" Text="{Binding Description}" TextWrapping="Wrap" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+      </StackPanel>
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <DockPanel Margin="20">
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.ShortcutsIntro}" Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,12" />
+    <Button DockPanel.Dock="Bottom" Content="{x:Static res:Strings.CloseButton}" Click="OnClose" IsCancel="True" IsDefault="True"
+            HorizontalAlignment="Right" MinWidth="130" HorizontalContentAlignment="Center" Margin="0,12,0,0" />
+    <ScrollViewer>
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="24" Margin="0,0,14,0">
+        <ItemsControl Name="LeftShortcuts" />
+        <ItemsControl Name="RightShortcuts" Grid.Column="1" />
+      </Grid>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

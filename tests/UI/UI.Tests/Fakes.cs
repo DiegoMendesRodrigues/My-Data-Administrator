@@ -258,6 +258,32 @@ internal sealed class FakeFileDialog : IFileDialogService
     public string? NextPath { get; set; }
 
     public Task<string?> PickDatabaseFileAsync() => Task.FromResult(NextPath);
+
+    public string? NextFolder { get; set; }
+
+    public Task<string?> PickFolderAsync() => Task.FromResult(NextFolder);
+}
+
+internal sealed class FakeDataLocation : IDataLocationService
+{
+    public string ConfiguredFolder { get; set; } = "/data/mda";
+
+    public bool IsOverridden { get; set; }
+
+    public string? Requested { get; private set; }
+
+    public DataFolderResult Result { get; set; } = new(DataFolderProblem.None);
+
+    public DataFolderResult Change(string folder)
+    {
+        Requested = folder;
+        if (Result.Problem == DataFolderProblem.None)
+        {
+            ConfiguredFolder = folder;
+        }
+
+        return Result;
+    }
 }
 
 /// <summary>Scriptable implementation of every use case the view models call.</summary>

@@ -23,7 +23,7 @@ public sealed class ShellAndPagesTests
     {
         var workspaces = new WorkspaceHost();
         var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory(), scripts ?? new FakeScriptFileService(), new FakeStatementSplitter(), new FakeDialectRegistry(), new FakeCompletionService(), new FakeSimpleSelectAnalyzer(), new FakeLineBreaker());
-        return (new ShellViewModel(new HomeViewModel(), connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages(), new FakeDictionary()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new MonitorViewModel(new FakeRunner(backend), workspaces), new MetricsViewModel(new FakeRunner(backend), workspaces), new QueriesViewModel(new FakeRunner(backend), workspaces), new AlertsViewModel(new FakeRunner(backend), workspaces), new BackupViewModel(new FakeRunner(backend), workspaces), new TasksViewModel(new FakeRunner(backend), workspaces), new AiViewModel(new FakeRunner(backend)), alertSignal ?? new MyDataAdministrator.Application.Contracts.Monitoring.AlertSignal(), new PreferencesViewModel(new FakeRunner(backend)), new AboutViewModel(Info), workspaces), connections, workspaces);
+        return (new ShellViewModel(new HomeViewModel(), connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages(), new FakeDictionary()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new MonitorViewModel(new FakeRunner(backend), workspaces), new MetricsViewModel(new FakeRunner(backend), workspaces), new QueriesViewModel(new FakeRunner(backend), workspaces), new AlertsViewModel(new FakeRunner(backend), workspaces), new BackupViewModel(new FakeRunner(backend), workspaces), new TasksViewModel(new FakeRunner(backend), workspaces), new AiViewModel(new FakeRunner(backend)), alertSignal ?? new MyDataAdministrator.Application.Contracts.Monitoring.AlertSignal(), new PreferencesViewModel(new FakeRunner(backend), new FakeDataLocation(), files ?? new FakeFileDialog()), new ConnectViewModel(connections), new AboutViewModel(Info), workspaces), connections, workspaces);
     }
 
     [Fact]
@@ -49,7 +49,25 @@ public sealed class ShellAndPagesTests
             p => Assert.IsType<TasksViewModel>(p),
             p => Assert.IsType<AiViewModel>(p),
             p => Assert.IsType<PreferencesViewModel>(p),
-            p => Assert.IsType<AboutViewModel>(p));
+            p => Assert.IsType<ConnectViewModel>(p));
+        Assert.Collection(
+            shell.NavigationItems,
+            p => Assert.IsType<HomeViewModel>(p),
+            p => Assert.IsType<ConnectionsViewModel>(p),
+            p => Assert.IsType<MonitorViewModel>(p));
+    }
+
+    [Fact]
+    public void Shell_APageOutsideTheNavigationPanelKeepsItsTabAndSelectsNothing()
+    {
+        var shell = Build(new FakeBackend()).Shell;
+
+        shell.NavigateCommand.Execute(shell.AuditPage);
+        shell.NavigationSelection = null;
+
+        Assert.Same(shell.AuditPage, shell.CurrentPage);
+        Assert.Null(shell.NavigationSelection);
+        Assert.Contains(shell.AuditPage, shell.OpenTabs);
     }
 
     [Fact]
@@ -69,18 +87,59 @@ public sealed class ShellAndPagesTests
     }
 
     [Fact]
-    public async Task Preferences_SaveWhenChangedAndLoadWhatWasSaved()
+    public async Task Preferences_ApplyOnlyOnSaveAndCancelRestores()
     {
         var backend = new FakeBackend();
-        var preferences = new PreferencesViewModel(new FakeRunner(backend));
+        var location = new FakeDataLocation();
+        var preferences = new PreferencesViewModel(new FakeRunner(backend), location, new FakeFileDialog());
         await preferences.LoadAsync();
 
         preferences.SelectedTheme = preferences.Themes.Single(t => t.Value == "dark");
-        preferences.ShowStatusBar = false;
-        await Wait.ForAsync(() => backend.Appearance is { Theme: "dark", ShowStatusBar: false });
+        preferences.DraftShowStatusBar = false;
+        Assert.Equal("system", preferences.ThemeValue);
+        preferences.CancelCommand.Execute(null);
+        Assert.Equal("system", preferences.SelectedTheme!.Value);
+        Assert.True(preferences.DraftShowStatusBar);
 
+        preferences.SelectedTheme = preferences.Themes.Single(t => t.Value == "dark");
+        preferences.SelectedLanguage = preferences.Languages.Single(l => l.Value == "en");
+        await preferences.SaveCommand.ExecuteAsync(null);
+
+        Assert.Equal("dark", preferences.ThemeValue);
         Assert.Equal("dark", backend.Appearance.Theme);
-        Assert.False(backend.Appearance.ShowStatusBar);
+        Assert.Equal("en", backend.Appearance.Language);
+        Assert.Equal(Strings.PrefRestart, preferences.Status);
+        Assert.Null(location.Requested);
+    }
+
+    [Fact]
+    public async Task Preferences_AnInvalidFolderSavesNothing()
+    {
+        var backend = new FakeBackend();
+        var location = new FakeDataLocation { Result = new(DataFolderProblem.NotWritable) };
+        var preferences = new PreferencesViewModel(new FakeRunner(backend), location, new FakeFileDialog { NextFolder = "/other" });
+        await preferences.LoadAsync();
+
+        preferences.SelectedTheme = preferences.Themes.Single(t => t.Value == "dark");
+        await preferences.BrowseCommand.ExecuteAsync(null);
+        await preferences.SaveCommand.ExecuteAsync(null);
+
+        Assert.Equal("/other", location.Requested);
+        Assert.Equal(Strings.PrefFolderNotWritable, preferences.ErrorMessage);
+        Assert.Equal("system", backend.Appearance.Theme);
+    }
+
+    [Fact]
+    public async Task Preferences_AWindowMenuSwitchIsSavedAtOnceAndKeptByThePage()
+    {
+        var backend = new FakeBackend();
+        var preferences = new PreferencesViewModel(new FakeRunner(backend), new FakeDataLocation(), new FakeFileDialog());
+        await preferences.LoadAsync();
+
+        preferences.ShowStatusBar = false;
+        await Wait.ForAsync(() => !backend.Appearance.ShowStatusBar);
+
+        Assert.False(preferences.DraftShowStatusBar);
     }
 
     [Fact]
@@ -129,10 +188,39 @@ public sealed class ShellAndPagesTests
     [Fact]
     public void About_ShowsVersionAndDataFolder()
     {
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+            Assert.EndsWith("?lang=en", new AboutViewModel(Info).WebsiteUri.ToString(), StringComparison.Ordinal);
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("pt-BR");
+            Assert.EndsWith("?lang=pt-BR", new AboutViewModel(Info).WebsiteUri.ToString(), StringComparison.Ordinal);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+
         var about = new AboutViewModel(Info);
 
         Assert.Contains("0.1.0", about.Version, StringComparison.Ordinal);
         Assert.Contains("/data/mda", about.DataFolder, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Shortcuts_ListEveryGestureTheMenusShow()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(root.FullName, "MyDataAdministrator.sln")))
+        {
+            root = root.Parent!;
+        }
+
+        var window = File.ReadAllText(Path.Combine(root.FullName, "src", "Presentation", "Presentation.Controls", "Views", "MainWindow.axaml"));
+        var shown = System.Text.RegularExpressions.Regex.Matches(window, "InputGesture=\"([^\"]+)\"").Select(m => m.Groups[1].Value).Distinct();
+        var listed = ShortcutCatalog.Groups.SelectMany(g => g.Items).Select(i => i.Keys).ToHashSet();
+
+        Assert.All(shown, gesture => Assert.Contains(gesture, listed));
     }
 
     [Fact]

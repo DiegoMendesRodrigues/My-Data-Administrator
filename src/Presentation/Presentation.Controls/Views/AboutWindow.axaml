@@ -1,0 +1,69 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+        xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.AboutWindow"
+        x:DataType="pages:AboutViewModel"
+        Title="{Binding Title}"
+        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/logotipo_proposta_4_64x64.png"
+        Width="640" SizeToContent="Height" MaxHeight="640" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Window.Styles>
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Foreground" Value="{DynamicResource SystemControlHyperlinkTextBrush}" />
+    </Style>
+    <Style Selector="Button.link TextBlock">
+      <Setter Property="TextDecorations" Value="Underline" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </Window.Styles>
+
+  <ScrollViewer>
+    <StackPanel Margin="20" Spacing="16">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="24">
+        <Image Source="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/logotipo_proposta_4_256x256.png"
+               Width="128" Height="128" VerticalAlignment="Top" AutomationProperties.Name="{Binding ProductName}" />
+        <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+          <TextBlock Text="{Binding ProductName}" FontSize="22" />
+          <TextBlock Name="AboutVersionText" Text="{Binding Version}" Opacity="0.8" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock Text="{Binding Developer}" VerticalAlignment="Center" />
+            <Button Name="LinkedInButton" Classes="link" Tag="{Binding LinkedInUri}" Click="OnOpenLinkAsync"
+                    ToolTip.Tip="{x:Static res:Strings.AboutLinkedIn}" AutomationProperties.Name="{x:Static res:Strings.AboutLinkedIn}">
+              <Border Width="30" Height="30" CornerRadius="4" Background="#0A66C2">
+                <TextBlock Text="in" FontSize="18" FontWeight="Bold" Foreground="White" TextDecorations=""
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+            </Button>
+          </StackPanel>
+          <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Grid>
+      <StackPanel>
+        <TextBlock Text="{Binding License}" TextWrapping="Wrap" />
+        <Button Name="LicenseButton" Classes="link" Tag="{Binding LicenseUri}" Click="OnOpenLinkAsync">
+          <TextBlock Text="{x:Static res:Strings.AboutLicenseLink}" />
+        </Button>
+      </StackPanel>
+      <StackPanel>
+        <TextBlock Text="{x:Static res:Strings.AboutWebsite}" FontWeight="SemiBold" />
+        <Button Name="WebsiteButton" Classes="link" Tag="{Binding WebsiteUri}" Click="OnOpenLinkAsync">
+          <TextBlock Text="{Binding WebsiteUri}" />
+        </Button>
+      </StackPanel>
+      <StackPanel>
+        <TextBlock Text="{x:Static res:Strings.AboutGitHub}" FontWeight="SemiBold" />
+        <Button Name="GitHubButton" Classes="link" Tag="{Binding GitHubUri}" Click="OnOpenLinkAsync">
+          <TextBlock Text="{Binding GitHubUri}" />
+        </Button>
+      </StackPanel>
+      <SelectableTextBlock Text="{Binding DataFolder}" TextWrapping="Wrap" Opacity="0.7" FontSize="12" />
+      <Button Content="{x:Static res:Strings.CloseButton}" Click="OnClose" IsCancel="True" IsDefault="True"
+              HorizontalAlignment="Right" MinWidth="130" HorizontalContentAlignment="Center" />
+    </StackPanel>
+  </ScrollViewer>
+</Window>

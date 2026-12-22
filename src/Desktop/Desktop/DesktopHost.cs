@@ -102,6 +102,8 @@ internal static class DesktopHost
         builder.Services.AddMdaRedisConnector();
         builder.Services.AddMdaPresentation(new AppInfo(ProductVersion(), paths.DataDirectory));
         builder.Services.AddSingleton<IFileDialogService, AvaloniaFileDialogService>();
+        builder.Services.AddSingleton<IDataLocationService>(
+            new DataLocation(AppPaths.DefaultDirectory(), paths.DataDirectory, AppPaths.IsOverridden));
         builder.Services.AddSingleton<IScriptFileService, AvaloniaScriptFileService>();
         builder.Services.AddSingleton<IModelFileService, AvaloniaModelFileService>();
         builder.Services.AddSingleton<IDiagramImageRenderer, AvaloniaDiagramImageRenderer>();

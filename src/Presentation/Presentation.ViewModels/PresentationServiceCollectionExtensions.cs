@@ -19,6 +19,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton<WorkspaceHost>();
         services.AddSingleton<HomeViewModel>();
         services.AddSingleton<ConnectionsViewModel>();
+        services.AddSingleton<ConnectViewModel>();
         services.AddSingleton<QueryHistoryViewModel>();
         services.AddSingleton<Audit.AuditViewModel>();
         services.AddSingleton<Model.ModelViewModel>();

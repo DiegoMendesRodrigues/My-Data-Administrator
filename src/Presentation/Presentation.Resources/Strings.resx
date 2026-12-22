@@ -52,7 +52,7 @@
     <value>Versão {0}</value>
   </data>
   <data name="AboutDescription" xml:space="preserve">
-    <value>Plataforma desktop open source para administração, desenvolvimento, exploração e análise de bancos de dados.</value>
+    <value>Plataforma open source para administração, desenvolvimento, exploração e análise de dados.</value>
   </data>
   <data name="AboutLicense" xml:space="preserve">
     <value>Licenciado sob a Apache License 2.0.</value>
@@ -2062,7 +2062,7 @@
     <value>Execução registrada: {0}.</value>
   </data>
   <data name="NavAi" xml:space="preserve">
-    <value>IA</value>
+    <value>IA - Inteligência Artificial</value>
   </data>
   <data name="AiIntro" xml:space="preserve">
     <value>A IA vem desligada. Nada é enviado sem um provedor configurado e sem você ver antes exatamente o que vai sair. A IA só devolve texto: não executa comandos.</value>
@@ -2315,5 +2315,155 @@
   </data>
   <data name="AiAnsweredBy" xml:space="preserve">
     <value>Respondido pelo modelo {0}.</value>
+  </data>
+  <data name="MenuTools" xml:space="preserve">
+    <value>Ferramentas</value>
+  </data>
+  <data name="NavConnect" xml:space="preserve">
+    <value>Conectar</value>
+  </data>
+  <data name="ConnectIntro" xml:space="preserve">
+    <value>Gerencie as conexões configuradas ou conecte-se a uma delas.</value>
+  </data>
+  <data name="ConnectAction" xml:space="preserve">
+    <value>Conectar</value>
+  </data>
+  <data name="ConnectColName" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="ConnectColServer" xml:space="preserve">
+    <value>Conector e servidor</value>
+  </data>
+  <data name="ConnectColActions" xml:space="preserve">
+    <value>Ações</value>
+  </data>
+  <data name="AboutWindowTitle" xml:space="preserve">
+    <value>Sobre o My Data Administrator</value>
+  </data>
+  <data name="AboutDeveloper" xml:space="preserve">
+    <value>Desenvolvedor: Diego Mendes Rodrigues</value>
+  </data>
+  <data name="AboutLinkedIn" xml:space="preserve">
+    <value>LinkedIn de Diego Mendes Rodrigues</value>
+  </data>
+  <data name="AboutWebsite" xml:space="preserve">
+    <value>Visite nosso website</value>
+  </data>
+  <data name="AboutGitHub" xml:space="preserve">
+    <value>Visite nosso GitHub</value>
+  </data>
+  <data name="AboutLicenseLink" xml:space="preserve">
+    <value>Ler a licença</value>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="ShortcutsTitle" xml:space="preserve">
+    <value>Atalhos de teclado</value>
+  </data>
+  <data name="ShortcutsIntro" xml:space="preserve">
+    <value>Atalhos disponíveis no aplicativo e as funções de cada um.</value>
+  </data>
+  <data name="ShortcutsGroupDiagram" xml:space="preserve">
+    <value>Diagrama ER</value>
+  </data>
+  <data name="ShortcutsGroupView" xml:space="preserve">
+    <value>Navegar e janela</value>
+  </data>
+  <data name="ShortcutExecute" xml:space="preserve">
+    <value>Executar a seleção ou a instrução sob o cursor</value>
+  </data>
+  <data name="ShortcutExecuteScript" xml:space="preserve">
+    <value>Executar a seleção ou o script inteiro</value>
+  </data>
+  <data name="ShortcutComplete" xml:space="preserve">
+    <value>Sugerir (autocompletar)</value>
+  </data>
+  <data name="ShortcutFind" xml:space="preserve">
+    <value>Localizar no editor</value>
+  </data>
+  <data name="ShortcutFindNext" xml:space="preserve">
+    <value>Próxima ocorrência</value>
+  </data>
+  <data name="ShortcutFindPrevious" xml:space="preserve">
+    <value>Ocorrência anterior</value>
+  </data>
+  <data name="ShortcutRegions" xml:space="preserve">
+    <value>Ir para a próxima área: explorador, editor, resultados</value>
+  </data>
+  <data name="ShortcutRegionsBack" xml:space="preserve">
+    <value>Ir para a área anterior</value>
+  </data>
+  <data name="ShortcutZoomIn" xml:space="preserve">
+    <value>Ampliar o diagrama</value>
+  </data>
+  <data name="ShortcutZoomOut" xml:space="preserve">
+    <value>Reduzir o diagrama</value>
+  </data>
+  <data name="ShortcutZoomReset" xml:space="preserve">
+    <value>Ajustar o diagrama</value>
+  </data>
+  <data name="ShortcutPan" xml:space="preserve">
+    <value>Mover o diagrama</value>
+  </data>
+  <data name="WebsiteLanguage" xml:space="preserve">
+    <value>pt-BR</value>
+  </data>
+  <data name="PrefLanguage" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="PrefLanguageSystem" xml:space="preserve">
+    <value>Seguir o sistema</value>
+  </data>
+  <data name="PrefLanguagePortuguese" xml:space="preserve">
+    <value>Português (Brasil)</value>
+  </data>
+  <data name="PrefLanguageEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="PrefDataFolder" xml:space="preserve">
+    <value>Pasta de dados</value>
+  </data>
+  <data name="PrefDataFolderHint" xml:space="preserve">
+    <value>Onde ficam o banco local, os logs e os backups. Ao mudar, o banco é copiado para a nova pasta na próxima abertura; a pasta antiga não é apagada.</value>
+  </data>
+  <data name="PrefDataFolderOverridden" xml:space="preserve">
+    <value>A pasta é definida pela variável de ambiente MDA_DATA_DIR e não pode ser mudada aqui.</value>
+  </data>
+  <data name="PrefBrowse" xml:space="preserve">
+    <value>Procurar…</value>
+  </data>
+  <data name="PrefSave" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="PrefCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="PrefSaved" xml:space="preserve">
+    <value>Preferências salvas.</value>
+  </data>
+  <data name="PrefRestart" xml:space="preserve">
+    <value>Preferências salvas. O idioma e a pasta de dados valem na próxima vez que o aplicativo abrir.</value>
+  </data>
+  <data name="PrefFolderNotAbsolute" xml:space="preserve">
+    <value>Informe o caminho completo da pasta.</value>
+  </data>
+  <data name="PrefFolderInside" xml:space="preserve">
+    <value>A nova pasta não pode ficar dentro da pasta atual.</value>
+  </data>
+  <data name="PrefFolderNotWritable" xml:space="preserve">
+    <value>Não é possível gravar nessa pasta.</value>
+  </data>
+  <data name="PrefFolderHasDatabase" xml:space="preserve">
+    <value>Essa pasta já tem um banco do aplicativo: ele será usado, e as conexões e o histórico atuais não aparecerão nele.</value>
+  </data>
+  <data name="StartupFolderMissing" xml:space="preserve">
+    <value>A pasta de dados escolhida não foi encontrada: {0}. Nada foi criado. Reconecte a unidade e abra o aplicativo de novo, ou volte para a pasta padrão.</value>
+  </data>
+  <data name="StartupCopyFailed" xml:space="preserve">
+    <value>Não foi possível copiar o banco local para a nova pasta: {0}. O banco original não foi alterado.</value>
+  </data>
+  <data name="StartupUseDefaultFolder" xml:space="preserve">
+    <value>Usar a pasta padrão</value>
   </data>
 </root>

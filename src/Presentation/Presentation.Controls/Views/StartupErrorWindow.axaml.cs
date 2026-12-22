@@ -17,5 +17,18 @@ public partial class StartupErrorWindow : Window
     public StartupErrorWindow(string message)
         : this() => MessageText.Text = message;
 
+    /// <summary>Creates the window with a message and a way out: the action runs and the window closes.</summary>
+    public StartupErrorWindow(string message, string actionText, Action action)
+        : this(message)
+    {
+        ActionButton.Content = actionText;
+        ActionButton.IsVisible = true;
+        ActionButton.Click += (_, _) =>
+        {
+            action();
+            Close();
+        };
+    }
+
     private void OnClose(object? sender, RoutedEventArgs e) => Close();
 }

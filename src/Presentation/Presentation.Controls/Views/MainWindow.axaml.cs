@@ -74,9 +74,50 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <inheritdoc />
+    protected override void OnKeyDown(Avalonia.Input.KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+
+        // The menus only show these gestures; the keys are handled here.
+        if (e.Handled || Shell is not { } shell)
+        {
+            return;
+        }
+
+        switch (e.Key, e.KeyModifiers)
+        {
+            case (Avalonia.Input.Key.F11, Avalonia.Input.KeyModifiers.None):
+                ToggleFullScreen();
+                break;
+            case (Avalonia.Input.Key.Left, Avalonia.Input.KeyModifiers.Alt) when shell.BackCommand.CanExecute(null):
+                shell.BackCommand.Execute(null);
+                break;
+            case (Avalonia.Input.Key.Right, Avalonia.Input.KeyModifiers.Alt) when shell.ForwardCommand.CanExecute(null):
+                shell.ForwardCommand.Execute(null);
+                break;
+            default:
+                return;
+        }
+
+        e.Handled = true;
+    }
+
+    private async void OnAboutAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (Shell is { } shell)
+        {
+            await new AboutWindow { DataContext = shell.About }.ShowDialog(this);
+        }
+    }
+
+    private async void OnShortcutsAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => await new ShortcutsWindow().ShowDialog(this);
+
     private void OnExit(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Close();
 
-    private void OnFullScreen(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    private void OnFullScreen(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => ToggleFullScreen();
+
+    private void ToggleFullScreen()
     {
         if (WindowState == WindowState.FullScreen)
         {
@@ -152,6 +193,12 @@ public partial class MainWindow : Window
 
         Width = width;
         Height = height;
+        // A maximized window already fills the area; the size above is the one it restores to.
+        if (WindowState != WindowState.Normal)
+        {
+            return;
+        }
+
         var scaling = screen.Scaling > 0 ? screen.Scaling : 1;
         Position = new PixelPoint(
             area.X + Math.Max(0, (area.Width - (int)(width * scaling)) / 2),

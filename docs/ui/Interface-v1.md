@@ -13,29 +13,28 @@ O rascunho serve como base, com ajustes:
 
 ## 2. Menu superior (v1)
 
+A ordem é: **Arquivo, Banco de Dados, Editor SQL, Ferramentas, Editar, Navegar, Janela, Ajuda**.
+
 | Menu | Item | O que faz | Estado |
 |---|---|---|---|
-| Arquivo | Nova conexão… | Abre o formulário de nova conexão | Ativo |
-| | Novo script SQL (Ctrl+T) | Nova aba de editor na sessão atual | Ativo com sessão |
-| | Abrir script… (Ctrl+O) | Abre um `.sql` numa aba | Ativo com sessão |
-| | Salvar / Salvar como… | Grava o script da aba | Ativo com sessão |
-| | Fechar aba (Ctrl+W) | Fecha a aba da área central (sessão pergunta antes de perder alterações) | Ativo |
-| | Atualizar | Recarrega a página atual | Ativo |
+| Arquivo | Nova conexão… | Abre a página Conexões com o formulário de nova conexão | Ativo |
+| | Novo script SQL (Ctrl+T), Abrir script… (Ctrl+O), Salvar, Salvar como… | Agem sobre o editor da sessão atual | Ativo com sessão |
+| | Fechar aba (Ctrl+W), Atualizar, Preferências, Sair | Aba central, página atual, preferências, janela | Ativo |
 | | Importar / Exportar | Já existem na grade da tabela; atalho global vem depois | Versão futura |
-| | Preferências | Abre a página de preferências | Ativo |
-| | Sair | Fecha a janela | Ativo |
+| Banco de Dados | Nova conexão | Página Conexões com o formulário | Ativo |
+| | Conectar… | Página **Conectar**: lista das conexões para conectar ou gerenciar | Ativo |
+| | Sessões | Página Sessões (sessões do servidor) | Ativo |
+| | Desconectar | Fecha a sessão atual | Ativo com sessão |
+| Editor SQL | Executar (Ctrl+Enter), Executar script (F5), Cancelar, próxima/anterior aba | Executam pela sessão ativa | Ativo com sessão |
+| Ferramentas | Alertas, Auditoria, Backup, Comparar, Consultas, Histórico, IA - Inteligência Artificial, Modelo, Monitoramento, Tarefas, Transferir | Abrem a página | Ativo |
 | Editar | Desfazer, Refazer, Recortar, Copiar, Colar, Selecionar tudo | Agem sobre o editor SQL ou caixa de texto com foco | Ativo |
-| Navegar | Retroceder / Avançar (Alt+←/→) | Histórico das páginas visitadas | Ativo |
-| | Ir para | Qualquer página (Início, Conexões, Histórico, Auditoria, Modelo, Comparar, Transferir, Preferências, Sobre) | Ativo |
-| Editor SQL | Executar (Ctrl+Enter), Executar script (F5), Cancelar | Executam pela sessão ativa | Ativo com sessão |
-| | Próxima / Anterior aba | Troca de aba do editor | Ativo com sessão |
-| Banco de Dados | Nova conexão, Conectar…, Desconectar | Formulário, lista de conexões, fecha a sessão atual | Ativo |
-| Janela | Painel de navegação, Barras de ferramentas, Barra de status | Mostra/oculta; vale entre execuções | Ativo |
-| | Tela cheia (F11) | Alterna tela cheia | Ativo |
-| Ajuda | Manual do usuário, Teclas de atalho, Verificar atualizações | Previstos | Versão futura |
-| | Sobre | Página Sobre | Ativo |
+| Navegar | Retroceder / Avançar (Alt+←/→), Ir para | Histórico de páginas e qualquer página | Ativo |
+| Janela | Painel de navegação, Barras de ferramentas, Barra de status, Tela cheia (F11) | Mostra/oculta; vale entre execuções | Ativo |
+| Ajuda | Teclas de atalho | Janela com todos os atalhos (`ShortcutCatalog`) | Ativo |
+| | Sobre | Janela Sobre: logotipo, versão, desenvolvedor e LinkedIn, licença, website no idioma da interface e GitHub | Ativo |
+| | Manual do usuário, Verificar atualizações | Previstos | Versão futura |
 
-Itens ainda sem função ficam desabilitados com dica "Disponível em uma versão futura".
+Itens ainda sem função ficam desabilitados com dica "Disponível em uma versão futura". A janela abre maximizada.
 
 ## 3. Barras de ferramentas
 
@@ -62,8 +61,8 @@ Itens ainda sem função ficam desabilitados com dica "Disponível em uma versã
 
 ## 5. Área central
 
-Abas: Início, Conexões, uma aba por sessão aberta (editor SQL com várias abas internas, grade de resultados, explorador de objetos), Histórico, Auditoria, Modelo (diagrama ER), Comparar/Sincronizar, Transferir, Preferências e Sobre. Importar e exportar vivem na grade da tabela. Cada aba tem botão de fechar; o painel lateral de navegação pode ser ocultado.
+Painel de navegação: Início, Conexões, Sessões e as sessões abertas. As demais páginas abrem pelos menus, como abas com botão de fechar. Importar e exportar vivem na grade da tabela. Páginas que não cabem na altura têm barra de rolagem vertical (`PageScrollViewer` nas que preenchem a janela).
 
 ## 6. Temas e preferências
 
-Preferências guardadas só neste computador (tabela `preferences`): **Tema** (seguir o sistema, claro, escuro; aplicado na hora), painel de navegação, barras de ferramentas e barra de status visíveis. Sugeridas para as próximas versões: fonte e tamanho do editor, realce e idioma, limite de linhas por página, confirmação ao fechar, caminho de clientes nativos (Db2), retenção do histórico e da auditoria (já há telas próprias).
+Preferências guardadas só neste computador (tabela `preferences`): **Tema**, **Idioma** (sistema, pt-BR, en; vale ao reabrir), painel de navegação, barras de ferramentas, barra de status e **Pasta de dados** (ADR-MDA-055; vale ao reabrir). A página só aplica em **Salvar**; **Cancelar** descarta. Os itens do menu Janela valem e são gravados na hora. Sugeridas para as próximas versões: fonte e tamanho do editor, realce, limite de linhas por página, confirmação ao fechar, caminho de clientes nativos (Db2).

@@ -51,14 +51,30 @@ public sealed partial class ShellViewModel : ViewModelBase
         AiViewModel ai,
         AlertSignal alertSignal,
         PreferencesViewModel preferences,
+        ConnectViewModel connect,
         AboutViewModel about,
         WorkspaceHost workspaces)
     {
         ArgumentNullException.ThrowIfNull(workspaces);
         ArgumentNullException.ThrowIfNull(preferences);
         _alertSignal = alertSignal;
-        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, tasks, ai, preferences, about]);
-        NavigationItems = [.. Pages];
+        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, tasks, ai, preferences, connect]);
+        NavigationItems = [home, connections, monitor];
+        About = about;
+        ConnectPage = connect;
+        HistoryPage = history;
+        AuditPage = audit;
+        ModelPage = model;
+        ComparePage = compare;
+        TransferPage = transfer;
+        MonitorPage = monitor;
+        MetricsPage = metrics;
+        QueriesPage = queries;
+        AlertsPage = alerts;
+        BackupPage = backup;
+        TasksPage = tasks;
+        AiPage = ai;
+        HomePage = home;
         OpenTabs = [home];
         Appearance = preferences;
         _currentPage = home;
@@ -93,7 +109,66 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// <summary>Pages available in the navigation list.</summary>
     public ReadOnlyCollection<PageViewModel> Pages { get; }
 
-    /// <summary>Fixed pages followed by the open session workspaces.</summary>
+    /// <summary>What the About window shows.</summary>
+    public AboutViewModel About { get; }
+
+    /// <summary>The home page.</summary>
+    public PageViewModel HomePage { get; }
+
+    /// <summary>The list of saved connections to manage or connect to (Banco de Dados, Conectar).</summary>
+    public PageViewModel ConnectPage { get; }
+
+    /// <summary>Query history (Ferramentas).</summary>
+    public PageViewModel HistoryPage { get; }
+
+    /// <summary>Audit trail (Ferramentas).</summary>
+    public PageViewModel AuditPage { get; }
+
+    /// <summary>Schema model (Ferramentas).</summary>
+    public PageViewModel ModelPage { get; }
+
+    /// <summary>Schema comparison (Ferramentas).</summary>
+    public PageViewModel ComparePage { get; }
+
+    /// <summary>Table transfer (Ferramentas).</summary>
+    public PageViewModel TransferPage { get; }
+
+    /// <summary>Server sessions (Banco de Dados).</summary>
+    public PageViewModel MonitorPage { get; }
+
+    /// <summary>Server metrics (Ferramentas).</summary>
+    public PageViewModel MetricsPage { get; }
+
+    /// <summary>Query analysis (Ferramentas).</summary>
+    public PageViewModel QueriesPage { get; }
+
+    /// <summary>Alerts (Ferramentas and the status-bar notice).</summary>
+    public PageViewModel AlertsPage { get; }
+
+    /// <summary>Backups (Ferramentas).</summary>
+    public PageViewModel BackupPage { get; }
+
+    /// <summary>Scheduled tasks (Ferramentas).</summary>
+    public PageViewModel TasksPage { get; }
+
+    /// <summary>AI providers (Ferramentas).</summary>
+    public PageViewModel AiPage { get; }
+
+    /// <summary>The selected item of the navigation panel; null when the current page is not listed there.</summary>
+    public PageViewModel? NavigationSelection
+    {
+        get => NavigationItems.Contains(CurrentPage) ? CurrentPage : null;
+        set
+        {
+            // The list reports null when the current page is one that it does not list.
+            if (value is not null)
+            {
+                CurrentPage = value;
+            }
+        }
+    }
+
+    /// <summary>Fixed pages of the navigation panel followed by the open session workspaces.</summary>
     public ObservableCollection<PageViewModel> NavigationItems { get; }
 
     /// <summary>The tabs of the central area: the pages the user opened and the open workspaces.</summary>
@@ -173,9 +248,6 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     /// <summary>Whether the notice is shown.</summary>
     public bool HasAlertNotice => AlertNotice.Length > 0;
-
-    /// <summary>The alerts page, opened when the notice is clicked.</summary>
-    public PageViewModel AlertsPage => Pages[10];
 
     /// <summary>Loads what the window needs when it opens (the saved preferences).</summary>
     public Task InitializeAsync() => Appearance.LoadAsync();
@@ -323,6 +395,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         }
 
         RaiseHistoryChanged();
+        OnPropertyChanged(nameof(NavigationSelection));
         Watch(newValue as SessionWorkspaceViewModel);
         OnPropertyChanged(nameof(IsProduction));
         OnPropertyChanged(nameof(IsBusy));

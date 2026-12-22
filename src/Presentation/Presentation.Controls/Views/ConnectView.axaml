@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+             xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.ConnectView"
+             x:DataType="pages:ConnectViewModel">
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="pages:ConnectionEditorViewModel">
+      <views:ConnectionEditorView />
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <UserControl.Styles>
+    <Style Selector="Border.row">
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="Padding" Value="4,6" />
+    </Style>
+    <Style Selector="Border.row.production">
+      <Setter Property="Background" Value="{DynamicResource SystemFillColorCriticalBackgroundBrush}" />
+    </Style>
+    <Style Selector="SelectableTextBlock.error">
+      <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer>
+    <StackPanel Spacing="8">
+      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
+      <TextBlock Text="{x:Static res:Strings.ConnectIntro}" TextWrapping="Wrap" Opacity="0.8" />
+      <ContentControl Content="{Binding Connections.Editor}" IsVisible="{Binding Connections.IsEditing}" />
+      <TextBlock Text="{Binding Connections.LoadingText}" IsVisible="{Binding Connections.IsLoading}" />
+      <TextBlock Text="{Binding Connections.ErrorMessage}" IsVisible="{Binding Connections.HasError}"
+                 Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Connections.EmptyText}" IsVisible="{Binding Connections.IsEmpty}" Opacity="0.7" />
+      <TextBox Name="ConnectFilter" Text="{Binding Connections.Filter}" PlaceholderText="{Binding Connections.FilterText}"
+               IsVisible="{Binding !Connections.IsEmpty}" AutomationProperties.Name="{Binding Connections.FilterText}" />
+      <TextBlock Text="{Binding Connections.NoMatchText}" IsVisible="{Binding Connections.HasNoMatch}" Opacity="0.7" />
+      <ItemsControl Name="ConnectList" ItemsSource="{Binding Connections.Groups}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="pages:ConnectionGroupViewModel">
+            <StackPanel Margin="0,0,0,12">
+              <TextBlock Text="{Binding Header}" FontWeight="SemiBold" Opacity="0.8" Margin="4,0,0,4" />
+              <ItemsControl ItemsSource="{Binding Items}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="pages:ConnectionItemViewModel">
+                    <Border Classes="row" Classes.production="{Binding IsProduction}">
+                      <StackPanel Spacing="6">
+                        <Grid ColumnDefinitions="2*,3*,Auto" ColumnSpacing="12">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding EnvironmentLabel}" FontSize="11" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding ReadOnlyText}" IsVisible="{Binding ReadOnly}" FontSize="11" VerticalAlignment="Center" />
+                          </StackPanel>
+                          <TextBlock Grid.Column="1" Text="{Binding Details}" Opacity="0.75" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                            <Button Content="{x:Static res:Strings.ConnectAction}" Command="{Binding OpenCommand}" Classes="accent" />
+                            <Button Content="{Binding NewSessionText}" Command="{Binding OpenNewCommand}" IsVisible="{Binding HasOpenSession}" />
+                            <Button Content="{Binding TestText}" Command="{Binding TestCommand}" />
+                            <Button Content="{Binding EditText}" Command="{Binding EditCommand}" />
+                            <Button Content="{Binding DuplicateText}" Command="{Binding DuplicateCommand}" />
+                            <Button Content="{Binding DeleteText}" Command="{Binding DeleteCommand}" />
+                          </StackPanel>
+                        </Grid>
+                        <StackPanel IsVisible="{Binding IsConfirmingDelete}" Spacing="8">
+                          <TextBlock Text="{Binding DeleteConfirmText}" TextWrapping="Wrap" />
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="{Binding DeleteText}" Command="{Binding ConfirmDeleteCommand}" />
+                            <Button Content="{Binding CancelText}" Command="{Binding CancelDeleteCommand}" />
+                          </StackPanel>
+                        </StackPanel>
+                        <SelectableTextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Classes.error="{Binding StatusIsError}" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

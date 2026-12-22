@@ -1,11 +1,13 @@
 namespace MyDataAdministrator.Application.Contracts.Appearance;
 
-/// <summary>How the window looks (Arquivo, Preferências): the theme and which bars are shown.</summary>
+/// <summary>How the window looks (Arquivo, Preferências): the theme, which bars are shown and the language.</summary>
 /// <param name="Theme"><c>system</c> (follows the operating system), <c>light</c> or <c>dark</c>.</param>
 /// <param name="ShowNavigator">Whether the navigation panel is shown.</param>
 /// <param name="ShowToolbar">Whether the main toolbar and the context bar are shown.</param>
 /// <param name="ShowStatusBar">Whether the window status bar is shown.</param>
-public sealed record AppearanceSettingsDto(string Theme, bool ShowNavigator, bool ShowToolbar, bool ShowStatusBar)
+/// <param name="Language"><c>system</c>, <c>pt-BR</c> or <c>en</c>; applied when the application starts.</param>
+public sealed record AppearanceSettingsDto(
+    string Theme, bool ShowNavigator, bool ShowToolbar, bool ShowStatusBar, string Language = AppearanceSettingsDto.LanguageSystem)
 {
     /// <summary>Theme that follows the operating system.</summary>
     public const string ThemeSystem = "system";
@@ -16,9 +18,19 @@ public sealed record AppearanceSettingsDto(string Theme, bool ShowNavigator, boo
     /// <summary>Dark theme.</summary>
     public const string ThemeDark = "dark";
 
+    /// <summary>Language of the operating system.</summary>
+    public const string LanguageSystem = "system";
+
+    /// <summary>Brazilian Portuguese.</summary>
+    public const string LanguagePortuguese = "pt-BR";
+
+    /// <summary>English.</summary>
+    public const string LanguageEnglish = "en";
+
     /// <summary>The defaults: follow the system, everything visible.</summary>
     public static AppearanceSettingsDto Default { get; } = new(ThemeSystem, true, true, true);
 
-    /// <summary>Whether the theme is one of the three known values.</summary>
-    public bool IsValid => Theme is ThemeSystem or ThemeLight or ThemeDark;
+    /// <summary>Whether the theme and the language are known values.</summary>
+    public bool IsValid => Theme is ThemeSystem or ThemeLight or ThemeDark
+        && Language is LanguageSystem or LanguagePortuguese or LanguageEnglish;
 }

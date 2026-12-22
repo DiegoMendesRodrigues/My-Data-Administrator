@@ -2326,4 +2326,153 @@ public static class Strings
     /// <summary>AiAnsweredBy</summary>
     public static string AiAnsweredBy => Get(nameof(AiAnsweredBy));
 
+    /// <summary>MenuTools</summary>
+    public static string MenuTools => Get(nameof(MenuTools));
+
+    /// <summary>NavConnect</summary>
+    public static string NavConnect => Get(nameof(NavConnect));
+
+    /// <summary>ConnectIntro</summary>
+    public static string ConnectIntro => Get(nameof(ConnectIntro));
+
+    /// <summary>ConnectAction</summary>
+    public static string ConnectAction => Get(nameof(ConnectAction));
+
+    /// <summary>ConnectColName</summary>
+    public static string ConnectColName => Get(nameof(ConnectColName));
+
+    /// <summary>ConnectColServer</summary>
+    public static string ConnectColServer => Get(nameof(ConnectColServer));
+
+    /// <summary>ConnectColActions</summary>
+    public static string ConnectColActions => Get(nameof(ConnectColActions));
+
+    /// <summary>AboutWindowTitle</summary>
+    public static string AboutWindowTitle => Get(nameof(AboutWindowTitle));
+
+    /// <summary>AboutDeveloper</summary>
+    public static string AboutDeveloper => Get(nameof(AboutDeveloper));
+
+    /// <summary>AboutLinkedIn</summary>
+    public static string AboutLinkedIn => Get(nameof(AboutLinkedIn));
+
+    /// <summary>AboutWebsite</summary>
+    public static string AboutWebsite => Get(nameof(AboutWebsite));
+
+    /// <summary>AboutGitHub</summary>
+    public static string AboutGitHub => Get(nameof(AboutGitHub));
+
+    /// <summary>AboutLicenseLink</summary>
+    public static string AboutLicenseLink => Get(nameof(AboutLicenseLink));
+
+    /// <summary>CloseButton</summary>
+    public static string CloseButton => Get(nameof(CloseButton));
+
+    /// <summary>ShortcutsTitle</summary>
+    public static string ShortcutsTitle => Get(nameof(ShortcutsTitle));
+
+    /// <summary>ShortcutsIntro</summary>
+    public static string ShortcutsIntro => Get(nameof(ShortcutsIntro));
+
+    /// <summary>ShortcutsGroupDiagram</summary>
+    public static string ShortcutsGroupDiagram => Get(nameof(ShortcutsGroupDiagram));
+
+    /// <summary>ShortcutsGroupView</summary>
+    public static string ShortcutsGroupView => Get(nameof(ShortcutsGroupView));
+
+    /// <summary>ShortcutExecute</summary>
+    public static string ShortcutExecute => Get(nameof(ShortcutExecute));
+
+    /// <summary>ShortcutExecuteScript</summary>
+    public static string ShortcutExecuteScript => Get(nameof(ShortcutExecuteScript));
+
+    /// <summary>ShortcutComplete</summary>
+    public static string ShortcutComplete => Get(nameof(ShortcutComplete));
+
+    /// <summary>ShortcutFind</summary>
+    public static string ShortcutFind => Get(nameof(ShortcutFind));
+
+    /// <summary>ShortcutFindNext</summary>
+    public static string ShortcutFindNext => Get(nameof(ShortcutFindNext));
+
+    /// <summary>ShortcutFindPrevious</summary>
+    public static string ShortcutFindPrevious => Get(nameof(ShortcutFindPrevious));
+
+    /// <summary>ShortcutRegions</summary>
+    public static string ShortcutRegions => Get(nameof(ShortcutRegions));
+
+    /// <summary>ShortcutRegionsBack</summary>
+    public static string ShortcutRegionsBack => Get(nameof(ShortcutRegionsBack));
+
+    /// <summary>ShortcutZoomIn</summary>
+    public static string ShortcutZoomIn => Get(nameof(ShortcutZoomIn));
+
+    /// <summary>ShortcutZoomOut</summary>
+    public static string ShortcutZoomOut => Get(nameof(ShortcutZoomOut));
+
+    /// <summary>ShortcutZoomReset</summary>
+    public static string ShortcutZoomReset => Get(nameof(ShortcutZoomReset));
+
+    /// <summary>ShortcutPan</summary>
+    public static string ShortcutPan => Get(nameof(ShortcutPan));
+
+    /// <summary>WebsiteLanguage</summary>
+    public static string WebsiteLanguage => Get(nameof(WebsiteLanguage));
+
+    /// <summary>PrefLanguage</summary>
+    public static string PrefLanguage => Get(nameof(PrefLanguage));
+
+    /// <summary>PrefLanguageSystem</summary>
+    public static string PrefLanguageSystem => Get(nameof(PrefLanguageSystem));
+
+    /// <summary>PrefLanguagePortuguese</summary>
+    public static string PrefLanguagePortuguese => Get(nameof(PrefLanguagePortuguese));
+
+    /// <summary>PrefLanguageEnglish</summary>
+    public static string PrefLanguageEnglish => Get(nameof(PrefLanguageEnglish));
+
+    /// <summary>PrefDataFolder</summary>
+    public static string PrefDataFolder => Get(nameof(PrefDataFolder));
+
+    /// <summary>PrefDataFolderHint</summary>
+    public static string PrefDataFolderHint => Get(nameof(PrefDataFolderHint));
+
+    /// <summary>PrefDataFolderOverridden</summary>
+    public static string PrefDataFolderOverridden => Get(nameof(PrefDataFolderOverridden));
+
+    /// <summary>PrefBrowse</summary>
+    public static string PrefBrowse => Get(nameof(PrefBrowse));
+
+    /// <summary>PrefSave</summary>
+    public static string PrefSave => Get(nameof(PrefSave));
+
+    /// <summary>PrefCancel</summary>
+    public static string PrefCancel => Get(nameof(PrefCancel));
+
+    /// <summary>PrefSaved</summary>
+    public static string PrefSaved => Get(nameof(PrefSaved));
+
+    /// <summary>PrefRestart</summary>
+    public static string PrefRestart => Get(nameof(PrefRestart));
+
+    /// <summary>PrefFolderNotAbsolute</summary>
+    public static string PrefFolderNotAbsolute => Get(nameof(PrefFolderNotAbsolute));
+
+    /// <summary>PrefFolderInside</summary>
+    public static string PrefFolderInside => Get(nameof(PrefFolderInside));
+
+    /// <summary>PrefFolderNotWritable</summary>
+    public static string PrefFolderNotWritable => Get(nameof(PrefFolderNotWritable));
+
+    /// <summary>PrefFolderHasDatabase</summary>
+    public static string PrefFolderHasDatabase => Get(nameof(PrefFolderHasDatabase));
+
+    /// <summary>StartupFolderMissing</summary>
+    public static string StartupFolderMissing => Get(nameof(StartupFolderMissing));
+
+    /// <summary>StartupCopyFailed</summary>
+    public static string StartupCopyFailed => Get(nameof(StartupCopyFailed));
+
+    /// <summary>StartupUseDefaultFolder</summary>
+    public static string StartupUseDefaultFolder => Get(nameof(StartupUseDefaultFolder));
 }

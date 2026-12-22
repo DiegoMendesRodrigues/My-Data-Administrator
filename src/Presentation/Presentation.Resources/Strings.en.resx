@@ -52,7 +52,7 @@
     <value>Version {0}</value>
   </data>
   <data name="AboutDescription" xml:space="preserve">
-    <value>Open-source desktop platform for database administration, development, exploration and analysis.</value>
+    <value>Open-source platform for data administration, development, exploration and analysis.</value>
   </data>
   <data name="AboutLicense" xml:space="preserve">
     <value>Licensed under the Apache License 2.0.</value>
@@ -2062,7 +2062,7 @@
     <value>Run recorded: {0}.</value>
   </data>
   <data name="NavAi" xml:space="preserve">
-    <value>AI</value>
+    <value>AI - Artificial Intelligence</value>
   </data>
   <data name="AiIntro" xml:space="preserve">
     <value>AI is off by default. Nothing is sent without a configured provider and without you first seeing exactly what will leave. AI only returns text: it runs no command.</value>
@@ -2315,5 +2315,155 @@
   </data>
   <data name="AiAnsweredBy" xml:space="preserve">
     <value>Answered by model {0}.</value>
+  </data>
+  <data name="MenuTools" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="NavConnect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="ConnectIntro" xml:space="preserve">
+    <value>Manage the saved connections or connect to one of them.</value>
+  </data>
+  <data name="ConnectAction" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="ConnectColName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ConnectColServer" xml:space="preserve">
+    <value>Connector and server</value>
+  </data>
+  <data name="ConnectColActions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="AboutWindowTitle" xml:space="preserve">
+    <value>About My Data Administrator</value>
+  </data>
+  <data name="AboutDeveloper" xml:space="preserve">
+    <value>Developer: Diego Mendes Rodrigues</value>
+  </data>
+  <data name="AboutLinkedIn" xml:space="preserve">
+    <value>Diego Mendes Rodrigues on LinkedIn</value>
+  </data>
+  <data name="AboutWebsite" xml:space="preserve">
+    <value>Visit our website</value>
+  </data>
+  <data name="AboutGitHub" xml:space="preserve">
+    <value>Visit our GitHub</value>
+  </data>
+  <data name="AboutLicenseLink" xml:space="preserve">
+    <value>Read the license</value>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ShortcutsTitle" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="ShortcutsIntro" xml:space="preserve">
+    <value>Shortcuts available in the application and what each one does.</value>
+  </data>
+  <data name="ShortcutsGroupDiagram" xml:space="preserve">
+    <value>ER diagram</value>
+  </data>
+  <data name="ShortcutsGroupView" xml:space="preserve">
+    <value>Navigate and window</value>
+  </data>
+  <data name="ShortcutExecute" xml:space="preserve">
+    <value>Run the selection or the statement under the caret</value>
+  </data>
+  <data name="ShortcutExecuteScript" xml:space="preserve">
+    <value>Run the selection or the whole script</value>
+  </data>
+  <data name="ShortcutComplete" xml:space="preserve">
+    <value>Suggest (autocomplete)</value>
+  </data>
+  <data name="ShortcutFind" xml:space="preserve">
+    <value>Find in the editor</value>
+  </data>
+  <data name="ShortcutFindNext" xml:space="preserve">
+    <value>Next match</value>
+  </data>
+  <data name="ShortcutFindPrevious" xml:space="preserve">
+    <value>Previous match</value>
+  </data>
+  <data name="ShortcutRegions" xml:space="preserve">
+    <value>Go to the next area: explorer, editor, results</value>
+  </data>
+  <data name="ShortcutRegionsBack" xml:space="preserve">
+    <value>Go to the previous area</value>
+  </data>
+  <data name="ShortcutZoomIn" xml:space="preserve">
+    <value>Zoom the diagram in</value>
+  </data>
+  <data name="ShortcutZoomOut" xml:space="preserve">
+    <value>Zoom the diagram out</value>
+  </data>
+  <data name="ShortcutZoomReset" xml:space="preserve">
+    <value>Reset the diagram view</value>
+  </data>
+  <data name="ShortcutPan" xml:space="preserve">
+    <value>Move the diagram</value>
+  </data>
+  <data name="WebsiteLanguage" xml:space="preserve">
+    <value>en</value>
+  </data>
+  <data name="PrefLanguage" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="PrefLanguageSystem" xml:space="preserve">
+    <value>Follow the system</value>
+  </data>
+  <data name="PrefLanguagePortuguese" xml:space="preserve">
+    <value>Português (Brasil)</value>
+  </data>
+  <data name="PrefLanguageEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="PrefDataFolder" xml:space="preserve">
+    <value>Data folder</value>
+  </data>
+  <data name="PrefDataFolderHint" xml:space="preserve">
+    <value>Where the local database, logs and backups are kept. After a change the database is copied to the new folder the next time the application opens; the old folder is not deleted.</value>
+  </data>
+  <data name="PrefDataFolderOverridden" xml:space="preserve">
+    <value>The folder is set by the MDA_DATA_DIR environment variable and cannot be changed here.</value>
+  </data>
+  <data name="PrefBrowse" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="PrefSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="PrefCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="PrefSaved" xml:space="preserve">
+    <value>Preferences saved.</value>
+  </data>
+  <data name="PrefRestart" xml:space="preserve">
+    <value>Preferences saved. The language and the data folder apply the next time the application opens.</value>
+  </data>
+  <data name="PrefFolderNotAbsolute" xml:space="preserve">
+    <value>Enter the full path of the folder.</value>
+  </data>
+  <data name="PrefFolderInside" xml:space="preserve">
+    <value>The new folder cannot be inside the current one.</value>
+  </data>
+  <data name="PrefFolderNotWritable" xml:space="preserve">
+    <value>That folder cannot be written to.</value>
+  </data>
+  <data name="PrefFolderHasDatabase" xml:space="preserve">
+    <value>That folder already has a database of the application: it will be used, and the current connections and history will not appear in it.</value>
+  </data>
+  <data name="StartupFolderMissing" xml:space="preserve">
+    <value>The chosen data folder was not found: {0}. Nothing was created. Reconnect the drive and open the application again, or go back to the default folder.</value>
+  </data>
+  <data name="StartupCopyFailed" xml:space="preserve">
+    <value>Could not copy the local database to the new folder: {0}. The original database was not changed.</value>
+  </data>
+  <data name="StartupUseDefaultFolder" xml:space="preserve">
+    <value>Use the default folder</value>
   </data>
 </root>

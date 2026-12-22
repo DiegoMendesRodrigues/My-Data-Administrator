@@ -87,17 +87,44 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Snapshot(window, "01-home");
 
             var navigation = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "Navigation");
-            Assert.Equal(16, navigation.ItemCount);
+            Assert.Equal(3, navigation.ItemCount);
             Assert.Contains(window.GetVisualDescendants().OfType<HomeView>(), _ => true);
-            navigation.SelectedIndex = 2;
+
+            var shell = (ShellViewModel)window.DataContext!;
+            shell.NavigateCommand.Execute(shell.HistoryPage);
             Pump();
             Assert.Contains(window.GetVisualDescendants().OfType<QueryHistoryView>(), _ => true);
             Snapshot(window, "01b-history");
-            navigation.SelectedIndex = 4;
+            shell.NavigateCommand.Execute(shell.ModelPage);
             Pump();
             Assert.Contains(window.GetVisualDescendants().OfType<ModelView>(), _ => true);
             Snapshot(window, "01c-model");
+            shell.NavigateCommand.Execute(shell.ComparePage);
+            Pump();
+            Snapshot(window, "01d-compare");
+            shell.NavigateCommand.Execute(shell.MonitorPage);
+            Pump();
+            Snapshot(window, "01e-sessions");
+            shell.NavigateCommand.Execute(shell.ConnectPage);
+            Pump();
+            Assert.Contains(window.GetVisualDescendants().OfType<ConnectView>(), _ => true);
+            Snapshot(window, "01f-connect");
+            shell.NavigateCommand.Execute(shell.Appearance);
+            Pump();
+            Assert.Contains(window.GetVisualDescendants().OfType<PreferencesView>(), _ => true);
+            Snapshot(window, "01g-preferences");
             window.Close();
+
+            var about = new AboutWindow { DataContext = shell.About };
+            about.Show();
+            Pump();
+            Snapshot(about, "01h-about");
+            about.Close();
+            var shortcuts = new ShortcutsWindow();
+            shortcuts.Show();
+            Pump();
+            Snapshot(shortcuts, "01i-shortcuts");
+            shortcuts.Close();
         },
         Ct);
 

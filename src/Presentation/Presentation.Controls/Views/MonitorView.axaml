@@ -4,73 +4,76 @@
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
              xmlns:mon="using:MyDataAdministrator.Application.Contracts.Monitoring"
              xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+             xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.MonitorView"
              x:DataType="pages:MonitorViewModel">
-  <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
-      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
-      <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
-        <ComboBox Name="MonitorConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}" MinWidth="240"
-                  AutomationProperties.Name="{Binding ConnectionLabel}">
-          <ComboBox.ItemTemplate>
-            <DataTemplate DataType="ws:SessionWorkspaceViewModel">
-              <TextBlock Text="{Binding Title}" />
-            </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
-        <Button Name="MonitorRefreshButton" Content="{Binding RefreshText}" Command="{Binding RefreshCommand}" />
-        <Button Name="MonitorEndButton" Content="{Binding EndText}" Command="{Binding EndCommand}" />
-      </StackPanel>
-      <Border IsVisible="{Binding HasPendingEnd}" Padding="10" CornerRadius="4" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}">
-        <StackPanel Spacing="8">
-          <TextBlock Name="MonitorEndPrompt" Text="{Binding PendingEndText}" TextWrapping="Wrap" />
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Name="MonitorConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmEndCommand}" Classes="accent" />
-            <Button Content="{Binding KeepText}" Command="{Binding KeepSessionCommand}" />
-          </StackPanel>
+  <views:PageScrollViewer>
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
+        <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
+          <ComboBox Name="MonitorConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}" MinWidth="240"
+                    AutomationProperties.Name="{Binding ConnectionLabel}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate DataType="ws:SessionWorkspaceViewModel">
+                <TextBlock Text="{Binding Title}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Name="MonitorRefreshButton" Content="{Binding RefreshText}" Command="{Binding RefreshCommand}" />
+          <Button Name="MonitorEndButton" Content="{Binding EndText}" Command="{Binding EndCommand}" />
         </StackPanel>
-      </Border>
-      <TextBlock Name="MonitorStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Classes.error="{Binding StatusIsError}">
-        <TextBlock.Styles>
-          <Style Selector="TextBlock.error">
-            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
-          </Style>
-        </TextBlock.Styles>
-      </TextBlock>
-      <TextBlock Text="{Binding SourceText}" Opacity="0.7" FontSize="12" />
-    </StackPanel>
-    <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="6">
-      <TextBlock Text="{Binding SessionsTitle}" FontWeight="SemiBold" />
-      <DataGrid Name="MonitorSessions" Grid.Row="1" ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSession}" AutoGenerateColumns="False"
-                IsReadOnly="True" GridLinesVisibility="Horizontal" AutomationProperties.Name="{Binding SessionsTitle}">
-        <DataGrid.Columns>
-          <DataGridTextColumn Header="{x:Static res:Strings.MonitorColId}" Binding="{Binding Id, DataType=mon:SessionInfoDto}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.MonitorColUser}" Binding="{Binding User, DataType=mon:SessionInfoDto}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.MonitorColDatabase}" Binding="{Binding Database, DataType=mon:SessionInfoDto}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.MonitorColHost}" Binding="{Binding Host, DataType=mon:SessionInfoDto}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.MonitorColState}" Binding="{Binding State, DataType=mon:SessionInfoDto}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.MonitorColDuration}" Binding="{Binding DurationSeconds, DataType=mon:SessionInfoDto}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.MonitorColWait}" Binding="{Binding WaitEvent, DataType=mon:SessionInfoDto}" />
-          <DataGridTextColumn Header="{x:Static res:Strings.MonitorColQuery}" Binding="{Binding QueryText, DataType=mon:SessionInfoDto}" Width="*" />
-        </DataGrid.Columns>
-      </DataGrid>
-      <TextBlock Grid.Row="2" Text="{Binding LocksTitle}" FontWeight="SemiBold" Margin="0,8,0,0" />
-      <Grid Grid.Row="3">
-        <TextBlock Text="{Binding NoLocksText}" IsVisible="{Binding NoLocks}" Opacity="0.7" />
-        <DataGrid Name="MonitorLocks" ItemsSource="{Binding Locks}" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="220"
-                  IsVisible="{Binding !NoLocks}" GridLinesVisibility="Horizontal" AutomationProperties.Name="{Binding LocksTitle}">
+        <Border IsVisible="{Binding HasPendingEnd}" Padding="10" CornerRadius="4" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}">
+          <StackPanel Spacing="8">
+            <TextBlock Name="MonitorEndPrompt" Text="{Binding PendingEndText}" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Name="MonitorConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmEndCommand}" Classes="accent" />
+              <Button Content="{Binding KeepText}" Command="{Binding KeepSessionCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <TextBlock Name="MonitorStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Classes.error="{Binding StatusIsError}">
+          <TextBlock.Styles>
+            <Style Selector="TextBlock.error">
+              <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+            </Style>
+          </TextBlock.Styles>
+        </TextBlock>
+        <TextBlock Text="{Binding SourceText}" Opacity="0.7" FontSize="12" />
+      </StackPanel>
+      <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="6">
+        <TextBlock Text="{Binding SessionsTitle}" FontWeight="SemiBold" />
+        <DataGrid Name="MonitorSessions" Grid.Row="1" ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSession}" AutoGenerateColumns="False"
+                  IsReadOnly="True" GridLinesVisibility="Horizontal" AutomationProperties.Name="{Binding SessionsTitle}">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="{x:Static res:Strings.MonitorColBlocked}" Binding="{Binding BlockedId, DataType=mon:LockInfoDto}" />
-            <DataGridTextColumn Header="{x:Static res:Strings.MonitorColBlocking}" Binding="{Binding BlockingId, DataType=mon:LockInfoDto}" />
-            <DataGridTextColumn Header="{x:Static res:Strings.MonitorColDuration}" Binding="{Binding WaitSeconds, DataType=mon:LockInfoDto}" />
-            <DataGridTextColumn Header="{x:Static res:Strings.MonitorColLockMode}" Binding="{Binding LockMode, DataType=mon:LockInfoDto}" />
-            <DataGridTextColumn Header="{x:Static res:Strings.MonitorColObject}" Binding="{Binding ObjectName, DataType=mon:LockInfoDto}" />
-            <DataGridTextColumn Header="{x:Static res:Strings.MonitorColQuery}" Binding="{Binding BlockedQuery, DataType=mon:LockInfoDto}" Width="*" />
+            <DataGridTextColumn Header="{x:Static res:Strings.MonitorColId}" Binding="{Binding Id, DataType=mon:SessionInfoDto}" />
+            <DataGridTextColumn Header="{x:Static res:Strings.MonitorColUser}" Binding="{Binding User, DataType=mon:SessionInfoDto}" />
+            <DataGridTextColumn Header="{x:Static res:Strings.MonitorColDatabase}" Binding="{Binding Database, DataType=mon:SessionInfoDto}" />
+            <DataGridTextColumn Header="{x:Static res:Strings.MonitorColHost}" Binding="{Binding Host, DataType=mon:SessionInfoDto}" />
+            <DataGridTextColumn Header="{x:Static res:Strings.MonitorColState}" Binding="{Binding State, DataType=mon:SessionInfoDto}" />
+            <DataGridTextColumn Header="{x:Static res:Strings.MonitorColDuration}" Binding="{Binding DurationSeconds, DataType=mon:SessionInfoDto}" />
+            <DataGridTextColumn Header="{x:Static res:Strings.MonitorColWait}" Binding="{Binding WaitEvent, DataType=mon:SessionInfoDto}" />
+            <DataGridTextColumn Header="{x:Static res:Strings.MonitorColQuery}" Binding="{Binding QueryText, DataType=mon:SessionInfoDto}" Width="*" />
           </DataGrid.Columns>
         </DataGrid>
+        <TextBlock Grid.Row="2" Text="{Binding LocksTitle}" FontWeight="SemiBold" Margin="0,8,0,0" />
+        <Grid Grid.Row="3">
+          <TextBlock Text="{Binding NoLocksText}" IsVisible="{Binding NoLocks}" Opacity="0.7" />
+          <DataGrid Name="MonitorLocks" ItemsSource="{Binding Locks}" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="220"
+                    IsVisible="{Binding !NoLocks}" GridLinesVisibility="Horizontal" AutomationProperties.Name="{Binding LocksTitle}">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="{x:Static res:Strings.MonitorColBlocked}" Binding="{Binding BlockedId, DataType=mon:LockInfoDto}" />
+              <DataGridTextColumn Header="{x:Static res:Strings.MonitorColBlocking}" Binding="{Binding BlockingId, DataType=mon:LockInfoDto}" />
+              <DataGridTextColumn Header="{x:Static res:Strings.MonitorColDuration}" Binding="{Binding WaitSeconds, DataType=mon:LockInfoDto}" />
+              <DataGridTextColumn Header="{x:Static res:Strings.MonitorColLockMode}" Binding="{Binding LockMode, DataType=mon:LockInfoDto}" />
+              <DataGridTextColumn Header="{x:Static res:Strings.MonitorColObject}" Binding="{Binding ObjectName, DataType=mon:LockInfoDto}" />
+              <DataGridTextColumn Header="{x:Static res:Strings.MonitorColQuery}" Binding="{Binding BlockedQuery, DataType=mon:LockInfoDto}" Width="*" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </Grid>
       </Grid>
-    </Grid>
-  </DockPanel>
+    </DockPanel>
+  </views:PageScrollViewer>
 </UserControl>

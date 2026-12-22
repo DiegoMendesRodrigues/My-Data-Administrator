@@ -15,7 +15,8 @@
         Title="{Binding Title}"
         Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/logotipo_proposta_4_64x64.png"
         Width="1280" Height="800" MinWidth="720" MinHeight="480"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized">
   <Window.DataTemplates>
     <DataTemplate DataType="pages:HomeViewModel">
       <views:HomeView />
@@ -62,8 +63,8 @@
     <DataTemplate DataType="pages:PreferencesViewModel">
       <views:PreferencesView />
     </DataTemplate>
-    <DataTemplate DataType="pages:AboutViewModel">
-      <views:AboutView />
+    <DataTemplate DataType="pages:ConnectViewModel">
+      <views:ConnectView />
     </DataTemplate>
     <DataTemplate DataType="ws:SessionWorkspaceViewModel">
       <views:SessionWorkspaceView />
@@ -107,7 +108,7 @@
   </Window.Styles>
 
   <DockPanel>
-    <!-- Menu: Arquivo, Editar, Navegar, Editor SQL, Banco de Dados, Janela, Ajuda. -->
+    <!-- Menu: Arquivo, Banco de Dados, Editor SQL, Ferramentas, Editar, Navegar, Janela, Ajuda. -->
     <Menu DockPanel.Dock="Top" Name="MainMenu">
       <MenuItem Header="{x:Static res:Strings.MenuFile}">
         <MenuItem Header="{x:Static res:Strings.MenuNewConnection}" Command="{Binding NewConnectionCommand}" />
@@ -126,6 +127,36 @@
         <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuExit}" InputGesture="Alt+F4" Click="OnExit" />
       </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuDatabase}">
+        <MenuItem Header="{x:Static res:Strings.MenuNewConnection}" Command="{Binding NewConnectionCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuConnect}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectPage}" />
+        <MenuItem Header="{Binding MonitorPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MonitorPage}" />
+        <MenuItem Header="{x:Static res:Strings.MenuDisconnect}" Command="{Binding DisconnectCommand}" />
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuSql}">
+        <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="Ctrl+T" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuOpenScript}" InputGesture="Ctrl+O" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuExecute}" InputGesture="Ctrl+Enter" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:True}" />
+        <MenuItem Header="{x:Static res:Strings.MenuExecuteScript}" InputGesture="F5" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:False}" />
+        <MenuItem Header="{x:Static res:Strings.MenuCancelExecution}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCancelCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuNextTab}" InputGesture="Ctrl+Tab" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NextTabCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuPreviousTab}" InputGesture="Ctrl+Shift+Tab" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.PreviousTabCommand}" />
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuTools}" Name="ToolsMenu">
+        <MenuItem Name="MenuAlertsPage" Header="{Binding AlertsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AlertsPage}" />
+        <MenuItem Name="MenuAuditPage" Header="{Binding AuditPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AuditPage}" />
+        <MenuItem Name="MenuBackupPage" Header="{Binding BackupPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding BackupPage}" />
+        <MenuItem Name="MenuComparePage" Header="{Binding ComparePage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ComparePage}" />
+        <MenuItem Name="MenuQueriesPage" Header="{Binding QueriesPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding QueriesPage}" />
+        <MenuItem Name="MenuHistoryPage" Header="{Binding HistoryPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding HistoryPage}" />
+        <MenuItem Name="MenuAiPage" Header="{Binding AiPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AiPage}" />
+        <MenuItem Name="MenuModelPage" Header="{Binding ModelPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ModelPage}" />
+        <MenuItem Name="MenuMetricsPage" Header="{Binding MetricsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MetricsPage}" />
+        <MenuItem Name="MenuTasksPage" Header="{Binding TasksPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TasksPage}" />
+        <MenuItem Name="MenuTransferPage" Header="{Binding TransferPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}" />
+      </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuEdit}">
         <MenuItem Header="{x:Static res:Strings.MenuUndo}" InputGesture="Ctrl+Z" Click="OnUndo" />
         <MenuItem Header="{x:Static res:Strings.MenuRedo}" InputGesture="Ctrl+Y" Click="OnRedo" />
@@ -141,39 +172,23 @@
         <MenuItem Header="{x:Static res:Strings.MenuForward}" InputGesture="Alt+Right" Command="{Binding ForwardCommand}" />
         <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuGoTo}">
-          <MenuItem Header="{Binding Pages[0].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[0]}" />
-          <MenuItem Header="{Binding Pages[1].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[1]}" />
-          <MenuItem Header="{Binding Pages[2].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[2]}" />
-          <MenuItem Header="{Binding Pages[3].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[3]}" />
-          <MenuItem Header="{Binding Pages[4].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[4]}" />
-          <MenuItem Header="{Binding Pages[5].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[5]}" />
-          <MenuItem Header="{Binding Pages[6].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[6]}" />
-          <MenuItem Header="{Binding Pages[7].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[7]}" />
-          <MenuItem Header="{Binding Pages[8].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[8]}" />
-          <MenuItem Header="{Binding Pages[9].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[9]}" />
-          <MenuItem Header="{Binding Pages[10].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[10]}" />
-          <MenuItem Header="{Binding Pages[11].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[11]}" />
-          <MenuItem Header="{Binding Pages[12].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[12]}" />
-          <MenuItem Header="{Binding Pages[13].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[13]}" />
-          <MenuItem Header="{Binding Pages[14].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[14]}" />
-          <MenuItem Header="{Binding Pages[15].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[15]}" />
+          <MenuItem Header="{Binding HomePage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding HomePage}" />
+          <MenuItem Header="{Binding ConnectionsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectionsPage}" />
+          <MenuItem Header="{Binding ConnectPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectPage}" />
+          <MenuItem Header="{Binding MonitorPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MonitorPage}" />
+          <MenuItem Header="{Binding AlertsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AlertsPage}" />
+          <MenuItem Header="{Binding AuditPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AuditPage}" />
+          <MenuItem Header="{Binding BackupPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding BackupPage}" />
+          <MenuItem Header="{Binding ComparePage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ComparePage}" />
+          <MenuItem Header="{Binding QueriesPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding QueriesPage}" />
+          <MenuItem Header="{Binding HistoryPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding HistoryPage}" />
+          <MenuItem Header="{Binding AiPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AiPage}" />
+          <MenuItem Header="{Binding ModelPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ModelPage}" />
+          <MenuItem Header="{Binding MetricsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MetricsPage}" />
+          <MenuItem Header="{Binding TasksPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TasksPage}" />
+          <MenuItem Header="{Binding TransferPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}" />
+          <MenuItem Header="{Binding Appearance.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Appearance}" />
         </MenuItem>
-      </MenuItem>
-      <MenuItem Header="{x:Static res:Strings.MenuSql}">
-        <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="Ctrl+T" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuOpenScript}" InputGesture="Ctrl+O" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}" />
-        <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuExecute}" InputGesture="Ctrl+Enter" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:True}" />
-        <MenuItem Header="{x:Static res:Strings.MenuExecuteScript}" InputGesture="F5" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:False}" />
-        <MenuItem Header="{x:Static res:Strings.MenuCancelExecution}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCancelCommand}" />
-        <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuNextTab}" InputGesture="Ctrl+Tab" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NextTabCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuPreviousTab}" InputGesture="Ctrl+Shift+Tab" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.PreviousTabCommand}" />
-      </MenuItem>
-      <MenuItem Header="{x:Static res:Strings.MenuDatabase}">
-        <MenuItem Header="{x:Static res:Strings.MenuNewConnection}" Command="{Binding NewConnectionCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuConnect}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectionsPage}" />
-        <MenuItem Header="{x:Static res:Strings.MenuDisconnect}" Command="{Binding DisconnectCommand}" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuWindow}">
         <MenuItem Header="{x:Static res:Strings.MenuShowNavigator}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowNavigator}" />
@@ -184,10 +199,10 @@
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuHelp}">
         <MenuItem Header="{x:Static res:Strings.MenuUserManual}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
-        <MenuItem Header="{x:Static res:Strings.MenuShortcuts}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
+        <MenuItem Name="MenuShortcuts" Header="{x:Static res:Strings.MenuShortcuts}" Click="OnShortcutsAsync" />
         <MenuItem Header="{x:Static res:Strings.MenuCheckUpdates}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.NavAbout}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[14]}" />
+        <MenuItem Name="MenuAbout" Header="{x:Static res:Strings.NavAbout}" Click="OnAboutAsync" />
       </MenuItem>
     </Menu>
 
@@ -197,7 +212,7 @@
         <Button Classes="tool" Command="{Binding NewConnectionCommand}" ToolTip.Tip="{x:Static res:Strings.MenuNewConnection}" AutomationProperties.Name="{x:Static res:Strings.MenuNewConnection}">
           <PathIcon Data="{StaticResource IconDatabase}" />
         </Button>
-        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectionsPage}" ToolTip.Tip="{x:Static res:Strings.MenuConnect}" AutomationProperties.Name="{x:Static res:Strings.MenuConnect}">
+        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectPage}" ToolTip.Tip="{x:Static res:Strings.MenuConnect}" AutomationProperties.Name="{x:Static res:Strings.MenuConnect}">
           <PathIcon Data="{StaticResource IconFolder}" />
         </Button>
         <Border Classes="separator" />
@@ -228,19 +243,19 @@
           <PathIcon Data="{StaticResource IconRefresh}" />
         </Button>
         <Border Classes="separator" />
-        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[2]}" ToolTip.Tip="{Binding Pages[2].Title}" AutomationProperties.Name="{Binding Pages[2].Title}">
+        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding HistoryPage}" ToolTip.Tip="{Binding HistoryPage.Title}" AutomationProperties.Name="{Binding HistoryPage.Title}">
           <PathIcon Data="{StaticResource IconHistory}" />
         </Button>
-        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[3]}" ToolTip.Tip="{Binding Pages[3].Title}" AutomationProperties.Name="{Binding Pages[3].Title}">
+        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding AuditPage}" ToolTip.Tip="{Binding AuditPage.Title}" AutomationProperties.Name="{Binding AuditPage.Title}">
           <PathIcon Data="{StaticResource IconShield}" />
         </Button>
-        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[4]}" ToolTip.Tip="{Binding Pages[4].Title}" AutomationProperties.Name="{Binding Pages[4].Title}">
+        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding ModelPage}" ToolTip.Tip="{Binding ModelPage.Title}" AutomationProperties.Name="{Binding ModelPage.Title}">
           <PathIcon Data="{StaticResource IconDiagram}" />
         </Button>
-        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[5]}" ToolTip.Tip="{Binding Pages[5].Title}" AutomationProperties.Name="{Binding Pages[5].Title}">
+        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding ComparePage}" ToolTip.Tip="{Binding ComparePage.Title}" AutomationProperties.Name="{Binding ComparePage.Title}">
           <PathIcon Data="{StaticResource IconSync}" />
         </Button>
-        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[6]}" ToolTip.Tip="{Binding Pages[6].Title}" AutomationProperties.Name="{Binding Pages[6].Title}">
+        <Button Classes="tool" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}" ToolTip.Tip="{Binding TransferPage.Title}" AutomationProperties.Name="{Binding TransferPage.Title}">
           <PathIcon Data="{StaticResource IconExport}" />
         </Button>
         <Border Classes="separator" />
@@ -299,9 +314,15 @@
           </StackPanel>
           <ListBox Name="Navigation"
                    ItemsSource="{Binding NavigationItems}"
-                   SelectedItem="{Binding CurrentPage}"
+                   SelectedItem="{Binding NavigationSelection}"
                    Margin="8"
                    AutomationProperties.Name="Navigation">
+            <!-- Not virtualized: the recycle pool of the virtualizing panel kept closed sessions in memory. -->
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel />
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
             <ListBox.ItemTemplate>
               <DataTemplate DataType="vm:PageViewModel">
                 <TextBlock Text="{Binding Title}" Margin="4,6" />
