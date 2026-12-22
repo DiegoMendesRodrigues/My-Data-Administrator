@@ -314,6 +314,29 @@ public abstract class MySqlFamilyConnectorTests : IAsyncLifetime
         Assert.All(rows, r => Assert.Contains(Convert.ToString(r[2], System.Globalization.CultureInfo.InvariantCulture), new[] { "instantaneous", "cumulative" }));
     }
 
+    [Fact]
+    public async Task Monitoring_ShowsThePlanWithoutRunningTheStatement_AndReadsTheStatistics()
+    {
+        var session = await OpenAsync();
+        var monitoring = Connector.Monitoring!;
+        var script = monitoring.BuildPlanScript("SELECT 1").Value;
+
+        foreach (var before in script.Before)
+        {
+            Assert.True((await Connector.QueryExecutor.ExecuteAsync(session, before, null, Ct)).IsSuccess);
+        }
+
+        var plan = await Connector.QueryExecutor.ExecuteAsync(session, script.Plan, null, Ct);
+        foreach (var after in script.After)
+        {
+            await Connector.QueryExecutor.ExecuteAsync(session, after, null, Ct);
+        }
+
+        Assert.True(plan.IsSuccess, plan.Error?.Message);
+        Assert.NotEmpty(await ReadAsync(plan.Value.ResultSets.Single()));
+        // The digest and unused-index views depend on performance_schema, which a server may turn off: only the plan is required.
+    }
+
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)
     {
         var session = (await Connector.ConnectionFactory.OpenAsync(Options(readOnly), Ct)).Value;

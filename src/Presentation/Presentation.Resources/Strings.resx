@@ -1764,4 +1764,46 @@
   <data name="MetricsLatest" xml:space="preserve">
     <value>agora {0}</value>
   </data>
+  <data name="NavQueries" xml:space="preserve">
+    <value>Consultas</value>
+  </data>
+  <data name="QueriesIntro" xml:space="preserve">
+    <value>Consultas mais custosas segundo as estatísticas do próprio servidor (números acumulados desde que foram criadas ou zeradas), plano de execução sem executar a instrução e índices que o servidor aponta com evidência. O texto das consultas vem do servidor e não é gravado em log nem na auditoria.</value>
+  </data>
+  <data name="QueriesTop" xml:space="preserve">
+    <value>Mais custosas</value>
+  </data>
+  <data name="QueriesPlan" xml:space="preserve">
+    <value>Plano</value>
+  </data>
+  <data name="QueriesIndexes" xml:space="preserve">
+    <value>Índices</value>
+  </data>
+  <data name="QueriesLoad" xml:space="preserve">
+    <value>Carregar</value>
+  </data>
+  <data name="QueriesExplain" xml:space="preserve">
+    <value>Mostrar plano</value>
+  </data>
+  <data name="QueriesStatementHint" xml:space="preserve">
+    <value>Uma instrução; o plano é pedido ao servidor e a instrução não é executada.</value>
+  </data>
+  <data name="QueriesNeedConnection" xml:space="preserve">
+    <value>Abra uma conexão para analisar consultas.</value>
+  </data>
+  <data name="QueriesCumulative" xml:space="preserve">
+    <value>Números acumulados desde que as estatísticas do servidor foram criadas ou zeradas. Lido em {0}.</value>
+  </data>
+  <data name="QueriesCalls" xml:space="preserve">
+    <value>{0} chamadas</value>
+  </data>
+  <data name="QueriesTotalMean" xml:space="preserve">
+    <value>total {0} ms, média {1} ms</value>
+  </data>
+  <data name="QueriesNoItems" xml:space="preserve">
+    <value>Nada a mostrar.</value>
+  </data>
+  <data name="QueriesEvidence" xml:space="preserve">
+    <value>evidência: {0}</value>
+  </data>
 </root>

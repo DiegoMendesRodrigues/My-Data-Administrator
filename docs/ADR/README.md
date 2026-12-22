@@ -60,3 +60,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-041](ADR-MDA-041-informix-reservado.md) | Informix adiado até haver servidor e cliente para validar | Aprovado (Sprint 42) |
 | [ADR-MDA-042](ADR-MDA-042-porta-de-monitoramento.md) | Porta de monitoramento: origem, granularidade e sessão própria | Aprovado (Sprint 44) |
 | [ADR-MDA-043](ADR-MDA-043-historico-de-metricas.md) | Histórico local de métricas | Aprovado (Sprint 45) |
+| [ADR-MDA-044](ADR-MDA-044-consultas-planos-e-indices.md) | Consultas custosas, planos e índices | Aprovado (Sprint 46) |

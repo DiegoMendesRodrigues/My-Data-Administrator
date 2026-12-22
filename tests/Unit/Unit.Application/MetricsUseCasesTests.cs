@@ -23,7 +23,7 @@ public sealed class MetricsUseCasesTests
 
     public MetricsUseCasesTests()
     {
-        _connector.Monitoring = new FakeMonitoring();
+        _connector.Monitoring = new StubMonitoring();
         _connector.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Success(Answer()));
     }
 
@@ -123,18 +123,6 @@ public sealed class MetricsUseCasesTests
         Assert.Equal((_time.GetUtcNow() - TimeSpan.FromDays(7), 250_000), _samples.LastPurge);
     }
 
-    private sealed class FakeMonitoring : IMonitoringProvider
-    {
-        public string Origin => "server";
-
-        public DatabaseCommand BuildSessionsCommand() => new("sessions", new Dictionary<string, object?>(), null, true);
-
-        public DatabaseCommand BuildLocksCommand() => new("locks", new Dictionary<string, object?>(), null, true);
-
-        public DatabaseCommand BuildMetricsCommand() => new("metrics", new Dictionary<string, object?>(), null, true);
-
-        public Result<DatabaseCommand> BuildKillCommand(string targetSessionId) => new DatabaseCommand("kill", new Dictionary<string, object?>(), null, false);
-    }
 }
 
 internal sealed class MemorySamples : IMetricSampleRepository

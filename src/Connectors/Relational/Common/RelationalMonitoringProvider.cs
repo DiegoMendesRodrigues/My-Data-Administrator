@@ -123,6 +123,67 @@ public sealed class RelationalMonitoringProvider(MonitorFlavor flavor) : IMonito
             """,
     });
 
+    /// <inheritdoc />
+    public DatabaseCommand BuildTopQueriesCommand() => Read(flavor switch
+    {
+        MonitorFlavor.PostgreSql => """
+            SELECT left(query, 1000) AS query_text, calls AS calls, total_exec_time AS total_ms, mean_exec_time AS mean_ms, rows AS row_count
+            FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 50
+            """,
+        MonitorFlavor.SqlServer => """
+            SELECT TOP 50 LEFT(t.text, 1000) AS query_text, s.execution_count AS calls, s.total_elapsed_time / 1000.0 AS total_ms,
+                   s.total_elapsed_time / 1000.0 / NULLIF(s.execution_count, 0) AS mean_ms, s.total_rows AS row_count
+            FROM sys.dm_exec_query_stats s CROSS APPLY sys.dm_exec_sql_text(s.sql_handle) t ORDER BY s.total_elapsed_time DESC
+            """,
+        _ => """
+            SELECT LEFT(DIGEST_TEXT, 1000) AS query_text, COUNT_STAR AS calls, SUM_TIMER_WAIT / 1000000000 AS total_ms,
+                   AVG_TIMER_WAIT / 1000000000 AS mean_ms, SUM_ROWS_SENT AS row_count
+            FROM performance_schema.events_statements_summary_by_digest WHERE DIGEST_TEXT IS NOT NULL ORDER BY SUM_TIMER_WAIT DESC LIMIT 50
+            """,
+    });
+
+    /// <inheritdoc />
+    public Result<PlanScript> BuildPlanScript(string statement)
+    {
+        var text = (statement ?? string.Empty).Trim().TrimEnd(';').Trim();
+        if (text.Length == 0)
+        {
+            return Error.Validation("monitor.plan_empty", "There is no statement to explain.");
+        }
+
+        if (flavor == MonitorFlavor.SqlServer)
+        {
+            return new PlanScript([Plain("SET SHOWPLAN_TEXT ON")], Plain(text), [Plain("SET SHOWPLAN_TEXT OFF")]);
+        }
+
+        // EXPLAIN without ANALYZE: the server only plans, it never runs the statement.
+        return new PlanScript([], Plain("EXPLAIN " + text), []);
+    }
+
+    /// <inheritdoc />
+    public DatabaseCommand? BuildIndexFindingsCommand() => flavor switch
+    {
+        MonitorFlavor.PostgreSql => Read("""
+            SELECT 'unused' AS kind, s.schemaname || '.' || s.indexrelname AS object_name, 'on ' || s.relname AS detail, s.idx_scan::float8 AS evidence
+            FROM pg_stat_user_indexes s JOIN pg_index i ON i.indexrelid = s.indexrelid
+            WHERE s.idx_scan = 0 AND NOT i.indisunique AND NOT i.indisprimary ORDER BY pg_relation_size(s.indexrelid) DESC LIMIT 100
+            """),
+        MonitorFlavor.SqlServer => Read("""
+            SELECT TOP 100 'missing' AS kind, d.statement AS object_name,
+                   'equality: ' + ISNULL(d.equality_columns, '') + '; inequality: ' + ISNULL(d.inequality_columns, '') + '; include: ' + ISNULL(d.included_columns, '') AS detail,
+                   CAST(g.avg_user_impact * (g.user_seeks + g.user_scans) AS float) AS evidence
+            FROM sys.dm_db_missing_index_details d
+            JOIN sys.dm_db_missing_index_groups mg ON mg.index_handle = d.index_handle
+            JOIN sys.dm_db_missing_index_group_stats g ON g.group_handle = mg.index_group_handle
+            ORDER BY evidence DESC
+            """),
+        MonitorFlavor.MySql => Read("""
+            SELECT 'unused' AS kind, CONCAT(object_schema, '.', object_name) AS object_name, CONCAT('index ', index_name) AS detail, CAST(0 AS DOUBLE) AS evidence
+            FROM sys.schema_unused_indexes LIMIT 100
+            """),
+        _ => null,
+    };
+
     private string StatusTable => flavor == MonitorFlavor.MariaDb ? "information_schema.GLOBAL_STATUS" : "performance_schema.global_status";
 
     /// <inheritdoc />
@@ -137,6 +198,8 @@ public sealed class RelationalMonitoringProvider(MonitorFlavor flavor) : IMonito
         var text = flavor == MonitorFlavor.PostgreSql ? $"SELECT pg_terminate_backend({id})" : $"KILL {id}";
         return new DatabaseCommand(text, new Dictionary<string, object?>(), 30, false);
     }
+
+    private static DatabaseCommand Plain(string text) => new(text, new Dictionary<string, object?>(), 30, true);
 
     private static DatabaseCommand Read(string text) => new(text.Trim(), new Dictionary<string, object?>(), 30, true);
 }

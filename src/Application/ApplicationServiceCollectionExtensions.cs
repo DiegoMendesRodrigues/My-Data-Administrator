@@ -34,6 +34,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IAuditUseCases, AuditUseCases>();
         services.AddScoped<IMonitoringUseCases, Monitoring.MonitoringUseCases>();
         services.AddScoped<IMetricsUseCases, Monitoring.MetricsUseCases>();
+        services.AddScoped<IQueryAnalysisUseCases, Monitoring.QueryAnalysisUseCases>();
         services.AddSingleton<IMetricsCollectionLoop, Monitoring.MetricsCollectionLoop>();
         services.AddScoped<IAppearanceUseCases, Appearance.AppearanceUseCases>();
         services.AddScoped<IQueryHistoryUseCases, QueryHistoryUseCases>();

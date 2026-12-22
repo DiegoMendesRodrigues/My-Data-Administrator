@@ -229,6 +229,36 @@ public sealed class PostgreSqlConnectorTests : IAsyncLifetime
         Assert.All(rows, r => Assert.Contains(Convert.ToString(r[2], System.Globalization.CultureInfo.InvariantCulture), new[] { "instantaneous", "cumulative" }));
     }
 
+    [Fact]
+    public async Task Monitoring_ShowsThePlanWithoutRunningTheStatement_AndReadsTheStatistics()
+    {
+        var session = await OpenAsync();
+        var monitoring = _connector.Monitoring!;
+        var script = monitoring.BuildPlanScript("SELECT 1").Value;
+
+        foreach (var before in script.Before)
+        {
+            Assert.True((await _connector.QueryExecutor.ExecuteAsync(session, before, null, Ct)).IsSuccess);
+        }
+
+        var plan = await _connector.QueryExecutor.ExecuteAsync(session, script.Plan, null, Ct);
+        foreach (var after in script.After)
+        {
+            await _connector.QueryExecutor.ExecuteAsync(session, after, null, Ct);
+        }
+
+        Assert.True(plan.IsSuccess, plan.Error?.Message);
+        Assert.NotEmpty(await ReadAsync(plan.Value.ResultSets.Single()));
+
+        var findings = _connector.Monitoring!.BuildIndexFindingsCommand();
+        if (findings is not null)
+        {
+            var read = await _connector.QueryExecutor.ExecuteAsync(session, findings, null, Ct);
+            Assert.True(read.IsSuccess, read.Error?.Message);
+        }
+
+    }
+
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)
     {
         var session = (await _connector.ConnectionFactory.OpenAsync(_server.Options(readOnly), Ct)).Value;
