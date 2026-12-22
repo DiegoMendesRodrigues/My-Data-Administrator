@@ -1962,4 +1962,127 @@
   <data name="BackupOutcomeCancelled" xml:space="preserve">
     <value>cancelado</value>
   </data>
+  <data name="NavTasks" xml:space="preserve">
+    <value>Tarefas</value>
+  </data>
+  <data name="TasksIntro" xml:space="preserve">
+    <value>Agenda local de consultas somente leitura (só contam as linhas) e de backups. Só roda enquanto o aplicativo está aberto e a conexão tem sessão aberta; o que venceu com o aplicativo fechado é registrado como perdido e não é executado depois. Restaurar e comandos que alteram dados nunca são agendados. Backup agendado é confirmado uma vez, ao criar.</value>
+  </data>
+  <data name="TasksName" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="TasksKind" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="TasksKindQuery" xml:space="preserve">
+    <value>Consulta (leitura)</value>
+  </data>
+  <data name="TasksKindBackup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="TasksPayloadQuery" xml:space="preserve">
+    <value>Instrução SELECT</value>
+  </data>
+  <data name="TasksPayloadBackup" xml:space="preserve">
+    <value>Arquivo ou pasta do backup</value>
+  </data>
+  <data name="TasksSchedule" xml:space="preserve">
+    <value>Agenda</value>
+  </data>
+  <data name="TasksScheduleInterval" xml:space="preserve">
+    <value>A cada N minutos</value>
+  </data>
+  <data name="TasksScheduleDaily" xml:space="preserve">
+    <value>Todo dia</value>
+  </data>
+  <data name="TasksScheduleWeekly" xml:space="preserve">
+    <value>Toda semana</value>
+  </data>
+  <data name="TasksEvery" xml:space="preserve">
+    <value>Minutos</value>
+  </data>
+  <data name="TasksTimeOfDay" xml:space="preserve">
+    <value>Hora (HH:mm)</value>
+  </data>
+  <data name="TasksDay" xml:space="preserve">
+    <value>Dia da semana</value>
+  </data>
+  <data name="TasksTimeout" xml:space="preserve">
+    <value>Tempo limite (s)</value>
+  </data>
+  <data name="TasksAttempts" xml:space="preserve">
+    <value>Tentativas</value>
+  </data>
+  <data name="TasksRetryWait" xml:space="preserve">
+    <value>Espera entre tentativas (s)</value>
+  </data>
+  <data name="TasksAllowProduction" xml:space="preserve">
+    <value>Permitir em conexão de produção</value>
+  </data>
+  <data name="TasksCreate" xml:space="preserve">
+    <value>Criar tarefa</value>
+  </data>
+  <data name="TasksConfirmBackup" xml:space="preserve">
+    <value>Agendar o backup em {0}? Ele será executado sem novas confirmações, nos horários da agenda.</value>
+  </data>
+  <data name="TasksConfirm" xml:space="preserve">
+    <value>Confirmar</value>
+  </data>
+  <data name="TasksCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="TasksEnable" xml:space="preserve">
+    <value>Ligar</value>
+  </data>
+  <data name="TasksDisable" xml:space="preserve">
+    <value>Desligar</value>
+  </data>
+  <data name="TasksRunNow" xml:space="preserve">
+    <value>Executar agora</value>
+  </data>
+  <data name="TasksDelete" xml:space="preserve">
+    <value>Excluir</value>
+  </data>
+  <data name="TasksNone" xml:space="preserve">
+    <value>Nenhuma tarefa.</value>
+  </data>
+  <data name="TasksNeedConnection" xml:space="preserve">
+    <value>Abra uma conexão para criar tarefas.</value>
+  </data>
+  <data name="TasksInvalidNumber" xml:space="preserve">
+    <value>Informe números e horário válidos.</value>
+  </data>
+  <data name="TasksList" xml:space="preserve">
+    <value>Tarefas</value>
+  </data>
+  <data name="TasksHistory" xml:space="preserve">
+    <value>Histórico</value>
+  </data>
+  <data name="TasksTaskText" xml:space="preserve">
+    <value>{0} ({1}, {2}) — próxima: {3}</value>
+  </data>
+  <data name="TasksNextOff" xml:space="preserve">
+    <value>desligada</value>
+  </data>
+  <data name="TasksRunText" xml:space="preserve">
+    <value>{0}: {1} — {2} ({3}, {4} tentativa(s)){5}</value>
+  </data>
+  <data name="TasksOutcomeSucceeded" xml:space="preserve">
+    <value>concluída</value>
+  </data>
+  <data name="TasksOutcomeFailed" xml:space="preserve">
+    <value>falhou</value>
+  </data>
+  <data name="TasksOutcomeSkipped" xml:space="preserve">
+    <value>ignorada (sem sessão aberta)</value>
+  </data>
+  <data name="TasksOutcomeMissed" xml:space="preserve">
+    <value>perdida (aplicativo fechado)</value>
+  </data>
+  <data name="TasksRowsText" xml:space="preserve">
+    <value>, {0} linhas</value>
+  </data>
+  <data name="TasksRunDone" xml:space="preserve">
+    <value>Execução registrada: {0}.</value>
+  </data>
 </root>

@@ -21,6 +21,10 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
 
     internal DbSet<BackupRunRecord> BackupRuns => Set<BackupRunRecord>();
 
+    internal DbSet<ScheduledTaskRecord> ScheduledTasks => Set<ScheduledTaskRecord>();
+
+    internal DbSet<ScheduledRunRecord> ScheduledRuns => Set<ScheduledRunRecord>();
+
     internal DbSet<AlertEventRecord> AlertEvents => Set<AlertEventRecord>();
 
     internal DbSet<MigrationRunRecord> MigrationRuns => Set<MigrationRunRecord>();
@@ -145,6 +149,53 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
             e.Property(x => x.CreatedAtUtc).HasColumnName("created_at_utc");
             e.HasOne<ConnectionProfileRecord>().WithMany().HasForeignKey(x => x.ConnectionId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_alert_rules_connection_id");
+        });
+
+        modelBuilder.Entity<ScheduledTaskRecord>(e =>
+        {
+            e.ToTable("scheduled_tasks", t =>
+            {
+                t.HasCheckConstraint("ck_scheduled_tasks_kind", "kind IN ('query','backup')");
+                t.HasCheckConstraint("ck_scheduled_tasks_schedule", "schedule_kind IN ('interval','daily','weekly')");
+            });
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.Property(x => x.Name).HasColumnName("name");
+            e.Property(x => x.Kind).HasColumnName("kind");
+            e.Property(x => x.Payload).HasColumnName("payload");
+            e.Property(x => x.ScheduleKind).HasColumnName("schedule_kind");
+            e.Property(x => x.IntervalSeconds).HasColumnName("interval_seconds");
+            e.Property(x => x.TimeOfDayMinutes).HasColumnName("time_of_day_minutes");
+            e.Property(x => x.DayOfWeek).HasColumnName("day_of_week");
+            e.Property(x => x.Enabled).HasColumnName("enabled");
+            e.Property(x => x.TimeoutSeconds).HasColumnName("timeout_seconds");
+            e.Property(x => x.MaxAttempts).HasColumnName("max_attempts");
+            e.Property(x => x.RetryWaitSeconds).HasColumnName("retry_wait_seconds");
+            e.Property(x => x.AllowProduction).HasColumnName("allow_production");
+            e.Property(x => x.NextRunUtc).HasColumnName("next_run_utc");
+            e.Property(x => x.CreatedAtUtc).HasColumnName("created_at_utc");
+            e.HasOne<ConnectionProfileRecord>().WithMany().HasForeignKey(x => x.ConnectionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_scheduled_tasks_connection_id");
+        });
+
+        modelBuilder.Entity<ScheduledRunRecord>(e =>
+        {
+            e.ToTable("scheduled_runs");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedOnAdd();
+            e.Property(x => x.TaskId).HasColumnName("task_id");
+            e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.Property(x => x.TaskName).HasColumnName("task_name");
+            e.Property(x => x.StartedAtUtc).HasColumnName("started_at_utc");
+            e.Property(x => x.DurationMilliseconds).HasColumnName("duration_ms");
+            e.Property(x => x.Outcome).HasColumnName("outcome");
+            e.Property(x => x.Attempts).HasColumnName("attempts");
+            e.Property(x => x.ErrorCode).HasColumnName("error_code");
+            e.Property(x => x.Rows).HasColumnName("row_count");
+            e.HasOne<ScheduledTaskRecord>().WithMany().HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.StartedAtUtc).HasDatabaseName("ix_scheduled_runs_started_at_utc");
+            e.HasIndex(x => x.TaskId).HasDatabaseName("ix_scheduled_runs_task_id");
         });
 
         modelBuilder.Entity<BackupRunRecord>(e =>

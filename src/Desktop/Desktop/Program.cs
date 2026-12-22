@@ -35,6 +35,7 @@ internal static class Program
                 PurgeAuditInBackground(host.Services);
                 PurgeMigrationHistoryInBackground(host.Services);
                 _ = Task.Run(() => host.Services.GetRequiredService<IMetricsCollectionLoop>().RunAsync(collectorStop.Token));
+                _ = Task.Run(() => host.Services.GetRequiredService<IScheduleLoop>().RunAsync(collectorStop.Token));
             }
 
             var exitCode = BuildAvaloniaApp(() => new App(host.Services, startupError))
