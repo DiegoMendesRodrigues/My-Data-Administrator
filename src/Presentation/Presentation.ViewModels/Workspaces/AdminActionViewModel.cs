@@ -324,18 +324,8 @@ public sealed partial class AdminActionViewModel : ViewModelBase
     private void Fail(Error error)
     {
         StatusIsError = true;
-        Status = FailureText(AdminKind(error), error.Message);
+        Status = FailureText(AdminErrorKind.Of(error), error.Message);
     }
-
-    private static string AdminKind(Error error) => error.Category switch
-    {
-        ErrorCategory.Authorization => "permission",
-        ErrorCategory.UnsupportedCapability => "unsupported",
-        ErrorCategory.Dependency or ErrorCategory.Constraint => "dependency",
-        ErrorCategory.Conflict => "exists",
-        ErrorCategory.NotFound => "not_found",
-        _ => "other",
-    };
 
     private static string FailureText(string? kind, string? message) => kind switch
     {

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
 
@@ -20,7 +21,7 @@ public class RedisConnector : IDatabaseConnector, ICapabilityProvider
     private const string ReadOnlyNote = "The Redis connector is read-only (ADR-MDA-024).";
 
     private readonly RedisQueryExecutor _executor = new();
-    private readonly RedisUnsupportedProviders _unsupported = new();
+    private readonly UnsupportedWriteProviders _unsupported = new("Redis", RedisErrors.Unsupported);
 
     /// <summary>Creates the connector.</summary>
     public RedisConnector(TimeProvider timeProvider)
@@ -80,23 +81,10 @@ public class RedisConnector : IDatabaseConnector, ICapabilityProvider
             [
                 new(CapabilityKeys.QueryExecute, CapabilityState.ReadOnly, "Only scan, read and info, written as a JSON command; no SQL."),
                 new(CapabilityKeys.QueryCancel, CapabilityState.Partial, "The call stops waiting at once; the server finishes the command."),
-                new(CapabilityKeys.Transactions, CapabilityState.Unsupported, ReadOnlyNote),
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Partial, "Databases with keys and one table of keys per database; values are read with the read command."),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Unsupported, "Keys have no create script."),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Partial, "Keys in order over the first 100,000 matches; filter by key and type only; no sort."),
-                new(CapabilityKeys.SchemaRead, CapabilityState.Unsupported, "The connector has no relational structure to read."),
-                new(CapabilityKeys.DataTransfer, CapabilityState.Unsupported, "The connector is read-only and has no tables to write."),
-                new(CapabilityKeys.SchemaSync, CapabilityState.Unsupported, "The connector has no relational structure to change."),
-                new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Unsupported, "The connector has no DDL."),
-                new(CapabilityKeys.DataEdit, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.DataExport, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.DataImport, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminTableCreate, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminTableRename, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminTableTruncate, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminTableDrop, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminIndexCreate, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminIndexDrop, CapabilityState.Unsupported, ReadOnlyNote),
+                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote),
             ]);
     }
 }

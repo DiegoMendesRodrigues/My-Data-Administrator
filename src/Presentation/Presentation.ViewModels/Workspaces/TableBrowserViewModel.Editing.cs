@@ -169,7 +169,7 @@ public sealed partial class TableBrowserViewModel
 
     private ResultGridViewModel SelectedGrid => Grid;
 
-    private Task RefuseWhilePending()
+    private Task RefuseWhilePendingAsync()
     {
         EditStatus = Strings.EditSaveOrDiscard;
         EditStatusIsError = true;

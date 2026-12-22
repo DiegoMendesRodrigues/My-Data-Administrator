@@ -1,10 +1,10 @@
 using System.Diagnostics;
-using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Azure.Cosmos;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.CosmosDb;
 
@@ -44,8 +44,8 @@ internal sealed partial class CosmosDbQueryExecutor : IQueryExecutor, IStreaming
             return read.IsCancelled ? Result<QueryExecutionResult>.Cancelled() : read.Error!;
         }
 
-        var (columns, rows) = Tabulate(documents);
-        return new QueryExecutionResult([new QueryResultSet(columns, EnumerateAsync(rows))], null, Stopwatch.GetElapsedTime(started), null);
+        var (columns, rows) = JsonTable.Tabulate(documents, "id");
+        return new QueryExecutionResult([QueryResultSet.FromRows(columns, rows)], null, Stopwatch.GetElapsedTime(started), null);
     }
 
     public async Task<Result<StreamSummary>> StreamAsync(
@@ -60,7 +60,7 @@ internal sealed partial class CosmosDbQueryExecutor : IQueryExecutor, IStreaming
             async page =>
             {
                 // The columns come from the first page; later pages keep that shape.
-                var (columns, rows) = Tabulate(page);
+                var (columns, rows) = JsonTable.Tabulate(page, "id");
                 if (!begun)
                 {
                     await sink.BeginAsync(columns, cancellationToken).ConfigureAwait(false);
@@ -93,25 +93,6 @@ internal sealed partial class CosmosDbQueryExecutor : IQueryExecutor, IStreaming
     {
         var match = FromClause().Match(text);
         return match.Success ? match.Groups["name"].Value : null;
-    }
-
-    internal static (List<ColumnDefinition> Columns, List<IReadOnlyList<object?>> Rows) Tabulate(IReadOnlyList<JsonElement> documents)
-    {
-        if (documents.Count > 0 && documents.All(d => d.ValueKind == JsonValueKind.Object))
-        {
-            return CosmosDbRows.Tabulate(documents);
-        }
-
-        // SELECT VALUE ... : one column of values (objects and arrays as JSON text).
-        var values = documents.Select(d => (IReadOnlyList<object?>)new[] { CosmosDbRows.ToClr(d) }).ToList();
-        var types = values.Select(v => v[0]?.GetType()).Distinct().ToList();
-        var clr = types is [{ } single] ? single : typeof(string);
-        if (clr == typeof(string))
-        {
-            values = [.. values.Select(v => (IReadOnlyList<object?>)new[] { v[0] is null ? null : Convert.ToString(v[0], CultureInfo.InvariantCulture) })];
-        }
-
-        return ([new ColumnDefinition("value", documents.Count == 0 ? "null" : CosmosDbRows.TypeName(documents[0]), clr, true)], values);
     }
 
     private static async Task<Result<Unit>> ReadAsync(
@@ -188,14 +169,4 @@ internal sealed partial class CosmosDbQueryExecutor : IQueryExecutor, IStreaming
 
     [GeneratedRegex(@"\bFROM\s+(?<name>[A-Za-z_][A-Za-z0-9_]*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex FromClause();
-
-    private static async IAsyncEnumerable<IReadOnlyList<object?>> EnumerateAsync(List<IReadOnlyList<object?>> rows)
-    {
-        foreach (var row in rows)
-        {
-            yield return row;
-        }
-
-        await Task.CompletedTask.ConfigureAwait(false);
-    }
 }

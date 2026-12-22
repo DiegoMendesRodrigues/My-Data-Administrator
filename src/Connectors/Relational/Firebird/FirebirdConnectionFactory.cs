@@ -1,9 +1,8 @@
-using System.Diagnostics;
+using System.Data.Common;
 using FirebirdSql.Data.FirebirdClient;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
-using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 
 namespace MyDataAdministrator.Connectors.Firebird;
@@ -12,44 +11,10 @@ namespace MyDataAdministrator.Connectors.Firebird;
 /// Opens FirebirdClient connections over the network (ADR-MDA-033; never the embedded engine). The address is
 /// <c>host[:port]</c> (3050) and the database field is the alias or path of the database on the server.
 /// </summary>
-internal sealed class FirebirdConnectionFactory(FirebirdProvider provider, TimeProvider timeProvider) : IConnectionFactory
+internal sealed class FirebirdConnectionFactory(FirebirdProvider provider, TimeProvider timeProvider)
+    : AdoNetConnectionFactory(provider.ErrorPrefix, timeProvider)
 {
     public const int DefaultPort = 3050;
-
-    public async Task<Result<ConnectionTestInfo>> TestAsync(ConnectionOptions options, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        var started = Stopwatch.GetTimestamp();
-        var opened = await OpenConnectionAsync(options, cancellationToken).ConfigureAwait(false);
-        if (opened.IsFailure)
-        {
-            return opened.Error;
-        }
-
-        await using var connection = opened.Value.Connection;
-        return new ConnectionTestInfo(opened.Value.Identity, opened.Value.Version, Stopwatch.GetElapsedTime(started));
-    }
-
-    public async Task<Result<IDatabaseSession>> OpenAsync(ConnectionOptions options, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        var opened = await OpenConnectionAsync(options, cancellationToken).ConfigureAwait(false);
-        if (opened.IsFailure)
-        {
-            return opened.Error;
-        }
-
-        var (connection, identity, version) = opened.Value;
-        var descriptor = new SessionDescriptor(
-            SessionId.New(),
-            options.ConnectionId,
-            new ConnectorId(provider.ErrorPrefix),
-            identity,
-            version,
-            timeProvider.GetUtcNow(),
-            SessionState.Open);
-        return new AdoNetSession(connection, descriptor, provider, options.ReadOnly);
-    }
 
     /// <summary>Builds the connection string. The result holds the password: never log it.</summary>
     internal Result<FbConnectionStringBuilder> BuildConnectionString(ConnectionOptions options)
@@ -103,7 +68,7 @@ internal sealed class FirebirdConnectionFactory(FirebirdProvider provider, TimeP
         return builder;
     }
 
-    private async Task<Result<(FbConnection Connection, string Identity, string? Version)>> OpenConnectionAsync(
+    protected override async Task<Result<OpenedConnection>> OpenConnectionAsync(
         ConnectionOptions options,
         CancellationToken cancellationToken)
     {
@@ -127,18 +92,15 @@ internal sealed class FirebirdConnectionFactory(FirebirdProvider provider, TimeP
             var version = Convert.ToString(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), System.Globalization.CultureInfo.InvariantCulture);
             var name = builder.Value.Database.Replace('\\', '/');
             var identity = $"{name[(name.LastIndexOf('/') + 1)..]}@{builder.Value.DataSource}";
-            return (connection, identity, version);
+            return new OpenedConnection(connection, identity, version);
         }
         catch (Exception ex)
         {
             await connection.DisposeAsync().ConfigureAwait(false);
-            return ex switch
-            {
-                OperationCanceledException when cancellationToken.IsCancellationRequested => Error.Cancelled,
-                FbException fb => provider.MapException(fb),
-                _ when provider.MapOtherException(ex) is { } error => error,
-                _ => throw new InvalidOperationException("Unexpected failure while opening the Firebird connection.", ex),
-            };
+            return MapOpenFailure(provider, ex, cancellationToken);
         }
     }
+
+    protected override IDatabaseSession CreateSession(DbConnection connection, SessionDescriptor descriptor, ConnectionOptions options) =>
+        new AdoNetSession(connection, descriptor, provider, options.ReadOnly);
 }

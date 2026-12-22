@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Security;
@@ -80,7 +78,7 @@ internal sealed partial class ExecuteQueryUseCase(
         var isReadOnlyIntent = intent == StatementIntent.Read;
         var facts = riskAnalyzer.Analyze(connectorId, request.Sql);
         var assessment = riskEvaluator.Evaluate(new RiskRequest(intent, facts, handle.Context.Environment, handle.Context.ReadOnly));
-        var sqlHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(request.Sql)));
+        var sqlHash = TextHash.Sha256(request.Sql);
 
         if (assessment.Decision == RiskDecision.Block)
         {

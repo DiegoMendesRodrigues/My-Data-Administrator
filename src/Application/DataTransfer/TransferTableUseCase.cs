@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Globalization;
-using System.Security.Cryptography;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Security;
@@ -267,7 +266,7 @@ internal sealed class TransferTableUseCase(
         }
 
         Add(request.MaxRows?.ToString(CultureInfo.InvariantCulture));
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));
+        return TextHash.Sha256(text.ToString());
     }
 
     private async Task<Result<TransferReportDto>> ApplyAsync(

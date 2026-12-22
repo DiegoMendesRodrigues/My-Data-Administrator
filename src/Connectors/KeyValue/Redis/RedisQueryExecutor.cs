@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 using StackExchange.Redis;
 
 namespace MyDataAdministrator.Connectors.Redis;
@@ -57,7 +58,7 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
                 _ => InfoAsync(server, request),
             };
             var (columns, rows) = await work.WaitAsync(cancellationToken).ConfigureAwait(false);
-            return new QueryExecutionResult([new QueryResultSet(columns, EnumerateAsync(rows))], null, Stopwatch.GetElapsedTime(started), null);
+            return new QueryExecutionResult([QueryResultSet.FromRows(columns, rows)], null, Stopwatch.GetElapsedTime(started), null);
         }
         catch (KeyNotFoundException)
         {
@@ -69,30 +70,9 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
         }
     }
 
-    public async Task<Result<StreamSummary>> StreamAsync(
-        IDatabaseSession session, DatabaseCommand command, IRowSink sink, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(sink);
-        var executed = await ExecuteAsync(session, command, null, cancellationToken).ConfigureAwait(false);
-        if (executed.IsFailure)
-        {
-            return executed.IsCancelled ? Result<StreamSummary>.Cancelled() : executed.Error!;
-        }
-
-        var set = executed.Value.ResultSets[0];
-        await sink.BeginAsync(set.Columns, cancellationToken).ConfigureAwait(false);
-        long count = 0;
-        await foreach (var row in set.Rows.WithCancellation(cancellationToken).ConfigureAwait(false))
-        {
-            count++;
-            if (!await sink.WriteRowAsync([.. row], cancellationToken).ConfigureAwait(false))
-            {
-                return new StreamSummary(count, true);
-            }
-        }
-
-        return new StreamSummary(count, false);
-    }
+    public Task<Result<StreamSummary>> StreamAsync(
+        IDatabaseSession session, DatabaseCommand command, IRowSink sink, CancellationToken cancellationToken) =>
+        RowPipeline.StreamBufferedAsync(this, session, command, sink, cancellationToken);
 
     /// <summary>Shows bytes as text when they are valid UTF-8, otherwise as <c>0x</c> and hexadecimal.</summary>
     internal static string? Text(RedisValue value)
@@ -255,15 +235,5 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
         }
 
         return pairs;
-    }
-
-    private static async IAsyncEnumerable<IReadOnlyList<object?>> EnumerateAsync(List<IReadOnlyList<object?>> rows)
-    {
-        foreach (var row in rows)
-        {
-            yield return row;
-        }
-
-        await Task.CompletedTask.ConfigureAwait(false);
     }
 }

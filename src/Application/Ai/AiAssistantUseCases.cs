@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using MyDataAdministrator.Application.Abstractions.Ai;
@@ -8,6 +7,7 @@ using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Audit;
+using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Application.Contracts.Ai;
 using MyDataAdministrator.Application.Contracts.Monitoring;
 using MyDataAdministrator.Application.Contracts.Schema;
@@ -398,7 +398,7 @@ internal sealed class AiAssistantUseCases(
         return consent.IsSuccess && consent.Value?.EndpointHash == TargetHash(provider);
     }
 
-    private static string TargetHash(StoredAiProvider provider) => Sha256($"{provider.Kind}\n{provider.Endpoint}");
+    private static string TargetHash(StoredAiProvider provider) => TextHash.Sha256($"{provider.Kind}\n{provider.Endpoint}");
 
     private static string HashOf(StoredAiProvider provider, IReadOnlyList<AiMessage> messages)
     {
@@ -409,10 +409,8 @@ internal sealed class AiAssistantUseCases(
             text.Append(message.Role).Append(':').Append(message.Text.Length.ToString(CultureInfo.InvariantCulture)).Append(':').Append(message.Text);
         }
 
-        return Sha256(text.ToString());
+        return TextHash.Sha256(text.ToString());
     }
-
-    private static string Sha256(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
 
     // Facts only: never the prompt, the answer or object names.
     private async Task AuditAsync(StoredAiProvider provider, PendingSend approved, int characters, string hash, Error? error)

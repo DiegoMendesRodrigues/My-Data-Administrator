@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.Azure.Cosmos;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.CosmosDb;
 
@@ -67,14 +68,6 @@ internal static class CosmosDbErrors
         };
     }
 
-    private static string Clean(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return "no details";
-        }
-
-        var line = text.Split('\n')[0].Trim();
-        return line.Length > 300 ? line[..300] : line;
-    }
+    // Only the first line: the rest repeats the request.
+    private static string Clean(string? text) => ErrorText.Limit(text?.TrimStart().Split('\n')[0].Trim());
 }

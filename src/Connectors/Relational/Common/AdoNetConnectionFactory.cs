@@ -1,0 +1,79 @@
+using System.Data.Common;
+using System.Diagnostics;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Domain.Connections;
+
+namespace MyDataAdministrator.Connectors.Relational;
+
+/// <summary>A connection that was just opened, with what the server said about itself.</summary>
+/// <param name="Connection">The open connection; whoever receives it owns it.</param>
+/// <param name="Identity">Database and server shown to the user, without credentials.</param>
+/// <param name="Version">Server version, when known.</param>
+public sealed record OpenedConnection(DbConnection Connection, string Identity, string? Version);
+
+/// <summary>
+/// Tests and opens connections of an ADO.NET driver: the connector opens the connection, this class measures the test,
+/// describes the session and hands the connection over.
+/// </summary>
+/// <param name="connectorId">Connector ID written in the session descriptor.</param>
+/// <param name="timeProvider">Clock.</param>
+public abstract class AdoNetConnectionFactory(string connectorId, TimeProvider timeProvider) : IConnectionFactory
+{
+    /// <inheritdoc />
+    public async Task<Result<ConnectionTestInfo>> TestAsync(ConnectionOptions options, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var started = Stopwatch.GetTimestamp();
+        var opened = await OpenConnectionAsync(options, cancellationToken).ConfigureAwait(false);
+        if (opened.IsFailure)
+        {
+            return opened.Error;
+        }
+
+        await using var connection = opened.Value.Connection;
+        return new ConnectionTestInfo(opened.Value.Identity, opened.Value.Version, Stopwatch.GetElapsedTime(started));
+    }
+
+    /// <inheritdoc />
+    public async Task<Result<IDatabaseSession>> OpenAsync(ConnectionOptions options, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var opened = await OpenConnectionAsync(options, cancellationToken).ConfigureAwait(false);
+        if (opened.IsFailure)
+        {
+            return opened.Error;
+        }
+
+        var descriptor = new SessionDescriptor(
+            SessionId.New(),
+            options.ConnectionId,
+            new ConnectorId(connectorId),
+            opened.Value.Identity,
+            opened.Value.Version,
+            timeProvider.GetUtcNow(),
+            SessionState.Open);
+        return Result<IDatabaseSession>.Success(CreateSession(opened.Value.Connection, descriptor, options));
+    }
+
+    /// <summary>Opens a connection and reads the identity and version of the server; on failure nothing stays open.</summary>
+    protected abstract Task<Result<OpenedConnection>> OpenConnectionAsync(ConnectionOptions options, CancellationToken cancellationToken);
+
+    /// <summary>Creates the session that owns <paramref name="connection"/>.</summary>
+    protected abstract IDatabaseSession CreateSession(DbConnection connection, SessionDescriptor descriptor, ConnectionOptions options);
+
+    /// <summary>The error for an exception thrown while opening; anything the provider does not know is a defect and is thrown.</summary>
+    protected static Error MapOpenFailure(AdoNetProvider provider, Exception exception, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(provider);
+        ArgumentNullException.ThrowIfNull(exception);
+        return exception switch
+        {
+            OperationCanceledException when cancellationToken.IsCancellationRequested => Error.Cancelled,
+            DbException db => provider.MapException(db),
+            _ when provider.MapOtherException(exception) is { } error => error,
+            _ => throw new InvalidOperationException($"Unexpected failure while opening the {provider.DisplayName} connection.", exception),
+        };
+    }
+}

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Contracts.History;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 
 namespace MyDataAdministrator.Presentation.ViewModels.History;
 
@@ -43,14 +44,7 @@ public sealed partial class HistoryEntryViewModel : ViewModelBase
     }
 
     /// <summary>The outcome, localized.</summary>
-    public string Outcome => Entry.Outcome switch
-    {
-        "Succeeded" => Strings.HistoryOutcomeSucceeded,
-        "Failed" => Strings.HistoryOutcomeFailed,
-        "Cancelled" => Strings.HistoryOutcomeCancelled,
-        "Blocked" => Strings.HistoryOutcomeBlocked,
-        var other => other,
-    };
+    public string Outcome => OutcomeText.Of(Entry.Outcome);
 
     /// <summary>Whether the entry did not succeed.</summary>
     public bool IsProblem => Entry.Outcome != "Succeeded";

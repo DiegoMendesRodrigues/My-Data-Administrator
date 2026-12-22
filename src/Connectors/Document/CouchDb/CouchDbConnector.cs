@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
 
@@ -20,7 +21,7 @@ public sealed class CouchDbConnector : IDatabaseConnector, ICapabilityProvider
     private const string ReadOnlyNote = "The CouchDB connector is read-only (ADR-MDA-034).";
 
     private readonly CouchDbQueryExecutor _executor = new();
-    private readonly CouchDbUnsupportedProviders _unsupported = new();
+    private readonly UnsupportedWriteProviders _unsupported = new("CouchDB", CouchDbErrors.Unsupported);
 
     /// <summary>Creates the connector.</summary>
     public CouchDbConnector(TimeProvider timeProvider)
@@ -74,23 +75,10 @@ public sealed class CouchDbConnector : IDatabaseConnector, ICapabilityProvider
             [
                 new(CapabilityKeys.QueryExecute, CapabilityState.ReadOnly, "Only find and countDocuments, written as a JSON command (Mango); no SQL."),
                 new(CapabilityKeys.QueryCancel, CapabilityState.Complete),
-                new(CapabilityKeys.Transactions, CapabilityState.Unsupported, ReadOnlyNote),
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Partial, "Databases are listed as collections of documents; fields are inferred from a sample of 100 documents. Without an administrator, name the database in the profile."),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Unsupported, "Databases have no create script."),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Partial, "Paged by offset in _id order; sorting needs a Mango index on the field; nested values appear as JSON."),
-                new(CapabilityKeys.SchemaRead, CapabilityState.Unsupported, "The connector has no relational structure to read."),
-                new(CapabilityKeys.DataTransfer, CapabilityState.Unsupported, "The connector is read-only and has no tables to write."),
-                new(CapabilityKeys.SchemaSync, CapabilityState.Unsupported, "The connector has no relational structure to change."),
-                new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Unsupported, "The connector has no DDL."),
-                new(CapabilityKeys.DataEdit, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.DataExport, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.DataImport, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminTableCreate, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminTableRename, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminTableTruncate, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminTableDrop, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminIndexCreate, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminIndexDrop, CapabilityState.Unsupported, ReadOnlyNote),
+                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote),
             ]);
     }
 }

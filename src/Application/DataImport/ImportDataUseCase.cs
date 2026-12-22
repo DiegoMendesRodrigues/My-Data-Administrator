@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Globalization;
-using System.Security.Cryptography;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Import;
@@ -175,7 +174,7 @@ internal sealed class ImportDataUseCase(
         Add(request.MaxErrors.ToString(CultureInfo.InvariantCulture));
         Add(fileLength.ToString(CultureInfo.InvariantCulture));
         Add(fileHash);
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));
+        return TextHash.Sha256(text.ToString());
     }
 
     private static Result<ImportReportDto> Report(

@@ -1,9 +1,8 @@
 using System.Data.Common;
-using System.Diagnostics;
 using DuckDB.NET.Data;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
-using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Domain.Connections;
 
 namespace MyDataAdministrator.Connectors.DuckDb;
@@ -12,44 +11,10 @@ namespace MyDataAdministrator.Connectors.DuckDb;
 /// Opens DuckDB databases (ADR-MDA-013): an existing file, never created, or <c>:memory:</c> for
 /// analysis of CSV, Parquet and JSON files.
 /// </summary>
-internal sealed class DuckDbConnectionFactory(DuckDbProvider provider, TimeProvider timeProvider) : IConnectionFactory
+internal sealed class DuckDbConnectionFactory(DuckDbProvider provider, TimeProvider timeProvider)
+    : AdoNetConnectionFactory(DuckDbConnector.Id, timeProvider)
 {
     public const string InMemory = ":memory:";
-
-    public async Task<Result<ConnectionTestInfo>> TestAsync(ConnectionOptions options, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        var started = Stopwatch.GetTimestamp();
-        var opened = await OpenConnectionAsync(options, cancellationToken).ConfigureAwait(false);
-        if (opened.IsFailure)
-        {
-            return opened.Error;
-        }
-
-        await using var connection = opened.Value.Connection;
-        return new ConnectionTestInfo(opened.Value.Identity, opened.Value.Version, Stopwatch.GetElapsedTime(started));
-    }
-
-    public async Task<Result<IDatabaseSession>> OpenAsync(ConnectionOptions options, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        var opened = await OpenConnectionAsync(options, cancellationToken).ConfigureAwait(false);
-        if (opened.IsFailure)
-        {
-            return opened.Error;
-        }
-
-        var (connection, identity, version) = opened.Value;
-        var descriptor = new SessionDescriptor(
-            SessionId.New(),
-            options.ConnectionId,
-            new ConnectorId(DuckDbConnector.Id),
-            identity,
-            version,
-            timeProvider.GetUtcNow(),
-            SessionState.Open);
-        return new DuckDbSession(connection, descriptor, provider, options.ReadOnly);
-    }
 
     /// <summary>Builds the connection string; checks that a database file exists.</summary>
     internal Result<string> BuildConnectionString(ConnectionOptions options)
@@ -103,7 +68,7 @@ internal sealed class DuckDbConnectionFactory(DuckDbProvider provider, TimeProvi
         return builder.ConnectionString;
     }
 
-    private async Task<Result<(DuckDBConnection Connection, string Identity, string? Version)>> OpenConnectionAsync(
+    protected override async Task<Result<OpenedConnection>> OpenConnectionAsync(
         ConnectionOptions options,
         CancellationToken cancellationToken)
     {
@@ -122,7 +87,7 @@ internal sealed class DuckDbConnectionFactory(DuckDbProvider provider, TimeProvi
         return await Task.Run(() => Open(connectionString.Value, options.Endpoint!.Trim()), CancellationToken.None).ConfigureAwait(false);
     }
 
-    private Result<(DuckDBConnection Connection, string Identity, string? Version)> Open(string connectionString, string endpoint)
+    private Result<OpenedConnection> Open(string connectionString, string endpoint)
     {
         var connection = new DuckDBConnection(connectionString);
         try
@@ -132,17 +97,15 @@ internal sealed class DuckDbConnectionFactory(DuckDbProvider provider, TimeProvi
             command.CommandText = "SELECT version()";
             var version = command.ExecuteScalar() as string;
             var identity = string.Equals(endpoint, InMemory, StringComparison.OrdinalIgnoreCase) ? "memory" : Path.GetFileName(endpoint);
-            return (connection, identity, version);
+            return new OpenedConnection(connection, identity, version);
         }
         catch (Exception ex)
         {
             connection.Dispose();
-            return ex switch
-            {
-                DbException db => provider.MapException(db),
-                _ when provider.MapOtherException(ex) is { } error => error,
-                _ => throw new InvalidOperationException("Unexpected failure while opening the DuckDB database.", ex),
-            };
+            return MapOpenFailure(provider, ex, CancellationToken.None);
         }
     }
+
+    protected override IDatabaseSession CreateSession(DbConnection connection, SessionDescriptor descriptor, ConnectionOptions options) =>
+        new DuckDbSession((DuckDBConnection)connection, descriptor, provider, options.ReadOnly);
 }

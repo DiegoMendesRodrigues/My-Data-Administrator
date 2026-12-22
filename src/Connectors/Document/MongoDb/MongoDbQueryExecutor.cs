@@ -3,6 +3,7 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.MongoDb;
 
@@ -77,98 +78,14 @@ internal sealed class MongoDbQueryExecutor : IQueryExecutor, IStreamingQueryExec
         }
     }
 
-    public async Task<Result<StreamSummary>> StreamAsync(
-        IDatabaseSession session, DatabaseCommand command, IRowSink sink, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(sink);
-        var executed = await ExecuteAsync(session, command, null, cancellationToken).ConfigureAwait(false);
-        if (executed.IsFailure)
-        {
-            return executed.IsCancelled ? Result<StreamSummary>.Cancelled() : executed.Error!;
-        }
-
-        var set = executed.Value.ResultSets[0];
-        await sink.BeginAsync(set.Columns, cancellationToken).ConfigureAwait(false);
-        long count = 0;
-        await foreach (var row in set.Rows.WithCancellation(cancellationToken).ConfigureAwait(false))
-        {
-            count++;
-            if (!await sink.WriteRowAsync([.. row], cancellationToken).ConfigureAwait(false))
-            {
-                return new StreamSummary(count, true);
-            }
-        }
-
-        return new StreamSummary(count, false);
-    }
+    public Task<Result<StreamSummary>> StreamAsync(
+        IDatabaseSession session, DatabaseCommand command, IRowSink sink, CancellationToken cancellationToken) =>
+        RowPipeline.StreamBufferedAsync(this, session, command, sink, cancellationToken);
 
     /// <summary>Columns are the fields in order of first appearance (<c>_id</c> first); a field with mixed types is shown as text.</summary>
-    internal static (List<ColumnDefinition> Columns, List<IReadOnlyList<object?>> Rows) Tabulate(IReadOnlyList<BsonDocument> documents)
-    {
-        var names = new List<string>();
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var document in documents)
-        {
-            foreach (var element in document.Elements)
-            {
-                if (seen.Add(element.Name))
-                {
-                    names.Add(element.Name);
-                }
-            }
-        }
-
-        var index = names.Select((n, i) => (n, i)).ToDictionary(x => x.n, x => x.i, StringComparer.Ordinal);
-        var rows = new List<IReadOnlyList<object?>>(documents.Count);
-        var types = new HashSet<Type>?[names.Count];
-        var bsonTypes = new string?[names.Count];
-        foreach (var document in documents)
-        {
-            var row = new object?[names.Count];
-            foreach (var element in document.Elements)
-            {
-                var i = index[element.Name];
-                var value = MongoDbValues.ToClr(element.Value);
-                row[i] = value;
-                if (value is not null)
-                {
-                    (types[i] ??= []).Add(value.GetType());
-                    var name = MongoDbValues.TypeName(element.Value);
-                    bsonTypes[i] = bsonTypes[i] is null || bsonTypes[i] == name ? name : "mixed";
-                }
-            }
-
-            rows.Add(row);
-        }
-
-        var columns = new List<ColumnDefinition>(names.Count);
-        for (var i = 0; i < names.Count; i++)
-        {
-            var single = types[i] is { Count: 1 } set ? set.First() : null;
-            if (types[i] is { Count: > 1 })
-            {
-                foreach (var row in rows)
-                {
-                    ((object?[])row)[i] = MongoDbValues.ToText(row[i]);
-                }
-            }
-
-            columns.Add(new ColumnDefinition(names[i], bsonTypes[i] ?? "null", single ?? typeof(string), true));
-        }
-
-        return (columns, rows);
-    }
+    internal static (List<ColumnDefinition> Columns, List<IReadOnlyList<object?>> Rows) Tabulate(IReadOnlyList<BsonDocument> documents) =>
+        DocumentTable.Tabulate(documents, static d => d.Elements.Select(e => (e.Name, e.Value)), MongoDbValues.ToClr, MongoDbValues.TypeName);
 
     private static Result<QueryExecutionResult> Result(List<ColumnDefinition> columns, List<IReadOnlyList<object?>> rows, long started) =>
-        new QueryExecutionResult([new QueryResultSet(columns, EnumerateAsync(rows))], null, Stopwatch.GetElapsedTime(started), null);
-
-    private static async IAsyncEnumerable<IReadOnlyList<object?>> EnumerateAsync(List<IReadOnlyList<object?>> rows)
-    {
-        foreach (var row in rows)
-        {
-            yield return row;
-        }
-
-        await Task.CompletedTask.ConfigureAwait(false);
-    }
+        new QueryExecutionResult([QueryResultSet.FromRows(columns, rows)], null, Stopwatch.GetElapsedTime(started), null);
 }

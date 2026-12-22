@@ -211,12 +211,19 @@
       "MyDataAdministrator.BuildingBlocks.Primitives": {
         "type": "Project"
       },
+      "MyDataAdministrator.Connectors.Common": {
+        "type": "Project",
+        "dependencies": {
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
       "MyDataAdministrator.Connectors.CosmosDb": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Azure.Cosmos": "[3.65.0, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Common": "[1.0.0, )",
           "Newtonsoft.Json": "[13.0.4, )"
         }
       },

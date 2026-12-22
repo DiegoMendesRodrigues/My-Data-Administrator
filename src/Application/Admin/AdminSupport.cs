@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Abstractions.Sessions;
 using MyDataAdministrator.Application.Abstractions.Sql;
@@ -26,18 +24,7 @@ internal static class AdminSupport
     };
 
     /// <summary>Canonical hash of the script the user sees.</summary>
-    public static string HashOf(string script) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(script)));
-
-    /// <summary>Why a failure happened, for the message the user sees (RF-MDA-015).</summary>
-    public static string KindOf(Error error) => error.Category switch
-    {
-        ErrorCategory.Authorization => "permission",
-        ErrorCategory.Dependency or ErrorCategory.Constraint => "dependency",
-        ErrorCategory.Conflict => "exists",
-        ErrorCategory.NotFound => "not_found",
-        ErrorCategory.UnsupportedCapability => "unsupported",
-        _ => "other",
-    };
+    public static string HashOf(string script) => TextHash.Sha256(script);
 
     /// <summary>
     /// Builds the script and the assessment: the connector's script is checked against the capability, the object (an index

@@ -227,7 +227,7 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
                     rows.Add(row);
                 }
 
-                resultSets.Add(new QueryResultSet(columns, ToAsync(rows)));
+                resultSets.Add(QueryResultSet.FromRows(columns, rows));
                 if (rows.Count == AdoNetProvider.MaxBufferedRowsPerSet && stopEarly)
                 {
                     truncated = true;
@@ -256,15 +256,5 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
         }
 
         return new QueryExecutionResult(resultSets, affected, Stopwatch.GetElapsedTime(started), ProviderMessage: null);
-    }
-
-#pragma warning disable CS1998 // Buffered rows exposed through the streaming contract.
-    private static async IAsyncEnumerable<IReadOnlyList<object?>> ToAsync(List<IReadOnlyList<object?>> rows)
-#pragma warning restore CS1998
-    {
-        foreach (var row in rows)
-        {
-            yield return row;
-        }
     }
 }

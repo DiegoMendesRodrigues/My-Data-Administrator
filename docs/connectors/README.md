@@ -82,10 +82,10 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **DuckDB**, `metadata.create_script`: Constraints have no separate script; they are part of the table.
 - **DuckDB**, `query.execute` (somente leitura): The database file is opened with ACCESS_MODE=READ_ONLY.
 - **MongoDB**, `query.execute`: Only find and countDocuments, written as a JSON command; no SQL.
-- **MongoDB**, `transactions`: The MongoDB connector is read-only (ADR-MDA-023).
 - **MongoDB**, `metadata.browse`: Fields are inferred from a sample of 100 documents.
 - **MongoDB**, `metadata.create_script`: Collections have no create script.
 - **MongoDB**, `data.browse`: Paged by offset, sorted by _id unless a sort is chosen; nested values appear as JSON.
+- **MongoDB**, `transactions`: The MongoDB connector is read-only (ADR-MDA-023).
 - **MongoDB**, `schema.read`: The connector has no relational structure to read.
 - **MongoDB**, `data.transfer`: The connector is read-only and has no tables to write.
 - **MongoDB**, `schema.sync`: The connector has no relational structure to change.
@@ -102,10 +102,10 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **MongoDB**, `query.execute` (somente leitura): Only find and countDocuments, written as a JSON command; no SQL.
 - **Redis**, `query.execute`: Only scan, read and info, written as a JSON command; no SQL.
 - **Redis**, `query.cancel`: The call stops waiting at once; the server finishes the command.
-- **Redis**, `transactions`: The Redis connector is read-only (ADR-MDA-024).
 - **Redis**, `metadata.browse`: Databases with keys and one table of keys per database; values are read with the read command.
 - **Redis**, `metadata.create_script`: Keys have no create script.
 - **Redis**, `data.browse`: Keys in order over the first 100,000 matches; filter by key and type only; no sort.
+- **Redis**, `transactions`: The Redis connector is read-only (ADR-MDA-024).
 - **Redis**, `schema.read`: The connector has no relational structure to read.
 - **Redis**, `data.transfer`: The connector is read-only and has no tables to write.
 - **Redis**, `schema.sync`: The connector has no relational structure to change.
@@ -122,10 +122,10 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Redis**, `query.execute` (somente leitura): Only scan, read and info, written as a JSON command; no SQL.
 - **Valkey**, `query.execute`: Only scan, read and info, written as a JSON command; no SQL.
 - **Valkey**, `query.cancel`: The call stops waiting at once; the server finishes the command.
-- **Valkey**, `transactions`: The Redis connector is read-only (ADR-MDA-024).
 - **Valkey**, `metadata.browse`: Databases with keys and one table of keys per database; values are read with the read command.
 - **Valkey**, `metadata.create_script`: Keys have no create script.
 - **Valkey**, `data.browse`: Keys in order over the first 100,000 matches; filter by key and type only; no sort.
+- **Valkey**, `transactions`: The Redis connector is read-only (ADR-MDA-024).
 - **Valkey**, `schema.read`: The connector has no relational structure to read.
 - **Valkey**, `data.transfer`: The connector is read-only and has no tables to write.
 - **Valkey**, `schema.sync`: The connector has no relational structure to change.
@@ -183,10 +183,10 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Google Cloud SQL for SQL Server**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, keys, foreign keys, checks, defaults and indexes.
 - **Google Cloud SQL for SQL Server**, `query.execute` (somente leitura): Each command runs in a transaction that is rolled back if it changed data.
 - **FerretDB**, `query.execute`: Only find and countDocuments, written as a JSON command; no SQL.
-- **FerretDB**, `transactions`: The MongoDB connector is read-only (ADR-MDA-023).
 - **FerretDB**, `metadata.browse`: Fields are inferred from a sample of 100 documents.
 - **FerretDB**, `metadata.create_script`: Collections have no create script.
 - **FerretDB**, `data.browse`: Paged by offset, sorted by _id unless a sort is chosen; nested values appear as JSON.
+- **FerretDB**, `transactions`: The MongoDB connector is read-only (ADR-MDA-023).
 - **FerretDB**, `schema.read`: The connector has no relational structure to read.
 - **FerretDB**, `data.transfer`: The connector is read-only and has no tables to write.
 - **FerretDB**, `schema.sync`: The connector has no relational structure to change.
@@ -221,10 +221,10 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **IBM Db2**, `metadata.create_script`: Tables are rebuilt from columns and the primary key; views, routines and triggers come as the stored text.
 - **IBM Db2**, `query.execute` (somente leitura): Db2 has no read-only session: each command runs in a transaction that is rolled back.
 - **CouchDB**, `query.execute`: Only find and countDocuments, written as a JSON command (Mango); no SQL.
-- **CouchDB**, `transactions`: The CouchDB connector is read-only (ADR-MDA-034).
 - **CouchDB**, `metadata.browse`: Databases are listed as collections of documents; fields are inferred from a sample of 100 documents. Without an administrator, name the database in the profile.
 - **CouchDB**, `metadata.create_script`: Databases have no create script.
 - **CouchDB**, `data.browse`: Paged by offset in _id order; sorting needs a Mango index on the field; nested values appear as JSON.
+- **CouchDB**, `transactions`: The CouchDB connector is read-only (ADR-MDA-034).
 - **CouchDB**, `schema.read`: The connector has no relational structure to read.
 - **CouchDB**, `data.transfer`: The connector is read-only and has no tables to write.
 - **CouchDB**, `schema.sync`: The connector has no relational structure to change.
@@ -240,10 +240,10 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **CouchDB**, `admin.index.drop`: The CouchDB connector is read-only (ADR-MDA-034).
 - **CouchDB**, `query.execute` (somente leitura): Only find and countDocuments, written as a JSON command (Mango); no SQL.
 - **Couchbase**, `query.execute`: Only SELECT statements, refused before they leave the process and sent with readonly:true so the query service refuses writes too.
-- **Couchbase**, `transactions`: The Couchbase connector is read-only (ADR-MDA-036).
 - **Couchbase**, `metadata.browse`: Buckets, scopes and collections; fields are inferred from a sample of 100 documents and need a usable index on the collection. Indexes are not listed.
 - **Couchbase**, `metadata.create_script`: Collections have no create script.
 - **Couchbase**, `data.browse`: Paged by offset in document key order (the _id column); needs a usable index; nested values appear as JSON.
+- **Couchbase**, `transactions`: The Couchbase connector is read-only (ADR-MDA-036).
 - **Couchbase**, `schema.read`: The connector has no relational structure to read.
 - **Couchbase**, `data.transfer`: The connector is read-only and has no tables to write.
 - **Couchbase**, `schema.sync`: The connector has no relational structure to change.
@@ -259,10 +259,10 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Couchbase**, `admin.index.drop`: The Couchbase connector is read-only (ADR-MDA-036).
 - **Couchbase**, `query.execute` (somente leitura): Only SELECT statements, refused before they leave the process and sent with readonly:true so the query service refuses writes too.
 - **Azure Cosmos DB (NoSQL API)**, `query.execute`: Only SELECT statements of the NoSQL API, which cannot write; anything else is refused before it leaves the process. The container is the identifier after FROM.
-- **Azure Cosmos DB (NoSQL API)**, `transactions`: The Cosmos DB connector is read-only (ADR-MDA-038).
 - **Azure Cosmos DB (NoSQL API)**, `metadata.browse`: Databases, containers (with the partition key), fields inferred from a sample of 100 items, and the included and composite index paths.
 - **Azure Cosmos DB (NoSQL API)**, `metadata.create_script`: Containers have no create script.
 - **Azure Cosmos DB (NoSQL API)**, `data.browse`: Paged by OFFSET/LIMIT; sorting needs an index on the property; nested values appear as JSON; system properties are hidden.
+- **Azure Cosmos DB (NoSQL API)**, `transactions`: The Cosmos DB connector is read-only (ADR-MDA-038).
 - **Azure Cosmos DB (NoSQL API)**, `schema.read`: The connector has no relational structure to read.
 - **Azure Cosmos DB (NoSQL API)**, `data.transfer`: The connector is read-only and has no tables to write.
 - **Azure Cosmos DB (NoSQL API)**, `schema.sync`: The connector has no relational structure to change.
@@ -278,10 +278,10 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Azure Cosmos DB (NoSQL API)**, `admin.index.drop`: The Cosmos DB connector is read-only (ADR-MDA-038).
 - **Azure Cosmos DB (NoSQL API)**, `query.execute` (somente leitura): Only SELECT statements of the NoSQL API, which cannot write; anything else is refused before it leaves the process. The container is the identifier after FROM.
 - **Amazon DynamoDB**, `query.execute`: Only PartiQL SELECT statements; the connector refuses anything else before it reaches the SDK. A SELECT without the key reads (and bills) the whole table.
-- **Amazon DynamoDB**, `transactions`: The DynamoDB connector is read-only (ADR-MDA-037).
 - **Amazon DynamoDB**, `metadata.browse`: Tables, key attributes, attributes inferred from a sample of 100 items, and secondary indexes.
 - **Amazon DynamoDB**, `metadata.create_script`: Tables have no create script.
 - **Amazon DynamoDB**, `data.browse`: Paged by skipping rows (a filter or a page past the first reads the skipped items too); no sort; nested values appear as JSON.
+- **Amazon DynamoDB**, `transactions`: The DynamoDB connector is read-only (ADR-MDA-037).
 - **Amazon DynamoDB**, `schema.read`: The connector has no relational structure to read.
 - **Amazon DynamoDB**, `data.transfer`: The connector is read-only and has no tables to write.
 - **Amazon DynamoDB**, `schema.sync`: The connector has no relational structure to change.
@@ -298,10 +298,10 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Amazon DynamoDB**, `query.execute` (somente leitura): Only PartiQL SELECT statements; the connector refuses anything else before it reaches the SDK. A SELECT without the key reads (and bills) the whole table.
 - **Cassandra**, `query.execute`: Only SELECT statements; the connector refuses anything else before it reaches the driver.
 - **Cassandra**, `query.cancel`: The call stops waiting at once; the server finishes the query.
-- **Cassandra**, `transactions`: The Cassandra connector is read-only (ADR-MDA-035).
 - **Cassandra**, `metadata.browse`: Keyspaces, tables, materialized views, columns (partition and clustering keys marked) and secondary indexes.
 - **Cassandra**, `metadata.create_script`: The create script is not rebuilt from the driver metadata.
 - **Cassandra**, `data.browse`: Paged by skipping rows; equals and comparison filters use ALLOW FILTERING; no sort; collections appear as JSON.
+- **Cassandra**, `transactions`: The Cassandra connector is read-only (ADR-MDA-035).
 - **Cassandra**, `schema.read`: The connector has no relational structure to read.
 - **Cassandra**, `data.transfer`: The connector is read-only and has no tables to write.
 - **Cassandra**, `schema.sync`: The connector has no relational structure to change.

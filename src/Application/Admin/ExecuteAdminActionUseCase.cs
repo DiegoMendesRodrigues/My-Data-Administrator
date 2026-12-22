@@ -83,7 +83,7 @@ internal sealed class ExecuteAdminActionUseCase(
                     ? new AdminResultDto(true, null, null, null, null)
                     : run.IsCancelled
                         ? Result<AdminResultDto>.Cancelled()
-                        : new AdminResultDto(false, run.Error!.Code, run.Error.Message, AdminSupport.KindOf(run.Error), null);
+                        : new AdminResultDto(false, run.Error!.Code, run.Error.Message, AdminErrorKind.Of(run.Error), null);
             }
             catch (OperationCanceledException) when (linked.IsCancellationRequested)
             {

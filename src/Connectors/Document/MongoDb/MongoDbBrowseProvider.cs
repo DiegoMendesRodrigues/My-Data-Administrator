@@ -1,8 +1,8 @@
-using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.MongoDb;
 
@@ -12,7 +12,7 @@ namespace MyDataAdministrator.Connectors.MongoDb;
 /// </summary>
 internal sealed class MongoDbBrowseProvider : IDataBrowseProvider
 {
-    private const string RegexSpecials = "\\^$.|?*+()[]{}-/";
+    private static readonly DocumentFilterWriter Filters = new(WriteValue, WriteRegex);
 
     public Result<DatabaseCommand> BuildPageCommand(DataPageQuery query)
     {
@@ -42,20 +42,7 @@ internal sealed class MongoDbBrowseProvider : IDataBrowseProvider
             json.WriteStartObject();
             json.WriteString("find", collection);
             json.WriteString("database", database);
-            if (query.Filters.Count > 0)
-            {
-                json.WritePropertyName("filter");
-                json.WriteStartObject();
-                json.WritePropertyName("$and");
-                json.WriteStartArray();
-                foreach (var filter in query.Filters)
-                {
-                    WriteFilter(json, filter);
-                }
-
-                json.WriteEndArray();
-                json.WriteEndObject();
-            }
+            Filters.Write(json, query.Filters);
 
             json.WritePropertyName("sort");
             json.WriteStartObject();
@@ -78,56 +65,7 @@ internal sealed class MongoDbBrowseProvider : IDataBrowseProvider
         return new DatabaseCommand(Encoding.UTF8.GetString(stream.ToArray()), new Dictionary<string, object?>(), null, true);
     }
 
-    private static void WriteFilter(Utf8JsonWriter json, BrowseFilter filter)
-    {
-        json.WriteStartObject();
-        json.WritePropertyName(filter.Column);
-        switch (filter.Operator)
-        {
-            case BrowseOperator.IsNull:
-                json.WriteNullValue();
-                break;
-            case BrowseOperator.IsNotNull:
-                Operator(json, "$ne", null, filter.Column);
-                break;
-            case BrowseOperator.Equals:
-                WriteValue(json, filter.Value, filter.Column);
-                break;
-            case BrowseOperator.NotEquals:
-                Operator(json, "$ne", filter.Value, filter.Column);
-                break;
-            case BrowseOperator.Less:
-                Operator(json, "$lt", filter.Value, filter.Column);
-                break;
-            case BrowseOperator.LessOrEqual:
-                Operator(json, "$lte", filter.Value, filter.Column);
-                break;
-            case BrowseOperator.Greater:
-                Operator(json, "$gt", filter.Value, filter.Column);
-                break;
-            case BrowseOperator.GreaterOrEqual:
-                Operator(json, "$gte", filter.Value, filter.Column);
-                break;
-            case BrowseOperator.Contains:
-                Regex(json, EscapeRegex(Convert.ToString(filter.Value, CultureInfo.InvariantCulture) ?? string.Empty));
-                break;
-            default:
-                Regex(json, "^" + EscapeRegex(Convert.ToString(filter.Value, CultureInfo.InvariantCulture) ?? string.Empty));
-                break;
-        }
-
-        json.WriteEndObject();
-    }
-
-    private static void Operator(Utf8JsonWriter json, string name, object? value, string column)
-    {
-        json.WriteStartObject();
-        json.WritePropertyName(name);
-        WriteValue(json, value, column);
-        json.WriteEndObject();
-    }
-
-    private static void Regex(Utf8JsonWriter json, string pattern)
+    private static void WriteRegex(Utf8JsonWriter json, string pattern)
     {
         json.WriteStartObject();
         json.WriteString("$regex", pattern);
@@ -137,59 +75,26 @@ internal sealed class MongoDbBrowseProvider : IDataBrowseProvider
 
     private static void WriteValue(Utf8JsonWriter json, object? value, string column)
     {
-        switch (value)
+        if (DocumentFilterWriter.IsoInstant(value) is { } instant)
         {
-            case null:
-                json.WriteNullValue();
-                break;
-            case bool b:
-                json.WriteBooleanValue(b);
-                break;
-            case long or int or short or byte:
-                json.WriteNumberValue(Convert.ToInt64(value, CultureInfo.InvariantCulture));
-                break;
-            case double d:
-                json.WriteNumberValue(d);
-                break;
-            case decimal m:
-                json.WriteNumberValue(m);
-                break;
-            case DateTime dt:
-                json.WriteStartObject();
-                json.WriteString("$date", dt.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture));
-                json.WriteEndObject();
-                break;
-            case DateTimeOffset dto:
-                json.WriteStartObject();
-                json.WriteString("$date", dto.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture));
-                json.WriteEndObject();
-                break;
-            case string s when column == "_id" && IsObjectId(s):
-                json.WriteStartObject();
-                json.WriteString("$oid", s);
-                json.WriteEndObject();
-                break;
-            default:
-                json.WriteStringValue(Convert.ToString(value, CultureInfo.InvariantCulture));
-                break;
+            WriteExtended(json, "$date", instant);
         }
+        else if (column == "_id" && value is string id && IsObjectId(id))
+        {
+            WriteExtended(json, "$oid", id);
+        }
+        else
+        {
+            DocumentFilterWriter.WriteScalar(json, value);
+        }
+    }
+
+    private static void WriteExtended(Utf8JsonWriter json, string type, string value)
+    {
+        json.WriteStartObject();
+        json.WriteString(type, value);
+        json.WriteEndObject();
     }
 
     private static bool IsObjectId(string text) => text.Length == 24 && text.All(Uri.IsHexDigit);
-
-    private static string EscapeRegex(string text)
-    {
-        var builder = new StringBuilder(text.Length + 4);
-        foreach (var c in text)
-        {
-            if (RegexSpecials.Contains(c, StringComparison.Ordinal))
-            {
-                builder.Append('\\');
-            }
-
-            builder.Append(c);
-        }
-
-        return builder.ToString();
-    }
 }

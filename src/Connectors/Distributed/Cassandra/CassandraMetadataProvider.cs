@@ -1,6 +1,7 @@
 using Cassandra;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Databases;
 
 namespace MyDataAdministrator.Connectors.Cassandra;
@@ -84,18 +85,7 @@ internal sealed class CassandraMetadataProvider : IMetadataProvider
                 return Task.FromResult<Result<IReadOnlyList<DatabaseObject>>>(CassandraErrors.ObjectNotFound);
             }
 
-            IEnumerable<DatabaseObject> result = objects;
-            if (query.Kind is { } filterKind)
-            {
-                result = result.Where(o => o.Kind == filterKind);
-            }
-
-            if (!string.IsNullOrWhiteSpace(query.SearchText))
-            {
-                result = result.Where(o => o.Name.Contains(query.SearchText, StringComparison.OrdinalIgnoreCase));
-            }
-
-            return Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success([.. result]));
+            return Task.FromResult(MetadataFilter.Apply(objects, query));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

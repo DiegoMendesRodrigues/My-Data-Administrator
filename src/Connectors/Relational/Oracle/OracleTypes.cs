@@ -32,11 +32,4 @@ internal static class OracleTypes
                 return dataType;
         }
     }
-
-    /// <summary>Removes the line breaks and the spaces around a default expression read from the catalog.</summary>
-    public static string? CleanDefault(string? text)
-    {
-        var value = text?.Trim();
-        return string.IsNullOrEmpty(value) || value.Equals("NULL", StringComparison.OrdinalIgnoreCase) ? null : value;
-    }
 }

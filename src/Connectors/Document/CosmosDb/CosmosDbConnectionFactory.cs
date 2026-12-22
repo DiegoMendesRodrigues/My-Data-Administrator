@@ -1,8 +1,8 @@
 using System.Diagnostics;
-using System.Globalization;
 using Microsoft.Azure.Cosmos;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 
@@ -71,26 +71,7 @@ internal sealed class CosmosDbConnectionFactory(TimeProvider timeProvider) : ICo
             return CosmosDbErrors.EndpointRequired;
         }
 
-        if (text.Contains("://", StringComparison.Ordinal) || text.Contains('@', StringComparison.Ordinal) || text.Contains('/', StringComparison.Ordinal))
-        {
-            return CosmosDbErrors.EndpointInvalid;
-        }
-
-        var host = text;
-        var port = 443;
-        var colon = text.LastIndexOf(':');
-        if (colon >= 0)
-        {
-            host = text[..colon];
-            if (!int.TryParse(text[(colon + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out port) || port is < 1 or > 65535)
-            {
-                return CosmosDbErrors.EndpointInvalid;
-            }
-        }
-
-        return host.Length == 0 || Uri.CheckHostName(host) == UriHostNameType.Unknown
-            ? CosmosDbErrors.EndpointInvalid
-            : new UriBuilder("https", host, port).Uri;
+        return HostAddress.TryParse(text, 443, out var host, out var port) ? new UriBuilder("https", host, port).Uri : CosmosDbErrors.EndpointInvalid;
     }
 
     internal static Result<CosmosClient> CreateClient(ConnectionOptions options)

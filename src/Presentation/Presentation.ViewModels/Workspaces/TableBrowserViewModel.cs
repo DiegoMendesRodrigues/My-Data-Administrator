@@ -151,7 +151,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
     {
         if (HasPending)
         {
-            return RefuseWhilePending();
+            return RefuseWhilePendingAsync();
         }
 
         var current = _sort.FirstOrDefault(s => s.Column == column);
@@ -169,7 +169,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
     {
         if (HasPending)
         {
-            return RefuseWhilePending();
+            return RefuseWhilePendingAsync();
         }
 
         _filters = SelectedFilterColumn is null
@@ -183,7 +183,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
     {
         if (HasPending)
         {
-            return RefuseWhilePending();
+            return RefuseWhilePendingAsync();
         }
 
         FilterValue = string.Empty;
@@ -192,7 +192,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private Task ReloadAsync() => HasPending ? RefuseWhilePending() : LoadAsync();
+    private Task ReloadAsync() => HasPending ? RefuseWhilePendingAsync() : LoadAsync();
 
     private bool CanGoNext() => _hasMore && !IsLoading && !HasPending;
 
@@ -228,7 +228,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
     {
         if (HasPending)
         {
-            _ = RefuseWhilePending();
+            _ = RefuseWhilePendingAsync();
             return;
         }
 

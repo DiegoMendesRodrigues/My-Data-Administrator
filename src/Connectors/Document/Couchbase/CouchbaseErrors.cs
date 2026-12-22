@@ -1,5 +1,6 @@
 using System.Net;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.Couchbase;
 
@@ -38,9 +39,9 @@ internal static class CouchbaseErrors
         HttpStatusCode.Unauthorized => AuthenticationFailed,
         HttpStatusCode.Forbidden => new Error("couchbase.not_authorized", "The user is not allowed to do this.", ErrorCategory.Authorization),
         HttpStatusCode.NotFound => Error.NotFound("couchbase.not_found", "The bucket, scope or collection does not exist."),
-        HttpStatusCode.BadRequest => new Error("couchbase.bad_request", $"The server rejected the query: {Clean(message)}", ErrorCategory.Syntax),
+        HttpStatusCode.BadRequest => new Error("couchbase.bad_request", $"The server rejected the query: {ErrorText.Limit(message)}", ErrorCategory.Syntax),
         HttpStatusCode.RequestTimeout or HttpStatusCode.GatewayTimeout => new Error("couchbase.timeout", "The query exceeded the time limit.", ErrorCategory.Timeout),
-        _ => new Error("couchbase.error", $"The server answered {(int)status}: {Clean(message)}", ErrorCategory.Provider),
+        _ => new Error("couchbase.error", $"The server answered {(int)status}: {ErrorText.Limit(message)}", ErrorCategory.Provider),
     };
 
     public static Error From(Exception exception, bool cancelled)
@@ -59,6 +60,4 @@ internal static class CouchbaseErrors
             _ => new Error("couchbase.error", $"The Couchbase connector reported an error ({exception.GetType().Name}).", ErrorCategory.Provider),
         };
     }
-
-    private static string Clean(string? text) => string.IsNullOrWhiteSpace(text) ? "no details" : text.Length > 300 ? text[..300] : text;
 }

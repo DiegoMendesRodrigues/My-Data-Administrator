@@ -113,6 +113,12 @@
       "MyDataAdministrator.BuildingBlocks.Primitives": {
         "type": "Project"
       },
+      "MyDataAdministrator.Connectors.Common": {
+        "type": "Project",
+        "dependencies": {
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
       "MyDataAdministrator.Domain": {
         "type": "Project",
         "dependencies": {

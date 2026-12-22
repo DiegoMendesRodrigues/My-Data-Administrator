@@ -62,4 +62,11 @@ public static class SchemaTypes
             _ => default,
         };
     }
+
+    /// <summary>The default expression as the catalog keeps it, without the spaces around it; null when there is none.</summary>
+    public static string? CleanDefault(string? text)
+    {
+        var value = text?.Trim();
+        return string.IsNullOrEmpty(value) || value.Equals("NULL", StringComparison.OrdinalIgnoreCase) ? null : value;
+    }
 }

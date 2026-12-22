@@ -159,12 +159,19 @@
       "MyDataAdministrator.BuildingBlocks.Primitives": {
         "type": "Project"
       },
+      "MyDataAdministrator.Connectors.Common": {
+        "type": "Project",
+        "dependencies": {
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
       "MyDataAdministrator.Connectors.DynamoDb": {
         "type": "Project",
         "dependencies": {
           "AWSSDK.DynamoDBv2": "[4.1.100.1, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Common": "[1.0.0, )"
         }
       },
       "MyDataAdministrator.Domain": {

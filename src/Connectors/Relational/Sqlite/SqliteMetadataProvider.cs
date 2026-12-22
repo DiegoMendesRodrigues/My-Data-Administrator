@@ -292,7 +292,7 @@ internal sealed class SqliteMetadataProvider : IMetadataProvider
         return result;
     }
 
-    private static SqliteCommand Command(SqliteConnection connection, SqliteTransaction? transaction, string text)
+    internal static SqliteCommand Command(SqliteConnection connection, SqliteTransaction? transaction, string text)
     {
         var command = connection.CreateCommand();
         command.Transaction = transaction;

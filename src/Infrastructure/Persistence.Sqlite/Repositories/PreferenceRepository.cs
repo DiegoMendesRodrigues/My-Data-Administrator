@@ -1,5 +1,3 @@
-using System.Globalization;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.BuildingBlocks;
@@ -10,8 +8,6 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Repositories;
 /// <summary>EF Core implementation of <see cref="IPreferenceRepository"/>.</summary>
 internal sealed class PreferenceRepository(MdaDbContext db, TimeProvider timeProvider) : IPreferenceRepository
 {
-    private const string TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffffffZ";
-
     public async Task<Result<string?>> GetAsync(string key, CancellationToken cancellationToken)
     {
         var record = await db.Preferences.AsNoTracking().SingleOrDefaultAsync(x => x.Key == key, cancellationToken);
@@ -23,7 +19,7 @@ internal sealed class PreferenceRepository(MdaDbContext db, TimeProvider timePro
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         ArgumentNullException.ThrowIfNull(value);
 
-        var now = timeProvider.GetUtcNow().UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture);
+        var now = UtcText.Format(timeProvider.GetUtcNow());
         var existing = await db.Preferences.SingleOrDefaultAsync(x => x.Key == key, cancellationToken);
         if (existing is null)
         {
@@ -35,19 +31,6 @@ internal sealed class PreferenceRepository(MdaDbContext db, TimeProvider timePro
             existing.UpdatedAtUtc = now;
         }
 
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-            return Result.Success();
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is SqliteException sqlite)
-        {
-            db.ChangeTracker.Clear();
-            return new Error(
-                "storage.write_failed",
-                "The preference could not be saved.",
-                ErrorCategory.LocalStorage,
-                $"SQLite error {sqlite.SqliteErrorCode}");
-        }
+        return await db.TrySaveAsync("The preference could not be saved.", cancellationToken);
     }
 }

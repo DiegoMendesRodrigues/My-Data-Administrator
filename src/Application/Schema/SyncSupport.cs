@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Abstractions.Sessions;
@@ -32,7 +30,7 @@ internal static class SyncSupport
 {
     /// <summary>Canonical hash of the script the user sees.</summary>
     public static string HashOf(IReadOnlyList<SchemaScriptStatement> statements) =>
-        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n;\n", statements.Select(s => s.Text)))));
+        TextHash.Sha256(string.Join("\n;\n", statements.Select(s => s.Text)));
 
     /// <summary>
     /// Reads the structure of the session now (never a copy from before), compares it with the desired one and renders the

@@ -178,6 +178,13 @@
         "dependencies": {
           "CassandraCSharpDriver": "[3.23.0, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Common": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Connectors.Common": {
+        "type": "Project",
+        "dependencies": {
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
         }
       },

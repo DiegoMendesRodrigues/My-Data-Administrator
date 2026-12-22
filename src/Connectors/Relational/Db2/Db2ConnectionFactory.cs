@@ -1,9 +1,8 @@
-using System.Diagnostics;
+using System.Data.Common;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Isolation;
 using MyDataAdministrator.Connectors.Relational;
-using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 
 namespace MyDataAdministrator.Connectors.Db2;
@@ -12,47 +11,13 @@ namespace MyDataAdministrator.Connectors.Db2;
 /// Opens Db2 connections through the helper process (ADR-MDA-039, ADR-MDA-040). The address is <c>host[:port]</c>, the database
 /// field is the database name, and the option <c>client_path</c> names the folder of the IBM client the user installed.
 /// </summary>
-internal sealed class Db2ConnectionFactory(Db2Provider provider, TimeProvider timeProvider, string providerId, string identityQuery, HostLaunchOptions? launchOverride = null) : IConnectionFactory
+internal sealed class Db2ConnectionFactory(Db2Provider provider, TimeProvider timeProvider, string providerId, string identityQuery, HostLaunchOptions? launchOverride = null)
+    : AdoNetConnectionFactory(provider.ErrorPrefix, timeProvider)
 {
     public const int DefaultPort = 50000;
 
     /// <summary>Option holding the folder of the IBM client library.</summary>
     public const string ClientPathOption = "client_path";
-
-    public async Task<Result<ConnectionTestInfo>> TestAsync(ConnectionOptions options, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        var started = Stopwatch.GetTimestamp();
-        var opened = await OpenConnectionAsync(options, cancellationToken).ConfigureAwait(false);
-        if (opened.IsFailure)
-        {
-            return opened.Error;
-        }
-
-        await using var connection = opened.Value.Connection;
-        return new ConnectionTestInfo(opened.Value.Identity, opened.Value.Version, Stopwatch.GetElapsedTime(started));
-    }
-
-    public async Task<Result<IDatabaseSession>> OpenAsync(ConnectionOptions options, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        var opened = await OpenConnectionAsync(options, cancellationToken).ConfigureAwait(false);
-        if (opened.IsFailure)
-        {
-            return opened.Error;
-        }
-
-        var (connection, identity, version) = opened.Value;
-        var descriptor = new SessionDescriptor(
-            SessionId.New(),
-            options.ConnectionId,
-            new ConnectorId(provider.ErrorPrefix),
-            identity,
-            version,
-            timeProvider.GetUtcNow(),
-            SessionState.Open);
-        return new AdoNetSession(connection, descriptor, provider, options.ReadOnly);
-    }
 
     /// <summary>Builds the connection string. The result holds the password: never log it.</summary>
     internal Result<string> BuildConnectionString(ConnectionOptions options)
@@ -129,7 +94,7 @@ internal sealed class Db2ConnectionFactory(Db2Provider provider, TimeProvider ti
             ? "\"" + text.Replace("\"", "\"\"", StringComparison.Ordinal) + "\""
             : text;
 
-    private async Task<Result<(RemoteDbConnection Connection, string Identity, string? Version)>> OpenConnectionAsync(
+    protected override async Task<Result<OpenedConnection>> OpenConnectionAsync(
         ConnectionOptions options,
         CancellationToken cancellationToken)
     {
@@ -159,18 +124,15 @@ internal sealed class Db2ConnectionFactory(Db2Provider provider, TimeProvider ti
             await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
             await reader.ReadAsync(cancellationToken).ConfigureAwait(false);
             var identity = $"{reader.GetString(0).Trim()}@{reader.GetString(1).Trim()}";
-            return (connection, identity, connection.ServerVersion);
+            return new OpenedConnection(connection, identity, connection.ServerVersion);
         }
         catch (Exception ex)
         {
             await connection.DisposeAsync().ConfigureAwait(false);
-            return ex switch
-            {
-                OperationCanceledException when cancellationToken.IsCancellationRequested => Error.Cancelled,
-                RemoteDbException remote => provider.MapException(remote),
-                _ when provider.MapOtherException(ex) is { } error => error,
-                _ => throw new InvalidOperationException("Unexpected failure while opening the connection through the helper.", ex),
-            };
+            return MapOpenFailure(provider, ex, cancellationToken);
         }
     }
+
+    protected override IDatabaseSession CreateSession(DbConnection connection, SessionDescriptor descriptor, ConnectionOptions options) =>
+        new AdoNetSession(connection, descriptor, provider, options.ReadOnly);
 }

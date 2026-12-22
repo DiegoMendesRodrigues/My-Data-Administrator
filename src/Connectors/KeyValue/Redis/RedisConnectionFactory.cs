@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Net;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 using StackExchange.Redis;
@@ -54,11 +55,6 @@ internal sealed class RedisConnectionFactory(string connectorId, TimeProvider ti
             return RedisErrors.EndpointRequired;
         }
 
-        if (endpoint.Contains("://", StringComparison.Ordinal) || endpoint.Contains('@', StringComparison.Ordinal))
-        {
-            return RedisErrors.EndpointInvalid;
-        }
-
         var configuration = new ConfigurationOptions
         {
             AbortOnConnectFail = true,
@@ -72,19 +68,7 @@ internal sealed class RedisConnectionFactory(string connectorId, TimeProvider ti
         };
         foreach (var host in endpoint.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            var port = DefaultPort;
-            var name = host;
-            var colon = host.LastIndexOf(':');
-            if (colon >= 0)
-            {
-                name = host[..colon];
-                if (!int.TryParse(host[(colon + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out port) || port is < 1 or > 65535)
-                {
-                    return RedisErrors.EndpointInvalid;
-                }
-            }
-
-            if (name.Length == 0)
+            if (!HostAddress.TryParse(host, DefaultPort, out var name, out var port))
             {
                 return RedisErrors.EndpointInvalid;
             }

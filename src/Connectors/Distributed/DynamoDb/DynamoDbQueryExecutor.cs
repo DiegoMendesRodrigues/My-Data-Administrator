@@ -1,8 +1,8 @@
-using System.Diagnostics;
 using System.Globalization;
 using Amazon.DynamoDBv2.Model;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.DynamoDb;
 
@@ -28,54 +28,13 @@ internal sealed class DynamoDbQueryExecutor : IQueryExecutor, IStreamingQueryExe
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(command);
-        var started = Stopwatch.GetTimestamp();
-        var rows = new List<IReadOnlyList<object?>>();
-        List<ColumnDefinition>? columns = null;
-        var read = await ReadAsync(
-            session, command,
-            c => { columns = c; return Task.CompletedTask; },
-            row =>
-            {
-                rows.Add(row);
-                return Task.FromResult(rows.Count < MaxRows);
-            },
-            cancellationToken).ConfigureAwait(false);
-        if (read.IsFailure)
-        {
-            return read.IsCancelled ? Result<QueryExecutionResult>.Cancelled() : read.Error!;
-        }
-
-        return new QueryExecutionResult([new QueryResultSet(columns ?? [], EnumerateAsync(rows))], null, Stopwatch.GetElapsedTime(started), null);
+        return await RowPipeline.CollectAsync(
+            (begin, onRow) => ReadAsync(session, command, begin, onRow, cancellationToken), MaxRows).ConfigureAwait(false);
     }
 
-    public async Task<Result<StreamSummary>> StreamAsync(
-        IDatabaseSession session, DatabaseCommand command, IRowSink sink, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(sink);
-        long count = 0;
-        var stopped = false;
-        var read = await ReadAsync(
-            session, command,
-            async c => await sink.BeginAsync(c, cancellationToken).ConfigureAwait(false),
-            async row =>
-            {
-                count++;
-                if (await sink.WriteRowAsync([.. row], cancellationToken).ConfigureAwait(false))
-                {
-                    return true;
-                }
-
-                stopped = true;
-                return false;
-            },
-            cancellationToken).ConfigureAwait(false);
-        if (read.IsFailure)
-        {
-            return read.IsCancelled ? Result<StreamSummary>.Cancelled() : read.Error!;
-        }
-
-        return new StreamSummary(count, stopped);
-    }
+    public Task<Result<StreamSummary>> StreamAsync(
+        IDatabaseSession session, DatabaseCommand command, IRowSink sink, CancellationToken cancellationToken) =>
+        RowPipeline.StreamAsync((begin, onRow) => ReadAsync(session, command, begin, onRow, cancellationToken), sink, cancellationToken);
 
     /// <summary>Columns (attribute names in order of first appearance, with their types) of a set of items.</summary>
     internal static List<ColumnDefinition> ColumnsOf(IReadOnlyList<Dictionary<string, AttributeValue>> items)
@@ -210,14 +169,4 @@ internal sealed class DynamoDbQueryExecutor : IQueryExecutor, IStreamingQueryExe
     private static object? Shape(object? value, ColumnDefinition column) => column.ClrType == typeof(string) && value is decimal or bool
         ? Convert.ToString(value, CultureInfo.InvariantCulture)?.ToLowerInvariant()
         : value;
-
-    private static async IAsyncEnumerable<IReadOnlyList<object?>> EnumerateAsync(List<IReadOnlyList<object?>> rows)
-    {
-        foreach (var row in rows)
-        {
-            yield return row;
-        }
-
-        await Task.CompletedTask.ConfigureAwait(false);
-    }
 }

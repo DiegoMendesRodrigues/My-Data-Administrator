@@ -1,4 +1,5 @@
 using MyDataAdministrator.Application.Contracts.Queries;
+using MyDataAdministrator.BuildingBlocks;
 
 namespace MyDataAdministrator.Application.Contracts.Admin;
 
@@ -131,3 +132,22 @@ public sealed record AdminPreviewDto(
 /// <param name="ErrorKind">Why it failed, for the message the user sees: <c>permission</c>, <c>dependency</c>, <c>exists</c>, <c>not_found</c>, <c>unsupported</c> or <c>other</c>.</param>
 /// <param name="Confirmation">Set when nothing ran because the user must confirm first.</param>
 public sealed record AdminResultDto(bool Applied, string? ErrorCode, string? Message, string? ErrorKind, ConfirmationRequestDto? Confirmation);
+
+/// <summary>Why an action failed, for the message the user sees (RF-MDA-015).</summary>
+public static class AdminErrorKind
+{
+    /// <summary>The kind of <paramref name="error"/>, as in <see cref="AdminResultDto.ErrorKind"/>.</summary>
+    public static string Of(Error error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        return error.Category switch
+        {
+            ErrorCategory.Authorization => "permission",
+            ErrorCategory.Dependency or ErrorCategory.Constraint => "dependency",
+            ErrorCategory.Conflict => "exists",
+            ErrorCategory.NotFound => "not_found",
+            ErrorCategory.UnsupportedCapability => "unsupported",
+            _ => "other",
+        };
+    }
+}

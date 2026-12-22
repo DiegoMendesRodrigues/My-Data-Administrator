@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Security.Cryptography;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Security;
@@ -145,7 +144,7 @@ internal sealed class ApplyDataChangesUseCase(
             Add("/");
         }
 
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));
+        return TextHash.Sha256(text.ToString());
     }
 
     // Two different keys must never give the same text: the default one is "System.Byte[]" for bytes and drops the fraction of a time.

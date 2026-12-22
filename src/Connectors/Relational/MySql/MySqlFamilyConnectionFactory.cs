@@ -1,53 +1,18 @@
-using System.Diagnostics;
+using System.Data.Common;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
-using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 using MySqlConnector;
 
 namespace MyDataAdministrator.Connectors.MySql;
 
 /// <summary>Opens MySqlConnector connections from connection options (ADR-MDA-012).</summary>
-internal sealed class MySqlFamilyConnectionFactory(MySqlFamilyProvider provider, TimeProvider timeProvider) : IConnectionFactory
+internal sealed class MySqlFamilyConnectionFactory(MySqlFamilyProvider provider, TimeProvider timeProvider)
+    : AdoNetConnectionFactory(provider.ConnectorId, timeProvider)
 {
     public const uint DefaultPort = 3306;
     public const string ApplicationName = "My Data Administrator";
-
-    public async Task<Result<ConnectionTestInfo>> TestAsync(ConnectionOptions options, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        var started = Stopwatch.GetTimestamp();
-        var opened = await OpenConnectionAsync(options, cancellationToken).ConfigureAwait(false);
-        if (opened.IsFailure)
-        {
-            return opened.Error;
-        }
-
-        await using var connection = opened.Value.Connection;
-        return new ConnectionTestInfo(opened.Value.Identity, opened.Value.Version, Stopwatch.GetElapsedTime(started));
-    }
-
-    public async Task<Result<IDatabaseSession>> OpenAsync(ConnectionOptions options, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        var opened = await OpenConnectionAsync(options, cancellationToken).ConfigureAwait(false);
-        if (opened.IsFailure)
-        {
-            return opened.Error;
-        }
-
-        var (connection, identity, version) = opened.Value;
-        var descriptor = new SessionDescriptor(
-            SessionId.New(),
-            options.ConnectionId,
-            new ConnectorId(provider.ConnectorId),
-            identity,
-            version,
-            timeProvider.GetUtcNow(),
-            SessionState.Open);
-        return new AdoNetSession(connection, descriptor, provider, options.ReadOnly);
-    }
 
     /// <summary>Builds the connection string. The result holds the password: never log it.</summary>
     internal Result<MySqlConnectionStringBuilder> BuildConnectionString(ConnectionOptions options)
@@ -97,7 +62,7 @@ internal sealed class MySqlFamilyConnectionFactory(MySqlFamilyProvider provider,
         return builder;
     }
 
-    private async Task<Result<(MySqlConnection Connection, string Identity, string? Version)>> OpenConnectionAsync(
+    protected override async Task<Result<OpenedConnection>> OpenConnectionAsync(
         ConnectionOptions options,
         CancellationToken cancellationToken)
     {
@@ -124,18 +89,15 @@ internal sealed class MySqlFamilyConnectionFactory(MySqlFamilyProvider provider,
             await reader.ReadAsync(cancellationToken).ConfigureAwait(false);
             var database = reader.IsDBNull(0) ? null : reader.GetString(0);
             var identity = database is null ? builder.Value.Server : $"{database}@{builder.Value.Server}";
-            return (connection, identity, reader.GetString(1));
+            return new OpenedConnection(connection, identity, reader.GetString(1));
         }
         catch (Exception ex)
         {
             await connection.DisposeAsync().ConfigureAwait(false);
-            return ex switch
-            {
-                OperationCanceledException when cancellationToken.IsCancellationRequested => Error.Cancelled,
-                MySqlException mysql => provider.MapException(mysql),
-                _ when provider.MapOtherException(ex) is { } error => error,
-                _ => throw new InvalidOperationException($"Unexpected failure while opening the {provider.DisplayName} connection.", ex),
-            };
+            return MapOpenFailure(provider, ex, cancellationToken);
         }
     }
+
+    protected override IDatabaseSession CreateSession(DbConnection connection, SessionDescriptor descriptor, ConnectionOptions options) =>
+        new AdoNetSession(connection, descriptor, provider, options.ReadOnly);
 }

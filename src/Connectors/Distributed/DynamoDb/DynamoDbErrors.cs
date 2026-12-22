@@ -1,4 +1,5 @@
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.DynamoDb;
 
@@ -51,10 +52,8 @@ internal static class DynamoDbErrors
             "TimeoutException" or "TaskCanceledException"
                 => new Error("dynamodb.timeout", "The query exceeded the time limit.", ErrorCategory.Timeout),
             "AmazonDynamoDBException"
-                => new Error("dynamodb.rejected", $"DynamoDB rejected the request: {Clean(exception.Message)}", ErrorCategory.Syntax),
+                => new Error("dynamodb.rejected", $"DynamoDB rejected the request: {ErrorText.Limit(exception.Message)}", ErrorCategory.Syntax),
             _ => new Error("dynamodb.error", $"The DynamoDB connector reported an error ({exception.GetType().Name}).", ErrorCategory.Provider),
         };
     }
-
-    private static string Clean(string text) => text.Length > 300 ? text[..300] : text;
 }

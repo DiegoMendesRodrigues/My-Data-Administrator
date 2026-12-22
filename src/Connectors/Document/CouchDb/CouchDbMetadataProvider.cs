@@ -1,5 +1,6 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Databases;
 
 namespace MyDataAdministrator.Connectors.CouchDb;
@@ -74,18 +75,7 @@ internal sealed class CouchDbMetadataProvider : IMetadataProvider
                 return CouchDbErrors.ObjectNotFound;
             }
 
-            IEnumerable<DatabaseObject> result = objects;
-            if (query.Kind is { } kind)
-            {
-                result = result.Where(o => o.Kind == kind);
-            }
-
-            if (!string.IsNullOrWhiteSpace(query.SearchText))
-            {
-                result = result.Where(o => o.Name.Contains(query.SearchText, StringComparison.OrdinalIgnoreCase));
-            }
-
-            return Result<IReadOnlyList<DatabaseObject>>.Success([.. result]);
+            return MetadataFilter.Apply(objects, query);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -134,7 +124,7 @@ internal sealed class CouchDbMetadataProvider : IMetadataProvider
         using (response.Value)
         {
             var sample = response.Value.RootElement.TryGetProperty("docs", out var docs) ? docs.EnumerateArray().Select(d => d.Clone()).ToList() : [];
-            var (columns, _) = CouchDbQueryExecutor.Tabulate(sample);
+            var (columns, _) = JsonTable.TabulateObjects(sample, "_id");
 
             // Pagination uses offsets, so no field is reported as a key.
             return Result<List<DatabaseObject>>.Success([.. columns.Select(c => new DatabaseObject(

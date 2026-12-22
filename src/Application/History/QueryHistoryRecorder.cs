@@ -1,8 +1,7 @@
-using System.Security.Cryptography;
-using System.Text;
 using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.Sql;
+using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Queries;
 
@@ -60,7 +59,7 @@ internal sealed partial class QueryHistoryRecorder(
                 connectionId,
                 connectorId,
                 keepText ? (truncated ? sql[..MaxTextLength] : sql) : null,
-                Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sql))),
+                TextHash.Sha256(sql),
                 truncated,
                 Math.Max(1, statementCount),
                 outcome,

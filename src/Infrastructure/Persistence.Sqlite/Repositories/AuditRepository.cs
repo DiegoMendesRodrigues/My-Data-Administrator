@@ -1,5 +1,3 @@
-using System.Globalization;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.BuildingBlocks;
@@ -12,8 +10,6 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Repositories;
 /// <summary>EF Core implementation of <see cref="IAuditRepository"/>.</summary>
 internal sealed class AuditRepository(MdaDbContext db) : IAuditRepository
 {
-    private const string TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffffffZ";
-
     public async Task<Result<Unit>> AddAsync(AuditEvent auditEvent, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(auditEvent);
@@ -25,24 +21,11 @@ internal sealed class AuditRepository(MdaDbContext db) : IAuditRepository
             Operation = auditEvent.Operation,
             Target = auditEvent.Target,
             Outcome = auditEvent.Outcome.ToString(),
-            OccurredAtUtc = Format(auditEvent.OccurredAtUtc),
+            OccurredAtUtc = UtcText.Format(auditEvent.OccurredAtUtc),
             CorrelationId = auditEvent.CorrelationId.ToString("D"),
             DetailsJson = auditEvent.DetailsJson,
         });
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-            return Result.Success();
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is SqliteException sqlite)
-        {
-            db.ChangeTracker.Clear();
-            return new Error(
-                "storage.write_failed",
-                "The audit trail could not be saved.",
-                ErrorCategory.LocalStorage,
-                $"SQLite error {sqlite.SqliteErrorCode}");
-        }
+        return await db.TrySaveAsync("The audit trail could not be saved.", cancellationToken);
     }
 
     public async Task<Result<IReadOnlyList<AuditEvent>>> ListAsync(
@@ -87,7 +70,7 @@ internal sealed class AuditRepository(MdaDbContext db) : IAuditRepository
 
     public async Task<Result<int>> PurgeAsync(DateTimeOffset olderThanUtc, int maxEntries, CancellationToken cancellationToken)
     {
-        var cutoff = Format(olderThanUtc);
+        var cutoff = UtcText.Format(olderThanUtc);
         var byAge = await db.AuditEvents.Where(x => string.Compare(x.OccurredAtUtc, cutoff) < 0)
             .ExecuteDeleteAsync(cancellationToken);
 
@@ -117,12 +100,7 @@ internal sealed class AuditRepository(MdaDbContext db) : IAuditRepository
         r.Operation,
         r.Target,
         Enum.Parse<AuditOutcome>(r.Outcome),
-        DateTimeOffset.ParseExact(
-            r.OccurredAtUtc, TimestampFormat, CultureInfo.InvariantCulture,
-            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal),
+        UtcText.Parse(r.OccurredAtUtc),
         Guid.Parse(r.CorrelationId),
         r.DetailsJson);
-
-    private static string Format(DateTimeOffset value) =>
-        value.UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture);
 }

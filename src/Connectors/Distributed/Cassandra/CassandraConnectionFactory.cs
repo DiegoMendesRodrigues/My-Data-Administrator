@@ -1,9 +1,9 @@
 using System.Diagnostics;
-using System.Globalization;
 using System.Security.Authentication;
 using Cassandra;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 
@@ -54,27 +54,10 @@ internal sealed class CassandraConnectionFactory(TimeProvider timeProvider) : IC
             return CassandraErrors.EndpointRequired;
         }
 
-        if (text.Contains("://", StringComparison.Ordinal) || text.Contains('@', StringComparison.Ordinal) || text.Contains('/', StringComparison.Ordinal))
-        {
-            return CassandraErrors.EndpointInvalid;
-        }
-
         var points = new List<(string, int)>();
         foreach (var part in text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            var host = part;
-            var port = DefaultPort;
-            var colon = part.LastIndexOf(':');
-            if (colon >= 0)
-            {
-                host = part[..colon];
-                if (!int.TryParse(part[(colon + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out port) || port is < 1 or > 65535)
-                {
-                    return CassandraErrors.EndpointInvalid;
-                }
-            }
-
-            if (host.Length == 0 || Uri.CheckHostName(host) == UriHostNameType.Unknown)
+            if (!HostAddress.TryParse(part, DefaultPort, out var host, out var port))
             {
                 return CassandraErrors.EndpointInvalid;
             }

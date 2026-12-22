@@ -1,6 +1,7 @@
 using System.Globalization;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Databases;
 
 namespace MyDataAdministrator.Connectors.Redis;
@@ -50,18 +51,7 @@ internal sealed class RedisMetadataProvider : IMetadataProvider
                 return RedisErrors.ObjectNotFound;
             }
 
-            IEnumerable<DatabaseObject> result = objects;
-            if (query.Kind is { } kind)
-            {
-                result = result.Where(o => o.Kind == kind);
-            }
-
-            if (!string.IsNullOrWhiteSpace(query.SearchText))
-            {
-                result = result.Where(o => o.Name.Contains(query.SearchText, StringComparison.OrdinalIgnoreCase));
-            }
-
-            return Result<IReadOnlyList<DatabaseObject>>.Success([.. result]);
+            return MetadataFilter.Apply(objects, query);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

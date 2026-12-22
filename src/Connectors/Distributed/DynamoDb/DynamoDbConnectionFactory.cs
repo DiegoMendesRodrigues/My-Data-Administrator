@@ -4,6 +4,7 @@ using Amazon.DynamoDBv2;
 using Amazon.Runtime;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 
@@ -70,29 +71,12 @@ internal sealed class DynamoDbConnectionFactory(TimeProvider timeProvider) : ICo
             return DynamoDbErrors.EndpointRequired;
         }
 
-        if (text.Contains("://", StringComparison.Ordinal) || text.Contains('@', StringComparison.Ordinal) || text.Contains('/', StringComparison.Ordinal))
-        {
-            return DynamoDbErrors.EndpointInvalid;
-        }
-
         if (!text.Contains(':', StringComparison.Ordinal) && !text.Contains('.', StringComparison.Ordinal) && !text.Equals("localhost", StringComparison.OrdinalIgnoreCase))
         {
             return text.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-') ? (text, null) : DynamoDbErrors.EndpointInvalid;
         }
 
-        var host = text;
-        var port = 8000;
-        var colon = text.LastIndexOf(':');
-        if (colon >= 0)
-        {
-            host = text[..colon];
-            if (!int.TryParse(text[(colon + 1)..], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out port) || port is < 1 or > 65535)
-            {
-                return DynamoDbErrors.EndpointInvalid;
-            }
-        }
-
-        if (host.Length == 0 || Uri.CheckHostName(host) == UriHostNameType.Unknown)
+        if (!HostAddress.TryParse(text, 8000, out var host, out var port))
         {
             return DynamoDbErrors.EndpointInvalid;
         }

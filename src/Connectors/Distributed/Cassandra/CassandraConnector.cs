@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
 
@@ -20,7 +21,7 @@ public sealed class CassandraConnector : IDatabaseConnector, ICapabilityProvider
     private const string ReadOnlyNote = "The Cassandra connector is read-only (ADR-MDA-035).";
 
     private readonly CassandraQueryExecutor _executor = new();
-    private readonly CassandraUnsupportedProviders _unsupported = new();
+    private readonly UnsupportedWriteProviders _unsupported = new("Cassandra", CassandraErrors.Unsupported);
 
     /// <summary>Creates the connector.</summary>
     public CassandraConnector(TimeProvider timeProvider)
@@ -74,23 +75,10 @@ public sealed class CassandraConnector : IDatabaseConnector, ICapabilityProvider
             [
                 new(CapabilityKeys.QueryExecute, CapabilityState.ReadOnly, "Only SELECT statements; the connector refuses anything else before it reaches the driver."),
                 new(CapabilityKeys.QueryCancel, CapabilityState.Partial, "The call stops waiting at once; the server finishes the query."),
-                new(CapabilityKeys.Transactions, CapabilityState.Unsupported, ReadOnlyNote),
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Partial, "Keyspaces, tables, materialized views, columns (partition and clustering keys marked) and secondary indexes."),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Unsupported, "The create script is not rebuilt from the driver metadata."),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Partial, "Paged by skipping rows; equals and comparison filters use ALLOW FILTERING; no sort; collections appear as JSON."),
-                new(CapabilityKeys.SchemaRead, CapabilityState.Unsupported, "The connector has no relational structure to read."),
-                new(CapabilityKeys.DataTransfer, CapabilityState.Unsupported, "The connector is read-only and has no tables to write."),
-                new(CapabilityKeys.SchemaSync, CapabilityState.Unsupported, "The connector has no relational structure to change."),
-                new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Unsupported, "The connector has no DDL."),
-                new(CapabilityKeys.DataEdit, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.DataExport, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.DataImport, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminTableCreate, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminTableRename, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminTableTruncate, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminTableDrop, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminIndexCreate, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminIndexDrop, CapabilityState.Unsupported, ReadOnlyNote),
+                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote),
             ]);
     }
 }
