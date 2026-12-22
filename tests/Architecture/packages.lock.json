@@ -929,6 +929,7 @@
           "MyDataAdministrator.Connectors.CosmosDb": "[1.0.0, )",
           "MyDataAdministrator.Connectors.CouchDb": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Couchbase": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Db2": "[1.0.0, )",
           "MyDataAdministrator.Connectors.DuckDb": "[1.0.0, )",
           "MyDataAdministrator.Connectors.DynamoDb": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Firebird": "[1.0.0, )",
@@ -1007,6 +1008,14 @@
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Connectors.Db2": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Connectors.Isolation": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
         }
       },
       "MyDataAdministrator.Connectors.DuckDb": {

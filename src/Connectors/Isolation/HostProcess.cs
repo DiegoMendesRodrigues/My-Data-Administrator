@@ -51,6 +51,9 @@ internal sealed class HostProcess : IAsyncDisposable
         if (!string.IsNullOrWhiteSpace(options.NativeLibraryDirectory))
         {
             AddToSearchPath(info, options.NativeLibraryDirectory);
+
+            // Where the helper looks for the managed provider of the IBM client the user installed (ADR-MDA-040).
+            info.Environment["MDA_CLIENT_DIR"] = options.NativeLibraryDirectory;
         }
 
         Process process;

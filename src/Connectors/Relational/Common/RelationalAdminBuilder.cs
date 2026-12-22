@@ -31,6 +31,9 @@ public enum AdminFlavor
 
     /// <summary>Firebird.</summary>
     Firebird,
+
+    /// <summary>IBM Db2 (LUW) and Informix, whose catalogs and scripts differ from the others.</summary>
+    Db2,
 }
 
 /// <summary>
@@ -73,7 +76,7 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
         {
             AdminActionKind.CreateTable => CreateTable(request, target, notes),
             AdminActionKind.RenameTable => RenameTable(request, target, notes),
-            AdminActionKind.TruncateTable => OnTable(target, notes, t => flavor is AdminFlavor.Sqlite or AdminFlavor.Firebird ? "DELETE FROM " + t : "TRUNCATE TABLE " + t, destructive: true,
+            AdminActionKind.TruncateTable => OnTable(target, notes, t => flavor is AdminFlavor.Sqlite or AdminFlavor.Firebird ? "DELETE FROM " + t : flavor == AdminFlavor.Db2 ? "TRUNCATE TABLE " + t + " IMMEDIATE" : "TRUNCATE TABLE " + t, destructive: true,
                 note: flavor == AdminFlavor.Sqlite ? NoteSqliteTruncate : flavor == AdminFlavor.Firebird ? NoteTruncateIsDelete : flavor is AdminFlavor.MySql or AdminFlavor.Oracle ? NoteImplicitCommit : null),
             AdminActionKind.DropTable => OnTable(target, notes, t => "DROP TABLE " + t, destructive: true, note: flavor is AdminFlavor.MySql or AdminFlavor.Oracle ? NoteImplicitCommit : null),
             AdminActionKind.CreateIndex => CreateIndex(request, target, notes),
@@ -93,6 +96,7 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
         AdminFlavor.SqlServer => "sqlserver",
         AdminFlavor.Oracle => "oracle",
         AdminFlavor.Firebird => "firebird",
+        AdminFlavor.Db2 => "db2",
         _ => "mysql",
     };
 
@@ -198,6 +202,11 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
         if (flavor == AdminFlavor.Firebird)
         {
             return RenderFirebirdType(column);
+        }
+
+        if (flavor == AdminFlavor.Db2)
+        {
+            return RenderDb2Type(column, notes);
         }
 
         string Fixed(string sqlite, string pg, string duck, string mssql, string mysql) => flavor switch
@@ -311,6 +320,49 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
         }
     }
 
+    private static Result<string> RenderDb2Type(AdminColumnSpec column, List<string> notes)
+    {
+        switch (column.Type)
+        {
+            case AdminColumnType.Integer:
+                return "INTEGER";
+            case AdminColumnType.BigInteger:
+                return "BIGINT";
+            case AdminColumnType.Decimal:
+                var precision = column.Precision ?? 18;
+                var scale = column.Scale ?? 2;
+                return precision is < 1 or > 31 || scale < 0 || scale > precision
+                    ? Error.Validation("admin.type_invalid", "The decimal precision or scale is not valid.")
+                    : string.Create(CultureInfo.InvariantCulture, $"DECIMAL({precision},{scale})");
+            case AdminColumnType.Double:
+                return "DOUBLE";
+            case AdminColumnType.Text:
+                if (column.Length is { } length)
+                {
+                    return length is < 1 or > 32_672
+                        ? Error.Validation("admin.type_invalid", "The text length is not valid.")
+                        : string.Create(CultureInfo.InvariantCulture, $"VARCHAR({length})");
+                }
+
+                return "CLOB(1M)";
+            case AdminColumnType.Boolean:
+                return "SMALLINT";
+            case AdminColumnType.Date:
+                return "DATE";
+            case AdminColumnType.DateTime:
+                return "TIMESTAMP(6)";
+            case AdminColumnType.DateTimeOffset:
+                notes.Add(NoteNoOffset);
+                return "TIMESTAMP(6)";
+            case AdminColumnType.Guid:
+                return "CHAR(36)";
+            case AdminColumnType.Binary:
+                return "BLOB(1M)";
+            default:
+                return Error.Validation("admin.type_invalid", "The column type is not valid.");
+        }
+    }
+
     private static Result<string> RenderOracleType(AdminColumnSpec column)
     {
         switch (column.Type)
@@ -385,6 +437,11 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
                 notes.Add(NoteImplicitCommit);
                 notes.Add(NoteRenameDependents);
                 break;
+            case AdminFlavor.Db2:
+                // The new name is never qualified: the table stays in its schema.
+                text = $"RENAME TABLE {Qualified(target)} TO {dialect.Quote(name.Value)}";
+                notes.Add(NoteRenameDependents);
+                break;
             default:
                 text = $"ALTER TABLE {Qualified(target)} RENAME TO {dialect.Quote(name.Value)}";
                 notes.Add(NoteRenameDependents);
@@ -420,7 +477,7 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
 
         var list = string.Join(", ", columns.Select(dialect.Quote));
         var unique = request.Unique ? "UNIQUE " : string.Empty;
-        var index = flavor is AdminFlavor.Sqlite or AdminFlavor.Oracle or AdminFlavor.Firebird
+        var index = flavor is AdminFlavor.Sqlite or AdminFlavor.Oracle or AdminFlavor.Firebird or AdminFlavor.Db2
             ? string.Join('.', target.Parts.Take(target.Parts.Count - 1).Select(dialect.Quote).Append(dialect.Quote(name.Value)))
             : dialect.Quote(name.Value);
         var onTable = flavor == AdminFlavor.Sqlite ? dialect.Quote(target.Parts[^1]) : Qualified(target);

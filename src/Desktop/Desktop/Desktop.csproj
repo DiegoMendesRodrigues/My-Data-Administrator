@@ -28,6 +28,8 @@
     <ProjectReference Include="..\..\Connectors\Relational\MySql\Connector.MySql.csproj" />
     <ProjectReference Include="..\..\Connectors\Relational\Oracle\Connector.Oracle.csproj" />
     <ProjectReference Include="..\..\Connectors\Relational\Firebird\Connector.Firebird.csproj" />
+    <ProjectReference Include="..\..\Connectors\Relational\Db2\Connector.Db2.csproj" />
+    <ProjectReference Include="..\..\Hosts\ConnectorHost\ConnectorHost.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\Connectors\Distributed/Cassandra\Connector.Cassandra.csproj" />
     <ProjectReference Include="..\..\Connectors\Distributed/DynamoDb\Connector.DynamoDb.csproj" />
     <ProjectReference Include="..\..\Connectors\Document/CouchDb\Connector.CouchDb.csproj" />
@@ -51,4 +53,18 @@
     <InternalsVisibleTo Include="MyDataAdministrator.IntegrationTests.Desktop" />
     <InternalsVisibleTo Include="MyDataAdministrator.UI.Smoke" />
   </ItemGroup>
+
+  <!-- ADR-MDA-004, ADR-MDA-007: the helper of the native connectors goes in connector-host/, with its manifest of hashes. -->
+  <Target Name="CopyConnectorHost" AfterTargets="Build">
+    <MSBuild Projects="..\..\Hosts\ConnectorHost\ConnectorHost.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" PropertyName="_HostDll" />
+    </MSBuild>
+    <PropertyGroup>
+      <_HostDir>$([System.IO.Path]::GetDirectoryName('$(_HostDll)'))</_HostDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_HostFiles Include="$(_HostDir)\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_HostFiles)" DestinationFiles="@(_HostFiles->'$(OutDir)connector-host\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

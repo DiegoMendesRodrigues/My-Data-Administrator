@@ -1,6 +1,6 @@
 # Fase 6 — aceite (conectores adicionais e cloud)
 
-Estado em 21/12/2026: **código encerrado** (Sprints 34 a 41 e 43). A **Sprint 42 (Db2 e Informix) está Reservada**: os ADR-MDA-002 (distribuição e atualização de drivers) e ADR-MDA-004 (isolamento de conectores nativos) continuam Pendentes, e o plano proíbe contorná-los. O **aceite manual está pendente** (itens abaixo).
+Estado em 21/12/2026: **código encerrado** (Sprints 34 a 41 e 43). A **Sprint 42** foi feita em 21/12/2026 depois da aprovação dos ADR-MDA-002 e 004: o **Db2** está no código (processo auxiliar, ADR-MDA-039 e 040; nunca testado em servidor real) e o **Informix ficou Reservado** (ADR-MDA-041). O **aceite manual está pendente** (itens abaixo).
 
 ## Evidências automáticas por sprint
 
@@ -14,7 +14,7 @@ Estado em 21/12/2026: **código encerrado** (Sprints 34 a 41 e 43). A **Sprint 4
 | 39 | Cassandra e CouchDB, somente leitura | 034, 035 | `Integration.Cassandra`, `Integration.CouchDb`, `CouchDbAndCassandraTests` |
 | 40 | Couchbase por HTTP (SQL++) | 036 | `Integration.Couchbase`, `Couchbase_*` em `CouchDbAndCassandraTests` |
 | 41 | DynamoDB e Cosmos DB (API NoSQL) | 037, 038 | `Integration.DynamoDb`, `DynamoDbTests` (inclui o cliente do Cosmos em modo Gateway), `Integration.CosmosDb` (só com `MDA_TEST_COSMOSDB`) |
-| 42 | Db2 e Informix | ADR-002 e ADR-004 aprovados em 21/12/2026; PoC do host auxiliar feita; reestimada em [`Sprint-42-db2-informix.md`](Sprint-42-db2-informix.md) | **Reservada** |
+| 42 | Db2 e Informix | ADR-002 e ADR-004 aprovados em 21/12/2026; PoC do host auxiliar feita; reestimada em [`Sprint-42-db2-informix.md`](Sprint-42-db2-informix.md) | **Db2 feito; Informix Reservado** |
 | 43 | Matriz de capacidades, `docs/connectors/`, este documento | — | `CapabilityMatrixTests` |
 
 CI verde (Windows e Ubuntu, mais o workflow do Oracle) de cada sprint: ver o PR da fase no GitHub.
@@ -26,7 +26,7 @@ CI verde (Windows e Ubuntu, mais o workflow do Oracle) de cada sprint: ver o PR 
 - [x] Nenhum conector novo de NoSQL escreve: o texto é validado antes de sair do processo (`SingleReadGuard`, envelopes) e o capability diz `Unsupported`.
 - [x] Segredos e tokens só em memória (`SecretLease`); endereços nunca levam credenciais.
 - [x] Testes de arquitetura dos projetos novos (`ProductionAssemblies`, `LayerDependencyTests`).
-- [ ] Db2 e Informix: **adiados** (Sprint 42 Reservada). Os ADR-002 e ADR-004 foram aprovados em 21/12/2026; a PoC do host auxiliar passou em Windows e Linux (`poc/POC-02-host-auxiliar/`) e a sprint foi reestimada em `Sprint-42-db2-informix.md`; falta começar 42.1.
+- [ ] Db2: com o cliente IBM instalado, preencher `client_path`, conectar, navegar, abrir dados, executar, cancelar e esvaziar uma tabela; rodar `Db2ConnectorContractTests` (`MDA_TEST_DB2`, `MDA_TEST_DB2_CLIENT`). Nada disso foi feito em servidor real. Informix: **Reservado** (ADR-MDA-041).
 
 ## Desvios deliberados em relação ao plano
 

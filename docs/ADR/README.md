@@ -56,3 +56,5 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-037](ADR-MDA-037-driver-dynamodb.md) | Driver do conector DynamoDB (AWSSDK.DynamoDBv2), somente leitura | Aprovado (Sprint 41) |
 | [ADR-MDA-038](ADR-MDA-038-driver-cosmosdb.md) | Driver do conector Cosmos DB (API NoSQL, modo Gateway), somente leitura | Aprovado (Sprint 41) |
 | [ADR-MDA-039](ADR-MDA-039-provedor-ado-net-remoto.md) | Provedor ADO.NET remoto e host auxiliar (refina o ADR-MDA-004) | Aprovado (Sprint 42) |
+| [ADR-MDA-040](ADR-MDA-040-driver-db2.md) | Driver do conector IBM Db2 (cliente do usuário, carregado no host) | Aprovado (Sprint 42) |
+| [ADR-MDA-041](ADR-MDA-041-informix-reservado.md) | Informix adiado até haver servidor e cliente para validar | Aprovado (Sprint 42) |

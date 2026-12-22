@@ -23,6 +23,7 @@ internal static class SqlKeywords
         [SqlDialectIds.Sqlite] = ["ATTACH", "EXPLAIN", "GLOB", "PRAGMA", "REPLACE", "VACUUM"],
         [SqlDialectIds.Oracle] = ["CONNECT", "DECLARE", "DUAL", "FETCH", "FIRST", "MINUS", "MERGE", "PRIOR", "PURGE", "ROWNUM", "SEQUENCE", "SYNONYM", "TRUNCATE"],
         [SqlDialectIds.Firebird] = ["DECLARE", "EXECUTE", "FIRST", "GENERATOR", "RECREATE", "RETURNING", "ROWS", "SKIP", "SUSPEND"],
+        [SqlDialectIds.Db2] = ["DECLARE", "FETCH", "FIRST", "MERGE", "RENAME", "SYSIBM", "TRUNCATE", "VALUES", "WITH"],
         [SqlDialectIds.DuckDb] = ["ATTACH", "COPY", "DESCRIBE", "EXPLAIN", "PIVOT", "QUALIFY", "SUMMARIZE", "UNPIVOT"],
     };
 

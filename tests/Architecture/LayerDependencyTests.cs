@@ -149,6 +149,13 @@ public sealed class LayerDependencyTests
             ]
         },
         {
+            Name(Db2ConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                Name(RelationalCommonAssembly), Name(IsolationAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        {
             Name(DynamoDbConnectorAssembly),
             [
                 Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
