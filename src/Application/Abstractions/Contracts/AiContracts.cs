@@ -99,6 +99,12 @@ public static class AiTasks
 
     /// <summary>Read the server's health numbers; only aggregates are sent.</summary>
     public const string Diagnose = "diagnose-server";
+
+    /// <summary>Describe tables and columns.</summary>
+    public const string Document = "document";
+
+    /// <summary>Convert a statement to another dialect. Nothing is applied.</summary>
+    public const string Convert = "convert";
 }
 
 /// <summary>How much goes into the context. Rows of data are never part of it.</summary>
@@ -126,9 +132,10 @@ public enum AiContextLevel
 /// <param name="SessionId">Open session, to read structure and plan.</param>
 /// <param name="Tables">Chosen tables, as <c>schema.name</c> or <c>name</c>; tables named in the statement are added.</param>
 /// <param name="Query">The statement.</param>
+/// <param name="TargetConnectorId"></param>
 public sealed record AiContextRequest(
     Guid ProviderId, string Task, string Instruction, string ConnectorId, AiContextLevel Level,
-    Guid? SessionId = null, IReadOnlyList<string>? Tables = null, string? Query = null);
+    Guid? SessionId = null, IReadOnlyList<string>? Tables = null, string? Query = null, string? TargetConnectorId = null);
 
 /// <summary>Exactly what would leave, to be approved. Sending needs the token and the same messages.</summary>
 /// <param name="ProviderId">Provider.</param>

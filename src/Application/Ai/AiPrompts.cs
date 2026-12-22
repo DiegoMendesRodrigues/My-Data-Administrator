@@ -19,6 +19,8 @@ internal static class AiPrompts
         [AiTasks.Format] = "Reformat the statement for reading without changing what it does.",
         [AiTasks.Advise] = "Suggest how to make the statement cheaper, using the plan and structure given. Say what evidence each suggestion has; indexes are suggestions for the user to review.",
         [AiTasks.ReviewSchema] = "Review the structure given: keys, types, indexes and naming. Say what to check before changing anything.",
+        [AiTasks.Document] = "Describe each table and column given, in a short Markdown list. Start with a line saying the descriptions are suggested by AI and must be checked.",
+        [AiTasks.Convert] = "Convert the statement to the target SQL dialect. Say what has no equivalent; never guess silently.",
         [AiTasks.Diagnose] = "Read the numbers given and say what may be wrong. You only see counts. For details or actions, point the user to the application's pages: Sessions, Monitoring, Queries, Alerts or Backup.",
     };
 

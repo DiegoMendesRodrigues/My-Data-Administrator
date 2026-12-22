@@ -12,6 +12,8 @@
                   HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.AiProvider}" />
         <ComboBox ItemsSource="{Binding Tasks}" SelectedItem="{Binding SelectedTask}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch"
                   AutomationProperties.Name="{x:Static res:Strings.AiTask}" />
+        <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch"
+                  IsVisible="{Binding IsConversion}" AutomationProperties.Name="{x:Static res:Strings.AiTarget}" PlaceholderText="{x:Static res:Strings.AiTarget}" />
         <ComboBox ItemsSource="{Binding Levels}" SelectedItem="{Binding SelectedLevel}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch"
                   AutomationProperties.Name="{x:Static res:Strings.AiLevel}" />
         <TextBox Name="AiInstructionBox" Text="{Binding Instruction}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60"

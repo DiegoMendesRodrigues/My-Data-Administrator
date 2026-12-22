@@ -2274,4 +2274,67 @@
   <data name="AiTaskDiagnose" xml:space="preserve">
     <value>Diagnosticar o servidor (só números)</value>
   </data>
+  <data name="AiTaskDocument" xml:space="preserve">
+    <value>Descrever tabelas</value>
+  </data>
+  <data name="AiTaskConvert" xml:space="preserve">
+    <value>Converter para outro banco</value>
+  </data>
+  <data name="AiTarget" xml:space="preserve">
+    <value>Banco de destino</value>
+  </data>
+  <data name="DictTitle" xml:space="preserve">
+    <value>Dicionário de dados</value>
+  </data>
+  <data name="DictColumn" xml:space="preserve">
+    <value>Coluna</value>
+  </data>
+  <data name="DictType" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="DictRequired" xml:space="preserve">
+    <value>Obrigatório</value>
+  </data>
+  <data name="DictDefault" xml:space="preserve">
+    <value>Padrão</value>
+  </data>
+  <data name="DictKeys" xml:space="preserve">
+    <value>Chave</value>
+  </data>
+  <data name="DictForeignKeys" xml:space="preserve">
+    <value>Chaves estrangeiras</value>
+  </data>
+  <data name="DictIndexes" xml:space="preserve">
+    <value>Índices</value>
+  </data>
+  <data name="DictChecks" xml:space="preserve">
+    <value>Verificações</value>
+  </data>
+  <data name="DictUnique" xml:space="preserve">
+    <value>Únicas</value>
+  </data>
+  <data name="DictPrimaryKey" xml:space="preserve">
+    <value>primária</value>
+  </data>
+  <data name="DictIdentity" xml:space="preserve">
+    <value>gerada pelo banco</value>
+  </data>
+  <data name="DictYes" xml:space="preserve">
+    <value>sim</value>
+  </data>
+  <data name="DictNo" xml:space="preserve">
+    <value>não</value>
+  </data>
+  <data name="DictWarnings" xml:space="preserve">
+    <value>Avisos da leitura</value>
+  </data>
+  <data name="DictSaved" xml:space="preserve">
+    <value>Dicionário salvo em {0}.</value>
+  </data>
+  <data name="DictExportMarkdown" xml:space="preserve">
+    <value>Dicionário (Markdown)</value>
+  </data>
+  <data name="DictExportHtml" xml:space="preserve">
+    <value>Dicionário (HTML)</value>
+  </data>
 </root>

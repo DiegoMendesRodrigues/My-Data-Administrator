@@ -174,6 +174,20 @@ public sealed class AiAssistantUseCasesTests
     }
 
     [Fact]
+    public async Task AConversionIsJudgedByTheTargetDialectAndNeedsOne()
+    {
+        var useCases = await CreateAsync();
+        var missing = await useCases.PrepareAsync(Request(AiContextLevel.None) with { Task = AiTasks.Convert }, Token);
+        var preview = (await useCases.PrepareAsync(Request(AiContextLevel.None) with { Task = AiTasks.Convert, TargetConnectorId = "sqlserver" }, Token)).Value;
+        _adapter.Answer = "```sql\nSELECT TOP 1 * FROM t\n```";
+        var answer = await useCases.SendAsync(new AiSendRequest(_providerId, preview.Messages, preview.Token), null, Token);
+
+        Assert.Equal("ai.target_missing", missing.Error!.Code);
+        Assert.Contains("Target dialect: sqlserver", preview.Messages[0].Text, StringComparison.Ordinal);
+        Assert.Equal(AiRisks.Read, Assert.Single(answer.Value.Blocks).Risk);
+    }
+
+    [Fact]
     public async Task ChangedMessagesAreRefusedAndTheApprovalIsSingleUse()
     {
         var useCases = await CreateAsync();

@@ -2274,4 +2274,67 @@
   <data name="AiTaskDiagnose" xml:space="preserve">
     <value>Diagnose the server (numbers only)</value>
   </data>
+  <data name="AiTaskDocument" xml:space="preserve">
+    <value>Describe tables</value>
+  </data>
+  <data name="AiTaskConvert" xml:space="preserve">
+    <value>Convert to another database</value>
+  </data>
+  <data name="AiTarget" xml:space="preserve">
+    <value>Target database</value>
+  </data>
+  <data name="DictTitle" xml:space="preserve">
+    <value>Data dictionary</value>
+  </data>
+  <data name="DictColumn" xml:space="preserve">
+    <value>Column</value>
+  </data>
+  <data name="DictType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="DictRequired" xml:space="preserve">
+    <value>Required</value>
+  </data>
+  <data name="DictDefault" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="DictKeys" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="DictForeignKeys" xml:space="preserve">
+    <value>Foreign keys</value>
+  </data>
+  <data name="DictIndexes" xml:space="preserve">
+    <value>Indexes</value>
+  </data>
+  <data name="DictChecks" xml:space="preserve">
+    <value>Checks</value>
+  </data>
+  <data name="DictUnique" xml:space="preserve">
+    <value>Unique</value>
+  </data>
+  <data name="DictPrimaryKey" xml:space="preserve">
+    <value>primary</value>
+  </data>
+  <data name="DictIdentity" xml:space="preserve">
+    <value>generated</value>
+  </data>
+  <data name="DictYes" xml:space="preserve">
+    <value>yes</value>
+  </data>
+  <data name="DictNo" xml:space="preserve">
+    <value>no</value>
+  </data>
+  <data name="DictWarnings" xml:space="preserve">
+    <value>Read warnings</value>
+  </data>
+  <data name="DictSaved" xml:space="preserve">
+    <value>Dictionary saved to {0}.</value>
+  </data>
+  <data name="DictExportMarkdown" xml:space="preserve">
+    <value>Dictionary (Markdown)</value>
+  </data>
+  <data name="DictExportHtml" xml:space="preserve">
+    <value>Dictionary (HTML)</value>
+  </data>
 </root>

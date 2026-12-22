@@ -2284,4 +2284,67 @@ public static class Strings
     /// <summary>AiTaskDiagnose</summary>
     public static string AiTaskDiagnose => Get(nameof(AiTaskDiagnose));
 
+    /// <summary>AiTaskDocument</summary>
+    public static string AiTaskDocument => Get(nameof(AiTaskDocument));
+
+    /// <summary>AiTaskConvert</summary>
+    public static string AiTaskConvert => Get(nameof(AiTaskConvert));
+
+    /// <summary>AiTarget</summary>
+    public static string AiTarget => Get(nameof(AiTarget));
+
+    /// <summary>DictTitle</summary>
+    public static string DictTitle => Get(nameof(DictTitle));
+
+    /// <summary>DictColumn</summary>
+    public static string DictColumn => Get(nameof(DictColumn));
+
+    /// <summary>DictType</summary>
+    public static string DictType => Get(nameof(DictType));
+
+    /// <summary>DictRequired</summary>
+    public static string DictRequired => Get(nameof(DictRequired));
+
+    /// <summary>DictDefault</summary>
+    public static string DictDefault => Get(nameof(DictDefault));
+
+    /// <summary>DictKeys</summary>
+    public static string DictKeys => Get(nameof(DictKeys));
+
+    /// <summary>DictForeignKeys</summary>
+    public static string DictForeignKeys => Get(nameof(DictForeignKeys));
+
+    /// <summary>DictIndexes</summary>
+    public static string DictIndexes => Get(nameof(DictIndexes));
+
+    /// <summary>DictChecks</summary>
+    public static string DictChecks => Get(nameof(DictChecks));
+
+    /// <summary>DictUnique</summary>
+    public static string DictUnique => Get(nameof(DictUnique));
+
+    /// <summary>DictPrimaryKey</summary>
+    public static string DictPrimaryKey => Get(nameof(DictPrimaryKey));
+
+    /// <summary>DictIdentity</summary>
+    public static string DictIdentity => Get(nameof(DictIdentity));
+
+    /// <summary>DictYes</summary>
+    public static string DictYes => Get(nameof(DictYes));
+
+    /// <summary>DictNo</summary>
+    public static string DictNo => Get(nameof(DictNo));
+
+    /// <summary>DictWarnings</summary>
+    public static string DictWarnings => Get(nameof(DictWarnings));
+
+    /// <summary>DictSaved</summary>
+    public static string DictSaved => Get(nameof(DictSaved));
+
+    /// <summary>DictExportMarkdown</summary>
+    public static string DictExportMarkdown => Get(nameof(DictExportMarkdown));
+
+    /// <summary>DictExportHtml</summary>
+    public static string DictExportHtml => Get(nameof(DictExportHtml));
+
 }

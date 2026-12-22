@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Ai;
+using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
@@ -39,6 +40,7 @@ public sealed partial class AiAssistantViewModel(IUseCaseRunner useCases, IAiEdi
         new(AiTasks.Generate, Strings.AiTaskGenerate), new(AiTasks.Explain, Strings.AiTaskExplain),
         new(AiTasks.Fix, Strings.AiTaskFix), new(AiTasks.Format, Strings.AiTaskFormat),
         new(AiTasks.Advise, Strings.AiTaskAdvise), new(AiTasks.ReviewSchema, Strings.AiTaskSchema), new(AiTasks.Diagnose, Strings.AiTaskDiagnose),
+        new(AiTasks.Document, Strings.AiTaskDocument), new(AiTasks.Convert, Strings.AiTaskConvert),
     ];
 
     /// <summary>How much context goes.</summary>
@@ -47,6 +49,16 @@ public sealed partial class AiAssistantViewModel(IUseCaseRunner useCases, IAiEdi
         new(nameof(AiContextLevel.None), Strings.AiLevelNone), new(nameof(AiContextLevel.Structure), Strings.AiLevelStructure),
         new(nameof(AiContextLevel.StructureAndQuery), Strings.AiLevelQuery), new(nameof(AiContextLevel.StructureAndPlan), Strings.AiLevelPlan),
     ];
+
+    /// <summary>Dialects a statement can be converted to.</summary>
+    public ObservableCollection<ChoiceItem> Targets { get; } = [];
+
+    /// <summary>Chosen target dialect.</summary>
+    [ObservableProperty]
+    private ChoiceItem? _selectedTarget;
+
+    /// <summary>Whether the target dialect is asked.</summary>
+    public bool IsConversion => SelectedTask?.Value == AiTasks.Convert;
 
     /// <summary>SQL blocks of the answer.</summary>
     public ObservableCollection<AiBlockItem> Blocks { get; } = [];
@@ -62,6 +74,7 @@ public sealed partial class AiAssistantViewModel(IUseCaseRunner useCases, IAiEdi
 
     /// <summary>Chosen task.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsConversion))]
     private ChoiceItem? _selectedTask;
 
     /// <summary>Chosen context level.</summary>
@@ -129,6 +142,15 @@ public sealed partial class AiAssistantViewModel(IUseCaseRunner useCases, IAiEdi
         }
 
         SelectedProvider = Providers.FirstOrDefault(p => p.Id == chosen) ?? (Providers.Count > 0 ? Providers[0] : null);
+        if (Targets.Count == 0)
+        {
+            var connectors = await useCases.RunAsync<IListConnectorsUseCase, IReadOnlyList<ConnectorDto>>(u => Task.FromResult(u.Execute()));
+            foreach (var connector in connectors.Where(c => c.Family == "Relational" && c.Id != editor.ConnectorId))
+            {
+                Targets.Add(new ChoiceItem(connector.Id, connector.DisplayName));
+            }
+        }
+
         if (Tables.Length == 0 && editor.SelectedObjectName() is { } name)
         {
             Tables = name;
@@ -147,7 +169,7 @@ public sealed partial class AiAssistantViewModel(IUseCaseRunner useCases, IAiEdi
         var level = Enum.Parse<AiContextLevel>(SelectedLevel?.Value ?? nameof(AiContextLevel.StructureAndQuery));
         var request = new AiContextRequest(
             SelectedProvider!.Id, SelectedTask?.Value ?? AiTasks.Explain, Instruction, editor.ConnectorId, level, editor.SessionId,
-            Tables.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), editor.CurrentSql());
+            Tables.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), editor.CurrentSql(), SelectedTarget?.Value);
         Status = Strings.AiPreparing;
         var prepared = await useCases.RunAsync<IAiAssistantUseCases, Result<AiPreviewDto>>(u => u.PrepareAsync(request, cancellationToken));
         if (prepared.IsFailure)
@@ -244,6 +266,8 @@ public sealed partial class AiAssistantViewModel(IUseCaseRunner useCases, IAiEdi
     partial void OnSelectedProviderChanged(AiProviderDto? value) => DiscardPreview();
 
     partial void OnSelectedTaskChanged(ChoiceItem? value) => DiscardPreview();
+
+    partial void OnSelectedTargetChanged(ChoiceItem? value) => DiscardPreview();
 
     partial void OnSelectedLevelChanged(ChoiceItem? value) => DiscardPreview();
 

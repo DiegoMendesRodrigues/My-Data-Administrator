@@ -75,6 +75,12 @@ internal sealed class AiAssistantUseCases(
             return Error.Validation("ai.task_unknown", "The task is not known.");
         }
 
+        var targetDialect = request.Task == AiTasks.Convert ? request.TargetConnectorId : null;
+        if (request.Task == AiTasks.Convert && string.IsNullOrWhiteSpace(targetDialect))
+        {
+            return Error.Validation("ai.target_missing", "Choose the dialect to convert to.");
+        }
+
         var instruction = request.Instruction?.Trim() ?? string.Empty;
         if (instruction.Length > MaxInstruction)
         {
@@ -183,11 +189,11 @@ internal sealed class AiAssistantUseCases(
 
         var messages = new[]
         {
-            new AiMessage(AiRoles.System, AiPrompts.System(request.Task, request.ConnectorId)),
+            new AiMessage(AiRoles.System, AiPrompts.System(request.Task, request.ConnectorId) + (targetDialect is null ? string.Empty : $"\nTarget dialect: {targetDialect}.")),
             new AiMessage(AiRoles.User, user),
         };
         var ticket = tokens.Issue(provider.Id, HashOf(provider, messages));
-        pending.Add(ticket.Token, new PendingSend(request.ConnectorId, (int)request.Level, originals.Count, originals, timeProvider.GetUtcNow()));
+        pending.Add(ticket.Token, new PendingSend(targetDialect ?? request.ConnectorId, (int)request.Level, originals.Count, originals, timeProvider.GetUtcNow()));
         var characters = messages.Sum(m => m.Text.Length);
         var target = AiEndpointRules.Resolve(provider.Kind, provider.Endpoint);
         if (target.IsFailure)
