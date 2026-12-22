@@ -269,7 +269,7 @@ internal sealed class FakeBackend :
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
-    MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
+    MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases,
     MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase
 {
@@ -360,6 +360,22 @@ internal sealed class FakeBackend :
     ];
 
     public List<MyDataAdministrator.Application.Contracts.Monitoring.KillSessionRequest> KillRequests { get; } = [];
+
+    public int MetricsCollected { get; private set; }
+
+    public MyDataAdministrator.Application.Contracts.Monitoring.MetricsReportDto MetricsReport { get; set; } = new(
+        [new("connections", "count", "instantaneous", [new(DateTimeOffset.UtcNow.AddMinutes(-1), 3), new(DateTimeOffset.UtcNow, 5)], 5, 2)], "server", null, 30);
+
+    Task<Result<int>> MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases.CollectAsync(Guid sessionId, CancellationToken cancellationToken)
+    {
+        MetricsCollected++;
+        return Task.FromResult(Result<int>.Success(1));
+    }
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.MetricsReportDto>> MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases.GetReportAsync(Guid sessionId, TimeSpan window, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.MetricsReportDto>.Success(MetricsReport));
+
+    Task<Result<int>> MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases.PurgeAsync(CancellationToken cancellationToken) => Task.FromResult(Result<int>.Success(0));
 
     Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.SessionsSnapshotDto>> MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases.ListSessionsAsync(Guid sessionId, CancellationToken cancellationToken) =>
         Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.SessionsSnapshotDto>.Success(new(MonitorSessions.ToArray(), "server", "instantaneous", DateTimeOffset.UtcNow)));

@@ -214,6 +214,21 @@ public sealed class PostgreSqlConnectorTests : IAsyncLifetime
         Assert.True(locks.IsSuccess, locks.Error?.Message);
     }
 
+    [Fact]
+    public async Task Monitoring_ReadsTheCounters()
+    {
+        var session = await OpenAsync();
+
+        var run = (await _connector.QueryExecutor.ExecuteAsync(session, _connector.Monitoring!.BuildMetricsCommand(), null, Ct)).Value;
+        var rows = await ReadAsync(run.ResultSets.Single());
+
+        var metrics = rows.ToDictionary(r => Convert.ToString(r[0], System.Globalization.CultureInfo.InvariantCulture)!, r => Convert.ToDouble(r[1], System.Globalization.CultureInfo.InvariantCulture));
+        Assert.True(metrics["connections"] >= 1);
+        Assert.True(metrics["database_size_bytes"] > 0);
+        Assert.True(metrics["transactions_total"] >= 0);
+        Assert.All(rows, r => Assert.Contains(Convert.ToString(r[2], System.Globalization.CultureInfo.InvariantCulture), new[] { "instantaneous", "cumulative" }));
+    }
+
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)
     {
         var session = (await _connector.ConnectionFactory.OpenAsync(_server.Options(readOnly), Ct)).Value;

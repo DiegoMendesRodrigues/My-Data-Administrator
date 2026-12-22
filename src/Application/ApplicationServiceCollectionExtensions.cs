@@ -33,6 +33,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<AuditRecorder>();
         services.AddScoped<IAuditUseCases, AuditUseCases>();
         services.AddScoped<IMonitoringUseCases, Monitoring.MonitoringUseCases>();
+        services.AddScoped<IMetricsUseCases, Monitoring.MetricsUseCases>();
+        services.AddSingleton<IMetricsCollectionLoop, Monitoring.MetricsCollectionLoop>();
         services.AddScoped<IAppearanceUseCases, Appearance.AppearanceUseCases>();
         services.AddScoped<IQueryHistoryUseCases, QueryHistoryUseCases>();
         services.AddScoped<IEditorDraftUseCases, Editor.EditorDraftUseCases>();

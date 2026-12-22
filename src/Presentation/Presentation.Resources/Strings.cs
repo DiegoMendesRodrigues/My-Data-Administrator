@@ -1706,6 +1706,72 @@ public static class Strings
     /// <summary>Objeto</summary>
     public static string MonitorColObject => Get(nameof(MonitorColObject));
 
+    /// <summary>Monitoramento</summary>
+    public static string NavMetrics => Get(nameof(NavMetrics));
+
+    /// <summary>Contadores do servidor ao longo do tempo, coletados a cada 30 segundos enquanto a conexão está aberta e guardados só neste computador por 7 dias.</summary>
+    public static string MetricsIntro => Get(nameof(MetricsIntro));
+
+    /// <summary>Período</summary>
+    public static string MetricsWindow => Get(nameof(MetricsWindow));
+
+    /// <summary>Últimos 15 minutos</summary>
+    public static string MetricsWindow15m => Get(nameof(MetricsWindow15m));
+
+    /// <summary>Última hora</summary>
+    public static string MetricsWindow1h => Get(nameof(MetricsWindow1h));
+
+    /// <summary>Últimas 6 horas</summary>
+    public static string MetricsWindow6h => Get(nameof(MetricsWindow6h));
+
+    /// <summary>Últimas 24 horas</summary>
+    public static string MetricsWindow24h => Get(nameof(MetricsWindow24h));
+
+    /// <summary>Últimos 7 dias</summary>
+    public static string MetricsWindow7d => Get(nameof(MetricsWindow7d));
+
+    /// <summary>Coletar agora</summary>
+    public static string MetricsCollectNow => Get(nameof(MetricsCollectNow));
+
+    /// <summary>Abra uma conexão para ver as métricas do servidor.</summary>
+    public static string MetricsNeedConnection => Get(nameof(MetricsNeedConnection));
+
+    /// <summary>Este conector não oferece métricas do servidor.</summary>
+    public static string MetricsUnsupported => Get(nameof(MetricsUnsupported));
+
+    /// <summary>Ainda não há amostras: a primeira coleta acontece em até 30 segundos depois de abrir a conexão (ou use "Coletar agora"). Taxas precisam de duas amostras.</summary>
+    public static string MetricsNoSamples => Get(nameof(MetricsNoSamples));
+
+    /// <summary>Conexões abertas</summary>
+    public static string MetricsConnections => Get(nameof(MetricsConnections));
+
+    /// <summary>Sessões ativas</summary>
+    public static string MetricsActiveSessions => Get(nameof(MetricsActiveSessions));
+
+    /// <summary>Transações por segundo</summary>
+    public static string MetricsTransactionsPerSecond => Get(nameof(MetricsTransactionsPerSecond));
+
+    /// <summary>Acerto de cache</summary>
+    public static string MetricsCacheHitRatio => Get(nameof(MetricsCacheHitRatio));
+
+    /// <summary>Tamanho dos bancos</summary>
+    public static string MetricsDatabaseSize => Get(nameof(MetricsDatabaseSize));
+
+    /// <summary>instantâneo</summary>
+    public static string MetricsGranularityInstantaneous => Get(nameof(MetricsGranularityInstantaneous));
+
+    /// <summary>acumulado desde o início do servidor</summary>
+    public static string MetricsGranularityCumulative => Get(nameof(MetricsGranularityCumulative));
+
+    /// <summary>taxa entre duas amostras</summary>
+    public static string MetricsGranularitySampled => Get(nameof(MetricsGranularitySampled));
+
+    /// <summary>variação {0}</summary>
+    public static string MetricsChange => Get(nameof(MetricsChange));
+
+    /// <summary>agora {0}</summary>
+    public static string MetricsLatest => Get(nameof(MetricsLatest));
+
     private static string Get(string key) =>
         Manager.GetString(key, Culture) ?? throw new MissingManifestResourceException($"Missing UI string '{key}'.");
 }

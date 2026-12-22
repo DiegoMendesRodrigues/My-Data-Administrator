@@ -15,6 +15,8 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
 
     internal DbSet<AuditEventRecord> AuditEvents => Set<AuditEventRecord>();
 
+    internal DbSet<MetricSampleRecord> MetricSamples => Set<MetricSampleRecord>();
+
     internal DbSet<MigrationRunRecord> MigrationRuns => Set<MigrationRunRecord>();
 
     internal DbSet<EditorDraftRecord> EditorDrafts => Set<EditorDraftRecord>();
@@ -97,6 +99,24 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
                 .OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(x => x.OccurredAtUtc).HasDatabaseName("ix_audit_events_occurred_at_utc");
             e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_audit_events_connection_id");
+        });
+
+        modelBuilder.Entity<MetricSampleRecord>(e =>
+        {
+            e.ToTable("metric_samples");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedOnAdd();
+            e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.Property(x => x.Metric).HasColumnName("metric");
+            e.Property(x => x.Value).HasColumnName("value");
+            e.Property(x => x.Granularity).HasColumnName("granularity");
+            e.Property(x => x.SampledAtUtc).HasColumnName("sampled_at_utc");
+            e.HasOne<ConnectionProfileRecord>()
+                .WithMany()
+                .HasForeignKey(x => x.ConnectionId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.ConnectionId, x.SampledAtUtc }).HasDatabaseName("ix_metric_samples_connection_sampled");
+            e.HasIndex(x => x.SampledAtUtc).HasDatabaseName("ix_metric_samples_sampled_at_utc");
         });
 
         modelBuilder.Entity<MigrationRunRecord>(e =>

@@ -162,6 +162,8 @@ public sealed class MonitoringUseCasesTests
 
         public DatabaseCommand BuildLocksCommand() => new("locks", new Dictionary<string, object?>(), null, true);
 
+        public DatabaseCommand BuildMetricsCommand() => new("metrics", new Dictionary<string, object?>(), null, true);
+
         public Result<DatabaseCommand> BuildKillCommand(string targetSessionId) =>
             targetSessionId.All(char.IsAsciiDigit)
                 ? new DatabaseCommand("kill " + targetSessionId, new Dictionary<string, object?>(), null, false)
