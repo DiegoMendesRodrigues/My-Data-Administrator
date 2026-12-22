@@ -41,7 +41,8 @@ public sealed partial class ModelViewModel(
     ISchemaModelSerializer serializer,
     IModelFileService files,
     IErDiagramService diagrams,
-    IDiagramImageRenderer images) : PageViewModel
+    IDiagramImageRenderer images,
+    IDataDictionaryService dictionary) : PageViewModel
 {
     /// <inheritdoc />
     public override string Title => Strings.NavModel;
@@ -61,12 +62,12 @@ public sealed partial class ModelViewModel(
     /// <summary>The snapshot being shown.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasModel), nameof(IsEmpty), nameof(Summary), nameof(HasWarnings))]
-    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(ExportMarkdownCommand), nameof(ExportHtmlCommand))]
     private SchemaSnapshot? _snapshot;
 
     /// <summary>Whether a read is running.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ReadCommand), nameof(SaveCommand), nameof(OpenCommand), nameof(ExportPngCommand), nameof(ExportSvgCommand), nameof(ExportPdfCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ReadCommand), nameof(SaveCommand), nameof(OpenCommand), nameof(ExportPngCommand), nameof(ExportSvgCommand), nameof(ExportPdfCommand), nameof(ExportMarkdownCommand), nameof(ExportHtmlCommand))]
     private bool _isBusy;
 
     /// <summary>Message of the last action.</summary>
@@ -339,6 +340,34 @@ public sealed partial class ModelViewModel(
 
         var written = await files.WriteBytesAsync(path, render(diagram), CancellationToken.None);
         ShowStatus(written.IsFailure ? written.Error!.Message : Strings.Format(Strings.ModelDiagramSaved, path), written.IsFailure);
+    }
+
+    /// <summary>Saves the data dictionary as Markdown.</summary>
+    [RelayCommand(CanExecute = nameof(CanSave))]
+    private Task ExportMarkdownAsync() => ExportDictionaryAsync("md", dictionary.ToMarkdown);
+
+    /// <summary>Saves the data dictionary as HTML.</summary>
+    [RelayCommand(CanExecute = nameof(CanSave))]
+    private Task ExportHtmlAsync() => ExportDictionaryAsync("html", dictionary.ToHtml);
+
+    private async Task ExportDictionaryAsync(string extension, Func<SchemaSnapshot, DictionaryLabels, string> render)
+    {
+        if (Snapshot is not { } snapshot)
+        {
+            return;
+        }
+
+        var path = await files.PickDiagramSavePathAsync((snapshot.DatabaseName ?? "dictionary") + "." + extension, extension, CancellationToken.None);
+        if (path is null)
+        {
+            return;
+        }
+
+        var labels = new DictionaryLabels(
+            Strings.DictTitle, Strings.DictColumn, Strings.DictType, Strings.DictRequired, Strings.DictDefault, Strings.DictKeys, Strings.DictForeignKeys,
+            Strings.DictIndexes, Strings.DictChecks, Strings.DictUnique, Strings.DictPrimaryKey, Strings.DictIdentity, Strings.DictYes, Strings.DictNo, Strings.DictWarnings);
+        var written = await files.WriteAsync(path, render(snapshot, labels), CancellationToken.None);
+        ShowStatus(written.IsFailure ? written.Error!.Message : Strings.Format(Strings.DictSaved, path), written.IsFailure);
     }
 
     private bool CanSave() => !IsBusy && Snapshot is not null;

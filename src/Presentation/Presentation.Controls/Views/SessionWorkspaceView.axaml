@@ -30,7 +30,7 @@
       </StackPanel>
     </Border>
 
-    <Grid ColumnDefinitions="320,4,*">
+    <Grid ColumnDefinitions="320,4,*,Auto">
       <Grid RowDefinitions="Auto,Auto,Auto,*,4,Auto">
         <TextBlock Text="{Binding ObjectsText}" FontWeight="SemiBold" Margin="0,0,0,6" />
         <TextBox Grid.Row="1" Name="ObjectFilter" Text="{Binding ObjectFilter}" PlaceholderText="{Binding FilterText}"
@@ -169,6 +169,7 @@
           <Button Name="OpenFileButton" Content="{Binding OpenFileText}" Command="{Binding OpenFileCommand}" />
           <Button Name="SaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" />
           <Button Content="{Binding SaveAsText}" Command="{Binding SaveAsCommand}" />
+          <Button Name="AssistantButton" Content="{Binding Assistant.TitleText}" Command="{Binding Assistant.ToggleCommand}" />
           <SelectableTextBlock Text="{Binding ActiveTab.Status}" IsVisible="{Binding ActiveTab.HasStatus}" VerticalAlignment="Center"
                                Margin="8,0,0,0" Classes.error="{Binding ActiveTab.StatusIsError}" TextWrapping="Wrap" />
         </StackPanel>
@@ -241,6 +242,8 @@
           </TabControl.ContentTemplate>
         </TabControl>
       </Grid>
+
+      <views:AiAssistantView Grid.Column="3" DataContext="{Binding Assistant}" IsVisible="{Binding IsOpen}" Width="380" Margin="8,0,0,0" />
     </Grid>
   </DockPanel>
 

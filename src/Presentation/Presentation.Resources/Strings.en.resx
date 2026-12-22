@@ -2085,4 +2085,259 @@
   <data name="TasksRunDone" xml:space="preserve">
     <value>Run recorded: {0}.</value>
   </data>
+  <data name="NavAi" xml:space="preserve">
+    <value>AI</value>
+  </data>
+  <data name="AiIntro" xml:space="preserve">
+    <value>AI is off by default. Nothing is sent without a configured provider and without you first seeing exactly what will leave. AI only returns text: it runs no command.</value>
+  </data>
+  <data name="AiEnabled" xml:space="preserve">
+    <value>Turn on AI features</value>
+  </data>
+  <data name="AiMaskNames" xml:space="preserve">
+    <value>Replace object names with aliases before sending (literal values are always replaced)</value>
+  </data>
+  <data name="AiMaxCharacters" xml:space="preserve">
+    <value>Context limit (characters)</value>
+  </data>
+  <data name="AiSaveSettings" xml:space="preserve">
+    <value>Save preferences</value>
+  </data>
+  <data name="AiProviders" xml:space="preserve">
+    <value>Providers</value>
+  </data>
+  <data name="AiKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="AiKindOllama" xml:space="preserve">
+    <value>Ollama on this computer</value>
+  </data>
+  <data name="AiKindOpenAiLocal" xml:space="preserve">
+    <value>OpenAI-compatible server on this computer</value>
+  </data>
+  <data name="AiName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="AiEndpoint" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="AiModel" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="AiServerModels" xml:space="preserve">
+    <value>Models reported by the server</value>
+  </data>
+  <data name="AiKey" xml:space="preserve">
+    <value>API key (if any)</value>
+  </data>
+  <data name="AiNew" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="AiSaveProvider" xml:space="preserve">
+    <value>Save provider</value>
+  </data>
+  <data name="AiTest" xml:space="preserve">
+    <value>Test and list models</value>
+  </data>
+  <data name="AiDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="AiSaved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="AiDeleted" xml:space="preserve">
+    <value>Provider deleted.</value>
+  </data>
+  <data name="AiTesting" xml:space="preserve">
+    <value>Testing...</value>
+  </data>
+  <data name="AiConnected" xml:space="preserve">
+    <value>Connected. {0} model(s).</value>
+  </data>
+  <data name="AiInvalidLimit" xml:space="preserve">
+    <value>The limit must be a number.</value>
+  </data>
+  <data name="AiAssistantTitle" xml:space="preserve">
+    <value>AI assistant</value>
+  </data>
+  <data name="AiTask" xml:space="preserve">
+    <value>Task</value>
+  </data>
+  <data name="AiTaskGenerate" xml:space="preserve">
+    <value>Generate SQL</value>
+  </data>
+  <data name="AiTaskExplain" xml:space="preserve">
+    <value>Explain</value>
+  </data>
+  <data name="AiTaskFix" xml:space="preserve">
+    <value>Fix</value>
+  </data>
+  <data name="AiTaskFormat" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="AiLevel" xml:space="preserve">
+    <value>Context sent</value>
+  </data>
+  <data name="AiLevelNone" xml:space="preserve">
+    <value>Only what I write</value>
+  </data>
+  <data name="AiLevelStructure" xml:space="preserve">
+    <value>Table structure</value>
+  </data>
+  <data name="AiLevelQuery" xml:space="preserve">
+    <value>Structure and statement</value>
+  </data>
+  <data name="AiLevelPlan" xml:space="preserve">
+    <value>Structure, statement and plan</value>
+  </data>
+  <data name="AiInstruction" xml:space="preserve">
+    <value>What do you need?</value>
+  </data>
+  <data name="AiTables" xml:space="preserve">
+    <value>Tables, comma separated</value>
+  </data>
+  <data name="AiPreview" xml:space="preserve">
+    <value>Preview what will be sent</value>
+  </data>
+  <data name="AiPreviewInfo" xml:space="preserve">
+    <value>Destination: {0}; model: {1}; {2} characters, about {3} tokens; {4} values or names masked.</value>
+  </data>
+  <data name="AiTruncated" xml:space="preserve">
+    <value>Some tables were left out because of the size limit.</value>
+  </data>
+  <data name="AiAuthorize" xml:space="preserve">
+    <value>Authorize this provider</value>
+  </data>
+  <data name="AiConsentNeeded" xml:space="preserve">
+    <value>Authorize sending to {0} first. The provider's terms and data retention apply.</value>
+  </data>
+  <data name="AiSend" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="AiDiscard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="AiWaiting" xml:space="preserve">
+    <value>Waiting for the answer…</value>
+  </data>
+  <data name="AiPreparing" xml:space="preserve">
+    <value>Building the context…</value>
+  </data>
+  <data name="AiCancelled" xml:space="preserve">
+    <value>Cancelled.</value>
+  </data>
+  <data name="AiReviewNote" xml:space="preserve">
+    <value>AI-generated answer: review it before using. Nothing was run.</value>
+  </data>
+  <data name="AiInsert" xml:space="preserve">
+    <value>Insert into tab</value>
+  </data>
+  <data name="AiInserted" xml:space="preserve">
+    <value>Text added at the end of the tab. Nothing was run.</value>
+  </data>
+  <data name="AiEditorBusy" xml:space="preserve">
+    <value>A statement is running; insert afterwards.</value>
+  </data>
+  <data name="AiRiskDestructive" xml:space="preserve">
+    <value>Warning: removes data or objects.</value>
+  </data>
+  <data name="AiRiskChanges" xml:space="preserve">
+    <value>Changes data or structure.</value>
+  </data>
+  <data name="AiRiskUnknown" xml:space="preserve">
+    <value>Could not be classified; treat it as a change.</value>
+  </data>
+  <data name="AiOff" xml:space="preserve">
+    <value>AI is off. Turn it on in the AI page.</value>
+  </data>
+  <data name="AiNoProvider" xml:space="preserve">
+    <value>Add a provider in the AI page.</value>
+  </data>
+  <data name="AiProvider" xml:space="preserve">
+    <value>Provider</value>
+  </data>
+  <data name="AiKindAnthropic" xml:space="preserve">
+    <value>Anthropic (remote)</value>
+  </data>
+  <data name="AiKindOpenAi" xml:space="preserve">
+    <value>OpenAI (remote)</value>
+  </data>
+  <data name="AiCost" xml:space="preserve">
+    <value>Estimated input cost: US$ {0:0.0000}; the answer costs US$ {1:0.##} per million tokens (estimate, prices of {2:d}).</value>
+  </data>
+  <data name="AiTaskAdvise" xml:space="preserve">
+    <value>Advise on the query</value>
+  </data>
+  <data name="AiTaskSchema" xml:space="preserve">
+    <value>Review the schema</value>
+  </data>
+  <data name="AiTaskDiagnose" xml:space="preserve">
+    <value>Diagnose the server (numbers only)</value>
+  </data>
+  <data name="AiTaskDocument" xml:space="preserve">
+    <value>Describe tables</value>
+  </data>
+  <data name="AiTaskConvert" xml:space="preserve">
+    <value>Convert to another database</value>
+  </data>
+  <data name="AiTarget" xml:space="preserve">
+    <value>Target database</value>
+  </data>
+  <data name="DictTitle" xml:space="preserve">
+    <value>Data dictionary</value>
+  </data>
+  <data name="DictColumn" xml:space="preserve">
+    <value>Column</value>
+  </data>
+  <data name="DictType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="DictRequired" xml:space="preserve">
+    <value>Required</value>
+  </data>
+  <data name="DictDefault" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="DictKeys" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="DictForeignKeys" xml:space="preserve">
+    <value>Foreign keys</value>
+  </data>
+  <data name="DictIndexes" xml:space="preserve">
+    <value>Indexes</value>
+  </data>
+  <data name="DictChecks" xml:space="preserve">
+    <value>Checks</value>
+  </data>
+  <data name="DictUnique" xml:space="preserve">
+    <value>Unique</value>
+  </data>
+  <data name="DictPrimaryKey" xml:space="preserve">
+    <value>primary</value>
+  </data>
+  <data name="DictIdentity" xml:space="preserve">
+    <value>generated</value>
+  </data>
+  <data name="DictYes" xml:space="preserve">
+    <value>yes</value>
+  </data>
+  <data name="DictNo" xml:space="preserve">
+    <value>no</value>
+  </data>
+  <data name="DictWarnings" xml:space="preserve">
+    <value>Read warnings</value>
+  </data>
+  <data name="DictSaved" xml:space="preserve">
+    <value>Dictionary saved to {0}.</value>
+  </data>
+  <data name="DictExportMarkdown" xml:space="preserve">
+    <value>Dictionary (Markdown)</value>
+  </data>
+  <data name="DictExportHtml" xml:space="preserve">
+    <value>Dictionary (HTML)</value>
+  </data>
+  <data name="AiAnsweredBy" xml:space="preserve">
+    <value>Answered by model {0}.</value>
+  </data>
 </root>

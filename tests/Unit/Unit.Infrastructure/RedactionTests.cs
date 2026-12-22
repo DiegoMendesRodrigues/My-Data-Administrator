@@ -10,6 +10,12 @@ public sealed class RedactionTests
     private readonly SensitiveDataRedactor _redactor = new();
 
     [Theory]
+    [InlineData("call failed for sk-ant-api03-abcdefghijklmnopqrst")]
+    [InlineData("x-api-key: abcdefghijklmnopqrstuvwxyz")]
+    [InlineData("key sk-proj-abcdefghijklmnopqrstuvwx in text")]
+    public void AiKeys_AreMasked(string text) => Assert.DoesNotContain("abcdefghij", _redactor.Redact(text), StringComparison.Ordinal);
+
+    [Theory]
     [InlineData("Server=db;User Id=ana;Password=s3cr3t;Database=x", "Server=db;User Id=ana;Password=***;Database=x")]
     [InlineData("Host=db;PWD = 'p;w'", "Host=db;PWD = '***'")]
     [InlineData("token=abc123&x=1", "token=***&x=1")]

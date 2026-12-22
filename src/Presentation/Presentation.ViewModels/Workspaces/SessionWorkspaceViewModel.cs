@@ -12,6 +12,7 @@ using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Assistant;
 using MyDataAdministrator.Presentation.ViewModels.Editor;
 using MyDataAdministrator.Presentation.ViewModels.Files;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
@@ -23,7 +24,7 @@ namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 /// text is an <see cref="IEditorDocument"/>, so this view model does not know the editor component
 /// (ADR-MDA-001).
 /// </summary>
-public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCompletionSource
+public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCompletionSource, IAiEditorContext
 {
     private const int MetadataPageSize = 1000;
 
@@ -66,7 +67,33 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         Profile = profile;
         _documents = documents;
         _files = files;
+        Assistant = new AiAssistantViewModel(useCases, this);
         ActiveTab = AddTab();
+    }
+
+    /// <summary>The AI panel of this session; its history dies with the session.</summary>
+    public AiAssistantViewModel Assistant { get; }
+
+    string IAiEditorContext.ConnectorId => Profile.ConnectorId;
+
+    Guid IAiEditorContext.SessionId => Session.SessionId.Value;
+
+    string IAiEditorContext.CurrentSql() =>
+        Document.Selection is { IsEmpty: false } selection ? Document.GetText(selection.Start, selection.Length) : Document.GetText();
+
+    string? IAiEditorContext.SelectedObjectName() => SelectedNode is { IsPlaceholder: false } node ? node.Object.Name : null;
+
+    bool IAiEditorContext.Insert(string sql)
+    {
+        // Text only: nothing runs, and a running tab is not touched.
+        if (IsBusy)
+        {
+            return false;
+        }
+
+        var separator = Document.Length == 0 ? string.Empty : Environment.NewLine + Environment.NewLine;
+        Document.Replace(Document.Length, 0, separator + sql);
+        return true;
     }
 
     /// <summary>The editor tabs; there is always at least one.</summary>

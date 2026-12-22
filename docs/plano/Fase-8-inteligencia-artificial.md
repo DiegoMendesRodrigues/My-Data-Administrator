@@ -1,6 +1,6 @@
 # Fase 8: Inteligência artificial (Sprints 51 a 57)
 
-**Estado:** plano proposto em 22/12/2026, depois do encerramento da Fase 7. Os ADRs 048 a 052 abaixo ainda **não existem**; cada um é escrito e aprovado na sprint que o usa.
+**Estado:** Sprints 51 a 57 feitas em 22/12/2026; a fase está encerrada no código e o aceite manual está em [Fase-8-aceite.md](Fase-8-aceite.md). ADRs 048 a 052 aprovados.
 
 **Numeração:** esta é a Fase 8 do repositório e corresponde à fase 9 do roadmap da EFT §25 ("Inteligência artificial: provedores configuráveis, contexto consentido, proteção de dados e revisão humana"). A fase 10 da EFT (consolidação e lançamento) será a Fase 9 do repositório.
 

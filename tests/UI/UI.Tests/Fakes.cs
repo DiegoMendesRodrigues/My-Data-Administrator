@@ -269,7 +269,7 @@ internal sealed class FakeBackend :
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
-    MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IScheduleUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
+    MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IScheduleUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAiAssistantUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases,
     MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase
 {
@@ -362,6 +362,69 @@ internal sealed class FakeBackend :
     public List<MyDataAdministrator.Application.Contracts.Monitoring.KillSessionRequest> KillRequests { get; } = [];
 
     public List<MyDataAdministrator.Application.Contracts.Schedule.CreateScheduledTaskRequest> TaskRequests { get; } = [];
+
+    public int Executions { get; private set; }
+
+    public List<MyDataAdministrator.Application.Contracts.Ai.AiContextRequest> AiPrepared { get; } = [];
+
+    public List<MyDataAdministrator.Application.Contracts.Ai.AiSendRequest> AiSent { get; } = [];
+
+    public bool AiNeedsConsent { get; set; }
+
+    public List<MyDataAdministrator.Application.Contracts.Ai.AiCodeBlockDto> AiBlocks { get; } = [];
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Ai.AiPreviewDto>> MyDataAdministrator.Application.Abstractions.UseCases.IAiAssistantUseCases.PrepareAsync(MyDataAdministrator.Application.Contracts.Ai.AiContextRequest request, CancellationToken cancellationToken)
+    {
+        AiPrepared.Add(request);
+        return Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Ai.AiPreviewDto>.Success(new MyDataAdministrator.Application.Contracts.Ai.AiPreviewDto(
+            request.ProviderId, "P", "localhost:11434", AiNeedsConsent, AiNeedsConsent, "m", [new("user", request.Instruction)], 1, 1, 0, false, false, "token")));
+    }
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAiAssistantUseCases.GrantConsentAsync(Guid providerId, CancellationToken cancellationToken)
+    {
+        AiNeedsConsent = false;
+        return Task.FromResult(Result.Success());
+    }
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Ai.AiAnswerDto>> MyDataAdministrator.Application.Abstractions.UseCases.IAiAssistantUseCases.SendAsync(MyDataAdministrator.Application.Contracts.Ai.AiSendRequest request, MyDataAdministrator.Application.Abstractions.Ai.IAiTextSink? sink, CancellationToken cancellationToken)
+    {
+        AiSent.Add(request);
+        return Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Ai.AiAnswerDto>.Success(new MyDataAdministrator.Application.Contracts.Ai.AiAnswerDto("answer", "m", [.. AiBlocks])));
+    }
+
+    /// <summary>AI settings and providers kept in memory.</summary>
+    public MyDataAdministrator.Application.Contracts.Ai.AiSettingsDto AiSettings { get; set; } = MyDataAdministrator.Application.Contracts.Ai.AiSettingsDto.Default;
+
+    public List<MyDataAdministrator.Application.Contracts.Ai.AiProviderDto> AiProviders { get; } = [];
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Ai.AiSettingsDto>> MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases.GetSettingsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Ai.AiSettingsDto>.Success(AiSettings));
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases.SaveSettingsAsync(MyDataAdministrator.Application.Contracts.Ai.AiSettingsDto settings, CancellationToken cancellationToken)
+    {
+        AiSettings = settings;
+        return Task.FromResult(Result.Success());
+    }
+
+    Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Ai.AiProviderDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases.ListAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Ai.AiProviderDto>>.Success([.. AiProviders]));
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Ai.AiProviderDto>> MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases.SaveAsync(MyDataAdministrator.Application.Contracts.Ai.SaveAiProviderRequest request, CancellationToken cancellationToken)
+    {
+        var saved = new MyDataAdministrator.Application.Contracts.Ai.AiProviderDto(request.Id ?? Guid.NewGuid(), request.Kind, request.DisplayName, request.Endpoint, request.Model, false, request.ApiKey is { Length: > 0 });
+        AiProviders.RemoveAll(p => p.Id == saved.Id);
+        AiProviders.Add(saved);
+        return Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Ai.AiProviderDto>.Success(saved));
+    }
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases.DeleteAsync(Guid id, CancellationToken cancellationToken)
+    {
+        AiProviders.RemoveAll(p => p.Id == id);
+        return Task.FromResult(Result.Success());
+    }
+
+    Task<Result<IReadOnlyList<string>>> MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases.ListModelsAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<string>>.Success(["model-a", "model-b"]));
 
     Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Schedule.ScheduledTaskDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IScheduleUseCases.ListTasksAsync(Guid? connectionId, CancellationToken cancellationToken) =>
         Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Schedule.ScheduledTaskDto>>.Success(
@@ -738,7 +801,11 @@ internal sealed class FakeBackend :
     Task<Result<QueryExecutionSummaryDto>> IExecuteQueryUseCase.ExecuteAsync(
         QueryExecutionRequest request,
         IProgress<OperationProgress>? progress,
-        CancellationToken cancellationToken) => Execute(request, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        Executions++;
+        return Execute(request, cancellationToken);
+    }
 
     Task<Result<IReadOnlyList<DatabaseObject>>> IListMetadataUseCase.ExecuteAsync(Guid sessionId, MetadataQuery query, CancellationToken cancellationToken)
     {

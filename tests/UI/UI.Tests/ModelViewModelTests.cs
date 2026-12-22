@@ -34,7 +34,7 @@ public sealed class ModelViewModelTests
             await connections.Connections[0].OpenCommand.ExecuteAsync(null);
         }
 
-        var page = new ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), files, new FakeDiagrams(), new FakeImages());
+        var page = new ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), files, new FakeDiagrams(), new FakeImages(), new FakeDictionary());
         return (page, backend, files, workspaces.Workspaces.FirstOrDefault()!);
     }
 
@@ -246,4 +246,11 @@ public sealed class ModelViewModelTests
         await page.OpenCommand.ExecuteAsync(null);
         Assert.Equal(2, page.Tables.Count);
     }
+}
+
+internal sealed class FakeDictionary : MyDataAdministrator.Application.Abstractions.Schema.IDataDictionaryService
+{
+    public string ToMarkdown(MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot snapshot, MyDataAdministrator.Application.Abstractions.Schema.DictionaryLabels labels) => "md";
+
+    public string ToHtml(MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot snapshot, MyDataAdministrator.Application.Abstractions.Schema.DictionaryLabels labels) => "html";
 }

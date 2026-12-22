@@ -2095,4 +2095,259 @@ public static class Strings
 
     /// <summary>TasksRunDone</summary>
     public static string TasksRunDone => Get(nameof(TasksRunDone));
+    /// <summary>NavAi</summary>
+    public static string NavAi => Get(nameof(NavAi));
+
+    /// <summary>AiIntro</summary>
+    public static string AiIntro => Get(nameof(AiIntro));
+
+    /// <summary>AiEnabled</summary>
+    public static string AiEnabled => Get(nameof(AiEnabled));
+
+    /// <summary>AiMaskNames</summary>
+    public static string AiMaskNames => Get(nameof(AiMaskNames));
+
+    /// <summary>AiMaxCharacters</summary>
+    public static string AiMaxCharacters => Get(nameof(AiMaxCharacters));
+
+    /// <summary>AiSaveSettings</summary>
+    public static string AiSaveSettings => Get(nameof(AiSaveSettings));
+
+    /// <summary>AiProviders</summary>
+    public static string AiProviders => Get(nameof(AiProviders));
+
+    /// <summary>AiKind</summary>
+    public static string AiKind => Get(nameof(AiKind));
+
+    /// <summary>AiKindOllama</summary>
+    public static string AiKindOllama => Get(nameof(AiKindOllama));
+
+    /// <summary>AiKindOpenAiLocal</summary>
+    public static string AiKindOpenAiLocal => Get(nameof(AiKindOpenAiLocal));
+
+    /// <summary>AiName</summary>
+    public static string AiName => Get(nameof(AiName));
+
+    /// <summary>AiEndpoint</summary>
+    public static string AiEndpoint => Get(nameof(AiEndpoint));
+
+    /// <summary>AiModel</summary>
+    public static string AiModel => Get(nameof(AiModel));
+
+    /// <summary>AiServerModels</summary>
+    public static string AiServerModels => Get(nameof(AiServerModels));
+
+    /// <summary>AiKey</summary>
+    public static string AiKey => Get(nameof(AiKey));
+
+    /// <summary>AiNew</summary>
+    public static string AiNew => Get(nameof(AiNew));
+
+    /// <summary>AiSaveProvider</summary>
+    public static string AiSaveProvider => Get(nameof(AiSaveProvider));
+
+    /// <summary>AiTest</summary>
+    public static string AiTest => Get(nameof(AiTest));
+
+    /// <summary>AiDelete</summary>
+    public static string AiDelete => Get(nameof(AiDelete));
+
+    /// <summary>AiSaved</summary>
+    public static string AiSaved => Get(nameof(AiSaved));
+
+    /// <summary>AiDeleted</summary>
+    public static string AiDeleted => Get(nameof(AiDeleted));
+
+    /// <summary>AiTesting</summary>
+    public static string AiTesting => Get(nameof(AiTesting));
+
+    /// <summary>AiConnected</summary>
+    public static string AiConnected => Get(nameof(AiConnected));
+
+    /// <summary>AiInvalidLimit</summary>
+    public static string AiInvalidLimit => Get(nameof(AiInvalidLimit));
+
+    /// <summary>AiAssistantTitle</summary>
+    public static string AiAssistantTitle => Get(nameof(AiAssistantTitle));
+
+    /// <summary>AiTask</summary>
+    public static string AiTask => Get(nameof(AiTask));
+
+    /// <summary>AiTaskGenerate</summary>
+    public static string AiTaskGenerate => Get(nameof(AiTaskGenerate));
+
+    /// <summary>AiTaskExplain</summary>
+    public static string AiTaskExplain => Get(nameof(AiTaskExplain));
+
+    /// <summary>AiTaskFix</summary>
+    public static string AiTaskFix => Get(nameof(AiTaskFix));
+
+    /// <summary>AiTaskFormat</summary>
+    public static string AiTaskFormat => Get(nameof(AiTaskFormat));
+
+    /// <summary>AiLevel</summary>
+    public static string AiLevel => Get(nameof(AiLevel));
+
+    /// <summary>AiLevelNone</summary>
+    public static string AiLevelNone => Get(nameof(AiLevelNone));
+
+    /// <summary>AiLevelStructure</summary>
+    public static string AiLevelStructure => Get(nameof(AiLevelStructure));
+
+    /// <summary>AiLevelQuery</summary>
+    public static string AiLevelQuery => Get(nameof(AiLevelQuery));
+
+    /// <summary>AiLevelPlan</summary>
+    public static string AiLevelPlan => Get(nameof(AiLevelPlan));
+
+    /// <summary>AiInstruction</summary>
+    public static string AiInstruction => Get(nameof(AiInstruction));
+
+    /// <summary>AiTables</summary>
+    public static string AiTables => Get(nameof(AiTables));
+
+    /// <summary>AiPreview</summary>
+    public static string AiPreview => Get(nameof(AiPreview));
+
+    /// <summary>AiPreviewInfo</summary>
+    public static string AiPreviewInfo => Get(nameof(AiPreviewInfo));
+
+    /// <summary>AiTruncated</summary>
+    public static string AiTruncated => Get(nameof(AiTruncated));
+
+    /// <summary>AiAuthorize</summary>
+    public static string AiAuthorize => Get(nameof(AiAuthorize));
+
+    /// <summary>AiConsentNeeded</summary>
+    public static string AiConsentNeeded => Get(nameof(AiConsentNeeded));
+
+    /// <summary>AiSend</summary>
+    public static string AiSend => Get(nameof(AiSend));
+
+    /// <summary>AiDiscard</summary>
+    public static string AiDiscard => Get(nameof(AiDiscard));
+
+    /// <summary>AiWaiting</summary>
+    public static string AiWaiting => Get(nameof(AiWaiting));
+
+    /// <summary>AiPreparing</summary>
+    public static string AiPreparing => Get(nameof(AiPreparing));
+
+    /// <summary>AiCancelled</summary>
+    public static string AiCancelled => Get(nameof(AiCancelled));
+
+    /// <summary>AiReviewNote</summary>
+    public static string AiReviewNote => Get(nameof(AiReviewNote));
+
+    /// <summary>AiInsert</summary>
+    public static string AiInsert => Get(nameof(AiInsert));
+
+    /// <summary>AiInserted</summary>
+    public static string AiInserted => Get(nameof(AiInserted));
+
+    /// <summary>AiEditorBusy</summary>
+    public static string AiEditorBusy => Get(nameof(AiEditorBusy));
+
+    /// <summary>AiRiskDestructive</summary>
+    public static string AiRiskDestructive => Get(nameof(AiRiskDestructive));
+
+    /// <summary>AiRiskChanges</summary>
+    public static string AiRiskChanges => Get(nameof(AiRiskChanges));
+
+    /// <summary>AiRiskUnknown</summary>
+    public static string AiRiskUnknown => Get(nameof(AiRiskUnknown));
+
+    /// <summary>AiOff</summary>
+    public static string AiOff => Get(nameof(AiOff));
+
+    /// <summary>AiNoProvider</summary>
+    public static string AiNoProvider => Get(nameof(AiNoProvider));
+
+    /// <summary>AiProvider</summary>
+    public static string AiProvider => Get(nameof(AiProvider));
+
+    /// <summary>AiKindAnthropic</summary>
+    public static string AiKindAnthropic => Get(nameof(AiKindAnthropic));
+
+    /// <summary>AiKindOpenAi</summary>
+    public static string AiKindOpenAi => Get(nameof(AiKindOpenAi));
+
+    /// <summary>AiCost</summary>
+    public static string AiCost => Get(nameof(AiCost));
+
+    /// <summary>AiTaskAdvise</summary>
+    public static string AiTaskAdvise => Get(nameof(AiTaskAdvise));
+
+    /// <summary>AiTaskSchema</summary>
+    public static string AiTaskSchema => Get(nameof(AiTaskSchema));
+
+    /// <summary>AiTaskDiagnose</summary>
+    public static string AiTaskDiagnose => Get(nameof(AiTaskDiagnose));
+
+    /// <summary>AiTaskDocument</summary>
+    public static string AiTaskDocument => Get(nameof(AiTaskDocument));
+
+    /// <summary>AiTaskConvert</summary>
+    public static string AiTaskConvert => Get(nameof(AiTaskConvert));
+
+    /// <summary>AiTarget</summary>
+    public static string AiTarget => Get(nameof(AiTarget));
+
+    /// <summary>DictTitle</summary>
+    public static string DictTitle => Get(nameof(DictTitle));
+
+    /// <summary>DictColumn</summary>
+    public static string DictColumn => Get(nameof(DictColumn));
+
+    /// <summary>DictType</summary>
+    public static string DictType => Get(nameof(DictType));
+
+    /// <summary>DictRequired</summary>
+    public static string DictRequired => Get(nameof(DictRequired));
+
+    /// <summary>DictDefault</summary>
+    public static string DictDefault => Get(nameof(DictDefault));
+
+    /// <summary>DictKeys</summary>
+    public static string DictKeys => Get(nameof(DictKeys));
+
+    /// <summary>DictForeignKeys</summary>
+    public static string DictForeignKeys => Get(nameof(DictForeignKeys));
+
+    /// <summary>DictIndexes</summary>
+    public static string DictIndexes => Get(nameof(DictIndexes));
+
+    /// <summary>DictChecks</summary>
+    public static string DictChecks => Get(nameof(DictChecks));
+
+    /// <summary>DictUnique</summary>
+    public static string DictUnique => Get(nameof(DictUnique));
+
+    /// <summary>DictPrimaryKey</summary>
+    public static string DictPrimaryKey => Get(nameof(DictPrimaryKey));
+
+    /// <summary>DictIdentity</summary>
+    public static string DictIdentity => Get(nameof(DictIdentity));
+
+    /// <summary>DictYes</summary>
+    public static string DictYes => Get(nameof(DictYes));
+
+    /// <summary>DictNo</summary>
+    public static string DictNo => Get(nameof(DictNo));
+
+    /// <summary>DictWarnings</summary>
+    public static string DictWarnings => Get(nameof(DictWarnings));
+
+    /// <summary>DictSaved</summary>
+    public static string DictSaved => Get(nameof(DictSaved));
+
+    /// <summary>DictExportMarkdown</summary>
+    public static string DictExportMarkdown => Get(nameof(DictExportMarkdown));
+
+    /// <summary>DictExportHtml</summary>
+    public static string DictExportHtml => Get(nameof(DictExportHtml));
+
+    /// <summary>AiAnsweredBy</summary>
+    public static string AiAnsweredBy => Get(nameof(AiAnsweredBy));
+
 }

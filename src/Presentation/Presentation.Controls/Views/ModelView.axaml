@@ -4,6 +4,7 @@
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
              xmlns:pg="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              xmlns:diagram="using:MyDataAdministrator.Presentation.Controls.Diagram"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ModelView"
              x:DataType="vm:ModelViewModel">
   <DockPanel>
@@ -89,6 +90,8 @@
         <Button Name="ModelExportPngButton" Content="{Binding ExportPngText}" Command="{Binding ExportPngCommand}" />
         <Button Name="ModelExportSvgButton" Content="{Binding ExportSvgText}" Command="{Binding ExportSvgCommand}" />
         <Button Name="ModelExportPdfButton" Content="{Binding ExportPdfText}" Command="{Binding ExportPdfCommand}" />
+        <Button Name="ModelDictionaryMarkdownButton" Content="{x:Static res:Strings.DictExportMarkdown}" Command="{Binding ExportMarkdownCommand}" />
+        <Button Name="ModelDictionaryHtmlButton" Content="{x:Static res:Strings.DictExportHtml}" Command="{Binding ExportHtmlCommand}" />
         <TextBlock Text="{Binding DiagramHint}" Opacity="0.6" FontSize="12" VerticalAlignment="Center" />
       </StackPanel>
       <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
