@@ -28,13 +28,17 @@ public sealed class WorkspaceHost
         }
     }
 
-    /// <summary>Adds and shows a workspace.</summary>
-    public void Open(SessionWorkspaceViewModel workspace)
+    /// <summary>Adds a workspace and, unless <paramref name="activate"/> is false, shows it.</summary>
+    public void Open(SessionWorkspaceViewModel workspace, bool activate = true)
     {
         ArgumentNullException.ThrowIfNull(workspace);
         Workspaces.Add(workspace);
         Renumber(workspace.Profile.Id);
         Opened?.Invoke(this, workspace);
+        if (activate)
+        {
+            Activated?.Invoke(this, workspace);
+        }
     }
 
     /// <summary>Removes a workspace.</summary>

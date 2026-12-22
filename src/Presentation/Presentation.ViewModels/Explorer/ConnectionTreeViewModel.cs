@@ -1,0 +1,303 @@
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.Presentation.ViewModels.Workspaces;
+
+namespace MyDataAdministrator.Presentation.ViewModels;
+
+/// <summary>
+/// The "Conexões" panel: the saved connections by group and, under each open one, the objects of its session. Expanding a
+/// connection connects. The session is the workspace of the central area: the tree shows its objects, it keeps no copy.
+/// </summary>
+public sealed partial class ConnectionTreeViewModel : ViewModelBase
+{
+    private readonly ConnectionsViewModel _connections;
+    private readonly WorkspaceHost _workspaces;
+    private readonly Dictionary<Guid, ConnectionNodeViewModel> _nodes = [];
+    private readonly Dictionary<string, bool> _closedGroups = [];
+
+    /// <summary>Creates the panel.</summary>
+    public ConnectionTreeViewModel(ConnectionsViewModel connections, WorkspaceHost workspaces)
+    {
+        ArgumentNullException.ThrowIfNull(connections);
+        ArgumentNullException.ThrowIfNull(workspaces);
+        _connections = connections;
+        _workspaces = workspaces;
+        connections.Connections.CollectionChanged += OnConnectionsChanged;
+        workspaces.Opened += (_, workspace) => Node(workspace.Profile.Id)?.Attach(workspaces.FirstOf(workspace.Profile.Id));
+        workspaces.Closed += (_, workspace) =>
+        {
+            SelectedItem = null;
+            Node(workspace.Profile.Id)?.Attach(workspaces.FirstOf(workspace.Profile.Id));
+        };
+        Rebuild();
+    }
+
+    /// <summary>Group folders and connections without a group.</summary>
+    public ObservableCollection<ExplorerItemViewModel> Items { get; } = [];
+
+    /// <summary>Text the connection names must contain; in open connections that do not, it looks in the loaded objects.</summary>
+    [ObservableProperty]
+    private string _filter = string.Empty;
+
+    /// <summary>The selected line.</summary>
+    [ObservableProperty]
+    private ViewModelBase? _selectedItem;
+
+#pragma warning disable CA1822 // Bound from XAML.
+    /// <summary>Panel title.</summary>
+    public string Title => Strings.NavConnections;
+#pragma warning restore CA1822
+
+    /// <summary>Opens the session of a connection, without leaving the page.</summary>
+    internal Task ConnectAsync(ConnectionNodeViewModel node) => _connections.OpenAsync(node.Item, forceNew: false, activate: false);
+
+    /// <summary>Shows the SQL editor of a connection, connecting first when needed.</summary>
+    [RelayCommand]
+    private async Task OpenEditorAsync(ConnectionNodeViewModel? node)
+    {
+        if (node is null)
+        {
+            return;
+        }
+
+        if (node.Workspace is null)
+        {
+            await ConnectAsync(node);
+        }
+
+        if (node.Workspace is { } workspace)
+        {
+            _workspaces.Activate(workspace);
+        }
+    }
+
+    /// <summary>Shows the editor of the session that loaded the object.</summary>
+    public SessionWorkspaceViewModel? ActivateOwner(MetadataNodeViewModel node)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        if (node.Owner is { } owner)
+        {
+            _workspaces.Activate(owner);
+        }
+
+        return node.Owner;
+    }
+
+    partial void OnSelectedItemChanged(ViewModelBase? value)
+    {
+        if (value is MetadataNodeViewModel { IsPlaceholder: false, Owner: { } owner } node)
+        {
+            owner.SelectedNode = node;
+        }
+    }
+
+    partial void OnFilterChanged(string value) => Rebuild();
+
+    private ConnectionNodeViewModel? Node(Guid id) => _nodes.GetValueOrDefault(id);
+
+    private void OnConnectionsChanged(object? sender, NotifyCollectionChangedEventArgs e) => Rebuild();
+
+    private void Rebuild()
+    {
+        foreach (var group in Items.OfType<ConnectionFolderViewModel>())
+        {
+            _closedGroups[group.Name] = !group.IsExpanded;
+        }
+
+        var filter = Filter.Trim();
+        var shown = new List<ConnectionNodeViewModel>();
+        foreach (var item in _connections.Connections)
+        {
+            if (!_nodes.TryGetValue(item.Id, out var node))
+            {
+                _nodes[item.Id] = node = new ConnectionNodeViewModel(this, item);
+                node.Attach(_workspaces.FirstOf(item.Id));
+            }
+
+            node.Item = item;
+            var named = filter.Length == 0 || item.Matches(filter);
+            if (node.Workspace is { } workspace)
+            {
+                workspace.ObjectFilter = named ? string.Empty : filter;
+            }
+
+            if (named || node.Workspace is not null)
+            {
+                shown.Add(node);
+            }
+        }
+
+        Items.Clear();
+        foreach (var group in shown.Where(n => !string.IsNullOrEmpty(n.Item.Group)).GroupBy(n => n.Item.Group!, StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase))
+        {
+            Items.Add(new ConnectionFolderViewModel(group.Key, [.. group]) { IsExpanded = !_closedGroups.GetValueOrDefault(group.Key) });
+        }
+
+        foreach (var node in shown.Where(n => string.IsNullOrEmpty(n.Item.Group)))
+        {
+            Items.Add(node);
+        }
+    }
+}
+
+/// <summary>A group of connections in the tree.</summary>
+public sealed class ConnectionFolderViewModel : ExplorerItemViewModel
+{
+    internal ConnectionFolderViewModel(string name, IReadOnlyList<ConnectionNodeViewModel> items)
+    {
+        Name = name;
+        Items = items;
+    }
+
+    /// <summary>Group name.</summary>
+    public string Name { get; }
+
+    /// <summary>Its connections.</summary>
+    public IReadOnlyList<ConnectionNodeViewModel> Items { get; }
+}
+
+/// <summary>A connection in the tree.</summary>
+public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
+{
+    private readonly ConnectionTreeViewModel _tree;
+    private readonly ExplorerLeafViewModel _waiting = new(Strings.WorkspaceLoading, "Database");
+    private MetadataNodeViewModel? _onlySchema;
+
+    internal ConnectionNodeViewModel(ConnectionTreeViewModel tree, ConnectionItemViewModel item)
+    {
+        _tree = tree;
+        _item = item;
+        Children.Add(_waiting);
+    }
+
+    /// <summary>The saved connection.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Name))]
+    private ConnectionItemViewModel _item;
+
+    /// <summary>The open session, if any.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsConnected))]
+    private SessionWorkspaceViewModel? _workspace;
+
+    /// <summary>Connection name.</summary>
+    public string Name => Item.Name;
+
+    /// <summary>Whether there is an open session.</summary>
+    public bool IsConnected => Workspace is not null;
+
+    /// <summary>The objects of the session.</summary>
+    public ObservableCollection<ViewModelBase> Children { get; } = [];
+
+    /// <summary>Task of the last connection or load, observable by tests.</summary>
+    public Task Loading { get; private set; } = Task.CompletedTask;
+
+    // Expanding a closed connection connects it.
+    private protected override void OnExpandedChanged(bool expanded)
+    {
+        if (expanded && Workspace is null)
+        {
+            Loading = ConnectAsync();
+        }
+        else if (expanded && _onlySchema is not null)
+        {
+            Loading = _onlySchema.EnsureLoadedAsync();
+        }
+    }
+
+    internal void Attach(SessionWorkspaceViewModel? workspace)
+    {
+        if (ReferenceEquals(workspace, Workspace))
+        {
+            return;
+        }
+
+        if (Workspace is { } old)
+        {
+            old.Objects.CollectionChanged -= OnObjectsChanged;
+        }
+
+        ForgetSchema();
+        Workspace = workspace;
+        Children.Clear();
+        if (workspace is null)
+        {
+            IsExpanded = false;
+            Children.Add(_waiting);
+            return;
+        }
+
+        workspace.Objects.CollectionChanged += OnObjectsChanged;
+        ShowObjects();
+        Loading = workspace.OnNavigatedToAsync();
+    }
+
+    private async Task ConnectAsync()
+    {
+        await _tree.ConnectAsync(this);
+        if (Workspace is null)
+        {
+            // It failed: the line under the connection says why.
+            Children.Clear();
+            Children.Add(new ExplorerLeafViewModel(Item.Status ?? string.Empty, "Close"));
+        }
+    }
+
+    private void OnObjectsChanged(object? sender, NotifyCollectionChangedEventArgs e) => ShowObjects();
+
+    private void ShowObjects()
+    {
+        ForgetSchema();
+        Children.Clear();
+        if (Workspace is not { } workspace)
+        {
+            return;
+        }
+
+        // A database with one schema shows its folders directly.
+        if (workspace.Objects is [{ Object.Kind: Domain.Databases.DatabaseObjectKind.Schema } only])
+        {
+            _onlySchema = only;
+            only.DisplayChildren.CollectionChanged += OnSchemaChanged;
+            ShowSchema();
+
+            // The schema is read when the user opens the connection in the tree, not when the session opens.
+            if (IsExpanded)
+            {
+                Loading = only.EnsureLoadedAsync();
+            }
+            return;
+        }
+
+        foreach (var node in workspace.Objects)
+        {
+            Children.Add(node);
+        }
+    }
+
+    private void ShowSchema()
+    {
+        Children.Clear();
+        foreach (var child in _onlySchema!.DisplayChildren)
+        {
+            Children.Add(child);
+        }
+    }
+
+    private void OnSchemaChanged(object? sender, NotifyCollectionChangedEventArgs e) => ShowSchema();
+
+    private void ForgetSchema()
+    {
+        if (_onlySchema is not null)
+        {
+            _onlySchema.DisplayChildren.CollectionChanged -= OnSchemaChanged;
+            _onlySchema = null;
+        }
+    }
+}

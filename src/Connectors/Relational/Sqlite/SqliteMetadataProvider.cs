@@ -55,6 +55,7 @@ internal sealed class SqliteMetadataProvider : IMetadataProvider
                         .. Columns(connection, transaction, parent),
                         .. Indexes(connection, transaction, parent),
                         .. Triggers(connection, transaction, parent),
+                        .. ForeignKeys(connection, transaction, parent),
                     ],
                     DatabaseObjectKind.View => Columns(connection, transaction, parent),
                     _ => [],
@@ -290,6 +291,37 @@ internal sealed class SqliteMetadataProvider : IMetadataProvider
         }
 
         return result;
+    }
+
+    private static List<DatabaseObject> ForeignKeys(SqliteConnection connection, SqliteTransaction? transaction, SqliteObjectId table)
+    {
+        using var command = Command(
+            connection,
+            transaction,
+            "SELECT id, \"table\", \"from\" FROM pragma_foreign_key_list($table, $schema) ORDER BY id, seq");
+        command.Parameters.AddWithValue("$table", table.Name);
+        command.Parameters.AddWithValue("$schema", table.Schema);
+        using var reader = command.ExecuteReader();
+        var keys = new SortedDictionary<long, (string Target, List<string> Columns)>();
+        while (reader.Read())
+        {
+            var key = reader.GetInt64(0);
+            if (!keys.TryGetValue(key, out var found))
+            {
+                keys[key] = found = (reader.GetString(1), []);
+            }
+
+            found.Columns.Add(reader.GetString(2));
+        }
+
+        // SQLite keeps no name for them: they read as their columns and the referenced table.
+        return [.. keys.Values.Select(k =>
+        {
+            var name = $"({string.Join(", ", k.Columns)}) → {k.Target}";
+            var id = new SqliteObjectId(DatabaseObjectKind.Constraint, table.Schema, null, name);
+            var properties = new Dictionary<string, string?> { [DatabaseObject.ConstraintTypeProperty] = "FK" };
+            return new DatabaseObject(id.Value, name, DatabaseObjectKind.Constraint, table.Value, table.Schema, null, null, null, null, properties);
+        })];
     }
 
     internal static SqliteCommand Command(SqliteConnection connection, SqliteTransaction? transaction, string text)

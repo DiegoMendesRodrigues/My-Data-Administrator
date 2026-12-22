@@ -67,7 +67,7 @@ public static class ShortcutRegistry
     /// <summary>All functions, in the order the window shows them.</summary>
     public static IReadOnlyList<ShortcutCommand> All { get; } =
     [
-        new("newConnection", ShortcutArea.File, _ => Strings.MenuNewConnection, null, Run: s => (s.NewConnectionCommand, null)),
+        new("newConnection", ShortcutArea.File, _ => Strings.MenuNewConnection, "Ctrl+Shift+N", Run: s => (s.NewConnectionCommand, null)),
         new("newScript", ShortcutArea.File, _ => Strings.MenuNewScript, "Ctrl+T", Run: s => (s.CurrentWorkspace?.NewTabCommand, null), Scope: ShortcutScope.Workspace),
         new("openScript", ShortcutArea.File, _ => Strings.MenuOpenScript, "Ctrl+O", Run: s => (s.CurrentWorkspace?.OpenFileCommand, null), Scope: ShortcutScope.Workspace),
         new("save", ShortcutArea.File, _ => Strings.MenuSave, "Ctrl+S", Run: s => (s.CurrentWorkspace?.SaveCommand, null), Scope: ShortcutScope.Workspace),

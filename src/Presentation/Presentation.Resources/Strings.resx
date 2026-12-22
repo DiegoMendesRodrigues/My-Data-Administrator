@@ -2469,4 +2469,49 @@
   <data name="ShortcutsRemoveName" xml:space="preserve">
     <value>Remover o atalho de {0}</value>
   </data>
+  <data name="FolderTables" xml:space="preserve">
+    <value>Tabelas</value>
+  </data>
+  <data name="FolderViews" xml:space="preserve">
+    <value>Views</value>
+  </data>
+  <data name="FolderCollections" xml:space="preserve">
+    <value>Coleções</value>
+  </data>
+  <data name="FolderColumns" xml:space="preserve">
+    <value>Colunas</value>
+  </data>
+  <data name="FolderKeys" xml:space="preserve">
+    <value>Chaves</value>
+  </data>
+  <data name="FolderForeignKeys" xml:space="preserve">
+    <value>Chaves estrangeiras</value>
+  </data>
+  <data name="FolderIndexes" xml:space="preserve">
+    <value>Índices</value>
+  </data>
+  <data name="FolderTriggers" xml:space="preserve">
+    <value>Triggers</value>
+  </data>
+  <data name="FolderSequences" xml:space="preserve">
+    <value>Sequências</value>
+  </data>
+  <data name="FolderRoutines" xml:space="preserve">
+    <value>Funções e procedimentos</value>
+  </data>
+  <data name="ExplorerFilter" xml:space="preserve">
+    <value>Filtra conexões por nome</value>
+  </data>
+  <data name="ExplorerOpenEditor" xml:space="preserve">
+    <value>Editor SQL</value>
+  </data>
+  <data name="ExplorerConnected" xml:space="preserve">
+    <value>Conectada</value>
+  </data>
+  <data name="ExplorerOpenData" xml:space="preserve">
+    <value>Abrir dados</value>
+  </data>
+  <data name="ExplorerProperties" xml:space="preserve">
+    <value>Propriedades e DDL</value>
+  </data>
 </root>

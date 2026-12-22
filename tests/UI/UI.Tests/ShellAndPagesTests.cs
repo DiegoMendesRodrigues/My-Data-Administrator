@@ -27,11 +27,13 @@ public sealed class ShellAndPagesTests
     }
 
     [Fact]
-    public void Shell_StartsOnConnectAndListsPagesInOrder()
+    public void Shell_StartsEmptyAndListsPagesInOrder()
     {
         var shell = Build(new FakeBackend()).Shell;
 
-        Assert.IsType<ConnectViewModel>(shell.CurrentPage);
+        Assert.Same(shell.Empty, shell.CurrentPage);
+        Assert.Empty(shell.OpenTabs);
+        Assert.Null(shell.SelectedTab);
         Assert.Collection(
             shell.Pages,
             p => Assert.IsType<ConnectionsViewModel>(p),
@@ -102,6 +104,8 @@ public sealed class ShellAndPagesTests
         var shell = Build(new FakeBackend()).Shell;
         var connections = shell.Pages[0];
 
+        shell.NavigateCommand.Execute(shell.ConnectPage);
+        shell.MarkPageUsed();
         shell.NavigateCommand.Execute(connections);
         Assert.True(shell.CanGoBack);
         shell.BackCommand.Execute(null);

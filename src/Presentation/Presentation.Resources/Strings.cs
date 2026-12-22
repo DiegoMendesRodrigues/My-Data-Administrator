@@ -2468,4 +2468,35 @@ public static class Strings
     public static string ShortcutsChangeName => Get(nameof(ShortcutsChangeName));
     /// <summary>ShortcutsRemoveName</summary>
     public static string ShortcutsRemoveName => Get(nameof(ShortcutsRemoveName));
+
+    /// <summary>FolderTables</summary>
+    public static string FolderTables => Get(nameof(FolderTables));
+    /// <summary>FolderViews</summary>
+    public static string FolderViews => Get(nameof(FolderViews));
+    /// <summary>FolderCollections</summary>
+    public static string FolderCollections => Get(nameof(FolderCollections));
+    /// <summary>FolderColumns</summary>
+    public static string FolderColumns => Get(nameof(FolderColumns));
+    /// <summary>FolderKeys</summary>
+    public static string FolderKeys => Get(nameof(FolderKeys));
+    /// <summary>FolderForeignKeys</summary>
+    public static string FolderForeignKeys => Get(nameof(FolderForeignKeys));
+    /// <summary>FolderIndexes</summary>
+    public static string FolderIndexes => Get(nameof(FolderIndexes));
+    /// <summary>FolderTriggers</summary>
+    public static string FolderTriggers => Get(nameof(FolderTriggers));
+    /// <summary>FolderSequences</summary>
+    public static string FolderSequences => Get(nameof(FolderSequences));
+    /// <summary>FolderRoutines</summary>
+    public static string FolderRoutines => Get(nameof(FolderRoutines));
+    /// <summary>ExplorerFilter</summary>
+    public static string ExplorerFilter => Get(nameof(ExplorerFilter));
+    /// <summary>ExplorerOpenEditor</summary>
+    public static string ExplorerOpenEditor => Get(nameof(ExplorerOpenEditor));
+    /// <summary>ExplorerConnected</summary>
+    public static string ExplorerConnected => Get(nameof(ExplorerConnected));
+    /// <summary>ExplorerOpenData</summary>
+    public static string ExplorerOpenData => Get(nameof(ExplorerOpenData));
+    /// <summary>ExplorerProperties</summary>
+    public static string ExplorerProperties => Get(nameof(ExplorerProperties));
 }

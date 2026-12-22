@@ -201,7 +201,7 @@ public sealed partial class ConnectionsViewModel(
         item.ShowError(Strings.Format(Strings.ConnectionsTestFailed, result.IsSuccess ? result.Value.ErrorMessage : result.Error.Message));
     }
 
-    internal async Task OpenAsync(ConnectionItemViewModel item, bool forceNew)
+    internal async Task OpenAsync(ConnectionItemViewModel item, bool forceNew, bool activate = true)
     {
         item.Status = null;
         if (!forceNew && workspaces.FirstOf(item.Id) is { } existing)
@@ -223,7 +223,7 @@ public sealed partial class ConnectionsViewModel(
 
         var workspace = new SessionWorkspaceViewModel(useCases, workspaces, result.Value, item.Profile, documents, scripts, splitter, dialects, completion, simpleSelect, lineBreaker);
         await workspace.RestoreDraftsAsync();
-        workspaces.Open(workspace);
+        workspaces.Open(workspace, activate);
     }
 
     private async Task OpenEditorAsync(ConnectionProfileDto? existing)

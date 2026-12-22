@@ -129,7 +129,7 @@ public partial class MainWindow : Window
                 _ = editor!.ShowCompletionAsync();
                 break;
             case "nextRegion" or "previousRegion":
-                this.GetVisualDescendants().OfType<SessionWorkspaceView>().FirstOrDefault()?.MoveRegion(back: command.Id == "previousRegion");
+                this.GetVisualDescendants().OfType<SessionWorkspaceView>().FirstOrDefault()?.MoveRegion(command.Id == "previousRegion", Explorer.GetVisualDescendants().OfType<TreeView>().FirstOrDefault());
                 break;
             case "showNavigator":
                 shell.Appearance.ShowNavigator = !shell.Appearance.ShowNavigator;

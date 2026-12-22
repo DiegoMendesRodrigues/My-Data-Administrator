@@ -80,15 +80,15 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
     }
 
     [Fact]
-    public Task MainWindow_OpensOnConnectAndShowsEveryPage() => HeadlessSession.Current.Dispatch(
+    public Task MainWindow_OpensEmptyBesideTheExplorerAndShowsEveryPage() => HeadlessSession.Current.Dispatch(
         () =>
         {
             var window = Show();
             Snapshot(window, "01-home");
 
-            var navigation = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "Navigation");
-            Assert.Equal(0, navigation.ItemCount);
-            Assert.Contains(window.GetVisualDescendants().OfType<ConnectView>(), _ => true);
+            var explorer = window.GetVisualDescendants().OfType<ConnectionTreeView>().Single();
+            Assert.True(explorer.IsEffectivelyVisible);
+            Assert.DoesNotContain(window.GetVisualDescendants().OfType<ConnectView>(), _ => true);
 
             var shell = (ShellViewModel)window.DataContext!;
             shell.NavigateCommand.Execute(shell.HistoryPage);
@@ -415,12 +415,20 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             var table = main.Children.Single(c => c.Name == "clientes");
             table.IsExpanded = true;
             await table.Loading;
+
+            // The explorer shows the same nodes, in folders, under the connection.
+            var connectionNode = shell.Explorer.Items.OfType<ConnectionFolderViewModel>().Single().Items[0];
+            Assert.True(connectionNode.IsConnected);
+            connectionNode.IsExpanded = true;
+            Pump();
+            connectionNode.Children.OfType<MetadataFolderViewModel>().Single(f => f.Name == Strings.FolderTables).IsExpanded = true;
             Pump();
             var tree = Find<TreeView>(window, "ObjectTree");
             Assert.Contains(tree.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "cidade");
 
             // Properties and DDL of the selected table (RF-MDA-011), from the real SQLite connector.
             workspace.SelectedNode = table;
+            workspace.ShowProperties = true;
             Pump();
             Find<Button>(window, "ShowDdlButton").Command!.Execute(null);
             await WaitUntilAsync(() => workspace.Ddl is not null || workspace.DdlMessage is not null);
@@ -472,7 +480,7 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Snapshot(window, "06-close-confirmation");
             await workspace.ConfirmCloseSessionCommand.ExecuteAsync(null);
             Pump();
-            Assert.Same(shell.ConnectPage, shell.CurrentPage);
+            Assert.Same(shell.Empty, shell.CurrentPage);
             Assert.DoesNotContain(workspace, shell.NavigationItems);
             window.Close();
             return true;
@@ -506,7 +514,7 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
 
                 // AvaloniaEdit remembers the last focused element in a static field: the user goes on in another control.
                 Pump();
-                Assert.True(Find<Avalonia.Controls.Primitives.TabStrip>(window, "Tabs").GetVisualDescendants().OfType<Avalonia.Controls.Primitives.TabStripItem>().First().Focus());
+                Assert.True(Find<TextBox>(window, "ConnectionFilter").Focus());
 
                 // The last answer, a frame and the layout may still hold it for a moment.
                 for (var attempt = 0; attempt < 50 && closed.IsAlive; attempt++)

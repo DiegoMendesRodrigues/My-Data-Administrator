@@ -14,15 +14,13 @@ public partial class SessionWorkspaceView : UserControl
         InitializeComponent();
     }
 
-    private Control[] Regions => [ObjectTree, SqlEditorHost, ResultTabs];
-
     /// <summary>
     /// Moves between the explorer, the editor and the results (F6 by default). It is the keyboard way out of the editor, where Tab
     /// inserts a tab character (RNF-MDA-009).
     /// </summary>
-    public void MoveRegion(bool back)
+    public void MoveRegion(bool back, Control? explorer)
     {
-        var regions = Regions;
+        Control[] regions = explorer is null ? [SqlEditorHost, ResultTabs] : [explorer, SqlEditorHost, ResultTabs];
         var current = Array.FindIndex(regions, region => region.IsKeyboardFocusWithin);
         var step = back ? regions.Length - 1 : 1;
 

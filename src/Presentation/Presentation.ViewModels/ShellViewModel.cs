@@ -61,6 +61,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         Pages = new ReadOnlyCollection<PageViewModel>([connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, tasks, ai, preferences, connect]);
         NavigationItems = [];
         About = about;
+        Explorer = new ConnectionTreeViewModel(connections, workspaces);
         Shortcuts = shortcuts;
         ConnectPage = connect;
         HistoryPage = history;
@@ -76,25 +77,22 @@ public sealed partial class ShellViewModel : ViewModelBase
         TasksPage = tasks;
         AiPage = ai;
 
-        OpenTabs = [connect];
+        OpenTabs = [];
         Appearance = preferences;
-        _currentPage = connect;
+        _currentPage = Empty;
         _connections = connections;
 
-        workspaces.Opened += (_, workspace) =>
-        {
-            NavigationItems.Add(workspace);
-            CurrentPage = workspace;
-        };
+        workspaces.Opened += (_, workspace) => NavigationItems.Add(workspace);
         workspaces.Activated += (_, workspace) => CurrentPage = workspace;
         workspaces.Closed += (_, workspace) =>
         {
-            if (CurrentPage == workspace)
+            var wasCurrent = CurrentPage == workspace;
+            OpenTabs.Remove(workspace);
+            if (wasCurrent)
             {
-                CurrentPage = ConnectPage;
+                CurrentPage = LastTab();
             }
 
-            OpenTabs.Remove(workspace);
             NavigationItems.Remove(workspace);
             ForgetInHistory(workspace);
             foreach (var page in Pages)
@@ -117,12 +115,13 @@ public sealed partial class ShellViewModel : ViewModelBase
             }
             else if (OpenTabs.Contains(connections))
             {
-                if (CurrentPage == connections)
+                var wasCurrent = CurrentPage == connections;
+                OpenTabs.Remove(connections);
+                if (wasCurrent)
                 {
                     CurrentPage = ConnectPage;
                 }
 
-                OpenTabs.Remove(connections);
                 ForgetInHistory(connections);
             }
         };
@@ -190,7 +189,29 @@ public sealed partial class ShellViewModel : ViewModelBase
         }
     }
 
-    /// <summary>The navigation panel: the open session workspaces.</summary>
+    /// <summary>The "Conexões" panel.</summary>
+    public ConnectionTreeViewModel Explorer { get; }
+
+    /// <summary>What the central area shows with no tab open.</summary>
+    public EmptyViewModel Empty { get; } = new();
+
+    /// <summary>The selected tab: none while the central area is empty.</summary>
+    public PageViewModel? SelectedTab
+    {
+        get => OpenTabs.Contains(CurrentPage) ? CurrentPage : null;
+        set
+        {
+            // The tab strip reports "nothing selected" when its selected tab goes away: the page is chosen here.
+            if (value is not null)
+            {
+                CurrentPage = value;
+            }
+        }
+    }
+
+    private PageViewModel LastTab() => OpenTabs.Count == 0 ? Empty : OpenTabs[^1];
+
+    /// <summary>The open session workspaces.</summary>
     public ObservableCollection<PageViewModel> NavigationItems { get; }
 
     /// <summary>The tabs of the central area: the pages the user opened and the open workspaces.</summary>
@@ -279,6 +300,7 @@ public sealed partial class ShellViewModel : ViewModelBase
     {
         await Appearance.LoadAsync();
         await Shortcuts.LoadAsync();
+        await _connections.OnNavigatedToAsync();
         LastNavigation = CurrentPage.OnNavigatedToAsync();
         await LastNavigation;
     }
@@ -333,7 +355,7 @@ public sealed partial class ShellViewModel : ViewModelBase
             return;
         }
 
-        if (page == ConnectPage && OpenTabs.Count == 1)
+        if (page == Empty)
         {
             return;
         }
@@ -346,7 +368,7 @@ public sealed partial class ShellViewModel : ViewModelBase
             _navigatingInHistory = true;
             try
             {
-                CurrentPage = OpenTabs.Count == 0 ? ConnectPage : OpenTabs[Math.Clamp(index - 1, 0, OpenTabs.Count - 1)];
+                CurrentPage = OpenTabs.Count == 0 ? Empty : OpenTabs[Math.Clamp(index - 1, 0, OpenTabs.Count - 1)];
             }
             finally
             {
@@ -413,7 +435,7 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     partial void OnCurrentPageChanged(PageViewModel? oldValue, PageViewModel newValue)
     {
-        if (!OpenTabs.Contains(newValue))
+        if (newValue != Empty && !OpenTabs.Contains(newValue))
         {
             OpenTabs.Add(newValue);
         }
@@ -436,6 +458,7 @@ public sealed partial class ShellViewModel : ViewModelBase
 
         RaiseHistoryChanged();
         OnPropertyChanged(nameof(NavigationSelection));
+        OnPropertyChanged(nameof(SelectedTab));
         Watch(newValue as SessionWorkspaceViewModel);
         OnPropertyChanged(nameof(IsProduction));
         OnPropertyChanged(nameof(IsBusy));
