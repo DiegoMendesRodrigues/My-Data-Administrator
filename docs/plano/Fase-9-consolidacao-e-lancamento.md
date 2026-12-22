@@ -22,7 +22,7 @@
 | 60 | **Linux.** Descritor `nfpm` (DEB e RPM, com `libsecret-tools` e bibliotecas gráficas como dependências), tarball, AppImage, `.desktop` e ícones | Pacotes gerados no CI e instalados em contêineres Debian, Ubuntu e Fedora | 58 |
 | 61 | **Pipeline de release.** Workflow por tag SemVer com permissões mínimas e ações fixadas por SHA: build, testes, vulnerabilidades, pacotes, SBOM, checksums, atestação, rascunho de release; passo de assinatura desligado até haver certificado; script de verificação | O workflow roda por acionamento manual sem publicar nada; o script confere checksum e atestação | 59, 60 |
 | 62 | **Aviso de atualização** (ADR-007, opção E1): desligado por padrão, consulta só os metadados da última release, avisa e abre a página; nada é baixado nem instalado | Testes com servidor falso; sem ligar, nenhuma requisição | 58 |
-| 63 | **Endurecimento e compatibilidade.** Revisão de segurança e de licenças (inclui a Oracle FUTC e os avisos de cada pacote), matriz de versões dos SGBDs e drivers (ADR-MDA-053), conferência de traduções e de acessibilidade que um teste alcança | Achados corrigidos ou registrados com dono; matriz publicada em `docs/connectors/` | 57 |
+| 63 | **Endurecimento e compatibilidade.** Revisão de segurança e de licenças (inclui a Oracle FUTC e os avisos de cada pacote), matriz de versões dos SGBDs e drivers (ADR-MDA-054), conferência de traduções e de acessibilidade que um teste alcança | Achados corrigidos ou registrados com dono; matriz publicada em `docs/connectors/` | 57 |
 | 64 | **Documentação e encerramento.** Guia de instalação por sistema, manual do usuário, diagramas de arquitetura, notas de versão `1.0.0-rc.1`, `SECURITY.md`, `docs/plano/Fase-9-aceite.md`, `CLAUDE.md` | A lista da EFT §29 está completa | 59 a 63 |
 
 Podem correr em paralelo: 59 e 60; 62 e 63.
@@ -34,6 +34,12 @@ Podem correr em paralelo: 59 e 60; 62 e 63.
 3. **Sem assinatura até haver certificado**: a release sai com checksums, SBOM e atestação, e a documentação avisa sobre o SmartScreen.
 4. **Sem componente proprietário** no pacote (ADR-MDA-002).
 5. Ferramentas de build (CycloneDX, Inno Setup, `nfpm`, AppImage) entram fixadas por versão e hash, fora do produto.
+
+## Decisões de 22/12/2026
+
+- A assinatura do host auxiliar entra com o SignPath na Sprint 61; o instalador leva os termos do SNI (Sprint 59).
+- O banco local cifrado foi aprovado (ADR-MDA-053) e ainda não tem sprint.
+- CodeQL e varredura de segredos já rodam no CI.
 
 ## O que depende de uma pessoa
 
