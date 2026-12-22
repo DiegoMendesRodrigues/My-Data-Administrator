@@ -1024,6 +1024,13 @@
           "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )"
         }
       },
+      "MyDataAdministrator.Engines.Ai": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
       "MyDataAdministrator.Engines.Connectivity": {
         "type": "Project",
         "dependencies": {

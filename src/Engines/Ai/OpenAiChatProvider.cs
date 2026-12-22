@@ -1,0 +1,77 @@
+using System.Text;
+using System.Text.Json;
+using MyDataAdministrator.Application.Abstractions.Ai;
+using MyDataAdministrator.Application.Contracts.Ai;
+using MyDataAdministrator.BuildingBlocks;
+
+namespace MyDataAdministrator.Engines.Ai;
+
+/// <summary>The OpenAI chat completions protocol (server-sent events), spoken by OpenAI and by many local servers.</summary>
+internal sealed class OpenAiChatProvider(string kind, HttpClient client) : IAiProvider
+{
+    public string Kind => kind;
+
+    public Task<Result<IReadOnlyList<string>>> ListModelsAsync(AiEndpoint endpoint, CancellationToken cancellationToken) =>
+        AiHttp.SendAsync<IReadOnlyList<string>>(
+            client,
+            AiHttp.Json(HttpMethod.Get, AiHttp.Combine(endpoint.Endpoint, "v1/models"), bearer: endpoint.ApiKey),
+            async (response, token) => Result<IReadOnlyList<string>>.Success(await AiHttp.ReadNamesAsync(response, "data", "id", token)),
+            cancellationToken);
+
+    public Task<Result<AiCompletion>> CompleteAsync(AiChatRequest request, IAiTextSink? sink, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var body = new { model = request.Model, stream = true, messages = request.Messages.Select(m => new { role = m.Role, content = m.Text }) };
+        return AiHttp.SendAsync<AiCompletion>(
+            client,
+            AiHttp.Json(HttpMethod.Post, AiHttp.Combine(request.Endpoint.Endpoint, "v1/chat/completions"), body, request.Endpoint.ApiKey),
+            async (response, token) =>
+            {
+                var answer = new StringBuilder();
+                int? input = null;
+                int? output = null;
+                var finished = false;
+                await foreach (var line in AiHttp.ReadLinesAsync(response, token))
+                {
+                    if (!line.StartsWith("data:", StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    var data = line[5..].Trim();
+                    if (data == "[DONE]")
+                    {
+                        finished = true;
+                        break;
+                    }
+
+                    using var document = JsonDocument.Parse(data);
+                    var root = document.RootElement;
+                    if (root.TryGetProperty("error", out _))
+                    {
+                        throw new InvalidDataException("The server reported an error.");
+                    }
+
+                    if (root.TryGetProperty("usage", out var usage) && usage.ValueKind == JsonValueKind.Object)
+                    {
+                        input = usage.TryGetProperty("prompt_tokens", out var p) && p.TryGetInt32(out var pn) ? pn : input;
+                        output = usage.TryGetProperty("completion_tokens", out var c) && c.TryGetInt32(out var cn) ? cn : output;
+                    }
+
+                    if (root.TryGetProperty("choices", out var choices) && choices.GetArrayLength() > 0)
+                    {
+                        var choice = choices[0];
+                        if (choice.TryGetProperty("delta", out var delta) && delta.TryGetProperty("content", out var content))
+                        {
+                            AiHttp.Append(answer, content.GetString(), sink);
+                        }
+
+                        finished |= choice.TryGetProperty("finish_reason", out var reason) && reason.ValueKind == JsonValueKind.String;
+                    }
+                }
+
+                return finished ? new AiCompletion(answer.ToString(), input, output) : throw new InvalidDataException("The answer was cut off.");
+            },
+            cancellationToken);
+    }
+}

@@ -2085,4 +2085,76 @@
   <data name="TasksRunDone" xml:space="preserve">
     <value>Run recorded: {0}.</value>
   </data>
+  <data name="NavAi" xml:space="preserve">
+    <value>AI</value>
+  </data>
+  <data name="AiIntro" xml:space="preserve">
+    <value>AI is off by default. Nothing is sent without a configured provider and without you first seeing exactly what will leave. AI only returns text: it runs no command.</value>
+  </data>
+  <data name="AiEnabled" xml:space="preserve">
+    <value>Turn on AI features</value>
+  </data>
+  <data name="AiMaskNames" xml:space="preserve">
+    <value>Replace object names with aliases before sending (literal values are always replaced)</value>
+  </data>
+  <data name="AiMaxCharacters" xml:space="preserve">
+    <value>Context limit (characters)</value>
+  </data>
+  <data name="AiSaveSettings" xml:space="preserve">
+    <value>Save preferences</value>
+  </data>
+  <data name="AiProviders" xml:space="preserve">
+    <value>Providers</value>
+  </data>
+  <data name="AiKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="AiKindOllama" xml:space="preserve">
+    <value>Ollama on this computer</value>
+  </data>
+  <data name="AiKindOpenAiLocal" xml:space="preserve">
+    <value>OpenAI-compatible server on this computer</value>
+  </data>
+  <data name="AiName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="AiEndpoint" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="AiModel" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="AiServerModels" xml:space="preserve">
+    <value>Models reported by the server</value>
+  </data>
+  <data name="AiKey" xml:space="preserve">
+    <value>API key (if any)</value>
+  </data>
+  <data name="AiNew" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="AiSaveProvider" xml:space="preserve">
+    <value>Save provider</value>
+  </data>
+  <data name="AiTest" xml:space="preserve">
+    <value>Test and list models</value>
+  </data>
+  <data name="AiDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="AiSaved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="AiDeleted" xml:space="preserve">
+    <value>Provider deleted.</value>
+  </data>
+  <data name="AiTesting" xml:space="preserve">
+    <value>Testing...</value>
+  </data>
+  <data name="AiConnected" xml:space="preserve">
+    <value>Connected. {0} model(s).</value>
+  </data>
+  <data name="AiInvalidLimit" xml:space="preserve">
+    <value>The limit must be a number.</value>
+  </data>
 </root>

@@ -33,6 +33,8 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
 
     internal DbSet<PreferenceRecord> Preferences => Set<PreferenceRecord>();
 
+    internal DbSet<AiProviderRecord> AiProviders => Set<AiProviderRecord>();
+
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -196,6 +198,22 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
             e.HasOne<ScheduledTaskRecord>().WithMany().HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => x.StartedAtUtc).HasDatabaseName("ix_scheduled_runs_started_at_utc");
             e.HasIndex(x => x.TaskId).HasDatabaseName("ix_scheduled_runs_task_id");
+        });
+
+        modelBuilder.Entity<AiProviderRecord>(e =>
+        {
+            e.ToTable("ai_providers", t => t.HasCheckConstraint("ck_ai_providers_remote", "is_remote IN (0,1)"));
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.Kind).HasColumnName("kind");
+            e.Property(x => x.DisplayName).HasColumnName("display_name");
+            e.Property(x => x.Endpoint).HasColumnName("endpoint");
+            e.Property(x => x.Model).HasColumnName("model");
+            e.Property(x => x.IsRemote).HasColumnName("is_remote");
+            e.Property(x => x.SecretProvider).HasColumnName("secret_provider");
+            e.Property(x => x.SecretKey).HasColumnName("secret_key");
+            e.Property(x => x.CreatedAtUtc).HasColumnName("created_at_utc");
+            e.Property(x => x.UpdatedAtUtc).HasColumnName("updated_at_utc");
         });
 
         modelBuilder.Entity<BackupRunRecord>(e =>

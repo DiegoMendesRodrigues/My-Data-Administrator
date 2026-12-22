@@ -2095,4 +2095,76 @@ public static class Strings
 
     /// <summary>TasksRunDone</summary>
     public static string TasksRunDone => Get(nameof(TasksRunDone));
+    /// <summary>NavAi</summary>
+    public static string NavAi => Get(nameof(NavAi));
+
+    /// <summary>AiIntro</summary>
+    public static string AiIntro => Get(nameof(AiIntro));
+
+    /// <summary>AiEnabled</summary>
+    public static string AiEnabled => Get(nameof(AiEnabled));
+
+    /// <summary>AiMaskNames</summary>
+    public static string AiMaskNames => Get(nameof(AiMaskNames));
+
+    /// <summary>AiMaxCharacters</summary>
+    public static string AiMaxCharacters => Get(nameof(AiMaxCharacters));
+
+    /// <summary>AiSaveSettings</summary>
+    public static string AiSaveSettings => Get(nameof(AiSaveSettings));
+
+    /// <summary>AiProviders</summary>
+    public static string AiProviders => Get(nameof(AiProviders));
+
+    /// <summary>AiKind</summary>
+    public static string AiKind => Get(nameof(AiKind));
+
+    /// <summary>AiKindOllama</summary>
+    public static string AiKindOllama => Get(nameof(AiKindOllama));
+
+    /// <summary>AiKindOpenAiLocal</summary>
+    public static string AiKindOpenAiLocal => Get(nameof(AiKindOpenAiLocal));
+
+    /// <summary>AiName</summary>
+    public static string AiName => Get(nameof(AiName));
+
+    /// <summary>AiEndpoint</summary>
+    public static string AiEndpoint => Get(nameof(AiEndpoint));
+
+    /// <summary>AiModel</summary>
+    public static string AiModel => Get(nameof(AiModel));
+
+    /// <summary>AiServerModels</summary>
+    public static string AiServerModels => Get(nameof(AiServerModels));
+
+    /// <summary>AiKey</summary>
+    public static string AiKey => Get(nameof(AiKey));
+
+    /// <summary>AiNew</summary>
+    public static string AiNew => Get(nameof(AiNew));
+
+    /// <summary>AiSaveProvider</summary>
+    public static string AiSaveProvider => Get(nameof(AiSaveProvider));
+
+    /// <summary>AiTest</summary>
+    public static string AiTest => Get(nameof(AiTest));
+
+    /// <summary>AiDelete</summary>
+    public static string AiDelete => Get(nameof(AiDelete));
+
+    /// <summary>AiSaved</summary>
+    public static string AiSaved => Get(nameof(AiSaved));
+
+    /// <summary>AiDeleted</summary>
+    public static string AiDeleted => Get(nameof(AiDeleted));
+
+    /// <summary>AiTesting</summary>
+    public static string AiTesting => Get(nameof(AiTesting));
+
+    /// <summary>AiConnected</summary>
+    public static string AiConnected => Get(nameof(AiConnected));
+
+    /// <summary>AiInvalidLimit</summary>
+    public static string AiInvalidLimit => Get(nameof(AiInvalidLimit));
+
 }

@@ -64,3 +64,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-045](ADR-MDA-045-alertas-locais.md) | Alertas locais | Aprovado (Sprint 47) |
 | [ADR-MDA-046](ADR-MDA-046-backup-e-restauracao.md) | Backup e restauração | Aprovado (Sprint 48) |
 | [ADR-MDA-047](ADR-MDA-047-agendamento-local.md) | Agendamento local de tarefas | Aprovado (Sprint 49) |
+| [ADR-MDA-048](ADR-MDA-048-provedores-de-ia-locais.md) | Porta de IA, provedores locais e adesão | Aprovado (Sprint 51) |

@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+             xmlns:ai="using:MyDataAdministrator.Application.Contracts.Ai"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.AiView"
+             x:DataType="pages:AiViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="8" Margin="0,0,0,8">
+      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
+      <TextBlock Text="{x:Static res:Strings.AiIntro}" TextWrapping="Wrap" Opacity="0.8" />
+      <CheckBox Name="AiEnabledBox" Content="{x:Static res:Strings.AiEnabled}" IsChecked="{Binding Enabled}" />
+      <CheckBox Name="AiMaskNamesBox" Content="{x:Static res:Strings.AiMaskNames}" IsChecked="{Binding MaskNames}" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{x:Static res:Strings.AiMaxCharacters}" VerticalAlignment="Center" />
+        <TextBox Name="AiMaxBox" Text="{Binding MaxCharactersText}" Width="100" AutomationProperties.Name="{x:Static res:Strings.AiMaxCharacters}" />
+        <Button Name="AiSaveSettingsButton" Content="{x:Static res:Strings.AiSaveSettings}" Command="{Binding SaveSettingsCommand}" />
+      </StackPanel>
+      <Separator />
+      <TextBlock Text="{x:Static res:Strings.AiProviders}" FontWeight="SemiBold" />
+      <ListBox Name="AiProviderList" ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider}" MaxHeight="140"
+               AutomationProperties.Name="{x:Static res:Strings.AiProviders}">
+        <ListBox.ItemTemplate>
+          <DataTemplate DataType="ai:AiProviderDto">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Endpoint}" Opacity="0.7" />
+              <TextBlock Text="{Binding Model}" Opacity="0.7" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6" MaxWidth="640" HorizontalAlignment="Left" MinWidth="480">
+        <TextBlock Grid.Row="0" Text="{x:Static res:Strings.AiKind}" VerticalAlignment="Center" />
+        <ComboBox Grid.Row="0" Grid.Column="1" Name="AiKindBox" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.AiKind}" />
+        <TextBlock Grid.Row="1" Text="{x:Static res:Strings.AiName}" VerticalAlignment="Center" />
+        <TextBox Grid.Row="1" Grid.Column="1" Name="AiNameBox" Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.AiName}" />
+        <TextBlock Grid.Row="2" Text="{x:Static res:Strings.AiEndpoint}" VerticalAlignment="Center" />
+        <TextBox Grid.Row="2" Grid.Column="1" Name="AiEndpointBox" Text="{Binding Endpoint}" PlaceholderText="http://localhost:11434" AutomationProperties.Name="{x:Static res:Strings.AiEndpoint}" />
+        <TextBlock Grid.Row="3" Text="{x:Static res:Strings.AiModel}" VerticalAlignment="Center" />
+        <StackPanel Grid.Row="3" Grid.Column="1" Spacing="4">
+          <TextBox Name="AiModelBox" Text="{Binding Model}" AutomationProperties.Name="{x:Static res:Strings.AiModel}" />
+          <ComboBox Name="AiModelsBox" ItemsSource="{Binding Models}" SelectedItem="{Binding PickedModel}" HorizontalAlignment="Stretch" PlaceholderText="{x:Static res:Strings.AiServerModels}" AutomationProperties.Name="{x:Static res:Strings.AiServerModels}" />
+        </StackPanel>
+        <TextBlock Grid.Row="4" Text="{x:Static res:Strings.AiKey}" VerticalAlignment="Center" />
+        <TextBox Grid.Row="4" Grid.Column="1" Name="AiKeyBox" Text="{Binding ApiKey}" PasswordChar="•" AutomationProperties.Name="{x:Static res:Strings.AiKey}" />
+      </Grid>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Name="AiNewButton" Content="{x:Static res:Strings.AiNew}" Command="{Binding NewCommand}" />
+        <Button Name="AiSaveButton" Content="{x:Static res:Strings.AiSaveProvider}" Command="{Binding SaveProviderCommand}" />
+        <Button Name="AiTestButton" Content="{x:Static res:Strings.AiTest}" Command="{Binding TestCommand}" />
+        <Button Name="AiDeleteButton" Content="{x:Static res:Strings.AiDelete}" Command="{Binding DeleteCommand}" />
+      </StackPanel>
+      <TextBlock Name="AiStatus" Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.85" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -38,6 +38,9 @@
     <DataTemplate DataType="hist:QueryHistoryViewModel">
       <views:QueryHistoryView />
     </DataTemplate>
+    <DataTemplate DataType="pages:AiViewModel">
+      <views:AiView />
+    </DataTemplate>
     <DataTemplate DataType="pages:TasksViewModel">
       <views:TasksView />
     </DataTemplate>
@@ -153,6 +156,7 @@
           <MenuItem Header="{Binding Pages[12].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[12]}" />
           <MenuItem Header="{Binding Pages[13].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[13]}" />
           <MenuItem Header="{Binding Pages[14].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[14]}" />
+          <MenuItem Header="{Binding Pages[15].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[15]}" />
         </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuSql}">

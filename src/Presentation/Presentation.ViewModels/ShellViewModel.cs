@@ -46,6 +46,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         AlertsViewModel alerts,
         BackupViewModel backup,
         TasksViewModel tasks,
+        AiViewModel ai,
         AlertSignal alertSignal,
         PreferencesViewModel preferences,
         AboutViewModel about,
@@ -54,7 +55,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(workspaces);
         ArgumentNullException.ThrowIfNull(preferences);
         _alertSignal = alertSignal;
-        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, tasks, preferences, about]);
+        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, tasks, ai, preferences, about]);
         NavigationItems = [.. Pages];
         OpenTabs = [home];
         Appearance = preferences;
