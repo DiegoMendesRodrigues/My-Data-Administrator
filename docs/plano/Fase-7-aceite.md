@@ -11,7 +11,7 @@ Estado em 22/12/2026: **código encerrado** (Sprints 44 a 50). O **aceite manual
 | 46 | Consultas custosas, planos, índices, página "Consultas" | 044 | `QueryAnalysisUseCasesTests` |
 | 47 | Alertas locais, `alert_rules`/`alert_events`, página "Alertas" | 045 | `AlertUseCasesTests` |
 | 48 | Backup e restauração, `backup_runs`, página "Backup" | 046 | `BackupUseCasesTests`, ida e volta em SQLite e DuckDB |
-| 49 | Agendamento local, `scheduled_tasks`/`scheduled_runs`, página "Tarefas" | 047 | `ScheduleUseCasesTests`, `SchedulePersistenceTests`, `TasksViewModelTests` |
+| 49 | (removido) Agendamento local, `scheduled_tasks`/`scheduled_runs`, página "Tarefas" | 047 | `ScheduleUseCasesTests`, `SchedulePersistenceTests`, `TasksViewModelTests` |
 | 50 | Documentação por SGBD (`docs/connectors/`), este documento | — | `CapabilityMatrixTests` (sem chave nova) |
 
 Nenhum pacote novo entrou na fase. A matriz de capacidades não ganhou chaves `monitor.*` e `backup.*`: as portas são opcionais e valem `null` onde não existem (o teste de matriz exige toda chave em todo conector); a tabela por conector está em `docs/connectors/README.md`.
@@ -46,3 +46,5 @@ Nenhum pacote novo entrou na fase. A matriz de capacidades não ganhou chaves `m
 - [ ] Alertas: criar regra, ver disparar e resolver, silenciar; conferir o contador da barra de status.
 - [ ] Tarefas: consulta e backup agendados, falha com nova tentativa, execução `skipped` sem sessão e `missed` após suspender o computador.
 - [ ] Restauração de SQLite e DuckDB pela interface, com a prévia e a confirmação.
+
+> Removido em 22/12/2026 a pedido do responsável pelo produto: o agendamento de tarefas saiu do aplicativo. As tabelas `scheduled_tasks` e `scheduled_runs` continuam no banco local, sem uso.

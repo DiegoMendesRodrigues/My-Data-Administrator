@@ -58,9 +58,6 @@
     <DataTemplate DataType="pages:AiViewModel">
       <views:AiView />
     </DataTemplate>
-    <DataTemplate DataType="pages:TasksViewModel">
-      <views:TasksView />
-    </DataTemplate>
     <DataTemplate DataType="pages:BackupViewModel">
       <views:BackupView />
     </DataTemplate>
@@ -256,9 +253,6 @@
         <MenuItem Name="MenuMetricsPage" Header="{Binding MetricsPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageMetrics], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MetricsPage}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconChart}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
         </MenuItem>
-        <MenuItem Name="MenuTasksPage" Header="{Binding TasksPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageTasks], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TasksPage}">
-          <MenuItem.Icon><PathIcon Data="{StaticResource IconTasks}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
-        </MenuItem>
         <MenuItem Name="MenuTransferPage" Header="{Binding TransferPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageTransfer], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
         </MenuItem>
@@ -328,9 +322,6 @@
           </MenuItem>
           <MenuItem Header="{Binding MetricsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MetricsPage}">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconChart}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
-          </MenuItem>
-          <MenuItem Header="{Binding TasksPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TasksPage}">
-            <MenuItem.Icon><PathIcon Data="{StaticResource IconTasks}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Header="{Binding TransferPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>

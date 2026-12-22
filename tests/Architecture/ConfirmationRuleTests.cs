@@ -15,7 +15,6 @@ public sealed class ConfirmationRuleTests
     [InlineData("MyDataAdministrator.Application.QueryExecution.ExecuteQueryUseCase")]
     [InlineData("MyDataAdministrator.Application.Monitoring.BackupUseCases")]
     [InlineData("MyDataAdministrator.Application.Monitoring.MonitoringUseCases")]
-    [InlineData("MyDataAdministrator.Application.Monitoring.ScheduleUseCases")]
     public void UseCasesThatChangeADatabase_RequireTheConfirmationTokens(string typeName)
     {
         var type = ProductionAssemblies.ApplicationAssembly.GetType(typeName);

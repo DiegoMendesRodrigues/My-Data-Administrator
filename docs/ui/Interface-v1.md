@@ -26,7 +26,7 @@ A ordem é: **Arquivo, Banco de Dados, Editor SQL, Ferramentas, Editar, Navegar,
 | | Sessões | Página Sessões (sessões do servidor) | Ativo |
 | | Desconectar | Fecha a sessão atual | Ativo com sessão |
 | Editor SQL | Executar (Ctrl+Enter), Executar script (F5), Cancelar, próxima/anterior aba | Executam pela sessão ativa | Ativo com sessão |
-| Ferramentas | Alertas, Auditoria, Backup, Comparar, Consultas, Histórico, IA - Inteligência Artificial, Modelo, Monitoramento, Tarefas, Transferir | Abrem a página | Ativo |
+| Ferramentas | Alertas, Auditoria, Backup, Comparar, Consultas, Histórico, IA - Inteligência Artificial, Modelo, Monitoramento, Transferir | Abrem a página | Ativo |
 | Editar | Desfazer, Refazer, Recortar, Copiar, Colar, Selecionar tudo | Agem sobre o editor SQL ou caixa de texto com foco | Ativo |
 | Navegar | Retroceder / Avançar (Alt+←/→), Ir para | Histórico de páginas e qualquer página | Ativo |
 | Janela | Painel de navegação, Barras de ferramentas, Barra de status, Tela cheia (F11) | Mostra/oculta; vale entre execuções | Ativo |
@@ -40,7 +40,7 @@ Itens ainda sem função ficam desabilitados com dica "Disponível em uma versã
 
 **Principal (topo):** nova conexão, conexões; novo/abrir/salvar script; executar e cancelar; retroceder, avançar, atualizar; histórico, auditoria, modelo, comparar, transferir; preferências. Cada botão tem dica e nome acessível.
 
-**De contexto (rodapé):** botão **Tarefas** (mostra "Executando…" ou "Nenhuma operação em andamento"), barra de progresso indeterminada enquanto a sessão executa, conexão/servidor da sessão ativa e a **etiqueta do ambiente** (verde em desenvolvimento, vermelha em produção).
+**De contexto (rodapé):** barra de progresso indeterminada enquanto a sessão executa, conexão/servidor da sessão ativa e a **etiqueta do ambiente** (verde em desenvolvimento, vermelha em produção).
 
 ## 4. Barras de status
 
@@ -91,7 +91,7 @@ Preferências guardadas só neste computador (tabela `preferences`): **Tema**, *
 
 ## Botões e largura das telas (22/12/2026)
 
-- Todo botão das telas Nova conexão, Conectar, Sessões, Preferências, Alertas, Auditoria, Backup, Comparar, Consultas, Histórico, IA, Modelo, Monitoramento, Tarefas, Transferir, Teclas de atalho e Sobre tem o retângulo cinza do tema (a ação principal em azul) e um ícone, posto por `services:ButtonIcon.Name="..."` (ícone de `Assets/Icons.axaml`; o texto continua sendo o conteúdo do botão). Exceção: o botão do LinkedIn, que já é o próprio logotipo.
+- Todo botão das telas Nova conexão, Conectar, Sessões, Preferências, Alertas, Auditoria, Backup, Comparar, Consultas, Histórico, IA, Modelo, Monitoramento, Transferir, Teclas de atalho e Sobre tem o retângulo cinza do tema (a ação principal em azul) e um ícone, posto por `services:ButtonIcon.Name="..."` (ícone de `Assets/Icons.axaml`; o texto continua sendo o conteúdo do botão). Exceção: o botão do LinkedIn, que já é o próprio logotipo.
 - Campos e listas ocupam a largura da tela: linhas de rótulo e campo são grades com colunas proporcionais, sem largura máxima nas páginas.
 
 ## Área de resultados (22/12/2026, ADR-MDA-057)
@@ -120,7 +120,7 @@ Preferências guardadas só neste computador (tabela `preferences`): **Tema**, *
 - Barra de progresso em "Abrir dados", na exportação e na transferência.
 - Monitoramento: cada gráfico explica a métrica, mostra mínimo, média e máximo, valores e horários nos eixos, a linha
   da média e o valor do ponto sob o mouse.
-- Tarefas: a lista primeiro e o formulário em três passos; só aparecem os campos da agenda escolhida.
+- O agendamento de tarefas e o botão "Tarefas" do rodapé foram removidos (ADR-MDA-047).
 - Ferramentas, "Gerar UUID" (Ctrl+Shift+U; no Linux com IBus a tecla pode ser capturada pelo método de entrada):
   escreve no campo, no editor ou na célula onde o usuário estava; sem lugar, copia para a área de transferência.
 - Novo editor SQL: Ctrl+E (antes Ctrl+T); sem conexão aberta, leva à lista de conexões.

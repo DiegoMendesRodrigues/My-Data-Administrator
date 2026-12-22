@@ -47,7 +47,6 @@ public sealed partial class ShellViewModel : ViewModelBase
         QueriesViewModel queries,
         AlertsViewModel alerts,
         BackupViewModel backup,
-        TasksViewModel tasks,
         AiViewModel ai,
         AlertSignal alertSignal,
         PreferencesViewModel preferences,
@@ -60,7 +59,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(preferences);
         _workspaces = workspaces;
         _alertSignal = alertSignal;
-        Pages = new ReadOnlyCollection<PageViewModel>([connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, tasks, ai, preferences, connect]);
+        Pages = new ReadOnlyCollection<PageViewModel>([connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, ai, preferences, connect]);
         NavigationItems = [];
         About = about;
         Explorer = new ConnectionTreeViewModel(connections, workspaces);
@@ -76,7 +75,6 @@ public sealed partial class ShellViewModel : ViewModelBase
         QueriesPage = queries;
         AlertsPage = alerts;
         BackupPage = backup;
-        TasksPage = tasks;
         AiPage = ai;
 
         OpenTabs = [];
@@ -145,9 +143,6 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     /// <summary>Backups (Ferramentas).</summary>
     public PageViewModel BackupPage { get; }
-
-    /// <summary>Scheduled tasks (Ferramentas).</summary>
-    public PageViewModel TasksPage { get; }
 
     /// <summary>AI providers (Ferramentas).</summary>
     public PageViewModel AiPage { get; }

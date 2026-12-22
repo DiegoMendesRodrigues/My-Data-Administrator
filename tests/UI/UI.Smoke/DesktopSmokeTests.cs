@@ -110,7 +110,7 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             {
                 ("01j-audit", shell.AuditPage), ("01k-transfer", shell.TransferPage), ("01l-metrics", shell.MetricsPage),
                 ("01m-queries", shell.QueriesPage), ("01n-alerts", shell.AlertsPage), ("01o-backup", shell.BackupPage),
-                ("01p-tasks", shell.TasksPage), ("01q-ai", shell.AiPage),
+                ("01q-ai", shell.AiPage),
             })
             {
                 shell.NavigateCommand.Execute(page);

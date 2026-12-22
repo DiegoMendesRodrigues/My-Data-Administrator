@@ -74,7 +74,6 @@ public sealed class WorkspaceLifetimeTests
             shell.Pages.OfType<QueriesViewModel>().Single().Connection,
             shell.Pages.OfType<AlertsViewModel>().Single().Connection,
             shell.Pages.OfType<BackupViewModel>().Single().Connection,
-            shell.Pages.OfType<TasksViewModel>().Single().Connection,
             shell.Pages.OfType<ModelViewModel>().Single().SelectedConnection,
             shell.Pages.OfType<TransferViewModel>().Single().SourceConnection,
         };

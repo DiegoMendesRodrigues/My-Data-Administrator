@@ -101,7 +101,6 @@ public static class ShortcutRegistry
         new("pageAi", ShortcutArea.Tools, s => s.AiPage.Title, null, Run: s => (s.NavigateCommand, s.AiPage)),
         new("pageModel", ShortcutArea.Tools, s => s.ModelPage.Title, null, Run: s => (s.NavigateCommand, s.ModelPage)),
         new("pageMetrics", ShortcutArea.Tools, s => s.MetricsPage.Title, null, Run: s => (s.NavigateCommand, s.MetricsPage)),
-        new("pageTasks", ShortcutArea.Tools, s => s.TasksPage.Title, null, Run: s => (s.NavigateCommand, s.TasksPage)),
         new("pageTransfer", ShortcutArea.Tools, s => s.TransferPage.Title, null, Run: s => (s.NavigateCommand, s.TransferPage)),
         new("generateUuid", ShortcutArea.Tools, _ => Strings.MenuGenerateUuid, "Ctrl+Shift+U"),
         new("undo", ShortcutArea.Edit, _ => Strings.MenuUndo, "Ctrl+Z", Fixed: true),

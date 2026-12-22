@@ -2,9 +2,11 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Aprovado (decisão da execução da Sprint 49, delegada pelo responsável em 2026-12-21) |
+| Status | **Substituído: funcionalidade removida** (antes: aprovado, decisão da execução da Sprint 49, delegada pelo responsável em 2026-12-21) |
 | Data | 2026-12-22 |
 | Requisitos | EFT §5.9, RF-MDA-055, ADR-MDA-046 (backup), ADR-MDA-015/016 (confirmação e auditoria) |
+
+Removido em 22/12/2026 a pedido do responsável pelo produto: o agendamento de tarefas saiu do aplicativo. As tabelas `scheduled_tasks` e `scheduled_runs` continuam no banco local, sem uso.
 
 ## Decisão
 

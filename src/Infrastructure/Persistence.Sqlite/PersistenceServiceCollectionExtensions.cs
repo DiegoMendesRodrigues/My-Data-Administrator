@@ -26,7 +26,6 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IMetricSampleRepository, MetricSampleRepository>();
         services.AddScoped<IAlertRepository, AlertRepository>();
         services.AddScoped<IBackupRunRepository, BackupRunRepository>();
-        services.AddScoped<IScheduleRepository, ScheduleRepository>();
         services.AddScoped<IPreferenceRepository, PreferenceRepository>();
         services.AddScoped<IAiProviderRepository, AiProviderRepository>();
         services.AddScoped<IAiConsentRepository, AiConsentRepository>();
