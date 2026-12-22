@@ -9,6 +9,7 @@
         xmlns:hist="using:MyDataAdministrator.Presentation.ViewModels.History"
         xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
         xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
+        xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
         xmlns:res="using:MyDataAdministrator.Presentation.Resources"
         x:Class="MyDataAdministrator.Presentation.Controls.Views.MainWindow"
         x:DataType="vm:ShellViewModel"
@@ -108,69 +109,69 @@
     <!-- Menu: Arquivo, Banco de Dados, Editor SQL, Ferramentas, Editar, Navegar, Janela, Ajuda. -->
     <Menu DockPanel.Dock="Top" Name="MainMenu">
       <MenuItem Header="{x:Static res:Strings.MenuFile}">
-        <MenuItem Header="{x:Static res:Strings.MenuNewConnection}" Command="{Binding NewConnectionCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="Ctrl+T" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuOpenScript}" InputGesture="Ctrl+O" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuNewConnection}" InputGesture="{Binding Shortcuts.Keys[newConnection], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NewConnectionCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="{Binding Shortcuts.Keys[newScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuOpenScript}" InputGesture="{Binding Shortcuts.Keys[openScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}" />
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuSave}" InputGesture="Ctrl+S" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuSaveAs}" InputGesture="Ctrl+Shift+S" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveAsCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuCloseTab}" InputGesture="Ctrl+W" Command="{Binding CloseTabCommand}" CommandParameter="{Binding CurrentPage}" />
+        <MenuItem Header="{x:Static res:Strings.MenuSave}" InputGesture="{Binding Shortcuts.Keys[save], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuSaveAs}" InputGesture="{Binding Shortcuts.Keys[saveAs], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveAsCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuCloseTab}" InputGesture="{Binding Shortcuts.Keys[closePage], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding CloseTabCommand}" CommandParameter="{Binding CurrentPage}" />
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuRefresh}" Command="{Binding RefreshCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuRefresh}" InputGesture="{Binding Shortcuts.Keys[refresh], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding RefreshCommand}" />
         <MenuItem Header="{x:Static res:Strings.MenuImport}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
         <MenuItem Header="{x:Static res:Strings.MenuExport}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuPreferences}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Appearance}" />
+        <MenuItem Header="{x:Static res:Strings.MenuPreferences}" InputGesture="{Binding Shortcuts.Keys[preferences], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Appearance}" />
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuExit}" InputGesture="Alt+F4" Click="OnExit" />
+        <MenuItem Header="{x:Static res:Strings.MenuExit}" InputGesture="{Binding Shortcuts.Keys[exit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnExit" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuDatabase}">
-        <MenuItem Header="{x:Static res:Strings.MenuNewConnection}" Command="{Binding NewConnectionCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuConnect}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectPage}" />
-        <MenuItem Header="{Binding MonitorPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MonitorPage}" />
-        <MenuItem Header="{x:Static res:Strings.MenuDisconnect}" Command="{Binding DisconnectCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuNewConnection}" InputGesture="{Binding Shortcuts.Keys[newConnection], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NewConnectionCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuConnect}" InputGesture="{Binding Shortcuts.Keys[connect], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectPage}" />
+        <MenuItem Header="{Binding MonitorPage.Title}" InputGesture="{Binding Shortcuts.Keys[sessions], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MonitorPage}" />
+        <MenuItem Header="{x:Static res:Strings.MenuDisconnect}" InputGesture="{Binding Shortcuts.Keys[disconnect], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding DisconnectCommand}" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuSql}">
-        <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="Ctrl+T" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuOpenScript}" InputGesture="Ctrl+O" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="{Binding Shortcuts.Keys[newScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NewTabCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuOpenScript}" InputGesture="{Binding Shortcuts.Keys[openScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}" />
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuExecute}" InputGesture="Ctrl+Enter" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:True}" />
-        <MenuItem Header="{x:Static res:Strings.MenuExecuteScript}" InputGesture="F5" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:False}" />
-        <MenuItem Header="{x:Static res:Strings.MenuCancelExecution}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCancelCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuExecute}" InputGesture="{Binding Shortcuts.Keys[execute], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:True}" />
+        <MenuItem Header="{x:Static res:Strings.MenuExecuteScript}" InputGesture="{Binding Shortcuts.Keys[executeScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:False}" />
+        <MenuItem Header="{x:Static res:Strings.MenuCancelExecution}" InputGesture="{Binding Shortcuts.Keys[cancelExecution], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCancelCommand}" />
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuNextTab}" InputGesture="Ctrl+Tab" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NextTabCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuPreviousTab}" InputGesture="Ctrl+Shift+Tab" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.PreviousTabCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuNextTab}" InputGesture="{Binding Shortcuts.Keys[nextTab], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NextTabCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuPreviousTab}" InputGesture="{Binding Shortcuts.Keys[previousTab], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.PreviousTabCommand}" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuTools}" Name="ToolsMenu">
-        <MenuItem Name="MenuAlertsPage" Header="{Binding AlertsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AlertsPage}" />
-        <MenuItem Name="MenuAuditPage" Header="{Binding AuditPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AuditPage}" />
-        <MenuItem Name="MenuBackupPage" Header="{Binding BackupPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding BackupPage}" />
-        <MenuItem Name="MenuComparePage" Header="{Binding ComparePage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ComparePage}" />
-        <MenuItem Name="MenuQueriesPage" Header="{Binding QueriesPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding QueriesPage}" />
-        <MenuItem Name="MenuHistoryPage" Header="{Binding HistoryPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding HistoryPage}" />
-        <MenuItem Name="MenuAiPage" Header="{Binding AiPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AiPage}" />
-        <MenuItem Name="MenuModelPage" Header="{Binding ModelPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ModelPage}" />
-        <MenuItem Name="MenuMetricsPage" Header="{Binding MetricsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MetricsPage}" />
-        <MenuItem Name="MenuTasksPage" Header="{Binding TasksPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TasksPage}" />
-        <MenuItem Name="MenuTransferPage" Header="{Binding TransferPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}" />
+        <MenuItem Name="MenuAlertsPage" Header="{Binding AlertsPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageAlerts], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AlertsPage}" />
+        <MenuItem Name="MenuAuditPage" Header="{Binding AuditPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageAudit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AuditPage}" />
+        <MenuItem Name="MenuBackupPage" Header="{Binding BackupPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageBackup], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding BackupPage}" />
+        <MenuItem Name="MenuComparePage" Header="{Binding ComparePage.Title}" InputGesture="{Binding Shortcuts.Keys[pageCompare], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ComparePage}" />
+        <MenuItem Name="MenuQueriesPage" Header="{Binding QueriesPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageQueries], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding QueriesPage}" />
+        <MenuItem Name="MenuHistoryPage" Header="{Binding HistoryPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageHistory], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding HistoryPage}" />
+        <MenuItem Name="MenuAiPage" Header="{Binding AiPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageAi], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AiPage}" />
+        <MenuItem Name="MenuModelPage" Header="{Binding ModelPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageModel], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ModelPage}" />
+        <MenuItem Name="MenuMetricsPage" Header="{Binding MetricsPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageMetrics], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MetricsPage}" />
+        <MenuItem Name="MenuTasksPage" Header="{Binding TasksPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageTasks], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TasksPage}" />
+        <MenuItem Name="MenuTransferPage" Header="{Binding TransferPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageTransfer], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuEdit}">
-        <MenuItem Header="{x:Static res:Strings.MenuUndo}" InputGesture="Ctrl+Z" Click="OnUndo" />
-        <MenuItem Header="{x:Static res:Strings.MenuRedo}" InputGesture="Ctrl+Y" Click="OnRedo" />
+        <MenuItem Header="{x:Static res:Strings.MenuUndo}" InputGesture="{Binding Shortcuts.Keys[undo], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnUndo" />
+        <MenuItem Header="{x:Static res:Strings.MenuRedo}" InputGesture="{Binding Shortcuts.Keys[redo], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnRedo" />
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuCut}" InputGesture="Ctrl+X" Click="OnCut" />
-        <MenuItem Header="{x:Static res:Strings.MenuCopy}" InputGesture="Ctrl+C" Click="OnCopy" />
-        <MenuItem Header="{x:Static res:Strings.MenuPaste}" InputGesture="Ctrl+V" Click="OnPaste" />
+        <MenuItem Header="{x:Static res:Strings.MenuCut}" InputGesture="{Binding Shortcuts.Keys[cut], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnCut" />
+        <MenuItem Header="{x:Static res:Strings.MenuCopy}" InputGesture="{Binding Shortcuts.Keys[copy], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnCopy" />
+        <MenuItem Header="{x:Static res:Strings.MenuPaste}" InputGesture="{Binding Shortcuts.Keys[paste], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnPaste" />
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuSelectAll}" InputGesture="Ctrl+A" Click="OnSelectAll" />
+        <MenuItem Header="{x:Static res:Strings.MenuSelectAll}" InputGesture="{Binding Shortcuts.Keys[selectAll], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnSelectAll" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuNavigate}">
-        <MenuItem Header="{x:Static res:Strings.MenuBack}" InputGesture="Alt+Left" Command="{Binding BackCommand}" />
-        <MenuItem Header="{x:Static res:Strings.MenuForward}" InputGesture="Alt+Right" Command="{Binding ForwardCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuBack}" InputGesture="{Binding Shortcuts.Keys[back], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding BackCommand}" />
+        <MenuItem Header="{x:Static res:Strings.MenuForward}" InputGesture="{Binding Shortcuts.Keys[forward], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding ForwardCommand}" />
         <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuGoTo}">
           <MenuItem Header="{Binding ConnectPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectPage}" />
-          <MenuItem Header="{Binding MonitorPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MonitorPage}" />
+          <MenuItem Header="{Binding MonitorPage.Title}" InputGesture="{Binding Shortcuts.Keys[sessions], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MonitorPage}" />
           <MenuItem Header="{Binding AlertsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AlertsPage}" />
           <MenuItem Header="{Binding AuditPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AuditPage}" />
           <MenuItem Header="{Binding BackupPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding BackupPage}" />
@@ -186,18 +187,18 @@
         </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuWindow}">
-        <MenuItem Header="{x:Static res:Strings.MenuShowNavigator}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowNavigator}" />
-        <MenuItem Header="{x:Static res:Strings.MenuShowToolbar}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowToolbar}" />
-        <MenuItem Header="{x:Static res:Strings.MenuShowStatusBar}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowStatusBar}" />
+        <MenuItem Header="{x:Static res:Strings.MenuShowNavigator}" InputGesture="{Binding Shortcuts.Keys[showNavigator], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowNavigator}" />
+        <MenuItem Header="{x:Static res:Strings.MenuShowToolbar}" InputGesture="{Binding Shortcuts.Keys[showToolbar], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowToolbar}" />
+        <MenuItem Header="{x:Static res:Strings.MenuShowStatusBar}" InputGesture="{Binding Shortcuts.Keys[showStatusBar], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowStatusBar}" />
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuFullScreen}" InputGesture="F11" Click="OnFullScreen" />
+        <MenuItem Header="{x:Static res:Strings.MenuFullScreen}" InputGesture="{Binding Shortcuts.Keys[fullScreen], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnFullScreen" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuHelp}">
         <MenuItem Header="{x:Static res:Strings.MenuUserManual}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
-        <MenuItem Name="MenuShortcuts" Header="{x:Static res:Strings.MenuShortcuts}" Click="OnShortcutsAsync" />
+        <MenuItem Name="MenuShortcuts" Header="{x:Static res:Strings.MenuShortcuts}" InputGesture="{Binding Shortcuts.Keys[shortcuts], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnShortcutsAsync" />
         <MenuItem Header="{x:Static res:Strings.MenuCheckUpdates}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
         <Separator />
-        <MenuItem Name="MenuAbout" Header="{x:Static res:Strings.NavAbout}" Click="OnAboutAsync" />
+        <MenuItem Name="MenuAbout" Header="{x:Static res:Strings.NavAbout}" InputGesture="{Binding Shortcuts.Keys[about], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnAboutAsync" />
       </MenuItem>
     </Menu>
 

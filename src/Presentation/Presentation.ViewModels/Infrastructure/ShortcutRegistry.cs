@@ -1,0 +1,159 @@
+using System.Windows.Input;
+using MyDataAdministrator.Presentation.Resources;
+
+namespace MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+
+/// <summary>Where a shortcut works.</summary>
+public enum ShortcutScope
+{
+    /// <summary>Anywhere in the main window.</summary>
+    Global,
+
+    /// <summary>While a session is the current page.</summary>
+    Workspace,
+
+    /// <summary>While the SQL editor has the focus.</summary>
+    Editor,
+}
+
+/// <summary>Group of the shortcuts window.</summary>
+public enum ShortcutArea
+{
+    /// <summary>File menu.</summary>
+    File,
+
+    /// <summary>Database menu.</summary>
+    Database,
+
+    /// <summary>SQL editor menu.</summary>
+    Sql,
+
+    /// <summary>Tools menu.</summary>
+    Tools,
+
+    /// <summary>Edit menu.</summary>
+    Edit,
+
+    /// <summary>Navigate, Window and Help menus.</summary>
+    View,
+
+    /// <summary>ER diagram.</summary>
+    Diagram,
+}
+
+/// <summary>One function of the application that a key can start.</summary>
+/// <param name="Id">Stable identifier, stored with the user's choice.</param>
+/// <param name="Area">Group of the window.</param>
+/// <param name="Name">Name in the current language.</param>
+/// <param name="Default">Keys out of the box, or <c>null</c>.</param>
+/// <param name="Fixed">Keys that belong to a control or to the system and cannot be changed.</param>
+/// <param name="Scope">Where the keys work.</param>
+/// <param name="Run">The command of the shell; <c>null</c> when the window itself does it.</param>
+public sealed record ShortcutCommand(
+    string Id,
+    ShortcutArea Area,
+    Func<ShellViewModel, string> Name,
+    string? Default,
+    bool Fixed = false,
+    ShortcutScope Scope = ShortcutScope.Global,
+    Func<ShellViewModel, (ICommand? Command, object? Parameter)>? Run = null);
+
+/// <summary>
+/// Every function that has or can have a keyboard shortcut. A new function or shortcut must be added here: a test fails when a menu
+/// refers to one that is missing.
+/// </summary>
+public static class ShortcutRegistry
+{
+    /// <summary>All functions, in the order the window shows them.</summary>
+    public static IReadOnlyList<ShortcutCommand> All { get; } =
+    [
+        new("newConnection", ShortcutArea.File, _ => Strings.MenuNewConnection, null, Run: s => (s.NewConnectionCommand, null)),
+        new("newScript", ShortcutArea.File, _ => Strings.MenuNewScript, "Ctrl+T", Run: s => (s.CurrentWorkspace?.NewTabCommand, null), Scope: ShortcutScope.Workspace),
+        new("openScript", ShortcutArea.File, _ => Strings.MenuOpenScript, "Ctrl+O", Run: s => (s.CurrentWorkspace?.OpenFileCommand, null), Scope: ShortcutScope.Workspace),
+        new("save", ShortcutArea.File, _ => Strings.MenuSave, "Ctrl+S", Run: s => (s.CurrentWorkspace?.SaveCommand, null), Scope: ShortcutScope.Workspace),
+        new("saveAs", ShortcutArea.File, _ => Strings.MenuSaveAs, "Ctrl+Shift+S", Run: s => (s.CurrentWorkspace?.SaveAsCommand, null), Scope: ShortcutScope.Workspace),
+        new("closeEditorTab", ShortcutArea.File, _ => Strings.ShortcutCloseEditorTab, "Ctrl+W", Run: s => (s.CurrentWorkspace?.CloseTabCommand, s.CurrentWorkspace?.ActiveTab), Scope: ShortcutScope.Workspace),
+        new("closePage", ShortcutArea.File, _ => Strings.MenuCloseTab, null, Run: s => (s.CloseTabCommand, s.CurrentPage)),
+        new("refresh", ShortcutArea.File, _ => Strings.MenuRefresh, null, Run: s => (s.RefreshCommand, null)),
+        new("preferences", ShortcutArea.File, _ => Strings.MenuPreferences, null, Run: s => (s.NavigateCommand, s.Appearance)),
+        new("exit", ShortcutArea.File, _ => Strings.MenuExit, "Alt+F4", Fixed: true),
+        new("connect", ShortcutArea.Database, _ => Strings.MenuConnect, null, Run: s => (s.NavigateCommand, s.ConnectPage)),
+        new("sessions", ShortcutArea.Database, s => s.MonitorPage.Title, null, Run: s => (s.NavigateCommand, s.MonitorPage)),
+        new("disconnect", ShortcutArea.Database, _ => Strings.MenuDisconnect, null, Run: s => (s.DisconnectCommand, null)),
+        new("execute", ShortcutArea.Sql, _ => Strings.ShortcutExecute, "Ctrl+Enter", Scope: ShortcutScope.Editor, Run: s => (s.CurrentWorkspace?.ExecuteCommand, true)),
+        new("executeScript", ShortcutArea.Sql, _ => Strings.ShortcutExecuteScript, "F5", Scope: ShortcutScope.Editor, Run: s => (s.CurrentWorkspace?.ExecuteCommand, false)),
+        new("cancelExecution", ShortcutArea.Sql, _ => Strings.MenuCancelExecution, null, Run: s => (s.CurrentWorkspace?.ExecuteCancelCommand, null), Scope: ShortcutScope.Workspace),
+        new("complete", ShortcutArea.Sql, _ => Strings.ShortcutComplete, "Ctrl+Space", Scope: ShortcutScope.Editor),
+        new("nextTab", ShortcutArea.Sql, _ => Strings.MenuNextTab, "Ctrl+Tab", Run: s => (s.CurrentWorkspace?.NextTabCommand, null), Scope: ShortcutScope.Workspace),
+        new("previousTab", ShortcutArea.Sql, _ => Strings.MenuPreviousTab, "Ctrl+Shift+Tab", Run: s => (s.CurrentWorkspace?.PreviousTabCommand, null), Scope: ShortcutScope.Workspace),
+        new("nextRegion", ShortcutArea.Sql, _ => Strings.ShortcutRegions, "F6", Scope: ShortcutScope.Workspace),
+        new("previousRegion", ShortcutArea.Sql, _ => Strings.ShortcutRegionsBack, "Shift+F6", Scope: ShortcutScope.Workspace),
+        new("find", ShortcutArea.Sql, _ => Strings.ShortcutFind, "Ctrl+F", Fixed: true),
+        new("findNext", ShortcutArea.Sql, _ => Strings.ShortcutFindNext, "F3", Fixed: true),
+        new("findPrevious", ShortcutArea.Sql, _ => Strings.ShortcutFindPrevious, "Shift+F3", Fixed: true),
+        new("pageAlerts", ShortcutArea.Tools, s => s.AlertsPage.Title, null, Run: s => (s.NavigateCommand, s.AlertsPage)),
+        new("pageAudit", ShortcutArea.Tools, s => s.AuditPage.Title, null, Run: s => (s.NavigateCommand, s.AuditPage)),
+        new("pageBackup", ShortcutArea.Tools, s => s.BackupPage.Title, null, Run: s => (s.NavigateCommand, s.BackupPage)),
+        new("pageCompare", ShortcutArea.Tools, s => s.ComparePage.Title, null, Run: s => (s.NavigateCommand, s.ComparePage)),
+        new("pageQueries", ShortcutArea.Tools, s => s.QueriesPage.Title, null, Run: s => (s.NavigateCommand, s.QueriesPage)),
+        new("pageHistory", ShortcutArea.Tools, s => s.HistoryPage.Title, null, Run: s => (s.NavigateCommand, s.HistoryPage)),
+        new("pageAi", ShortcutArea.Tools, s => s.AiPage.Title, null, Run: s => (s.NavigateCommand, s.AiPage)),
+        new("pageModel", ShortcutArea.Tools, s => s.ModelPage.Title, null, Run: s => (s.NavigateCommand, s.ModelPage)),
+        new("pageMetrics", ShortcutArea.Tools, s => s.MetricsPage.Title, null, Run: s => (s.NavigateCommand, s.MetricsPage)),
+        new("pageTasks", ShortcutArea.Tools, s => s.TasksPage.Title, null, Run: s => (s.NavigateCommand, s.TasksPage)),
+        new("pageTransfer", ShortcutArea.Tools, s => s.TransferPage.Title, null, Run: s => (s.NavigateCommand, s.TransferPage)),
+        new("undo", ShortcutArea.Edit, _ => Strings.MenuUndo, "Ctrl+Z", Fixed: true),
+        new("redo", ShortcutArea.Edit, _ => Strings.MenuRedo, "Ctrl+Y", Fixed: true),
+        new("cut", ShortcutArea.Edit, _ => Strings.MenuCut, "Ctrl+X", Fixed: true),
+        new("copy", ShortcutArea.Edit, _ => Strings.MenuCopy, "Ctrl+C", Fixed: true),
+        new("paste", ShortcutArea.Edit, _ => Strings.MenuPaste, "Ctrl+V", Fixed: true),
+        new("selectAll", ShortcutArea.Edit, _ => Strings.MenuSelectAll, "Ctrl+A", Fixed: true),
+        new("back", ShortcutArea.View, _ => Strings.MenuBack, "Alt+Left", Run: s => (s.BackCommand, null)),
+        new("forward", ShortcutArea.View, _ => Strings.MenuForward, "Alt+Right", Run: s => (s.ForwardCommand, null)),
+        new("showNavigator", ShortcutArea.View, _ => Strings.MenuShowNavigator, null),
+        new("showToolbar", ShortcutArea.View, _ => Strings.MenuShowToolbar, null),
+        new("showStatusBar", ShortcutArea.View, _ => Strings.MenuShowStatusBar, null),
+        new("fullScreen", ShortcutArea.View, _ => Strings.MenuFullScreen, "F11"),
+        new("shortcuts", ShortcutArea.View, _ => Strings.MenuShortcuts, null),
+        new("about", ShortcutArea.View, _ => Strings.NavAbout, null),
+        new("zoomIn", ShortcutArea.Diagram, _ => Strings.ShortcutZoomIn, "+", Fixed: true),
+        new("zoomOut", ShortcutArea.Diagram, _ => Strings.ShortcutZoomOut, "-", Fixed: true),
+        new("zoomReset", ShortcutArea.Diagram, _ => Strings.ShortcutZoomReset, "0", Fixed: true),
+        new("pan", ShortcutArea.Diagram, _ => Strings.ShortcutPan, "← ↑ → ↓", Fixed: true),
+    ];
+
+    // Keys that the text editor and the text boxes already use.
+    private static readonly HashSet<string> Reserved =
+    [
+        "Ctrl+D", "Ctrl+Delete", "Ctrl+Insert", "Ctrl+Left", "Ctrl+Right", "Ctrl+Up", "Ctrl+Down", "Ctrl+Home", "Ctrl+End",
+        "Ctrl+Shift+Left", "Ctrl+Shift+Right", "Ctrl+Shift+Home", "Ctrl+Shift+End", "Ctrl+Shift+Z",
+    ];
+
+    /// <summary>
+    /// Whether the user may choose the gesture (<c>Ctrl+Alt+Shift+Key</c>): function keys alone or with Shift, other keys only with
+    /// Ctrl or Alt, never one that would break typing, the editor or the system.
+    /// </summary>
+    public static bool IsAllowed(string gesture)
+    {
+        ArgumentNullException.ThrowIfNull(gesture);
+        var parts = gesture.Split('+');
+        var key = parts[^1];
+        var ctrl = parts[..^1].Contains("Ctrl");
+        var alt = parts[..^1].Contains("Alt");
+        if (Reserved.Contains(gesture) || All.Any(c => c.Fixed && c.Default == gesture))
+        {
+            return false;
+        }
+
+        if (key.Length is 2 or 3 && key[0] == 'F' && int.TryParse(key.AsSpan(1), out var number) && number is >= 1 and <= 24)
+        {
+            return true;
+        }
+
+        var printable = (key.Length == 1 && char.IsAsciiLetterUpper(key[0])) || (key.Length == 2 && key[0] == 'D' && char.IsAsciiDigit(key[1]));
+        var named = key is "Enter" or "Space" or "Tab" or "Delete" or "Insert" or "Home" or "End" or "PageUp" or "PageDown" or "Left" or "Right" or "Up" or "Down";
+
+        // Ctrl+Alt with a printable key is AltGr on Windows.
+        return (printable || named) && (ctrl || alt) && !(ctrl && alt && printable);
+    }
+}

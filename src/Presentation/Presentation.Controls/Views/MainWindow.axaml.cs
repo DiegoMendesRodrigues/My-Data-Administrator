@@ -1,11 +1,17 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using MyDataAdministrator.Application.Contracts.Appearance;
+using MyDataAdministrator.Presentation.Controls.Editor;
+using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.ViewModels;
+using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.Controls.Views;
 
@@ -20,6 +26,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
 
         // A click or a key inside a page is what keeps its tab open when another page opens.
         PageContent.AddHandler(PointerPressedEvent, (_, _) => Shell?.MarkPageUsed(), RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -82,33 +89,67 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <inheritdoc />
-    protected override void OnKeyDown(Avalonia.Input.KeyEventArgs e)
+    // Every shortcut is handled here, before the focused control, so the user's choice wins.
+    private void OnShortcut(object? sender, KeyEventArgs e)
     {
-        base.OnKeyDown(e);
-
-        // The menus only show these gestures; the keys are handled here.
-        if (e.Handled || Shell is not { } shell)
+        if (Shell is not { } shell || MainMenu.IsOpen || ShortcutGestures.FromKey(e) is not { } gesture)
         {
             return;
         }
 
-        switch (e.Key, e.KeyModifiers)
+        var editor = (FocusManager?.GetFocusedElement() as Visual)?.FindAncestorOfType<SqlEditorHost>(includeSelf: true);
+        var workspace = shell.CurrentPage is SessionWorkspaceViewModel;
+        var command = shell.Shortcuts.Find(gesture, scope => scope switch
         {
-            case (Avalonia.Input.Key.F11, Avalonia.Input.KeyModifiers.None):
-                ToggleFullScreen();
-                break;
-            case (Avalonia.Input.Key.Left, Avalonia.Input.KeyModifiers.Alt) when shell.BackCommand.CanExecute(null):
-                shell.BackCommand.Execute(null);
-                break;
-            case (Avalonia.Input.Key.Right, Avalonia.Input.KeyModifiers.Alt) when shell.ForwardCommand.CanExecute(null):
-                shell.ForwardCommand.Execute(null);
-                break;
-            default:
-                return;
+            ShortcutScope.Editor => editor is not null && workspace,
+            ShortcutScope.Workspace => workspace,
+            _ => true,
+        });
+        if (command is null)
+        {
+            return;
         }
 
+        // Handled even when the command cannot run now: Ctrl+Enter must not break the line while a script runs.
         e.Handled = true;
+        if (command.Run is { } run)
+        {
+            var (target, parameter) = run(shell);
+            if (target?.CanExecute(parameter) == true)
+            {
+                target.Execute(parameter);
+            }
+
+            return;
+        }
+
+        switch (command.Id)
+        {
+            case "complete":
+                _ = editor!.ShowCompletionAsync();
+                break;
+            case "nextRegion" or "previousRegion":
+                this.GetVisualDescendants().OfType<SessionWorkspaceView>().FirstOrDefault()?.MoveRegion(back: command.Id == "previousRegion");
+                break;
+            case "showNavigator":
+                shell.Appearance.ShowNavigator = !shell.Appearance.ShowNavigator;
+                break;
+            case "showToolbar":
+                shell.Appearance.ShowToolbar = !shell.Appearance.ShowToolbar;
+                break;
+            case "showStatusBar":
+                shell.Appearance.ShowStatusBar = !shell.Appearance.ShowStatusBar;
+                break;
+            case "fullScreen":
+                ToggleFullScreen();
+                break;
+            case "shortcuts":
+                OnShortcutsAsync(this, new RoutedEventArgs());
+                break;
+            case "about":
+                OnAboutAsync(this, new RoutedEventArgs());
+                break;
+        }
     }
 
     private async void OnAboutAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -119,7 +160,13 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void OnShortcutsAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => await new ShortcutsWindow().ShowDialog(this);
+    private async void OnShortcutsAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (Shell is { } shell)
+        {
+            await new ShortcutsWindow { DataContext = new ShortcutsViewModel(shell) }.ShowDialog(this);
+        }
+    }
 
     private void OnExit(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Close();
 

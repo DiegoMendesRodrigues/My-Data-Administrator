@@ -1,10 +1,7 @@
-using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using MyDataAdministrator.Presentation.Controls.Editor;
-using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.Controls.Views;
 
@@ -15,50 +12,19 @@ public partial class SessionWorkspaceView : UserControl
     public SessionWorkspaceView()
     {
         InitializeComponent();
-
-        // F6 (and Shift+F6) moves between the explorer, the editor and the results. It is the keyboard
-        // way out of the editor, where Tab inserts a tab character (RNF-MDA-009).
-        AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
     }
 
     private Control[] Regions => [ObjectTree, SqlEditorHost, ResultTabs];
 
-    private void OnKeyDown(object? sender, KeyEventArgs e)
+    /// <summary>
+    /// Moves between the explorer, the editor and the results (F6 by default). It is the keyboard way out of the editor, where Tab
+    /// inserts a tab character (RNF-MDA-009).
+    /// </summary>
+    public void MoveRegion(bool back)
     {
-        if (e.KeyModifiers.HasFlag(KeyModifiers.Control) && !e.KeyModifiers.HasFlag(KeyModifiers.Alt) && DataContext is SessionWorkspaceViewModel workspace)
-        {
-            var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
-            ICommand? command = e.Key switch
-            {
-                Key.T when !shift => workspace.NewTabCommand,
-                Key.W when !shift => workspace.CloseTabCommand,
-                Key.O when !shift => workspace.OpenFileCommand,
-                Key.S => shift ? workspace.SaveAsCommand : workspace.SaveCommand,
-                Key.Tab => shift ? workspace.PreviousTabCommand : workspace.NextTabCommand,
-                _ => null,
-            };
-
-            if (command is not null)
-            {
-                var parameter = ReferenceEquals(command, workspace.CloseTabCommand) ? workspace.ActiveTab : null;
-                if (command.CanExecute(parameter))
-                {
-                    command.Execute(parameter);
-                }
-
-                e.Handled = true;
-                return;
-            }
-        }
-
-        if (e.Key != Key.F6 || e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Alt))
-        {
-            return;
-        }
-
         var regions = Regions;
         var current = Array.FindIndex(regions, region => region.IsKeyboardFocusWithin);
-        var step = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? regions.Length - 1 : 1;
+        var step = back ? regions.Length - 1 : 1;
 
         // A region that cannot take focus (the results before the first execution) is skipped.
         for (var i = 1; i <= regions.Length; i++)
@@ -69,8 +35,6 @@ public partial class SessionWorkspaceView : UserControl
                 break;
             }
         }
-
-        e.Handled = true;
     }
 
     private static bool FocusRegion(Control region)

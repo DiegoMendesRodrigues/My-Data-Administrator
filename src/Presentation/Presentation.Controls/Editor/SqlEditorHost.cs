@@ -4,7 +4,6 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -91,7 +90,6 @@ public sealed class SqlEditorHost : UserControl
         _layout.Children.Add(bannerBar);
         _layout.Children.Add(_surface);
         Content = _layout;
-        AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         ActualThemeVariantChanged += (_, _) => ApplyTheme();
     }
 
@@ -550,30 +548,8 @@ public sealed class SqlEditorHost : UserControl
         }
     }
 
-    private void OnKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Space && e.KeyModifiers == KeyModifiers.Control)
-        {
-            e.Handled = true;
-            _ = ShowCompletionAsync();
-            return;
-        }
-
-        // Ctrl+Enter runs the selection or the statement under the caret; F5, the selection or the script.
-        var current = e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control);
-        if ((current || e.Key == Key.F5) && ExecuteCommand is { } command)
-        {
-            object? parameter = current ? true : null;
-            if (command.CanExecute(parameter))
-            {
-                command.Execute(parameter);
-                e.Handled = true;
-            }
-        }
-    }
-
-    /// <summary>Ctrl+Space: asks the source for suggestions and shows them under the caret (the TextBox fallback has none).</summary>
-    private async Task ShowCompletionAsync()
+    /// <summary>Asks the source for suggestions and shows them under the caret (the TextBox fallback has none).</summary>
+    public async Task ShowCompletionAsync()
     {
         if (_editor is not { } editor || CompletionSource is not { } source)
         {

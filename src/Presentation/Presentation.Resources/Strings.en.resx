@@ -2329,7 +2329,7 @@
     <value>Keyboard shortcuts</value>
   </data>
   <data name="ShortcutsIntro" xml:space="preserve">
-    <value>Shortcuts available in the application and what each one does.</value>
+    <value>Choose the keys of each function. The ones marked as fixed belong to the editor, the diagram or the system.</value>
   </data>
   <data name="ShortcutsGroupDiagram" xml:space="preserve">
     <value>ER diagram</value>
@@ -2435,5 +2435,38 @@
   </data>
   <data name="NavEditConnection" xml:space="preserve">
     <value>Edit connection</value>
+  </data>
+  <data name="ShortcutCloseEditorTab" xml:space="preserve">
+    <value>Close editor tab</value>
+  </data>
+  <data name="ShortcutsPress" xml:space="preserve">
+    <value>Press the keys for &quot;{0}&quot;. Esc cancels.</value>
+  </data>
+  <data name="ShortcutsNotAllowed" xml:space="preserve">
+    <value>{0} cannot be used. Use F1 to F24, or Ctrl or Alt with another key the editor does not use.</value>
+  </data>
+  <data name="ShortcutsConflict" xml:space="preserve">
+    <value>{0} is already used by &quot;{1}&quot;. Replace it?</value>
+  </data>
+  <data name="ShortcutsChange" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="ShortcutsRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="ShortcutsFixed" xml:space="preserve">
+    <value>Fixed</value>
+  </data>
+  <data name="ShortcutsReplace" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="ShortcutsRestore" xml:space="preserve">
+    <value>Restore defaults</value>
+  </data>
+  <data name="ShortcutsChangeName" xml:space="preserve">
+    <value>Change the shortcut of {0}</value>
+  </data>
+  <data name="ShortcutsRemoveName" xml:space="preserve">
+    <value>Remove the shortcut of {0}</value>
   </data>
 </root>

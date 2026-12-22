@@ -23,7 +23,7 @@ public sealed class ShellAndPagesTests
     {
         var workspaces = new WorkspaceHost();
         var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory(), scripts ?? new FakeScriptFileService(), new FakeStatementSplitter(), new FakeDialectRegistry(), new FakeCompletionService(), new FakeSimpleSelectAnalyzer(), new FakeLineBreaker());
-        return (new ShellViewModel(connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages(), new FakeDictionary()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new MonitorViewModel(new FakeRunner(backend), workspaces), new MetricsViewModel(new FakeRunner(backend), workspaces), new QueriesViewModel(new FakeRunner(backend), workspaces), new AlertsViewModel(new FakeRunner(backend), workspaces), new BackupViewModel(new FakeRunner(backend), workspaces), new TasksViewModel(new FakeRunner(backend), workspaces), new AiViewModel(new FakeRunner(backend)), alertSignal ?? new MyDataAdministrator.Application.Contracts.Monitoring.AlertSignal(), new PreferencesViewModel(new FakeRunner(backend), new FakeDataLocation(), files ?? new FakeFileDialog()), new ConnectViewModel(connections), new AboutViewModel(Info), workspaces), connections, workspaces);
+        return (new ShellViewModel(connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages(), new FakeDictionary()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new MonitorViewModel(new FakeRunner(backend), workspaces), new MetricsViewModel(new FakeRunner(backend), workspaces), new QueriesViewModel(new FakeRunner(backend), workspaces), new AlertsViewModel(new FakeRunner(backend), workspaces), new BackupViewModel(new FakeRunner(backend), workspaces), new TasksViewModel(new FakeRunner(backend), workspaces), new AiViewModel(new FakeRunner(backend)), alertSignal ?? new MyDataAdministrator.Application.Contracts.Monitoring.AlertSignal(), new PreferencesViewModel(new FakeRunner(backend), new FakeDataLocation(), files ?? new FakeFileDialog()), new ConnectViewModel(connections), new ShortcutMap(new FakeRunner(backend)), new AboutViewModel(Info), workspaces), connections, workspaces);
     }
 
     [Fact]
@@ -233,7 +233,7 @@ public sealed class ShellAndPagesTests
     }
 
     [Fact]
-    public void Shortcuts_ListEveryGestureTheMenusShow()
+    public void Shortcuts_EveryMenuGestureRefersToAFunction()
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(root.FullName, "MyDataAdministrator.sln")))
@@ -242,10 +242,51 @@ public sealed class ShellAndPagesTests
         }
 
         var window = File.ReadAllText(Path.Combine(root.FullName, "src", "Presentation", "Presentation.Controls", "Views", "MainWindow.axaml"));
-        var shown = System.Text.RegularExpressions.Regex.Matches(window, "InputGesture=\"([^\"]+)\"").Select(m => m.Groups[1].Value).Distinct();
-        var listed = ShortcutCatalog.Groups.SelectMany(g => g.Items).Select(i => i.Keys).ToHashSet();
+        var shown = System.Text.RegularExpressions.Regex.Matches(window, @"Shortcuts\.Keys\[(\w+)\]").Select(m => m.Groups[1].Value).Distinct();
+        var listed = ShortcutRegistry.All.Select(c => c.Id).ToHashSet();
 
-        Assert.All(shown, gesture => Assert.Contains(gesture, listed));
+        Assert.NotEmpty(shown);
+        Assert.All(shown, id => Assert.Contains(id, listed));
+    }
+
+    [Fact]
+    public void Shortcuts_DefaultsAreUniqueAndTypingKeysAreRefused()
+    {
+        var defaults = ShortcutRegistry.All.Where(c => c.Default is not null).Select(c => c.Default).ToList();
+
+        Assert.Equal(defaults.Count, defaults.Distinct().Count());
+        Assert.Equal(ShortcutRegistry.All.Count, ShortcutRegistry.All.Select(c => c.Id).Distinct().Count());
+        Assert.All(ShortcutRegistry.All.Where(c => !c.Fixed && c.Default is not null), c => Assert.True(ShortcutRegistry.IsAllowed(c.Default!), c.Default));
+        Assert.All(["A", "Shift+A", "Enter", "Tab", "Ctrl+Alt+Q", "Ctrl+C", "Ctrl+D", "Escape"], g => Assert.False(ShortcutRegistry.IsAllowed(g), g));
+        Assert.All(["F2", "Shift+F12", "Ctrl+K", "Alt+D1", "Ctrl+Shift+Enter"], g => Assert.True(ShortcutRegistry.IsAllowed(g), g));
+    }
+
+    [Fact]
+    public async Task Shortcuts_TheUserGivesTakesAndRestoresKeys()
+    {
+        var shell = Build(new FakeBackend()).Shell;
+        var window = new ShortcutsViewModel(shell);
+        var rows = window.Groups.SelectMany(g => g.Items).ToDictionary(r => r.Id);
+
+        window.Capture(rows["pageModel"]);
+        await window.AssignAsync("Ctrl+K");
+        Assert.Equal("Ctrl+K", shell.Shortcuts["pageModel"]);
+        Assert.Equal("pageModel", shell.Shortcuts.Find("Ctrl+K", _ => true)!.Id);
+
+        // Keys of another function ask first, and then leave it without any.
+        window.Capture(rows["pageAudit"]);
+        await window.AssignAsync("Ctrl+K");
+        Assert.True(window.IsConfirming);
+        Assert.Null(shell.Shortcuts["pageAudit"]);
+        await window.ConfirmCommand.ExecuteAsync(null);
+        Assert.Equal("Ctrl+K", rows["pageAudit"].Keys);
+        Assert.Null(rows["pageModel"].Keys);
+
+        await window.RemoveAsync(rows["save"]);
+        Assert.Null(shell.Shortcuts["save"]);
+        await window.RestoreDefaultsCommand.ExecuteAsync(null);
+        Assert.Equal("Ctrl+S", shell.Shortcuts["save"]);
+        Assert.Null(shell.Shortcuts["pageAudit"]);
     }
 
     [Fact]

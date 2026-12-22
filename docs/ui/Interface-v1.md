@@ -17,11 +17,11 @@ A ordem é: **Arquivo, Banco de Dados, Editor SQL, Ferramentas, Editar, Navegar,
 
 | Menu | Item | O que faz | Estado |
 |---|---|---|---|
-| Arquivo | Nova conexão… | Abre a página Conexões com o formulário de nova conexão | Ativo |
+| Arquivo | Nova conexão… | Abre só o formulário de nova conexão | Ativo |
 | | Novo script SQL (Ctrl+T), Abrir script… (Ctrl+O), Salvar, Salvar como… | Agem sobre o editor da sessão atual | Ativo com sessão |
 | | Fechar aba (Ctrl+W), Atualizar, Preferências, Sair | Aba central, página atual, preferências, janela | Ativo |
 | | Importar / Exportar | Já existem na grade da tabela; atalho global vem depois | Versão futura |
-| Banco de Dados | Nova conexão | Página Conexões com o formulário | Ativo |
+| Banco de Dados | Nova conexão | Abre só o formulário; salvar ou cancelar leva a Conectar | Ativo |
 | | Conectar… | Página **Conectar**: lista das conexões para conectar ou gerenciar | Ativo |
 | | Sessões | Página Sessões (sessões do servidor) | Ativo |
 | | Desconectar | Fecha a sessão atual | Ativo com sessão |
@@ -30,7 +30,7 @@ A ordem é: **Arquivo, Banco de Dados, Editor SQL, Ferramentas, Editar, Navegar,
 | Editar | Desfazer, Refazer, Recortar, Copiar, Colar, Selecionar tudo | Agem sobre o editor SQL ou caixa de texto com foco | Ativo |
 | Navegar | Retroceder / Avançar (Alt+←/→), Ir para | Histórico de páginas e qualquer página | Ativo |
 | Janela | Painel de navegação, Barras de ferramentas, Barra de status, Tela cheia (F11) | Mostra/oculta; vale entre execuções | Ativo |
-| Ajuda | Teclas de atalho | Janela com todos os atalhos (`ShortcutCatalog`) | Ativo |
+| Ajuda | Teclas de atalho | Janela **Teclas de atalho**: escolher, remover e restaurar o atalho de cada função | Ativo |
 | | Sobre | Janela Sobre: logotipo, versão, desenvolvedor e LinkedIn, licença, website no idioma da interface e GitHub | Ativo |
 | | Manual do usuário, Verificar atualizações | Previstos | Versão futura |
 
@@ -61,7 +61,11 @@ Itens ainda sem função ficam desabilitados com dica "Disponível em uma versã
 
 ## 5. Área central
 
-Painel de navegação: Início, Conexões, Sessões e as sessões abertas. As demais páginas abrem pelos menus, como abas com botão de fechar. Importar e exportar vivem na grade da tabela. Páginas que não cabem na altura têm barra de rolagem vertical (`PageScrollViewer` nas que preenchem a janela).
+Não há tela inicial: o aplicativo abre em **Conectar**, que também volta quando a última aba fecha. O painel de navegação mostra só as sessões abertas; as demais páginas abrem pelos menus, como abas. Uma aba em que o usuário não clicou nem digitou fecha quando outra página abre (o Retroceder leva de volta a ela); sessões nunca fecham sozinhas. **Conectar** tem só a lista das conexões e o filtro; **Nova conexão…** e **Editar** abrem só o formulário. Importar e exportar vivem na grade da tabela. Páginas que não cabem na altura têm barra de rolagem vertical (`PageScrollViewer` nas que preenchem a janela).
+
+### 5.1 Teclas de atalho
+
+As funções ficam no `ShortcutRegistry`; as escolhas do usuário, na tabela `preferences` (`shortcuts.overrides`), e só as teclas diferentes do padrão. Aceitam-se F1 a F24 (sozinhas ou com Shift) e Ctrl ou Alt com letra, número ou tecla nomeada; recusam-se as que o editor usa e Ctrl+Alt com tecla imprimível (AltGr). Teclas já usadas pedem confirmação. São **fixas**: Alt+F4, Desfazer/Refazer/Recortar/Copiar/Colar/Selecionar tudo, localizar (Ctrl+F, F3, Shift+F3) e as do diagrama ER. A `MainWindow` trata todos os atalhos antes do controle com foco; executar e sugerir só valem com o foco no editor SQL.
 
 ## 6. Temas e preferências
 

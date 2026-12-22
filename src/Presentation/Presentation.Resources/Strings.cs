@@ -2445,4 +2445,27 @@ public static class Strings
 
     /// <summary>NavEditConnection</summary>
     public static string NavEditConnection => Get(nameof(NavEditConnection));
+
+    /// <summary>ShortcutCloseEditorTab</summary>
+    public static string ShortcutCloseEditorTab => Get(nameof(ShortcutCloseEditorTab));
+    /// <summary>ShortcutsPress</summary>
+    public static string ShortcutsPress => Get(nameof(ShortcutsPress));
+    /// <summary>ShortcutsNotAllowed</summary>
+    public static string ShortcutsNotAllowed => Get(nameof(ShortcutsNotAllowed));
+    /// <summary>ShortcutsConflict</summary>
+    public static string ShortcutsConflict => Get(nameof(ShortcutsConflict));
+    /// <summary>ShortcutsChange</summary>
+    public static string ShortcutsChange => Get(nameof(ShortcutsChange));
+    /// <summary>ShortcutsRemove</summary>
+    public static string ShortcutsRemove => Get(nameof(ShortcutsRemove));
+    /// <summary>ShortcutsFixed</summary>
+    public static string ShortcutsFixed => Get(nameof(ShortcutsFixed));
+    /// <summary>ShortcutsReplace</summary>
+    public static string ShortcutsReplace => Get(nameof(ShortcutsReplace));
+    /// <summary>ShortcutsRestore</summary>
+    public static string ShortcutsRestore => Get(nameof(ShortcutsRestore));
+    /// <summary>ShortcutsChangeName</summary>
+    public static string ShortcutsChangeName => Get(nameof(ShortcutsChangeName));
+    /// <summary>ShortcutsRemoveName</summary>
+    public static string ShortcutsRemoveName => Get(nameof(ShortcutsRemoveName));
 }

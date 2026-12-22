@@ -2326,10 +2326,10 @@
     <value>Fechar</value>
   </data>
   <data name="ShortcutsTitle" xml:space="preserve">
-    <value>Atalhos de teclado</value>
+    <value>Teclas de atalho</value>
   </data>
   <data name="ShortcutsIntro" xml:space="preserve">
-    <value>Atalhos disponíveis no aplicativo e as funções de cada um.</value>
+    <value>Escolha as teclas de cada função. As marcadas como fixas pertencem ao editor, ao diagrama ou ao sistema.</value>
   </data>
   <data name="ShortcutsGroupDiagram" xml:space="preserve">
     <value>Diagrama ER</value>
@@ -2435,5 +2435,38 @@
   </data>
   <data name="NavEditConnection" xml:space="preserve">
     <value>Editar conexão</value>
+  </data>
+  <data name="ShortcutCloseEditorTab" xml:space="preserve">
+    <value>Fechar aba do editor</value>
+  </data>
+  <data name="ShortcutsPress" xml:space="preserve">
+    <value>Pressione a combinação para &quot;{0}&quot;. Esc cancela.</value>
+  </data>
+  <data name="ShortcutsNotAllowed" xml:space="preserve">
+    <value>{0} não pode ser usado. Use F1 a F24, ou Ctrl ou Alt com outra tecla que o editor não use.</value>
+  </data>
+  <data name="ShortcutsConflict" xml:space="preserve">
+    <value>{0} já é usado por &quot;{1}&quot;. Substituir?</value>
+  </data>
+  <data name="ShortcutsChange" xml:space="preserve">
+    <value>Alterar</value>
+  </data>
+  <data name="ShortcutsRemove" xml:space="preserve">
+    <value>Remover</value>
+  </data>
+  <data name="ShortcutsFixed" xml:space="preserve">
+    <value>Fixo</value>
+  </data>
+  <data name="ShortcutsReplace" xml:space="preserve">
+    <value>Substituir</value>
+  </data>
+  <data name="ShortcutsRestore" xml:space="preserve">
+    <value>Restaurar padrões</value>
+  </data>
+  <data name="ShortcutsChangeName" xml:space="preserve">
+    <value>Alterar o atalho de {0}</value>
+  </data>
+  <data name="ShortcutsRemoveName" xml:space="preserve">
+    <value>Remover o atalho de {0}</value>
   </data>
 </root>

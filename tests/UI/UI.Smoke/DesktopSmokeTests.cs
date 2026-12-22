@@ -120,11 +120,35 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Snapshot(about, "01h-about");
             about.Close();
-            var shortcuts = new ShortcutsWindow();
+            var shortcuts = new ShortcutsWindow { DataContext = new MyDataAdministrator.Presentation.ViewModels.Pages.ShortcutsViewModel(shell) };
             shortcuts.Show();
             Pump();
             Snapshot(shortcuts, "01i-shortcuts");
             shortcuts.Close();
+        },
+        Ct);
+
+    [Fact]
+    public Task AShortcutTheUserChose_RunsItsFunctionAndShowsInTheMenu() => HeadlessSession.Current.Dispatch(
+        async Task<bool> () =>
+        {
+            var window = Show();
+            var shell = (ShellViewModel)window.DataContext!;
+            var shortcuts = new ShortcutsViewModel(shell);
+            var row = shortcuts.Groups.SelectMany(g => g.Items).Single(r => r.Id == "pageModel");
+            shortcuts.Capture(row);
+            await shortcuts.AssignAsync("Ctrl+K");
+            Pump();
+
+            Assert.Equal(new KeyGesture(Key.K, KeyModifiers.Control), Find<Menu>(window, "MainMenu").Items.OfType<MenuItem>()
+                .Single(m => m.Name == "ToolsMenu").Items.OfType<MenuItem>().Single(m => m.Name == "MenuModelPage").InputGesture);
+            window.KeyPress(Key.K, RawInputModifiers.Control, PhysicalKey.K, null);
+            Pump();
+            Assert.Same(shell.ModelPage, shell.CurrentPage);
+
+            await shortcuts.RestoreDefaultsCommand.ExecuteAsync(null);
+            window.Close();
+            return true;
         },
         Ct);
 

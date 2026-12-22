@@ -51,6 +51,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         AlertSignal alertSignal,
         PreferencesViewModel preferences,
         ConnectViewModel connect,
+        ShortcutMap shortcuts,
         AboutViewModel about,
         WorkspaceHost workspaces)
     {
@@ -60,6 +61,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         Pages = new ReadOnlyCollection<PageViewModel>([connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, tasks, ai, preferences, connect]);
         NavigationItems = [];
         About = about;
+        Shortcuts = shortcuts;
         ConnectPage = connect;
         HistoryPage = history;
         AuditPage = audit;
@@ -269,10 +271,14 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// <summary>Whether the notice is shown.</summary>
     public bool HasAlertNotice => AlertNotice.Length > 0;
 
+    /// <summary>The keys of every function.</summary>
+    public ShortcutMap Shortcuts { get; }
+
     /// <summary>Loads what the window needs when it opens: the saved preferences and the first page.</summary>
     public async Task InitializeAsync()
     {
         await Appearance.LoadAsync();
+        await Shortcuts.LoadAsync();
         LastNavigation = CurrentPage.OnNavigatedToAsync();
         await LastNavigation;
     }

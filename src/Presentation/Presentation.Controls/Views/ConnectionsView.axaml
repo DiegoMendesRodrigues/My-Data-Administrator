@@ -12,7 +12,6 @@
 
   <ScrollViewer>
     <StackPanel Spacing="16">
-      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
       <ContentControl Content="{Binding Editor}" />
     </StackPanel>
   </ScrollViewer>
