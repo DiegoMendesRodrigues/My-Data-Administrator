@@ -318,6 +318,27 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Cassandra**, `query.execute` (somente leitura): Only SELECT statements; the connector refuses anything else before it reaches the driver.
 <!-- capability-matrix:end -->
 
+## Monitoramento, backup e agendamento (Fase 7)
+
+`Monitoring` (`IMonitoringProvider`) e `Backup` (`IBackupProvider`) são portas **opcionais** do `IDatabaseConnector`: o membro padrão devolve `null` e não existe chave em `CapabilityKeys`, pois a matriz acima exige toda chave em todo conector. Quem não tem a porta simplesmente não mostra a função (ADR-MDA-042 e 046). A tabela abaixo é a referência do que cada conector oferece.
+
+| Conector | Sessões, bloqueios, métricas, consultas e planos | Backup e restauração |
+|---|---|---|
+| PostgreSQL | Sim (`pg_stat_activity`, `pg_stat_statements` quando existe) | Adiado (`pg_dump`/`pg_restore`) |
+| SQL Server | Sim (DMVs, Query Store, `SHOWPLAN_TEXT`) | Sim (`BACKUP`/`RESTORE DATABASE`, caminho do servidor) |
+| MySQL e MariaDB | Sim (`performance_schema`) | Adiado (`mysqldump`) |
+| SQLite | Não | Sim (`VACUUM INTO`) |
+| DuckDB | Não | Sim (`EXPORT`/`IMPORT DATABASE`) |
+| Serviços gerenciados derivados (Aurora, AlloyDB, Cloud SQL, Azure SQL e SQL MI) | Herdam o código do motor, **sem teste próprio**; privilégios de monitoramento costumam ser restritos pelo provedor (capacidade parcial) | Os de SQL Server herdam `BACKUP`/`RESTORE`, que o provedor pode não permitir (Azure SQL Database não aceita `BACKUP` manual); sem teste |
+| Aurora DSQL, SingleStore (sem a porta), Oracle, Firebird, Db2, NoSQL | Não | Não |
+
+Regras comuns:
+
+- **Leitura por padrão.** Coletar e listar nunca altera o banco. Encerrar sessão, fazer backup e restaurar são as únicas escritas e passam pelo Security Engine: confirmação por token, auditoria sem texto (`monitor.kill_session`, `backup.run`, `backup.restore`). Restaurar nunca é agendado.
+- **Origem e granularidade** acompanham cada valor (RF-MDA-052). Sem privilégio (`pg_monitor`, `VIEW SERVER STATE`, `performance_schema`), a função fica parcial com a mensagem do papel necessário.
+- **Segundo plano só com o aplicativo aberto.** A coleta de métricas (30 s), os alertas e o agendador (15 s) rodam enquanto o aplicativo e a conexão com sessão estão abertos; não há serviço do sistema (ADR-MDA-047).
+- **Sem e-mail nem webhook** nos alertas; sem métrica do sistema operacional do servidor (CPU e disco) fora do que o SGBD informa.
+
 ## O que vale para todos
 
 - **Segredos:** a senha vem do cofre do sistema (`ISecretStore`) só durante a abertura e nunca vai para o SQLite local nem para os logs. Nenhum conector usa pool de conexões, para que a senha não fique em cache e fechar a sessão encerre a conexão.

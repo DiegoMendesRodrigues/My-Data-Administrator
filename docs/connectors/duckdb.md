@@ -34,3 +34,7 @@ SELECT * FROM read_json_auto('eventos.json');
 ## Administração (Sprint 21, ADR-MDA-020)
 
 Todas as ações geram DDL do dialeto. **Renomear tabela** é Parcial: falha se um índice ou outro objeto depende dela.
+
+## Backup (Fase 7, ADR-MDA-046)
+
+`EXPORT DATABASE` grava uma pasta (esquema e dados em Parquet ou CSV) e `IMPORT DATABASE` a lê de volta. Restaurar é de risco alto (prévia, confirmação, auditoria). Sem monitoramento.

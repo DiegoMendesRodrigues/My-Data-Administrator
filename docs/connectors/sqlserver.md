@@ -27,3 +27,7 @@ O conector compara as linhas afetadas e os bloqueios de escrita (X, IX, SIX, Sch
 ## Administração (Sprint 21, ADR-MDA-020)
 
 Todas as ações geram T-SQL; renomear usa `sp_rename` e não atualiza objetos dependentes (aviso na prévia).
+
+## Monitoramento e backup (Fase 7, ADR-MDA-042 a 046)
+
+Sessões e bloqueios (`sys.dm_exec_sessions`, `sys.dm_tran_locks`), métricas, consultas custosas (DMVs e Query Store quando ligado) e plano estimado por `SET SHOWPLAN_TEXT` (a consulta não roda). Exige `VIEW SERVER STATE`. **Backup e restauração** usam `BACKUP`/`RESTORE DATABASE` com **caminho do servidor** (a pasta precisa existir no servidor e ser gravável pelo serviço). Restaurar é risco alto: prévia, confirmação e auditoria. Transações e métricas de cache **não foram verificadas no LocalDB**. Azure SQL, Azure SQL MI e Cloud SQL SQL Server herdam o código sem teste próprio, e o provedor pode recusar `BACKUP`.

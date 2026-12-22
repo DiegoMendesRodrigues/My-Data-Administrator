@@ -21,3 +21,7 @@ Conector P1. Decisão do driver: [ADR-MDA-010](../ADR/ADR-MDA-010-driver-postgre
 ## Administração (Sprint 21, ADR-MDA-020)
 
 Todas as ações geram DDL do dialeto (`TRUNCATE`, `ALTER TABLE ... RENAME`, `DROP INDEX schema.nome`). Nomes com maiúsculas entre aspas diferenciam maiúsculas de minúsculas (aviso na prévia).
+
+## Monitoramento (Fase 7, ADR-MDA-042 a 044)
+
+Sessões, bloqueios (`pg_stat_activity`, `pg_locks`), métricas (conexões, transações, cache, tamanho dos bancos), consultas custosas (`pg_stat_statements`: **só quando a extensão existe**, senão a página diz por quê) e plano por `EXPLAIN` (nunca `ANALYZE`). Encerrar sessão usa `pg_terminate_backend`, com confirmação, e não aceita a própria sessão. O papel `pg_monitor` dá acesso às visões de outros usuários. **Backup:** `pg_dump`/`pg_restore` ficaram adiados; o conector não tem a porta `Backup`. Aurora PostgreSQL, AlloyDB e Cloud SQL herdam o código sem teste próprio; o Aurora DSQL não tem a porta.
