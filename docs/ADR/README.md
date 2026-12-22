@@ -59,3 +59,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-040](ADR-MDA-040-driver-db2.md) | Driver do conector IBM Db2 (cliente do usuário, carregado no host) | Aprovado (Sprint 42) |
 | [ADR-MDA-041](ADR-MDA-041-informix-reservado.md) | Informix adiado até haver servidor e cliente para validar | Aprovado (Sprint 42) |
 | [ADR-MDA-042](ADR-MDA-042-porta-de-monitoramento.md) | Porta de monitoramento: origem, granularidade e sessão própria | Aprovado (Sprint 44) |
+| [ADR-MDA-043](ADR-MDA-043-historico-de-metricas.md) | Histórico local de métricas | Aprovado (Sprint 45) |

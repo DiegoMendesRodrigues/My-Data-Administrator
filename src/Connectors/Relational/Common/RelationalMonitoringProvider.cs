@@ -91,6 +91,41 @@ public sealed class RelationalMonitoringProvider(MonitorFlavor flavor) : IMonito
     });
 
     /// <inheritdoc />
+    public DatabaseCommand BuildMetricsCommand() => Read(flavor switch
+    {
+        MonitorFlavor.PostgreSql => """
+            SELECT 'connections' AS metric, count(*)::float8 AS value, 'instantaneous' AS granularity FROM pg_stat_activity WHERE backend_type = 'client backend'
+            UNION ALL SELECT 'active_sessions', count(*)::float8, 'instantaneous' FROM pg_stat_activity WHERE backend_type = 'client backend' AND state = 'active'
+            UNION ALL SELECT 'transactions_total', COALESCE(sum(xact_commit + xact_rollback), 0)::float8, 'cumulative' FROM pg_stat_database
+            UNION ALL SELECT 'cache_hit_ratio', COALESCE(100.0 * sum(blks_hit) / NULLIF(sum(blks_hit + blks_read), 0), 0)::float8, 'cumulative' FROM pg_stat_database
+            UNION ALL SELECT 'database_size_bytes', COALESCE(sum(pg_database_size(oid)), 0)::float8, 'instantaneous' FROM pg_database WHERE NOT datistemplate
+            """,
+        MonitorFlavor.SqlServer => """
+            SELECT 'connections' AS metric, CAST(COUNT(*) AS float) AS value, 'instantaneous' AS granularity FROM sys.dm_exec_sessions WHERE is_user_process = 1
+            UNION ALL SELECT 'active_sessions', CAST(COUNT(*) AS float), 'instantaneous' FROM sys.dm_exec_requests r
+                JOIN sys.dm_exec_sessions s ON s.session_id = r.session_id WHERE s.is_user_process = 1 AND r.session_id <> @@SPID
+            UNION ALL SELECT 'transactions_total', CAST(cntr_value AS float), 'cumulative' FROM sys.dm_os_performance_counters
+                WHERE RTRIM(counter_name) = 'Transactions/sec' AND RTRIM(instance_name) = '_Total' AND object_name LIKE '%:Databases%'
+            UNION ALL SELECT 'cache_hit_ratio', CAST(100.0 * a.cntr_value / NULLIF(b.cntr_value, 0) AS float), 'cumulative' FROM sys.dm_os_performance_counters a
+                JOIN sys.dm_os_performance_counters b ON a.object_name = b.object_name
+                WHERE RTRIM(a.counter_name) = 'Buffer cache hit ratio' AND RTRIM(b.counter_name) = 'Buffer cache hit ratio base' AND a.object_name LIKE '%:Buffer Manager%'
+            UNION ALL SELECT 'database_size_bytes', CAST(SUM(CAST(size AS bigint)) * 8192 AS float), 'instantaneous' FROM sys.master_files
+            """,
+        _ => $"""
+            SELECT 'connections' AS metric, CAST(COUNT(*) AS DOUBLE) AS value, 'instantaneous' AS granularity FROM information_schema.PROCESSLIST
+            UNION ALL SELECT 'active_sessions', CAST(COUNT(*) AS DOUBLE), 'instantaneous' FROM information_schema.PROCESSLIST WHERE COMMAND <> 'Sleep' AND ID <> CONNECTION_ID()
+            UNION ALL SELECT 'transactions_total', CAST(SUM(VARIABLE_VALUE) AS DOUBLE), 'cumulative' FROM {StatusTable}
+                WHERE VARIABLE_NAME IN ('Com_commit', 'Com_rollback')
+            UNION ALL SELECT 'cache_hit_ratio', CAST(100 * (1 - SUM(CASE WHEN VARIABLE_NAME = 'Innodb_buffer_pool_reads' THEN VARIABLE_VALUE END)
+                / NULLIF(SUM(CASE WHEN VARIABLE_NAME = 'Innodb_buffer_pool_read_requests' THEN VARIABLE_VALUE END), 0)) AS DOUBLE), 'cumulative' FROM {StatusTable}
+                WHERE VARIABLE_NAME IN ('Innodb_buffer_pool_reads', 'Innodb_buffer_pool_read_requests')
+            UNION ALL SELECT 'database_size_bytes', CAST(COALESCE(SUM(data_length + index_length), 0) AS DOUBLE), 'instantaneous' FROM information_schema.TABLES
+            """,
+    });
+
+    private string StatusTable => flavor == MonitorFlavor.MariaDb ? "information_schema.GLOBAL_STATUS" : "performance_schema.global_status";
+
+    /// <inheritdoc />
     public Result<DatabaseCommand> BuildKillCommand(string targetSessionId)
     {
         if (string.IsNullOrEmpty(targetSessionId) || targetSessionId.Length > 18 || !targetSessionId.All(char.IsAsciiDigit)

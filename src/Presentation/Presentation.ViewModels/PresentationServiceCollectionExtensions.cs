@@ -25,6 +25,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton<Compare.CompareViewModel>();
         services.AddSingleton<Transfer.TransferViewModel>();
         services.AddSingleton<MonitorViewModel>();
+        services.AddSingleton<MetricsViewModel>();
         services.AddSingleton<PreferencesViewModel>();
         services.AddSingleton<AboutViewModel>();
         services.AddSingleton<ShellViewModel>();

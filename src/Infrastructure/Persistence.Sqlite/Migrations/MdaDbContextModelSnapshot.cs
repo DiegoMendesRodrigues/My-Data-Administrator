@@ -211,6 +211,48 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                     b.ToTable("editor_drafts", (string)null);
                 });
 
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.MetricSampleRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ConnectionId")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("connection_id");
+
+                    b.Property<string>("Granularity")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("granularity");
+
+                    b.Property<string>("Metric")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("metric");
+
+                    b.Property<string>("SampledAtUtc")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("sampled_at_utc");
+
+                    b.Property<double>("Value")
+                        .HasColumnType("REAL")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SampledAtUtc")
+                        .HasDatabaseName("ix_metric_samples_sampled_at_utc");
+
+                    b.HasIndex("ConnectionId", "SampledAtUtc")
+                        .HasDatabaseName("ix_metric_samples_connection_sampled");
+
+                    b.ToTable("metric_samples", (string)null);
+                });
+
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.MigrationRunRecord", b =>
                 {
                     b.Property<string>("Id")
@@ -368,6 +410,15 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                 });
 
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.EditorDraftRecord", b =>
+                {
+                    b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ConnectionProfileRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ConnectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.MetricSampleRecord", b =>
                 {
                     b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ConnectionProfileRecord", null)
                         .WithMany()

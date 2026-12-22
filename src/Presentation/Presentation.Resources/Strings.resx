@@ -1698,4 +1698,70 @@
   <data name="MonitorColObject" xml:space="preserve">
     <value>Objeto</value>
   </data>
+  <data name="NavMetrics" xml:space="preserve">
+    <value>Monitoramento</value>
+  </data>
+  <data name="MetricsIntro" xml:space="preserve">
+    <value>Contadores do servidor ao longo do tempo, coletados a cada 30 segundos enquanto a conexão está aberta e guardados só neste computador por 7 dias.</value>
+  </data>
+  <data name="MetricsWindow" xml:space="preserve">
+    <value>Período</value>
+  </data>
+  <data name="MetricsWindow15m" xml:space="preserve">
+    <value>Últimos 15 minutos</value>
+  </data>
+  <data name="MetricsWindow1h" xml:space="preserve">
+    <value>Última hora</value>
+  </data>
+  <data name="MetricsWindow6h" xml:space="preserve">
+    <value>Últimas 6 horas</value>
+  </data>
+  <data name="MetricsWindow24h" xml:space="preserve">
+    <value>Últimas 24 horas</value>
+  </data>
+  <data name="MetricsWindow7d" xml:space="preserve">
+    <value>Últimos 7 dias</value>
+  </data>
+  <data name="MetricsCollectNow" xml:space="preserve">
+    <value>Coletar agora</value>
+  </data>
+  <data name="MetricsNeedConnection" xml:space="preserve">
+    <value>Abra uma conexão para ver as métricas do servidor.</value>
+  </data>
+  <data name="MetricsUnsupported" xml:space="preserve">
+    <value>Este conector não oferece métricas do servidor.</value>
+  </data>
+  <data name="MetricsNoSamples" xml:space="preserve">
+    <value>Ainda não há amostras: a primeira coleta acontece em até 30 segundos depois de abrir a conexão (ou use "Coletar agora"). Taxas precisam de duas amostras.</value>
+  </data>
+  <data name="MetricsConnections" xml:space="preserve">
+    <value>Conexões abertas</value>
+  </data>
+  <data name="MetricsActiveSessions" xml:space="preserve">
+    <value>Sessões ativas</value>
+  </data>
+  <data name="MetricsTransactionsPerSecond" xml:space="preserve">
+    <value>Transações por segundo</value>
+  </data>
+  <data name="MetricsCacheHitRatio" xml:space="preserve">
+    <value>Acerto de cache</value>
+  </data>
+  <data name="MetricsDatabaseSize" xml:space="preserve">
+    <value>Tamanho dos bancos</value>
+  </data>
+  <data name="MetricsGranularityInstantaneous" xml:space="preserve">
+    <value>instantâneo</value>
+  </data>
+  <data name="MetricsGranularityCumulative" xml:space="preserve">
+    <value>acumulado desde o início do servidor</value>
+  </data>
+  <data name="MetricsGranularitySampled" xml:space="preserve">
+    <value>taxa entre duas amostras</value>
+  </data>
+  <data name="MetricsChange" xml:space="preserve">
+    <value>variação {0}</value>
+  </data>
+  <data name="MetricsLatest" xml:space="preserve">
+    <value>agora {0}</value>
+  </data>
 </root>

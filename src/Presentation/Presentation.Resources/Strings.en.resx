@@ -1698,4 +1698,70 @@
   <data name="MonitorColObject" xml:space="preserve">
     <value>Object</value>
   </data>
+  <data name="NavMetrics" xml:space="preserve">
+    <value>Monitoring</value>
+  </data>
+  <data name="MetricsIntro" xml:space="preserve">
+    <value>Server counters over time, collected every 30 seconds while the connection is open and kept only on this computer for 7 days.</value>
+  </data>
+  <data name="MetricsWindow" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="MetricsWindow15m" xml:space="preserve">
+    <value>Last 15 minutes</value>
+  </data>
+  <data name="MetricsWindow1h" xml:space="preserve">
+    <value>Last hour</value>
+  </data>
+  <data name="MetricsWindow6h" xml:space="preserve">
+    <value>Last 6 hours</value>
+  </data>
+  <data name="MetricsWindow24h" xml:space="preserve">
+    <value>Last 24 hours</value>
+  </data>
+  <data name="MetricsWindow7d" xml:space="preserve">
+    <value>Last 7 days</value>
+  </data>
+  <data name="MetricsCollectNow" xml:space="preserve">
+    <value>Collect now</value>
+  </data>
+  <data name="MetricsNeedConnection" xml:space="preserve">
+    <value>Open a connection to see the server metrics.</value>
+  </data>
+  <data name="MetricsUnsupported" xml:space="preserve">
+    <value>This connector has no server metrics.</value>
+  </data>
+  <data name="MetricsNoSamples" xml:space="preserve">
+    <value>No samples yet: the first collection happens within 30 seconds of opening the connection (or use "Collect now"). Rates need two samples.</value>
+  </data>
+  <data name="MetricsConnections" xml:space="preserve">
+    <value>Open connections</value>
+  </data>
+  <data name="MetricsActiveSessions" xml:space="preserve">
+    <value>Active sessions</value>
+  </data>
+  <data name="MetricsTransactionsPerSecond" xml:space="preserve">
+    <value>Transactions per second</value>
+  </data>
+  <data name="MetricsCacheHitRatio" xml:space="preserve">
+    <value>Cache hit ratio</value>
+  </data>
+  <data name="MetricsDatabaseSize" xml:space="preserve">
+    <value>Database size</value>
+  </data>
+  <data name="MetricsGranularityInstantaneous" xml:space="preserve">
+    <value>instantaneous</value>
+  </data>
+  <data name="MetricsGranularityCumulative" xml:space="preserve">
+    <value>accumulated since the server started</value>
+  </data>
+  <data name="MetricsGranularitySampled" xml:space="preserve">
+    <value>rate between two samples</value>
+  </data>
+  <data name="MetricsChange" xml:space="preserve">
+    <value>change {0}</value>
+  </data>
+  <data name="MetricsLatest" xml:space="preserve">
+    <value>now {0}</value>
+  </data>
 </root>

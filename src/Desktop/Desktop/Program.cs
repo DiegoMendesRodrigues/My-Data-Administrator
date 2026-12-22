@@ -24,6 +24,7 @@ internal static class Program
         try
         {
             Log.Information("My Data Administrator starting");
+            using var collectorStop = new CancellationTokenSource();
             using var host = DesktopHost.Build(args, paths);
             host.Start();
 
@@ -33,11 +34,13 @@ internal static class Program
                 PurgeQueryHistoryInBackground(host.Services);
                 PurgeAuditInBackground(host.Services);
                 PurgeMigrationHistoryInBackground(host.Services);
+                _ = Task.Run(() => host.Services.GetRequiredService<IMetricsCollectionLoop>().RunAsync(collectorStop.Token));
             }
 
             var exitCode = BuildAvaloniaApp(() => new App(host.Services, startupError))
                 .StartWithClassicDesktopLifetime(args);
 
+            collectorStop.Cancel();
             host.StopAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
             Log.Information("My Data Administrator stopped with code {ExitCode}", exitCode);
             return startupError is null ? exitCode : 1;

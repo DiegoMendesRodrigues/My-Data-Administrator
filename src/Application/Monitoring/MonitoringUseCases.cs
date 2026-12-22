@@ -183,7 +183,7 @@ internal sealed class MonitoringUseCases(
         }
     }
 
-    private static async Task<Result<IReadOnlyList<Dictionary<string, object?>>>> ReadRowsAsync(
+    internal static async Task<Result<IReadOnlyList<Dictionary<string, object?>>>> ReadRowsAsync(
         SessionHandle handle, DatabaseCommand command, CancellationToken cancellationToken)
     {
         var run = await handle.Connector.QueryExecutor.ExecuteAsync(handle.Session, command, null, cancellationToken);
@@ -230,10 +230,10 @@ internal sealed class MonitoringUseCases(
         Text(row, "object_name"),
         Text(row, "blocked_query"));
 
-    private static string? Text(Dictionary<string, object?> row, string name) =>
+    internal static string? Text(Dictionary<string, object?> row, string name) =>
         row.TryGetValue(name, out var value) && value is not null and not DBNull ? Convert.ToString(value, CultureInfo.InvariantCulture) : null;
 
-    private static long? Number(Dictionary<string, object?> row, string name)
+    internal static long? Number(Dictionary<string, object?> row, string name)
     {
         if (!row.TryGetValue(name, out var value) || value is null or DBNull)
         {

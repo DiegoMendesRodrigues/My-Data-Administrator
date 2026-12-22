@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+             xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             xmlns:diagram="using:MyDataAdministrator.Presentation.Controls.Diagram"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.MetricsView"
+             x:DataType="pages:MetricsViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="8" Margin="0,0,0,8">
+      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
+        <ComboBox Name="MetricsConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}" MinWidth="220"
+                  AutomationProperties.Name="{Binding ConnectionLabel}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate DataType="ws:SessionWorkspaceViewModel">
+              <TextBlock Text="{Binding Title}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Text="{Binding WindowLabel}" VerticalAlignment="Center" Margin="12,0,0,0" />
+        <ComboBox Name="MetricsWindowBox" ItemsSource="{Binding Windows}" SelectedItem="{Binding SelectedWindow}" MinWidth="170"
+                  AutomationProperties.Name="{Binding WindowLabel}" />
+        <Button Name="MetricsRefreshButton" Content="{Binding RefreshText}" Command="{Binding RefreshCommand}" />
+        <Button Name="MetricsCollectButton" Content="{Binding CollectNowText}" Command="{Binding CollectNowCommand}" />
+      </StackPanel>
+      <TextBlock Name="MetricsEmpty" Text="{Binding EmptyText}" IsVisible="{Binding HasEmptyText}" TextWrapping="Wrap" Opacity="0.85" />
+      <ItemsControl ItemsSource="{Binding Cards}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="pages:MetricCard">
+            <Border Padding="12" Margin="0,0,0,8" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+              <StackPanel Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding LatestText}" />
+                  <TextBlock Text="{Binding ChangeText}" Opacity="0.7" />
+                </StackPanel>
+                <diagram:MetricChart Points="{Binding Points}" Height="80" />
+                <TextBlock Text="{Binding GranularityText}" FontSize="12" Opacity="0.65" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
