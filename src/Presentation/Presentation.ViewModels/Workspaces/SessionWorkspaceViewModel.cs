@@ -118,7 +118,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     public IEditorDocument Document => ActiveTab.Document;
 
     /// <inheritdoc />
-    public override bool IsConnectionPage => true;
+    public override string? IconConnectorId => Profile.ConnectorId;
 
     /// <summary>Result sets of the active tab.</summary>
     public ObservableCollection<ResultGridViewModel> Results => ActiveTab.Results;

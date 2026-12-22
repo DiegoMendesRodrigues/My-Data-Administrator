@@ -1,6 +1,6 @@
 # Logotipos dos bancos: fontes oficiais e regras de uso
 
-Levantamento de 22/12/2026. **Nenhum arquivo foi baixado.** As regras são um resumo de leitura, não um parecer jurídico. Uso avaliado: ícone pequeno que identifica o tipo de banco de uma conexão, num aplicativo Apache 2.0. Ausência de regra não é autorização.
+Levantamento de 22/12/2026. **Decisão do responsável (22/12/2026): usar os logotipos oficiais**; os arquivos foram baixados e as origens estão em `THIRD-PARTY-NOTICES.md`. As regras são um resumo de leitura, não um parecer jurídico. Uso avaliado: ícone pequeno que identifica o tipo de banco de uma conexão, num aplicativo Apache 2.0. Ausência de regra não é autorização.
 
 | Banco | O que a regra diz para este uso | Arquivo oficial | Tamanho |
 |---|---|---|---|
@@ -24,4 +24,4 @@ Levantamento de 22/12/2026. **Nenhum arquivo foi baixado.** As regras são um re
 
 ## Conclusão
 
-Nenhum dos logotipos tem permissão clara e sem condições para este uso. A alternativa sem risco é um ícone próprio por banco (cor e iniciais, por exemplo "PG" em azul), que não copia o desenho de ninguém.
+Nenhum dos logotipos tem permissão clara e sem condições para este uso. Antes de uma versão pública vale pedir permissão aos donos ou voltar a ícones próprios.

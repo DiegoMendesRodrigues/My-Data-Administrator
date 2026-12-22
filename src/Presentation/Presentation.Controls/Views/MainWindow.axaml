@@ -470,8 +470,8 @@
             <TabStrip.ItemTemplate>
               <DataTemplate DataType="vm:PageViewModel">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <PathIcon Data="{StaticResource IconDatabase}" Foreground="{DynamicResource IconBlueBrush}" Width="12" Height="12" IsVisible="{Binding IsConnectionPage}" />
-                  <PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconGrayBrush}" Width="12" Height="12" IsVisible="{Binding !IsConnectionPage}" />
+                  <Image Source="{Binding IconConnectorId, Converter={x:Static services:ConnectorIconConverter.Instance}}" Width="14" Height="14" IsVisible="{Binding IconConnectorId, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconGrayBrush}" Width="12" Height="12" IsVisible="{Binding IconConnectorId, Converter={x:Static ObjectConverters.IsNull}}" />
                   <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
                   <Button Classes="tool" Padding="2" MinWidth="0" Width="18" Height="18" ToolTip.Tip="{x:Static res:Strings.TabCloseTip}"
                           AutomationProperties.Name="{x:Static res:Strings.TabCloseTip}"

@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ConnectView"
              x:DataType="pages:ConnectViewModel">
   <ScrollViewer>
@@ -27,7 +28,8 @@
                       <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
                         <StackPanel>
                           <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                            <Image Source="{Binding Profile.ConnectorId, Converter={x:Static services:ConnectorIconConverter.Instance}}" Width="18" Height="18" />
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
                             <Border Classes="environment">
                               <TextBlock Text="{Binding EnvironmentLabel}" FontSize="11" FontWeight="SemiBold" />
                             </Border>

@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ConnectionEditorView"
              x:DataType="pages:ConnectionEditorViewModel">
   <DockPanel Margin="16">
@@ -33,7 +34,7 @@
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="pages:ChoiceItem">
               <StackPanel Width="140" Spacing="6" Margin="4">
-                <PathIcon Data="{StaticResource IconDatabase}" Width="34" Height="34" Foreground="{DynamicResource IconBlueBrush}" />
+                <Image Source="{Binding Value, Converter={x:Static services:ConnectorIconConverter.Instance}}" Width="34" Height="34" />
                 <TextBlock Text="{Binding Label}" TextAlignment="Center" TextWrapping="Wrap" />
               </StackPanel>
             </DataTemplate>
@@ -44,7 +45,7 @@
       <!-- Step 2: the connection. -->
       <DockPanel IsVisible="{Binding ShowFormStep}">
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,10">
-          <PathIcon Data="{StaticResource IconDatabase}" Width="36" Height="36" Foreground="{DynamicResource IconBlueBrush}" />
+          <Image Source="{Binding SelectedConnector.Value, Converter={x:Static services:ConnectorIconConverter.Instance}}" Width="36" Height="36" />
           <StackPanel>
             <TextBlock Text="{Binding TitleText}" FontSize="18" FontWeight="SemiBold" />
             <TextBlock Text="{Binding SelectedConnectorName}" Opacity="0.7" />

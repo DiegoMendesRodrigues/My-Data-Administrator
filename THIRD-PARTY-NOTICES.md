@@ -273,3 +273,26 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
+
+## Logotipos dos bancos de dados
+
+Os arquivos em `src/Presentation/Presentation.Controls/Assets/Vendors` são marcas dos respectivos donos e **não são cobertos pela licença Apache 2.0** deste projeto. São usados só para identificar o tipo de banco de uma conexão, sem sugerir endosso. Várias políticas restringem esse uso ou exigem permissão (`docs/ui/Logotipos-dos-bancos.md`); o responsável pelo produto decidiu usá-los em 22/12/2026. Um dono que pedir a retirada será atendido. Os originais foram reduzidos para PNG quadrado; nos logotipos horizontais foi mantido só o símbolo.
+
+| Arquivo | Origem |
+|---|---|
+| sqlite | https://www.sqlite.org/images/sqlite370_banner.svg |
+| duckdb | https://duckdb.org/images/favicon/apple-touch-icon.png |
+| postgresql | https://www.postgresql.org/media/img/about/press/elephant.png |
+| mariadb | https://mariadb.org/wp-content/uploads/2019/10/mariadb_logo.svg |
+| mongodb | página https://www.mongodb.com/brand-resources |
+| redis | https://redis.io/apple-icon.png |
+| valkey | https://valkey.io/img/valkey-horizontal.svg |
+| firebird | https://firebirdsql.org/img/site/logo-firebird-black.png |
+| cassandra | https://cassandra.apache.org/assets/img/feather-small.png |
+| couchdb | https://couchdb.apache.org/image/couch@2x.png |
+| singlestore | pacote da página https://www.singlestore.com/brand/ |
+| alloydb, cloudsql | https://services.google.com/fh/files/misc/core-products-icons.zip |
+| sqlserver, azuresql, azuresqlmi, cosmosdb | https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip |
+| aurora, dynamodb | pacote de ícones de https://aws.amazon.com/architecture/icons/ (07312026) |
+| mysql, oracle, couchbase, ferretdb | avatar da organização oficial no GitHub (https://github.com/mysql.png e equivalentes) |
+| db2 | ícone `ibm--db2` do IBM Carbon (Apache 2.0), https://github.com/carbon-design-system/carbon |
