@@ -60,6 +60,8 @@ internal sealed class MySqlFamilyMetadataProvider(MySqlFamilyProvider provider) 
         WHERE TABLE_SCHEMA = @schema AND TABLE_NAME = @name ORDER BY INDEX_NAME
         """;
 
+    private const string ForeignKeysSql = "SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = @schema AND TABLE_NAME = @name AND CONSTRAINT_TYPE = 'FOREIGN KEY'";
+
     private const string ConstraintsSql = """
         SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS
         WHERE TABLE_SCHEMA = @schema AND TABLE_NAME = @name ORDER BY CONSTRAINT_NAME
@@ -130,6 +132,7 @@ internal sealed class MySqlFamilyMetadataProvider(MySqlFamilyProvider provider) 
             items.AddRange(names.Select(n => Node(RelationalObjectId.Create(kind, s, t, n), n, parent, s)));
         }
 
+        MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => Text(r, 0)!, cancellationToken, args).ConfigureAwait(false));
         return items;
     }
 

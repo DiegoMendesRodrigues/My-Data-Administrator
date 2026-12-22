@@ -84,6 +84,8 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
         ORDER BY ic.relname
         """;
 
+    private const string ForeignKeysSql = "SELECT co.conname FROM pg_catalog.pg_constraint co JOIN pg_catalog.pg_class c ON c.oid = co.conrelid JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = @schema AND c.relname = @name AND co.contype = 'f'";
+
     private const string ConstraintsSql = """
         SELECT co.conname, pg_catalog.pg_get_constraintdef(co.oid, true), co.contype::text
         FROM pg_catalog.pg_constraint co
@@ -221,6 +223,7 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
         items.AddRange(indexes.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Index, schema, table, n), n, parent, schema)));
         var constraints = await QueryAsync(connection, transaction, ConstraintsSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
         items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, schema, table, n), n, parent, schema)));
+        MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false));
         var triggers = await QueryAsync(connection, transaction, TriggersSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
         items.AddRange(triggers.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Trigger, schema, table, n), n, parent, schema)));
         return items;

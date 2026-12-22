@@ -55,6 +55,8 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
 
     private const string IndexesSql = "SELECT INDNAME FROM SYSCAT.INDEXES WHERE TABSCHEMA = @owner AND TABNAME = @name ORDER BY INDNAME";
 
+    private const string ForeignKeysSql = "SELECT CONSTNAME FROM SYSCAT.TABCONST WHERE TABSCHEMA = @owner AND TABNAME = @name AND TYPE = 'F'";
+
     private const string ConstraintsSql = """
         SELECT CONSTNAME FROM SYSCAT.TABCONST WHERE TABSCHEMA = @owner AND TABNAME = @name AND TYPE IN ('P', 'U', 'F', 'K')
         ORDER BY CASE TYPE WHEN 'P' THEN 0 WHEN 'U' THEN 1 WHEN 'K' THEN 2 ELSE 3 END, CONSTNAME
@@ -205,6 +207,7 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
         items.AddRange(indexes.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Index, owner, table, n), n, parent, owner)));
         var constraints = await QueryAsync(connection, transaction, ConstraintsSql, r => r.GetString(0).Trim(), cancellationToken, args).ConfigureAwait(false);
         items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, owner, table, n), n, parent, owner)));
+        MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => r.GetString(0).Trim(), cancellationToken, args).ConfigureAwait(false));
         var triggers = await QueryAsync(connection, transaction, TriggersSql, r => r.GetString(0).Trim(), cancellationToken, args).ConfigureAwait(false);
         items.AddRange(triggers.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Trigger, owner, table, n), n, parent, owner)));
         return items;

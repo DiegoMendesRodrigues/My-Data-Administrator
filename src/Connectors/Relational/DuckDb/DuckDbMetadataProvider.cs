@@ -58,6 +58,8 @@ internal sealed class DuckDbMetadataProvider(DuckDbProvider provider) : Relation
         SELECT index_name FROM duckdb_indexes() WHERE database_name = $db AND schema_name = $schema AND table_name = $name ORDER BY index_name
         """;
 
+    private const string ForeignKeysSql = "SELECT DISTINCT constraint_name FROM duckdb_constraints() WHERE database_name = $db AND schema_name = $schema AND table_name = $name AND constraint_type = 'FOREIGN KEY'";
+
     private const string ConstraintsSql = """
         SELECT DISTINCT constraint_name FROM duckdb_constraints()
         WHERE database_name = $db AND schema_name = $schema AND table_name = $name AND constraint_type <> 'NOT NULL'
@@ -134,6 +136,8 @@ internal sealed class DuckDbMetadataProvider(DuckDbProvider provider) : Relation
                         var names = await QueryAsync(connection, transaction, sql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
                         items.AddRange(names.Select(n => Node(RelationalObjectId.Create(kind, parts[0], parts[1], parts[2], n), n, parent, parts[1])));
                     }
+
+                    MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false));
                 }
 
                 return items;

@@ -157,6 +157,7 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
             Node(RelationalObjectId.Create(DatabaseObjectKind.Column, s, t, c.Name), c.Name, parent, s, c.Type, c.Nullable, c.PrimaryKey, rowKey.Contains(c.Name))));
         items.AddRange(definition.Indexes.Select(i => Node(RelationalObjectId.Create(DatabaseObjectKind.Index, s, t, i.Name), i.Name, parent, s)));
         items.AddRange(definition.ConstraintNames().Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, s, t, n), n, parent, s)));
+        MarkForeignKeys(items, definition.ForeignKeys.Select(f => f.Name));
         items.AddRange(definition.Triggers.Select(tr => Node(RelationalObjectId.Create(DatabaseObjectKind.Trigger, s, t, tr.Name), tr.Name, parent, s)));
         return items;
     }
