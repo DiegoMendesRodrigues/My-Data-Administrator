@@ -1774,4 +1774,46 @@ public static class Strings
 
     private static string Get(string key) =>
         Manager.GetString(key, Culture) ?? throw new MissingManifestResourceException($"Missing UI string '{key}'.");
+
+    /// <summary>NavQueries</summary>
+    public static string NavQueries => Get(nameof(NavQueries));
+
+    /// <summary>QueriesIntro</summary>
+    public static string QueriesIntro => Get(nameof(QueriesIntro));
+
+    /// <summary>QueriesTop</summary>
+    public static string QueriesTop => Get(nameof(QueriesTop));
+
+    /// <summary>QueriesPlan</summary>
+    public static string QueriesPlan => Get(nameof(QueriesPlan));
+
+    /// <summary>QueriesIndexes</summary>
+    public static string QueriesIndexes => Get(nameof(QueriesIndexes));
+
+    /// <summary>QueriesLoad</summary>
+    public static string QueriesLoad => Get(nameof(QueriesLoad));
+
+    /// <summary>QueriesExplain</summary>
+    public static string QueriesExplain => Get(nameof(QueriesExplain));
+
+    /// <summary>QueriesStatementHint</summary>
+    public static string QueriesStatementHint => Get(nameof(QueriesStatementHint));
+
+    /// <summary>QueriesNeedConnection</summary>
+    public static string QueriesNeedConnection => Get(nameof(QueriesNeedConnection));
+
+    /// <summary>QueriesCumulative</summary>
+    public static string QueriesCumulative => Get(nameof(QueriesCumulative));
+
+    /// <summary>QueriesCalls</summary>
+    public static string QueriesCalls => Get(nameof(QueriesCalls));
+
+    /// <summary>QueriesTotalMean</summary>
+    public static string QueriesTotalMean => Get(nameof(QueriesTotalMean));
+
+    /// <summary>QueriesNoItems</summary>
+    public static string QueriesNoItems => Get(nameof(QueriesNoItems));
+
+    /// <summary>QueriesEvidence</summary>
+    public static string QueriesEvidence => Get(nameof(QueriesEvidence));
 }

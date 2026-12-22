@@ -1764,4 +1764,46 @@
   <data name="MetricsLatest" xml:space="preserve">
     <value>now {0}</value>
   </data>
+  <data name="NavQueries" xml:space="preserve">
+    <value>Queries</value>
+  </data>
+  <data name="QueriesIntro" xml:space="preserve">
+    <value>Costliest queries by the server's own statistics (cumulative since they were created or reset), execution plan without running the statement, and indexes the server points at with evidence. Query text comes from the server and is never written to logs or audit.</value>
+  </data>
+  <data name="QueriesTop" xml:space="preserve">
+    <value>Costliest</value>
+  </data>
+  <data name="QueriesPlan" xml:space="preserve">
+    <value>Plan</value>
+  </data>
+  <data name="QueriesIndexes" xml:space="preserve">
+    <value>Indexes</value>
+  </data>
+  <data name="QueriesLoad" xml:space="preserve">
+    <value>Load</value>
+  </data>
+  <data name="QueriesExplain" xml:space="preserve">
+    <value>Show plan</value>
+  </data>
+  <data name="QueriesStatementHint" xml:space="preserve">
+    <value>One statement; the plan is requested from the server and the statement is not executed.</value>
+  </data>
+  <data name="QueriesNeedConnection" xml:space="preserve">
+    <value>Open a connection to analyze queries.</value>
+  </data>
+  <data name="QueriesCumulative" xml:space="preserve">
+    <value>Cumulative numbers since the server statistics were created or reset. Read at {0}.</value>
+  </data>
+  <data name="QueriesCalls" xml:space="preserve">
+    <value>{0} calls</value>
+  </data>
+  <data name="QueriesTotalMean" xml:space="preserve">
+    <value>total {0} ms, mean {1} ms</value>
+  </data>
+  <data name="QueriesNoItems" xml:space="preserve">
+    <value>Nothing to show.</value>
+  </data>
+  <data name="QueriesEvidence" xml:space="preserve">
+    <value>evidence: {0}</value>
+  </data>
 </root>

@@ -269,7 +269,7 @@ internal sealed class FakeBackend :
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
-    MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
+    MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases,
     MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase
 {
@@ -360,6 +360,20 @@ internal sealed class FakeBackend :
     ];
 
     public List<MyDataAdministrator.Application.Contracts.Monitoring.KillSessionRequest> KillRequests { get; } = [];
+
+    public List<string> Explained { get; } = [];
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.TopQueriesDto>> MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases.ListTopQueriesAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.TopQueriesDto>.Success(new([new("select 1", 3, 12.5, 4.1, 3)], "server", "cumulative", DateTimeOffset.UtcNow)));
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.PlanDto>> MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases.ExplainAsync(MyDataAdministrator.Application.Contracts.Monitoring.ExplainRequest request, CancellationToken cancellationToken)
+    {
+        Explained.Add(request.Statement);
+        return Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.PlanDto>.Success(new(["Seq Scan on t"], "server")));
+    }
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.IndexFindingsDto>> MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases.ListIndexFindingsAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.IndexFindingsDto>.Success(new([new("unused", "public.ix_a", "on t", 0)], "server", DateTimeOffset.UtcNow)));
 
     public int MetricsCollected { get; private set; }
 

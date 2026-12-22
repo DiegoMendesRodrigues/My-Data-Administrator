@@ -27,7 +27,7 @@ public sealed class MonitoringUseCasesTests
     public MonitoringUseCasesTests()
     {
         _security = QueryUseCaseFactory.NewSecurity(_time);
-        _connector.Monitoring = new FakeMonitoring();
+        _connector.Monitoring = new StubMonitoring();
         _connector.OnExecute = (command, _) => Task.FromResult(Result<QueryExecutionResult>.Success(Answer(command)));
     }
 
@@ -154,19 +154,4 @@ public sealed class MonitoringUseCasesTests
         Assert.Equal("monitor.session_id_invalid", result.Error!.Code);
     }
 
-    private sealed class FakeMonitoring : IMonitoringProvider
-    {
-        public string Origin => "server";
-
-        public DatabaseCommand BuildSessionsCommand() => new("sessions", new Dictionary<string, object?>(), null, true);
-
-        public DatabaseCommand BuildLocksCommand() => new("locks", new Dictionary<string, object?>(), null, true);
-
-        public DatabaseCommand BuildMetricsCommand() => new("metrics", new Dictionary<string, object?>(), null, true);
-
-        public Result<DatabaseCommand> BuildKillCommand(string targetSessionId) =>
-            targetSessionId.All(char.IsAsciiDigit)
-                ? new DatabaseCommand("kill " + targetSessionId, new Dictionary<string, object?>(), null, false)
-                : Error.Validation("monitor.session_id_invalid", "bad id");
-    }
 }

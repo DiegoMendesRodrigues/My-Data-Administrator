@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+             xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.QueriesView"
+             x:DataType="pages:QueriesViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="8" Margin="0,0,0,8">
+      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
+        <ComboBox Name="QueriesConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}" MinWidth="220"
+                  AutomationProperties.Name="{Binding ConnectionLabel}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate DataType="ws:SessionWorkspaceViewModel">
+              <TextBlock Text="{Binding Title}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button Name="QueriesLoadButton" Content="{Binding LoadText}" Command="{Binding LoadCommand}" />
+      </StackPanel>
+      <TextBlock Name="QueriesStatus" Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.85" />
+
+      <TextBlock Text="{Binding TopText}" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <ItemsControl ItemsSource="{Binding TopQueries}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="pages:QueryRow">
+            <StackPanel Margin="0,0,0,6">
+              <TextBox Text="{Binding Text, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas,Menlo,monospace" />
+              <TextBlock Text="{Binding Detail}" FontSize="12" Opacity="0.7" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Text="{Binding PlanText}" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <TextBlock Text="{Binding StatementHint}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+      <TextBox Name="QueriesStatementBox" Text="{Binding Statement}" AcceptsReturn="True" MinHeight="70" TextWrapping="Wrap"
+               FontFamily="Consolas,Menlo,monospace" AutomationProperties.Name="{Binding PlanText}" />
+      <Button Name="QueriesExplainButton" Content="{Binding ExplainText}" Command="{Binding ExplainCommand}" HorizontalAlignment="Left" />
+      <TextBlock Text="{Binding PlanStatus}" TextWrapping="Wrap" Opacity="0.85" />
+      <ItemsControl ItemsSource="{Binding PlanLines}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <TextBlock Text="{Binding}" FontFamily="Consolas,Menlo,monospace" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Text="{Binding IndexesText}" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <TextBlock Text="{Binding IndexStatus}" TextWrapping="Wrap" Opacity="0.85" />
+      <ItemsControl ItemsSource="{Binding IndexFindings}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="pages:QueryRow">
+            <StackPanel Margin="0,0,0,4">
+              <TextBlock Text="{Binding Text}" />
+              <TextBlock Text="{Binding Detail}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
