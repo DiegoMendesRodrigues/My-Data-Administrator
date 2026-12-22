@@ -16,6 +16,114 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AlertEventRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AtUtc")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("at_utc");
+
+                    b.Property<string>("ConnectionId")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("connection_id");
+
+                    b.Property<string>("Metric")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("metric");
+
+                    b.Property<string>("RuleId")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("rule_id");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("state");
+
+                    b.Property<double>("Value")
+                        .HasColumnType("REAL")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AtUtc")
+                        .HasDatabaseName("ix_alert_events_at_utc");
+
+                    b.HasIndex("ConnectionId")
+                        .HasDatabaseName("ix_alert_events_connection_id");
+
+                    b.HasIndex("RuleId");
+
+                    b.ToTable("alert_events", (string)null);
+                });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AlertRuleRecord", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Comparator")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("comparator");
+
+                    b.Property<string>("ConnectionId")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("connection_id");
+
+                    b.Property<string>("CreatedAtUtc")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("enabled");
+
+                    b.Property<bool>("Firing")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("firing");
+
+                    b.Property<string>("Metric")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("metric");
+
+                    b.Property<string>("SilencedUntilUtc")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("silenced_until_utc");
+
+                    b.Property<double>("Threshold")
+                        .HasColumnType("REAL")
+                        .HasColumnName("threshold");
+
+                    b.Property<int>("WindowSeconds")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("window_seconds");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConnectionId")
+                        .HasDatabaseName("ix_alert_rules_connection_id");
+
+                    b.ToTable("alert_rules", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_alert_rules_comparator", "comparator IN ('gt','lt')");
+
+                            t.HasCheckConstraint("ck_alert_rules_flags", "enabled IN (0,1) AND firing IN (0,1)");
+                        });
+                });
+
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AuditEventRecord", b =>
                 {
                     b.Property<string>("Id")
@@ -399,6 +507,24 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                         {
                             t.HasCheckConstraint("ck_query_history_text_truncated", "text_truncated IN (0,1)");
                         });
+                });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AlertEventRecord", b =>
+                {
+                    b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AlertRuleRecord", null)
+                        .WithMany()
+                        .HasForeignKey("RuleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AlertRuleRecord", b =>
+                {
+                    b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ConnectionProfileRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ConnectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AuditEventRecord", b =>

@@ -1,0 +1,244 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Monitoring;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Workspaces;
+
+namespace MyDataAdministrator.Presentation.ViewModels.Pages;
+
+/// <summary>One rule in the list.</summary>
+/// <param name="Id">Rule id.</param>
+/// <param name="Text">What the rule says.</param>
+/// <param name="StateText">Firing, normal, off, silenced.</param>
+/// <param name="Enabled">Whether the rule is on.</param>
+/// <param name="Silenced">Whether the rule is silenced now.</param>
+public sealed record AlertRuleRow(Guid Id, string Text, string StateText, bool Enabled, bool Silenced)
+{
+    /// <summary>Label of the on/off button.</summary>
+    public string ToggleText => Enabled ? Strings.AlertsDisable : Strings.AlertsEnable;
+
+    /// <summary>Label of the silence button.</summary>
+    public string SilenceText => Silenced ? Strings.AlertsUnsilence : Strings.AlertsSilence;
+}
+
+/// <summary>One line of the history.</summary>
+/// <param name="Text">What happened.</param>
+public sealed record AlertEventRow(string Text);
+
+/// <summary>The Alerts page (RF-MDA-053, ADR-MDA-045): local rules on the metric history, their state and history.</summary>
+public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces) : PageViewModel
+{
+    /// <inheritdoc />
+    public override string Title => Strings.NavAlerts;
+
+    /// <summary>Open connections (one workspace each).</summary>
+    public ObservableCollection<SessionWorkspaceViewModel> Connections => workspaces.Workspaces;
+
+    /// <summary>The metrics a rule can watch.</summary>
+    public IReadOnlyList<ChoiceItem> Metrics { get; } =
+    [
+        new(MetricNames.Connections, Strings.MetricsConnections),
+        new(MetricNames.ActiveSessions, Strings.MetricsActiveSessions),
+        new(MetricNames.TransactionsPerSecond, Strings.MetricsTransactionsPerSecond),
+        new(MetricNames.CacheHitRatio, Strings.MetricsCacheHitRatio),
+        new(MetricNames.DatabaseSizeBytes, Strings.MetricsDatabaseSize),
+    ];
+
+    /// <summary>The comparators.</summary>
+    public IReadOnlyList<ChoiceItem> Comparators { get; } = [new("gt", Strings.AlertsGreater), new("lt", Strings.AlertsLess)];
+
+    /// <summary>The rules of the connection.</summary>
+    public ObservableCollection<AlertRuleRow> Rules { get; } = [];
+
+    /// <summary>The history.</summary>
+    public ObservableCollection<AlertEventRow> Events { get; } = [];
+
+    /// <summary>The connection that is looked at.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddCommand))]
+    private SessionWorkspaceViewModel? _connection;
+
+    /// <summary>The metric of the new rule.</summary>
+    [ObservableProperty]
+    private ChoiceItem? _selectedMetric;
+
+    /// <summary>The comparator of the new rule.</summary>
+    [ObservableProperty]
+    private ChoiceItem? _selectedComparator;
+
+    /// <summary>The limit of the new rule, as typed.</summary>
+    [ObservableProperty]
+    private string _thresholdText = string.Empty;
+
+    /// <summary>The window of the new rule in minutes, as typed.</summary>
+    [ObservableProperty]
+    private string _windowMinutesText = "5";
+
+    /// <summary>The message about the last action.</summary>
+    [ObservableProperty]
+    private string? _status;
+
+    /// <summary>Page explanation.</summary>
+    public string Intro => Strings.AlertsIntro;
+
+    /// <summary>Label of the connection list.</summary>
+    public string ConnectionLabel => Strings.MonitorConnection;
+
+    /// <summary>Rules heading.</summary>
+    public string RulesText => Strings.AlertsRules;
+
+    /// <summary>History heading.</summary>
+    public string HistoryText => Strings.AlertsHistory;
+
+    /// <summary>Metric label.</summary>
+    public string MetricLabel => Strings.AlertsMetric;
+
+    /// <summary>Condition label.</summary>
+    public string ComparatorLabel => Strings.AlertsComparator;
+
+    /// <summary>Limit label.</summary>
+    public string ThresholdLabel => Strings.AlertsThreshold;
+
+    /// <summary>Window label.</summary>
+    public string WindowLabel => Strings.AlertsWindowMinutes;
+
+    /// <summary>Add button.</summary>
+    public string AddText => Strings.AlertsAdd;
+
+    /// <summary>Delete button.</summary>
+    public string DeleteText => Strings.AlertsDelete;
+
+    /// <inheritdoc />
+    public override async Task OnNavigatedToAsync()
+    {
+        SelectedMetric ??= Metrics[0];
+        SelectedComparator ??= Comparators[0];
+        Connection ??= Connections.FirstOrDefault();
+        await RefreshAsync();
+    }
+
+    partial void OnConnectionChanged(SessionWorkspaceViewModel? value) => _ = RefreshAsync();
+
+    /// <summary>Reloads the rules and the history of the connection.</summary>
+    [RelayCommand]
+    private async Task RefreshAsync()
+    {
+        Rules.Clear();
+        Events.Clear();
+        if (Connection is not { } connection)
+        {
+            Status = Strings.AlertsNeedConnection;
+            return;
+        }
+
+        var id = connection.Session.ConnectionId.Value;
+        var rules = await useCases.RunAsync<IAlertUseCases, Result<IReadOnlyList<AlertRuleDto>>>(uc => uc.ListRulesAsync(id, CancellationToken.None));
+        if (rules.IsSuccess)
+        {
+            foreach (var rule in rules.Value)
+            {
+                Rules.Add(ToRow(rule));
+            }
+        }
+
+        var events = await useCases.RunAsync<IAlertUseCases, Result<IReadOnlyList<AlertEventDto>>>(uc => uc.ListEventsAsync(id, CancellationToken.None));
+        if (events.IsSuccess)
+        {
+            foreach (var e in events.Value)
+            {
+                Events.Add(new AlertEventRow(Strings.Format(
+                    e.State == "fired" ? Strings.AlertsEventFired : Strings.AlertsEventResolved,
+                    e.AtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), MetricName(e.Metric), e.Value.ToString("0.##", CultureInfo.CurrentCulture))));
+            }
+        }
+
+        Status = rules.IsFailure ? rules.Error!.Message : (Rules.Count == 0 ? Strings.AlertsNone : null);
+    }
+
+    private bool CanAdd() => Connection is not null;
+
+    [RelayCommand(CanExecute = nameof(CanAdd))]
+    private async Task AddAsync()
+    {
+        if (Connection is not { } connection || SelectedMetric is null || SelectedComparator is null)
+        {
+            return;
+        }
+
+        if (!TryNumber(ThresholdText, out var threshold) || !TryNumber(WindowMinutesText, out var minutes))
+        {
+            Status = Strings.AlertsInvalidNumber;
+            return;
+        }
+
+        var request = new CreateAlertRuleRequest(connection.Session.ConnectionId.Value, SelectedMetric.Value, SelectedComparator.Value, threshold, (int)Math.Round(minutes * 60));
+        var created = await useCases.RunAsync<IAlertUseCases, Result<AlertRuleDto>>(uc => uc.CreateRuleAsync(request, CancellationToken.None));
+        await RefreshAsync();
+        if (created.IsFailure)
+        {
+            Status = created.Error!.Message;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ToggleAsync(AlertRuleRow? row)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        await useCases.RunAsync<IAlertUseCases, Result<Unit>>(uc => uc.SetEnabledAsync(row.Id, !row.Enabled, CancellationToken.None));
+        await RefreshAsync();
+    }
+
+    [RelayCommand]
+    private async Task SilenceAsync(AlertRuleRow? row)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        await useCases.RunAsync<IAlertUseCases, Result<Unit>>(uc => uc.SilenceAsync(row.Id, row.Silenced ? null : TimeSpan.FromHours(1), CancellationToken.None));
+        await RefreshAsync();
+    }
+
+    [RelayCommand]
+    private async Task DeleteAsync(AlertRuleRow? row)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        await useCases.RunAsync<IAlertUseCases, Result<Unit>>(uc => uc.DeleteRuleAsync(row.Id, CancellationToken.None));
+        await RefreshAsync();
+    }
+
+    private static bool TryNumber(string text, out double value) =>
+        (double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out value) || double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value))
+        && double.IsFinite(value) && value >= (value < 0 ? double.MinValue : 0);
+
+    private string MetricName(string metric) => Metrics.FirstOrDefault(m => m.Value == metric)?.Label ?? metric;
+
+    private AlertRuleRow ToRow(AlertRuleDto rule)
+    {
+        var silenced = rule.SilencedUntilUtc is { } until && until > DateTimeOffset.UtcNow;
+        var state = !rule.Enabled ? Strings.AlertsStateOff : rule.Firing ? Strings.AlertsStateFiring : Strings.AlertsStateOk;
+        if (silenced)
+        {
+            state += ", " + Strings.Format(Strings.AlertsSilencedUntil, rule.SilencedUntilUtc!.Value.ToLocalTime().ToString("t", CultureInfo.CurrentCulture));
+        }
+
+        var text = Strings.Format(
+            Strings.AlertsRuleText, MetricName(rule.Metric), rule.Comparator == "gt" ? Strings.AlertsGreater : Strings.AlertsLess,
+            rule.Threshold.ToString("0.##", CultureInfo.CurrentCulture), (rule.WindowSeconds / 60.0).ToString("0.##", CultureInfo.CurrentCulture));
+        return new AlertRuleRow(rule.Id, text, state, rule.Enabled, silenced);
+    }
+}

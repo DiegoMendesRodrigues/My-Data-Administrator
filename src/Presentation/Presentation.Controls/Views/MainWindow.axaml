@@ -38,6 +38,9 @@
     <DataTemplate DataType="hist:QueryHistoryViewModel">
       <views:QueryHistoryView />
     </DataTemplate>
+    <DataTemplate DataType="pages:AlertsViewModel">
+      <views:AlertsView />
+    </DataTemplate>
     <DataTemplate DataType="pages:QueriesViewModel">
       <views:QueriesView />
     </DataTemplate>
@@ -141,6 +144,7 @@
           <MenuItem Header="{Binding Pages[9].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[9]}" />
           <MenuItem Header="{Binding Pages[10].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[10]}" />
           <MenuItem Header="{Binding Pages[11].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[11]}" />
+          <MenuItem Header="{Binding Pages[12].Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[12]}" />
         </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuSql}">
@@ -171,7 +175,7 @@
         <MenuItem Header="{x:Static res:Strings.MenuShortcuts}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
         <MenuItem Header="{x:Static res:Strings.MenuCheckUpdates}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False" />
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.NavAbout}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[11]}" />
+        <MenuItem Header="{x:Static res:Strings.NavAbout}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Pages[12]}" />
       </MenuItem>
     </Menu>
 
@@ -239,6 +243,7 @@
       <Grid Name="StatusBar" ColumnDefinitions="*,Auto" AutomationProperties.Name="{x:Static res:Strings.StatusWindow}">
         <StackPanel Orientation="Horizontal" Spacing="18">
           <TextBlock Classes="status" Text="{Binding StatusText}" />
+          <Button Name="AlertNotice" Classes="tool" Content="{Binding AlertNotice}" IsVisible="{Binding HasAlertNotice}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AlertsPage}" />
           <TextBlock Classes="status" Text="{Binding EditorPosition}" IsVisible="{Binding HasWorkspace}" />
           <TextBlock Classes="status" Text="{Binding EditorSelection}" IsVisible="{Binding HasWorkspace}" />
         </StackPanel>

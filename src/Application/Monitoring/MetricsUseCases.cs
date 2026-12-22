@@ -221,6 +221,11 @@ internal sealed class MetricsCollectionLoop(
                     {
                         logger.LogDebug("Metrics of a session were not collected: {Code}", result.Error.Code);
                     }
+
+                    if (result.IsSuccess && scope.ServiceProvider.GetService(typeof(IAlertUseCases)) is IAlertUseCases alerts)
+                    {
+                        await alerts.EvaluateAsync(descriptor.SessionId.Value, timeout.Token);
+                    }
                 }
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
@@ -242,6 +247,11 @@ internal sealed class MetricsCollectionLoop(
             if (scope.ServiceProvider.GetService(typeof(IMetricsUseCases)) is IMetricsUseCases useCases)
             {
                 await useCases.PurgeAsync(cancellationToken);
+            }
+
+            if (scope.ServiceProvider.GetService(typeof(IAlertUseCases)) is IAlertUseCases alerts)
+            {
+                await alerts.PurgeAsync(cancellationToken);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

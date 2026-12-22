@@ -1806,4 +1806,88 @@
   <data name="QueriesEvidence" xml:space="preserve">
     <value>evidência: {0}</value>
   </data>
+  <data name="NavAlerts" xml:space="preserve">
+    <value>Alertas</value>
+  </data>
+  <data name="AlertsIntro" xml:space="preserve">
+    <value>Regras locais sobre as métricas do servidor: dispara quando a condição vale durante toda a janela e resolve quando deixa de valer. Nada sai deste computador (sem e-mail nem webhook); a avaliação roda a cada coleta, enquanto a conexão está aberta.</value>
+  </data>
+  <data name="AlertsRules" xml:space="preserve">
+    <value>Regras</value>
+  </data>
+  <data name="AlertsHistory" xml:space="preserve">
+    <value>Histórico</value>
+  </data>
+  <data name="AlertsMetric" xml:space="preserve">
+    <value>Métrica</value>
+  </data>
+  <data name="AlertsComparator" xml:space="preserve">
+    <value>Condição</value>
+  </data>
+  <data name="AlertsThreshold" xml:space="preserve">
+    <value>Limite</value>
+  </data>
+  <data name="AlertsWindowMinutes" xml:space="preserve">
+    <value>Janela (minutos)</value>
+  </data>
+  <data name="AlertsAdd" xml:space="preserve">
+    <value>Criar regra</value>
+  </data>
+  <data name="AlertsEnable" xml:space="preserve">
+    <value>Ligar</value>
+  </data>
+  <data name="AlertsDisable" xml:space="preserve">
+    <value>Desligar</value>
+  </data>
+  <data name="AlertsSilence" xml:space="preserve">
+    <value>Silenciar 1 h</value>
+  </data>
+  <data name="AlertsUnsilence" xml:space="preserve">
+    <value>Tirar silêncio</value>
+  </data>
+  <data name="AlertsDelete" xml:space="preserve">
+    <value>Excluir</value>
+  </data>
+  <data name="AlertsNone" xml:space="preserve">
+    <value>Nenhuma regra.</value>
+  </data>
+  <data name="AlertsNoEvents" xml:space="preserve">
+    <value>Nenhum alerta ainda.</value>
+  </data>
+  <data name="AlertsNeedConnection" xml:space="preserve">
+    <value>Abra uma conexão para criar regras.</value>
+  </data>
+  <data name="AlertsInvalidNumber" xml:space="preserve">
+    <value>Informe números válidos para o limite e a janela.</value>
+  </data>
+  <data name="AlertsGreater" xml:space="preserve">
+    <value>maior que</value>
+  </data>
+  <data name="AlertsLess" xml:space="preserve">
+    <value>menor que</value>
+  </data>
+  <data name="AlertsStateFiring" xml:space="preserve">
+    <value>Disparado</value>
+  </data>
+  <data name="AlertsStateOk" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="AlertsStateOff" xml:space="preserve">
+    <value>Desligada</value>
+  </data>
+  <data name="AlertsSilencedUntil" xml:space="preserve">
+    <value>silenciada até {0}</value>
+  </data>
+  <data name="AlertsRuleText" xml:space="preserve">
+    <value>{0} {1} {2}, por {3} min</value>
+  </data>
+  <data name="AlertsEventFired" xml:space="preserve">
+    <value>{0}: {1} disparou (valor {2})</value>
+  </data>
+  <data name="AlertsEventResolved" xml:space="preserve">
+    <value>{0}: {1} resolveu (valor {2})</value>
+  </data>
+  <data name="StatusAlerts" xml:space="preserve">
+    <value>{0} alerta(s) disparado(s)</value>
+  </data>
 </root>

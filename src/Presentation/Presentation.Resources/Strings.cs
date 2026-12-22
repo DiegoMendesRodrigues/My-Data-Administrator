@@ -1816,4 +1816,88 @@ public static class Strings
 
     /// <summary>QueriesEvidence</summary>
     public static string QueriesEvidence => Get(nameof(QueriesEvidence));
+
+    /// <summary>NavAlerts</summary>
+    public static string NavAlerts => Get(nameof(NavAlerts));
+
+    /// <summary>AlertsIntro</summary>
+    public static string AlertsIntro => Get(nameof(AlertsIntro));
+
+    /// <summary>AlertsRules</summary>
+    public static string AlertsRules => Get(nameof(AlertsRules));
+
+    /// <summary>AlertsHistory</summary>
+    public static string AlertsHistory => Get(nameof(AlertsHistory));
+
+    /// <summary>AlertsMetric</summary>
+    public static string AlertsMetric => Get(nameof(AlertsMetric));
+
+    /// <summary>AlertsComparator</summary>
+    public static string AlertsComparator => Get(nameof(AlertsComparator));
+
+    /// <summary>AlertsThreshold</summary>
+    public static string AlertsThreshold => Get(nameof(AlertsThreshold));
+
+    /// <summary>AlertsWindowMinutes</summary>
+    public static string AlertsWindowMinutes => Get(nameof(AlertsWindowMinutes));
+
+    /// <summary>AlertsAdd</summary>
+    public static string AlertsAdd => Get(nameof(AlertsAdd));
+
+    /// <summary>AlertsEnable</summary>
+    public static string AlertsEnable => Get(nameof(AlertsEnable));
+
+    /// <summary>AlertsDisable</summary>
+    public static string AlertsDisable => Get(nameof(AlertsDisable));
+
+    /// <summary>AlertsSilence</summary>
+    public static string AlertsSilence => Get(nameof(AlertsSilence));
+
+    /// <summary>AlertsUnsilence</summary>
+    public static string AlertsUnsilence => Get(nameof(AlertsUnsilence));
+
+    /// <summary>AlertsDelete</summary>
+    public static string AlertsDelete => Get(nameof(AlertsDelete));
+
+    /// <summary>AlertsNone</summary>
+    public static string AlertsNone => Get(nameof(AlertsNone));
+
+    /// <summary>AlertsNoEvents</summary>
+    public static string AlertsNoEvents => Get(nameof(AlertsNoEvents));
+
+    /// <summary>AlertsNeedConnection</summary>
+    public static string AlertsNeedConnection => Get(nameof(AlertsNeedConnection));
+
+    /// <summary>AlertsInvalidNumber</summary>
+    public static string AlertsInvalidNumber => Get(nameof(AlertsInvalidNumber));
+
+    /// <summary>AlertsGreater</summary>
+    public static string AlertsGreater => Get(nameof(AlertsGreater));
+
+    /// <summary>AlertsLess</summary>
+    public static string AlertsLess => Get(nameof(AlertsLess));
+
+    /// <summary>AlertsStateFiring</summary>
+    public static string AlertsStateFiring => Get(nameof(AlertsStateFiring));
+
+    /// <summary>AlertsStateOk</summary>
+    public static string AlertsStateOk => Get(nameof(AlertsStateOk));
+
+    /// <summary>AlertsStateOff</summary>
+    public static string AlertsStateOff => Get(nameof(AlertsStateOff));
+
+    /// <summary>AlertsSilencedUntil</summary>
+    public static string AlertsSilencedUntil => Get(nameof(AlertsSilencedUntil));
+
+    /// <summary>AlertsRuleText</summary>
+    public static string AlertsRuleText => Get(nameof(AlertsRuleText));
+
+    /// <summary>AlertsEventFired</summary>
+    public static string AlertsEventFired => Get(nameof(AlertsEventFired));
+
+    /// <summary>AlertsEventResolved</summary>
+    public static string AlertsEventResolved => Get(nameof(AlertsEventResolved));
+
+    /// <summary>StatusAlerts</summary>
+    public static string StatusAlerts => Get(nameof(StatusAlerts));
 }
