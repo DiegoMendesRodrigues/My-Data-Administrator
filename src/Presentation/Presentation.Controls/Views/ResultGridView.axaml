@@ -4,6 +4,17 @@
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ResultGridView"
              x:DataType="ws:ResultGridViewModel">
+  <UserControl.Styles>
+    <Style Selector="DataGridRowHeader">
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="SeparatorBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ToggleButton.view">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Padding" Value="6,4" />
+    </Style>
+  </UserControl.Styles>
   <!-- Virtualized read-only grid (ADR-MDA-017). Columns are dynamic, so they are built in code-behind. -->
   <DockPanel>
     <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,4" Name="BrowserBar" IsVisible="{Binding CanSort}">
@@ -29,26 +40,11 @@
                    PlaceholderText="{Binding FilterValueLabel}" AutomationProperties.Name="{Binding FilterValueLabel}" />
           <Button Name="ApplyFilterButton" Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" Classes="accent" />
           <Button Content="{Binding ClearText}" Command="{Binding ClearCommand}" />
-          <Button Content="{Binding ReloadText}" Command="{Binding ReloadCommand}" />
           <Button Content="{Binding CloseText}" Command="{Binding CloseCommand}" />
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="6">
-          <Button Name="PreviousPageButton" Content="{Binding PreviousText}" Command="{Binding PreviousCommand}" />
-          <Button Name="NextPageButton" Content="{Binding NextText}" Command="{Binding NextCommand}" />
-          <TextBlock Text="{Binding PageText}" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" VerticalAlignment="Center" Opacity="0.8" />
         </StackPanel>
         <TextBlock Text="{Binding OrderWarning}" IsVisible="{Binding HasOrderWarning}" TextWrapping="Wrap"
                    Foreground="{DynamicResource SystemFillColorCautionBrush}" />
         <TextBlock Name="EditNotice" Text="{Binding EditNotice}" IsVisible="{Binding HasEditNotice}" TextWrapping="Wrap" Opacity="0.8" />
-        <StackPanel Name="EditBar" Orientation="Horizontal" Spacing="6" IsVisible="{Binding CanEdit}">
-          <Button Name="NewRowButton" Content="{Binding NewRowText}" Command="{Binding NewRowCommand}" />
-          <Button Name="EditRowButton" Content="{Binding EditRowText}" Command="{Binding EditSelectedCommand}" />
-          <Button Name="DeleteRowButton" Content="{Binding DeleteRowText}" Command="{Binding DeleteSelectedCommand}" />
-          <Button Name="PasteCellsButton" Content="{Binding PasteText}" Click="OnPasteCellsClickAsync" />
-          <Button Name="SaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" Classes="accent" />
-          <Button Name="DiscardButton" Content="{Binding DiscardText}" Command="{Binding DiscardAllCommand}" IsVisible="{Binding HasPending}" />
-        </StackPanel>
         <StackPanel Name="ImportBar" Orientation="Horizontal" Spacing="6" IsVisible="{Binding CanImport}">
           <Button Name="ImportButton" Content="{Binding Import.ImportText}" Command="{Binding Import.ChooseCommand}" />
         </StackPanel>
@@ -183,21 +179,75 @@
     </StackPanel>
     <Button DockPanel.Dock="Top" Name="EditSourceButton" Content="{Binding EditSourceText}" Command="{Binding EditSource}"
             IsVisible="{Binding CanEditSource}" HorizontalAlignment="Left" Margin="0,0,0,4" />
-    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,4" Name="ExportBar" IsVisible="{Binding CanExport}">
-      <StackPanel DataContext="{Binding Export}" x:DataType="ws:ExportViewModel" Spacing="4">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <Button Name="ExportButton" Content="{Binding ExportText}" Command="{Binding ExportCommand}" />
-          <Button Content="{Binding CancelText}" Command="{Binding ExportCancelCommand}" IsVisible="{Binding IsExporting}" />
-          <CheckBox Content="{Binding HeaderText}" IsChecked="{Binding Header}" />
-          <CheckBox Content="{Binding BomText}" IsChecked="{Binding Bom}" />
-          <CheckBox Content="{Binding ProtectText}" IsChecked="{Binding ProtectFormulas}" />
-        </StackPanel>
-        <TextBlock Name="ExportStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Opacity="0.85" />
-      </StackPanel>
-    </StackPanel>
     <TextBlock DockPanel.Dock="Bottom" Text="{Binding MoreRowsText}" IsVisible="{Binding HasMoreRows}" Opacity="0.7" Margin="0,4,0,0" />
-    <DataGrid Name="Grid" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}" IsReadOnly="True" AutoGenerateColumns="False" CanUserReorderColumns="True"
-              CanUserResizeColumns="True" GridLinesVisibility="All" SelectionMode="Extended" ClipboardCopyMode="IncludeHeader"
-              AutomationProperties.Name="Rows" />
+    <!-- Bottom bar: rows of an opened table (reload, edit, save, pages) and export. -->
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,1,0,0" Padding="0,4,0,0">
+      <StackPanel Spacing="2">
+        <WrapPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,12,2" IsVisible="{Binding CanSort}">
+            <StackPanel Orientation="Horizontal" Spacing="4" DataContext="{Binding Browser}" x:DataType="ws:TableBrowserViewModel">
+              <Button Content="{Binding ReloadText}" Command="{Binding ReloadCommand}" />
+              <StackPanel Name="EditBar" Orientation="Horizontal" Spacing="4" IsVisible="{Binding CanEdit}">
+                <Button Name="NewRowButton" Content="{Binding NewRowText}" Command="{Binding NewRowCommand}" />
+                <Button Name="EditRowButton" Content="{Binding EditRowText}" Command="{Binding EditSelectedCommand}" />
+                <Button Name="DeleteRowButton" Content="{Binding DeleteRowText}" Command="{Binding DeleteSelectedCommand}" />
+                <Button Name="PasteCellsButton" Content="{Binding PasteText}" Click="OnPasteCellsClickAsync" />
+                <Button Name="SaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" Classes="accent" />
+                <Button Name="DiscardButton" Content="{Binding DiscardText}" Command="{Binding DiscardAllCommand}" IsVisible="{Binding HasPending}" />
+              </StackPanel>
+              <Button Name="PreviousPageButton" Content="{Binding PreviousText}" Command="{Binding PreviousCommand}" />
+              <Button Name="NextPageButton" Content="{Binding NextText}" Command="{Binding NextCommand}" />
+              <TextBlock Text="{Binding PageText}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" VerticalAlignment="Center" Opacity="0.8" />
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Name="ExportBar" IsVisible="{Binding CanExport}" Margin="0,0,0,2">
+            <StackPanel Orientation="Horizontal" Spacing="8" DataContext="{Binding Export}" x:DataType="ws:ExportViewModel">
+              <Button Name="ExportButton" Content="{Binding ExportText}" Command="{Binding ExportCommand}" />
+              <Button Content="{Binding CancelText}" Command="{Binding ExportCancelCommand}" IsVisible="{Binding IsExporting}" />
+              <CheckBox Content="{Binding HeaderText}" IsChecked="{Binding Header}" />
+              <CheckBox Content="{Binding BomText}" IsChecked="{Binding Bom}" />
+              <CheckBox Content="{Binding ProtectText}" IsChecked="{Binding ProtectFormulas}" />
+              <TextBlock Name="ExportStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Opacity="0.85" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </WrapPanel>
+        <TextBlock Text="{Binding MoreRowsText}" IsVisible="{Binding HasMoreRows}" Opacity="0.7" />
+      </StackPanel>
+    </Border>
+
+    <!-- Views of the page, at the left as in the other side bar. -->
+    <StackPanel DockPanel.Dock="Left" Spacing="2" Margin="0,0,4,0">
+      <ToggleButton Name="GridViewButton" Classes="view" IsChecked="{Binding IsGridView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="grid" Content="{Binding GridViewText}" />
+      <ToggleButton Name="TextViewButton" Classes="view" IsChecked="{Binding IsTextView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="text" Content="{Binding TextViewText}" />
+      <ToggleButton Name="RecordViewButton" Classes="view" IsChecked="{Binding IsRecordView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="record" Content="{Binding RecordViewText}" />
+      <ToggleButton Name="ValueButton" Classes="view" IsChecked="{Binding ShowValue}" Content="{Binding ValuePanelText}" />
+    </StackPanel>
+
+    <Grid ColumnDefinitions="*,Auto,Auto">
+      <DataGrid Name="Grid" IsVisible="{Binding IsGridView}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}" IsReadOnly="True" AutoGenerateColumns="False" CanUserReorderColumns="True"
+                CanUserResizeColumns="True" GridLinesVisibility="All" HeadersVisibility="All" SelectionMode="Extended" ClipboardCopyMode="IncludeHeader"
+                AutomationProperties.Name="Rows" />
+      <TextBox Name="TextResult" IsVisible="{Binding IsTextView}" Text="{Binding PlainText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+               FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace" FontSize="12"
+               ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="{Binding TextViewText}" />
+      <ScrollViewer Name="RecordResult" IsVisible="{Binding IsRecordView}">
+        <ItemsControl ItemsSource="{Binding RecordFields}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="ws:RecordFieldViewModel">
+              <Grid ColumnDefinitions="200,*" Margin="4,2">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <GridSplitter Grid.Column="1" Width="3" IsVisible="{Binding ShowValue}" />
+      <DockPanel Grid.Column="2" Name="ValuePanel" Width="260" IsVisible="{Binding ShowValue}">
+        <TextBlock DockPanel.Dock="Top" Text="{Binding ValuePanelText}" FontWeight="SemiBold" Margin="4" />
+        <TextBox Text="{Binding ValueText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{Binding ValuePanelText}" />
+      </DockPanel>
+    </Grid>
   </DockPanel>
 </UserControl>

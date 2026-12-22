@@ -195,6 +195,15 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// <summary>What the central area shows with no tab open.</summary>
     public EmptyViewModel Empty { get; } = new();
 
+    /// <summary>Offset of the local time zone, for the status bar.</summary>
+    public string TimeZoneText { get; } = "UTC" + DateTimeOffset.Now.ToString("zzz", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Language of the interface, for the status bar.</summary>
+    public string LanguageText { get; } = System.Globalization.CultureInfo.CurrentUICulture.Name;
+
+    /// <summary>Whether the current session writes, for the status bar.</summary>
+    public string AccessText => CurrentWorkspace is not { } w ? string.Empty : w.IsReadOnly ? Strings.StatusReadOnly : Strings.StatusWritable;
+
     /// <summary>The selected tab: none while the central area is empty.</summary>
     public PageViewModel? SelectedTab
     {
@@ -459,6 +468,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         RaiseHistoryChanged();
         OnPropertyChanged(nameof(NavigationSelection));
         OnPropertyChanged(nameof(SelectedTab));
+        OnPropertyChanged(nameof(AccessText));
         Watch(newValue as SessionWorkspaceViewModel);
         OnPropertyChanged(nameof(IsProduction));
         OnPropertyChanged(nameof(IsBusy));

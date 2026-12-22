@@ -2514,4 +2514,22 @@
   <data name="ExplorerProperties" xml:space="preserve">
     <value>Propriedades e DDL</value>
   </data>
+  <data name="StatusWritable" xml:space="preserve">
+    <value>Gravável</value>
+  </data>
+  <data name="StatusReadOnly" xml:space="preserve">
+    <value>Somente leitura</value>
+  </data>
+  <data name="ResultViewGrid" xml:space="preserve">
+    <value>Grade</value>
+  </data>
+  <data name="ResultViewText" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="ResultViewRecord" xml:space="preserve">
+    <value>Registro</value>
+  </data>
+  <data name="ResultValue" xml:space="preserve">
+    <value>Valor</value>
+  </data>
 </root>

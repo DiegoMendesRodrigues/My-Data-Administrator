@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Media;
+using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.Controls.Views;
@@ -19,6 +21,20 @@ public partial class ResultGridView : UserControl
         InitializeComponent();
         DataContextChanged += (_, _) => Attach();
         Grid.Sorting += OnSorting;
+        Grid.LoadingRow += (_, e) => e.Row.Header = new TextBlock
+        {
+            Text = (e.Row.Index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture),
+            FontSize = 11,
+            Margin = new Avalonia.Thickness(6, 0),
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+        };
+        Grid.CurrentCellChanged += (_, _) =>
+        {
+            if (_model is not null && Grid.CurrentColumn is { } current)
+            {
+                _model.CurrentColumn = Grid.Columns.IndexOf(current);
+            }
+        };
     }
 
     private async void OnPasteCellsClickAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -76,7 +92,7 @@ public partial class ResultGridView : UserControl
             var name = _model.Columns[i];
             grid.Columns.Add(new DataGridTemplateColumn
             {
-                Header = name,
+                Header = Header(name, index < _model.ColumnIcons.Count ? _model.ColumnIcons[index] : "Text"),
                 Tag = name,
                 Width = new DataGridLength(180),
                 CanUserSort = _model.CanSort,
@@ -89,6 +105,16 @@ public partial class ResultGridView : UserControl
                 }),
             });
         }
+    }
+
+    private static StackPanel Header(string name, string icon)
+    {
+        var header = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 4 };
+        var picture = new PathIcon { Width = 13, Height = 13, Data = IconConverter.Instance.Convert(icon, typeof(Geometry), null, System.Globalization.CultureInfo.InvariantCulture) as Geometry };
+        picture[!PathIcon.ForegroundProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("IconBlueBrush");
+        header.Children.Add(picture);
+        header.Children.Add(new TextBlock { Text = name });
+        return header;
     }
 
     private void OnSorting(object? sender, DataGridColumnEventArgs e)

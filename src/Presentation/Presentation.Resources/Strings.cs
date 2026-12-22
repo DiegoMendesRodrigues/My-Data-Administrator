@@ -2499,4 +2499,17 @@ public static class Strings
     public static string ExplorerOpenData => Get(nameof(ExplorerOpenData));
     /// <summary>ExplorerProperties</summary>
     public static string ExplorerProperties => Get(nameof(ExplorerProperties));
+
+    /// <summary>StatusWritable</summary>
+    public static string StatusWritable => Get(nameof(StatusWritable));
+    /// <summary>StatusReadOnly</summary>
+    public static string StatusReadOnly => Get(nameof(StatusReadOnly));
+    /// <summary>ResultViewGrid</summary>
+    public static string ResultViewGrid => Get(nameof(ResultViewGrid));
+    /// <summary>ResultViewText</summary>
+    public static string ResultViewText => Get(nameof(ResultViewText));
+    /// <summary>ResultViewRecord</summary>
+    public static string ResultViewRecord => Get(nameof(ResultViewRecord));
+    /// <summary>ResultValue</summary>
+    public static string ResultValue => Get(nameof(ResultValue));
 }

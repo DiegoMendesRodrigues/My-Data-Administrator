@@ -6,18 +6,38 @@
              x:Class="MyDataAdministrator.Presentation.Controls.Views.SessionWorkspaceView"
              x:DataType="ws:SessionWorkspaceViewModel">
   <DockPanel>
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
-      <StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
-          <Border Classes="badge" IsVisible="{Binding IsReadOnly}" VerticalAlignment="Center">
-            <TextBlock Text="{Binding ReadOnlyText}" FontSize="12" FontWeight="SemiBold" />
-          </Border>
+    <Border DockPanel.Dock="Left" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,1,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom">
+          <Button Name="CloseSessionButton" Classes="side" Command="{Binding CloseCommand}" ToolTip.Tip="{Binding CloseText}" AutomationProperties.Name="{Binding CloseText}">
+            <PathIcon Data="{StaticResource IconPlugOff}" Foreground="{DynamicResource IconRedBrush}" />
+          </Button>
         </StackPanel>
-        <TextBlock Text="{Binding Subtitle}" Opacity="0.7" />
-      </StackPanel>
-      <Button Grid.Column="1" Name="CloseSessionButton" Content="{Binding CloseText}" Command="{Binding CloseCommand}" VerticalAlignment="Top" />
-    </Grid>
+        <StackPanel>
+          <Button Name="ExecuteButton" Classes="side" Command="{Binding ActiveTab.ExecuteCommand}" ToolTip.Tip="{Binding ExecuteText}" AutomationProperties.Name="{Binding ExecuteText}">
+            <PathIcon Data="{StaticResource IconPlay}" Foreground="{DynamicResource IconOrangeBrush}" />
+          </Button>
+          <Button Classes="side" Command="{Binding ActiveTab.ExecuteCancelCommand}" ToolTip.Tip="{Binding CancelText}" AutomationProperties.Name="{Binding CancelText}" IsEnabled="{Binding ActiveTab.IsRunning}">
+            <PathIcon Data="{StaticResource IconStop}" Foreground="{DynamicResource IconRedBrush}" />
+          </Button>
+          <Button Name="OpenFileButton" Classes="side" Command="{Binding OpenFileCommand}" ToolTip.Tip="{Binding OpenFileText}" AutomationProperties.Name="{Binding OpenFileText}">
+            <PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconBlueBrush}" />
+          </Button>
+          <Button Name="SaveButton" Classes="side" Command="{Binding SaveCommand}" ToolTip.Tip="{Binding SaveText}" AutomationProperties.Name="{Binding SaveText}">
+            <PathIcon Data="{StaticResource IconSave}" Foreground="{DynamicResource IconBlueBrush}" />
+          </Button>
+          <Button Classes="side" Command="{Binding SaveAsCommand}" ToolTip.Tip="{Binding SaveAsText}" AutomationProperties.Name="{Binding SaveAsText}">
+            <PathIcon Data="{StaticResource IconSaveAs}" Foreground="{DynamicResource IconBlueBrush}" />
+          </Button>
+          <Button Name="PropertiesButton" Classes="side" Command="{Binding TogglePropertiesCommand}" ToolTip.Tip="{Binding PropertiesText}" AutomationProperties.Name="{Binding PropertiesText}">
+            <PathIcon Data="{StaticResource IconDatabase}" Foreground="{DynamicResource IconBlueBrush}" />
+          </Button>
+          <Button Name="AssistantButton" Classes="side" Command="{Binding Assistant.ToggleCommand}" ToolTip.Tip="{Binding Assistant.TitleText}" AutomationProperties.Name="{Binding Assistant.TitleText}">
+            <PathIcon Data="{StaticResource IconSparkle}" Foreground="{DynamicResource IconBlueBrush}" />
+          </Button>
+        </StackPanel>
+      </DockPanel>
+    </Border>
 
     <Border DockPanel.Dock="Top" IsVisible="{Binding HasPendingSessionClose}" BorderBrush="{DynamicResource SystemFillColorCautionBrush}"
             BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,8">
@@ -31,20 +51,8 @@
     </Border>
 
     <Grid ColumnDefinitions="*,Auto,Auto">
-      <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto,200,4,*">
-        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,6">
-          <Button Name="ExecuteButton" Content="{Binding ExecuteText}" Command="{Binding ActiveTab.ExecuteCommand}" Classes="accent" />
-          <Button Content="{Binding CancelText}" Command="{Binding ActiveTab.ExecuteCancelCommand}" IsEnabled="{Binding ActiveTab.IsRunning}" />
-          <Button Name="OpenFileButton" Content="{Binding OpenFileText}" Command="{Binding OpenFileCommand}" />
-          <Button Name="SaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" />
-          <Button Content="{Binding SaveAsText}" Command="{Binding SaveAsCommand}" />
-          <Button Name="PropertiesButton" Content="{Binding PropertiesText}" Command="{Binding TogglePropertiesCommand}" />
-          <Button Name="AssistantButton" Content="{Binding Assistant.TitleText}" Command="{Binding Assistant.ToggleCommand}" />
-          <SelectableTextBlock Text="{Binding ActiveTab.Status}" IsVisible="{Binding ActiveTab.HasStatus}" VerticalAlignment="Center"
-                               Margin="8,0,0,0" Classes.error="{Binding ActiveTab.StatusIsError}" TextWrapping="Wrap" />
-        </StackPanel>
-
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+      <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto,*,4,*,Auto" Margin="4,0,0,0">
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,2">
           <ListBox Name="EditorTabs" ItemsSource="{Binding Tabs}" SelectedItem="{Binding ActiveTab}" AutomationProperties.Name="Tabs"
                    ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
             <ListBox.ItemsPanel>
@@ -65,6 +73,9 @@
           </ListBox>
           <Button Grid.Column="1" Name="NewTabButton" Content="+" Command="{Binding NewTabCommand}" Margin="4,0,0,0"
                   AutomationProperties.Name="{Binding NewTabText}" />
+          <Border Grid.Column="2" Classes="badge" IsVisible="{Binding IsReadOnly}" VerticalAlignment="Center" Margin="8,0,0,0">
+            <TextBlock Text="{Binding ReadOnlyText}" FontSize="12" FontWeight="SemiBold" />
+          </Border>
         </Grid>
 
         <Border Grid.Row="2" IsVisible="{Binding ActiveTab.Confirmation, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -97,7 +108,7 @@
                                 CompletionSource="{Binding}" Hint="{Binding SqlHintText}" />
         </Border>
 
-        <GridSplitter Grid.Row="4" ResizeDirection="Rows" Background="Transparent" />
+        <GridSplitter Grid.Row="4" ResizeDirection="Rows" Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
 
         <TabControl Grid.Row="5" Name="ResultTabs" ItemsSource="{Binding ActiveTab.Results}" SelectedItem="{Binding ActiveTab.SelectedResult}" Padding="0,4,0,0">
           <TabControl.ItemTemplate>
@@ -111,6 +122,9 @@
             </DataTemplate>
           </TabControl.ContentTemplate>
         </TabControl>
+
+        <SelectableTextBlock Grid.Row="6" Text="{Binding ActiveTab.Status}" IsVisible="{Binding ActiveTab.HasStatus}" FontSize="12"
+                             Margin="4,2" Classes.error="{Binding ActiveTab.StatusIsError}" TextWrapping="Wrap" />
       </Grid>
 
         <Border Grid.Column="1" Name="PropertiesPanel" IsVisible="{Binding ShowProperties}" Width="380" Margin="8,0,0,0" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
@@ -221,6 +235,18 @@
   </DockPanel>
 
   <UserControl.Styles>
+    <Style Selector="Button.side">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="6" />
+      <Setter Property="Margin" Value="1" />
+    </Style>
+    <Style Selector="Button.side PathIcon">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+    </Style>
+    <Style Selector="Button.side:disabled PathIcon">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
     <Style Selector="SelectableTextBlock.error">
       <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
     </Style>

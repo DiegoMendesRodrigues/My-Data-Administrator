@@ -410,6 +410,9 @@
           <TextBlock Classes="status" Text="{Binding EditorSelection}" IsVisible="{Binding HasWorkspace}" />
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="18">
+          <TextBlock Classes="status" Text="{Binding TimeZoneText}" />
+          <TextBlock Classes="status" Text="{Binding LanguageText}" />
+          <TextBlock Classes="status" Text="{Binding AccessText}" IsVisible="{Binding HasWorkspace}" />
           <TextBlock Classes="status" Text="{Binding EditorDialect}" IsVisible="{Binding HasWorkspace}" />
           <TextBlock Classes="status" Text="{Binding EditorEncoding}" IsVisible="{Binding HasWorkspace}" />
         </StackPanel>
@@ -462,7 +465,7 @@
             </DataTemplate>
           </TabStrip.ItemTemplate>
         </TabStrip>
-        <ContentControl Name="PageContent" Content="{Binding CurrentPage}" Margin="8" />
+        <ContentControl Name="PageContent" Content="{Binding CurrentPage}" Margin="4" />
       </DockPanel>
     </Grid>
   </DockPanel>

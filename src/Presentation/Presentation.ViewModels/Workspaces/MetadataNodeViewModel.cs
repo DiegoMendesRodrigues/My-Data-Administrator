@@ -77,7 +77,7 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
     private static bool IsForeignKey(DatabaseObject o) =>
         o.Properties.TryGetValue(DatabaseObject.ConstraintTypeProperty, out var type) && type == "FK";
 
-    private static string ColumnIcon(string? dataType)
+    internal static string ColumnIcon(string? dataType)
     {
         var type = dataType?.ToUpperInvariant() ?? string.Empty;
         bool Has(params string[] words) => words.Any(w => type.Contains(w, StringComparison.Ordinal));
