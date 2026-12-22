@@ -17,7 +17,9 @@
         <Button services:ButtonIcon.Name="Save" Grid.Column="2" Name="AiSaveSettingsButton" Content="{x:Static res:Strings.AiSaveSettings}" Command="{Binding SaveSettingsCommand}" />
       </Grid>
       <Separator />
-      <TextBlock Text="{x:Static res:Strings.AiProviders}" FontWeight="SemiBold" />
+      <Border Classes="section">
+        <TextBlock Text="{x:Static res:Strings.AiProviders}" FontWeight="SemiBold" />
+      </Border>
       <ListBox Name="AiProviderList" ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider}" MaxHeight="140"
                AutomationProperties.Name="{x:Static res:Strings.AiProviders}">
         <ListBox.ItemTemplate>

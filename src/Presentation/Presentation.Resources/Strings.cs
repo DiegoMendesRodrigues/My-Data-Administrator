@@ -877,9 +877,6 @@ public static class Strings
     /// <summary>Save changes ({0})</summary>
     public static string EditSave => Get(nameof(EditSave));
 
-    /// <summary>Add to changes</summary>
-    public static string EditApply => Get(nameof(EditApply));
-
     /// <summary>Cancel edit</summary>
     public static string EditCancel => Get(nameof(EditCancel));
 
@@ -1580,9 +1577,6 @@ public static class Strings
     /// <summary>Selecione uma célula para ver/editar o valor</summary>
     public static string ValueHint => Get(nameof(ValueHint));
 
-    /// <summary>Pressione F7 para ocultar este painel</summary>
-    public static string ValueHideHint => Get(nameof(ValueHideHint));
-
     /// <summary>Aplicar</summary>
     public static string ValueApply => Get(nameof(ValueApply));
 
@@ -1594,9 +1588,6 @@ public static class Strings
 
     /// <summary>Editar o valor da célula</summary>
     public static string ShortcutEditCell => Get(nameof(ShortcutEditCell));
-
-    /// <summary>Mostrar ou ocultar o painel Valor</summary>
-    public static string ShortcutToggleValue => Get(nameof(ShortcutToggleValue));
 
     /// <summary>Lendo os dados</summary>
     public static string ProgressLoading => Get(nameof(ProgressLoading));
@@ -1696,15 +1687,6 @@ public static class Strings
 
     /// <summary>Sem sessão ativa</summary>
     public static string ContextNoSession => Get(nameof(ContextNoSession));
-
-    /// <summary>Tarefas</summary>
-    public static string ContextTasks => Get(nameof(ContextTasks));
-
-    /// <summary>Nenhuma operação em andamento</summary>
-    public static string ContextIdle => Get(nameof(ContextIdle));
-
-    /// <summary>Executando…</summary>
-    public static string ContextRunning => Get(nameof(ContextRunning));
 
     /// <summary>Ambiente</summary>
     public static string ContextEnvironment => Get(nameof(ContextEnvironment));
@@ -2722,4 +2704,22 @@ public static class Strings
     public static string ErrorUnreachable => Get(nameof(ErrorUnreachable));
     /// <summary>SessionReconnected</summary>
     public static string SessionReconnected => Get(nameof(SessionReconnected));
+
+    /// <summary>Saves the row form at once</summary>
+    public static string EditSaveNow => Get(nameof(EditSaveNow));
+
+    /// <summary>Progress of a save</summary>
+    public static string ProgressSaving => Get(nameof(ProgressSaving));
+
+    /// <summary>Progress of a delete</summary>
+    public static string ProgressDeleting => Get(nameof(ProgressDeleting));
+
+    /// <summary>Title of the delete question</summary>
+    public static string DeleteRowTitle => Get(nameof(DeleteRowTitle));
+
+    /// <summary>Delete question</summary>
+    public static string DeleteRowQuestion => Get(nameof(DeleteRowQuestion));
+
+    /// <summary>Session in use</summary>
+    public static string ContextActiveSession => Get(nameof(ContextActiveSession));
 }

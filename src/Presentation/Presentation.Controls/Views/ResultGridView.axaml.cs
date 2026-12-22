@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MyDataAdministrator.Presentation.Controls.Services;
+using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.Controls.Views;
@@ -126,6 +127,19 @@ public partial class ResultGridView : UserControl
         }
 
         Grid.FrozenColumnCount = _model.ColumnSettings.Count(s => s.IsPinned && s.IsVisible);
+    }
+
+    private async void OnDeleteRowClickAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (_model?.Editor is not { } editor || TopLevel.GetTopLevel(this) is not Window owner)
+        {
+            return;
+        }
+
+        if (_model.SelectedRow is null || await new ConfirmWindow(Strings.DeleteRowTitle, Strings.DeleteRowQuestion, Strings.EditDeleteRow).ShowDialog<bool>(owner))
+        {
+            editor.DeleteSelectedNowCommand.Execute(null);
+        }
     }
 
     private async void OnPasteCellsClickAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

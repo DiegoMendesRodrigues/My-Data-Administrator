@@ -28,6 +28,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
+        // Bubbling: a completion list, the search panel or a cell being edited takes Esc first.
+        AddHandler(KeyDownEvent, OnCancelKey, RoutingStrategies.Bubble);
         StartMessages();
 
         // A click or a key inside a page is what keeps its tab open when another page opens.
@@ -229,6 +231,16 @@ public partial class MainWindow : Window
             case "about":
                 OnAboutAsync(this, new RoutedEventArgs());
                 break;
+        }
+    }
+
+    private void OnCancelKey(object? sender, KeyEventArgs e)
+    {
+        if (!e.Handled && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None
+            && Shell is { CurrentPage: SessionWorkspaceViewModel workspace } && workspace.ExecuteCancelCommand.CanExecute(null))
+        {
+            workspace.ExecuteCancelCommand.Execute(null);
+            e.Handled = true;
         }
     }
 

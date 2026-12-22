@@ -402,6 +402,43 @@ public sealed class ConnectionManagementViewModelTests
     }
 
     [Fact]
+    public async Task Edit_SavingTheForm_WritesAtOnce()
+    {
+        var (backend, workspace, browser) = await OpenEditableAsync();
+        workspace.Results[0].SelectedRow = workspace.Results[0].Rows[0];
+        browser.EditSelectedCommand.Execute(null);
+        browser.Fields[1].Text = "Ana Maria";
+
+        await browser.SaveEditCommand.ExecuteAsync(null);
+
+        Assert.Single(backend.EditRequests);
+        Assert.False(browser.IsEditing);
+        Assert.False(browser.IsSaving);
+        Assert.Empty(browser.Pending);
+    }
+
+    [Fact]
+    public async Task Edit_DeletingNow_AnswersTheConfirmation_AndKeepsTheOtherChanges()
+    {
+        var (backend, workspace, browser) = await OpenEditableAsync();
+        var asked = new MyDataAdministrator.Application.Contracts.Queries.ConfirmationRequestDto("tok", "main.t", "Destructive", false, true, DateTimeOffset.UtcNow.AddMinutes(2));
+        backend.ApplyChanges = request => request.ConfirmationToken is null
+            ? new MyDataAdministrator.Application.Contracts.Editing.DataChangesResultDto(false, 0, true, "query.confirmation_required", "x", null, asked)
+            : new MyDataAdministrator.Application.Contracts.Editing.DataChangesResultDto(true, 1, true, null, null, null, null);
+        browser.NewRowCommand.Execute(null);
+        browser.Fields[1].Text = "Caio";
+        browser.ApplyEditCommand.Execute(null);
+        workspace.Results[0].SelectedRow = workspace.Results[0].Rows[1];
+
+        await browser.DeleteSelectedNowCommand.ExecuteAsync(null);
+
+        Assert.Equal("tok", backend.EditRequests[^1].ConfirmationToken);
+        Assert.Equal(MyDataAdministrator.Application.Contracts.Editing.RowChangeKind.Delete, Assert.Single(backend.EditRequests[^1].Changes).Kind);
+        Assert.Null(browser.Confirmation);
+        Assert.Single(browser.Pending);
+    }
+
+    [Fact]
     public async Task Edit_AFailureKeepsThePendingChanges_AndDiscardEmptiesThem()
     {
         var (backend, workspace, browser) = await OpenEditableAsync();

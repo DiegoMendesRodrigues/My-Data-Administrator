@@ -8,7 +8,7 @@
              x:DataType="pages:MetricsViewModel">
   <ScrollViewer>
     <StackPanel Spacing="8" Margin="0,0,14,8">
-      <services:NoticeBox Icon="Chart" Text="{Binding Intro}" />
+      <services:NoticeBox Icon="Chart" IconBrush="{DynamicResource IconGreenBrush}" Text="{Binding Intro}" />
       <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,Auto" ColumnSpacing="8">
         <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
         <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="MetricsConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}"

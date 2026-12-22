@@ -88,10 +88,6 @@ public sealed partial class ResultGridViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(RecordFields))]
     private bool _isRecordView;
 
-    /// <summary>Whether the value panel is open.</summary>
-    [ObservableProperty]
-    private bool _showValue = true;
-
     /// <summary>Icon name of the type of each column.</summary>
     public IReadOnlyList<string> ColumnIcons { get; private set; } = [];
 
@@ -123,9 +119,6 @@ public sealed partial class ResultGridViewModel : ViewModelBase
     /// <summary>Value panel label.</summary>
     public string ValuePanelText => Strings.ResultValue;
 #pragma warning restore CA1822
-
-    [RelayCommand]
-    private void CloseValue() => ShowValue = false;
 
     /// <summary>Label of the strip on the right that opens the value panel.</summary>
 #pragma warning disable CA1822 // Bound from XAML.

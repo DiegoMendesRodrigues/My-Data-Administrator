@@ -65,7 +65,7 @@ Não há tela inicial. À esquerda fica o painel **Conexões** (filtro por nome 
 
 **Árvore.** Grupos, conexões (ponto verde quando conectada) e, abaixo de cada conexão aberta, os objetos em pastas: Tabelas, Views, Coleções, Índices, Sequências, Funções e procedimentos, Triggers; por tabela, Colunas (ícone por tipo), Chaves estrangeiras, Chaves, Índices e Triggers. Expandir uma conexão fechada conecta. Banco com um só esquema mostra as pastas direto. Pasta sem objetos não aparece: depende do que cada conector lê. **Ficaram para depois:** Referências, Tipos de dados e as pastas de índices e triggers do esquema.
 
-**Editor e resultados.** Botões verticais à esquerda (executar, cancelar, abrir, salvar, salvar como, propriedades, assistente, fechar sessão), editor em cima e resultados embaixo com divisor ajustável. Na grade: ícone do tipo por coluna, número da linha, visões **Grade, Texto e Registro** (somente leitura), painel **Valor** e barra inferior (recarregar, edição, paginação, exportação). Propriedades, DDL e ações de tabela ficam num painel lateral.
+**Editor e resultados.** Botões verticais à esquerda (executar, cancelar, abrir, salvar, salvar como, propriedades, assistente, fechar sessão), editor em cima e resultados embaixo com divisor ajustável. Na grade: ícone do tipo por coluna, número da linha, visões **Grade, Texto e Registro** (somente leitura), painel **Valor** (sempre visível) e barra inferior (recarregar, edição, paginação, exportação). Propriedades, DDL e ações de tabela ficam num painel lateral.
 
 **Conexão.** Nova conexão e edição abrem uma janela própria: passo 1 escolhe o tipo de banco; passo 2 tem as abas Principal, Avançado e Propriedades do driver (só as opções que o conector declara) e os botões **Testar** (não grava nada), Voltar, Concluir e Cancelar. Os ícones são próprios, sem marcas dos fabricantes; túnel SSH não existe.
 
@@ -99,12 +99,16 @@ Preferências guardadas só neste computador (tabela `preferences`): **Tema**, *
 - Painel Conexões: 250 px de largura inicial; a seta no canto superior direito oculta, e a seta na borda reexibe.
 - Cabeçalho: o comando que gerou as linhas e os botões "Remover todos os filtros" e "Personalizar filtros"
   (janela com nome, posição, visível, fixada, ordem, critério e valor; "Aplicar" e "Cancelar").
-- Esquerda: abas verticais Grade, Texto e Registro. Direita: painel Valor, aberto por padrão (F7 oculta e mostra).
+- Esquerda: abas verticais Grade, Texto e Registro. Direita: painel Valor, sempre visível, com aba, botão Salvar e divisória ajustável.
 - Grade compacta (fonte 12, linhas alternadas, número da linha e ícone do tipo da coluna).
 - Rodapé: Atualizar, Salvar, Cancelar, Editar célula, Adicionar, Duplicar e Excluir linha, Colar células,
   Primeira, Anterior, Próxima e Última linha, Exportar dados e tamanho do conjunto de resultados (200).
   Numa tabela aberta, "Próxima linha" no fim da página lê a página seguinte.
 - Duplo clique numa célula leva o valor ao painel Valor; Enter aplica, Esc desfaz; "Salvar" grava no banco.
+- O formulário da linha tem "Salvar alterações", que grava na hora (em produção ainda pede confirmação). Excluir pergunta numa
+  janela e, confirmado, apaga só aquela linha, sem segunda pergunta. Há barra de progresso ao salvar e ao excluir.
+- Caixa de aviso com borda azul e ícone na cor do menu; títulos de seção com linha azul; "Sessão ativa:" no rodapé.
+- Atalhos: Conectar Ctrl+Shift+C, Sessões Ctrl+Shift+E, Cancelar execução Esc (fixo).
   O botão "Editar a tabela de origem" deixou de existir.
 
 ## Mensagens, avisos e apoio ao usuário (22/12/2026)

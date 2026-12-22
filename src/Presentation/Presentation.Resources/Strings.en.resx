@@ -729,9 +729,6 @@
   <data name="EditSave" xml:space="preserve">
     <value>Save changes ({0})</value>
   </data>
-  <data name="EditApply" xml:space="preserve">
-    <value>Add to changes</value>
-  </data>
   <data name="EditCancel" xml:space="preserve">
     <value>Cancel edit</value>
   </data>
@@ -1511,15 +1508,6 @@
   </data>
   <data name="ContextNoSession" xml:space="preserve">
     <value>No active session</value>
-  </data>
-  <data name="ContextTasks" xml:space="preserve">
-    <value>Tasks</value>
-  </data>
-  <data name="ContextIdle" xml:space="preserve">
-    <value>No operation in progress</value>
-  </data>
-  <data name="ContextRunning" xml:space="preserve">
-    <value>Running…</value>
   </data>
   <data name="ContextEnvironment" xml:space="preserve">
     <value>Environment</value>
@@ -2673,9 +2661,6 @@
   <data name="ValueHint" xml:space="preserve">
     <value>Select a cell to see or edit its value</value>
   </data>
-  <data name="ValueHideHint" xml:space="preserve">
-    <value>Press F7 to hide this panel</value>
-  </data>
   <data name="ValueApply" xml:space="preserve">
     <value>Apply</value>
   </data>
@@ -2687,9 +2672,6 @@
   </data>
   <data name="ShortcutEditCell" xml:space="preserve">
     <value>Edit the cell value</value>
-  </data>
-  <data name="ShortcutToggleValue" xml:space="preserve">
-    <value>Show or hide the value panel</value>
   </data>
   <data name="ProgressLoading" xml:space="preserve">
     <value>Reading the data</value>
@@ -2753,5 +2735,23 @@
   </data>
   <data name="AiEndpointLocalNote" xml:space="preserve">
     <value>Leave empty to use the suggested address. Only addresses of this computer are accepted.</value>
+  </data>
+  <data name="EditSaveNow" xml:space="preserve">
+    <value>Save changes</value>
+  </data>
+  <data name="ProgressSaving" xml:space="preserve">
+    <value>Saving the changes…</value>
+  </data>
+  <data name="ProgressDeleting" xml:space="preserve">
+    <value>Deleting the row…</value>
+  </data>
+  <data name="DeleteRowTitle" xml:space="preserve">
+    <value>Delete row</value>
+  </data>
+  <data name="DeleteRowQuestion" xml:space="preserve">
+    <value>Delete the selected row? The deletion is written to the database and cannot be undone.</value>
+  </data>
+  <data name="ContextActiveSession" xml:space="preserve">
+    <value>Active session: {0}</value>
   </data>
 </root>

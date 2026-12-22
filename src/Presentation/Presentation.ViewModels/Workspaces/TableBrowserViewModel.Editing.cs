@@ -122,6 +122,10 @@ public sealed partial class TableBrowserViewModel
     [ObservableProperty]
     private bool _isSaving;
 
+    /// <summary>What the progress bar says while <see cref="IsSaving"/>.</summary>
+    [ObservableProperty]
+    private string _savingText = string.Empty;
+
     /// <summary>The question shown before the changes are applied.</summary>
     [ObservableProperty]
     private ConfirmationPromptViewModel? _confirmation;
@@ -157,7 +161,7 @@ public sealed partial class TableBrowserViewModel
     public string SaveText => Strings.Format(Strings.EditSave, Pending.Count);
 
     /// <summary>Label.</summary>
-    public string ApplyEditText => Strings.EditApply;
+    public string ApplyEditText => Strings.EditSaveNow;
 
     /// <summary>Label.</summary>
     public string CancelEditText => Strings.EditCancel;
@@ -532,6 +536,80 @@ public sealed partial class TableBrowserViewModel
         IsEditing = false;
     }
 
+    /// <summary>Keeps the form and saves at once, with anything else still pending (production still asks first).</summary>
+    [RelayCommand]
+    private Task SaveEditAsync()
+    {
+        ApplyEdit();
+        return IsEditing || !CanSave() ? Task.CompletedTask : SaveAsync();
+    }
+
+    /// <summary>
+    /// Deletes the selected row right away. The view has already asked the user, so the confirmation of the Security Engine is
+    /// answered with its own token; other pending changes stay pending.
+    /// </summary>
+    [RelayCommand]
+    private async Task DeleteSelectedNowAsync()
+    {
+        if (!CanEdit || _columns is null || IsSaving)
+        {
+            return;
+        }
+
+        if (SelectedGrid.SelectedRow?.Raw is not { } raw)
+        {
+            EditStatus = Strings.EditSelectRow;
+            EditStatusIsError = true;
+            return;
+        }
+
+        var key = KeyOf(raw)!;
+        var rowKey = KeyText(key);
+        var request = new ApplyDataChangesRequest(
+            _owner.Session.SessionId.Value, _objectId, [new RowChangeDto(RowChangeKind.Delete, key, [])]);
+        SavingText = Strings.ProgressDeleting;
+        IsSaving = true;
+        SaveCommand.NotifyCanExecuteChanged();
+        EditStatus = null;
+        EditStatusIsError = false;
+        try
+        {
+            var result = await _owner.RunAsync<IApplyDataChangesUseCase, Result<DataChangesResultDto>>(
+                uc => uc.ExecuteAsync(request, CancellationToken.None));
+            if (result is { IsSuccess: true, Value.Confirmation: { } needed })
+            {
+                var confirmed = request with { ConfirmationToken = needed.Token };
+                result = await _owner.RunAsync<IApplyDataChangesUseCase, Result<DataChangesResultDto>>(
+                    uc => uc.ExecuteAsync(confirmed, CancellationToken.None));
+            }
+
+            if (result.IsSuccess && result.Value.Applied)
+            {
+                foreach (var stale in Pending.Where(p => p.RowKey == rowKey).ToList())
+                {
+                    Pending.Remove(stale);
+                }
+
+                PendingChanged();
+                EditStatus = Strings.Format(Strings.EditApplied, result.Value.ChangesApplied);
+                UserNotices.Post(false, EditStatus);
+                await ReloadDataAsync();
+                return;
+            }
+
+            EditStatusIsError = !result.IsCancelled;
+            EditStatus = result.IsCancelled
+                ? Strings.BrowseCancelled
+                : Strings.Format(Strings.EditFailed, result.IsFailure ? result.Error.Message : result.Value.ErrorMessage);
+            UserNotices.Post(EditStatusIsError, EditStatus);
+        }
+        finally
+        {
+            IsSaving = false;
+            SaveCommand.NotifyCanExecuteChanged();
+        }
+    }
+
     /// <summary>Closes the form without keeping it.</summary>
     [RelayCommand]
     private void CancelEdit() => IsEditing = false;
@@ -608,6 +686,7 @@ public sealed partial class TableBrowserViewModel
 
     private async Task ApplyAsync(ApplyDataChangesRequest request)
     {
+        SavingText = Strings.ProgressSaving;
         IsSaving = true;
         SaveCommand.NotifyCanExecuteChanged();
         EditStatus = null;

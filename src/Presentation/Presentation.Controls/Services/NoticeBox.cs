@@ -17,17 +17,19 @@ public sealed partial class NoticeBox : Border
     /// <summary>Name of the icon in <c>Assets/Icons.axaml</c>.</summary>
     public static readonly StyledProperty<string?> IconProperty = AvaloniaProperty.Register<NoticeBox, string?>(nameof(Icon));
 
+    /// <summary>Color of the icon: the one the area has in the "Ferramentas" menu; blue when not given.</summary>
+    public static readonly StyledProperty<IBrush?> IconBrushProperty = AvaloniaProperty.Register<NoticeBox, IBrush?>(nameof(IconBrush));
+
+    private readonly Ellipse _ring = new() { StrokeThickness = 1.5 };
     private readonly StackPanel _lines = new() { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
-    private readonly PathIcon _icon = new() { Width = 18, Height = 18 };
+    private readonly PathIcon _icon = new() { Width = 28, Height = 28 };
 
     /// <summary>Creates the box.</summary>
     public NoticeBox()
     {
-        var circle = new Panel { Width = 36, Height = 36, VerticalAlignment = VerticalAlignment.Top };
-        var ring = new Ellipse { StrokeThickness = 1.5 };
-        ring[!Shape.StrokeProperty] = this.GetResourceObservable("IconBlueBrush").ToBinding();
-        _icon[!PathIcon.ForegroundProperty] = this.GetResourceObservable("IconBlueBrush").ToBinding();
-        circle.Children.Add(ring);
+        var circle = new Panel { Width = 46, Height = 46, VerticalAlignment = VerticalAlignment.Top };
+        ApplyIconBrush();
+        circle.Children.Add(_ring);
         circle.Children.Add(_icon);
 
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 12 };
@@ -37,10 +39,10 @@ public sealed partial class NoticeBox : Border
 
         Child = grid;
         Padding = new Thickness(12, 10);
-        Margin = new Thickness(0, 0, 0, 8);
+        Margin = new Thickness(0, 10, 0, 8);
         BorderThickness = new Thickness(1);
         CornerRadius = new CornerRadius(4);
-        this[!BorderBrushProperty] = this.GetResourceObservable("SystemControlForegroundBaseLowBrush").ToBinding();
+        this[!BorderBrushProperty] = this.GetResourceObservable("IconBlueBrush").ToBinding();
     }
 
     /// <summary>Text of the notice.</summary>
@@ -57,6 +59,27 @@ public sealed partial class NoticeBox : Border
         set => SetValue(IconProperty, value);
     }
 
+    /// <summary>Color of the icon and of its circle.</summary>
+    public IBrush? IconBrush
+    {
+        get => GetValue(IconBrushProperty);
+        set => SetValue(IconBrushProperty, value);
+    }
+
+    private void ApplyIconBrush()
+    {
+        if (IconBrush is { } brush)
+        {
+            _ring.Stroke = brush;
+            _icon.Foreground = brush;
+        }
+        else
+        {
+            _ring[!Shape.StrokeProperty] = this.GetResourceObservable("IconBlueBrush").ToBinding();
+            _icon[!PathIcon.ForegroundProperty] = this.GetResourceObservable("IconBlueBrush").ToBinding();
+        }
+    }
+
     /// <summary>One line per sentence.</summary>
     public static IReadOnlyList<string> Sentences(string? text) =>
         string.IsNullOrWhiteSpace(text) ? [] : SentenceEnd().Split(text.Trim());
@@ -69,7 +92,11 @@ public sealed partial class NoticeBox : Border
     {
         ArgumentNullException.ThrowIfNull(change);
         base.OnPropertyChanged(change);
-        if (change.Property == TextProperty)
+        if (change.Property == IconBrushProperty)
+        {
+            ApplyIconBrush();
+        }
+        else if (change.Property == TextProperty)
         {
             _lines.Children.Clear();
             foreach (var sentence in Sentences(Text))

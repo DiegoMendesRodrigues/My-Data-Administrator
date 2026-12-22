@@ -5,11 +5,13 @@
              x:Class="MyDataAdministrator.Presentation.Controls.Views.QueryHistoryView"
              x:DataType="hist:QueryHistoryViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="12" Margin="0,0,14,0">
+    <StackPanel Spacing="12" Margin="0,10,14,0">
 
       <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
         <StackPanel Spacing="8">
-          <TextBlock Text="{Binding SettingsTitle}" FontWeight="SemiBold" />
+          <Border Classes="section">
+            <TextBlock Text="{Binding SettingsTitle}" FontWeight="SemiBold" />
+          </Border>
           <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
             <TextBlock Text="{Binding ModeLabel}" VerticalAlignment="Center" />
             <ComboBox Grid.Column="1" ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}" HorizontalAlignment="Stretch"

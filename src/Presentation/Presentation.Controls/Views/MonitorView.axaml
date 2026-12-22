@@ -11,7 +11,7 @@
   <views:PageScrollViewer>
     <DockPanel Margin="0,0,14,0">
       <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
-        <services:NoticeBox Icon="Tasks" Text="{Binding Intro}" />
+        <services:NoticeBox Icon="Tasks" IconBrush="{DynamicResource IconGreenBrush}" Text="{Binding Intro}" />
         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
           <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
           <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="MonitorConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}"
@@ -43,9 +43,12 @@
         </TextBlock>
         <TextBlock Text="{Binding SourceText}" Opacity="0.7" FontSize="12" />
       </StackPanel>
-      <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="6">
-        <TextBlock Text="{Binding SessionsTitle}" FontWeight="SemiBold" />
-        <DataGrid Name="MonitorSessions" Grid.Row="1" ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSession}" AutoGenerateColumns="False"
+      <!-- The tables are only as tall as their rows, up to a limit where they scroll. -->
+      <StackPanel Spacing="6">
+        <Border Classes="section">
+          <TextBlock Text="{Binding SessionsTitle}" FontWeight="SemiBold" />
+        </Border>
+        <DataGrid Name="MonitorSessions" MinHeight="64" MaxHeight="420" ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSession}" AutoGenerateColumns="False"
                   IsReadOnly="True" GridLinesVisibility="Horizontal" AutomationProperties.Name="{Binding SessionsTitle}">
           <DataGrid.Columns>
             <DataGridTextColumn Header="{x:Static res:Strings.MonitorColId}" Binding="{Binding Id, DataType=mon:SessionInfoDto}" />
@@ -58,8 +61,10 @@
             <DataGridTextColumn Header="{x:Static res:Strings.MonitorColQuery}" Binding="{Binding QueryText, DataType=mon:SessionInfoDto}" Width="*" />
           </DataGrid.Columns>
         </DataGrid>
-        <TextBlock Grid.Row="2" Text="{Binding LocksTitle}" FontWeight="SemiBold" Margin="0,8,0,0" />
-        <Grid Grid.Row="3">
+        <Border Classes="section" Margin="0,8,0,0">
+          <TextBlock Text="{Binding LocksTitle}" FontWeight="SemiBold" />
+        </Border>
+        <Grid>
           <TextBlock Text="{Binding NoLocksText}" IsVisible="{Binding NoLocks}" Opacity="0.7" />
           <DataGrid Name="MonitorLocks" ItemsSource="{Binding Locks}" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="220"
                     IsVisible="{Binding !NoLocks}" GridLinesVisibility="Horizontal" AutomationProperties.Name="{Binding LocksTitle}">
@@ -73,7 +78,7 @@
             </DataGrid.Columns>
           </DataGrid>
         </Grid>
-      </Grid>
+      </StackPanel>
     </DockPanel>
   </views:PageScrollViewer>
 </UserControl>

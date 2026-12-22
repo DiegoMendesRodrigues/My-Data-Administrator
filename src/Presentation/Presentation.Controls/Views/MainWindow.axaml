@@ -18,6 +18,14 @@
         Width="1280" Height="800" MinWidth="720" MinHeight="480"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized">
+  <Window.Styles>
+    <!-- The blue line under a section title of the central area. -->
+    <Style Selector="Border.section">
+      <Setter Property="BorderBrush" Value="{DynamicResource IconBlueBrush}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="Padding" Value="0,0,0,3" />
+    </Style>
+  </Window.Styles>
   <Window.DataTemplates>
     <DataTemplate DataType="pages:EmptyViewModel">
       <Grid Name="EmptyArea" ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="4"
@@ -436,21 +444,10 @@
 
     <!-- Context bar (bottom toolbar): progress, tasks and the active connection. -->
     <Border DockPanel.Dock="Bottom" Classes="bar" BorderThickness="0,1,0,0" IsVisible="{Binding Appearance.ShowToolbar}">
-      <Grid Name="ContextBar" ColumnDefinitions="Auto,Auto,*,Auto" AutomationProperties.Name="{x:Static res:Strings.ToolbarContext}">
-        <Button Classes="tool" ToolTip.Tip="{x:Static res:Strings.ContextTasks}" AutomationProperties.Name="{x:Static res:Strings.ContextTasks}">
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <PathIcon Data="{StaticResource IconTasks}" Width="16" Height="16" />
-            <TextBlock Text="{x:Static res:Strings.ContextTasks}" VerticalAlignment="Center" />
-          </StackPanel>
-          <Button.Flyout>
-            <Flyout>
-              <TextBlock Text="{Binding TasksText}" />
-            </Flyout>
-          </Button.Flyout>
-        </Button>
-        <ProgressBar Grid.Column="1" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="120" Height="4" Margin="8,0" VerticalAlignment="Center" />
-        <TextBlock Grid.Column="2" Classes="status" Text="{Binding ContextConnection}" TextTrimming="CharacterEllipsis" Margin="8,0" />
-        <Border Grid.Column="3" Classes="env" Classes.production="{Binding IsProduction}" IsVisible="{Binding HasEnvironment}">
+      <Grid Name="ContextBar" ColumnDefinitions="Auto,*,Auto" MinHeight="28" AutomationProperties.Name="{x:Static res:Strings.ToolbarContext}">
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="120" Height="4" Margin="8,0" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Classes="status" Text="{Binding ContextConnection}" TextTrimming="CharacterEllipsis" Margin="8,0" />
+        <Border Grid.Column="2" Classes="env" Classes.production="{Binding IsProduction}" IsVisible="{Binding HasEnvironment}">
           <TextBlock Text="{Binding ContextEnvironment}" FontSize="11" FontWeight="SemiBold" />
         </Border>
       </Grid>

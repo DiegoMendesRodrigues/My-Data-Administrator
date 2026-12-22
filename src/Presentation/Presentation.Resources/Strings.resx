@@ -729,9 +729,6 @@
   <data name="EditSave" xml:space="preserve">
     <value>Salvar alterações ({0})</value>
   </data>
-  <data name="EditApply" xml:space="preserve">
-    <value>Adicionar às alterações</value>
-  </data>
   <data name="EditCancel" xml:space="preserve">
     <value>Cancelar edição</value>
   </data>
@@ -1511,15 +1508,6 @@
   </data>
   <data name="ContextNoSession" xml:space="preserve">
     <value>Sem sessão ativa</value>
-  </data>
-  <data name="ContextTasks" xml:space="preserve">
-    <value>Tarefas</value>
-  </data>
-  <data name="ContextIdle" xml:space="preserve">
-    <value>Nenhuma operação em andamento</value>
-  </data>
-  <data name="ContextRunning" xml:space="preserve">
-    <value>Executando…</value>
   </data>
   <data name="ContextEnvironment" xml:space="preserve">
     <value>Ambiente</value>
@@ -2673,9 +2661,6 @@
   <data name="ValueHint" xml:space="preserve">
     <value>Selecione uma célula para ver/editar o valor</value>
   </data>
-  <data name="ValueHideHint" xml:space="preserve">
-    <value>Pressione F7 para ocultar este painel</value>
-  </data>
   <data name="ValueApply" xml:space="preserve">
     <value>Aplicar</value>
   </data>
@@ -2687,9 +2672,6 @@
   </data>
   <data name="ShortcutEditCell" xml:space="preserve">
     <value>Editar o valor da célula</value>
-  </data>
-  <data name="ShortcutToggleValue" xml:space="preserve">
-    <value>Mostrar ou ocultar o painel Valor</value>
   </data>
   <data name="ProgressLoading" xml:space="preserve">
     <value>Lendo os dados</value>
@@ -2753,5 +2735,23 @@
   </data>
   <data name="AiEndpointLocalNote" xml:space="preserve">
     <value>Deixe em branco para usar o endereço sugerido. Só são aceitos endereços deste computador.</value>
+  </data>
+  <data name="EditSaveNow" xml:space="preserve">
+    <value>Salvar alterações</value>
+  </data>
+  <data name="ProgressSaving" xml:space="preserve">
+    <value>Salvando as alterações…</value>
+  </data>
+  <data name="ProgressDeleting" xml:space="preserve">
+    <value>Excluindo a linha…</value>
+  </data>
+  <data name="DeleteRowTitle" xml:space="preserve">
+    <value>Excluir linha</value>
+  </data>
+  <data name="DeleteRowQuestion" xml:space="preserve">
+    <value>Deseja excluir a linha selecionada? A exclusão é gravada no banco e não pode ser desfeita.</value>
+  </data>
+  <data name="ContextActiveSession" xml:space="preserve">
+    <value>Sessão ativa: {0}</value>
   </data>
 </root>

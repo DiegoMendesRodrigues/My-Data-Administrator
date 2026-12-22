@@ -44,7 +44,9 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <Border Classes="section" Margin="0,8,0,0">
+        <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" />
+      </Border>
       <ItemsControl ItemsSource="{Binding History}">
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="pages:BackupRunRow">

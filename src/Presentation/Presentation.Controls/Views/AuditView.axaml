@@ -10,7 +10,9 @@
 
       <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
         <StackPanel Spacing="8">
-          <TextBlock Text="{Binding SettingsTitle}" FontWeight="SemiBold" />
+          <Border Classes="section">
+            <TextBlock Text="{Binding SettingsTitle}" FontWeight="SemiBold" />
+          </Border>
           <CheckBox Name="AuditEnabledBox" Content="{Binding EnabledText}" IsChecked="{Binding Enabled}" />
           <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
             <TextBlock Text="{Binding RetentionLabel}" VerticalAlignment="Center" />

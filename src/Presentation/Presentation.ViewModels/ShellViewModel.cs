@@ -209,9 +209,6 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// <summary>Whether the session of the current workspace is running something (the session runs one operation at a time).</summary>
     public bool IsBusy => CurrentWorkspace?.IsBusy == true;
 
-    /// <summary>What the "Tarefas" button of the context bar says: an operation is running or nothing is.</summary>
-    public string TasksText => IsBusy ? Strings.ContextRunning : Strings.ContextIdle;
-
     /// <summary>The look of the window (Arquivo, Preferências); also the page of the same name.</summary>
     public PreferencesViewModel Appearance { get; }
 
@@ -240,7 +237,7 @@ public sealed partial class ShellViewModel : ViewModelBase
     public bool CanGoForward => _forward.Count > 0;
 
     /// <summary>The connection of the current session, or the text that says there is none.</summary>
-    public string ContextConnection => CurrentWorkspace is { } w ? w.Subtitle : Strings.ContextNoSession;
+    public string ContextConnection => CurrentWorkspace is { } w ? Strings.Format(Strings.ContextActiveSession, w.Subtitle) : Strings.ContextNoSession;
 
     /// <summary>The environment of the current session (Local, Produção...), or empty.</summary>
     public string ContextEnvironment => CurrentWorkspace is { } w ? EnvironmentLabels.Label(w.Profile.Environment) : string.Empty;
@@ -472,7 +469,6 @@ public sealed partial class ShellViewModel : ViewModelBase
         Watch(newValue as SessionWorkspaceViewModel);
         OnPropertyChanged(nameof(IsProduction));
         OnPropertyChanged(nameof(IsBusy));
-        OnPropertyChanged(nameof(TasksText));
         OnPropertyChanged(nameof(StatusText));
         DisconnectCommand.NotifyCanExecuteChanged();
         RefreshEditorStatus();
@@ -503,7 +499,6 @@ public sealed partial class ShellViewModel : ViewModelBase
         if (e.PropertyName == nameof(SessionWorkspaceViewModel.IsBusy))
         {
             OnPropertyChanged(nameof(IsBusy));
-            OnPropertyChanged(nameof(TasksText));
         }
     }
 

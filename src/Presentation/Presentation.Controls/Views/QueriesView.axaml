@@ -22,7 +22,9 @@
       </Grid>
       <TextBlock Name="QueriesStatus" Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.85" />
 
-      <TextBlock Text="{Binding TopText}" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <Border Classes="section" Margin="0,8,0,0">
+        <TextBlock Text="{Binding TopText}" FontWeight="SemiBold" />
+      </Border>
       <ItemsControl ItemsSource="{Binding TopQueries}">
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="pages:QueryRow">
@@ -34,7 +36,9 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <TextBlock Text="{Binding PlanText}" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <Border Classes="section" Margin="0,8,0,0">
+        <TextBlock Text="{Binding PlanText}" FontWeight="SemiBold" />
+      </Border>
       <TextBlock Text="{Binding StatementHint}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
       <TextBox Name="QueriesStatementBox" Text="{Binding Statement}" AcceptsReturn="True" MinHeight="70" TextWrapping="Wrap"
                FontFamily="Consolas,Menlo,monospace" AutomationProperties.Name="{Binding PlanText}" />
@@ -48,7 +52,9 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <TextBlock Text="{Binding IndexesText}" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <Border Classes="section" Margin="0,8,0,0">
+        <TextBlock Text="{Binding IndexesText}" FontWeight="SemiBold" />
+      </Border>
       <TextBlock Text="{Binding IndexStatus}" TextWrapping="Wrap" Opacity="0.85" />
       <ItemsControl ItemsSource="{Binding IndexFindings}">
         <ItemsControl.ItemTemplate>

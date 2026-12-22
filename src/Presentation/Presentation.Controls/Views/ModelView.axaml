@@ -55,7 +55,9 @@
       <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasScript}" Margin="0,8,0,0" Padding="8" CornerRadius="4" MaxHeight="260"
               BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Top" Text="{Binding ScriptTitle}" FontWeight="SemiBold" />
+          <Border Classes="section" DockPanel.Dock="Top">
+            <TextBlock Text="{Binding ScriptTitle}" FontWeight="SemiBold" />
+          </Border>
           <ListBox DockPanel.Dock="Bottom" Name="ModelScriptNotesList" IsVisible="{Binding HasScriptNotes}" ItemsSource="{Binding ScriptNotes}" MaxHeight="90"
                    AutomationProperties.Name="{Binding ScriptNotesText}" />
           <TextBox Name="ModelScriptBox" Text="{Binding ScriptText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
@@ -66,7 +68,9 @@
       <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasWarnings}" Margin="0,8,0,0" Padding="8" CornerRadius="4" MaxHeight="140"
               BorderBrush="{DynamicResource SystemFillColorCautionBrush}" BorderThickness="1">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Top" Text="{Binding WarningsText}" FontWeight="SemiBold" />
+          <Border Classes="section" DockPanel.Dock="Top">
+            <TextBlock Text="{Binding WarningsText}" FontWeight="SemiBold" />
+          </Border>
           <ListBox Name="ModelWarningsList" ItemsSource="{Binding Warnings}" AutomationProperties.Name="{Binding WarningsText}" />
         </DockPanel>
       </Border>

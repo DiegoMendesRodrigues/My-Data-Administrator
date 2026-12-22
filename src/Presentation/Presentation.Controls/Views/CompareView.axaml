@@ -58,7 +58,9 @@
       <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasScript}" Margin="0,8,0,0" Padding="8" CornerRadius="4" MaxHeight="260"
               BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Top" Text="{Binding ScriptTitle}" FontWeight="SemiBold" />
+          <Border Classes="section" DockPanel.Dock="Top">
+            <TextBlock Text="{Binding ScriptTitle}" FontWeight="SemiBold" />
+          </Border>
           <ListBox DockPanel.Dock="Bottom" Name="CompareScriptNotesList" IsVisible="{Binding HasScriptNotes}" ItemsSource="{Binding ScriptNotes}" MaxHeight="90"
                    AutomationProperties.Name="{Binding ScriptNotesText}" />
           <TextBox Name="CompareScriptBox" Text="{Binding ScriptText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
@@ -69,7 +71,9 @@
       <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasHistory}" Margin="0,8,0,0" Padding="8" CornerRadius="4" MaxHeight="130"
               BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Top" Text="{Binding HistoryText}" FontWeight="SemiBold" />
+          <Border Classes="section" DockPanel.Dock="Top">
+            <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" />
+          </Border>
           <ListBox Name="CompareHistoryList" ItemsSource="{Binding History}" AutomationProperties.Name="{Binding HistoryText}" />
         </DockPanel>
       </Border>

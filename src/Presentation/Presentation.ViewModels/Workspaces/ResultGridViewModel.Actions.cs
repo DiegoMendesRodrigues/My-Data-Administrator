@@ -132,7 +132,6 @@ public sealed partial class ResultGridViewModel
     [RelayCommand]
     private void EditCell()
     {
-        ShowValue = true;
         ValueFocusRequested?.Invoke(this, EventArgs.Empty);
     }
 
@@ -145,8 +144,16 @@ public sealed partial class ResultGridViewModel
     [RelayCommand]
     private void RevertValue() => RefreshValueEdit();
 
+    // The save button of the value panel writes at once; Enter only keeps the value among the pending changes.
     [RelayCommand]
-    private void ToggleValue() => ShowValue = !ShowValue;
+    private async Task SaveValueAsync()
+    {
+        ApplyValue();
+        if (Editor is { HasPending: true } editor && editor.SaveCommand.CanExecute(null))
+        {
+            await editor.SaveCommand.ExecuteAsync(null);
+        }
+    }
 
     private int SelectedIndex()
     {
