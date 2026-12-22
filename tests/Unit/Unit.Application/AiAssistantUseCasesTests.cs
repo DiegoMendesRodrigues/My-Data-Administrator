@@ -23,6 +23,8 @@ public sealed class AiAssistantUseCasesTests
     private readonly InMemoryPreferenceRepository _preferences = new();
     private readonly FakeSchema _schema = new();
     private readonly FakeAnalysis _analysis = new();
+    private readonly FakeMonitoring _monitoring = new();
+    private readonly FakeMetricsReport _metrics = new();
     private readonly InMemoryAuditRepository _audit = new();
     private readonly FakeTimeProvider _time = new();
     private readonly ServiceProvider _engines;
@@ -54,7 +56,7 @@ public sealed class AiAssistantUseCasesTests
             _engines.GetRequiredService<MyDataAdministrator.Application.Abstractions.Security.IConfirmationTokens>(),
             _engines.GetRequiredService<ISqlLiteralMasker>(), _engines.GetRequiredService<ISqlCredentialDetector>(),
             _engines.GetRequiredService<IStatementClassifier>(), _engines.GetRequiredService<MyDataAdministrator.Application.Abstractions.Security.IStatementRiskAnalyzer>(),
-            _schema, _analysis, new AiPendingSends(), new AiRateLimiter(_time), _audit, new AuditSettingsStore(_preferences), _time);
+            _schema, _analysis, _monitoring, _metrics, new AiPendingSends(), new AiRateLimiter(_time), _audit, new AuditSettingsStore(_preferences), _time);
     }
 
     private AiContextRequest Request(AiContextLevel level, string? query = null, IReadOnlyList<string>? tables = null) =>
@@ -145,6 +147,30 @@ public sealed class AiAssistantUseCasesTests
         _time.Advance(TimeSpan.FromMinutes(1));
         var again = (await useCases.PrepareAsync(Request(AiContextLevel.None), Token)).Value;
         Assert.True((await useCases.SendAsync(new AiSendRequest(_providerId, again.Messages, again.Token), null, Token)).IsSuccess);
+    }
+
+    [Fact]
+    public async Task TheDiagnosisSendsOnlyCounts()
+    {
+        _monitoring.Sessions =
+        [
+            new SessionInfoDto("9", "alice", "db", "10.0.0.7", "active", 12, "Lock", "SELECT * FROM salaries WHERE name='Bob'", false),
+        ];
+        _monitoring.Locks = [new LockInfoDto("9", "4", 30, "X", "salaries", "UPDATE salaries SET amount = 1")];
+        var useCases = await CreateAsync();
+
+        var preview = (await useCases.PrepareAsync(
+            Request(AiContextLevel.Structure) with { Task = AiTasks.Diagnose, Query = "SELECT 'x'" }, Token)).Value;
+        var sent = preview.Messages[1].Text;
+
+        foreach (var forbidden in new[] { "alice", "10.0.0.7", "salaries", "Bob", "UPDATE", "SELECT" })
+        {
+            Assert.DoesNotContain(forbidden, sent, StringComparison.Ordinal);
+        }
+
+        Assert.Contains("\"sessions\":1", sent, StringComparison.Ordinal);
+        Assert.Contains("\"longestWaitSeconds\":30", sent, StringComparison.Ordinal);
+        Assert.False(_monitoring.Killed);
     }
 
     [Fact]
@@ -280,4 +306,35 @@ internal sealed class FakeAnalysis : IQueryAnalysisUseCases
 
     public Task<Result<IndexFindingsDto>> ListIndexFindingsAsync(Guid sessionId, CancellationToken cancellationToken) =>
         Task.FromResult(Result<IndexFindingsDto>.Success(new IndexFindingsDto(Findings, "test", DateTimeOffset.UnixEpoch)));
+}
+
+internal sealed class FakeMonitoring : IMonitoringUseCases
+{
+    public SessionInfoDto[] Sessions { get; set; } = [];
+
+    public LockInfoDto[] Locks { get; set; } = [];
+
+    public bool Killed { get; private set; }
+
+    public Task<Result<SessionsSnapshotDto>> ListSessionsAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<SessionsSnapshotDto>.Success(new SessionsSnapshotDto(Sessions, "server", "instant", DateTimeOffset.UnixEpoch)));
+
+    public Task<Result<LocksSnapshotDto>> ListLocksAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<LocksSnapshotDto>.Success(new LocksSnapshotDto(Locks, "server", "instant", DateTimeOffset.UnixEpoch)));
+
+    public Task<Result<KillSessionResultDto>> KillSessionAsync(KillSessionRequest request, CancellationToken cancellationToken)
+    {
+        Killed = true;
+        return Task.FromResult(Result<KillSessionResultDto>.Cancelled());
+    }
+}
+
+internal sealed class FakeMetricsReport : IMetricsUseCases
+{
+    public Task<Result<int>> CollectAsync(Guid sessionId, CancellationToken cancellationToken) => Task.FromResult(Result<int>.Success(0));
+
+    public Task<Result<MetricsReportDto>> GetReportAsync(Guid sessionId, TimeSpan window, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<MetricsReportDto>.Success(new MetricsReportDto([], "server", "no_samples", 30)));
+
+    public Task<Result<int>> PurgeAsync(CancellationToken cancellationToken) => Task.FromResult(Result<int>.Success(0));
 }

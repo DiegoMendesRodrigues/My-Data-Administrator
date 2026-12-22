@@ -90,6 +90,15 @@ public static class AiTasks
 
     /// <summary>Format a statement.</summary>
     public const string Format = "format";
+
+    /// <summary>Suggest how to make a statement cheaper.</summary>
+    public const string Advise = "advise-query";
+
+    /// <summary>Review the structure of tables.</summary>
+    public const string ReviewSchema = "review-schema";
+
+    /// <summary>Read the server's health numbers; only aggregates are sent.</summary>
+    public const string Diagnose = "diagnose-server";
 }
 
 /// <summary>How much goes into the context. Rows of data are never part of it.</summary>

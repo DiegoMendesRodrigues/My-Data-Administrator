@@ -2275,4 +2275,13 @@ public static class Strings
     /// <summary>AiCost</summary>
     public static string AiCost => Get(nameof(AiCost));
 
+    /// <summary>AiTaskAdvise</summary>
+    public static string AiTaskAdvise => Get(nameof(AiTaskAdvise));
+
+    /// <summary>AiTaskSchema</summary>
+    public static string AiTaskSchema => Get(nameof(AiTaskSchema));
+
+    /// <summary>AiTaskDiagnose</summary>
+    public static string AiTaskDiagnose => Get(nameof(AiTaskDiagnose));
+
 }

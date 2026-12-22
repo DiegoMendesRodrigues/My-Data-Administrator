@@ -35,6 +35,8 @@ internal sealed class AiAssistantUseCases(
     IStatementRiskAnalyzer risks,
     IReadSchemaUseCase readSchema,
     IQueryAnalysisUseCases analysis,
+    IMonitoringUseCases monitoring,
+    IMetricsUseCases metrics,
     AiPendingSends pending,
     AiRateLimiter limiter,
     IAuditRepository audit,
@@ -83,7 +85,24 @@ internal sealed class AiAssistantUseCases(
         var context = new AiContextText(masker, request.ConnectorId, settings.MaskNames, originals);
         var blocks = new List<string>();
 
-        var withQuery = request.Level is AiContextLevel.StructureAndQuery or AiContextLevel.StructureAndPlan && !string.IsNullOrWhiteSpace(request.Query);
+        var diagnose = request.Task == AiTasks.Diagnose;
+        if (diagnose && request.Level != AiContextLevel.None && request.SessionId is { } diagnosed)
+        {
+            blocks.Add(AiContextText.Data("server", await AggregatesAsync(diagnosed, context, settings.MaskNames, cancellationToken)));
+        }
+
+        if (request.Task == AiTasks.Advise && request.Level != AiContextLevel.None && request.SessionId is { } advised)
+        {
+            // Index evidence is optional: a server that gives none is not a failure.
+            var findings = await analysis.ListIndexFindingsAsync(advised, cancellationToken);
+            if (findings.IsSuccess && findings.Value.Items.Count > 0)
+            {
+                blocks.Add(AiContextText.Data("index-findings", string.Join('\n', findings.Value.Items.Take(20).Select(f => JsonSerializer.Serialize(
+                    new { f.Kind, name = context.Name(f.ObjectName), detail = settings.MaskNames ? null : f.Detail, f.Evidence })))));
+            }
+        }
+
+        var withQuery = !diagnose && request.Level is AiContextLevel.StructureAndQuery or AiContextLevel.StructureAndPlan && !string.IsNullOrWhiteSpace(request.Query);
         if (withQuery)
         {
             if (credentials.MayContainCredentials(request.Query!))
@@ -112,7 +131,7 @@ internal sealed class AiAssistantUseCases(
         }
 
         var truncated = false;
-        if (request.Level != AiContextLevel.None && request.SessionId is { } sessionId)
+        if (!diagnose && request.Level != AiContextLevel.None && request.SessionId is { } sessionId)
         {
             var snapshot = await readSchema.ExecuteAsync(sessionId, null, cancellationToken);
             if (snapshot.IsCancelled)
@@ -183,6 +202,45 @@ internal sealed class AiAssistantUseCases(
             remote && !await HasConsentAsync(provider, cancellationToken), provider.Model, messages,
             characters, estimatedTokens, originals.Count, settings.MaskNames, truncated, ticket.Token,
             AiModelCatalog.Estimate(provider.Kind, provider.Model, estimatedTokens));
+    }
+
+    // Only counts and measurements. Who is connected, from where and what they run never leaves.
+    private async Task<string> AggregatesAsync(Guid sessionId, AiContextText context, bool maskNames, CancellationToken cancellationToken)
+    {
+        var lines = new List<string>();
+        var sessions = await monitoring.ListSessionsAsync(sessionId, cancellationToken);
+        if (sessions.IsSuccess)
+        {
+            var all = sessions.Value.Sessions;
+            lines.Add(JsonSerializer.Serialize(new
+            {
+                sessions = all.Count,
+                byState = all.GroupBy(s => s.State ?? "unknown").ToDictionary(g => g.Key, g => g.Count()),
+                byWait = all.Where(s => s.WaitEvent is not null).GroupBy(s => s.WaitEvent!).ToDictionary(g => g.Key, g => g.Count()),
+                longestSeconds = all.Max(s => s.DurationSeconds),
+            }));
+        }
+
+        var locks = await monitoring.ListLocksAsync(sessionId, cancellationToken);
+        if (locks.IsSuccess)
+        {
+            lines.Add(JsonSerializer.Serialize(new { waits = locks.Value.Locks.Count, longestWaitSeconds = locks.Value.Locks.Max(l => l.WaitSeconds) }));
+        }
+
+        var report = await metrics.GetReportAsync(sessionId, TimeSpan.FromHours(1), cancellationToken);
+        if (report.IsSuccess)
+        {
+            lines.AddRange(report.Value.Series.Select(s => JsonSerializer.Serialize(new { s.Metric, s.Unit, s.Latest, changeInLastHour = s.Change })));
+        }
+
+        var findings = await analysis.ListIndexFindingsAsync(sessionId, cancellationToken);
+        if (findings.IsSuccess)
+        {
+            lines.AddRange(findings.Value.Items.Take(10).Select(f => JsonSerializer.Serialize(
+                new { f.Kind, name = context.Name(f.ObjectName), detail = maskNames ? null : f.Detail, f.Evidence })));
+        }
+
+        return lines.Count == 0 ? "(the server gave no numbers)" : string.Join('\n', lines);
     }
 
     public async Task<Result<Unit>> GrantConsentAsync(Guid providerId, CancellationToken cancellationToken)

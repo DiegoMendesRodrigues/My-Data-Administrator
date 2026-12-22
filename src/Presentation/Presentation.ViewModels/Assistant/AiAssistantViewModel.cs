@@ -38,6 +38,7 @@ public sealed partial class AiAssistantViewModel(IUseCaseRunner useCases, IAiEdi
     [
         new(AiTasks.Generate, Strings.AiTaskGenerate), new(AiTasks.Explain, Strings.AiTaskExplain),
         new(AiTasks.Fix, Strings.AiTaskFix), new(AiTasks.Format, Strings.AiTaskFormat),
+        new(AiTasks.Advise, Strings.AiTaskAdvise), new(AiTasks.ReviewSchema, Strings.AiTaskSchema), new(AiTasks.Diagnose, Strings.AiTaskDiagnose),
     ];
 
     /// <summary>How much context goes.</summary>

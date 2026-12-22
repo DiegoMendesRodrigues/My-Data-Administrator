@@ -2265,4 +2265,13 @@
   <data name="AiCost" xml:space="preserve">
     <value>Custo estimado da entrada: US$ {0:0.0000}; a resposta custa US$ {1:0.##} por milhão de tokens (estimativa, preços de {2:d}).</value>
   </data>
+  <data name="AiTaskAdvise" xml:space="preserve">
+    <value>Aconselhar a consulta</value>
+  </data>
+  <data name="AiTaskSchema" xml:space="preserve">
+    <value>Revisar o esquema</value>
+  </data>
+  <data name="AiTaskDiagnose" xml:space="preserve">
+    <value>Diagnosticar o servidor (só números)</value>
+  </data>
 </root>

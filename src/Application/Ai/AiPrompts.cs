@@ -17,6 +17,9 @@ internal static class AiPrompts
         [AiTasks.Explain] = "Explain what the statement does, step by step, and point out risks.",
         [AiTasks.Fix] = "Find the mistake in the statement and give the corrected version.",
         [AiTasks.Format] = "Reformat the statement for reading without changing what it does.",
+        [AiTasks.Advise] = "Suggest how to make the statement cheaper, using the plan and structure given. Say what evidence each suggestion has; indexes are suggestions for the user to review.",
+        [AiTasks.ReviewSchema] = "Review the structure given: keys, types, indexes and naming. Say what to check before changing anything.",
+        [AiTasks.Diagnose] = "Read the numbers given and say what may be wrong. You only see counts. For details or actions, point the user to the application's pages: Sessions, Monitoring, Queries, Alerts or Backup.",
     };
 
     public static bool Knows(string task) => ByTask.ContainsKey(task);
