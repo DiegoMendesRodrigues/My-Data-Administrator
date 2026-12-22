@@ -3,18 +3,19 @@
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              xmlns:ai="using:MyDataAdministrator.Application.Contracts.Ai"
              xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.AiView"
              x:DataType="pages:AiViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="8" Margin="0,0,0,8">
+    <StackPanel Spacing="8" Margin="0,0,14,8">
       <TextBlock Text="{x:Static res:Strings.AiIntro}" TextWrapping="Wrap" Opacity="0.8" />
       <CheckBox Name="AiEnabledBox" Content="{x:Static res:Strings.AiEnabled}" IsChecked="{Binding Enabled}" />
       <CheckBox Name="AiMaskNamesBox" Content="{x:Static res:Strings.AiMaskNames}" IsChecked="{Binding MaskNames}" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
         <TextBlock Text="{x:Static res:Strings.AiMaxCharacters}" VerticalAlignment="Center" />
-        <TextBox Name="AiMaxBox" Text="{Binding MaxCharactersText}" Width="100" AutomationProperties.Name="{x:Static res:Strings.AiMaxCharacters}" />
-        <Button Name="AiSaveSettingsButton" Content="{x:Static res:Strings.AiSaveSettings}" Command="{Binding SaveSettingsCommand}" />
-      </StackPanel>
+        <TextBox Grid.Column="1" Name="AiMaxBox" Text="{Binding MaxCharactersText}" AutomationProperties.Name="{x:Static res:Strings.AiMaxCharacters}" />
+        <Button services:ButtonIcon.Name="Save" Grid.Column="2" Name="AiSaveSettingsButton" Content="{x:Static res:Strings.AiSaveSettings}" Command="{Binding SaveSettingsCommand}" />
+      </Grid>
       <Separator />
       <TextBlock Text="{x:Static res:Strings.AiProviders}" FontWeight="SemiBold" />
       <ListBox Name="AiProviderList" ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider}" MaxHeight="140"
@@ -29,7 +30,7 @@
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
-      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6" MaxWidth="640" HorizontalAlignment="Left" MinWidth="480">
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
         <TextBlock Grid.Row="0" Text="{x:Static res:Strings.AiKind}" VerticalAlignment="Center" />
         <ComboBox Grid.Row="0" Grid.Column="1" Name="AiKindBox" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.AiKind}" />
         <TextBlock Grid.Row="1" Text="{x:Static res:Strings.AiName}" VerticalAlignment="Center" />
@@ -45,10 +46,10 @@
         <TextBox Grid.Row="4" Grid.Column="1" Name="AiKeyBox" Text="{Binding ApiKey}" PasswordChar="•" AutomationProperties.Name="{x:Static res:Strings.AiKey}" />
       </Grid>
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button Name="AiNewButton" Content="{x:Static res:Strings.AiNew}" Command="{Binding NewCommand}" />
-        <Button Name="AiSaveButton" Content="{x:Static res:Strings.AiSaveProvider}" Command="{Binding SaveProviderCommand}" />
-        <Button Name="AiTestButton" Content="{x:Static res:Strings.AiTest}" Command="{Binding TestCommand}" />
-        <Button Name="AiDeleteButton" Content="{x:Static res:Strings.AiDelete}" Command="{Binding DeleteCommand}" />
+        <Button services:ButtonIcon.Name="Add" Name="AiNewButton" Content="{x:Static res:Strings.AiNew}" Command="{Binding NewCommand}" />
+        <Button services:ButtonIcon.Name="Save" Name="AiSaveButton" Content="{x:Static res:Strings.AiSaveProvider}" Command="{Binding SaveProviderCommand}" />
+        <Button services:ButtonIcon.Name="Bolt" Name="AiTestButton" Content="{x:Static res:Strings.AiTest}" Command="{Binding TestCommand}" />
+        <Button services:ButtonIcon.Name="Delete" Name="AiDeleteButton" Content="{x:Static res:Strings.AiDelete}" Command="{Binding DeleteCommand}" />
       </StackPanel>
       <TextBlock Name="AiStatus" Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.85" />
     </StackPanel>

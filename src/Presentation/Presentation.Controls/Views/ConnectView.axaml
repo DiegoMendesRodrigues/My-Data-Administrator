@@ -38,50 +38,19 @@
                           <TextBlock Text="{Binding Details}" Opacity="0.75" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                          <Button Classes="action" Command="{Binding OpenNewCommand}" AutomationProperties.Name="{Binding NewSessionText}" IsVisible="{Binding HasOpenSession}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                              <PathIcon Data="{StaticResource IconPlugAdd}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
-                              <TextBlock Text="{Binding NewSessionText}" />
-                            </StackPanel>
-                          </Button>
-                          <Button Classes="action" Command="{Binding TestCommand}" AutomationProperties.Name="{Binding TestText}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                              <PathIcon Data="{StaticResource IconBolt}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
-                              <TextBlock Text="{Binding TestText}" />
-                            </StackPanel>
-                          </Button>
-                          <Button Classes="action" Command="{Binding EditCommand}" AutomationProperties.Name="{Binding EditText}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                              <PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
-                              <TextBlock Text="{Binding EditText}" />
-                            </StackPanel>
-                          </Button>
-                          <Button Classes="action" Command="{Binding DuplicateCommand}" AutomationProperties.Name="{Binding DuplicateText}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                              <PathIcon Data="{StaticResource IconCopy}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
-                              <TextBlock Text="{Binding DuplicateText}" />
-                            </StackPanel>
-                          </Button>
-                          <Button Classes="accent" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding OpenText}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                              <PathIcon Data="{StaticResource IconPlug}" Width="14" Height="14" />
-                              <TextBlock Text="{Binding OpenText}" />
-                            </StackPanel>
-                          </Button>
-                          <Border Width="1" Margin="4,4" Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
-                          <Button Classes="action danger" Command="{Binding DeleteCommand}" AutomationProperties.Name="{Binding DeleteText}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                              <PathIcon Data="{StaticResource IconClose}" Foreground="{DynamicResource IconRedBrush}" Width="14" Height="14" />
-                              <TextBlock Text="{Binding DeleteText}" />
-                            </StackPanel>
-                          </Button>
+                          <Button services:ButtonIcon.Name="PlugAdd" Content="{Binding NewSessionText}" Command="{Binding OpenNewCommand}" IsVisible="{Binding HasOpenSession}" />
+                          <Button services:ButtonIcon.Name="Bolt" Content="{Binding TestText}" Command="{Binding TestCommand}" />
+                          <Button services:ButtonIcon.Name="NewScript" Content="{Binding EditText}" Command="{Binding EditCommand}" />
+                          <Button services:ButtonIcon.Name="Copy" Content="{Binding DuplicateText}" Command="{Binding DuplicateCommand}" />
+                          <Button services:ButtonIcon.Name="Plug" Content="{Binding OpenText}" Command="{Binding OpenCommand}" Classes="accent" />
+                          <Button services:ButtonIcon.Name="Delete" Content="{Binding DeleteText}" Command="{Binding DeleteCommand}" Classes="danger" />
                         </StackPanel>
                         <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="confirm" IsVisible="{Binding IsConfirmingDelete}">
                           <StackPanel Spacing="8">
                             <TextBlock Text="{Binding DeleteConfirmText}" TextWrapping="Wrap" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                              <Button Content="{Binding DeleteText}" Command="{Binding ConfirmDeleteCommand}" Classes="danger" />
-                              <Button Content="{Binding CancelText}" Command="{Binding CancelDeleteCommand}" />
+                              <Button services:ButtonIcon.Name="Delete" Content="{Binding DeleteText}" Command="{Binding ConfirmDeleteCommand}" Classes="danger" />
+                              <Button services:ButtonIcon.Name="Delete" Content="{Binding CancelText}" Command="{Binding CancelDeleteCommand}" />
                             </StackPanel>
                           </StackPanel>
                         </Border>
@@ -143,9 +112,6 @@
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="Padding" Value="10,8" />
       <Setter Property="Margin" Value="0,8,0,0" />
-    </Style>
-    <Style Selector="Button.action">
-      <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="Button.danger">
       <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />

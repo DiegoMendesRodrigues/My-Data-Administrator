@@ -2,14 +2,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.AlertsView"
              x:DataType="pages:AlertsViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="8" Margin="0,0,0,8">
+    <StackPanel Spacing="8" Margin="0,0,14,8">
       <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
         <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
-        <ComboBox Name="AlertsConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}" MinWidth="220"
+        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="AlertsConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}"
                   AutomationProperties.Name="{Binding ConnectionLabel}">
           <ComboBox.ItemTemplate>
             <DataTemplate DataType="ws:SessionWorkspaceViewModel">
@@ -17,31 +18,31 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-      </StackPanel>
-      <StackPanel Orientation="Horizontal" Spacing="8">
+      </Grid>
+      <Grid ColumnDefinitions="Auto,2*,Auto,*,Auto,*,Auto,*,Auto" ColumnSpacing="8">
         <TextBlock Text="{Binding MetricLabel}" VerticalAlignment="Center" />
-        <ComboBox Name="AlertsMetricBox" ItemsSource="{Binding Metrics}" SelectedItem="{Binding SelectedMetric}" MinWidth="170" AutomationProperties.Name="{Binding MetricLabel}" />
-        <TextBlock Text="{Binding ComparatorLabel}" VerticalAlignment="Center" />
-        <ComboBox Name="AlertsComparatorBox" ItemsSource="{Binding Comparators}" SelectedItem="{Binding SelectedComparator}" MinWidth="130" AutomationProperties.Name="{Binding ComparatorLabel}" />
-        <TextBlock Text="{Binding ThresholdLabel}" VerticalAlignment="Center" />
-        <TextBox Name="AlertsThresholdBox" Text="{Binding ThresholdText}" Width="100" AutomationProperties.Name="{Binding ThresholdLabel}" />
-        <TextBlock Text="{Binding WindowLabel}" VerticalAlignment="Center" />
-        <TextBox Name="AlertsWindowBox" Text="{Binding WindowMinutesText}" Width="60" AutomationProperties.Name="{Binding WindowLabel}" />
-        <Button Name="AlertsAddButton" Content="{Binding AddText}" Command="{Binding AddCommand}" />
-      </StackPanel>
+        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="AlertsMetricBox" ItemsSource="{Binding Metrics}" SelectedItem="{Binding SelectedMetric}" AutomationProperties.Name="{Binding MetricLabel}" />
+        <TextBlock Grid.Column="2" Text="{Binding ComparatorLabel}" VerticalAlignment="Center" />
+        <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" Name="AlertsComparatorBox" ItemsSource="{Binding Comparators}" SelectedItem="{Binding SelectedComparator}" AutomationProperties.Name="{Binding ComparatorLabel}" />
+        <TextBlock Grid.Column="4" Text="{Binding ThresholdLabel}" VerticalAlignment="Center" />
+        <TextBox Grid.Column="5" Name="AlertsThresholdBox" Text="{Binding ThresholdText}" AutomationProperties.Name="{Binding ThresholdLabel}" />
+        <TextBlock Grid.Column="6" Text="{Binding WindowLabel}" VerticalAlignment="Center" />
+        <TextBox Grid.Column="7" Name="AlertsWindowBox" Text="{Binding WindowMinutesText}" AutomationProperties.Name="{Binding WindowLabel}" />
+        <Button services:ButtonIcon.Name="Add" Grid.Column="8" Name="AlertsAddButton" Content="{Binding AddText}" Command="{Binding AddCommand}" />
+      </Grid>
       <TextBlock Name="AlertsStatus" Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.85" />
 
       <TextBlock Text="{Binding RulesText}" FontWeight="SemiBold" Margin="0,8,0,0" />
       <ItemsControl ItemsSource="{Binding Rules}">
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="pages:AlertRuleRow">
-            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,4">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,4">
               <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
-              <TextBlock Text="{Binding StateText}" VerticalAlignment="Center" Opacity="0.7" />
-              <Button Content="{Binding ToggleText}" Command="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).ToggleCommand}" CommandParameter="{Binding}" />
-              <Button Content="{Binding SilenceText}" Command="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).SilenceCommand}" CommandParameter="{Binding}" />
-              <Button Content="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).DeleteText}" Command="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" />
-            </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding StateText}" VerticalAlignment="Center" Opacity="0.7" />
+              <Button services:ButtonIcon.Name="Sync" Grid.Column="2" Content="{Binding ToggleText}" Command="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).ToggleCommand}" CommandParameter="{Binding}" />
+              <Button services:ButtonIcon.Name="Bell" Grid.Column="3" Content="{Binding SilenceText}" Command="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).SilenceCommand}" CommandParameter="{Binding}" />
+              <Button services:ButtonIcon.Name="Delete" Grid.Column="4" Content="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).DeleteText}" Command="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" />
+            </Grid>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>

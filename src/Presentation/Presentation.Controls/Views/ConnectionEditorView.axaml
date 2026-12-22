@@ -10,12 +10,12 @@
       <TextBlock Text="{Binding Message}" IsVisible="{Binding HasMessage}" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
       <SelectableTextBlock Name="TestResultText" Text="{Binding TestResult}" IsVisible="{Binding HasTestResult}" TextWrapping="Wrap" Classes.error="{Binding TestFailed}" />
       <Grid ColumnDefinitions="Auto,*,Auto">
-        <Button Name="TestButton" Content="{Binding TestText}" Command="{Binding TestCommand}" IsVisible="{Binding ShowFormStep}" />
+        <Button services:ButtonIcon.Name="Bolt" Name="TestButton" Content="{Binding TestText}" Command="{Binding TestCommand}" IsVisible="{Binding ShowFormStep}" />
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
-          <Button Name="BackButton" Content="{Binding BackText}" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" />
-          <Button Name="NextButton" Content="{Binding NextText}" Command="{Binding NextCommand}" IsVisible="{Binding ShowTypeStep}" Classes="accent" IsDefault="{Binding ShowTypeStep}" />
-          <Button Name="SaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" IsVisible="{Binding ShowFormStep}" Classes="accent" IsDefault="{Binding ShowFormStep}" />
-          <Button Name="CancelButton" Content="{Binding CancelText}" Command="{Binding CancelCommand}" IsCancel="True" />
+          <Button services:ButtonIcon.Name="Back" Name="BackButton" Content="{Binding BackText}" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" />
+          <Button services:ButtonIcon.Name="Forward" Name="NextButton" Content="{Binding NextText}" Command="{Binding NextCommand}" IsVisible="{Binding ShowTypeStep}" Classes="accent" IsDefault="{Binding ShowTypeStep}" />
+          <Button services:ButtonIcon.Name="Save" Name="SaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" IsVisible="{Binding ShowFormStep}" Classes="accent" IsDefault="{Binding ShowFormStep}" />
+          <Button services:ButtonIcon.Name="Close" Name="CancelButton" Content="{Binding CancelText}" Command="{Binding CancelCommand}" IsCancel="True" />
         </StackPanel>
       </Grid>
     </StackPanel>
@@ -28,12 +28,12 @@
                  AutomationProperties.Name="{Binding ChooseTypeText}">
           <ListBox.ItemsPanel>
             <ItemsPanelTemplate>
-              <WrapPanel />
+              <UniformGrid Columns="5" VerticalAlignment="Top" />
             </ItemsPanelTemplate>
           </ListBox.ItemsPanel>
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="pages:ChoiceItem">
-              <StackPanel Width="140" Spacing="6" Margin="4">
+              <StackPanel Spacing="6" Margin="4" HorizontalAlignment="Center">
                 <Image Source="{Binding Value, Converter={x:Static services:ConnectorIconConverter.Instance}}" Width="34" Height="34" />
                 <TextBlock Text="{Binding Label}" TextAlignment="Center" TextWrapping="Wrap" />
               </StackPanel>
@@ -63,7 +63,7 @@
                   <Label Grid.Row="1" Content="{Binding EndpointText}" Target="EndpointBox" VerticalAlignment="Center" />
                   <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
                     <TextBox Name="EndpointBox" Text="{Binding Endpoint}" MaxLength="2048" />
-                    <Button Grid.Column="1" Content="{Binding BrowseText}" Command="{Binding BrowseCommand}" />
+                    <Button services:ButtonIcon.Name="Folder" Grid.Column="1" Content="{Binding BrowseText}" Command="{Binding BrowseCommand}" />
                   </Grid>
 
                   <Label Grid.Row="2" Content="{Binding PortText}" Target="PortBox" VerticalAlignment="Center" IsVisible="{Binding ShowPort}" />

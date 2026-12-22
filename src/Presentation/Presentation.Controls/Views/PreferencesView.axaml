@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.PreferencesView"
              x:DataType="pages:PreferencesViewModel">
   <DockPanel>
@@ -9,9 +10,9 @@
                  Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" />
       <TextBlock Name="PreferencesStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" />
       <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-        <Button Name="PreferencesCancelButton" Content="{Binding CancelText}" Command="{Binding DismissCommand}"
+        <Button services:ButtonIcon.Name="Close" Name="PreferencesCancelButton" Content="{Binding CancelText}" Command="{Binding DismissCommand}"
                 MinWidth="120" HorizontalContentAlignment="Center" />
-        <Button Name="PreferencesSaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" Classes="accent"
+        <Button services:ButtonIcon.Name="Save" Name="PreferencesSaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" Classes="accent"
                 MinWidth="120" HorizontalContentAlignment="Center" />
       </StackPanel>
     </StackPanel>
@@ -20,12 +21,12 @@
         <TextBlock Text="{Binding AppearanceText}" FontWeight="SemiBold" Opacity="0.85" />
         <StackPanel Spacing="6">
           <TextBlock Text="{Binding ThemeText}" />
-          <ComboBox Name="ThemeBox" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" MinWidth="240"
+          <ComboBox Name="ThemeBox" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" HorizontalAlignment="Stretch"
                     AutomationProperties.Name="{Binding ThemeText}" />
         </StackPanel>
         <StackPanel Spacing="6">
           <TextBlock Text="{Binding LanguageText}" />
-          <ComboBox Name="LanguageBox" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" MinWidth="240"
+          <ComboBox Name="LanguageBox" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" HorizontalAlignment="Stretch"
                     AutomationProperties.Name="{Binding LanguageText}" />
         </StackPanel>
         <TextBlock Text="{Binding VisibleText}" FontWeight="SemiBold" Opacity="0.85" Margin="0,8,0,0" />
@@ -36,7 +37,7 @@
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
           <TextBox Name="DataFolderBox" Text="{Binding DataFolder}" IsReadOnly="{Binding !CanChangeDataFolder}"
                    AutomationProperties.Name="{Binding DataFolderText}" />
-          <Button Name="DataFolderBrowseButton" Grid.Column="1" Content="{Binding BrowseText}" Command="{Binding BrowseCommand}"
+          <Button services:ButtonIcon.Name="Folder" Name="DataFolderBrowseButton" Grid.Column="1" Content="{Binding BrowseText}" Command="{Binding BrowseCommand}"
                   IsEnabled="{Binding CanChangeDataFolder}" />
         </Grid>
         <TextBlock Text="{Binding DataFolderHint}" Opacity="0.7" TextWrapping="Wrap" />

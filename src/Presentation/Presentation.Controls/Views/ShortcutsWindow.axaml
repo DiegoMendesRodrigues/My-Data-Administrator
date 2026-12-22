@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
         xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+        xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
         x:Class="MyDataAdministrator.Presentation.Controls.Views.ShortcutsWindow"
         x:DataType="pages:ShortcutsViewModel"
         Title="{x:Static res:Strings.ShortcutsTitle}"
@@ -17,12 +18,12 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="pages:ShortcutRowViewModel">
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,0,1" Padding="10,4">
-                  <Grid ColumnDefinitions="*,110,80,80" ColumnSpacing="6" MinHeight="30">
+                  <Grid ColumnDefinitions="*,100,Auto,Auto" ColumnSpacing="6" MinHeight="30">
                     <TextBlock Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1" Text="{Binding Keys}" FontFamily="Consolas,Menlo,monospace" FontSize="12" VerticalAlignment="Center" />
-                    <Button Grid.Column="2" Content="{x:Static res:Strings.ShortcutsChange}" Command="{Binding ChangeCommand}" IsVisible="{Binding CanChange}"
+                    <Button services:ButtonIcon.Name="NewScript" Grid.Column="2" MinWidth="86" Content="{x:Static res:Strings.ShortcutsChange}" Command="{Binding ChangeCommand}" IsVisible="{Binding CanChange}"
                             AutomationProperties.Name="{Binding ChangeName}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-                    <Button Grid.Column="3" Content="{x:Static res:Strings.ShortcutsRemove}" Command="{Binding RemoveCommand}" IsVisible="{Binding HasKeys}"
+                    <Button services:ButtonIcon.Name="Delete" Grid.Column="3" MinWidth="100" Content="{x:Static res:Strings.ShortcutsRemove}" Command="{Binding RemoveCommand}" IsVisible="{Binding HasKeys}"
                             AutomationProperties.Name="{Binding RemoveName}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                     <TextBlock Grid.Column="2" Text="{x:Static res:Strings.ShortcutsFixed}" IsVisible="{Binding IsFixed}" Opacity="0.6" VerticalAlignment="Center" />
                   </Grid>
@@ -41,13 +42,13 @@
       <StackPanel Orientation="Horizontal" Spacing="10">
         <TextBlock Text="{Binding Message}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="760"
                    AutomationProperties.LiveSetting="Polite" />
-        <Button Content="{x:Static res:Strings.ShortcutsReplace}" Command="{Binding ConfirmCommand}" IsVisible="{Binding IsConfirming}" Classes="accent" />
-        <Button Content="{x:Static res:Strings.EditorCancel}" Command="{Binding ClearCommand}" IsVisible="{Binding IsConfirming}" />
+        <Button services:ButtonIcon.Name="Play" Content="{x:Static res:Strings.ShortcutsReplace}" Command="{Binding ConfirmCommand}" IsVisible="{Binding IsConfirming}" Classes="accent" />
+        <Button services:ButtonIcon.Name="Close" Content="{x:Static res:Strings.EditorCancel}" Command="{Binding ClearCommand}" IsVisible="{Binding IsConfirming}" />
       </StackPanel>
     </StackPanel>
     <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0" LastChildFill="False">
-      <Button DockPanel.Dock="Left" Content="{x:Static res:Strings.ShortcutsRestore}" Command="{Binding RestoreDefaultsCommand}" />
-      <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.CloseButton}" Click="OnClose" IsCancel="True"
+      <Button services:ButtonIcon.Name="Undo" DockPanel.Dock="Left" Content="{x:Static res:Strings.ShortcutsRestore}" Command="{Binding RestoreDefaultsCommand}" />
+      <Button services:ButtonIcon.Name="Close" DockPanel.Dock="Right" Content="{x:Static res:Strings.CloseButton}" Click="OnClose" IsCancel="True"
               MinWidth="130" HorizontalContentAlignment="Center" />
     </DockPanel>
     <ScrollViewer>

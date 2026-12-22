@@ -88,3 +88,8 @@ Preferências guardadas só neste computador (tabela `preferences`): **Tema**, *
 - Se os dados de uma tabela não carregam, a área mostra só o motivo e **Tentar de novo**.
 - A aba de propriedades do driver só aparece quando o conector tem opções.
 - A sessão é mantida viva e reaberta quando cai (ADR-MDA-056).
+
+## Botões e largura das telas (22/12/2026)
+
+- Todo botão das telas Nova conexão, Conectar, Sessões, Preferências, Alertas, Auditoria, Backup, Comparar, Consultas, Histórico, IA, Modelo, Monitoramento, Tarefas, Transferir, Teclas de atalho e Sobre tem o retângulo cinza do tema (a ação principal em azul) e um ícone, posto por `services:ButtonIcon.Name="..."` (ícone de `Assets/Icons.axaml`; o texto continua sendo o conteúdo do botão). Exceção: o botão do LinkedIn, que já é o próprio logotipo.
+- Campos e listas ocupam a largura da tela: linhas de rótulo e campo são grades com colunas proporcionais, sem largura máxima nas páginas.

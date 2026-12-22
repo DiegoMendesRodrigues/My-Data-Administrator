@@ -2,14 +2,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.TasksView"
              x:DataType="pages:TasksViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="8" Margin="0,0,0,8">
+    <StackPanel Spacing="8" Margin="0,0,14,8">
       <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
         <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
-        <ComboBox Name="TasksConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}" MinWidth="220"
+        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="TasksConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}"
                   AutomationProperties.Name="{Binding ConnectionLabel}">
           <ComboBox.ItemTemplate>
             <DataTemplate DataType="ws:SessionWorkspaceViewModel">
@@ -17,42 +18,42 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-      </StackPanel>
-      <StackPanel Orientation="Horizontal" Spacing="8">
+      </Grid>
+      <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="8">
         <TextBlock Text="{Binding NameLabel}" VerticalAlignment="Center" />
-        <TextBox Name="TasksNameBox" Text="{Binding Name}" Width="200" AutomationProperties.Name="{Binding NameLabel}" />
-        <TextBlock Text="{Binding KindLabel}" VerticalAlignment="Center" />
-        <ComboBox Name="TasksKindBox" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" MinWidth="170" AutomationProperties.Name="{Binding KindLabel}" />
-      </StackPanel>
+        <TextBox Grid.Column="1" Name="TasksNameBox" Text="{Binding Name}" AutomationProperties.Name="{Binding NameLabel}" />
+        <TextBlock Grid.Column="2" Text="{Binding KindLabel}" VerticalAlignment="Center" />
+        <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" Name="TasksKindBox" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" AutomationProperties.Name="{Binding KindLabel}" />
+      </Grid>
       <TextBlock Text="{Binding PayloadLabel}" />
       <TextBox Name="TasksPayloadBox" Text="{Binding Payload}" AcceptsReturn="True" MinHeight="60" TextWrapping="Wrap" FontFamily="Consolas,Menlo,monospace"
                AutomationProperties.Name="{Binding PayloadLabel}" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
+      <Grid ColumnDefinitions="Auto,2*,Auto,*,Auto,*,Auto,*" ColumnSpacing="8">
         <TextBlock Text="{Binding ScheduleLabel}" VerticalAlignment="Center" />
-        <ComboBox Name="TasksScheduleBox" ItemsSource="{Binding Schedules}" SelectedItem="{Binding SelectedSchedule}" MinWidth="170" AutomationProperties.Name="{Binding ScheduleLabel}" />
-        <TextBlock Text="{Binding EveryLabel}" VerticalAlignment="Center" />
-        <TextBox Name="TasksIntervalBox" Text="{Binding IntervalMinutesText}" Width="70" AutomationProperties.Name="{Binding EveryLabel}" />
-        <TextBlock Text="{Binding TimeLabel}" VerticalAlignment="Center" />
-        <TextBox Name="TasksTimeBox" Text="{Binding TimeText}" Width="70" AutomationProperties.Name="{Binding TimeLabel}" />
-        <TextBlock Text="{Binding DayLabel}" VerticalAlignment="Center" />
-        <ComboBox Name="TasksDayBox" ItemsSource="{Binding Days}" SelectedItem="{Binding SelectedDay}" MinWidth="130" AutomationProperties.Name="{Binding DayLabel}" />
-      </StackPanel>
-      <StackPanel Orientation="Horizontal" Spacing="8">
+        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="TasksScheduleBox" ItemsSource="{Binding Schedules}" SelectedItem="{Binding SelectedSchedule}" AutomationProperties.Name="{Binding ScheduleLabel}" />
+        <TextBlock Grid.Column="2" Text="{Binding EveryLabel}" VerticalAlignment="Center" />
+        <TextBox Grid.Column="3" Name="TasksIntervalBox" Text="{Binding IntervalMinutesText}" AutomationProperties.Name="{Binding EveryLabel}" />
+        <TextBlock Grid.Column="4" Text="{Binding TimeLabel}" VerticalAlignment="Center" />
+        <TextBox Grid.Column="5" Name="TasksTimeBox" Text="{Binding TimeText}" AutomationProperties.Name="{Binding TimeLabel}" />
+        <TextBlock Grid.Column="6" Text="{Binding DayLabel}" VerticalAlignment="Center" />
+        <ComboBox Grid.Column="7" MinWidth="140" HorizontalAlignment="Stretch" Name="TasksDayBox" ItemsSource="{Binding Days}" SelectedItem="{Binding SelectedDay}" AutomationProperties.Name="{Binding DayLabel}" />
+      </Grid>
+      <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*,Auto,Auto" ColumnSpacing="8">
         <TextBlock Text="{Binding TimeoutLabel}" VerticalAlignment="Center" />
-        <TextBox Name="TasksTimeoutBox" Text="{Binding TimeoutText}" Width="70" AutomationProperties.Name="{Binding TimeoutLabel}" />
-        <TextBlock Text="{Binding AttemptsLabel}" VerticalAlignment="Center" />
-        <TextBox Name="TasksAttemptsBox" Text="{Binding AttemptsText}" Width="50" AutomationProperties.Name="{Binding AttemptsLabel}" />
-        <TextBlock Text="{Binding RetryWaitLabel}" VerticalAlignment="Center" />
-        <TextBox Name="TasksWaitBox" Text="{Binding RetryWaitText}" Width="70" AutomationProperties.Name="{Binding RetryWaitLabel}" />
-        <CheckBox Name="TasksProductionBox" Content="{Binding AllowProductionLabel}" IsChecked="{Binding AllowProduction}" />
-        <Button Name="TasksCreateButton" Content="{Binding CreateText}" Command="{Binding CreateCommand}" />
-      </StackPanel>
+        <TextBox Grid.Column="1" Name="TasksTimeoutBox" Text="{Binding TimeoutText}" AutomationProperties.Name="{Binding TimeoutLabel}" />
+        <TextBlock Grid.Column="2" Text="{Binding AttemptsLabel}" VerticalAlignment="Center" />
+        <TextBox Grid.Column="3" Name="TasksAttemptsBox" Text="{Binding AttemptsText}" AutomationProperties.Name="{Binding AttemptsLabel}" />
+        <TextBlock Grid.Column="4" Text="{Binding RetryWaitLabel}" VerticalAlignment="Center" />
+        <TextBox Grid.Column="5" Name="TasksWaitBox" Text="{Binding RetryWaitText}" AutomationProperties.Name="{Binding RetryWaitLabel}" />
+        <CheckBox Grid.Column="6" Name="TasksProductionBox" Content="{Binding AllowProductionLabel}" IsChecked="{Binding AllowProduction}" />
+        <Button services:ButtonIcon.Name="Add" Grid.Column="7" Name="TasksCreateButton" Content="{Binding CreateText}" Command="{Binding CreateCommand}" />
+      </Grid>
       <Border IsVisible="{Binding HasConfirmation}" Padding="12" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
         <StackPanel Spacing="8">
           <TextBlock Name="TasksConfirmationText" Text="{Binding ConfirmationText}" TextWrapping="Wrap" FontWeight="SemiBold" />
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Name="TasksConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" />
-            <Button Name="TasksCancelButton" Content="{Binding CancelText}" Command="{Binding CancelConfirmationCommand}" />
+            <Button services:ButtonIcon.Name="Play" Name="TasksConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" />
+            <Button services:ButtonIcon.Name="Close" Name="TasksCancelButton" Content="{Binding CancelText}" Command="{Binding CancelConfirmationCommand}" />
           </StackPanel>
         </StackPanel>
       </Border>
@@ -62,12 +63,12 @@
       <ItemsControl ItemsSource="{Binding Tasks}">
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="pages:TaskRow">
-            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,4">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,4">
               <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
-              <Button Content="{Binding ToggleText}" Command="{Binding $parent[ItemsControl].((pages:TasksViewModel)DataContext).ToggleCommand}" CommandParameter="{Binding}" />
-              <Button Content="{Binding $parent[ItemsControl].((pages:TasksViewModel)DataContext).RunNowText}" Command="{Binding $parent[ItemsControl].((pages:TasksViewModel)DataContext).RunNowCommand}" CommandParameter="{Binding}" />
-              <Button Content="{Binding $parent[ItemsControl].((pages:TasksViewModel)DataContext).DeleteText}" Command="{Binding $parent[ItemsControl].((pages:TasksViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" />
-            </StackPanel>
+              <Button services:ButtonIcon.Name="Sync" Grid.Column="1" Content="{Binding ToggleText}" Command="{Binding $parent[ItemsControl].((pages:TasksViewModel)DataContext).ToggleCommand}" CommandParameter="{Binding}" />
+              <Button services:ButtonIcon.Name="Play" Grid.Column="2" Content="{Binding $parent[ItemsControl].((pages:TasksViewModel)DataContext).RunNowText}" Command="{Binding $parent[ItemsControl].((pages:TasksViewModel)DataContext).RunNowCommand}" CommandParameter="{Binding}" />
+              <Button services:ButtonIcon.Name="Delete" Grid.Column="3" Content="{Binding $parent[ItemsControl].((pages:TasksViewModel)DataContext).DeleteText}" Command="{Binding $parent[ItemsControl].((pages:TasksViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" />
+            </Grid>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>

@@ -5,15 +5,16 @@
              xmlns:mon="using:MyDataAdministrator.Application.Contracts.Monitoring"
              xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.MonitorView"
              x:DataType="pages:MonitorViewModel">
   <views:PageScrollViewer>
-    <DockPanel>
+    <DockPanel Margin="0,0,14,0">
       <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
         <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
-        <StackPanel Orientation="Horizontal" Spacing="8">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
           <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
-          <ComboBox Name="MonitorConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}" MinWidth="240"
+          <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="MonitorConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}"
                     AutomationProperties.Name="{Binding ConnectionLabel}">
             <ComboBox.ItemTemplate>
               <DataTemplate DataType="ws:SessionWorkspaceViewModel">
@@ -21,15 +22,15 @@
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
-          <Button Name="MonitorRefreshButton" Content="{Binding RefreshText}" Command="{Binding RefreshCommand}" />
-          <Button Name="MonitorEndButton" Content="{Binding EndText}" Command="{Binding EndCommand}" />
-        </StackPanel>
+          <Button services:ButtonIcon.Name="Refresh" Grid.Column="2" Name="MonitorRefreshButton" Content="{Binding RefreshText}" Command="{Binding RefreshCommand}" />
+          <Button services:ButtonIcon.Name="PlugOff" Grid.Column="3" Name="MonitorEndButton" Content="{Binding EndText}" Command="{Binding EndCommand}" />
+        </Grid>
         <Border IsVisible="{Binding HasPendingEnd}" Padding="10" CornerRadius="4" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}">
           <StackPanel Spacing="8">
             <TextBlock Name="MonitorEndPrompt" Text="{Binding PendingEndText}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button Name="MonitorConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmEndCommand}" Classes="accent" />
-              <Button Content="{Binding KeepText}" Command="{Binding KeepSessionCommand}" />
+              <Button services:ButtonIcon.Name="PlugOff" Name="MonitorConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmEndCommand}" Classes="accent" />
+              <Button services:ButtonIcon.Name="Close" Content="{Binding KeepText}" Command="{Binding KeepSessionCommand}" />
             </StackPanel>
           </StackPanel>
         </Border>

@@ -2,14 +2,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.QueriesView"
              x:DataType="pages:QueriesViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="8" Margin="0,0,0,8">
+    <StackPanel Spacing="8" Margin="0,0,14,8">
       <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
         <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
-        <ComboBox Name="QueriesConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}" MinWidth="220"
+        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="QueriesConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}"
                   AutomationProperties.Name="{Binding ConnectionLabel}">
           <ComboBox.ItemTemplate>
             <DataTemplate DataType="ws:SessionWorkspaceViewModel">
@@ -17,8 +18,8 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-        <Button Name="QueriesLoadButton" Content="{Binding LoadText}" Command="{Binding LoadCommand}" />
-      </StackPanel>
+        <Button services:ButtonIcon.Name="Refresh" Grid.Column="2" Name="QueriesLoadButton" Content="{Binding LoadText}" Command="{Binding LoadCommand}" />
+      </Grid>
       <TextBlock Name="QueriesStatus" Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.85" />
 
       <TextBlock Text="{Binding TopText}" FontWeight="SemiBold" Margin="0,8,0,0" />
@@ -37,7 +38,7 @@
       <TextBlock Text="{Binding StatementHint}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
       <TextBox Name="QueriesStatementBox" Text="{Binding Statement}" AcceptsReturn="True" MinHeight="70" TextWrapping="Wrap"
                FontFamily="Consolas,Menlo,monospace" AutomationProperties.Name="{Binding PlanText}" />
-      <Button Name="QueriesExplainButton" Content="{Binding ExplainText}" Command="{Binding ExplainCommand}" HorizontalAlignment="Left" />
+      <Button services:ButtonIcon.Name="Search" Name="QueriesExplainButton" Content="{Binding ExplainText}" Command="{Binding ExplainCommand}" HorizontalAlignment="Left" />
       <TextBlock Text="{Binding PlanStatus}" TextWrapping="Wrap" Opacity="0.85" />
       <ItemsControl ItemsSource="{Binding PlanLines}">
         <ItemsControl.ItemTemplate>

@@ -6,13 +6,14 @@
              xmlns:diagram="using:MyDataAdministrator.Presentation.Controls.Diagram"
              xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ModelView"
              x:DataType="vm:ModelViewModel">
   <views:PageScrollViewer>
-    <DockPanel>
+    <DockPanel Margin="0,0,14,0">
       <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
         <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
-        <Grid ColumnDefinitions="Auto,260,Auto,180,Auto,Auto,Auto" ColumnSpacing="12">
+        <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,Auto,Auto" ColumnSpacing="12">
           <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
           <ComboBox Grid.Column="1" Name="ModelConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding SelectedConnection}"
                     HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding ConnectionLabel}">
@@ -24,9 +25,9 @@
           </ComboBox>
           <TextBlock Grid.Column="2" Text="{Binding SchemaFilterLabel}" VerticalAlignment="Center" />
           <TextBox Grid.Column="3" Name="ModelSchemaBox" Text="{Binding SchemaFilter}" AutomationProperties.Name="{Binding SchemaFilterLabel}" />
-          <Button Grid.Column="4" Name="ModelReadButton" Content="{Binding ReadText}" Command="{Binding ReadCommand}" Classes="accent" />
-          <Button Grid.Column="5" Name="ModelSaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" />
-          <Button Grid.Column="6" Name="ModelOpenButton" Content="{Binding OpenText}" Command="{Binding OpenCommand}" />
+          <Button services:ButtonIcon.Name="Refresh" Grid.Column="4" Name="ModelReadButton" Content="{Binding ReadText}" Command="{Binding ReadCommand}" Classes="accent" />
+          <Button services:ButtonIcon.Name="Save" Grid.Column="5" Name="ModelSaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" />
+          <Button services:ButtonIcon.Name="Folder" Grid.Column="6" Name="ModelOpenButton" Content="{Binding OpenText}" Command="{Binding OpenCommand}" />
         </Grid>
         <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
         <TextBlock Name="ModelStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Classes.error="{Binding StatusIsError}">
@@ -37,9 +38,9 @@
           </TextBlock.Styles>
         </TextBlock>
         <TextBlock Text="{Binding Summary}" IsVisible="{Binding HasModel}" Opacity="0.7" />
-        <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasModel}">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" IsVisible="{Binding HasModel}">
           <TextBlock Text="{Binding ScriptTargetLabel}" VerticalAlignment="Center" />
-          <ComboBox Name="ModelScriptTargetBox" ItemsSource="{Binding ScriptTargets}" SelectedItem="{Binding SelectedScriptTarget}" MinWidth="200"
+          <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="ModelScriptTargetBox" ItemsSource="{Binding ScriptTargets}" SelectedItem="{Binding SelectedScriptTarget}"
                     AutomationProperties.Name="{Binding ScriptTargetLabel}">
             <ComboBox.ItemTemplate>
               <DataTemplate DataType="pg:ChoiceItem">
@@ -47,8 +48,8 @@
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
-          <Button Name="ModelScriptButton" Content="{Binding ScriptGenerateText}" Command="{Binding GenerateScriptCommand}" />
-        </StackPanel>
+          <Button services:ButtonIcon.Name="Script" Grid.Column="2" Name="ModelScriptButton" Content="{Binding ScriptGenerateText}" Command="{Binding GenerateScriptCommand}" />
+        </Grid>
       </StackPanel>
 
       <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasScript}" Margin="0,8,0,0" Padding="8" CornerRadius="4" MaxHeight="260"
@@ -86,15 +87,15 @@
       </Border>
       <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
       <DockPanel Grid.Column="2" IsVisible="{Binding HasDiagram}">
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,4">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" DockPanel.Dock="Top" ColumnSpacing="8" Margin="0,0,0,4">
           <TextBlock Text="{Binding DiagramText}" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <Button Name="ModelExportPngButton" Content="{Binding ExportPngText}" Command="{Binding ExportPngCommand}" />
-          <Button Name="ModelExportSvgButton" Content="{Binding ExportSvgText}" Command="{Binding ExportSvgCommand}" />
-          <Button Name="ModelExportPdfButton" Content="{Binding ExportPdfText}" Command="{Binding ExportPdfCommand}" />
-          <Button Name="ModelDictionaryMarkdownButton" Content="{x:Static res:Strings.DictExportMarkdown}" Command="{Binding ExportMarkdownCommand}" />
-          <Button Name="ModelDictionaryHtmlButton" Content="{x:Static res:Strings.DictExportHtml}" Command="{Binding ExportHtmlCommand}" />
-          <TextBlock Text="{Binding DiagramHint}" Opacity="0.6" FontSize="12" VerticalAlignment="Center" />
-        </StackPanel>
+          <Button services:ButtonIcon.Name="Export" Grid.Column="1" Name="ModelExportPngButton" Content="{Binding ExportPngText}" Command="{Binding ExportPngCommand}" />
+          <Button services:ButtonIcon.Name="Export" Grid.Column="2" Name="ModelExportSvgButton" Content="{Binding ExportSvgText}" Command="{Binding ExportSvgCommand}" />
+          <Button services:ButtonIcon.Name="Export" Grid.Column="3" Name="ModelExportPdfButton" Content="{Binding ExportPdfText}" Command="{Binding ExportPdfCommand}" />
+          <Button services:ButtonIcon.Name="Export" Grid.Column="4" Name="ModelDictionaryMarkdownButton" Content="{x:Static res:Strings.DictExportMarkdown}" Command="{Binding ExportMarkdownCommand}" />
+          <Button services:ButtonIcon.Name="Export" Grid.Column="5" Name="ModelDictionaryHtmlButton" Content="{x:Static res:Strings.DictExportHtml}" Command="{Binding ExportHtmlCommand}" />
+          <TextBlock Grid.Column="6" Text="{Binding DiagramHint}" Opacity="0.6" FontSize="12" VerticalAlignment="Center" />
+        </Grid>
         <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
           <diagram:ErDiagramControl Name="ModelDiagram" Model="{Binding Diagram}" SelectedId="{Binding SelectedTableId, Mode=TwoWay}"
                                     AutomationProperties.Name="{Binding DiagramText}" />
