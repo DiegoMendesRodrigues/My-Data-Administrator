@@ -2347,4 +2347,7 @@ public static class Strings
     /// <summary>DictExportHtml</summary>
     public static string DictExportHtml => Get(nameof(DictExportHtml));
 
+    /// <summary>AiAnsweredBy</summary>
+    public static string AiAnsweredBy => Get(nameof(AiAnsweredBy));
+
 }

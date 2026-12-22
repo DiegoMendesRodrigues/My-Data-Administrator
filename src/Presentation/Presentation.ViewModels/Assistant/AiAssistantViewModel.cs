@@ -244,7 +244,7 @@ public sealed partial class AiAssistantViewModel(IUseCaseRunner useCases, IAiEdi
             }));
         }
 
-        Status = null;
+        Status = string.Format(CultureInfo.CurrentCulture, Strings.AiAnsweredBy, sent.Value.Model);
     }
 
     [RelayCommand]

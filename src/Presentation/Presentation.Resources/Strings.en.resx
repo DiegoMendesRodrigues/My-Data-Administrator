@@ -2209,7 +2209,7 @@
     <value>Authorize this provider</value>
   </data>
   <data name="AiConsentNeeded" xml:space="preserve">
-    <value>Authorize sending to {0} first.</value>
+    <value>Authorize sending to {0} first. The provider's terms and data retention apply.</value>
   </data>
   <data name="AiSend" xml:space="preserve">
     <value>Send</value>
@@ -2336,5 +2336,8 @@
   </data>
   <data name="DictExportHtml" xml:space="preserve">
     <value>Dictionary (HTML)</value>
+  </data>
+  <data name="AiAnsweredBy" xml:space="preserve">
+    <value>Answered by model {0}.</value>
   </data>
 </root>

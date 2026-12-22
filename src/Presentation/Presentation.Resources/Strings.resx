@@ -2209,7 +2209,7 @@
     <value>Autorizar este provedor</value>
   </data>
   <data name="AiConsentNeeded" xml:space="preserve">
-    <value>Autorize o envio para {0} antes de enviar.</value>
+    <value>Autorize o envio para {0} antes de enviar. Valem os termos e a retenção de dados do provedor.</value>
   </data>
   <data name="AiSend" xml:space="preserve">
     <value>Enviar</value>
@@ -2336,5 +2336,8 @@
   </data>
   <data name="DictExportHtml" xml:space="preserve">
     <value>Dicionário (HTML)</value>
+  </data>
+  <data name="AiAnsweredBy" xml:space="preserve">
+    <value>Respondido pelo modelo {0}.</value>
   </data>
 </root>

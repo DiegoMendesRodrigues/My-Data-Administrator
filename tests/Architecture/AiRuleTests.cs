@@ -21,6 +21,9 @@ public sealed class AiRuleTests
         Ports + "UseCases.IApplyDataChangesUseCase", Ports + "UseCases.IImportDataUseCase", Ports + "UseCases.ITransferTableUseCase",
         Ports + "UseCases.IExecuteSyncUseCase", Ports + "UseCases.IExecuteAdminActionUseCase", Ports + "UseCases.IBackupUseCases",
         Ports + "UseCases.IScheduleUseCases", "MyDataAdministrator.Domain.Connections.ConnectionProfile",
+
+        // Nothing in the AI code logs: prompts, answers and keys cannot reach a log file from there.
+        "Microsoft.Extensions.Logging",
     ];
 
     // The assistant panel sees the editor through IAiEditorContext only, never the workspace that can execute.
@@ -53,6 +56,6 @@ public sealed class AiRuleTests
     {
         // A renamed port must not turn the rule above into one that checks nothing.
         var all = new Assembly[] { ApplicationAbstractionsAssembly, DomainAssembly };
-        Assert.All(Forbidden, name => Assert.Contains(all, a => a.GetType(name) is not null));
+        Assert.All(Forbidden.Where(f => f.StartsWith("MyDataAdministrator.", StringComparison.Ordinal)), name => Assert.Contains(all, a => a.GetType(name) is not null));
     }
 }
