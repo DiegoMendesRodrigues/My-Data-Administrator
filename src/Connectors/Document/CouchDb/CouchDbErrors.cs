@@ -1,5 +1,6 @@
 using System.Net;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.CouchDb;
 
@@ -11,9 +12,6 @@ internal static class CouchDbErrors
 
     public static Error EndpointInvalid { get; } =
         Error.Validation("couchdb.endpoint_invalid", "The server address must be host or host:port, without http:// and without a password.");
-
-    public static Error DatabaseRequired { get; } =
-        Error.Validation("couchdb.database_required", "The command needs a database: name it in the command or in the profile.");
 
     public static Error SessionClosed { get; } =
         new("couchdb.session_closed", "The session is closed.", ErrorCategory.Provider);
@@ -35,9 +33,9 @@ internal static class CouchDbErrors
         HttpStatusCode.Unauthorized => AuthenticationFailed,
         HttpStatusCode.Forbidden => new Error("couchdb.not_authorized", "The user is not allowed to read this database.", ErrorCategory.Authorization),
         HttpStatusCode.NotFound => Error.NotFound("couchdb.not_found", "The database does not exist."),
-        HttpStatusCode.BadRequest => new Error("couchdb.bad_request", $"The server rejected the query: {Clean(reason)}", ErrorCategory.Syntax),
+        HttpStatusCode.BadRequest => new Error("couchdb.bad_request", $"The server rejected the query: {ErrorText.Limit(reason)}", ErrorCategory.Syntax),
         HttpStatusCode.RequestTimeout or HttpStatusCode.GatewayTimeout => new Error("couchdb.timeout", "The command exceeded the time limit.", ErrorCategory.Timeout),
-        _ => new Error("couchdb.error", $"The server answered {(int)status}: {Clean(reason)}", ErrorCategory.Provider),
+        _ => new Error("couchdb.error", $"The server answered {(int)status}: {ErrorText.Limit(reason)}", ErrorCategory.Provider),
     };
 
     public static Error From(Exception exception, bool cancelled)
@@ -56,6 +54,4 @@ internal static class CouchDbErrors
             _ => new Error("couchdb.error", $"The CouchDB connector reported an error ({exception.GetType().Name}).", ErrorCategory.Provider),
         };
     }
-
-    private static string Clean(string? text) => string.IsNullOrWhiteSpace(text) ? "no details" : text.Length > 300 ? text[..300] : text;
 }

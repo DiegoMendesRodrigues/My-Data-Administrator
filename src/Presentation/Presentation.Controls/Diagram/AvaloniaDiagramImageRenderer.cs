@@ -22,7 +22,7 @@ public sealed class AvaloniaDiagramImageRenderer : IDiagramImageRenderer
             context.FillRectangle(Avalonia.Media.Brushes.White, new Rect(0, 0, size.Width, size.Height));
             using (context.PushTransform(Matrix.CreateScale(scale, scale)))
             {
-                ErPainter.Paint(context, diagram, null, new Rect(0, 0, diagram.Width, diagram.Height), withText: true);
+                ErPainter.Paint(context, diagram, null, new Rect(0, 0, diagram.Width, diagram.Height), withText: true, []);
             }
         }
 

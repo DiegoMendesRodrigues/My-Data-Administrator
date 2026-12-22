@@ -109,7 +109,9 @@ internal sealed class MongoDbConnectionFactory(string connectorId, TimeProvider 
             settings.Credential = MongoCredential.CreateCredential(authSource, user, new string(options.Secret.Value.Span));
         }
 
-        settings.UseTls = options.RequireTls;
+        // An option of the address ("tls=true", "tlsInsecure=true") may ask for TLS but never weaken what the profile requires.
+        settings.UseTls |= options.RequireTls;
+        settings.AllowInsecureTls &= !options.RequireTls;
         settings.ConnectTimeout = options.ConnectTimeout;
         settings.ServerSelectionTimeout = options.ConnectTimeout;
         settings.ApplicationName = "MyDataAdministrator";

@@ -43,6 +43,8 @@ internal sealed class SqlLiteralMasker(ISqlDialectRegistry dialects) : ISqlLiter
             return Ambiguous;
         }
 
+        var names = new MarkerIndex("[[n", originals);
+        var values = new MarkerIndex("[[v", originals);
         var text = new StringBuilder(sql.Length);
         var copied = 0;
         foreach (var span in spans)
@@ -53,7 +55,7 @@ internal sealed class SqlLiteralMasker(ISqlDialectRegistry dialects) : ISqlLiter
             }
 
             text.Append(sql, copied, span.Start - copied);
-            text.Append(Marker(originals, sql[span.Start..span.End], span.IsName));
+            text.Append((span.IsName ? names : values).MarkerOf(sql[span.Start..span.End]));
             copied = span.End;
         }
 
@@ -64,20 +66,36 @@ internal sealed class SqlLiteralMasker(ISqlDialectRegistry dialects) : ISqlLiter
     private static Error Ambiguous { get; } = Error.Validation(
         "ai.mask_ambiguous", "The statement cannot be masked with certainty (unclosed quote or comment, or an ambiguous backslash), so it is not sent.");
 
-    private static string Marker(IDictionary<string, string> originals, string original, bool name)
+    /// <summary>The markers of one kind already in the originals, by original text, so that a repeated text keeps its marker.</summary>
+    private sealed class MarkerIndex
     {
-        var prefix = name ? "[[n" : "[[v";
-        foreach (var pair in originals)
+        private readonly string _prefix;
+        private readonly IDictionary<string, string> _originals;
+        private readonly Dictionary<string, string> _markers = new(StringComparer.Ordinal);
+        private int _count;
+
+        public MarkerIndex(string prefix, IDictionary<string, string> originals)
         {
-            if (pair.Value == original && pair.Key.StartsWith(prefix, StringComparison.Ordinal))
+            _prefix = prefix;
+            _originals = originals;
+            foreach (var pair in originals.Where(p => p.Key.StartsWith(prefix, StringComparison.Ordinal)))
             {
-                return pair.Key;
+                _count++;
+                _markers.TryAdd(pair.Value, pair.Key);
             }
         }
 
-        var marker = prefix + (originals.Keys.Count(k => k.StartsWith(prefix, StringComparison.Ordinal)) + 1) + "]]";
-        originals[marker] = original;
-        return marker;
+        public string MarkerOf(string original)
+        {
+            if (!_markers.TryGetValue(original, out var marker))
+            {
+                marker = _prefix + ++_count + "]]";
+                _markers.Add(original, marker);
+                _originals[marker] = original;
+            }
+
+            return marker;
+        }
     }
 
     private readonly record struct Span(int Start, int End, bool IsName);

@@ -26,7 +26,7 @@ internal sealed class SqliteSchemaReader : ISchemaReader
     {
         var warnings = new List<SchemaWarning>();
         var schemas = new List<(string Name, string? File)>();
-        using (var command = Command(connection, transaction, "SELECT name, file FROM pragma_database_list ORDER BY seq"))
+        using (var command = SqliteMetadataProvider.Command(connection, transaction, "SELECT name, file FROM pragma_database_list ORDER BY seq"))
         using (var reader = command.ExecuteReader())
         {
             while (reader.Read())
@@ -67,7 +67,7 @@ internal sealed class SqliteSchemaReader : ISchemaReader
 
     private static List<(string Name, string? Sql)> TableNames(SqliteConnection connection, SqliteTransaction? transaction, string schema)
     {
-        using var command = Command(
+        using var command = SqliteMetadataProvider.Command(
             connection,
             transaction,
             $"SELECT name, sql FROM {SqliteObjectId.Quote(schema)}.sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY name");
@@ -85,7 +85,7 @@ internal sealed class SqliteSchemaReader : ISchemaReader
         SqliteConnection connection, SqliteTransaction? transaction, string schema, string table, string? sql, List<SchemaWarning> warnings)
     {
         var raw = new List<(string Name, string Type, bool NotNull, string? Default, int Pk)>();
-        using (var command = Command(connection, transaction, "SELECT name, type, \"notnull\", dflt_value, pk, hidden FROM pragma_table_xinfo($t, $s) ORDER BY cid"))
+        using (var command = SqliteMetadataProvider.Command(connection, transaction, "SELECT name, type, \"notnull\", dflt_value, pk, hidden FROM pragma_table_xinfo($t, $s) ORDER BY cid"))
         {
             command.Parameters.AddWithValue("$t", table);
             command.Parameters.AddWithValue("$s", schema);
@@ -112,7 +112,7 @@ internal sealed class SqliteSchemaReader : ISchemaReader
         }).ToArray();
 
         var foreignKeys = new List<SchemaForeignKey>();
-        using (var command = Command(connection, transaction, "SELECT id, seq, \"table\", \"from\", \"to\", on_update, on_delete FROM pragma_foreign_key_list($t, $s) ORDER BY id, seq"))
+        using (var command = SqliteMetadataProvider.Command(connection, transaction, "SELECT id, seq, \"table\", \"from\", \"to\", on_update, on_delete FROM pragma_foreign_key_list($t, $s) ORDER BY id, seq"))
         {
             command.Parameters.AddWithValue("$t", table);
             command.Parameters.AddWithValue("$s", schema);
@@ -141,7 +141,7 @@ internal sealed class SqliteSchemaReader : ISchemaReader
         var indexes = new List<SchemaIndex>();
         var uniques = new List<SchemaKey>();
         var indexList = new List<(string Name, bool Unique, string Origin, bool Partial)>();
-        using (var command = Command(connection, transaction, "SELECT name, \"unique\", origin, partial FROM pragma_index_list($t, $s) ORDER BY seq"))
+        using (var command = SqliteMetadataProvider.Command(connection, transaction, "SELECT name, \"unique\", origin, partial FROM pragma_index_list($t, $s) ORDER BY seq"))
         {
             command.Parameters.AddWithValue("$t", table);
             command.Parameters.AddWithValue("$s", schema);
@@ -156,7 +156,7 @@ internal sealed class SqliteSchemaReader : ISchemaReader
         {
             var names = new List<string>();
             var expression = false;
-            using (var command = Command(connection, transaction, "SELECT name FROM pragma_index_info($i, $s) ORDER BY seqno"))
+            using (var command = SqliteMetadataProvider.Command(connection, transaction, "SELECT name FROM pragma_index_info($i, $s) ORDER BY seqno"))
             {
                 command.Parameters.AddWithValue("$i", index.Name);
                 command.Parameters.AddWithValue("$s", schema);
@@ -220,17 +220,9 @@ internal sealed class SqliteSchemaReader : ISchemaReader
         return table with { ForeignKeys = resolved };
     }
 
-    private static SqliteCommand Command(SqliteConnection connection, SqliteTransaction? transaction, string text)
-    {
-        var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = text;
-        return command;
-    }
-
     private static string? ScalarString(SqliteConnection connection, SqliteTransaction? transaction, string text)
     {
-        using var command = Command(connection, transaction, text);
+        using var command = SqliteMetadataProvider.Command(connection, transaction, text);
         return command.ExecuteScalar() as string;
     }
 }

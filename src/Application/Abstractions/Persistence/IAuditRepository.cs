@@ -10,9 +10,6 @@ public interface IAuditRepository
     /// <summary>Adds an event.</summary>
     Task<Result<Unit>> AddAsync(AuditEvent auditEvent, CancellationToken cancellationToken);
 
-    /// <summary>Lists events, newest first.</summary>
-    Task<Result<IReadOnlyList<AuditEvent>>> ListAsync(int skip, int take, CancellationToken cancellationToken);
-
     /// <summary>Lists events that match the filter, newest first. Null filters match everything.</summary>
     Task<Result<IReadOnlyList<AuditEvent>>> ListAsync(
         ConnectionId? connectionId, AuditOutcome? outcome, string? operationPrefix, int skip, int take, CancellationToken cancellationToken);

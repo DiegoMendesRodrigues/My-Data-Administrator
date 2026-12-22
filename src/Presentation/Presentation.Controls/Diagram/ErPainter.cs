@@ -1,6 +1,6 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 using MyDataAdministrator.Application.Abstractions.Schema;
 
 namespace MyDataAdministrator.Presentation.Controls.Diagram;
@@ -24,7 +24,14 @@ internal static class ErPainter
         model.Boxes.LastOrDefault(b => point.X >= b.X && point.X <= b.X + b.Width && point.Y >= b.Y && point.Y <= b.Y + b.Height);
 
     /// <summary>Paints what intersects <paramref name="visible"/> (in diagram units); text is skipped when <paramref name="withText"/> is false (far zoom).</summary>
-    public static void Paint(DrawingContext context, ErDiagramModel model, string? selectedId, Rect visible, bool withText)
+    /// <param name="context">Where to draw.</param>
+    /// <param name="model">The diagram.</param>
+    /// <param name="selectedId">Key of the selected table, if any.</param>
+    /// <param name="visible">The part that shows.</param>
+    /// <param name="withText">Whether to draw the texts.</param>
+    /// <param name="texts">Texts already laid out, kept by who paints the same diagram again and again (panning and zooming).</param>
+    public static void Paint(
+        DrawingContext context, ErDiagramModel model, string? selectedId, Rect visible, bool withText, Dictionary<(string Text, bool Bold), TextLayout> texts)
     {
         foreach (var edge in model.Edges)
         {
@@ -60,14 +67,23 @@ internal static class ErPainter
                 continue;
             }
 
-            context.DrawText(Text(box.Title, Bold), new Point(box.X + ErMetrics.Padding, box.Y + 5));
+            Text(texts, box.Title, bold: true).Draw(context, new Point(box.X + ErMetrics.Padding, box.Y + 5));
             for (var i = 0; i < box.Rows.Count; i++)
             {
-                context.DrawText(Text(box.Rows[i].Text, box.Rows[i].IsKey ? Bold : Regular), new Point(box.X + ErMetrics.Padding, box.Y + ErMetrics.HeaderHeight + i * ErMetrics.RowHeight + 1));
+                Text(texts, box.Rows[i].Text, box.Rows[i].IsKey).Draw(context, new Point(box.X + ErMetrics.Padding, box.Y + ErMetrics.HeaderHeight + i * ErMetrics.RowHeight + 1));
             }
         }
     }
 
-    private static FormattedText Text(string text, Typeface typeface) =>
-        new(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, ErMetrics.FontSize, Ink);
+    // Laying a text out is most of the cost of a frame: a large diagram has thousands of them on the screen.
+    private static TextLayout Text(Dictionary<(string Text, bool Bold), TextLayout> texts, string text, bool bold)
+    {
+        if (!texts.TryGetValue((text, bold), out var laidOut))
+        {
+            laidOut = new TextLayout(text, bold ? Bold : Regular, ErMetrics.FontSize, Ink);
+            texts[(text, bold)] = laidOut;
+        }
+
+        return laidOut;
+    }
 }

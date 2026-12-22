@@ -8,7 +8,7 @@
 
 ## Decisão
 
-1. **Só dois tipos de tarefa**: consulta **somente leitura** (uma única instrução classificada como leitura, relida a cada execução; só conta as linhas, até 10.000, sem guardar valores) e **backup** (ADR-046). Nunca restauração, nunca escrita, nunca exportação.
+1. **Só dois tipos de tarefa**: consulta **somente leitura** (uma única instrução classificada como leitura e sem sinal de credencial, pois o texto fica no banco local, relida a cada execução; só conta as linhas, até 10.000, sem guardar valores) e **backup** (ADR-046). Nunca restauração, nunca escrita, nunca exportação.
 2. **Roda só com o aplicativo aberto e a conexão com sessão aberta**: o agendador (`ScheduleLoop`, 15 s) não abre sessões nem guarda segredos. Sem sessão, a execução é registrada como `skipped` (`schedule.no_session`). O que venceu há mais de 5 minutos (aplicativo fechado ou suspenso) é registrado como `missed` e reagendado, **não executado atrasado**.
 3. **Sem sobreposição**: uma tarefa não roda duas vezes ao mesmo tempo (`ScheduleRunGuard`). Cada tentativa tem tempo limite; falhas repetem até `MaxAttempts` (1 a 5) com espera configurável.
 4. **Agenda**: a cada N segundos (60 a 604.800), diária ou semanal em hora local (ajuste para horário inexistente no horário de verão).

@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Audit;
-using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
@@ -27,7 +26,7 @@ public sealed class AuditEntryViewModel(AuditEventDto entry, string connectionNa
     public string What => string.IsNullOrEmpty(Entry.Target) ? Entry.Operation : $"{Entry.Operation}: {Entry.Target}";
 
     /// <summary>The outcome, localized.</summary>
-    public string Outcome => AuditViewModel.OutcomeLabel(Entry.Outcome);
+    public string Outcome => OutcomeText.Of(Entry.Outcome);
 
     /// <summary>Whether it did not succeed.</summary>
     public bool IsProblem => Entry.Outcome != "Succeeded";
@@ -44,7 +43,7 @@ public sealed partial class AuditViewModel(IUseCaseRunner useCases) : PageViewMo
 {
     private const int PageSize = 100;
 
-    private readonly Dictionary<Guid, string> _names = [];
+    private readonly ConnectionChoices _choices = new(useCases);
     private bool _loadingChoices;
 
     /// <inheritdoc />
@@ -54,7 +53,7 @@ public sealed partial class AuditViewModel(IUseCaseRunner useCases) : PageViewMo
     public ObservableCollection<AuditEntryViewModel> Entries { get; } = [];
 
     /// <summary>"All connections" and every saved connection.</summary>
-    public ObservableCollection<ChoiceItem> ConnectionChoices { get; } = [];
+    public ObservableCollection<ChoiceItem> ConnectionChoices => _choices.Items;
 
     /// <summary>Selected connection filter; the value is empty for all.</summary>
     [ObservableProperty]
@@ -109,16 +108,6 @@ public sealed partial class AuditViewModel(IUseCaseRunner useCases) : PageViewMo
     /// <summary>Whether there is nothing to show.</summary>
     public bool IsEmpty => Entries.Count == 0;
 
-    /// <summary>Localized outcome label.</summary>
-    internal static string OutcomeLabel(string outcome) => outcome switch
-    {
-        "Succeeded" => Strings.HistoryOutcomeSucceeded,
-        "Failed" => Strings.HistoryOutcomeFailed,
-        "Cancelled" => Strings.HistoryOutcomeCancelled,
-        "Blocked" => Strings.HistoryOutcomeBlocked,
-        var other => other,
-    };
-
     /// <inheritdoc />
     public override async Task OnNavigatedToAsync()
     {
@@ -145,29 +134,16 @@ public sealed partial class AuditViewModel(IUseCaseRunner useCases) : PageViewMo
         }
     }
 
-    private Guid? SelectedConnectionId => SelectedConnection is { Value.Length: > 0 } c && Guid.TryParse(c.Value, out var id) ? id : null;
+    private int _reload;
+
+    private Guid? SelectedConnectionId => Infrastructure.ConnectionChoices.IdOf(SelectedConnection);
 
     private async Task LoadChoicesAsync()
     {
-        var keep = SelectedConnection?.Value ?? string.Empty;
         _loadingChoices = true;
         try
         {
-            var result = await useCases.RunAsync<IListConnectionsUseCase, Result<IReadOnlyList<ConnectionProfileDto>>>(
-                uc => uc.ExecuteAsync(CancellationToken.None));
-            ConnectionChoices.Clear();
-            _names.Clear();
-            ConnectionChoices.Add(new ChoiceItem(string.Empty, Strings.HistoryAllConnections));
-            if (result.IsSuccess)
-            {
-                foreach (var profile in result.Value.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase))
-                {
-                    _names[profile.Id] = profile.Name;
-                    ConnectionChoices.Add(new ChoiceItem(profile.Id.ToString(), profile.Name));
-                }
-            }
-
-            SelectedConnection = ConnectionChoices.FirstOrDefault(c => c.Value == keep) ?? ConnectionChoices[0];
+            SelectedConnection = await _choices.ReloadAsync(() => SelectedConnection);
         }
         finally
         {
@@ -189,7 +165,6 @@ public sealed partial class AuditViewModel(IUseCaseRunner useCases) : PageViewMo
     }
 
     /// <summary>Reloads the first page.</summary>
-    [RelayCommand]
     private Task ReloadAsync() => LoadPageAsync(reset: true);
 
     /// <summary>Adds the next page.</summary>
@@ -198,10 +173,23 @@ public sealed partial class AuditViewModel(IUseCaseRunner useCases) : PageViewMo
 
     private async Task LoadPageAsync(bool reset)
     {
+        if (reset)
+        {
+            // Until the first page answers there is nothing to continue.
+            _reload++;
+            CanLoadMore = false;
+        }
+
+        var reload = _reload;
         var skip = reset ? 0 : Entries.Count;
         var filter = new AuditFilter(SelectedConnectionId, SelectedOutcome is { Value.Length: > 0 } o ? o.Value : null);
         var result = await useCases.RunAsync<IAuditUseCases, Result<IReadOnlyList<AuditEventDto>>>(
             uc => uc.ListAsync(filter, skip, PageSize, CancellationToken.None));
+        if (reload != _reload)
+        {
+            return; // The filter changed meanwhile: a newer list is on the way.
+        }
+
         if (reset)
         {
             Entries.Clear();
@@ -217,8 +205,7 @@ public sealed partial class AuditViewModel(IUseCaseRunner useCases) : PageViewMo
 
         foreach (var entry in result.Value)
         {
-            var name = entry.ConnectionId is { } id && _names.TryGetValue(id, out var n) ? n : Strings.HistoryDeletedConnection;
-            Entries.Add(new AuditEntryViewModel(entry, name));
+            Entries.Add(new AuditEntryViewModel(entry, _choices.NameOf(entry.ConnectionId)));
         }
 
         CanLoadMore = result.Value.Count == PageSize;

@@ -1,8 +1,8 @@
-using System.Diagnostics;
+using System.Data.Common;
 using Microsoft.Data.Sqlite;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
-using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Domain.Connections;
 
 namespace MyDataAdministrator.Connectors.Sqlite;
@@ -11,44 +11,10 @@ namespace MyDataAdministrator.Connectors.Sqlite;
 /// Opens SQLite files. Files are never created (a mistyped path must fail), read-only profiles
 /// open with <c>Mode=ReadOnly</c>, and pooling is off so closing a session releases the file.
 /// </summary>
-internal sealed class SqliteConnectionFactory(TimeProvider timeProvider) : IConnectionFactory
+internal sealed class SqliteConnectionFactory(TimeProvider timeProvider)
+    : AdoNetConnectionFactory(SqliteConnector.Id, timeProvider)
 {
     private const string InMemory = ":memory:";
-
-    public async Task<Result<ConnectionTestInfo>> TestAsync(ConnectionOptions options, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        var started = Stopwatch.GetTimestamp();
-        var opened = await OpenConnectionAsync(options, cancellationToken).ConfigureAwait(false);
-        if (opened.IsFailure)
-        {
-            return opened.Error;
-        }
-
-        await using var connection = opened.Value.Connection;
-        return new ConnectionTestInfo(opened.Value.Identity, opened.Value.Version, Stopwatch.GetElapsedTime(started));
-    }
-
-    public async Task<Result<IDatabaseSession>> OpenAsync(ConnectionOptions options, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        var opened = await OpenConnectionAsync(options, cancellationToken).ConfigureAwait(false);
-        if (opened.IsFailure)
-        {
-            return opened.Error;
-        }
-
-        var (connection, identity, version) = opened.Value;
-        var descriptor = new SessionDescriptor(
-            SessionId.New(),
-            options.ConnectionId,
-            new ConnectorId(SqliteConnector.Id),
-            identity,
-            version,
-            timeProvider.GetUtcNow(),
-            SessionState.Open);
-        return new SqliteSession(connection, descriptor);
-    }
 
     internal static Result<string> BuildConnectionString(ConnectionOptions options)
     {
@@ -88,7 +54,7 @@ internal sealed class SqliteConnectionFactory(TimeProvider timeProvider) : IConn
         }.ToString();
     }
 
-    private static async Task<Result<(SqliteConnection Connection, string Identity, string? Version)>> OpenConnectionAsync(
+    protected override async Task<Result<OpenedConnection>> OpenConnectionAsync(
         ConnectionOptions options,
         CancellationToken cancellationToken)
     {
@@ -123,7 +89,7 @@ internal sealed class SqliteConnectionFactory(TimeProvider timeProvider) : IConn
                 CancellationToken.None).ConfigureAwait(false);
 
             var identity = connection.DataSource is InMemory or "" ? InMemory : Path.GetFileName(connection.DataSource);
-            return (connection, identity, version);
+            return new OpenedConnection(connection, identity, version);
         }
         catch (SqliteException ex)
         {
@@ -136,4 +102,7 @@ internal sealed class SqliteConnectionFactory(TimeProvider timeProvider) : IConn
             throw;
         }
     }
+
+    protected override IDatabaseSession CreateSession(DbConnection connection, SessionDescriptor descriptor, ConnectionOptions options) =>
+        new SqliteSession((SqliteConnection)connection, descriptor);
 }

@@ -146,7 +146,7 @@ internal sealed class SqliteQueryExecutor : IQueryExecutor, IStreamingQueryExecu
                     rows.Add(row);
                 }
 
-                resultSets.Add(new QueryResultSet(columns, ToAsync(rows)));
+                resultSets.Add(QueryResultSet.FromRows(columns, rows));
             }
             while (reader.NextResult());
 
@@ -156,16 +156,6 @@ internal sealed class SqliteQueryExecutor : IQueryExecutor, IStreamingQueryExecu
                 affected < 0 ? null : affected,
                 Stopwatch.GetElapsedTime(started),
                 ProviderMessage: null);
-        }
-    }
-
-#pragma warning disable CS1998 // Buffered rows exposed through the streaming contract.
-    private static async IAsyncEnumerable<IReadOnlyList<object?>> ToAsync(List<IReadOnlyList<object?>> rows)
-#pragma warning restore CS1998
-    {
-        foreach (var row in rows)
-        {
-            yield return row;
         }
     }
 }

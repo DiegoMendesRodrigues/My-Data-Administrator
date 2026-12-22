@@ -4,6 +4,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 
@@ -58,24 +59,7 @@ internal sealed class CouchbaseConnectionFactory(TimeProvider timeProvider) : IC
             return CouchbaseErrors.EndpointRequired;
         }
 
-        if (endpoint.Contains("://", StringComparison.Ordinal) || endpoint.Contains('@', StringComparison.Ordinal) || endpoint.Contains('/', StringComparison.Ordinal))
-        {
-            return CouchbaseErrors.EndpointInvalid;
-        }
-
-        var host = endpoint;
-        var managementPort = options.RequireTls ? 18091 : 8091;
-        var colon = endpoint.LastIndexOf(':');
-        if (colon >= 0)
-        {
-            host = endpoint[..colon];
-            if (!int.TryParse(endpoint[(colon + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out managementPort) || managementPort is < 1 or > 65535)
-            {
-                return CouchbaseErrors.EndpointInvalid;
-            }
-        }
-
-        if (host.Length == 0 || Uri.CheckHostName(host) == UriHostNameType.Unknown)
+        if (!HostAddress.TryParse(endpoint, options.RequireTls ? 18091 : 8091, out var host, out var managementPort))
         {
             return CouchbaseErrors.EndpointInvalid;
         }

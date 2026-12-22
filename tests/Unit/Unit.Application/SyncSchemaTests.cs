@@ -48,10 +48,10 @@ public sealed class SyncSchemaTests
     private static SchemaSnapshot Desired() => new("fake", null, "db", [Table("a")], []);
 
     private PreviewSyncUseCase Preview() => new(
-        _sessions, _planner, SqlEngine.Classifier, SqlEngine.RiskAnalyzer, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>());
+        _sessions, _planner, SqlEngine.Classifier, SqlEngine.Splitter, SqlEngine.Dialects, SqlEngine.RiskAnalyzer, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>());
 
     private ExecuteSyncUseCase Execute() => new(
-        _sessions, _planner, SqlEngine.Classifier, SqlEngine.RiskAnalyzer, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
+        _sessions, _planner, SqlEngine.Classifier, SqlEngine.Splitter, SqlEngine.Dialects, SqlEngine.RiskAnalyzer, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
         new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time, NullLogger<AuditRecorder>.Instance),
         new MigrationRecorder(_history, _time, NullLogger<MigrationRecorder>.Instance),
         _time,
@@ -70,6 +70,20 @@ public sealed class SyncSchemaTests
     private SyncRequest Request(string? token = null) => new(Session, Desired(), token);
 
     private async Task<string> TokenAsync() => (await Preview().ExecuteAsync(Request(), Ct)).Value.Confirmation!.Token;
+
+    // A model file can carry any text as the type, default or check of a column of the same dialect.
+    [Theory]
+    [InlineData("CREATE TABLE a (x int); DROP TABLE customers; --)")]
+    [InlineData("CREATE TABLE a (x int DEFAULT 'open)")]
+    public async Task AStepThatIsNotOneStatement_NeverRuns(string text)
+    {
+        Open();
+        _connector.OnSchemaScript = (change, _) => new SchemaScript([new SchemaScriptStatement(text, change.Table.Name, false)], []);
+
+        Assert.Equal("sync.script_inconsistent", (await Preview().ExecuteAsync(Request(), Ct)).Error!.Code);
+        Assert.Equal("sync.script_inconsistent", (await Execute().ExecuteAsync(Request(), Ct)).Error!.Code);
+        Assert.Empty(_connector.Commands);
+    }
 
     [Fact]
     public async Task Preview_ShowsTheScriptAndTheRisk_AndRunsNothing()
@@ -271,5 +285,77 @@ public sealed class SyncSchemaTests
         Assert.Equal(2, list.Count);
         Assert.True(list[0].StartedAtUtc > list[1].StartedAtUtc);
         Assert.Equal(0, (await useCases.PurgeAsync(Ct)).Value);
+    }
+
+    [Theory]
+    [InlineData(true, 0, 1)]
+    [InlineData(false, 1, 0)]
+    public async Task CancellingInTheMiddle_IsRecordedWithWhatStays(bool transactional, int applied, int rollbacks)
+    {
+        var session = Open(transactional);
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        _connector.OnExecute = (_, _) =>
+        {
+            cts.Cancel();
+            return Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 0, TimeSpan.Zero, null)));
+        };
+        var token = await TokenAsync();
+
+        var result = await Execute().ExecuteAsync(Request(token), cts.Token);
+
+        Assert.True(result.IsCancelled);
+        Assert.Single(_connector.Commands);
+        Assert.Equal((0, rollbacks), (session.Commits, session.Rollbacks));
+        Assert.False(session.InTransaction);
+        var run = Assert.Single(_history.Items);
+        Assert.Equal((MigrationStatus.Cancelled, applied), (run.Status, run.StepsApplied));
+        Assert.Equal(AuditOutcome.Cancelled, Assert.Single(_audit.Items).Outcome);
+    }
+
+    [Fact]
+    public async Task ACommitThatFails_IsReportedAsUndone()
+    {
+        var session = Open();
+        session.FailCommitWith = Error.Conflict("db.serialization", "Retry.");
+        var token = await TokenAsync();
+
+        var result = (await Execute().ExecuteAsync(Request(token), Ct)).Value;
+
+        Assert.Equal((SyncStatus.RolledBack, 0, "db.serialization"), (result.Status, result.StepsApplied, result.ErrorCode));
+        Assert.False(session.InTransaction);
+    }
+
+    [Fact]
+    public async Task AnUnexpectedDriverException_StillUndoesTheTransaction()
+    {
+        var session = Open();
+        _connector.OnExecute = (_, _) => throw new InvalidCastException("driver");
+        var token = await TokenAsync();
+
+        await Assert.ThrowsAsync<InvalidCastException>(() => Execute().ExecuteAsync(Request(token), Ct));
+
+        Assert.False(session.InTransaction);
+        Assert.Equal((1, 0, 1), (session.Begins, session.Commits, session.Rollbacks));
+    }
+
+    [Fact]
+    public async Task AnExpiredToken_AsksAgain()
+    {
+        Open();
+        var token = await TokenAsync();
+        _time.Advance(TimeSpan.FromMinutes(2));
+
+        Assert.Equal(SyncStatus.ConfirmationRequired, (await Execute().ExecuteAsync(Request(token), Ct)).Value.Status);
+        Assert.Empty(_connector.Commands);
+    }
+
+    [Fact]
+    public async Task AGeneratedStepThatIsARead_NeverRuns()
+    {
+        Open();
+        _connector.OnSchemaScript = (change, _) => new SchemaScript([new SchemaScriptStatement("SELECT 1", change.Table.Name, false)], []);
+
+        Assert.Equal("sync.script_inconsistent", (await Execute().ExecuteAsync(Request("any"), Ct)).Error!.Code);
+        Assert.Empty(_connector.Commands);
     }
 }

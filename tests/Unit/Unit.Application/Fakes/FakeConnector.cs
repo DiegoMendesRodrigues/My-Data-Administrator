@@ -15,7 +15,7 @@ internal delegate Task<Result<QueryExecutionResult>> ExecuteHandler(
     DatabaseCommand command, CancellationToken cancellationToken);
 
 internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQueryExecutor, IMetadataProvider,
-    ICapabilityProvider, ITypeMapper, IDataBrowseProvider, IStreamingQueryExecutor, ISqlLiteralFormatter, IDataEditProvider, IAdminActionProvider, ISchemaReader
+    ICapabilityProvider, IDataBrowseProvider, IStreamingQueryExecutor, ISqlLiteralFormatter, IDataEditProvider, IAdminActionProvider, ISchemaReader
 {
     public ISchemaReader SchemaReader => this;
 
@@ -157,8 +157,6 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
 
     public ICapabilityProvider CapabilityProvider => this;
 
-    public ITypeMapper TypeMapper => this;
-
     public Result<ConnectionTestInfo> TestResult { get; set; } =
         new ConnectionTestInfo("fake-server", "1.2.3", TimeSpan.FromMilliseconds(12));
 
@@ -205,14 +203,6 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
 
     public CapabilityManifest GetManifest(ConnectionContext context) =>
         new(Descriptor.Id, Descriptor.Version, null, []);
-
-    public string GetDisplayType(Type providerType, string? nativeType) => nativeType ?? providerType.Name;
-
-    public bool TryConvertFromProvider(object? value, Type targetType, out object? converted)
-    {
-        converted = value;
-        return true;
-    }
 }
 
 internal sealed class FakeSession(SessionDescriptor descriptor) : IDatabaseSession
@@ -227,21 +217,57 @@ internal sealed class FakeSession(SessionDescriptor descriptor) : IDatabaseSessi
 
     public int Rollbacks { get; private set; }
 
+    /// <summary>Whether a transaction is open, as in a real session: a second one, or ending none, is an error.</summary>
+    public bool InTransaction { get; private set; }
+
+    public Error? FailBeginWith { get; set; }
+
+    /// <summary>Failure of the commit; the transaction stays open, so the caller has to undo it.</summary>
+    public Error? FailCommitWith { get; set; }
+
     public Task<Result<Unit>> BeginTransactionAsync(TransactionOptions options, CancellationToken cancellationToken)
     {
+        if (FailBeginWith is not null || InTransaction)
+        {
+            return Task.FromResult(Result.Failure(FailBeginWith ?? Error.Conflict("fake.transaction_open", "A transaction is already open.")));
+        }
+
         Begins++;
+        InTransaction = true;
         return Task.FromResult(Result.Success());
     }
 
     public Task<Result<Unit>> CommitAsync(CancellationToken cancellationToken)
     {
+        if (FailCommitWith is not null)
+        {
+            return Task.FromResult(Result.Failure(FailCommitWith));
+        }
+
         Commits++;
-        return Task.FromResult(Result.Success());
+        return End();
     }
 
     public Task<Result<Unit>> RollbackAsync(CancellationToken cancellationToken)
     {
+        // As in the real sessions, a token that is already cancelled stops the rollback too.
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return Task.FromResult(Result.Failure(Error.Cancelled));
+        }
+
         Rollbacks++;
+        return End();
+    }
+
+    private Task<Result<Unit>> End()
+    {
+        if (!InTransaction)
+        {
+            return Task.FromResult(Result.Failure(Error.Conflict("fake.no_transaction", "There is no transaction.")));
+        }
+
+        InTransaction = false;
         return Task.FromResult(Result.Success());
     }
 
@@ -261,12 +287,12 @@ internal sealed class FakeConnectorRegistry(params IDatabaseConnector[] connecto
 
     public bool TryGet(ConnectorId id, [NotNullWhen(true)] out IDatabaseConnector? connector) =>
         _items.TryGetValue(id, out connector);
-
-    public IDatabaseConnector GetRequired(ConnectorId id) => _items[id];
 }
 
 internal sealed class FakeSessionManager : ISessionManager
 {
+    private static readonly FakeLifetime NeverClosing = new();
+
     public Dictionary<SessionId, SessionHandle> Handles { get; } = [];
 
     public List<ConnectionId> Opened { get; } = [];
@@ -278,6 +304,9 @@ internal sealed class FakeSessionManager : ISessionManager
 
     /// <summary>Environment given to the sessions that are added next.</summary>
     public EnvironmentKind Environment { get; set; } = EnvironmentKind.Test;
+
+    /// <summary>Lifetime given to the sessions that are added next; null is one that never closes.</summary>
+    public FakeLifetime? Lifetime { get; set; }
 
     public SessionHandle AddFor(
         ConnectionId connectionId,
@@ -295,6 +324,7 @@ internal sealed class FakeSessionManager : ISessionManager
                 connectionId, descriptor.ConnectorId, Environment, readOnly, null),
             Capabilities = new CapabilityManifest(connector.Descriptor.Id, "1.0.0", "1.2.3", capabilities),
             Connector = connector,
+            Lifetime = Lifetime ?? NeverClosing,
         };
         Handles.Add(descriptor.SessionId, handle);
         return handle;
@@ -312,11 +342,52 @@ internal sealed class FakeSessionManager : ISessionManager
             ? Result.Success()
             : Result.Failure(Error.NotFound("session.not_found", "Missing.")));
 
+    // Like the real manager: a session whose connection was lost stays in the list and is not given to anyone.
     public bool TryGet(SessionId sessionId, [NotNullWhen(true)] out SessionHandle? handle) =>
-        Handles.TryGetValue(sessionId, out handle);
+        Handles.TryGetValue(sessionId, out handle) && handle.Session.IsOpen;
 
     public IReadOnlyCollection<SessionDescriptor> GetActiveSessions() =>
         Handles.Values.Select(h => h.Session.Descriptor).ToArray();
+}
+
+/// <summary>A session lifetime that a test can close while an operation runs.</summary>
+internal sealed class FakeLifetime : ISessionLifetime
+{
+    private readonly CancellationTokenSource _closing = new();
+    private int _active;
+
+    public CancellationToken Closing => _closing.Token;
+
+    /// <summary>Operations that began and did not end; a use case must always leave it at zero.</summary>
+    public int Active => Volatile.Read(ref _active);
+
+    public void Close() => _closing.Cancel();
+
+    public bool TryBeginOperation([NotNullWhen(true)] out IDisposable? operation)
+    {
+        operation = null;
+        if (_closing.IsCancellationRequested)
+        {
+            return false;
+        }
+
+        Interlocked.Increment(ref _active);
+        operation = new Ending(this);
+        return true;
+    }
+
+    private sealed class Ending(FakeLifetime owner) : IDisposable
+    {
+        private int _ended;
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _ended, 1) == 0)
+            {
+                Interlocked.Decrement(ref owner._active);
+            }
+        }
+    }
 }
 
 /// <summary>A planner that returns what the test set up and records what it was asked.</summary>

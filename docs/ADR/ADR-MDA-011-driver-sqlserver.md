@@ -13,7 +13,7 @@ O SQL Server é conector P1 da Fase 2 (EFT §3.5 e §25). O conector precisa de 
 
 ## Opções consideradas
 
-1. **Microsoft.Data.SqlClient** (MIT, driver oficial da Microsoft) — ADO.NET assíncrono, cancelamento por `CancellationToken` (sinal de atenção do TDS), TLS com validação, autenticação SQL, Windows e Kerberos. No Windows usa a biblioteca nativa SNI que vem no pacote; no Linux é gerenciado. A versão 7 não traz mais o Azure SDK como dependência.
+1. **Microsoft.Data.SqlClient** (MIT, driver oficial da Microsoft) — ADO.NET assíncrono, cancelamento por `CancellationToken` (sinal de atenção do TDS), TLS com validação, autenticação SQL, Windows e Kerberos. No Windows usa a biblioteca nativa SNI, do pacote `Microsoft.Data.SqlClient.SNI.runtime`, que não é MIT: tem termos próprios da Microsoft, que permitem redistribuí-la como parte do aplicativo; no Linux é gerenciado. A versão 7 não traz mais o Azure SDK como dependência.
 2. **System.Data.SqlClient** — legado, sem evolução.
 3. **ODBC (msodbcsql)** — exigiria driver instalado no sistema.
 

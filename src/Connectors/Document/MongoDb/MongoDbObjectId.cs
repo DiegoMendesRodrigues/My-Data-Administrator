@@ -1,5 +1,3 @@
-using MyDataAdministrator.Domain.Databases;
-
 namespace MyDataAdministrator.Connectors.MongoDb;
 
 /// <summary>Object IDs of the explorer: <c>catalog/db</c> and <c>table/db/collection</c>, parts percent-encoded.</summary>
@@ -36,11 +34,4 @@ internal static class MongoDbObjectId
         collection = Uri.UnescapeDataString(coll);
         return true;
     }
-
-    public static DatabaseObjectKind? KindOf(string id) => id.Split('/')[0] switch
-    {
-        "catalog" => DatabaseObjectKind.Catalog,
-        "table" => DatabaseObjectKind.Table,
-        _ => null,
-    };
 }

@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Globalization;
 
 namespace MyDataAdministrator.Connectors.Isolation;
 
@@ -60,8 +59,6 @@ internal static class Wire
     }
 
     public static BinaryReader Body(byte[] frame) => new(new MemoryStream(frame, 1, frame.Length - 1));
-
-    public static string Invariant(IFormattable value) => value.ToString(null, CultureInfo.InvariantCulture);
 
     private static async Task<bool> ReadExactAsync(Stream stream, byte[] buffer, CancellationToken ct)
     {

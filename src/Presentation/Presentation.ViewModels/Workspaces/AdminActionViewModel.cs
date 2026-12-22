@@ -143,10 +143,6 @@ public sealed partial class AdminActionViewModel : ViewModelBase
     /// <summary>The column types to choose from.</summary>
     public IReadOnlyList<ChoiceItem> Types => TypeChoices;
 
-    /// <summary>Whether the script of a destructive action is shown.</summary>
-    [ObservableProperty]
-    private bool _isDestructive;
-
     /// <summary>Label.</summary>
     public string PreviewText => Strings.AdminPreview;
 
@@ -235,7 +231,6 @@ public sealed partial class AdminActionViewModel : ViewModelBase
 
             _preview = result.Value;
             Script = _preview.Script;
-            IsDestructive = _preview.Destructive;
             foreach (var note in _preview.Notes)
             {
                 Notes.Add(NoteText(note));
@@ -329,18 +324,8 @@ public sealed partial class AdminActionViewModel : ViewModelBase
     private void Fail(Error error)
     {
         StatusIsError = true;
-        Status = FailureText(AdminKind(error), error.Message);
+        Status = FailureText(AdminErrorKind.Of(error), error.Message);
     }
-
-    private static string AdminKind(Error error) => error.Category switch
-    {
-        ErrorCategory.Authorization => "permission",
-        ErrorCategory.UnsupportedCapability => "unsupported",
-        ErrorCategory.Dependency or ErrorCategory.Constraint => "dependency",
-        ErrorCategory.Conflict => "exists",
-        ErrorCategory.NotFound => "not_found",
-        _ => "other",
-    };
 
     private static string FailureText(string? kind, string? message) => kind switch
     {

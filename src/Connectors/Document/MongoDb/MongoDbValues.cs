@@ -1,4 +1,3 @@
-using System.Globalization;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
 
@@ -41,9 +40,6 @@ internal static class MongoDbValues
         BsonType.Document or BsonType.Array => value.ToJson(Relaxed),
         _ => value.ToJson(Relaxed),
     };
-
-    public static string? ToText(object? value) =>
-        value is null ? null : Convert.ToString(value, CultureInfo.InvariantCulture);
 
     private static object Decimal128ToClr(Decimal128 value)
     {

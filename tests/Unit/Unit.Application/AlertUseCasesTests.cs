@@ -69,6 +69,20 @@ public sealed class AlertUseCasesTests
     }
 
     [Fact]
+    public async Task RulesOfTheSameWindow_ReadTheSamplesOnce()
+    {
+        var (session, connection) = Open();
+        var uc = UseCases();
+        await uc.CreateRuleAsync(Rule(connection), Ct);
+        await uc.CreateRuleAsync(Rule(connection) with { Threshold = 200 }, Ct);
+        await uc.CreateRuleAsync(Rule(connection, window: 30), Ct);
+        Series(150, 160, 170);
+
+        Assert.Equal(2, (await uc.EvaluateAsync(session, Ct)).Value);
+        Assert.Equal(2, _metrics.Reports);
+    }
+
+    [Fact]
     public async Task OneSpike_DoesNotFireARuleThatAsksForAWindow()
     {
         var (session, connection) = Open();
@@ -139,12 +153,17 @@ public sealed class AlertUseCasesTests
 
     private sealed class FakeMetrics : IMetricsUseCases
     {
+        public int Reports { get; private set; }
+
         public MetricPointDto[] Points { get; set; } = [];
 
         public Task<Result<int>> CollectAsync(Guid sessionId, CancellationToken cancellationToken) => Task.FromResult(Result<int>.Success(1));
 
-        public Task<Result<MetricsReportDto>> GetReportAsync(Guid sessionId, TimeSpan window, CancellationToken cancellationToken) =>
-            Task.FromResult(Result<MetricsReportDto>.Success(new MetricsReportDto([new(MetricNames.Connections, "count", "instantaneous", Points, null, null)], "server", null, 30)));
+        public Task<Result<MetricsReportDto>> GetReportAsync(Guid sessionId, TimeSpan window, CancellationToken cancellationToken)
+        {
+            Reports++;
+            return Task.FromResult(Result<MetricsReportDto>.Success(new MetricsReportDto([new(MetricNames.Connections, "count", "instantaneous", Points, null, null)], "server", null, 30)));
+        }
 
         public Task<Result<int>> PurgeAsync(CancellationToken cancellationToken) => Task.FromResult(Result<int>.Success(0));
     }

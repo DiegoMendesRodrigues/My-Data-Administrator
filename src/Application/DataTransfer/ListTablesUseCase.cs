@@ -1,3 +1,4 @@
+using System.Globalization;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Sessions;
 using MyDataAdministrator.Application.Abstractions.UseCases;
@@ -14,6 +15,9 @@ internal sealed class ListTablesUseCase(ISessionManager sessions) : IListTablesU
 {
     private const int MaxDepth = 3;
     private const int MaxTables = 5_000;
+
+    // The largest page a connector gives: each page makes the server list the level again.
+    private const int PageSize = 1_000;
 
     public async Task<Result<IReadOnlyList<TableRefDto>>> ExecuteAsync(Guid sessionId, CancellationToken cancellationToken)
     {
@@ -50,16 +54,26 @@ internal sealed class ListTablesUseCase(ISessionManager sessions) : IListTablesU
 
     private static async Task<Error?> WalkAsync(SessionHandle handle, string? parentId, int depth, List<TableRefDto> tables, CancellationToken cancellationToken)
     {
-        string? token = null;
-        do
+        var offset = 0;
+        string? previousFirst = null;
+        while (tables.Count < MaxTables)
         {
+            var token = offset == 0 ? null : offset.ToString(CultureInfo.InvariantCulture);
             var page = await handle.Connector.MetadataProvider.GetChildrenAsync(
-                handle.Session, new MetadataQuery(parentId, null, null, 500, token), cancellationToken);
+                handle.Session, new MetadataQuery(parentId, null, null, PageSize, token), cancellationToken);
             if (page.IsFailure)
             {
                 return page.Error;
             }
 
+            // A connector without paging answers the same list again: a level with exactly PageSize items would never end.
+            var first = page.Value.Count > 0 ? page.Value[0].Id : null;
+            if (first is null || first == previousFirst)
+            {
+                break;
+            }
+
+            previousFirst = first;
             foreach (var item in page.Value)
             {
                 if (item.Kind == DatabaseObjectKind.Table && tables.Count < MaxTables)
@@ -76,9 +90,13 @@ internal sealed class ListTablesUseCase(ISessionManager sessions) : IListTablesU
                 }
             }
 
-            token = page.Value.Count == 500 ? ((token is null ? 0 : int.Parse(token, System.Globalization.CultureInfo.InvariantCulture)) + 500).ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
+            if (page.Value.Count != PageSize)
+            {
+                break;
+            }
+
+            offset += PageSize;
         }
-        while (token is not null);
 
         return null;
     }

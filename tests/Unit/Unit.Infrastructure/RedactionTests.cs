@@ -24,6 +24,11 @@ public sealed class RedactionTests
     [InlineData("AccountKey=Zm9v;EndpointSuffix=core", "AccountKey=***;EndpointSuffix=core")]
     [InlineData("Authorization: Bearer eyJhbGci", "Authorization: Bearer ***")]
     [InlineData("postgres://ana:hunter2@db:5432/app", "postgres://ana:***@db:5432/app")]
+    [InlineData("{\"user\":\"ana\",\"password\":\"hunter2\"}", "{\"user\":\"ana\",\"password\":\"***\"}")]
+    [InlineData("DB_PASSWORD=hunter2 PGHOST=db", "DB_PASSWORD=*** PGHOST=db")]
+    [InlineData("Password=\"ab\"\"cd;ef\";Database=x", "Password=\"***\";Database=x")]
+    [InlineData("{\"token\": \"ab\\\"cd\"}", "{\"token\": \"***\"}")]
+    [InlineData("redis://:hunter2@db:6379", "redis://:***@db:6379")]
     public void Redact_MasksKnownSecretShapes(string input, string expected) =>
         Assert.Equal(expected, _redactor.Redact(input));
 
@@ -65,11 +70,13 @@ public sealed class RedactionTests
             using (var logger = new LoggerConfiguration().Configure(directory, _redactor).CreateLogger())
             {
                 logger.Information("Opening {Target}", "Data Source=x;Password=topsecret");
+                logger.Error(new InvalidOperationException("Bad option in 'Server=y;Password=topsecret'"), "Failed");
             }
 
             var text = File.ReadAllText(Directory.GetFiles(directory, "mda-*.log").Single());
             Assert.Contains("Password=***", text, StringComparison.Ordinal);
             Assert.DoesNotContain("topsecret", text, StringComparison.Ordinal);
+            Assert.Contains("System.InvalidOperationException: Bad option in 'Server=y;Password=***", text, StringComparison.Ordinal);
         }
         finally
         {

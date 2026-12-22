@@ -1,4 +1,5 @@
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.Cassandra;
 
@@ -48,9 +49,9 @@ internal static class CassandraErrors
             "UnauthorizedException"
                 => new Error("cassandra.not_authorized", "The user is not allowed to run this query.", ErrorCategory.Authorization),
             "SyntaxError"
-                => new Error("cassandra.syntax", $"The CQL is not valid: {Clean(message)}", ErrorCategory.Syntax),
+                => new Error("cassandra.syntax", $"The CQL is not valid: {ErrorText.Limit(message)}", ErrorCategory.Syntax),
             "InvalidQueryException"
-                => new Error("cassandra.invalid_query", $"The server rejected the query: {Clean(message)}", ErrorCategory.Validation),
+                => new Error("cassandra.invalid_query", $"The server rejected the query: {ErrorText.Limit(message)}", ErrorCategory.Validation),
             "ReadTimeoutException" or "OperationTimedOutException"
                 => new Error("cassandra.timeout", "The query exceeded the time limit.", ErrorCategory.Timeout),
             "UnavailableException" or "ReadFailureException"
@@ -58,6 +59,4 @@ internal static class CassandraErrors
             _ => new Error("cassandra.error", $"The Cassandra driver reported an error ({exception.GetType().Name}).", ErrorCategory.Provider),
         };
     }
-
-    private static string Clean(string text) => text.Length > 300 ? text[..300] : text;
 }

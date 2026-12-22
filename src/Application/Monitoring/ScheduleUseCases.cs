@@ -50,6 +50,7 @@ internal sealed class ScheduleUseCases(
     ISessionManager sessions,
     IStatementClassifier classifier,
     IStatementSplitter splitter,
+    ISqlCredentialDetector credentials,
     ISqlDialectRegistry dialects,
     IConfirmationTokens confirmationTokens,
     IBackupUseCases backups,
@@ -195,10 +196,19 @@ internal sealed class ScheduleUseCases(
         }
 
         var ran = 0;
-        foreach (var task in tasks.Value.Where(t => t.Enabled && t.NextRunUtc is { } next && next <= timeProvider.GetUtcNow()))
+        foreach (var due in tasks.Value.Where(t => IsDue(t, timeProvider.GetUtcNow())))
         {
             cancellationToken.ThrowIfCancellationRequested();
+
+            // The runs before this one may have taken minutes: the user may have deleted, disabled or run this task meanwhile.
+            var current = await FindAsync(due.Id, cancellationToken);
             var now = timeProvider.GetUtcNow();
+            if (current.IsFailure || !IsDue(current.Value, now))
+            {
+                continue;
+            }
+
+            var task = current.Value;
             if (now - task.NextRunUtc!.Value > MissedAfter)
             {
                 // The application was closed (or busy) when it was due: it is recorded, not run late.
@@ -226,6 +236,8 @@ internal sealed class ScheduleUseCases(
         return ran;
     }
 
+    private static bool IsDue(ScheduledTask task, DateTimeOffset now) => task.Enabled && task.NextRunUtc is { } next && next <= now;
+
     public Task<Result<int>> PurgeAsync(CancellationToken cancellationToken) =>
         repository.PurgeRunsAsync(timeProvider.GetUtcNow() - RunRetention, MaxRuns, cancellationToken);
 
@@ -233,12 +245,12 @@ internal sealed class ScheduleUseCases(
     {
         var started = timeProvider.GetUtcNow();
         var clock = Stopwatch.StartNew();
-        var descriptor = sessions.GetActiveSessions().FirstOrDefault(d => d.ConnectionId == task.ConnectionId && d.State == SessionState.Open);
+        var handle = FindOpenSession(task.ConnectionId);
         string outcome;
         string? code = null;
         long? rows = null;
         var attempts = 0;
-        if (descriptor is null || !sessions.TryGet(descriptor.SessionId, out var handle))
+        if (handle is null)
         {
             outcome = "skipped";
             code = "schedule.no_session";
@@ -276,9 +288,29 @@ internal sealed class ScheduleUseCases(
         clock.Stop();
         var run = new ScheduledRun(0, task.Id, task.ConnectionId, task.Name, started, clock.ElapsedMilliseconds, outcome, attempts, outcome == "succeeded" ? null : code, rows);
         await repository.AddRunAsync(run, CancellationToken.None);
-        var now = timeProvider.GetUtcNow();
-        await repository.UpdateTaskAsync(task with { NextRunUtc = task.Enabled ? ScheduleCalculator.Next(task, now, timeProvider.LocalTimeZone) : null }, CancellationToken.None);
+
+        // The task is read again: disabling it while it ran must not be undone by the state it had at the start.
+        if (await FindAsync(task.Id, CancellationToken.None) is { IsSuccess: true } latest)
+        {
+            var next = latest.Value.Enabled ? ScheduleCalculator.Next(latest.Value, timeProvider.GetUtcNow(), timeProvider.LocalTimeZone) : (DateTimeOffset?)null;
+            await repository.UpdateTaskAsync(latest.Value with { NextRunUtc = next }, CancellationToken.None);
+        }
+
         return run;
+    }
+
+    /// <summary>The first session of the connection that still answers; one whose server went away stays in the list until it is closed.</summary>
+    private SessionHandle? FindOpenSession(ConnectionId connectionId)
+    {
+        foreach (var descriptor in sessions.GetActiveSessions().Where(d => d.ConnectionId == connectionId && d.State == SessionState.Open))
+        {
+            if (sessions.TryGet(descriptor.SessionId, out var handle))
+            {
+                return handle;
+            }
+        }
+
+        return null;
     }
 
     private async Task<(bool Ok, string? Code, long? Rows)> AttemptAsync(ScheduledTask task, SessionHandle handle, CancellationToken cancellationToken)
@@ -360,9 +392,15 @@ internal sealed class ScheduleUseCases(
             return Error.Validation("schedule.query_single", "A query task is exactly one complete statement.");
         }
 
-        return classifier.Classify(connectorId, text) == StatementIntent.Read
-            ? null
-            : Error.Validation("schedule.query_not_read", "Only read-only statements can be scheduled.");
+        if (classifier.Classify(connectorId, text) != StatementIntent.Read)
+        {
+            return Error.Validation("schedule.query_not_read", "Only read-only statements can be scheduled.");
+        }
+
+        // The text of a task stays in the local database, where a password must never be (the same rule as the SQL history).
+        return credentials.MayContainCredentials(text)
+            ? Error.Validation("schedule.query_has_credentials", "The statement may carry a password or key, so it cannot be saved as a task.")
+            : null;
     }
 
     private static Error? Validate(CreateScheduledTaskRequest r)
@@ -430,7 +468,8 @@ internal sealed class ScheduleLoop(
         {
             while (await timer.WaitForNextTickAsync(cancellationToken))
             {
-                await TickAsync(++ticks % PurgeEveryTicks == 0, cancellationToken);
+                // The first round purges too: an application that is never open for a whole hour would otherwise never do it.
+                await TickAsync(ticks++ % PurgeEveryTicks == 0, cancellationToken);
             }
         }
         catch (OperationCanceledException)
@@ -454,8 +493,9 @@ internal sealed class ScheduleLoop(
                 }
             }
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
+            // A cancellation that is not the closing of the application is a failure of the round too: it must not end the loop.
             logger.LogWarning(ex, "The scheduler round failed");
         }
     }

@@ -63,6 +63,9 @@ public sealed class MetricSamplePersistenceTests : IDisposable
         Assert.Equal([7d, 100d, 9d], listed.Select(s => s.Value));
         Assert.Equal(now.AddMinutes(-2), listed[0].SampledAtUtc);
 
+        // Over the limit the newest samples stay, still in time order: the chart must reach the present.
+        Assert.Equal([100d, 9d], (await repo.ListAsync(profile.Id, now.AddHours(-1), 2, Ct)).Value.Select(s => s.Value));
+
         Assert.Equal(1, (await repo.PurgeAsync(now.AddDays(-7), 100, Ct)).Value);
         Assert.Equal(1, (await repo.PurgeAsync(now.AddDays(-7), 2, Ct)).Value);
         Assert.Equal(2, (await repo.ListAsync(profile.Id, now.AddDays(-30), 100, Ct)).Value.Count);

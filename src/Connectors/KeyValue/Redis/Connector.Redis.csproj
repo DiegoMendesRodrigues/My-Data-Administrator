@@ -4,11 +4,11 @@
     <RootNamespace>MyDataAdministrator.Connectors.Redis</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="MyDataAdministrator.IntegrationTests.Redis" />
     <InternalsVisibleTo Include="MyDataAdministrator.UnitTests.Connectors" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\Application\Abstractions\Application.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Common\Connector.Common.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="StackExchange.Redis" />

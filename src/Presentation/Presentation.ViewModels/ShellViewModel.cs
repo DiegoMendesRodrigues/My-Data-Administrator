@@ -5,6 +5,7 @@ using MyDataAdministrator.Application.Contracts.Monitoring;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Audit;
 using MyDataAdministrator.Presentation.ViewModels.Compare;
+using MyDataAdministrator.Presentation.ViewModels.Editor;
 using MyDataAdministrator.Presentation.ViewModels.Files;
 using MyDataAdministrator.Presentation.ViewModels.History;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
@@ -30,6 +31,7 @@ public sealed partial class ShellViewModel : ViewModelBase
     private bool _navigatingInHistory;
     private readonly AlertSignal _alertSignal;
     private SessionWorkspaceViewModel? _watched;
+    private (IEditorDocument? Document, int Version, int Caret) _shownPlace;
 
     /// <summary>Creates the shell with its pages, starting on the home page.</summary>
     public ShellViewModel(
@@ -70,8 +72,6 @@ public sealed partial class ShellViewModel : ViewModelBase
         workspaces.Activated += (_, workspace) => CurrentPage = workspace;
         workspaces.Closed += (_, workspace) =>
         {
-            _back.Remove(workspace);
-            _forward.Remove(workspace);
             if (CurrentPage == workspace)
             {
                 CurrentPage = _connections;
@@ -79,7 +79,11 @@ public sealed partial class ShellViewModel : ViewModelBase
 
             OpenTabs.Remove(workspace);
             NavigationItems.Remove(workspace);
-            RaiseHistoryChanged();
+            ForgetInHistory(workspace);
+            foreach (var page in Pages)
+            {
+                page.OnWorkspaceClosed(workspace);
+            }
         };
     }
 
@@ -231,8 +235,6 @@ public sealed partial class ShellViewModel : ViewModelBase
 
         var index = OpenTabs.IndexOf(page);
         OpenTabs.Remove(page);
-        _back.Remove(page);
-        _forward.Remove(page);
         if (CurrentPage == page)
         {
             _navigatingInHistory = true;
@@ -246,7 +248,7 @@ public sealed partial class ShellViewModel : ViewModelBase
             }
         }
 
-        RaiseHistoryChanged();
+        ForgetInHistory(page);
     }
 
     /// <summary>Closes the session of the current workspace, if there is one.</summary>
@@ -268,6 +270,7 @@ public sealed partial class ShellViewModel : ViewModelBase
 
         if (CurrentWorkspace is not { } workspace)
         {
+            _shownPlace = default;
             EditorPosition = string.Empty;
             EditorSelection = string.Empty;
             EditorEncoding = string.Empty;
@@ -277,10 +280,15 @@ public sealed partial class ShellViewModel : ViewModelBase
 
         var document = workspace.Document;
         var caret = Math.Clamp(document.CaretOffset, 0, document.Length);
-        if (document.Length <= MaxLineCountedLength)
+        (IEditorDocument? Document, int Version, int Caret) place = (document, document.Version, caret);
+        if (place == _shownPlace && EditorPosition.Length > 0)
+        {
+            // Nothing moved since the last tick: the text before the caret is not copied again.
+        }
+        else if (document.Length <= MaxLineCountedLength)
         {
             var before = document.GetText(0, caret);
-            var line = 1 + before.Count(c => c == '\n');
+            var line = 1 + before.AsSpan().Count('\n');
             var column = caret - (before.LastIndexOf('\n') + 1) + 1;
             EditorPosition = Strings.Format(Strings.StatusPosition, line, column);
         }
@@ -289,6 +297,7 @@ public sealed partial class ShellViewModel : ViewModelBase
             EditorPosition = caret.ToString(System.Globalization.CultureInfo.CurrentCulture);
         }
 
+        _shownPlace = place;
         var selection = document.Selection;
         EditorSelection = selection.IsEmpty ? string.Empty : Strings.Format(Strings.StatusSelected, selection.Length);
         var encoding = workspace.ActiveTab.Encoding;
@@ -372,6 +381,14 @@ public sealed partial class ShellViewModel : ViewModelBase
             _navigatingInHistory = false;
         }
 
+        RaiseHistoryChanged();
+    }
+
+    // A page may be in the history many times, and leaving it adds it once more: called after the current page changed.
+    private void ForgetInHistory(PageViewModel page)
+    {
+        _back.RemoveAll(p => p == page);
+        _forward.RemoveAll(p => p == page);
         RaiseHistoryChanged();
     }
 

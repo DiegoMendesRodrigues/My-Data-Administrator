@@ -46,8 +46,6 @@ internal sealed class SqlLexer(string sql, SqlLexerProfile profile, bool backsla
         set => _position = value;
     }
 
-    public string Text => sql;
-
     /// <summary>Reads the next token.</summary>
     public LexToken Next()
     {
@@ -79,6 +77,7 @@ internal sealed class SqlLexer(string sql, SqlLexerProfile profile, bool backsla
             if (c is '\'' or '"' || (c == '`' && profile.Backticks))
             {
                 ReadQuoted(c, BackslashApplies(c));
+                CheckHiddenCommentEnd(start);
                 return new LexToken(SqlTokenKind.Opaque, start, _position);
             }
 
@@ -93,10 +92,10 @@ internal sealed class SqlLexer(string sql, SqlLexerProfile profile, bool backsla
                 return new LexToken(SqlTokenKind.Opaque, start, _position);
             }
 
-            if (char.IsLetter(c) || c == '_')
+            if (IsWordStart(c))
             {
                 _position++;
-                while (_position < sql.Length && (char.IsLetterOrDigit(sql[_position]) || sql[_position] is '_' or '$') && !MatchesDelimiter(_position))
+                while (_position < sql.Length && (IsWordStart(sql[_position]) || char.IsDigit(sql[_position]) || sql[_position] == '$') && !MatchesDelimiter(_position))
                 {
                     _position++;
                 }
@@ -121,6 +120,17 @@ internal sealed class SqlLexer(string sql, SqlLexerProfile profile, bool backsla
             return new LexToken(SqlTokenKind.Symbol, start, _position);
         }
     }
+
+    private bool IsWordStart(char c) => char.IsLetter(c) || c == '_' || (profile.NonAsciiWords && c >= '\u0080' && !IsSpace(c));
+
+    private bool IsSpace(char c) => char.IsWhiteSpace(c) && (c < '\u0080' || !profile.AsciiSpacesOnly);
+
+    /// <summary>
+    /// A server older than the version of a <c>/*!99999 ... */</c> comment skips it up to the first <c>*/</c>, while the content is
+    /// read here as code: a <c>*/</c> inside one of its strings or line comments ends it in another place, so the text is ambiguous.
+    /// </summary>
+    private void CheckHiddenCommentEnd(int start) =>
+        Unterminated |= _executableCommentDepth > 0 && sql.AsSpan(start, _position - start).Contains("*/", StringComparison.Ordinal);
 
     private bool IsAlternativeQuotePrefix(int start) =>
         _position - start == 1 ? char.ToUpperInvariant(sql[start]) == 'Q'
@@ -156,7 +166,8 @@ internal sealed class SqlLexer(string sql, SqlLexerProfile profile, bool backsla
     private bool BackslashApplies(char quote) => backslashEscapes && quote is '\'' or '"';
 
     private bool MatchesDelimiter(int index) =>
-        index + Delimiter.Length <= sql.Length && string.CompareOrdinal(sql, index, Delimiter, 0, Delimiter.Length) == 0;
+        // The first character settles almost every call: this runs once per character of every word.
+        sql[index] == Delimiter[0] && index + Delimiter.Length <= sql.Length && string.CompareOrdinal(sql, index, Delimiter, 0, Delimiter.Length) == 0;
 
     private char Peek(int index) => index < sql.Length ? sql[index] : '\0';
 
@@ -165,7 +176,7 @@ internal sealed class SqlLexer(string sql, SqlLexerProfile profile, bool backsla
         while (_position < sql.Length)
         {
             var c = sql[_position];
-            if (char.IsWhiteSpace(c))
+            if (IsSpace(c))
             {
                 _position++;
             }
@@ -213,12 +224,22 @@ internal sealed class SqlLexer(string sql, SqlLexerProfile profile, bool backsla
         return true;
     }
 
-    private bool IsSpaceOrEnd(int index) => index >= sql.Length || char.IsWhiteSpace(sql[index]) || char.IsControl(sql[index]);
+    private bool IsSpaceOrEnd(int index) => index >= sql.Length || sql[index] is <= ' ' or '\u007f';
 
     private void SkipLine()
     {
-        var end = sql.IndexOf('\n', _position);
-        _position = end < 0 ? sql.Length : end + 1;
+        var start = _position;
+        var end = sql.AsSpan(start).IndexOfAny('\r', '\n');
+        while (end >= 0 && sql[start + end] == '\r' && Peek(start + end + 1) != '\n' && !profile.CarriageReturnEndsComment)
+        {
+            // A lone CR ends the comment on some servers and not on others: what follows cannot be told from code.
+            Unterminated = true;
+            var next = sql.AsSpan(start + end + 1).IndexOfAny('\r', '\n');
+            end = next < 0 ? -1 : end + 1 + next;
+        }
+
+        _position = end < 0 ? sql.Length : start + end + 1;
+        CheckHiddenCommentEnd(start);
     }
 
     /// <returns>False when the comment is not terminated (the rest of the text is consumed).</returns>

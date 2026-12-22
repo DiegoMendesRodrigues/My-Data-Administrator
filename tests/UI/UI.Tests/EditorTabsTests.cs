@@ -1,3 +1,4 @@
+using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Files;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -30,6 +31,40 @@ public sealed class EditorTabsTests
         Assert.Same(tab, workspace.ActiveTab);
         Assert.False(tab.IsDirty);
         Assert.Contains("1", tab.Name, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task StatusBar_ReadsTheTextAgainOnlyWhenTheCaretTextOrTabChanges()
+    {
+        var backend = new FakeBackend();
+        backend.Connections.Add(ShellAndPagesTests.Dto("Vendas"));
+        var (shell, connections, _) = ShellAndPagesTests.Build(backend);
+        shell.CurrentPage = connections;
+        await shell.LastNavigation;
+        await connections.Connections[0].OpenCommand.ExecuteAsync(null);
+        var workspace = Assert.IsType<SessionWorkspaceViewModel>(shell.CurrentPage);
+        var document = Assert.IsType<FakeEditorDocument>(workspace.Document);
+        document.SetText("select 1\nfrom t");
+        document.CaretOffset = 11;
+
+        shell.RefreshEditorStatus();
+        var position = shell.EditorPosition;
+        var reads = document.RangeReads;
+        shell.RefreshEditorStatus();
+        Assert.Equal(reads, document.RangeReads);
+        Assert.Equal(Strings.Format(Strings.StatusPosition, 2, 3), position);
+
+        document.CaretOffset = 3;
+        shell.RefreshEditorStatus();
+        Assert.Equal(Strings.Format(Strings.StatusPosition, 1, 4), shell.EditorPosition);
+
+        document.SetText("\n\n\n");
+        shell.RefreshEditorStatus();
+        Assert.Equal(Strings.Format(Strings.StatusPosition, 4, 1), shell.EditorPosition);
+
+        workspace.NewTabCommand.Execute(null);
+        shell.RefreshEditorStatus();
+        Assert.Equal(Strings.Format(Strings.StatusPosition, 1, 1), shell.EditorPosition);
     }
 
     [Fact]
@@ -254,7 +289,7 @@ public sealed class EditorTabsTests
         scripts.NextOpenPath = path;
         await workspace.OpenFileCommand.ExecuteAsync(null);
 
-        await WaitForAsync(() => backend.SavedDrafts.Count > 0 && backend.SavedDrafts[^1].Any(t => t.FilePath == path));
+        await Wait.ForAsync(() => backend.SavedDrafts.Count > 0 && backend.SavedDrafts[^1].Any(t => t.FilePath == path));
 
         var last = backend.SavedDrafts[^1];
         Assert.Equal(2, last.Count);
@@ -362,16 +397,6 @@ public sealed class EditorTabsTests
         Assert.False(workspace.HasPendingSessionClose);
         Assert.Single(backend.Closed);
         Assert.Equal(path, Assert.Single(backend.SavedDrafts[^1]).FilePath);
-    }
-
-    private static async Task WaitForAsync(Func<bool> condition)
-    {
-        var deadline = DateTime.UtcNow.AddSeconds(5);
-        while (!condition())
-        {
-            Assert.True(DateTime.UtcNow < deadline, "Timed out waiting for the draft save.");
-            await Task.Delay(10, TestContext.Current.CancellationToken);
-        }
     }
 
     private static MyDataAdministrator.Application.Contracts.Queries.QueryResultPageDto MakePage() =>

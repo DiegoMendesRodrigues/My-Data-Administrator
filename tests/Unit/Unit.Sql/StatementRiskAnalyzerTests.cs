@@ -84,6 +84,40 @@ public sealed class StatementRiskAnalyzerTests
     public void GoBatchSeparator_DoesNotHideTheNextBatch(string connector, string sql) =>
         Assert.Equal(StatementRisk.Destructive, Analyze(connector, sql).Risk);
 
+    // The WHERE of a subquery, or of another statement of the same text, does not limit the rows.
+    [Theory]
+    [InlineData("sqlite", "UPDATE t SET a = (SELECT b FROM u WHERE u.id = 1)", "T")]
+    [InlineData("sqlite", "DELETE FROM t RETURNING (SELECT 1 WHERE 1 = 1)", "T")]
+    [InlineData("postgresql", "WITH x AS (SELECT 1 WHERE true) DELETE FROM t", "T")]
+    [InlineData("postgresql", "WITH x AS (DELETE FROM t RETURNING *) SELECT * FROM x WHERE a = 1", "T")]
+    [InlineData("postgresql", "EXPLAIN ANALYZE DELETE FROM t", "T")]
+    [InlineData("oracle", "BEGIN DELETE FROM a WHERE x = 1; DELETE FROM t; END;", "T")]
+    [InlineData("oracle", "BEGIN IF 1 = 1 THEN UPDATE t SET a = 1; END IF; END;", "T")]
+    [InlineData("sqlserver", "DELETE FROM a WHERE x = 1 DELETE FROM t", "T")]
+    [InlineData("sqlserver", "UPDATE a SET x = 1 WHERE y = 2 DROP TABLE t", "T")]
+    [InlineData("sqlserver", "SELECT 1 FROM a WHERE x = 1 DELETE FROM t", "T")]
+    [InlineData("sqlserver", "DELETE FROM t SELECT 1 FROM a WHERE x = 1", "T")]
+    [InlineData("sqlserver", "SET NOCOUNT ON DELETE FROM t", "T")]
+    public void WhereOfAnotherPartOfTheText_DoesNotCount(string connector, string sql, string target)
+    {
+        var facts = Analyze(connector, sql);
+
+        Assert.Equal(StatementRisk.Destructive, facts.Risk);
+        Assert.Equal(target, facts.Target);
+    }
+
+    [Theory]
+    [InlineData("sqlite", "UPDATE t SET a = CASE WHEN b = 1 THEN 2 ELSE 3 END WHERE id = 1")]
+    [InlineData("sqlite", "CREATE TRIGGER g AFTER INSERT ON t BEGIN DELETE FROM u; END")]
+    [InlineData("postgresql", "SELECT * FROM t FOR UPDATE NOWAIT")]
+    [InlineData("postgresql", "GRANT SELECT, DELETE ON t TO u")]
+    [InlineData("mysql", "INSERT INTO t VALUES (1) ON DUPLICATE KEY UPDATE a = 1")]
+    [InlineData("sqlserver", "CREATE TABLE t (a int REFERENCES u (a) ON DELETE CASCADE ON UPDATE NO ACTION)")]
+    [InlineData("sqlserver", "MERGE t USING s ON t.a = s.a WHEN MATCHED THEN UPDATE SET b = 1 WHEN NOT MATCHED BY SOURCE THEN DELETE;")]
+    [InlineData("sqlserver", "DELETE FROM a WHERE x = 1 DELETE FROM b WHERE y = 2")]
+    public void OtherUsesOfDeleteAndUpdate_AreNotDestructive(string connector, string sql) =>
+        Assert.Equal(StatementRisk.None, Analyze(connector, sql).Risk);
+
     [Fact]
     public void QuotedTarget_IsStillDestructive_WithoutAName() =>
         Assert.Equal(StatementRisk.Destructive, Analyze("postgresql", "DROP TABLE \"My Orders\"").Risk);

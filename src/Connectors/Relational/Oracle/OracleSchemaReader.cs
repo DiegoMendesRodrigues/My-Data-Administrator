@@ -72,7 +72,7 @@ internal sealed class OracleSchemaReader(OracleProvider provider) : AdoNetSchema
         var columns = (await QueryAsync(connection, transaction, ColumnsSql, args,
             r => (Table: r.GetString(0), Column: r.GetString(1),
                 Type: OracleTypes.Format(r.GetString(2), Number(r, 3), Number(r, 4), Number(r, 5), Number(r, 6), Text(r, 7)),
-                Nullable: r.GetString(8) == "Y", Identity: Text(r, 9) == "YES", Default: OracleTypes.CleanDefault(Text(r, 10))),
+                Nullable: r.GetString(8) == "Y", Identity: Text(r, 9) == "YES", Default: SchemaTypes.CleanDefault(Text(r, 10))),
             cancellationToken).ConfigureAwait(false)).ToLookup(c => c.Table);
         var keyRows = (await QueryAsync(connection, transaction, KeysSql, args,
             r => (Table: r.GetString(0), Name: r.GetString(1), Kind: r.GetString(2), Column: r.GetString(4),

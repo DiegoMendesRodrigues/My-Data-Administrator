@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.Azure.Cosmos;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Databases;
 
 namespace MyDataAdministrator.Connectors.CosmosDb;
@@ -54,18 +55,7 @@ internal sealed class CosmosDbMetadataProvider : IMetadataProvider
                 return CosmosDbErrors.ObjectNotFound;
             }
 
-            IEnumerable<DatabaseObject> result = objects;
-            if (query.Kind is { } kind)
-            {
-                result = result.Where(o => o.Kind == kind);
-            }
-
-            if (!string.IsNullOrWhiteSpace(query.SearchText))
-            {
-                result = result.Where(o => o.Name.Contains(query.SearchText, StringComparison.OrdinalIgnoreCase));
-            }
-
-            return Result<IReadOnlyList<DatabaseObject>>.Success([.. result]);
+            return MetadataFilter.Apply(objects, query);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -132,7 +122,7 @@ internal sealed class CosmosDbMetadataProvider : IMetadataProvider
                 }
             }
 
-            var (columns, _) = CosmosDbRows.Tabulate(sample);
+            var (columns, _) = JsonTable.TabulateObjects(sample, "id");
             var partition = (properties.PartitionKeyPaths ?? []).Select(p => p.TrimStart('/')).ToHashSet(StringComparer.Ordinal);
 
             // Browsing pages by offset, so no field is reported as the row key (the use case would page by key).

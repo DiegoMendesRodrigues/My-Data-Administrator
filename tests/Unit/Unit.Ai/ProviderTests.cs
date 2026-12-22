@@ -80,6 +80,7 @@ public sealed class ProviderTests
     [Theory]
     [InlineData("refusal", "ai.refused")]
     [InlineData("max_tokens", "ai.bad_response")]
+    [InlineData("model_context_window_exceeded", "ai.bad_response")]
     public async Task Anthropic_ARefusalOrACutAnswerIsAnError(string stop, string code)
     {
         var handler = new FakeHandler(AnthropicStream.Replace("STOP", stop, StringComparison.Ordinal));
@@ -129,6 +130,42 @@ public sealed class ProviderTests
         Assert.Equal("http://localhost:1234/v1/chat/completions", handler.Request!.RequestUri!.AbsoluteUri);
         Assert.Equal("test-key", handler.Request.Headers.Authorization!.Parameter);
         Assert.DoesNotContain("test-key", endpoint.ToString(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("length")]
+    [InlineData("content_filter")]
+    public async Task OpenAi_ACutAnswerIsNotAnAnswer(string reason)
+    {
+        var handler = new FakeHandler($$"""
+            data: {"choices":[{"delta":{"content":"DROP"},"finish_reason":"{{reason}}"}]}
+
+            data: [DONE]
+            """);
+
+        var result = await new OpenAiChatProvider(AiProviderKinds.OpenAi, new HttpClient(handler)).CompleteAsync(Request(Cloud), null, Token);
+
+        Assert.Equal("ai.bad_response", result.Error!.Code);
+    }
+
+    [Theory]
+    [InlineData(AiProviderKinds.OpenAi, true)]
+    [InlineData(AiProviderKinds.OpenAiLocal, false)]
+    public async Task OpenAi_AsksForTheTokenCountOnlyInTheCloud(string kind, bool asked)
+    {
+        var handler = new FakeHandler("""
+            data: {"choices":[{"delta":{"content":"a"},"finish_reason":"stop"}],"usage":null}
+
+            data: {"choices":[],"usage":{"prompt_tokens":5,"completion_tokens":2}}
+
+            data: [DONE]
+            """);
+
+        var result = await new OpenAiChatProvider(kind, new HttpClient(handler)).CompleteAsync(Request(Cloud), null, Token);
+
+        Assert.Equal((5, 2), (result.Value.InputTokens, result.Value.OutputTokens));
+        using var sent = JsonDocument.Parse(handler.SentBody);
+        Assert.Equal(asked, sent.RootElement.TryGetProperty("stream_options", out var options) && options.GetProperty("include_usage").GetBoolean());
     }
 
     [Theory]

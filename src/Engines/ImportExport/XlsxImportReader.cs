@@ -94,7 +94,7 @@ internal sealed class XlsxImportReader : IImportReader
             while (reader.NextResult());
             return names;
         }
-        catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException or NotSupportedException)
+        catch (Exception ex) when (IsBrokenFile(ex))
         {
             return Error.Validation("import.file_invalid", "The file is not an .xlsx workbook.");
         }
@@ -116,11 +116,24 @@ internal sealed class XlsxImportReader : IImportReader
         {
             reader = ExcelDataReader.Create(input, ExcelWorkbookType.ExcelXml, new ExcelDataReaderOptions { Schema = ExcelSchema.NoHeaders });
         }
-        catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException or NotSupportedException)
+        catch (Exception ex) when (IsBrokenFile(ex))
         {
-            return Error.Validation("import.file_invalid", "The file is not an .xlsx workbook.");
+            return InvalidFile;
         }
 
+        try
+        {
+            return Start(reader, options);
+        }
+        catch (Exception ex) when (IsBrokenFile(ex))
+        {
+            reader.Dispose();
+            return InvalidFile;
+        }
+    }
+
+    private static Result<IImportReader> Start(ExcelDataReader reader, ImportFileOptions options)
+    {
         if (options.Sheet is not null)
         {
             var found = false;
@@ -178,27 +191,39 @@ internal sealed class XlsxImportReader : IImportReader
             return ValueTask.FromResult(Result<ImportReadResult>.Success(new ImportReadResult(ImportReadStatus.Row)));
         }
 
+        try
+        {
+            return ValueTask.FromResult(Result<ImportReadResult>.Success(ReadRow()));
+        }
+        catch (Exception ex) when (IsBrokenFile(ex))
+        {
+            return ValueTask.FromResult(Result<ImportReadResult>.Failure(InvalidFile));
+        }
+    }
+
+    private ImportReadResult ReadRow()
+    {
         if (!_reader.Read())
         {
-            return ValueTask.FromResult(Result<ImportReadResult>.Success(new ImportReadResult(ImportReadStatus.End)));
+            return new ImportReadResult(ImportReadStatus.End);
         }
 
         _line++;
         if (_reader.RowFieldCount > _columns.Length)
         {
-            return ValueTask.FromResult(Result<ImportReadResult>.Success(new ImportReadResult(ImportReadStatus.RowError, "import.field_count")));
+            return new ImportReadResult(ImportReadStatus.RowError, "import.field_count");
         }
 
         for (var i = 0; i < _reader.RowFieldCount; i++)
         {
             if (!_reader.IsDBNull(i) && _reader.GetExcelDataType(i) == ExcelDataType.Error)
             {
-                return ValueTask.FromResult(Result<ImportReadResult>.Success(new ImportReadResult(ImportReadStatus.RowError, "import.cell_error")));
+                return new ImportReadResult(ImportReadStatus.RowError, "import.cell_error");
             }
         }
 
         Fill();
-        return ValueTask.FromResult(Result<ImportReadResult>.Success(new ImportReadResult(ImportReadStatus.Row)));
+        return new ImportReadResult(ImportReadStatus.Row);
     }
 
     public ValueTask DisposeAsync()
@@ -206,6 +231,12 @@ internal sealed class XlsxImportReader : IImportReader
         _reader.Dispose();
         return ValueTask.CompletedTask;
     }
+
+    private static Error InvalidFile => Error.Validation("import.file_invalid", "The workbook is damaged and cannot be read.");
+
+    /// <summary>What the package throws for a damaged workbook; the parts are read as they are needed, so it can be at any row.</summary>
+    private static bool IsBrokenFile(Exception ex) =>
+        ex is System.Xml.XmlException or InvalidDataException or InvalidOperationException or NotSupportedException or FormatException or OverflowException or IndexOutOfRangeException;
 
     private void Fill()
     {

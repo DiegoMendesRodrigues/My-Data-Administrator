@@ -99,6 +99,54 @@ public sealed class DialectClassifierTests
     public void TSql_without_semicolons_takes_the_strongest_statement(string sql, StatementIntent expected) =>
         Assert.Equal(expected, Classifier.Classify("sqlserver", sql));
 
+    // Ways around the read-only mode that look like a read or like transaction control.
+    [Theory]
+    [InlineData("sqlserver", "BEGIN EXEC p END")]
+    [InlineData("sqlserver", "BEGIN TRY EXEC p END TRY BEGIN CATCH END CATCH")]
+    [InlineData("sqlserver", "COMMIT EXEC p")]
+    [InlineData("sqlserver", "SELECT 1 DENY SELECT ON t TO u")]
+    [InlineData("sqlserver", "SELECT 1 DBCC FREEPROCCACHE")]
+    [InlineData("sqlserver", "SELECT 1 DISABLE TRIGGER g ON t")]
+    [InlineData("postgresql", "BEGIN READ WRITE")]
+    [InlineData("postgresql", "START TRANSACTION ISOLATION LEVEL SERIALIZABLE, READ WRITE")]
+    [InlineData("mysql", "START TRANSACTION READ WRITE")]
+    [InlineData("postgresql", "SELECT set_config('default_transaction_read_only', 'off', false)")]
+    [InlineData("postgresql", "SELECT pg_terminate_backend(1)")]
+    [InlineData("postgresql", "EXPLAIN ANALYZE SELECT pg_catalog.pg_reload_conf()")]
+    [InlineData("postgresql", "EXPLAIN (\"analyze\") DELETE FROM t")]
+    [InlineData("sqlite", "PRAGMA user_version(5)")]
+    [InlineData("sqlite", "PRAGMA main.journal_mode(wal)")]
+    [InlineData("sqlite", "PRAGMA foreign_keys(0)")]
+    public void Ways_around_read_only_are_not_read(string connector, string sql) =>
+        Assert.NotEqual(StatementIntent.Read, Classifier.Classify(connector, sql));
+
+    [Theory]
+    [InlineData("sqlserver", "BEGIN TRANSACTION")]
+    [InlineData("sqlserver", "BEGIN SELECT 1 END")]
+    [InlineData("postgresql", "BEGIN ISOLATION LEVEL SERIALIZABLE READ ONLY")]
+    [InlineData("postgresql", "SELECT set_config FROM t")]
+    [InlineData("postgresql", "EXPLAIN (FORMAT JSON) SELECT 1")]
+    [InlineData("sqlite", "PRAGMA table_info(t)")]
+    [InlineData("sqlite", "PRAGMA main.index_list('t')")]
+    [InlineData("sqlite", "PRAGMA user_version")]
+    [InlineData("mysql", "SELECT 1 /*!50000 + 1 */ -- */")]
+    [InlineData("mysql", "SELECT 1 -- a\r\n+ 1")]
+    public void Ordinary_reads_stay_read(string connector, string sql) =>
+        Assert.Equal(StatementIntent.Read, Classifier.Classify(connector, sql));
+
+    // Characters on which the server and a careless lexer disagree about where a comment, a name or a string ends.
+    [Theory]
+    [InlineData("postgresql", "SELECT 1 -- x\r; DROP TABLE t; SELECT 1\n+1")]
+    [InlineData("duckdb", "SELECT 1 -- x\r; DROP TABLE t; SELECT 1\n+1")]
+    [InlineData("sqlserver", "SELECT 1 -- x\rDROP TABLE t\n+1")]
+    [InlineData("mysql", "SELECT 1 /*!99999 ' */ ; DROP TABLE t; -- '*/")]
+    [InlineData("mysql", "SELECT 1 /*!99999 -- */ ; DROP TABLE t; \n*/")]
+    [InlineData("mysql", "SELECT 1 --\u00a01; DROP TABLE t")]
+    [InlineData("postgresql", "SELECT 1 AS \u20ac$$; DROP TABLE t; SELECT 1 AS \u20ac$$")]
+    [InlineData("postgresql", "SELECT 1 AS \u00a0$$; DROP TABLE t; SELECT 1 AS \u00a0$$")]
+    public void Lexical_disagreements_do_not_hide_a_write(string connector, string sql) =>
+        Assert.NotEqual(StatementIntent.Read, Classifier.Classify(connector, sql));
+
     [Fact]
     public void Backslash_readings_that_disagree_are_unknown()
     {

@@ -1,5 +1,3 @@
-using System.Globalization;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.BuildingBlocks;
@@ -12,8 +10,6 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Repositories;
 /// <summary>EF Core implementation of <see cref="IMigrationHistoryRepository"/>.</summary>
 internal sealed class MigrationHistoryRepository(MdaDbContext db) : IMigrationHistoryRepository
 {
-    private const string TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffffffZ";
-
     public async Task<Result<Unit>> AddAsync(MigrationRun run, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(run);
@@ -22,7 +18,7 @@ internal sealed class MigrationHistoryRepository(MdaDbContext db) : IMigrationHi
         {
             Id = run.Id.ToString("D"),
             ConnectionId = run.ConnectionId?.Value.ToString("D"),
-            StartedAtUtc = Format(run.StartedAtUtc),
+            StartedAtUtc = UtcText.Format(run.StartedAtUtc),
             Status = run.Status.ToString(),
             StepsTotal = run.StepsTotal,
             StepsApplied = run.StepsApplied,
@@ -30,20 +26,7 @@ internal sealed class MigrationHistoryRepository(MdaDbContext db) : IMigrationHi
             ScriptHash = run.ScriptHash,
             ErrorCode = run.ErrorCode,
         });
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-            return Result.Success();
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is SqliteException sqlite)
-        {
-            db.ChangeTracker.Clear();
-            return new Error(
-                "storage.write_failed",
-                "The history of synchronizations could not be saved.",
-                ErrorCategory.LocalStorage,
-                $"SQLite error {sqlite.SqliteErrorCode}");
-        }
+        return await db.TrySaveAsync("The history of synchronizations could not be saved.", cancellationToken);
     }
 
     public async Task<Result<IReadOnlyList<MigrationRun>>> ListAsync(ConnectionId? connectionId, int take, CancellationToken cancellationToken)
@@ -64,7 +47,7 @@ internal sealed class MigrationHistoryRepository(MdaDbContext db) : IMigrationHi
 
     public async Task<Result<int>> PurgeAsync(DateTimeOffset olderThanUtc, int maxEntries, CancellationToken cancellationToken)
     {
-        var cutoff = Format(olderThanUtc);
+        var cutoff = UtcText.Format(olderThanUtc);
         var byAge = await db.MigrationRuns.Where(x => string.Compare(x.StartedAtUtc, cutoff) < 0)
             .ExecuteDeleteAsync(cancellationToken);
 
@@ -90,16 +73,11 @@ internal sealed class MigrationHistoryRepository(MdaDbContext db) : IMigrationHi
     private static MigrationRun ToDomain(MigrationRunRecord r) => new(
         Guid.Parse(r.Id),
         r.ConnectionId is null ? null : new ConnectionId(Guid.Parse(r.ConnectionId)),
-        DateTimeOffset.ParseExact(
-            r.StartedAtUtc, TimestampFormat, CultureInfo.InvariantCulture,
-            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal),
+        UtcText.Parse(r.StartedAtUtc),
         Enum.Parse<MigrationStatus>(r.Status),
         r.StepsTotal,
         r.StepsApplied,
         r.Destructive,
         r.ScriptHash,
         r.ErrorCode);
-
-    private static string Format(DateTimeOffset value) =>
-        value.UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture);
 }

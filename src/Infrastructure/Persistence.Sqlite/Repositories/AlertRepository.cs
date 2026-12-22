@@ -1,5 +1,3 @@
-using System.Globalization;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.BuildingBlocks;
@@ -11,8 +9,6 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Repositories;
 /// <summary>EF Core implementation of <see cref="IAlertRepository"/>.</summary>
 internal sealed class AlertRepository(MdaDbContext db) : IAlertRepository
 {
-    private const string TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffffffZ";
-
     public async Task<Result<IReadOnlyList<AlertRule>>> ListRulesAsync(ConnectionId? connectionId, CancellationToken cancellationToken)
     {
         var query = db.AlertRules.AsNoTracking();
@@ -25,7 +21,7 @@ internal sealed class AlertRepository(MdaDbContext db) : IAlertRepository
         var records = await query.OrderBy(x => x.CreatedAtUtc).ToListAsync(cancellationToken);
         return records.Select(r => new AlertRule(
             Guid.Parse(r.Id), new ConnectionId(Guid.Parse(r.ConnectionId)), r.Metric, r.Comparator, r.Threshold, r.WindowSeconds,
-            r.Enabled, r.Firing, r.SilencedUntilUtc is null ? null : Parse(r.SilencedUntilUtc), Parse(r.CreatedAtUtc))).ToArray();
+            r.Enabled, r.Firing, r.SilencedUntilUtc is null ? null : UtcText.Parse(r.SilencedUntilUtc), UtcText.Parse(r.CreatedAtUtc))).ToArray();
     }
 
     public async Task<Result<Unit>> AddRuleAsync(AlertRule rule, CancellationToken cancellationToken)
@@ -41,8 +37,8 @@ internal sealed class AlertRepository(MdaDbContext db) : IAlertRepository
             WindowSeconds = rule.WindowSeconds,
             Enabled = rule.Enabled,
             Firing = rule.Firing,
-            SilencedUntilUtc = rule.SilencedUntilUtc is { } until ? Format(until) : null,
-            CreatedAtUtc = Format(rule.CreatedAtUtc),
+            SilencedUntilUtc = rule.SilencedUntilUtc is { } until ? UtcText.Format(until) : null,
+            CreatedAtUtc = UtcText.Format(rule.CreatedAtUtc),
         });
         return await SaveAsync(cancellationToken);
     }
@@ -59,7 +55,7 @@ internal sealed class AlertRepository(MdaDbContext db) : IAlertRepository
 
         record.Enabled = rule.Enabled;
         record.Firing = rule.Firing;
-        record.SilencedUntilUtc = rule.SilencedUntilUtc is { } until ? Format(until) : null;
+        record.SilencedUntilUtc = rule.SilencedUntilUtc is { } until ? UtcText.Format(until) : null;
         return await SaveAsync(cancellationToken);
     }
 
@@ -80,7 +76,7 @@ internal sealed class AlertRepository(MdaDbContext db) : IAlertRepository
             Metric = alertEvent.Metric,
             State = alertEvent.State,
             Value = alertEvent.Value,
-            AtUtc = Format(alertEvent.AtUtc),
+            AtUtc = UtcText.Format(alertEvent.AtUtc),
         });
         return await SaveAsync(cancellationToken);
     }
@@ -96,7 +92,7 @@ internal sealed class AlertRepository(MdaDbContext db) : IAlertRepository
 
         var records = await query.OrderByDescending(x => x.AtUtc).ThenByDescending(x => x.Id).Take(max).ToListAsync(cancellationToken);
         return records.Select(r => new AlertEvent(
-            r.Id, Guid.Parse(r.RuleId), new ConnectionId(Guid.Parse(r.ConnectionId)), r.Metric, r.State, r.Value, Parse(r.AtUtc))).ToArray();
+            r.Id, Guid.Parse(r.RuleId), new ConnectionId(Guid.Parse(r.ConnectionId)), r.Metric, r.State, r.Value, UtcText.Parse(r.AtUtc))).ToArray();
     }
 
     public async Task<Result<int>> CountFiringAsync(CancellationToken cancellationToken) =>
@@ -104,7 +100,7 @@ internal sealed class AlertRepository(MdaDbContext db) : IAlertRepository
 
     public async Task<Result<int>> PurgeEventsAsync(DateTimeOffset olderThanUtc, int maxEntries, CancellationToken cancellationToken)
     {
-        var cutoff = Format(olderThanUtc);
+        var cutoff = UtcText.Format(olderThanUtc);
         var byAge = await db.AlertEvents.Where(x => string.Compare(x.AtUtc, cutoff) < 0).ExecuteDeleteAsync(cancellationToken);
         var boundary = await db.AlertEvents.OrderByDescending(x => x.Id).Skip(maxEntries - 1).Select(x => (long?)x.Id).FirstOrDefaultAsync(cancellationToken);
         var byCount = boundary is { } last ? await db.AlertEvents.Where(x => x.Id < last).ExecuteDeleteAsync(cancellationToken) : 0;
@@ -113,22 +109,6 @@ internal sealed class AlertRepository(MdaDbContext db) : IAlertRepository
 
     private async Task<Result<Unit>> SaveAsync(CancellationToken cancellationToken)
     {
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-            return Result.Success();
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is SqliteException sqlite)
-        {
-            db.ChangeTracker.Clear();
-            return sqlite.SqliteErrorCode == 19
-                ? Error.NotFound("connection.not_found", "The connection does not exist.")
-                : new Error("storage.write_failed", "The alert data could not be saved.", ErrorCategory.LocalStorage, $"SQLite error {sqlite.SqliteErrorCode}");
-        }
+        return await db.TrySaveAsync("The alert data could not be saved.", cancellationToken, Error.NotFound("connection.not_found", "The connection does not exist."));
     }
-
-    private static string Format(DateTimeOffset value) => value.UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture);
-
-    private static DateTimeOffset Parse(string value) =>
-        DateTimeOffset.ParseExact(value, TimestampFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
 }

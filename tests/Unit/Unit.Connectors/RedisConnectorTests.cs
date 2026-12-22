@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Reflection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Redis;
 using MyDataAdministrator.Security;
@@ -69,6 +71,51 @@ public sealed class RedisConnectorTests
         Assert.Equal("olá", RedisQueryExecutor.Text("olá"));
         Assert.Equal("0xFF00", RedisQueryExecutor.Text(new byte[] { 0xFF, 0x00 }));
         Assert.Null(RedisQueryExecutor.Text(RedisValue.Null));
+    }
+
+    [Theory]
+    [InlineData(null, 5, 3, new[] { "k0005", "k0006", "k0007" }, 3)]
+    [InlineData(null, 600, 700, null, 700)]
+    [InlineData(null, 2_000, 10, new string[0], 0)]
+    [InlineData("hash", 1, 2, new[] { "k0003", "k0005" }, 500)]
+    public async Task Scan_WithoutATypeFilter_AsksTheTypeOfThePageOnly(string? type, int skip, int limit, string[]? expected, int typeCalls)
+    {
+        // 1,300 keys, listed backwards; the odd ones are hashes.
+        var server = DispatchProxy.Create<IServer, RedisProxy>();
+        var database = DispatchProxy.Create<IDatabase, RedisProxy>();
+
+        var (_, rows) = await RedisQueryExecutor.ScanAsync(
+            server, database, 0, new KeyValueCommand(KeyValueCommandKind.Scan, "*", null, type, skip, limit), TestContext.Current.CancellationToken);
+
+        Assert.Equal(expected ?? [.. Enumerable.Range(skip, limit).Select(RedisProxy.Key)], rows.Select(r => (string)r[0]!));
+        Assert.All(rows, r => Assert.Equal(RedisProxy.TypeOf((string)r[0]!).ToString().ToLowerInvariant(), r[1]));
+        Assert.Equal(typeCalls, ((RedisProxy)(object)database).TypeCalls);
+    }
+
+    /// <summary>The three commands a scan sends, over fixed keys.</summary>
+    public class RedisProxy : DispatchProxy
+    {
+        public int TypeCalls { get; private set; }
+
+        public static string Key(int number) => "k" + number.ToString("D4", CultureInfo.InvariantCulture);
+
+        public static RedisType TypeOf(string key) => int.Parse(key.AsSpan(1), CultureInfo.InvariantCulture) % 2 == 1 ? RedisType.Hash : RedisType.String;
+
+        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        {
+            switch (targetMethod!.Name)
+            {
+                case nameof(IServer.KeysAsync):
+                    return Enumerable.Range(0, 1_300).Reverse().Select(n => (RedisKey)Key(n)).ToAsyncEnumerable();
+                case nameof(IDatabase.KeyTypeAsync):
+                    TypeCalls++;
+                    return Task.FromResult(TypeOf(((RedisKey)args![0]!).ToString()));
+                case nameof(IDatabase.KeyTimeToLiveAsync):
+                    return Task.FromResult<TimeSpan?>(null);
+                default:
+                    throw new NotSupportedException(targetMethod.Name);
+            }
+        }
     }
 
     [Fact]

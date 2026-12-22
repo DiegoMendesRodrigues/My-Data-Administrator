@@ -110,7 +110,10 @@ internal sealed class HostProcess : IAsyncDisposable
             var write = Wire.WriteAsync(_pipe, payload, CancellationToken.None);
 
             // Writes cannot be cancelled by token: a host that never reads is detected by the clock and killed.
-            if (await Task.WhenAny(write, Task.Delay(_options.Idle)).ConfigureAwait(false) != write)
+            using var clock = new CancellationTokenSource();
+            var winner = await Task.WhenAny(write, Task.Delay(_options.Idle, clock.Token)).ConfigureAwait(false);
+            await clock.CancelAsync().ConfigureAwait(false);
+            if (winner != write)
             {
                 Kill();
                 throw new RemoteDbException(RemoteFailureKind.HostUnresponsive, "The connector helper stopped answering.");
@@ -134,11 +137,16 @@ internal sealed class HostProcess : IAsyncDisposable
         while (true)
         {
             var read = Wire.ReadAsync(_pipe, CancellationToken.None);
-            var grace = _graceExpired?.Task ?? Task.Delay(Timeout.Infinite);
-            var winner = await Task.WhenAny(read, Task.Delay(_options.Idle), grace).ConfigureAwait(false);
+
+            // The clock stops with the frame: a result set of many frames must not leave one pending timer for each.
+            using var clock = new CancellationTokenSource();
+            var idle = Task.Delay(_options.Idle, clock.Token);
+            var grace = _graceExpired?.Task;
+            var winner = await (grace is null ? Task.WhenAny(read, idle) : Task.WhenAny(read, idle, grace)).ConfigureAwait(false);
+            await clock.CancelAsync().ConfigureAwait(false);
             if (winner != read)
             {
-                var cancelling = grace.IsCompleted;
+                var cancelling = grace is { IsCompleted: true };
                 Kill();
                 try
                 {

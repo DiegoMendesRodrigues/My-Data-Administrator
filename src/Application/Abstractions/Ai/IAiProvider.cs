@@ -44,9 +44,6 @@ public interface IAiProvider
 /// <summary>The providers built into the application; there are no plug-ins.</summary>
 public interface IAiProviderRegistry
 {
-    /// <summary>Kinds available.</summary>
-    IReadOnlyList<string> Kinds { get; }
-
     /// <summary>The provider of a kind, or null.</summary>
     IAiProvider? Find(string kind);
 }

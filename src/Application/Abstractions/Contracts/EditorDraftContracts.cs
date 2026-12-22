@@ -6,4 +6,8 @@ namespace MyDataAdministrator.Application.Contracts.Editor;
 /// <param name="FilePath">The file the tab is linked to, if any; then no text is kept.</param>
 /// <param name="SqlText">The text of an untitled tab.</param>
 /// <param name="CaretOffset">Caret position.</param>
-public sealed record EditorDraftDto(Guid Id, string Title, string? FilePath, string? SqlText, int CaretOffset);
+public sealed record EditorDraftDto(Guid Id, string Title, string? FilePath, string? SqlText, int CaretOffset)
+{
+    /// <summary>Largest text kept per draft (UTF-16 characters); a longer one is not kept.</summary>
+    public const int MaxTextLength = 1024 * 1024;
+}

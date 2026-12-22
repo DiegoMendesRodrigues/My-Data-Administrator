@@ -34,16 +34,6 @@ public sealed record MetadataQuery(
     int PageSize,
     string? ContinuationToken);
 
-/// <summary>Maps provider types and values.</summary>
-public interface ITypeMapper
-{
-    /// <summary>Type name to show to the user.</summary>
-    string GetDisplayType(Type providerType, string? nativeType);
-
-    /// <summary>Converts a provider value to <paramref name="targetType"/>.</summary>
-    bool TryConvertFromProvider(object? value, Type targetType, out object? converted);
-}
-
 /// <summary>Declares what a connector supports for a given connection.</summary>
 public interface ICapabilityProvider
 {

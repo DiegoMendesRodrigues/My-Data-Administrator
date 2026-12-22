@@ -162,7 +162,7 @@ public sealed partial class AiAssistantViewModel(IUseCaseRunner useCases, IAiEdi
 
     private bool CanPrepare => SelectedProvider is not null;
 
-    [RelayCommand(CanExecute = nameof(CanPrepare), IncludeCancelCommand = true, AllowConcurrentExecutions = false)]
+    [RelayCommand(CanExecute = nameof(CanPrepare), AllowConcurrentExecutions = false)]
     private async Task PrepareAsync(CancellationToken cancellationToken)
     {
         DiscardPreview();

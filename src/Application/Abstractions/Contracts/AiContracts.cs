@@ -60,9 +60,6 @@ public static class AiRoles
 
     /// <summary>The user.</summary>
     public const string User = "user";
-
-    /// <summary>The model.</summary>
-    public const string Assistant = "assistant";
 }
 
 /// <summary>One message of a conversation.</summary>

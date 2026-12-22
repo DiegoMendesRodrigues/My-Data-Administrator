@@ -21,6 +21,8 @@ internal sealed class PreviewSyncUseCase(
     ISessionManager sessions,
     ISchemaPlanner planner,
     IStatementClassifier classifier,
+    IStatementSplitter splitter,
+    ISqlDialectRegistry dialects,
     IStatementRiskAnalyzer analyzer,
     IRiskEvaluator evaluator,
     IConfirmationTokens confirmationTokens) : IPreviewSyncUseCase
@@ -33,7 +35,7 @@ internal sealed class PreviewSyncUseCase(
             return ApplicationErrors.SessionNotFound;
         }
 
-        var prepared = await SyncSupport.PrepareAsync(handle, request, planner, classifier, analyzer, evaluator, cancellationToken);
+        var prepared = await SyncSupport.PrepareAsync(handle, request, planner, classifier, splitter, dialects, analyzer, evaluator, cancellationToken);
         if (prepared.IsFailure)
         {
             return prepared.IsCancelled ? Result<SyncPreviewDto>.Cancelled() : prepared.Error!;

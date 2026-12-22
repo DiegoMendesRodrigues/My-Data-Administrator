@@ -11,6 +11,8 @@ using AvaloniaEdit.Search;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Desktop;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 using MyDataAdministrator.Presentation.Controls.Editor;
@@ -435,6 +437,67 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
         window.Show();
         Pump();
         return window;
+    }
+
+    [Fact]
+    public async Task ClosedSession_IsReleased_WithItsEditorsAndResults()
+    {
+        await using (var scope = _host.Services.CreateAsyncScope())
+        {
+            Assert.True((await scope.ServiceProvider.GetRequiredService<ICreateConnectionUseCase>().ExecuteAsync(
+                new CreateConnectionRequest("loja", "sqlite", "Local", "None", TargetPath, null, null, null, false, false, 15), Ct)).IsSuccess);
+        }
+
+        await HeadlessSession.Current.Dispatch(
+            async Task<bool> () =>
+            {
+                var window = Show();
+                var shell = (ShellViewModel)window.DataContext!;
+                shell.CurrentPage = shell.ConnectionsPage;
+                await shell.LastNavigation;
+                var closed = await OpenRunAndCloseAsync(shell);
+
+                // AvaloniaEdit remembers the last focused element in a static field: the user goes on in another control.
+                Assert.True(Find<ListBox>(window, "Navigation").GetVisualDescendants().OfType<ListBoxItem>().First().Focus());
+
+                // The last answer, a frame and the layout may still hold it for a moment.
+                for (var attempt = 0; attempt < 50 && closed.IsAlive; attempt++)
+                {
+                    Pump();
+                    await Task.Delay(20, Ct);
+                    GC.Collect();
+                    GC.WaitForPendingFinalizers();
+                    GC.Collect();
+                }
+
+                Assert.False(closed.IsAlive, "The closed workspace is still referenced.");
+                window.Close();
+                return true;
+            },
+            Ct);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static async Task<WeakReference> OpenRunAndCloseAsync(ShellViewModel shell)
+    {
+        await shell.ConnectionsPage.Connections[0].OpenCommand.ExecuteAsync(null);
+        var workspace = Assert.IsType<SessionWorkspaceViewModel>(shell.CurrentPage);
+        await shell.LastNavigation;
+        workspace.Document.SetText("SELECT * FROM clientes");
+        Pump();
+        await workspace.ExecuteCommand.ExecuteAsync(null);
+        Pump();
+        Assert.Single(workspace.Results);
+        shell.CurrentPage = shell.Pages.OfType<MonitorViewModel>().Single();
+        await shell.LastNavigation;
+        Pump();
+        shell.CurrentPage = workspace;
+        await shell.LastNavigation;
+        Pump();
+        await workspace.ConfirmCloseSessionCommand.ExecuteAsync(null);
+        Assert.IsNotType<SessionWorkspaceViewModel>(shell.CurrentPage);
+        await shell.LastNavigation;
+        return new WeakReference(workspace);
     }
 
     private static T Find<T>(Window window, string name)

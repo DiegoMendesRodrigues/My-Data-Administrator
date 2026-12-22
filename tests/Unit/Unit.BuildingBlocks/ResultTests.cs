@@ -71,23 +71,6 @@ public sealed class ResultTests
     }
 
     [Fact]
-    public void Bind_ChainsAndShortCircuits()
-    {
-        var called = false;
-        Result<int> Next(int x)
-        {
-            called = true;
-            return x + 1;
-        }
-
-        Assert.Equal(3, Result<int>.Success(2).Bind(Next).Value);
-        called = false;
-        var failed = Result<int>.Failure(SampleError).Bind(Next);
-        Assert.False(called);
-        Assert.Same(SampleError, failed.Error);
-    }
-
-    [Fact]
     public void NonGenericHelpers_UseUnit()
     {
         Assert.Equal(Unit.Value, Result.Success().Value);

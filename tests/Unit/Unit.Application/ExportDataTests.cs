@@ -216,20 +216,57 @@ public sealed class ExportDataTests : IDisposable
         Assert.Equal("export.request_invalid", none.Error!.Code);
     }
 
+    [Theory]
+    [InlineData("cancel")]
+    [InlineData("close")]
+    [InlineData("disk")]
+    public async Task WhatStopsTheExportInTheMiddle_KeepsTheOldFile_AndLeavesNoTemporaryOne(string reason)
+    {
+        _connector.Objects = [Column("a", "int", key: true)];
+        await File.WriteAllTextAsync(FilePath, "old", Ct);
+        var lifetime = _sessions.Lifetime = new FakeLifetime();
+        var session = Open();
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        _writers.OnRow = row =>
+        {
+            if (row == 2)
+            {
+                switch (reason)
+                {
+                    case "cancel": cts.Cancel(); break;
+                    case "close": lifetime.Close(); break;
+                    default: throw new IOException("There is not enough space on the disk.");
+                }
+            }
+        };
+
+        var result = await UseCase().ExecuteAsync(TableRequest(session, overwrite: true), null, cts.Token);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(reason != "disk", result.IsCancelled);
+        Assert.Equal(reason == "disk" ? "export.io_failed" : Error.Cancelled.Code, result.Error!.Code);
+        Assert.Equal("old", await File.ReadAllTextAsync(FilePath, Ct));
+        Assert.Single(Directory.GetFiles(_folder));
+        Assert.Equal(0, lifetime.Active);
+    }
+
     private sealed class CollectingWriterFactory : IExportWriterFactory
     {
         public ExportOptions? LastOptions { get; private set; }
 
         public long? Capacity { get; set; }
 
+        /// <summary>Runs before each row is written, with its number (from 1).</summary>
+        public Action<int>? OnRow { get; set; }
+
         public Result<IExportWriter> Create(Stream output, ExportFormat format, ExportOptions options, ISqlLiteralFormatter literals)
         {
             LastOptions = options;
-            return Result<IExportWriter>.Success(new CollectingWriter(output, Capacity));
+            return Result<IExportWriter>.Success(new CollectingWriter(output, Capacity, OnRow));
         }
     }
 
-    private sealed class CollectingWriter(Stream output, long? capacity) : IExportWriter
+    private sealed class CollectingWriter(Stream output, long? capacity, Action<int>? onRow) : IExportWriter
     {
         public long? RowCapacity => capacity;
 
@@ -245,6 +282,7 @@ public sealed class ExportDataTests : IDisposable
 
         public Task WriteRowAsync(object?[] row, CancellationToken cancellationToken)
         {
+            onRow?.Invoke(_lines.Count);
             _lines.Add(string.Join(',', row.Select(v => v?.ToString())));
             return Task.CompletedTask;
         }

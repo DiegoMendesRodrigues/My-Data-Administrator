@@ -49,7 +49,7 @@ public sealed class ScheduleUseCasesTests
     }
 
     private ScheduleUseCases UseCases() => new(
-        _repo, _sessions, SqlEngine.Classifier, SqlEngine.Splitter, SqlEngine.Dialects, _security.GetRequiredService<IConfirmationTokens>(),
+        _repo, _sessions, SqlEngine.Classifier, SqlEngine.Splitter, SqlEngine.Detector, SqlEngine.Dialects, _security.GetRequiredService<IConfirmationTokens>(),
         _backups, new ScheduleRunGuard(), _time, NullLogger<ScheduleUseCases>.Instance);
 
     private Guid Open(bool readOnly = false, EnvironmentKind environment = EnvironmentKind.Test)
@@ -65,6 +65,7 @@ public sealed class ScheduleUseCasesTests
     [InlineData("DELETE FROM t", "schedule.query_not_read")]
     [InlineData("SELECT 1; SELECT 2", "schedule.query_single")]
     [InlineData("DROP TABLE t", "schedule.query_not_read")]
+    [InlineData("SELECT * FROM remote('ana', password => 'x')", "schedule.query_has_credentials")]
     public async Task Create_RefusesAnythingButOneReadOnlyStatement(string sql, string code)
     {
         var result = await UseCases().CreateAsync(Query(Open(), sql), Ct);
@@ -203,6 +204,188 @@ public sealed class ScheduleUseCasesTests
 
         public Task<Result<IReadOnlyList<BackupRunDto>>> ListRunsAsync(Guid? connectionId, CancellationToken cancellationToken) =>
             Task.FromResult(Result<IReadOnlyList<BackupRunDto>>.Success([]));
+    }
+
+    [Fact]
+    public async Task DisablingATaskWhileItRuns_KeepsItDisabled()
+    {
+        var uc = UseCases();
+        var task = (await uc.CreateAsync(Query(Open()), Ct)).Value.Task!;
+        _connector.OnExecute = async (_, _) =>
+        {
+            await uc.SetEnabledAsync(task.Id, false, Ct);
+            return Rows(1);
+        };
+
+        await uc.RunNowAsync(task.Id, Ct);
+
+        var stored = Assert.Single(_repo.Tasks);
+        Assert.Equal((false, null), (stored.Enabled, stored.NextRunUtc));
+        Assert.Equal("succeeded", Assert.Single(_repo.Runs).Outcome);
+    }
+
+    [Theory]
+    [InlineData("delete")]
+    [InlineData("disable")]
+    [InlineData("run")]
+    public async Task RunDue_SkipsATaskThatChangedWhileTheOneBeforeRan(string change)
+    {
+        var session = Open();
+        var uc = UseCases();
+        var first = (await uc.CreateAsync(Query(session, "SELECT 1"), Ct)).Value.Task!;
+        var second = (await uc.CreateAsync(Query(session, "SELECT 2"), Ct)).Value.Task!;
+        _repo.SetNext(first.Id, _time.GetUtcNow());
+        _repo.SetNext(second.Id, _time.GetUtcNow());
+        _connector.OnExecute = async (command, _) =>
+        {
+            if (command.Text == "SELECT 1")
+            {
+                await (change switch
+                {
+                    "delete" => uc.DeleteAsync(second.Id, Ct),
+                    "disable" => uc.SetEnabledAsync(second.Id, false, Ct),
+                    _ => (Task)uc.RunNowAsync(second.Id, Ct),
+                });
+            }
+
+            return Rows(1);
+        };
+
+        var ran = (await uc.RunDueAsync(Ct)).Value;
+
+        Assert.Equal(1, ran);
+        Assert.Equal(change == "run" ? 1 : 0, _connector.Commands.Count(c => c.Text == "SELECT 2"));
+    }
+
+    [Fact]
+    public async Task ATaskNeverOverlapsItself()
+    {
+        var uc = UseCases();
+        var task = (await uc.CreateAsync(Query(Open()), Ct)).Value.Task!;
+        _repo.SetNext(task.Id, _time.GetUtcNow());
+        var started = new TaskCompletionSource();
+        var release = new TaskCompletionSource();
+        _connector.OnExecute = async (_, _) =>
+        {
+            started.SetResult();
+            await release.Task;
+            return Rows(1);
+        };
+
+        var running = uc.RunNowAsync(task.Id, Ct);
+        await started.Task;
+        var again = await uc.RunNowAsync(task.Id, Ct);
+        var due = await uc.RunDueAsync(Ct);
+        release.SetResult();
+
+        Assert.Equal("schedule.already_running", again.Error!.Code);
+        Assert.Equal(0, due.Value);
+        Assert.Equal("succeeded", (await running).Value.Outcome);
+        Assert.Single(_connector.Commands);
+
+        // The guard is released: the task can run again.
+        _connector.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Success(Rows(1)));
+        Assert.True((await uc.RunNowAsync(task.Id, Ct)).IsSuccess);
+    }
+
+    [Fact]
+    public async Task ASessionWhoseServerWentAway_DoesNotHideAnotherOpenOne()
+    {
+        var connection = ConnectionId.New();
+        var dead = _sessions.AddFor(connection, _connector);
+        var alive = _sessions.AddFor(connection, _connector);
+        var uc = UseCases();
+        var task = (await uc.CreateAsync(Query(alive.Session.Descriptor.SessionId.Value), Ct)).Value.Task!;
+        await dead.Session.DisposeAsync();
+
+        Assert.Equal("succeeded", (await uc.RunNowAsync(task.Id, Ct)).Value.Outcome);
+    }
+
+    [Fact]
+    public async Task ARunAboveItsTimeout_FailsWithItsOwnCode()
+    {
+        var uc = UseCases();
+        var task = (await uc.CreateAsync(Query(Open()) with { TimeoutSeconds = 1 }, Ct)).Value.Task!;
+        _connector.OnExecute = async (_, token) =>
+        {
+            await Task.Delay(Timeout.Infinite, token);
+            return Rows(1);
+        };
+
+        var run = (await uc.RunNowAsync(task.Id, Ct)).Value;
+
+        Assert.Equal(("failed", "schedule.timeout"), (run.Outcome, run.ErrorCode));
+    }
+
+    [Fact]
+    public async Task ADriverThatThrows_FailsTheRunWithoutItsMessage()
+    {
+        var uc = UseCases();
+        var task = (await uc.CreateAsync(Query(Open(), attempts: 2), Ct)).Value.Task!;
+        _connector.OnExecute = (_, _) => throw new InvalidOperationException("secret of the driver");
+
+        var run = (await uc.RunNowAsync(task.Id, Ct)).Value;
+
+        Assert.Equal(("failed", "schedule.unexpected", 2), (run.Outcome, run.ErrorCode, run.Attempts));
+    }
+
+    [Fact]
+    public async Task TheCount_StopsAtTheLimit_AndTheTasksOfAConnectionToo()
+    {
+        var session = Open();
+        var uc = UseCases();
+        _connector.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Success(Rows(ScheduleUseCases.MaxRowsCounted + 5)));
+        for (var i = 0; i < ScheduleUseCases.MaxTasksPerConnection; i++)
+        {
+            Assert.True((await uc.CreateAsync(Query(session), Ct)).IsSuccess);
+        }
+
+        Assert.Equal("schedule.too_many_tasks", (await uc.CreateAsync(Query(session), Ct)).Error!.Code);
+        Assert.Equal(ScheduleUseCases.MaxRowsCounted, (await uc.RunNowAsync(_repo.Tasks[0].Id, Ct)).Value.Rows);
+    }
+
+    [Fact]
+    public void Next_FollowsTheLocalClock_WhenItChanges()
+    {
+        // A zone of the test, so that the rules of the system do not matter: one hour ahead from 8 March 02:00 to 1 November 02:00.
+        var rule = TimeZoneInfo.AdjustmentRule.CreateAdjustmentRule(
+            DateTime.MinValue.Date, DateTime.MaxValue.Date, TimeSpan.FromHours(1),
+            TimeZoneInfo.TransitionTime.CreateFixedDateRule(new DateTime(1, 1, 1, 2, 0, 0), 3, 8),
+            TimeZoneInfo.TransitionTime.CreateFixedDateRule(new DateTime(1, 1, 1, 2, 0, 0), 11, 1));
+        var zone = TimeZoneInfo.CreateCustomTimeZone("test", TimeSpan.FromHours(-5), "test", "test", "test", [rule]);
+        ScheduledTask Daily(int minutes) => new(
+            Guid.NewGuid(), ConnectionId.New(), "t", TaskKinds.Query, "SELECT 1", ScheduleKinds.Daily, 0, minutes, 0, true, 30, 1, 0, false, null, DateTimeOffset.UnixEpoch);
+
+        // 02:30 does not exist on 8 March: it runs at 03:30, one time.
+        var skipped = ScheduleCalculator.Next(Daily(150), new DateTimeOffset(2026, 3, 8, 0, 0, 0, TimeSpan.FromHours(-5)), zone);
+        Assert.Equal(new DateTimeOffset(2026, 3, 8, 3, 30, 0, TimeSpan.FromHours(-4)), skipped);
+        Assert.Equal(new DateTimeOffset(2026, 3, 9, 2, 30, 0, TimeSpan.FromHours(-4)), ScheduleCalculator.Next(Daily(150), skipped, zone));
+
+        // 01:30 happens twice on 1 November: it runs one time.
+        var twice = ScheduleCalculator.Next(Daily(90), new DateTimeOffset(2026, 11, 1, 0, 0, 0, TimeSpan.FromHours(-4)), zone);
+        Assert.Equal(new DateTime(2026, 11, 1, 1, 30, 0), twice.DateTime);
+        Assert.Equal(new DateTimeOffset(2026, 11, 2, 1, 30, 0, TimeSpan.FromHours(-5)), ScheduleCalculator.Next(Daily(90), twice, zone));
+    }
+
+    [Theory]
+    [InlineData(typeof(InvalidOperationException))]
+    [InlineData(typeof(TaskCanceledException))]
+    public async Task ARoundThatFails_NeverEndsTheLoop(Type exception)
+    {
+        var rounds = 0;
+        using var services = new ServiceCollection()
+            .AddScoped<IScheduleUseCases>(_ =>
+            {
+                rounds++;
+                throw (Exception)Activator.CreateInstance(exception)!;
+            })
+            .BuildServiceProvider();
+        var loop = new ScheduleLoop(services.GetRequiredService<IServiceScopeFactory>(), NullLogger<ScheduleLoop>.Instance);
+
+        await loop.TickAsync(purge: false, Ct);
+        await loop.TickAsync(purge: false, Ct);
+
+        Assert.Equal(2, rounds);
     }
 }
 

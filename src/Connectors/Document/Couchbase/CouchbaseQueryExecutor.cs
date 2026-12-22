@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.Couchbase;
 
@@ -30,7 +31,7 @@ internal sealed class CouchbaseQueryExecutor : IQueryExecutor, IStreamingQueryEx
         using (read.Value)
         {
             var (columns, rows) = Tabulate(read.Value, MaxRows);
-            return new QueryExecutionResult([new QueryResultSet(columns, EnumerateAsync(rows))], null, Stopwatch.GetElapsedTime(started), null);
+            return new QueryExecutionResult([QueryResultSet.FromRows(columns, rows)], null, Stopwatch.GetElapsedTime(started), null);
         }
     }
 
@@ -68,21 +69,7 @@ internal sealed class CouchbaseQueryExecutor : IQueryExecutor, IStreamingQueryEx
         var results = response.RootElement.TryGetProperty("results", out var array) && array.ValueKind == JsonValueKind.Array
             ? array.EnumerateArray().Take(maxRows).ToList()
             : [];
-        if (results.Count > 0 && results.All(r => r.ValueKind == JsonValueKind.Object))
-        {
-            return CouchbaseRows.Tabulate(results);
-        }
-
-        // SELECT RAW and the like: one column of values (objects and arrays as JSON text).
-        var values = results.Select(r => (IReadOnlyList<object?>)new[] { CouchbaseRows.ToClr(r) }).ToList();
-        var type = values.Select(v => v[0]?.GetType()).Distinct().ToList();
-        var clr = type is [{ } single] ? single : typeof(string);
-        if (clr == typeof(string))
-        {
-            values = [.. values.Select(v => (IReadOnlyList<object?>)new[] { v[0] is null ? null : System.Convert.ToString(v[0], System.Globalization.CultureInfo.InvariantCulture) })];
-        }
-
-        return ([new ColumnDefinition("value", results.Count == 0 ? "null" : CouchbaseRows.TypeName(results[0]), clr, true)], values);
+        return JsonTable.Tabulate(results, "_id");
     }
 
     private static async Task<Result<JsonDocument>> RunAsync(IDatabaseSession session, DatabaseCommand command, CancellationToken cancellationToken)
@@ -110,15 +97,5 @@ internal sealed class CouchbaseQueryExecutor : IQueryExecutor, IStreamingQueryEx
 
         var text = command.Text.Trim().TrimEnd(';');
         return await CouchbaseHttp.QueryAsync(couchbase.Query, text, command.Parameters, command.TimeoutSeconds, timeout.Token).ConfigureAwait(false);
-    }
-
-    private static async IAsyncEnumerable<IReadOnlyList<object?>> EnumerateAsync(List<IReadOnlyList<object?>> rows)
-    {
-        foreach (var row in rows)
-        {
-            yield return row;
-        }
-
-        await Task.CompletedTask.ConfigureAwait(false);
     }
 }

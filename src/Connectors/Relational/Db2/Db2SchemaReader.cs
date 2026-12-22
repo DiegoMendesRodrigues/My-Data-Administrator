@@ -62,7 +62,7 @@ internal sealed class Db2SchemaReader(Db2Provider provider) : AdoNetSchemaReader
         var columns = (await QueryAsync(connection, transaction, ColumnsSql, args,
             r => (Table: r.GetString(0).Trim(), Column: r.GetString(1).Trim(),
                 Type: Db2Types.Format(r.GetString(2), Int(r, 3), Int(r, 4)),
-                Nullable: r.GetString(5).Trim() == "Y", Identity: r.GetString(6).Trim() == "Y", Default: Db2Types.CleanDefault(Text(r, 7))),
+                Nullable: r.GetString(5).Trim() == "Y", Identity: r.GetString(6).Trim() == "Y", Default: SchemaTypes.CleanDefault(Text(r, 7))),
             cancellationToken).ConfigureAwait(false)).ToLookup(c => c.Table);
         var keyRows = (await QueryAsync(connection, transaction, KeysSql, args,
             r => (Table: r.GetString(0).Trim(), Name: r.GetString(1).Trim(), Kind: r.GetString(2).Trim(), Column: r.GetString(3).Trim()),

@@ -1,5 +1,3 @@
-using System.Globalization;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.BuildingBlocks;
@@ -12,23 +10,12 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Repositories;
 /// <summary>EF Core implementation of <see cref="IQueryHistoryRepository"/>.</summary>
 internal sealed class QueryHistoryRepository(MdaDbContext db) : IQueryHistoryRepository
 {
-    private const string TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffffffZ";
-
     public async Task<Result<Unit>> AddAsync(QueryHistoryEntry entry, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(entry);
 
         db.QueryHistory.Add(ToRecord(entry));
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-            return Result.Success();
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is SqliteException sqlite)
-        {
-            db.ChangeTracker.Clear();
-            return WriteFailed(sqlite);
-        }
+        return await db.TrySaveAsync("The SQL history could not be saved.", cancellationToken);
     }
 
     public async Task<Result<IReadOnlyList<QueryHistoryEntry>>> ListAsync(
@@ -72,7 +59,7 @@ internal sealed class QueryHistoryRepository(MdaDbContext db) : IQueryHistoryRep
     public async Task<Result<int>> PurgeAsync(
         DateTimeOffset olderThanUtc, int maxEntries, CancellationToken cancellationToken)
     {
-        var cutoff = Format(olderThanUtc);
+        var cutoff = UtcText.Format(olderThanUtc);
         var byAge = await db.QueryHistory.Where(x => string.Compare(x.ExecutedAtUtc, cutoff) < 0)
             .ExecuteDeleteAsync(cancellationToken);
 
@@ -97,12 +84,6 @@ internal sealed class QueryHistoryRepository(MdaDbContext db) : IQueryHistoryRep
         return byAge + byCount;
     }
 
-    private static Error WriteFailed(SqliteException sqlite) => new(
-        "storage.write_failed",
-        "The SQL history could not be saved.",
-        ErrorCategory.LocalStorage,
-        $"SQLite error {sqlite.SqliteErrorCode}");
-
     private static QueryHistoryRecord ToRecord(QueryHistoryEntry e) => new()
     {
         Id = e.Id.ToString("D"),
@@ -116,7 +97,7 @@ internal sealed class QueryHistoryRepository(MdaDbContext db) : IQueryHistoryRep
         DurationMilliseconds = e.DurationMilliseconds,
         RowsAffected = e.RowsAffected,
         ErrorCode = e.ErrorCode,
-        ExecutedAtUtc = Format(e.ExecutedAtUtc),
+        ExecutedAtUtc = UtcText.Format(e.ExecutedAtUtc),
     };
 
     private static QueryHistoryEntry ToDomain(QueryHistoryRecord r) => new(
@@ -131,10 +112,5 @@ internal sealed class QueryHistoryRepository(MdaDbContext db) : IQueryHistoryRep
         r.DurationMilliseconds,
         r.RowsAffected,
         r.ErrorCode,
-        DateTimeOffset.ParseExact(
-            r.ExecutedAtUtc, TimestampFormat, CultureInfo.InvariantCulture,
-            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal));
-
-    private static string Format(DateTimeOffset value) =>
-        value.UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture);
+        UtcText.Parse(r.ExecutedAtUtc));
 }

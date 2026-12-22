@@ -1,9 +1,9 @@
 using System.Diagnostics;
-using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.CouchDb;
 
@@ -58,30 +58,9 @@ internal sealed class CouchDbQueryExecutor : IQueryExecutor, IStreamingQueryExec
         }
     }
 
-    public async Task<Result<StreamSummary>> StreamAsync(
-        IDatabaseSession session, DatabaseCommand command, IRowSink sink, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(sink);
-        var executed = await ExecuteAsync(session, command, null, cancellationToken).ConfigureAwait(false);
-        if (executed.IsFailure)
-        {
-            return executed.IsCancelled ? Result<StreamSummary>.Cancelled() : executed.Error!;
-        }
-
-        var set = executed.Value.ResultSets[0];
-        await sink.BeginAsync(set.Columns, cancellationToken).ConfigureAwait(false);
-        long count = 0;
-        await foreach (var row in set.Rows.WithCancellation(cancellationToken).ConfigureAwait(false))
-        {
-            count++;
-            if (!await sink.WriteRowAsync([.. row], cancellationToken).ConfigureAwait(false))
-            {
-                return new StreamSummary(count, true);
-            }
-        }
-
-        return new StreamSummary(count, false);
-    }
+    public Task<Result<StreamSummary>> StreamAsync(
+        IDatabaseSession session, DatabaseCommand command, IRowSink sink, CancellationToken cancellationToken) =>
+        RowPipeline.StreamBufferedAsync(this, session, command, sink, cancellationToken);
 
     /// <summary>The Mango request body of a <c>find</c>: <c>{"selector":..,"fields":[..],"sort":[{..}],"skip":n,"limit":n}</c>.</summary>
     internal static string BuildMango(DocumentCommand request, int? limitOverride = null, bool idOnly = false, int? skipOverride = null)
@@ -143,84 +122,6 @@ internal sealed class CouchDbQueryExecutor : IQueryExecutor, IStreamingQueryExec
         return Encoding.UTF8.GetString(stream.ToArray());
     }
 
-    /// <summary>Columns are the fields in order of first appearance (<c>_id</c> first); a field with mixed types is shown as text.</summary>
-    internal static (List<ColumnDefinition> Columns, List<IReadOnlyList<object?>> Rows) Tabulate(IReadOnlyList<JsonElement> documents)
-    {
-        var names = new List<string>();
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var document in documents.Where(d => d.ValueKind == JsonValueKind.Object))
-        {
-            foreach (var property in document.EnumerateObject())
-            {
-                if (seen.Add(property.Name))
-                {
-                    names.Add(property.Name);
-                }
-            }
-        }
-
-        names.Sort((a, b) => a == "_id" ? -1 : b == "_id" ? 1 : 0);
-        var index = names.Select((n, i) => (n, i)).ToDictionary(x => x.n, x => x.i, StringComparer.Ordinal);
-        var rows = new List<IReadOnlyList<object?>>(documents.Count);
-        var types = new HashSet<Type>?[names.Count];
-        var jsonTypes = new string?[names.Count];
-        foreach (var document in documents.Where(d => d.ValueKind == JsonValueKind.Object))
-        {
-            var row = new object?[names.Count];
-            foreach (var property in document.EnumerateObject())
-            {
-                var i = index[property.Name];
-                var value = ToClr(property.Value);
-                row[i] = value;
-                if (value is not null)
-                {
-                    (types[i] ??= []).Add(value.GetType());
-                    var name = TypeName(property.Value);
-                    jsonTypes[i] = jsonTypes[i] is null || jsonTypes[i] == name ? name : "mixed";
-                }
-            }
-
-            rows.Add(row);
-        }
-
-        var columns = new List<ColumnDefinition>(names.Count);
-        for (var i = 0; i < names.Count; i++)
-        {
-            var single = types[i] is { Count: 1 } set ? set.First() : null;
-            if (types[i] is { Count: > 1 })
-            {
-                foreach (var row in rows)
-                {
-                    ((object?[])row)[i] = row[i] is IFormattable f ? f.ToString(null, CultureInfo.InvariantCulture) : row[i]?.ToString();
-                }
-            }
-
-            columns.Add(new ColumnDefinition(names[i], jsonTypes[i] ?? "null", single ?? typeof(string), true));
-        }
-
-        return (columns, rows);
-    }
-
-    internal static object? ToClr(JsonElement value) => value.ValueKind switch
-    {
-        JsonValueKind.String => value.GetString(),
-        JsonValueKind.Number => value.TryGetInt64(out var l) ? l : value.GetDouble(),
-        JsonValueKind.True => true,
-        JsonValueKind.False => false,
-        JsonValueKind.Null or JsonValueKind.Undefined => null,
-        _ => value.GetRawText(),
-    };
-
-    internal static string TypeName(JsonElement value) => value.ValueKind switch
-    {
-        JsonValueKind.String => "string",
-        JsonValueKind.Number => value.TryGetInt64(out _) ? "int64" : "double",
-        JsonValueKind.True or JsonValueKind.False => "bool",
-        JsonValueKind.Object => "object",
-        JsonValueKind.Array => "array",
-        _ => "null",
-    };
-
     private static async Task<Result<QueryExecutionResult>> FindAsync(CouchDbSession session, DocumentCommand request, long started, CancellationToken cancellationToken)
     {
         var database = request.Collection;
@@ -235,7 +136,7 @@ internal sealed class CouchDbQueryExecutor : IQueryExecutor, IStreamingQueryExec
             var documents = response.Value.RootElement.TryGetProperty("docs", out var docs)
                 ? docs.EnumerateArray().Select(d => d.Clone()).ToList()
                 : [];
-            var (columns, rows) = Tabulate(documents);
+            var (columns, rows) = JsonTable.TabulateObjects(documents, "_id");
             return Done(columns, rows, started);
         }
     }
@@ -296,15 +197,5 @@ internal sealed class CouchDbQueryExecutor : IQueryExecutor, IStreamingQueryExec
     }
 
     private static Result<QueryExecutionResult> Done(List<ColumnDefinition> columns, List<IReadOnlyList<object?>> rows, long started) =>
-        new QueryExecutionResult([new QueryResultSet(columns, EnumerateAsync(rows))], null, Stopwatch.GetElapsedTime(started), null);
-
-    private static async IAsyncEnumerable<IReadOnlyList<object?>> EnumerateAsync(List<IReadOnlyList<object?>> rows)
-    {
-        foreach (var row in rows)
-        {
-            yield return row;
-        }
-
-        await Task.CompletedTask.ConfigureAwait(false);
-    }
+        new QueryExecutionResult([QueryResultSet.FromRows(columns, rows)], null, Stopwatch.GetElapsedTime(started), null);
 }

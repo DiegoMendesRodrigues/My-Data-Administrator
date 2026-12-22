@@ -10,6 +10,7 @@ internal sealed class InsertScriptWriter(Stream output, string target, ISqlLiter
 {
     private readonly StreamWriter _writer = new(output, new UTF8Encoding(false), 64 * 1024, leaveOpen: true) { NewLine = "\n" };
     private readonly WarningCollector _warnings = new();
+    private readonly StringBuilder _line = new();
     private string[] _names = [];
     private string _prefix = string.Empty;
     private long _row;
@@ -26,7 +27,7 @@ internal sealed class InsertScriptWriter(Stream output, string target, ISqlLiter
     public async Task WriteRowAsync(object?[] row, CancellationToken cancellationToken)
     {
         _row++;
-        var line = new StringBuilder(_prefix);
+        var line = _line.Clear().Append(_prefix);
         for (var i = 0; i < row.Length; i++)
         {
             if (i > 0)

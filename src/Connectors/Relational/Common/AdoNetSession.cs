@@ -43,6 +43,9 @@ public class AdoNetSession : IDatabaseSession
     /// <inheritdoc />
     public bool IsOpen => Volatile.Read(ref _disposed) == 0 && Connection.State == ConnectionState.Open;
 
+    /// <summary>Whether disposing has started: a command still running is being interrupted.</summary>
+    internal bool Disposing => Volatile.Read(ref _disposed) != 0;
+
     /// <summary>
     /// Whether the driver's async methods block the calling thread (embedded engines): the work
     /// then runs on the thread pool so callers, such as the UI, never wait on it.

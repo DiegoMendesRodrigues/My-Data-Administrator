@@ -971,6 +971,13 @@
         "dependencies": {
           "CassandraCSharpDriver": "[3.23.0, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Common": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Connectors.Common": {
+        "type": "Project",
+        "dependencies": {
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
         }
       },
@@ -980,6 +987,7 @@
           "Microsoft.Azure.Cosmos": "[3.65.0, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Common": "[1.0.0, )",
           "Newtonsoft.Json": "[13.0.4, )"
         }
       },
@@ -987,14 +995,16 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Common": "[1.0.0, )"
         }
       },
       "MyDataAdministrator.Connectors.CouchDb": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Common": "[1.0.0, )"
         }
       },
       "MyDataAdministrator.Connectors.Db2": {
@@ -1018,7 +1028,8 @@
         "dependencies": {
           "AWSSDK.DynamoDBv2": "[4.1.100.1, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Common": "[1.0.0, )"
         }
       },
       "MyDataAdministrator.Connectors.Firebird": {
@@ -1038,6 +1049,7 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MongoDB.Driver": "[3.5.0, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Common": "[1.0.0, )",
           "SharpCompress": "[0.48.0, )",
           "Snappier": "[1.3.1, )"
         }
@@ -1071,6 +1083,7 @@
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Common": "[1.0.0, )",
           "StackExchange.Redis": "[3.6.0, )"
         }
       },
@@ -1231,7 +1244,6 @@
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "Microsoft.Extensions.Logging.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
           "MyDataAdministrator.Presentation.Resources": "[1.0.0, )"
         }

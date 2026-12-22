@@ -183,6 +183,8 @@ internal sealed class MetricsCollectionLoop(
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(MetricsUseCases.IntervalSeconds));
         try
         {
+            // Also at the start: an application that is never open for a whole hour would otherwise never purge.
+            await PurgeAsync(cancellationToken);
             while (await timer.WaitForNextTickAsync(cancellationToken))
             {
                 await TickAsync(cancellationToken);
@@ -198,12 +200,16 @@ internal sealed class MetricsCollectionLoop(
         }
     }
 
-    /// <summary>One round: every open session is read once, a failure of one is only logged.</summary>
+    /// <summary>
+    /// One round: every connection with an open session is read once (the samples belong to the connection, so a second session
+    /// of it only counts when the first one could not be read); a failure of one is only logged.
+    /// </summary>
     internal async Task TickAsync(CancellationToken cancellationToken)
     {
+        var collected = new HashSet<ConnectionId>();
         foreach (var descriptor in sessions.GetActiveSessions())
         {
-            if (descriptor.State != Domain.Connections.SessionState.Open)
+            if (descriptor.State != Domain.Connections.SessionState.Open || collected.Contains(descriptor.ConnectionId))
             {
                 continue;
             }
@@ -220,6 +226,11 @@ internal sealed class MetricsCollectionLoop(
                     if (result.IsFailure && !result.IsCancelled && result.Error!.Code != "monitor.unsupported")
                     {
                         logger.LogDebug("Metrics of a session were not collected: {Code}", result.Error.Code);
+                    }
+
+                    if (result.IsSuccess)
+                    {
+                        collected.Add(descriptor.ConnectionId);
                     }
 
                     if (result.IsSuccess && scope.ServiceProvider.GetService(typeof(IAlertUseCases)) is IAlertUseCases alerts)

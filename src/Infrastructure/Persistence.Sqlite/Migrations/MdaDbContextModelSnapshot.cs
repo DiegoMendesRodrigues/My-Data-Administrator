@@ -632,11 +632,11 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ConnectionId")
-                        .HasDatabaseName("ix_query_history_connection_id");
-
-                    b.HasIndex("ExecutedAtUtc")
+                    b.HasIndex("ExecutedAtUtc", "Id")
                         .HasDatabaseName("ix_query_history_executed_at_utc");
+
+                    b.HasIndex("ConnectionId", "ExecutedAtUtc", "Id")
+                        .HasDatabaseName("ix_query_history_connection_id");
 
                     b.ToTable("query_history", null, t =>
                         {

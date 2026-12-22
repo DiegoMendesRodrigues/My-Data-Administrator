@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
 
@@ -20,7 +21,7 @@ public sealed class CosmosDbConnector : IDatabaseConnector, ICapabilityProvider
     private const string ReadOnlyNote = "The Cosmos DB connector is read-only (ADR-MDA-038).";
 
     private readonly CosmosDbQueryExecutor _executor = new();
-    private readonly CosmosDbUnsupportedProviders _unsupported = new();
+    private readonly UnsupportedWriteProviders _unsupported = new("Cosmos DB", CosmosDbErrors.Unsupported);
 
     /// <summary>Creates the connector.</summary>
     public CosmosDbConnector(TimeProvider timeProvider)
@@ -64,9 +65,6 @@ public sealed class CosmosDbConnector : IDatabaseConnector, ICapabilityProvider
     public ICapabilityProvider CapabilityProvider => this;
 
     /// <inheritdoc />
-    public ITypeMapper TypeMapper { get; } = new CosmosDbTypeMapper();
-
-    /// <inheritdoc />
     public CapabilityManifest GetManifest(ConnectionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -77,23 +75,10 @@ public sealed class CosmosDbConnector : IDatabaseConnector, ICapabilityProvider
             [
                 new(CapabilityKeys.QueryExecute, CapabilityState.ReadOnly, "Only SELECT statements of the NoSQL API, which cannot write; anything else is refused before it leaves the process. The container is the identifier after FROM."),
                 new(CapabilityKeys.QueryCancel, CapabilityState.Complete),
-                new(CapabilityKeys.Transactions, CapabilityState.Unsupported, ReadOnlyNote),
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Partial, "Databases, containers (with the partition key), fields inferred from a sample of 100 items, and the included and composite index paths."),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Unsupported, "Containers have no create script."),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Partial, "Paged by OFFSET/LIMIT; sorting needs an index on the property; nested values appear as JSON; system properties are hidden."),
-                new(CapabilityKeys.SchemaRead, CapabilityState.Unsupported, "The connector has no relational structure to read."),
-                new(CapabilityKeys.DataTransfer, CapabilityState.Unsupported, "The connector is read-only and has no tables to write."),
-                new(CapabilityKeys.SchemaSync, CapabilityState.Unsupported, "The connector has no relational structure to change."),
-                new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Unsupported, "The connector has no DDL."),
-                new(CapabilityKeys.DataEdit, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.DataExport, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.DataImport, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminTableCreate, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminTableRename, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminTableTruncate, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminTableDrop, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminIndexCreate, CapabilityState.Unsupported, ReadOnlyNote),
-                new(CapabilityKeys.AdminIndexDrop, CapabilityState.Unsupported, ReadOnlyNote),
+                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote),
             ]);
     }
 }

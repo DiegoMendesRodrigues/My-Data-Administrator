@@ -39,6 +39,25 @@ public sealed class ManagedServiceManifestTests
     }
 
     [Fact]
+    public void AzureServices_DoNotOfferTheBackupToAServerPath()
+    {
+        Assert.NotNull(new SqlServerConnector(TimeProvider.System).Backup);
+        Assert.Null(((IDatabaseConnector)new AzureSqlConnector(TimeProvider.System)).Backup);
+        Assert.Null(((IDatabaseConnector)new AzureSqlManagedInstanceConnector(TimeProvider.System)).Backup);
+    }
+
+    [Fact]
+    public void AzureSqlDatabase_MeasuresOnlyItsOwnFiles()
+    {
+        var azure = ((IDatabaseConnector)new AzureSqlConnector(TimeProvider.System)).Monitoring!.BuildMetricsCommand().Text;
+        var server = new SqlServerConnector(TimeProvider.System).Monitoring!.BuildMetricsCommand().Text;
+
+        Assert.Contains("FROM sys.database_files", azure, StringComparison.Ordinal);
+        Assert.DoesNotContain("sys.master_files", azure, StringComparison.Ordinal);
+        Assert.Contains("FROM sys.master_files", server, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void SingleStore_DoesNotClaimWhatItCannotEnforce()
     {
         var manifest = Manifest(new SingleStoreConnector(TimeProvider.System));

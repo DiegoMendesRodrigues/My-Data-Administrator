@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Globalization;
-using System.Security.Cryptography;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Import;
@@ -26,7 +25,8 @@ namespace MyDataAdministrator.Application.DataImport;
 /// <summary>
 /// Imports a file into a table (RF-MDA-032, RN-MDA-009, ADR-MDA-019). The first call only analyses: it reads the whole
 /// file, converts every row and returns the impact summary with a confirmation, touching nothing. The token is tied to
-/// the SHA-256 of the file, the mapping and the options, so a changed file or mapping needs a new analysis. Applying
+/// the SHA-256 of the file, the mapping and the options, so a changed file or mapping needs a new analysis; with a valid
+/// token and a transactional database the file is not analysed again, since applying repeats every check. Applying
 /// runs one INSERT per row in one transaction: a database error or a cancellation undoes everything. "Skip" only skips
 /// rows that cannot be converted. Nothing goes to the SQL history; the audit trail keeps counts and the hash, never values.
 /// </summary>
@@ -87,25 +87,31 @@ internal sealed class ImportDataUseCase(
         var hash = HashOf(request, file.Length, fileHash);
 
         var stopwatch = Stopwatch.StartNew();
-        var analysis = await RunAsync(handle, request, columns.Value, file, transactional, null, progress, cancellationToken);
-        if (analysis.IsFailure)
-        {
-            return analysis.IsCancelled ? Result<ImportReportDto>.Cancelled() : analysis.Error!;
-        }
+        var confirmed = request.ConfirmationToken is not null && confirmationTokens.TryConsume(request.ConfirmationToken, request.SessionId, hash);
 
-        var summary = analysis.Value.Summary;
-        if (analysis.Value.Fatal is { } fatal)
+        // The token proves that this same file passed the analysis. Without a transaction the check still runs first, as nothing can be undone.
+        if (!confirmed || !transactional)
         {
-            return Report(false, summary, 0, transactional, fatal.Code, fatal.Message, null, stopwatch, null);
-        }
+            var analysis = await RunAsync(handle, request, columns.Value, file, transactional, null, progress, cancellationToken);
+            if (analysis.IsFailure)
+            {
+                return analysis.IsCancelled ? Result<ImportReportDto>.Cancelled() : analysis.Error!;
+            }
 
-        if (request.ConfirmationToken is null || !confirmationTokens.TryConsume(request.ConfirmationToken, request.SessionId, hash))
-        {
-            var ticket = confirmationTokens.Issue(request.SessionId, hash);
-            var prompt = new ConfirmationRequestDto(
-                ticket.Token, assessment.Target, StatementIntent.Write.ToString(), false,
-                handle.Context.Environment == EnvironmentKind.Production, ticket.ExpiresAtUtc);
-            return Report(false, summary, 0, transactional, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, stopwatch, prompt);
+            var summary = analysis.Value.Summary;
+            if (analysis.Value.Fatal is { } fatal)
+            {
+                return Report(false, summary, 0, transactional, fatal.Code, fatal.Message, null, stopwatch, null);
+            }
+
+            if (!confirmed)
+            {
+                var ticket = confirmationTokens.Issue(request.SessionId, hash);
+                var prompt = new ConfirmationRequestDto(
+                    ticket.Token, assessment.Target, StatementIntent.Write.ToString(), false,
+                    handle.Context.Environment == EnvironmentKind.Production, ticket.ExpiresAtUtc);
+                return Report(false, summary, 0, transactional, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, stopwatch, prompt);
+            }
         }
 
         if (!handle.Lifetime.TryBeginOperation(out var operation))
@@ -120,7 +126,7 @@ internal sealed class ImportDataUseCase(
             try
             {
                 file.Position = 0;
-                outcome = await ApplyAsync(handle, request, columns.Value, file, transactional, summary, progress, stopwatch, linked.Token);
+                outcome = await ApplyAsync(handle, request, columns.Value, file, transactional, progress, stopwatch, linked.Token);
             }
             catch (OperationCanceledException) when (linked.IsCancellationRequested)
             {
@@ -168,7 +174,7 @@ internal sealed class ImportDataUseCase(
         Add(request.MaxErrors.ToString(CultureInfo.InvariantCulture));
         Add(fileLength.ToString(CultureInfo.InvariantCulture));
         Add(fileHash);
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));
+        return TextHash.Sha256(text.ToString());
     }
 
     private static Result<ImportReportDto> Report(
@@ -180,7 +186,7 @@ internal sealed class ImportDataUseCase(
 
     private async Task<Result<ImportReportDto>> ApplyAsync(
         SessionHandle handle, ImportRequest request, IReadOnlyList<BrowseColumnDto> columns, FileStream file, bool transactional,
-        ImportAnalysisDto summary, IProgress<OperationProgress>? progress, Stopwatch stopwatch, CancellationToken cancellationToken)
+        IProgress<OperationProgress>? progress, Stopwatch stopwatch, CancellationToken cancellationToken)
     {
         if (transactional)
         {
@@ -248,8 +254,9 @@ internal sealed class ImportDataUseCase(
 
             return Report(true, pass.Value.Summary, inserted, transactional, null, null, null, stopwatch, null);
         }
-        catch (OperationCanceledException)
+        catch
         {
+            // Also for a file that stops being readable: the session must never be left inside the transaction.
             if (transactional)
             {
                 _ = await handle.Session.RollbackAsync(CancellationToken.None);
@@ -364,33 +371,34 @@ internal sealed class ImportDataUseCase(
             }
             else
             {
-                var values = new List<EditValue>(mapped.Length);
+                var values = insert is null ? null : new object?[mapped.Length];
                 var rowOk = true;
-                foreach (var (source, column) in mapped)
+                for (var i = 0; i < mapped.Length; i++)
                 {
+                    var (source, column) = mapped[i];
                     var (value, code) = ImportSupport.ConvertValue(column.Kind, reader.Current[source], request.Options.EmptyTextIsNull);
                     if (code is not null)
                     {
                         NoteError(column.Name, code, line);
                         rowOk = false;
                     }
-                    else
+                    else if (values is not null)
                     {
-                        values.Add(new EditValue(column.Name, value));
+                        values[i] = value;
                     }
                 }
 
                 if (rowOk)
                 {
                     valid++;
-                    if (insert is not null)
+                    if (values is not null)
                     {
                         if (batch.Count == 0)
                         {
                             batchFirstLine = line;
                         }
 
-                        batch.Add([.. values.Select(v => v.Value)]);
+                        batch.Add(values);
                         if (batch.Count >= rowsPerInsert && await FlushAsync() is { IsFailure: true } failed)
                         {
                             return failed.Error!;

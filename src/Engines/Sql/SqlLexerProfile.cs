@@ -24,6 +24,15 @@ internal sealed record SqlLexerProfile(string DialectId)
     /// <summary><c>--</c> is a comment only when followed by a space or a control character (MySQL, MariaDB).</summary>
     public bool DashDashNeedsSpace { get; init; }
 
+    /// <summary>A lone carriage return also ends a line comment (PostgreSQL, DuckDB).</summary>
+    public bool CarriageReturnEndsComment { get; init; }
+
+    /// <summary>Every character above ASCII may be part of a word (PostgreSQL, DuckDB), so <c>€$$</c> is a name and not an opening quote.</summary>
+    public bool NonAsciiWords { get; init; }
+
+    /// <summary>Only ASCII white space separates words (PostgreSQL); a no-break space is part of a name.</summary>
+    public bool AsciiSpacesOnly { get; init; }
+
     /// <summary><c>/*! ... */</c> and <c>/*M! ... */</c> are code, not comments (MySQL, MariaDB).</summary>
     public bool ExecutableComments { get; init; }
 
@@ -73,6 +82,9 @@ internal sealed record SqlLexerProfile(string DialectId)
     /// <summary>Statements that only read, besides the usual ones (DuckDB: <c>FROM t</c>, <c>SUMMARIZE</c>, <c>PIVOT</c>...).</summary>
     public IReadOnlySet<string> ExtraReadStarts { get; init; } = new HashSet<string>();
 
+    /// <summary>Functions that a <c>SELECT</c> can call to change the server or leave the read-only mode (PostgreSQL).</summary>
+    public IReadOnlySet<string> SideEffectFunctions { get; init; } = new HashSet<string>();
+
     /// <summary>The profile of a dialect, <c>ansi</c> when unknown.</summary>
     public static SqlLexerProfile For(string dialectId) => dialectId switch
     {
@@ -104,6 +116,17 @@ internal sealed record SqlLexerProfile(string DialectId)
         DollarQuoting = true,
         EscapeStrings = true,
         AtomicBodies = true,
+        CarriageReturnEndsComment = true,
+        NonAsciiWords = true,
+        AsciiSpacesOnly = true,
+        SideEffectFunctions = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "SET_CONFIG", "SETVAL", "DBLINK", "DBLINK_EXEC", "LO_IMPORT", "LO_EXPORT", "LO_UNLINK",
+            "PG_TERMINATE_BACKEND", "PG_CANCEL_BACKEND", "PG_RELOAD_CONF", "PG_ROTATE_LOGFILE", "PG_SWITCH_WAL", "PG_PROMOTE",
+            "PG_CREATE_RESTORE_POINT", "PG_BACKUP_START", "PG_BACKUP_STOP", "PG_WAL_REPLAY_PAUSE", "PG_WAL_REPLAY_RESUME",
+            "PG_CREATE_PHYSICAL_REPLICATION_SLOT", "PG_CREATE_LOGICAL_REPLICATION_SLOT", "PG_DROP_REPLICATION_SLOT",
+            "PG_LOGICAL_EMIT_MESSAGE", "PG_STAT_RESET", "PG_STAT_STATEMENTS_RESET",
+        },
     };
 
     private static readonly SqlLexerProfile MySql = new(SqlDialectIds.MySql)
@@ -146,6 +169,8 @@ internal sealed record SqlLexerProfile(string DialectId)
         NestedComments = true,
         DollarQuoting = true,
         EscapeStrings = true,
+        CarriageReturnEndsComment = true,
+        NonAsciiWords = true,
         ExtraReadStarts = new HashSet<string>(StringComparer.Ordinal) { "FROM", "SUMMARIZE", "PIVOT", "UNPIVOT" },
     };
 

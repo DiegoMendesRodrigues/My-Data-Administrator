@@ -24,9 +24,6 @@ internal sealed class CredentialSource(ISecretStore secrets, IEnumerable<IAccess
         ["azure-sql-mi"] = (AccessTokenKinds.AzureEntra, "sql", 1433),
     };
 
-    /// <summary>Whether the connector accepts a cloud identity.</summary>
-    public static bool AcceptsCloudIdentity(string connectorId) => Identities.ContainsKey(connectorId);
-
     public async Task<Result<SecretLease?>> AcquireAsync(ConnectionProfile profile, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(profile);

@@ -21,9 +21,6 @@ internal sealed class EditorDraftUseCases(
     ISqlCredentialDetector credentialDetector,
     TimeProvider timeProvider) : IEditorDraftUseCases
 {
-    /// <summary>Largest text kept per draft (UTF-16 characters).</summary>
-    internal const int MaxTextLength = 1024 * 1024;
-
     public async Task<Result<IReadOnlyList<EditorDraftDto>>> ListAsync(Guid connectionId, CancellationToken cancellationToken)
     {
         if (connectionId == Guid.Empty)
@@ -68,7 +65,7 @@ internal sealed class EditorDraftUseCases(
                 kept.Add(new EditorDraft(tab.Id, id, connectorId, tab.Title, path, null, 0, kept.Count, now));
             }
             else if (!string.IsNullOrEmpty(tab.SqlText)
-                && tab.SqlText.Length <= MaxTextLength
+                && tab.SqlText.Length <= EditorDraftDto.MaxTextLength
                 && !credentialDetector.MayContainCredentials(tab.SqlText))
             {
                 kept.Add(new EditorDraft(

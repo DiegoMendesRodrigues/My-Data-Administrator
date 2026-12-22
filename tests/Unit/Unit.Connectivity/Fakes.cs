@@ -14,9 +14,24 @@ internal sealed class StubConnector(string id) : IDatabaseConnector, IConnection
 
     public List<ConnectionOptions> OpenedWith { get; } = [];
 
+    /// <summary>Openings that reached the driver; safe to read while others arrive.</summary>
+    public int OpenedCount
+    {
+        get
+        {
+            lock (Sessions)
+            {
+                return OpenedWith.Count;
+            }
+        }
+    }
+
     public Error? OpenError { get; set; }
 
     public bool ThrowOnDispose { get; set; }
+
+    /// <summary>What a slow or broken driver does before the session exists.</summary>
+    public Func<CancellationToken, Task>? BeforeOpen { get; set; }
 
     public ConnectorDescriptor Descriptor { get; } = new(id, id.ToUpperInvariant(), "Test", "1.0", ["windows", "linux"], ["None"]);
 
@@ -36,27 +51,38 @@ internal sealed class StubConnector(string id) : IDatabaseConnector, IConnection
 
     public ICapabilityProvider CapabilityProvider => this;
 
-    public ITypeMapper TypeMapper => throw new NotSupportedException();
-
     public CapabilityManifest GetManifest(ConnectionContext context) =>
         new(id, "1.0", null, [new CapabilityDescriptor(CapabilityKeys.QueryExecute, CapabilityState.Complete)]);
 
     public Task<Result<ConnectionTestInfo>> TestAsync(ConnectionOptions options, CancellationToken cancellationToken) =>
         Task.FromResult<Result<ConnectionTestInfo>>(new ConnectionTestInfo("stub", "1", TimeSpan.Zero));
 
-    public Task<Result<IDatabaseSession>> OpenAsync(ConnectionOptions options, CancellationToken cancellationToken)
+    public async Task<Result<IDatabaseSession>> OpenAsync(ConnectionOptions options, CancellationToken cancellationToken)
     {
-        OpenedWith.Add(options);
+        lock (Sessions)
+        {
+            OpenedWith.Add(options);
+        }
+
+        if (BeforeOpen is not null)
+        {
+            await BeforeOpen(cancellationToken);
+        }
+
         if (OpenError is not null)
         {
-            return Task.FromResult<Result<IDatabaseSession>>(OpenError);
+            return OpenError;
         }
 
         var session = new StubSession(
             new SessionDescriptor(SessionId.New(), options.ConnectionId, new ConnectorId(id), "stub", "1", DateTimeOffset.UnixEpoch, SessionState.Open),
             ThrowOnDispose);
-        Sessions.Add(session);
-        return Task.FromResult<Result<IDatabaseSession>>(session);
+        lock (Sessions)
+        {
+            Sessions.Add(session);
+        }
+
+        return session;
     }
 }
 

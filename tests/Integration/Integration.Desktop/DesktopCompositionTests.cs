@@ -46,6 +46,20 @@ public sealed class DesktopCompositionTests : IAsyncLifetime
         Assert.True((await scope.ServiceProvider.GetRequiredService<LocalDatabaseInitializer>().InitializeAsync(Ct)).IsSuccess);
     }
 
+    [Fact]
+    public void TheDataFolderIsOnlyForItsUser()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "On Windows the folder inherits the permissions of the user profile.");
+        var paths = new AppPaths(Path.Combine(_directory, "private"));
+
+        paths.EnsureDataDirectory();
+
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(paths.DataDirectory));
+        }
+    }
+
     public async ValueTask DisposeAsync()
     {
         await _host.StopAsync(CancellationToken.None);

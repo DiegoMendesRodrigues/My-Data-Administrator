@@ -77,6 +77,14 @@ public sealed class WriterTests
     }
 
     [Fact]
+    public async Task Csv_ProtectsTheHeaderAndCharacters()
+    {
+        ColumnDefinition[] columns = [new("=1+1", "text", typeof(string), true), new("c", "char", typeof(char), true)];
+
+        Assert.Equal("'=1+1,c\r\n\"'\n=2\",'=\r\n", (await WriteAsync(ExportFormat.Csv, new ExportOptions(Bom: false), columns, ["\n=2", '='])).Text);
+    }
+
+    [Fact]
     public async Task Csv_DoesNotTouchNumbers_AndCanSkipTheProtection()
     {
         var numbers = await WriteAsync(ExportFormat.Csv, new ExportOptions(Bom: false), [new("n", "int", typeof(int), false)], [-5]);
@@ -162,6 +170,45 @@ public sealed class WriterTests
         Assert.Equal("""{"id":1,"name":"a"}""", lines[0]);
         Assert.Equal("""{"id":2,"name":null}""", lines[1]);
         Assert.Equal(3, JsonDocument.Parse(lines[2]).RootElement.GetProperty("id").GetInt32());
+    }
+
+    [Theory]
+    [InlineData(ExportFormat.Json)]
+    [InlineData(ExportFormat.JsonLines)]
+    public async Task Json_ReachesTheStreamInBlocks_WithoutLosingRows(ExportFormat format)
+    {
+        const int Rows = 20_000;
+        using var stream = new WriteCountingStream();
+        var writer = new ExportWriterFactory().Create(stream, format, new ExportOptions(), new NoLiterals()).Value;
+        await using (writer)
+        {
+            await writer.BeginAsync(Columns, Ct);
+            for (var i = 0; i < Rows; i++)
+            {
+                await writer.WriteRowAsync([i, "row"], Ct);
+            }
+
+            await writer.CompleteAsync(Ct);
+        }
+
+        var text = Encoding.UTF8.GetString(stream.ToArray());
+        Assert.InRange(stream.Writes, 2, 20);
+        Assert.EndsWith("\n", text, StringComparison.Ordinal);
+        var ids = format == ExportFormat.Json
+            ? JsonDocument.Parse(text).RootElement.EnumerateArray().Select(e => e.GetProperty("id").GetInt32())
+            : text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => JsonDocument.Parse(l).RootElement.GetProperty("id").GetInt32());
+        Assert.Equal(Enumerable.Range(0, Rows), ids);
+    }
+
+    private sealed class WriteCountingStream : MemoryStream
+    {
+        public int Writes { get; private set; }
+
+        public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            Writes++;
+            return base.WriteAsync(buffer, cancellationToken);
+        }
     }
 
     [Fact]

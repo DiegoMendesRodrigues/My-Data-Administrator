@@ -43,7 +43,13 @@ internal sealed class FakeEditorDocument : IEditorDocument
 
     public string GetText() => _text;
 
-    public string GetText(int offset, int length) => _text.Substring(offset, length);
+    public int RangeReads { get; private set; }
+
+    public string GetText(int offset, int length)
+    {
+        RangeReads++;
+        return _text.Substring(offset, length);
+    }
 
     public void Replace(int offset, int length, string text)
     {
@@ -54,13 +60,6 @@ internal sealed class FakeEditorDocument : IEditorDocument
     }
 
     public void SetText(string text) => Replace(0, _text.Length, text);
-
-    public IEditorSnapshot CreateSnapshot() => new Snapshot(_text);
-
-    private sealed record Snapshot(string Text) : IEditorSnapshot
-    {
-        public int Length => Text.Length;
-    }
 }
 
 internal sealed class FakeEditorDocumentFactory : IEditorDocumentFactory
@@ -154,7 +153,7 @@ internal sealed class FakeDiagrams : MyDataAdministrator.Application.Abstraction
 
     public byte[] ToPdf(MyDataAdministrator.Application.Abstractions.Schema.ErDiagramModel diagram) => [37, 80, 68, 70];
 
-    public string KeyOf(MyDataAdministrator.Application.Contracts.Schema.SchemaTable table) => table.Schema is null ? table.Name : table.Schema + "." + table.Name;
+    private static string KeyOf(MyDataAdministrator.Application.Contracts.Schema.SchemaTable table) => table.Schema is null ? table.Name : table.Schema + "." + table.Name;
 }
 
 /// <summary>PNG renderer that returns the PNG signature.</summary>
@@ -306,7 +305,7 @@ internal sealed class FakeBackend :
         Task.FromResult(Result<IReadOnlyList<MigrationRunDto>>.Success(MigrationRuns.ToArray()));
 
     Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.TableRefDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase.ExecuteAsync(Guid sessionId, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.TableRefDto>>.Success([]));
+        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.TableRefDto>>.Success([new("table/t", null, "t-" + sessionId)]));
 
     Task<Result<MyDataAdministrator.Application.Contracts.Transfer.TransferReportDto>> MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase.ExecuteAsync(MyDataAdministrator.Application.Contracts.Transfer.TransferRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken) =>
         Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Transfer.TransferReportDto>.Failure(Error.Unsupported("fake", "fake")));

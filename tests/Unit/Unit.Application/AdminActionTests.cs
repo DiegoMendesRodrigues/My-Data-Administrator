@@ -195,4 +195,17 @@ public sealed class AdminActionTests
 
         Assert.Equal("admin.columns_invalid", result.Error!.Code);
     }
+
+    [Fact]
+    public async Task CancellingTheAction_IsAuditedAsCancelled()
+    {
+        var session = Open();
+        var preview = await Preview().ExecuteAsync(Request(session), Ct);
+        _connector.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Cancelled());
+
+        var run = await Execute().ExecuteAsync(Request(session, preview.Value.Confirmation!.Token), Ct);
+
+        Assert.True(run.IsCancelled);
+        Assert.Equal(AuditOutcome.Cancelled, Assert.Single(_audit.Items).Outcome);
+    }
 }

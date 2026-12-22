@@ -1,5 +1,3 @@
-using System.Globalization;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.BuildingBlocks;
@@ -12,8 +10,6 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Repositories;
 /// <summary>EF Core implementation of <see cref="IConnectionProfileRepository"/>.</summary>
 internal sealed class ConnectionProfileRepository(MdaDbContext db) : IConnectionProfileRepository
 {
-    private const string TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffffffZ";
-
     public async Task<Result<ConnectionProfile>> GetAsync(ConnectionId id, CancellationToken cancellationToken)
     {
         var key = id.Value.ToString("D");
@@ -73,20 +69,7 @@ internal sealed class ConnectionProfileRepository(MdaDbContext db) : IConnection
 
     private async Task<Result<Unit>> SaveAsync(CancellationToken cancellationToken)
     {
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-            return Result.Success();
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is SqliteException sqlite)
-        {
-            db.ChangeTracker.Clear();
-            return new Error(
-                "storage.write_failed",
-                "The connection profile could not be saved.",
-                ErrorCategory.LocalStorage,
-                $"SQLite error {sqlite.SqliteErrorCode}");
-        }
+        return await db.TrySaveAsync("The connection profile could not be saved.", cancellationToken);
     }
 
     private static ConnectionProfileRecord ToRecord(ConnectionProfile p) => new()
@@ -106,8 +89,8 @@ internal sealed class ConnectionProfileRepository(MdaDbContext db) : IConnection
         ConnectTimeoutSeconds = p.ConnectTimeoutSeconds,
         GroupName = p.Group,
         ProviderOptions = p.ProviderOptions.Count == 0 ? null : System.Text.Json.JsonSerializer.Serialize(p.ProviderOptions),
-        CreatedAtUtc = FormatTimestamp(p.CreatedAtUtc),
-        UpdatedAtUtc = FormatTimestamp(p.UpdatedAtUtc),
+        CreatedAtUtc = UtcText.Format(p.CreatedAtUtc),
+        UpdatedAtUtc = UtcText.Format(p.UpdatedAtUtc),
     };
 
     private static ConnectionProfile ToDomain(ConnectionProfileRecord r) =>
@@ -124,14 +107,8 @@ internal sealed class ConnectionProfileRepository(MdaDbContext db) : IConnection
             r.IsReadOnly,
             r.RequireTls,
             r.ConnectTimeoutSeconds,
-            ParseTimestamp(r.CreatedAtUtc),
-            ParseTimestamp(r.UpdatedAtUtc),
+            UtcText.Parse(r.CreatedAtUtc),
+            UtcText.Parse(r.UpdatedAtUtc),
             r.GroupName,
             r.ProviderOptions is null ? null : System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(r.ProviderOptions));
-
-    private static string FormatTimestamp(DateTimeOffset value) =>
-        value.UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture);
-
-    private static DateTimeOffset ParseTimestamp(string value) =>
-        DateTimeOffset.ParseExact(value, TimestampFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
 }

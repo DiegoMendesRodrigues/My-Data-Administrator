@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Net;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 using StackExchange.Redis;
@@ -54,11 +55,6 @@ internal sealed class RedisConnectionFactory(string connectorId, TimeProvider ti
             return RedisErrors.EndpointRequired;
         }
 
-        if (endpoint.Contains("://", StringComparison.Ordinal) || endpoint.Contains('@', StringComparison.Ordinal))
-        {
-            return RedisErrors.EndpointInvalid;
-        }
-
         var configuration = new ConfigurationOptions
         {
             AbortOnConnectFail = true,
@@ -72,19 +68,7 @@ internal sealed class RedisConnectionFactory(string connectorId, TimeProvider ti
         };
         foreach (var host in endpoint.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            var port = DefaultPort;
-            var name = host;
-            var colon = host.LastIndexOf(':');
-            if (colon >= 0)
-            {
-                name = host[..colon];
-                if (!int.TryParse(host[(colon + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out port) || port is < 1 or > 65535)
-                {
-                    return RedisErrors.EndpointInvalid;
-                }
-            }
-
-            if (name.Length == 0)
+            if (!HostAddress.TryParse(host, DefaultPort, out var name, out var port))
             {
                 return RedisErrors.EndpointInvalid;
             }
@@ -137,9 +121,11 @@ internal sealed class RedisConnectionFactory(string connectorId, TimeProvider ti
         }
 
         IConnectionMultiplexer? multiplexer = null;
+        Task<ConnectionMultiplexer>? connecting = null;
         try
         {
-            multiplexer = await ConnectionMultiplexer.ConnectAsync(built.Value.Configuration).WaitAsync(cancellationToken).ConfigureAwait(false);
+            connecting = ConnectionMultiplexer.ConnectAsync(built.Value.Configuration);
+            multiplexer = await connecting.WaitAsync(cancellationToken).ConfigureAwait(false);
             var server = multiplexer.GetServer(multiplexer.GetEndPoints()[0]);
             await server.PingAsync().WaitAsync(cancellationToken).ConfigureAwait(false);
             var identity = string.Join(",", built.Value.Configuration.EndPoints.Select(e => e is DnsEndPoint d ? $"{d.Host}:{d.Port}" : e.ToString()));
@@ -150,6 +136,23 @@ internal sealed class RedisConnectionFactory(string connectorId, TimeProvider ti
             if (multiplexer is not null)
             {
                 await multiplexer.DisposeAsync().ConfigureAwait(false);
+            }
+            else
+            {
+                // The driver takes no token: a connection that is made after the user gave up would stay open and reconnect forever.
+                _ = connecting?.ContinueWith(
+                    static task =>
+                    {
+                        if (task.IsCompletedSuccessfully)
+                        {
+                            task.Result.Dispose();
+                        }
+                        else
+                        {
+                            _ = task.Exception;
+                        }
+                    },
+                    CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
             }
 
             return RedisErrors.From(ex, cancellationToken.IsCancellationRequested);

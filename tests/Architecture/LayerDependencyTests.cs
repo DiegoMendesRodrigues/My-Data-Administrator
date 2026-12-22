@@ -121,6 +121,10 @@ public sealed class LayerDependencyTests
             [Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly)]
         },
         {
+            Name(ConnectorsCommonAssembly),
+            [Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly)]
+        },
+        {
             Name(PostgreSqlConnectorAssembly),
             [
                 Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
@@ -165,33 +169,33 @@ public sealed class LayerDependencyTests
         {
             Name(DynamoDbConnectorAssembly),
             [
-                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), Name(ConnectorsCommonAssembly),
                 "AWSSDK.DynamoDBv2", "AWSSDK.Core", "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
         {
             Name(CosmosDbConnectorAssembly),
             [
-                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), Name(ConnectorsCommonAssembly),
                 "Microsoft.Azure.Cosmos.Client", "Azure.Core", "Newtonsoft.Json", "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
         {
             Name(CouchbaseConnectorAssembly),
             [
-                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions",
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), Name(ConnectorsCommonAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
         {
             Name(CouchDbConnectorAssembly),
             [
-                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions",
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), Name(ConnectorsCommonAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
         {
             Name(CassandraConnectorAssembly),
             [
-                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), "CassandraCSharpDriver", "Cassandra", "Microsoft.Extensions.DependencyInjection.Abstractions",
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), Name(ConnectorsCommonAssembly), "CassandraCSharpDriver", "Cassandra", "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
         {
@@ -204,14 +208,14 @@ public sealed class LayerDependencyTests
         {
             Name(MongoDbConnectorAssembly),
             [
-                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), Name(ConnectorsCommonAssembly),
                 "MongoDB.Driver", "MongoDB.Bson", "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
         {
             Name(RedisConnectorAssembly),
             [
-                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), Name(ConnectorsCommonAssembly),
                 "StackExchange.Redis", "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },

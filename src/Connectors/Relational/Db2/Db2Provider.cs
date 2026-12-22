@@ -79,7 +79,7 @@ internal sealed class Db2Provider(string connectorId, string displayName) : AdoN
         return (sqlCode, state) switch
         {
             (-952, _) or (_, "57014") => Error.Cancelled,
-            (-30082 or -1403 or -4302, _) or (_, "28000" or "28501") => new Error(code, message, ErrorCategory.Authentication),
+            (-30082 or -1403, _) or (_, "28000" or "28501") => new Error(code, message, ErrorCategory.Authentication),
             (-551 or -552 or -553, _) or (_, "42501") => new Error(code, message, ErrorCategory.Authorization),
             (_, "42704" or "42S02" or "42703" or "42S22" or "42883") => Error.NotFound(code, message),
             (_, "42710" or "42S01" or "42S21") => Error.Conflict(code, message),

@@ -1,6 +1,7 @@
 using System.Data;
 using System.Data.Common;
 using System.Diagnostics;
+using System.IO.Pipes;
 using MyDataAdministrator.Connectors.Isolation;
 
 namespace MyDataAdministrator.IntegrationTests.Isolation;
@@ -169,6 +170,62 @@ public sealed class IsolationTests
 
         Assert.Equal(RemoteFailureKind.Driver, error.Kind);
         Assert.Equal(1L, await ScalarAsync(connection, "SELECT 1"));
+    }
+
+    // Any process of the same user can find the pipe; only the one that knows the token may talk to the driver.
+    [Theory]
+    [InlineData("the-token", 1, true)]
+    [InlineData("the-tokeN", 1, false)]
+    [InlineData("the-toke", 1, false)]
+    [InlineData("", 1, false)]
+    [InlineData("the-token", 2, false)]
+    public async Task Handshake_WithoutTheTokenOrTheVersion_EndsTheHost(string sent, int version, bool accepted)
+    {
+        var pipeName = "mda-test-" + Guid.NewGuid().ToString("N");
+        using var process = Process.Start(new ProcessStartInfo(Launch().HostPath, ["--pipe", pipeName]) { RedirectStandardInput = true, UseShellExecute = false, CreateNoWindow = true })!;
+        try
+        {
+            await process.StandardInput.WriteLineAsync("the-token");
+            await process.StandardInput.FlushAsync(Ct);
+            await using var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+            await pipe.ConnectAsync(20_000, Ct);
+
+            using var frame = new MemoryStream();
+            await using (var writer = new BinaryWriter(frame, System.Text.Encoding.UTF8, leaveOpen: true))
+            {
+                writer.Write(0);
+                writer.Write((byte)1); // hello
+                writer.Write(sent);
+                writer.Write(version);
+                writer.Seek(0, SeekOrigin.Begin);
+                writer.Write((int)frame.Length - 4);
+            }
+
+            await pipe.WriteAsync(frame.ToArray(), Ct);
+            var header = new byte[5];
+            var read = await pipe.ReadAtLeastAsync(header, header.Length, throwOnEndOfStream: false, Ct);
+
+            if (accepted)
+            {
+                Assert.Equal(5, read);
+                Assert.Equal(101, header[4]); // hello accepted
+            }
+            else
+            {
+                Assert.Equal(0, read);
+                using var limit = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+                limit.CancelAfter(TimeSpan.FromSeconds(20));
+                await process.WaitForExitAsync(limit.Token);
+                Assert.Equal(4, process.ExitCode);
+            }
+        }
+        finally
+        {
+            if (!process.HasExited)
+            {
+                process.Kill();
+            }
+        }
     }
 
     [Fact]

@@ -33,6 +33,14 @@ public sealed class SecretServiceStoreTests
     }
 
     [Fact]
+    public void TheToolIsFoundOnlyInTheAbsoluteFoldersOfThePath()
+    {
+        Assert.Equal("/usr/bin/secret-tool", SecretToolRunner.Find(".:bin::/opt/x:/usr/bin/", p => p != "/opt/x/secret-tool"));
+        Assert.Null(SecretToolRunner.Find(".:bin", _ => true));
+        Assert.Null(SecretToolRunner.Find(null, _ => true));
+    }
+
+    [Fact]
     public async Task Acquire_ReturnsLeaseWithStdout()
     {
         _runner.Next = new SecretToolOutcome(false, 0, Secret, string.Empty);

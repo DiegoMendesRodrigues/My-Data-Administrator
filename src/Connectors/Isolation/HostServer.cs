@@ -1,6 +1,8 @@
 using System.Data;
 using System.Data.Common;
 using System.IO.Pipes;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace MyDataAdministrator.Connectors.Isolation;
 
@@ -59,7 +61,7 @@ public static class HostServer
         }
 
         var helloBody = Wire.Body(hello);
-        if (helloBody.ReadString() != token || helloBody.ReadInt32() != Wire.ProtocolVersion)
+        if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(helloBody.ReadString()), Encoding.UTF8.GetBytes(token)) || helloBody.ReadInt32() != Wire.ProtocolVersion)
         {
             return 4;
         }
@@ -313,8 +315,7 @@ public static class HostServer
         private async Task FlushAsync(MemoryStream batch, BinaryWriter writer, int rows)
         {
             writer.Flush();
-            var body = batch.ToArray();
-            await SendAsync(Wire.Build(Wire.Rows, w => { w.Write(rows); w.Write(body); })).ConfigureAwait(false);
+            await SendAsync(Wire.Build(Wire.Rows, w => { w.Write(rows); w.Write(batch.GetBuffer(), 0, (int)batch.Length); })).ConfigureAwait(false);
             batch.SetLength(0);
         }
 

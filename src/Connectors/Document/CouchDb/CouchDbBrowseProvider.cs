@@ -1,8 +1,8 @@
-using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.CouchDb;
 
@@ -13,7 +13,7 @@ namespace MyDataAdministrator.Connectors.CouchDb;
 /// </summary>
 internal sealed class CouchDbBrowseProvider : IDataBrowseProvider
 {
-    private const string RegexSpecials = "\\^$.|?*+()[]{}-/";
+    private static readonly DocumentFilterWriter Filters = new(WriteValue, WriteRegex);
 
     public Result<DatabaseCommand> BuildPageCommand(DataPageQuery query)
     {
@@ -34,20 +34,7 @@ internal sealed class CouchDbBrowseProvider : IDataBrowseProvider
         {
             json.WriteStartObject();
             json.WriteString("find", database);
-            if (query.Filters.Count > 0)
-            {
-                json.WritePropertyName("filter");
-                json.WriteStartObject();
-                json.WritePropertyName("$and");
-                json.WriteStartArray();
-                foreach (var filter in query.Filters)
-                {
-                    WriteFilter(json, filter);
-                }
-
-                json.WriteEndArray();
-                json.WriteEndObject();
-            }
+            Filters.Write(json, query.Filters);
 
             if (query.Sort.Count > 0)
             {
@@ -72,107 +59,14 @@ internal sealed class CouchDbBrowseProvider : IDataBrowseProvider
     public Result<DatabaseCommand> BuildReadAllCommand(DataPageQuery query) =>
         Error.Unsupported("couchdb.unsupported", "The CouchDB connector does not export.");
 
-    private static void WriteFilter(Utf8JsonWriter json, BrowseFilter filter)
-    {
-        json.WriteStartObject();
-        json.WritePropertyName(filter.Column);
-        switch (filter.Operator)
-        {
-            case BrowseOperator.IsNull:
-                json.WriteNullValue();
-                break;
-            case BrowseOperator.IsNotNull:
-                Operator(json, "$ne", null);
-                break;
-            case BrowseOperator.Equals:
-                WriteValue(json, filter.Value);
-                break;
-            case BrowseOperator.NotEquals:
-                Operator(json, "$ne", filter.Value);
-                break;
-            case BrowseOperator.Less:
-                Operator(json, "$lt", filter.Value);
-                break;
-            case BrowseOperator.LessOrEqual:
-                Operator(json, "$lte", filter.Value);
-                break;
-            case BrowseOperator.Greater:
-                Operator(json, "$gt", filter.Value);
-                break;
-            case BrowseOperator.GreaterOrEqual:
-                Operator(json, "$gte", filter.Value);
-                break;
-            case BrowseOperator.Contains:
-                Regex(json, EscapeRegex(Convert.ToString(filter.Value, CultureInfo.InvariantCulture) ?? string.Empty));
-                break;
-            default:
-                Regex(json, "^" + EscapeRegex(Convert.ToString(filter.Value, CultureInfo.InvariantCulture) ?? string.Empty));
-                break;
-        }
-
-        json.WriteEndObject();
-    }
-
-    private static void Operator(Utf8JsonWriter json, string name, object? value)
-    {
-        json.WriteStartObject();
-        json.WritePropertyName(name);
-        WriteValue(json, value);
-        json.WriteEndObject();
-    }
-
     // Mango has no $options: the flag goes inside the pattern.
-    private static void Regex(Utf8JsonWriter json, string pattern)
+    private static void WriteRegex(Utf8JsonWriter json, string pattern)
     {
         json.WriteStartObject();
         json.WriteString("$regex", "(?i)" + pattern);
         json.WriteEndObject();
     }
 
-    private static void WriteValue(Utf8JsonWriter json, object? value)
-    {
-        switch (value)
-        {
-            case null:
-                json.WriteNullValue();
-                break;
-            case bool b:
-                json.WriteBooleanValue(b);
-                break;
-            case long or int or short or byte:
-                json.WriteNumberValue(Convert.ToInt64(value, CultureInfo.InvariantCulture));
-                break;
-            case double d:
-                json.WriteNumberValue(d);
-                break;
-            case decimal m:
-                json.WriteNumberValue(m);
-                break;
-            case DateTime dt:
-                json.WriteStringValue(dt.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture));
-                break;
-            case DateTimeOffset dto:
-                json.WriteStringValue(dto.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture));
-                break;
-            default:
-                json.WriteStringValue(Convert.ToString(value, CultureInfo.InvariantCulture));
-                break;
-        }
-    }
-
-    private static string EscapeRegex(string text)
-    {
-        var builder = new StringBuilder(text.Length + 4);
-        foreach (var c in text)
-        {
-            if (RegexSpecials.Contains(c, StringComparison.Ordinal))
-            {
-                builder.Append('\\');
-            }
-
-            builder.Append(c);
-        }
-
-        return builder.ToString();
-    }
+    private static void WriteValue(Utf8JsonWriter json, object? value, string column) =>
+        DocumentFilterWriter.WriteScalar(json, DocumentFilterWriter.IsoInstant(value) ?? value);
 }

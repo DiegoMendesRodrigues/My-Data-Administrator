@@ -1,5 +1,3 @@
-using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform.Storage;
 using MyDataAdministrator.Application.Contracts.Export;
 using MyDataAdministrator.BuildingBlocks;
@@ -15,49 +13,15 @@ public sealed class AvaloniaScriptFileService : IScriptFileService
     private static readonly FilePickerFileType AllFiles = new(Strings.EditorAllFiles) { Patterns = ["*"] };
 
     /// <inheritdoc />
-    public async Task<string?> PickOpenPathAsync(CancellationToken cancellationToken)
-    {
-        if (Window() is not { } window)
-        {
-            return null;
-        }
-
-        var files = await window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            AllowMultiple = false,
-            FileTypeFilter = [SqlFiles, AllFiles],
-        });
-
-        return files.Count == 0 ? null : files[0].TryGetLocalPath();
-    }
+    public Task<string?> PickOpenPathAsync(CancellationToken cancellationToken) => FilePickers.OpenAsync(SqlFiles, AllFiles);
 
     /// <inheritdoc />
-    public async Task<string?> PickSavePathAsync(string suggestedName, CancellationToken cancellationToken)
-    {
-        if (Window() is not { } window)
-        {
-            return null;
-        }
-
-        var file = await window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
-        {
-            SuggestedFileName = suggestedName,
-            DefaultExtension = "sql",
-            FileTypeChoices = [SqlFiles, AllFiles],
-            ShowOverwritePrompt = true,
-        });
-
-        return file?.TryGetLocalPath();
-    }
+    public Task<string?> PickSavePathAsync(string suggestedName, CancellationToken cancellationToken) =>
+        FilePickers.SaveAsync(suggestedName, "sql", SqlFiles, AllFiles);
 
     /// <inheritdoc />
     public async Task<ExportFileChoice?> PickExportFileAsync(string suggestedName, CancellationToken cancellationToken)
     {
-        if (Window() is not { } window)
-        {
-            return null;
-        }
-
         var types = new (ExportFormat Format, FilePickerFileType Type, string Extension)[]
         {
             (ExportFormat.Csv, new FilePickerFileType(Strings.ExportFilterCsv) { Patterns = ["*.csv"] }, ".csv"),
@@ -67,14 +31,7 @@ public sealed class AvaloniaScriptFileService : IScriptFileService
             (ExportFormat.Xlsx, new FilePickerFileType(Strings.ExportFilterXlsx) { Patterns = ["*.xlsx"] }, ".xlsx"),
             (ExportFormat.Insert, new FilePickerFileType(Strings.ExportFilterInsert) { Patterns = ["*.sql"] }, ".sql"),
         };
-        var file = await window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
-        {
-            SuggestedFileName = suggestedName,
-            DefaultExtension = "csv",
-            FileTypeChoices = [.. types.Select(t => t.Type)],
-            ShowOverwritePrompt = true,
-        });
-        if (file?.TryGetLocalPath() is not { } path)
+        if (await FilePickers.SaveAsync(suggestedName, "csv", [.. types.Select(t => t.Type)]) is not { } path)
         {
             return null;
         }
@@ -86,25 +43,10 @@ public sealed class AvaloniaScriptFileService : IScriptFileService
     }
 
     /// <inheritdoc />
-    public async Task<string?> PickImportFileAsync(CancellationToken cancellationToken)
-    {
-        if (Window() is not { } window)
-        {
-            return null;
-        }
-
-        var files = await window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            AllowMultiple = false,
-            FileTypeFilter =
-            [
-                new FilePickerFileType(Strings.ImportFilterAll) { Patterns = ["*.csv", "*.tsv", "*.json", "*.jsonl", "*.ndjson", "*.xlsx"] },
-                AllFiles,
-            ],
-        });
-
-        return files.Count == 0 ? null : files[0].TryGetLocalPath();
-    }
+    public Task<string?> PickImportFileAsync(CancellationToken cancellationToken) =>
+        FilePickers.OpenAsync(
+            new FilePickerFileType(Strings.ImportFilterAll) { Patterns = ["*.csv", "*.tsv", "*.json", "*.jsonl", "*.ndjson", "*.xlsx"] },
+            AllFiles);
 
     /// <inheritdoc />
     public Task<Result<ScriptFileContent>> ReadAsync(string path, CancellationToken cancellationToken) =>
@@ -113,7 +55,4 @@ public sealed class AvaloniaScriptFileService : IScriptFileService
     /// <inheritdoc />
     public Task<Result<Unit>> WriteAsync(string path, string text, ScriptEncoding encoding, CancellationToken cancellationToken) =>
         ScriptFileStore.WriteAsync(path, text, encoding, cancellationToken);
-
-    private static Window? Window() =>
-        Avalonia.Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: Window window } ? window : null;
 }

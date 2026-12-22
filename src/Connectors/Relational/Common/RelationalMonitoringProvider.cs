@@ -21,7 +21,8 @@ public enum MonitorFlavor
 
 /// <summary>Sessions, locks and ending a session for the PostgreSQL, SQL Server and MySQL/MariaDB families (ADR-MDA-042).</summary>
 /// <param name="flavor">Which views to read.</param>
-public sealed class RelationalMonitoringProvider(MonitorFlavor flavor) : IMonitoringProvider
+/// <param name="singleDatabase">Azure SQL Database: there is no <c>sys.master_files</c>, so the size is the one of the connected database.</param>
+public sealed class RelationalMonitoringProvider(MonitorFlavor flavor, bool singleDatabase = false) : IMonitoringProvider
 {
     private const int MaxRows = 500;
 
@@ -98,9 +99,10 @@ public sealed class RelationalMonitoringProvider(MonitorFlavor flavor) : IMonito
             UNION ALL SELECT 'active_sessions', count(*)::float8, 'instantaneous' FROM pg_stat_activity WHERE backend_type = 'client backend' AND state = 'active'
             UNION ALL SELECT 'transactions_total', COALESCE(sum(xact_commit + xact_rollback), 0)::float8, 'cumulative' FROM pg_stat_database
             UNION ALL SELECT 'cache_hit_ratio', COALESCE(100.0 * sum(blks_hit) / NULLIF(sum(blks_hit + blks_read), 0), 0)::float8, 'cumulative' FROM pg_stat_database
-            UNION ALL SELECT 'database_size_bytes', COALESCE(sum(pg_database_size(oid)), 0)::float8, 'instantaneous' FROM pg_database WHERE NOT datistemplate
+            UNION ALL SELECT 'database_size_bytes', COALESCE(sum(pg_database_size(oid)), 0)::float8, 'instantaneous' FROM pg_database
+                WHERE NOT datistemplate AND (has_database_privilege(oid, 'CONNECT') OR pg_has_role('pg_read_all_stats', 'USAGE'))
             """,
-        MonitorFlavor.SqlServer => """
+        MonitorFlavor.SqlServer => $"""
             SELECT 'connections' AS metric, CAST(COUNT(*) AS float) AS value, 'instantaneous' AS granularity FROM sys.dm_exec_sessions WHERE is_user_process = 1
             UNION ALL SELECT 'active_sessions', CAST(COUNT(*) AS float), 'instantaneous' FROM sys.dm_exec_requests r
                 JOIN sys.dm_exec_sessions s ON s.session_id = r.session_id WHERE s.is_user_process = 1 AND r.session_id <> @@SPID
@@ -109,7 +111,7 @@ public sealed class RelationalMonitoringProvider(MonitorFlavor flavor) : IMonito
             UNION ALL SELECT 'cache_hit_ratio', CAST(100.0 * a.cntr_value / NULLIF(b.cntr_value, 0) AS float), 'cumulative' FROM sys.dm_os_performance_counters a
                 JOIN sys.dm_os_performance_counters b ON a.object_name = b.object_name
                 WHERE RTRIM(a.counter_name) = 'Buffer cache hit ratio' AND RTRIM(b.counter_name) = 'Buffer cache hit ratio base' AND a.object_name LIKE '%:Buffer Manager%'
-            UNION ALL SELECT 'database_size_bytes', CAST(SUM(CAST(size AS bigint)) * 8192 AS float), 'instantaneous' FROM sys.master_files
+            UNION ALL SELECT 'database_size_bytes', CAST(SUM(CAST(size AS bigint)) * 8192 AS float), 'instantaneous' FROM {(singleDatabase ? "sys.database_files" : "sys.master_files")}
             """,
         _ => $"""
             SELECT 'connections' AS metric, CAST(COUNT(*) AS DOUBLE) AS value, 'instantaneous' AS granularity FROM information_schema.PROCESSLIST
@@ -142,6 +144,11 @@ public sealed class RelationalMonitoringProvider(MonitorFlavor flavor) : IMonito
             """,
     });
 
+    private static readonly HashSet<string> Plannable = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "SELECT", "WITH", "VALUES", "TABLE", "INSERT", "UPDATE", "DELETE", "REPLACE", "MERGE",
+    };
+
     /// <inheritdoc />
     public Result<PlanScript> BuildPlanScript(string statement)
     {
@@ -156,7 +163,20 @@ public sealed class RelationalMonitoringProvider(MonitorFlavor flavor) : IMonito
             return new PlanScript([Plain("SET SHOWPLAN_TEXT ON")], Plain(text), [Plain("SET SHOWPLAN_TEXT OFF")]);
         }
 
-        // EXPLAIN without ANALYZE: the server only plans, it never runs the statement.
+        // EXPLAIN without ANALYZE: the server only plans, it never runs the statement. The text must start with a statement that can be
+        // planned, because an option in front of it ("ANALYZE DELETE ...", "(ANALYZE) DELETE ...") would make the server run it.
+        var start = text.AsSpan().TrimStart("( \t\r\n");
+        var length = 0;
+        while (length < start.Length && (char.IsLetterOrDigit(start[length]) || start[length] == '_'))
+        {
+            length++;
+        }
+
+        if (!Plannable.Contains(start[..length].ToString()))
+        {
+            return Error.Validation("monitor.plan_not_plannable", "Only SELECT, WITH, VALUES, TABLE, INSERT, UPDATE, DELETE, REPLACE and MERGE can be explained.");
+        }
+
         return new PlanScript([], Plain("EXPLAIN " + text), []);
     }
 

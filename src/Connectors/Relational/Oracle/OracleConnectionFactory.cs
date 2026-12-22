@@ -1,8 +1,7 @@
-using System.Diagnostics;
+using System.Data.Common;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
-using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 using Oracle.ManagedDataAccess.Client;
 
@@ -12,44 +11,10 @@ namespace MyDataAdministrator.Connectors.Oracle;
 /// Opens ODP.NET connections from connection options (ADR-MDA-032). The address is <c>host[:port]</c>, the database
 /// field is the service name, and the data source is built as an Easy Connect string (<c>tcps://</c> when TLS is required).
 /// </summary>
-internal sealed class OracleConnectionFactory(OracleProvider provider, TimeProvider timeProvider) : IConnectionFactory
+internal sealed class OracleConnectionFactory(OracleProvider provider, TimeProvider timeProvider)
+    : AdoNetConnectionFactory(provider.ErrorPrefix, timeProvider)
 {
     public const int DefaultPort = 1521;
-
-    public async Task<Result<ConnectionTestInfo>> TestAsync(ConnectionOptions options, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        var started = Stopwatch.GetTimestamp();
-        var opened = await OpenConnectionAsync(options, cancellationToken).ConfigureAwait(false);
-        if (opened.IsFailure)
-        {
-            return opened.Error;
-        }
-
-        await using var connection = opened.Value.Connection;
-        return new ConnectionTestInfo(opened.Value.Identity, opened.Value.Version, Stopwatch.GetElapsedTime(started));
-    }
-
-    public async Task<Result<IDatabaseSession>> OpenAsync(ConnectionOptions options, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        var opened = await OpenConnectionAsync(options, cancellationToken).ConfigureAwait(false);
-        if (opened.IsFailure)
-        {
-            return opened.Error;
-        }
-
-        var (connection, identity, version) = opened.Value;
-        var descriptor = new SessionDescriptor(
-            SessionId.New(),
-            options.ConnectionId,
-            new ConnectorId(provider.ErrorPrefix),
-            identity,
-            version,
-            timeProvider.GetUtcNow(),
-            SessionState.Open);
-        return new AdoNetSession(connection, descriptor, provider, options.ReadOnly);
-    }
 
     /// <summary>Builds the connection string. The result holds the password: never log it.</summary>
     internal Result<OracleConnectionStringBuilder> BuildConnectionString(ConnectionOptions options)
@@ -97,7 +62,7 @@ internal sealed class OracleConnectionFactory(OracleProvider provider, TimeProvi
         return builder;
     }
 
-    private async Task<Result<(OracleConnection Connection, string Identity, string? Version)>> OpenConnectionAsync(
+    protected override async Task<Result<OpenedConnection>> OpenConnectionAsync(
         ConnectionOptions options,
         CancellationToken cancellationToken)
     {
@@ -121,18 +86,15 @@ internal sealed class OracleConnectionFactory(OracleProvider provider, TimeProvi
             await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
             await reader.ReadAsync(cancellationToken).ConfigureAwait(false);
             var identity = $"{reader.GetString(0)}@{reader.GetString(1)}";
-            return (connection, identity, connection.ServerVersion);
+            return new OpenedConnection(connection, identity, connection.ServerVersion);
         }
         catch (Exception ex)
         {
             await connection.DisposeAsync().ConfigureAwait(false);
-            return ex switch
-            {
-                OperationCanceledException when cancellationToken.IsCancellationRequested => Error.Cancelled,
-                OracleException oracle => provider.MapException(oracle),
-                _ when provider.MapOtherException(ex) is { } error => error,
-                _ => throw new InvalidOperationException("Unexpected failure while opening the Oracle connection.", ex),
-            };
+            return MapOpenFailure(provider, ex, cancellationToken);
         }
     }
+
+    protected override IDatabaseSession CreateSession(DbConnection connection, SessionDescriptor descriptor, ConnectionOptions options) =>
+        new AdoNetSession(connection, descriptor, provider, options.ReadOnly);
 }

@@ -1,5 +1,3 @@
-using System.Globalization;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.BuildingBlocks;
@@ -10,8 +8,6 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Repositories;
 /// <summary>EF Core implementation of <see cref="IAiConsentRepository"/>.</summary>
 internal sealed class AiConsentRepository(MdaDbContext db) : IAiConsentRepository
 {
-    private const string TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffffffZ";
-
     public async Task<Result<AiConsent?>> FindAsync(Guid providerId, CancellationToken cancellationToken)
     {
         var key = providerId.ToString("D");
@@ -19,7 +15,7 @@ internal sealed class AiConsentRepository(MdaDbContext db) : IAiConsentRepositor
         return Result<AiConsent?>.Success(record is null ? null : new AiConsent(
             providerId,
             record.EndpointHash,
-            DateTimeOffset.ParseExact(record.GrantedAtUtc, TimestampFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal)));
+            UtcText.Parse(record.GrantedAtUtc)));
     }
 
     public async Task<Result<Unit>> SaveAsync(AiConsent consent, CancellationToken cancellationToken)
@@ -34,17 +30,8 @@ internal sealed class AiConsentRepository(MdaDbContext db) : IAiConsentRepositor
         }
 
         record.EndpointHash = consent.EndpointHash;
-        record.GrantedAtUtc = consent.GrantedAtUtc.UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture);
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-            return Result.Success();
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is SqliteException sqlite)
-        {
-            db.ChangeTracker.Clear();
-            return new Error("storage.write_failed", "The authorization could not be saved.", ErrorCategory.LocalStorage, $"SQLite error {sqlite.SqliteErrorCode}");
-        }
+        record.GrantedAtUtc = UtcText.Format(consent.GrantedAtUtc);
+        return await db.TrySaveAsync("The authorization could not be saved.", cancellationToken);
     }
 
     public async Task<Result<Unit>> ClearAsync(CancellationToken cancellationToken)

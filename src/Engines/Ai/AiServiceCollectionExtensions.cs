@@ -32,7 +32,5 @@ public static class AiServiceCollectionExtensions
 
 internal sealed class AiProviderRegistry(IReadOnlyList<IAiProvider> providers) : IAiProviderRegistry
 {
-    public IReadOnlyList<string> Kinds { get; } = providers.Select(p => p.Kind).ToArray();
-
     public IAiProvider? Find(string kind) => providers.FirstOrDefault(p => p.Kind == kind);
 }

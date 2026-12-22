@@ -41,6 +41,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     private int _untitledCount;
     private bool _draftsReady;
     private CancellationTokenSource? _draftTimer;
+    private readonly SemaphoreSlim _draftGate = new(1, 1);
 
     /// <summary>Creates the workspace of an open session.</summary>
     public SessionWorkspaceViewModel(
@@ -253,7 +254,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         try
         {
             await Task.Delay(DraftSaveDelay, token);
-            await SaveDraftsAsync();
+            await SaveDraftsAsync(cancellationToken: token);
         }
         catch (OperationCanceledException)
         {
@@ -273,7 +274,21 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         await SaveDraftsAsync();
     }
 
-    private async Task SaveDraftsAsync(bool onlyUnchanged = false)
+    // One save at a time, and the tabs are read in its turn: an older set never overwrites a newer one.
+    private async Task SaveDraftsAsync(bool onlyUnchanged = false, CancellationToken cancellationToken = default)
+    {
+        await _draftGate.WaitAsync(cancellationToken);
+        try
+        {
+            await SaveDraftsCoreAsync(onlyUnchanged);
+        }
+        finally
+        {
+            _draftGate.Release();
+        }
+    }
+
+    private async Task SaveDraftsCoreAsync(bool onlyUnchanged)
     {
         var tabs = Tabs
             .Where(t => !onlyUnchanged || !t.IsDirty)
@@ -281,7 +296,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
                 t.Id,
                 t.Name,
                 t.FilePath,
-                t.FilePath is null ? t.Document.GetText() : null,
+                t.FilePath is null && t.Document.Length <= EditorDraftDto.MaxTextLength ? t.Document.GetText() : null,
                 t.Document.CaretOffset))
             .ToArray();
         // A failure to keep a draft never interrupts the user: the text is still in the editor.

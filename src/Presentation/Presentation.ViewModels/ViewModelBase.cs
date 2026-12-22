@@ -13,4 +13,13 @@ public abstract class PageViewModel : ViewModelBase
 
     /// <summary>Called each time the page becomes the current page.</summary>
     public virtual Task OnNavigatedToAsync() => Task.CompletedTask;
+
+    /// <summary>
+    /// Called when a session workspace closes, on every page. A page that remembers a workspace drops it here: otherwise its
+    /// documents and results stay in memory and the page keeps pointing to a session that no longer exists.
+    /// </summary>
+    /// <param name="workspace">The workspace that closed.</param>
+    public virtual void OnWorkspaceClosed(Workspaces.SessionWorkspaceViewModel workspace)
+    {
+    }
 }

@@ -193,4 +193,20 @@ public sealed class BrowseTableDataTests
 
         Assert.True(result.IsCancelled);
     }
+
+    [Fact]
+    public async Task ADateFilterWithAnOffset_KeepsTheMoment_WhateverTheTimeZoneOfTheComputer()
+    {
+        _connector.Objects = [Column("id", "INTEGER", key: true), Column("at", "TIMESTAMP")];
+        GivenRows(1);
+        var session = Open();
+
+        Assert.True((await UseCase().ExecuteAsync(Request(session, [new BrowseFilterDto("at", BrowseOperator.Greater, "2026-12-20 08:30:00+02:00")]), Ct)).IsSuccess);
+        Assert.Equal(new DateTimeOffset(2026, 12, 20, 8, 30, 0, TimeSpan.FromHours(2)), Assert.IsType<DateTimeOffset>(_connector.LastBrowseQuery!.Filters[0].Value));
+
+        Assert.True((await UseCase().ExecuteAsync(Request(session, [new BrowseFilterDto("at", BrowseOperator.Greater, "2026-12-20 08:30:00")]), Ct)).IsSuccess);
+        Assert.Equal(new DateTime(2026, 12, 20, 8, 30, 0), _connector.LastBrowseQuery!.Filters[0].Value);
+
+        Assert.Equal("browse.filter_value_invalid", (await UseCase().ExecuteAsync(Request(session, [new BrowseFilterDto("at", BrowseOperator.Equals, "ontem")]), Ct)).Error!.Code);
+    }
 }

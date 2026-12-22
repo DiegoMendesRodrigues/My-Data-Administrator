@@ -52,9 +52,6 @@ public sealed class AvaloniaEditDocument : IEditorDocument
     /// <inheritdoc />
     public void SetText(string text) => Document.Replace(0, Document.TextLength, text);
 
-    /// <inheritdoc />
-    public IEditorSnapshot CreateSnapshot() => new Snapshot(Document.CreateSnapshot().Text);
-
     /// <summary>Remembers the editor that shows this document, to read its caret and selection.</summary>
     internal void Attach(TextArea area) => _area = area;
 
@@ -78,11 +75,6 @@ public sealed class AvaloniaEditDocument : IEditorDocument
     {
         Version++;
         Changed?.Invoke(this, new EditorDocumentChangedEventArgs(e.Offset, e.RemovalLength, e.InsertionLength));
-    }
-
-    private sealed record Snapshot(string Text) : IEditorSnapshot
-    {
-        public int Length => Text.Length;
     }
 }
 

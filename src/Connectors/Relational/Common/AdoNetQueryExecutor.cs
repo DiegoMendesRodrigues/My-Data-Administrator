@@ -39,10 +39,7 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
             (connection, transaction, token) => ExecuteCoreAsync(adoNet, connection, transaction, command, token),
             cancellationToken).ConfigureAwait(false);
         progress?.Report(new OperationProgress("completed", null, null, null));
-
-        // Some servers end an interrupted statement normally (MySQL SLEEP returns 1): a cancelled
-        // request never returns its partial result.
-        return result.IsSuccess && cancellationToken.IsCancellationRequested ? Error.Cancelled : result;
+        return Interrupted(adoNet, result, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -62,7 +59,24 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
         var result = await adoNet.RunAsync(
             (connection, transaction, token) => StreamCoreAsync(adoNet, connection, transaction, command, sink, token),
             cancellationToken).ConfigureAwait(false);
-        return result.IsSuccess && cancellationToken.IsCancellationRequested ? Error.Cancelled : result;
+        return Interrupted(adoNet, result, cancellationToken);
+    }
+
+    // Some servers end an interrupted statement normally (MySQL SLEEP returns 1): a request cancelled
+    // by the caller or by closing the session never returns its partial result.
+    private Result<T> Interrupted<T>(AdoNetSession session, Result<T> result, CancellationToken cancellationToken)
+    {
+        if (!result.IsSuccess)
+        {
+            return result;
+        }
+
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return Error.Cancelled;
+        }
+
+        return session.Disposing ? Provider.SessionClosed : result;
     }
 
     /// <summary>Streams the command; override to wrap it (a read-only guard, a driver that ignores tokens).</summary>
@@ -227,7 +241,7 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
                     rows.Add(row);
                 }
 
-                resultSets.Add(new QueryResultSet(columns, ToAsync(rows)));
+                resultSets.Add(QueryResultSet.FromRows(columns, rows));
                 if (rows.Count == AdoNetProvider.MaxBufferedRowsPerSet && stopEarly)
                 {
                     truncated = true;
@@ -256,15 +270,5 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
         }
 
         return new QueryExecutionResult(resultSets, affected, Stopwatch.GetElapsedTime(started), ProviderMessage: null);
-    }
-
-#pragma warning disable CS1998 // Buffered rows exposed through the streaming contract.
-    private static async IAsyncEnumerable<IReadOnlyList<object?>> ToAsync(List<IReadOnlyList<object?>> rows)
-#pragma warning restore CS1998
-    {
-        foreach (var row in rows)
-        {
-            yield return row;
-        }
     }
 }

@@ -1,5 +1,3 @@
-using System.Globalization;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.BuildingBlocks;
@@ -11,8 +9,6 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Repositories;
 /// <summary>EF Core implementation of <see cref="IBackupRunRepository"/>.</summary>
 internal sealed class BackupRunRepository(MdaDbContext db) : IBackupRunRepository
 {
-    private const string TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffffffZ";
-
     public async Task<Result<Unit>> AddAsync(BackupRun run, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(run);
@@ -24,19 +20,10 @@ internal sealed class BackupRunRepository(MdaDbContext db) : IBackupRunRepositor
             Outcome = run.Outcome,
             Verified = run.Verified,
             ErrorCode = run.ErrorCode,
-            StartedAtUtc = Format(run.StartedAtUtc),
+            StartedAtUtc = UtcText.Format(run.StartedAtUtc),
             DurationMilliseconds = run.DurationMilliseconds,
         });
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-            return Result.Success();
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is SqliteException sqlite)
-        {
-            db.ChangeTracker.Clear();
-            return new Error("storage.write_failed", "The backup history could not be saved.", ErrorCategory.LocalStorage, $"SQLite error {sqlite.SqliteErrorCode}");
-        }
+        return await db.TrySaveAsync("The backup history could not be saved.", cancellationToken);
     }
 
     public async Task<Result<IReadOnlyList<BackupRun>>> ListAsync(ConnectionId? connectionId, int max, CancellationToken cancellationToken)
@@ -51,18 +38,16 @@ internal sealed class BackupRunRepository(MdaDbContext db) : IBackupRunRepositor
         var records = await query.OrderByDescending(x => x.StartedAtUtc).ThenByDescending(x => x.Id).Take(max).ToListAsync(cancellationToken);
         return records.Select(r => new BackupRun(
             r.Id, new ConnectionId(Guid.Parse(r.ConnectionId)), r.Kind, r.Path, r.Outcome, r.Verified, r.ErrorCode,
-            DateTimeOffset.ParseExact(r.StartedAtUtc, TimestampFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal),
+            UtcText.Parse(r.StartedAtUtc),
             r.DurationMilliseconds)).ToArray();
     }
 
     public async Task<Result<int>> PurgeAsync(DateTimeOffset olderThanUtc, int maxEntries, CancellationToken cancellationToken)
     {
-        var cutoff = Format(olderThanUtc);
+        var cutoff = UtcText.Format(olderThanUtc);
         var byAge = await db.BackupRuns.Where(x => string.Compare(x.StartedAtUtc, cutoff) < 0).ExecuteDeleteAsync(cancellationToken);
         var boundary = await db.BackupRuns.OrderByDescending(x => x.Id).Skip(maxEntries - 1).Select(x => (long?)x.Id).FirstOrDefaultAsync(cancellationToken);
         var byCount = boundary is { } last ? await db.BackupRuns.Where(x => x.Id < last).ExecuteDeleteAsync(cancellationToken) : 0;
         return byAge + byCount;
     }
-
-    private static string Format(DateTimeOffset value) => value.UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture);
 }

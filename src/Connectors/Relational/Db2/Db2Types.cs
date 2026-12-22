@@ -21,11 +21,4 @@ internal static class Db2Types
             _ => name.ToUpperInvariant(),
         };
     }
-
-    /// <summary>The default expression as the catalog keeps it, without the empty cases.</summary>
-    public static string? CleanDefault(string? text)
-    {
-        var value = text?.Trim();
-        return string.IsNullOrEmpty(value) || value.Equals("NULL", StringComparison.OrdinalIgnoreCase) ? null : value;
-    }
 }

@@ -60,10 +60,10 @@ public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
     public IDataEditProvider DataEditor { get; } = new RelationalEditBuilder(BrowseDialect.SqlServer);
 
     /// <inheritdoc />
-    public IMonitoringProvider? Monitoring { get; } = new RelationalMonitoringProvider(MonitorFlavor.SqlServer);
+    public virtual IMonitoringProvider? Monitoring { get; } = new RelationalMonitoringProvider(MonitorFlavor.SqlServer);
 
     /// <inheritdoc />
-    public IBackupProvider? Backup { get; } = new RelationalBackupProvider(BackupFlavor.SqlServer);
+    public virtual IBackupProvider? Backup { get; } = new RelationalBackupProvider(BackupFlavor.SqlServer);
 
     /// <inheritdoc />
     public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.SqlServer, AdminFlavor.SqlServer);
@@ -79,9 +79,6 @@ public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public ICapabilityProvider CapabilityProvider => this;
-
-    /// <inheritdoc />
-    public ITypeMapper TypeMapper { get; } = new NativeTypeMapper();
 
     /// <inheritdoc />
     public CapabilityManifest GetManifest(ConnectionContext context)

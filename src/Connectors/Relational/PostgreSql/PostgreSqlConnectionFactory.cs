@@ -1,54 +1,19 @@
-using System.Diagnostics;
+using System.Data.Common;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
-using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 using Npgsql;
 
 namespace MyDataAdministrator.Connectors.PostgreSql;
 
 /// <summary>Opens Npgsql connections from connection options (ADR-MDA-010).</summary>
-internal sealed class PostgreSqlConnectionFactory(PostgreSqlProvider provider, TimeProvider timeProvider) : IConnectionFactory
+internal sealed class PostgreSqlConnectionFactory(PostgreSqlProvider provider, TimeProvider timeProvider)
+    : AdoNetConnectionFactory(provider.ErrorPrefix, timeProvider)
 {
     public const int DefaultPort = 5432;
     public const string DefaultDatabase = "postgres";
     public const string ApplicationName = "My Data Administrator";
-
-    public async Task<Result<ConnectionTestInfo>> TestAsync(ConnectionOptions options, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        var started = Stopwatch.GetTimestamp();
-        var opened = await OpenConnectionAsync(options, cancellationToken).ConfigureAwait(false);
-        if (opened.IsFailure)
-        {
-            return opened.Error;
-        }
-
-        await using var connection = opened.Value.Connection;
-        return new ConnectionTestInfo(opened.Value.Identity, opened.Value.Version, Stopwatch.GetElapsedTime(started));
-    }
-
-    public async Task<Result<IDatabaseSession>> OpenAsync(ConnectionOptions options, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        var opened = await OpenConnectionAsync(options, cancellationToken).ConfigureAwait(false);
-        if (opened.IsFailure)
-        {
-            return opened.Error;
-        }
-
-        var (connection, identity, version) = opened.Value;
-        var descriptor = new SessionDescriptor(
-            SessionId.New(),
-            options.ConnectionId,
-            new ConnectorId(provider.ErrorPrefix),
-            identity,
-            version,
-            timeProvider.GetUtcNow(),
-            SessionState.Open);
-        return new AdoNetSession(connection, descriptor, provider, options.ReadOnly);
-    }
 
     /// <summary>Builds the Npgsql connection string. The result holds the password: never log it.</summary>
     internal Result<NpgsqlConnectionStringBuilder> BuildConnectionString(ConnectionOptions options)
@@ -94,7 +59,7 @@ internal sealed class PostgreSqlConnectionFactory(PostgreSqlProvider provider, T
         return builder;
     }
 
-    private async Task<Result<(NpgsqlConnection Connection, string Identity, string? Version)>> OpenConnectionAsync(
+    protected override async Task<Result<OpenedConnection>> OpenConnectionAsync(
         ConnectionOptions options,
         CancellationToken cancellationToken)
     {
@@ -119,18 +84,15 @@ internal sealed class PostgreSqlConnectionFactory(PostgreSqlProvider provider, T
             await reader.ReadAsync(cancellationToken).ConfigureAwait(false);
             var identity = $"{reader.GetString(0)}@{builder.Value.Host}";
             var version = reader.GetString(1);
-            return (connection, identity, version);
+            return new OpenedConnection(connection, identity, version);
         }
         catch (Exception ex)
         {
             await connection.DisposeAsync().ConfigureAwait(false);
-            return ex switch
-            {
-                OperationCanceledException when cancellationToken.IsCancellationRequested => Error.Cancelled,
-                NpgsqlException npgsql => provider.MapException(npgsql),
-                _ when provider.MapOtherException(ex) is { } error => error,
-                _ => throw new InvalidOperationException("Unexpected failure while opening the PostgreSQL connection.", ex),
-            };
+            return MapOpenFailure(provider, ex, cancellationToken);
         }
     }
+
+    protected override IDatabaseSession CreateSession(DbConnection connection, SessionDescriptor descriptor, ConnectionOptions options) =>
+        new AdoNetSession(connection, descriptor, provider, options.ReadOnly);
 }

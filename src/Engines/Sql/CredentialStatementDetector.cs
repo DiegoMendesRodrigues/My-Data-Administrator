@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using MyDataAdministrator.Application.Abstractions.Sql;
 
 namespace MyDataAdministrator.Engines.Sql;
@@ -14,9 +15,17 @@ namespace MyDataAdministrator.Engines.Sql;
 /// tokenizer cannot finish reading counts as sensitive. This is not the log redactor, which only
 /// understands <c>key=value</c> pairs.
 /// </remarks>
-internal sealed class CredentialStatementDetector : ISqlCredentialDetector
+internal sealed partial class CredentialStatementDetector : ISqlCredentialDetector
 {
-    private static readonly string[] RawMarkers = ["PASSWORD", "PASSWD", "PWD", "SECRET", "CREDENTIAL", "IDENTIFIED"];
+    private static readonly string[] RawMarkers =
+    [
+        "PASSWORD", "PASSWD", "PWD", "SECRET", "CREDENTIAL", "IDENTIFIED", "PASSPHRASE", "ACCESS_KEY", "ACCESSKEY", "ACCOUNT_KEY", "ACCOUNTKEY",
+        "API_KEY", "APIKEY", "PRIVATE_KEY", "PRIVATE KEY", "SESSION_TOKEN", "SHAREDACCESS", "SHARED_ACCESS", "BEARER ",
+    ];
+
+    /// <summary>The user part of a URL (<c>postgres://user:password@host</c>).</summary>
+    [GeneratedRegex(@"://[^\s/@'""]+@", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex UrlUser();
 
     private static readonly HashSet<string> AccountObjects = new(StringComparer.Ordinal) { "LOGIN", "USER", "ROLE" };
 
@@ -33,6 +42,11 @@ internal sealed class CredentialStatementDetector : ISqlCredentialDetector
             {
                 return true;
             }
+        }
+
+        if (UrlUser().IsMatch(sql))
+        {
+            return true;
         }
 
         // The ansi profile recognises every quoting form and reads backslashes both ways; a text that is

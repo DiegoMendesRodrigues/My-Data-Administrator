@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Time.Testing;
 using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Domain.Connections;
@@ -66,56 +65,5 @@ public sealed class RiskEvaluatorTests
             Assert.Equal(RiskDecision.Confirm, assessment.Decision);
             Assert.Equal("ORDERS", assessment.Target);
         }
-    }
-}
-
-/// <summary>Single-use confirmation tokens (ADR-MDA-015).</summary>
-public sealed class ConfirmationTokensTests
-{
-    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero));
-    private readonly Guid _session = Guid.NewGuid();
-
-    private ConfirmationTokens Tokens() => new(_time);
-
-    [Fact]
-    public void Token_WorksOnce_ForTheSameSessionAndText()
-    {
-        var tokens = Tokens();
-        var ticket = tokens.Issue(_session, "HASH");
-
-        Assert.True(tokens.TryConsume(ticket.Token, _session, "HASH"));
-        Assert.False(tokens.TryConsume(ticket.Token, _session, "HASH"));
-    }
-
-    [Fact]
-    public void Token_IsRefused_ForAnotherTextOrSession_AndThenIsGone()
-    {
-        var tokens = Tokens();
-        var other = tokens.Issue(_session, "HASH");
-        Assert.False(tokens.TryConsume(other.Token, _session, "OTHER-HASH"));
-        Assert.False(tokens.TryConsume(other.Token, _session, "HASH"));
-
-        var wrongSession = tokens.Issue(_session, "HASH");
-        Assert.False(tokens.TryConsume(wrongSession.Token, Guid.NewGuid(), "HASH"));
-    }
-
-    [Fact]
-    public void Token_Expires()
-    {
-        var tokens = Tokens();
-        var ticket = tokens.Issue(_session, "HASH");
-
-        _time.Advance(ConfirmationTokens.Lifetime + TimeSpan.FromSeconds(1));
-
-        Assert.False(tokens.TryConsume(ticket.Token, _session, "HASH"));
-    }
-
-    [Fact]
-    public void UnknownOrEmptyToken_IsRefused_AndTokensAreUnique()
-    {
-        var tokens = Tokens();
-        Assert.False(tokens.TryConsume("", _session, "HASH"));
-        Assert.False(tokens.TryConsume("nope", _session, "HASH"));
-        Assert.NotEqual(tokens.Issue(_session, "HASH").Token, tokens.Issue(_session, "HASH").Token);
     }
 }

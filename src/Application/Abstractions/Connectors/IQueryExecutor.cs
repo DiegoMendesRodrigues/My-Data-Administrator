@@ -64,7 +64,12 @@ public sealed record QueryExecutionResult(
 /// <param name="Rows">Rows, streamed while the session is valid.</param>
 public sealed record QueryResultSet(
     IReadOnlyList<ColumnDefinition> Columns,
-    IAsyncEnumerable<IReadOnlyList<object?>> Rows);
+    IAsyncEnumerable<IReadOnlyList<object?>> Rows)
+{
+    /// <summary>A result set over rows that were already read.</summary>
+    public static QueryResultSet FromRows(IReadOnlyList<ColumnDefinition> columns, IReadOnlyList<IReadOnlyList<object?>> rows) =>
+        new(columns, rows.ToAsyncEnumerable());
+}
 
 /// <summary>A result-set column.</summary>
 /// <param name="Name">Column name.</param>

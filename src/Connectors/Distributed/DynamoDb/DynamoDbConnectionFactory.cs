@@ -4,6 +4,7 @@ using Amazon.DynamoDBv2;
 using Amazon.Runtime;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 
@@ -11,7 +12,7 @@ namespace MyDataAdministrator.Connectors.DynamoDb;
 
 /// <summary>
 /// Opens DynamoDB sessions (ADR-MDA-037). The address is an AWS region name (<c>sa-east-1</c>) or <c>host:port</c> of DynamoDB Local
-/// (plain HTTP; the region is then the <c>region</c> provider option, default <c>us-east-1</c>). User and password are the access key ID
+/// (plain HTTP, or HTTPS when the profile requires TLS and the address is not this machine; the region is then the <c>region</c> provider option, default <c>us-east-1</c>). User and password are the access key ID
 /// and the secret access key (the secret in the vault); with both empty the credentials of the environment (profile, variables, role)
 /// are used. The connector never stores or logs a key, and the check of the connection lists one table.
 /// </summary>
@@ -62,7 +63,7 @@ internal sealed class DynamoDbConnectionFactory(TimeProvider timeProvider) : ICo
     }
 
     /// <summary>Region name of the address, or the host and port of a local endpoint.</summary>
-    internal static Result<(string? Region, Uri? ServiceUrl)> ParseAddress(string? endpoint, IReadOnlyDictionary<string, string>? providerOptions)
+    internal static Result<(string? Region, Uri? ServiceUrl)> ParseAddress(string? endpoint, IReadOnlyDictionary<string, string>? providerOptions, bool requireTls = false)
     {
         var text = endpoint?.Trim();
         if (string.IsNullOrEmpty(text))
@@ -70,29 +71,12 @@ internal sealed class DynamoDbConnectionFactory(TimeProvider timeProvider) : ICo
             return DynamoDbErrors.EndpointRequired;
         }
 
-        if (text.Contains("://", StringComparison.Ordinal) || text.Contains('@', StringComparison.Ordinal) || text.Contains('/', StringComparison.Ordinal))
-        {
-            return DynamoDbErrors.EndpointInvalid;
-        }
-
         if (!text.Contains(':', StringComparison.Ordinal) && !text.Contains('.', StringComparison.Ordinal) && !text.Equals("localhost", StringComparison.OrdinalIgnoreCase))
         {
             return text.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-') ? (text, null) : DynamoDbErrors.EndpointInvalid;
         }
 
-        var host = text;
-        var port = 8000;
-        var colon = text.LastIndexOf(':');
-        if (colon >= 0)
-        {
-            host = text[..colon];
-            if (!int.TryParse(text[(colon + 1)..], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out port) || port is < 1 or > 65535)
-            {
-                return DynamoDbErrors.EndpointInvalid;
-            }
-        }
-
-        if (host.Length == 0 || Uri.CheckHostName(host) == UriHostNameType.Unknown)
+        if (!HostAddress.TryParse(text, 8000, out var host, out var port))
         {
             return DynamoDbErrors.EndpointInvalid;
         }
@@ -100,12 +84,13 @@ internal sealed class DynamoDbConnectionFactory(TimeProvider timeProvider) : ICo
         var region = providerOptions is not null && providerOptions.TryGetValue(RegionOption, out var configured) && !string.IsNullOrWhiteSpace(configured)
             ? configured.Trim()
             : "us-east-1";
-        return (region, new UriBuilder("http", host, port).Uri);
+        var url = new UriBuilder("http", host, port).Uri;
+        return (region, requireTls && !url.IsLoopback ? new UriBuilder("https", host, port).Uri : url);
     }
 
     private static Result<(AmazonDynamoDBClient Client, string Identity)> CreateClient(ConnectionOptions options)
     {
-        var address = ParseAddress(options.Endpoint, options.ProviderOptions);
+        var address = ParseAddress(options.Endpoint, options.ProviderOptions, options.RequireTls);
         if (address.IsFailure)
         {
             return address.Error;

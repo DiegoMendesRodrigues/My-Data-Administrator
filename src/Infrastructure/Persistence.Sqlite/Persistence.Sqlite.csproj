@@ -13,7 +13,4 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
-  <ItemGroup>
-    <InternalsVisibleTo Include="MyDataAdministrator.IntegrationTests.Persistence" />
-  </ItemGroup>
 </Project>

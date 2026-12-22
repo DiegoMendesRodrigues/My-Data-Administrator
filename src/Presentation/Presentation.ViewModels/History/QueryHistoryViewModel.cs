@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.UseCases;
-using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.History;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
@@ -19,7 +18,7 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
 {
     private const int PageSize = 100;
 
-    private readonly Dictionary<Guid, string> _names = [];
+    private readonly ConnectionChoices _choices = new(useCases);
     private bool _loadingChoices;
 
     /// <inheritdoc />
@@ -29,7 +28,7 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
     public ObservableCollection<HistoryEntryViewModel> Entries { get; } = [];
 
     /// <summary>"All connections" and every saved connection.</summary>
-    public ObservableCollection<ChoiceItem> ConnectionChoices { get; } = [];
+    public ObservableCollection<ChoiceItem> ConnectionChoices => _choices.Items;
 
     /// <summary>The selected filter; the value is empty for all connections.</summary>
     [ObservableProperty]
@@ -113,29 +112,16 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
         }
     }
 
-    private Guid? SelectedConnectionId => SelectedConnection is { Value.Length: > 0 } c && Guid.TryParse(c.Value, out var id) ? id : null;
+    private int _reload;
+
+    private Guid? SelectedConnectionId => Infrastructure.ConnectionChoices.IdOf(SelectedConnection);
 
     private async Task LoadChoicesAsync()
     {
-        var keep = SelectedConnection?.Value ?? string.Empty;
         _loadingChoices = true;
         try
         {
-            var result = await useCases.RunAsync<IListConnectionsUseCase, Result<IReadOnlyList<ConnectionProfileDto>>>(
-                uc => uc.ExecuteAsync(CancellationToken.None));
-            ConnectionChoices.Clear();
-            _names.Clear();
-            ConnectionChoices.Add(new ChoiceItem(string.Empty, Strings.HistoryAllConnections));
-            if (result.IsSuccess)
-            {
-                foreach (var profile in result.Value.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase))
-                {
-                    _names[profile.Id] = profile.Name;
-                    ConnectionChoices.Add(new ChoiceItem(profile.Id.ToString(), profile.Name));
-                }
-            }
-
-            SelectedConnection = ConnectionChoices.FirstOrDefault(c => c.Value == keep) ?? ConnectionChoices[0];
+            SelectedConnection = await _choices.ReloadAsync(() => SelectedConnection);
         }
         finally
         {
@@ -158,7 +144,6 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
     }
 
     /// <summary>Reloads the first page.</summary>
-    [RelayCommand]
     private Task ReloadAsync() => LoadPageAsync(reset: true);
 
     /// <summary>Adds the next page.</summary>
@@ -167,10 +152,23 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
 
     private async Task LoadPageAsync(bool reset)
     {
+        if (reset)
+        {
+            // Until the first page answers there is nothing to continue.
+            _reload++;
+            CanLoadMore = false;
+        }
+
+        var reload = _reload;
         var skip = reset ? 0 : Entries.Count;
         var connection = SelectedConnectionId;
         var result = await useCases.RunAsync<IQueryHistoryUseCases, Result<IReadOnlyList<QueryHistoryEntryDto>>>(
             uc => uc.ListAsync(connection, skip, PageSize, CancellationToken.None));
+        if (reload != _reload)
+        {
+            return; // The filter changed meanwhile: a newer list is on the way.
+        }
+
 
         if (reset)
         {
@@ -187,15 +185,12 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
 
         foreach (var entry in result.Value)
         {
-            Entries.Add(new HistoryEntryViewModel(entry, NameOf(entry.ConnectionId), this));
+            Entries.Add(new HistoryEntryViewModel(entry, _choices.NameOf(entry.ConnectionId), this));
         }
 
         CanLoadMore = result.Value.Count == PageSize;
         OnPropertyChanged(nameof(IsEmpty));
     }
-
-    private string NameOf(Guid? connectionId) =>
-        connectionId is { } id && _names.TryGetValue(id, out var name) ? name : Strings.HistoryDeletedConnection;
 
     internal async Task DeleteAsync(HistoryEntryViewModel item)
     {

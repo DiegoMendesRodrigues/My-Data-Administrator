@@ -23,6 +23,4 @@ internal sealed class ErDiagramService : IErDiagramService
         ArgumentNullException.ThrowIfNull(diagram);
         return ErExport.ToPdf(diagram);
     }
-
-    public string KeyOf(SchemaTable table) => ErLayout.KeyOf(table);
 }

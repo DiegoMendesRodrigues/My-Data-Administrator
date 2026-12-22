@@ -16,6 +16,7 @@ internal static class Program
     public static int Main(string[] args)
     {
         var paths = AppPaths.Resolve();
+        paths.EnsureDataDirectory();
         Log.Logger = new LoggerConfiguration()
             .Configure(paths.LogDirectory, new SensitiveDataRedactor())
             .CreateLogger();

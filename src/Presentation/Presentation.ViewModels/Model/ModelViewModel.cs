@@ -216,6 +216,15 @@ public sealed partial class ModelViewModel(
         }
     }
 
+    /// <inheritdoc />
+    public override void OnWorkspaceClosed(SessionWorkspaceViewModel workspace)
+    {
+        if (SelectedConnection == workspace)
+        {
+            SelectedConnection = null;
+        }
+    }
+
     private bool CanRead() => !IsBusy && SelectedConnection is not null;
 
     /// <summary>Reads the structure of the selected connection.</summary>

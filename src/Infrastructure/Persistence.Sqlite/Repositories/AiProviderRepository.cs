@@ -1,5 +1,3 @@
-using System.Globalization;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.BuildingBlocks;
@@ -11,8 +9,6 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Repositories;
 /// <summary>EF Core implementation of <see cref="IAiProviderRepository"/>.</summary>
 internal sealed class AiProviderRepository(MdaDbContext db) : IAiProviderRepository
 {
-    private const string TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffffffZ";
-
     public async Task<Result<IReadOnlyList<StoredAiProvider>>> ListAsync(CancellationToken cancellationToken)
     {
         var records = await db.AiProviders.AsNoTracking().OrderBy(x => x.DisplayName).ThenBy(x => x.Id).ToListAsync(cancellationToken);
@@ -44,8 +40,8 @@ internal sealed class AiProviderRepository(MdaDbContext db) : IAiProviderReposit
         record.IsRemote = provider.IsRemote;
         record.SecretProvider = provider.Secret?.Provider;
         record.SecretKey = provider.Secret?.Key;
-        record.CreatedAtUtc = Format(provider.CreatedAtUtc);
-        record.UpdatedAtUtc = Format(provider.UpdatedAtUtc);
+        record.CreatedAtUtc = UtcText.Format(provider.CreatedAtUtc);
+        record.UpdatedAtUtc = UtcText.Format(provider.UpdatedAtUtc);
         return await CommitAsync(cancellationToken);
     }
 
@@ -64,25 +60,11 @@ internal sealed class AiProviderRepository(MdaDbContext db) : IAiProviderReposit
 
     private async Task<Result<Unit>> CommitAsync(CancellationToken cancellationToken)
     {
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-            return Result.Success();
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is SqliteException sqlite)
-        {
-            db.ChangeTracker.Clear();
-            return new Error("storage.write_failed", "The AI provider could not be saved.", ErrorCategory.LocalStorage, $"SQLite error {sqlite.SqliteErrorCode}");
-        }
+        return await db.TrySaveAsync("The AI provider could not be saved.", cancellationToken);
     }
 
     private static StoredAiProvider ToStored(AiProviderRecord r) => new(
         Guid.Parse(r.Id), r.Kind, r.DisplayName, r.Endpoint, r.Model, r.IsRemote,
         r.SecretProvider is { } provider && r.SecretKey is { } key ? new SecretReference(provider, key) : null,
-        Parse(r.CreatedAtUtc), Parse(r.UpdatedAtUtc));
-
-    private static string Format(DateTimeOffset value) => value.UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture);
-
-    private static DateTimeOffset Parse(string value) =>
-        DateTimeOffset.ParseExact(value, TimestampFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+        UtcText.Parse(r.CreatedAtUtc), UtcText.Parse(r.UpdatedAtUtc));
 }

@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Globalization;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -40,10 +39,10 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         }
     }
 
-    private async Task<ServiceProvider> CreateAsync()
+    private async Task<ServiceProvider> CreateAsync(ILoggerFactory? loggers = null)
     {
         var services = new ServiceCollection()
-            .AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance)
+            .AddSingleton<ILoggerFactory>(loggers ?? NullLoggerFactory.Instance)
             .AddSingleton(typeof(ILogger<>), typeof(Logger<>))
             .AddSingleton<TimeProvider>(_time)
             .AddMdaPersistence(new LocalStorageOptions(DatabasePath))
@@ -198,33 +197,93 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
     }
 
     [Fact]
-    public async Task HundredThousandEntries_InsertAndPurgeStayFast()
+    public async Task HundredThousandEntries_ArePurgedAndListed_InOnePassPerCommand()
     {
-        using var services = await CreateAsync();
+        var log = new CommandLog();
+        using var services = await CreateAsync(log);
         const int total = 100_000;
         BulkInsert(total);
 
         await using var scope = services.CreateAsyncScope();
         var repo = scope.ServiceProvider.GetRequiredService<IQueryHistoryRepository>();
+        log.Commands.Clear();
 
-        var insert = Stopwatch.StartNew();
         Assert.True((await repo.AddAsync(Entry(), Ct)).IsSuccess);
-        insert.Stop();
-
-        var purge = Stopwatch.StartNew();
         var removed = (await repo.PurgeAsync(_time.GetUtcNow().AddDays(-90), 10_000, Ct)).Value;
-        purge.Stop();
-
-        var page = Stopwatch.StartNew();
         var first = (await repo.ListAsync(null, 0, 50, Ct)).Value;
-        page.Stop();
+        Assert.True((await repo.ListAsync(new ConnectionId(Guid.NewGuid()), 0, 50, Ct)).IsSuccess);
 
         Assert.Equal(total + 1 - 10_000, removed);
         Assert.Equal(50, first.Count);
-        // Generous bounds: they catch a missing index or a full-table rewrite, not machine noise.
-        Assert.True(insert.Elapsed < TimeSpan.FromSeconds(2), $"Insert took {insert.Elapsed}.");
-        Assert.True(purge.Elapsed < TimeSpan.FromSeconds(20), $"Purge took {purge.Elapsed}.");
-        Assert.True(page.Elapsed < TimeSpan.FromSeconds(2), $"Listing took {page.Elapsed}.");
+
+        // The plan says whether the work grows with the table; a clock would only say how busy the machine is.
+        var reads = log.Commands.Where(sql => sql.Contains("query_history", StringComparison.Ordinal) && !sql.StartsWith("INSERT", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(5, reads.Length);
+        Assert.Equal(2, reads.Count(sql => sql.StartsWith("DELETE", StringComparison.Ordinal)));
+        Assert.All(reads, sql =>
+        {
+            var plan = Plan(sql);
+            if (sql.StartsWith("DELETE", StringComparison.Ordinal))
+            {
+                Assert.Contains("ix_query_history_executed_at_utc", plan, StringComparison.Ordinal);
+            }
+
+            Assert.DoesNotContain("TEMP B-TREE", plan, StringComparison.Ordinal);
+            Assert.DoesNotContain("CORRELATED", plan, StringComparison.Ordinal);
+            Assert.DoesNotContain("LIST SUBQUERY", plan, StringComparison.Ordinal);
+        });
+    }
+
+    private string Plan(string sql)
+    {
+        using var raw = new SqliteConnection($"Data Source={DatabasePath};Pooling=False");
+        raw.Open();
+        using var command = raw.CreateCommand();
+        command.CommandText = "EXPLAIN QUERY PLAN " + sql;
+        foreach (var name in System.Text.RegularExpressions.Regex.Matches(sql, @"@\w+").Select(m => m.Value).Distinct())
+        {
+            command.Parameters.AddWithValue(name, 1);
+        }
+
+        using var reader = command.ExecuteReader();
+        var lines = new List<string>();
+        while (reader.Read())
+        {
+            lines.Add(reader.GetString(3));
+        }
+
+        return string.Join('\n', lines);
+    }
+
+    /// <summary>Keeps the text of the commands that EF Core sends.</summary>
+    private sealed class CommandLog : ILoggerFactory, ILogger
+    {
+        public List<string> Commands { get; } = [];
+
+        public ILogger CreateLogger(string categoryName) => this;
+
+        public void AddProvider(ILoggerProvider provider)
+        {
+        }
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (eventId.Id == Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.CommandExecuted.Id
+                && state is IEnumerable<KeyValuePair<string, object?>> values
+                && values.FirstOrDefault(v => v.Key == "commandText").Value is string text)
+            {
+                Commands.Add(text);
+            }
+        }
+
+        public void Dispose()
+        {
+        }
     }
 
     private void BulkInsert(int count)
@@ -311,7 +370,7 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         Assert.True((await repo.AddAsync(older, Ct)).IsSuccess);
         Assert.True((await repo.AddAsync(newer, Ct)).IsSuccess);
 
-        var listed = (await repo.ListAsync(0, 10, Ct)).Value;
+        var listed = (await repo.ListAsync(null, null, null, 0, 10, Ct)).Value;
         Assert.Equal([newer.Id, older.Id], listed.Select(e => e.Id));
         Assert.Equal("ORDERS", listed[0].Target);
         Assert.Equal(AuditOutcome.Succeeded, listed[0].Outcome);
@@ -351,7 +410,7 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
 
         Assert.True((await profiles.DeleteAsync(profile.Id, Ct)).IsSuccess);
 
-        var kept = Assert.Single((await repo.ListAsync(0, 10, Ct)).Value);
+        var kept = Assert.Single((await repo.ListAsync(null, null, null, 0, 10, Ct)).Value);
         Assert.Null(kept.ConnectionId);
     }
 
@@ -370,6 +429,6 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         var purged = await repo.PurgeAsync(_time.GetUtcNow().AddDays(-7), 3, Ct);
 
         Assert.Equal(1 + 2, purged.Value);
-        Assert.Equal(3, (await repo.ListAsync(0, 10, Ct)).Value.Count);
+        Assert.Equal(3, (await repo.ListAsync(null, null, null, 0, 10, Ct)).Value.Count);
     }
 }

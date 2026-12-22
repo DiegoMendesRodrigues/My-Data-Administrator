@@ -111,7 +111,7 @@ public sealed class RedisConnectorTests : IAsyncLifetime
         Assert.Equal(["profile:1"], hashes.Rows.Select(r => (string)r[0]!));
 
         var page = await RunAsync("""{"scan":"*","skip":2,"limit":2}""");
-        Assert.Equal(2, page.Rows.Count);
+        Assert.Equal(["profile:1", "queue"], page.Rows.Select(r => (string)r[0]!));
     }
 
     [Theory]

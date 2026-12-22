@@ -139,8 +139,6 @@ internal sealed class FakeAiProvider : IAiProvider
 
 internal sealed class FakeAiRegistry(params IAiProvider[] providers) : IAiProviderRegistry
 {
-    public IReadOnlyList<string> Kinds { get; } = providers.Select(p => p.Kind).ToArray();
-
     // A single fake stands for every kind.
     public IAiProvider? Find(string kind) => providers.FirstOrDefault(p => p.Kind == kind) ?? (providers.Length == 1 ? providers[0] : null);
 }

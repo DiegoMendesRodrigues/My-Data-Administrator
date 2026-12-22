@@ -7,6 +7,9 @@ namespace MyDataAdministrator.Connectors.Couchbase;
 /// <summary>The request shapes of the connector: management GETs and the query service POST with <c>readonly: true</c>.</summary>
 internal static class CouchbaseHttp
 {
+    /// <summary>Code of the query service for a request that passed its time limit.</summary>
+    private const int TimeoutCode = 1080;
+
     public static async Task<Result<JsonDocument>> GetAsync(HttpClient client, string path, CancellationToken cancellationToken)
     {
         try
@@ -71,6 +74,12 @@ internal static class CouchbaseHttp
                 && errors.ValueKind == JsonValueKind.Array && errors.GetArrayLength() > 0)
             {
                 message = errors[0].TryGetProperty("msg", out var msg) ? msg.GetString() : null;
+                if (errors[0].TryGetProperty("code", out var number) && number.TryGetInt32(out var code) && code == TimeoutCode)
+                {
+                    document.Dispose();
+                    return CouchbaseErrors.FromStatus(System.Net.HttpStatusCode.RequestTimeout, message);
+                }
+
                 if (response.IsSuccessStatusCode)
                 {
                     document.Dispose();

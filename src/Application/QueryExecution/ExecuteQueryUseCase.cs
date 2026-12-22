@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Security;
@@ -80,7 +78,7 @@ internal sealed partial class ExecuteQueryUseCase(
         var isReadOnlyIntent = intent == StatementIntent.Read;
         var facts = riskAnalyzer.Analyze(connectorId, request.Sql);
         var assessment = riskEvaluator.Evaluate(new RiskRequest(intent, facts, handle.Context.Environment, handle.Context.ReadOnly));
-        var sqlHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(request.Sql)));
+        var sqlHash = TextHash.Sha256(request.Sql);
 
         if (assessment.Decision == RiskDecision.Block)
         {
@@ -144,8 +142,6 @@ internal sealed partial class ExecuteQueryUseCase(
         return outcome;
     }
 
-    /// <summary>What the user types when the text does not show a target.</summary>
-
     private Result<QueryExecutionSummaryDto> ConfirmationRequired(
         QueryExecutionRequest request,
         SessionHandle handle,
@@ -206,12 +202,14 @@ internal sealed partial class ExecuteQueryUseCase(
                 var executed = await handle.Connector.QueryExecutor.ExecuteAsync(handle.Session, command, progress, linked.Token);
                 if (executed.IsFailure)
                 {
-                    if (executed.IsCancelled)
+                    if (executed.IsCancelled && userToken.IsCancellationRequested)
                     {
-                        return CancelledOrTimedOut(operationId, started, userToken);
+                        LogCancelled(logger, operationId);
+                        return Result<QueryExecutionSummaryDto>.Cancelled();
                     }
 
-                    error = executed.Error;
+                    // The connectors report a timeout as a cancellation; the statements that already ran stay in the summary.
+                    error = executed.IsCancelled ? ApplicationErrors.QueryTimeout : executed.Error;
                 }
                 else
                 {
@@ -327,27 +325,13 @@ internal sealed partial class ExecuteQueryUseCase(
         return pages;
     }
 
-    private Result<QueryExecutionSummaryDto> CancelledOrTimedOut(
-        OperationId operationId,
-        long started,
-        CancellationToken userToken)
-    {
-        if (userToken.IsCancellationRequested)
-        {
-            LogCancelled(logger, operationId);
-            return Result<QueryExecutionSummaryDto>.Cancelled();
-        }
-
-        return Finish(operationId, started, ApplicationErrors.QueryTimeout, rowsAffected: null, pages: []);
-    }
-
     private QueryExecutionSummaryDto Finish(
         OperationId operationId,
         long started,
         Error? error,
         long? rowsAffected,
         IReadOnlyList<QueryResultPageDto> pages,
-        IReadOnlyList<StatementResultDto>? statements = null)
+        IReadOnlyList<StatementResultDto> statements)
     {
         var durationMs = (long)timeProvider.GetElapsedTime(started).TotalMilliseconds;
         if (error is null)
@@ -360,7 +344,7 @@ internal sealed partial class ExecuteQueryUseCase(
         }
 
         return new QueryExecutionSummaryDto(
-            operationId.Value, error is null, durationMs, rowsAffected, error?.Code, error?.Message, pages, statements ?? []);
+            operationId.Value, error is null, durationMs, rowsAffected, error?.Code, error?.Message, pages, statements);
     }
 
     [LoggerMessage(Level = LogLevel.Information,

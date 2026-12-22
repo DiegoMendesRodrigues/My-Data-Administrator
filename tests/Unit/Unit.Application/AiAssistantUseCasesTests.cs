@@ -276,6 +276,19 @@ public sealed class AiAssistantUseCasesTests
     }
 
     [Fact]
+    public void Masking_ReusesTheMarkerOfARepeatedText_AcrossCalls()
+    {
+        var masker = _engines.GetRequiredService<ISqlLiteralMasker>();
+        var originals = new Dictionary<string, string>();
+
+        Assert.Equal("SELECT [[n1]], [[n2]] FROM [[n3]] WHERE [[n1]] = [[v1]] OR [[n2]] = [[v2]]",
+            masker.Mask("postgresql", "SELECT a, b FROM t WHERE a = 1 OR b = 'x'", true, originals).Value.Text);
+        Assert.Equal("SELECT [[n2]], [[n4]] FROM [[n3]] WHERE [[n4]] IN ([[v2]], [[v3]])",
+            masker.Mask("postgresql", "SELECT b, c FROM t WHERE c IN ('x', 2)", true, originals).Value.Text);
+        Assert.Equal(7, originals.Count);
+    }
+
+    [Fact]
     public async Task ThePlanKeepsCostsAndHidesValues()
     {
         _analysis.Lines = ["Seq Scan on customers  (cost=0.00..35.50 rows=10 width=4)", "  Filter: ((name)::text = 'Maria'::text AND balance > 999)"];
@@ -285,6 +298,29 @@ public sealed class AiAssistantUseCasesTests
         Assert.Contains("cost=0.00..35.50 rows=10 width=4", sent, StringComparison.Ordinal);
         Assert.DoesNotContain("Maria", sent, StringComparison.Ordinal);
         Assert.DoesNotContain("999", sent, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("  Filter: (note = 'first", "secretline'::text)")]
+    [InlineData("  Filter: (note = 'it\\'s secretline')", "  -> Seq Scan")]
+    public async Task ALiteralWithALineBreakOrAnEscapedQuoteDoesNotLeakFromThePlan(string first, string second)
+    {
+        _analysis.Lines = ["Seq Scan on customers  (cost=0.00..35.50 rows=10 width=4)", first, second];
+        var preview = (await (await CreateAsync()).PrepareAsync(Request(AiContextLevel.StructureAndPlan, "SELECT * FROM customers"), Token)).Value;
+
+        Assert.DoesNotContain("secretline", preview.Messages[1].Text, StringComparison.Ordinal);
+        Assert.Contains("rows=10", preview.Messages[1].Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TheValuesOfAnEnumTypeAreMasked()
+    {
+        _schema.Tables.Clear();
+        _schema.Tables.Add(new SchemaTable(null, "customers", [new SchemaColumn("kind", "enum('defaulter','vip')", null, null, null, null, true, null, false)], null, [], [], [], []));
+        var preview = (await (await CreateAsync()).PrepareAsync(Request(AiContextLevel.Structure, tables: ["customers"]), Token)).Value;
+
+        Assert.Contains("kind", preview.Messages[1].Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("defaulter", preview.Messages[1].Text, StringComparison.Ordinal);
     }
 
     [Fact]

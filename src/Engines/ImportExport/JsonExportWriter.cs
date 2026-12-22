@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Globalization;
 using System.Text.Json;
 using MyDataAdministrator.Application.Abstractions.Connectors;
@@ -8,23 +9,34 @@ namespace MyDataAdministrator.Engines.ImportExport;
 
 /// <summary>
 /// JSON (one array of objects) or JSON Lines (one object per line) with <see cref="Utf8JsonWriter"/>: numbers stay numbers,
-/// dates are ISO 8601 text, bytes are Base64, null is null. The writer flushes to the stream as it fills.
+/// dates are ISO 8601 text, bytes are Base64, null is null. Rows gather in memory and reach the stream in blocks, not one by one.
 /// </summary>
-internal sealed class JsonExportWriter(Stream output, bool lines) : IExportWriter
+internal sealed class JsonExportWriter : IExportWriter
 {
     private const int FlushThreshold = 64 * 1024;
 
-    private readonly Utf8JsonWriter _json = new(output, new JsonWriterOptions { Indented = false, SkipValidation = lines });
+    private readonly Stream _output;
+    private readonly bool _lines;
+    private readonly ArrayBufferWriter<byte> _buffer;
+    private readonly Utf8JsonWriter _json;
     private readonly WarningCollector _warnings = new();
     private string[] _names = [];
     private long _row;
+
+    public JsonExportWriter(Stream output, bool lines)
+    {
+        _output = output;
+        _lines = lines;
+        _buffer = new ArrayBufferWriter<byte>(FlushThreshold);
+        _json = new Utf8JsonWriter(_buffer, new JsonWriterOptions { Indented = false, SkipValidation = lines });
+    }
 
     public IReadOnlyList<ExportWarningDto> Warnings => _warnings.ToList();
 
     public Task BeginAsync(IReadOnlyList<ColumnDefinition> columns, CancellationToken cancellationToken)
     {
         _names = [.. columns.Select(c => c.Name)];
-        if (!lines)
+        if (!_lines)
         {
             _json.WriteStartArray();
         }
@@ -43,33 +55,44 @@ internal sealed class JsonExportWriter(Stream output, bool lines) : IExportWrite
         }
 
         _json.WriteEndObject();
-        if (lines)
+        if (_lines)
         {
-            await _json.FlushAsync(cancellationToken).ConfigureAwait(false);
-            output.WriteByte((byte)'\n');
-            _json.Reset(output);
+            EndLine();
+            _json.Reset();
         }
-        else if (_json.BytesPending >= FlushThreshold)
+
+        if (_buffer.WrittenCount + _json.BytesPending >= FlushThreshold)
         {
-            await _json.FlushAsync(cancellationToken).ConfigureAwait(false);
+            await WriteBufferAsync(cancellationToken).ConfigureAwait(false);
         }
     }
 
     public async Task CompleteAsync(CancellationToken cancellationToken)
     {
-        if (!lines)
+        if (!_lines)
         {
             _json.WriteEndArray();
+            EndLine();
         }
 
-        await _json.FlushAsync(cancellationToken).ConfigureAwait(false);
-        if (!lines)
-        {
-            output.WriteByte((byte)'\n');
-        }
+        await WriteBufferAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public ValueTask DisposeAsync() => _json.DisposeAsync();
+
+    private void EndLine()
+    {
+        _json.Flush();
+        _buffer.GetSpan(1)[0] = (byte)'\n';
+        _buffer.Advance(1);
+    }
+
+    private async Task WriteBufferAsync(CancellationToken cancellationToken)
+    {
+        _json.Flush();
+        await _output.WriteAsync(_buffer.WrittenMemory, cancellationToken).ConfigureAwait(false);
+        _buffer.ResetWrittenCount();
+    }
 
     private void WriteValue(object? value, string column)
     {

@@ -97,9 +97,9 @@
                           <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="ws:AdminColumnRowViewModel">
                               <WrapPanel Margin="0,0,0,4">
-                                <TextBox Text="{Binding Name}" Width="140" Margin="0,0,6,0" Watermark="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).ColumnNameText}" />
+                                <TextBox Text="{Binding Name}" Width="140" Margin="0,0,6,0" PlaceholderText="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).ColumnNameText}" />
                                 <ComboBox ItemsSource="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).Types}" SelectedItem="{Binding Type}" Width="150" Margin="0,0,6,0" DisplayMemberBinding="{Binding Label}" />
-                                <TextBox Text="{Binding Length}" Width="70" Margin="0,0,6,0" Watermark="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).LengthText}" />
+                                <TextBox Text="{Binding Length}" Width="70" Margin="0,0,6,0" PlaceholderText="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).LengthText}" />
                                 <CheckBox IsChecked="{Binding PrimaryKey}" Content="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).PrimaryKeyText}" Margin="0,0,6,0" />
                                 <CheckBox IsChecked="{Binding NotNull}" Content="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).NotNullText}" Margin="0,0,6,0" />
                                 <Button Content="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).RemoveColumnText}"

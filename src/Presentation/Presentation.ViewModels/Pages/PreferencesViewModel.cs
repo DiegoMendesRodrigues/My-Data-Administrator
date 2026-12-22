@@ -106,6 +106,8 @@ public sealed partial class PreferencesViewModel(IUseCaseRunner useCases) : Page
 
     partial void OnShowStatusBarChanged(bool value) => _ = SaveAsync();
 
+    private readonly SemaphoreSlim _saving = new(1, 1);
+
     private async Task SaveAsync()
     {
         if (_loading)
@@ -113,9 +115,18 @@ public sealed partial class PreferencesViewModel(IUseCaseRunner useCases) : Page
             return;
         }
 
-        var settings = new AppearanceSettingsDto(ThemeValue, ShowNavigator, ShowToolbar, ShowStatusBar);
-        var saved = await useCases.RunAsync<IAppearanceUseCases, MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.BuildingBlocks.Unit>>(
-            uc => uc.SaveAsync(settings, CancellationToken.None));
-        ErrorMessage = saved.IsSuccess ? null : Strings.PrefSaveFailed;
+        // One save at a time, each with the settings of its turn: the last one written is what the window shows.
+        await _saving.WaitAsync();
+        try
+        {
+            var settings = new AppearanceSettingsDto(ThemeValue, ShowNavigator, ShowToolbar, ShowStatusBar);
+            var saved = await useCases.RunAsync<IAppearanceUseCases, MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.BuildingBlocks.Unit>>(
+                uc => uc.SaveAsync(settings, CancellationToken.None));
+            ErrorMessage = saved.IsSuccess ? null : Strings.PrefSaveFailed;
+        }
+        finally
+        {
+            _saving.Release();
+        }
     }
 }

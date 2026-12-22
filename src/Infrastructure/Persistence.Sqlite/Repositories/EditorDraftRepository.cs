@@ -1,5 +1,3 @@
-using System.Globalization;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.BuildingBlocks;
@@ -12,8 +10,6 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Repositories;
 /// <summary>EF Core implementation of <see cref="IEditorDraftRepository"/>.</summary>
 internal sealed class EditorDraftRepository(MdaDbContext db) : IEditorDraftRepository
 {
-    private const string TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffffffZ";
-
     public async Task<Result<IReadOnlyList<EditorDraft>>> ListAsync(ConnectionId connectionId, CancellationToken cancellationToken)
     {
         var key = connectionId.Value.ToString("D");
@@ -29,40 +25,32 @@ internal sealed class EditorDraftRepository(MdaDbContext db) : IEditorDraftRepos
     {
         ArgumentNullException.ThrowIfNull(drafts);
         var key = connectionId.Value.ToString("D");
-        try
-        {
-            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-            var existing = await db.EditorDrafts.Where(x => x.ConnectionId == key).ToListAsync(cancellationToken);
-            var wanted = drafts.ToDictionary(d => d.Id.ToString("D"));
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var existing = await db.EditorDrafts.Where(x => x.ConnectionId == key).ToListAsync(cancellationToken);
+        var wanted = drafts.ToDictionary(d => d.Id.ToString("D"));
 
-            db.EditorDrafts.RemoveRange(existing.Where(r => !wanted.ContainsKey(r.Id)));
-            foreach (var draft in drafts)
+        db.EditorDrafts.RemoveRange(existing.Where(r => !wanted.ContainsKey(r.Id)));
+        foreach (var draft in drafts)
+        {
+            var id = draft.Id.ToString("D");
+            var record = existing.FirstOrDefault(r => r.Id == id);
+            if (record is null)
             {
-                var id = draft.Id.ToString("D");
-                var record = existing.FirstOrDefault(r => r.Id == id);
-                if (record is null)
-                {
-                    db.EditorDrafts.Add(ToRecord(draft));
-                }
-                else
-                {
-                    Copy(draft, record);
-                }
+                db.EditorDrafts.Add(ToRecord(draft));
             }
+            else
+            {
+                Copy(draft, record);
+            }
+        }
 
-            await db.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-            return Result.Success();
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is SqliteException sqlite)
+        var saved = await db.TrySaveAsync("The editor tabs could not be saved.", cancellationToken);
+        if (saved.IsSuccess)
         {
-            db.ChangeTracker.Clear();
-            return new Error(
-                "storage.write_failed",
-                "The editor tabs could not be saved.",
-                ErrorCategory.LocalStorage,
-                $"SQLite error {sqlite.SqliteErrorCode}");
+            await transaction.CommitAsync(cancellationToken);
         }
+
+        return saved;
     }
 
     private static void Copy(EditorDraft d, EditorDraftRecord r)
@@ -73,7 +61,7 @@ internal sealed class EditorDraftRepository(MdaDbContext db) : IEditorDraftRepos
         r.SqlText = d.SqlText;
         r.CaretOffset = d.CaretOffset;
         r.SortOrder = d.Order;
-        r.UpdatedAtUtc = Format(d.UpdatedAtUtc);
+        r.UpdatedAtUtc = UtcText.Format(d.UpdatedAtUtc);
     }
 
     private static EditorDraftRecord ToRecord(EditorDraft d)
@@ -84,7 +72,7 @@ internal sealed class EditorDraftRepository(MdaDbContext db) : IEditorDraftRepos
             ConnectionId = d.ConnectionId.Value.ToString("D"),
             ConnectorId = d.ConnectorId,
             Title = d.Title,
-            UpdatedAtUtc = Format(d.UpdatedAtUtc),
+            UpdatedAtUtc = UtcText.Format(d.UpdatedAtUtc),
         };
         Copy(d, record);
         return record;
@@ -99,10 +87,5 @@ internal sealed class EditorDraftRepository(MdaDbContext db) : IEditorDraftRepos
         r.SqlText,
         r.CaretOffset,
         r.SortOrder,
-        DateTimeOffset.ParseExact(
-            r.UpdatedAtUtc, TimestampFormat, CultureInfo.InvariantCulture,
-            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal));
-
-    private static string Format(DateTimeOffset value) =>
-        value.UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture);
+        UtcText.Parse(r.UpdatedAtUtc));
 }
