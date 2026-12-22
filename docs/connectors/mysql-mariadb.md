@@ -26,3 +26,7 @@ Dois conectores sobre a mesma implementação (`Connectors/Relational/MySql`), q
 ## Administração (Sprint 21, ADR-MDA-020)
 
 Todas as ações geram DDL do dialeto; o MySQL e o MariaDB confirmam DDL na hora (aviso na prévia) e `DATETIMEOFFSET` vira `DATETIME(6)` sem fuso.
+
+## Monitoramento (Fase 7, ADR-MDA-042 a 044)
+
+Sessões, bloqueios, métricas, consultas custosas (`performance_schema.events_statements_summary_by_digest`) e plano por `EXPLAIN`, no MySQL e no MariaDB. O `performance_schema` precisa estar ligado e o usuário precisa de acesso a ele. O **MariaDB não tem testes próprios** de monitoramento: usa o código do MySQL. **Backup:** `mysqldump` ficou adiado; sem a porta `Backup`. Aurora MySQL e Cloud SQL MySQL herdam o código sem teste próprio; o SingleStore não tem a porta.

@@ -20,3 +20,7 @@ Conector de referência da Fase 1 e banco embutido. Decisão do driver: [ADR-MDA
 ## Administração (Sprint 21, ADR-MDA-020)
 
 Criar, renomear, excluir tabela e criar/excluir índice geram DDL do dialeto. **Esvaziar** é `DELETE FROM` (Parcial): gatilhos disparam e contadores AUTOINCREMENT não reiniciam.
+
+## Backup (Fase 7, ADR-MDA-046)
+
+`VACUUM INTO 'arquivo'` gera uma cópia consistente e compactada; o destino não pode existir. Restaurar é a cópia de volta e é de risco alto (prévia, confirmação, auditoria). Sem monitoramento: o SQLite não tem sessões nem visões de desempenho.
