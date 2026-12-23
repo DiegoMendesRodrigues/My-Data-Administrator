@@ -24,7 +24,7 @@ internal sealed class ConfirmationTokens(TimeProvider timeProvider) : IConfirmat
         return new ConfirmationTicket(token, expires);
     }
 
-    public bool TryConsume(string token, Guid sessionId, string sqlHash)
+    public bool TryConsume(string token, Guid sessionId, string sqlHash, DateTimeOffset? presentedAt = null)
     {
         if (string.IsNullOrEmpty(token) || !_issued.TryRemove(token, out var entry))
         {
@@ -33,7 +33,7 @@ internal sealed class ConfirmationTokens(TimeProvider timeProvider) : IConfirmat
 
         return entry.SessionId == sessionId
             && string.Equals(entry.SqlHash, sqlHash, StringComparison.Ordinal)
-            && entry.ExpiresAt > timeProvider.GetUtcNow();
+            && entry.ExpiresAt > (presentedAt ?? timeProvider.GetUtcNow());
     }
 
     private void Sweep()

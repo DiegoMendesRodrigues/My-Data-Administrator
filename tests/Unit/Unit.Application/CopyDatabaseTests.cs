@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 using MyDataAdministrator.Application.Abstractions.Connectors;
@@ -34,6 +35,7 @@ public sealed class CopyDatabaseTests
     private readonly InMemoryAuditRepository _audit = new();
     private readonly FakePlanner _planner = new();
     private readonly IServiceProvider _security;
+    private readonly ListLogger _log = new();
     private long _targetRows;
 
     public CopyDatabaseTests()
@@ -82,7 +84,7 @@ public sealed class CopyDatabaseTests
     private CopyDatabaseUseCase UseCase() => new(
         _sessions, new Tables(), _planner, SqlEngine.Classifier, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
         new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time, NullLogger<AuditRecorder>.Instance),
-        new QueryExecutionLimits(), NullLogger<CopyDatabaseUseCase>.Instance);
+        new QueryExecutionLimits(), _time, _log);
 
     private (CopyDatabaseRequest Request, FakeSession Target) Open()
     {
@@ -199,5 +201,87 @@ public sealed class CopyDatabaseTests
         _target.Schema = new("fake", "1", "db", [Table("child")], []);
 
         Assert.Equal("copy.table_missing", (await UseCase().ExecuteAsync(request, null, Ct)).Error!.Code);
+    }
+
+    private sealed class ListLogger : ILogger<CopyDatabaseUseCase>
+    {
+        public List<string> Lines { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Lines.Add(formatter(state, exception) + exception);
+    }
+
+    [Fact]
+    public async Task AConfirmationInTime_IsAccepted_EvenWhenCountingAgainTakesLongerThanItsLifetime()
+    {
+        var (request, _) = Open();
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        _time.Advance(TimeSpan.FromSeconds(90));
+        _source.OnExecute = (_, _) =>
+        {
+            _time.Advance(TimeSpan.FromSeconds(30));
+            return Count(2);
+        };
+
+        var report = (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.True(report.Applied, report.ErrorCode);
+    }
+
+    [Fact]
+    public async Task AConfirmationThatArrivesLate_IsAskedAgain()
+    {
+        var (request, target) = Open();
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        _time.Advance(TimeSpan.FromMinutes(3));
+
+        var report = (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.False(report.Applied);
+        Assert.NotNull(report.Confirmation);
+        Assert.Equal(0, target.Begins);
+    }
+
+    [Fact]
+    public async Task AnUnexpectedException_UndoesTheCopy_IsAudited_AndItsMessageStaysOutOfTheLog()
+    {
+        var (request, target) = Open();
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        _target.OnExecute = (command, _) => command.Text.StartsWith("SELECT", StringComparison.Ordinal)
+            ? Count(0)
+            : throw new FormatException("Could not parse secret-value");
+
+        var result = await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct);
+
+        Assert.Equal("copy.unexpected", result.Error!.Code);
+        Assert.Equal((1, 0, 1), (target.Begins, target.Commits, target.Rollbacks));
+        Assert.Equal("data.transfer", Assert.Single(_audit.Items).Operation);
+        Assert.Equal("Copy ended: copy.unexpected", _log.Lines[^1]);
+        Assert.Contains(_log.Lines, l => l.Contains("System.FormatException", StringComparison.Ordinal));
+        Assert.DoesNotContain(_log.Lines, l => l.Contains("secret-value", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task EveryEnd_IsLogged()
+    {
+        var (request, _) = Open();
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct);
+        await UseCase().ExecuteAsync(request with { TargetSessionId = Guid.NewGuid() }, null, Ct);
+        _targetRows = 1;
+        await UseCase().ExecuteAsync(request, null, Ct);
+        using var cancelled = new CancellationTokenSource();
+        await cancelled.CancelAsync();
+        _source.OnExecute = (_, token) => throw new OperationCanceledException(token);
+        await UseCase().ExecuteAsync(request, null, cancelled.Token);
+
+        Assert.Equal(
+            ["query.confirmation_required", "applied", "session.not_found", "copy.target_not_empty", Error.Cancelled.Code],
+            _log.Lines.Where(l => l.StartsWith("Copy ended: ", StringComparison.Ordinal)).Select(l => l["Copy ended: ".Length..]));
     }
 }

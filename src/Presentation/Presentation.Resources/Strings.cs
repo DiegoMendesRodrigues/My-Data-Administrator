@@ -3389,7 +3389,7 @@ public static class Strings
     /// <summary>Copying {0}: {1} of {2} row(s)…</summary>
     public static string CompareCopyProgress => Get(nameof(CompareCopyProgress));
 
-    /// <summary>Data copied: {0} row(s) into {1} table(s).</summary>
+    /// <summary>SUCCESS: data copied, {0} row(s) into {1} table(s).</summary>
     public static string CompareCopyDone => Get(nameof(CompareCopyDone));
 
     /// <summary>{0} zero date(s) (0000-00-00) became null.</summary>
@@ -3398,7 +3398,7 @@ public static class Strings
     /// <summary>The databases changed since the confirmation. Ask for the copy again.</summary>
     public static string CompareCopyChanged => Get(nameof(CompareCopyChanged));
 
-    /// <summary>The copy failed on table {0} and nothing was kept: {1}</summary>
+    /// <summary>FAILURE: the data was not copied. Error in table {0}; nothing was kept in the target. Reason: {1}</summary>
     public static string CompareCopyFailed => Get(nameof(CompareCopyFailed));
 
     /// <summary>Analysing the data to copy…</summary>
@@ -3487,6 +3487,21 @@ public static class Strings
 
     /// <summary>Nothing was copied: every target table already has rows. To replace them, tick "Replace the data of the target".</summary>
     public static string CompareCopyAllHaveRows => Get(nameof(CompareCopyAllHaveRows));
+
+    /// <summary>Not copied</summary>
+    public static string CompareSummaryNotCopied => Get(nameof(CompareSummaryNotCopied));
+
+    /// <summary>Failed: nothing was kept</summary>
+    public static string CompareSummaryFailed => Get(nameof(CompareSummaryFailed));
+
+    /// <summary>FAILURE: the data was not copied. Reason: {0}</summary>
+    public static string CompareCopyNotDone => Get(nameof(CompareCopyNotDone));
+
+    /// <summary>FAILURE: the data was not copied. Reason: the analysis took more than {0} minutes. Use "Copy data" to try again.</summary>
+    public static string CompareCopyAnalysisTimeout => Get(nameof(CompareCopyAnalysisTimeout));
+
+    /// <summary>To bring the rows, use "Copy data".</summary>
+    public static string CompareCopyHint => Get(nameof(CompareCopyHint));
 
     /// <summary>Then the data of "{0}" replaces that of the target; before any row is deleted, the list is shown and confirmed.</summary>
     public static string CompareConfirmWithReplace => Get(nameof(CompareConfirmWithReplace));

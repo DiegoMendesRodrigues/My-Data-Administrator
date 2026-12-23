@@ -38,6 +38,7 @@ internal sealed class CopyDatabaseUseCase(
     IConfirmationTokens confirmationTokens,
     AuditRecorder auditRecorder,
     QueryExecutionLimits limits,
+    TimeProvider timeProvider,
     ILogger<CopyDatabaseUseCase> logger) : ICopyDatabaseUseCase
 {
     private const string Operation = "data.transfer";
@@ -56,14 +57,28 @@ internal sealed class CopyDatabaseUseCase(
     private static readonly Action<ILogger, string, Exception?> EndLog = LoggerMessage.Define<string>(
         LogLevel.Information, new EventId(3, "CopyEnd"), "Copy ended: {Outcome}");
 
-    private void LogTables(IReadOnlyList<CopyTableSummary> tables, string outcome)
+    private static readonly Action<ILogger, string, Exception?> UnexpectedLog = LoggerMessage.Define<string>(
+        LogLevel.Error, new EventId(4, "CopyUnexpected"), "Copy failed with an unexpected {ExceptionType}");
+
+    // A driver may put the value it could not read in the message of its exception: the log only gets the type.
+    private Error Unexpected(Exception exception)
+    {
+        UnexpectedLog(logger, exception.GetType().FullName ?? exception.GetType().Name, null);
+        return new Error("copy.unexpected", exception.Message, ErrorCategory.Provider);
+    }
+
+    private static string OutcomeOf(Result<CopyDatabaseReportDto> result) =>
+        result.IsCancelled ? Error.Cancelled.Code
+        : result.IsFailure ? result.Error!.Code
+        : result.Value.Applied ? "applied"
+        : (result.Value.ErrorCode ?? "not applied") + (result.Value.FailedTable is { } table ? " in table " + table : string.Empty);
+
+    private void LogTables(IReadOnlyList<CopyTableSummary> tables)
     {
         foreach (var t in tables)
         {
             TableLog(logger, t.Table, t.SourceRows, t.TargetRows, t.RowsCopied, t.Skipped, null);
         }
-
-        EndLog(logger, outcome, null);
     }
 
     private static void LogStep(ILogger logger, string step, int done, int total, long elapsed) => StepLog(logger, step, done, total, elapsed, null);
@@ -84,6 +99,32 @@ internal sealed class CopyDatabaseUseCase(
         CopyDatabaseRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        Result<CopyDatabaseReportDto> result;
+        try
+        {
+            result = await RunCopyAsync(request, progress, cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            result = Result<CopyDatabaseReportDto>.Cancelled();
+        }
+#pragma warning disable CA1031 // Whatever a driver throws is a failed copy, which the user and the log must see.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            result = Unexpected(ex);
+        }
+
+        // Every call ends here, so the log always says how: the analysis that asks for a confirmation too.
+        EndLog(logger, OutcomeOf(result), null);
+        return result;
+    }
+
+    private async Task<Result<CopyDatabaseReportDto>> RunCopyAsync(
+        CopyDatabaseRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+    {
+        // The confirmation is as old as it was when it arrived: counting the tables again may take longer than its lifetime.
+        var presentedAt = timeProvider.GetUtcNow();
         if (request.SourceSessionId == request.TargetSessionId)
         {
             return Error.Validation("transfer.same_session", "The source and the target must be two different open connections.");
@@ -141,7 +182,6 @@ internal sealed class CopyDatabaseUseCase(
                     var planned = await PlanAsync(request, source, target, progress, linked.Token);
                     if (planned.IsFailure)
                     {
-                        LogStep(logger, "ended: " + (planned.IsCancelled ? Error.Cancelled.Code : planned.Error!.Code), 0, 0, 0);
                         return planned.IsCancelled ? Result<CopyDatabaseReportDto>.Cancelled() : planned.Error!;
                     }
 
@@ -160,7 +200,7 @@ internal sealed class CopyDatabaseUseCase(
 
                     if (jobs.Count == 0)
                     {
-                        LogTables(Details(false), TargetNotEmpty);
+                        LogTables(Details(false));
                         return new CopyDatabaseReportDto(
                             false, 0, 0, 0, 0, TargetNotEmpty,
                             $"The target tables already have rows ({string.Join(", ", skipped.Select(s => s.Table))}); the copy only fills empty tables.", null, null)
@@ -168,7 +208,7 @@ internal sealed class CopyDatabaseUseCase(
                     }
 
                     var hash = HashOf(request, jobs);
-                    if (request.ConfirmationToken is null || !confirmationTokens.TryConsume(request.ConfirmationToken, request.TargetSessionId, hash))
+                    if (request.ConfirmationToken is null || !confirmationTokens.TryConsume(request.ConfirmationToken, request.TargetSessionId, hash, presentedAt))
                     {
                         var ticket = confirmationTokens.Issue(request.TargetSessionId, hash);
                         var prompt = new ConfirmationRequestDto(
@@ -179,14 +219,29 @@ internal sealed class CopyDatabaseUseCase(
                         { Details = Details(false) };
                     }
 
-                    var outcome = await ApplyAsync(source, target, jobs, progress, linked.Token);
+                    Result<CopyDatabaseReportDto> outcome;
+                    try
+                    {
+                        outcome = await ApplyAsync(source, target, jobs, progress, linked.Token);
+                    }
+                    catch (OperationCanceledException) when (linked.IsCancellationRequested)
+                    {
+                        outcome = Result<CopyDatabaseReportDto>.Cancelled();
+                    }
+#pragma warning disable CA1031 // The transaction is already undone; the failure still goes to the audit trail.
+                    catch (Exception ex)
+#pragma warning restore CA1031
+                    {
+                        outcome = Unexpected(ex);
+                    }
+
                     await auditRecorder.RecordAsync(new AuditEntry(
                         target.Context, Guid.NewGuid(), StatementIntent.Write, assessment, true, hash,
                         (int)Math.Min(outcome.IsSuccess ? outcome.Value.RowsCopied : 0, int.MaxValue),
                         outcome.IsSuccess && outcome.Value.Applied ? AuditOutcome.Succeeded : outcome.IsCancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed,
                         outcome.IsFailure ? outcome.Error?.Code : outcome.Value.ErrorCode, Operation));
                     var details = Details(outcome.IsSuccess && outcome.Value.Applied);
-                    LogTables(details, outcome.IsSuccess ? outcome.Value.ErrorCode ?? "applied" : outcome.IsCancelled ? Error.Cancelled.Code : outcome.Error!.Code);
+                    LogTables(details);
                     return outcome.IsSuccess ? outcome.Value with { Details = details } : outcome;
                 }
                 catch (OperationCanceledException) when (linked.IsCancellationRequested)

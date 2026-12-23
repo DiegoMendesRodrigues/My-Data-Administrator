@@ -31,3 +31,5 @@ O usuário precisa levar um banco para outro servidor, inclusive de outro tipo (
 ## Substituir os dados do destino (23/12/2026)
 
 Pedido pelo responsável pelo produto. Opção desmarcada por padrão na página Comparar; sem ela a regra anterior vale (só tabelas vazias). Marcada, as tabelas do destino com linhas são esvaziadas (`DELETE`, filhas primeiro) na mesma transação que traz as linhas novas, avaliada como operação destrutiva e sempre confirmada, com a lista das tabelas e a contagem de linhas que saem, também quando a cópia vem depois da sincronização. A cópia é recusada (`copy.referenced_by_other_table`) se uma tabela que só existe no destino referenciar uma das esvaziadas. O resultado aparece por tabela na tela e no log (sem valores).
+
+A confirmação vale 2 minutos até o momento em que o usuário responde: o tempo de contar as tabelas de novo, que em servidores remotos passa de um minuto, não conta. Toda chamada termina no log com `Copy ended: <resultado>`; de uma exceção inesperada (`copy.unexpected`) só vai o tipo, pois a mensagem do driver pode ter um valor. Na tela o resultado é sempre SUCESSO ou FALHA com o motivo.

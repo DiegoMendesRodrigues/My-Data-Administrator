@@ -3416,7 +3416,7 @@ A restore replaces the current data.</value>
     <value>Copying {0}: {1} of {2} row(s)…</value>
   </data>
   <data name="CompareCopyDone" xml:space="preserve">
-    <value>Data copied: {0} row(s) into {1} table(s).</value>
+    <value>SUCCESS: data copied, {0} row(s) into {1} table(s).</value>
   </data>
   <data name="CompareCopyZeroDates" xml:space="preserve">
     <value>{0} zero date(s) (0000-00-00) became null.</value>
@@ -3425,7 +3425,7 @@ A restore replaces the current data.</value>
     <value>The databases changed since the confirmation. Ask for the copy again.</value>
   </data>
   <data name="CompareCopyFailed" xml:space="preserve">
-    <value>The copy failed on table {0} and nothing was kept: {1}</value>
+    <value>FAILURE: the data was not copied. Error in table {0}; nothing was kept in the target. Reason: {1}</value>
   </data>
   <data name="CompareCopyAnalysing" xml:space="preserve">
     <value>Analysing the data to copy…</value>
@@ -3525,5 +3525,20 @@ A restore replaces the current data.</value>
   </data>
   <data name="EditorRedisNameIgnored" xml:space="preserve">
     <value>Redis numbers its databases. The name typed is ignored and the connection uses database 0.</value>
+  </data>
+  <data name="CompareSummaryNotCopied" xml:space="preserve">
+    <value>Not copied</value>
+  </data>
+  <data name="CompareSummaryFailed" xml:space="preserve">
+    <value>Failed: nothing was kept</value>
+  </data>
+  <data name="CompareCopyNotDone" xml:space="preserve">
+    <value>FAILURE: the data was not copied. Reason: {0}</value>
+  </data>
+  <data name="CompareCopyAnalysisTimeout" xml:space="preserve">
+    <value>FAILURE: the data was not copied. Reason: the analysis took more than {0} minutes. Use "Copy data" to try again.</value>
+  </data>
+  <data name="CompareCopyHint" xml:space="preserve">
+    <value>To bring the rows, use "Copy data".</value>
   </data>
 </root>

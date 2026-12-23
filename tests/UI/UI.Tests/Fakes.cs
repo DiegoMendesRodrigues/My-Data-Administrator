@@ -298,8 +298,37 @@ internal sealed class FakeBackend :
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IShortcutUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAiAssistantUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases,
-    MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase
+    MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase, ICopyDatabaseUseCase
 {
+    /// <summary>The tables the copy of a database finds.</summary>
+    public IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.CopyTableSummary> CopyTables { get; set; } = [new("records", 13, 0, 0, false)];
+
+    /// <summary>When set, what the copy answers instead of copying (the call that carries the token).</summary>
+    public Func<Result<MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseReportDto>>? CopyOutcome { get; set; }
+
+    /// <summary>When set, what the analysis answers (the call without the token).</summary>
+    public Func<Result<MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseReportDto>>? CopyAnalysis { get; set; }
+
+    /// <summary>Every request of a copy, the analysis and the copy itself.</summary>
+    public List<MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseRequest> CopyRequests { get; } = [];
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseReportDto>> ICopyDatabaseUseCase.ExecuteAsync(MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+    {
+        CopyRequests.Add(request);
+        var rows = CopyTables.Where(t => !t.Skipped).Sum(t => t.SourceRows);
+        if (request.ConfirmationToken is null)
+        {
+            return Task.FromResult(CopyAnalysis?.Invoke() ?? new MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseReportDto(
+                false, CopyTables.Count, rows, 0, 0, "query.confirmation_required", "confirm", null,
+                new("copy-token", "db", "Write", false, false, DateTimeOffset.UnixEpoch))
+            { Details = CopyTables });
+        }
+
+        return Task.FromResult(CopyOutcome?.Invoke() ?? new MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseReportDto(
+            true, CopyTables.Count, rows, rows, 0, null, null, null, null)
+        { Details = [.. CopyTables.Select(t => t with { RowsCopied = t.Skipped ? 0 : t.SourceRows })] });
+    }
+
     /// <summary>What the preview returns.</summary>
     public Result<SyncPreviewDto> PreviewResult { get; set; } = new SyncPreviewDto(
         new SchemaPlan([], new SchemaScript([new("DROP TABLE t", "t", true)], [])), true, false, true, null,

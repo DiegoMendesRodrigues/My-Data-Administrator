@@ -3416,7 +3416,7 @@ Restaurar substitui os dados atuais.</value>
     <value>Copiando {0}: {1} de {2} linha(s)…</value>
   </data>
   <data name="CompareCopyDone" xml:space="preserve">
-    <value>Dados copiados: {0} linha(s) em {1} tabela(s).</value>
+    <value>SUCESSO: dados copiados, {0} linha(s) em {1} tabela(s).</value>
   </data>
   <data name="CompareCopyZeroDates" xml:space="preserve">
     <value>{0} data(s) zero (0000-00-00) viraram nulo.</value>
@@ -3425,7 +3425,7 @@ Restaurar substitui os dados atuais.</value>
     <value>Os bancos mudaram desde a confirmação. Peça a cópia de novo.</value>
   </data>
   <data name="CompareCopyFailed" xml:space="preserve">
-    <value>A cópia falhou na tabela {0} e nada foi mantido: {1}</value>
+    <value>FALHA: os dados não foram copiados. Erro na tabela {0}; nada foi mantido no destino. Motivo: {1}</value>
   </data>
   <data name="CompareCopyAnalysing" xml:space="preserve">
     <value>Analisando os dados para a cópia…</value>
@@ -3525,5 +3525,20 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="EditorRedisNameIgnored" xml:space="preserve">
     <value>O Redis identifica os bancos por número. O nome digitado é ignorado e a conexão usa o banco 0.</value>
+  </data>
+  <data name="CompareSummaryNotCopied" xml:space="preserve">
+    <value>Não copiada</value>
+  </data>
+  <data name="CompareSummaryFailed" xml:space="preserve">
+    <value>Falhou: nada foi mantido</value>
+  </data>
+  <data name="CompareCopyNotDone" xml:space="preserve">
+    <value>FALHA: os dados não foram copiados. Motivo: {0}</value>
+  </data>
+  <data name="CompareCopyAnalysisTimeout" xml:space="preserve">
+    <value>FALHA: os dados não foram copiados. Motivo: a análise passou de {0} minutos. Use "Copiar dados" para tentar de novo.</value>
+  </data>
+  <data name="CompareCopyHint" xml:space="preserve">
+    <value>Para levar os registros, use "Copiar dados".</value>
   </data>
 </root>

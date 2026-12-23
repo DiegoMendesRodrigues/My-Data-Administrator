@@ -1,7 +1,9 @@
 using MyDataAdministrator.Application.Contracts.Schema;
+using MyDataAdministrator.Application.Contracts.Transfer;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Compare;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.UI.Tests;
 
@@ -261,5 +263,191 @@ public sealed class CompareViewModelTests
 
         Assert.Equal(Strings.Format(Strings.ComparePartial, 1, 3, 2, "exists"), page.Status);
         Assert.True(page.StatusIsError);
+    }
+
+    // Two open connections, compared, with the synchronization waiting for its confirmation.
+    private static async Task<(CompareViewModel Page, FakeBackend Backend)> PairAsync(bool replace = false)
+    {
+        var backend = new FakeBackend { Schema = new SchemaSnapshot("sqlite", "3", "shop.db", [], []), CompareResult = Runnable() };
+        backend.Connections.Add(ShellAndPagesTests.Dto("Origem"));
+        backend.Connections.Add(ShellAndPagesTests.Dto("Destino"));
+        var (shell, connections, workspaces) = ShellAndPagesTests.Build(backend);
+        shell.CurrentPage = connections;
+        await shell.LastNavigation;
+        await connections.Connections[0].OpenCommand.ExecuteAsync(null);
+        await connections.Connections[1].OpenCommand.ExecuteAsync(null);
+        var page = new CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService());
+        await page.OnNavigatedToAsync();
+        page.Desired = page.Sources[0];
+        page.Current = page.Sources[1];
+        page.ReplaceTarget = replace;
+        await page.CompareCommand.ExecuteAsync(null);
+        await page.ApplyCommand.ExecuteAsync(null);
+        return (page, backend);
+    }
+
+    private static string Applied => Strings.Format(Strings.CompareApplied, 1);
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Apply_ThenCopiesTheRowsOfTheDesiredConnection_AndEndsWithSuccess(bool replace)
+    {
+        var (page, backend) = await PairAsync(replace);
+
+        await page.ConfirmApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal([null, "copy-token"], backend.CopyRequests.Select(r => r.ConfirmationToken));
+        Assert.All(backend.CopyRequests, r =>
+        {
+            Assert.Equal(page.Desired!.Workspace!.Session.SessionId.Value, r.SourceSessionId);
+            Assert.Equal(page.Current!.Workspace!.Session.SessionId.Value, r.TargetSessionId);
+            Assert.Equal(replace, r.ReplaceTarget);
+        });
+        Assert.Equal($"{Applied} {Strings.Format(Strings.CompareCopyDone, 13, 1)}", page.Status);
+        Assert.False(page.StatusIsError);
+        Assert.False(page.IsBusy);
+        Assert.Equal((13L, Strings.CompareSummaryCopied), (page.Summary[0].RowsCopied, page.Summary[0].State));
+    }
+
+    // Runs an action and returns the messages announced meanwhile; other tests may announce theirs at the same time.
+    private static async Task<(bool IsError, string Text)[]> NoticesAsync(Func<Task> action)
+    {
+        var posted = new System.Collections.Concurrent.ConcurrentQueue<(bool, string)>();
+        void OnPosted(object? sender, UserNotice notice) => posted.Enqueue((notice.IsError, notice.Text));
+        UserNotices.Posted += OnPosted;
+        try
+        {
+            await action();
+        }
+        finally
+        {
+            UserNotices.Posted -= OnPosted;
+        }
+
+        return [.. posted];
+    }
+
+    [Fact]
+    public async Task ACopyAfterApply_IsAnnouncedOnce_WithTheFinalResult()
+    {
+        var (page, _) = await PairAsync();
+
+        var notices = await NoticesAsync(() => page.ConfirmApplyCommand.ExecuteAsync(null));
+
+        Assert.Single(notices, n => n == (false, page.Status!));
+        Assert.DoesNotContain(notices, n => n.Text == Strings.CompareCopyAnalysing || n.Text == Applied);
+    }
+
+    [Fact]
+    public async Task ACopyThatFailsAfterApply_EndsWithTheTableAndTheReason()
+    {
+        var (page, backend) = await PairAsync();
+        backend.CopyTables = [new("admin", 1, 0, 0, false), new("records", 13, 0, 0, false)];
+        backend.CopyOutcome = () => new CopyDatabaseReportDto(false, 2, 14, 0, 0, "postgresql.22001", "value too long", "records", null) { Details = backend.CopyTables };
+
+        var notices = await NoticesAsync(() => page.ConfirmApplyCommand.ExecuteAsync(null));
+
+        Assert.Equal($"{Applied} {Strings.Format(Strings.CompareCopyFailed, "records", "value too long")}", page.Status);
+        Assert.True(page.StatusIsError);
+        Assert.Single(notices, n => n == (true, page.Status!));
+        Assert.Equal([Strings.CompareSummaryNotCopied, Strings.CompareSummaryFailed], page.Summary.Select(r => r.State));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ALostConnectionInTheAnalysisOrInTheCopy_EndsAsAFailureWithTheReason(bool inTheAnalysis)
+    {
+        var (page, backend) = await PairAsync();
+        Result<CopyDatabaseReportDto> Lost() => new Error("postgresql.unreachable", "The server is gone.", ErrorCategory.Network);
+        if (inTheAnalysis)
+        {
+            backend.CopyAnalysis = Lost;
+        }
+        else
+        {
+            backend.CopyOutcome = Lost;
+        }
+
+        await page.ConfirmApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal($"{Applied} {Strings.Format(Strings.CompareCopyNotDone, "The server is gone.")}", page.Status);
+        Assert.True(page.StatusIsError);
+        Assert.All(page.Summary, r => Assert.Equal(Strings.CompareSummaryNotCopied, r.State));
+    }
+
+    [Fact]
+    public async Task ACopyThatStoppedByItself_SaysSo()
+    {
+        var (page, backend) = await PairAsync();
+        backend.CopyAnalysis = Result<CopyDatabaseReportDto>.Cancelled;
+
+        await page.ConfirmApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal($"{Applied} {Strings.Format(Strings.CompareCopyAnalysisTimeout, 3)}", page.Status);
+        Assert.True(page.StatusIsError);
+    }
+
+    [Fact]
+    public async Task ReplacingRowsAfterApply_ListsTheDeletionsFirst_AndCopiesOnlyWhenConfirmed()
+    {
+        var (page, backend) = await PairAsync(replace: true);
+        backend.CopyTables = [new("admin", 1, 0, 0, false), new("records", 13, 4, 0, false)];
+
+        var notices = await NoticesAsync(() => page.ConfirmApplyCommand.ExecuteAsync(null));
+
+        Assert.True(page.HasPendingCopy);
+        Assert.Contains("records (4)", page.PendingCopyText, StringComparison.Ordinal);
+        Assert.DoesNotContain("admin (", page.PendingCopyText, StringComparison.Ordinal);
+        Assert.Single(backend.CopyRequests);
+        Assert.DoesNotContain(notices, n => n.Text == page.Status);
+
+        await page.ConfirmCopyCommand.ExecuteAsync(null);
+
+        Assert.Equal((2, "copy-token", true), (backend.CopyRequests.Count, backend.CopyRequests[1].ConfirmationToken, backend.CopyRequests[1].ReplaceTarget));
+        Assert.Equal(Strings.Format(Strings.CompareCopyDone, 14, 2), page.Status);
+        Assert.Equal([Strings.CompareSummaryCopied, Strings.CompareSummaryReplaced], page.Summary.Select(r => r.State));
+    }
+
+    [Fact]
+    public async Task RefusingTheDeletions_CopiesNothing_AndTheSummarySaysSo()
+    {
+        var (page, backend) = await PairAsync(replace: true);
+        backend.CopyTables = [new("records", 13, 4, 0, false)];
+        await page.ConfirmApplyCommand.ExecuteAsync(null);
+
+        page.CancelCopyCommand.Execute(null);
+
+        Assert.Single(backend.CopyRequests);
+        Assert.Equal(Strings.CompareCopyCancelled, page.Status);
+        Assert.Equal(Strings.CompareSummaryNotCopied, Assert.Single(page.Summary).State);
+    }
+
+    [Fact]
+    public async Task TargetsThatAlreadyHaveRows_AreReportedAsNotCopied()
+    {
+        var (page, backend) = await PairAsync();
+        backend.CopyAnalysis = () => new CopyDatabaseReportDto(false, 0, 0, 0, 0, "copy.target_not_empty", "rows", null, null)
+        {
+            Details = [new("records", 13, 4, 0, true)],
+        };
+
+        await page.ConfirmApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal($"{Applied} {Strings.CompareCopyAllHaveRows}", page.Status);
+        Assert.True(page.StatusIsError);
+    }
+
+    [Fact]
+    public async Task EqualStructures_PointToTheCopyOfTheData()
+    {
+        var (page, backend) = await PairAsync();
+        backend.CompareResult = new SchemaPlan([], new SchemaScript([], []));
+
+        await page.CompareCommand.ExecuteAsync(null);
+
+        Assert.Equal($"{Strings.CompareNoChanges} {Strings.CompareCopyHint}", page.Status);
+        Assert.True(page.CopyDataCommand.CanExecute(null));
     }
 }

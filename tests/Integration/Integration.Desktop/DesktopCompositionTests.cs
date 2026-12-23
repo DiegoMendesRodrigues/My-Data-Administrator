@@ -12,7 +12,10 @@ using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Desktop;
 using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
+using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
+using MyDataAdministrator.Presentation.ViewModels.Compare;
+using MyDataAdministrator.Presentation.ViewModels.Pages;
 using MyDataAdministrator.Security;
 
 namespace MyDataAdministrator.IntegrationTests.Desktop;
@@ -336,5 +339,95 @@ public sealed class DesktopCompositionTests : IAsyncLifetime
             command.CommandText = "SELECT COUNT(*) FROM strict_big";
             Assert.Equal(0L, await command.ExecuteScalarAsync(Ct));
         }
+    }
+
+    /// <summary>One thread that runs everything posted to it, as the thread of the interface does.</summary>
+    private sealed class UiThread : SynchronizationContext
+    {
+        private readonly System.Collections.Concurrent.BlockingCollection<(SendOrPostCallback Callback, object? State)> _queue = [];
+
+        public override void Post(SendOrPostCallback d, object? state) => _queue.Add((d, state));
+
+        public static Task RunAsync(Func<Task> action) => Task.Factory.StartNew(
+            () =>
+            {
+                var context = new UiThread();
+                SetSynchronizationContext(context);
+                var work = action();
+                work.ContinueWith(_ => context._queue.CompleteAdding(), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+                foreach (var (callback, state) in context._queue.GetConsumingEnumerable())
+                {
+                    callback(state);
+                }
+
+                work.GetAwaiter().GetResult();
+            },
+            CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+    }
+
+    [Fact]
+    public async Task ComparePage_SynchronizesTheStructure_AndThenBringsTheRows()
+    {
+        async Task<long> ScalarAsync(string name, string sql)
+        {
+            await using var connection = new SqliteConnection($"Data Source={Path.Combine(_directory, name + ".db")};Pooling=False");
+            await connection.OpenAsync(Ct);
+            await using var command = connection.CreateCommand();
+            command.CommandText = sql;
+            return Convert.ToInt64(await command.ExecuteScalarAsync(Ct), System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        foreach (var (name, sql) in new[]
+        {
+            ("a-source", "CREATE TABLE vaults (id INTEGER PRIMARY KEY, name TEXT); CREATE TABLE records (id INTEGER PRIMARY KEY, vault INTEGER NOT NULL REFERENCES vaults (id)); INSERT INTO vaults VALUES (1, 'x'), (2, 'y'); INSERT INTO records VALUES (1, 1), (2, 2), (3, 2);"),
+            ("b-target", "CREATE TABLE vaults (id INTEGER PRIMARY KEY, name TEXT);"),
+        })
+        {
+            var path = Path.Combine(_directory, name + ".db");
+            await using (var connection = new SqliteConnection($"Data Source={path};Pooling=False"))
+            {
+                await connection.OpenAsync(Ct);
+                await using var command = connection.CreateCommand();
+                command.CommandText = sql;
+                await command.ExecuteNonQueryAsync(Ct);
+            }
+
+            Assert.True((await RunAsync<ICreateConnectionUseCase, Result<ConnectionProfileDto>>(u => u.ExecuteAsync(
+                new CreateConnectionRequest(name, "sqlite", "Local", "None", path, null, null, null, false, false, 15), Ct))).IsSuccess);
+        }
+
+        await UiThread.RunAsync(async () =>
+        {
+            var connections = _host.Services.GetRequiredService<ConnectionsViewModel>();
+            await connections.RefreshCommand.ExecuteAsync(null);
+            foreach (var connection in connections.Connections)
+            {
+                await connection.OpenCommand.ExecuteAsync(null);
+            }
+
+            var page = _host.Services.GetRequiredService<CompareViewModel>();
+            await page.OnNavigatedToAsync();
+            page.Desired = page.Sources.Single(s => s.Label.Contains("a-source", StringComparison.Ordinal));
+            page.Current = page.Sources.Single(s => s.Label.Contains("b-target", StringComparison.Ordinal));
+            page.ReplaceTarget = true;
+            await page.CompareCommand.ExecuteAsync(null);
+            await page.ApplyCommand.ExecuteAsync(null);
+            Assert.True(page.HasPendingConfirmation, page.Status);
+
+            await page.ConfirmApplyCommand.ExecuteAsync(null);
+
+            Assert.Equal($"{Strings.Format(Strings.CompareApplied, 1)} {Strings.Format(Strings.CompareCopyDone, 5, 2)}", page.Status);
+            Assert.False(page.StatusIsError);
+            Assert.All(page.Summary, r => Assert.Equal(Strings.CompareSummaryCopied, r.State));
+
+            // Now the target has rows: they are listed, and replaced only after the answer.
+            await page.CopyDataCommand.ExecuteAsync(null);
+            Assert.Contains("records (3)", page.PendingCopyText, StringComparison.Ordinal);
+            await page.ConfirmCopyCommand.ExecuteAsync(null);
+            Assert.Equal(Strings.Format(Strings.CompareCopyDone, 5, 2), page.Status);
+        });
+
+        Assert.Equal(2, await ScalarAsync("b-target", "SELECT COUNT(*) FROM vaults"));
+        Assert.Equal(3, await ScalarAsync("b-target", "SELECT COUNT(*) FROM records"));
     }
 }
