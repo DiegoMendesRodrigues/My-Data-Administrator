@@ -37,6 +37,16 @@ public partial class ConnectionTreeView : UserControl
 
         foreach (var item in menu.Items.OfType<MenuItem>())
         {
+            if (item.Name == "ClearConnectionFilter")
+            {
+                item.IsEnabled = (DataContext as ConnectionTreeViewModel)?.HasHidden == true;
+            }
+
+            if (item.Name == "PasteTableItem")
+            {
+                item.IsEnabled = menu.DataContext is MetadataNodeViewModel node && (DataContext as ConnectionTreeViewModel)?.CanPasteOn(node) == true;
+            }
+
             if (item.Tag is string id)
             {
                 item.InputGesture = ShortcutGestures.ToKeyGesture.Convert(shell.Shortcuts.Keys[id], typeof(KeyGesture), null, CultureInfo.InvariantCulture) as KeyGesture;
@@ -80,6 +90,16 @@ public partial class ConnectionTreeView : UserControl
             {
                 tree.ShowTables(folder, choices);
             }
+        }
+    }
+
+    private void OnClearTableFilter(object? sender, RoutedEventArgs e) => OnAllTables(sender, e);
+
+    private async void OnClearConnectionFilterAsync(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ConnectionTreeViewModel tree)
+        {
+            await tree.ClearFilterAsync();
         }
     }
 

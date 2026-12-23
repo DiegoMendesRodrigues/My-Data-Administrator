@@ -22,12 +22,19 @@ public enum ToolSecretFile
 /// <param name="PasswordVariable">Variable that receives the password, or <c>null</c>.</param>
 /// <param name="SecretFile">A temporary private file that receives the password.</param>
 /// <param name="InputFile">A file sent to the standard input, or <c>null</c>.</param>
+/// <param name="CertificatesOption">
+/// Start of an argument, such as <c>--ssl-ca=</c>, that receives a file with the root certificates this computer trusts, for a
+/// program that verifies the server but does not read the store of the system.
+/// </param>
+/// <param name="CertificatesVariable">The same file in a variable of the child process.</param>
 public sealed record ToolInvocation(
     IReadOnlyList<string> Arguments,
     IReadOnlyDictionary<string, string> Environment,
     string? PasswordVariable = null,
     ToolSecretFile SecretFile = ToolSecretFile.None,
-    string? InputFile = null);
+    string? InputFile = null,
+    string? CertificatesOption = null,
+    string? CertificatesVariable = null);
 
 /// <summary>A backup or restore made by a program: what runs and how the result is checked.</summary>
 /// <param name="Tools">Program names without extension, in order of preference.</param>

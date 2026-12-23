@@ -137,3 +137,8 @@ Preferências guardadas só neste computador (tabela `preferences`): **Tema**, *
   escreve no campo, no editor ou na célula onde o usuário estava; sem lugar, copia para a área de transferência.
 - Novo editor SQL: Ctrl+E (antes Ctrl+T); sem conexão aberta, leva à lista de conexões.
 - Datas digitadas na edição seguem o formato AAAA-MM-DD; a notação dia/mês é recusada em vez de adivinhada.
+
+## Menus da tabela e das pastas (23/12/2026, ADR-MDA-062)
+
+A tabela oferece Gerar SQL, Copiar (Ctrl+C), Colar (Ctrl+V), Renomear (F2) e Excluir tabela (Delete). As pastas oferecem Editor
+SQL, criar, visualizar, filtros, limpar filtros, abrir dados e atualizar. "Limpar Filtros" também está na conexão e em Tabelas.

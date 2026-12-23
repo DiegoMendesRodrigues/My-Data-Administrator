@@ -340,6 +340,13 @@ public sealed partial class TableBrowserViewModel
         CanEdit && _columns is not null && raw is not null && column >= 0 && column < _columns.Count && !_unmapped.Contains(column)
         && !_columns[column].IsPrimaryKey && IsEditableValue(_columns[column].Kind, raw[column]);
 
+    internal bool IsBooleanColumn(int column) => _columns is not null && column >= 0 && column < _columns.Count && _columns[column].Kind == BrowseValueKind.Boolean;
+
+    private static string SaveError(string? code, string? message) =>
+        code == "edit.value_invalid" && message?.Split('\'') is [_, var column, ..]
+            ? Strings.Format(Strings.EditValueInvalid, column)
+            : message ?? string.Empty;
+
     /// <summary>The text that edits the value of a cell, as the save reads it back.</summary>
     internal static string CellText(object? value) => EditText(value);
 
@@ -600,7 +607,7 @@ public sealed partial class TableBrowserViewModel
             EditStatusIsError = !result.IsCancelled;
             EditStatus = result.IsCancelled
                 ? Strings.BrowseCancelled
-                : Strings.Format(Strings.EditFailed, result.IsFailure ? result.Error.Message : result.Value.ErrorMessage);
+                : Strings.Format(Strings.EditFailed, result.IsFailure ? SaveError(result.Error.Code, result.Error.Message) : result.Value.ErrorMessage);
             UserNotices.Post(EditStatusIsError, EditStatus);
         }
         finally

@@ -97,6 +97,128 @@ internal sealed partial class RelationalSchemaDdl
         return new SchemaScript(statements, context.Notes);
     }
 
+    // Only additions; what the user typed (types, defaults, checks) is checked like in a new table.
+    private Result<SchemaScript> AddToTable(AddToTableChange additions, Context context)
+    {
+        var statements = new List<SchemaScriptStatement>();
+        foreach (var change in additions.Changes)
+        {
+            switch (change)
+            {
+                case AddColumnChange add when !TypeText().IsMatch(add.Column.NativeType):
+                    return Error.Validation("ddl.type_invalid", $"The type of the column '{add.Column.Name}' is not valid.");
+                case AddColumnChange { Column.DefaultValue: { Length: > 0 } value } when !IsExpression(value):
+                case AddCheckChange check when !IsExpression(check.Check.Expression):
+                    return Error.Validation("ddl.expression_invalid", "A default or check expression is not valid.");
+                case AddColumnChange or AddPrimaryKeyChange or AddUniqueChange or AddCheckChange or AddForeignKeyChange or CreateIndexChange:
+                    break;
+                default:
+                    return Error.Validation("ddl.change_unsupported", "Only additions can be made to a table here.");
+            }
+
+            var built = Build(change, dialectId);
+            if (built.IsFailure)
+            {
+                return built;
+            }
+
+            statements.AddRange(built.Value.Statements);
+            context.Notes.AddRange(built.Value.Notes);
+        }
+
+        return new SchemaScript(statements, context.Notes);
+    }
+
+    // Keys and indexes get names of their own (names are shared by the schema); foreign keys point elsewhere and stay out.
+    private Result<SchemaScript> CopyTable(CopyTableChange copy, Context context)
+    {
+        var source = copy.Table;
+        var name = copy.NewName.Trim();
+        var indexes = source.Indexes.Select((index, i) =>
+        {
+            var renamed = $"ix_{name}_{i + 1}";
+            return index with { Name = renamed.Length > 60 ? renamed[^60..] : renamed };
+        }).ToList();
+        var table = source with
+        {
+            Name = name,
+            PrimaryKey = source.PrimaryKey is { } key ? key with { Name = null } : null,
+            UniqueKeys = [.. source.UniqueKeys.Select(u => u with { Name = null })],
+            ForeignKeys = [],
+            Indexes = indexes,
+            Checks = [.. source.Checks.Select(k => k with { Name = null })],
+        };
+        var built = CreateTable(new CreateTableChange(table), context);
+        if (built.IsFailure || !copy.WithData)
+        {
+            return built;
+        }
+
+        var target = Target(table);
+        if (flavor == AdminFlavor.SqlServer && source.Columns.Any(c => c.IsIdentity))
+        {
+            context.Note("ddl.copy_identity", target, "SQL Server does not take the values of an identity column; copy only the structure.", blocking: true);
+        }
+
+        var columns = string.Join(", ", source.Columns.Select(c => dialect.Quote(c.Name)));
+        var statements = built.Value.Statements.ToList();
+        statements.Add(new($"INSERT INTO {TableOf(table, context)} ({columns}) SELECT {columns} FROM {TableOf(source, context)}", target, false));
+        return new SchemaScript(statements, context.Notes);
+    }
+
+    public Result<string> Template(SqlTemplateKind kind, SchemaTable table)
+    {
+        var context = new Context(true, []);
+        var name = TableOf(table, context);
+        var all = table.Columns.Select(c => dialect.Quote(c.Name)).ToList();
+        var key = table.PrimaryKey?.Columns ?? [];
+        var keys = key.Select(dialect.Quote).ToList();
+        var others = table.Columns.Where(c => !key.Contains(c.Name)).Select(c => dialect.Quote(c.Name)).ToList();
+        if (others.Count == 0)
+        {
+            others = all;
+        }
+
+        static string Marker(string column) => ":" + new string([.. column.Trim('"', '`', '[', ']').Select(c => char.IsLetterOrDigit(c) ? c : '_')]);
+        var where = keys.Count > 0 ? string.Join(" AND ", keys.Select(c => $"{c} = {Marker(c)}")) : $"{all[0]} = {Marker(all[0])}";
+        var columns = string.Join(", ", all);
+        var values = string.Join(", ", all.Select(Marker));
+        var assignments = string.Join(",\n    ", others.Select(c => $"{c} = {Marker(c)}"));
+        return kind switch
+        {
+            SqlTemplateKind.Select => $"SELECT {columns}\nFROM {name};",
+            SqlTemplateKind.Insert => $"INSERT INTO {name} ({columns})\nVALUES ({values});",
+            SqlTemplateKind.Update => $"UPDATE {name}\nSET {assignments}\nWHERE {where};",
+            SqlTemplateKind.Delete => $"DELETE FROM {name}\nWHERE {where};",
+            SqlTemplateKind.Merge when keys.Count > 0 => Upsert(name, all, keys, others, columns, values),
+            SqlTemplateKind.Trigger => $"CREATE TRIGGER {dialect.Quote(table.Name + "_trigger")}\nAFTER INSERT ON {name}\nBEGIN\n    -- comandos\nEND;",
+            SqlTemplateKind.View => $"CREATE VIEW {dialect.Quote(table.Name + "_view")} AS\nSELECT {columns}\nFROM {name};",
+            _ => Error.Unsupported("sql.template_unsupported", "This command needs a primary key in the table."),
+        };
+    }
+
+    private Result<string> Upsert(string name, List<string> all, List<string> keys, List<string> others, string columns, string values)
+    {
+        static string Marker(string column) => ":" + new string([.. column.Trim('"', '`', '[', ']').Select(c => char.IsLetterOrDigit(c) ? c : '_')]);
+        switch (flavor)
+        {
+            case AdminFlavor.MySql:
+                return $"INSERT INTO {name} ({columns})\nVALUES ({values})\nON DUPLICATE KEY UPDATE\n    {string.Join(",\n    ", others.Select(c => $"{c} = VALUES({c})"))};";
+            case AdminFlavor.Sqlite or AdminFlavor.DuckDb:
+                return $"INSERT INTO {name} ({columns})\nVALUES ({values})\nON CONFLICT ({string.Join(", ", keys)}) DO UPDATE SET\n    "
+                    + string.Join(",\n    ", others.Select(c => $"{c} = excluded.{c}")) + ";";
+            case AdminFlavor.SqlServer or AdminFlavor.PostgreSql or AdminFlavor.Oracle or AdminFlavor.Firebird:
+                var from = flavor == AdminFlavor.Oracle ? " FROM dual" : flavor == AdminFlavor.Firebird ? " FROM RDB$DATABASE" : string.Empty;
+                var source = $"SELECT {string.Join(", ", all.Select(c => $"{Marker(c)} AS {c}"))}{from}";
+                var alias = flavor == AdminFlavor.Oracle ? " " : " AS ";
+                return $"MERGE INTO {name}{alias}t\nUSING ({source}){alias}s\nON ({string.Join(" AND ", keys.Select(c => $"t.{c} = s.{c}"))})\n"
+                    + $"WHEN MATCHED THEN UPDATE SET {string.Join(", ", others.Select(c => $"{(flavor == AdminFlavor.PostgreSql ? string.Empty : "t.")}{c} = s.{c}"))}\n"
+                    + $"WHEN NOT MATCHED THEN INSERT ({columns}) VALUES ({string.Join(", ", all.Select(c => "s." + c))});" + ";";
+            default:
+                return Error.Unsupported("sql.template_unsupported", "This database has no MERGE.");
+        }
+    }
+
     private string Quoted(string text) => new SqlLiteralFormatter(dialect).FormatLiteral(text, out _);
 
     // One expression: no statement separator, no comment, and every parenthesis and quote closed.

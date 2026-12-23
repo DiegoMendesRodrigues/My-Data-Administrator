@@ -22,7 +22,7 @@
   <DockPanel Margin="4">
     <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto,2*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="6" Margin="0,0,0,8">
       <TextBlock Text="{x:Static res:Strings.DesignerTableName}" VerticalAlignment="Center" />
-      <TextBox Grid.Column="1" Name="DesignerTableName" Text="{Binding TableName}" VerticalAlignment="Center" />
+      <TextBox Grid.Column="1" Name="DesignerTableName" Text="{Binding TableName}" IsReadOnly="{Binding !IsNewTable}" VerticalAlignment="Center" />
       <TextBlock Grid.Column="2" Text="{x:Static res:Strings.DesignerTableDescription}" />
       <TextBox Grid.Column="3" Grid.RowSpan="2" Text="{Binding Comment}" IsEnabled="{Binding HasComment}" AcceptsReturn="True" Height="56"
                ToolTip.Tip="{x:Static res:Strings.DesignerNoDescription}" />

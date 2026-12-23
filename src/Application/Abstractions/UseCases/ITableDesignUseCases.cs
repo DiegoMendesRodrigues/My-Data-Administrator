@@ -15,4 +15,7 @@ public interface ITableDesignUseCases
 
     /// <summary>Creates the table; without the token of the preview it only asks for confirmation.</summary>
     Task<Result<SyncResultDto>> ExecuteAsync(CreateTableRequest request, CancellationToken cancellationToken);
+
+    /// <summary>A command of a table to open in the editor; nothing runs.</summary>
+    Task<Result<string>> TemplateAsync(Guid sessionId, SqlTemplateKind kind, SchemaTable table, CancellationToken cancellationToken);
 }

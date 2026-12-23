@@ -28,11 +28,13 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
         }
 
         // A designed table is always written in the connected dialect.
-        var context = new Context(change is DesignTableChange || string.Equals(sourceDialect, dialectId, StringComparison.Ordinal), []);
+        var context = new Context(change is DesignTableChange or AddToTableChange or CopyTableChange || string.Equals(sourceDialect, dialectId, StringComparison.Ordinal), []);
         return change switch
         {
             CreateTableChange create => CreateTable(create, context),
             DesignTableChange design => Design(design, context),
+            AddToTableChange additions => AddToTable(additions, context),
+            CopyTableChange copy => CopyTable(copy, context),
             AddForeignKeyChange add => AddForeignKey(add, context),
             DropTableChange drop => One($"DROP TABLE {Table(drop.Table.Schema, drop.Table.Name, Target(drop.Table), context)}", drop.Table, destructive: true, context),
             AddColumnChange add => AddColumn(add, context),

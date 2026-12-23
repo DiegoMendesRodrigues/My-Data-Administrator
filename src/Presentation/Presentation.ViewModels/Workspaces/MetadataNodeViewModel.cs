@@ -31,6 +31,9 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         _loaded = true;
     }
 
+    /// <summary>Whether it is a table, which has a menu of its own.</summary>
+    public bool IsTable => Object.Kind == DatabaseObjectKind.Table;
+
     /// <summary>The database object.</summary>
     public DatabaseObject Object { get; }
 
@@ -95,7 +98,7 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         var rest = Children.ToList();
         var table = Object.Kind is DatabaseObjectKind.Table or DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView;
 
-        void Folder(string name, Func<DatabaseObject, bool> belongs, bool open = false, MetadataNodeViewModel? tablesOf = null)
+        void Folder(string name, FolderKind kind, Func<DatabaseObject, bool> belongs, bool open = false, MetadataNodeViewModel? tablesOf = null)
         {
             var items = rest.Where(c => belongs(c.Object)).ToList();
 
@@ -106,18 +109,20 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
             }
 
             rest.RemoveAll(items.Contains);
-            var folder = tablesOf is null ? new MetadataFolderViewModel(name, items) : new TablesFolderViewModel(name, items, tablesOf);
+            var folder = tablesOf is null
+                ? new MetadataFolderViewModel(name, items) { Parent = this, Kind = kind }
+                : new TablesFolderViewModel(name, items, tablesOf) { Parent = this };
             folder.IsExpanded = expanded.GetValueOrDefault(name, open);
             DisplayChildren.Add(folder);
         }
 
         if (table)
         {
-            Folder(Strings.FolderColumns, o => o.Kind == DatabaseObjectKind.Column, open: true);
-            Folder(Strings.FolderForeignKeys, o => o.Kind == DatabaseObjectKind.Constraint && IsForeignKey(o));
-            Folder(Strings.FolderKeys, o => o.Kind == DatabaseObjectKind.Constraint);
-            Folder(Strings.FolderIndexes, o => o.Kind == DatabaseObjectKind.Index);
-            Folder(Strings.FolderTriggers, o => o.Kind == DatabaseObjectKind.Trigger);
+            Folder(Strings.FolderColumns, FolderKind.Columns, o => o.Kind == DatabaseObjectKind.Column, open: true);
+            Folder(Strings.FolderForeignKeys, FolderKind.ForeignKeys, o => o.Kind == DatabaseObjectKind.Constraint && IsForeignKey(o));
+            Folder(Strings.FolderKeys, FolderKind.Keys, o => o.Kind == DatabaseObjectKind.Constraint);
+            Folder(Strings.FolderIndexes, FolderKind.Indexes, o => o.Kind == DatabaseObjectKind.Index);
+            Folder(Strings.FolderTriggers, FolderKind.Triggers, o => o.Kind == DatabaseObjectKind.Trigger);
 
             // A primary key the connector does not report as a constraint still shows, from its columns.
             var primary = Children.Where(c => c.Object.IsPrimaryKey == true && c.Object.Kind == DatabaseObjectKind.Column).Select(c => c.Name).ToList();
@@ -125,6 +130,8 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
             {
                 var key = new MetadataFolderViewModel(Strings.FolderKeys, [new ExplorerLeafViewModel($"PK ({string.Join(", ", primary)})", "Key")])
                 {
+                    Parent = this,
+                    Kind = FolderKind.Keys,
                     IsExpanded = expanded.GetValueOrDefault(Strings.FolderKeys),
                 };
                 DisplayChildren.Insert(Math.Min(1, DisplayChildren.Count), key);
@@ -132,13 +139,13 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         }
         else
         {
-            Folder(Strings.FolderTables, o => o.Kind == DatabaseObjectKind.Table, tablesOf: Object.Kind == DatabaseObjectKind.Schema ? this : null);
-            Folder(Strings.FolderViews, o => o.Kind is DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView);
-            Folder(Strings.FolderCollections, o => o.Kind == DatabaseObjectKind.Collection);
-            Folder(Strings.FolderIndexes, o => o.Kind == DatabaseObjectKind.Index);
-            Folder(Strings.FolderSequences, o => o.Kind == DatabaseObjectKind.Sequence);
-            Folder(Strings.FolderRoutines, o => o.Kind is DatabaseObjectKind.Procedure or DatabaseObjectKind.Function);
-            Folder(Strings.FolderTriggers, o => o.Kind == DatabaseObjectKind.Trigger);
+            Folder(Strings.FolderTables, FolderKind.Other, o => o.Kind == DatabaseObjectKind.Table, tablesOf: Object.Kind == DatabaseObjectKind.Schema ? this : null);
+            Folder(Strings.FolderViews, FolderKind.Views, o => o.Kind is DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView);
+            Folder(Strings.FolderCollections, FolderKind.Other, o => o.Kind == DatabaseObjectKind.Collection);
+            Folder(Strings.FolderIndexes, FolderKind.Indexes, o => o.Kind == DatabaseObjectKind.Index);
+            Folder(Strings.FolderSequences, FolderKind.Other, o => o.Kind == DatabaseObjectKind.Sequence);
+            Folder(Strings.FolderRoutines, FolderKind.Other, o => o.Kind is DatabaseObjectKind.Procedure or DatabaseObjectKind.Function);
+            Folder(Strings.FolderTriggers, FolderKind.Triggers, o => o.Kind == DatabaseObjectKind.Trigger);
         }
 
         foreach (var other in rest)
@@ -186,7 +193,7 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
     /// </summary>
     internal bool ApplyFilter(string filter, bool ancestorMatches = false)
     {
-        if (Object.Kind == DatabaseObjectKind.Table && _owner?.HiddenTables.Contains(Object.Id) == true)
+        if (_owner?.HiddenTables.Contains(Object.Id) == true)
         {
             IsVisible = false;
             return false;

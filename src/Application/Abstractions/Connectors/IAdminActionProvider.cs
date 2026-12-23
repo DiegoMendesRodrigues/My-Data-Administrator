@@ -17,6 +17,10 @@ public interface IAdminActionProvider
     /// <summary>What the table designer offers, or <c>null</c> when this database has no designer (ADR-MDA-060).</summary>
     TableDesignerProfile? DesignerProfile => null;
 
+    /// <summary>A command of <paramref name="table"/> to start from in the editor; nothing runs (ADR-MDA-062).</summary>
+    Result<string> BuildStatementTemplate(SqlTemplateKind kind, SchemaTable table) =>
+        Error.Unsupported("sql.template_unsupported", "This command is not available for this database.");
+
     /// <summary>
     /// Renders a change of structure as DDL for this dialect (ADR-MDA-026). <paramref name="sourceDialect"/> is the dialect the
     /// model was read from: the same dialect keeps the native types, defaults and checks as they are; another one goes through

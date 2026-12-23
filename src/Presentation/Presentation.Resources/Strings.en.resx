@@ -3157,4 +3157,88 @@ A restore replaces the current data.</value>
   <data name="BackupInstallYourself" xml:space="preserve">
     <value>There is no download for this program here. Install it from the vendor or your system packages and, if needed, point to its folder.</value>
   </data>
+  <data name="EditValueInvalid" xml:space="preserve">
+    <value>the value does not fit the type of the column {0}.</value>
+  </data>
+  <data name="MenuClearFilter" xml:space="preserve">
+    <value>Clear Filters</value>
+  </data>
+  <data name="TableNotRead" xml:space="preserve">
+    <value>The structure of the table could not be read.</value>
+  </data>
+  <data name="TemplateUnsupported" xml:space="preserve">
+    <value>This database has no such command (MERGE also needs a primary key).</value>
+  </data>
+  <data name="PasteTableSource" xml:space="preserve">
+    <value>Copy of table {0}. Foreign keys are not copied.</value>
+  </data>
+  <data name="PasteTableTitle" xml:space="preserve">
+    <value>Paste table</value>
+  </data>
+  <data name="PasteTableName" xml:space="preserve">
+    <value>Name of the new table</value>
+  </data>
+  <data name="PasteTableData" xml:space="preserve">
+    <value>Copy the data too</value>
+  </data>
+  <data name="PasteTableReview" xml:space="preserve">
+    <value>Review command</value>
+  </data>
+  <data name="GenerateSql" xml:space="preserve">
+    <value>Generate SQL</value>
+  </data>
+  <data name="TableCopy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="TablePaste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="TableRename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="TableDrop" xml:space="preserve">
+    <value>Delete table</value>
+  </data>
+  <data name="FolderNewColumn" xml:space="preserve">
+    <value>Create a new column</value>
+  </data>
+  <data name="FolderNewForeignKey" xml:space="preserve">
+    <value>Create a new foreign key</value>
+  </data>
+  <data name="FolderNewKey" xml:space="preserve">
+    <value>Create a new key</value>
+  </data>
+  <data name="FolderNewIndex" xml:space="preserve">
+    <value>Create a new index</value>
+  </data>
+  <data name="FolderNewTrigger" xml:space="preserve">
+    <value>Create a new trigger</value>
+  </data>
+  <data name="FolderNewView" xml:space="preserve">
+    <value>Create a new view</value>
+  </data>
+  <data name="FolderNewItem" xml:space="preserve">
+    <value>Create a new item</value>
+  </data>
+  <data name="FolderShowAll" xml:space="preserve">
+    <value>View {0}</value>
+  </data>
+  <data name="FolderFilter" xml:space="preserve">
+    <value>Filters...</value>
+  </data>
+  <data name="FolderFilterHint" xml:space="preserve">
+    <value>Check what the panel must show.</value>
+  </data>
+  <data name="DesignerAlterTitle" xml:space="preserve">
+    <value>Add to {0}</value>
+  </data>
+  <data name="DesignerAltered" xml:space="preserve">
+    <value>Table {0} changed.</value>
+  </data>
+  <data name="DesignerHasPrimaryKey" xml:space="preserve">
+    <value>The table already has a primary key; clear the key of the new column.</value>
+  </data>
+  <data name="DesignerNothingToAdd" xml:space="preserve">
+    <value>Add a column, key or index.</value>
+  </data>
 </root>

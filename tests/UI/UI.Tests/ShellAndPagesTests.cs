@@ -256,7 +256,7 @@ public sealed class ShellAndPagesTests
     public void Shortcuts_DefaultsAreUniqueAndTypingKeysAreRefused()
     {
         // F5 reads the tables again when the panel has the focus and runs the script in the editor.
-        var defaults = ShortcutRegistry.All.Where(c => c.Default is not null && c.Id != "refreshTables").Select(c => c.Default).ToList();
+        var defaults = ShortcutRegistry.All.Where(c => c.Default is not null && !ShortcutRegistry.OnlyInPanel(c.Id)).Select(c => c.Default).ToList();
 
         Assert.Equal(defaults.Count, defaults.Distinct().Count());
         Assert.Equal(ShortcutRegistry.All.Count, ShortcutRegistry.All.Select(c => c.Id).Distinct().Count());

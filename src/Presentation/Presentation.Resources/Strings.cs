@@ -3128,4 +3128,88 @@ public static class Strings
 
     /// <summary>There is no download for this program here. Install it from the vendor or your system packages and, if needed, point to its folder.</summary>
     public static string BackupInstallYourself => Get(nameof(BackupInstallYourself));
+
+    /// <summary>the value does not fit the type of the column {0}.</summary>
+    public static string EditValueInvalid => Get(nameof(EditValueInvalid));
+
+    /// <summary>Clear Filters</summary>
+    public static string MenuClearFilter => Get(nameof(MenuClearFilter));
+
+    /// <summary>The structure of the table could not be read.</summary>
+    public static string TableNotRead => Get(nameof(TableNotRead));
+
+    /// <summary>This database has no such command (MERGE also needs a primary key).</summary>
+    public static string TemplateUnsupported => Get(nameof(TemplateUnsupported));
+
+    /// <summary>Copy of table {0}. Foreign keys are not copied.</summary>
+    public static string PasteTableSource => Get(nameof(PasteTableSource));
+
+    /// <summary>Paste table</summary>
+    public static string PasteTableTitle => Get(nameof(PasteTableTitle));
+
+    /// <summary>Name of the new table</summary>
+    public static string PasteTableName => Get(nameof(PasteTableName));
+
+    /// <summary>Copy the data too</summary>
+    public static string PasteTableData => Get(nameof(PasteTableData));
+
+    /// <summary>Review command</summary>
+    public static string PasteTableReview => Get(nameof(PasteTableReview));
+
+    /// <summary>Generate SQL</summary>
+    public static string GenerateSql => Get(nameof(GenerateSql));
+
+    /// <summary>Copy</summary>
+    public static string TableCopy => Get(nameof(TableCopy));
+
+    /// <summary>Paste</summary>
+    public static string TablePaste => Get(nameof(TablePaste));
+
+    /// <summary>Rename</summary>
+    public static string TableRename => Get(nameof(TableRename));
+
+    /// <summary>Delete table</summary>
+    public static string TableDrop => Get(nameof(TableDrop));
+
+    /// <summary>Create a new column</summary>
+    public static string FolderNewColumn => Get(nameof(FolderNewColumn));
+
+    /// <summary>Create a new foreign key</summary>
+    public static string FolderNewForeignKey => Get(nameof(FolderNewForeignKey));
+
+    /// <summary>Create a new key</summary>
+    public static string FolderNewKey => Get(nameof(FolderNewKey));
+
+    /// <summary>Create a new index</summary>
+    public static string FolderNewIndex => Get(nameof(FolderNewIndex));
+
+    /// <summary>Create a new trigger</summary>
+    public static string FolderNewTrigger => Get(nameof(FolderNewTrigger));
+
+    /// <summary>Create a new view</summary>
+    public static string FolderNewView => Get(nameof(FolderNewView));
+
+    /// <summary>Create a new item</summary>
+    public static string FolderNewItem => Get(nameof(FolderNewItem));
+
+    /// <summary>View {0}</summary>
+    public static string FolderShowAll => Get(nameof(FolderShowAll));
+
+    /// <summary>Filters...</summary>
+    public static string FolderFilter => Get(nameof(FolderFilter));
+
+    /// <summary>Check what the panel must show.</summary>
+    public static string FolderFilterHint => Get(nameof(FolderFilterHint));
+
+    /// <summary>Add to {0}</summary>
+    public static string DesignerAlterTitle => Get(nameof(DesignerAlterTitle));
+
+    /// <summary>Table {0} changed.</summary>
+    public static string DesignerAltered => Get(nameof(DesignerAltered));
+
+    /// <summary>The table already has a primary key; clear the key of the new column.</summary>
+    public static string DesignerHasPrimaryKey => Get(nameof(DesignerHasPrimaryKey));
+
+    /// <summary>Add a column, key or index.</summary>
+    public static string DesignerNothingToAdd => Get(nameof(DesignerNothingToAdd));
 }

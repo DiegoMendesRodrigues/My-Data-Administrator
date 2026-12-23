@@ -84,6 +84,12 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         await _connections.SaveHiddenAsync([.. _hidden]);
     }
 
+    /// <summary>Whether the filter hides any connection, even one that stays visible because it is open.</summary>
+    public bool HasHidden => _hidden.Count > 0;
+
+    /// <summary>Shows every connection again.</summary>
+    public Task ClearFilterAsync() => ShowAsync([.. Choices().Select(c => new ConnectionChoiceViewModel(c.Id, c.Name, true))]);
+
     /// <summary>Reads which connections were hidden before.</summary>
     public async Task LoadHiddenAsync()
     {
@@ -129,7 +135,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     {
         ArgumentNullException.ThrowIfNull(folder);
         ArgumentNullException.ThrowIfNull(choices);
-        if (folder.TablesOf?.Owner is not { } owner)
+        if (folder.Parent?.Owner is not { } owner)
         {
             return;
         }
@@ -160,12 +166,23 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     }
 
     /// <summary>Reads the tables of a schema again.</summary>
-    public Task RefreshTablesAsync(MetadataFolderViewModel folder) => folder?.TablesOf?.ReloadChildrenAsync() ?? Task.CompletedTask;
+    public Task RefreshTablesAsync(MetadataFolderViewModel folder) => folder?.Parent?.ReloadChildrenAsync() ?? Task.CompletedTask;
+
+    /// <summary>The table copied from the menu, to paste in the same session.</summary>
+    public MetadataNodeViewModel? CopiedTable { get; set; }
+
+    /// <summary>Whether the copied table can be pasted where <paramref name="node"/> is: only inside the same session.</summary>
+    public bool CanPasteOn(MetadataNodeViewModel node) =>
+        node is not null && CopiedTable is { } copied && ReferenceEquals(copied.Owner, node.Owner) && node.Owner is { IsReadOnly: false };
+
+    /// <summary>The window of the paste, or <c>null</c> when the copied table cannot be read.</summary>
+    public async Task<PasteTableViewModel?> PreparePasteAsync() =>
+        CopiedTable is { Owner: { } owner } source ? await owner.PrepareCopyAsync(source) : null;
 
     /// <summary>Shows the SQL editor of the session that loaded the folder.</summary>
     public void OpenEditorOf(MetadataFolderViewModel folder)
     {
-        if (folder?.TablesOf is { } schema)
+        if (folder?.Parent is { } schema)
         {
             ActivateOwner(schema);
         }

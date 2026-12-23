@@ -3157,4 +3157,88 @@ Restaurar substitui os dados atuais.</value>
   <data name="BackupInstallYourself" xml:space="preserve">
     <value>Para este programa não há download por aqui. Instale pelo pacote do fabricante ou do seu sistema e, se preciso, indique a pasta.</value>
   </data>
+  <data name="EditValueInvalid" xml:space="preserve">
+    <value>o valor não serve para o tipo da coluna {0}.</value>
+  </data>
+  <data name="MenuClearFilter" xml:space="preserve">
+    <value>Limpar Filtros</value>
+  </data>
+  <data name="TableNotRead" xml:space="preserve">
+    <value>Não foi possível ler a estrutura da tabela.</value>
+  </data>
+  <data name="TemplateUnsupported" xml:space="preserve">
+    <value>Este banco não tem esse comando (o MERGE também precisa de chave primária).</value>
+  </data>
+  <data name="PasteTableSource" xml:space="preserve">
+    <value>Cópia da tabela {0}. Chaves estrangeiras não são copiadas.</value>
+  </data>
+  <data name="PasteTableTitle" xml:space="preserve">
+    <value>Colar tabela</value>
+  </data>
+  <data name="PasteTableName" xml:space="preserve">
+    <value>Nome da nova tabela</value>
+  </data>
+  <data name="PasteTableData" xml:space="preserve">
+    <value>Copiar também os dados</value>
+  </data>
+  <data name="PasteTableReview" xml:space="preserve">
+    <value>Conferir comando</value>
+  </data>
+  <data name="GenerateSql" xml:space="preserve">
+    <value>Gerar SQL</value>
+  </data>
+  <data name="TableCopy" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="TablePaste" xml:space="preserve">
+    <value>Colar</value>
+  </data>
+  <data name="TableRename" xml:space="preserve">
+    <value>Renomear</value>
+  </data>
+  <data name="TableDrop" xml:space="preserve">
+    <value>Excluir tabela</value>
+  </data>
+  <data name="FolderNewColumn" xml:space="preserve">
+    <value>Criar uma nova Coluna</value>
+  </data>
+  <data name="FolderNewForeignKey" xml:space="preserve">
+    <value>Criar uma nova Chave estrangeira</value>
+  </data>
+  <data name="FolderNewKey" xml:space="preserve">
+    <value>Criar uma nova Chave</value>
+  </data>
+  <data name="FolderNewIndex" xml:space="preserve">
+    <value>Criar um novo Índice</value>
+  </data>
+  <data name="FolderNewTrigger" xml:space="preserve">
+    <value>Criar um novo Trigger</value>
+  </data>
+  <data name="FolderNewView" xml:space="preserve">
+    <value>Criar uma nova View</value>
+  </data>
+  <data name="FolderNewItem" xml:space="preserve">
+    <value>Criar um novo item</value>
+  </data>
+  <data name="FolderShowAll" xml:space="preserve">
+    <value>Visualizar {0}</value>
+  </data>
+  <data name="FolderFilter" xml:space="preserve">
+    <value>Filtros...</value>
+  </data>
+  <data name="FolderFilterHint" xml:space="preserve">
+    <value>Marque o que deve aparecer no painel.</value>
+  </data>
+  <data name="DesignerAlterTitle" xml:space="preserve">
+    <value>Adicionar em {0}</value>
+  </data>
+  <data name="DesignerAltered" xml:space="preserve">
+    <value>Tabela {0} alterada.</value>
+  </data>
+  <data name="DesignerHasPrimaryKey" xml:space="preserve">
+    <value>A tabela já tem chave primária; desmarque a chave na coluna nova.</value>
+  </data>
+  <data name="DesignerNothingToAdd" xml:space="preserve">
+    <value>Adicione uma coluna, chave ou índice.</value>
+  </data>
 </root>

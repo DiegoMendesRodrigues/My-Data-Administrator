@@ -421,6 +421,20 @@ public sealed partial class ShellViewModel : ViewModelBase
         await LastNavigation;
     }
 
+    /// <summary>Shows the screen that adds columns, keys or indexes to a table, on the part of the folder.</summary>
+    public async Task ShowAdditionsAsync(MetadataNodeViewModel table, FolderKind folder)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        if (table.Owner is not { } workspace || await workspace.DesignAdditionsAsync(table) is not { } page)
+        {
+            return;
+        }
+
+        page.SelectedTab = folder switch { FolderKind.Keys => 1, FolderKind.ForeignKeys => 2, FolderKind.Indexes => 3, _ => TableDesignerViewModel.ColumnsTab };
+        CurrentPage = page;
+        await LastNavigation;
+    }
+
     /// <summary>
     /// Recomputes what the status bar shows about the active editor: line and column of the caret, the size of the selection,
     /// encoding with line ending, and the dialect. Called by the window a few times a second.

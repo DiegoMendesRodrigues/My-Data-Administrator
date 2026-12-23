@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
@@ -100,6 +102,7 @@ internal sealed class ExternalToolRunner(string temporaryDirectory, string? tool
         ArgumentException.ThrowIfNullOrEmpty(executable);
         ArgumentNullException.ThrowIfNull(invocation);
         string? secretPath = null;
+        string? certificatesPath = null;
         try
         {
             var startInfo = new ProcessStartInfo(executable)
@@ -139,9 +142,25 @@ internal sealed class ExternalToolRunner(string temporaryDirectory, string? tool
                     : "--config=" + secretPath);
             }
 
+            if (invocation.CertificatesOption is not null || invocation.CertificatesVariable is not null)
+            {
+                certificatesPath = await WriteRootCertificatesAsync(cancellationToken).ConfigureAwait(false);
+                if (invocation.CertificatesVariable is { } certificates)
+                {
+                    startInfo.Environment[certificates] = certificatesPath;
+                }
+            }
+
             foreach (var argument in invocation.Arguments)
             {
                 startInfo.ArgumentList.Add(argument);
+            }
+
+            // Right after the options file, which must come first, and before the database name, the last argument of some programs.
+            if (invocation.CertificatesOption is { } option)
+            {
+                var at = startInfo.ArgumentList.Count - invocation.Arguments.Count;
+                startInfo.ArgumentList.Insert(at, option + certificatesPath);
             }
 
             using var process = new Process { StartInfo = startInfo };
@@ -186,7 +205,50 @@ internal sealed class ExternalToolRunner(string temporaryDirectory, string? tool
             {
                 TryDelete(secretPath);
             }
+
+            if (certificatesPath is not null)
+            {
+                TryDelete(certificatesPath);
+            }
         }
+    }
+
+    // Only the roots are trust anchors; the ones the system distrusts stay out.
+    private async Task<string> WriteRootCertificatesAsync(CancellationToken cancellationToken)
+    {
+        var roots = new Dictionary<string, string>(StringComparer.Ordinal);
+        var distrusted = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var location in new[] { StoreLocation.LocalMachine, StoreLocation.CurrentUser })
+        {
+            foreach (var (name, add) in new (StoreName, Action<X509Certificate2>)[]
+            {
+                (StoreName.Disallowed, c => distrusted.Add(c.Thumbprint)),
+                (StoreName.Root, c => roots[c.Thumbprint] = c.ExportCertificatePem()),
+                (StoreName.AuthRoot, c => roots[c.Thumbprint] = c.ExportCertificatePem()),
+            })
+            {
+                try
+                {
+                    using var store = new X509Store(name, location);
+                    store.Open(OpenFlags.ReadOnly | OpenFlags.OpenExistingOnly);
+                    foreach (var certificate in store.Certificates)
+                    {
+                        add(certificate);
+                        certificate.Dispose();
+                    }
+                }
+                catch (CryptographicException)
+                {
+                    // A store that does not exist on this system adds nothing.
+                }
+            }
+        }
+
+        Directory.CreateDirectory(temporaryDirectory);
+        var path = Path.Combine(temporaryDirectory, "roots-" + Guid.NewGuid().ToString("N") + ".pem");
+        await File.WriteAllTextAsync(path, string.Join('\n', roots.Where(r => !distrusted.Contains(r.Key)).Select(r => r.Value)) + "\n", cancellationToken)
+            .ConfigureAwait(false);
+        return path;
     }
 
     private static async Task SendInputAsync(Process process, string? inputFile, CancellationToken cancellationToken)

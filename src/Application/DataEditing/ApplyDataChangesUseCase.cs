@@ -289,7 +289,9 @@ internal sealed class ApplyDataChangesUseCase(
             var parsed = EditValueParser.Parse(column.Kind, cell.Text);
             if (parsed.IsFailure)
             {
-                return parsed.Error!;
+                return parsed.Error!.Code == "edit.value_invalid"
+                    ? Error.Validation(parsed.Error.Code, $"A value does not fit the type of the column '{column.Name}'.")
+                    : parsed.Error;
             }
 
             values.Add(new EditValue(cell.Column, parsed.Value));

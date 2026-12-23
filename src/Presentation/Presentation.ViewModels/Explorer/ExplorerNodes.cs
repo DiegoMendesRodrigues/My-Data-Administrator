@@ -23,6 +23,31 @@ public abstract partial class ExplorerItemViewModel : ViewModelBase
     }
 }
 
+/// <summary>What a folder of the explorer holds.</summary>
+public enum FolderKind
+{
+    /// <summary>Anything else.</summary>
+    Other,
+
+    /// <summary>Columns of a table.</summary>
+    Columns,
+
+    /// <summary>Foreign keys of a table.</summary>
+    ForeignKeys,
+
+    /// <summary>Keys of a table.</summary>
+    Keys,
+
+    /// <summary>Indexes.</summary>
+    Indexes,
+
+    /// <summary>Triggers.</summary>
+    Triggers,
+
+    /// <summary>Views.</summary>
+    Views,
+}
+
 /// <summary>A folder of the explorer: objects of one kind.</summary>
 public partial class MetadataFolderViewModel : ExplorerItemViewModel
 {
@@ -40,6 +65,34 @@ public partial class MetadataFolderViewModel : ExplorerItemViewModel
     /// <summary>Folder name.</summary>
     public string Name { get; }
 
+    /// <summary>The object the folder belongs to: a table or a schema.</summary>
+    public MetadataNodeViewModel? Parent { get; internal init; }
+
+    /// <summary>What it holds.</summary>
+    public FolderKind Kind { get; internal init; }
+
+    /// <summary>Text of "create" in the menu of the folder.</summary>
+    public string CreateText => Kind switch
+    {
+        FolderKind.Columns => Strings.FolderNewColumn,
+        FolderKind.ForeignKeys => Strings.FolderNewForeignKey,
+        FolderKind.Keys => Strings.FolderNewKey,
+        FolderKind.Indexes => Strings.FolderNewIndex,
+        FolderKind.Triggers => Strings.FolderNewTrigger,
+        FolderKind.Views => Strings.FolderNewView,
+        _ => Strings.FolderNewItem,
+    };
+
+    /// <summary>Text of "show all" in the menu of the folder.</summary>
+    public string ShowAllText => Strings.Format(Strings.FolderShowAll, Name);
+
+    /// <summary>Whether something can be created here: a part of a table, or the model of a view or trigger.</summary>
+    public bool CanCreate => Kind != FolderKind.Other && Parent?.Owner is { IsReadOnly: false }
+        && (IsOfTable || Kind is FolderKind.Views or FolderKind.Triggers);
+
+    /// <summary>Whether the folder is of one table, whose data can be opened.</summary>
+    public bool IsOfTable => Parent?.Object.Kind == Domain.Databases.DatabaseObjectKind.Table;
+
     /// <summary>The schema node, when this is its folder of tables; it has the menu of tables.</summary>
     public MetadataNodeViewModel? TablesOf { get; internal init; }
 
@@ -55,7 +108,7 @@ public partial class MetadataFolderViewModel : ExplorerItemViewModel
         FilterNote = shown < Items.Count ? Strings.Format(Strings.FilteredCount, shown, Items.Count) : null;
 
         // A folder of tables hidden by its own filter stays, so the filter can be seen and undone.
-        var keep = TablesOf?.Owner is { } owner && Items.OfType<MetadataNodeViewModel>().Any(n => owner.HiddenTables.Contains(n.Object.Id));
+        var keep = Parent?.Owner is { } owner && Items.OfType<MetadataNodeViewModel>().Any(n => owner.HiddenTables.Contains(n.Object.Id));
         IsVisible = Items.Count == 0 || shown > 0 || keep;
         if (expandMatches && IsVisible)
         {

@@ -570,6 +570,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [RelayCommand(CanExecute = nameof(CanOpenData))]
     private Task OpenDataAsync() => OpenTableAsync(SelectedNode!);
 
+    /// <summary>The name of the table of a command that reads a single one, or <c>null</c>.</summary>
+    internal string? TableReadBy(string sql) => _simpleSelect.Analyze(Profile.ConnectorId, sql)?.Table;
+
     /// <summary>The loaded table that a simple single-table <c>SELECT</c> reads, when there is exactly one (ADR-MDA-021).</summary>
     internal MetadataNodeViewModel? FindSourceTable(string sql)
     {

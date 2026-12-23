@@ -40,11 +40,7 @@ internal sealed class PostgreSqlToolBackup : IToolBackupProvider
             ["PGDATABASE"] = database,
             ["PGSSLMODE"] = profile.RequireTls ? "verify-full" : "prefer",
         };
-        if (profile.RequireTls)
-        {
-            environment["PGSSLROOTCERT"] = "system"; // libpq 16; an older one reads it as a missing file and fails.
-        }
-
+        var certificates = profile.RequireTls ? "PGSSLROOTCERT" : null; // The Windows build has no roots of its own.
         if (target.User is { } user)
         {
             environment["PGUSER"] = user;
@@ -54,11 +50,11 @@ internal sealed class PostgreSqlToolBackup : IToolBackupProvider
         {
             ToolInvocation run = new(
                 ["--exit-on-error", "--single-transaction", "--clean", "--if-exists", "--no-password", $"--dbname={database}", path],
-                environment, PasswordVariable: "PGPASSWORD");
+                environment, PasswordVariable: "PGPASSWORD", CertificatesVariable: certificates);
             return new ToolBackupScript(Tools(true), run);
         }
 
-        var dump = new ToolInvocation(["--format=custom", $"--file={path}", "--no-password"], environment, PasswordVariable: "PGPASSWORD");
+        var dump = new ToolInvocation(["--format=custom", $"--file={path}", "--no-password"], environment, PasswordVariable: "PGPASSWORD", CertificatesVariable: certificates);
         return new ToolBackupScript(Tools(false), dump);
     }
 }

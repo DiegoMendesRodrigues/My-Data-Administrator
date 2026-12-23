@@ -49,11 +49,28 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         VirtualReferences.CollectionChanged += OnListChanged;
     }
 
+    private readonly SchemaTable? _existing;
+    private readonly MetadataNodeViewModel? _existingNode;
+
+    /// <summary>Creates the screen that adds parts to <paramref name="existing"/> (ADR-MDA-062); only new lines are drawn.</summary>
+    internal TableDesignerViewModel(
+        IUseCaseRunner useCases, WorkspaceHost workspaces, SessionWorkspaceViewModel workspace, MetadataNodeViewModel schema, SchemaTable existing, MetadataNodeViewModel node)
+        : this(useCases, workspaces, workspace, schema)
+    {
+        _existing = existing;
+        _existingNode = node;
+        _tableName = existing.Name;
+    }
+
+    /// <summary>Whether a new table is being drawn, not parts of one that exists.</summary>
+    public bool IsNewTable => _existing is null;
+
     /// <summary>The session the table is created in.</summary>
     public SessionWorkspaceViewModel Workspace { get; }
 
     /// <inheritdoc />
-    public override string Title => TableName.Trim().Length == 0 ? Strings.DesignerTitle : TableName.Trim();
+    public override string Title => _existing is not null ? Strings.Format(Strings.DesignerAlterTitle, _existing.Name)
+        : TableName.Trim().Length == 0 ? Strings.DesignerTitle : TableName.Trim();
 
     /// <inheritdoc />
     public override string? IconConnectorId => Workspace.IconConnectorId;
@@ -149,10 +166,10 @@ public sealed partial class TableDesignerViewModel : PageViewModel
     public IReadOnlyList<string> Types => Strict && HasStrict ? StrictTypes : Profile?.Types ?? [];
 
     /// <summary>Whether a table has a description.</summary>
-    public bool HasComment => Profile?.TableComment == true;
+    public bool HasComment => IsNewTable && Profile?.TableComment == true;
 
     /// <summary>Whether a column has a description.</summary>
-    public bool HasColumnComment => Profile?.ColumnComment == true;
+    public bool HasColumnComment => IsNewTable && Profile?.ColumnComment == true;
 
     /// <summary>Whether there is automatic increment.</summary>
     public bool HasIdentity => Profile?.Identity == true;
@@ -164,7 +181,7 @@ public sealed partial class TableDesignerViewModel : PageViewModel
     public bool HasIndexes => Profile?.Indexes == true;
 
     /// <summary>Whether there is strict typing.</summary>
-    public bool HasStrict => Profile?.Strict == true;
+    public bool HasStrict => IsNewTable && Profile?.Strict == true;
 
     /// <summary>Task of the last load, observable by tests.</summary>
     public Task Loading { get; private set; } = Task.CompletedTask;
@@ -207,10 +224,10 @@ public sealed partial class TableDesignerViewModel : PageViewModel
     // The first column is usually the key of the table.
     private DesignColumn NewColumn()
     {
-        var first = Columns.Count == 0;
+        var first = Columns.Count == 0 && IsNewTable;
         return new DesignColumn
         {
-            Name = first ? "id" : $"column{Columns.Count + 1}",
+            Name = first ? "id" : $"column{(_existing?.Columns.Count ?? 0) + Columns.Count + 1}",
             Type = Types.Count > 0 ? Types[0] : string.Empty,
             PrimaryKey = first,
             NotNull = first,
@@ -336,7 +353,7 @@ public sealed partial class TableDesignerViewModel : PageViewModel
     [RelayCommand]
     private void Revert()
     {
-        TableName = "NewTable";
+        TableName = _existing?.Name ?? "NewTable";
         Comment = string.Empty;
         Strict = false;
         foreach (var list in new System.Collections.IList[] { Columns, Keys, ForeignKeys, Indexes, VirtualColumns, VirtualKeys, VirtualForeignKeys, VirtualReferences })
@@ -409,8 +426,8 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         if (outcome.Status == SyncStatus.Applied)
         {
             IsCreated = true;
-            Status = Strings.Format(Strings.DesignerCreated, request.Design.Table.Name);
-            await _schema.ReloadChildrenAsync();
+            Status = Strings.Format(IsNewTable ? Strings.DesignerCreated : Strings.DesignerAltered, request.Design.Table.Name);
+            await ReloadAsync();
         }
         else
         {
@@ -419,10 +436,12 @@ public sealed partial class TableDesignerViewModel : PageViewModel
                 : outcome.Message;
             if (outcome.StepsApplied > 0)
             {
-                await _schema.ReloadChildrenAsync();
+                await ReloadAsync();
             }
         }
     }
+
+    private Task ReloadAsync() => _existingNode?.ReloadChildrenAsync() ?? _schema.ReloadChildrenAsync();
 
     /// <summary>Opens a model of a trigger in the SQL editor, from where it runs like any other command.</summary>
     [RelayCommand]
@@ -557,7 +576,10 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         }
     }
 
-    private List<string> ColumnNames() => [.. Columns.Select(c => c.Name.Trim()).Where(n => n.Length > 0).Distinct()];
+    private bool HasAdditions() => Columns.Any(c => c.Name.Trim().Length > 0) || Keys.Any(IsComplete) || ForeignKeys.Any(IsComplete) || Indexes.Any(IsComplete);
+
+    private List<string> ColumnNames() =>
+        [.. (_existing?.Columns.Select(c => c.Name) ?? []).Concat(Columns.Select(c => c.Name.Trim())).Where(n => n.Length > 0).Distinct()];
 
     private List<string> TableNames() => [.. _tables.Select(t => t.Name).Order(StringComparer.CurrentCultureIgnoreCase)];
 
@@ -621,12 +643,22 @@ public sealed partial class TableDesignerViewModel : PageViewModel
     private List<string> Issues()
     {
         var issues = new List<string>();
-        if (Columns.Count == 0)
+        if (Columns.Count == 0 && IsNewTable)
         {
             issues.Add(Strings.DesignerNeedColumn);
         }
 
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seen = new HashSet<string>(_existing?.Columns.Select(c => c.Name) ?? [], StringComparer.OrdinalIgnoreCase);
+        if (_existing?.PrimaryKey is not null && Columns.Any(c => c.PrimaryKey))
+        {
+            issues.Add(Strings.DesignerHasPrimaryKey);
+        }
+
+        if (!IsNewTable && !HasAdditions())
+        {
+            issues.Add(Strings.DesignerNothingToAdd);
+        }
+
         for (var i = 0; i < Columns.Count; i++)
         {
             var name = Columns[i].Name.Trim();
@@ -684,7 +716,7 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         }
 
         var issues = Issues();
-        if (!Columns.Any(c => c.Name.Trim().Length > 0))
+        if (IsNewTable ? !Columns.Any(c => c.Name.Trim().Length > 0) : !HasAdditions())
         {
             Ddl = string.Empty;
             Status = string.Join('\n', issues);
@@ -744,7 +776,26 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         var table = new SchemaTable(
             schema, TableName.Trim(), columns, primary.Count > 0 ? new SchemaKey(null, primary) : null, uniques, foreignKeys, indexes, checks);
         var comments = named.Where(c => !string.IsNullOrWhiteSpace(c.Comment)).ToDictionary(c => c.Name.Trim(), c => c.Comment);
-        return new CreateTableRequest(Workspace.Session.SessionId.Value, new DesignTableChange(table, Optional(Comment), comments, Strict && HasStrict), token);
+        ISchemaChange change = _existing is null
+            ? new DesignTableChange(table, Optional(Comment), comments, Strict && HasStrict)
+            : new AddToTableChange(_existing, Additions(_existing, table));
+        return new CreateTableRequest(Workspace.Session.SessionId.Value, change, token);
+    }
+
+    // What was drawn, as additions to the table that exists.
+    private static List<ISchemaChange> Additions(SchemaTable existing, SchemaTable drawn)
+    {
+        var changes = drawn.Columns.Select(c => (ISchemaChange)new AddColumnChange(existing, c)).ToList();
+        if (drawn.PrimaryKey is { } primary)
+        {
+            changes.Add(new AddPrimaryKeyChange(existing, primary));
+        }
+
+        changes.AddRange(drawn.UniqueKeys.Select(k => new AddUniqueChange(existing, k)));
+        changes.AddRange(drawn.ForeignKeys.Select(k => new AddForeignKeyChange(existing, k)));
+        changes.AddRange(drawn.Indexes.Select(i => new CreateIndexChange(existing, i)));
+        changes.AddRange(drawn.Checks.Select(k => new AddCheckChange(existing, k)));
+        return changes;
     }
 
     private void Renumber()

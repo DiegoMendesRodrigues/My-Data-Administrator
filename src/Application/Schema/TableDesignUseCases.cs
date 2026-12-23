@@ -35,7 +35,13 @@ internal sealed class TableDesignUseCases(
     TimeProvider timeProvider,
     QueryExecutionLimits limits) : ITableDesignUseCases
 {
-    private const string Operation = "admin.table.create";
+
+    private static string OperationOf(CreateTableRequest request) => request.Design is AddToTableChange ? "admin.table.alter" : "admin.table.create";
+
+    public Task<Result<string>> TemplateAsync(Guid sessionId, SqlTemplateKind kind, SchemaTable table, CancellationToken cancellationToken) =>
+        Task.FromResult(sessions.TryGet(new SessionId(sessionId), out var handle)
+            ? handle.Connector.AdminActions.BuildStatementTemplate(kind, table)
+            : Result<string>.Failure(ApplicationErrors.SessionNotFound));
 
     public Task<Result<TableDesignerProfile?>> DescribeAsync(Guid sessionId, CancellationToken cancellationToken)
     {
@@ -79,7 +85,7 @@ internal sealed class TableDesignUseCases(
         {
             await auditRecorder.RecordAsync(new AuditEntry(
                 handle!.Context, Guid.NewGuid(), StatementIntent.SchemaChange, sync.Assessment, false, sync.Hash, statements.Count,
-                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, Operation));
+                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, OperationOf(request)));
             return ApplicationErrors.ReadOnlyViolation;
         }
 
@@ -111,7 +117,7 @@ internal sealed class TableDesignUseCases(
                 Guid.NewGuid(), handle.Context.ConnectionId, started, status, statements.Count, applied, sync.Destructive, sync.Hash, errorCode));
             await auditRecorder.RecordAsync(new AuditEntry(
                 handle.Context, Guid.NewGuid(), StatementIntent.SchemaChange, sync.Assessment, true, sync.Hash, statements.Count,
-                status == MigrationStatus.Applied ? AuditOutcome.Succeeded : cancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed, errorCode, Operation));
+                status == MigrationStatus.Applied ? AuditOutcome.Succeeded : cancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed, errorCode, OperationOf(request)));
 
             if (cancelled)
             {
@@ -139,6 +145,11 @@ internal sealed class TableDesignUseCases(
         if (!handle.Capabilities.GetState(CapabilityKeys.AdminTableCreate).IsUsable())
         {
             return ApplicationErrors.CapabilityUnsupported(CapabilityKeys.AdminTableCreate);
+        }
+
+        if (request.Design is not (DesignTableChange or AddToTableChange or CopyTableChange))
+        {
+            return Error.Validation("ddl.change_unsupported", "This change of structure cannot be made here.");
         }
 
         var dialect = dialects.Resolve(handle.Context.ConnectorId.Value).Id;

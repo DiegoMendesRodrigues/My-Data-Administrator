@@ -14,6 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
+using MyDataAdministrator.Application.Contracts.TableDesign;
 using MyDataAdministrator.Desktop;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 using MyDataAdministrator.Presentation.Controls.Editor;
@@ -608,6 +609,68 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             shell.CloseTabCommand.Execute(designer);
             shell.NavigateCommand.Execute(workspace);
             Pump();
+
+            // The menus of a table and of its folders (ADR-MDA-062).
+            var created = tables.Items.OfType<MetadataNodeViewModel>().First(n => n.Name == "pedidos");
+            tables.IsExpanded = true;
+            created.IsExpanded = true;
+            await created.Loading;
+            Pump();
+            var tableLine = window.GetVisualDescendants().OfType<StackPanel>().First(s => s.ContextMenu is not null && ReferenceEquals(s.DataContext, created));
+            tableLine.RaiseEvent(new ContextRequestedEventArgs());
+            Pump();
+            Snapshot(window, "05f-table-menu");
+            tableLine.ContextMenu!.Close();
+            var columnsLine = window.GetVisualDescendants().OfType<StackPanel>().First(s => s.ContextMenu is not null
+                && s.DataContext is MetadataFolderViewModel { Kind: FolderKind.Columns } f && ReferenceEquals(f.Parent, created));
+            columnsLine.RaiseEvent(new ContextRequestedEventArgs());
+            Pump();
+            Snapshot(window, "05g-columns-menu");
+            columnsLine.ContextMenu!.Close();
+            Pump();
+
+            foreach (var kind in Enum.GetValues<SqlTemplateKind>())
+            {
+                var tabsBefore = workspace.Tabs.Count;
+                await workspace.GenerateSqlAsync(created, kind);
+                Assert.True(workspace.Tabs.Count == tabsBefore + 1, $"{kind}: {workspace.ActiveTab.Status}");
+            }
+
+            await workspace.GenerateSqlAsync(created, null);
+            Assert.Contains("CREATE TABLE", workspace.Document.GetText(), StringComparison.Ordinal);
+
+            await shell.ShowAdditionsAsync(created, FolderKind.Columns);
+            var additions = Assert.IsType<TableDesignerViewModel>(shell.CurrentPage);
+            await additions.Loading;
+            var extra = additions.DraftColumn(isNew: true);
+            extra.Name = "observacao";
+            additions.ApplyColumn(extra, isNew: true);
+            await additions.SaveCommand.ExecuteAsync(null);
+            Pump();
+            Assert.True(additions.IsConfirming, additions.Status);
+            Assert.Contains("ADD COLUMN", additions.Ddl, StringComparison.Ordinal);
+            Snapshot(window, "05h-add-column");
+            await additions.ConfirmCommand.ExecuteAsync(null);
+            Pump();
+            Assert.True(additions.IsCreated, additions.Status);
+            shell.CloseTabCommand.Execute(additions);
+            shell.NavigateCommand.Execute(workspace);
+            Pump();
+
+            shell.Explorer.CopiedTable = created;
+            Assert.True(shell.Explorer.CanPasteOn(created));
+            var paste = (await shell.Explorer.PreparePasteAsync())!;
+            paste.WithData = true;
+            await paste.PreviewAsync();
+            Assert.True(paste.CanPaste, paste.Status);
+            var pasteWindow = new PasteTableWindow { DataContext = paste };
+            pasteWindow.Show();
+            Pump();
+            Snapshot(pasteWindow, "05i-paste-table");
+            pasteWindow.Close();
+            Assert.True(await paste.PasteAsync(), paste.Status);
+            Pump();
+            Assert.Contains(tables.Parent!.Children, n => n.Name == "pedidos_copy");
 
             // Close the session: the typed text is unsaved, so it asks first; then back to the connections page.
             await workspace.CloseCommand.ExecuteAsync(null);

@@ -53,6 +53,17 @@ public sealed partial class ResultGridViewModel
     /// <summary>Whether the value panel only shows.</summary>
     public bool IsValueReadOnly => !CanEditValue;
 
+    /// <summary>Whether the current cell is chosen from a list: it is a boolean that can be changed.</summary>
+    public bool IsBooleanValue => CanEditValue && Editor?.IsBooleanColumn(CurrentColumn) == true;
+
+    /// <summary>Whether the current value is typed, or only shown.</summary>
+    public bool IsTextValue => !IsBooleanValue;
+
+#pragma warning disable CA1822 // Bound from XAML.
+    /// <summary>The values of a boolean; NULL has its own button.</summary>
+    public IReadOnlyList<string> BooleanChoices => ["true", "false"];
+#pragma warning restore CA1822
+
     internal void AttachEditor(TableBrowserViewModel editor)
     {
         _attached = editor;
@@ -87,6 +98,8 @@ public sealed partial class ResultGridViewModel
         ValueEdit = CanEditValue ? TableBrowserViewModel.CellText(SelectedRow!.Raw![CurrentColumn]) : ValueText;
         OnPropertyChanged(nameof(CanEditValue));
         OnPropertyChanged(nameof(IsValueReadOnly));
+        OnPropertyChanged(nameof(IsBooleanValue));
+        OnPropertyChanged(nameof(IsTextValue));
     }
 
     private async Task SetResultSizeAsync(string text)

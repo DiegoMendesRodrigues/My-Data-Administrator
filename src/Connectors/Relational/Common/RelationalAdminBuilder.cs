@@ -92,6 +92,9 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
     /// <inheritdoc />
     public Result<SchemaScript> BuildSchemaScript(ISchemaChange change, string sourceDialect) => _schemaDdl.Build(change, sourceDialect);
 
+    /// <inheritdoc />
+    public Result<string> BuildStatementTemplate(SqlTemplateKind kind, SchemaTable table) => _schemaDdl.Template(kind, table);
+
     private static string DefaultId(AdminFlavor flavor) => flavor switch
     {
         AdminFlavor.Sqlite => "sqlite",

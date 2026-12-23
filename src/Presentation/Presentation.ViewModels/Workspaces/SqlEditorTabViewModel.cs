@@ -201,7 +201,8 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
     {
         for (var i = 0; i < summary.ResultPages.Count; i++)
         {
-            var grid = new ResultGridViewModel(i + 1, summary.ResultPages[i]) { Export = CreateExport(sql), Statement = sql?.ReplaceLineEndings(" ").Trim() ?? string.Empty };
+            var table = summary.ResultPages.Count == 1 && sql is not null ? _owner.TableReadBy(sql) : null;
+            var grid = new ResultGridViewModel(i + 1, summary.ResultPages[i], table) { Export = CreateExport(sql), Statement = sql?.ReplaceLineEndings(" ").Trim() ?? string.Empty };
             grid.CloseTab = new RelayCommand(() =>
             {
                 if (!grid.HasPendingChanges)

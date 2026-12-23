@@ -12,6 +12,42 @@ namespace MyDataAdministrator.Application.Contracts.TableDesign;
 public sealed record DesignTableChange(SchemaTable Table, string? Comment, IReadOnlyDictionary<string, string> ColumnComments, bool Strict)
     : ISchemaChange;
 
+/// <summary>New parts for a table that exists: only additions, rendered one after the other (ADR-MDA-062).</summary>
+/// <param name="Table">The table.</param>
+/// <param name="Changes">Columns, keys, checks, foreign keys and indexes to add.</param>
+public sealed record AddToTableChange(SchemaTable Table, IReadOnlyList<ISchemaChange> Changes) : ISchemaChange;
+
+/// <summary>A new table with the structure of an existing one and, optionally, its rows (ADR-MDA-062).</summary>
+/// <param name="Table">The table copied.</param>
+/// <param name="NewName">Name of the copy, in the same schema.</param>
+/// <param name="WithData">Whether the rows are copied too.</param>
+public sealed record CopyTableChange(SchemaTable Table, string NewName, bool WithData) : ISchemaChange;
+
+/// <summary>The command a user starts from for a table; values are markers to fill in, never data.</summary>
+public enum SqlTemplateKind
+{
+    /// <summary>SELECT of every column.</summary>
+    Select,
+
+    /// <summary>INSERT.</summary>
+    Insert,
+
+    /// <summary>UPDATE by the primary key.</summary>
+    Update,
+
+    /// <summary>DELETE by the primary key.</summary>
+    Delete,
+
+    /// <summary>MERGE, or the upsert of the database.</summary>
+    Merge,
+
+    /// <summary>A trigger of the table.</summary>
+    Trigger,
+
+    /// <summary>A view over the table.</summary>
+    View,
+}
+
 /// <summary>What the table designer offers for one dialect.</summary>
 /// <param name="Types">Type names to choose from; the user may type another.</param>
 /// <param name="TableComment">Whether a table has a description.</param>
@@ -28,4 +64,4 @@ public sealed record TableDesignerProfile(
 /// <param name="SessionId">The session.</param>
 /// <param name="Design">The table.</param>
 /// <param name="ConfirmationToken">Token of the confirmation, when the user confirmed.</param>
-public sealed record CreateTableRequest(Guid SessionId, DesignTableChange Design, string? ConfirmationToken = null);
+public sealed record CreateTableRequest(Guid SessionId, ISchemaChange Design, string? ConfirmationToken = null);

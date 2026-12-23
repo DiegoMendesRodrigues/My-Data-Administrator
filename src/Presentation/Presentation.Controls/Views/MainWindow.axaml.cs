@@ -193,8 +193,24 @@ public partial class MainWindow : Window
     // With the folder of tables selected in the panel, F5 reads them again and Ctrl+E opens the editor of their session.
     private bool OnSelectedTables(ShellViewModel shell, string gesture)
     {
-        if (shell.Explorer.SelectedItem is not MetadataFolderViewModel { TablesOf: not null } folder
-            || (FocusManager?.GetFocusedElement() as Visual)?.FindAncestorOfType<ConnectionTreeView>(includeSelf: true) is null)
+        if ((FocusManager?.GetFocusedElement() as Visual)?.FindAncestorOfType<ConnectionTreeView>(includeSelf: true) is not { } tree)
+        {
+            return false;
+        }
+
+        if (shell.Explorer.SelectedItem is MetadataNodeViewModel { IsTable: true } table)
+        {
+            foreach (var id in new[] { "copyTable", "pasteTable", "renameTable", "dropTable" })
+            {
+                if (gesture == shell.Shortcuts.Keys[id])
+                {
+                    tree.RunTableActionAsync(id, table);
+                    return true;
+                }
+            }
+        }
+
+        if (shell.Explorer.SelectedItem is not MetadataFolderViewModel folder)
         {
             return false;
         }
