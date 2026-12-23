@@ -311,6 +311,19 @@ public sealed class TransferTableTests
     }
 
     [Fact]
+    public async Task ACommitWhoseAnswerIsLost_IsReportedAsUnknown_NeverAsUndone()
+    {
+        var (request, target) = Open();
+        target.FailCommitWith = new Error("db.connection_lost", "dropped", ErrorCategory.Network);
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+
+        var result = await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct);
+
+        Assert.Equal("transaction.commit_unknown", result.Error!.Code);
+        Assert.False(target.InTransaction);
+    }
+
+    [Fact]
     public async Task ClosingTheSourceSession_InTheMiddle_UndoesTheTarget()
     {
         var lifetime = _sessions.Lifetime = new FakeLifetime();

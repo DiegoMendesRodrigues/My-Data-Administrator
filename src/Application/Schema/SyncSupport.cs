@@ -2,10 +2,13 @@ using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Abstractions.Sessions;
 using MyDataAdministrator.Application.Abstractions.Sql;
+using MyDataAdministrator.Application.Audit;
 using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Audit;
 using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Migration;
 
 namespace MyDataAdministrator.Application.Schema;
 
@@ -135,5 +138,57 @@ internal static class SyncSupport
             : plan.Script.HasBlockingNotes ? PreparedSync.Incompatible : null;
         var transactional = handle.Capabilities.GetState(CapabilityKeys.SchemaTransactionalDdl).IsUsable();
         return new PreparedSync(plan, HashOf(plan.Script.Statements), destructive, assessment, transactional, blocked);
+    }
+
+    /// <summary>Runs a confirmed script and records how it ended in the history and in the audit trail (hash and counts, never the text).</summary>
+    public static async Task<Result<SyncResultDto>> ApplyAsync(
+        SessionHandle handle,
+        PreparedSync sync,
+        string operation,
+        AuditRecorder auditRecorder,
+        MigrationRecorder migrationRecorder,
+        TimeProvider timeProvider,
+        int timeoutSeconds,
+        CancellationToken cancellationToken)
+    {
+        var statements = sync.Plan.Script.Statements;
+        if (!handle.Lifetime.TryBeginOperation(out var lifetime))
+        {
+            return ApplicationErrors.SessionNotFound;
+        }
+
+        var started = timeProvider.GetUtcNow();
+        using (lifetime)
+        {
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, handle.Lifetime.Closing);
+            var (status, applied, errorCode, message, failedStep) = await SchemaScriptRunner.RunAsync(handle, statements, sync.Transactional, timeoutSeconds, linked.Token);
+            var cancelled = status == MigrationStatus.Cancelled;
+
+            await migrationRecorder.RecordAsync(new MigrationRun(
+                Guid.NewGuid(), handle.Context.ConnectionId, started, status, statements.Count, applied, sync.Destructive, sync.Hash, errorCode));
+            await auditRecorder.RecordAsync(new AuditEntry(
+                handle.Context, Guid.NewGuid(), StatementIntent.SchemaChange, sync.Assessment, true, sync.Hash, statements.Count,
+                status == MigrationStatus.Applied ? AuditOutcome.Succeeded : cancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed, errorCode, operation));
+
+            if (cancelled)
+            {
+                return Result<SyncResultDto>.Cancelled();
+            }
+
+            // Neither applied nor undone can be claimed: the answer of the commit was lost.
+            if (errorCode == SessionTransactions.CommitUnknown)
+            {
+                return new Error(errorCode, message!, ErrorCategory.Network);
+            }
+
+            var syncStatus = status switch
+            {
+                MigrationStatus.Applied => SyncStatus.Applied,
+                MigrationStatus.RolledBack => SyncStatus.RolledBack,
+                MigrationStatus.PartiallyApplied => SyncStatus.PartiallyApplied,
+                _ => SyncStatus.Failed,
+            };
+            return new SyncResultDto(syncStatus, statements.Count, applied, errorCode, message, failedStep, null);
+        }
     }
 }

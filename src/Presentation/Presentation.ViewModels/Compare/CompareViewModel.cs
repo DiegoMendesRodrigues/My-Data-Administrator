@@ -979,7 +979,7 @@ public sealed partial class CompareViewModel(
             Pending = null;
             if (result.IsFailure)
             {
-                ShowStatus(result.IsCancelled ? Strings.CompareCancelled : result.Error!.Message, error: !result.IsCancelled);
+                ShowStatus(result.IsCancelled ? Strings.CompareCancelled : ErrorTexts.Describe(result.Error!.Code, result.Error.Message), error: !result.IsCancelled);
                 return;
             }
 

@@ -18,7 +18,8 @@ public enum BackupFlavor
 
 /// <summary>Backup and restore commands of SQL Server, SQLite and DuckDB (ADR-MDA-046).</summary>
 /// <param name="flavor">Which commands to write.</param>
-public sealed class RelationalBackupProvider(BackupFlavor flavor) : IBackupProvider
+/// <param name="isRemote">Whether a session talks to a server, where the connector also opens local files.</param>
+public sealed class RelationalBackupProvider(BackupFlavor flavor, Func<IDatabaseSession, bool>? isRemote = null) : IBackupProvider
 {
     /// <inheritdoc />
     public bool PathIsFolder => flavor == BackupFlavor.DuckDb;
@@ -30,6 +31,9 @@ public sealed class RelationalBackupProvider(BackupFlavor flavor) : IBackupProvi
 
     /// <inheritdoc />
     public bool PathIsOnServer => flavor == BackupFlavor.SqlServer;
+
+    /// <inheritdoc />
+    public bool PathIsOnServerOf(IDatabaseSession session) => PathIsOnServer || isRemote?.Invoke(session) == true;
 
     /// <inheritdoc />
     public DatabaseCommand? BuildCurrentDatabaseCommand() =>

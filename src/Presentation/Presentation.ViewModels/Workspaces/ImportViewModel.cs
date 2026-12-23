@@ -368,7 +368,7 @@ public sealed partial class ImportViewModel : ViewModelBase
 
             if (result.IsFailure)
             {
-                Fail(Strings.Format(Strings.ImportFailed, result.Error.Message));
+                Fail(Strings.Format(Strings.ImportFailed, ErrorTexts.Describe(result.Error.Code, result.Error.Message)));
                 return;
             }
 

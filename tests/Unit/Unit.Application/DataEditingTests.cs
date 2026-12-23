@@ -283,6 +283,34 @@ public sealed class DataEditingTests
     }
 
     [Fact]
+    public async Task ACommitWhoseAnswerIsLost_IsReportedAsUnknown_NeverAsUndone()
+    {
+        var (id, session) = Open();
+        session.FailCommitWith = new Error("db.connection_lost", "dropped", ErrorCategory.Network);
+
+        var result = await UseCase().ExecuteAsync(Request(id, null, Update(1, "Ana")), Ct);
+
+        Assert.Equal("transaction.commit_unknown", result.Error!.Code);
+        Assert.False(session.InTransaction);
+        var audited = Assert.Single(_audit.Items);
+        Assert.Equal(AuditOutcome.Failed, audited.Outcome);
+        Assert.Contains("transaction.commit_unknown", audited.DetailsJson, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task CancellingDuringTheCommit_DoesNotHideThatItWasApplied()
+    {
+        var (id, session) = Open();
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        session.OnCommit = cancellation.Cancel;
+
+        var result = await UseCase().ExecuteAsync(Request(id, null, Update(1, "Ana")), cancellation.Token);
+
+        Assert.True(result.IsSuccess && result.Value.Applied);
+        Assert.Equal((1, 0), (session.Commits, session.Rollbacks));
+    }
+
+    [Fact]
     public async Task WhenTheTransactionCannotBegin_NothingRuns()
     {
         var (id, session) = Open();

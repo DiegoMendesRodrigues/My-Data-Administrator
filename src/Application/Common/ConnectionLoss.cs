@@ -1,6 +1,6 @@
 using MyDataAdministrator.BuildingBlocks;
 
-namespace MyDataAdministrator.Application.DataTransfer;
+namespace MyDataAdministrator.Application.Common;
 
 /// <summary>Tells the failures that mean "the connection dropped" from the ones the server answered.</summary>
 internal static class ConnectionLoss

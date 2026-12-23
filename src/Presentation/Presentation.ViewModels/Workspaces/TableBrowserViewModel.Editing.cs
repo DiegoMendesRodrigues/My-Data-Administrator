@@ -347,7 +347,7 @@ public sealed partial class TableBrowserViewModel
     private static string SaveError(string? code, string? message) =>
         code == "edit.value_invalid" && message?.Split('\'') is [_, var column, ..]
             ? Strings.Format(Strings.EditValueInvalid, column)
-            : message ?? string.Empty;
+            : ErrorTexts.Describe(code, message);
 
     /// <summary>The text that edits the value of a cell, as the save reads it back.</summary>
     internal static string CellText(object? value) => EditText(value);

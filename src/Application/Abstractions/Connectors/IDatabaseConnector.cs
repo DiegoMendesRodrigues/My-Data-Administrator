@@ -47,4 +47,10 @@ public interface IDatabaseConnector
 
     /// <summary>Backup by a client program of the database (ADR-MDA-059), or <c>null</c> when there is none.</summary>
     IToolBackupProvider? ToolBackup => null;
+
+    /// <summary>
+    /// Isolation level that reads several tables as they were at one moment without blocking who writes (copy of a database,
+    /// ADR-MDA-064), or <c>null</c> when the database has none.
+    /// </summary>
+    string? SnapshotIsolationLevel => null;
 }

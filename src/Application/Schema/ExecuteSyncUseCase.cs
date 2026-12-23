@@ -12,7 +12,6 @@ using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Audit;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
-using MyDataAdministrator.Domain.Migration;
 
 namespace MyDataAdministrator.Application.Schema;
 
@@ -84,39 +83,6 @@ internal sealed class ExecuteSyncUseCase(
             return new SyncResultDto(SyncStatus.ConfirmationRequired, statements.Count, 0, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, prompt);
         }
 
-        if (!handle.Lifetime.TryBeginOperation(out var lifetime))
-        {
-            return ApplicationErrors.SessionNotFound;
-        }
-
-        var started = timeProvider.GetUtcNow();
-        using (lifetime)
-        {
-            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, handle.Lifetime.Closing);
-            var (status, applied, errorCode, message, failedStep) = await SchemaScriptRunner.RunAsync(handle, statements, sync.Transactional, limits.MaxCommandTimeoutSeconds, linked.Token);
-            var cancelled = status == MigrationStatus.Cancelled;
-
-            await migrationRecorder.RecordAsync(new MigrationRun(
-                Guid.NewGuid(), handle.Context.ConnectionId, started, status, statements.Count, applied, sync.Destructive, sync.Hash, errorCode));
-            await auditRecorder.RecordAsync(new AuditEntry(
-                handle.Context, Guid.NewGuid(), StatementIntent.SchemaChange, sync.Assessment, true, sync.Hash, statements.Count,
-                status == MigrationStatus.Applied ? AuditOutcome.Succeeded : cancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed, errorCode, Operation));
-
-            if (cancelled)
-            {
-                return Result<SyncResultDto>.Cancelled();
-            }
-
-            var syncStatus = status switch
-            {
-                MigrationStatus.Applied => SyncStatus.Applied,
-                MigrationStatus.RolledBack => SyncStatus.RolledBack,
-                MigrationStatus.PartiallyApplied => SyncStatus.PartiallyApplied,
-                _ => SyncStatus.Failed,
-            };
-            return new SyncResultDto(syncStatus, statements.Count, applied, errorCode, message, failedStep, null);
-        }
+        return await SyncSupport.ApplyAsync(handle, sync, Operation, auditRecorder, migrationRecorder, timeProvider, limits.MaxCommandTimeoutSeconds, cancellationToken);
     }
-
-
 }

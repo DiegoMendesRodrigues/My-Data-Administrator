@@ -22,6 +22,9 @@ public interface IBackupProvider
     /// <summary>Whether the path names a place on the server's machine (SQL Server) and not on this computer.</summary>
     bool PathIsOnServer { get; }
 
+    /// <summary>The same for one session, when the connector reaches both a local file and a server (DuckDB).</summary>
+    bool PathIsOnServerOf(IDatabaseSession session) => PathIsOnServer;
+
     /// <summary>Whether the path names a folder (DuckDB) and not a file.</summary>
     bool PathIsFolder => false;
 

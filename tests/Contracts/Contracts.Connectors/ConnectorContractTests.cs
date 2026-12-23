@@ -269,6 +269,22 @@ public abstract class ConnectorContractTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Transactions_InTheDeclaredSnapshotLevel_DoNotSeeWhatOthersCommit()
+    {
+        Assert.SkipWhen(Connector.SnapshotIsolationLevel is null, "Connector declares no snapshot level.");
+        var reader = await OpenAsync(readOnly: false);
+        var writer = await OpenAsync(readOnly: false);
+
+        Assert.True((await reader.BeginTransactionAsync(new TransactionOptions(Connector.SnapshotIsolationLevel, true), Ct)).IsSuccess);
+        Assert.Equal(3L, await CountAsync(reader));
+        Assert.True((await ExecuteAsync(writer, InsertItemSql, ("name", "later"))).IsSuccess);
+
+        Assert.Equal(3L, await CountAsync(reader));
+        Assert.True((await reader.RollbackAsync(Ct)).IsSuccess);
+        Assert.Equal(4L, await CountAsync(reader));
+    }
+
+    [Fact]
     public async Task Transactions_CommitKeepsChanges()
     {
         var session = await OpenAsync(readOnly: false);

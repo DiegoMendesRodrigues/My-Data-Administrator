@@ -326,6 +326,21 @@ public sealed class SyncSchemaTests
     }
 
     [Fact]
+    public async Task ACommitWhoseAnswerIsLost_IsNeitherAppliedNorUndone()
+    {
+        var session = Open();
+        session.FailCommitWith = new Error("db.connection_lost", "dropped", ErrorCategory.Network);
+        var token = await TokenAsync();
+
+        var result = await Execute().ExecuteAsync(Request(token), Ct);
+
+        Assert.Equal("transaction.commit_unknown", result.Error!.Code);
+        var run = Assert.Single(_history.Items);
+        Assert.Equal((MigrationStatus.Failed, "transaction.commit_unknown"), (run.Status, run.ErrorCode));
+        Assert.False(session.InTransaction);
+    }
+
+    [Fact]
     public async Task AnUnexpectedDriverException_StillUndoesTheTransaction()
     {
         var session = Open();

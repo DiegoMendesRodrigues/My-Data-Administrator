@@ -139,6 +139,12 @@ internal sealed class CopyDatabaseUseCase(
             return ApplicationErrors.SessionNotFound;
         }
 
+        // Two sessions of the same connection are the same database: emptying the target would empty the source.
+        if (source.Context.ConnectionId == target.Context.ConnectionId)
+        {
+            return Error.Validation("transfer.same_session", "The source and the target must be two different open connections.");
+        }
+
         foreach (var handle in new[] { source, target })
         {
             foreach (var capability in new[] { CapabilityKeys.DataTransfer, CapabilityKeys.SchemaRead })
@@ -203,9 +209,10 @@ internal sealed class CopyDatabaseUseCase(
                     assessment = riskEvaluator.Evaluate(new RiskRequest(
                         StatementIntent.Write, new SqlRiskFacts(risk, database), target.Context.Environment, target.Context.ReadOnly));
                     var rows = jobs.Sum(j => j.Rows);
+                    var written = new Dictionary<string, long>(StringComparer.Ordinal);
                     IReadOnlyList<CopyTableSummary> Details(bool applied) =>
                     [
-                        .. jobs.Select(x => new CopyTableSummary(x.Name, x.Rows, x.TargetRows, applied ? x.Rows : 0, false)),
+                        .. jobs.Select(x => new CopyTableSummary(x.Name, x.Rows, x.TargetRows, applied ? written.GetValueOrDefault(x.TargetId) : 0, false)),
                         .. skipped,
                     ];
 
@@ -223,7 +230,7 @@ internal sealed class CopyDatabaseUseCase(
                     {
                         var ticket = confirmationTokens.Issue(request.TargetSessionId, hash);
                         var prompt = new ConfirmationRequestDto(
-                            ticket.Token, database, StatementIntent.Write.ToString(), false,
+                            ticket.Token, database, StatementIntent.Write.ToString(), risk == StatementRisk.Destructive,
                             target.Context.Environment == EnvironmentKind.Production, ticket.ExpiresAtUtc);
                         return new CopyDatabaseReportDto(
                             false, jobs.Count, rows, 0, 0, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, prompt)
@@ -233,7 +240,7 @@ internal sealed class CopyDatabaseUseCase(
                     Result<CopyDatabaseReportDto> outcome;
                     try
                     {
-                        (outcome, var lost) = await ApplyAsync(source, target, jobs, progress, linked.Token);
+                        (outcome, var lost) = await ApplyAsync(source, target, jobs, written, progress, linked.Token);
                         if (lost && !linked.IsCancellationRequested)
                         {
                             // Commit was never sent, so the server undoes what was written. The tables are counted again and the
@@ -242,7 +249,7 @@ internal sealed class CopyDatabaseUseCase(
                             var again = await PlanAsync(request, source, target, progress, linked.Token);
                             if (again.IsSuccess && HashOf(request, again.Value.Jobs) == hash)
                             {
-                                (outcome, _) = await ApplyAsync(source, target, again.Value.Jobs, progress, linked.Token);
+                                (outcome, _) = await ApplyAsync(source, target, again.Value.Jobs, written, progress, linked.Token);
                             }
                         }
                     }
@@ -448,15 +455,20 @@ internal sealed class CopyDatabaseUseCase(
 
     // "Lost" says that a connection dropped before the commit was sent: nothing of the copy stays in the target.
     private async Task<(Result<CopyDatabaseReportDto> Outcome, bool Lost)> ApplyAsync(
-        SessionHandle source, SessionHandle target, IReadOnlyList<Job> jobs, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+        SessionHandle source,
+        SessionHandle target,
+        IReadOnlyList<Job> jobs,
+        Dictionary<string, long> writtenRows,
+        IProgress<OperationProgress>? progress,
+        CancellationToken cancellationToken)
     {
         var total = jobs.Sum(j => j.Rows);
 
         // One snapshot of the source, where it costs the writers nothing, so the foreign keys stay consistent.
         var snapshot = false;
-        if (source.Context.ConnectorId.Value is "postgresql" or "mysql" or "mariadb")
+        if (source.Connector.SnapshotIsolationLevel is { } level)
         {
-            snapshot = (await source.Session.BeginTransactionAsync(new TransactionOptions("RepeatableRead", true), cancellationToken)).IsSuccess;
+            snapshot = (await source.Session.BeginTransactionAsync(new TransactionOptions(level, true), cancellationToken)).IsSuccess;
         }
 
         var begun = await target.Session.BeginTransactionAsync(new TransactionOptions(null, false), cancellationToken);
@@ -466,7 +478,7 @@ internal sealed class CopyDatabaseUseCase(
             return begun.IsCancelled ? (Result<CopyDatabaseReportDto>.Cancelled(), false) : (begun.Error!, ConnectionLoss.Is(begun.Error!));
         }
 
-        var committed = false;
+        var ended = false;
         long copied = 0;
         long zeroDates = 0;
         try
@@ -500,29 +512,28 @@ internal sealed class CopyDatabaseUseCase(
                     return (new CopyDatabaseReportDto(false, jobs.Count, total, 0, 0, failure.Code, failure.Message, job.Name, null), ConnectionLoss.Is(failure));
                 }
 
+                writtenRows[job.TargetId] = written.Rows;
                 copied += written.Rows;
                 zeroDates += written.ZeroDates;
             }
 
-            // Once it is sent, giving up on the commit would only hide its result.
-            cancellationToken.ThrowIfCancellationRequested();
-            var commit = await target.Session.CommitAsync(CancellationToken.None);
-            if (commit.IsFailure)
+            var refused = await SessionTransactions.CommitAsync(target.Session, cancellationToken);
+            ended = true;
+            if (refused is not null)
             {
-                // Found dead before the commit was sent, the transaction is gone; lost while it ran, nobody knows, so it never runs again.
-                var error = commit.Error!;
-                var undone = error.Code.EndsWith(".connection_lost_in_transaction", StringComparison.Ordinal);
-                var unknown = !undone && (ConnectionLoss.Is(error) || error.Category == ErrorCategory.Timeout || error.Code.EndsWith(".session_closed", StringComparison.Ordinal));
-                return (new CopyDatabaseReportDto(false, jobs.Count, total, 0, 0, unknown ? CommitUnknown : error.Code, error.Message, null, null), undone);
+                // Lost while it ran, nobody knows how the commit ended, so it never runs again.
+                var unknown = refused.Code == SessionTransactions.CommitUnknown;
+                return (
+                    new CopyDatabaseReportDto(false, jobs.Count, total, 0, 0, unknown ? CommitUnknown : refused.Code, refused.Message, null, null),
+                    !unknown && ConnectionLoss.Is(refused));
             }
 
-            committed = true;
             progress?.Report(new OperationProgress("completed", copied, total, null));
             return (new CopyDatabaseReportDto(true, jobs.Count, total, copied, zeroDates, null, null, null, null), false);
         }
         finally
         {
-            await TransferTableUseCase.RollbackAsync(target, !committed);
+            await TransferTableUseCase.RollbackAsync(target, !ended);
             await TransferTableUseCase.RollbackAsync(source, snapshot);
         }
     }
@@ -591,7 +602,7 @@ internal sealed class CopyDatabaseUseCase(
     private async Task<Error?> RunAsync(SessionHandle target, DatabaseCommand command, CancellationToken cancellationToken)
     {
         var run = await target.Connector.QueryExecutor.ExecuteAsync(
-            target.Session, command with { TimeoutSeconds = limits.DefaultCommandTimeoutSeconds }, null, cancellationToken);
+            target.Session, command with { TimeoutSeconds = command.TimeoutSeconds ?? limits.DefaultCommandTimeoutSeconds }, null, cancellationToken);
         return run.IsCancelled ? Error.Cancelled : run.IsFailure ? run.Error : null;
     }
 }

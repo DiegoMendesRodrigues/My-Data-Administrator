@@ -58,7 +58,7 @@ internal sealed class BackupUseCases(
         }
 
         return handle.Connector.Backup is { } server
-            ? new BackupSupportDto(true, server.CanRestore, server.PathIsFolder, server.PathIsOnServer, id, name, [], null)
+            ? new BackupSupportDto(true, server.CanRestore, server.PathIsFolder, server.PathIsOnServerOf(handle.Session), id, name, [], null)
             : new BackupSupportDto(false, false, false, false, id, name, [], null);
     }
 
@@ -245,7 +245,9 @@ internal sealed class BackupUseCases(
 
             clock.Stop();
             var (auditOutcome, historyOutcome, code, verified) = outcome.IsFailure
-                ? (AuditOutcome.Cancelled, "cancelled", (string?)null, (bool?)null)
+                ? outcome.IsCancelled
+                    ? (AuditOutcome.Cancelled, "cancelled", (string?)null, (bool?)null)
+                    : (AuditOutcome.Failed, "failed", outcome.Error!.Code, null)
                 : outcome.Value.Done
                     ? (AuditOutcome.Succeeded, "succeeded", null, outcome.Value.Verified)
                     : (AuditOutcome.Failed, "failed", outcome.Value.ErrorCode, outcome.Value.Verified);

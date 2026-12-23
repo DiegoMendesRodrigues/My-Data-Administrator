@@ -2293,6 +2293,9 @@ A restore replaces the current data.</value>
   <data name="ErrorLostInTransaction" xml:space="preserve">
     <value>The connection dropped and the server rolled the transaction back. Run it again.</value>
   </data>
+  <data name="ErrorCommitUnknown" xml:space="preserve">
+    <value>WARNING: the connection dropped while the changes were being committed, and it is not known whether they stayed in the database. Check the data before trying again.</value>
+  </data>
   <data name="ErrorUnreachable" xml:space="preserve">
     <value>The server could not be reached. Check the network and try again. Detail: {0}</value>
   </data>

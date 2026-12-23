@@ -194,6 +194,88 @@ public sealed class CopyDatabaseTests
         Assert.Equal((1, 0, 1), (target.Begins, target.Commits, target.Rollbacks));
     }
 
+    // The rows counted in the analysis may no longer be the ones that were copied.
+    [Fact]
+    public async Task TheReport_ShowsTheRowsReallyCopied_OfEachTable()
+    {
+        var (request, _) = Open();
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        _source.StreamRows = [[1], [2], [3]];
+
+        var report = (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.True(report.Applied, report.ErrorCode);
+        Assert.Equal(6, report.RowsCopied);
+        Assert.All(report.Details, d => Assert.Equal((2L, 3L), (d.SourceRows, d.RowsCopied)));
+    }
+
+    [Theory]
+    [InlineData("REPEATABLE READ", 1)]
+    [InlineData(null, 0)]
+    public async Task TheSource_IsReadFromOneSnapshot_WhereTheDatabaseHasIt(string? level, int begins)
+    {
+        _source.SnapshotIsolationLevel = level;
+        var (request, _) = Open();
+        var source = (FakeSession)_sessions.Handles.Values.Single(h => h.Connector == _source).Session;
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+
+        var report = (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.True(report.Applied, report.ErrorCode);
+        Assert.Equal((begins, 0, begins), (source.Begins, source.Commits, source.Rollbacks));
+        Assert.Equal(level, source.LastBegin?.IsolationLevel);
+        Assert.False(source.InTransaction);
+    }
+
+    // A transaction the user left open in the source is not ours to undo.
+    [Fact]
+    public async Task ATransactionAlreadyOpenInTheSource_StaysOpen()
+    {
+        _source.SnapshotIsolationLevel = "REPEATABLE READ";
+        var (request, _) = Open();
+        var source = (FakeSession)_sessions.Handles.Values.Single(h => h.Connector == _source).Session;
+        await source.BeginTransactionAsync(new TransactionOptions(null, false), Ct);
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+
+        var report = (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.True(report.Applied, report.ErrorCode);
+        Assert.True(source.InTransaction);
+    }
+
+    [Fact]
+    public async Task TwoSessionsOfTheSameConnection_AreRefused()
+    {
+        var id = Domain.Common.ConnectionId.New();
+        var source = _sessions.AddFor(id, _source, false, All);
+        var target = _sessions.AddFor(id, _target, false, All);
+
+        var result = await UseCase().ExecuteAsync(
+            new CopyDatabaseRequest(source.Session.Descriptor.SessionId.Value, target.Session.Descriptor.SessionId.Value) { ReplaceTarget = true }, null, Ct);
+
+        Assert.Equal("transfer.same_session", result.Error!.Code);
+    }
+
+    // Emptying a large table may take longer than the limit of an ordinary command.
+    [Fact]
+    public async Task EmptyingATable_UsesTheLongTimeout_AndIsConfirmedAsDestructive()
+    {
+        var (request, _) = Open();
+        _targetRows = 3;
+        var replace = request with { ReplaceTarget = true };
+        var asked = (await UseCase().ExecuteAsync(replace, null, Ct)).Value;
+        Assert.True(asked.Confirmation!.Destructive);
+        _target.Commands.Clear();
+
+        await UseCase().ExecuteAsync(replace with { ConfirmationToken = asked.Confirmation.Token }, null, Ct);
+
+        var limits = new QueryExecutionLimits();
+        Assert.All(
+            _target.Commands.Where(c => c.Text.StartsWith("DELETE", StringComparison.Ordinal)),
+            c => Assert.Equal(limits.MaxCommandTimeoutSeconds, c.TimeoutSeconds));
+        Assert.Contains(_target.Commands, c => c.Text.StartsWith("DELETE", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task ATableMissingInTheTarget_IsRefused()
     {

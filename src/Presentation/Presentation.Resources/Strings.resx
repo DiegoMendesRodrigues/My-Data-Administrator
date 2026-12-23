@@ -2293,6 +2293,9 @@ Restaurar substitui os dados atuais.</value>
   <data name="ErrorLostInTransaction" xml:space="preserve">
     <value>A conexão caiu e o servidor desfez a transação. Execute de novo.</value>
   </data>
+  <data name="ErrorCommitUnknown" xml:space="preserve">
+    <value>ATENÇÃO: a conexão caiu no momento de gravar e não dá para saber se as mudanças ficaram no banco. Confira os dados antes de tentar de novo.</value>
+  </data>
   <data name="ErrorUnreachable" xml:space="preserve">
     <value>Não foi possível falar com o servidor. Verifique a rede e tente de novo. Detalhe: {0}</value>
   </data>

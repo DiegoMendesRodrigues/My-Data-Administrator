@@ -39,6 +39,8 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
 
     public IToolBackupProvider? ToolBackup { get; set; }
 
+    public string? SnapshotIsolationLevel { get; set; }
+
     public IAdminActionProvider AdminActions => this;
 
     /// <summary>Builds the script of an administrative action; by default a table drop.</summary>
@@ -222,7 +224,13 @@ internal sealed class FakeSession(SessionDescriptor descriptor) : IDatabaseSessi
     /// <summary>Whether a transaction is open, as in a real session: a second one, or ending none, is an error.</summary>
     public bool InTransaction { get; private set; }
 
+    /// <summary>What the last transaction was asked with.</summary>
+    public TransactionOptions? LastBegin { get; private set; }
+
     public Error? FailBeginWith { get; set; }
+
+    /// <summary>What happens while the commit runs.</summary>
+    public Action? OnCommit { get; set; }
 
     /// <summary>Failure of the commit; the transaction stays open, so the caller has to undo it.</summary>
     public Error? FailCommitWith { get; set; }
@@ -235,12 +243,20 @@ internal sealed class FakeSession(SessionDescriptor descriptor) : IDatabaseSessi
         }
 
         Begins++;
+        LastBegin = options;
         InTransaction = true;
         return Task.FromResult(Result.Success());
     }
 
     public Task<Result<Unit>> CommitAsync(CancellationToken cancellationToken)
     {
+        // As in the real sessions, a token that is cancelled hides how the commit ended.
+        OnCommit?.Invoke();
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return Task.FromResult(Result.Failure(Error.Cancelled));
+        }
+
         if (FailCommitWith is not null)
         {
             return Task.FromResult(Result.Failure(FailCommitWith));

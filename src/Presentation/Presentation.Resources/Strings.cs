@@ -2419,6 +2419,8 @@ public static class Strings
     public static string ErrorSessionNotOpen => Get(nameof(ErrorSessionNotOpen));
     /// <summary>ErrorLostInTransaction</summary>
     public static string ErrorLostInTransaction => Get(nameof(ErrorLostInTransaction));
+    /// <summary>ErrorCommitUnknown</summary>
+    public static string ErrorCommitUnknown => Get(nameof(ErrorCommitUnknown));
     /// <summary>ErrorUnreachable</summary>
     public static string ErrorUnreachable => Get(nameof(ErrorUnreachable));
     /// <summary>SessionReconnected</summary>

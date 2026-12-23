@@ -27,7 +27,7 @@ O registro mostrou `mariadb.session_closed` sem nenhuma sessão fechada: o drive
 6. **Sem pipelining** no MySQL e no MariaDB (`Pipelining = false`): cada transação custa uma ida e volta a mais.
 7. **Conexão quebrada não é sessão fechada**: vira `*.connection_lost` (categoria `Network`), com o motivo do driver; a próxima operação reconecta.
 8. **Início de transação**: se a conexão quebra ali, a transação é iniciada mais uma vez em outra conexão, pois nada foi escrito.
-9. **Cópia de banco**: a análise, que só lê, recomeça uma vez. Uma queda antes do `COMMIT` desfaz a transação, e a cópia inteira recomeça uma vez, só se a nova contagem for igual à confirmada. Uma queda durante o `COMMIT` tem resultado desconhecido (`copy.commit_unknown`): é informada e nunca repetida.
+9. **Cópia de banco**: a análise, que só lê, recomeça uma vez. Uma queda antes do `COMMIT` desfaz a transação, e a cópia inteira recomeça uma vez, só se a nova contagem for igual à confirmada. Uma queda durante o `COMMIT` tem resultado desconhecido (`copy.commit_unknown`): é informada e nunca repetida. Edição, importação, transferência e sincronização seguem a mesma regra com `transaction.commit_unknown` (`SessionTransactions`): cancelar vale até o `COMMIT` ser enviado, nunca depois.
 10. **Página Comparar**: a conexão escolhida continua escolhida quando a sessão fecha, e a página abre outra sessão quando precisa. A confirmação não passa para a nova sessão: a página analisa de novo e só segue sem perguntar se o banco, as tabelas e as contagens (ou o script) forem os mesmos. Um script que estava em execução nunca é reenviado.
 
 ## Alternativas

@@ -80,7 +80,7 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **DuckDB**, `schema.sync`: DuckDB cannot add or drop constraints on an existing table; those steps appear as incompatibilities and block the script.
 - **DuckDB**, `admin.table.rename`: DuckDB refuses to rename a table that an index or another catalog entry depends on.
 - **DuckDB**, `metadata.create_script`: Constraints have no separate script; they are part of the table.
-- **DuckDB**, `query.execute` (somente leitura): The database file is opened with ACCESS_MODE=READ_ONLY.
+- **DuckDB**, `query.execute` (somente leitura): A database file is opened with ACCESS_MODE=READ_ONLY; on a DuckDB server the application refuses what is not a read.
 - **MongoDB**, `query.execute`: Only find and countDocuments, written as a JSON command; no SQL.
 - **MongoDB**, `metadata.browse`: Fields are inferred from a sample of 100 documents.
 - **MongoDB**, `metadata.create_script`: Collections have no create script.
