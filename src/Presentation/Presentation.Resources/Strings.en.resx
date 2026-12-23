@@ -1822,10 +1822,10 @@
     <value>{0} {1} {2}, for {3} min</value>
   </data>
   <data name="AlertsEventFired" xml:space="preserve">
-    <value>{0}: {1} fired (value {2})</value>
+    <value>Alert fired: limit passed</value>
   </data>
   <data name="AlertsEventResolved" xml:space="preserve">
-    <value>{0}: {1} resolved (value {2})</value>
+    <value>Resolved: back to normal</value>
   </data>
   <data name="StatusAlerts" xml:space="preserve">
     <value>{0} alert(s) firing</value>
@@ -2621,5 +2621,32 @@
   </data>
   <data name="ContextActiveSession" xml:space="preserve">
     <value>Active session: {0}</value>
+  </data>
+  <data name="AuditEventsTitle" xml:space="preserve">
+    <value>Recorded events</value>
+  </data>
+  <data name="HistoryEntriesTitle" xml:space="preserve">
+    <value>Commands run</value>
+  </data>
+  <data name="MonitorOwnSession" xml:space="preserve">
+    <value>{0} (this application)</value>
+  </data>
+  <data name="MonitorLocksDenied" xml:space="preserve">
+    <value>The user of this connection is not allowed to read the locks on this server. The session list above is still valid.</value>
+  </data>
+  <data name="MonitorLocksFailed" xml:space="preserve">
+    <value>Could not read the locks: {0}</value>
+  </data>
+  <data name="AlertsColWhen" xml:space="preserve">
+    <value>Date and time</value>
+  </data>
+  <data name="AlertsColState" xml:space="preserve">
+    <value>What happened</value>
+  </data>
+  <data name="AlertsColValue" xml:space="preserve">
+    <value>Measured value</value>
+  </data>
+  <data name="AlertsNoHistory" xml:space="preserve">
+    <value>No alert has fired yet. When a rule passes its limit, it is listed here.</value>
   </data>
 </root>

@@ -81,7 +81,8 @@
         </Button>
     </Grid>
 
-    <StackPanel DockPanel.Dock="Top" Name="BrowserBar" IsVisible="{Binding Editor, Converter={x:Static ObjectConverters.IsNotNull}}">
+    <ScrollViewer DockPanel.Dock="Top" Name="BrowserScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AllowAutoHide="False">
+    <StackPanel Name="BrowserBar" IsVisible="{Binding Editor, Converter={x:Static ObjectConverters.IsNotNull}}">
       <StackPanel DataContext="{Binding Editor}" x:DataType="ws:TableBrowserViewModel" Spacing="4">
         <TextBlock Text="{Binding OrderWarning}" IsVisible="{Binding HasOrderWarning}" TextWrapping="Wrap" FontSize="12"
                    Foreground="{DynamicResource SystemFillColorCautionBrush}" />
@@ -220,6 +221,7 @@
         <TextBlock Name="EditStatus" Text="{Binding EditStatus}" IsVisible="{Binding HasEditStatus}" TextWrapping="Wrap" FontSize="12" />
       </StackPanel>
     </StackPanel>
+    </ScrollViewer>
 
     <!-- Left: how to see the rows. -->
     <ScrollViewer DockPanel.Dock="Left" IsVisible="{Binding !LoadFailed}" Margin="0,0,2,0" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">

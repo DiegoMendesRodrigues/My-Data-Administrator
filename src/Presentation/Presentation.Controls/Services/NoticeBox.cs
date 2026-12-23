@@ -40,7 +40,7 @@ public sealed partial class NoticeBox : Border
         Child = grid;
         Padding = new Thickness(12, 10);
         Margin = new Thickness(0, 10, 0, 8);
-        BorderThickness = new Thickness(1);
+        BorderThickness = new Thickness(2);
         CornerRadius = new CornerRadius(4);
         this[!BorderBrushProperty] = this.GetResourceObservable("IconBlueBrush").ToBinding();
     }

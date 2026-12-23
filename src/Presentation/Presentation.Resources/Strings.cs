@@ -2591,4 +2591,31 @@ public static class Strings
 
     /// <summary>Session in use</summary>
     public static string ContextActiveSession => Get(nameof(ContextActiveSession));
+
+    /// <summary>Heading of the audit list</summary>
+    public static string AuditEventsTitle => Get(nameof(AuditEventsTitle));
+
+    /// <summary>Heading of the history list</summary>
+    public static string HistoryEntriesTitle => Get(nameof(HistoryEntriesTitle));
+
+    /// <summary>Marks the own session</summary>
+    public static string MonitorOwnSession => Get(nameof(MonitorOwnSession));
+
+    /// <summary>No right to read locks</summary>
+    public static string MonitorLocksDenied => Get(nameof(MonitorLocksDenied));
+
+    /// <summary>Locks read failed</summary>
+    public static string MonitorLocksFailed => Get(nameof(MonitorLocksFailed));
+
+    /// <summary>Column</summary>
+    public static string AlertsColWhen => Get(nameof(AlertsColWhen));
+
+    /// <summary>Column</summary>
+    public static string AlertsColState => Get(nameof(AlertsColState));
+
+    /// <summary>Column</summary>
+    public static string AlertsColValue => Get(nameof(AlertsColValue));
+
+    /// <summary>Empty history</summary>
+    public static string AlertsNoHistory => Get(nameof(AlertsNoHistory));
 }

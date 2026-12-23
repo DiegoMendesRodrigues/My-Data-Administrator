@@ -91,15 +91,17 @@
       </Border>
       <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
       <DockPanel Grid.Column="2" IsVisible="{Binding HasDiagram}">
-        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" DockPanel.Dock="Top" ColumnSpacing="8" Margin="0,0,0,4">
-          <TextBlock Text="{Binding DiagramText}" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <Button services:ButtonIcon.Name="Export" Grid.Column="1" Name="ModelExportPngButton" Content="{Binding ExportPngText}" Command="{Binding ExportPngCommand}" />
-          <Button services:ButtonIcon.Name="Export" Grid.Column="2" Name="ModelExportSvgButton" Content="{Binding ExportSvgText}" Command="{Binding ExportSvgCommand}" />
-          <Button services:ButtonIcon.Name="Export" Grid.Column="3" Name="ModelExportPdfButton" Content="{Binding ExportPdfText}" Command="{Binding ExportPdfCommand}" />
-          <Button services:ButtonIcon.Name="Export" Grid.Column="4" Name="ModelDictionaryMarkdownButton" Content="{x:Static res:Strings.DictExportMarkdown}" Command="{Binding ExportMarkdownCommand}" />
-          <Button services:ButtonIcon.Name="Export" Grid.Column="5" Name="ModelDictionaryHtmlButton" Content="{x:Static res:Strings.DictExportHtml}" Command="{Binding ExportHtmlCommand}" />
-          <TextBlock Grid.Column="6" Text="{Binding DiagramHint}" Opacity="0.6" FontSize="12" VerticalAlignment="Center" />
-        </Grid>
+        <Border Classes="section" DockPanel.Dock="Top" Margin="0,0,0,4">
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Text="{Binding DiagramText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Button services:ButtonIcon.Name="Export" Grid.Column="1" Name="ModelExportPngButton" Content="{Binding ExportPngText}" Command="{Binding ExportPngCommand}" />
+            <Button services:ButtonIcon.Name="Export" Grid.Column="2" Name="ModelExportSvgButton" Content="{Binding ExportSvgText}" Command="{Binding ExportSvgCommand}" />
+            <Button services:ButtonIcon.Name="Export" Grid.Column="3" Name="ModelExportPdfButton" Content="{Binding ExportPdfText}" Command="{Binding ExportPdfCommand}" />
+            <Button services:ButtonIcon.Name="Export" Grid.Column="4" Name="ModelDictionaryMarkdownButton" Content="{x:Static res:Strings.DictExportMarkdown}" Command="{Binding ExportMarkdownCommand}" />
+            <Button services:ButtonIcon.Name="Export" Grid.Column="5" Name="ModelDictionaryHtmlButton" Content="{x:Static res:Strings.DictExportHtml}" Command="{Binding ExportHtmlCommand}" />
+            <TextBlock Grid.Column="6" Text="{Binding DiagramHint}" Opacity="0.6" FontSize="12" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
         <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
           <diagram:ErDiagramControl Name="ModelDiagram" Model="{Binding Diagram}" SelectedId="{Binding SelectedTableId, Mode=TwoWay}"
                                     AutomationProperties.Name="{Binding DiagramText}" />

@@ -46,6 +46,9 @@
         </StackPanel>
       </Border>
 
+      <Border Classes="section">
+        <TextBlock Text="{Binding EntriesTitle}" FontWeight="SemiBold" />
+      </Border>
       <SelectableTextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap"
                            Classes.error="{Binding StatusIsError}" />
       <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" Opacity="0.7" />

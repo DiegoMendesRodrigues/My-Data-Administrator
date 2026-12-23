@@ -31,11 +31,13 @@
           <DataTemplate DataType="pages:MetricCard">
             <Border Padding="12" Margin="0,0,0,8" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
               <StackPanel Spacing="4">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                  <TextBlock Text="{Binding LatestText}" />
-                  <TextBlock Text="{Binding ChangeText}" Opacity="0.7" />
-                </StackPanel>
+                <Border Classes="section">
+                  <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding LatestText}" />
+                    <TextBlock Text="{Binding ChangeText}" Opacity="0.7" />
+                  </StackPanel>
+                </Border>
                 <TextBlock Text="{Binding Help}" TextWrapping="Wrap" Opacity="0.8" />
                 <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" />
                 <diagram:MetricChart Points="{Binding Points}" Unit="{Binding Unit}" Height="130" AutomationProperties.Name="{Binding Title}" />

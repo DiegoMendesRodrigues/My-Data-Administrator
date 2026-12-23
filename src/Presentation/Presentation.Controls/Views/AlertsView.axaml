@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.AlertsView"
              x:DataType="pages:AlertsViewModel">
@@ -52,13 +53,37 @@
       <Border Classes="section" Margin="0,8,0,0">
         <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" />
       </Border>
-      <ItemsControl ItemsSource="{Binding Events}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate DataType="pages:AlertEventRow">
-            <TextBlock Text="{Binding Text}" />
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      <TextBlock Name="AlertsNoHistory" Text="{x:Static res:Strings.AlertsNoHistory}" IsVisible="{Binding HasNoEvents}" Opacity="0.75" />
+      <Border Name="AlertsHistory" IsVisible="{Binding HasEvents}" BorderThickness="1" CornerRadius="4" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+        <StackPanel>
+          <Border Padding="10,6" Background="{DynamicResource SystemListLowColor}">
+            <Grid ColumnDefinitions="180,*,260,140" ColumnSpacing="12">
+              <TextBlock Text="{x:Static res:Strings.AlertsColWhen}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="1" Text="{x:Static res:Strings.AlertsMetric}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="2" Text="{x:Static res:Strings.AlertsColState}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="3" Text="{x:Static res:Strings.AlertsColValue}" FontWeight="SemiBold" />
+            </Grid>
+          </Border>
+          <ItemsControl ItemsSource="{Binding Events}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="pages:AlertEventRow">
+                <Border Padding="10,6" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+                  <Grid ColumnDefinitions="180,*,260,140" ColumnSpacing="12">
+                    <TextBlock Text="{Binding When}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Metric}" TextWrapping="Wrap" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                      <Ellipse Width="8" Height="8" Fill="{DynamicResource IconRedBrush}" IsVisible="{Binding Fired}" />
+                      <Ellipse Width="8" Height="8" Fill="{DynamicResource IconGreenBrush}" IsVisible="{Binding !Fired}" />
+                      <TextBlock Text="{Binding State}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="3" Text="{Binding Value}" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

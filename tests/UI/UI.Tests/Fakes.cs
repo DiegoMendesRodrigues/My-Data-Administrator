@@ -378,6 +378,8 @@ internal sealed class FakeBackend :
         return Task.FromResult(SchemaError is null ? Result<SchemaSnapshot>.Success(Schema) : Result<SchemaSnapshot>.Failure(SchemaError));
     }
 
+    public MyDataAdministrator.BuildingBlocks.Error? LocksError { get; set; }
+
     public List<MyDataAdministrator.Application.Contracts.Monitoring.SessionInfoDto> MonitorSessions { get; } =
     [
         new("7", "me", "db", "h", "active", 1, null, "select 1", true),
@@ -524,7 +526,9 @@ internal sealed class FakeBackend :
         Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.SessionsSnapshotDto>.Success(new(MonitorSessions.ToArray(), "server", "instantaneous", DateTimeOffset.UtcNow)));
 
     Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.LocksSnapshotDto>> MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases.ListLocksAsync(Guid sessionId, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.LocksSnapshotDto>.Success(new([], "server", "instantaneous", DateTimeOffset.UtcNow)));
+        Task.FromResult(LocksError is { } error
+            ? Result<MyDataAdministrator.Application.Contracts.Monitoring.LocksSnapshotDto>.Failure(error)
+            : Result<MyDataAdministrator.Application.Contracts.Monitoring.LocksSnapshotDto>.Success(new([], "server", "instantaneous", DateTimeOffset.UtcNow)));
 
     Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.KillSessionResultDto>> MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases.KillSessionAsync(
         MyDataAdministrator.Application.Contracts.Monitoring.KillSessionRequest request, CancellationToken cancellationToken)

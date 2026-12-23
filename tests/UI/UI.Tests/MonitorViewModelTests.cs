@@ -22,12 +22,14 @@ public sealed class MonitorViewModelTests
     }
 
     [Fact]
-    public async Task Page_ListsTheSessions_WithoutTheOneThatLooks_AndSaysTheSource()
+    public async Task Page_ListsTheSessions_MarkingItsOwn_AndSaysTheSource()
     {
         var (_, _, monitor) = await OpenAsync();
 
-        var shown = Assert.Single(monitor.Sessions);
-        Assert.Equal("8", shown.Id);
+        Assert.Equal(["7", "8"], monitor.Sessions.Select(s => s.Id));
+        Assert.NotEqual("active", monitor.Sessions[0].State);
+        monitor.SelectedSession = monitor.Sessions[0];
+        Assert.False(monitor.EndCommand.CanExecute(null));
         Assert.Contains("server", monitor.SourceText, StringComparison.Ordinal);
         Assert.True(monitor.NoLocks);
     }
@@ -36,7 +38,7 @@ public sealed class MonitorViewModelTests
     public async Task Ending_AsksFirst_AndSendsTheTokenOnConfirm()
     {
         var (backend, _, monitor) = await OpenAsync();
-        monitor.SelectedSession = monitor.Sessions[0];
+        monitor.SelectedSession = monitor.Sessions[1];
 
         await monitor.EndCommand.ExecuteAsync(null);
         Assert.True(monitor.HasPendingEnd);
@@ -50,10 +52,24 @@ public sealed class MonitorViewModelTests
     }
 
     [Fact]
+    public async Task WithoutTheRightToReadLocks_TheSessionsStillShow()
+    {
+        var (backend, _, monitor) = await OpenAsync();
+        backend.LocksError = MyDataAdministrator.BuildingBlocks.Error.Forbidden("mysql.1142", "SELECT command denied");
+
+        await monitor.RefreshCommand.ExecuteAsync(null);
+
+        Assert.Equal(2, monitor.Sessions.Count);
+        Assert.True(monitor.HasLocksNote);
+        Assert.False(monitor.NoLocks);
+        Assert.False(monitor.StatusIsError);
+    }
+
+    [Fact]
     public async Task Keeping_DropsThePendingEnd()
     {
         var (backend, _, monitor) = await OpenAsync();
-        monitor.SelectedSession = monitor.Sessions[0];
+        monitor.SelectedSession = monitor.Sessions[1];
         await monitor.EndCommand.ExecuteAsync(null);
 
         monitor.KeepSessionCommand.Execute(null);

@@ -109,6 +109,10 @@ Preferências guardadas só neste computador (tabela `preferences`): **Tema**, *
   janela e, confirmado, apaga só aquela linha, sem segunda pergunta. Há barra de progresso ao salvar e ao excluir.
 - Caixa de aviso com borda azul e ícone na cor do menu; títulos de seção com linha azul; "Sessão ativa:" no rodapé.
 - Atalhos: Conectar Ctrl+Shift+C, Sessões Ctrl+Shift+E, Cancelar execução Esc (fixo).
+- Traços azuis de 2 px nas caixas de aviso e sob todos os títulos de seção; o formulário da linha tem rolagem vertical.
+- Sessões: a sessão do próprio aplicativo aparece marcada (não pode ser encerrada); sem permissão para ler bloqueios, a lista
+  de sessões continua e a área de bloqueios explica o motivo.
+- Alertas: o histórico é uma tabela (data e hora, métrica, o que aconteceu, valor medido).
   O botão "Editar a tabela de origem" deixou de existir.
 
 ## Mensagens, avisos e apoio ao usuário (22/12/2026)

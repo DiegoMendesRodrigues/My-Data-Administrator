@@ -66,8 +66,9 @@
         </Border>
         <Grid>
           <TextBlock Text="{Binding NoLocksText}" IsVisible="{Binding NoLocks}" Opacity="0.7" />
+          <TextBlock Name="MonitorLocksNote" Text="{Binding LocksNote}" IsVisible="{Binding HasLocksNote}" TextWrapping="Wrap" />
           <DataGrid Name="MonitorLocks" ItemsSource="{Binding Locks}" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="220"
-                    IsVisible="{Binding !NoLocks}" GridLinesVisibility="Horizontal" AutomationProperties.Name="{Binding LocksTitle}">
+                    IsVisible="{Binding Locks.Count}" GridLinesVisibility="Horizontal" AutomationProperties.Name="{Binding LocksTitle}">
             <DataGrid.Columns>
               <DataGridTextColumn Header="{x:Static res:Strings.MonitorColBlocked}" Binding="{Binding BlockedId, DataType=mon:LockInfoDto}" />
               <DataGridTextColumn Header="{x:Static res:Strings.MonitorColBlocking}" Binding="{Binding BlockingId, DataType=mon:LockInfoDto}" />

@@ -1822,10 +1822,10 @@
     <value>{0} {1} {2}, por {3} min</value>
   </data>
   <data name="AlertsEventFired" xml:space="preserve">
-    <value>{0}: {1} disparou (valor {2})</value>
+    <value>Alerta disparado: passou do limite</value>
   </data>
   <data name="AlertsEventResolved" xml:space="preserve">
-    <value>{0}: {1} resolveu (valor {2})</value>
+    <value>Resolvido: voltou ao normal</value>
   </data>
   <data name="StatusAlerts" xml:space="preserve">
     <value>{0} alerta(s) disparado(s)</value>
@@ -2621,5 +2621,32 @@
   </data>
   <data name="ContextActiveSession" xml:space="preserve">
     <value>Sessão ativa: {0}</value>
+  </data>
+  <data name="AuditEventsTitle" xml:space="preserve">
+    <value>Eventos registrados</value>
+  </data>
+  <data name="HistoryEntriesTitle" xml:space="preserve">
+    <value>Comandos executados</value>
+  </data>
+  <data name="MonitorOwnSession" xml:space="preserve">
+    <value>{0} (este aplicativo)</value>
+  </data>
+  <data name="MonitorLocksDenied" xml:space="preserve">
+    <value>O usuário desta conexão não tem permissão para consultar os bloqueios neste servidor. A lista de sessões acima continua válida.</value>
+  </data>
+  <data name="MonitorLocksFailed" xml:space="preserve">
+    <value>Não foi possível ler os bloqueios: {0}</value>
+  </data>
+  <data name="AlertsColWhen" xml:space="preserve">
+    <value>Data e hora</value>
+  </data>
+  <data name="AlertsColState" xml:space="preserve">
+    <value>O que aconteceu</value>
+  </data>
+  <data name="AlertsColValue" xml:space="preserve">
+    <value>Valor medido</value>
+  </data>
+  <data name="AlertsNoHistory" xml:space="preserve">
+    <value>Nenhum alerta disparou ainda. Quando uma regra passar do limite, o registro aparece aqui.</value>
   </data>
 </root>

@@ -285,6 +285,9 @@ public sealed partial class AuditViewModel(IUseCaseRunner useCases) : PageViewMo
     /// <summary>Label.</summary>
     public string LoadMoreText => Strings.HistoryLoadMore;
 
+    /// <summary>Heading of the list.</summary>
+    public string EventsTitle => Strings.AuditEventsTitle;
+
     /// <summary>Label.</summary>
     public string SettingsTitle => Strings.AuditSettingsTitle;
 

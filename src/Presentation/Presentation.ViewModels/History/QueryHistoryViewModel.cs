@@ -304,6 +304,9 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
     /// <summary>Localized texts for the view.</summary>
     public string LoadMoreText => Strings.HistoryLoadMore;
 
+    /// <summary>Heading of the list.</summary>
+    public string EntriesTitle => Strings.HistoryEntriesTitle;
+
     /// <summary>Localized texts for the view.</summary>
     public string SettingsTitle => Strings.HistorySettingsTitle;
 

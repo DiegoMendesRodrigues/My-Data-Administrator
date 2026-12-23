@@ -24,6 +24,8 @@ public partial class ResultGridView : UserControl
     public ResultGridView()
     {
         InitializeComponent();
+        // The bar above the grid (row form, import, pending changes) scrolls instead of pushing over the grid and the footer.
+        SizeChanged += (_, e) => BrowserScroll.MaxHeight = Math.Max(90, e.NewSize.Height - 130);
         DataContextChanged += (_, _) => Attach();
         Grid.Sorting += OnSorting;
         Grid.LoadingRow += (_, e) =>
