@@ -21,7 +21,7 @@ internal sealed class MongoDbToolBackup : IToolBackupProvider
             return Error.Unsupported("backup.restore_unsupported", "This connector is read only; restore with the database's own programs.");
         }
 
-        var endpoint = profile.Endpoint.Trim();
+        var endpoint = MongoDbConnectionFactory.AsAtlasAddress(profile.Endpoint.Trim());
         var isUri = endpoint.StartsWith("mongodb://", StringComparison.OrdinalIgnoreCase)
             || endpoint.StartsWith("mongodb+srv://", StringComparison.OrdinalIgnoreCase);
         var user = string.IsNullOrWhiteSpace(profile.UserName) ? null : profile.UserName.Trim();

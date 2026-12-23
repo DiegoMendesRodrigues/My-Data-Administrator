@@ -59,6 +59,8 @@ internal sealed class MongoDbConnectionFactory(string connectorId, TimeProvider 
             return MongoDbErrors.EndpointRequired;
         }
 
+        endpoint = AsAtlasAddress(endpoint);
+
         MongoClientSettings settings;
         try
         {
@@ -139,6 +141,21 @@ internal sealed class MongoDbConnectionFactory(string connectorId, TimeProvider 
         settings.ServerSelectionTimeout = options.ConnectTimeout;
         settings.ApplicationName = "MyDataAdministrator";
         return settings;
+    }
+
+    /// <summary>
+    /// A MongoDB Atlas cluster name (<c>cluster.xxxx.mongodb.net</c>) is not a server: its servers and TLS come from the SRV
+    /// records of the name, so it is read as <c>mongodb+srv://</c>. Anything else is returned as it is.
+    /// </summary>
+    internal static string AsAtlasAddress(string endpoint)
+    {
+        var defaultPort = $":{DefaultPort}";
+        var host = endpoint.EndsWith(defaultPort, StringComparison.Ordinal) ? endpoint[..^defaultPort.Length] : endpoint;
+        return host.EndsWith(".mongodb.net", StringComparison.OrdinalIgnoreCase)
+            && host.IndexOfAny([':', ',', '/', '@']) < 0
+            && !host.Contains("-shard-", StringComparison.OrdinalIgnoreCase)
+                ? "mongodb+srv://" + host
+                : endpoint;
     }
 
     private static async Task<Result<(IMongoClient Client, string Identity, string? Version)>> ConnectAsync(

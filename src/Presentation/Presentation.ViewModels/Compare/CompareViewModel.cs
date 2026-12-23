@@ -508,7 +508,6 @@ public sealed partial class CompareViewModel(
             {
                 case SyncStatus.Applied:
                     ShowStatus(Strings.Format(Strings.CompareApplied, sync.StepsApplied), error: false);
-                    UserNotices.Post(false, Status);
                     break;
                 case SyncStatus.NothingToDo:
                     ShowStatus(Strings.CompareNoChanges, error: false);
@@ -532,6 +531,9 @@ public sealed partial class CompareViewModel(
             {
                 IsBusy = false;
                 await OfferCopyAsync(afterApply: true);
+
+                // The notice says the work is over, so it waits for the analysis of the data that follows the structure.
+                UserNotices.Post(false, Strings.Format(Strings.CompareApplied, sync.StepsApplied));
             }
         }
         finally

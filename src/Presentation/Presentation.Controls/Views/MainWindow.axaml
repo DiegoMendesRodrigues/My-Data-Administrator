@@ -50,15 +50,15 @@
   <Window.DataTemplates>
     <DataTemplate DataType="pages:EmptyViewModel">
       <Grid Name="EmptyArea" ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="4"
-            HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.55">
-          <TextBlock Grid.Row="0" Text="{x:Static res:Strings.MenuNewConnection}" HorizontalAlignment="Right" />
-          <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding $parent[Window].((vm:ShellViewModel)DataContext).Shortcuts.Keys[newConnection]}" />
-          <TextBlock Grid.Row="1" Text="{x:Static res:Strings.MenuNewScript}" HorizontalAlignment="Right" />
-          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding $parent[Window].((vm:ShellViewModel)DataContext).Shortcuts.Keys[newScript]}" />
-          <TextBlock Grid.Row="2" Text="{x:Static res:Strings.MenuConnect}" HorizontalAlignment="Right" />
-          <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding $parent[Window].((vm:ShellViewModel)DataContext).Shortcuts.Keys[connect]}" />
-          <TextBlock Grid.Row="3" Text="{x:Static res:Strings.MenuShortcuts}" HorizontalAlignment="Right" />
-          <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding $parent[Window].((vm:ShellViewModel)DataContext).Shortcuts.Keys[shortcuts]}" />
+            HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock Grid.Row="0" FontWeight="Bold" Foreground="{DynamicResource AreaTitleBrush}" Text="{x:Static res:Strings.MenuShortcuts}" HorizontalAlignment="Right" />
+          <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding $parent[Window].((vm:ShellViewModel)DataContext).Shortcuts.Keys[shortcuts]}" />
+          <TextBlock Grid.Row="1" Opacity="0.55" Text="{x:Static res:Strings.MenuNewConnection}" HorizontalAlignment="Right" />
+          <TextBlock Grid.Row="1" Opacity="0.55" Grid.Column="1" Text="{Binding $parent[Window].((vm:ShellViewModel)DataContext).Shortcuts.Keys[newConnection]}" />
+          <TextBlock Grid.Row="2" Opacity="0.55" Text="{x:Static res:Strings.MenuNewScript}" HorizontalAlignment="Right" />
+          <TextBlock Grid.Row="2" Opacity="0.55" Grid.Column="1" Text="{Binding $parent[Window].((vm:ShellViewModel)DataContext).Shortcuts.Keys[newScript]}" />
+          <TextBlock Grid.Row="3" Opacity="0.55" Text="{x:Static res:Strings.MenuConnect}" HorizontalAlignment="Right" />
+          <TextBlock Grid.Row="3" Opacity="0.55" Grid.Column="1" Text="{Binding $parent[Window].((vm:ShellViewModel)DataContext).Shortcuts.Keys[connect]}" />
       </Grid>
     </DataTemplate>
     <DataTemplate DataType="model:ModelViewModel">

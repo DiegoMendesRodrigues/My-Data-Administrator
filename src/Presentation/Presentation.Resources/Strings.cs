@@ -90,8 +90,6 @@ public static class Strings
     /// <summary>Autenticação</summary>
     public static string EditorAuthentication => Get(nameof(EditorAuthentication));
 
-    /// <summary>Endereço ou arquivo</summary>
-    public static string EditorEndpoint => Get(nameof(EditorEndpoint));
 
     /// <summary>Procurar...</summary>
     public static string EditorBrowse => Get(nameof(EditorBrowse));
@@ -135,8 +133,6 @@ public static class Strings
     /// <summary>Informe um nome.</summary>
     public static string EditorNameRequired => Get(nameof(EditorNameRequired));
 
-    /// <summary>Informe o endereço ou arquivo.</summary>
-    public static string EditorEndpointRequired => Get(nameof(EditorEndpointRequired));
 
     /// <summary>Porta</summary>
     public static string EditorPort => Get(nameof(EditorPort));
@@ -3413,4 +3409,16 @@ public static class Strings
 
     /// <summary>The analysis of the copy was stopped. Use "Copy data" to try again.</summary>
     public static string CompareCopyAnalysisStopped => Get(nameof(CompareCopyAnalysisStopped));
+
+    /// <summary>Hostname (FQDN)</summary>
+    public static string EditorHostName => Get(nameof(EditorHostName));
+
+    /// <summary>File</summary>
+    public static string EditorFile => Get(nameof(EditorFile));
+
+    /// <summary>Enter the hostname.</summary>
+    public static string EditorHostRequired => Get(nameof(EditorHostRequired));
+
+    /// <summary>Enter the file.</summary>
+    public static string EditorFileRequired => Get(nameof(EditorFileRequired));
 }

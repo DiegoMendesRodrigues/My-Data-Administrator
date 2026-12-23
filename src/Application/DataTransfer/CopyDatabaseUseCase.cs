@@ -121,6 +121,7 @@ internal sealed class CopyDatabaseUseCase(
                     var planned = await PlanAsync(request, source, target, progress, linked.Token);
                     if (planned.IsFailure)
                     {
+                        LogStep(logger, "ended: " + (planned.IsCancelled ? Error.Cancelled.Code : planned.Error!.Code), 0, 0, 0);
                         return planned.IsCancelled ? Result<CopyDatabaseReportDto>.Cancelled() : planned.Error!;
                     }
 

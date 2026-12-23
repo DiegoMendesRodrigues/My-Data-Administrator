@@ -70,6 +70,9 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     /// <summary>Whether the connector is a server (file-based connectors have no port).</summary>
     public bool ShowPort => SelectedConnector is { } c && !FileConnectors.Contains(c.Value);
 
+    /// <summary>Whether the database is a file on this computer, chosen with "Browse".</summary>
+    public bool IsFileConnector => SelectedConnector is { } c && FileConnectors.Contains(c.Value);
+
     /// <summary>Hint with the default port of the selected connector.</summary>
     public string? DefaultPortText => SelectedConnector is { } c && DefaultPorts.TryGetValue(c.Value, out var p)
         ? Strings.Format(Strings.EditorPortDefault, p)
@@ -226,7 +229,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     public string AuthenticationText => Strings.EditorAuthentication;
 
     /// <summary>Label.</summary>
-    public string EndpointText => Strings.EditorEndpoint;
+    public string EndpointText => IsFileConnector ? Strings.EditorFile : Strings.EditorHostName;
 
     /// <summary>Label.</summary>
     public string BrowseText => Strings.EditorBrowse;
@@ -334,6 +337,8 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     partial void OnSelectedConnectorChanged(ChoiceItem? value)
     {
         OnPropertyChanged(nameof(ShowPort));
+        OnPropertyChanged(nameof(IsFileConnector));
+        OnPropertyChanged(nameof(EndpointText));
         OnPropertyChanged(nameof(DefaultPortText));
         Authentications.Clear();
         var connector = _connectors.FirstOrDefault(c => c.Id == value?.Value);
@@ -448,7 +453,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     private string? Validate(bool requireName = true) =>
         requireName && string.IsNullOrWhiteSpace(Name) ? Strings.EditorNameRequired
         : SelectedConnector is null ? Strings.EditorConnectorRequired
-        : string.IsNullOrWhiteSpace(Endpoint) ? Strings.EditorEndpointRequired
+        : string.IsNullOrWhiteSpace(Endpoint) ? (IsFileConnector ? Strings.EditorFileRequired : Strings.EditorHostRequired)
         : ShowPort && Port.Trim().Length > 0 && !(int.TryParse(Port.Trim(), out var port) && port is >= 1 and <= 65535) ? Strings.EditorPortInvalid
         : null;
 

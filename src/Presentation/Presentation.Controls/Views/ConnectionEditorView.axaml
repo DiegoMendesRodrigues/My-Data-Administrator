@@ -64,7 +64,7 @@
                   <Label Grid.Row="1" Content="{Binding EndpointText}" Target="EndpointBox" VerticalAlignment="Center" />
                   <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
                     <TextBox Name="EndpointBox" Text="{Binding Endpoint}" MaxLength="2048" />
-                    <Button services:ButtonIcon.Name="Folder" Grid.Column="1" Content="{Binding BrowseText}" Command="{Binding BrowseCommand}" />
+                    <Button services:ButtonIcon.Name="Folder" Grid.Column="1" Content="{Binding BrowseText}" Command="{Binding BrowseCommand}" IsVisible="{Binding IsFileConnector}" />
                   </Grid>
 
                   <Label Grid.Row="2" Content="{Binding PortText}" Target="PortBox" VerticalAlignment="Center" IsVisible="{Binding ShowPort}" />

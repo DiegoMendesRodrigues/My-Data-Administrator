@@ -110,6 +110,11 @@ public sealed class MongoDbConnectorTests
     [Fact]
     public void Settings_RefuseCredentialsInTheAddress_AndKeepThePasswordOutOfIt()
     {
+        var atlas = MongoDbConnectionFactory.BuildSettings(Options("cluster0.abc.mongodb.net", "ana", "secret")).Value;
+        Assert.Equal(MongoDB.Driver.Core.Configuration.ConnectionStringScheme.MongoDBPlusSrv, atlas.Scheme);
+        Assert.True(atlas.UseTls);
+        Assert.Equal("mongodb+srv://cluster0.abc.mongodb.net", MongoDbConnectionFactory.AsAtlasAddress("cluster0.abc.mongodb.net:27017"));
+        Assert.Equal("ac-x-shard-00-00.abc.mongodb.net", MongoDbConnectionFactory.AsAtlasAddress("ac-x-shard-00-00.abc.mongodb.net"));
         Assert.Equal("mongodb.credentials_in_endpoint", MongoDbConnectionFactory.BuildSettings(Options("mongodb://user:pw@host")).Error!.Code);
         Assert.Equal("mongodb.credentials_in_endpoint", MongoDbConnectionFactory.BuildSettings(Options("user@host")).Error!.Code);
         Assert.Equal("mongodb.endpoint_required", MongoDbConnectionFactory.BuildSettings(Options(" ")).Error!.Code);
