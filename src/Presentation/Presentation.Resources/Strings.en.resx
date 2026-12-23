@@ -3398,7 +3398,7 @@ A restore replaces the current data.</value>
     <value>Stop</value>
   </data>
   <data name="CompareCopyConfirm" xml:space="preserve">
-    <value>Copy {0} row(s) of {1} table(s) from "{2}" to "{3}"? Only empty target tables are filled; if anything fails, nothing is kept.</value>
+    <value>Copy {0} row(s) of {1} table(s) from "{2}" to "{3}"? If anything fails, the target stays as it was.</value>
   </data>
   <data name="CompareCopyAsk" xml:space="preserve">
     <value>Confirm the copy of the data.</value>
@@ -3474,5 +3474,56 @@ A restore replaces the current data.</value>
   </data>
   <data name="CompareExported" xml:space="preserve">
     <value>Comparison exported to {0}.</value>
+  </data>
+  <data name="CompareReplaceTarget" xml:space="preserve">
+    <value>Replace the data of the target</value>
+  </data>
+  <data name="CompareSummaryTable" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="CompareSummarySource" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="CompareSummaryTarget" xml:space="preserve">
+    <value>Target before</value>
+  </data>
+  <data name="CompareSummaryWritten" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="CompareSummaryState" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="CompareSummarySkipped" xml:space="preserve">
+    <value>Skipped: the target already has rows</value>
+  </data>
+  <data name="CompareSummaryCopied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="CompareSummaryReplaced" xml:space="preserve">
+    <value>Replaced</value>
+  </data>
+  <data name="CompareSummaryToCopy" xml:space="preserve">
+    <value>To copy</value>
+  </data>
+  <data name="CompareSummaryToReplace" xml:space="preserve">
+    <value>To delete and copy</value>
+  </data>
+  <data name="CompareCopyWillDelete" xml:space="preserve">
+    <value>WARNING: these rows of "{0}" will be deleted: {1}.</value>
+  </data>
+  <data name="CompareCopyAllHaveRows" xml:space="preserve">
+    <value>Nothing was copied: every target table already has rows. To replace them, tick "Replace the data of the target".</value>
+  </data>
+  <data name="CompareConfirmWithReplace" xml:space="preserve">
+    <value>Then the data of "{0}" replaces that of the target; before any row is deleted, the list is shown and confirmed.</value>
+  </data>
+  <data name="EditorRedisDatabase" xml:space="preserve">
+    <value>Database number (optional)</value>
+  </data>
+  <data name="EditorRedisDatabaseHint" xml:space="preserve">
+    <value>0 to 255; empty uses 0</value>
+  </data>
+  <data name="EditorRedisNameIgnored" xml:space="preserve">
+    <value>Redis numbers its databases. The name typed is ignored and the connection uses database 0.</value>
   </data>
 </root>

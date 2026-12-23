@@ -27,3 +27,7 @@ O usuário precisa levar um banco para outro servidor, inclusive de outro tipo (
 - Valores que o driver não converte chegam como texto `<tipo>` (tipos geométricos, por exemplo).
 - Views, procedimentos, gatilhos e usuários não são copiados.
 - Testado de SQLite para SQLite e entre bancos SQL Server (LocalDB). Não foi executado contra MariaDB ou PostgreSQL reais.
+
+## Substituir os dados do destino (23/12/2026)
+
+Pedido pelo responsável pelo produto. Opção desmarcada por padrão na página Comparar; sem ela a regra anterior vale (só tabelas vazias). Marcada, as tabelas do destino com linhas são esvaziadas (`DELETE`, filhas primeiro) na mesma transação que traz as linhas novas, avaliada como operação destrutiva e sempre confirmada, com a lista das tabelas e a contagem de linhas que saem, também quando a cópia vem depois da sincronização. A cópia é recusada (`copy.referenced_by_other_table`) se uma tabela que só existe no destino referenciar uma das esvaziadas. O resultado aparece por tabela na tela e no log (sem valores).

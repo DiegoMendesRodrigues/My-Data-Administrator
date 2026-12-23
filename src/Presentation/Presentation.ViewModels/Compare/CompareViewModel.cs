@@ -73,6 +73,29 @@ public sealed class CompareLineViewModel(string text, CompareSeverity severity) 
     public bool IsNotice => Severity == CompareSeverity.Notice;
 }
 
+/// <summary>One line of the summary of the copy.</summary>
+public sealed class CopySummaryRow(CopyTableSummary table, bool done, bool replace) : ViewModelBase
+{
+    /// <summary>Table name.</summary>
+    public string Table { get; } = table.Table;
+
+    /// <summary>Rows in the source.</summary>
+    public long SourceRows { get; } = table.SourceRows;
+
+    /// <summary>Rows the target had before the copy.</summary>
+    public long TargetRows { get; } = table.TargetRows;
+
+    /// <summary>Rows written by the copy.</summary>
+    public long RowsCopied { get; } = table.RowsCopied;
+
+    /// <summary>What happened, or will happen.</summary>
+    public string State { get; } =
+        table.Skipped ? Strings.CompareSummarySkipped
+        : done && table.RowsCopied == table.SourceRows ? (replace && table.TargetRows > 0 ? Strings.CompareSummaryReplaced : Strings.CompareSummaryCopied)
+        : replace && table.TargetRows > 0 ? Strings.CompareSummaryToReplace
+        : Strings.CompareSummaryToCopy;
+}
+
 /// <summary>One group of results: its title and the lines under it.</summary>
 public sealed class CompareGroupViewModel(string title, IEnumerable<CompareLineViewModel> lines) : ViewModelBase
 {
@@ -116,9 +139,16 @@ public sealed partial class CompareViewModel(
 
     partial void OnIsBusyChanged(bool value) => CopyDataCommand.NotifyCanExecuteChanged();
 
-    partial void OnDesiredChanged(CompareSource? value) => ForgetCopy();
+    partial void OnDesiredChanged(CompareSource? value) => ForgetChoice();
 
-    partial void OnCurrentChanged(CompareSource? value) => ForgetCopy();
+    partial void OnCurrentChanged(CompareSource? value) => ForgetChoice();
+
+    // Deleting the data of a target is chosen for that pair of connections, never carried to another one.
+    private void ForgetChoice()
+    {
+        ReplaceTarget = false;
+        ForgetCopy();
+    }
 
     /// <summary>The copy of the data the user is asked to confirm; null when nothing waits for an answer.</summary>
     [ObservableProperty]
@@ -131,6 +161,54 @@ public sealed partial class CompareViewModel(
     [NotifyCanExecuteChangedFor(nameof(StopCopyCommand))]
     private bool _isCopying;
 
+    /// <summary>Whether the copy empties the target tables that have rows, instead of leaving them as they are.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PendingText))]
+    private bool _replaceTarget;
+
+    partial void OnReplaceTargetChanged(bool value) => ForgetCopy();
+
+    /// <summary>Whether both sides are connections, so that there are rows to replace.</summary>
+    public bool ShowReplaceOption => Desired?.Workspace is not null && Current?.Workspace is not null && Desired != Current;
+
+    /// <summary>Label of the option.</summary>
+    public string ReplaceText => Strings.CompareReplaceTarget;
+
+    /// <summary>What happens, or happened, to each table of the copy.</summary>
+    public ObservableCollection<CopySummaryRow> Summary { get; } = [];
+
+    /// <summary>Whether the summary shows.</summary>
+    public bool HasSummary => Summary.Count > 0;
+
+    /// <summary>Column title.</summary>
+    public string SummaryTableText => Strings.CompareSummaryTable;
+
+    /// <summary>Column title.</summary>
+    public string SummarySourceText => Strings.CompareSummarySource;
+
+    /// <summary>Column title.</summary>
+    public string SummaryTargetText => Strings.CompareSummaryTarget;
+
+    /// <summary>Column title.</summary>
+    public string SummaryCopiedText => Strings.CompareSummaryWritten;
+
+    /// <summary>Column title.</summary>
+    public string SummaryStateText => Strings.CompareSummaryState;
+
+    private void ShowSummary(CopyDatabaseReportDto report, bool done)
+    {
+        Summary.Clear();
+        foreach (var table in report.Details)
+        {
+            Summary.Add(new CopySummaryRow(table, done, ReplaceTarget));
+        }
+
+        OnPropertyChanged(nameof(HasSummary));
+    }
+
+    private static List<CopyTableSummary> Emptied(CopyDatabaseReportDto report) =>
+        [.. report.Details.Where(d => !d.Skipped && d.TargetRows > 0)];
+
     private static readonly TimeSpan AnalysisLimit = TimeSpan.FromMinutes(3);
 
     private CancellationTokenSource? _copyCancellation;
@@ -141,7 +219,10 @@ public sealed partial class CompareViewModel(
     /// <summary>What the confirmation of the copy says.</summary>
     public string PendingCopyText => PendingCopy is null
         ? string.Empty
-        : Strings.Format(Strings.CompareCopyConfirm, PendingCopy.SourceRows, PendingCopy.Tables, Desired?.Label ?? string.Empty, Current?.Label ?? string.Empty);
+        : (Emptied(PendingCopy) is { Count: > 0 } emptied
+                ? Strings.Format(Strings.CompareCopyWillDelete, Current?.Label ?? string.Empty, string.Join(", ", emptied.Select(d => $"{d.Table} ({d.TargetRows})"))) + " "
+                : string.Empty)
+            + Strings.Format(Strings.CompareCopyConfirm, PendingCopy.SourceRows, PendingCopy.Tables, Desired?.Label ?? string.Empty, Current?.Label ?? string.Empty);
 
     /// <summary>Copy data button.</summary>
     public string CopyDataText => Strings.CompareCopyData;
@@ -152,6 +233,9 @@ public sealed partial class CompareViewModel(
     private void ForgetCopy()
     {
         PendingCopy = null;
+        Summary.Clear();
+        OnPropertyChanged(nameof(HasSummary));
+        OnPropertyChanged(nameof(ShowReplaceOption));
         CopyDataCommand.NotifyCanExecuteChanged();
     }
 
@@ -176,17 +260,20 @@ public sealed partial class CompareViewModel(
         var applied = Status;
         CopyDatabaseReportDto? confirmed = null;
         ShowStatus(Strings.CompareCopyAnalysing, error: false);
+        // A report queued before the answer may only arrive after it: it must not write over the result.
+        var finished = false;
         var progress = new Progress<OperationProgress>(p =>
         {
-            if (IsCopying && p.Message is not null && p.Total > 0)
+            if (!finished && p.Message is not null && p.Total > 0)
             {
                 ShowStatus(Strings.Format(Strings.CompareCopyAnalysingTable, p.Stage, p.Completed ?? 0, p.Total ?? 0), error: false);
             }
         });
         try
         {
-            var request = new CopyDatabaseRequest(source.Session.SessionId.Value, target.Session.SessionId.Value);
+            var request = new CopyDatabaseRequest(source.Session.SessionId.Value, target.Session.SessionId.Value, ReplaceTarget: ReplaceTarget);
             var analysis = await useCases.RunAsync<ICopyDatabaseUseCase, Result<CopyDatabaseReportDto>>(uc => uc.ExecuteAsync(request, progress, cancellation.Token));
+            finished = true;
             IsCopying = false;
             if (analysis.IsCancelled)
             {
@@ -200,29 +287,32 @@ public sealed partial class CompareViewModel(
                 return;
             }
 
-            if (analysis.Value.SourceRows == 0)
+            var report = analysis.Value;
+            ShowSummary(report, done: false);
+            var lead = afterApply ? applied + " " : string.Empty;
+            if (report.Confirmation is null)
             {
-                if (!afterApply)
-                {
-                    ShowStatus(Strings.CompareCopyNoRows, error: false);
-                }
-                else
-                {
-                    Status = applied;
-                }
-
+                ShowStatus(lead + Strings.CompareCopyAllHaveRows, error: false);
                 return;
             }
 
-            if (afterApply)
+            var deletes = Emptied(report).Count > 0;
+            if (report.SourceRows == 0 && !deletes)
+            {
+                ShowStatus(lead + Strings.CompareCopyNoRows, error: false);
+                return;
+            }
+
+            if (afterApply && !deletes)
             {
                 // The user already agreed to bring the rows when the synchronization was confirmed.
-                confirmed = analysis.Value;
+                confirmed = report;
                 return;
             }
 
-            PendingCopy = analysis.Value;
-            ShowStatus(Strings.CompareCopyAsk, error: false);
+            // Nothing is deleted before the user has seen which rows go away.
+            PendingCopy = report;
+            ShowStatus(lead + Strings.CompareCopyAsk, error: false);
         }
         finally
         {
@@ -270,17 +360,19 @@ public sealed partial class CompareViewModel(
         using var cancellation = new CancellationTokenSource();
         _copyCancellation = cancellation;
         ShowStatus(Strings.CompareCopying, error: false);
+        var finished = false;
         var progress = new Progress<OperationProgress>(p =>
         {
-            if (IsCopying && p.Message is null && p.Total is { } total && p.Stage != "transfer")
+            if (!finished && p.Message is null && p.Total is { } total && p.Stage != "transfer")
             {
                 ShowStatus(Strings.Format(Strings.CompareCopyProgress, p.Stage, p.Completed ?? 0, total), error: false);
             }
         });
         try
         {
-            var request = new CopyDatabaseRequest(source.Session.SessionId.Value, target.Session.SessionId.Value, confirmation.Token);
+            var request = new CopyDatabaseRequest(source.Session.SessionId.Value, target.Session.SessionId.Value, confirmation.Token, ReplaceTarget);
             var result = await useCases.RunAsync<ICopyDatabaseUseCase, Result<CopyDatabaseReportDto>>(uc => uc.ExecuteAsync(request, progress, cancellation.Token));
+            finished = true;
             IsCopying = false;
             if (result.IsFailure)
             {
@@ -289,6 +381,7 @@ public sealed partial class CompareViewModel(
             }
 
             var report = result.Value;
+            ShowSummary(report.Details.Count > 0 ? report : analysis, done: report.Applied);
             if (report.Applied)
             {
                 ShowStatus(
@@ -364,7 +457,7 @@ public sealed partial class CompareViewModel(
         : Strings.Format(
             Pending.Production ? Strings.CompareConfirmProduction : Strings.CompareConfirm,
             Pending.Plan.Script.Statements.Count, Pending.Plan.Script.Statements.Count(s => s.Destructive), Current?.Label ?? string.Empty)
-            + (CopiesAfterApply ? " " + Strings.Format(Strings.CompareConfirmWithData, Desired!.Label) : string.Empty);
+            + (CopiesAfterApply ? " " + Strings.Format(ReplaceTarget ? Strings.CompareConfirmWithReplace : Strings.CompareConfirmWithData, Desired!.Label) : string.Empty);
 
     // A connection has rows to bring; a model file does not.
     private bool CopiesAfterApply => Desired == _comparedSource && Desired?.Workspace is not null && Current?.Workspace is not null && Desired != Current;
@@ -687,6 +780,8 @@ public sealed partial class CompareViewModel(
         AddGroup(plan, SchemaDifferenceClass.NotVerifiable, Strings.CompareNotVerifiable);
         OnPropertyChanged(nameof(HasGroups));
         OnPropertyChanged(nameof(CanExport));
+        Summary.Clear();
+        OnPropertyChanged(nameof(HasSummary));
 
         ScriptText = string.Join("\n\n", plan.Script.Statements.Select(s => (s.Destructive ? "-- " + Strings.CompareDestructive + "\n" : string.Empty) + s.Text + ";"));
         ScriptNotes.Clear();

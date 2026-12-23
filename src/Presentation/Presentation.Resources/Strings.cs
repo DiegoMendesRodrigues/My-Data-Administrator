@@ -3448,4 +3448,55 @@ public static class Strings
 
     /// <summary>Comparison exported to {0}.</summary>
     public static string CompareExported => Get(nameof(CompareExported));
+
+    /// <summary>Replace the data of the target</summary>
+    public static string CompareReplaceTarget => Get(nameof(CompareReplaceTarget));
+
+    /// <summary>Table</summary>
+    public static string CompareSummaryTable => Get(nameof(CompareSummaryTable));
+
+    /// <summary>Source</summary>
+    public static string CompareSummarySource => Get(nameof(CompareSummarySource));
+
+    /// <summary>Target before</summary>
+    public static string CompareSummaryTarget => Get(nameof(CompareSummaryTarget));
+
+    /// <summary>Copied</summary>
+    public static string CompareSummaryWritten => Get(nameof(CompareSummaryWritten));
+
+    /// <summary>State</summary>
+    public static string CompareSummaryState => Get(nameof(CompareSummaryState));
+
+    /// <summary>Skipped: the target already has rows</summary>
+    public static string CompareSummarySkipped => Get(nameof(CompareSummarySkipped));
+
+    /// <summary>Copied</summary>
+    public static string CompareSummaryCopied => Get(nameof(CompareSummaryCopied));
+
+    /// <summary>Replaced</summary>
+    public static string CompareSummaryReplaced => Get(nameof(CompareSummaryReplaced));
+
+    /// <summary>To copy</summary>
+    public static string CompareSummaryToCopy => Get(nameof(CompareSummaryToCopy));
+
+    /// <summary>To delete and copy</summary>
+    public static string CompareSummaryToReplace => Get(nameof(CompareSummaryToReplace));
+
+    /// <summary>WARNING: these rows of "{0}" will be deleted: {1}.</summary>
+    public static string CompareCopyWillDelete => Get(nameof(CompareCopyWillDelete));
+
+    /// <summary>Nothing was copied: every target table already has rows. To replace them, tick "Replace the data of the target".</summary>
+    public static string CompareCopyAllHaveRows => Get(nameof(CompareCopyAllHaveRows));
+
+    /// <summary>Then the data of "{0}" replaces that of the target; before any row is deleted, the list is shown and confirmed.</summary>
+    public static string CompareConfirmWithReplace => Get(nameof(CompareConfirmWithReplace));
+
+    /// <summary>Database number (optional)</summary>
+    public static string EditorRedisDatabase => Get(nameof(EditorRedisDatabase));
+
+    /// <summary>0 to 255; empty uses 0</summary>
+    public static string EditorRedisDatabaseHint => Get(nameof(EditorRedisDatabaseHint));
+
+    /// <summary>Redis numbers its databases. The name typed is ignored and the connection uses database 0.</summary>
+    public static string EditorRedisNameIgnored => Get(nameof(EditorRedisNameIgnored));
 }

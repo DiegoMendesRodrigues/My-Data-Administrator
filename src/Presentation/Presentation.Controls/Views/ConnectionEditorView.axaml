@@ -72,7 +72,11 @@
                            IsVisible="{Binding ShowPort}" />
 
                   <Label Grid.Row="3" Content="{Binding DatabaseText}" Target="DatabaseBox" VerticalAlignment="Center" />
-                  <TextBox Grid.Row="3" Grid.Column="1" Name="DatabaseBox" Text="{Binding Database}" />
+                  <StackPanel Grid.Row="3" Grid.Column="1" Spacing="4">
+                    <TextBox Name="DatabaseBox" Text="{Binding Database}" PlaceholderText="{Binding DatabaseHint}" />
+                    <TextBlock Name="DatabaseIgnoredText" Text="{Binding DatabaseIgnoredText}" IsVisible="{Binding IsDatabaseIgnored}"
+                               TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                  </StackPanel>
 
                   <Label Grid.Row="4" Content="{Binding AuthenticationText}" Target="AuthenticationBox" VerticalAlignment="Center" />
                   <ComboBox Grid.Row="4" Grid.Column="1" Name="AuthenticationBox" ItemsSource="{Binding Authentications}"

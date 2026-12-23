@@ -118,7 +118,9 @@ public sealed class CopyDatabaseTests
 
         var result = await UseCase().ExecuteAsync(request, null, Ct);
 
-        Assert.Equal("copy.target_not_empty", result.Error!.Code);
+        Assert.Equal("copy.target_not_empty", result.Value.ErrorCode);
+        Assert.Null(result.Value.Confirmation);
+        Assert.Equal(["parent", "child"], result.Value.SkippedTables);
         Assert.Equal(0, target.Begins);
     }
 
@@ -137,6 +139,38 @@ public sealed class CopyDatabaseTests
         Assert.Equal(2, report.RowsCopied);
         Assert.Equal(["parent"], report.SkippedTables);
         Assert.Equal(1, target.Commits);
+    }
+
+    [Fact]
+    public async Task ReplacingTheTarget_EmptiesTheChildrenFirst_AndCopiesInTheSameTransaction()
+    {
+        var (request, target) = Open();
+        _targetRows = 3;
+        var written = new List<string>();
+        _target.OnExecute = (command, _) =>
+        {
+            if (command.Text.StartsWith("SELECT", StringComparison.Ordinal))
+            {
+                return Count(3);
+            }
+
+            written.Add(command.Text);
+            return Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], command.Text.Split(';').Length, TimeSpan.Zero, null)));
+        };
+        var replace = request with { ReplaceTarget = true };
+
+        var asked = (await UseCase().ExecuteAsync(replace, null, Ct)).Value;
+        Assert.NotNull(asked.Confirmation);
+        Assert.All(asked.Details, d => Assert.Equal(3, d.TargetRows));
+        Assert.Empty(written);
+
+        var report = (await UseCase().ExecuteAsync(replace with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.True(report.Applied, report.ErrorCode);
+        Assert.StartsWith("DELETE FROM", written[0], StringComparison.Ordinal);
+        Assert.Contains("child", written[0], StringComparison.Ordinal);
+        Assert.Contains("parent", written[1], StringComparison.Ordinal);
+        Assert.Equal((1, 1, 0), (target.Begins, target.Commits, target.Rollbacks));
     }
 
     [Fact]

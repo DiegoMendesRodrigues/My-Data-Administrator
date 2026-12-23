@@ -125,7 +125,8 @@ public sealed class RedisConnectorTests
         Assert.Equal("redis.endpoint_invalid", RedisConnectionFactory.BuildConfiguration(Options("user@host")).Error!.Code);
         Assert.Equal("redis.endpoint_invalid", RedisConnectionFactory.BuildConfiguration(Options("host:99999")).Error!.Code);
         Assert.Equal("redis.endpoint_required", RedisConnectionFactory.BuildConfiguration(Options(" ")).Error!.Code);
-        Assert.Equal("redis.database_invalid", RedisConnectionFactory.BuildConfiguration(Options("host", "abc")).Error!.Code);
+        Assert.Equal("redis.database_invalid", RedisConnectionFactory.BuildConfiguration(Options("host", "300")).Error!.Code);
+        Assert.Null(RedisConnectionFactory.BuildConfiguration(Options("host", "editorbancodadosredis")).Value.Database);
 
         var ok = RedisConnectionFactory.BuildConfiguration(Options("a:1234,b", "4", "secret"));
 

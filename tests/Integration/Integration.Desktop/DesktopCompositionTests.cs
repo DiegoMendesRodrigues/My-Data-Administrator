@@ -191,7 +191,15 @@ public sealed class DesktopCompositionTests : IAsyncLifetime
         Assert.True(report.Applied, report.Message);
         Assert.Equal(5, report.RowsCopied);
         var again = await RunAsync<ICopyDatabaseUseCase, Result<Application.Contracts.Transfer.CopyDatabaseReportDto>>(u => u.ExecuteAsync(request, null, Ct));
-        Assert.Equal("copy.target_not_empty", again.Error!.Code);
+        Assert.Equal("copy.target_not_empty", again.Value.ErrorCode);
+
+        var replace = request with { ReplaceTarget = true };
+        var warned = (await RunAsync<ICopyDatabaseUseCase, Result<Application.Contracts.Transfer.CopyDatabaseReportDto>>(u => u.ExecuteAsync(replace, null, Ct))).Value;
+        Assert.Equal(5, warned.Details.Sum(d => d.TargetRows));
+        var replaced = (await RunAsync<ICopyDatabaseUseCase, Result<Application.Contracts.Transfer.CopyDatabaseReportDto>>(u => u.ExecuteAsync(
+            replace with { ConfirmationToken = warned.Confirmation!.Token }, null, Ct))).Value;
+        Assert.True(replaced.Applied, replaced.Message);
+        Assert.Equal(5, replaced.RowsCopied);
     }
 
     [Fact]
@@ -238,6 +246,13 @@ public sealed class DesktopCompositionTests : IAsyncLifetime
             Assert.True(report.Applied, report.ErrorCode + " " + report.Message);
             Assert.Equal(4, report.RowsCopied);
             Assert.True(clock.Elapsed < TimeSpan.FromSeconds(60), clock.Elapsed.ToString());
+
+            var replace = request with { ReplaceTarget = true };
+            var warned = (await RunAsync<ICopyDatabaseUseCase, Result<Application.Contracts.Transfer.CopyDatabaseReportDto>>(u => u.ExecuteAsync(replace, null, Ct))).Value;
+            var replaced = (await RunAsync<ICopyDatabaseUseCase, Result<Application.Contracts.Transfer.CopyDatabaseReportDto>>(u => u.ExecuteAsync(
+                replace with { ConfirmationToken = warned.Confirmation!.Token }, null, Ct))).Value;
+            Assert.True(replaced.Applied, replaced.ErrorCode + " " + replaced.Message);
+            Assert.Equal(4, replaced.RowsCopied);
         }
         finally
         {

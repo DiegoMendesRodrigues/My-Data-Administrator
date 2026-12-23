@@ -60,16 +60,43 @@
         </Border>
         <Button services:ButtonIcon.Name="Close" Name="CompareStopCopyButton" Content="{Binding StopCopyText}" Command="{Binding StopCopyCommand}"
                 IsVisible="{Binding IsCopying}" HorizontalAlignment="Left" />
-        <Button services:ButtonIcon.Name="Export" Name="CompareExportButton" Content="{Binding ExportText}" IsVisible="{Binding CanExport}" HorizontalAlignment="Left">
-          <Button.Flyout>
-            <MenuFlyout>
-              <MenuItem Header="TXT" Command="{Binding ExportCommand}" CommandParameter="txt" />
-              <MenuItem Header="Markdown (MD)" Command="{Binding ExportCommand}" CommandParameter="md" />
-              <MenuItem Header="Word (DOCX)" Command="{Binding ExportCommand}" CommandParameter="docx" />
-            </MenuFlyout>
-          </Button.Flyout>
-        </Button>
-        <services:StatusLine Name="CompareStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+          <services:StatusLine Name="CompareStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" VerticalAlignment="Center" />
+          <CheckBox Grid.Column="1" Name="CompareReplaceBox" Content="{Binding ReplaceText}" IsChecked="{Binding ReplaceTarget}" IsVisible="{Binding ShowReplaceOption}" IsEnabled="{Binding !IsBusy}" />
+          <Button services:ButtonIcon.Name="Export" Grid.Column="2" Name="CompareExportButton" Content="{Binding ExportText}" IsVisible="{Binding CanExport}">
+            <Button.Flyout>
+              <MenuFlyout>
+                <MenuItem Header="TXT" Command="{Binding ExportCommand}" CommandParameter="txt" />
+                <MenuItem Header="Markdown (MD)" Command="{Binding ExportCommand}" CommandParameter="md" />
+                <MenuItem Header="Word (DOCX)" Command="{Binding ExportCommand}" CommandParameter="docx" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </Grid>
+        <ScrollViewer Name="CompareSummary" IsVisible="{Binding HasSummary}" MaxHeight="170">
+          <StackPanel>
+            <Grid ColumnDefinitions="2*,*,*,*,2*" ColumnSpacing="8">
+              <TextBlock Text="{Binding SummaryTableText}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="1" Text="{Binding SummarySourceText}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="2" Text="{Binding SummaryTargetText}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="3" Text="{Binding SummaryCopiedText}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="4" Text="{Binding SummaryStateText}" FontWeight="SemiBold" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Summary}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CopySummaryRow">
+                  <Grid ColumnDefinitions="2*,*,*,*,2*" ColumnSpacing="8">
+                    <TextBlock Text="{Binding Table}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="1" Text="{Binding SourceRows}" />
+                    <TextBlock Grid.Column="2" Text="{Binding TargetRows}" />
+                    <TextBlock Grid.Column="3" Text="{Binding RowsCopied}" />
+                    <TextBlock Grid.Column="4" Text="{Binding State}" TextWrapping="Wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
       </StackPanel>
 
       <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasScript}" Margin="0,8,0,0" Padding="8" CornerRadius="4" MaxHeight="260"

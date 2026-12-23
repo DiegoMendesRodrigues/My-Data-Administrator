@@ -238,7 +238,20 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     public string PortText => Strings.EditorPort;
 
     /// <summary>Label.</summary>
-    public string DatabaseText => Strings.EditorDatabase;
+    public string DatabaseText => IsRedis ? Strings.EditorRedisDatabase : Strings.EditorDatabase;
+
+    /// <summary>Hint of the database field.</summary>
+    public string? DatabaseHint => IsRedis ? Strings.EditorRedisDatabaseHint : null;
+
+    /// <summary>What is said when a name is typed where only a number counts.</summary>
+    public string DatabaseIgnoredText => Strings.EditorRedisNameIgnored;
+
+    /// <summary>Whether what was typed as database will be ignored.</summary>
+    public bool IsDatabaseIgnored => IsRedis && Database.Trim() is { Length: > 0 } text && !text.All(char.IsAsciiDigit);
+
+    private bool IsRedis => SelectedConnector?.Value is "redis" or "valkey";
+
+    partial void OnDatabaseChanged(string value) => OnPropertyChanged(nameof(IsDatabaseIgnored));
 
     /// <summary>Label.</summary>
     public string UserNameText => Strings.EditorUserName;
@@ -338,6 +351,9 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(ShowPort));
         OnPropertyChanged(nameof(IsFileConnector));
+        OnPropertyChanged(nameof(DatabaseText));
+        OnPropertyChanged(nameof(DatabaseHint));
+        OnPropertyChanged(nameof(IsDatabaseIgnored));
         OnPropertyChanged(nameof(EndpointText));
         OnPropertyChanged(nameof(DefaultPortText));
         Authentications.Clear();

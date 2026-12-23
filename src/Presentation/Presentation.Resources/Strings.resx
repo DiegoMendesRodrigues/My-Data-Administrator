@@ -3398,7 +3398,7 @@ Restaurar substitui os dados atuais.</value>
     <value>Parar</value>
   </data>
   <data name="CompareCopyConfirm" xml:space="preserve">
-    <value>Copiar {0} linha(s) de {1} tabela(s) de "{2}" para "{3}"? Só tabelas de destino vazias são preenchidas; se algo falhar, nada é mantido.</value>
+    <value>Copiar {0} linha(s) de {1} tabela(s) de "{2}" para "{3}"? Se algo falhar, o destino fica como estava.</value>
   </data>
   <data name="CompareCopyAsk" xml:space="preserve">
     <value>Confirme a cópia dos dados.</value>
@@ -3474,5 +3474,56 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="CompareExported" xml:space="preserve">
     <value>Comparação exportada para {0}.</value>
+  </data>
+  <data name="CompareReplaceTarget" xml:space="preserve">
+    <value>Substituir os dados do destino</value>
+  </data>
+  <data name="CompareSummaryTable" xml:space="preserve">
+    <value>Tabela</value>
+  </data>
+  <data name="CompareSummarySource" xml:space="preserve">
+    <value>Origem</value>
+  </data>
+  <data name="CompareSummaryTarget" xml:space="preserve">
+    <value>Destino antes</value>
+  </data>
+  <data name="CompareSummaryWritten" xml:space="preserve">
+    <value>Copiadas</value>
+  </data>
+  <data name="CompareSummaryState" xml:space="preserve">
+    <value>Situação</value>
+  </data>
+  <data name="CompareSummarySkipped" xml:space="preserve">
+    <value>Pulada: o destino já tem linhas</value>
+  </data>
+  <data name="CompareSummaryCopied" xml:space="preserve">
+    <value>Copiada</value>
+  </data>
+  <data name="CompareSummaryReplaced" xml:space="preserve">
+    <value>Substituída</value>
+  </data>
+  <data name="CompareSummaryToCopy" xml:space="preserve">
+    <value>A copiar</value>
+  </data>
+  <data name="CompareSummaryToReplace" xml:space="preserve">
+    <value>A apagar e copiar</value>
+  </data>
+  <data name="CompareCopyWillDelete" xml:space="preserve">
+    <value>ATENÇÃO: estes registros de "{0}" serão apagados: {1}.</value>
+  </data>
+  <data name="CompareCopyAllHaveRows" xml:space="preserve">
+    <value>Nada foi copiado: todas as tabelas do destino já têm linhas. Para trocá-las, marque "Substituir os dados do destino".</value>
+  </data>
+  <data name="CompareConfirmWithReplace" xml:space="preserve">
+    <value>Em seguida, os dados de "{0}" substituirão os do destino; antes de apagar qualquer registro, o aplicativo mostra a lista e pede confirmação.</value>
+  </data>
+  <data name="EditorRedisDatabase" xml:space="preserve">
+    <value>Número do banco (opcional)</value>
+  </data>
+  <data name="EditorRedisDatabaseHint" xml:space="preserve">
+    <value>0 a 255; em branco usa o 0</value>
+  </data>
+  <data name="EditorRedisNameIgnored" xml:space="preserve">
+    <value>O Redis identifica os bancos por número. O nome digitado é ignorado e a conexão usa o banco 0.</value>
   </data>
 </root>

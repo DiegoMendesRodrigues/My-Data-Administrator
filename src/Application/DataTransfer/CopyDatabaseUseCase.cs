@@ -25,8 +25,8 @@ namespace MyDataAdministrator.Application.DataTransfer;
 
 /// <summary>
 /// Copies the rows of every table of a database into the same tables of another connection (RF-MDA-044, ADR-MDA-064). The
-/// structure must already be there (the Compare page creates it). Only target tables without rows are filled, so nothing is
-/// ever overwritten; the others are named in the report. Tables go in the order of the target's foreign keys, all in one transaction: a failure or a cancellation
+/// structure must already be there (the Compare page creates it). Only target tables without rows are filled and the others
+/// are named in the report, unless the request asks to replace the data of the target: then they are emptied first. Tables go in the order of the target's foreign keys, all in one transaction: a failure or a cancellation
 /// leaves the target as it was. The first call only analyses and returns the confirmation.
 /// </summary>
 internal sealed class CopyDatabaseUseCase(
@@ -42,12 +42,29 @@ internal sealed class CopyDatabaseUseCase(
 {
     private const string Operation = "data.transfer";
     private const int BatchRows = 500;
+    private const string TargetNotEmpty = "copy.target_not_empty";
 
     /// <summary>Message of the progress reported while the two databases are analysed.</summary>
     internal const string AnalysisMessage = "analyze";
 
     private static readonly Action<ILogger, string, int, int, long, Exception?> StepLog = LoggerMessage.Define<string, int, int, long>(
         LogLevel.Information, new EventId(1, "CopyAnalysis"), "Copy analysis: {Step} ({Done}/{Total}) at {Elapsed} ms");
+
+    private static readonly Action<ILogger, string, long, long, long, bool, Exception?> TableLog = LoggerMessage.Define<string, long, long, long, bool>(
+        LogLevel.Information, new EventId(2, "CopyTable"), "Copy table {Table}: source {Source}, target before {Target}, copied {Copied}, skipped {Skipped}");
+
+    private static readonly Action<ILogger, string, Exception?> EndLog = LoggerMessage.Define<string>(
+        LogLevel.Information, new EventId(3, "CopyEnd"), "Copy ended: {Outcome}");
+
+    private void LogTables(IReadOnlyList<CopyTableSummary> tables, string outcome)
+    {
+        foreach (var t in tables)
+        {
+            TableLog(logger, t.Table, t.SourceRows, t.TargetRows, t.RowsCopied, t.Skipped, null);
+        }
+
+        EndLog(logger, outcome, null);
+    }
 
     private static void LogStep(ILogger logger, string step, int done, int total, long elapsed) => StepLog(logger, step, done, total, elapsed, null);
 
@@ -58,7 +75,10 @@ internal sealed class CopyDatabaseUseCase(
         IReadOnlyList<TransferTableUseCase.MappedColumn> Columns,
         IReadOnlyList<string> TargetColumns,
         string? IdentityColumn,
-        long Rows);
+        long Rows,
+        long TargetRows);
+
+    private sealed record Plan(IReadOnlyList<Job> Jobs, IReadOnlyList<CopyTableSummary> Skipped);
 
     public async Task<Result<CopyDatabaseReportDto>> ExecuteAsync(
         CopyDatabaseRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
@@ -126,7 +146,27 @@ internal sealed class CopyDatabaseUseCase(
                     }
 
                     var (jobs, skipped) = planned.Value;
+
+                    // Emptying a table that has rows destroys data, whatever comes after.
+                    var risk = jobs.Any(j => j.TargetRows > 0) ? StatementRisk.Destructive : StatementRisk.None;
+                    assessment = riskEvaluator.Evaluate(new RiskRequest(
+                        StatementIntent.Write, new SqlRiskFacts(risk, database), target.Context.Environment, target.Context.ReadOnly));
                     var rows = jobs.Sum(j => j.Rows);
+                    IReadOnlyList<CopyTableSummary> Details(bool applied) =>
+                    [
+                        .. jobs.Select(x => new CopyTableSummary(x.Name, x.Rows, x.TargetRows, applied ? x.Rows : 0, false)),
+                        .. skipped,
+                    ];
+
+                    if (jobs.Count == 0)
+                    {
+                        LogTables(Details(false), TargetNotEmpty);
+                        return new CopyDatabaseReportDto(
+                            false, 0, 0, 0, 0, TargetNotEmpty,
+                            $"The target tables already have rows ({string.Join(", ", skipped.Select(s => s.Table))}); the copy only fills empty tables.", null, null)
+                        { Details = Details(false) };
+                    }
+
                     var hash = HashOf(request, jobs);
                     if (request.ConfirmationToken is null || !confirmationTokens.TryConsume(request.ConfirmationToken, request.TargetSessionId, hash))
                     {
@@ -136,7 +176,7 @@ internal sealed class CopyDatabaseUseCase(
                             target.Context.Environment == EnvironmentKind.Production, ticket.ExpiresAtUtc);
                         return new CopyDatabaseReportDto(
                             false, jobs.Count, rows, 0, 0, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, prompt)
-                        { SkippedTables = skipped };
+                        { Details = Details(false) };
                     }
 
                     var outcome = await ApplyAsync(source, target, jobs, progress, linked.Token);
@@ -145,7 +185,9 @@ internal sealed class CopyDatabaseUseCase(
                         (int)Math.Min(outcome.IsSuccess ? outcome.Value.RowsCopied : 0, int.MaxValue),
                         outcome.IsSuccess && outcome.Value.Applied ? AuditOutcome.Succeeded : outcome.IsCancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed,
                         outcome.IsFailure ? outcome.Error?.Code : outcome.Value.ErrorCode, Operation));
-                    return outcome.IsSuccess ? outcome.Value with { SkippedTables = skipped } : outcome;
+                    var details = Details(outcome.IsSuccess && outcome.Value.Applied);
+                    LogTables(details, outcome.IsSuccess ? outcome.Value.ErrorCode ?? "applied" : outcome.IsCancelled ? Error.Cancelled.Code : outcome.Error!.Code);
+                    return outcome.IsSuccess ? outcome.Value with { Details = details } : outcome;
                 }
                 catch (OperationCanceledException) when (linked.IsCancellationRequested)
                 {
@@ -156,7 +198,7 @@ internal sealed class CopyDatabaseUseCase(
     }
 
     // Matches the tables of the two databases, in the order the target's foreign keys ask; a target table with rows is left out.
-    private async Task<Result<(IReadOnlyList<Job> Jobs, IReadOnlyList<string> Skipped)>> PlanAsync(
+    private async Task<Result<Plan>> PlanAsync(
         CopyDatabaseRequest request, SessionHandle source, SessionHandle target, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
         var clock = Stopwatch.StartNew();
@@ -170,14 +212,14 @@ internal sealed class CopyDatabaseUseCase(
         var from = await source.Connector.SchemaReader.ReadAsync(source.Session, null, cancellationToken);
         if (from.IsFailure)
         {
-            return from.IsCancelled ? Result<(IReadOnlyList<Job>, IReadOnlyList<string>)>.Cancelled() : from.Error!;
+            return from.IsCancelled ? Result<Plan>.Cancelled() : from.Error!;
         }
 
         Step("target structure", 0, 0);
         var to = await target.Connector.SchemaReader.ReadAsync(target.Session, null, cancellationToken);
         if (to.IsFailure)
         {
-            return to.IsCancelled ? Result<(IReadOnlyList<Job>, IReadOnlyList<string>)>.Cancelled() : to.Error!;
+            return to.IsCancelled ? Result<Plan>.Cancelled() : to.Error!;
         }
 
         if (from.Value.Tables.Count == 0)
@@ -199,17 +241,17 @@ internal sealed class CopyDatabaseUseCase(
         var sourceRefs = await listTables.ExecuteAsync(request.SourceSessionId, cancellationToken);
         if (sourceRefs.IsFailure)
         {
-            return sourceRefs.IsCancelled ? Result<(IReadOnlyList<Job>, IReadOnlyList<string>)>.Cancelled() : sourceRefs.Error!;
+            return sourceRefs.IsCancelled ? Result<Plan>.Cancelled() : sourceRefs.Error!;
         }
 
         var targetRefs = await listTables.ExecuteAsync(request.TargetSessionId, cancellationToken);
         if (targetRefs.IsFailure)
         {
-            return targetRefs.IsCancelled ? Result<(IReadOnlyList<Job>, IReadOnlyList<string>)>.Cancelled() : targetRefs.Error!;
+            return targetRefs.IsCancelled ? Result<Plan>.Cancelled() : targetRefs.Error!;
         }
 
         var jobs = new List<Job>();
-        var skipped = new List<string>();
+        var skipped = new List<CopyTableSummary>();
         foreach (var change in planner.PlanCreate(to.Value).Changes.OfType<CreateTableChange>())
         {
             if (!pairs.TryGetValue(change.Table, out var origin))
@@ -233,25 +275,31 @@ internal sealed class CopyDatabaseUseCase(
             var existing = await TransferTableUseCase.CountAsync(target, targetId, classifier, limits, cancellationToken);
             if (existing.IsFailure)
             {
-                return existing.IsCancelled ? Result<(IReadOnlyList<Job>, IReadOnlyList<string>)>.Cancelled() : existing.Error!;
+                return existing.IsCancelled ? Result<Plan>.Cancelled() : existing.Error!;
             }
 
-            if (existing.Value > 0)
+            var counted = await TransferTableUseCase.CountAsync(source, sourceId, classifier, limits, cancellationToken);
+            if (counted.IsFailure)
             {
-                skipped.Add(change.Table.Name);
+                return counted.IsCancelled ? Result<Plan>.Cancelled() : counted.Error!;
+            }
+
+            if (existing.Value > 0 && !request.ReplaceTarget)
+            {
+                skipped.Add(new CopyTableSummary(change.Table.Name, counted.Value, existing.Value, 0, true));
                 continue;
             }
 
             var sourceColumns = await BrowseTableDataUseCase.LoadColumnsAsync(source, sourceId, null, cancellationToken);
             if (sourceColumns.IsFailure)
             {
-                return sourceColumns.IsCancelled ? Result<(IReadOnlyList<Job>, IReadOnlyList<string>)>.Cancelled() : sourceColumns.Error!;
+                return sourceColumns.IsCancelled ? Result<Plan>.Cancelled() : sourceColumns.Error!;
             }
 
             var targetColumns = await BrowseTableDataUseCase.LoadColumnsAsync(target, targetId, null, cancellationToken);
             if (targetColumns.IsFailure)
             {
-                return targetColumns.IsCancelled ? Result<(IReadOnlyList<Job>, IReadOnlyList<string>)>.Cancelled() : targetColumns.Error!;
+                return targetColumns.IsCancelled ? Result<Plan>.Cancelled() : targetColumns.Error!;
             }
 
             var mapping = TransferTableUseCase.ResolveMapping(null, sourceColumns.Value, targetColumns.Value);
@@ -260,25 +308,22 @@ internal sealed class CopyDatabaseUseCase(
                 return Error.Validation("copy.columns_missing", $"The target table {change.Table.Name} does not have all the columns of the source.");
             }
 
-            var counted = await TransferTableUseCase.CountAsync(source, sourceId, classifier, limits, cancellationToken);
-            if (counted.IsFailure)
-            {
-                return counted.IsCancelled ? Result<(IReadOnlyList<Job>, IReadOnlyList<string>)>.Cancelled() : counted.Error!;
-            }
-
             var identity = change.Table.Columns.FirstOrDefault(c => c.IsIdentity)?.Name;
             jobs.Add(new Job(
                 change.Table.Name, sourceId, targetId, mapping.Value, [.. targetColumns.Value.Select(c => c.Name)],
-                identity is not null && mapping.Value.Any(m => m.Target.Name == identity) ? identity : null, counted.Value));
+                identity is not null && mapping.Value.Any(m => m.Target.Name == identity) ? identity : null, counted.Value, existing.Value));
         }
 
-        if (jobs.Count == 0 && skipped.Count > 0)
+        // A table outside the copy that points at an emptied one could lose its rows with them (ON DELETE CASCADE) or block it.
+        var emptied = jobs.Where(x => x.TargetRows > 0).Select(x => x.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (emptied.Count > 0
+            && to.Value.Tables.FirstOrDefault(x => !pairs.ContainsKey(x) && x.ForeignKeys.Any(k => emptied.Contains(k.ReferencedTable))) is { } outside)
         {
             return Error.Validation(
-                "copy.target_not_empty", $"The target tables already have rows ({string.Join(", ", skipped)}); the copy only fills empty tables.");
+                "copy.referenced_by_other_table", $"The table {outside.Name}, which is only in the target, refers to data that would be replaced; nothing was changed.");
         }
 
-        return (jobs, skipped);
+        return new Plan(jobs, skipped);
     }
 
     private static T? Find<T>(IReadOnlyList<T> items, string name, Func<T, string> nameOf)
@@ -309,7 +354,7 @@ internal sealed class CopyDatabaseUseCase(
 
     private static string HashOf(CopyDatabaseRequest request, IReadOnlyList<Job> jobs)
     {
-        var text = new StringBuilder("copy|");
+        var text = new StringBuilder(request.ReplaceTarget ? "replace|" : "copy|");
         void Add(string value) => text.Append(value.Length.ToString(CultureInfo.InvariantCulture)).Append(':').Append(value).Append('|');
         Add(request.SourceSessionId.ToString("N"));
         Add(request.TargetSessionId.ToString("N"));
@@ -318,6 +363,7 @@ internal sealed class CopyDatabaseUseCase(
             Add(job.SourceId);
             Add(job.TargetId);
             Add(job.Rows.ToString(CultureInfo.InvariantCulture));
+            Add(job.TargetRows.ToString(CultureInfo.InvariantCulture));
         }
 
         return TextHash.Sha256(text.ToString());
@@ -347,6 +393,21 @@ internal sealed class CopyDatabaseUseCase(
         long zeroDates = 0;
         try
         {
+            // Children first, so that no foreign key refuses; all inside the transaction that brings the new rows.
+            foreach (var job in jobs.Reverse().Where(j => j.TargetRows > 0))
+            {
+                var quoted = target.Connector.LiteralFormatter.QuoteObject(job.TargetId);
+                var failure = quoted is null
+                    ? new Error("transfer.object_invalid", "The table is not valid.", ErrorCategory.Validation)
+                    : await RunAsync(target, new DatabaseCommand("DELETE FROM " + quoted, new Dictionary<string, object?>(), limits.MaxCommandTimeoutSeconds, false), cancellationToken);
+                if (failure is not null)
+                {
+                    return failure.Code == Error.Cancelled.Code
+                        ? Result<CopyDatabaseReportDto>.Cancelled()
+                        : new CopyDatabaseReportDto(false, jobs.Count, total, 0, 0, failure.Code, failure.Message, job.Name, null);
+                }
+            }
+
             foreach (var job in jobs)
             {
                 progress?.Report(new OperationProgress(job.Name, copied, total, null));

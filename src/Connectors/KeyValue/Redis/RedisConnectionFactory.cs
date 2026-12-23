@@ -98,9 +98,11 @@ internal sealed class RedisConnectionFactory(string connectorId, TimeProvider ti
         }
 
         int? database = null;
-        if (!string.IsNullOrWhiteSpace(options.DatabaseOrCatalog))
+        // Providers show a service name where Redis only has numbered databases: a name is ignored and the connection uses 0.
+        var text = options.DatabaseOrCatalog?.Trim();
+        if (!string.IsNullOrEmpty(text) && text.All(char.IsAsciiDigit))
         {
-            if (!int.TryParse(options.DatabaseOrCatalog.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var number) || number > 255)
+            if (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var number) || number > 255)
             {
                 return RedisErrors.DatabaseInvalid;
             }
