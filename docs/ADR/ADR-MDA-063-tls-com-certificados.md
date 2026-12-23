@@ -18,7 +18,8 @@ que aceitam. O perfil só tinha "Exigir TLS".
 3. "Exigir TLS" equivale a `verify-full` (ou `strict`). Modo e marca que discordam são recusados. **Sem modo escolhido, vale o
    que o conector já fazia**: nenhum perfil existente muda.
 4. Modos que não validam o servidor por completo mostram um aviso de risco.
-5. Com um certificado CA escolhido, só essa autoridade é aceita, e o nome do servidor continua sendo conferido.
+5. Com um certificado CA escolhido, só essa autoridade é aceita, e o nome do servidor continua sendo conferido. Um certificado
+   emitido só para cliente não identifica um servidor (vale para os conectores que usam `TlsMaterial.ValidationCallback`).
 
 | Conector | Modos | Certificado CA | Certificado de cliente |
 |---|---|---|---|
