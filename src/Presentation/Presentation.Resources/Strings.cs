@@ -3281,4 +3281,28 @@ public static class Strings
 
     /// <summary>No virtual items</summary>
     public static string DesignerEmptyVirtual => Get(nameof(DesignerEmptyVirtual));
+
+    /// <summary>Create a group</summary>
+    public static string GroupCreate => Get(nameof(GroupCreate));
+
+    /// <summary>Rename</summary>
+    public static string GroupRename => Get(nameof(GroupRename));
+
+    /// <summary>Delete group</summary>
+    public static string GroupDelete => Get(nameof(GroupDelete));
+
+    /// <summary>Group name</summary>
+    public static string GroupName => Get(nameof(GroupName));
+
+    /// <summary>Type the name of the group.</summary>
+    public static string GroupNameRequired => Get(nameof(GroupNameRequired));
+
+    /// <summary>A group name has at most {0} characters.</summary>
+    public static string GroupNameTooLong => Get(nameof(GroupNameTooLong));
+
+    /// <summary>There is a group with this name already.</summary>
+    public static string GroupNameTaken => Get(nameof(GroupNameTaken));
+
+    /// <summary>OK</summary>
+    public static string PromptOk => Get(nameof(PromptOk));
 }

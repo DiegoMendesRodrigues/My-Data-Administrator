@@ -18,6 +18,7 @@ using MyDataAdministrator.Application.Contracts.TableDesign;
 using MyDataAdministrator.Desktop;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 using MyDataAdministrator.Presentation.Controls.Editor;
+using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.Controls.Views;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
@@ -455,6 +456,54 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             var tree = Find<TreeView>(window, "ObjectTree");
             Assert.Contains(tree.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "cidade");
+
+            // A connection dragged onto another group moves there and stays connected.
+            var home = shell.Explorer.Items.OfType<ConnectionFolderViewModel>().Single().Name;
+            await shell.Explorer.CreateGroupAsync("Arquivo morto");
+            foreach (var (destination, shot) in new[] { ("Arquivo morto", "04a-dragging"), (home, null) })
+            {
+                await WaitUntilAsync(() => tree.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == connectionNode.Name)
+                    && tree.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == destination));
+                Pump();
+                var line = tree.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == connectionNode.Name);
+                var onto = tree.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == destination);
+                var from = line.TranslatePoint(new Point(line.Bounds.Width / 2, line.Bounds.Height / 2), window)!.Value;
+                var to = onto.TranslatePoint(new Point(onto.Bounds.Width / 2, onto.Bounds.Height / 2), window)!.Value;
+                window.MouseDown(from, MouseButton.Left);
+                window.MouseMove(to, RawInputModifiers.LeftMouseButton);
+                Pump();
+                Assert.True(shell.Explorer.Items.OfType<ConnectionFolderViewModel>().Single(f => f.Name == destination).IsDropTarget);
+                if (shot is not null)
+                {
+                    Snapshot(window, shot);
+                }
+
+                window.MouseUp(to, MouseButton.Left);
+                await WaitUntilAsync(() => shell.Explorer.Items.OfType<ConnectionFolderViewModel>().Any(f => f.Name == destination && f.Items.Count == 1));
+                Assert.True(connectionNode.IsConnected);
+            }
+
+            // The tree draws the rebuilt lines on a later layout pass.
+            Border? DrawnGroup() => window.GetVisualDescendants().OfType<Border>()
+                .FirstOrDefault(b => b.ContextMenu is not null && b.DataContext is ConnectionFolderViewModel { Name: "Arquivo morto", CanDelete: true } folder
+                    && shell.Explorer.Items.Contains(folder));
+            await WaitUntilAsync(() => DrawnGroup() is not null);
+            var groupLine = DrawnGroup()!;
+            groupLine.RaiseEvent(new ContextRequestedEventArgs());
+            Pump();
+            Snapshot(window, "04b-group-menu");
+            groupLine.ContextMenu!.Close();
+            await shell.Explorer.DeleteGroupAsync((ConnectionFolderViewModel)groupLine.DataContext!);
+            Pump();
+            Assert.Single(shell.Explorer.Items.OfType<ConnectionFolderViewModel>());
+
+            var prompt = new TextPromptWindow(Strings.GroupCreate, Strings.GroupName, home, n => shell.Explorer.GroupNameProblem(n));
+            prompt.Show();
+            Pump();
+            var area = prompt.Screens.Primary!.WorkingArea;
+            Assert.Equal(WindowCentering.Corner(area, PixelSize.FromSize(prompt.FrameSize ?? prompt.ClientSize, prompt.Screens.Primary.Scaling)), prompt.Position);
+            Snapshot(prompt, "04c-group-name");
+            prompt.Close();
 
             // Type SQL in the editor and run it with Ctrl+Enter.
             var sql = Find<SqlEditorHost>(window, "SqlEditorHost");

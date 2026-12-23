@@ -3310,4 +3310,28 @@ Restaurar substitui os dados atuais.</value>
   <data name="DesignerEmptyVirtual" xml:space="preserve">
     <value>Nenhum item virtual</value>
   </data>
+  <data name="GroupCreate" xml:space="preserve">
+    <value>Criar um Grupo</value>
+  </data>
+  <data name="GroupRename" xml:space="preserve">
+    <value>Renomear</value>
+  </data>
+  <data name="GroupDelete" xml:space="preserve">
+    <value>Excluir Grupo</value>
+  </data>
+  <data name="GroupName" xml:space="preserve">
+    <value>Nome do grupo</value>
+  </data>
+  <data name="GroupNameRequired" xml:space="preserve">
+    <value>Informe o nome do grupo.</value>
+  </data>
+  <data name="GroupNameTooLong" xml:space="preserve">
+    <value>O nome do grupo tem no máximo {0} caracteres.</value>
+  </data>
+  <data name="GroupNameTaken" xml:space="preserve">
+    <value>Já existe um grupo com esse nome.</value>
+  </data>
+  <data name="PromptOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
 </root>

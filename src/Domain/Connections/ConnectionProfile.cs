@@ -247,6 +247,20 @@ public sealed class ConnectionProfile
         return Result.Success();
     }
 
+    /// <summary>Lists the profile under another group; blank takes it out of any group.</summary>
+    public Result<Unit> MoveToGroup(string? group, DateTimeOffset nowUtc)
+    {
+        var error = Validate(Name, ConnectorId, Environment, Authentication, Endpoint, ConnectTimeoutSeconds, group);
+        if (error is not null)
+        {
+            return error;
+        }
+
+        Group = NullIfBlank(group);
+        UpdatedAtUtc = nowUtc.ToUniversalTime();
+        return Result.Success();
+    }
+
     /// <summary>
     /// Creates a copy with a new identifier and name. The copy has no secret: the caller copies
     /// the stored secret under a new reference, so deleting one profile never breaks the other.

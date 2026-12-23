@@ -290,7 +290,7 @@ internal sealed class FakeDataLocation : IDataLocationService
 internal sealed class FakeBackend :
     IListConnectionsUseCase, IListConnectorsUseCase, ICreateConnectionUseCase, ITestConnectionUseCase,
     IOpenSessionUseCase, ICloseSessionUseCase, IExecuteQueryUseCase, IListMetadataUseCase,
-    IUpdateConnectionUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase,
+    IUpdateConnectionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ISetConnectionGroupUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase,
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
@@ -569,6 +569,18 @@ internal sealed class FakeBackend :
     {
         HiddenConnections = connectionIds;
         return Task.FromResult(Result<Unit>.Success(Unit.Value));
+    }
+
+    public List<string> Groups { get; } = [];
+
+    Task<Result<IReadOnlyList<string>>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.GetGroupsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<Result<IReadOnlyList<string>>>(Groups.ToArray());
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.SaveGroupsAsync(IReadOnlyList<string> groups, CancellationToken cancellationToken)
+    {
+        Groups.Clear();
+        Groups.AddRange(groups);
+        return Task.FromResult<Result<Unit>>(Unit.Value);
     }
 
     Task<Result<MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.GetAsync(CancellationToken cancellationToken) =>
@@ -851,6 +863,13 @@ internal sealed class FakeBackend :
         MetadataRequests.Add(query.ParentId);
         return Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success(
             Metadata.TryGetValue(query.ParentId ?? string.Empty, out var children) ? children : []));
+    }
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.ISetConnectionGroupUseCase.ExecuteAsync(Guid id, string? group, CancellationToken cancellationToken)
+    {
+        var index = Connections.FindIndex(c => c.Id == id);
+        Connections[index] = Connections[index] with { Group = group };
+        return Task.FromResult<Result<Unit>>(Unit.Value);
     }
 
     Task<Result<ConnectionProfileDto>> IUpdateConnectionUseCase.ExecuteAsync(UpdateConnectionRequest request, CancellationToken cancellationToken)

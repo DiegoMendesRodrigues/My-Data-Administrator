@@ -374,4 +374,40 @@ public sealed class ShellAndPagesTests
         Assert.Equal("Vendas", Assert.IsType<MyDataAdministrator.Presentation.ViewModels.ConnectionNodeViewModel>(Assert.Single(shell.Explorer.Items)).Name);
         Assert.Single(backend.HiddenConnections);
     }
+
+    [Fact]
+    public async Task Groups_CanBeCreatedRenamedAndDeleted_AndTakeAMovedConnection()
+    {
+        var backend = new FakeBackend();
+        backend.Connections.Add(Dto("Vendas"));
+        var (shell, connections, _) = Build(backend);
+        shell.CurrentPage = connections;
+        await shell.LastNavigation;
+        var tree = shell.Explorer;
+
+        await tree.CreateGroupAsync("Local");
+        var group = Assert.Single(tree.Items.OfType<MyDataAdministrator.Presentation.ViewModels.ConnectionFolderViewModel>());
+        Assert.True(group.CanDelete);
+        Assert.NotNull(tree.GroupNameProblem("local"));
+
+        var node = Assert.Single(tree.Items.OfType<MyDataAdministrator.Presentation.ViewModels.ConnectionNodeViewModel>());
+        await tree.MoveAsync(node, group);
+        group = Assert.Single(tree.Items.OfType<MyDataAdministrator.Presentation.ViewModels.ConnectionFolderViewModel>());
+        Assert.False(group.CanDelete);
+        Assert.Equal("Vendas", Assert.Single(group.Items).Name);
+
+        await tree.RenameGroupAsync(group, "Casa");
+        group = Assert.Single(tree.Items.OfType<MyDataAdministrator.Presentation.ViewModels.ConnectionFolderViewModel>());
+        Assert.Equal("Casa", group.Name);
+        Assert.Equal("Casa", Assert.Single(backend.Connections).Group);
+        Assert.Equal(["Casa"], backend.Groups);
+
+        var choices = tree.GroupChoices(group);
+        choices[0].IsShown = false;
+        await tree.ShowGroupAsync(choices);
+        group = Assert.Single(tree.Items.OfType<MyDataAdministrator.Presentation.ViewModels.ConnectionFolderViewModel>());
+        Assert.True(group.IsFiltered);
+        await tree.ClearGroupFilterAsync(group);
+        Assert.False(Assert.Single(tree.Items.OfType<MyDataAdministrator.Presentation.ViewModels.ConnectionFolderViewModel>()).IsFiltered);
+    }
 }

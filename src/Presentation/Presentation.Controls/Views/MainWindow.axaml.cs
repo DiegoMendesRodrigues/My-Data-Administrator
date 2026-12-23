@@ -23,6 +23,8 @@ public partial class MainWindow : Window
     private GridLength _navigatorWidth = new(250);
     private WindowState _stateBeforeFullScreen = WindowState.Normal;
 
+    static MainWindow() => WindowCentering.Register();
+
     /// <summary>Creates the window.</summary>
     public MainWindow()
     {

@@ -12,12 +12,13 @@
                       <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
                       <StackPanel IsVisible="{Binding NeedsName}" Spacing="2">
                         <TextBlock Text="{Binding NameLabel}" FontSize="12" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="4">
                           <TextBox Name="AdminNameBox" Text="{Binding Name}" AutomationProperties.Name="{Binding NameLabel}" />
-                          <Button Grid.Column="1" services:ButtonIcon.Name="Search" Name="AdminPreviewButton" Content="{Binding PreviewText}" Command="{Binding PreviewCommand}" />
+                          <Button Grid.Column="1" services:ButtonIcon.Name="Search" Name="AdminPreviewButton" Content="{Binding PreviewText}" Command="{Binding PreviewCommand}"
+                                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                          <Button Grid.Row="1" Grid.Column="1" services:ButtonIcon.Name="Play" Name="AdminDirectButton" Classes="accent" Content="{Binding RunText}" Command="{Binding RunDirectCommand}"
+                                  IsVisible="{Binding Confirmation, Converter={x:Static ObjectConverters.IsNull}}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                         </Grid>
-                        <Button services:ButtonIcon.Name="Play" Name="AdminDirectButton" Classes="accent" Content="{Binding RunText}" Command="{Binding RunDirectCommand}"
-                                IsVisible="{Binding Confirmation, Converter={x:Static ObjectConverters.IsNull}}" HorizontalAlignment="Right" Margin="0,4,0,0" />
                       </StackPanel>
                       <StackPanel IsVisible="{Binding NeedsIndexColumns}" Spacing="2">
                         <TextBlock Text="{Binding IndexColumnsText}" FontSize="12" />

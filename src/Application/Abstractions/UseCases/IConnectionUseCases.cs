@@ -41,6 +41,13 @@ public interface IListConnectorsUseCase
     IReadOnlyList<ConnectorDto> Execute();
 }
 
+/// <summary>Moves a saved connection to another group of the explorer.</summary>
+public interface ISetConnectionGroupUseCase
+{
+    /// <summary>Lists the connection under <paramref name="group"/>, or under none; nothing else of the profile changes.</summary>
+    Task<Result<Unit>> ExecuteAsync(Guid id, string? group, CancellationToken cancellationToken);
+}
+
 /// <summary>Edits a saved profile and, if asked, replaces or deletes its secret.</summary>
 public interface IUpdateConnectionUseCase
 {

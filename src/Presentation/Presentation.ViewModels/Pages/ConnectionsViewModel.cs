@@ -216,6 +216,33 @@ public sealed partial class ConnectionsViewModel(
     internal Task SaveHiddenAsync(IReadOnlyList<Guid> ids) =>
         useCases.RunAsync<IAppearanceUseCases, Result<Unit>>(uc => uc.SaveHiddenConnectionsAsync(ids, CancellationToken.None));
 
+    internal async Task<IReadOnlyList<string>> LoadGroupsAsync()
+    {
+        var read = await useCases.RunAsync<IAppearanceUseCases, Result<IReadOnlyList<string>>>(uc => uc.GetGroupsAsync(CancellationToken.None));
+        return read.IsSuccess ? read.Value : [];
+    }
+
+    internal Task SaveGroupsAsync(IReadOnlyList<string> groups) =>
+        useCases.RunAsync<IAppearanceUseCases, Result<Unit>>(uc => uc.SaveGroupsAsync(groups, CancellationToken.None));
+
+    /// <summary>Moves connections to a group and reads the list again; returns the first failure.</summary>
+    internal async Task<string?> MoveToGroupAsync(IReadOnlyList<Guid> ids, string group)
+    {
+        string? failure = null;
+        foreach (var id in ids)
+        {
+            var moved = await useCases.RunAsync<ISetConnectionGroupUseCase, Result<Unit>>(uc => uc.ExecuteAsync(id, group, CancellationToken.None));
+            if (moved.IsFailure)
+            {
+                failure = moved.Error.Message;
+                break;
+            }
+        }
+
+        await RefreshCommand.ExecuteAsync(null);
+        return failure;
+    }
+
     internal async Task OpenAsync(ConnectionItemViewModel item, bool forceNew, bool activate = true)
     {
         item.Status = null;
