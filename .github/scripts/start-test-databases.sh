@@ -96,3 +96,29 @@ if docker run -d --name mda-ferretdb -e FERRETDB_AUTH=false -p 27018:27017 ghcr.
     sleep 3
   done
 fi
+
+# Client programs of the backup tests (ADR-MDA-059): each wrapper runs the program of the same image as its server, so the
+# versions always match and nothing else is installed. Only /tmp is shared, where the tests write.
+tools="${RUNNER_TEMP}/mda-backup-tools"
+mkdir -p "${tools}"
+wrapper() {
+  local name="$1" image="$2" program="$3"
+  cat > "${tools}/${name}" <<WRAPPER
+#!/bin/sh
+exec docker run --rm -i --network host --user "\$(id -u):\$(id -g)" -v /tmp:/tmp \
+  -e HOME=/tmp -e PGHOST -e PGPORT -e PGDATABASE -e PGUSER -e PGPASSWORD -e PGSSLMODE -e PGSSLROOTCERT \
+  -e ISC_USER -e ISC_PASSWORD -e REDISCLI_AUTH --entrypoint ${program} ${image} "\$@"
+WRAPPER
+  chmod +x "${tools}/${name}"
+}
+wrapper pg_dump postgres:17-alpine pg_dump
+wrapper pg_restore postgres:17-alpine pg_restore
+wrapper mysqldump mysql:8.4 mysqldump
+wrapper mysql mysql:8.4 mysql
+wrapper mariadb-dump mariadb:11.4 mariadb-dump
+wrapper mariadb mariadb:11.4 mariadb
+wrapper gbak firebirdsql/firebird:5.0.4 /opt/firebird/bin/gbak
+wrapper mongodump mongo:8 mongodump
+wrapper redis-cli redis:7-alpine redis-cli
+wrapper valkey-cli valkey/valkey:8-alpine valkey-cli
+echo "MDA_TEST_BACKUP_TOOLS=${tools}" >> "${GITHUB_ENV}"
