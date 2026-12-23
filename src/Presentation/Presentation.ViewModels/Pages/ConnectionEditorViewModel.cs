@@ -65,14 +65,27 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowCredentials))]
     [NotifyPropertyChangedFor(nameof(ShowSecret))]
+    [NotifyPropertyChangedFor(nameof(ShowPort), nameof(IsFileConnector), nameof(EndpointText), nameof(DefaultPortText), nameof(ShowDuckDbHint))]
     private ChoiceItem? _selectedAuthentication;
 
     /// <summary>Whether the connector is a server (file-based connectors have no port).</summary>
-    public bool ShowPort => SelectedConnector is { } c && !FileConnectors.Contains(c.Value);
+    public bool ShowPort => SelectedConnector is not null && !IsFileConnector;
+
+    /// <summary>Whether the database is a file on this computer, chosen with "Browse".</summary>
+    public bool IsFileConnector => SelectedConnector is { } c && FileConnectors.Contains(c.Value) && !IsDuckDbServer;
+
+    // DuckDB with user and password is a server reached over the network (ADR-MDA-065).
+    private bool IsDuckDbServer => SelectedConnector?.Value == "duckdb" && SelectedAuthentication?.Value == nameof(AuthenticationKind.UsernamePassword);
+
+    /// <summary>Whether to say how a DuckDB server is reached.</summary>
+    public bool ShowDuckDbHint => SelectedConnector?.Value == "duckdb" && !IsDuckDbServer;
+
+    /// <summary>How a DuckDB server is reached.</summary>
+    public string DuckDbHintText => Strings.EditorDuckDbServerHint;
 
     /// <summary>Hint with the default port of the selected connector.</summary>
-    public string? DefaultPortText => SelectedConnector is { } c && DefaultPorts.TryGetValue(c.Value, out var p)
-        ? Strings.Format(Strings.EditorPortDefault, p)
+    public string? DefaultPortText => IsDuckDbServer ? Strings.Format(Strings.EditorPortDefault, 5432)
+        : SelectedConnector is { } c && DefaultPorts.TryGetValue(c.Value, out var p) ? Strings.Format(Strings.EditorPortDefault, p)
         : null;
 
     /// <summary>Host, address or file path.</summary>
@@ -226,7 +239,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     public string AuthenticationText => Strings.EditorAuthentication;
 
     /// <summary>Label.</summary>
-    public string EndpointText => Strings.EditorEndpoint;
+    public string EndpointText => IsFileConnector ? Strings.EditorFile : Strings.EditorHostName;
 
     /// <summary>Label.</summary>
     public string BrowseText => Strings.EditorBrowse;
@@ -235,7 +248,20 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     public string PortText => Strings.EditorPort;
 
     /// <summary>Label.</summary>
-    public string DatabaseText => Strings.EditorDatabase;
+    public string DatabaseText => IsRedis ? Strings.EditorRedisDatabase : Strings.EditorDatabase;
+
+    /// <summary>Hint of the database field.</summary>
+    public string? DatabaseHint => IsRedis ? Strings.EditorRedisDatabaseHint : null;
+
+    /// <summary>What is said when a name is typed where only a number counts.</summary>
+    public string DatabaseIgnoredText => Strings.EditorRedisNameIgnored;
+
+    /// <summary>Whether what was typed as database will be ignored.</summary>
+    public bool IsDatabaseIgnored => IsRedis && Database.Trim() is { Length: > 0 } text && !text.All(char.IsAsciiDigit);
+
+    private bool IsRedis => SelectedConnector?.Value is "redis" or "valkey";
+
+    partial void OnDatabaseChanged(string value) => OnPropertyChanged(nameof(IsDatabaseIgnored));
 
     /// <summary>Label.</summary>
     public string UserNameText => Strings.EditorUserName;
@@ -324,6 +350,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         Group = _existing.Group ?? string.Empty;
         ReadOnly = _existing.ReadOnly;
         RequireTls = _existing.RequireTls;
+        LoadTls(_existing);
         foreach (var row in DriverProperties)
         {
             row.Value = _existing.ProviderOptions?.FirstOrDefault(o => string.Equals(o.Key, row.Key, StringComparison.OrdinalIgnoreCase)).Value ?? string.Empty;
@@ -333,6 +360,12 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     partial void OnSelectedConnectorChanged(ChoiceItem? value)
     {
         OnPropertyChanged(nameof(ShowPort));
+        OnPropertyChanged(nameof(IsFileConnector));
+        OnPropertyChanged(nameof(DatabaseText));
+        OnPropertyChanged(nameof(DatabaseHint));
+        OnPropertyChanged(nameof(ShowDuckDbHint));
+        OnPropertyChanged(nameof(IsDatabaseIgnored));
+        OnPropertyChanged(nameof(EndpointText));
         OnPropertyChanged(nameof(DefaultPortText));
         Authentications.Clear();
         var connector = _connectors.FirstOrDefault(c => c.Id == value?.Value);
@@ -350,6 +383,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
 
         OnPropertyChanged(nameof(ShowOptions));
         OnPropertyChanged(nameof(SelectedConnectorName));
+        ResetTls();
         TestResult = null;
     }
 
@@ -405,7 +439,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         ShowCredentials ? NullIfBlank(UserName) : null,
         ShowSecret && Secret.Length > 0 ? Secret : null,
         ReadOnly,
-        RequireTls,
+        SavedRequireTls,
         ConnectTimeoutSeconds: _existing?.ConnectTimeoutSeconds ?? 15,
         NullIfBlank(Group),
         ParseOptions());
@@ -428,7 +462,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
             secret,
             secret == SecretUpdate.Replace ? Secret : null,
             ReadOnly,
-            RequireTls,
+            SavedRequireTls,
             existing.ConnectTimeoutSeconds,
             NullIfBlank(Group),
             ParseOptions());
@@ -446,14 +480,19 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     private string? Validate(bool requireName = true) =>
         requireName && string.IsNullOrWhiteSpace(Name) ? Strings.EditorNameRequired
         : SelectedConnector is null ? Strings.EditorConnectorRequired
-        : string.IsNullOrWhiteSpace(Endpoint) ? Strings.EditorEndpointRequired
+        : string.IsNullOrWhiteSpace(Endpoint) ? (IsFileConnector ? Strings.EditorFileRequired : Strings.EditorHostRequired)
         : ShowPort && Port.Trim().Length > 0 && !(int.TryParse(Port.Trim(), out var port) && port is >= 1 and <= 65535) ? Strings.EditorPortInvalid
         : null;
 
     /// <summary>The options the user filled in.</summary>
-    private Dictionary<string, string> ParseOptions() => DriverProperties
-        .Where(p => !string.IsNullOrWhiteSpace(p.Value))
-        .ToDictionary(p => p.Key, p => p.Value.Trim(), StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, string> ParseOptions()
+    {
+        var options = DriverProperties
+            .Where(p => !string.IsNullOrWhiteSpace(p.Value))
+            .ToDictionary(p => p.Key, p => p.Value.Trim(), StringComparer.OrdinalIgnoreCase);
+        AddTlsOptions(options);
+        return options;
+    }
 
     private static readonly HashSet<string> FileConnectors = ["sqlite", "duckdb"];
 

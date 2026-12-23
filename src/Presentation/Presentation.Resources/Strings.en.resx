@@ -87,9 +87,6 @@
   <data name="EditorAuthentication" xml:space="preserve">
     <value>Authentication</value>
   </data>
-  <data name="EditorEndpoint" xml:space="preserve">
-    <value>Address or file</value>
-  </data>
   <data name="EditorBrowse" xml:space="preserve">
     <value>Browse...</value>
   </data>
@@ -122,9 +119,6 @@
   </data>
   <data name="EditorNameRequired" xml:space="preserve">
     <value>Enter a name.</value>
-  </data>
-  <data name="EditorEndpointRequired" xml:space="preserve">
-    <value>Enter the address or file.</value>
   </data>
   <data name="EditorPort" xml:space="preserve">
     <value>Port</value>
@@ -1336,7 +1330,7 @@
     <value>WARNING, PRODUCTION: the target is a production connection.</value>
   </data>
   <data name="ModelDiagram" xml:space="preserve">
-    <value>Diagram (Crow's Foot)</value>
+    <value>Diagram</value>
   </data>
   <data name="ModelDiagramHint" xml:space="preserve">
     <value>Drag to pan, mouse wheel or +/− to zoom, 0 to fit, click to select. The tree on the left is the keyboard and screen reader alternative.</value>
@@ -3333,5 +3327,239 @@ A restore replaces the current data.</value>
   </data>
   <data name="PromptOk" xml:space="preserve">
     <value>OK</value>
+  </data>
+  <data name="PanelMinimize" xml:space="preserve">
+    <value>Minimize</value>
+  </data>
+  <data name="PanelMaximize" xml:space="preserve">
+    <value>Maximize</value>
+  </data>
+  <data name="ConnectionRefresh" xml:space="preserve">
+    <value>Refresh connection</value>
+  </data>
+  <data name="GroupManage" xml:space="preserve">
+    <value>Manage groups</value>
+  </data>
+  <data name="GroupManageLine" xml:space="preserve">
+    <value>{0} — {1} connection(s)</value>
+  </data>
+  <data name="GroupManageClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="GroupFilterTitle" xml:space="preserve">
+    <value>Filter groups</value>
+  </data>
+  <data name="GroupFilterHint" xml:space="preserve">
+    <value>Check the groups the panel shows. A group with an open connection stays visible.</value>
+  </data>
+  <data name="EditorNoTabs" xml:space="preserve">
+    <value>No editor is open. Use the + button or Ctrl+E to open one.</value>
+  </data>
+  <data name="DiagramFullScreen" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
+  <data name="DiagramExitFullScreen" xml:space="preserve">
+    <value>Leave full screen (Esc)</value>
+  </data>
+  <data name="SslMode" xml:space="preserve">
+    <value>SSL mode</value>
+  </data>
+  <data name="SslModeDefault" xml:space="preserve">
+    <value>Connector default</value>
+  </data>
+  <data name="SslCa" xml:space="preserve">
+    <value>CA certificate</value>
+  </data>
+  <data name="SslServerCertificate" xml:space="preserve">
+    <value>Server certificate</value>
+  </data>
+  <data name="SslClientCertificate" xml:space="preserve">
+    <value>Client certificate</value>
+  </data>
+  <data name="SslClientKey" xml:space="preserve">
+    <value>Client private key</value>
+  </data>
+  <data name="SslFiles" xml:space="preserve">
+    <value>Certificates and keys</value>
+  </data>
+  <data name="SslWarning" xml:space="preserve">
+    <value>Warning: this mode does not fully validate the server, and the connection can be intercepted.</value>
+  </data>
+  <data name="SslHint" xml:space="preserve">
+    <value>The files are optional, in PEM format, and the private key cannot have a passphrase. The application stores only the path.</value>
+  </data>
+  <data name="ModelSchemaAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="CompareCopyData" xml:space="preserve">
+    <value>Copy data</value>
+  </data>
+  <data name="CompareCopyStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="CompareCopyConfirm" xml:space="preserve">
+    <value>Copy {0} row(s) of {1} table(s) from "{2}" to "{3}"? If anything fails, the target stays as it was.</value>
+  </data>
+  <data name="CompareCopyAsk" xml:space="preserve">
+    <value>Confirm the copy of the data.</value>
+  </data>
+  <data name="CompareCopyNoRows" xml:space="preserve">
+    <value>The source tables have no rows to copy.</value>
+  </data>
+  <data name="CompareCopyCancelled" xml:space="preserve">
+    <value>Copy cancelled: nothing was written to the target.</value>
+  </data>
+  <data name="CompareCopying" xml:space="preserve">
+    <value>Copying the data…</value>
+  </data>
+  <data name="CompareCopyProgress" xml:space="preserve">
+    <value>Copying {0}: {1} of {2} row(s)…</value>
+  </data>
+  <data name="CompareCopyDone" xml:space="preserve">
+    <value>SUCCESS: data copied, {0} row(s) into {1} table(s).</value>
+  </data>
+  <data name="CompareCopyZeroDates" xml:space="preserve">
+    <value>{0} zero date(s) (0000-00-00) became null.</value>
+  </data>
+  <data name="CompareCopyChanged" xml:space="preserve">
+    <value>The databases changed since the confirmation. Ask for the copy again.</value>
+  </data>
+  <data name="CompareCopyFailed" xml:space="preserve">
+    <value>FAILURE: the data was not copied. Error in table {0}; nothing was kept in the target. Reason: {1}</value>
+  </data>
+  <data name="CompareCopyAnalysing" xml:space="preserve">
+    <value>Analysing the data to copy…</value>
+  </data>
+  <data name="CompareCopyAnalysingTable" xml:space="preserve">
+    <value>Analysing table {0} ({1} of {2})…</value>
+  </data>
+  <data name="CompareCopyAnalysisStopped" xml:space="preserve">
+    <value>The analysis of the copy was stopped. Use "Copy data" to try again.</value>
+  </data>
+  <data name="EditorHostName" xml:space="preserve">
+    <value>Hostname (FQDN)</value>
+  </data>
+  <data name="EditorFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="EditorHostRequired" xml:space="preserve">
+    <value>Enter the hostname.</value>
+  </data>
+  <data name="EditorFileRequired" xml:space="preserve">
+    <value>Enter the file.</value>
+  </data>
+  <data name="CompareConfirmWithData" xml:space="preserve">
+    <value>Then the rows of "{0}" are copied into the empty tables; tables that already have rows are not changed.</value>
+  </data>
+  <data name="CompareCopySkipped" xml:space="preserve">
+    <value>Tables that already had rows were not changed: {0}.</value>
+  </data>
+  <data name="CompareSeveritySevere" xml:space="preserve">
+    <value>Severe</value>
+  </data>
+  <data name="CompareSeverityMedium" xml:space="preserve">
+    <value>Attention</value>
+  </data>
+  <data name="CompareSeverityNotice" xml:space="preserve">
+    <value>Notice</value>
+  </data>
+  <data name="CompareExport" xml:space="preserve">
+    <value>Export…</value>
+  </data>
+  <data name="CompareExportTitle" xml:space="preserve">
+    <value>Schema comparison</value>
+  </data>
+  <data name="CompareExportFileName" xml:space="preserve">
+    <value>comparison</value>
+  </data>
+  <data name="CompareExported" xml:space="preserve">
+    <value>Comparison exported to {0}.</value>
+  </data>
+  <data name="CompareReplaceTarget" xml:space="preserve">
+    <value>Replace the data of the target</value>
+  </data>
+  <data name="CompareSummaryTable" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="CompareSummarySource" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="CompareSummaryTarget" xml:space="preserve">
+    <value>Target before</value>
+  </data>
+  <data name="CompareSummaryWritten" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="CompareSummaryState" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="CompareSummarySkipped" xml:space="preserve">
+    <value>Skipped: the target already has rows</value>
+  </data>
+  <data name="CompareSummaryCopied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="CompareSummaryReplaced" xml:space="preserve">
+    <value>Replaced</value>
+  </data>
+  <data name="CompareSummaryToCopy" xml:space="preserve">
+    <value>To copy</value>
+  </data>
+  <data name="CompareSummaryToReplace" xml:space="preserve">
+    <value>To delete and copy</value>
+  </data>
+  <data name="CompareCopyWillDelete" xml:space="preserve">
+    <value>WARNING: these rows of "{0}" will be deleted: {1}.</value>
+  </data>
+  <data name="CompareCopyAllHaveRows" xml:space="preserve">
+    <value>Nothing was copied: every target table already has rows. To replace them, tick "Replace the data of the target".</value>
+  </data>
+  <data name="CompareConfirmWithReplace" xml:space="preserve">
+    <value>Then the data of "{0}" replaces that of the target; before any row is deleted, the list is shown and confirmed.</value>
+  </data>
+  <data name="EditorRedisDatabase" xml:space="preserve">
+    <value>Database number (optional)</value>
+  </data>
+  <data name="EditorRedisDatabaseHint" xml:space="preserve">
+    <value>0 to 255; empty uses 0</value>
+  </data>
+  <data name="EditorRedisNameIgnored" xml:space="preserve">
+    <value>Redis numbers its databases. The name typed is ignored and the connection uses database 0.</value>
+  </data>
+  <data name="CompareSummaryNotCopied" xml:space="preserve">
+    <value>Not copied</value>
+  </data>
+  <data name="CompareSummaryFailed" xml:space="preserve">
+    <value>Failed: nothing was kept</value>
+  </data>
+  <data name="CompareCopyNotDone" xml:space="preserve">
+    <value>FAILURE: the data was not copied. Reason: {0}</value>
+  </data>
+  <data name="CompareCopyAnalysisTimeout" xml:space="preserve">
+    <value>FAILURE: the data was not copied. Reason: the analysis took more than {0} minutes. Use "Copy data" to try again.</value>
+  </data>
+  <data name="CompareCopyHint" xml:space="preserve">
+    <value>To bring the rows, use "Copy data".</value>
+  </data>
+  <data name="EditorDuckDbServerHint" xml:space="preserve">
+    <value>For a DuckDB server (host, port, user and password), choose the authentication "User name and password".</value>
+  </data>
+  <data name="CompareKeepExtraTables" xml:space="preserve">
+    <value>Keep the tables that only the current structure has</value>
+  </data>
+  <data name="CompareReopening" xml:space="preserve">
+    <value>The session of {0} was closed. Opening it again…</value>
+  </data>
+  <data name="CompareReopenFailed" xml:space="preserve">
+    <value>The session of {0} was closed and could not be opened again. {1}</value>
+  </data>
+  <data name="CompareReopenAsk" xml:space="preserve">
+    <value>The session was opened again, but the data is no longer what you confirmed. Check the summary and confirm again.</value>
+  </data>
+  <data name="CompareCopyUnknown" xml:space="preserve">
+    <value>WARNING: the connection dropped while the copy was being committed, and it is not known whether the data stayed in the target. Check the tables before copying again.</value>
+  </data>
+  <data name="CompareSummaryUnknown" xml:space="preserve">
+    <value>Not confirmed</value>
   </data>
 </root>

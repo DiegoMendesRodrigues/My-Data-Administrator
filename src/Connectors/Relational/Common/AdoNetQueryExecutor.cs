@@ -197,6 +197,8 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
             dbCommand.Parameters.Add(parameter);
         }
 
+        Provider.ConfigureBoundCommand(dbCommand);
+
         return dbCommand;
     }
 

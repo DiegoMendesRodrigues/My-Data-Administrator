@@ -112,6 +112,14 @@ public partial class ConnectionTreeView : UserControl
         }
     }
 
+    private async void OnRefreshConnectionAsync(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is ConnectionNodeViewModel { Workspace: { } workspace })
+        {
+            await workspace.RefreshObjectsAsync();
+        }
+    }
+
     private void OnNewConnection(object? sender, RoutedEventArgs e) => Shell?.NewConnectionCommand.Execute(null);
 
     private async void OnConnectAsync(object? sender, RoutedEventArgs e)

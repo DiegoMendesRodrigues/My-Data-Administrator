@@ -52,13 +52,24 @@ internal sealed class MySqlToolBackup(bool mariaDb) : IToolBackupProvider
             arguments.Add($"--user={user}");
         }
 
-        if (profile.RequireTls)
+        var mode = profile.ProviderOptions.GetValueOrDefault(TlsOptionKeys.Mode) ?? (profile.RequireTls ? TlsModes.VerifyFull : null);
+        if (mode is not null)
         {
-            arguments.AddRange(mariaDb ? ["--ssl", "--ssl-verify-server-cert"] : ["--ssl-mode=VERIFY_IDENTITY"]);
+            arguments.AddRange(TlsArguments(mode));
+        }
+
+        foreach (var (option, name) in new[] { (TlsOptionKeys.Ca, "--ssl-ca="), (TlsOptionKeys.Certificate, "--ssl-cert="), (TlsOptionKeys.Key, "--ssl-key=") })
+        {
+            if (profile.ProviderOptions.TryGetValue(option, out var file))
+            {
+                arguments.Add(name + file);
+            }
         }
 
         var environment = new Dictionary<string, string>();
-        var certificates = profile.RequireTls ? "--ssl-ca=" : null; // VERIFY_IDENTITY needs the roots in a file.
+
+        // Validation needs the roots in a file.
+        var certificates = mode is TlsModes.VerifyCa or TlsModes.VerifyFull && !profile.ProviderOptions.ContainsKey(TlsOptionKeys.Ca) ? "--ssl-ca=" : null;
         if (restore)
         {
             // The dump is a script: without these the client would also obey commands such as \! found in the file.
@@ -78,4 +89,17 @@ internal sealed class MySqlToolBackup(bool mariaDb) : IToolBackupProvider
         return new ToolBackupScript(
             Tools(false), new ToolInvocation(arguments, environment, SecretFile: ToolSecretFile.MySqlOptions, CertificatesOption: certificates), ExpectedEnding: "-- Dump completed");
     }
+
+    private string[] TlsArguments(string mode) => (mariaDb, mode) switch
+    {
+        (true, TlsModes.Disable) => ["--skip-ssl"],
+        (true, TlsModes.VerifyFull) => ["--ssl", "--ssl-verify-server-cert"],
+        (true, TlsModes.Prefer) => [],
+        (true, _) => ["--ssl"],
+        (false, TlsModes.Disable) => ["--ssl-mode=DISABLED"],
+        (false, TlsModes.Prefer) => ["--ssl-mode=PREFERRED"],
+        (false, TlsModes.Require) => ["--ssl-mode=REQUIRED"],
+        (false, TlsModes.VerifyCa) => ["--ssl-mode=VERIFY_CA"],
+        _ => ["--ssl-mode=VERIFY_IDENTITY"],
+    };
 }

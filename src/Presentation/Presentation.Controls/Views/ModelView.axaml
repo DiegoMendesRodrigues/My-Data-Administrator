@@ -12,7 +12,7 @@
   <views:PageScrollViewer>
     <DockPanel Margin="0,0,14,0">
       <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
-        <services:NoticeBox Icon="Diagram" Text="{Binding Intro}" />
+        <services:NoticeBox Title="{Binding Title}" Icon="Diagram" Text="{Binding Intro}" />
         <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,Auto,Auto" ColumnSpacing="12">
           <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
           <ComboBox Grid.Column="1" Name="ModelConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding SelectedConnection}"
@@ -24,14 +24,23 @@
             </ComboBox.ItemTemplate>
           </ComboBox>
           <TextBlock Grid.Column="2" Text="{Binding SchemaFilterLabel}" VerticalAlignment="Center" />
-          <TextBox Grid.Column="3" Name="ModelSchemaBox" Text="{Binding SchemaFilter}" AutomationProperties.Name="{Binding SchemaFilterLabel}" />
+          <ComboBox Grid.Column="3" Name="ModelSchemaBox" ItemsSource="{Binding Schemas}" SelectedItem="{Binding SelectedSchema}" IsEnabled="{Binding HasSchemas}"
+                    HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding SchemaFilterLabel}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate DataType="pg:ChoiceItem">
+                <TextBlock Text="{Binding Label}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
           <Button services:ButtonIcon.Name="Refresh" Grid.Column="4" Name="ModelReadButton" Content="{Binding ReadText}" Command="{Binding ReadCommand}" Classes="accent" />
           <Button services:ButtonIcon.Name="Save" Grid.Column="5" Name="ModelSaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" />
           <Button services:ButtonIcon.Name="Folder" Grid.Column="6" Name="ModelOpenButton" Content="{Binding OpenText}" Command="{Binding OpenCommand}" />
         </Grid>
         <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
-        <services:StatusLine Name="ModelStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
-        <TextBlock Text="{Binding Summary}" IsVisible="{Binding HasModel}" Opacity="0.7" />
+        <WrapPanel>
+          <services:StatusLine Name="ModelStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" Margin="0,0,16,0" />
+          <TextBlock Name="ModelSummary" Text="{Binding Summary}" IsVisible="{Binding HasModel}" Opacity="0.7" VerticalAlignment="Center" />
+        </WrapPanel>
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" IsVisible="{Binding HasModel}">
           <TextBlock Text="{Binding ScriptTargetLabel}" VerticalAlignment="Center" />
           <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="ModelScriptTargetBox" ItemsSource="{Binding ScriptTargets}" SelectedItem="{Binding SelectedScriptTarget}"
@@ -50,7 +59,13 @@
               BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
         <DockPanel>
           <Border Classes="section" DockPanel.Dock="Top">
-            <TextBlock Text="{Binding ScriptTitle}" FontWeight="SemiBold" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding ScriptTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Name="ModelScriptFullScreenButton" Click="OnScriptFullScreenAsync" Padding="8,4"
+                      ToolTip.Tip="{x:Static res:Strings.DiagramFullScreen}" AutomationProperties.Name="{x:Static res:Strings.DiagramFullScreen}">
+                <PathIcon Data="{StaticResource IconFullscreen}" Width="12" Height="12" />
+              </Button>
+            </Grid>
           </Border>
           <ListBox DockPanel.Dock="Bottom" Name="ModelScriptNotesList" IsVisible="{Binding HasScriptNotes}" ItemsSource="{Binding ScriptNotes}" MaxHeight="90"
                    AutomationProperties.Name="{Binding ScriptNotesText}" />
@@ -63,21 +78,45 @@
               BorderBrush="{DynamicResource SystemFillColorCautionBrush}" BorderThickness="1">
         <DockPanel>
           <Border Classes="section" DockPanel.Dock="Top">
-            <TextBlock Text="{Binding WarningsText}" FontWeight="SemiBold" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding WarningsText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Name="ModelWarningsToggle" Command="{Binding ToggleWarningsCommand}" Padding="8,4"
+                      ToolTip.Tip="{Binding WarningsToggleText}" AutomationProperties.Name="{Binding WarningsToggleText}">
+                <Panel Width="12" Height="12">
+                  <PathIcon Data="{StaticResource IconMinimize}" Width="12" Height="12" IsVisible="{Binding IsWarningsExpanded}" />
+                  <PathIcon Data="{StaticResource IconRestore}" Width="12" Height="12" IsVisible="{Binding !IsWarningsExpanded}" />
+                </Panel>
+              </Button>
+            </Grid>
           </Border>
-          <ListBox Name="ModelWarningsList" ItemsSource="{Binding Warnings}" AutomationProperties.Name="{Binding WarningsText}" />
+          <ListBox Name="ModelWarningsList" ItemsSource="{Binding Warnings}" IsVisible="{Binding IsWarningsExpanded}" AutomationProperties.Name="{Binding WarningsText}" />
         </DockPanel>
       </Border>
 
       <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" Opacity="0.7" TextWrapping="Wrap" />
-      <Grid IsVisible="{Binding HasModel}" ColumnDefinitions="360,6,*">
+      <Grid IsVisible="{Binding HasModel}" ColumnDefinitions="260,6,*">
       <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
-        <TreeView Name="ModelTree" ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedNode}" AutomationProperties.Name="{Binding TreeText}">
+        <TreeView Name="ModelTree" ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedNode}" FontSize="12" AutomationProperties.Name="{Binding TreeText}">
+          <!-- A structure has many lines: they are tighter than the ones of the other trees. -->
+          <TreeView.Styles>
+            <Style Selector="TreeViewItem">
+              <Setter Property="MinHeight" Value="22" />
+            </Style>
+            <Style Selector="TreeViewItem /template/ Border#PART_LayoutRoot">
+              <Setter Property="MinHeight" Value="22" />
+            </Style>
+            <Style Selector="TreeViewItem /template/ Panel#PART_ExpandCollapseChevronContainer">
+              <Setter Property="Margin" Value="0" />
+            </Style>
+            <Style Selector="StackPanel.leaf">
+              <Setter Property="Margin" Value="-10,0,0,0" />
+            </Style>
+          </TreeView.Styles>
           <TreeView.ItemTemplate>
             <TreeDataTemplate DataType="vm:ModelNodeViewModel" ItemsSource="{Binding Children}">
-              <StackPanel Orientation="Horizontal" Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="8" Classes.leaf="{Binding !Children.Count}">
                 <TextBlock Text="{Binding Name}" />
-                <TextBlock Text="{Binding Detail}" Opacity="0.6" FontSize="12" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Detail}" Opacity="0.6" FontSize="10" VerticalAlignment="Center" />
               </StackPanel>
             </TreeDataTemplate>
           </TreeView.ItemTemplate>
@@ -86,20 +125,25 @@
       <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
       <DockPanel Grid.Column="2" IsVisible="{Binding HasDiagram}">
         <Border Classes="section" DockPanel.Dock="Top" Margin="0,0,0,4">
-          <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
-            <TextBlock Text="{Binding DiagramText}" FontWeight="SemiBold" VerticalAlignment="Center" />
-            <Button services:ButtonIcon.Name="Export" Grid.Column="1" Name="ModelExportPngButton" Content="{Binding ExportPngText}" Command="{Binding ExportPngCommand}" />
-            <Button services:ButtonIcon.Name="Export" Grid.Column="2" Name="ModelExportSvgButton" Content="{Binding ExportSvgText}" Command="{Binding ExportSvgCommand}" />
-            <Button services:ButtonIcon.Name="Export" Grid.Column="3" Name="ModelExportPdfButton" Content="{Binding ExportPdfText}" Command="{Binding ExportPdfCommand}" />
-            <Button services:ButtonIcon.Name="Export" Grid.Column="4" Name="ModelDictionaryMarkdownButton" Content="{x:Static res:Strings.DictExportMarkdown}" Command="{Binding ExportMarkdownCommand}" />
-            <Button services:ButtonIcon.Name="Export" Grid.Column="5" Name="ModelDictionaryHtmlButton" Content="{x:Static res:Strings.DictExportHtml}" Command="{Binding ExportHtmlCommand}" />
-            <TextBlock Grid.Column="6" Text="{Binding DiagramHint}" Opacity="0.6" FontSize="12" VerticalAlignment="Center" />
-          </Grid>
+            <WrapPanel Name="ModelDiagramBar">
+              <TextBlock Text="{Binding DiagramText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,4" />
+              <Button services:ButtonIcon.Name="Export" Name="ModelExportPngButton" Content="{Binding ExportPngText}" Command="{Binding ExportPngCommand}" Margin="0,0,8,4" />
+              <Button services:ButtonIcon.Name="Export" Name="ModelExportSvgButton" Content="{Binding ExportSvgText}" Command="{Binding ExportSvgCommand}" Margin="0,0,8,4" />
+              <Button services:ButtonIcon.Name="Export" Name="ModelExportPdfButton" Content="{Binding ExportPdfText}" Command="{Binding ExportPdfCommand}" Margin="0,0,8,4" />
+              <Button services:ButtonIcon.Name="Export" Name="ModelDictionaryMarkdownButton" Content="{x:Static res:Strings.DictExportMarkdown}" Command="{Binding ExportMarkdownCommand}" Margin="0,0,8,4" />
+              <Button services:ButtonIcon.Name="Export" Name="ModelDictionaryHtmlButton" Content="{x:Static res:Strings.DictExportHtml}" Command="{Binding ExportHtmlCommand}" Margin="0,0,8,4" />
+            </WrapPanel>
         </Border>
-        <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
-          <diagram:ErDiagramControl Name="ModelDiagram" Model="{Binding Diagram}" SelectedId="{Binding SelectedTableId, Mode=TwoWay}"
-                                    AutomationProperties.Name="{Binding DiagramText}" />
-        </Border>
+        <Panel>
+          <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
+            <diagram:ErDiagramControl Name="ModelDiagram" Model="{Binding Diagram}" SelectedId="{Binding SelectedTableId, Mode=TwoWay}"
+                                      AutomationProperties.Name="{Binding DiagramText}" AutomationProperties.HelpText="{Binding DiagramHint}" />
+          </Border>
+  <Button Name="ModelFullScreenButton" Click="OnFullScreenAsync" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Padding="8,6"
+                  ToolTip.Tip="{x:Static res:Strings.DiagramFullScreen}" AutomationProperties.Name="{x:Static res:Strings.DiagramFullScreen}">
+            <PathIcon Data="{StaticResource IconFullscreen}" Width="14" Height="14" />
+          </Button>
+        </Panel>
       </DockPanel>
       </Grid>
     </DockPanel>

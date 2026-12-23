@@ -33,7 +33,8 @@ public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
         Descriptor = new ConnectorDescriptor(
             id, displayName, "Relational", Version, ["windows", "linux"],
             authenticationKinds ?? [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.Integrated)],
-            providerOptionKeys);
+            providerOptionKeys,
+            Tls: new TlsSupport([TlsModes.Require, TlsModes.VerifyFull, TlsModes.Strict], ClientCertificate: false, CaPinsServer: true));
         var provider = new SqlServerProvider(id, displayName);
         ConnectionFactory = new SqlServerConnectionFactory(provider, timeProvider);
         MetadataProvider = new SqlServerMetadataProvider(provider);

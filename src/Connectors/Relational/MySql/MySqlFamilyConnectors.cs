@@ -23,7 +23,8 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
         var provider = new MySqlFamilyProvider(id, displayName, dialectId);
-        Descriptor = new ConnectorDescriptor(id, displayName, "Relational", Version, ["windows", "linux"], authenticationKinds ?? [nameof(AuthenticationKind.UsernamePassword)], providerOptionKeys);
+        Descriptor = new ConnectorDescriptor(id, displayName, "Relational", Version, ["windows", "linux"], authenticationKinds ?? [nameof(AuthenticationKind.UsernamePassword)], providerOptionKeys,
+            Tls: new TlsSupport([TlsModes.Disable, TlsModes.Prefer, TlsModes.Require, TlsModes.VerifyCa, TlsModes.VerifyFull]));
         ConnectionFactory = new MySqlFamilyConnectionFactory(provider, timeProvider);
         MetadataProvider = new MySqlFamilyMetadataProvider(provider);
         SchemaReader = new MySqlFamilySchemaReader(provider);

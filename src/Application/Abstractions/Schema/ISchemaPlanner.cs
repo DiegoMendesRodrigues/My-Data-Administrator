@@ -17,5 +17,6 @@ public interface ISchemaPlanner
     /// <param name="desired">The structure to reach (a model file or another database).</param>
     /// <param name="current">The structure now (the database to change).</param>
     /// <returns>The differences and the ordered changes.</returns>
-    SchemaComparison Compare(SchemaSnapshot desired, SchemaSnapshot current);
+    /// <param name="keepExtraTables">Whether tables that only the current structure has stay, instead of being dropped.</param>
+    SchemaComparison Compare(SchemaSnapshot desired, SchemaSnapshot current, bool keepExtraTables = false);
 }

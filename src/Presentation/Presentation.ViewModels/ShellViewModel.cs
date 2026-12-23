@@ -84,6 +84,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         _currentPage = Empty;
         _connections = connections;
 
+        workspaces.Opener = connections.OpenInBackgroundAsync;
         workspaces.Opened += (_, workspace) => NavigationItems.Add(workspace);
         workspaces.Activated += (_, workspace) => CurrentPage = workspace;
         workspaces.Closed += (_, workspace) =>
@@ -463,7 +464,7 @@ public sealed partial class ShellViewModel : ViewModelBase
             AlertNotice = notice;
         }
 
-        if (CurrentWorkspace is not { Document: not null } workspace)
+        if (CurrentWorkspace is not { HasTabs: true } workspace)
         {
             _shownPlace = default;
             EditorPosition = string.Empty;

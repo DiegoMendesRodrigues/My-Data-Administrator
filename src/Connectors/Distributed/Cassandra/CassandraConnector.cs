@@ -27,7 +27,7 @@ public sealed class CassandraConnector : IDatabaseConnector, ICapabilityProvider
     public CassandraConnector(TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
-        Descriptor = new ConnectorDescriptor(Id, "Cassandra", "Distributed", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)]);
+        Descriptor = new ConnectorDescriptor(Id, "Cassandra", "Distributed", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)], Tls: TlsSupport.OnOff);
         ConnectionFactory = new CassandraConnectionFactory(timeProvider);
     }
 

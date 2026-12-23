@@ -8,7 +8,7 @@
              x:DataType="pages:AiViewModel">
   <ScrollViewer>
     <StackPanel Spacing="8" Margin="0,0,14,8">
-      <services:NoticeBox Icon="Sparkle" Text="{x:Static res:Strings.AiIntro}" />
+      <services:NoticeBox Title="{x:Static res:Strings.NavAi}" Icon="Sparkle" Text="{x:Static res:Strings.AiIntro}" />
       <CheckBox Name="AiEnabledBox" Content="{x:Static res:Strings.AiEnabled}" IsChecked="{Binding Enabled}" />
       <CheckBox Name="AiMaskNamesBox" Content="{x:Static res:Strings.AiMaskNames}" IsChecked="{Binding MaskNames}" />
       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">

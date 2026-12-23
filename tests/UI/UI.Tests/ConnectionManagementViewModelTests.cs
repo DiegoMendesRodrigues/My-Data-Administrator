@@ -406,6 +406,29 @@ public sealed class ConnectionManagementViewModelTests
     }
 
     [Fact]
+    public async Task Edit_ARefusedRow_ComesBackInTheForm_WithWhatWasTyped()
+    {
+        var (backend, _, browser) = await OpenEditableAsync();
+        backend.ApplyChanges = _ => Error.Validation("edit.value_invalid", "A value does not fit the type of the column 'name'.");
+        browser.NewRowCommand.Execute(null);
+        browser.Fields[1].Text = "Regina";
+
+        await browser.SaveEditCommand.ExecuteAsync(null);
+
+        Assert.True(browser.EditStatusIsError);
+        Assert.True(browser.IsEditing);
+        Assert.Equal("Regina", browser.Fields[1].Text);
+
+        browser.Fields[1].Text = "Regina Souza";
+        backend.ApplyChanges = _ => new MyDataAdministrator.Application.Contracts.Editing.DataChangesResultDto(true, 1, true, null, null, null, null);
+        await browser.SaveCommand.ExecuteAsync(null);
+
+        var sent = Assert.Single(backend.EditRequests[^1].Changes);
+        Assert.Equal("Regina Souza", Assert.Single(sent.Values).Text);
+        Assert.Empty(browser.Pending);
+    }
+
+    [Fact]
     public async Task Edit_AFailureKeepsThePendingChanges_AndDiscardEmptiesThem()
     {
         var (backend, workspace, browser) = await OpenEditableAsync();

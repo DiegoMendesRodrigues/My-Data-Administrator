@@ -42,7 +42,7 @@ internal static class MongoDbErrors
             MongoAuthenticationException => new Error("mongodb.authentication_failed", "The server rejected the user or password.", ErrorCategory.Authentication),
             MongoCommandException { Code: 13 or 18 } => new Error("mongodb.not_authorized", "The user is not authorized to do this.", ErrorCategory.Authorization),
             MongoExecutionTimeoutException => new Error("mongodb.timeout", "The command exceeded the time limit.", ErrorCategory.Timeout),
-            TimeoutException or MongoConnectionException => new Error("mongodb.unreachable", "Could not reach the MongoDB server (address, network, TLS or timeout).", ErrorCategory.Network),
+            TimeoutException or MongoConnectionException => new Error("mongodb.unreachable", "Could not reach the MongoDB server (address, network, TLS or timeout). On MongoDB Atlas, check that your IP address is allowed in Network Access.", ErrorCategory.Network),
             FormatException or MongoCommandException { Code: 2 or 4 or 9 } => new Error("mongodb.command_rejected", "The server rejected the command (check the filter, projection and sort).", ErrorCategory.Syntax),
             MongoException => new Error("mongodb.error", $"The MongoDB server reported an error ({exception.GetType().Name}).", ErrorCategory.Provider),
             _ => new Error("mongodb.error", $"The MongoDB driver reported an error ({exception.GetType().Name}).", ErrorCategory.Provider),

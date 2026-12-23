@@ -5,7 +5,7 @@
         x:Class="MyDataAdministrator.Presentation.Controls.Views.PreferencesWindow"
         x:DataType="pages:PreferencesViewModel"
         Title="{Binding Title}"
-        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/logotipo_proposta_4_64x64.png"
+        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/app-icon.png"
         Width="640" Height="620" MinWidth="480" MinHeight="400"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <Border Padding="20">

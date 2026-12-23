@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using MyDataAdministrator.Application.Contracts.Admin;
@@ -138,17 +139,17 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
 
         if (key.Count > 0 && !inlineKey)
         {
-            lines.Add(Named(table.PrimaryKey!.Name) + $"PRIMARY KEY ({Columns(key)})");
+            lines.Add(Inline(table.PrimaryKey!.Name, context) + $"PRIMARY KEY ({Columns(key)})");
         }
 
         foreach (var unique in table.UniqueKeys)
         {
-            lines.Add(Named(unique.Name) + $"UNIQUE ({Columns(unique.Columns)})");
+            lines.Add(Inline(unique.Name, context) + $"UNIQUE ({Columns(unique.Columns)})");
         }
 
         foreach (var foreignKey in table.ForeignKeys.Where(f => !change.DeferredForeignKeys.Contains(f)))
         {
-            var clause = ForeignKeyClause(foreignKey, target, context);
+            var clause = ForeignKeyClause(context.SameDialect ? foreignKey : foreignKey with { Name = null }, target, context);
             if (clause.IsFailure)
             {
                 return clause.Error!;
@@ -165,7 +166,7 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
                 continue;
             }
 
-            lines.Add(Named(check.Name) + $"CHECK ({check.Expression})");
+            lines.Add(Inline(check.Name, context) + $"CHECK ({check.Expression})");
         }
 
         var statements = new List<SchemaScriptStatement>
@@ -179,10 +180,7 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
                 return Error.Validation("ddl.name_invalid", $"An index of '{target}' has a name that is not valid.");
             }
 
-            var unique = index.IsUnique ? "UNIQUE " : string.Empty;
-            statements.Add(flavor == AdminFlavor.Sqlite
-                ? new($"CREATE {unique}INDEX {IndexName(table.Schema, index.Name)} ON {dialect.Quote(table.Name)} ({Columns(index.Columns)})", target, false)
-                : new($"CREATE {unique}INDEX {dialect.Quote(index.Name)} ON {Table(table.Schema, table.Name, target, context)} ({Columns(index.Columns)})", target, false));
+            statements.Add(IndexStatement(table, index, target, context));
         }
 
         return new SchemaScript(statements, context.Notes);
@@ -203,8 +201,8 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
     {
         var unique = index.IsUnique ? "UNIQUE " : string.Empty;
         return flavor == AdminFlavor.Sqlite
-            ? new($"CREATE {unique}INDEX {IndexName(table.Schema, index.Name)} ON {dialect.Quote(table.Name)} ({Columns(index.Columns)})", target, false)
-            : new($"CREATE {unique}INDEX {dialect.Quote(index.Name)} ON {Table(table.Schema, table.Name, target, context)} ({Columns(index.Columns)})", target, false);
+            ? new($"CREATE {unique}INDEX {IndexName(table.Schema, IndexNameOf(table, index, context))} ON {dialect.Quote(table.Name)} ({Columns(index.Columns)})", target, false)
+            : new($"CREATE {unique}INDEX {dialect.Quote(IndexNameOf(table, index, context))} ON {Table(table.Schema, table.Name, target, context)} ({Columns(index.Columns)})", target, false);
     }
 
     private Result<SchemaScript> DropIndex(DropIndexChange drop, Context context)
@@ -365,7 +363,7 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
             return Unsupported("ddl.add_constraint_unsupported", table, $"This dialect cannot add a {kind.ToLowerInvariant()} constraint to an existing table.", context);
         }
 
-        var name = kind == "PRIMARY KEY" && flavor == AdminFlavor.MySql ? string.Empty : Named(key.Name);
+        var name = kind == "PRIMARY KEY" && flavor == AdminFlavor.MySql ? string.Empty : Named(key.Name, context);
         return One($"ALTER TABLE {TableOf(table, context)} ADD {name}{kind} ({Columns(key.Columns)})", table, destructive: false, context);
     }
 
@@ -411,7 +409,7 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
             return Error.Validation("ddl.name_invalid", $"A check of '{Target(add.Table)}' has a name that is not valid.");
         }
 
-        return One($"ALTER TABLE {TableOf(add.Table, context)} ADD {Named(add.Check.Name)}CHECK ({add.Check.Expression})", add.Table, destructive: false, context);
+        return One($"ALTER TABLE {TableOf(add.Table, context)} ADD {Named(add.Check.Name, context)}CHECK ({add.Check.Expression})", add.Table, destructive: false, context);
     }
 
     private string IndexName(string? schema, string name) => schema is null ? dialect.Quote(name) : dialect.Quote(schema) + "." + dialect.Quote(name);
@@ -463,7 +461,7 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
             ? dialect.Quote(foreignKey.ReferencedTable)
             : Table(foreignKey.ReferencedSchema, foreignKey.ReferencedTable, $"{target}.{foreignKey.Name}", context);
         var actions = (onDelete == "NO ACTION" ? string.Empty : $" ON DELETE {onDelete}") + (onUpdate == "NO ACTION" ? string.Empty : $" ON UPDATE {onUpdate}");
-        return Named(foreignKey.Name) + $"FOREIGN KEY ({Columns(foreignKey.Columns)}) REFERENCES {referenced} ({Columns(foreignKey.ReferencedColumns)}){actions}";
+        return Named(foreignKey.Name, context) + $"FOREIGN KEY ({Columns(foreignKey.Columns)}) REFERENCES {referenced} ({Columns(foreignKey.ReferencedColumns)}){actions}";
     }
 
     private static string Action(string value, string[] allowed, string target, string clause, Context context)
@@ -484,7 +482,37 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
         return action;
     }
 
-    private string Named(string? name) => name is null ? string.Empty : $"CONSTRAINT {dialect.Quote(name)} ";
+    // Every MySQL primary key is called PRIMARY, which another database accepts only once.
+    private string Named(string? name, Context context) =>
+        name is null || (!context.SameDialect && name.Equals("PRIMARY", StringComparison.OrdinalIgnoreCase)) ? string.Empty : $"CONSTRAINT {dialect.Quote(name)} ";
+
+    // A new table of another dialect leaves every constraint unnamed: names are unique per table in some databases and per
+    // schema in others, so the target chooses its own.
+    private string Inline(string? name, Context context) => context.SameDialect ? Named(name, context) : string.Empty;
+
+    // An index name is prefixed with its table for the same reason.
+    private string IndexNameOf(SchemaTable table, SchemaIndex index, Context context)
+    {
+        if (context.SameDialect || index.Name.StartsWith(table.Name + "_", StringComparison.OrdinalIgnoreCase))
+        {
+            return index.Name;
+        }
+
+        var name = $"{table.Name}_{index.Name}";
+        if (ValidName(name, MaxName))
+        {
+            return name;
+        }
+
+        var suffix = "_" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(name)))[..8];
+        var head = name;
+        while (Encoding.UTF8.GetByteCount(head) > MaxName - suffix.Length)
+        {
+            head = head[..^1];
+        }
+
+        return head.TrimEnd() + suffix;
+    }
 
     private string Columns(IEnumerable<string> columns) => string.Join(", ", columns.Select(dialect.Quote));
 
@@ -498,6 +526,17 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
         }
         else if (column.PortableType is { } portable)
         {
+            if (column.NativeType.Contains("unsigned", StringComparison.OrdinalIgnoreCase))
+            {
+                // A generated number cannot be a decimal here; bigint keeps every value the sequence will reach.
+                if (column.IsIdentity && portable == AdminColumnType.Decimal)
+                {
+                    portable = AdminColumnType.BigInteger;
+                }
+
+                context.Note("ddl.unsigned_converted", where, $"The type {column.NativeType} was converted to a signed type that holds its values; negative values are no longer refused.");
+            }
+
             var rendered = RelationalAdminBuilder.RenderType(
                 flavor, new AdminColumnSpec(column.Name, portable, column.Length, column.Precision, column.Scale), []);
             if (rendered.IsFailure)

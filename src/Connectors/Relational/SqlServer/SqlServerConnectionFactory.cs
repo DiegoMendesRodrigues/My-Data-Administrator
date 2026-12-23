@@ -43,6 +43,22 @@ internal sealed class SqlServerConnectionFactory(SqlServerProvider provider, Tim
             ApplicationIntent = options.ReadOnly ? ApplicationIntent.ReadOnly : ApplicationIntent.ReadWrite,
         };
 
+        if (TlsMaterial.Load(options.ProviderOptions) is { IsFailure: true } tls)
+        {
+            return tls.Error!;
+        }
+
+        var mode = options.ProviderOptions.GetValueOrDefault(TlsOptionKeys.Mode);
+        if (mode == TlsModes.Strict)
+        {
+            builder.Encrypt = SqlConnectionEncryptOption.Strict;
+        }
+
+        if (options.RequireTls && options.ProviderOptions.TryGetValue(TlsOptionKeys.Ca, out var serverCertificate))
+        {
+            builder.ServerCertificate = serverCertificate;
+        }
+
         if (options.UsesAccessToken)
         {
             // The Entra token goes in SqlConnection.AccessToken, which refuses a user, a password or integrated security.

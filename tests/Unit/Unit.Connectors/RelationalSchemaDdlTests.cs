@@ -401,4 +401,37 @@ public sealed class RelationalSchemaDdlTests
         Assert.Equal("DROP TABLE [t]", Text(script));
         Assert.Empty(script.Notes);
     }
+
+    // A MariaDB schema full of unsigned numbers must still produce PostgreSQL that can run.
+    [Theory]
+    [InlineData("tinyint(3) unsigned", "\"n\" INTEGER")]
+    [InlineData("int(10) unsigned", "\"n\" BIGINT")]
+    [InlineData("bigint(20) unsigned", "\"n\" DECIMAL(20,0)")]
+    public void UnsignedTypes_AreConvertedWithoutBlocking(string native, string expected)
+    {
+        var table = new SchemaTable(null, "t", [Col("n", native, SchemaTypes.Map(native).Type, precision: SchemaTypes.Map(native).Precision, scale: SchemaTypes.Map(native).Scale)], null, [], [], [], []);
+
+        var script = Build(For(AdminFlavor.PostgreSql), new CreateTableChange(table), "mysql");
+
+        Assert.Contains(expected, script.Statements[0].Text, StringComparison.OrdinalIgnoreCase);
+        var note = Assert.Single(script.Notes);
+        Assert.Equal("ddl.unsigned_converted", note.Code);
+        Assert.False(note.Blocking);
+    }
+
+    [Fact]
+    public void BetweenDialects_KeysAreUnnamed_AndIndexNamesCarryTheirTable()
+    {
+        var table = new SchemaTable(
+            null, "admin", [Col("id", "int(11)", AdminColumnType.Integer, nullable: false)],
+            new SchemaKey("PRIMARY", ["id"]), [], [], [new SchemaIndex("idx", ["id"], false)], []);
+
+        var other = Text(Build(For(AdminFlavor.PostgreSql), new CreateTableChange(table, new HashSet<SchemaForeignKey>()), "mysql"));
+        var same = Text(Build(For(AdminFlavor.MySql), new CreateTableChange(table, new HashSet<SchemaForeignKey>()), "mysql"));
+
+        Assert.DoesNotContain("CONSTRAINT", other, StringComparison.Ordinal);
+        Assert.Contains("\"admin_idx\"", other, StringComparison.Ordinal);
+        Assert.Contains("PRIMARY KEY", same, StringComparison.Ordinal);
+        Assert.Contains("`idx`", same, StringComparison.Ordinal);
+    }
 }

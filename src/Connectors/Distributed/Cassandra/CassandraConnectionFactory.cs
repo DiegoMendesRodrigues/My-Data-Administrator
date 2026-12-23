@@ -101,7 +101,21 @@ internal sealed class CassandraConnectionFactory(TimeProvider timeProvider) : IC
                 .SetReadTimeoutMillis(120_000));
         if (options.RequireTls)
         {
-            builder = builder.WithSSL(new SSLOptions(SslProtocols.None, checkCertificateRevocation: false, (_, _, _, errors) => errors == System.Net.Security.SslPolicyErrors.None));
+            var tls = TlsMaterial.Load(options.ProviderOptions);
+            if (tls.IsFailure)
+            {
+                return tls.Error!;
+            }
+
+            var ssl = new SSLOptions(
+                SslProtocols.None, checkCertificateRevocation: false,
+                tls.Value.ValidationCallback ?? ((_, _, _, errors) => errors == System.Net.Security.SslPolicyErrors.None));
+            if (tls.Value.ClientCertificate is { } client)
+            {
+                ssl.SetCertificateCollection([client]);
+            }
+
+            builder = builder.WithSSL(ssl);
         }
 
         if (!string.IsNullOrWhiteSpace(options.UserName) && options.Secret is not null)

@@ -38,9 +38,18 @@ internal sealed class PostgreSqlToolBackup : IToolBackupProvider
             ["PGHOST"] = target.Host,
             ["PGPORT"] = target.Port.ToString(CultureInfo.InvariantCulture),
             ["PGDATABASE"] = database,
-            ["PGSSLMODE"] = profile.RequireTls ? "verify-full" : "prefer",
+            ["PGSSLMODE"] = profile.ProviderOptions.GetValueOrDefault(TlsOptionKeys.Mode) ?? (profile.RequireTls ? "verify-full" : "prefer"),
         };
-        var certificates = profile.RequireTls ? "PGSSLROOTCERT" : null; // The Windows build has no roots of its own.
+        var certificates = environment["PGSSLMODE"].StartsWith("verify-", StringComparison.Ordinal) ? "PGSSLROOTCERT" : null; // The Windows build has no roots of its own.
+        foreach (var (option, variable) in new[] { (TlsOptionKeys.Ca, "PGSSLROOTCERT"), (TlsOptionKeys.Certificate, "PGSSLCERT"), (TlsOptionKeys.Key, "PGSSLKEY") })
+        {
+            if (profile.ProviderOptions.TryGetValue(option, out var file))
+            {
+                environment[variable] = file;
+                certificates = option == TlsOptionKeys.Ca ? null : certificates;
+            }
+        }
+
         if (target.User is { } user)
         {
             environment["PGUSER"] = user;

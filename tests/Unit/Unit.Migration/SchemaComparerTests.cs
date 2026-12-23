@@ -45,6 +45,15 @@ public sealed class SchemaComparerTests
     }
 
     [Fact]
+    public void KeepingTheExtraTables_DropsNothing_AndStillCreates()
+    {
+        var comparison = new SchemaPlanner().Compare(Snap("postgresql", Table("new_one")), Snap("postgresql", Table("old_one")), keepExtraTables: true);
+
+        Assert.Equal(["table.add"], Codes(comparison));
+        Assert.Equal(["CreateTableChange"], comparison.Plan.Changes.Select(c => c.GetType().Name));
+    }
+
+    [Fact]
     public void TableNamesMatchWithoutCase_AndDefaultSchemasMatchEachOther()
     {
         var comparison = Compare(Snap("sqlserver", Table("Customers", schema: "dbo")), Snap("postgresql", Table("customers", schema: "public")));

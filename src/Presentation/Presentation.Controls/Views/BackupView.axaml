@@ -8,7 +8,7 @@
              x:DataType="pages:BackupViewModel">
   <ScrollViewer>
     <StackPanel Spacing="8" Margin="0,0,14,8">
-      <services:NoticeBox Icon="Backup" Text="{Binding Intro}" />
+      <services:NoticeBox Title="{Binding Title}" Icon="Backup" Text="{Binding Intro}" />
       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
         <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
         <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="BackupConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}"
@@ -21,7 +21,7 @@
         </ComboBox>
       </Grid>
       <TextBlock Name="BackupDatabaseType" Text="{Binding DatabaseType}" Opacity="0.75" />
-      <services:NoticeBox Name="BackupUnavailable" Icon="Backup" Text="{Binding Unavailable}" IsVisible="{Binding IsUnavailable}" />
+      <services:NoticeBox Title="{Binding Title}" Name="BackupUnavailable" Icon="Backup" Text="{Binding Unavailable}" IsVisible="{Binding IsUnavailable}" />
       <StackPanel IsVisible="{Binding UsesProgram}" Spacing="6">
         <TextBlock Name="BackupProgram" Text="{Binding ProgramText}" TextWrapping="Wrap" />
         <TextBlock Text="{x:Static res:Strings.BackupInstallYourself}" IsVisible="{Binding ManualInstall}" TextWrapping="Wrap" Opacity="0.75" />

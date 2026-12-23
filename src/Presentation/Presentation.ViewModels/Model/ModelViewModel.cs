@@ -1,11 +1,13 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Files;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
@@ -56,9 +58,65 @@ public sealed partial class ModelViewModel(
     [NotifyCanExecuteChangedFor(nameof(ReadCommand))]
     private SessionWorkspaceViewModel? _selectedConnection;
 
-    /// <summary>Restricts the read to one schema; empty reads every user schema.</summary>
+    /// <summary>"All" followed by the schemas of the selected connection; only "All" for databases without schemas.</summary>
+    public ObservableCollection<ChoiceItem> Schemas { get; } = [];
+
+    /// <summary>The schema to read; "All" (empty value) reads every user schema.</summary>
     [ObservableProperty]
-    private string _schemaFilter = string.Empty;
+    private ChoiceItem? _selectedSchema;
+
+    /// <summary>Whether there is a schema to choose.</summary>
+    public bool HasSchemas => Schemas.Count > 1;
+
+    /// <summary>The last load of the schema list.</summary>
+    public Task SchemaListTask { get; private set; } = Task.CompletedTask;
+
+    private int _schemaLoad;
+
+    partial void OnSelectedConnectionChanged(SessionWorkspaceViewModel? value) => SchemaListTask = LoadSchemasAsync(value);
+
+    private async Task LoadSchemasAsync(SessionWorkspaceViewModel? connection)
+    {
+        var load = ++_schemaLoad;
+        Schemas.Clear();
+        Schemas.Add(new ChoiceItem(string.Empty, Strings.ModelSchemaAll));
+        SelectedSchema = Schemas[0];
+        OnPropertyChanged(nameof(HasSchemas));
+
+        // In MySQL and MariaDB a schema is a database, and SQLite has only the file.
+        if (connection is null || connection.DialectId is "mysql" or "mariadb" or "sqlite")
+        {
+            return;
+        }
+
+        var sessionId = connection.Session.SessionId.Value;
+        var roots = await ListObjectsAsync(sessionId, null);
+        var names = roots.Where(o => o.Kind == DatabaseObjectKind.Schema).Select(o => o.Name).ToList();
+        foreach (var catalog in roots.Where(o => o.Kind == DatabaseObjectKind.Catalog))
+        {
+            names.AddRange((await ListObjectsAsync(sessionId, catalog.Id)).Where(o => o.Kind == DatabaseObjectKind.Schema).Select(o => o.Name));
+        }
+
+        // Another connection was picked while this one was being read.
+        if (load != _schemaLoad)
+        {
+            return;
+        }
+
+        foreach (var name in names.Distinct(StringComparer.Ordinal).Order(StringComparer.OrdinalIgnoreCase))
+        {
+            Schemas.Add(new ChoiceItem(name, name));
+        }
+
+        OnPropertyChanged(nameof(HasSchemas));
+    }
+
+    private async Task<IReadOnlyList<DatabaseObject>> ListObjectsAsync(Guid sessionId, string? parentId)
+    {
+        var page = await useCases.RunAsync<IListMetadataUseCase, Result<IReadOnlyList<DatabaseObject>>>(
+            uc => uc.ExecuteAsync(sessionId, new MetadataQuery(parentId, null, null, 1_000, null), CancellationToken.None));
+        return page.IsSuccess ? page.Value : [];
+    }
 
     /// <summary>The snapshot being shown.</summary>
     [ObservableProperty]
@@ -167,6 +225,17 @@ public sealed partial class ModelViewModel(
     /// <summary>Page explanation.</summary>
     public string Intro => Strings.ModelIntro;
 
+    /// <summary>Whether the warnings of the reading show; they start minimized, so the diagram has the room.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WarningsToggleText))]
+    private bool _isWarningsExpanded;
+
+    /// <summary>Label of the button that shows or hides the warnings.</summary>
+    public string WarningsToggleText => IsWarningsExpanded ? Strings.PanelMinimize : Strings.PanelMaximize;
+
+    [RelayCommand]
+    private void ToggleWarnings() => IsWarningsExpanded = !IsWarningsExpanded;
+
     /// <summary>Label of the connection list.</summary>
     public string ConnectionLabel => Strings.ModelConnection;
 
@@ -241,7 +310,7 @@ public sealed partial class ModelViewModel(
         ShowStatus(Strings.ModelReading, error: false);
         try
         {
-            var filter = SchemaFilter.Trim();
+            var filter = SelectedSchema?.Value ?? string.Empty;
             var result = await useCases.RunAsync<IReadSchemaUseCase, Result<SchemaSnapshot>>(
                 uc => uc.ExecuteAsync(connection.Session.SessionId.Value, filter.Length == 0 ? null : filter, CancellationToken.None));
             if (result.IsFailure)

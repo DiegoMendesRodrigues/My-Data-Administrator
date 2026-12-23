@@ -42,7 +42,35 @@ internal sealed class MySqlFamilyConnectionFactory(MySqlFamilyProvider provider,
 
             // Zero dates ('0000-00-00') come back as MySqlDateTime instead of failing the read.
             AllowZeroDateTime = true,
+
+            // By default the driver sends the isolation level and START TRANSACTION together. Some hosted servers (proxies)
+            // number the second answer wrongly or hang up, and every transaction would break the connection.
+            Pipelining = false,
         };
+
+        if (TlsMaterial.Load(options.ProviderOptions) is { IsFailure: true } tls)
+        {
+            return tls.Error!;
+        }
+
+        builder.SslMode = options.ProviderOptions.GetValueOrDefault(TlsOptionKeys.Mode) switch
+        {
+            TlsModes.Disable => MySqlSslMode.None,
+            TlsModes.Prefer => MySqlSslMode.Preferred,
+            TlsModes.Require => MySqlSslMode.Required,
+            TlsModes.VerifyCa => MySqlSslMode.VerifyCA,
+            _ => builder.SslMode,
+        };
+        if (options.ProviderOptions.TryGetValue(TlsOptionKeys.Ca, out var ca))
+        {
+            builder.SslCa = ca;
+        }
+
+        if (options.ProviderOptions.TryGetValue(TlsOptionKeys.Certificate, out var certificate) && options.ProviderOptions.TryGetValue(TlsOptionKeys.Key, out var key))
+        {
+            builder.SslCert = certificate;
+            builder.SslKey = key;
+        }
 
         if (!string.IsNullOrWhiteSpace(options.DatabaseOrCatalog))
         {

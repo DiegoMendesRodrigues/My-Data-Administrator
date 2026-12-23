@@ -53,6 +53,15 @@ internal sealed class Db2ConnectionFactory(Db2Provider provider, TimeProvider ti
         if (options.RequireTls)
         {
             parts.Add("Security=SSL");
+            if (TlsMaterial.Load(options.ProviderOptions) is { IsFailure: true } tls)
+            {
+                return tls.Error!;
+            }
+
+            if (options.ProviderOptions.TryGetValue(TlsOptionKeys.Ca, out var ca))
+            {
+                parts.Add("SSLServerCertificate=" + Value(ca));
+            }
         }
 
         if (!string.IsNullOrWhiteSpace(options.UserName))

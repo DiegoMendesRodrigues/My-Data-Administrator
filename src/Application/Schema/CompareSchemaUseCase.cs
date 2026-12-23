@@ -14,7 +14,7 @@ namespace MyDataAdministrator.Application.Schema;
 /// </summary>
 internal sealed class CompareSchemaUseCase(IConnectorRegistry connectors, ISchemaPlanner planner) : ICompareSchemaUseCase
 {
-    public Result<SchemaPlan> Execute(SchemaSnapshot desired, SchemaSnapshot current)
+    public Result<SchemaPlan> Execute(SchemaSnapshot desired, SchemaSnapshot current, bool keepExtraTables = false)
     {
         ArgumentNullException.ThrowIfNull(desired);
         ArgumentNullException.ThrowIfNull(current);
@@ -23,7 +23,7 @@ internal sealed class CompareSchemaUseCase(IConnectorRegistry connectors, ISchem
             return Error.NotFound("schema.target_unknown", "The connector of the current structure is not known.");
         }
 
-        var comparison = planner.Compare(desired, current);
+        var comparison = planner.Compare(desired, current, keepExtraTables);
         var script = SchemaScripts.Render(connector, comparison.Plan.Changes, comparison.Plan.Notes, desired.Dialect);
         if (script.IsFailure)
         {

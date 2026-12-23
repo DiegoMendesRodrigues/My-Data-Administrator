@@ -70,5 +70,9 @@ public interface IConfirmationTokens
     ConfirmationTicket Issue(Guid sessionId, string sqlHash);
 
     /// <summary>Redeems a token: true once, only for the same session and text hash, and only before it expires.</summary>
-    bool TryConsume(string token, Guid sessionId, string sqlHash);
+    /// <param name="token">The token.</param>
+    /// <param name="sessionId">Session it was issued for.</param>
+    /// <param name="sqlHash">Hash of what will run.</param>
+    /// <param name="presentedAt">When the confirmation arrived, for a command that takes long to rebuild what it hashes; null is now.</param>
+    bool TryConsume(string token, Guid sessionId, string sqlHash, DateTimeOffset? presentedAt = null);
 }

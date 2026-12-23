@@ -39,4 +39,10 @@ public interface IDataEditProvider
 
     /// <summary>Deletes the row whose key columns hold <paramref name="key"/>.</summary>
     Result<DatabaseCommand> BuildDelete(DataEditTarget target, IReadOnlyList<object?> key);
+
+    /// <summary>
+    /// What a bulk copy with explicit identity values needs around it: a command before the inserts and one after them; both
+    /// null where the database needs nothing.
+    /// </summary>
+    (DatabaseCommand? Before, DatabaseCommand? After) BuildIdentityCommands(DataEditTarget target, string column) => (null, null);
 }

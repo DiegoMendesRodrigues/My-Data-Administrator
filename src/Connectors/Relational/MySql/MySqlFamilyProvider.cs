@@ -54,7 +54,8 @@ internal sealed class MySqlFamilyProvider(string connectorId, string displayName
             1213 or 1205 => new Error(code, message, ErrorCategory.Conflict, IsTransient: true),
             1292 or 1366 or 1264 or 1365 or 1406 => new Error(code, message, ErrorCategory.Conversion),
             1040 or 1203 => new Error(code, message, ErrorCategory.Provider, IsTransient: true),
-            1042 or 2002 or 2003 or 2006 or 2013 => Unreachable(message),
+            // 1927 and 4031: the server ended the connection (killed, or idle for too long).
+            1042 or 2002 or 2003 or 2006 or 2013 or 1927 or 4031 => Unreachable(message),
             _ when mysql.ErrorCode == MySqlErrorCode.UnableToConnectToHost => Unreachable(message),
             _ => new Error(code, message, ErrorCategory.Provider, IsTransient: mysql.IsTransient),
         };

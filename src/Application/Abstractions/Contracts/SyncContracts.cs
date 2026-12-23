@@ -4,7 +4,8 @@ namespace MyDataAdministrator.Application.Contracts.Schema;
 /// <param name="SessionId">The open session of the database to change; its structure is read again when the request runs.</param>
 /// <param name="Desired">The structure to reach.</param>
 /// <param name="ConfirmationToken">Token of the preview, tied to the hash of the script.</param>
-public sealed record SyncRequest(Guid SessionId, SchemaSnapshot Desired, string? ConfirmationToken = null);
+/// <param name="KeepExtraTables">Whether tables that only the database has stay, instead of being dropped.</param>
+public sealed record SyncRequest(Guid SessionId, SchemaSnapshot Desired, string? ConfirmationToken = null, bool KeepExtraTables = false);
 
 /// <summary>The preview of a synchronization: what differs, the exact script and the confirmation to run it.</summary>
 /// <param name="Plan">Differences and script.</param>

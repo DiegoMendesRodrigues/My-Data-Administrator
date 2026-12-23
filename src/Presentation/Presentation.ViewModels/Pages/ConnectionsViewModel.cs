@@ -225,6 +225,15 @@ public sealed partial class ConnectionsViewModel(
     internal Task SaveGroupsAsync(IReadOnlyList<string> groups) =>
         useCases.RunAsync<IAppearanceUseCases, Result<Unit>>(uc => uc.SaveGroupsAsync(groups, CancellationToken.None));
 
+    internal async Task<IReadOnlyList<string>> LoadHiddenGroupsAsync()
+    {
+        var read = await useCases.RunAsync<IAppearanceUseCases, Result<IReadOnlyList<string>>>(uc => uc.GetHiddenGroupsAsync(CancellationToken.None));
+        return read.IsSuccess ? read.Value : [];
+    }
+
+    internal Task SaveHiddenGroupsAsync(IReadOnlyList<string> groups) =>
+        useCases.RunAsync<IAppearanceUseCases, Result<Unit>>(uc => uc.SaveHiddenGroupsAsync(groups, CancellationToken.None));
+
     /// <summary>Moves connections to a group and reads the list again; returns the first failure.</summary>
     internal async Task<string?> MoveToGroupAsync(IReadOnlyList<Guid> ids, string group)
     {
@@ -254,18 +263,31 @@ public sealed partial class ConnectionsViewModel(
             return;
         }
 
-        var result = await useCases.RunAsync<IOpenSessionUseCase, Result<SessionDescriptor>>(
-            uc => uc.ExecuteAsync(item.Id, CancellationToken.None));
+        var opened = await OpenWorkspaceAsync(item.Profile, activate);
+        if (opened.IsFailure)
+        {
+            item.ShowError(Strings.Format(Strings.ConnectionsOpenFailed, opened.Error.Message));
+        }
+    }
 
+    /// <summary>Opens a session of a connection for a page that needs it; the page on screen stays.</summary>
+    /// <param name="profile">The connection, as it was when the page got it.</param>
+    internal Task<Result<SessionWorkspaceViewModel>> OpenInBackgroundAsync(ConnectionProfileDto profile) =>
+        OpenWorkspaceAsync(Connections.FirstOrDefault(c => c.Id == profile.Id)?.Profile ?? profile, activate: false);
+
+    private async Task<Result<SessionWorkspaceViewModel>> OpenWorkspaceAsync(ConnectionProfileDto profile, bool activate)
+    {
+        var result = await useCases.RunAsync<IOpenSessionUseCase, Result<SessionDescriptor>>(
+            uc => uc.ExecuteAsync(profile.Id, CancellationToken.None));
         if (result.IsFailure)
         {
-            item.ShowError(Strings.Format(Strings.ConnectionsOpenFailed, result.Error.Message));
-            return;
+            return result.Error;
         }
 
-        var workspace = new SessionWorkspaceViewModel(useCases, workspaces, result.Value, item.Profile, documents, scripts, splitter, dialects, completion, simpleSelect, lineBreaker);
+        var workspace = new SessionWorkspaceViewModel(useCases, workspaces, result.Value, profile, documents, scripts, splitter, dialects, completion, simpleSelect, lineBreaker);
         await workspace.RestoreDraftsAsync();
         workspaces.Open(workspace, activate);
+        return workspace;
     }
 
     private async Task OpenEditorAsync(ConnectionProfileDto? existing)

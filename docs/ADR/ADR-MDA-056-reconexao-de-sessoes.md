@@ -20,6 +20,16 @@ Vale para os conectores relacionais sobre `AdoNetSession`:
 
 Ficam de fora: DuckDB e SQLite (embutidos, sem servidor), Db2 (host auxiliar, nunca executado contra servidor real) e os conectores não relacionais, cujos drivers já reconectam.
 
+## Complemento (2026-12-23)
+
+O registro mostrou `mariadb.session_closed` sem nenhuma sessão fechada: o driver manda o nível de isolamento e o `START TRANSACTION` juntos (*pipelining*), um servidor hospedado respondeu fora de ordem, o driver derrubou a conexão com `MySqlProtocolException` (uma `InvalidOperationException`) e a sessão traduziu isso como "fechada".
+
+6. **Sem pipelining** no MySQL e no MariaDB (`Pipelining = false`): cada transação custa uma ida e volta a mais.
+7. **Conexão quebrada não é sessão fechada**: vira `*.connection_lost` (categoria `Network`), com o motivo do driver; a próxima operação reconecta.
+8. **Início de transação**: se a conexão quebra ali, a transação é iniciada mais uma vez em outra conexão, pois nada foi escrito.
+9. **Cópia de banco**: a análise, que só lê, recomeça uma vez. Uma queda antes do `COMMIT` desfaz a transação, e a cópia inteira recomeça uma vez, só se a nova contagem for igual à confirmada. Uma queda durante o `COMMIT` tem resultado desconhecido (`copy.commit_unknown`): é informada e nunca repetida.
+10. **Página Comparar**: a conexão escolhida continua escolhida quando a sessão fecha, e a página abre outra sessão quando precisa. A confirmação não passa para a nova sessão: a página analisa de novo e só segue sem perguntar se o banco, as tabelas e as contagens (ou o script) forem os mesmos. Um script que estava em execução nunca é reenviado.
+
 ## Alternativas
 
 Só o ping periódico não cobre queda de rede, hibernação nem reinício do servidor.

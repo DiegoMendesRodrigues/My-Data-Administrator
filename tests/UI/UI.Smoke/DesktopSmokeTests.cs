@@ -22,6 +22,7 @@ using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.Controls.Views;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
+using MyDataAdministrator.Presentation.ViewModels.Compare;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
 using MyDataAdministrator.Presentation.ViewModels.TableDesigner;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
@@ -106,6 +107,21 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             shell.NavigateCommand.Execute(shell.ComparePage);
             Pump();
             Snapshot(window, "01d-compare");
+            var notice = window.GetVisualDescendants().OfType<NoticeBox>().Single(n => n.IsEffectivelyVisible);
+            Assert.True(notice.IsMinimized);
+            notice.IsMinimized = false;
+            Pump();
+            Snapshot(window, "01d2-compare-explained");
+            notice.IsMinimized = true;
+            ((CompareViewModel)shell.ComparePage).Groups.Add(new CompareGroupViewModel("Resultados",
+            [
+                new CompareLineViewModel("tipo sem equivalente", CompareSeverity.Severe),
+                new CompareLineViewModel("atributos que seriam perdidos", CompareSeverity.Medium),
+                new CompareLineViewModel("tabela que será criada", CompareSeverity.Notice),
+            ]));
+            Pump();
+            Snapshot(window, "01d3-compare-severities");
+            ((CompareViewModel)shell.ComparePage).Groups.Clear();
             shell.NavigateCommand.Execute(shell.MonitorPage);
             Pump();
             Snapshot(window, "01e-sessions");
@@ -398,6 +414,20 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Assert.Equal("sqlite", editor.SelectedConnector?.Value);
             Snapshot(dialog, "02-new-connection-type");
+
+            // A server database has the SSL tab, in place of "Require TLS"; a file database does not.
+            editor.SelectedConnector = editor.Connectors.Single(c => c.Value == "postgresql");
+            Find<Button>(dialog, "NextButton").Command!.Execute(null);
+            Pump();
+            Assert.True(editor.ShowSsl);
+            Find<TabControl>(dialog, "EditorTabsControl").SelectedItem = Find<TabItem>(dialog, "SslTab");
+            editor.SelectedSslMode = editor.SslModes.Single(m => m.Value == "require");
+            Pump();
+            Snapshot(dialog, "02b-ssl-tab");
+            Find<Button>(dialog, "BackButton").Command!.Execute(null);
+            editor.SelectedConnector = editor.Connectors.Single(c => c.Value == "sqlite");
+            Assert.False(editor.ShowSsl);
+            Find<TabControl>(dialog, "EditorTabsControl").SelectedIndex = 0;
             Find<Button>(dialog, "NextButton").Command!.Execute(null);
             Pump();
             Type(dialog, Find<TextBox>(dialog, "NameBox"), "Loja");
@@ -493,7 +523,7 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Snapshot(window, "04b-group-menu");
             groupLine.ContextMenu!.Close();
-            await shell.Explorer.DeleteGroupAsync((ConnectionFolderViewModel)groupLine.DataContext!);
+            await shell.Explorer.DeleteGroupAsync("Arquivo morto");
             Pump();
             Assert.Single(shell.Explorer.Items.OfType<ConnectionFolderViewModel>());
 
@@ -504,6 +534,59 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Assert.Equal(WindowCentering.Corner(area, PixelSize.FromSize(prompt.FrameSize ?? prompt.ClientSize, prompt.Screens.Primary.Scaling)), prompt.Position);
             Snapshot(prompt, "04c-group-name");
             prompt.Close();
+
+            // Closing the last editor leaves the area empty; a new one only comes when asked for.
+            Pump();
+            workspace.CloseTabCommand.Execute(null);
+            Pump();
+            Assert.Empty(workspace.Tabs);
+            Assert.True(Find<TextBlock>(window, "NoEditorText").IsEffectivelyVisible);
+            Snapshot(window, "04d-no-editor");
+            workspace.NewTabCommand.Execute(null);
+            Pump();
+
+            var manager = new GroupManagerWindow(shell.Explorer);
+            manager.Show();
+            Pump();
+            Snapshot(manager, "04e-manage-groups");
+            manager.Close();
+
+            // F5 on the connection reads its objects again; in the editor it keeps running the script.
+            var previous = shell.Explorer.SelectedItem;
+            shell.Explorer.SelectedItem = shell.Explorer.Items.OfType<ConnectionFolderViewModel>()
+                .SelectMany(f => f.Items).OfType<ConnectionNodeViewModel>().Single(n => n.IsConnected);
+            var oldRoot = workspace.Objects[0];
+            Pump();
+            Assert.True(Find<TreeView>(window, "ObjectTree").GetVisualDescendants().OfType<TreeViewItem>().First(i => ReferenceEquals(i.DataContext, shell.Explorer.SelectedItem)).Focus());
+            window.KeyPress(Key.F5, RawInputModifiers.None, PhysicalKey.F5, null);
+            await WaitUntilAsync(() => workspace.Objects.Count > 0 && !ReferenceEquals(workspace.Objects[0], oldRoot));
+            shell.Explorer.SelectedItem = previous;
+
+            // The model of the open database: warnings start minimized and the summary stays beside the status.
+            shell.NavigateCommand.Execute(shell.ModelPage);
+            Pump();
+            await ((MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel)shell.ModelPage).ReadCommand.ExecuteAsync(null);
+            Pump();
+            Snapshot(window, "04f-model-loaded");
+            var modelTree = window.GetVisualDescendants().OfType<TreeView>().Single(t => t.Name == "ModelTree");
+            modelTree.GetVisualDescendants().OfType<TreeViewItem>().First().IsExpanded = true;
+            Snapshot(window, "04f1-model-tree");
+            var modelPage = (MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel)shell.ModelPage;
+            modelPage.GenerateScriptCommand.Execute(null);
+            await WaitUntilAsync(() => modelPage.HasScript);
+            Snapshot(window, "04f2-model-ddl");
+            var preview = ScriptWindow.Create(modelPage.ScriptTitle, modelPage.ScriptText, modelPage.ScriptNotes);
+            preview.Show();
+            Snapshot(preview, "04f3-ddl-full-screen");
+            preview.Close();
+            var full = new DiagramWindow { DataContext = shell.ModelPage };
+            full.Show();
+            Pump();
+            Snapshot(full, "04g-diagram-full-screen");
+            full.Close();
+            shell.Explorer.OpenEditorCommand.Execute(shell.Explorer.Items.OfType<ConnectionFolderViewModel>()
+                .SelectMany(f => f.Items).OfType<ConnectionNodeViewModel>().Single(n => n.IsConnected));
+            Pump();
 
             // Type SQL in the editor and run it with Ctrl+Enter.
             var sql = Find<SqlEditorHost>(window, "SqlEditorHost");

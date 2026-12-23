@@ -42,7 +42,7 @@ public sealed class VerticalFlowViewModelTests
 
         editor.Name = "Local";
         await editor.SaveCommand.ExecuteAsync(null);
-        Assert.Equal(Strings.EditorEndpointRequired, editor.Message);
+        Assert.Equal(Strings.EditorFileRequired, editor.Message);
         Assert.Empty(backend.Created);
     }
 

@@ -69,7 +69,8 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         _documents = documents;
         _files = files;
         Assistant = new AiAssistantViewModel(useCases, this);
-        ActiveTab = AddTab();
+        _activeTab = AddTab();
+        Tabs.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasTabs));
     }
 
     /// <summary>The AI panel of this session; its history dies with the session.</summary>
@@ -92,17 +93,45 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
             return false;
         }
 
+        EnsureTab();
+
         var separator = Document.Length == 0 ? string.Empty : Environment.NewLine + Environment.NewLine;
         Document.Replace(Document.Length, 0, separator + sql);
         return true;
     }
 
-    /// <summary>The editor tabs; there is always at least one.</summary>
+    /// <summary>The editor tabs; empty after the user closes the last one.</summary>
     public ObservableCollection<SqlEditorTabViewModel> Tabs { get; } = [];
 
-    /// <summary>The tab being edited.</summary>
-    [ObservableProperty]
     private SqlEditorTabViewModel _activeTab = null!;
+
+    /// <summary>
+    /// The tab being edited. With no tab open it is a spare one that is not listed, so status messages still have where to go.
+    /// </summary>
+    public SqlEditorTabViewModel ActiveTab
+    {
+        get => _activeTab;
+        set
+        {
+            // The list of tabs sets null while the selected one is being removed.
+            if (value is not null && SetProperty(ref _activeTab, value))
+            {
+                OnActiveTabReplaced();
+            }
+        }
+    }
+
+    /// <summary>Whether an editor tab is open.</summary>
+    public bool HasTabs => Tabs.Count > 0;
+
+    // What is about to be shown in the editor area needs a listed tab.
+    private void EnsureTab()
+    {
+        if (!Tabs.Contains(ActiveTab))
+        {
+            AddTab();
+        }
+    }
 
     /// <summary>Whether a statement runs in any tab: the session runs one operation at a time.</summary>
     [ObservableProperty]
@@ -161,7 +190,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     internal SqlLineBreakResult BreakLongLines(string text) => _lineBreaker.Break(DialectId, text, LineBreakTarget);
 
-    partial void OnActiveTabChanged(SqlEditorTabViewModel value)
+    private void OnActiveTabReplaced()
     {
         foreach (var name in new[] { nameof(Document), nameof(Results), nameof(SelectedResult), nameof(Status), nameof(StatusIsError), nameof(IsRunning), nameof(ExecuteCommand), nameof(ExecuteCancelCommand) })
         {
@@ -509,6 +538,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     internal async Task OpenTableAsync(MetadataNodeViewModel node)
     {
         var browser = new TableBrowserViewModel(this, node.Object.Id, node.Object.Name, node.Object.Kind == DatabaseObjectKind.Table);
+        EnsureTab();
         var tab = ActiveTab;
         tab.Results.Add(browser.Grid);
         tab.SelectedResult = browser.Grid;
@@ -576,17 +606,23 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         }
         else
         {
-            var roots = await LoadChildrenAsync(null);
-            Objects.Clear();
-            foreach (var root in roots)
-            {
-                Objects.Add(root);
-            }
+            await RefreshObjectsAsync();
         }
 
         if (kind is AdminActionKind.RenameTable or AdminActionKind.DropTable)
         {
             SelectedNode = null;
+        }
+    }
+
+    /// <summary>Reads the objects of the database again (F5 on the connection).</summary>
+    public async Task RefreshObjectsAsync()
+    {
+        var roots = await LoadChildrenAsync(null);
+        Objects.Clear();
+        foreach (var root in roots)
+        {
+            Objects.Add(root);
         }
     }
 
@@ -708,6 +744,11 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     private void CloseTab(SqlEditorTabViewModel? tab)
     {
         tab ??= ActiveTab;
+        if (!Tabs.Contains(tab))
+        {
+            return;
+        }
+
         if (tab.IsDirty)
         {
             ActiveTab = tab;
@@ -752,6 +793,11 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     private void Step(int direction)
     {
+        if (Tabs.Count == 0)
+        {
+            return;
+        }
+
         var index = Tabs.IndexOf(ActiveTab);
         ActiveTab = Tabs[(index + direction + Tabs.Count) % Tabs.Count];
     }
@@ -764,6 +810,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         }
 
         var index = Tabs.IndexOf(tab);
+        var wasActive = ReferenceEquals(ActiveTab, tab);
         Tabs.Remove(tab);
         ScheduleDraftSave();
         if (ReferenceEquals(PendingClose, tab))
@@ -773,9 +820,10 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
         if (Tabs.Count == 0)
         {
-            AddTab();
+            // No new editor: the area stays empty until the user asks for one.
+            ActiveTab = new SqlEditorTabViewModel(this, _documents.Create(), Strings.Format(Strings.EditorUntitled, _untitledCount + 1));
         }
-        else if (ReferenceEquals(ActiveTab, tab))
+        else if (wasActive)
         {
             ActiveTab = Tabs[Math.Min(index, Tabs.Count - 1)];
         }
@@ -807,17 +855,17 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
             return;
         }
 
-        var tab = ActiveTab.IsPristine ? ActiveTab : AddTab();
+        var tab = Tabs.Contains(ActiveTab) && ActiveTab.IsPristine ? ActiveTab : AddTab();
         tab.Load(result.Value);
     }
 
     /// <summary>Saves the active tab (Ctrl+S); an unnamed tab asks for a path.</summary>
     [RelayCommand]
-    private Task SaveAsync() => SaveTabAsync(ActiveTab, forcePicker: false);
+    private Task SaveAsync() => HasTabs ? SaveTabAsync(ActiveTab, forcePicker: false) : Task.CompletedTask;
 
     /// <summary>Saves the active tab under another name (Ctrl+Shift+S).</summary>
     [RelayCommand]
-    private Task SaveAsAsync() => SaveTabAsync(ActiveTab, forcePicker: true);
+    private Task SaveAsAsync() => HasTabs ? SaveTabAsync(ActiveTab, forcePicker: true) : Task.CompletedTask;
 
     private async Task<bool> SaveTabAsync(SqlEditorTabViewModel tab, bool forcePicker)
     {
@@ -881,8 +929,12 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         await CloseSessionAsync(discardChanges: false);
     }
 
+    /// <summary>Whether the session is being closed: it takes no more work.</summary>
+    internal bool IsClosing { get; private set; }
+
     private async Task CloseSessionAsync(bool discardChanges)
     {
+        IsClosing = true;
         PendingClose = null;
         foreach (var tab in Tabs.Where(t => t.IsRunning))
         {
@@ -906,6 +958,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         // A session that is already gone (closed elsewhere or failed) still leaves the workspace.
         if (result.IsFailure && result.Error.Category != ErrorCategory.NotFound)
         {
+            IsClosing = false;
             ActiveTab.ShowStatus(Strings.Format(Strings.WorkspaceCloseFailed, result.Error.Message), error: true);
             return;
         }

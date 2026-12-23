@@ -21,6 +21,22 @@
     <!-- The tree is not virtualized: recycled containers would keep closed sessions in memory. -->
     <TreeView Name="ObjectTree" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" DoubleTapped="OnDoubleTapped"
               Background="Transparent" AutomationProperties.Name="{Binding Title}">
+      <TreeView.ContextMenu>
+        <ContextMenu Opening="OnPanelMenuOpening">
+                <MenuItem Header="{x:Static res:Strings.GroupCreate}" Click="OnCreateGroupAsync">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.GroupManage}" Click="OnManageGroupsAsync">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.MenuConnectionFilter}" Click="OnFilterGroupAsync">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconFilter}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.MenuClearFilter}" Click="OnClearGroupFilterAsync" Name="PanelClearGroups">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconClose}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+                </MenuItem>
+        </ContextMenu>
+      </TreeView.ContextMenu>
       <TreeView.Styles>
         <Style Selector="Border.group">
           <Setter Property="Background" Value="Transparent" />
@@ -38,18 +54,21 @@
         <TreeDataTemplate DataType="vm:ConnectionFolderViewModel" ItemsSource="{Binding Items}">
           <Border Classes="group" Classes.drop="{Binding IsDropTarget}" CornerRadius="4" Padding="2,0">
             <Border.ContextMenu>
-              <ContextMenu>
+              <ContextMenu Opening="OnGroupMenuOpening">
                 <MenuItem Header="{x:Static res:Strings.GroupCreate}" Click="OnCreateGroupAsync">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.GroupRename}" Click="OnRenameGroupAsync">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.GroupManage}" Click="OnManageGroupsAsync">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <Separator />
                 <MenuItem Header="{x:Static res:Strings.MenuConnectionFilter}" Click="OnFilterGroupAsync">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconFilter}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="{x:Static res:Strings.MenuClearFilter}" Click="OnClearGroupFilterAsync" IsEnabled="{Binding HasHidden}">
+                <MenuItem Header="{x:Static res:Strings.MenuClearFilter}" Click="OnClearGroupFilterAsync" Name="ClearGroups">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconClose}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
@@ -88,6 +107,9 @@
                 <MenuItem Header="{x:Static res:Strings.MenuClearFilter}" Name="ClearConnectionFilter" Click="OnClearConnectionFilterAsync">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconClose}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.MenuRefresh}" Click="OnRefreshConnectionAsync" Tag="refreshConnection" IsEnabled="{Binding IsConnected}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconRefresh}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <Separator />
                 <MenuItem Header="{x:Static res:Strings.MenuConnectNow}" Tag="connect" IsEnabled="{Binding !IsConnected}" Click="OnConnectAsync">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconPlug}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
@@ -108,7 +130,9 @@
               </ContextMenu>
             </StackPanel.ContextMenu>
             <Panel>
-              <Image Source="{Binding Item.Profile.ConnectorId, Converter={x:Static services:ConnectorIconConverter.Instance}}" Width="16" Height="16" />
+              <Border Width="20" Height="20" CornerRadius="4" Background="#E4E6E9">
+                <Image Source="{Binding Item.Profile.ConnectorId, Converter={x:Static services:ConnectorIconConverter.Instance}}" Width="16" Height="16" />
+              </Border>
               <Ellipse Width="7" Height="7" Fill="{DynamicResource IconGreenBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                        IsVisible="{Binding IsConnected}" AutomationProperties.Name="{x:Static res:Strings.ExplorerConnected}" />
             </Panel>

@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ConnectionEditorView"
              x:DataType="pages:ConnectionEditorViewModel">
   <DockPanel Margin="16">
@@ -63,7 +64,7 @@
                   <Label Grid.Row="1" Content="{Binding EndpointText}" Target="EndpointBox" VerticalAlignment="Center" />
                   <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
                     <TextBox Name="EndpointBox" Text="{Binding Endpoint}" MaxLength="2048" />
-                    <Button services:ButtonIcon.Name="Folder" Grid.Column="1" Content="{Binding BrowseText}" Command="{Binding BrowseCommand}" />
+                    <Button services:ButtonIcon.Name="Folder" Grid.Column="1" Content="{Binding BrowseText}" Command="{Binding BrowseCommand}" IsVisible="{Binding IsFileConnector}" />
                   </Grid>
 
                   <Label Grid.Row="2" Content="{Binding PortText}" Target="PortBox" VerticalAlignment="Center" IsVisible="{Binding ShowPort}" />
@@ -71,12 +72,17 @@
                            IsVisible="{Binding ShowPort}" />
 
                   <Label Grid.Row="3" Content="{Binding DatabaseText}" Target="DatabaseBox" VerticalAlignment="Center" />
-                  <TextBox Grid.Row="3" Grid.Column="1" Name="DatabaseBox" Text="{Binding Database}" />
+                  <StackPanel Grid.Row="3" Grid.Column="1" Spacing="4">
+                    <TextBox Name="DatabaseBox" Text="{Binding Database}" PlaceholderText="{Binding DatabaseHint}" />
+                    <TextBlock Name="DatabaseIgnoredText" Text="{Binding DatabaseIgnoredText}" IsVisible="{Binding IsDatabaseIgnored}"
+                               TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                  </StackPanel>
 
                   <Label Grid.Row="4" Content="{Binding AuthenticationText}" Target="AuthenticationBox" VerticalAlignment="Center" />
                   <ComboBox Grid.Row="4" Grid.Column="1" Name="AuthenticationBox" ItemsSource="{Binding Authentications}"
                             SelectedItem="{Binding SelectedAuthentication}" HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" />
                 </Grid>
+                <TextBlock Name="DuckDbHintText" Text="{Binding DuckDbHintText}" IsVisible="{Binding ShowDuckDbHint}" TextWrapping="Wrap" />
 
                 <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12" IsVisible="{Binding ShowCredentials}">
                   <Label Content="{Binding UserNameText}" Target="UserBox" VerticalAlignment="Center" />
@@ -99,8 +105,38 @@
               <Label Grid.Row="1" Content="{Binding GroupText}" Target="GroupBox" VerticalAlignment="Center" />
               <TextBox Grid.Row="1" Grid.Column="1" Name="GroupBox" Text="{Binding Group}" MaxLength="100" />
               <CheckBox Grid.Row="2" Grid.Column="1" Content="{Binding ReadOnlyText}" IsChecked="{Binding ReadOnly}" />
-              <CheckBox Grid.Row="3" Grid.Column="1" Content="{Binding RequireTlsText}" IsChecked="{Binding RequireTls}" />
+              <CheckBox Grid.Row="3" Grid.Column="1" Content="{Binding RequireTlsText}" IsChecked="{Binding RequireTls}" IsVisible="{Binding ShowRequireTls}" />
             </Grid>
+          </TabItem>
+
+          <TabItem Name="SslTab" Header="SSL" IsVisible="{Binding ShowSsl}">
+            <ScrollViewer>
+              <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12" Margin="0,8" VerticalAlignment="Top">
+                <Label Content="{x:Static res:Strings.SslMode}" Target="SslModeBox" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" Name="SslModeBox" ItemsSource="{Binding SslModes}" SelectedItem="{Binding SelectedSslMode}"
+                          HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" />
+                <Label Grid.Row="1" Content="{Binding SslCaText}" Target="SslCaBox" VerticalAlignment="Center" />
+                <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBox Name="SslCaBox" Text="{Binding SslCa}" MaxLength="256" />
+                  <Button services:ButtonIcon.Name="Folder" Grid.Column="1" Name="SslCaBoxBrowse" Content="{Binding BrowseText}" Command="{Binding BrowseCertificateCommand}" CommandParameter="ca" />
+                </Grid>
+                <Label Grid.Row="2" Content="{x:Static res:Strings.SslClientCertificate}" Target="SslCertificateBox" VerticalAlignment="Center" IsVisible="{Binding ShowClientCertificate}" />
+                <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding ShowClientCertificate}">
+                  <TextBox Name="SslCertificateBox" Text="{Binding SslCertificate}" MaxLength="256" />
+                  <Button services:ButtonIcon.Name="Folder" Grid.Column="1" Name="SslCertificateBoxBrowse" Content="{Binding BrowseText}" Command="{Binding BrowseCertificateCommand}" CommandParameter="cert" />
+                </Grid>
+                <Label Grid.Row="3" Content="{x:Static res:Strings.SslClientKey}" Target="SslKeyBox" VerticalAlignment="Center" IsVisible="{Binding ShowClientCertificate}" />
+                <Grid Grid.Row="3" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding ShowClientCertificate}">
+                  <TextBox Name="SslKeyBox" Text="{Binding SslKey}" MaxLength="256" />
+                  <Button services:ButtonIcon.Name="Folder" Grid.Column="1" Name="SslKeyBoxBrowse" Content="{Binding BrowseText}" Command="{Binding BrowseCertificateCommand}" CommandParameter="key" />
+                </Grid>
+                <StackPanel Grid.Row="4" Grid.Column="1" Spacing="6">
+                  <TextBlock Name="SslWarningText" Text="{x:Static res:Strings.SslWarning}" IsVisible="{Binding ShowSslWarning}" TextWrapping="Wrap" FontSize="12"
+                             Foreground="{DynamicResource IconRedBrush}" />
+                  <TextBlock Text="{x:Static res:Strings.SslHint}" Opacity="0.7" TextWrapping="Wrap" FontSize="12" />
+                </StackPanel>
+              </Grid>
+            </ScrollViewer>
           </TabItem>
 
           <TabItem Name="DriverTab" Header="{Binding DriverTabText}" IsVisible="{Binding ShowOptions}">

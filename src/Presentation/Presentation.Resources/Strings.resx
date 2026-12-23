@@ -87,9 +87,6 @@
   <data name="EditorAuthentication" xml:space="preserve">
     <value>Autenticação</value>
   </data>
-  <data name="EditorEndpoint" xml:space="preserve">
-    <value>Endereço ou arquivo</value>
-  </data>
   <data name="EditorBrowse" xml:space="preserve">
     <value>Procurar...</value>
   </data>
@@ -122,9 +119,6 @@
   </data>
   <data name="EditorNameRequired" xml:space="preserve">
     <value>Informe um nome.</value>
-  </data>
-  <data name="EditorEndpointRequired" xml:space="preserve">
-    <value>Informe o endereço ou arquivo.</value>
   </data>
   <data name="EditorPort" xml:space="preserve">
     <value>Porta</value>
@@ -1336,7 +1330,7 @@
     <value>ATENÇÃO, PRODUÇÃO: o destino é uma conexão de produção.</value>
   </data>
   <data name="ModelDiagram" xml:space="preserve">
-    <value>Diagrama (Crow's Foot)</value>
+    <value>Diagrama</value>
   </data>
   <data name="ModelDiagramHint" xml:space="preserve">
     <value>Arraste para mover, roda do mouse ou +/− para o zoom, 0 para ajustar, clique para selecionar. A árvore ao lado é a alternativa com teclado e leitor de tela.</value>
@@ -3333,5 +3327,239 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="PromptOk" xml:space="preserve">
     <value>OK</value>
+  </data>
+  <data name="PanelMinimize" xml:space="preserve">
+    <value>Minimizar</value>
+  </data>
+  <data name="PanelMaximize" xml:space="preserve">
+    <value>Maximizar</value>
+  </data>
+  <data name="ConnectionRefresh" xml:space="preserve">
+    <value>Atualizar conexão</value>
+  </data>
+  <data name="GroupManage" xml:space="preserve">
+    <value>Gerenciar os Grupos</value>
+  </data>
+  <data name="GroupManageLine" xml:space="preserve">
+    <value>{0} — {1} conexão(ões)</value>
+  </data>
+  <data name="GroupManageClose" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="GroupFilterTitle" xml:space="preserve">
+    <value>Filtrar grupos</value>
+  </data>
+  <data name="GroupFilterHint" xml:space="preserve">
+    <value>Marque os grupos que o painel mostra. Um grupo com conexão aberta continua visível.</value>
+  </data>
+  <data name="EditorNoTabs" xml:space="preserve">
+    <value>Nenhum editor aberto. Use o botão + ou Ctrl+E para abrir um.</value>
+  </data>
+  <data name="DiagramFullScreen" xml:space="preserve">
+    <value>Tela cheia</value>
+  </data>
+  <data name="DiagramExitFullScreen" xml:space="preserve">
+    <value>Sair da tela cheia (Esc)</value>
+  </data>
+  <data name="SslMode" xml:space="preserve">
+    <value>Modo SSL</value>
+  </data>
+  <data name="SslModeDefault" xml:space="preserve">
+    <value>Padrão do conector</value>
+  </data>
+  <data name="SslCa" xml:space="preserve">
+    <value>Certificado CA</value>
+  </data>
+  <data name="SslServerCertificate" xml:space="preserve">
+    <value>Certificado do servidor</value>
+  </data>
+  <data name="SslClientCertificate" xml:space="preserve">
+    <value>Certificado de cliente</value>
+  </data>
+  <data name="SslClientKey" xml:space="preserve">
+    <value>Chave privada de cliente</value>
+  </data>
+  <data name="SslFiles" xml:space="preserve">
+    <value>Certificados e chaves</value>
+  </data>
+  <data name="SslWarning" xml:space="preserve">
+    <value>Atenção: este modo não valida completamente o servidor, e a conexão pode ser interceptada.</value>
+  </data>
+  <data name="SslHint" xml:space="preserve">
+    <value>Os arquivos são opcionais, em formato PEM, e a chave privada não pode ter senha. O aplicativo guarda só o caminho.</value>
+  </data>
+  <data name="ModelSchemaAll" xml:space="preserve">
+    <value>Todos</value>
+  </data>
+  <data name="CompareCopyData" xml:space="preserve">
+    <value>Copiar dados</value>
+  </data>
+  <data name="CompareCopyStop" xml:space="preserve">
+    <value>Parar</value>
+  </data>
+  <data name="CompareCopyConfirm" xml:space="preserve">
+    <value>Copiar {0} linha(s) de {1} tabela(s) de "{2}" para "{3}"? Se algo falhar, o destino fica como estava.</value>
+  </data>
+  <data name="CompareCopyAsk" xml:space="preserve">
+    <value>Confirme a cópia dos dados.</value>
+  </data>
+  <data name="CompareCopyNoRows" xml:space="preserve">
+    <value>As tabelas de origem não têm linhas para copiar.</value>
+  </data>
+  <data name="CompareCopyCancelled" xml:space="preserve">
+    <value>Cópia cancelada: nada foi gravado no destino.</value>
+  </data>
+  <data name="CompareCopying" xml:space="preserve">
+    <value>Copiando os dados…</value>
+  </data>
+  <data name="CompareCopyProgress" xml:space="preserve">
+    <value>Copiando {0}: {1} de {2} linha(s)…</value>
+  </data>
+  <data name="CompareCopyDone" xml:space="preserve">
+    <value>SUCESSO: dados copiados, {0} linha(s) em {1} tabela(s).</value>
+  </data>
+  <data name="CompareCopyZeroDates" xml:space="preserve">
+    <value>{0} data(s) zero (0000-00-00) viraram nulo.</value>
+  </data>
+  <data name="CompareCopyChanged" xml:space="preserve">
+    <value>Os bancos mudaram desde a confirmação. Peça a cópia de novo.</value>
+  </data>
+  <data name="CompareCopyFailed" xml:space="preserve">
+    <value>FALHA: os dados não foram copiados. Erro na tabela {0}; nada foi mantido no destino. Motivo: {1}</value>
+  </data>
+  <data name="CompareCopyAnalysing" xml:space="preserve">
+    <value>Analisando os dados para a cópia…</value>
+  </data>
+  <data name="CompareCopyAnalysingTable" xml:space="preserve">
+    <value>Analisando a tabela {0} ({1} de {2})…</value>
+  </data>
+  <data name="CompareCopyAnalysisStopped" xml:space="preserve">
+    <value>A análise da cópia foi parada. Use "Copiar dados" para tentar de novo.</value>
+  </data>
+  <data name="EditorHostName" xml:space="preserve">
+    <value>Hostname (FQDN)</value>
+  </data>
+  <data name="EditorFile" xml:space="preserve">
+    <value>Arquivo</value>
+  </data>
+  <data name="EditorHostRequired" xml:space="preserve">
+    <value>Informe o hostname.</value>
+  </data>
+  <data name="EditorFileRequired" xml:space="preserve">
+    <value>Informe o arquivo.</value>
+  </data>
+  <data name="CompareConfirmWithData" xml:space="preserve">
+    <value>Em seguida, as linhas de "{0}" serão copiadas para as tabelas vazias; tabelas que já têm linhas não são alteradas.</value>
+  </data>
+  <data name="CompareCopySkipped" xml:space="preserve">
+    <value>Tabelas que já tinham linhas não foram alteradas: {0}.</value>
+  </data>
+  <data name="CompareSeveritySevere" xml:space="preserve">
+    <value>Grave</value>
+  </data>
+  <data name="CompareSeverityMedium" xml:space="preserve">
+    <value>Atenção</value>
+  </data>
+  <data name="CompareSeverityNotice" xml:space="preserve">
+    <value>Aviso</value>
+  </data>
+  <data name="CompareExport" xml:space="preserve">
+    <value>Exportar…</value>
+  </data>
+  <data name="CompareExportTitle" xml:space="preserve">
+    <value>Comparação de esquemas</value>
+  </data>
+  <data name="CompareExportFileName" xml:space="preserve">
+    <value>comparacao</value>
+  </data>
+  <data name="CompareExported" xml:space="preserve">
+    <value>Comparação exportada para {0}.</value>
+  </data>
+  <data name="CompareReplaceTarget" xml:space="preserve">
+    <value>Substituir os dados do destino</value>
+  </data>
+  <data name="CompareSummaryTable" xml:space="preserve">
+    <value>Tabela</value>
+  </data>
+  <data name="CompareSummarySource" xml:space="preserve">
+    <value>Origem</value>
+  </data>
+  <data name="CompareSummaryTarget" xml:space="preserve">
+    <value>Destino antes</value>
+  </data>
+  <data name="CompareSummaryWritten" xml:space="preserve">
+    <value>Copiadas</value>
+  </data>
+  <data name="CompareSummaryState" xml:space="preserve">
+    <value>Situação</value>
+  </data>
+  <data name="CompareSummarySkipped" xml:space="preserve">
+    <value>Pulada: o destino já tem linhas</value>
+  </data>
+  <data name="CompareSummaryCopied" xml:space="preserve">
+    <value>Copiada</value>
+  </data>
+  <data name="CompareSummaryReplaced" xml:space="preserve">
+    <value>Substituída</value>
+  </data>
+  <data name="CompareSummaryToCopy" xml:space="preserve">
+    <value>A copiar</value>
+  </data>
+  <data name="CompareSummaryToReplace" xml:space="preserve">
+    <value>A apagar e copiar</value>
+  </data>
+  <data name="CompareCopyWillDelete" xml:space="preserve">
+    <value>ATENÇÃO: estes registros de "{0}" serão apagados: {1}.</value>
+  </data>
+  <data name="CompareCopyAllHaveRows" xml:space="preserve">
+    <value>Nada foi copiado: todas as tabelas do destino já têm linhas. Para trocá-las, marque "Substituir os dados do destino".</value>
+  </data>
+  <data name="CompareConfirmWithReplace" xml:space="preserve">
+    <value>Em seguida, os dados de "{0}" substituirão os do destino; antes de apagar qualquer registro, o aplicativo mostra a lista e pede confirmação.</value>
+  </data>
+  <data name="EditorRedisDatabase" xml:space="preserve">
+    <value>Número do banco (opcional)</value>
+  </data>
+  <data name="EditorRedisDatabaseHint" xml:space="preserve">
+    <value>0 a 255; em branco usa o 0</value>
+  </data>
+  <data name="EditorRedisNameIgnored" xml:space="preserve">
+    <value>O Redis identifica os bancos por número. O nome digitado é ignorado e a conexão usa o banco 0.</value>
+  </data>
+  <data name="CompareSummaryNotCopied" xml:space="preserve">
+    <value>Não copiada</value>
+  </data>
+  <data name="CompareSummaryFailed" xml:space="preserve">
+    <value>Falhou: nada foi mantido</value>
+  </data>
+  <data name="CompareCopyNotDone" xml:space="preserve">
+    <value>FALHA: os dados não foram copiados. Motivo: {0}</value>
+  </data>
+  <data name="CompareCopyAnalysisTimeout" xml:space="preserve">
+    <value>FALHA: os dados não foram copiados. Motivo: a análise passou de {0} minutos. Use "Copiar dados" para tentar de novo.</value>
+  </data>
+  <data name="CompareCopyHint" xml:space="preserve">
+    <value>Para levar os registros, use "Copiar dados".</value>
+  </data>
+  <data name="EditorDuckDbServerHint" xml:space="preserve">
+    <value>Para um servidor DuckDB (host, porta, usuário e senha), escolha a autenticação "Usuário e senha".</value>
+  </data>
+  <data name="CompareKeepExtraTables" xml:space="preserve">
+    <value>Manter as tabelas que só existem na Estrutura atual</value>
+  </data>
+  <data name="CompareReopening" xml:space="preserve">
+    <value>A sessão de {0} foi fechada. Reabrindo…</value>
+  </data>
+  <data name="CompareReopenFailed" xml:space="preserve">
+    <value>A sessão de {0} foi fechada e não pôde ser reaberta. {1}</value>
+  </data>
+  <data name="CompareReopenAsk" xml:space="preserve">
+    <value>A sessão foi reaberta, mas os dados não são mais os que você confirmou. Confira o resumo e confirme de novo.</value>
+  </data>
+  <data name="CompareCopyUnknown" xml:space="preserve">
+    <value>ATENÇÃO: a conexão caiu no momento de gravar a cópia e não dá para saber se os dados ficaram no destino. Confira as tabelas antes de copiar de novo.</value>
+  </data>
+  <data name="CompareSummaryUnknown" xml:space="preserve">
+    <value>Não confirmada</value>
   </data>
 </root>

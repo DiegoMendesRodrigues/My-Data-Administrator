@@ -30,6 +30,9 @@ internal static class TransferValues
                 return value switch
                 {
                     sbyte or byte or short or ushort or int or uint or long => (System.Convert.ToInt64(value, CultureInfo.InvariantCulture), null),
+
+                    // MySQL reads tinyint(1) as a boolean.
+                    bool flag => (flag ? 1L : 0L, null),
                     _ => Parse(kind, value),
                 };
             case BrowseValueKind.Decimal:
@@ -56,6 +59,9 @@ internal static class TransferValues
                 {
                     DateTime or DateTimeOffset or TimeSpan or TimeOnly => (value, null),
                     DateOnly day => (day.ToDateTime(TimeOnly.MinValue), null),
+
+                    // MySQL accepts a date that does not exist anywhere else.
+                    string text when IsZeroDate(text) => (null, null),
                     _ => Parse(kind, value),
                 };
             case BrowseValueKind.Binary:
@@ -64,6 +70,9 @@ internal static class TransferValues
                 return (value, null);
         }
     }
+
+    /// <summary>Whether the text is MySQL's zero date, with or without a time.</summary>
+    internal static bool IsZeroDate(string text) => text.StartsWith("0000-00-00", StringComparison.Ordinal);
 
     private static (object? Value, string? ErrorCode) Parse(BrowseValueKind kind, object value)
     {

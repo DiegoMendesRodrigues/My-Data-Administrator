@@ -8,7 +8,7 @@ Primeiro conector da família chave-valor, **somente leitura**. Decisão: [ADR-M
 | Endereço | `host[:porta][,host2...]` (porta padrão 6379), **sem** `redis://` e sem senha: o usuário (ACL) vai no campo próprio e a senha só no cofre do sistema (`redis.endpoint_invalid`) |
 | Autenticação | `None` ou `UsernamePassword` |
 | TLS | Segue a opção do perfil (validado) |
-| Banco | O campo "banco" do perfil (0 a 255) limita o explorador a ele; vazio lista os bancos com chaves (`INFO keyspace`) |
+| Banco | O campo "banco" do perfil (0 a 255) limita o explorador a ele; vazio lista os bancos com chaves (`INFO keyspace`). Um nome (o "nome do serviço" do provedor) é ignorado, com aviso, e vale o banco 0 |
 | Explorador | Bancos (`db0`...) → tabela `keys` → colunas `key`, `type`, `ttl_seconds` |
 | Dados | "Abrir dados" lista as chaves em ordem, paginadas; filtro por chave (igual, contém, começa com; os caracteres de glob digitados são escapados) e por tipo; sem ordenação por coluna |
 

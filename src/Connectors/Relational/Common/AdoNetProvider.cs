@@ -84,6 +84,11 @@ public abstract class AdoNetProvider
     public Error ScriptUnsupported(string kind) =>
         Error.Unsupported($"{ErrorPrefix}.script_unsupported", $"{DisplayName} has no create script for objects of kind {kind}.");
 
+    /// <summary>The connection broke while an operation ran; the session opens another for the next one.</summary>
+    /// <param name="reason">What the driver said. Must not include connection secrets.</param>
+    public Error ConnectionLost(string reason) =>
+        new($"{ErrorPrefix}.connection_lost", $"The connection to the {DisplayName} server was lost: {reason}", ErrorCategory.Network, IsTransient: true);
+
     /// <summary>The server could not be reached.</summary>
     public Error Unreachable(string message) =>
         new($"{ErrorPrefix}.unreachable", message, ErrorCategory.Network, IsTransient: true);
@@ -115,6 +120,11 @@ public abstract class AdoNetProvider
 
     /// <summary>The value to bind for a parameter; a driver that cannot take a type as it is converts it here (never concatenated into SQL).</summary>
     public virtual object? NormalizeParameter(object? value) => value;
+
+    /// <summary>Lets a driver adjust the parameters once they are all bound. Never changes the text or the values.</summary>
+    public virtual void ConfigureBoundCommand(DbCommand command)
+    {
+    }
 
     /// <summary>Lets a driver configure a command before it runs (for example bind by name). Never changes the text or the values.</summary>
     public virtual void ConfigureCommand(DbCommand command)

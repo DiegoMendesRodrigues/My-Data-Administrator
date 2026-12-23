@@ -507,7 +507,8 @@
         "dependencies": {
           "DuckDB.NET.Data.Full": "[2.0.1, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
+          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )",
+          "Npgsql": "[10.0.4, )"
         }
       },
       "MyDataAdministrator.Connectors.DynamoDb": {

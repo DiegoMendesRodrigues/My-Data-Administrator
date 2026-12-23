@@ -56,7 +56,8 @@ internal sealed partial class UpdateConnectionUseCase(
         if (connectors.TryGet(profile.ConnectorId, out var connector))
         {
             var invalid = ProviderOptionRules.CheckAuthentication(connector.Descriptor, authentication, request.RequireTls)
-                ?? ProviderOptionRules.Check(connector.Descriptor, request.ProviderOptions);
+                ?? ProviderOptionRules.Check(connector.Descriptor, request.ProviderOptions)
+                ?? ProviderOptionRules.CheckTls(connector.Descriptor, request.ProviderOptions, request.RequireTls);
             if (invalid is not null)
             {
                 return invalid;

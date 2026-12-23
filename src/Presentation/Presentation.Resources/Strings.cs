@@ -90,8 +90,6 @@ public static class Strings
     /// <summary>Autenticação</summary>
     public static string EditorAuthentication => Get(nameof(EditorAuthentication));
 
-    /// <summary>Endereço ou arquivo</summary>
-    public static string EditorEndpoint => Get(nameof(EditorEndpoint));
 
     /// <summary>Procurar...</summary>
     public static string EditorBrowse => Get(nameof(EditorBrowse));
@@ -135,8 +133,6 @@ public static class Strings
     /// <summary>Informe um nome.</summary>
     public static string EditorNameRequired => Get(nameof(EditorNameRequired));
 
-    /// <summary>Informe o endereço ou arquivo.</summary>
-    public static string EditorEndpointRequired => Get(nameof(EditorEndpointRequired));
 
     /// <summary>Porta</summary>
     public static string EditorPort => Get(nameof(EditorPort));
@@ -3305,4 +3301,238 @@ public static class Strings
 
     /// <summary>OK</summary>
     public static string PromptOk => Get(nameof(PromptOk));
+
+    /// <summary>Minimize</summary>
+    public static string PanelMinimize => Get(nameof(PanelMinimize));
+
+    /// <summary>Maximize</summary>
+    public static string PanelMaximize => Get(nameof(PanelMaximize));
+
+    /// <summary>Refresh connection</summary>
+    public static string ConnectionRefresh => Get(nameof(ConnectionRefresh));
+
+    /// <summary>Manage groups</summary>
+    public static string GroupManage => Get(nameof(GroupManage));
+
+    /// <summary>{0} — {1} connection(s)</summary>
+    public static string GroupManageLine => Get(nameof(GroupManageLine));
+
+    /// <summary>Close</summary>
+    public static string GroupManageClose => Get(nameof(GroupManageClose));
+
+    /// <summary>Filter groups</summary>
+    public static string GroupFilterTitle => Get(nameof(GroupFilterTitle));
+
+    /// <summary>Check the groups the panel shows. A group with an open connection stays visible.</summary>
+    public static string GroupFilterHint => Get(nameof(GroupFilterHint));
+
+    /// <summary>No editor is open. Use the + button or Ctrl+E to open one.</summary>
+    public static string EditorNoTabs => Get(nameof(EditorNoTabs));
+
+    /// <summary>Full screen</summary>
+    public static string DiagramFullScreen => Get(nameof(DiagramFullScreen));
+
+    /// <summary>Leave full screen (Esc)</summary>
+    public static string DiagramExitFullScreen => Get(nameof(DiagramExitFullScreen));
+
+    /// <summary>SSL mode</summary>
+    public static string SslMode => Get(nameof(SslMode));
+
+    /// <summary>Connector default</summary>
+    public static string SslModeDefault => Get(nameof(SslModeDefault));
+
+    /// <summary>CA certificate</summary>
+    public static string SslCa => Get(nameof(SslCa));
+
+    /// <summary>Server certificate</summary>
+    public static string SslServerCertificate => Get(nameof(SslServerCertificate));
+
+    /// <summary>Client certificate</summary>
+    public static string SslClientCertificate => Get(nameof(SslClientCertificate));
+
+    /// <summary>Client private key</summary>
+    public static string SslClientKey => Get(nameof(SslClientKey));
+
+    /// <summary>Certificates and keys</summary>
+    public static string SslFiles => Get(nameof(SslFiles));
+
+    /// <summary>Warning: this mode does not fully validate the server, and the connection can be intercepted.</summary>
+    public static string SslWarning => Get(nameof(SslWarning));
+
+    /// <summary>The files are optional, in PEM format, and the private key cannot have a passphrase. The application stores only the path.</summary>
+    public static string SslHint => Get(nameof(SslHint));
+
+    /// <summary>All</summary>
+    public static string ModelSchemaAll => Get(nameof(ModelSchemaAll));
+
+    /// <summary>Copy data</summary>
+    public static string CompareCopyData => Get(nameof(CompareCopyData));
+
+    /// <summary>Stop copying</summary>
+    public static string CompareCopyStop => Get(nameof(CompareCopyStop));
+
+    /// <summary>Copy {0} row(s) of {1} table(s) from "{2}" to "{3}"? The target tables must be empty; if anything fails, nothing is kept.</summary>
+    public static string CompareCopyConfirm => Get(nameof(CompareCopyConfirm));
+
+    /// <summary>Confirm the copy of the data.</summary>
+    public static string CompareCopyAsk => Get(nameof(CompareCopyAsk));
+
+    /// <summary>The source tables have no rows to copy.</summary>
+    public static string CompareCopyNoRows => Get(nameof(CompareCopyNoRows));
+
+    /// <summary>Copy cancelled: nothing was written to the target.</summary>
+    public static string CompareCopyCancelled => Get(nameof(CompareCopyCancelled));
+
+    /// <summary>Copying the data…</summary>
+    public static string CompareCopying => Get(nameof(CompareCopying));
+
+    /// <summary>Copying {0}: {1} of {2} row(s)…</summary>
+    public static string CompareCopyProgress => Get(nameof(CompareCopyProgress));
+
+    /// <summary>SUCCESS: data copied, {0} row(s) into {1} table(s).</summary>
+    public static string CompareCopyDone => Get(nameof(CompareCopyDone));
+
+    /// <summary>{0} zero date(s) (0000-00-00) became null.</summary>
+    public static string CompareCopyZeroDates => Get(nameof(CompareCopyZeroDates));
+
+    /// <summary>The databases changed since the confirmation. Ask for the copy again.</summary>
+    public static string CompareCopyChanged => Get(nameof(CompareCopyChanged));
+
+    /// <summary>FAILURE: the data was not copied. Error in table {0}; nothing was kept in the target. Reason: {1}</summary>
+    public static string CompareCopyFailed => Get(nameof(CompareCopyFailed));
+
+    /// <summary>Analysing the data to copy…</summary>
+    public static string CompareCopyAnalysing => Get(nameof(CompareCopyAnalysing));
+
+    /// <summary>Analysing table {0} ({1} of {2})…</summary>
+    public static string CompareCopyAnalysingTable => Get(nameof(CompareCopyAnalysingTable));
+
+    /// <summary>The analysis of the copy was stopped. Use "Copy data" to try again.</summary>
+    public static string CompareCopyAnalysisStopped => Get(nameof(CompareCopyAnalysisStopped));
+
+    /// <summary>Hostname (FQDN)</summary>
+    public static string EditorHostName => Get(nameof(EditorHostName));
+
+    /// <summary>File</summary>
+    public static string EditorFile => Get(nameof(EditorFile));
+
+    /// <summary>Enter the hostname.</summary>
+    public static string EditorHostRequired => Get(nameof(EditorHostRequired));
+
+    /// <summary>Enter the file.</summary>
+    public static string EditorFileRequired => Get(nameof(EditorFileRequired));
+
+    /// <summary>Then the rows of "{0}" are copied into the empty tables; tables that already have rows are not changed.</summary>
+    public static string CompareConfirmWithData => Get(nameof(CompareConfirmWithData));
+
+    /// <summary>Tables that already had rows were not changed: {0}.</summary>
+    public static string CompareCopySkipped => Get(nameof(CompareCopySkipped));
+
+    /// <summary>Severe</summary>
+    public static string CompareSeveritySevere => Get(nameof(CompareSeveritySevere));
+
+    /// <summary>Attention</summary>
+    public static string CompareSeverityMedium => Get(nameof(CompareSeverityMedium));
+
+    /// <summary>Notice</summary>
+    public static string CompareSeverityNotice => Get(nameof(CompareSeverityNotice));
+
+    /// <summary>Export…</summary>
+    public static string CompareExport => Get(nameof(CompareExport));
+
+    /// <summary>Schema comparison</summary>
+    public static string CompareExportTitle => Get(nameof(CompareExportTitle));
+
+    /// <summary>comparison</summary>
+    public static string CompareExportFileName => Get(nameof(CompareExportFileName));
+
+    /// <summary>Comparison exported to {0}.</summary>
+    public static string CompareExported => Get(nameof(CompareExported));
+
+    /// <summary>Replace the data of the target</summary>
+    public static string CompareReplaceTarget => Get(nameof(CompareReplaceTarget));
+
+    /// <summary>Table</summary>
+    public static string CompareSummaryTable => Get(nameof(CompareSummaryTable));
+
+    /// <summary>Source</summary>
+    public static string CompareSummarySource => Get(nameof(CompareSummarySource));
+
+    /// <summary>Target before</summary>
+    public static string CompareSummaryTarget => Get(nameof(CompareSummaryTarget));
+
+    /// <summary>Copied</summary>
+    public static string CompareSummaryWritten => Get(nameof(CompareSummaryWritten));
+
+    /// <summary>State</summary>
+    public static string CompareSummaryState => Get(nameof(CompareSummaryState));
+
+    /// <summary>Skipped: the target already has rows</summary>
+    public static string CompareSummarySkipped => Get(nameof(CompareSummarySkipped));
+
+    /// <summary>Copied</summary>
+    public static string CompareSummaryCopied => Get(nameof(CompareSummaryCopied));
+
+    /// <summary>Replaced</summary>
+    public static string CompareSummaryReplaced => Get(nameof(CompareSummaryReplaced));
+
+    /// <summary>To copy</summary>
+    public static string CompareSummaryToCopy => Get(nameof(CompareSummaryToCopy));
+
+    /// <summary>To delete and copy</summary>
+    public static string CompareSummaryToReplace => Get(nameof(CompareSummaryToReplace));
+
+    /// <summary>WARNING: these rows of "{0}" will be deleted: {1}.</summary>
+    public static string CompareCopyWillDelete => Get(nameof(CompareCopyWillDelete));
+
+    /// <summary>Nothing was copied: every target table already has rows. To replace them, tick "Replace the data of the target".</summary>
+    public static string CompareCopyAllHaveRows => Get(nameof(CompareCopyAllHaveRows));
+
+    /// <summary>Not copied</summary>
+    public static string CompareSummaryNotCopied => Get(nameof(CompareSummaryNotCopied));
+
+    /// <summary>Failed: nothing was kept</summary>
+    public static string CompareSummaryFailed => Get(nameof(CompareSummaryFailed));
+
+    /// <summary>FAILURE: the data was not copied. Reason: {0}</summary>
+    public static string CompareCopyNotDone => Get(nameof(CompareCopyNotDone));
+
+    /// <summary>FAILURE: the data was not copied. Reason: the analysis took more than {0} minutes. Use "Copy data" to try again.</summary>
+    public static string CompareCopyAnalysisTimeout => Get(nameof(CompareCopyAnalysisTimeout));
+
+    /// <summary>UI text CompareReopening.</summary>
+    public static string CompareReopening => Get(nameof(CompareReopening));
+
+    /// <summary>UI text CompareReopenFailed.</summary>
+    public static string CompareReopenFailed => Get(nameof(CompareReopenFailed));
+
+    /// <summary>UI text CompareReopenAsk.</summary>
+    public static string CompareReopenAsk => Get(nameof(CompareReopenAsk));
+
+    /// <summary>UI text CompareCopyUnknown.</summary>
+    public static string CompareCopyUnknown => Get(nameof(CompareCopyUnknown));
+
+    /// <summary>UI text CompareSummaryUnknown.</summary>
+    public static string CompareSummaryUnknown => Get(nameof(CompareSummaryUnknown));
+
+    /// <summary>To bring the rows, use "Copy data".</summary>
+    public static string CompareCopyHint => Get(nameof(CompareCopyHint));
+
+    /// <summary>Then the data of "{0}" replaces that of the target; before any row is deleted, the list is shown and confirmed.</summary>
+    public static string CompareConfirmWithReplace => Get(nameof(CompareConfirmWithReplace));
+
+    /// <summary>Database number (optional)</summary>
+    public static string EditorRedisDatabase => Get(nameof(EditorRedisDatabase));
+
+    /// <summary>0 to 255; empty uses 0</summary>
+    public static string EditorRedisDatabaseHint => Get(nameof(EditorRedisDatabaseHint));
+
+    /// <summary>Redis numbers its databases. The name typed is ignored and the connection uses database 0.</summary>
+    public static string EditorRedisNameIgnored => Get(nameof(EditorRedisNameIgnored));
+
+    /// <summary>For a DuckDB server (host, port, user and password), choose the authentication "User name and password".</summary>
+    public static string EditorDuckDbServerHint => Get(nameof(EditorDuckDbServerHint));
+
+    /// <summary>Keep the tables that only the current structure has</summary>
+    public static string CompareKeepExtraTables => Get(nameof(CompareKeepExtraTables));
 }

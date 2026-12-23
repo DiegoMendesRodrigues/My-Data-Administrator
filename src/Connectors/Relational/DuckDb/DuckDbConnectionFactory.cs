@@ -4,17 +4,65 @@ using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Domain.Connections;
+using Npgsql;
 
 namespace MyDataAdministrator.Connectors.DuckDb;
 
 /// <summary>
 /// Opens DuckDB databases (ADR-MDA-013): an existing file, never created, or <c>:memory:</c> for
-/// analysis of CSV, Parquet and JSON files.
+/// analysis of CSV, Parquet and JSON files. A profile with a user name is a DuckDB server that speaks the PostgreSQL
+/// wire protocol (ADR-MDA-065).
 /// </summary>
 internal sealed class DuckDbConnectionFactory(DuckDbProvider provider, TimeProvider timeProvider)
     : AdoNetConnectionFactory(DuckDbConnector.Id, timeProvider)
 {
     public const string InMemory = ":memory:";
+    public const int DefaultServerPort = 5432;
+
+    /// <summary>The connection string of a server. It holds the password: never log it.</summary>
+    internal Result<NpgsqlConnectionStringBuilder> BuildServerConnectionString(ConnectionOptions options)
+    {
+        if (string.IsNullOrWhiteSpace(options.Endpoint))
+        {
+            return provider.EndpointRequired;
+        }
+
+        if (!ServerEndpoint.TryParse(options.Endpoint, out var endpoint))
+        {
+            return provider.InvalidEndpoint(options.Endpoint.Trim());
+        }
+
+        var builder = new NpgsqlConnectionStringBuilder
+        {
+            Host = endpoint.Host,
+            Port = endpoint.Port ?? DefaultServerPort,
+            Username = options.UserName?.Trim(),
+            Pooling = false,
+            Timeout = (int)Math.Clamp(options.ConnectTimeout.TotalSeconds, 1, 1024),
+            CommandTimeout = AdoNetProvider.DefaultTimeoutSeconds,
+            SslMode = options.RequireTls ? SslMode.VerifyFull : SslMode.Prefer,
+            ApplicationName = "My Data Administrator",
+            IncludeErrorDetail = false,
+
+        };
+
+        // The server is not PostgreSQL: the driver must not read PostgreSQL's type catalog. The replacement of this
+        // setting asks for a data source per connection, which buys nothing without pooling.
+#pragma warning disable CS0618
+        builder.ServerCompatibilityMode = ServerCompatibilityMode.NoTypeLoading;
+#pragma warning restore CS0618
+        if (!string.IsNullOrWhiteSpace(options.DatabaseOrCatalog))
+        {
+            builder.Database = options.DatabaseOrCatalog.Trim();
+        }
+
+        if (options.Secret is { IsDisposed: false } secret)
+        {
+            builder.Password = new string(secret.Value.Span);
+        }
+
+        return builder;
+    }
 
     /// <summary>Builds the connection string; checks that a database file exists.</summary>
     internal Result<string> BuildConnectionString(ConnectionOptions options)
@@ -72,6 +120,11 @@ internal sealed class DuckDbConnectionFactory(DuckDbProvider provider, TimeProvi
         ConnectionOptions options,
         CancellationToken cancellationToken)
     {
+        if (!string.IsNullOrWhiteSpace(options.UserName))
+        {
+            return await OpenServerAsync(options, cancellationToken).ConfigureAwait(false);
+        }
+
         var connectionString = BuildConnectionString(options);
         if (connectionString.IsFailure)
         {
@@ -85,6 +138,30 @@ internal sealed class DuckDbConnectionFactory(DuckDbProvider provider, TimeProvi
 
         // Opening an embedded database blocks: keep it off the caller's thread.
         return await Task.Run(() => Open(connectionString.Value, options.Endpoint!.Trim()), CancellationToken.None).ConfigureAwait(false);
+    }
+
+    private async Task<Result<OpenedConnection>> OpenServerAsync(ConnectionOptions options, CancellationToken cancellationToken)
+    {
+        var builder = BuildServerConnectionString(options);
+        if (builder.IsFailure)
+        {
+            return builder.Error;
+        }
+
+        var connection = new DuckDbServerConnection(new NpgsqlConnection(builder.Value.ConnectionString));
+        try
+        {
+            await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+            await using var command = connection.CreateCommand();
+            command.CommandText = "SELECT version()";
+            var version = await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) as string;
+            return new OpenedConnection(connection, builder.Value.Host!, version);
+        }
+        catch (Exception ex)
+        {
+            await connection.DisposeAsync().ConfigureAwait(false);
+            return MapOpenFailure(provider, ex, cancellationToken);
+        }
     }
 
     private Result<OpenedConnection> Open(string connectionString, string endpoint)
@@ -107,5 +184,5 @@ internal sealed class DuckDbConnectionFactory(DuckDbProvider provider, TimeProvi
     }
 
     protected override IDatabaseSession CreateSession(DbConnection connection, SessionDescriptor descriptor, ConnectionOptions options) =>
-        new DuckDbSession((DuckDBConnection)connection, descriptor, provider, options.ReadOnly);
+        new DuckDbSession(connection, descriptor, provider, options.ReadOnly);
 }

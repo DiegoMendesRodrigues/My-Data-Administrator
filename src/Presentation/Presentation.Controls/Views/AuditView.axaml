@@ -6,7 +6,7 @@
              x:DataType="aud:AuditViewModel">
   <ScrollViewer>
     <StackPanel Spacing="12" Margin="0,0,14,0">
-      <services:NoticeBox Icon="Shield" Text="{Binding Explanation}" />
+      <services:NoticeBox Title="{Binding Title}" Icon="Shield" Text="{Binding Explanation}" />
 
       <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
         <StackPanel Spacing="8">

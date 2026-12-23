@@ -3,12 +3,13 @@
              xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels.Compare"
              xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.CompareView"
              x:DataType="vm:CompareViewModel">
   <views:PageScrollViewer>
     <DockPanel Margin="0,0,14,0">
       <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
-        <services:NoticeBox Icon="Sync" Text="{Binding Intro}" />
+        <services:NoticeBox Title="{Binding Title}" Icon="Sync" Text="{Binding Intro}" />
         <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
           <TextBlock Text="{Binding DesiredLabel}" VerticalAlignment="Center" />
           <ComboBox Grid.Column="1" Name="CompareDesiredBox" ItemsSource="{Binding Sources}" SelectedItem="{Binding Desired}"
@@ -33,6 +34,7 @@
             <Button services:ButtonIcon.Name="Folder" Name="CompareOpenCurrentButton" Content="{Binding OpenModelText}" Command="{Binding OpenCurrentCommand}" />
             <Button services:ButtonIcon.Name="Search" Name="CompareRunButton" Content="{Binding CompareText}" Command="{Binding CompareCommand}" Classes="accent" />
             <Button services:ButtonIcon.Name="Sync" Name="CompareApplyButton" Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" />
+            <Button services:ButtonIcon.Name="Export" Name="CompareCopyDataButton" Content="{Binding CopyDataText}" Command="{Binding CopyDataCommand}" />
           </StackPanel>
         </Grid>
         <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
@@ -46,14 +48,69 @@
             </StackPanel>
           </StackPanel>
         </Border>
-        <services:StatusLine Name="CompareStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
+        <Border IsVisible="{Binding HasPendingCopy}" Padding="8" CornerRadius="4" BorderThickness="1"
+                BorderBrush="{DynamicResource SystemFillColorCautionBrush}">
+          <StackPanel Spacing="8">
+            <TextBlock Name="CompareCopyText" Text="{Binding PendingCopyText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button services:ButtonIcon.Name="Play" Name="CompareConfirmCopyButton" Content="{Binding CopyDataText}" Command="{Binding ConfirmCopyCommand}" Classes="accent" />
+              <Button services:ButtonIcon.Name="Close" Name="CompareCancelCopyButton" Content="{Binding CancelText}" Command="{Binding CancelCopyCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Button services:ButtonIcon.Name="Close" Name="CompareStopCopyButton" Content="{Binding StopCopyText}" Command="{Binding StopCopyCommand}"
+                IsVisible="{Binding IsCopying}" HorizontalAlignment="Left" />
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
+          <services:StatusLine Name="CompareStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" VerticalAlignment="Center" />
+          <CheckBox Grid.Column="1" Name="CompareKeepExtraBox" Content="{Binding KeepExtraText}" IsChecked="{Binding KeepExtraTables}" IsEnabled="{Binding !IsBusy}" />
+          <CheckBox Grid.Column="2" Name="CompareReplaceBox" Content="{Binding ReplaceText}" IsChecked="{Binding ReplaceTarget}" IsVisible="{Binding ShowReplaceOption}" IsEnabled="{Binding !IsBusy}" />
+          <Button services:ButtonIcon.Name="Export" Grid.Column="3" Name="CompareExportButton" Content="{Binding ExportText}" IsVisible="{Binding CanExport}">
+            <Button.Flyout>
+              <MenuFlyout>
+                <MenuItem Header="TXT" Command="{Binding ExportCommand}" CommandParameter="txt" />
+                <MenuItem Header="Markdown (MD)" Command="{Binding ExportCommand}" CommandParameter="md" />
+                <MenuItem Header="Word (DOCX)" Command="{Binding ExportCommand}" CommandParameter="docx" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </Grid>
+        <ScrollViewer Name="CompareSummary" IsVisible="{Binding HasSummary}" MaxHeight="170">
+          <StackPanel>
+            <Grid ColumnDefinitions="2*,*,*,*,2*" ColumnSpacing="8">
+              <TextBlock Text="{Binding SummaryTableText}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="1" Text="{Binding SummarySourceText}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="2" Text="{Binding SummaryTargetText}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="3" Text="{Binding SummaryCopiedText}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="4" Text="{Binding SummaryStateText}" FontWeight="SemiBold" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Summary}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CopySummaryRow">
+                  <Grid ColumnDefinitions="2*,*,*,*,2*" ColumnSpacing="8">
+                    <TextBlock Text="{Binding Table}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="1" Text="{Binding SourceRows}" />
+                    <TextBlock Grid.Column="2" Text="{Binding TargetRows}" />
+                    <TextBlock Grid.Column="3" Text="{Binding RowsCopied}" />
+                    <TextBlock Grid.Column="4" Text="{Binding State}" TextWrapping="Wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
       </StackPanel>
 
       <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasScript}" Margin="0,8,0,0" Padding="8" CornerRadius="4" MaxHeight="260"
               BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
         <DockPanel>
           <Border Classes="section" DockPanel.Dock="Top">
-            <TextBlock Text="{Binding ScriptTitle}" FontWeight="SemiBold" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding ScriptTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Name="CompareScriptFullScreenButton" Click="OnScriptFullScreenAsync" Padding="8,4"
+                      ToolTip.Tip="{x:Static res:Strings.DiagramFullScreen}" AutomationProperties.Name="{x:Static res:Strings.DiagramFullScreen}">
+                <PathIcon Data="{StaticResource IconFullscreen}" Width="12" Height="12" />
+              </Button>
+            </Grid>
           </Border>
           <ListBox DockPanel.Dock="Bottom" Name="CompareScriptNotesList" IsVisible="{Binding HasScriptNotes}" ItemsSource="{Binding ScriptNotes}" MaxHeight="90"
                    AutomationProperties.Name="{Binding ScriptNotesText}" />
@@ -66,9 +123,18 @@
               BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
         <DockPanel>
           <Border Classes="section" DockPanel.Dock="Top">
-            <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Name="CompareHistoryToggle" Command="{Binding ToggleHistoryCommand}" Padding="8,4"
+                      ToolTip.Tip="{Binding HistoryToggleText}" AutomationProperties.Name="{Binding HistoryToggleText}">
+                <Panel>
+                  <PathIcon Data="{StaticResource IconRestore}" Width="12" Height="12" IsVisible="{Binding !IsHistoryExpanded}" />
+                  <PathIcon Data="{StaticResource IconMinimize}" Width="12" Height="12" IsVisible="{Binding IsHistoryExpanded}" />
+                </Panel>
+              </Button>
+            </Grid>
           </Border>
-          <ListBox Name="CompareHistoryList" ItemsSource="{Binding History}" AutomationProperties.Name="{Binding HistoryText}" />
+          <ListBox Name="CompareHistoryList" IsVisible="{Binding IsHistoryExpanded}" ItemsSource="{Binding History}" AutomationProperties.Name="{Binding HistoryText}" />
         </DockPanel>
       </Border>
 
@@ -80,8 +146,15 @@
                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
                 <ItemsControl ItemsSource="{Binding Lines}">
                   <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="x:String">
-                      <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="12,0,0,0" />
+                    <DataTemplate x:DataType="vm:CompareLineViewModel">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="12,0,0,0">
+                        <Panel VerticalAlignment="Top" Margin="0,2,0,0" Background="Transparent" ToolTip.Tip="{Binding SeverityText}" AutomationProperties.Name="{Binding SeverityText}">
+                          <PathIcon Data="{StaticResource IconFailure}" Foreground="{DynamicResource IconRedBrush}" Width="14" Height="14" IsVisible="{Binding IsSevere}" />
+                          <PathIcon Data="{StaticResource IconWarning}" Foreground="{DynamicResource IconOrangeBrush}" Width="14" Height="14" IsVisible="{Binding IsMedium}" />
+                          <PathIcon Data="{StaticResource IconSuccess}" Foreground="{DynamicResource IconGreenBrush}" Width="14" Height="14" IsVisible="{Binding IsNotice}" />
+                        </Panel>
+                        <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                      </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>

@@ -14,6 +14,22 @@ internal sealed class PostgreSqlProvider(string connectorId, string displayName)
     /// </summary>
     public override object? NormalizeParameter(object? value) => value is DateTimeOffset offset ? offset.ToUniversalTime() : value;
 
+    public override void ConfigureBoundCommand(DbCommand command)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        if (!command.CommandText.StartsWith("INSERT INTO", StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        // Untyped text takes the type of its column (uuid, jsonb, inet, enum); typed as text the server refuses it.
+        foreach (var parameter in command.Parameters.OfType<NpgsqlParameter>().Where(p => p.Value is string))
+        {
+            parameter.NpgsqlDbType = NpgsqlTypes.NpgsqlDbType.Unknown;
+        }
+    }
+
+    /// <inheritdoc />
     public override Error MapException(DbException exception)
     {
         ArgumentNullException.ThrowIfNull(exception);
@@ -32,6 +48,8 @@ internal sealed class PostgreSqlProvider(string connectorId, string displayName)
                 "2BP01" => new Error(code, message, ErrorCategory.Dependency),
                 "42P07" or "42710" => Error.Conflict(code, message),
                 "40001" or "40P01" => new Error(code, message, ErrorCategory.Conflict, IsTransient: true),
+                // The server ended the session: shutdown, crash of another backend or an idle timeout.
+                "57P01" or "57P02" or "57P05" or "25P03" => Unreachable(message),
                 "53300" or "57P03" => new Error(code, message, ErrorCategory.Provider, IsTransient: true),
                 _ when pg.SqlState.StartsWith("23", StringComparison.Ordinal) => new Error(code, message, ErrorCategory.Constraint),
                 _ when pg.SqlState.StartsWith("08", StringComparison.Ordinal) => Unreachable(message),

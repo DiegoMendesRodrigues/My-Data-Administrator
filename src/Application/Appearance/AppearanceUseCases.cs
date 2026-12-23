@@ -16,6 +16,7 @@ internal sealed class AppearanceUseCases(IPreferenceRepository preferences) : IA
     internal const string LanguageKey = "appearance.language";
     internal const string HiddenConnectionsKey = "explorer.hidden_connections";
     internal const string GroupsKey = "explorer.groups";
+    internal const string HiddenGroupsKey = "explorer.hidden_groups";
 
     public async Task<Result<AppearanceSettingsDto>> GetAsync(CancellationToken cancellationToken)
     {
@@ -72,9 +73,21 @@ internal sealed class AppearanceUseCases(IPreferenceRepository preferences) : IA
         return preferences.SetAsync(HiddenConnectionsKey, string.Join(',', connectionIds), cancellationToken);
     }
 
-    public async Task<Result<IReadOnlyList<string>>> GetGroupsAsync(CancellationToken cancellationToken)
+    public Task<Result<IReadOnlyList<string>>> GetGroupsAsync(CancellationToken cancellationToken) =>
+        ReadNamesAsync(GroupsKey, cancellationToken);
+
+    public Task<Result<Unit>> SaveGroupsAsync(IReadOnlyList<string> groups, CancellationToken cancellationToken) =>
+        SaveNamesAsync(GroupsKey, groups, cancellationToken);
+
+    public Task<Result<IReadOnlyList<string>>> GetHiddenGroupsAsync(CancellationToken cancellationToken) =>
+        ReadNamesAsync(HiddenGroupsKey, cancellationToken);
+
+    public Task<Result<Unit>> SaveHiddenGroupsAsync(IReadOnlyList<string> groups, CancellationToken cancellationToken) =>
+        SaveNamesAsync(HiddenGroupsKey, groups, cancellationToken);
+
+    private async Task<Result<IReadOnlyList<string>>> ReadNamesAsync(string key, CancellationToken cancellationToken)
     {
-        var text = await ReadAsync(GroupsKey, cancellationToken).ConfigureAwait(false);
+        var text = await ReadAsync(key, cancellationToken).ConfigureAwait(false);
         try
         {
             var stored = text is null ? null : JsonSerializer.Deserialize<string?[]>(text);
@@ -86,10 +99,10 @@ internal sealed class AppearanceUseCases(IPreferenceRepository preferences) : IA
         }
     }
 
-    public Task<Result<Unit>> SaveGroupsAsync(IReadOnlyList<string> groups, CancellationToken cancellationToken)
+    private Task<Result<Unit>> SaveNamesAsync(string key, IReadOnlyList<string> names, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(groups);
-        return preferences.SetAsync(GroupsKey, JsonSerializer.Serialize(groups), cancellationToken);
+        ArgumentNullException.ThrowIfNull(names);
+        return preferences.SetAsync(key, JsonSerializer.Serialize(names), cancellationToken);
     }
 
     private async Task<string?> ReadAsync(string key, CancellationToken cancellationToken)

@@ -15,6 +15,7 @@ internal sealed class SchemaComparer
     private readonly List<ISchemaChange> _dropOthers = [];
     private readonly List<ISchemaChange> _dropColumns = [];
     private readonly List<ISchemaChange> _alterColumns = [];
+    private bool _keepExtraTables;
     private readonly List<ISchemaChange> _dropTables = [];
     private readonly List<ISchemaChange> _createTables = [];
     private readonly List<ISchemaChange> _addColumns = [];
@@ -31,11 +32,11 @@ internal sealed class SchemaComparer
         _same = string.Equals(desired.Dialect, current.Dialect, StringComparison.Ordinal);
     }
 
-    public static SchemaComparison Compare(SchemaSnapshot desired, SchemaSnapshot current)
+    public static SchemaComparison Compare(SchemaSnapshot desired, SchemaSnapshot current, bool keepExtraTables = false)
     {
         ArgumentNullException.ThrowIfNull(desired);
         ArgumentNullException.ThrowIfNull(current);
-        return new SchemaComparer(desired, current).Run();
+        return new SchemaComparer(desired, current) { _keepExtraTables = keepExtraTables }.Run();
     }
 
     private static string Name(SchemaTable table) => table.Schema is null ? table.Name : table.Schema + "." + table.Name;
@@ -51,7 +52,7 @@ internal sealed class SchemaComparer
         var desired = _desired.Tables.GroupBy(t => SchemaNormalizer.TableKey(t.Schema, t.Name)).ToDictionary(g => g.Key, g => g.First());
         var current = _current.Tables.GroupBy(t => SchemaNormalizer.TableKey(t.Schema, t.Name)).ToDictionary(g => g.Key, g => g.First());
 
-        var dropped = current.Where(p => !desired.ContainsKey(p.Key)).Select(p => p.Value).OrderBy(Name, StringComparer.Ordinal).ToList();
+        var dropped = current.Where(p => !_keepExtraTables && !desired.ContainsKey(p.Key)).Select(p => p.Value).OrderBy(Name, StringComparer.Ordinal).ToList();
         var droppedKeys = dropped.Select(t => SchemaNormalizer.TableKey(t.Schema, t.Name)).ToHashSet(StringComparer.Ordinal);
         foreach (var table in dropped)
         {

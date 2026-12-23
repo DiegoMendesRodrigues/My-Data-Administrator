@@ -41,6 +41,24 @@ internal sealed class PostgreSqlConnectionFactory(PostgreSqlProvider provider, T
             IncludeErrorDetail = false,
         };
 
+        if (TlsMaterial.Load(options.ProviderOptions) is { IsFailure: true } tls)
+        {
+            return tls.Error!;
+        }
+
+        builder.SslMode = options.ProviderOptions.GetValueOrDefault(TlsOptionKeys.Mode) switch
+        {
+            TlsModes.Disable => SslMode.Disable,
+            TlsModes.Allow => SslMode.Allow,
+            TlsModes.Prefer => SslMode.Prefer,
+            TlsModes.Require => SslMode.Require,
+            TlsModes.VerifyCa => SslMode.VerifyCA,
+            _ => builder.SslMode,
+        };
+        builder.RootCertificate = options.ProviderOptions.GetValueOrDefault(TlsOptionKeys.Ca);
+        builder.SslCertificate = options.ProviderOptions.GetValueOrDefault(TlsOptionKeys.Certificate);
+        builder.SslKey = options.ProviderOptions.GetValueOrDefault(TlsOptionKeys.Key);
+
         if (!string.IsNullOrWhiteSpace(options.UserName))
         {
             builder.Username = options.UserName.Trim();

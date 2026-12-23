@@ -30,6 +30,17 @@ internal static class EditValueParser
             case BrowseValueKind.Text:
                 return text;
             case BrowseValueKind.Integer:
+                // Many databases keep a yes/no in an integer column: "true" and "false" in any casing are 1 and 0.
+                if (string.Equals(text.Trim(), "true", StringComparison.OrdinalIgnoreCase))
+                {
+                    return 1L;
+                }
+
+                if (string.Equals(text.Trim(), "false", StringComparison.OrdinalIgnoreCase))
+                {
+                    return 0L;
+                }
+
                 return long.TryParse(text.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var l) ? l : invalid;
             case BrowseValueKind.Decimal:
                 return decimal.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : invalid;

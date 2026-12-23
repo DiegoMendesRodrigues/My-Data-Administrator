@@ -198,6 +198,9 @@
               <DataTemplate x:DataType="ws:PendingChangeViewModel">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" />
+                  <Button Content="{Binding EditText}" IsVisible="{Binding CanReopen}"
+                          Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Editor.ReopenPendingCommand}"
+                          CommandParameter="{Binding}" />
                   <Button services:ButtonIcon.Name="Delete" Content="{Binding RemoveText}"
                           Command="{Binding $parent[UserControl].((ws:ResultGridViewModel)DataContext).Editor.RemovePendingCommand}"
                           CommandParameter="{Binding}" />

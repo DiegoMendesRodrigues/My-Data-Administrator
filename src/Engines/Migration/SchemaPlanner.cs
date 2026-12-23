@@ -30,5 +30,6 @@ internal sealed class SchemaPlanner : ISchemaPlanner
     }
 
     /// <inheritdoc />
-    public SchemaComparison Compare(SchemaSnapshot desired, SchemaSnapshot current) => SchemaComparer.Compare(desired, current);
+    public SchemaComparison Compare(SchemaSnapshot desired, SchemaSnapshot current, bool keepExtraTables = false) =>
+        SchemaComparer.Compare(desired, current, keepExtraTables);
 }

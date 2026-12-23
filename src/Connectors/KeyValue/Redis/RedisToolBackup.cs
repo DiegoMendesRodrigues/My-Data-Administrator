@@ -47,6 +47,14 @@ internal sealed class RedisToolBackup(bool valkey) : IToolBackupProvider
             arguments.Add("--tls");
         }
 
+        foreach (var (option, name) in new[] { (TlsOptionKeys.Ca, "--cacert"), (TlsOptionKeys.Certificate, "--cert"), (TlsOptionKeys.Key, "--key") })
+        {
+            if (profile.ProviderOptions.TryGetValue(option, out var file))
+            {
+                arguments.AddRange([name, file]);
+            }
+        }
+
         arguments.AddRange(["--rdb", path]);
         return new ToolBackupScript(Tools(false), new ToolInvocation(arguments, new Dictionary<string, string>(), PasswordVariable: "REDISCLI_AUTH"));
     }

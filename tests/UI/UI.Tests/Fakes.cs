@@ -259,6 +259,8 @@ internal sealed class FakeFileDialog : IFileDialogService
 
     public Task<string?> PickDatabaseFileAsync() => Task.FromResult(NextPath);
 
+    public Task<string?> PickCertificateFileAsync() => Task.FromResult(NextPath);
+
     public string? NextFolder { get; set; }
 
     public Task<string?> PickFolderAsync() => Task.FromResult(NextFolder);
@@ -296,8 +298,42 @@ internal sealed class FakeBackend :
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IShortcutUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAiAssistantUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases,
-    MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase
+    MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase, ICopyDatabaseUseCase
 {
+    /// <summary>The tables the copy of a database finds.</summary>
+    public IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.CopyTableSummary> CopyTables { get; set; } = [new("records", 13, 0, 0, false)];
+
+    /// <summary>When set, what the copy answers instead of copying (the call that carries the token).</summary>
+    public Func<Result<MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseReportDto>>? CopyOutcome { get; set; }
+
+    /// <summary>When set, what the analysis answers (the call without the token).</summary>
+    public Func<Result<MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseReportDto>>? CopyAnalysis { get; set; }
+
+    /// <summary>Every request of a copy, the analysis and the copy itself.</summary>
+    public List<MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseRequest> CopyRequests { get; } = [];
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseReportDto>> ICopyDatabaseUseCase.ExecuteAsync(MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+    {
+        CopyRequests.Add(request);
+        var rows = CopyTables.Where(t => !t.Skipped).Sum(t => t.SourceRows);
+        if (request.ConfirmationToken is null)
+        {
+            return Task.FromResult(CopyAnalysis?.Invoke() ?? new MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseReportDto(
+                false, CopyTables.Count, rows, 0, 0, "query.confirmation_required", "confirm", null,
+                new("copy-token", "db", "Write", false, false, DateTimeOffset.UnixEpoch))
+            { Details = CopyTables });
+        }
+
+        if (OnCopy?.Invoke() is { } running)
+        {
+            return running;
+        }
+
+        return Task.FromResult(CopyOutcome?.Invoke() ?? new MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseReportDto(
+            true, CopyTables.Count, rows, rows, 0, null, null, null, null)
+        { Details = [.. CopyTables.Select(t => t with { RowsCopied = t.Skipped ? 0 : t.SourceRows })] });
+    }
+
     /// <summary>What the preview returns.</summary>
     public Result<SyncPreviewDto> PreviewResult { get; set; } = new SyncPreviewDto(
         new SchemaPlan([], new SchemaScript([new("DROP TABLE t", "t", true)], [])), true, false, true, null,
@@ -312,6 +348,15 @@ internal sealed class FakeBackend :
     /// <summary>The request of the last run.</summary>
     public SyncRequest? LastSync { get; private set; }
 
+    /// <summary>How many times a run was asked for.</summary>
+    public int Syncs { get; private set; }
+
+    /// <summary>Replaces <see cref="SyncResult"/> when something has to happen during the run.</summary>
+    public Func<Task<Result<SyncResultDto>>>? OnSync { get; set; }
+
+    /// <summary>Replaces the other results of a copy when something has to happen during it.</summary>
+    public Func<Task<Result<MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseReportDto>>?>? OnCopy { get; set; }
+
     /// <summary>Runs shown in the history.</summary>
     public List<MigrationRunDto> MigrationRuns { get; } = [];
 
@@ -324,7 +369,8 @@ internal sealed class FakeBackend :
     Task<Result<SyncResultDto>> MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase.ExecuteAsync(SyncRequest request, CancellationToken cancellationToken)
     {
         LastSync = request;
-        return Task.FromResult(SyncResult);
+        Syncs++;
+        return OnSync?.Invoke() ?? Task.FromResult(SyncResult);
     }
 
     Task<Result<IReadOnlyList<MigrationRunDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases.ListAsync(Guid? connectionId, int take, CancellationToken cancellationToken) =>
@@ -345,7 +391,7 @@ internal sealed class FakeBackend :
     /// <summary>The structures of the last comparison.</summary>
     public (SchemaSnapshot Desired, SchemaSnapshot Current)? LastCompare { get; private set; }
 
-    Result<SchemaPlan> MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase.Execute(SchemaSnapshot desired, SchemaSnapshot current)
+    Result<SchemaPlan> MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase.Execute(SchemaSnapshot desired, SchemaSnapshot current, bool keepExtraTables)
     {
         LastCompare = (desired, current);
         return CompareResult;
@@ -572,6 +618,18 @@ internal sealed class FakeBackend :
     }
 
     public List<string> Groups { get; } = [];
+
+    public List<string> HiddenGroups { get; } = [];
+
+    Task<Result<IReadOnlyList<string>>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.GetHiddenGroupsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<Result<IReadOnlyList<string>>>(HiddenGroups.ToArray());
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.SaveHiddenGroupsAsync(IReadOnlyList<string> groups, CancellationToken cancellationToken)
+    {
+        HiddenGroups.Clear();
+        HiddenGroups.AddRange(groups);
+        return Task.FromResult<Result<Unit>>(Unit.Value);
+    }
 
     Task<Result<IReadOnlyList<string>>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.GetGroupsAsync(CancellationToken cancellationToken) =>
         Task.FromResult<Result<IReadOnlyList<string>>>(Groups.ToArray());

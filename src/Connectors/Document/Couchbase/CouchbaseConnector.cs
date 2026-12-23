@@ -27,7 +27,7 @@ public sealed class CouchbaseConnector : IDatabaseConnector, ICapabilityProvider
     public CouchbaseConnector(TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
-        Descriptor = new ConnectorDescriptor(Id, "Couchbase", "Document", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)]);
+        Descriptor = new ConnectorDescriptor(Id, "Couchbase", "Document", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)], Tls: TlsSupport.OnOff);
         ConnectionFactory = new CouchbaseConnectionFactory(timeProvider);
     }
 

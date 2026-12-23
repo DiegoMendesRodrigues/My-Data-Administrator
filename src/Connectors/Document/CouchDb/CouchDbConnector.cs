@@ -27,7 +27,7 @@ public sealed class CouchDbConnector : IDatabaseConnector, ICapabilityProvider
     public CouchDbConnector(TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
-        Descriptor = new ConnectorDescriptor(Id, "CouchDB", "Document", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)]);
+        Descriptor = new ConnectorDescriptor(Id, "CouchDB", "Document", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)], Tls: TlsSupport.OnOff);
         ConnectionFactory = new CouchDbConnectionFactory(timeProvider);
     }
 

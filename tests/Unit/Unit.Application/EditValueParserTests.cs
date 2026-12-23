@@ -54,6 +54,13 @@ public sealed class EditValueParserTests
     public void Boolean_AcceptsTheShortForms(string text, bool expected) =>
         Assert.Equal(expected, EditValueParser.Parse(BrowseValueKind.Boolean, text).Value);
 
+    [Theory]
+    [InlineData("True", 1L)]
+    [InlineData("true", 1L)]
+    [InlineData("FALSE", 0L)]
+    public void Integer_AcceptsYesAndNo(string text, long expected) =>
+        Assert.Equal(expected, EditValueParser.Parse(BrowseValueKind.Integer, text).Value);
+
     [Fact]
     public void OtherKind_IsNotEditable()
     {

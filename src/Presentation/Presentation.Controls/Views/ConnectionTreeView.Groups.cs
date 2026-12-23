@@ -126,27 +126,65 @@ public partial class ConnectionTreeView
             && await new TextPromptWindow(Strings.GroupRename, Strings.GroupName, folder.Name, n => tree.GroupNameProblem(n, folder.Name)).ShowDialog<string?>(owner) is { } name
             && name != folder.Name)
         {
-            await tree.RenameGroupAsync(folder, name);
+            await tree.RenameGroupAsync(folder.Name, name);
         }
     }
 
     private async void OnFilterGroupAsync(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is ConnectionTreeViewModel tree && Group(sender) is { } folder && TopLevel.GetTopLevel(this) is Window owner)
+        if (DataContext is ConnectionTreeViewModel tree && TopLevel.GetTopLevel(this) is Window owner)
         {
-            var choices = tree.GroupChoices(folder);
-            if (await new ConnectionFilterWindow(choices).ShowDialog<bool>(owner))
+            var choices = tree.GroupChoices();
+            if (await new ConnectionFilterWindow(choices, Strings.GroupFilterTitle, Strings.GroupFilterHint).ShowDialog<bool>(owner))
             {
-                await tree.ShowGroupAsync(choices);
+                await tree.ShowGroupsAsync(choices);
             }
         }
     }
 
     private async void OnClearGroupFilterAsync(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is ConnectionTreeViewModel tree && Group(sender) is { } folder)
+        if (DataContext is ConnectionTreeViewModel tree)
         {
-            await tree.ClearGroupFilterAsync(folder);
+            await tree.ClearGroupFilterAsync();
+        }
+    }
+
+    private async void OnManageGroupsAsync(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ConnectionTreeViewModel tree && TopLevel.GetTopLevel(this) is Window owner)
+        {
+            await new GroupManagerWindow(tree).ShowDialog(owner);
+        }
+    }
+
+    // The same actions on the empty part of the panel: with every group hidden there is no group to right-click.
+    private void OnPanelMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        var tree = this.FindControl<TreeView>("ObjectTree")!;
+        if (tree.GetVisualDescendants().OfType<TreeViewItem>().Any(i => i.IsPointerOver))
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        if (sender is ContextMenu menu && DataContext is ConnectionTreeViewModel model)
+        {
+            foreach (var item in menu.Items.OfType<MenuItem>().Where(i => i.Name == "PanelClearGroups"))
+            {
+                item.IsEnabled = model.HasHiddenGroups;
+            }
+        }
+    }
+
+    private void OnGroupMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (sender is ContextMenu menu && DataContext is ConnectionTreeViewModel model)
+        {
+            foreach (var item in menu.Items.OfType<MenuItem>().Where(i => i.Name == "ClearGroups"))
+            {
+                item.IsEnabled = model.HasHiddenGroups;
+            }
         }
     }
 
@@ -154,7 +192,7 @@ public partial class ConnectionTreeView
     {
         if (DataContext is ConnectionTreeViewModel tree && Group(sender) is { } folder)
         {
-            await tree.DeleteGroupAsync(folder);
+            await tree.DeleteGroupAsync(folder.Name);
         }
     }
 }

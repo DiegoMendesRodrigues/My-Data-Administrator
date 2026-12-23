@@ -50,6 +50,20 @@ public sealed class AdoNetSessionReconnectTests
         Assert.Equal(2, _factory.Connections.Count);
     }
 
+    // Hosted MySQL servers close idle connections after a few seconds, without the driver noticing.
+    [Fact]
+    public async Task AConnectionIdleForTenSecondsIsCheckedBeforeItIsUsed()
+    {
+        await using var session = await OpenAsync();
+        _factory.Last.Silent = true;
+        _factory.Clock.Advance(TimeSpan.FromSeconds(10));
+
+        var result = await RunAsync(new CountingExecutor(_provider), session);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(2, _factory.Connections.Count);
+    }
+
     [Fact]
     public async Task ADropWithATransactionOpenIsReportedAndTheWorkDoesNotRun()
     {
@@ -213,6 +227,30 @@ public sealed class AdoNetSessionReconnectTests
 
         Assert.True(failed.IsFailure);
         Assert.True(thrown.IsFailure);
+        Assert.True(next.IsSuccess);
+        Assert.Equal(2, _factory.Connections.Count);
+    }
+
+    // MySqlProtocolException and others report a broken connection as an InvalidOperationException.
+    [Fact]
+    public async Task ABrokenConnection_IsNotReportedAsAClosedSession_AndTheNextOperationReconnects()
+    {
+        await using var session = (AdoNetSession)await OpenAsync();
+        var runs = 0;
+
+        var broken = await session.RunAsync<int>(
+            (connection, _, _) =>
+            {
+                runs++;
+                connection.Close();
+                throw new InvalidOperationException("Packet received out-of-order.");
+            },
+            Ct);
+        var next = await session.RunAsync<int>((_, _, _) => Task.FromResult<Result<int>>(1), Ct);
+
+        Assert.Equal(("fake.connection_lost", ErrorCategory.Network), (broken.Error!.Code, broken.Error.Category));
+        Assert.Contains("out-of-order", broken.Error.Message, StringComparison.Ordinal);
+        Assert.Equal(1, runs);
         Assert.True(next.IsSuccess);
         Assert.Equal(2, _factory.Connections.Count);
     }

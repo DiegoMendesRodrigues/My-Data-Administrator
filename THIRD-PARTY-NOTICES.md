@@ -296,3 +296,5 @@ Os arquivos em `src/Presentation/Presentation.Controls/Assets/Vendors` são marc
 | aurora, dynamodb | pacote de ícones de https://aws.amazon.com/architecture/icons/ (07312026) |
 | mysql, oracle, couchbase, ferretdb | avatar da organização oficial no GitHub (https://github.com/mysql.png e equivalentes) |
 | db2 | ícone `ibm--db2` do IBM Carbon (Apache 2.0), https://github.com/carbon-design-system/carbon |
+
+Em 23/12/2026, a pedido do responsável pelo produto, parte dos arquivos da tabela acima foi substituída pelos ícones do DBeaver (https://github.com/dbeaver/dbeaver, ramo `devel`, Apache License 2.0, Copyright DBeaver Corp), convertidos para PNG: `postgresql`, `mysql`, `mariadb`, `sqlite`, `sqlserver`, `azuresql`, `azuresqlmi`, `cloudsql`, `oracle`, `firebird`, `db2` e `duckdb`. Os logotipos continuam sendo marcas dos respectivos donos.
