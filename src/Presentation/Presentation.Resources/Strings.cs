@@ -2882,4 +2882,379 @@ public static class Strings
 
     /// <inheritdoc/>
     public static string BackupErrorUnsafeFile => Get(nameof(BackupErrorUnsafeFile));
+
+    /// <inheritdoc/>
+    public static string DesignerTitle => Get(nameof(DesignerTitle));
+
+    /// <inheritdoc/>
+    public static string DesignerColumnTitle => Get(nameof(DesignerColumnTitle));
+
+    /// <inheritdoc/>
+    public static string DesignerProperties => Get(nameof(DesignerProperties));
+
+    /// <inheritdoc/>
+    public static string DesignerName => Get(nameof(DesignerName));
+
+    /// <inheritdoc/>
+    public static string DesignerColumnName => Get(nameof(DesignerColumnName));
+
+    /// <inheritdoc/>
+    public static string DesignerNumber => Get(nameof(DesignerNumber));
+
+    /// <inheritdoc/>
+    public static string DesignerType => Get(nameof(DesignerType));
+
+    /// <inheritdoc/>
+    public static string DesignerLength => Get(nameof(DesignerLength));
+
+    /// <inheritdoc/>
+    public static string DesignerNotNull => Get(nameof(DesignerNotNull));
+
+    /// <inheritdoc/>
+    public static string DesignerAutoIncrement => Get(nameof(DesignerAutoIncrement));
+
+    /// <inheritdoc/>
+    public static string DesignerDefault => Get(nameof(DesignerDefault));
+
+    /// <inheritdoc/>
+    public static string DesignerDescription => Get(nameof(DesignerDescription));
+
+    /// <inheritdoc/>
+    public static string DesignerKeys => Get(nameof(DesignerKeys));
+
+    /// <inheritdoc/>
+    public static string DesignerPrimaryKey => Get(nameof(DesignerPrimaryKey));
+
+    /// <inheritdoc/>
+    public static string DesignerUnique => Get(nameof(DesignerUnique));
+
+    /// <inheritdoc/>
+    public static string DesignerOk => Get(nameof(DesignerOk));
+
+    /// <inheritdoc/>
+    public static string DesignerTableName => Get(nameof(DesignerTableName));
+
+    /// <inheritdoc/>
+    public static string DesignerTableDescription => Get(nameof(DesignerTableDescription));
+
+    /// <inheritdoc/>
+    public static string DesignerNoDescription => Get(nameof(DesignerNoDescription));
+
+    /// <inheritdoc/>
+    public static string DesignerStrict => Get(nameof(DesignerStrict));
+
+    /// <inheritdoc/>
+    public static string DesignerTableType => Get(nameof(DesignerTableType));
+
+    /// <inheritdoc/>
+    public static string DesignerSave => Get(nameof(DesignerSave));
+
+    /// <inheritdoc/>
+    public static string DesignerRevert => Get(nameof(DesignerRevert));
+
+    /// <inheritdoc/>
+    public static string DesignerAdd => Get(nameof(DesignerAdd));
+
+    /// <inheritdoc/>
+    public static string DesignerEdit => Get(nameof(DesignerEdit));
+
+    /// <inheritdoc/>
+    public static string DesignerRemove => Get(nameof(DesignerRemove));
+
+    /// <inheritdoc/>
+    public static string DesignerConfirm => Get(nameof(DesignerConfirm));
+
+    /// <inheritdoc/>
+    public static string DesignerConfirmText => Get(nameof(DesignerConfirmText));
+
+    /// <inheritdoc/>
+    public static string DesignerColumns => Get(nameof(DesignerColumns));
+
+    /// <inheritdoc/>
+    public static string DesignerForeignKeys => Get(nameof(DesignerForeignKeys));
+
+    /// <inheritdoc/>
+    public static string DesignerIndexes => Get(nameof(DesignerIndexes));
+
+    /// <inheritdoc/>
+    public static string DesignerReferences => Get(nameof(DesignerReferences));
+
+    /// <inheritdoc/>
+    public static string DesignerTriggers => Get(nameof(DesignerTriggers));
+
+    /// <inheritdoc/>
+    public static string DesignerDdl => Get(nameof(DesignerDdl));
+
+    /// <inheritdoc/>
+    public static string DesignerVirtual => Get(nameof(DesignerVirtual));
+
+    /// <inheritdoc/>
+    public static string DesignerKind => Get(nameof(DesignerKind));
+
+    /// <inheritdoc/>
+    public static string DesignerColumnList => Get(nameof(DesignerColumnList));
+
+    /// <inheritdoc/>
+    public static string DesignerColumnsOrExpression => Get(nameof(DesignerColumnsOrExpression));
+
+    /// <inheritdoc/>
+    public static string DesignerKeysHint => Get(nameof(DesignerKeysHint));
+
+    /// <inheritdoc/>
+    public static string DesignerReferencedTable => Get(nameof(DesignerReferencedTable));
+
+    /// <inheritdoc/>
+    public static string DesignerReferencedColumns => Get(nameof(DesignerReferencedColumns));
+
+    /// <inheritdoc/>
+    public static string DesignerOnDelete => Get(nameof(DesignerOnDelete));
+
+    /// <inheritdoc/>
+    public static string DesignerOnUpdate => Get(nameof(DesignerOnUpdate));
+
+    /// <inheritdoc/>
+    public static string DesignerReferencesHint => Get(nameof(DesignerReferencesHint));
+
+    /// <inheritdoc/>
+    public static string DesignerTriggersHint => Get(nameof(DesignerTriggersHint));
+
+    /// <inheritdoc/>
+    public static string DesignerTriggerModel => Get(nameof(DesignerTriggerModel));
+
+    /// <inheritdoc/>
+    public static string DesignerExpression => Get(nameof(DesignerExpression));
+
+    /// <inheritdoc/>
+    public static string DesignerDataSource => Get(nameof(DesignerDataSource));
+
+    /// <inheritdoc/>
+    public static string DesignerSourceTable => Get(nameof(DesignerSourceTable));
+
+    /// <inheritdoc/>
+    public static string DesignerVirtualColumns => Get(nameof(DesignerVirtualColumns));
+
+    /// <inheritdoc/>
+    public static string DesignerVirtualKeys => Get(nameof(DesignerVirtualKeys));
+
+    /// <inheritdoc/>
+    public static string DesignerVirtualForeignKeys => Get(nameof(DesignerVirtualForeignKeys));
+
+    /// <inheritdoc/>
+    public static string DesignerVirtualReferences => Get(nameof(DesignerVirtualReferences));
+
+    /// <inheritdoc/>
+    public static string DesignerVirtualHint => Get(nameof(DesignerVirtualHint));
+
+    /// <inheritdoc/>
+    public static string DesignerUnavailable => Get(nameof(DesignerUnavailable));
+
+    /// <inheritdoc/>
+    public static string DesignerReadOnly => Get(nameof(DesignerReadOnly));
+
+    /// <inheritdoc/>
+    public static string DesignerCreated => Get(nameof(DesignerCreated));
+
+    /// <inheritdoc/>
+    public static string DesignerPartial => Get(nameof(DesignerPartial));
+
+    /// <summary>({0} of {1})</summary>
+    public static string FilteredCount => Get(nameof(FilteredCount));
+
+    /// <summary>A filter is applied: some items are hidden.</summary>
+    public static string FilteredTip => Get(nameof(FilteredTip));
+
+    /// <summary>Choose columns…</summary>
+    public static string DesignerChooseColumns => Get(nameof(DesignerChooseColumns));
+
+    /// <summary>No columns to choose from.</summary>
+    public static string DesignerNoColumns => Get(nameof(DesignerNoColumns));
+
+    /// <summary>Expression, for example: age &gt;= 0</summary>
+    public static string DesignerCheckExample => Get(nameof(DesignerCheckExample));
+
+    /// <summary>Add at least one column on the Columns tab.</summary>
+    public static string DesignerNeedColumn => Get(nameof(DesignerNeedColumn));
+
+    /// <summary>Column {0} has no name.</summary>
+    public static string DesignerColumnUnnamed => Get(nameof(DesignerColumnUnnamed));
+
+    /// <summary>More than one column is named {0}.</summary>
+    public static string DesignerColumnRepeated => Get(nameof(DesignerColumnRepeated));
+
+    /// <summary>Key {0}: choose the columns.</summary>
+    public static string DesignerKeyIncomplete => Get(nameof(DesignerKeyIncomplete));
+
+    /// <summary>CHECK constraint {0}: write the expression.</summary>
+    public static string DesignerCheckIncomplete => Get(nameof(DesignerCheckIncomplete));
+
+    /// <summary>Foreign key {0}: choose the columns, the target table and as many target columns.</summary>
+    public static string DesignerForeignIncomplete => Get(nameof(DesignerForeignIncomplete));
+
+    /// <summary>Index {0}: give it a name and choose the columns.</summary>
+    public static string DesignerIndexIncomplete => Get(nameof(DesignerIndexIncomplete));
+
+    /// <summary>The type or length of a column is not valid.</summary>
+    public static string DesignerTypeInvalid => Get(nameof(DesignerTypeInvalid));
+
+    /// <summary>The default value or the CHECK expression is not valid.</summary>
+    public static string DesignerExpressionInvalid => Get(nameof(DesignerExpressionInvalid));
+
+    /// <summary>A name of the table, a column, a key or an index is not valid or is repeated.</summary>
+    public static string DesignerNameInvalid => Get(nameof(DesignerNameInvalid));
+
+    /// <summary>Download the tools</summary>
+    public static string BackupDownload => Get(nameof(BackupDownload));
+
+    /// <summary>Download</summary>
+    public static string BackupDownloadConfirm => Get(nameof(BackupDownloadConfirm));
+
+    /// <summary>Download {0} {1} from {2} ({3:0} MB, license {4})? The file is checked and stays in the application data folder; nothing is installed in Windows.</summary>
+    public static string BackupDownloadQuestion => Get(nameof(BackupDownloadQuestion));
+
+    /// <summary>Downloading the tools…</summary>
+    public static string BackupDownloading => Get(nameof(BackupDownloading));
+
+    /// <summary>Tools downloaded and ready to use.</summary>
+    public static string BackupDownloaded => Get(nameof(BackupDownloaded));
+
+    /// <summary>The file received is not the expected one and was discarded.</summary>
+    public static string BackupDownloadIntegrity => Get(nameof(BackupDownloadIntegrity));
+
+    /// <summary>The download failed. Check the network and try again.</summary>
+    public static string BackupDownloadFailed => Get(nameof(BackupDownloadFailed));
+
+    /// <summary>The tools could not be unpacked.</summary>
+    public static string BackupDownloadUnpack => Get(nameof(BackupDownloadUnpack));
+
+    /// <summary>There is no download for this program here. Install it from the vendor or your system packages and, if needed, point to its folder.</summary>
+    public static string BackupInstallYourself => Get(nameof(BackupInstallYourself));
+
+    /// <summary>the value does not fit the type of the column {0}.</summary>
+    public static string EditValueInvalid => Get(nameof(EditValueInvalid));
+
+    /// <summary>Clear Filters</summary>
+    public static string MenuClearFilter => Get(nameof(MenuClearFilter));
+
+    /// <summary>The structure of the table could not be read.</summary>
+    public static string TableNotRead => Get(nameof(TableNotRead));
+
+    /// <summary>This database has no such command (MERGE also needs a primary key).</summary>
+    public static string TemplateUnsupported => Get(nameof(TemplateUnsupported));
+
+    /// <summary>Copy of table {0}. Foreign keys are not copied.</summary>
+    public static string PasteTableSource => Get(nameof(PasteTableSource));
+
+    /// <summary>Paste table</summary>
+    public static string PasteTableTitle => Get(nameof(PasteTableTitle));
+
+    /// <summary>Name of the new table</summary>
+    public static string PasteTableName => Get(nameof(PasteTableName));
+
+    /// <summary>Copy the data too</summary>
+    public static string PasteTableData => Get(nameof(PasteTableData));
+
+    /// <summary>Review command</summary>
+    public static string PasteTableReview => Get(nameof(PasteTableReview));
+
+    /// <summary>Generate SQL</summary>
+    public static string GenerateSql => Get(nameof(GenerateSql));
+
+    /// <summary>Copy</summary>
+    public static string TableCopy => Get(nameof(TableCopy));
+
+    /// <summary>Paste</summary>
+    public static string TablePaste => Get(nameof(TablePaste));
+
+    /// <summary>Rename</summary>
+    public static string TableRename => Get(nameof(TableRename));
+
+    /// <summary>Delete table</summary>
+    public static string TableDrop => Get(nameof(TableDrop));
+
+    /// <summary>Create a new column</summary>
+    public static string FolderNewColumn => Get(nameof(FolderNewColumn));
+
+    /// <summary>Create a new foreign key</summary>
+    public static string FolderNewForeignKey => Get(nameof(FolderNewForeignKey));
+
+    /// <summary>Create a new key</summary>
+    public static string FolderNewKey => Get(nameof(FolderNewKey));
+
+    /// <summary>Create a new index</summary>
+    public static string FolderNewIndex => Get(nameof(FolderNewIndex));
+
+    /// <summary>Create a new trigger</summary>
+    public static string FolderNewTrigger => Get(nameof(FolderNewTrigger));
+
+    /// <summary>Create a new view</summary>
+    public static string FolderNewView => Get(nameof(FolderNewView));
+
+    /// <summary>Create a new item</summary>
+    public static string FolderNewItem => Get(nameof(FolderNewItem));
+
+    /// <summary>View {0}</summary>
+    public static string FolderShowAll => Get(nameof(FolderShowAll));
+
+    /// <summary>Filters...</summary>
+    public static string FolderFilter => Get(nameof(FolderFilter));
+
+    /// <summary>Check what the panel must show.</summary>
+    public static string FolderFilterHint => Get(nameof(FolderFilterHint));
+
+    /// <summary>Add to {0}</summary>
+    public static string DesignerAlterTitle => Get(nameof(DesignerAlterTitle));
+
+    /// <summary>Table {0} changed.</summary>
+    public static string DesignerAltered => Get(nameof(DesignerAltered));
+
+    /// <summary>The table already has a primary key; clear the key of the new column.</summary>
+    public static string DesignerHasPrimaryKey => Get(nameof(DesignerHasPrimaryKey));
+
+    /// <summary>Add a column, key or index.</summary>
+    public static string DesignerNothingToAdd => Get(nameof(DesignerNothingToAdd));
+
+    /// <summary>Empty table</summary>
+    public static string TableTruncate => Get(nameof(TableTruncate));
+
+    /// <summary>Edit Columns</summary>
+    public static string EditColumns => Get(nameof(EditColumns));
+
+    /// <summary>Edit Keys</summary>
+    public static string EditKeys => Get(nameof(EditKeys));
+
+    /// <summary>Edit Foreign Keys</summary>
+    public static string EditForeignKeys => Get(nameof(EditForeignKeys));
+
+    /// <summary>Edit References</summary>
+    public static string EditReferences => Get(nameof(EditReferences));
+
+    /// <summary>Edit Indexes</summary>
+    public static string EditIndexes => Get(nameof(EditIndexes));
+
+    /// <summary>Edit Triggers</summary>
+    public static string EditTriggers => Get(nameof(EditTriggers));
+
+    /// <summary>Edit {0}</summary>
+    public static string FolderEdit => Get(nameof(FolderEdit));
+
+    /// <summary>Confirm and run</summary>
+    public static string DesignerConfirmChanges => Get(nameof(DesignerConfirmChanges));
+
+    /// <summary>Open trigger in the editor</summary>
+    public static string DesignerTriggerOpen => Get(nameof(DesignerTriggerOpen));
+
+    /// <summary>Nothing was changed.</summary>
+    public static string DesignerNothingChanged => Get(nameof(DesignerNothingChanged));
+
+    /// <summary>The auto increment of an existing column cannot be changed here.</summary>
+    public static string DesignerIdentityUnchangeable => Get(nameof(DesignerIdentityUnchangeable));
+
+    /// <summary>Column {0} has a comment, collation or expression that would be lost; change it in the SQL editor.</summary>
+    public static string DesignerColumnLocked => Get(nameof(DesignerColumnLocked));
+
+    /// <summary>Index {0} is partial and its condition would be lost; change it in the SQL editor.</summary>
+    public static string DesignerIndexLocked => Get(nameof(DesignerIndexLocked));
+
+    /// <summary>The key ({0}) is used by foreign keys of other tables and cannot be dropped here.</summary>
+    public static string DesignerKeyReferenced => Get(nameof(DesignerKeyReferenced));
 }

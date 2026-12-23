@@ -36,6 +36,14 @@ internal sealed class SqlServerSchemaReader(SqlServerProvider provider) : AdoNet
         WHERE {TableFilter} ORDER BY s.name, t.name, c.column_id
         """;
 
+    private const string ColumnExtrasSql = $"""
+        SELECT s.name, t.name, c.name
+        FROM sys.columns c
+        JOIN sys.tables t ON t.object_id = c.object_id
+        JOIN sys.schemas s ON s.schema_id = t.schema_id
+        WHERE c.collation_name IS NOT NULL AND c.collation_name <> CAST(DATABASEPROPERTYEX(DB_NAME(), 'Collation') AS sysname) AND {TableFilter}
+        """;
+
     private const string KeysAndIndexesSql = $"""
         SELECT s.name, t.name, i.name, i.is_primary_key, i.is_unique_constraint, i.is_unique, i.has_filter, ic.key_ordinal, c.name
         FROM sys.indexes i
@@ -90,6 +98,9 @@ internal sealed class SqlServerSchemaReader(SqlServerProvider provider) : AdoNet
         var checks = (await QueryAsync(connection, transaction, ChecksSql, args,
             r => (Schema: r.GetString(0), Table: r.GetString(1), Name: r.GetString(2), Expression: r.GetString(3)),
             cancellationToken).ConfigureAwait(false)).ToLookup(c => (c.Schema, c.Table));
+
+        var extras = await QueryAsync(connection, transaction, ColumnExtrasSql, args, r => $"{r.GetString(0)}.{r.GetString(1)}.{r.GetString(2)}", cancellationToken).ConfigureAwait(false);
+        warnings.AddRange(extras.Select(e => new SchemaWarning("schema.column_extra", "The column has attributes (comment, collation or generation) that altering it would lose.", e)));
 
         var tables = new List<SchemaTable>();
         foreach (var (schemaName, table) in names)

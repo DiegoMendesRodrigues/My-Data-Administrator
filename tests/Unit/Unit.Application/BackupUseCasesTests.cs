@@ -42,7 +42,7 @@ public sealed class BackupUseCasesTests
     private BackupUseCases UseCases() => new(
         _sessions, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
         new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time, NullLogger<AuditRecorder>.Instance),
-        _runs, _programs, _profiles, new StoreCredentialSource(_secrets), _preferences, new QueryExecutionLimits(), _time);
+        _runs, _programs, new NoPackages(), _profiles, new StoreCredentialSource(_secrets), _preferences, new QueryExecutionLimits(), _time);
 
     private Guid Open(bool readOnly = false)
     {

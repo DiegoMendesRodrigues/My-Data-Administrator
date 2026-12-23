@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+        xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+        xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.PasteTableWindow"
+        x:DataType="ws:PasteTableViewModel"
+        Title="{x:Static res:Strings.PasteTableTitle}"
+        Width="560" Height="460" WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="12">
+    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
+      <TextBlock Text="{Binding Source}" TextWrapping="Wrap" />
+      <TextBlock Text="{x:Static res:Strings.PasteTableName}" />
+      <TextBox Name="PasteTableName" Text="{Binding Name}" />
+      <CheckBox Content="{x:Static res:Strings.PasteTableData}" IsChecked="{Binding WithData}" />
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+      <Button services:ButtonIcon.Name="Refresh" Name="PasteTableReview" Content="{x:Static res:Strings.PasteTableReview}" Click="OnReviewAsync" />
+      <Button services:ButtonIcon.Name="Save" Name="PasteTableConfirm" Classes="accent" Content="{x:Static res:Strings.TablePaste}" IsEnabled="{Binding CanPaste}" Click="OnPasteAsync" />
+      <Button services:ButtonIcon.Name="Close" IsCancel="True" Content="{x:Static res:Strings.ConnectionFilterCancel}" Click="OnCancel" />
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" MaxHeight="90" Margin="0,8,0,0" />
+    <TextBox Name="PasteTableScript" Text="{Binding Script}" IsReadOnly="True" AcceptsReturn="True" FontFamily="Consolas,monospace" />
+  </DockPanel>
+</Window>

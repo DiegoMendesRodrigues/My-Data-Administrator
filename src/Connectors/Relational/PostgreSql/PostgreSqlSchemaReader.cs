@@ -37,6 +37,16 @@ internal sealed class PostgreSqlSchemaReader(PostgreSqlProvider provider) : ISch
         ORDER BY n.nspname, c.relname, a.attnum
         """;
 
+    // Generated columns and columns with a collation of their own: altering them would lose what the model does not hold.
+    private const string ColumnExtrasSql = """
+        SELECT n.nspname, c.relname, a.attname
+        FROM pg_catalog.pg_attribute a
+        JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
+        JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+        JOIN pg_catalog.pg_type y ON y.oid = a.atttypid
+        WHERE a.attnum > 0 AND NOT a.attisdropped AND (a.attgenerated <> '' OR a.attcollation <> y.typcollation) AND {0}
+        """;
+
     private const string ConstraintsSql = """
         SELECT n.nspname, c.relname, co.conname, co.contype::text,
                ARRAY(SELECT a.attname::text FROM unnest(co.conkey) WITH ORDINALITY k(attnum, ord)
@@ -130,6 +140,16 @@ internal sealed class PostgreSqlSchemaReader(PostgreSqlProvider provider) : ISch
         var indexes = (await QueryAsync(connection, transaction, IndexesSql, schema,
             r => (Schema: r.GetString(0), Table: r.GetString(1), Name: r.GetString(2), Unique: r.GetBoolean(3), Columns: r.GetFieldValue<string[]>(4), Partial: r.GetBoolean(5), Expression: r.GetBoolean(6)),
             cancellationToken).ConfigureAwait(false)).ToLookup(i => (i.Schema, i.Table));
+
+        try
+        {
+            var extras = await QueryAsync(connection, transaction, ColumnExtrasSql, schema, r => $"{r.GetString(0)}.{r.GetString(1)}.{r.GetString(2)}", cancellationToken).ConfigureAwait(false);
+            warnings.AddRange(extras.Select(e => new SchemaWarning("schema.column_extra", "The column has attributes (comment, collation or generation) that altering it would lose.", e)));
+        }
+        catch (System.Data.Common.DbException) when (transaction is null)
+        {
+            // A compatible server without these catalog columns.
+        }
 
         var tables = new List<SchemaTable>();
         foreach (var (schemaName, table) in names)

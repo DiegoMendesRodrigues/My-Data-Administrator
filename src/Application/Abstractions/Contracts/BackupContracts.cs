@@ -50,6 +50,16 @@ public sealed record BackupResultDto(bool Done, string? ErrorCode, string? Messa
 /// <param name="DurationMilliseconds">How long it took.</param>
 public sealed record BackupRunDto(Guid ConnectionId, string Kind, string Path, string Outcome, bool? Verified, string? ErrorCode, DateTimeOffset StartedAtUtc, long DurationMilliseconds);
 
+/// <summary>A package of backup programs that can be downloaded.</summary>
+/// <param name="Id">Identifier in the catalog.</param>
+/// <param name="Product">Name of the vendor's product.</param>
+/// <param name="Version">Version.</param>
+/// <param name="Source">Host it comes from.</param>
+/// <param name="Bytes">Size of the download.</param>
+/// <param name="License">License of the programs.</param>
+/// <param name="Sha">Hash the download must have.</param>
+public sealed record ToolPackageInfo(string Id, string Product, string Version, string Source, long Bytes, string License, string Sha);
+
 /// <summary>What the connection of a session can do about backup.</summary>
 /// <param name="Supported">Whether there is a backup.</param>
 /// <param name="CanRestore">Whether a restore is offered.</param>
@@ -59,6 +69,7 @@ public sealed record BackupRunDto(Guid ConnectionId, string Kind, string Path, s
 /// <param name="ConnectorName">Name of the connector.</param>
 /// <param name="Tools">Programs needed, empty when the server does the backup.</param>
 /// <param name="ToolPath">The program found, or <c>null</c>.</param>
+/// <param name="Download">The package that would bring the program, when it is missing and there is one.</param>
 public sealed record BackupSupportDto(
     bool Supported, bool CanRestore, bool PathIsFolder, bool PathIsOnServer, string ConnectorId, string ConnectorName,
-    IReadOnlyList<string> Tools, string? ToolPath);
+    IReadOnlyList<string> Tools, string? ToolPath, ToolPackageInfo? Download = null);

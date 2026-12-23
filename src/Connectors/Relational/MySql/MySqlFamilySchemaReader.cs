@@ -25,6 +25,14 @@ internal sealed class MySqlFamilySchemaReader(MySqlFamilyProvider provider) : Ad
         FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = {Scope} ORDER BY TABLE_NAME, ORDINAL_POSITION
         """;
 
+    // What MODIFY COLUMN would drop, since the column is written again from what the model holds.
+    private const string ColumnExtrasSql = $"""
+        SELECT c.TABLE_NAME, c.COLUMN_NAME FROM information_schema.COLUMNS c
+        JOIN information_schema.TABLES t ON t.TABLE_SCHEMA = c.TABLE_SCHEMA AND t.TABLE_NAME = c.TABLE_NAME
+        WHERE c.TABLE_SCHEMA = {Scope} AND (c.COLUMN_COMMENT <> '' OR (c.COLLATION_NAME IS NOT NULL AND c.COLLATION_NAME <> t.TABLE_COLLATION)
+              OR LOWER(c.EXTRA) LIKE '%on update%' OR LOWER(c.EXTRA) LIKE '%invisible%')
+        """;
+
     private const string KeysSql = $"""
         SELECT tc.TABLE_NAME, tc.CONSTRAINT_NAME, tc.CONSTRAINT_TYPE, k.ORDINAL_POSITION, k.COLUMN_NAME,
                k.REFERENCED_TABLE_SCHEMA, k.REFERENCED_TABLE_NAME, k.REFERENCED_COLUMN_NAME, rc.DELETE_RULE, rc.UPDATE_RULE
@@ -87,6 +95,9 @@ internal sealed class MySqlFamilySchemaReader(MySqlFamilyProvider provider) : Ad
             checks = Enumerable.Empty<(string Table, string Name, string Expression)>().ToLookup(c => c.Table);
             warnings.Add(new("schema.checks_not_read", "This server version does not list check constraints; they were not read.", null));
         }
+
+        var extras = await QueryAsync(connection, transaction, ColumnExtrasSql, args, r => $"{r.GetString(0)}.{r.GetString(1)}", cancellationToken).ConfigureAwait(false);
+        warnings.AddRange(extras.Select(e => new SchemaWarning("schema.column_extra", "The column has attributes (comment, collation or generation) that altering it would lose.", e)));
 
         var tables = new List<SchemaTable>();
         foreach (var table in names)

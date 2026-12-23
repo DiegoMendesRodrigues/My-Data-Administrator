@@ -20,6 +20,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     private readonly Dictionary<Guid, ConnectionNodeViewModel> _nodes = [];
     private readonly Dictionary<string, bool> _closedGroups = [];
     private HashSet<Guid> _hidden = [];
+    private string? _filterNote;
 
     /// <summary>Creates the panel.</summary>
     public ConnectionTreeViewModel(ConnectionsViewModel connections, WorkspaceHost workspaces)
@@ -52,6 +53,22 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
 #pragma warning disable CA1822 // Bound from XAML.
     /// <summary>Panel title.</summary>
     public string Title => Strings.NavConnections;
+
+    /// <summary>"3 of 5" while a filter hides connections; <c>null</c> when all show.</summary>
+    public string? FilterNote
+    {
+        get => _filterNote;
+        private set
+        {
+            if (SetProperty(ref _filterNote, value))
+            {
+                OnPropertyChanged(nameof(IsFiltered));
+            }
+        }
+    }
+
+    /// <summary>Whether a filter hides connections.</summary>
+    public bool IsFiltered => FilterNote is not null;
 #pragma warning restore CA1822
 
     /// <summary>The saved connections and whether the panel shows each one, for the filter window.</summary>
@@ -66,6 +83,12 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         Rebuild();
         await _connections.SaveHiddenAsync([.. _hidden]);
     }
+
+    /// <summary>Whether the filter hides any connection, even one that stays visible because it is open.</summary>
+    public bool HasHidden => _hidden.Count > 0;
+
+    /// <summary>Shows every connection again.</summary>
+    public Task ClearFilterAsync() => ShowAsync([.. Choices().Select(c => new ConnectionChoiceViewModel(c.Id, c.Name, true))]);
 
     /// <summary>Reads which connections were hidden before.</summary>
     public async Task LoadHiddenAsync()
@@ -97,6 +120,71 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         if (node.Workspace is { } workspace)
         {
             _workspaces.Activate(workspace);
+        }
+    }
+
+    /// <summary>The tables of a schema and whether the panel shows each one, for the filter window.</summary>
+    public IReadOnlyList<ConnectionChoiceViewModel> TableChoices(MetadataFolderViewModel folder)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        return [.. folder.Items.OfType<MetadataNodeViewModel>().Select(n => new ConnectionChoiceViewModel(Guid.NewGuid(), n.Name, n.Owner?.HiddenTables.Contains(n.Object.Id) != true))];
+    }
+
+    /// <summary>Shows only the chosen tables of a schema, while the session is open.</summary>
+    public void ShowTables(MetadataFolderViewModel folder, IReadOnlyList<ConnectionChoiceViewModel> choices)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        ArgumentNullException.ThrowIfNull(choices);
+        if (folder.Parent?.Owner is not { } owner)
+        {
+            return;
+        }
+
+        var shown = choices.Where(c => c.IsShown).Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+        foreach (var node in folder.Items.OfType<MetadataNodeViewModel>())
+        {
+            if (shown.Contains(node.Name))
+            {
+                owner.HiddenTables.Remove(node.Object.Id);
+            }
+            else
+            {
+                owner.HiddenTables.Add(node.Object.Id);
+            }
+        }
+
+        owner.ReapplyFilter();
+    }
+
+    /// <summary>Shows every table of a schema again and opens its folder.</summary>
+    public void ShowAllTables(MetadataFolderViewModel folder)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        ShowTables(folder, [.. TableChoices(folder).Select(c => new ConnectionChoiceViewModel(c.Id, c.Name, true))]);
+        Filter = string.Empty;
+        folder.IsExpanded = true;
+    }
+
+    /// <summary>Reads the tables of a schema again.</summary>
+    public Task RefreshTablesAsync(MetadataFolderViewModel folder) => folder?.Parent?.ReloadChildrenAsync() ?? Task.CompletedTask;
+
+    /// <summary>The table copied from the menu, to paste in the same session.</summary>
+    public MetadataNodeViewModel? CopiedTable { get; set; }
+
+    /// <summary>Whether the copied table can be pasted where <paramref name="node"/> is: only inside the same session.</summary>
+    public bool CanPasteOn(MetadataNodeViewModel node) =>
+        node is not null && CopiedTable is { } copied && ReferenceEquals(copied.Owner, node.Owner) && node.Owner is { IsReadOnly: false };
+
+    /// <summary>The window of the paste, or <c>null</c> when the copied table cannot be read.</summary>
+    public async Task<PasteTableViewModel?> PreparePasteAsync() =>
+        CopiedTable is { Owner: { } owner } source ? await owner.PrepareCopyAsync(source) : null;
+
+    /// <summary>Shows the SQL editor of the session that loaded the folder.</summary>
+    public void OpenEditorOf(MetadataFolderViewModel folder)
+    {
+        if (folder?.Parent is { } schema)
+        {
+            ActivateOwner(schema);
         }
     }
 
@@ -155,6 +243,9 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
                 shown.Add(node);
             }
         }
+
+        var total = _connections.Connections.Count;
+        FilterNote = shown.Count < total ? Strings.Format(Strings.FilteredCount, shown.Count, total) : null;
 
         Items.Clear();
         foreach (var group in shown.Where(n => !string.IsNullOrEmpty(n.Item.Group)).GroupBy(n => n.Item.Group!, StringComparer.CurrentCultureIgnoreCase)

@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Schema;
+using MyDataAdministrator.Application.Contracts.TableDesign;
 using MyDataAdministrator.BuildingBlocks;
 
 namespace MyDataAdministrator.Connectors.Relational;
@@ -26,10 +27,15 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
             return Error.Unsupported("ddl.db2_unsupported", "Schema scripts for Db2 are not available: the DDL was not validated against a real server.");
         }
 
-        var context = new Context(string.Equals(sourceDialect, dialectId, StringComparison.Ordinal), []);
+        // A designed table is always written in the connected dialect.
+        var context = new Context(change is DesignTableChange or EditTableChange or RenameColumnChange or CopyTableChange || string.Equals(sourceDialect, dialectId, StringComparison.Ordinal), []);
         return change switch
         {
             CreateTableChange create => CreateTable(create, context),
+            DesignTableChange design => Design(design, context),
+            EditTableChange additions => EditTable(additions, context),
+            CopyTableChange copy => CopyTable(copy, context),
+            RenameColumnChange rename => RenameColumn(rename, context),
             AddForeignKeyChange add => AddForeignKey(add, context),
             DropTableChange drop => One($"DROP TABLE {Table(drop.Table.Schema, drop.Table.Name, Target(drop.Table), context)}", drop.Table, destructive: true, context),
             AddColumnChange add => AddColumn(add, context),
@@ -285,6 +291,11 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
                 if (line.IsFailure)
                 {
                     return line.Error!;
+                }
+
+                if (typeChanged || (alter.Before.IsNullable && !column.IsNullable))
+                {
+                    context.Note("ddl.mysql_truncation", target, $"Without strict mode, the server may cut or replace values of {column.Name} to fit; check the data first.");
                 }
 
                 Add($"MODIFY COLUMN {line.Value}");

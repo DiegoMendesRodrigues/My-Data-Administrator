@@ -78,6 +78,12 @@ public static class ShortcutRegistry
         new("preferences", ShortcutArea.File, _ => Strings.MenuPreferences, null, Run: s => (s.NavigateCommand, s.Appearance)),
         new("exit", ShortcutArea.File, _ => Strings.MenuExit, "Alt+F4", Fixed: true),
         new("editConnection", ShortcutArea.Database, _ => Strings.MenuEditConnection, "F4", Run: s => (s.EditConnectionCommand, null)),
+        new("newTable", ShortcutArea.Database, _ => Strings.ExplorerNewTable, "Alt+Insert", Run: s => (s.NewTableCommand, null)),
+        new("refreshTables", ShortcutArea.Database, _ => Strings.ExplorerRefreshTables, "F5", Fixed: true),
+        new("copyTable", ShortcutArea.Database, _ => Strings.TableCopy, "Ctrl+C", Fixed: true),
+        new("pasteTable", ShortcutArea.Database, _ => Strings.TablePaste, "Ctrl+V", Fixed: true),
+        new("renameTable", ShortcutArea.Database, _ => Strings.AdminRenameTable, "F2", Fixed: true),
+        new("dropTable", ShortcutArea.Database, _ => Strings.AdminDropTable, "Delete", Fixed: true),
         new("connect", ShortcutArea.Database, _ => Strings.MenuConnect, "Ctrl+Shift+C", Run: s => (s.NavigateCommand, s.ConnectPage)),
         new("sessions", ShortcutArea.Database, s => s.MonitorPage.Title, "Ctrl+Shift+E", Run: s => (s.NavigateCommand, s.MonitorPage)),
         new("disconnect", ShortcutArea.Database, _ => Strings.MenuDisconnect, null, Run: s => (s.DisconnectCommand, null)),
@@ -131,6 +137,9 @@ public static class ShortcutRegistry
         "Ctrl+Shift+Left", "Ctrl+Shift+Right", "Ctrl+Shift+Home", "Ctrl+Shift+End", "Ctrl+Shift+Z",
     ];
 
+    /// <summary>Whether the keys of a command work only with the panel of connections focused, so other places may use them too.</summary>
+    public static bool OnlyInPanel(string id) => id is "refreshTables" or "copyTable" or "pasteTable" or "renameTable" or "dropTable";
+
     /// <summary>
     /// Whether the user may choose the gesture (<c>Ctrl+Alt+Shift+Key</c>): function keys alone or with Shift, other keys only with
     /// Ctrl or Alt, never one that would break typing, the editor or the system.
@@ -142,7 +151,8 @@ public static class ShortcutRegistry
         var key = parts[^1];
         var ctrl = parts[..^1].Contains("Ctrl");
         var alt = parts[..^1].Contains("Alt");
-        if (Reserved.Contains(gesture) || All.Any(c => c.Fixed && c.Default == gesture))
+        if (Reserved.Contains(gesture) || // F5 in the panel only works with the folder of tables selected, so the editor keeps it.
+        All.Any(c => c.Fixed && !OnlyInPanel(c.Id) && c.Default == gesture))
         {
             return false;
         }

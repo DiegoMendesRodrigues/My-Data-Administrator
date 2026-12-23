@@ -349,7 +349,7 @@
         </ItemsControl>
       </ScrollViewer>
       <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
-      <DockPanel Grid.Column="2" Name="ValuePanel">
+      <DockPanel Grid.Column="2" Name="ValuePanel" ClipToBounds="True">
         <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,0,1">
           <Border HorizontalAlignment="Left" BorderBrush="{DynamicResource IconBlueBrush}" BorderThickness="0,2,0,0" Padding="8,3">
             <StackPanel Orientation="Horizontal" Spacing="4">
@@ -364,8 +364,12 @@
           <Button Classes="tool" services:ButtonIcon.Name="Undo" Content="{x:Static res:Strings.ValueRevert}" Command="{Binding RevertValueCommand}" IsEnabled="{Binding CanEditValue}" />
         </WrapPanel>
         <Panel>
-          <TextBox Name="ValueBox" Text="{Binding ValueEdit, Mode=TwoWay}" IsReadOnly="{Binding IsValueReadOnly}" AcceptsReturn="True" TextWrapping="Wrap" FontSize="12"
-                   IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNotNull}}" AutomationProperties.Name="{Binding ValuePanelText}" />
+          <DockPanel IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <ComboBox DockPanel.Dock="Top" Name="ValueBoolean" ItemsSource="{Binding BooleanChoices}" SelectedItem="{Binding ValueEdit, Mode=TwoWay}" HorizontalAlignment="Stretch" Margin="4"
+                      IsVisible="{Binding IsBooleanValue}" AutomationProperties.Name="{Binding ValuePanelText}" />
+            <TextBox Name="ValueBox" Text="{Binding ValueEdit, Mode=TwoWay}" IsReadOnly="{Binding IsValueReadOnly}" AcceptsReturn="True" TextWrapping="Wrap" FontSize="12"
+                     IsVisible="{Binding IsTextValue}" AutomationProperties.Name="{Binding ValuePanelText}" />
+          </DockPanel>
           <StackPanel Name="ValueHint" Spacing="12" VerticalAlignment="Center" Margin="8" IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNull}}">
             <TextBlock Text="{x:Static res:Strings.ValueHint}" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" />
           </StackPanel>

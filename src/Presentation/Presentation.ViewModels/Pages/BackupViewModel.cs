@@ -32,6 +32,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
     private BackupRequest? _pending;
     private int _historyLoad;
     private int _supportLoad;
+    private CancellationTokenSource? _download;
 
     /// <inheritdoc />
     public override string Title => Strings.NavBackup;
@@ -78,7 +79,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
     [NotifyCanExecuteChangedFor(nameof(BackupCommand), nameof(RestoreCommand))]
     [NotifyPropertyChangedFor(
         nameof(IsSupported), nameof(CanRestore), nameof(ShowsRestore), nameof(Unavailable), nameof(IsUnavailable), nameof(UsesProgram), nameof(ProgramText),
-        nameof(ProgramMissing), nameof(TypesPath), nameof(DatabaseType))]
+        nameof(ProgramMissing), nameof(TypesPath), nameof(DatabaseType), nameof(CanDownload), nameof(DownloadQuestion), nameof(ManualInstall))]
     private BackupSupportDto? _support;
 
     /// <summary>Whether the connection has a backup.</summary>
@@ -111,6 +112,30 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
 
     /// <summary>Text of the button that points to the programs.</summary>
     public string PickProgramsText => Strings.BackupPickPrograms;
+
+    /// <summary>Whether the question about downloading the programs is open.</summary>
+    [ObservableProperty]
+    private bool _isAskingDownload;
+
+    /// <summary>Whether the programs are being downloaded.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(BackupCommand), nameof(RestoreCommand))]
+    private bool _isDownloading;
+
+    /// <summary>Downloaded part, from 0 to 100.</summary>
+    [ObservableProperty]
+    private double _downloadPercent;
+
+    /// <summary>Whether the missing program can be downloaded.</summary>
+    public bool CanDownload => ProgramMissing && Support?.Download is not null;
+
+    /// <summary>Whether the program is missing and has to be installed by the user.</summary>
+    public bool ManualInstall => ProgramMissing && Support?.Download is null;
+
+    /// <summary>What would be downloaded, from where, how big and under which license.</summary>
+    public string? DownloadQuestion => Support?.Download is { } package
+        ? Strings.Format(Strings.BackupDownloadQuestion, package.Product, package.Version, package.Source, Math.Ceiling(package.Bytes / 1_000_000d), package.License)
+        : null;
 
     /// <summary>Whether a confirmation waits.</summary>
     public bool HasConfirmation => ConfirmationText.Length > 0;
@@ -204,6 +229,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
 
     partial void OnConnectionChanged(SessionWorkspaceViewModel? value)
     {
+        IsAskingDownload = false;
         CancelConfirmation();
         Steps.Clear();
         Status = null;
@@ -212,7 +238,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
         _ = LoadHistoryAsync();
     }
 
-    private bool CanRun() => Connection is not null && IsSupported && !ProgramMissing && !IsBusy && (!TypesPath || !string.IsNullOrWhiteSpace(Path));
+    private bool CanRun() => Connection is not null && IsSupported && !ProgramMissing && !IsBusy && !IsDownloading && (!TypesPath || !string.IsNullOrWhiteSpace(Path));
 
     private bool CanRunRestore() => CanRun() && CanRestore;
 
@@ -241,6 +267,55 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
         Support = support.Value;
         Path = string.Empty;
         PathNote = support.Value.PathIsOnServer ? Strings.BackupPathOnServer : null;
+    }
+
+    [RelayCommand]
+    private void AskDownload() => IsAskingDownload = true;
+
+    [RelayCommand]
+    private void CancelDownload()
+    {
+        IsAskingDownload = false;
+        _download?.Cancel();
+    }
+
+    [RelayCommand]
+    private async Task DownloadAsync()
+    {
+        if (Connection is not { } connection || Support?.Download is not { } package || IsDownloading)
+        {
+            return;
+        }
+
+        IsAskingDownload = false;
+        IsDownloading = true;
+        DownloadPercent = 0;
+        Status = Strings.BackupDownloading;
+        using var cancel = _download = new CancellationTokenSource();
+        try
+        {
+            var session = connection.Session.SessionId.Value;
+            var progress = new Progress<long>(received => DownloadPercent = 100d * received / package.Bytes);
+            var token = cancel.Token;
+            var done = await useCases.RunAsync<IBackupUseCases, Result<Unit>>(uc => uc.DownloadToolsAsync(session, progress, token));
+            Status = done.IsCancelled ? null : done.IsFailure ? Localize(done.Error!.Code, done.Error.Message) : Strings.BackupDownloaded;
+            if (!done.IsCancelled)
+            {
+                UserNotices.Post(done.IsFailure, Status);
+            }
+        }
+        finally
+        {
+            _download = null;
+            IsDownloading = false;
+        }
+
+        if (Connection == connection)
+        {
+            var message = Status;
+            await LoadSupportAsync();
+            Status = message;
+        }
     }
 
     [RelayCommand]
@@ -299,6 +374,9 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
         "backup.database_required" => Strings.BackupErrorDatabase,
         "backup.auth_unsupported" => Strings.BackupErrorAuthentication,
         "backup.tls_unsupported" => Strings.BackupErrorTls,
+        "tools.integrity_failed" => Strings.BackupDownloadIntegrity,
+        "tools.download_failed" => Strings.BackupDownloadFailed,
+        "tools.unpack_failed" => Strings.BackupDownloadUnpack,
         "backup.tool_missing" => Strings.Format(Strings.BackupProgramMissing, message?[(message.LastIndexOf(':') + 1)..].Trim() ?? string.Empty),
         "backup.tool_failed" => Strings.Format(Strings.BackupErrorProgram, message ?? string.Empty),
         "backup.tool_failed_to_start" => Strings.BackupErrorStart,

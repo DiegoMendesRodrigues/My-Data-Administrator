@@ -14,6 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
+using MyDataAdministrator.Application.Contracts.TableDesign;
 using MyDataAdministrator.Desktop;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 using MyDataAdministrator.Presentation.Controls.Editor;
@@ -21,6 +22,7 @@ using MyDataAdministrator.Presentation.Controls.Views;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.Presentation.ViewModels.TableDesigner;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.UI.Smoke;
@@ -454,18 +456,6 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             var tree = Find<TreeView>(window, "ObjectTree");
             Assert.Contains(tree.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "cidade");
 
-            // Properties and DDL of the selected table (RF-MDA-011), from the real SQLite connector.
-            workspace.SelectedNode = table;
-            workspace.ShowProperties = true;
-            Pump();
-            Find<Button>(window, "ShowDdlButton").Command!.Execute(null);
-            await WaitUntilAsync(() => workspace.Ddl is not null || workspace.DdlMessage is not null);
-            Assert.Null(workspace.DdlMessage);
-            Assert.Contains("CREATE TABLE", workspace.Ddl, StringComparison.OrdinalIgnoreCase);
-            Pump();
-            Assert.Contains("CREATE TABLE", Find<TextBox>(window, "DdlBox").Text, StringComparison.OrdinalIgnoreCase);
-            Snapshot(window, "04-object-ddl");
-
             // Type SQL in the editor and run it with Ctrl+Enter.
             var sql = Find<SqlEditorHost>(window, "SqlEditorHost");
             Assert.Equal(SqlEditorMode.Highlighted, sql.Mode);
@@ -538,6 +528,175 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Assert.True(sql.IsKeyboardFocusWithin);
             Snapshot(window, "05-query-results");
+
+            var tablesLine = window.GetVisualDescendants().OfType<StackPanel>().First(s => s.ContextMenu is not null && s.DataContext is TablesFolderViewModel);
+            tablesLine.RaiseEvent(new ContextRequestedEventArgs());
+            Pump();
+            Assert.True(tablesLine.ContextMenu!.IsOpen);
+            Snapshot(window, "05a-tables-menu");
+            tablesLine.ContextMenu.Close();
+            Pump();
+            var folder = (TablesFolderViewModel)tablesLine.DataContext!;
+            var choices = shell.Explorer.TableChoices(folder);
+            choices[0].IsShown = false;
+            shell.Explorer.ShowTables(folder, choices);
+            Pump();
+            Assert.True(folder.IsFiltered);
+            Snapshot(window, "05a2-tables-filtered");
+            shell.Explorer.ShowAllTables(folder);
+            Pump();
+            Assert.False(folder.IsFiltered);
+
+            // New table, drawn on the screen and created after the confirmation (ADR-MDA-060).
+            await shell.NewTableCommand.ExecuteAsync(null);
+            Pump();
+            var designer = Assert.IsType<TableDesignerViewModel>(shell.CurrentPage);
+            await designer.Loading;
+            var key = designer.DraftColumn(isNew: true);
+            (key.Name, key.PrimaryKey, key.AutoIncrement, key.NotNull) = ("id", true, true, true);
+            designer.ApplyColumn(key, isNew: true);
+            designer.TableName = "pedidos";
+            Pump();
+            Snapshot(window, "05b-new-table");
+            var name = designer.DraftColumn(isNew: true);
+            name.Name = "cliente";
+            designer.ApplyColumn(name, isNew: true);
+            designer.SelectedTab = 3;
+            designer.AddItem();
+            await designer.Loading;
+            Pump();
+            Assert.Equal("ix_pedidos_cliente", designer.Indexes[0].Name);
+            Assert.Contains("CREATE INDEX", designer.Ddl, StringComparison.Ordinal);
+            Snapshot(window, "05b2-new-table-index");
+            designer.SelectedTab = 1;
+            designer.AddItem();
+            Pump();
+            Snapshot(window, "05b3-new-table-key");
+            designer.Keys.Clear();
+            var columnWindow = new ColumnWindow(designer.DraftColumn(isNew: false), designer);
+            columnWindow.Show();
+            Pump();
+            Snapshot(columnWindow, "05c-new-column");
+            columnWindow.Close();
+            designer.SelectedTab = 7;
+            designer.AddVirtualCommand.Execute(designer.VirtualColumns);
+            designer.AddVirtualCommand.Execute(designer.VirtualForeignKeys);
+            Pump();
+            Snapshot(window, "05d-new-table-virtual");
+            await designer.SaveCommand.ExecuteAsync(null);
+            Pump();
+            Assert.True(designer.IsConfirming, designer.Status);
+            Assert.Contains("CREATE TABLE", designer.Ddl, StringComparison.Ordinal);
+            Snapshot(window, "05e-new-table-confirm");
+            await designer.ConfirmCommand.ExecuteAsync(null);
+            Pump();
+            Assert.True(designer.IsCreated, designer.Status);
+            var tables = shell.Explorer.Items.OfType<ConnectionFolderViewModel>().SelectMany(f => f.Items).First().Children
+                .OfType<MetadataFolderViewModel>().First(f => f.TablesOf is not null);
+            Assert.Contains(tables.Items.OfType<MetadataNodeViewModel>(), n => n.Name == "pedidos");
+            shell.CloseTabCommand.Execute(designer);
+            shell.NavigateCommand.Execute(workspace);
+            Pump();
+
+            // The menus of a table and of its folders (ADR-MDA-062).
+            var created = tables.Items.OfType<MetadataNodeViewModel>().First(n => n.Name == "pedidos");
+            tables.IsExpanded = true;
+            created.IsExpanded = true;
+            await created.Loading;
+            Pump();
+            var tableLine = window.GetVisualDescendants().OfType<StackPanel>().First(s => s.ContextMenu is not null && ReferenceEquals(s.DataContext, created));
+            tableLine.RaiseEvent(new ContextRequestedEventArgs());
+            Pump();
+            Snapshot(window, "05f-table-menu");
+            tableLine.ContextMenu!.Close();
+            var columnsLine = window.GetVisualDescendants().OfType<StackPanel>().First(s => s.ContextMenu is not null
+                && s.DataContext is MetadataFolderViewModel { Kind: FolderKind.Columns } f && ReferenceEquals(f.Parent, created));
+            columnsLine.RaiseEvent(new ContextRequestedEventArgs());
+            Pump();
+            Snapshot(window, "05g-columns-menu");
+            columnsLine.ContextMenu!.Close();
+            Pump();
+
+            foreach (var kind in Enum.GetValues<SqlTemplateKind>())
+            {
+                var tabsBefore = workspace.Tabs.Count;
+                await workspace.GenerateSqlAsync(created, kind);
+                Assert.True(workspace.Tabs.Count == tabsBefore + 1, $"{kind}: {workspace.ActiveTab.Status}");
+            }
+
+            await workspace.GenerateSqlAsync(created, null);
+            Assert.Contains("CREATE TABLE", workspace.Document.GetText(), StringComparison.Ordinal);
+
+            await shell.ShowTableEditorAsync(created, TableDesignerViewModel.ColumnsTab);
+            var additions = Assert.IsType<TableDesignerViewModel>(shell.CurrentPage);
+            await additions.Loading;
+            var extra = additions.DraftColumn(isNew: true);
+            extra.Name = "observacao";
+            additions.ApplyColumn(extra, isNew: true);
+            await additions.SaveCommand.ExecuteAsync(null);
+            Pump();
+            Assert.True(additions.IsConfirming, additions.Status);
+            Assert.Contains("ADD COLUMN", additions.Ddl, StringComparison.Ordinal);
+            Snapshot(window, "05h-add-column");
+            await additions.ConfirmCommand.ExecuteAsync(null);
+            Pump();
+            Assert.True(additions.IsCreated, additions.Status);
+            shell.CloseTabCommand.Execute(additions);
+            shell.NavigateCommand.Execute(workspace);
+            Pump();
+
+            // The screen starts with what the table has, and only what changes becomes a command.
+            await shell.ShowTableEditorAsync(created, TableDesignerViewModel.ColumnsTab);
+            var edit = Assert.IsType<TableDesignerViewModel>(shell.CurrentPage);
+            Assert.Equal(["id", "cliente", "observacao"], edit.Columns.Select(c => c.Name));
+            Assert.Equal("ix_pedidos_cliente", Assert.Single(edit.Indexes).Name);
+            await edit.SaveCommand.ExecuteAsync(null);
+            Assert.False(edit.IsConfirming);
+            Assert.Contains(Strings.DesignerNothingChanged, edit.Status, StringComparison.Ordinal);
+
+            edit.SelectedColumn = edit.Columns[1];
+            var renamed = edit.DraftColumn(isNew: false);
+            renamed.Name = "comprador";
+            edit.ApplyColumn(renamed, isNew: false);
+            edit.SelectedColumn = edit.Columns[2];
+            edit.RemoveCommand.Execute(null);
+            await edit.SaveCommand.ExecuteAsync(null);
+            Pump();
+            Assert.True(edit.IsConfirming, edit.Status);
+            Assert.Contains("DROP COLUMN \"observacao\"", edit.Ddl, StringComparison.Ordinal);
+            Assert.Contains("RENAME COLUMN \"cliente\" TO \"comprador\"", edit.Ddl, StringComparison.Ordinal);
+            Assert.DoesNotContain("INDEX", edit.Ddl, StringComparison.Ordinal);
+            Snapshot(window, "05h2-edit-table");
+            await edit.ConfirmCommand.ExecuteAsync(null);
+            Pump();
+            Assert.True(edit.IsCreated, edit.Status);
+            shell.CloseTabCommand.Execute(edit);
+            shell.NavigateCommand.Execute(workspace);
+            Pump();
+
+            workspace.SelectedNode = created;
+            workspace.RenameTableCommand.Execute(null);
+            var admin = new AdminActionWindow { DataContext = workspace.Admin };
+            admin.Show();
+            Pump();
+            Snapshot(admin, "05h3-rename-window");
+            admin.Close();
+            workspace.Admin!.CloseCommand.Execute(null);
+
+            shell.Explorer.CopiedTable = created;
+            Assert.True(shell.Explorer.CanPasteOn(created));
+            var paste = (await shell.Explorer.PreparePasteAsync())!;
+            paste.WithData = true;
+            await paste.PreviewAsync();
+            Assert.True(paste.CanPaste, paste.Status);
+            var pasteWindow = new PasteTableWindow { DataContext = paste };
+            pasteWindow.Show();
+            Pump();
+            Snapshot(pasteWindow, "05i-paste-table");
+            pasteWindow.Close();
+            Assert.True(await paste.PasteAsync(), paste.Status);
+            Pump();
+            Assert.Contains(tables.Parent!.Children, n => n.Name == "pedidos_copy");
 
             // Close the session: the typed text is unsaved, so it asks first; then back to the connections page.
             await workspace.CloseCommand.ExecuteAsync(null);

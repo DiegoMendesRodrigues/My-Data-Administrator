@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
@@ -9,9 +11,9 @@ namespace MyDataAdministrator.Infrastructure.ExternalTools;
 
 /// <summary>
 /// Runs the backup programs of the database vendors (ADR-MDA-059): only by full path, without a shell, with the password in the
-/// child's environment or in a private temporary file, and never downloading anything.
+/// child's environment or in a private temporary file. It downloads nothing; see <see cref="ToolPackageInstaller"/>.
 /// </summary>
-internal sealed class ExternalToolRunner(string temporaryDirectory) : IExternalToolRunner
+internal sealed class ExternalToolRunner(string temporaryDirectory, string? toolsDirectory = null) : IExternalToolRunner
 {
     private const int ErrorTailLength = 2_000;
 
@@ -26,7 +28,11 @@ internal sealed class ExternalToolRunner(string temporaryDirectory) : IExternalT
     ];
 
     public string? Find(IReadOnlyList<string> tools, string? folder) =>
-        Find(tools, folder, Environment.GetEnvironmentVariable("PATH"), File.Exists, OperatingSystem.IsWindows())
+        (folder is null ? null : Find(tools, folder, null, File.Exists, OperatingSystem.IsWindows()))
+        ?? (OperatingSystem.IsWindows() && toolsDirectory is not null
+            ? Find(tools, null, string.Join(';', ToolPackageInstaller.Downloaded(toolsDirectory)), File.Exists, windows: true)
+            : null)
+        ?? Find(tools, null, Environment.GetEnvironmentVariable("PATH"), File.Exists, OperatingSystem.IsWindows())
         ?? (OperatingSystem.IsWindows()
             ? Find(tools, null, string.Join(';', Installed(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles))), File.Exists, windows: true)
             : null);
@@ -96,6 +102,7 @@ internal sealed class ExternalToolRunner(string temporaryDirectory) : IExternalT
         ArgumentException.ThrowIfNullOrEmpty(executable);
         ArgumentNullException.ThrowIfNull(invocation);
         string? secretPath = null;
+        string? certificatesPath = null;
         try
         {
             var startInfo = new ProcessStartInfo(executable)
@@ -135,9 +142,25 @@ internal sealed class ExternalToolRunner(string temporaryDirectory) : IExternalT
                     : "--config=" + secretPath);
             }
 
+            if (invocation.CertificatesOption is not null || invocation.CertificatesVariable is not null)
+            {
+                certificatesPath = await WriteRootCertificatesAsync(cancellationToken).ConfigureAwait(false);
+                if (invocation.CertificatesVariable is { } certificates)
+                {
+                    startInfo.Environment[certificates] = certificatesPath;
+                }
+            }
+
             foreach (var argument in invocation.Arguments)
             {
                 startInfo.ArgumentList.Add(argument);
+            }
+
+            // Right after the options file, which must come first, and before the database name, the last argument of some programs.
+            if (invocation.CertificatesOption is { } option)
+            {
+                var at = startInfo.ArgumentList.Count - invocation.Arguments.Count;
+                startInfo.ArgumentList.Insert(at, option + certificatesPath);
             }
 
             using var process = new Process { StartInfo = startInfo };
@@ -182,7 +205,50 @@ internal sealed class ExternalToolRunner(string temporaryDirectory) : IExternalT
             {
                 TryDelete(secretPath);
             }
+
+            if (certificatesPath is not null)
+            {
+                TryDelete(certificatesPath);
+            }
         }
+    }
+
+    // Only the roots are trust anchors; the ones the system distrusts stay out.
+    private async Task<string> WriteRootCertificatesAsync(CancellationToken cancellationToken)
+    {
+        var roots = new Dictionary<string, string>(StringComparer.Ordinal);
+        var distrusted = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var location in new[] { StoreLocation.LocalMachine, StoreLocation.CurrentUser })
+        {
+            foreach (var (name, add) in new (StoreName, Action<X509Certificate2>)[]
+            {
+                (StoreName.Disallowed, c => distrusted.Add(c.Thumbprint)),
+                (StoreName.Root, c => roots[c.Thumbprint] = c.ExportCertificatePem()),
+                (StoreName.AuthRoot, c => roots[c.Thumbprint] = c.ExportCertificatePem()),
+            })
+            {
+                try
+                {
+                    using var store = new X509Store(name, location);
+                    store.Open(OpenFlags.ReadOnly | OpenFlags.OpenExistingOnly);
+                    foreach (var certificate in store.Certificates)
+                    {
+                        add(certificate);
+                        certificate.Dispose();
+                    }
+                }
+                catch (CryptographicException)
+                {
+                    // A store that does not exist on this system adds nothing.
+                }
+            }
+        }
+
+        Directory.CreateDirectory(temporaryDirectory);
+        var path = Path.Combine(temporaryDirectory, "roots-" + Guid.NewGuid().ToString("N") + ".pem");
+        await File.WriteAllTextAsync(path, string.Join('\n', roots.Where(r => !distrusted.Contains(r.Key)).Select(r => r.Value)) + "\n", cancellationToken)
+            .ConfigureAwait(false);
+        return path;
     }
 
     private static async Task SendInputAsync(Process process, string? inputFile, CancellationToken cancellationToken)
@@ -264,11 +330,17 @@ internal sealed class ExternalToolRunner(string temporaryDirectory) : IExternalT
 /// <summary>Registration of the runner of external programs.</summary>
 public static class ExternalToolsServiceCollectionExtensions
 {
-    /// <summary>Adds the runner; secret files go under <paramref name="temporaryDirectory"/> and are removed after each run.</summary>
-    public static IServiceCollection AddMdaExternalTools(this IServiceCollection services, string temporaryDirectory)
+    /// <summary>
+    /// Adds the runner and the installer; secret files go under <paramref name="temporaryDirectory"/> and are removed after each run,
+    /// and downloaded programs stay under <paramref name="toolsDirectory"/>.
+    /// </summary>
+    public static IServiceCollection AddMdaExternalTools(this IServiceCollection services, string temporaryDirectory, string toolsDirectory)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentException.ThrowIfNullOrEmpty(temporaryDirectory);
-        return services.AddSingleton<IExternalToolRunner>(new ExternalToolRunner(temporaryDirectory));
+        ArgumentException.ThrowIfNullOrEmpty(toolsDirectory);
+        services.AddSingleton<IToolPackageInstaller>(_ => new ToolPackageInstaller(
+            toolsDirectory, OperatingSystem.IsWindows() ? ToolCatalog.Windows : [], new SocketsHttpHandler { AllowAutoRedirect = false }));
+        return services.AddSingleton<IExternalToolRunner>(new ExternalToolRunner(temporaryDirectory, toolsDirectory));
     }
 }

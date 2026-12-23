@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Controls.Services;
+using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -36,10 +37,77 @@ public partial class ConnectionTreeView : UserControl
 
         foreach (var item in menu.Items.OfType<MenuItem>())
         {
+            if (item.Name == "ClearConnectionFilter")
+            {
+                item.IsEnabled = (DataContext as ConnectionTreeViewModel)?.HasHidden == true;
+            }
+
+            if (item.Name == "PasteTableItem")
+            {
+                item.IsEnabled = menu.DataContext is MetadataNodeViewModel node && (DataContext as ConnectionTreeViewModel)?.CanPasteOn(node) == true;
+            }
+
             if (item.Tag is string id)
             {
                 item.InputGesture = ShortcutGestures.ToKeyGesture.Convert(shell.Shortcuts.Keys[id], typeof(KeyGesture), null, CultureInfo.InvariantCulture) as KeyGesture;
             }
+        }
+    }
+
+    private static MetadataFolderViewModel? Folder(object? sender) => (sender as Control)?.DataContext as MetadataFolderViewModel;
+
+    private void OnTablesEditor(object? sender, RoutedEventArgs e)
+    {
+        if (Folder(sender) is { } folder)
+        {
+            (DataContext as ConnectionTreeViewModel)?.OpenEditorOf(folder);
+        }
+    }
+
+    private void OnNewTable(object? sender, RoutedEventArgs e)
+    {
+        if (Folder(sender) is { } folder && Shell is { } shell)
+        {
+            shell.Explorer.SelectedItem = folder;
+            shell.NewTableCommand.Execute(null);
+        }
+    }
+
+    private void OnAllTables(object? sender, RoutedEventArgs e)
+    {
+        if (Folder(sender) is { } folder)
+        {
+            (DataContext as ConnectionTreeViewModel)?.ShowAllTables(folder);
+        }
+    }
+
+    private async void OnFilterTablesAsync(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ConnectionTreeViewModel tree && Folder(sender) is { } folder && TopLevel.GetTopLevel(this) is Window owner)
+        {
+            var choices = tree.TableChoices(folder);
+            if (await new ConnectionFilterWindow(choices, Strings.TableFilterTitle, Strings.TableFilterHint).ShowDialog<bool>(owner))
+            {
+                tree.ShowTables(folder, choices);
+            }
+        }
+    }
+
+    private void OnClearTableFilter(object? sender, RoutedEventArgs e) => OnAllTables(sender, e);
+
+    private async void OnClearConnectionFilterAsync(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ConnectionTreeViewModel tree)
+        {
+            await tree.ClearFilterAsync();
+        }
+    }
+
+    private async void OnRefreshTablesAsync(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ConnectionTreeViewModel tree && Folder(sender) is { } folder)
+        {
+            await tree.RefreshTablesAsync(folder);
         }
     }
 
@@ -75,7 +143,7 @@ public partial class ConnectionTreeView : UserControl
                 (DataContext as ConnectionTreeViewModel)?.OpenEditorCommand.Execute(connection);
                 break;
             case MetadataNodeViewModel node when IsData(node):
-                Show(node, openData: true);
+                Show(node);
                 break;
         }
     }
@@ -112,22 +180,14 @@ public partial class ConnectionTreeView : UserControl
     {
         if ((sender as Control)?.DataContext is MetadataNodeViewModel node)
         {
-            Show(node, openData: true);
-        }
-    }
-
-    private void OnProperties(object? sender, RoutedEventArgs e)
-    {
-        if ((sender as Control)?.DataContext is MetadataNodeViewModel node)
-        {
-            Show(node, openData: false);
+            Show(node);
         }
     }
 
     private static bool IsData(MetadataNodeViewModel node) =>
         node.Object.Kind is DatabaseObjectKind.Table or DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView or DatabaseObjectKind.Collection;
 
-    private void Show(MetadataNodeViewModel node, bool openData)
+    private void Show(MetadataNodeViewModel node)
     {
         if (DataContext is not ConnectionTreeViewModel tree)
         {
@@ -135,16 +195,7 @@ public partial class ConnectionTreeView : UserControl
         }
 
         tree.SelectedItem = node;
-        if (tree.ActivateOwner(node) is not { } workspace)
-        {
-            return;
-        }
-
-        if (!openData)
-        {
-            workspace.ShowProperties = true;
-        }
-        else if (workspace.OpenDataCommand.CanExecute(null))
+        if (tree.ActivateOwner(node) is { } workspace && workspace.OpenDataCommand.CanExecute(null))
         {
             workspace.OpenDataCommand.Execute(null);
         }

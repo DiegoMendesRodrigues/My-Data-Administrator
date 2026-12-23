@@ -109,4 +109,29 @@ public sealed class ToolBackupTests
             folder.Delete(recursive: true);
         }
     }
+
+    [Fact]
+    public async Task Process_GetsTheRootCertificatesInAFile_RemovedAfterTheRun()
+    {
+        var folder = Directory.CreateTempSubdirectory("mda-tools-");
+        try
+        {
+            var runner = new ExternalToolRunner(folder.FullName);
+            var windows = OperatingSystem.IsWindows();
+            var shell = windows ? Path.Combine(Environment.SystemDirectory, "cmd.exe") : "/bin/sh";
+            string[] arguments = windows
+                ? ["/c", "findstr BEGIN %MDA_CA% >nul && echo found 1>&2 & exit 3"]
+                : ["-c", "grep -q 'BEGIN CERTIFICATE' \"$MDA_CA\" && echo found >&2; exit 3"];
+            var invocation = new ToolInvocation(arguments, new Dictionary<string, string>(), CertificatesVariable: "MDA_CA");
+
+            var run = (await runner.RunAsync(shell, invocation, default, TestContext.Current.CancellationToken)).Value;
+
+            Assert.Contains("found", run.ErrorTail, StringComparison.Ordinal);
+            Assert.Empty(folder.GetFiles());
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
 }

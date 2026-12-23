@@ -79,7 +79,8 @@ internal sealed class BrowseTableDataUseCase(
     internal static BrowseValueKind KindOf(DatabaseObject column)
     {
         var type = (column.NativeType ?? column.DataType ?? string.Empty).ToUpperInvariant();
-        if (type.Contains("BOOL", StringComparison.Ordinal) || type == "BIT")
+        // MySQL and MariaDB keep BOOLEAN as TINYINT(1), and their driver reads it as true or false.
+        if (type.Contains("BOOL", StringComparison.Ordinal) || type == "BIT" || type.StartsWith("TINYINT(1)", StringComparison.Ordinal))
         {
             return BrowseValueKind.Boolean;
         }

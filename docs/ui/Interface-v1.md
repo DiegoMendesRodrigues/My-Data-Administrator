@@ -92,6 +92,10 @@ Preferências guardadas só neste computador (tabela `preferences`): **Tema**, *
 ## Botões e largura das telas (22/12/2026)
 
 - **Backup**: escolhe-se a conexão e clica-se em "Fazer backup..." ou "Restaurar de um arquivo..."; o seletor de arquivo ou pasta abre em seguida e a confirmação mostra o comando sob "Ver o comando que será executado". Só o caminho do servidor (SQL Server) é digitado. Quando o backup usa um programa do banco, ele é procurado no `PATH` e nas pastas de instalação em "Program Files"; se não for achado, a tela pede a pasta. Conexão sem backup mostra o motivo.
+- **Tabelas**: o clique direito na pasta Tabelas traz Editor SQL, Criar nova tabela (Alt+Insert), Ver todas as tabelas, Filtro (vale enquanto a sessão estiver aberta) e Atualizar (F5 com o foco no painel).
+- **Nova tabela** (ADR-MDA-060): cabeçalho, abas Colunas, Chaves, Chaves estrangeiras, Índices, Referências, Triggers, DDL e Virtual, e rodapé. Tipos, colunas e tabela de destino são escolhidos em listas; nomes, comprimentos e a chave são sugeridos; o DDL se atualiza sozinho e o que falta preencher aparece abaixo. Salvar mostra o DDL e pede confirmação. Os itens virtuais ainda não são guardados.
+- **Filtro aplicado**: a pasta Tabelas e o painel Conexões mostram um ícone e a contagem, por exemplo (3 de 5).
+- **Ferramentas de backup** (ADR-MDA-061): quando o programa falta, a página Backup oferece baixá-lo do fabricante, depois de confirmar.
 - **Menus**: todo item tem ícone. O clique direito numa conexão traz Editor SQL (Ctrl+E), Nova conexão, Editar conexão (F4), Filtro (escolhe as conexões exibidas no painel; a escolha é gravada e conexões abertas continuam visíveis), Conectar (Ctrl+Shift+C), Desconectar, Testar, Duplicar e Excluir. Com uma conexão selecionada no painel, Ctrl+E e Ctrl+Shift+C agem sobre ela.
 - Todo botão das telas Nova conexão, Conectar, Sessões, Preferências, Alertas, Auditoria, Backup, Comparar, Consultas, Histórico, IA, Modelo, Monitoramento, Transferir, Teclas de atalho e Sobre tem o retângulo cinza do tema (a ação principal em azul) e um ícone, posto por `services:ButtonIcon.Name="..."` (ícone de `Assets/Icons.axaml`; o texto continua sendo o conteúdo do botão). Exceção: o botão do LinkedIn, que já é o próprio logotipo.
 - Campos e listas ocupam a largura da tela: linhas de rótulo e campo são grades com colunas proporcionais, sem largura máxima nas páginas.
@@ -133,3 +137,10 @@ Preferências guardadas só neste computador (tabela `preferences`): **Tema**, *
   escreve no campo, no editor ou na célula onde o usuário estava; sem lugar, copia para a área de transferência.
 - Novo editor SQL: Ctrl+E (antes Ctrl+T); sem conexão aberta, leva à lista de conexões.
 - Datas digitadas na edição seguem o formato AAAA-MM-DD; a notação dia/mês é recusada em vez de adivinhada.
+
+## Menus da tabela e das pastas (23/12/2026, ADR-MDA-062)
+
+A tabela oferece Gerar SQL, Copiar (Ctrl+C), Colar (Ctrl+V), Renomear (F2) e Excluir tabela (Delete). As pastas oferecem Editor
+SQL, criar, visualizar, filtros, limpar filtros, abrir dados e atualizar. "Limpar Filtros" também está na conexão e em Tabelas.
+O painel Propriedades foi removido. A tabela também oferece Editar Colunas, Chaves, Chaves Estrangeiras, Referências, Índices
+e Triggers, e Esvaziar tabela.

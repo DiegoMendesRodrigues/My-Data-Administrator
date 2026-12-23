@@ -58,6 +58,7 @@ internal sealed class MySqlToolBackup(bool mariaDb) : IToolBackupProvider
         }
 
         var environment = new Dictionary<string, string>();
+        var certificates = profile.RequireTls ? "--ssl-ca=" : null; // VERIFY_IDENTITY needs the roots in a file.
         if (restore)
         {
             // The dump is a script: without these the client would also obey commands such as \! found in the file.
@@ -66,7 +67,7 @@ internal sealed class MySqlToolBackup(bool mariaDb) : IToolBackupProvider
             arguments.Add(mariaDb ? "--sandbox" : "--binary-mode");
             arguments.Add($"--database={database}");
             return new ToolBackupScript(
-                Tools(true), new ToolInvocation(arguments, environment, SecretFile: ToolSecretFile.MySqlOptions, InputFile: path),
+                Tools(true), new ToolInvocation(arguments, environment, SecretFile: ToolSecretFile.MySqlOptions, InputFile: path, CertificatesOption: certificates),
                 RejectedLineStarts: ["USE ", "CREATE DATABASE", "DROP DATABASE"]);
         }
 
@@ -75,6 +76,6 @@ internal sealed class MySqlToolBackup(bool mariaDb) : IToolBackupProvider
         arguments.Add($"--result-file={path}");
         arguments.Add(database);
         return new ToolBackupScript(
-            Tools(false), new ToolInvocation(arguments, environment, SecretFile: ToolSecretFile.MySqlOptions), ExpectedEnding: "-- Dump completed");
+            Tools(false), new ToolInvocation(arguments, environment, SecretFile: ToolSecretFile.MySqlOptions, CertificatesOption: certificates), ExpectedEnding: "-- Dump completed");
     }
 }

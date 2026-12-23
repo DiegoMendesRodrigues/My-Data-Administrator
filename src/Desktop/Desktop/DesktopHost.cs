@@ -107,7 +107,7 @@ internal static class DesktopHost
             new DataLocation(AppPaths.DefaultDirectory(), paths.DataDirectory, AppPaths.IsOverridden));
         builder.Services.AddSingleton<IScriptFileService, AvaloniaScriptFileService>();
         builder.Services.AddSingleton<IPathPickerService, AvaloniaPathPickerService>();
-        builder.Services.AddMdaExternalTools(Path.Combine(paths.DataDirectory, "tmp"));
+        builder.Services.AddMdaExternalTools(Path.Combine(paths.DataDirectory, "tmp"), Path.Combine(paths.DataDirectory, "tools"));
         builder.Services.AddSingleton<IModelFileService, AvaloniaModelFileService>();
         builder.Services.AddSingleton<IDiagramImageRenderer, AvaloniaDiagramImageRenderer>();
         builder.Services.AddSingleton<IEditorDocumentFactory, AvaloniaEditDocumentFactory>();

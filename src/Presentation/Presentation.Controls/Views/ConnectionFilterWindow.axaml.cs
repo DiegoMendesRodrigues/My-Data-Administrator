@@ -23,6 +23,14 @@ public partial class ConnectionFilterWindow : Window
         this.FindControl<ItemsControl>("ConnectionChoices")!.ItemsSource = choices;
     }
 
+    /// <summary>The same window for another list, with its own title and explanation.</summary>
+    public ConnectionFilterWindow(IReadOnlyList<ConnectionChoiceViewModel> choices, string title, string hint)
+        : this(choices)
+    {
+        Title = title;
+        this.FindControl<TextBlock>("FilterHint")!.Text = hint;
+    }
+
     private void OnCheckAll(object? sender, RoutedEventArgs e)
     {
         foreach (var choice in _choices)

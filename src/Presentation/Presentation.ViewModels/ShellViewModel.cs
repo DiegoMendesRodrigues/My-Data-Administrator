@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Contracts.Monitoring;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Audit;
 using MyDataAdministrator.Presentation.ViewModels.Compare;
@@ -11,6 +12,7 @@ using MyDataAdministrator.Presentation.ViewModels.History;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Model;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.Presentation.ViewModels.TableDesigner;
 using MyDataAdministrator.Presentation.ViewModels.Transfer;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -95,6 +97,12 @@ public sealed partial class ShellViewModel : ViewModelBase
 
             NavigationItems.Remove(workspace);
             ForgetInHistory(workspace);
+            foreach (var designer in OpenTabs.OfType<TableDesignerViewModel>().Where(d => d.Workspace == workspace).ToList())
+            {
+                CloseTabCommand.Execute(designer);
+                ForgetInHistory(designer);
+            }
+
             foreach (var page in Pages)
             {
                 page.OnWorkspaceClosed(workspace);
@@ -395,6 +403,52 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// <summary>Closes the session of the current workspace, if there is one.</summary>
     [RelayCommand(CanExecute = nameof(HasWorkspace))]
     private void Disconnect() => CurrentWorkspace?.CloseCommand.Execute(null);
+
+    /// <summary>Opens the screen of a new table in the schema selected in the panel, or in the one of the current session.</summary>
+    [RelayCommand]
+    private async Task NewTableAsync()
+    {
+        var schema = (Explorer.SelectedItem as MetadataFolderViewModel)?.TablesOf;
+        var workspace = schema?.Owner ?? CurrentWorkspace ?? _workspaces.Workspaces.LastOrDefault();
+        schema ??= workspace?.Objects.FirstOrDefault(n => n.Object.Kind == DatabaseObjectKind.Schema);
+        if (workspace is null || schema is null)
+        {
+            return;
+        }
+
+        var page = new TableDesignerViewModel(_connections.UseCases, _workspaces, workspace, schema);
+        CurrentPage = page;
+        await LastNavigation;
+    }
+
+    /// <summary>
+    /// Shows the screen that edits a table, on the tab given (the positions of <see cref="TableDesignerViewModel"/>);
+    /// with <paramref name="create"/>, a new line is started there.
+    /// </summary>
+    public async Task ShowTableEditorAsync(MetadataNodeViewModel table, int tab, bool create = false)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        if (table.Owner is not { } workspace || await workspace.DesignTableAsync(table) is not { } page)
+        {
+            return;
+        }
+
+        page.SelectedTab = tab;
+        CurrentPage = page;
+        await LastNavigation;
+        await page.Loading;
+        if (create)
+        {
+            if (tab == TableDesignerViewModel.ColumnsTab)
+            {
+                page.ApplyColumn(page.DraftColumn(isNew: true), isNew: true);
+            }
+            else
+            {
+                page.AddItem();
+            }
+        }
+    }
 
     /// <summary>
     /// Recomputes what the status bar shows about the active editor: line and column of the caret, the size of the selection,

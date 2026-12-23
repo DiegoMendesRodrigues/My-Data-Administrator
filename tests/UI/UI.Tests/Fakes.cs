@@ -464,6 +464,8 @@ internal sealed class FakeBackend :
     Task<Result<MyDataAdministrator.Application.Contracts.Backup.BackupSupportDto>> MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases.DescribeAsync(Guid sessionId, CancellationToken cancellationToken) =>
         Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Backup.BackupSupportDto>.Success(BackupSupport));
 
+    Task<Result<Unit>> IBackupUseCases.DownloadToolsAsync(Guid sessionId, IProgress<long>? progress, CancellationToken cancellationToken) => Task.FromResult<Result<Unit>>(Unit.Value);
+
     Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases.SetToolFolderAsync(Guid sessionId, string folder, CancellationToken cancellationToken)
     {
         ToolFolder = folder;

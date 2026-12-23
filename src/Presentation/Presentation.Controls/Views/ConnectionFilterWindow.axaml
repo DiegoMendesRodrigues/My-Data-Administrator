@@ -7,7 +7,7 @@
         Title="{x:Static res:Strings.ConnectionFilterTitle}"
         Width="420" Height="460" WindowStartupLocation="CenterOwner">
   <DockPanel Margin="12">
-    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.ConnectionFilterHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+    <TextBlock DockPanel.Dock="Top" Name="FilterHint" Text="{x:Static res:Strings.ConnectionFilterHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
       <Button services:ButtonIcon.Name="SelectAll" Content="{x:Static res:Strings.ConnectionFilterAll}" Click="OnCheckAll" />
       <Button services:ButtonIcon.Name="Filter" Name="ConnectionFilterApply" Classes="accent" IsDefault="True" Content="{x:Static res:Strings.ConnectionFilterApply}" Click="OnApply" />

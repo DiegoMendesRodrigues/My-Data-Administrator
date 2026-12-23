@@ -30,6 +30,7 @@ internal sealed class BackupUseCases(
     AuditRecorder auditRecorder,
     IBackupRunRepository runs,
     IExternalToolRunner tools,
+    IToolPackageInstaller installer,
     IConnectionProfileRepository profiles,
     ICredentialSource credentials,
     IPreferenceRepository preferences,
@@ -52,7 +53,8 @@ internal sealed class BackupUseCases(
         {
             var folder = await preferences.GetAsync(FolderKey(program), cancellationToken);
             var names = program.Tools(false);
-            return new BackupSupportDto(true, program.CanRestore, false, false, id, name, names, tools.Find(names, folder.IsSuccess ? folder.Value : null));
+            var found = tools.Find(names, folder.IsSuccess ? folder.Value : null);
+            return new BackupSupportDto(true, program.CanRestore, false, false, id, name, names, found, found is null ? installer.ForTools(names) : null);
         }
 
         return handle.Connector.Backup is { } server
@@ -75,6 +77,28 @@ internal sealed class BackupUseCases(
         return Path.IsPathFullyQualified(folder) && Directory.Exists(folder)
             ? await preferences.SetAsync(FolderKey(program), folder, cancellationToken)
             : Error.Validation("backup.folder_missing", "Choose an existing folder.");
+    }
+
+    public async Task<Result<Unit>> DownloadToolsAsync(Guid sessionId, IProgress<long>? progress, CancellationToken cancellationToken)
+    {
+        if (!sessions.TryGet(new SessionId(sessionId), out var handle))
+        {
+            return ApplicationErrors.SessionNotFound;
+        }
+
+        if (handle.Connector.ToolBackup is not { } program || installer.ForTools(program.Tools(false)) is not { } package)
+        {
+            return Error.Unsupported("tools.no_package", "There is no download for the program of this connector.");
+        }
+
+        var installed = await installer.InstallAsync(package.Id, progress, cancellationToken);
+        var assessment = evaluator.Evaluate(new RiskRequest(
+            StatementIntent.Administrative, new SqlRiskFacts(StatementRisk.None, null), handle.Context.Environment, false));
+        await auditRecorder.RecordAsync(new AuditEntry(
+            handle.Context, Guid.NewGuid(), StatementIntent.Administrative, assessment, true, package.Sha, 1,
+            installed.IsCancelled ? AuditOutcome.Cancelled : installed.IsSuccess ? AuditOutcome.Succeeded : AuditOutcome.Failed,
+            installed.IsFailure && !installed.IsCancelled ? installed.Error!.Code : null, "tools.download"));
+        return installed;
     }
 
     private static string FolderKey(IToolBackupProvider provider) => "backup.tools." + provider.Family;

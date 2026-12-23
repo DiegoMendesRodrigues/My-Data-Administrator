@@ -35,6 +35,7 @@ public sealed class DependencyInjectionTests
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.IAiConsentRepository, MemoryAiConsents>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Ai.IAiProviderRegistry>(new FakeAiRegistry(new FakeAiProvider()))
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Connectors.IExternalToolRunner, NoPrograms>()
+            .AddSingleton<MyDataAdministrator.Application.Abstractions.Connectors.IToolPackageInstaller, NoPackages>()
             .AddSingleton<ISecretStore, InMemorySecretStore>()
             .AddSingleton<ICredentialSource, StoreCredentialSource>()
             .AddScoped<IConnectionProfileRepository, InMemoryConnectionProfileRepository>()
@@ -80,4 +81,13 @@ internal sealed class NoPrograms : MyDataAdministrator.Application.Abstractions.
     public Task<MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.Application.Abstractions.Connectors.ToolRunOutcome>> RunAsync(
         string executable, MyDataAdministrator.Application.Abstractions.Connectors.ToolInvocation invocation, ReadOnlyMemory<char> password,
         CancellationToken cancellationToken) => throw new NotSupportedException();
+}
+
+internal sealed class NoPackages : MyDataAdministrator.Application.Abstractions.Connectors.IToolPackageInstaller
+{
+    public MyDataAdministrator.Application.Contracts.Backup.ToolPackageInfo? ForTools(IReadOnlyList<string> tools) => null;
+
+    public Task<MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.BuildingBlocks.Unit>> InstallAsync(
+        string packageId, IProgress<long>? progress, CancellationToken cancellationToken) =>
+        Task.FromResult<MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.BuildingBlocks.Unit>>(MyDataAdministrator.BuildingBlocks.Unit.Value);
 }

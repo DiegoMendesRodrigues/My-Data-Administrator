@@ -13,10 +13,10 @@ public sealed partial class ResultGridViewModel : ViewModelBase
     private const int MaxBinaryBytes = 32;
     private const int MaxValueBytes = 8192;
 
-    /// <summary>Formats a result page.</summary>
-    public ResultGridViewModel(int index, QueryResultPageDto page)
+    /// <summary>Formats a result page; <paramref name="title"/> is the table it came from, when there is only one.</summary>
+    public ResultGridViewModel(int index, QueryResultPageDto page, string? title = null)
     {
-        Title = Strings.Format(Strings.WorkspaceResultSet, index);
+        Title = title ?? Strings.Format(Strings.WorkspaceResultSet, index);
         Columns = [];
         Show(page);
     }

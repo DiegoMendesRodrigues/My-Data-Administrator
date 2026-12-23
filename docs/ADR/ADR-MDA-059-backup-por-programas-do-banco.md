@@ -7,6 +7,8 @@
 | Requisitos | EFT §5.9, RF-MDA-054, ADR-MDA-015/016 (confirmação e auditoria), ADR-MDA-003 (segredos) |
 | Substitui | A seção "Adiado" do ADR-MDA-046 |
 
+> Alterado em parte pelo [ADR-MDA-061](ADR-MDA-061-download-das-ferramentas-de-backup.md): o aplicativo pode baixar os programas quando o usuário pede.
+
 ## Contexto
 
 O ADR-MDA-046 cobriu só os bancos que fazem backup por comando SQL (SQL Server, SQLite e DuckDB). MySQL, MariaDB, PostgreSQL, Firebird, MongoDB, Redis e Valkey fazem backup por um programa de cliente.
@@ -44,3 +46,9 @@ Oracle e Db2 (ferramentas que gravam no servidor), Cassandra, Couchbase e CouchD
 ## Validação
 
 Testes automatizados dos argumentos, do fluxo (confirmação, arquivo temporário, falha) e do processo (senha por variável, ocultada na saída, sem arquivo sobrando). **Nenhum dos programas foi executado contra um banco real**: não há nenhum deles na máquina de desenvolvimento. O ADR só passa a Aprovado depois de ida e volta (backup e restauração) por banco, no CI ou em máquina com as ferramentas.
+
+## Emenda (23/12/2026): certificados raiz
+
+O `mysqldump` recusa `VERIFY_IDENTITY` sem um arquivo de autoridades, e o `pg_dump` para Windows não lê a loja do sistema.
+Com TLS exigido no perfil, o executor grava as raízes confiáveis do computador (menos as revogadas pelo sistema) num arquivo
+temporário, passa-o ao programa (`--ssl-ca` ou `PGSSLROOTCERT`) e o apaga ao fim. A verificação do servidor não é rebaixada.
