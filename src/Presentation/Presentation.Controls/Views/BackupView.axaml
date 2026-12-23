@@ -2,15 +2,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.BackupView"
              x:DataType="pages:BackupViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="8" Margin="0,0,0,8">
-      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
-      <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
+    <StackPanel Spacing="8" Margin="0,0,14,8">
+      <services:NoticeBox Icon="Backup" Text="{Binding Intro}" />
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
         <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
-        <ComboBox Name="BackupConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}" MinWidth="220"
+        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="BackupConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}"
                   AutomationProperties.Name="{Binding ConnectionLabel}">
           <ComboBox.ItemTemplate>
             <DataTemplate DataType="ws:SessionWorkspaceViewModel">
@@ -18,21 +18,21 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-      </StackPanel>
+      </Grid>
       <TextBlock Text="{Binding PathLabel}" />
       <TextBox Name="BackupPathBox" Text="{Binding Path}" AutomationProperties.Name="{Binding PathLabel}" />
       <TextBlock Text="{Binding PathNote}" Opacity="0.75" TextWrapping="Wrap" />
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button Name="BackupPreviewButton" Content="{Binding PreviewText}" Command="{Binding PreviewCommand}" />
-        <Button Name="BackupRunButton" Content="{Binding BackupText}" Command="{Binding BackupCommand}" />
-        <Button Name="BackupRestoreButton" Content="{Binding RestoreText}" Command="{Binding RestoreCommand}" />
+        <Button services:ButtonIcon.Name="Search" Name="BackupPreviewButton" Content="{Binding PreviewText}" Command="{Binding PreviewCommand}" />
+        <Button services:ButtonIcon.Name="Backup" Name="BackupRunButton" Content="{Binding BackupText}" Command="{Binding BackupCommand}" />
+        <Button services:ButtonIcon.Name="Undo" Name="BackupRestoreButton" Content="{Binding RestoreText}" Command="{Binding RestoreCommand}" />
       </StackPanel>
       <Border IsVisible="{Binding HasConfirmation}" Padding="12" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
         <StackPanel Spacing="8">
           <TextBlock Name="BackupConfirmationText" Text="{Binding ConfirmationText}" TextWrapping="Wrap" FontWeight="SemiBold" />
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Name="BackupConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" />
-            <Button Name="BackupCancelButton" Content="{Binding CancelText}" Command="{Binding CancelConfirmationCommand}" />
+            <Button services:ButtonIcon.Name="Play" Name="BackupConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" />
+            <Button services:ButtonIcon.Name="Close" Name="BackupCancelButton" Content="{Binding CancelText}" Command="{Binding CancelConfirmationCommand}" />
           </StackPanel>
         </StackPanel>
       </Border>
@@ -44,7 +44,9 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <Border Classes="section" Margin="0,8,0,0">
+        <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" />
+      </Border>
       <ItemsControl ItemsSource="{Binding History}">
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="pages:BackupRunRow">

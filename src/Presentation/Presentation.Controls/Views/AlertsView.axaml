@@ -2,15 +2,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.AlertsView"
              x:DataType="pages:AlertsViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="8" Margin="0,0,0,8">
-      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
-      <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Opacity="0.8" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
+    <StackPanel Spacing="8" Margin="0,0,14,8">
+      <services:NoticeBox Icon="Bell" IconBrush="{DynamicResource IconOrangeBrush}" Text="{Binding Intro}" />
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
         <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
-        <ComboBox Name="AlertsConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}" MinWidth="220"
+        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="AlertsConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}"
                   AutomationProperties.Name="{Binding ConnectionLabel}">
           <ComboBox.ItemTemplate>
             <DataTemplate DataType="ws:SessionWorkspaceViewModel">
@@ -18,43 +19,71 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-      </StackPanel>
-      <StackPanel Orientation="Horizontal" Spacing="8">
+      </Grid>
+      <Grid ColumnDefinitions="Auto,2*,Auto,*,Auto,*,Auto,*,Auto" ColumnSpacing="8">
         <TextBlock Text="{Binding MetricLabel}" VerticalAlignment="Center" />
-        <ComboBox Name="AlertsMetricBox" ItemsSource="{Binding Metrics}" SelectedItem="{Binding SelectedMetric}" MinWidth="170" AutomationProperties.Name="{Binding MetricLabel}" />
-        <TextBlock Text="{Binding ComparatorLabel}" VerticalAlignment="Center" />
-        <ComboBox Name="AlertsComparatorBox" ItemsSource="{Binding Comparators}" SelectedItem="{Binding SelectedComparator}" MinWidth="130" AutomationProperties.Name="{Binding ComparatorLabel}" />
-        <TextBlock Text="{Binding ThresholdLabel}" VerticalAlignment="Center" />
-        <TextBox Name="AlertsThresholdBox" Text="{Binding ThresholdText}" Width="100" AutomationProperties.Name="{Binding ThresholdLabel}" />
-        <TextBlock Text="{Binding WindowLabel}" VerticalAlignment="Center" />
-        <TextBox Name="AlertsWindowBox" Text="{Binding WindowMinutesText}" Width="60" AutomationProperties.Name="{Binding WindowLabel}" />
-        <Button Name="AlertsAddButton" Content="{Binding AddText}" Command="{Binding AddCommand}" />
-      </StackPanel>
+        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="AlertsMetricBox" ItemsSource="{Binding Metrics}" SelectedItem="{Binding SelectedMetric}" AutomationProperties.Name="{Binding MetricLabel}" />
+        <TextBlock Grid.Column="2" Text="{Binding ComparatorLabel}" VerticalAlignment="Center" />
+        <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" Name="AlertsComparatorBox" ItemsSource="{Binding Comparators}" SelectedItem="{Binding SelectedComparator}" AutomationProperties.Name="{Binding ComparatorLabel}" />
+        <TextBlock Grid.Column="4" Text="{Binding ThresholdLabel}" VerticalAlignment="Center" />
+        <TextBox Grid.Column="5" Name="AlertsThresholdBox" Text="{Binding ThresholdText}" AutomationProperties.Name="{Binding ThresholdLabel}" />
+        <TextBlock Grid.Column="6" Text="{Binding WindowLabel}" VerticalAlignment="Center" />
+        <TextBox Grid.Column="7" Name="AlertsWindowBox" Text="{Binding WindowMinutesText}" AutomationProperties.Name="{Binding WindowLabel}" />
+        <Button services:ButtonIcon.Name="Add" Grid.Column="8" Name="AlertsAddButton" Content="{Binding AddText}" Command="{Binding AddCommand}" />
+      </Grid>
       <TextBlock Name="AlertsStatus" Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.85" />
 
-      <TextBlock Text="{Binding RulesText}" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <Border Classes="section" Margin="0,8,0,0">
+        <TextBlock Text="{Binding RulesText}" FontWeight="SemiBold" />
+      </Border>
       <ItemsControl ItemsSource="{Binding Rules}">
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="pages:AlertRuleRow">
-            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,4">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,4">
               <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
-              <TextBlock Text="{Binding StateText}" VerticalAlignment="Center" Opacity="0.7" />
-              <Button Content="{Binding ToggleText}" Command="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).ToggleCommand}" CommandParameter="{Binding}" />
-              <Button Content="{Binding SilenceText}" Command="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).SilenceCommand}" CommandParameter="{Binding}" />
-              <Button Content="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).DeleteText}" Command="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" />
-            </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding StateText}" VerticalAlignment="Center" Opacity="0.7" />
+              <Button services:ButtonIcon.Name="Sync" Grid.Column="2" Content="{Binding ToggleText}" Command="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).ToggleCommand}" CommandParameter="{Binding}" />
+              <Button services:ButtonIcon.Name="Bell" Grid.Column="3" Content="{Binding SilenceText}" Command="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).SilenceCommand}" CommandParameter="{Binding}" />
+              <Button services:ButtonIcon.Name="Delete" Grid.Column="4" Content="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).DeleteText}" Command="{Binding $parent[ItemsControl].((pages:AlertsViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" />
+            </Grid>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" Margin="0,8,0,0" />
-      <ItemsControl ItemsSource="{Binding Events}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate DataType="pages:AlertEventRow">
-            <TextBlock Text="{Binding Text}" />
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      <Border Classes="section" Margin="0,8,0,0">
+        <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" />
+      </Border>
+      <TextBlock Name="AlertsNoHistory" Text="{x:Static res:Strings.AlertsNoHistory}" IsVisible="{Binding HasNoEvents}" Opacity="0.75" />
+      <Border Name="AlertsHistory" IsVisible="{Binding HasEvents}" BorderThickness="1" CornerRadius="4" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+        <StackPanel>
+          <Border Padding="10,6" Background="{DynamicResource SystemListLowColor}">
+            <Grid ColumnDefinitions="180,*,260,140" ColumnSpacing="12">
+              <TextBlock Text="{x:Static res:Strings.AlertsColWhen}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="1" Text="{x:Static res:Strings.AlertsMetric}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="2" Text="{x:Static res:Strings.AlertsColState}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="3" Text="{x:Static res:Strings.AlertsColValue}" FontWeight="SemiBold" />
+            </Grid>
+          </Border>
+          <ItemsControl ItemsSource="{Binding Events}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="pages:AlertEventRow">
+                <Border Padding="10,6" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+                  <Grid ColumnDefinitions="180,*,260,140" ColumnSpacing="12">
+                    <TextBlock Text="{Binding When}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Metric}" TextWrapping="Wrap" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                      <Ellipse Width="8" Height="8" Fill="{DynamicResource IconRedBrush}" IsVisible="{Binding Fired}" />
+                      <Ellipse Width="8" Height="8" Fill="{DynamicResource IconGreenBrush}" IsVisible="{Binding !Fired}" />
+                      <TextBlock Text="{Binding State}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="3" Text="{Binding Value}" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

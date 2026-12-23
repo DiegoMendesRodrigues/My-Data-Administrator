@@ -20,13 +20,17 @@ public enum QueryExecutionMode
 /// <param name="CommandTimeoutSeconds">Command timeout, or the default.</param>
 /// <param name="Parameters">Named parameters.</param>
 /// <param name="ConfirmationToken">Token received with <c>query.confirmation_required</c>, when the user confirmed (ADR-MDA-015).</param>
+/// <param name="MaxRows">Rows read per result set, up to the limit of the application; the limit when absent (ADR-MDA-057).</param>
+/// <param name="RequireRead">Refuses the command unless it is classified as a read; used to run a shown result again (ADR-MDA-057).</param>
 public sealed record QueryExecutionRequest(
     Guid SessionId,
     string Sql,
     QueryExecutionMode Mode,
     int? CommandTimeoutSeconds,
     IReadOnlyDictionary<string, object?> Parameters,
-    string? ConfirmationToken = null);
+    string? ConfirmationToken = null,
+    int? MaxRows = null,
+    bool RequireRead = false);
 
 /// <summary>What the user must confirm before a command runs (ADR-MDA-015).</summary>
 /// <param name="Token">Single-use token to send back with the same request.</param>
@@ -103,4 +107,8 @@ public sealed record QueryExecutionSummaryDto(
     string? ErrorMessage,
     IReadOnlyList<QueryResultPageDto> ResultPages,
     IReadOnlyList<StatementResultDto>? Statements = null,
-    ConfirmationRequestDto? Confirmation = null);
+    ConfirmationRequestDto? Confirmation = null)
+{
+    /// <summary>The connection had dropped and was opened again: the state of the server session was lost.</summary>
+    public bool Reconnected { get; init; }
+}

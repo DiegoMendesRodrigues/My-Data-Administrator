@@ -7,6 +7,7 @@ using MyDataAdministrator.Application.Contracts.Backup;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Pages;
@@ -133,6 +134,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
         if (preview.IsFailure)
         {
             Status = preview.Error!.Message;
+            UserNotices.Post(true, Status);
             return;
         }
 
@@ -166,6 +168,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
             if (asked.IsFailure)
             {
                 Status = asked.Error!.Message;
+                UserNotices.Post(true, Status);
                 return;
             }
 
@@ -202,6 +205,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
         {
             var done = await useCases.RunAsync<IBackupUseCases, Result<BackupResultDto>>(uc => uc.RunAsync(request, CancellationToken.None));
             Status = done.IsFailure ? done.Error!.Message : Describe(done.Value);
+            UserNotices.Post(done.IsFailure, Status);
         }
         finally
         {

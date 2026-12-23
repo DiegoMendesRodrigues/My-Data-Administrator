@@ -19,6 +19,16 @@ internal sealed class MySqlFamilyProvider(string connectorId, string displayName
     /// <summary>Dialect of the structure it reads and writes: a managed MySQL service shares the dialect of MySQL.</summary>
     public string DialectId { get; } = dialectId ?? connectorId;
 
+    /// <summary>
+    /// Zero dates are allowed (see the connection factory), so every date arrives as <see cref="MySqlDateTime"/>: the rest
+    /// of the application expects a <see cref="DateTime"/>. A date that does not exist stays as the text of the server.
+    /// </summary>
+    public override object? ReadValue(DbDataReader reader, int ordinal) => Normalize(base.ReadValue(reader, ordinal));
+
+    internal static object? Normalize(object? value) => value is MySqlDateTime date
+        ? date.IsValidDateTime ? date.GetDateTime() : "0000-00-00"
+        : value;
+
     public override Error MapException(DbException exception)
     {
         ArgumentNullException.ThrowIfNull(exception);

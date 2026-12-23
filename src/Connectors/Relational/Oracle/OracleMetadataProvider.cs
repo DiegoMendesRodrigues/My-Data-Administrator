@@ -66,6 +66,8 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
         WHERE table_owner = :owner AND table_name = :name AND index_type NOT LIKE 'LOB%' ORDER BY index_name
         """;
 
+    private const string ForeignKeysSql = "SELECT constraint_name FROM all_constraints WHERE owner = :owner AND table_name = :name AND constraint_type = 'R'";
+
     private const string ConstraintsSql = """
         SELECT constraint_name, constraint_type FROM all_constraints
         WHERE owner = :owner AND table_name = :name AND constraint_type IN ('P', 'U', 'R', 'C')
@@ -209,6 +211,7 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
         items.AddRange(indexes.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Index, owner, table, n), n, parent, owner)));
         var constraints = await QueryAsync(connection, transaction, ConstraintsSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
         items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, owner, table, n), n, parent, owner)));
+        MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false));
         var triggers = await QueryAsync(connection, transaction, TriggersSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
         items.AddRange(triggers.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Trigger, owner, table, n), n, parent, owner)));
         return items;

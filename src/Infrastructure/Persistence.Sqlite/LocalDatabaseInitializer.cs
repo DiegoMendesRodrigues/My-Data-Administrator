@@ -59,21 +59,7 @@ public sealed partial class LocalDatabaseInitializer(
         var stamp = timeProvider.GetUtcNow().ToString("yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture);
         var target = $"{options.DatabasePath}.{stamp}.bak";
 
-        using var source = new SqliteConnection(new SqliteConnectionStringBuilder
-        {
-            DataSource = options.DatabasePath,
-            Mode = SqliteOpenMode.ReadOnly,
-            Pooling = false,
-        }.ToString());
-        using var destination = new SqliteConnection(new SqliteConnectionStringBuilder
-        {
-            DataSource = target,
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            Pooling = false,
-        }.ToString());
-        source.Open();
-        destination.Open();
-        source.BackupDatabase(destination);
+        LocalDatabaseCopy.Copy(options.DatabasePath, target);
         return target;
     }
 

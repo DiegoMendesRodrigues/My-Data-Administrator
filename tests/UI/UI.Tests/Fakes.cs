@@ -258,6 +258,32 @@ internal sealed class FakeFileDialog : IFileDialogService
     public string? NextPath { get; set; }
 
     public Task<string?> PickDatabaseFileAsync() => Task.FromResult(NextPath);
+
+    public string? NextFolder { get; set; }
+
+    public Task<string?> PickFolderAsync() => Task.FromResult(NextFolder);
+}
+
+internal sealed class FakeDataLocation : IDataLocationService
+{
+    public string ConfiguredFolder { get; set; } = "/data/mda";
+
+    public bool IsOverridden { get; set; }
+
+    public string? Requested { get; private set; }
+
+    public DataFolderResult Result { get; set; } = new(DataFolderProblem.None);
+
+    public DataFolderResult Change(string folder)
+    {
+        Requested = folder;
+        if (Result.Problem == DataFolderProblem.None)
+        {
+            ConfiguredFolder = folder;
+        }
+
+        return Result;
+    }
 }
 
 /// <summary>Scriptable implementation of every use case the view models call.</summary>
@@ -268,7 +294,7 @@ internal sealed class FakeBackend :
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
-    MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IScheduleUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAiAssistantUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
+    MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IShortcutUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAiAssistantUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases,
     MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase
 {
@@ -352,6 +378,8 @@ internal sealed class FakeBackend :
         return Task.FromResult(SchemaError is null ? Result<SchemaSnapshot>.Success(Schema) : Result<SchemaSnapshot>.Failure(SchemaError));
     }
 
+    public MyDataAdministrator.BuildingBlocks.Error? LocksError { get; set; }
+
     public List<MyDataAdministrator.Application.Contracts.Monitoring.SessionInfoDto> MonitorSessions { get; } =
     [
         new("7", "me", "db", "h", "active", 1, null, "select 1", true),
@@ -360,7 +388,6 @@ internal sealed class FakeBackend :
 
     public List<MyDataAdministrator.Application.Contracts.Monitoring.KillSessionRequest> KillRequests { get; } = [];
 
-    public List<MyDataAdministrator.Application.Contracts.Schedule.CreateScheduledTaskRequest> TaskRequests { get; } = [];
 
     public int Executions { get; private set; }
 
@@ -424,35 +451,6 @@ internal sealed class FakeBackend :
 
     Task<Result<IReadOnlyList<string>>> MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases.ListModelsAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(Result<IReadOnlyList<string>>.Success(["model-a", "model-b"]));
-
-    Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Schedule.ScheduledTaskDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IScheduleUseCases.ListTasksAsync(Guid? connectionId, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Schedule.ScheduledTaskDto>>.Success(
-            TaskRequests.Select(r => new MyDataAdministrator.Application.Contracts.Schedule.ScheduledTaskDto(Guid.NewGuid(), connectionId ?? Guid.Empty, r.Name, r.Kind, r.Payload, r.ScheduleKind, r.IntervalSeconds, r.TimeOfDayMinutes, r.DayOfWeek, true, r.MaxAttempts, DateTimeOffset.UtcNow.AddMinutes(1))).ToArray()));
-
-    Task<Result<MyDataAdministrator.Application.Contracts.Schedule.CreateScheduledTaskResultDto>> MyDataAdministrator.Application.Abstractions.UseCases.IScheduleUseCases.CreateAsync(MyDataAdministrator.Application.Contracts.Schedule.CreateScheduledTaskRequest request, CancellationToken cancellationToken)
-    {
-        if (request.Kind == "backup" && request.ConfirmationToken is null)
-        {
-            return Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Schedule.CreateScheduledTaskResultDto>.Success(new(null, new("tok", request.Payload, "Administrative", false, false, DateTimeOffset.UtcNow.AddMinutes(2)))));
-        }
-
-        TaskRequests.Add(request);
-        return Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Schedule.CreateScheduledTaskResultDto>.Success(new(new(Guid.NewGuid(), Guid.Empty, request.Name, request.Kind, request.Payload, request.ScheduleKind, request.IntervalSeconds, request.TimeOfDayMinutes, request.DayOfWeek, true, request.MaxAttempts, null), null)));
-    }
-
-    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IScheduleUseCases.SetEnabledAsync(Guid taskId, bool enabled, CancellationToken cancellationToken) => Task.FromResult(Result.Success());
-
-    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IScheduleUseCases.DeleteAsync(Guid taskId, CancellationToken cancellationToken) => Task.FromResult(Result.Success());
-
-    Task<Result<MyDataAdministrator.Application.Contracts.Schedule.ScheduledRunDto>> MyDataAdministrator.Application.Abstractions.UseCases.IScheduleUseCases.RunNowAsync(Guid taskId, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Schedule.ScheduledRunDto>.Success(new(taskId, "t", DateTimeOffset.UtcNow, 1, "succeeded", 1, null, 3)));
-
-    Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Schedule.ScheduledRunDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IScheduleUseCases.ListRunsAsync(Guid? taskId, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Schedule.ScheduledRunDto>>.Success([]));
-
-    Task<Result<int>> MyDataAdministrator.Application.Abstractions.UseCases.IScheduleUseCases.RunDueAsync(CancellationToken cancellationToken) => Task.FromResult(Result<int>.Success(0));
-
-    Task<Result<int>> MyDataAdministrator.Application.Abstractions.UseCases.IScheduleUseCases.PurgeAsync(CancellationToken cancellationToken) => Task.FromResult(Result<int>.Success(0));
 
     public List<MyDataAdministrator.Application.Contracts.Backup.BackupRequest> BackupRequests { get; } = [];
 
@@ -528,7 +526,9 @@ internal sealed class FakeBackend :
         Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.SessionsSnapshotDto>.Success(new(MonitorSessions.ToArray(), "server", "instantaneous", DateTimeOffset.UtcNow)));
 
     Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.LocksSnapshotDto>> MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases.ListLocksAsync(Guid sessionId, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.LocksSnapshotDto>.Success(new([], "server", "instantaneous", DateTimeOffset.UtcNow)));
+        Task.FromResult(LocksError is { } error
+            ? Result<MyDataAdministrator.Application.Contracts.Monitoring.LocksSnapshotDto>.Failure(error)
+            : Result<MyDataAdministrator.Application.Contracts.Monitoring.LocksSnapshotDto>.Success(new([], "server", "instantaneous", DateTimeOffset.UtcNow)));
 
     Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.KillSessionResultDto>> MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases.KillSessionAsync(
         MyDataAdministrator.Application.Contracts.Monitoring.KillSessionRequest request, CancellationToken cancellationToken)
@@ -548,6 +548,17 @@ internal sealed class FakeBackend :
     Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.SaveAsync(MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto settings, CancellationToken cancellationToken)
     {
         Appearance = settings;
+        return Task.FromResult(Result<Unit>.Success(Unit.Value));
+    }
+
+    public IReadOnlyDictionary<string, string> Shortcuts { get; private set; } = new Dictionary<string, string>();
+
+    Task<Result<IReadOnlyDictionary<string, string>>> MyDataAdministrator.Application.Abstractions.UseCases.IShortcutUseCases.GetAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyDictionary<string, string>>.Success(Shortcuts));
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IShortcutUseCases.SaveAsync(IReadOnlyDictionary<string, string> changes, CancellationToken cancellationToken)
+    {
+        Shortcuts = changes;
         return Task.FromResult(Result<Unit>.Success(Unit.Value));
     }
 

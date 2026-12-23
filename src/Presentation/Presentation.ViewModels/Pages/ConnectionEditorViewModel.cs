@@ -122,21 +122,80 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     /// <summary>Whether the password applies: a cloud identity issues its own token, so there is no password to keep.</summary>
     public bool ShowSecret => ShowCredentials && SelectedAuthentication is not { Value: nameof(AuthenticationKind.ExternalIdentity) };
 
-    /// <summary>Connector-specific options, one <c>key=value</c> per line. Never secrets.</summary>
-    [ObservableProperty]
-    private string _optionsText = string.Empty;
+    /// <summary>The options the selected connector declares, one row each. Never secrets.</summary>
+    public ObservableCollection<DriverPropertyViewModel> DriverProperties { get; } = [];
 
     /// <summary>Whether the selected connector declares options.</summary>
     public bool ShowOptions => OptionKeys.Count > 0;
 
-    /// <summary>Label of the options field.</summary>
-    public string OptionsLabelText => Strings.EditorOptions;
+    /// <summary>Whether the first step, choosing the kind of database, is showing.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowFormStep))]
+    [NotifyPropertyChangedFor(nameof(CanGoBack))]
+    private bool _showTypeStep;
 
-    /// <summary>Hint with the keys the connector accepts.</summary>
-    public string OptionsHintText => Strings.Format(Strings.EditorOptionsHint, string.Join(", ", OptionKeys));
+    /// <summary>Whether the second step, the data of the connection, is showing.</summary>
+    public bool ShowFormStep => !ShowTypeStep;
+
+    /// <summary>Whether "Back" leads to the choice of the kind of database: only for new connections.</summary>
+    public bool CanGoBack => _existing is null && !ShowTypeStep;
+
+    /// <summary>Result of the last test.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTestResult))]
+    private string? _testResult;
+
+    /// <summary>Whether the last test failed.</summary>
+    [ObservableProperty]
+    private bool _testFailed;
+
+    /// <summary>Whether <see cref="TestResult"/> is set.</summary>
+    public bool HasTestResult => TestResult is not null;
+
+    /// <summary>Name of the selected kind of database.</summary>
+    public string SelectedConnectorName => SelectedConnector?.Label ?? string.Empty;
 
     private IReadOnlyList<string> OptionKeys =>
         _connectors.FirstOrDefault(c => c.Id == SelectedConnector?.Value)?.ProviderOptionKeys ?? [];
+
+    [RelayCommand]
+    private void Next()
+    {
+        if (SelectedConnector is not null)
+        {
+            ShowTypeStep = false;
+        }
+    }
+
+    [RelayCommand]
+    private void Back()
+    {
+        Message = null;
+        TestResult = null;
+        ShowTypeStep = true;
+    }
+
+    [RelayCommand(AllowConcurrentExecutions = false)]
+    private async Task TestAsync()
+    {
+        TestResult = null;
+        TestFailed = false;
+        Message = Validate(requireName: false);
+        if (Message is not null)
+        {
+            return;
+        }
+
+        TestResult = Strings.ConnectionsTesting;
+        var request = NewRequest();
+        var existing = _existing is not null && !ClearSecret && ShowSecret ? _existing.Id : (Guid?)null;
+        var result = await _useCases.RunAsync<ITestConnectionSettingsUseCase, Result<ConnectionTestDto>>(
+            uc => uc.ExecuteAsync(request, existing, CancellationToken.None));
+        TestFailed = result.IsFailure || !result.Value.Succeeded;
+        TestResult = result.IsFailure ? result.Error.Message
+            : !result.Value.Succeeded ? Strings.Format(Strings.ConnectionsTestFailed, result.Value.ErrorMessage)
+            : Strings.Format(Strings.ConnectionsTestOk, result.Value.ServerIdentity, result.Value.ServerVersion, result.Value.LatencyMilliseconds);
+    }
 
     /// <summary>Whether <see cref="Message"/> is set.</summary>
     public bool HasMessage => Message is not null;
@@ -200,7 +259,31 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     public string RequireTlsText => Strings.EditorRequireTls;
 
     /// <summary>Label.</summary>
-    public string SaveText => Strings.EditorSave;
+    public string SaveText => Strings.WizardFinish;
+
+    /// <summary>Label.</summary>
+    public string ChooseTypeText => Strings.WizardChooseType;
+
+    /// <summary>Label.</summary>
+    public string NextText => Strings.WizardNext;
+
+    /// <summary>Label.</summary>
+    public string BackText => Strings.WizardBack;
+
+    /// <summary>Label.</summary>
+    public string TestText => Strings.ConnectionsTest;
+
+    /// <summary>Label.</summary>
+    public string MainTabText => Strings.WizardMain;
+
+    /// <summary>Label.</summary>
+    public string AdvancedTabText => Strings.WizardAdvanced;
+
+    /// <summary>Label.</summary>
+    public string DriverTabText => Strings.WizardDriver;
+
+    /// <summary>Label.</summary>
+    public string NoOptionsText => Strings.WizardNoOptions;
 
     /// <summary>Label.</summary>
     public string CancelText => Strings.EditorCancel;
@@ -219,6 +302,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         if (_existing is null)
         {
             SelectedConnector = Connectors.FirstOrDefault();
+            ShowTypeStep = true;
             return;
         }
 
@@ -240,7 +324,10 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         Group = _existing.Group ?? string.Empty;
         ReadOnly = _existing.ReadOnly;
         RequireTls = _existing.RequireTls;
-        OptionsText = string.Join(Environment.NewLine, (_existing.ProviderOptions ?? new Dictionary<string, string>()).Select(o => $"{o.Key}={o.Value}"));
+        foreach (var row in DriverProperties)
+        {
+            row.Value = _existing.ProviderOptions?.FirstOrDefault(o => string.Equals(o.Key, row.Key, StringComparison.OrdinalIgnoreCase)).Value ?? string.Empty;
+        }
     }
 
     partial void OnSelectedConnectorChanged(ChoiceItem? value)
@@ -255,8 +342,15 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         }
 
         SelectedAuthentication = Authentications.FirstOrDefault();
+        DriverProperties.Clear();
+        foreach (var key in OptionKeys)
+        {
+            DriverProperties.Add(new DriverPropertyViewModel(key));
+        }
+
         OnPropertyChanged(nameof(ShowOptions));
-        OnPropertyChanged(nameof(OptionsHintText));
+        OnPropertyChanged(nameof(SelectedConnectorName));
+        TestResult = null;
     }
 
     [RelayCommand]
@@ -277,6 +371,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     private async Task SaveAsync()
     {
         Message = Validate();
+        TestResult = null;
         if (Message is not null)
         {
             return;
@@ -295,23 +390,25 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
 
     private Task<Result<ConnectionProfileDto>> CreateAsync()
     {
-        var request = new CreateConnectionRequest(
-            Name.Trim(),
-            SelectedConnector!.Value,
-            SelectedEnvironment.Value,
-            SelectedAuthentication?.Value ?? nameof(AuthenticationKind.None),
-            ComposeEndpoint(),
-            NullIfBlank(Database),
-            ShowCredentials ? NullIfBlank(UserName) : null,
-            ShowSecret && Secret.Length > 0 ? Secret : null,
-            ReadOnly,
-            RequireTls,
-            ConnectTimeoutSeconds: 15,
-            NullIfBlank(Group),
-            ParseOptions());
+        var request = NewRequest();
         return _useCases.RunAsync<ICreateConnectionUseCase, Result<ConnectionProfileDto>>(
             uc => uc.ExecuteAsync(request, CancellationToken.None));
     }
+
+    private CreateConnectionRequest NewRequest() => new(
+        Name.Trim(),
+        SelectedConnector!.Value,
+        SelectedEnvironment.Value,
+        SelectedAuthentication?.Value ?? nameof(AuthenticationKind.None),
+        ComposeEndpoint(),
+        NullIfBlank(Database),
+        ShowCredentials ? NullIfBlank(UserName) : null,
+        ShowSecret && Secret.Length > 0 ? Secret : null,
+        ReadOnly,
+        RequireTls,
+        ConnectTimeoutSeconds: _existing?.ConnectTimeoutSeconds ?? 15,
+        NullIfBlank(Group),
+        ParseOptions());
 
     private Task<Result<ConnectionProfileDto>> UpdateAsync(ConnectionProfileDto existing)
     {
@@ -346,34 +443,17 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         _cancelled();
     }
 
-    private string? Validate() =>
-        string.IsNullOrWhiteSpace(Name) ? Strings.EditorNameRequired
+    private string? Validate(bool requireName = true) =>
+        requireName && string.IsNullOrWhiteSpace(Name) ? Strings.EditorNameRequired
         : SelectedConnector is null ? Strings.EditorConnectorRequired
         : string.IsNullOrWhiteSpace(Endpoint) ? Strings.EditorEndpointRequired
         : ShowPort && Port.Trim().Length > 0 && !(int.TryParse(Port.Trim(), out var port) && port is >= 1 and <= 65535) ? Strings.EditorPortInvalid
-        : ParseOptions() is null ? Strings.EditorOptionsInvalid
         : null;
 
-    /// <summary>Reads the options field; <c>null</c> when a line is not <c>key=value</c>. A connector without options sends none.</summary>
-    private Dictionary<string, string>? ParseOptions()
-    {
-        var options = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        if (!ShowOptions)
-        {
-            return options;
-        }
-
-        foreach (var line in OptionsText.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            var equals = line.IndexOf('=', StringComparison.Ordinal);
-            if (equals <= 0 || !options.TryAdd(line[..equals].Trim(), line[(equals + 1)..].Trim()))
-            {
-                return null;
-            }
-        }
-
-        return options;
-    }
+    /// <summary>The options the user filled in.</summary>
+    private Dictionary<string, string> ParseOptions() => DriverProperties
+        .Where(p => !string.IsNullOrWhiteSpace(p.Value))
+        .ToDictionary(p => p.Key, p => p.Value.Trim(), StringComparer.OrdinalIgnoreCase);
 
     private static readonly HashSet<string> FileConnectors = ["sqlite", "duckdb"];
 
@@ -449,4 +529,15 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         nameof(AuthenticationKind.ExternalIdentity) => Strings.AuthenticationExternalIdentity,
         _ => name,
     };
+}
+
+/// <summary>One option the connector accepts.</summary>
+public sealed partial class DriverPropertyViewModel(string key) : ViewModelBase
+{
+    /// <summary>Option name.</summary>
+    public string Key { get; } = key;
+
+    /// <summary>Value typed; blank leaves the connector default.</summary>
+    [ObservableProperty]
+    private string _value = string.Empty;
 }

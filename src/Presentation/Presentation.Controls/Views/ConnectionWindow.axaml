@@ -1,0 +1,12 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+        xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.ConnectionWindow"
+        x:DataType="pages:ConnectionEditorViewModel"
+        Title="{Binding TitleText}"
+        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/logotipo_proposta_4_64x64.png"
+        Width="760" Height="620" MinWidth="560" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <views:ConnectionEditorView />
+</Window>

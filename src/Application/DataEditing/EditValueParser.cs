@@ -42,7 +42,8 @@ internal static class EditValueParser
                 };
             case BrowseValueKind.DateTime:
                 var trimmed = text.Trim();
-                if (!DateTime.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date))
+                // "01/02/2026" would be read as January 2nd: a day-month notation is refused instead of guessed (ADR-MDA-018).
+                if (LooksLocal(trimmed) || !DateTime.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date))
                 {
                     return invalid;
                 }
@@ -57,6 +58,17 @@ internal static class EditValueParser
             default:
                 return Error.Validation("edit.column_not_editable", "This column cannot be edited.");
         }
+    }
+
+    private static bool LooksLocal(string text)
+    {
+        var digits = 0;
+        while (digits < text.Length && digits < 3 && char.IsAsciiDigit(text[digits]))
+        {
+            digits++;
+        }
+
+        return digits is 1 or 2 && digits < text.Length && text[digits] is '/' or '.' or '-';
     }
 
     /// <summary>Hexadecimal text, with or without <c>0x</c> and with white space between bytes; an empty text is an empty value.</summary>

@@ -12,6 +12,10 @@ public sealed class HeadlessApp : Avalonia.Application
     public override void Initialize()
     {
         RequestedThemeVariant = ThemeVariant.Light;
+        Resources.MergedDictionaries.Add(new Avalonia.Markup.Xaml.Styling.ResourceInclude(new Uri("avares://MyDataAdministrator.UI.Smoke/"))
+        {
+            Source = new Uri("avares://MyDataAdministrator.Presentation.Controls/Assets/Icons.axaml"),
+        });
         Styles.Add(new FluentTheme());
         Styles.Add(new Avalonia.Markup.Xaml.Styling.StyleInclude(new Uri("avares://MyDataAdministrator.UI.Smoke/"))
         {

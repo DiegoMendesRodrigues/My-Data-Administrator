@@ -8,6 +8,8 @@ namespace MyDataAdministrator.Connectors.Firebird;
 /// <summary>FirebirdClient specifics (ADR-MDA-033): SQLSTATE and ISC error mapping, and parameter types the driver binds.</summary>
 internal sealed class FirebirdProvider(string connectorId, string displayName) : AdoNetProvider(connectorId, displayName)
 {
+    public override string PingCommandText => "SELECT 1 FROM RDB$DATABASE";
+
     /// <summary>Cancelling stops the statement and keeps the transaction.</summary>
     public override bool CancelAbortsTransaction => false;
 

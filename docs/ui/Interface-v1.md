@@ -1,6 +1,6 @@
 # Interface v1 — proposta e primeira versão
 
-Referências: telas e informações do DBeaver Community e do DataGrip. Público: administradores de banco de dados. A janela abre direto na área de trabalho (menu, barras, área central com abas), sem tela inicial separada: a página **Início** é só a primeira aba.
+Referências: telas e informações do DBeaver Community e do DataGrip. Público: administradores de banco de dados. A janela abre direto na área de trabalho (menu, barras, área central com abas), sem tela inicial separada: a área central começa vazia.
 
 ## 1. Avaliação do rascunho de menus
 
@@ -13,35 +13,34 @@ O rascunho serve como base, com ajustes:
 
 ## 2. Menu superior (v1)
 
+A ordem é: **Arquivo, Banco de Dados, Editor SQL, Ferramentas, Editar, Navegar, Janela, Ajuda**.
+
 | Menu | Item | O que faz | Estado |
 |---|---|---|---|
-| Arquivo | Nova conexão… | Abre o formulário de nova conexão | Ativo |
-| | Novo script SQL (Ctrl+T) | Nova aba de editor na sessão atual | Ativo com sessão |
-| | Abrir script… (Ctrl+O) | Abre um `.sql` numa aba | Ativo com sessão |
-| | Salvar / Salvar como… | Grava o script da aba | Ativo com sessão |
-| | Fechar aba (Ctrl+W) | Fecha a aba da área central (sessão pergunta antes de perder alterações) | Ativo |
-| | Atualizar | Recarrega a página atual | Ativo |
+| Arquivo | Nova conexão… | Abre só o formulário de nova conexão | Ativo |
+| | Novo script SQL (Ctrl+T), Abrir script… (Ctrl+O), Salvar, Salvar como… | Agem sobre o editor da sessão atual | Ativo com sessão |
+| | Fechar aba (Ctrl+W), Atualizar, Preferências, Sair | Aba central, página atual, preferências, janela | Ativo |
 | | Importar / Exportar | Já existem na grade da tabela; atalho global vem depois | Versão futura |
-| | Preferências | Abre a página de preferências | Ativo |
-| | Sair | Fecha a janela | Ativo |
+| Banco de Dados | Nova conexão | Abre só o formulário; salvar ou cancelar leva a Conectar | Ativo |
+| | Conectar… | Página **Conectar**: lista das conexões para conectar ou gerenciar | Ativo |
+| | Sessões | Página Sessões (sessões do servidor) | Ativo |
+| | Desconectar | Fecha a sessão atual | Ativo com sessão |
+| Editor SQL | Executar (Ctrl+Enter), Executar script (F5), Cancelar, próxima/anterior aba | Executam pela sessão ativa | Ativo com sessão |
+| Ferramentas | Alertas, Auditoria, Backup, Comparar, Consultas, Histórico, IA - Inteligência Artificial, Modelo, Monitoramento, Transferir | Abrem a página | Ativo |
 | Editar | Desfazer, Refazer, Recortar, Copiar, Colar, Selecionar tudo | Agem sobre o editor SQL ou caixa de texto com foco | Ativo |
-| Navegar | Retroceder / Avançar (Alt+←/→) | Histórico das páginas visitadas | Ativo |
-| | Ir para | Qualquer página (Início, Conexões, Histórico, Auditoria, Modelo, Comparar, Transferir, Preferências, Sobre) | Ativo |
-| Editor SQL | Executar (Ctrl+Enter), Executar script (F5), Cancelar | Executam pela sessão ativa | Ativo com sessão |
-| | Próxima / Anterior aba | Troca de aba do editor | Ativo com sessão |
-| Banco de Dados | Nova conexão, Conectar…, Desconectar | Formulário, lista de conexões, fecha a sessão atual | Ativo |
-| Janela | Painel de navegação, Barras de ferramentas, Barra de status | Mostra/oculta; vale entre execuções | Ativo |
-| | Tela cheia (F11) | Alterna tela cheia | Ativo |
-| Ajuda | Manual do usuário, Teclas de atalho, Verificar atualizações | Previstos | Versão futura |
-| | Sobre | Página Sobre | Ativo |
+| Navegar | Retroceder / Avançar (Alt+←/→), Ir para | Histórico de páginas e qualquer página | Ativo |
+| Janela | Painel de navegação, Barras de ferramentas, Barra de status, Tela cheia (F11) | Mostra/oculta; vale entre execuções | Ativo |
+| Ajuda | Teclas de atalho | Janela **Teclas de atalho**: escolher, remover e restaurar o atalho de cada função | Ativo |
+| | Sobre | Janela Sobre: logotipo, versão, desenvolvedor e LinkedIn, licença, website no idioma da interface e GitHub | Ativo |
+| | Manual do usuário, Verificar atualizações | Previstos | Versão futura |
 
-Itens ainda sem função ficam desabilitados com dica "Disponível em uma versão futura".
+Itens ainda sem função ficam desabilitados com dica "Disponível em uma versão futura". A janela abre maximizada.
 
 ## 3. Barras de ferramentas
 
 **Principal (topo):** nova conexão, conexões; novo/abrir/salvar script; executar e cancelar; retroceder, avançar, atualizar; histórico, auditoria, modelo, comparar, transferir; preferências. Cada botão tem dica e nome acessível.
 
-**De contexto (rodapé):** botão **Tarefas** (mostra "Executando…" ou "Nenhuma operação em andamento"), barra de progresso indeterminada enquanto a sessão executa, conexão/servidor da sessão ativa e a **etiqueta do ambiente** (verde em desenvolvimento, vermelha em produção).
+**De contexto (rodapé):** barra de progresso indeterminada enquanto a sessão executa, conexão/servidor da sessão ativa e a **etiqueta do ambiente** (verde em desenvolvimento, vermelha em produção).
 
 ## 4. Barras de status
 
@@ -60,10 +59,75 @@ Itens ainda sem função ficam desabilitados com dica "Disponível em uma versã
 | Ambiente | Perfil da sessão | Ao trocar de página |
 | Linhas, tempo, erro | Resultado da execução | Ao fim de cada execução |
 
-## 5. Área central
+## 5. Área central e painel Conexões
 
-Abas: Início, Conexões, uma aba por sessão aberta (editor SQL com várias abas internas, grade de resultados, explorador de objetos), Histórico, Auditoria, Modelo (diagrama ER), Comparar/Sincronizar, Transferir, Preferências e Sobre. Importar e exportar vivem na grade da tabela. Cada aba tem botão de fechar; o painel lateral de navegação pode ser ocultado.
+Não há tela inicial. À esquerda fica o painel **Conexões** (filtro por nome e árvore); a área central começa vazia, com os atalhos principais. As demais páginas abrem pelos menus, como abas. Uma aba em que o usuário não clicou nem digitou fecha quando outra abre (o Retroceder leva de volta); sessões nunca fecham sozinhas. **Banco de Dados → Conectar** abre a lista das conexões com o filtro.
+
+**Árvore.** Grupos, conexões (ponto verde quando conectada) e, abaixo de cada conexão aberta, os objetos em pastas: Tabelas, Views, Coleções, Índices, Sequências, Funções e procedimentos, Triggers; por tabela, Colunas (ícone por tipo), Chaves estrangeiras, Chaves, Índices e Triggers. Expandir uma conexão fechada conecta. Banco com um só esquema mostra as pastas direto. Pasta sem objetos não aparece: depende do que cada conector lê. **Ficaram para depois:** Referências, Tipos de dados e as pastas de índices e triggers do esquema.
+
+**Editor e resultados.** Botões verticais à esquerda (executar, cancelar, abrir, salvar, salvar como, propriedades, assistente, fechar sessão), editor em cima e resultados embaixo com divisor ajustável. Na grade: ícone do tipo por coluna, número da linha, visões **Grade, Texto e Registro** (somente leitura), painel **Valor** (sempre visível) e barra inferior (recarregar, edição, paginação, exportação). Propriedades, DDL e ações de tabela ficam num painel lateral.
+
+**Conexão.** Nova conexão e edição abrem uma janela própria: passo 1 escolhe o tipo de banco; passo 2 tem as abas Principal, Avançado e Propriedades do driver (só as opções que o conector declara) e os botões **Testar** (não grava nada), Voltar, Concluir e Cancelar. Os ícones são próprios, sem marcas dos fabricantes; túnel SSH não existe.
+
+**Barra de status.** À direita: fuso horário, idioma, gravável ou somente leitura, conector e codificação.
+
+### 5.1 Teclas de atalho
+
+As funções ficam no `ShortcutRegistry`; as escolhas do usuário, na tabela `preferences` (`shortcuts.overrides`), e só as teclas diferentes do padrão. Aceitam-se F1 a F24 (sozinhas ou com Shift) e Ctrl ou Alt com letra, número ou tecla nomeada; recusam-se as que o editor usa e Ctrl+Alt com tecla imprimível (AltGr). Teclas já usadas pedem confirmação. São **fixas**: Alt+F4, Desfazer/Refazer/Recortar/Copiar/Colar/Selecionar tudo, localizar (Ctrl+F, F3, Shift+F3) e as do diagrama ER. A `MainWindow` trata todos os atalhos antes do controle com foco; executar e sugerir só valem com o foco no editor SQL.
 
 ## 6. Temas e preferências
 
-Preferências guardadas só neste computador (tabela `preferences`): **Tema** (seguir o sistema, claro, escuro; aplicado na hora), painel de navegação, barras de ferramentas e barra de status visíveis. Sugeridas para as próximas versões: fonte e tamanho do editor, realce e idioma, limite de linhas por página, confirmação ao fechar, caminho de clientes nativos (Db2), retenção do histórico e da auditoria (já há telas próprias).
+Preferências guardadas só neste computador (tabela `preferences`): **Tema**, **Idioma** (sistema, pt-BR, en; vale ao reabrir), painel de navegação, barras de ferramentas, barra de status e **Pasta de dados** (ADR-MDA-055; vale ao reabrir). A página só aplica em **Salvar**; **Cancelar** descarta. Os itens do menu Janela valem e são gravados na hora. Sugeridas para as próximas versões: fonte e tamanho do editor, realce, limite de linhas por página, confirmação ao fechar, caminho de clientes nativos (Db2).
+
+## Ajustes de 22/12/2026
+
+- Painel Conexões e área central são dois quadros separados, com divisor arrastável.
+- Abas centrais compactas, com ícone de conexão ou ferramenta; as páginas não repetem o nome como título.
+- Toda aba e painel aberto tem **×**; sem abas a área central fica vazia, e sem resultados o editor ocupa a altura toda.
+- Preferências abre em janela própria.
+- Se os dados de uma tabela não carregam, a área mostra só o motivo e **Tentar de novo**.
+- A aba de propriedades do driver só aparece quando o conector tem opções.
+- A sessão é mantida viva e reaberta quando cai (ADR-MDA-056).
+
+## Botões e largura das telas (22/12/2026)
+
+- Todo botão das telas Nova conexão, Conectar, Sessões, Preferências, Alertas, Auditoria, Backup, Comparar, Consultas, Histórico, IA, Modelo, Monitoramento, Transferir, Teclas de atalho e Sobre tem o retângulo cinza do tema (a ação principal em azul) e um ícone, posto por `services:ButtonIcon.Name="..."` (ícone de `Assets/Icons.axaml`; o texto continua sendo o conteúdo do botão). Exceção: o botão do LinkedIn, que já é o próprio logotipo.
+- Campos e listas ocupam a largura da tela: linhas de rótulo e campo são grades com colunas proporcionais, sem largura máxima nas páginas.
+
+## Área de resultados (22/12/2026, ADR-MDA-057)
+
+- Painel Conexões: 250 px de largura inicial; a seta no canto superior direito oculta, e a seta na borda reexibe.
+- Cabeçalho: o comando que gerou as linhas e os botões "Remover todos os filtros" e "Personalizar filtros"
+  (janela com nome, posição, visível, fixada, ordem, critério e valor; "Aplicar" e "Cancelar").
+- Esquerda: abas verticais Grade, Texto e Registro. Direita: painel Valor, sempre visível, com aba, botão Salvar e divisória ajustável.
+- Grade compacta (fonte 12, linhas alternadas, número da linha e ícone do tipo da coluna).
+- Rodapé: Atualizar, Salvar, Cancelar, Editar célula, Adicionar, Duplicar e Excluir linha, Colar células,
+  Primeira, Anterior, Próxima e Última linha, Exportar dados e tamanho do conjunto de resultados (200).
+  Numa tabela aberta, "Próxima linha" no fim da página lê a página seguinte.
+- Duplo clique numa célula leva o valor ao painel Valor; Enter aplica, Esc desfaz; "Salvar" grava no banco.
+- O formulário da linha tem "Salvar alterações", que grava na hora (em produção ainda pede confirmação). Excluir pergunta numa
+  janela e, confirmado, apaga só aquela linha, sem segunda pergunta. Há barra de progresso ao salvar e ao excluir.
+- Caixa de aviso com borda azul e ícone na cor do menu; títulos de seção com linha azul; "Sessão ativa:" no rodapé.
+- Atalhos: Conectar Ctrl+Shift+C, Sessões Ctrl+Shift+E, Cancelar execução Esc (fixo).
+- Traços azuis de 2 px nas caixas de aviso e sob todos os títulos de seção; o formulário da linha tem rolagem vertical.
+- Sessões: a sessão do próprio aplicativo aparece marcada (não pode ser encerrada); sem permissão para ler bloqueios, a lista
+  de sessões continua e a área de bloqueios explica o motivo.
+- Alertas: o histórico é uma tabela (data e hora, métrica, o que aconteceu, valor medido).
+- Auditoria e Histórico mostram 50 registros por página, com Anterior e Próxima.
+- A grade de uma tabela aberta não repete o nome que já está na aba.
+  O botão "Editar a tabela de origem" deixou de existir.
+
+## Mensagens, avisos e apoio ao usuário (22/12/2026)
+
+- Resultado de uma ação (salvo, excluído, aplicado, exportado, transferido, falha) abre uma janela (`UserNotices` e
+  `MessageWindow`). Validação de formulário, progresso, contagem de linhas e o texto de cada área continuam na própria tela.
+- Cada área central abre com uma caixa de aviso (`NoticeBox`): ícone da área num círculo e uma frase por linha.
+  As áreas centrais usam fonte 12 e mais 10 px de margem à esquerda; os botões têm ícone.
+- Barra de progresso em "Abrir dados", na exportação e na transferência.
+- Monitoramento: cada gráfico explica a métrica, mostra mínimo, média e máximo, valores e horários nos eixos, a linha
+  da média e o valor do ponto sob o mouse.
+- O agendamento de tarefas e o botão "Tarefas" do rodapé foram removidos (ADR-MDA-047).
+- Ferramentas, "Gerar UUID" (Ctrl+Shift+U; no Linux com IBus a tecla pode ser capturada pelo método de entrada):
+  escreve no campo, no editor ou na célula onde o usuário estava; sem lugar, copia para a área de transferência.
+- Novo editor SQL: Ctrl+E (antes Ctrl+T); sem conexão aberta, leva à lista de conexões.
+- Datas digitadas na edição seguem o formato AAAA-MM-DD; a notação dia/mês é recusada em vez de adivinhada.

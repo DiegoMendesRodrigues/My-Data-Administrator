@@ -1,12 +1,11 @@
 using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
 using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 /// <summary>A node of the object explorer; children load when it is first expanded.</summary>
-public sealed partial class MetadataNodeViewModel : ViewModelBase
+public sealed class MetadataNodeViewModel : ExplorerItemViewModel
 {
     private static readonly DatabaseObject PlaceholderObject =
         new(string.Empty, string.Empty, DatabaseObjectKind.Unknown, null, null, null, null, null, null, new Dictionary<string, string?>());
@@ -21,6 +20,7 @@ public sealed partial class MetadataNodeViewModel : ViewModelBase
         if (HasChildren(databaseObject.Kind))
         {
             Children.Add(new MetadataNodeViewModel());
+            DisplayChildren.Add(Children[0]);
         }
     }
 
@@ -51,13 +51,97 @@ public sealed partial class MetadataNodeViewModel : ViewModelBase
     /// <summary>Child nodes.</summary>
     public ObservableCollection<MetadataNodeViewModel> Children { get; } = [];
 
-    /// <summary>Whether the node passes the explorer filter.</summary>
-    [ObservableProperty]
-    private bool _isVisible = true;
+    /// <summary>What the tree shows under the node: the children grouped in folders.</summary>
+    public ObservableCollection<ViewModelBase> DisplayChildren { get; } = [];
 
-    /// <summary>Whether the node is expanded in the tree.</summary>
-    [ObservableProperty]
-    private bool _isExpanded;
+    /// <summary>The workspace that loaded the node.</summary>
+    internal SessionWorkspaceViewModel? Owner => _owner;
+
+    /// <summary>Name of the icon (<c>Assets/Icons.axaml</c>, without the <c>Icon</c> prefix).</summary>
+    public string Icon => Object.Kind switch
+    {
+        DatabaseObjectKind.Table or DatabaseObjectKind.Collection => "Table",
+        DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView => "View",
+        DatabaseObjectKind.Column => ColumnIcon(Object.DataType),
+        DatabaseObjectKind.Constraint => IsForeignKey(Object) ? "Link" : "Key",
+        DatabaseObjectKind.Index => "Index",
+        DatabaseObjectKind.Trigger => "Bolt",
+        DatabaseObjectKind.Sequence => "Number",
+        DatabaseObjectKind.Procedure or DatabaseObjectKind.Function => "Script",
+        _ => "Database",
+    };
+
+    /// <summary>Type of a column, as shown after its name.</summary>
+    public string TypeText => Object.Kind == DatabaseObjectKind.Column && Detail.Length > 0 ? $"({Detail})" : string.Empty;
+
+    private static bool IsForeignKey(DatabaseObject o) =>
+        o.Properties.TryGetValue(DatabaseObject.ConstraintTypeProperty, out var type) && type == "FK";
+
+    internal static string ColumnIcon(string? dataType)
+    {
+        var type = dataType?.ToUpperInvariant() ?? string.Empty;
+        bool Has(params string[] words) => words.Any(w => type.Contains(w, StringComparison.Ordinal));
+        return Has("DATE", "TIME") ? "Calendar"
+            : Has("CHAR", "TEXT", "CLOB", "STRING", "UUID", "XML", "JSON", "INTERVAL") ? "Text"
+            : Has("INT", "DEC", "NUM", "REAL", "FLOA", "DOUB", "MONEY", "SERIAL", "BOOL", "BIT") ? "Number"
+            : "Text";
+    }
+
+    // Folders follow the order of the explorer; a folder without objects does not show.
+    private void Group()
+    {
+        var expanded = DisplayChildren.OfType<MetadataFolderViewModel>().ToDictionary(f => f.Name, f => f.IsExpanded);
+        DisplayChildren.Clear();
+        var rest = Children.ToList();
+        var table = Object.Kind is DatabaseObjectKind.Table or DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView;
+
+        void Folder(string name, Func<DatabaseObject, bool> belongs, bool open = false)
+        {
+            var items = rest.Where(c => belongs(c.Object)).ToList();
+            if (items.Count == 0)
+            {
+                return;
+            }
+
+            rest.RemoveAll(items.Contains);
+            DisplayChildren.Add(new MetadataFolderViewModel(name, items) { IsExpanded = expanded.GetValueOrDefault(name, open) });
+        }
+
+        if (table)
+        {
+            Folder(Strings.FolderColumns, o => o.Kind == DatabaseObjectKind.Column, open: true);
+            Folder(Strings.FolderForeignKeys, o => o.Kind == DatabaseObjectKind.Constraint && IsForeignKey(o));
+            Folder(Strings.FolderKeys, o => o.Kind == DatabaseObjectKind.Constraint);
+            Folder(Strings.FolderIndexes, o => o.Kind == DatabaseObjectKind.Index);
+            Folder(Strings.FolderTriggers, o => o.Kind == DatabaseObjectKind.Trigger);
+
+            // A primary key the connector does not report as a constraint still shows, from its columns.
+            var primary = Children.Where(c => c.Object.IsPrimaryKey == true && c.Object.Kind == DatabaseObjectKind.Column).Select(c => c.Name).ToList();
+            if (primary.Count > 0 && !DisplayChildren.OfType<MetadataFolderViewModel>().Any(f => f.Name == Strings.FolderKeys))
+            {
+                var key = new MetadataFolderViewModel(Strings.FolderKeys, [new ExplorerLeafViewModel($"PK ({string.Join(", ", primary)})", "Key")])
+                {
+                    IsExpanded = expanded.GetValueOrDefault(Strings.FolderKeys),
+                };
+                DisplayChildren.Insert(Math.Min(1, DisplayChildren.Count), key);
+            }
+        }
+        else
+        {
+            Folder(Strings.FolderTables, o => o.Kind == DatabaseObjectKind.Table);
+            Folder(Strings.FolderViews, o => o.Kind is DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView);
+            Folder(Strings.FolderCollections, o => o.Kind == DatabaseObjectKind.Collection);
+            Folder(Strings.FolderIndexes, o => o.Kind == DatabaseObjectKind.Index);
+            Folder(Strings.FolderSequences, o => o.Kind == DatabaseObjectKind.Sequence);
+            Folder(Strings.FolderRoutines, o => o.Kind is DatabaseObjectKind.Procedure or DatabaseObjectKind.Function);
+            Folder(Strings.FolderTriggers, o => o.Kind == DatabaseObjectKind.Trigger);
+        }
+
+        foreach (var other in rest)
+        {
+            DisplayChildren.Add(other);
+        }
+    }
 
     /// <summary>Task of the last child load, observable by tests.</summary>
     public Task Loading { get; private set; } = Task.CompletedTask;
@@ -82,9 +166,9 @@ public sealed partial class MetadataNodeViewModel : ViewModelBase
         return Loading;
     }
 
-    partial void OnIsExpandedChanged(bool value)
+    private protected override void OnExpandedChanged(bool expanded)
     {
-        if (value && !_loaded)
+        if (expanded && !_loaded)
         {
             _loaded = true;
             Loading = LoadAsync();
@@ -111,6 +195,11 @@ public sealed partial class MetadataNodeViewModel : ViewModelBase
             IsExpanded = true;
         }
 
+        foreach (var folder in DisplayChildren.OfType<MetadataFolderViewModel>())
+        {
+            folder.ApplyVisibility(filter.Length > 0 && !matches);
+        }
+
         IsVisible = matches || childMatches;
         return IsVisible;
     }
@@ -128,6 +217,7 @@ public sealed partial class MetadataNodeViewModel : ViewModelBase
             Children.Add(child);
         }
 
+        Group();
         _owner.ReapplyFilter();
     }
 }

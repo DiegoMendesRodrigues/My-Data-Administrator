@@ -44,6 +44,7 @@ internal sealed record SqliteObjectId(DatabaseObjectKind Kind, string Schema, st
             ("view", 3) => new(DatabaseObjectKind.View, decoded[1], null, decoded[2]),
             ("index", 3) => new(DatabaseObjectKind.Index, decoded[1], null, decoded[2]),
             ("trigger", 3) => new(DatabaseObjectKind.Trigger, decoded[1], null, decoded[2]),
+            ("constraint", 3) => new(DatabaseObjectKind.Constraint, decoded[1], null, decoded[2]),
             ("column", 4) => new(DatabaseObjectKind.Column, decoded[1], decoded[2], decoded[3]),
             _ => null,
         };
@@ -60,6 +61,7 @@ internal sealed record SqliteObjectId(DatabaseObjectKind Kind, string Schema, st
         DatabaseObjectKind.Index => "index",
         DatabaseObjectKind.Trigger => "trigger",
         DatabaseObjectKind.Column => "column",
+        DatabaseObjectKind.Constraint => "constraint",
         _ => "schema",
     };
 

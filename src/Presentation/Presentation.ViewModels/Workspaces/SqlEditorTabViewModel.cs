@@ -2,12 +2,15 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Browsing;
 using MyDataAdministrator.Application.Contracts.Export;
 using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Editor;
 using MyDataAdministrator.Presentation.ViewModels.Files;
+
+using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -198,16 +201,59 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
     {
         for (var i = 0; i < summary.ResultPages.Count; i++)
         {
-            var grid = new ResultGridViewModel(i + 1, summary.ResultPages[i]) { Export = CreateExport(sql) };
-            if (sql is not null && _owner.FindSourceTable(sql) is { } source)
+            var grid = new ResultGridViewModel(i + 1, summary.ResultPages[i]) { Export = CreateExport(sql), Statement = sql?.ReplaceLineEndings(" ").Trim() ?? string.Empty };
+            grid.CloseTab = new RelayCommand(() =>
             {
-                grid.EditSource = new CommunityToolkit.Mvvm.Input.AsyncRelayCommand(() => _owner.OpenTableAsync(source));
+                if (!grid.HasPendingChanges)
+                {
+                    Results.Remove(grid);
+                }
+            });
+            if (sql is not null && summary.ResultPages.Count == 1 && _owner.Splitter.Split(_owner.DialectId, sql).Statements.Count == 1)
+            {
+                grid.Rerun = size => RerunAsync(sql, size);
             }
 
             Results.Add(grid);
         }
 
         SelectedResult = Results.FirstOrDefault();
+    }
+
+    // Lets the rows of a result that reads one table be edited where they are (ADR-MDA-057).
+    private async Task AttachEditorAsync(string sql)
+    {
+        if (Results.Where(r => r.Browser is null).ToList() is not [{ } grid] || _owner.FindSourceTable(sql) is not { } source)
+        {
+            return;
+        }
+
+        var request = new BrowseTableRequest(_owner.Session.SessionId.Value, source.Object.Id, null, [], [], 1, null, 0);
+        var page = await _owner.RunAsync<IBrowseTableDataUseCase, Result<DataPageDto>>(uc => uc.ExecuteAsync(request, CancellationToken.None));
+        if (page.IsSuccess && Results.Contains(grid))
+        {
+            grid.AttachEditor(new TableBrowserViewModel(
+                _owner, source.Object.Id, source.Name, grid, page.Value.Columns, () => grid.RefreshCommand.ExecuteAsync(null)));
+        }
+    }
+
+    private async Task<QueryResultPageDto?> RerunAsync(string sql, int size)
+    {
+        var request = new QueryExecutionRequest(
+            _owner.Session.SessionId.Value, sql, QueryExecutionMode.Script, null, new Dictionary<string, object?>(), MaxRows: size, RequireRead: true);
+        var result = await _owner.UseCases.RunAsync<IExecuteQueryUseCase, Result<QueryExecutionSummaryDto>>(
+            uc => uc.ExecuteAsync(request, null, CancellationToken.None));
+        if (result.IsSuccess && result.Value is { Succeeded: true, Confirmation: null, ResultPages: [{ } page] })
+        {
+            StatusIsError = false;
+            Status = null;
+            return page;
+        }
+
+        StatusIsError = true;
+        Status = Strings.Format(Strings.WorkspaceFailed, result.IsFailure ? ErrorTexts.Describe(result.Error.Code, result.Error.Message) : ErrorTexts.Describe(result.Value.ErrorCode, result.Value.ErrorMessage));
+        UserNotices.Post(true, Status);
+        return null;
     }
 
     [RelayCommand(CanExecute = nameof(CanExecute), IncludeCancelCommand = true, AllowConcurrentExecutions = false)]
@@ -239,6 +285,14 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
             return;
         }
 
+        if (Results.Any(r => r.Browser is null && r.HasPendingChanges))
+        {
+            // Running again would drop what was typed and not saved.
+            StatusIsError = true;
+            Status = Strings.EditSaveOrDiscard;
+            return;
+        }
+
         IsRunning = true;
         _owner.OnTabRunningChanged();
         StatusIsError = false;
@@ -253,7 +307,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         try
         {
             var request = _confirmedRequest ?? new QueryExecutionRequest(
-                _owner.Session.SessionId.Value, sql, mode, null, new Dictionary<string, object?>());
+                _owner.Session.SessionId.Value, sql, mode, null, new Dictionary<string, object?>(), MaxRows: TableBrowserViewModel.DefaultResultSize);
             _confirmedRequest = null;
             var result = await _owner.UseCases.RunAsync<IExecuteQueryUseCase, Result<QueryExecutionSummaryDto>>(
                 uc => uc.ExecuteAsync(request, null, cancellationToken));
@@ -267,7 +321,8 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
             if (result.IsFailure)
             {
                 StatusIsError = true;
-                Status = Strings.Format(Strings.WorkspaceFailed, result.Error.Message);
+                Status = Strings.Format(Strings.WorkspaceFailed, ErrorTexts.Describe(result.Error.Code, result.Error.Message));
+                UserNotices.Post(true, Status);
                 return;
             }
 
@@ -287,18 +342,28 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
                 AddResults(failed, null);
                 StatusIsError = true;
                 Status = failed.Statements is { Count: > 1 } ran
-                    ? Strings.Format(Strings.WorkspaceStatementFailed, ran.Count, failed.ErrorMessage)
-                    : Strings.Format(Strings.WorkspaceFailed, failed.ErrorMessage);
+                    ? Strings.Format(Strings.WorkspaceStatementFailed, ran.Count, ErrorTexts.Describe(failed.ErrorCode, failed.ErrorMessage))
+                    : Strings.Format(Strings.WorkspaceFailed, ErrorTexts.Describe(failed.ErrorCode, failed.ErrorMessage));
+                UserNotices.Post(true, Status);
                 return;
             }
 
             var summary = result.Value;
             AddResults(summary, sql);
+            if (sql is not null)
+            {
+                await AttachEditorAsync(sql);
+            }
+
             Status = SelectedResult is { } first
                 ? Strings.Format(Strings.WorkspaceRowsReturned, first.Rows.Count, summary.DurationMilliseconds)
                 : summary.RowsAffected is { } affected
                     ? Strings.Format(Strings.WorkspaceRowsAffected, affected, summary.DurationMilliseconds)
                     : Strings.Format(Strings.WorkspaceCompleted, summary.DurationMilliseconds);
+            if (summary.Reconnected)
+            {
+                Status = $"{Status} {Strings.SessionReconnected}";
+            }
         }
         finally
         {

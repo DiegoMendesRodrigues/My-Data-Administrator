@@ -1,0 +1,60 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using MyDataAdministrator.Presentation.ViewModels.Workspaces;
+
+namespace MyDataAdministrator.Presentation.ViewModels;
+
+/// <summary>A line of the explorer tree.</summary>
+public abstract partial class ExplorerItemViewModel : ViewModelBase
+{
+    /// <summary>Whether the line is expanded.</summary>
+    [ObservableProperty]
+    private bool _isExpanded;
+
+    /// <summary>Whether the line passes the filter.</summary>
+    [ObservableProperty]
+    private bool _isVisible = true;
+
+    partial void OnIsExpandedChanged(bool value) => OnExpandedChanged(value);
+
+    /// <summary>Called when the line expands or collapses.</summary>
+    private protected virtual void OnExpandedChanged(bool expanded)
+    {
+    }
+}
+
+/// <summary>A folder of the explorer: objects of one kind.</summary>
+public sealed class MetadataFolderViewModel : ExplorerItemViewModel
+{
+    internal MetadataFolderViewModel(string name, IReadOnlyList<ViewModelBase> items)
+    {
+        Name = name;
+        Items = items;
+    }
+
+    /// <summary>Folder name.</summary>
+    public string Name { get; }
+
+    /// <summary>What it holds.</summary>
+    public IReadOnlyList<ViewModelBase> Items { get; }
+
+    internal void ApplyVisibility(bool expandMatches)
+    {
+        IsVisible = Items.Any(i => i is not MetadataNodeViewModel node || node.IsVisible);
+        if (expandMatches && IsVisible)
+        {
+            IsExpanded = true;
+        }
+    }
+}
+
+/// <summary>A line of the explorer that is not an object of its own.</summary>
+/// <param name="name">Text.</param>
+/// <param name="icon">Icon name.</param>
+public sealed class ExplorerLeafViewModel(string name, string icon) : ExplorerItemViewModel
+{
+    /// <summary>Text.</summary>
+    public string Name { get; } = name;
+
+    /// <summary>Icon name.</summary>
+    public string Icon { get; } = icon;
+}

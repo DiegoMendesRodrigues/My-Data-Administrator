@@ -15,23 +15,11 @@
   <data name="AppTitle" xml:space="preserve">
     <value>My Data Administrator</value>
   </data>
-  <data name="NavHome" xml:space="preserve">
-    <value>Home</value>
-  </data>
   <data name="NavConnections" xml:space="preserve">
     <value>Connections</value>
   </data>
   <data name="NavAbout" xml:space="preserve">
     <value>About</value>
-  </data>
-  <data name="HomeTitle" xml:space="preserve">
-    <value>Welcome to My Data Administrator</value>
-  </data>
-  <data name="HomeSubtitle" xml:space="preserve">
-    <value>Administer, develop, explore and analyze your databases in one place.</value>
-  </data>
-  <data name="HomeConnectionsHint" xml:space="preserve">
-    <value>Start on the Connections page.</value>
   </data>
   <data name="ConnectionsEmpty" xml:space="preserve">
     <value>No connections yet.</value>
@@ -52,13 +40,10 @@
     <value>Version {0}</value>
   </data>
   <data name="AboutDescription" xml:space="preserve">
-    <value>Open-source desktop platform for database administration, development, exploration and analysis.</value>
+    <value>Open-source platform for data administration, development, exploration and analysis.</value>
   </data>
   <data name="AboutLicense" xml:space="preserve">
     <value>Licensed under the Apache License 2.0.</value>
-  </data>
-  <data name="AboutDataFolder" xml:space="preserve">
-    <value>Data folder: {0}</value>
   </data>
   <data name="StartupErrorTitle" xml:space="preserve">
     <value>Could not start</value>
@@ -459,9 +444,6 @@
   <data name="HistoryActionFailed" xml:space="preserve">
     <value>The action could not be completed: {0}</value>
   </data>
-  <data name="HistoryLoadMore" xml:space="preserve">
-    <value>Show more</value>
-  </data>
   <data name="HistorySettingsTitle" xml:space="preserve">
     <value>History settings</value>
   </data>
@@ -743,9 +725,6 @@
   </data>
   <data name="EditSave" xml:space="preserve">
     <value>Save changes ({0})</value>
-  </data>
-  <data name="EditApply" xml:space="preserve">
-    <value>Add to changes</value>
   </data>
   <data name="EditCancel" xml:space="preserve">
     <value>Cancel edit</value>
@@ -1036,7 +1015,7 @@
     <value>Failed: {0}</value>
   </data>
   <data name="AuditExplanation" xml:space="preserve">
-    <value>Records only operations that change data or schema, blocks and confirmations: operation, target, environment, risk, outcome and a hash of the text. It never keeps SQL text or values. It is a local accident-prevention record; the final authorization belongs to the database.</value>
+    <value>The audit keeps, on your computer, what changed or tried to change the databases. It records operations that change data or structure, blocks and confirmations. Each entry has the operation, the target, the environment, the risk, the result and a check code of the text. The SQL text and the values are never stored. Use the connection and result filters to find an entry. The retention days and the maximum number of events decide when old entries are deleted. This record helps to prevent accidents, but the database has the final say on permissions.</value>
   </data>
   <data name="EditBinaryHint" xml:space="preserve">
     <value>hexadecimal, up to 8 KiB</value>
@@ -1066,7 +1045,7 @@
     <value>Model</value>
   </data>
   <data name="ModelIntro" xml:space="preserve">
-    <value>Read the structure of the database of an open connection (tables, columns, keys, indexes) and keep it in a model file, or open a saved model. Nothing is changed in the database.</value>
+    <value>The Model shows the structure of a database: tables, columns, keys and indexes. Choose an open connection and read the structure. Then browse the tree or the relationship diagram. You can save the model to a file and open it later, even without a connection. The diagram can be exported as a picture. Nothing is changed in the database.</value>
   </data>
   <data name="ModelConnection" xml:space="preserve">
     <value>Open connection</value>
@@ -1099,7 +1078,7 @@
     <value>Read the structure of an open connection or open a model file.</value>
   </data>
   <data name="ModelNoConnection" xml:space="preserve">
-    <value>Open a connection in Connections to read its structure.</value>
+    <value>Open a connection in Database, Connect to read its structure.</value>
   </data>
   <data name="ModelSummary" xml:space="preserve">
     <value>Dialect {0} · version {1} · database {2}</value>
@@ -1171,7 +1150,7 @@
     <value>Compare</value>
   </data>
   <data name="CompareIntro" xml:space="preserve">
-    <value>Compares the wanted structure (a model file or another connection) with the current one and proposes the script that takes the current one to the wanted one. Nothing is run.</value>
+    <value>Compare shows what is missing for one structure to match another. Choose the desired structure, which can be a model file or another connection. Choose also the connection you want to update. The application lists the differences and writes the script that resolves them. Commands that delete data are marked. Nothing runs without your confirmation.</value>
   </data>
   <data name="CompareDesired" xml:space="preserve">
     <value>Wanted structure</value>
@@ -1186,7 +1165,7 @@
     <value>Compare</value>
   </data>
   <data name="CompareNoSource" xml:space="preserve">
-    <value>Open a connection in Connections or open a model file to compare.</value>
+    <value>Open a connection in Database, Connect or open a model file to compare.</value>
   </data>
   <data name="CompareReading" xml:space="preserve">
     <value>Reading and comparing the structures…</value>
@@ -1285,7 +1264,7 @@
     <value>Transfer</value>
   </data>
   <data name="TransferIntro" xml:space="preserve">
-    <value>Copies the rows of a table of an open connection into an existing table of another connection. The analysis comes first and nothing is written until you confirm; to create the target table, compare the structures and apply in Compare first.</value>
+    <value>Transfer copies the rows of a table in one database into a table of another. Open both connections first. Choose the source, the target and the tables, then click Analyze. The analysis shows how many rows will be copied and how the columns match. Nothing is written until you confirm. The target table must exist; to create it, use the Compare area.</value>
   </data>
   <data name="TransferSource" xml:space="preserve">
     <value>Source</value>
@@ -1303,7 +1282,7 @@
     <value>Analyze</value>
   </data>
   <data name="TransferNeedTwo" xml:space="preserve">
-    <value>Open two connections in Connections: one source and one target.</value>
+    <value>Open two connections in Database, Connect: one source and one target.</value>
   </data>
   <data name="TransferAnalyzing" xml:space="preserve">
     <value>Counting the rows and checking the columns…</value>
@@ -1414,7 +1393,7 @@
     <value>New connection…</value>
   </data>
   <data name="MenuNewScript" xml:space="preserve">
-    <value>New SQL script</value>
+    <value>New SQL editor</value>
   </data>
   <data name="MenuOpenScript" xml:space="preserve">
     <value>Open script…</value>
@@ -1527,15 +1506,6 @@
   <data name="ContextNoSession" xml:space="preserve">
     <value>No active session</value>
   </data>
-  <data name="ContextTasks" xml:space="preserve">
-    <value>Tasks</value>
-  </data>
-  <data name="ContextIdle" xml:space="preserve">
-    <value>No operation in progress</value>
-  </data>
-  <data name="ContextRunning" xml:space="preserve">
-    <value>Running…</value>
-  </data>
   <data name="ContextEnvironment" xml:space="preserve">
     <value>Environment</value>
   </data>
@@ -1578,21 +1548,6 @@
   <data name="PrefSaveFailed" xml:space="preserve">
     <value>Could not save the preferences.</value>
   </data>
-  <data name="HomeStart" xml:space="preserve">
-    <value>Start here</value>
-  </data>
-  <data name="HomeNewConnection" xml:space="preserve">
-    <value>New connection</value>
-  </data>
-  <data name="HomeOpenConnections" xml:space="preserve">
-    <value>Open saved connections</value>
-  </data>
-  <data name="HomeShortcutsTitle" xml:space="preserve">
-    <value>Useful shortcuts</value>
-  </data>
-  <data name="HomeShortcutsText" xml:space="preserve">
-    <value>Ctrl+T new tab · Ctrl+Enter runs the statement · F5 runs the script · Ctrl+Space suggests · Ctrl+F searches</value>
-  </data>
   <data name="NavPreferences" xml:space="preserve">
     <value>Preferences</value>
   </data>
@@ -1600,7 +1555,7 @@
     <value>Sessions</value>
   </data>
   <data name="MonitorIntro" xml:space="preserve">
-    <value>Who is connected to the server and who blocks whom, read from the server's own views. Ending a session always asks for confirmation and is audited.</value>
+    <value>Sessions shows who is connected to the server right now. It also shows who is blocking whom. The data comes from the views of the server itself, and the Refresh button reads it again. You can end a stuck session. Ending one always asks for confirmation and is recorded in the audit.</value>
   </data>
   <data name="MonitorConnection" xml:space="preserve">
     <value>Connection</value>
@@ -1687,7 +1642,7 @@
     <value>Monitoring</value>
   </data>
   <data name="MetricsIntro" xml:space="preserve">
-    <value>Server counters over time, collected every 30 seconds while the connection is open and kept only on this computer for 7 days.</value>
+    <value>Monitoring shows how the server behaves over time. Measures are collected every 30 seconds while the connection is open. Choose the connection and the period. Each chart has the current, minimum, average and maximum values. Move the mouse over the line to see the value at a given time. The data stays on this computer only, for 7 days.</value>
   </data>
   <data name="MetricsWindow" xml:space="preserve">
     <value>Period</value>
@@ -1753,7 +1708,7 @@
     <value>Queries</value>
   </data>
   <data name="QueriesIntro" xml:space="preserve">
-    <value>Costliest queries by the server's own statistics (cumulative since they were created or reset), execution plan without running the statement, and indexes the server points at with evidence. Query text comes from the server and is never written to logs or audit.</value>
+    <value>Queries helps to find what makes the database slow. The list shows the most expensive queries according to the statistics of the server itself. The numbers add up since the statistics were created or reset. You can see the execution plan of a statement without running it. The server also points out indexes that may be missing or unused. The query text is written neither to logs nor to the audit.</value>
   </data>
   <data name="QueriesTop" xml:space="preserve">
     <value>Costliest</value>
@@ -1795,7 +1750,7 @@
     <value>Alerts</value>
   </data>
   <data name="AlertsIntro" xml:space="preserve">
-    <value>Local rules on the server metrics: fires when the condition holds for the whole window and resolves when it stops. Nothing leaves this computer (no e-mail, no webhook); evaluation runs at every collection while the connection is open.</value>
+    <value>Alerts warn you when a server measure crosses a limit that you set. Choose the connection, the metric, the comparison, the limit and how long the condition must last. The alert fires when the condition holds for all that time. It resolves by itself when the condition no longer holds. Warnings appear in the status bar. Evaluation only runs with the application open and the connection active. Nothing is sent by e-mail or outside this computer.</value>
   </data>
   <data name="AlertsRules" xml:space="preserve">
     <value>Rules</value>
@@ -1864,10 +1819,10 @@
     <value>{0} {1} {2}, for {3} min</value>
   </data>
   <data name="AlertsEventFired" xml:space="preserve">
-    <value>{0}: {1} fired (value {2})</value>
+    <value>Alert fired: limit passed</value>
   </data>
   <data name="AlertsEventResolved" xml:space="preserve">
-    <value>{0}: {1} resolved (value {2})</value>
+    <value>Resolved: back to normal</value>
   </data>
   <data name="StatusAlerts" xml:space="preserve">
     <value>{0} alert(s) firing</value>
@@ -1876,7 +1831,7 @@
     <value>Backup</value>
   </data>
   <data name="BackupIntro" xml:space="preserve">
-    <value>Backup and restore with the server's own commands (SQL Server: BACKUP/RESTORE to a file on the server machine; SQLite: file copy; DuckDB: export/import a folder). It always asks for confirmation and is audited; restoring replaces data. PostgreSQL and MySQL/MariaDB (pg_dump, mysqldump) come in a future version.</value>
+    <value>Backup makes a copy of the database so that you can recover the data later. The application uses the commands of the server itself. On SQL Server, the file is written on the server machine. On SQLite, the database file is copied. On DuckDB, the database is exported to a folder. Restoring replaces the current data, so it always asks for confirmation. Backups and restores are recorded in the audit. PostgreSQL, MySQL and MariaDB have no backup in this application yet.</value>
   </data>
   <data name="BackupPath" xml:space="preserve">
     <value>File or folder</value>
@@ -1941,131 +1896,11 @@
   <data name="NavTasks" xml:space="preserve">
     <value>Tasks</value>
   </data>
-  <data name="TasksIntro" xml:space="preserve">
-    <value>Local schedule for read-only queries (rows are only counted) and backups. It only runs while the application is open and the connection has an open session; whatever was due while the application was closed is recorded as missed and not run later. Restores and statements that change data are never scheduled. A scheduled backup is confirmed once, when it is created.</value>
-  </data>
-  <data name="TasksName" xml:space="preserve">
-    <value>Name</value>
-  </data>
-  <data name="TasksKind" xml:space="preserve">
-    <value>Kind</value>
-  </data>
-  <data name="TasksKindQuery" xml:space="preserve">
-    <value>Query (read-only)</value>
-  </data>
-  <data name="TasksKindBackup" xml:space="preserve">
-    <value>Backup</value>
-  </data>
-  <data name="TasksPayloadQuery" xml:space="preserve">
-    <value>SELECT statement</value>
-  </data>
-  <data name="TasksPayloadBackup" xml:space="preserve">
-    <value>Backup file or folder</value>
-  </data>
-  <data name="TasksSchedule" xml:space="preserve">
-    <value>Schedule</value>
-  </data>
-  <data name="TasksScheduleInterval" xml:space="preserve">
-    <value>Every N minutes</value>
-  </data>
-  <data name="TasksScheduleDaily" xml:space="preserve">
-    <value>Every day</value>
-  </data>
-  <data name="TasksScheduleWeekly" xml:space="preserve">
-    <value>Every week</value>
-  </data>
-  <data name="TasksEvery" xml:space="preserve">
-    <value>Minutes</value>
-  </data>
-  <data name="TasksTimeOfDay" xml:space="preserve">
-    <value>Time (HH:mm)</value>
-  </data>
-  <data name="TasksDay" xml:space="preserve">
-    <value>Day of week</value>
-  </data>
-  <data name="TasksTimeout" xml:space="preserve">
-    <value>Timeout (s)</value>
-  </data>
-  <data name="TasksAttempts" xml:space="preserve">
-    <value>Attempts</value>
-  </data>
-  <data name="TasksRetryWait" xml:space="preserve">
-    <value>Wait between attempts (s)</value>
-  </data>
-  <data name="TasksAllowProduction" xml:space="preserve">
-    <value>Allow on a production connection</value>
-  </data>
-  <data name="TasksCreate" xml:space="preserve">
-    <value>Create task</value>
-  </data>
-  <data name="TasksConfirmBackup" xml:space="preserve">
-    <value>Schedule the backup to {0}? It will run without further confirmation, on the schedule.</value>
-  </data>
-  <data name="TasksConfirm" xml:space="preserve">
-    <value>Confirm</value>
-  </data>
-  <data name="TasksCancel" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
-  <data name="TasksEnable" xml:space="preserve">
-    <value>Turn on</value>
-  </data>
-  <data name="TasksDisable" xml:space="preserve">
-    <value>Turn off</value>
-  </data>
-  <data name="TasksRunNow" xml:space="preserve">
-    <value>Run now</value>
-  </data>
-  <data name="TasksDelete" xml:space="preserve">
-    <value>Delete</value>
-  </data>
-  <data name="TasksNone" xml:space="preserve">
-    <value>No tasks.</value>
-  </data>
-  <data name="TasksNeedConnection" xml:space="preserve">
-    <value>Open a connection to create tasks.</value>
-  </data>
-  <data name="TasksInvalidNumber" xml:space="preserve">
-    <value>Enter valid numbers and time.</value>
-  </data>
-  <data name="TasksList" xml:space="preserve">
-    <value>Tasks</value>
-  </data>
-  <data name="TasksHistory" xml:space="preserve">
-    <value>History</value>
-  </data>
-  <data name="TasksTaskText" xml:space="preserve">
-    <value>{0} ({1}, {2}) — next: {3}</value>
-  </data>
-  <data name="TasksNextOff" xml:space="preserve">
-    <value>off</value>
-  </data>
-  <data name="TasksRunText" xml:space="preserve">
-    <value>{0}: {1} — {2} ({3}, {4} attempt(s)){5}</value>
-  </data>
-  <data name="TasksOutcomeSucceeded" xml:space="preserve">
-    <value>succeeded</value>
-  </data>
-  <data name="TasksOutcomeFailed" xml:space="preserve">
-    <value>failed</value>
-  </data>
-  <data name="TasksOutcomeSkipped" xml:space="preserve">
-    <value>skipped (no open session)</value>
-  </data>
-  <data name="TasksOutcomeMissed" xml:space="preserve">
-    <value>missed (application closed)</value>
-  </data>
-  <data name="TasksRowsText" xml:space="preserve">
-    <value>, {0} rows</value>
-  </data>
-  <data name="TasksRunDone" xml:space="preserve">
-    <value>Run recorded: {0}.</value>
-  </data>
   <data name="NavAi" xml:space="preserve">
-    <value>AI</value>
+    <value>AI - Artificial Intelligence</value>
   </data>
   <data name="AiIntro" xml:space="preserve">
-    <value>AI is off by default. Nothing is sent without a configured provider and without you first seeing exactly what will leave. AI only returns text: it runs no command.</value>
+    <value>AI helps to write and explain SQL, and comes turned off. Turn the features on and add a provider. You can use a model on this computer or a remote service. Before each request, the application shows exactly the text that will leave. Data rows are never sent. The AI only returns text and runs no commands.</value>
   </data>
   <data name="AiEnabled" xml:space="preserve">
     <value>Turn on AI features</value>
@@ -2233,7 +2068,7 @@
     <value>Provider</value>
   </data>
   <data name="AiKindAnthropic" xml:space="preserve">
-    <value>Anthropic (remote)</value>
+    <value>Claude, by Anthropic (remote)</value>
   </data>
   <data name="AiKindOpenAi" xml:space="preserve">
     <value>OpenAI (remote)</value>
@@ -2315,5 +2150,509 @@
   </data>
   <data name="AiAnsweredBy" xml:space="preserve">
     <value>Answered by model {0}.</value>
+  </data>
+  <data name="MenuTools" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="NavConnect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="ConnectAction" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="ConnectColName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ConnectColServer" xml:space="preserve">
+    <value>Connector and server</value>
+  </data>
+  <data name="ConnectColActions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="AboutWindowTitle" xml:space="preserve">
+    <value>About My Data Administrator</value>
+  </data>
+  <data name="AboutDeveloper" xml:space="preserve">
+    <value>Developer: Diego Mendes Rodrigues</value>
+  </data>
+  <data name="AboutLinkedIn" xml:space="preserve">
+    <value>Diego Mendes Rodrigues on LinkedIn</value>
+  </data>
+  <data name="AboutWebsite" xml:space="preserve">
+    <value>Visit our website</value>
+  </data>
+  <data name="AboutGitHub" xml:space="preserve">
+    <value>Visit our GitHub</value>
+  </data>
+  <data name="AboutLicenseLink" xml:space="preserve">
+    <value>Read the license</value>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ShortcutsTitle" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="ShortcutsIntro" xml:space="preserve">
+    <value>Choose the keys of each function. The ones marked as fixed belong to the editor, the diagram or the system.</value>
+  </data>
+  <data name="ShortcutsGroupDiagram" xml:space="preserve">
+    <value>ER diagram</value>
+  </data>
+  <data name="ShortcutsGroupView" xml:space="preserve">
+    <value>Navigate and window</value>
+  </data>
+  <data name="ShortcutExecute" xml:space="preserve">
+    <value>Run the selection or the statement under the caret</value>
+  </data>
+  <data name="ShortcutExecuteScript" xml:space="preserve">
+    <value>Run the selection or the whole script</value>
+  </data>
+  <data name="ShortcutComplete" xml:space="preserve">
+    <value>Suggest (autocomplete)</value>
+  </data>
+  <data name="ShortcutFind" xml:space="preserve">
+    <value>Find in the editor</value>
+  </data>
+  <data name="ShortcutFindNext" xml:space="preserve">
+    <value>Next match</value>
+  </data>
+  <data name="ShortcutFindPrevious" xml:space="preserve">
+    <value>Previous match</value>
+  </data>
+  <data name="ShortcutRegions" xml:space="preserve">
+    <value>Go to the next area: explorer, editor, results</value>
+  </data>
+  <data name="ShortcutRegionsBack" xml:space="preserve">
+    <value>Go to the previous area</value>
+  </data>
+  <data name="ShortcutZoomIn" xml:space="preserve">
+    <value>Zoom the diagram in</value>
+  </data>
+  <data name="ShortcutZoomOut" xml:space="preserve">
+    <value>Zoom the diagram out</value>
+  </data>
+  <data name="ShortcutZoomReset" xml:space="preserve">
+    <value>Reset the diagram view</value>
+  </data>
+  <data name="ShortcutPan" xml:space="preserve">
+    <value>Move the diagram</value>
+  </data>
+  <data name="WebsiteLanguage" xml:space="preserve">
+    <value>en</value>
+  </data>
+  <data name="PrefLanguage" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="PrefLanguageSystem" xml:space="preserve">
+    <value>Follow the system</value>
+  </data>
+  <data name="PrefLanguagePortuguese" xml:space="preserve">
+    <value>Português (Brasil)</value>
+  </data>
+  <data name="PrefLanguageEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="PrefDataFolder" xml:space="preserve">
+    <value>Data folder</value>
+  </data>
+  <data name="PrefDataFolderHint" xml:space="preserve">
+    <value>Where the local database, logs and backups are kept. After a change the database is copied to the new folder the next time the application opens; the old folder is not deleted.</value>
+  </data>
+  <data name="PrefDataFolderOverridden" xml:space="preserve">
+    <value>The folder is set by the MDA_DATA_DIR environment variable and cannot be changed here.</value>
+  </data>
+  <data name="PrefBrowse" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="PrefSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="PrefCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="PrefSaved" xml:space="preserve">
+    <value>Preferences saved.</value>
+  </data>
+  <data name="PrefRestart" xml:space="preserve">
+    <value>Preferences saved. The language and the data folder apply the next time the application opens.</value>
+  </data>
+  <data name="PrefFolderNotAbsolute" xml:space="preserve">
+    <value>Enter the full path of the folder.</value>
+  </data>
+  <data name="PrefFolderInside" xml:space="preserve">
+    <value>The new folder cannot be inside the current one.</value>
+  </data>
+  <data name="PrefFolderNotWritable" xml:space="preserve">
+    <value>That folder cannot be written to.</value>
+  </data>
+  <data name="PrefFolderHasDatabase" xml:space="preserve">
+    <value>That folder already has a database of the application: it will be used, and the current connections and history will not appear in it.</value>
+  </data>
+  <data name="StartupFolderMissing" xml:space="preserve">
+    <value>The chosen data folder was not found: {0}. Nothing was created. Reconnect the drive and open the application again, or go back to the default folder.</value>
+  </data>
+  <data name="StartupCopyFailed" xml:space="preserve">
+    <value>Could not copy the local database to the new folder: {0}. The original database was not changed.</value>
+  </data>
+  <data name="StartupUseDefaultFolder" xml:space="preserve">
+    <value>Use the default folder</value>
+  </data>
+  <data name="NavEditConnection" xml:space="preserve">
+    <value>Edit connection</value>
+  </data>
+  <data name="ShortcutCloseEditorTab" xml:space="preserve">
+    <value>Close editor tab</value>
+  </data>
+  <data name="ShortcutsPress" xml:space="preserve">
+    <value>Press the keys for &quot;{0}&quot;. Esc cancels.</value>
+  </data>
+  <data name="ShortcutsNotAllowed" xml:space="preserve">
+    <value>{0} cannot be used. Use F1 to F24, or Ctrl or Alt with another key the editor does not use.</value>
+  </data>
+  <data name="ShortcutsConflict" xml:space="preserve">
+    <value>{0} is already used by &quot;{1}&quot;. Replace it?</value>
+  </data>
+  <data name="ShortcutsChange" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="ShortcutsRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="ShortcutsFixed" xml:space="preserve">
+    <value>Fixed</value>
+  </data>
+  <data name="ShortcutsReplace" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="ShortcutsRestore" xml:space="preserve">
+    <value>Restore defaults</value>
+  </data>
+  <data name="ShortcutsChangeName" xml:space="preserve">
+    <value>Change the shortcut of {0}</value>
+  </data>
+  <data name="ShortcutsRemoveName" xml:space="preserve">
+    <value>Remove the shortcut of {0}</value>
+  </data>
+  <data name="FolderTables" xml:space="preserve">
+    <value>Tables</value>
+  </data>
+  <data name="FolderViews" xml:space="preserve">
+    <value>Views</value>
+  </data>
+  <data name="FolderCollections" xml:space="preserve">
+    <value>Collections</value>
+  </data>
+  <data name="FolderColumns" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="FolderKeys" xml:space="preserve">
+    <value>Keys</value>
+  </data>
+  <data name="FolderForeignKeys" xml:space="preserve">
+    <value>Foreign keys</value>
+  </data>
+  <data name="FolderIndexes" xml:space="preserve">
+    <value>Indexes</value>
+  </data>
+  <data name="FolderTriggers" xml:space="preserve">
+    <value>Triggers</value>
+  </data>
+  <data name="FolderSequences" xml:space="preserve">
+    <value>Sequences</value>
+  </data>
+  <data name="FolderRoutines" xml:space="preserve">
+    <value>Functions and procedures</value>
+  </data>
+  <data name="ExplorerFilter" xml:space="preserve">
+    <value>Filter connections by name</value>
+  </data>
+  <data name="ExplorerOpenEditor" xml:space="preserve">
+    <value>SQL editor</value>
+  </data>
+  <data name="ExplorerConnected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="ExplorerOpenData" xml:space="preserve">
+    <value>Open data</value>
+  </data>
+  <data name="ExplorerProperties" xml:space="preserve">
+    <value>Properties and DDL</value>
+  </data>
+  <data name="StatusWritable" xml:space="preserve">
+    <value>Writable</value>
+  </data>
+  <data name="StatusReadOnly" xml:space="preserve">
+    <value>Read-only</value>
+  </data>
+  <data name="ResultViewGrid" xml:space="preserve">
+    <value>Grid</value>
+  </data>
+  <data name="ResultViewText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="ResultViewRecord" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="ResultValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="WizardFinish" xml:space="preserve">
+    <value>Finish</value>
+  </data>
+  <data name="WizardChooseType" xml:space="preserve">
+    <value>Choose the type of database</value>
+  </data>
+  <data name="WizardNext" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="WizardBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="WizardMain" xml:space="preserve">
+    <value>Main</value>
+  </data>
+  <data name="WizardAdvanced" xml:space="preserve">
+    <value>Advanced</value>
+  </data>
+  <data name="WizardDriver" xml:space="preserve">
+    <value>Driver properties</value>
+  </data>
+  <data name="WizardNoOptions" xml:space="preserve">
+    <value>This connector has no additional properties.</value>
+  </data>
+  <data name="ConnectionsTestOk" xml:space="preserve">
+    <value>Connected: {0} {1} ({2} ms)</value>
+  </data>
+  <data name="ExportOptions" xml:space="preserve">
+    <value>Export options</value>
+  </data>
+  <data name="ResultRetry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="ErrorSessionNotOpen" xml:space="preserve">
+    <value>The session was closed. Close the connection tab and open it again.</value>
+  </data>
+  <data name="ErrorLostInTransaction" xml:space="preserve">
+    <value>The connection dropped and the server rolled the transaction back. Run it again.</value>
+  </data>
+  <data name="ErrorUnreachable" xml:space="preserve">
+    <value>The server could not be reached. Check the network and try again. Detail: {0}</value>
+  </data>
+  <data name="SessionReconnected" xml:space="preserve">
+    <value>The connection had dropped and was opened again; variables, the database chosen with USE and temporary tables are back to default.</value>
+  </data>
+  <data name="NavigatorHide" xml:space="preserve">
+    <value>Hide the connections panel</value>
+  </data>
+  <data name="NavigatorShow" xml:space="preserve">
+    <value>Show the connections panel</value>
+  </data>
+  <data name="ResultPanels" xml:space="preserve">
+    <value>Panels</value>
+  </data>
+  <data name="FilterRemoveAll" xml:space="preserve">
+    <value>Remove all filters</value>
+  </data>
+  <data name="FilterCustomize" xml:space="preserve">
+    <value>Customize filters</value>
+  </data>
+  <data name="FilterTitle" xml:space="preserve">
+    <value>Result sort and filter</value>
+  </data>
+  <data name="FilterSearch" xml:space="preserve">
+    <value>Find a column by name</value>
+  </data>
+  <data name="FilterColName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="FilterColVisible" xml:space="preserve">
+    <value>Visible</value>
+  </data>
+  <data name="FilterColPinned" xml:space="preserve">
+    <value>Pinned</value>
+  </data>
+  <data name="FilterColOrder" xml:space="preserve">
+    <value>Order</value>
+  </data>
+  <data name="FilterColCriterion" xml:space="preserve">
+    <value>Criterion</value>
+  </data>
+  <data name="FilterColValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="FilterApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="FilterOrderAscending" xml:space="preserve">
+    <value>Ascending</value>
+  </data>
+  <data name="FilterOrderDescending" xml:space="preserve">
+    <value>Descending</value>
+  </data>
+  <data name="FilterScopeServer" xml:space="preserve">
+    <value>The database applies the filter to the whole table.</value>
+  </data>
+  <data name="FilterScopeLoaded" xml:space="preserve">
+    <value>The filter applies only to the rows already loaded; the command is not run again.</value>
+  </data>
+  <data name="GridRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="GridSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="GridCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="GridEditCell" xml:space="preserve">
+    <value>Edit cell</value>
+  </data>
+  <data name="GridAddRow" xml:space="preserve">
+    <value>Add row</value>
+  </data>
+  <data name="GridDuplicateRow" xml:space="preserve">
+    <value>Duplicate row</value>
+  </data>
+  <data name="GridDeleteRow" xml:space="preserve">
+    <value>Delete row</value>
+  </data>
+  <data name="GridFirstRow" xml:space="preserve">
+    <value>First row</value>
+  </data>
+  <data name="GridPreviousRow" xml:space="preserve">
+    <value>Previous row</value>
+  </data>
+  <data name="GridNextRow" xml:space="preserve">
+    <value>Next row</value>
+  </data>
+  <data name="GridLastRow" xml:space="preserve">
+    <value>Last row</value>
+  </data>
+  <data name="GridExport" xml:space="preserve">
+    <value>Export data</value>
+  </data>
+  <data name="GridResultSize" xml:space="preserve">
+    <value>Result set size</value>
+  </data>
+  <data name="ValueHint" xml:space="preserve">
+    <value>Select a cell to see or edit its value</value>
+  </data>
+  <data name="ValueApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="ValueSetNull" xml:space="preserve">
+    <value>Set NULL</value>
+  </data>
+  <data name="ValueRevert" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="ShortcutEditCell" xml:space="preserve">
+    <value>Edit the cell value</value>
+  </data>
+  <data name="ProgressLoading" xml:space="preserve">
+    <value>Reading the data</value>
+  </data>
+  <data name="ProgressExporting" xml:space="preserve">
+    <value>Exporting</value>
+  </data>
+  <data name="MetricsSummary" xml:space="preserve">
+    <value>Minimum {0} · Average {1} · Maximum {2}</value>
+  </data>
+  <data name="MetricsHelpConnections" xml:space="preserve">
+    <value>How many client connections the server has open. Near the server limit, new connections start to be refused.</value>
+  </data>
+  <data name="MetricsHelpActiveSessions" xml:space="preserve">
+    <value>Sessions running a statement right now. A high value for a long time means a queue or slow queries; see the Sessions area.</value>
+  </data>
+  <data name="MetricsHelpTransactions" xml:space="preserve">
+    <value>How many transactions the server completes per second. It shows the workload; sharp drops deserve attention.</value>
+  </data>
+  <data name="MetricsHelpCache" xml:space="preserve">
+    <value>Share of reads served from memory, without going to disk. The closer to 100%, the better; below 90% is worth a look.</value>
+  </data>
+  <data name="MetricsHelpSize" xml:space="preserve">
+    <value>Space taken by all databases of the server. Watch the growth so that the disk does not fill up.</value>
+  </data>
+  <data name="MenuGenerateUuid" xml:space="preserve">
+    <value>Generate UUID</value>
+  </data>
+  <data name="UuidCopied" xml:space="preserve">
+    <value>UUID generated and copied to the clipboard: {0}</value>
+  </data>
+  <data name="MessageTitle" xml:space="preserve">
+    <value>Notice</value>
+  </data>
+  <data name="MessageErrorTitle" xml:space="preserve">
+    <value>Could not finish</value>
+  </data>
+  <data name="AiKindDeepSeek" xml:space="preserve">
+    <value>DeepSeek (remote)</value>
+  </data>
+  <data name="AiKindGemini" xml:space="preserve">
+    <value>Gemini, by Google (remote)</value>
+  </data>
+  <data name="AiKindMistral" xml:space="preserve">
+    <value>Mistral (remote)</value>
+  </data>
+  <data name="AiEndpointFixedNote" xml:space="preserve">
+    <value>Fixed address of the vendor: nothing to type.</value>
+  </data>
+  <data name="AiEndpointLocalNote" xml:space="preserve">
+    <value>Leave empty to use the suggested address. Only addresses of this computer are accepted.</value>
+  </data>
+  <data name="EditSaveNow" xml:space="preserve">
+    <value>Save changes</value>
+  </data>
+  <data name="ProgressSaving" xml:space="preserve">
+    <value>Saving the changes…</value>
+  </data>
+  <data name="ProgressDeleting" xml:space="preserve">
+    <value>Deleting the row…</value>
+  </data>
+  <data name="DeleteRowTitle" xml:space="preserve">
+    <value>Delete row</value>
+  </data>
+  <data name="DeleteRowQuestion" xml:space="preserve">
+    <value>Delete the selected row? The deletion is written to the database and cannot be undone.</value>
+  </data>
+  <data name="ContextActiveSession" xml:space="preserve">
+    <value>Active session: {0}</value>
+  </data>
+  <data name="AuditEventsTitle" xml:space="preserve">
+    <value>Recorded events</value>
+  </data>
+  <data name="HistoryEntriesTitle" xml:space="preserve">
+    <value>Commands run</value>
+  </data>
+  <data name="MonitorOwnSession" xml:space="preserve">
+    <value>{0} (this application)</value>
+  </data>
+  <data name="MonitorLocksDenied" xml:space="preserve">
+    <value>The user of this connection is not allowed to read the locks on this server. The session list above is still valid.</value>
+  </data>
+  <data name="MonitorLocksFailed" xml:space="preserve">
+    <value>Could not read the locks: {0}</value>
+  </data>
+  <data name="AlertsColWhen" xml:space="preserve">
+    <value>Date and time</value>
+  </data>
+  <data name="AlertsColState" xml:space="preserve">
+    <value>What happened</value>
+  </data>
+  <data name="AlertsColValue" xml:space="preserve">
+    <value>Measured value</value>
+  </data>
+  <data name="AlertsNoHistory" xml:space="preserve">
+    <value>No alert has fired yet. When a rule passes its limit, it is listed here.</value>
+  </data>
+  <data name="PagerPrevious" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="PagerNext" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="PagerPage" xml:space="preserve">
+    <value>Page {0}</value>
   </data>
 </root>

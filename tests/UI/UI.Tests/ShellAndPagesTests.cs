@@ -13,7 +13,7 @@ namespace MyDataAdministrator.UI.Tests;
 
 public sealed class ShellAndPagesTests
 {
-    private static readonly AppInfo Info = new("0.1.0", "/data/mda");
+    private static readonly AppInfo Info = new("0.1.0");
 
     internal static ConnectionProfileDto Dto(string name, bool readOnly = false) =>
         new(Guid.NewGuid(), name, "sqlite", "Local", "None", "C:/app.db", null, null, readOnly, false, 15, false);
@@ -23,18 +23,19 @@ public sealed class ShellAndPagesTests
     {
         var workspaces = new WorkspaceHost();
         var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory(), scripts ?? new FakeScriptFileService(), new FakeStatementSplitter(), new FakeDialectRegistry(), new FakeCompletionService(), new FakeSimpleSelectAnalyzer(), new FakeLineBreaker());
-        return (new ShellViewModel(new HomeViewModel(), connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages(), new FakeDictionary()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new MonitorViewModel(new FakeRunner(backend), workspaces), new MetricsViewModel(new FakeRunner(backend), workspaces), new QueriesViewModel(new FakeRunner(backend), workspaces), new AlertsViewModel(new FakeRunner(backend), workspaces), new BackupViewModel(new FakeRunner(backend), workspaces), new TasksViewModel(new FakeRunner(backend), workspaces), new AiViewModel(new FakeRunner(backend)), alertSignal ?? new MyDataAdministrator.Application.Contracts.Monitoring.AlertSignal(), new PreferencesViewModel(new FakeRunner(backend)), new AboutViewModel(Info), workspaces), connections, workspaces);
+        return (new ShellViewModel(connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages(), new FakeDictionary()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new MonitorViewModel(new FakeRunner(backend), workspaces), new MetricsViewModel(new FakeRunner(backend), workspaces), new QueriesViewModel(new FakeRunner(backend), workspaces), new AlertsViewModel(new FakeRunner(backend), workspaces), new BackupViewModel(new FakeRunner(backend), workspaces), new AiViewModel(new FakeRunner(backend)), alertSignal ?? new MyDataAdministrator.Application.Contracts.Monitoring.AlertSignal(), new PreferencesViewModel(new FakeRunner(backend), new FakeDataLocation(), files ?? new FakeFileDialog()), new ConnectViewModel(connections), new ShortcutMap(new FakeRunner(backend)), new AboutViewModel(Info), workspaces), connections, workspaces);
     }
 
     [Fact]
-    public void Shell_StartsOnHomeAndListsPagesInOrder()
+    public void Shell_StartsEmptyAndListsPagesInOrder()
     {
         var shell = Build(new FakeBackend()).Shell;
 
-        Assert.IsType<HomeViewModel>(shell.CurrentPage);
+        Assert.Same(shell.Empty, shell.CurrentPage);
+        Assert.Empty(shell.OpenTabs);
+        Assert.Null(shell.SelectedTab);
         Assert.Collection(
             shell.Pages,
-            p => Assert.IsType<HomeViewModel>(p),
             p => Assert.IsType<ConnectionsViewModel>(p),
             p => Assert.IsType<QueryHistoryViewModel>(p),
             p => Assert.IsType<MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel>(p),
@@ -46,22 +47,68 @@ public sealed class ShellAndPagesTests
             p => Assert.IsType<QueriesViewModel>(p),
             p => Assert.IsType<AlertsViewModel>(p),
             p => Assert.IsType<BackupViewModel>(p),
-            p => Assert.IsType<TasksViewModel>(p),
             p => Assert.IsType<AiViewModel>(p),
             p => Assert.IsType<PreferencesViewModel>(p),
-            p => Assert.IsType<AboutViewModel>(p));
+            p => Assert.IsType<ConnectViewModel>(p));
+        Assert.Empty(shell.NavigationItems);
+    }
+
+    [Fact]
+    public void Shell_AnUnusedPageClosesWhenAnotherOpensAndAUsedOneStays()
+    {
+        var shell = Build(new FakeBackend()).Shell;
+
+        shell.NavigateCommand.Execute(shell.AuditPage);
+        shell.MarkPageUsed();
+        shell.NavigateCommand.Execute(shell.ModelPage);
+        shell.NavigateCommand.Execute(shell.ComparePage);
+
+        Assert.Equal([shell.AuditPage, shell.ComparePage], shell.OpenTabs);
+        shell.BackCommand.Execute(null);
+        Assert.Same(shell.ModelPage, shell.CurrentPage);
+    }
+
+    [Fact]
+    public async Task Shell_TheConnectionFormIsAWindowAndKeepsThePage()
+    {
+        var shell = Build(new FakeBackend()).Shell;
+
+        shell.NewConnectionCommand.Execute(null);
+        await shell.LastNavigation;
+        Assert.NotNull(shell.ConnectionsPage.Editor);
+        Assert.Same(shell.Empty, shell.CurrentPage);
+
+        shell.ConnectionsPage.Editor!.CancelCommand.Execute(null);
+
+        Assert.Null(shell.ConnectionsPage.Editor);
+        Assert.Empty(shell.OpenTabs);
+    }
+
+    [Fact]
+    public void Shell_APageOutsideTheNavigationPanelKeepsItsTabAndSelectsNothing()
+    {
+        var shell = Build(new FakeBackend()).Shell;
+
+        shell.NavigateCommand.Execute(shell.AuditPage);
+        shell.NavigationSelection = null;
+
+        Assert.Same(shell.AuditPage, shell.CurrentPage);
+        Assert.Null(shell.NavigationSelection);
+        Assert.Contains(shell.AuditPage, shell.OpenTabs);
     }
 
     [Fact]
     public void Shell_NavigationKeepsBackAndForwardHistory()
     {
         var shell = Build(new FakeBackend()).Shell;
-        var connections = shell.Pages[1];
+        var connections = shell.Pages[0];
 
+        shell.NavigateCommand.Execute(shell.ConnectPage);
+        shell.MarkPageUsed();
         shell.NavigateCommand.Execute(connections);
         Assert.True(shell.CanGoBack);
         shell.BackCommand.Execute(null);
-        Assert.IsType<HomeViewModel>(shell.CurrentPage);
+        Assert.Same(shell.ConnectPage, shell.CurrentPage);
         Assert.True(shell.CanGoForward);
         shell.ForwardCommand.Execute(null);
         Assert.Same(connections, shell.CurrentPage);
@@ -69,18 +116,59 @@ public sealed class ShellAndPagesTests
     }
 
     [Fact]
-    public async Task Preferences_SaveWhenChangedAndLoadWhatWasSaved()
+    public async Task Preferences_ApplyOnlyOnSaveAndCancelRestores()
     {
         var backend = new FakeBackend();
-        var preferences = new PreferencesViewModel(new FakeRunner(backend));
+        var location = new FakeDataLocation();
+        var preferences = new PreferencesViewModel(new FakeRunner(backend), location, new FakeFileDialog());
         await preferences.LoadAsync();
 
         preferences.SelectedTheme = preferences.Themes.Single(t => t.Value == "dark");
-        preferences.ShowStatusBar = false;
-        await Wait.ForAsync(() => backend.Appearance is { Theme: "dark", ShowStatusBar: false });
+        preferences.DraftShowStatusBar = false;
+        Assert.Equal("system", preferences.ThemeValue);
+        preferences.CancelCommand.Execute(null);
+        Assert.Equal("system", preferences.SelectedTheme!.Value);
+        Assert.True(preferences.DraftShowStatusBar);
 
+        preferences.SelectedTheme = preferences.Themes.Single(t => t.Value == "dark");
+        preferences.SelectedLanguage = preferences.Languages.Single(l => l.Value == "en");
+        await preferences.SaveCommand.ExecuteAsync(null);
+
+        Assert.Equal("dark", preferences.ThemeValue);
         Assert.Equal("dark", backend.Appearance.Theme);
-        Assert.False(backend.Appearance.ShowStatusBar);
+        Assert.Equal("en", backend.Appearance.Language);
+        Assert.Equal(Strings.PrefRestart, preferences.Status);
+        Assert.Null(location.Requested);
+    }
+
+    [Fact]
+    public async Task Preferences_AnInvalidFolderSavesNothing()
+    {
+        var backend = new FakeBackend();
+        var location = new FakeDataLocation { Result = new(DataFolderProblem.NotWritable) };
+        var preferences = new PreferencesViewModel(new FakeRunner(backend), location, new FakeFileDialog { NextFolder = "/other" });
+        await preferences.LoadAsync();
+
+        preferences.SelectedTheme = preferences.Themes.Single(t => t.Value == "dark");
+        await preferences.BrowseCommand.ExecuteAsync(null);
+        await preferences.SaveCommand.ExecuteAsync(null);
+
+        Assert.Equal("/other", location.Requested);
+        Assert.Equal(Strings.PrefFolderNotWritable, preferences.ErrorMessage);
+        Assert.Equal("system", backend.Appearance.Theme);
+    }
+
+    [Fact]
+    public async Task Preferences_AWindowMenuSwitchIsSavedAtOnceAndKeptByThePage()
+    {
+        var backend = new FakeBackend();
+        var preferences = new PreferencesViewModel(new FakeRunner(backend), new FakeDataLocation(), new FakeFileDialog());
+        await preferences.LoadAsync();
+
+        preferences.ShowStatusBar = false;
+        await Wait.ForAsync(() => !backend.Appearance.ShowStatusBar);
+
+        Assert.False(preferences.DraftShowStatusBar);
     }
 
     [Fact]
@@ -127,12 +215,81 @@ public sealed class ShellAndPagesTests
     }
 
     [Fact]
-    public void About_ShowsVersionAndDataFolder()
+    public void About_ShowsVersionAndWebsiteLanguage()
     {
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+            Assert.EndsWith("?lang=en", new AboutViewModel(Info).WebsiteUri.ToString(), StringComparison.Ordinal);
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("pt-BR");
+            Assert.EndsWith("?lang=pt-BR", new AboutViewModel(Info).WebsiteUri.ToString(), StringComparison.Ordinal);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+
         var about = new AboutViewModel(Info);
 
         Assert.Contains("0.1.0", about.Version, StringComparison.Ordinal);
-        Assert.Contains("/data/mda", about.DataFolder, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Shortcuts_EveryMenuGestureRefersToAFunction()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(root.FullName, "MyDataAdministrator.sln")))
+        {
+            root = root.Parent!;
+        }
+
+        var window = File.ReadAllText(Path.Combine(root.FullName, "src", "Presentation", "Presentation.Controls", "Views", "MainWindow.axaml"));
+        var shown = System.Text.RegularExpressions.Regex.Matches(window, @"Shortcuts\.Keys\[(\w+)\]").Select(m => m.Groups[1].Value).Distinct();
+        var listed = ShortcutRegistry.All.Select(c => c.Id).ToHashSet();
+
+        Assert.NotEmpty(shown);
+        Assert.All(shown, id => Assert.Contains(id, listed));
+    }
+
+    [Fact]
+    public void Shortcuts_DefaultsAreUniqueAndTypingKeysAreRefused()
+    {
+        var defaults = ShortcutRegistry.All.Where(c => c.Default is not null).Select(c => c.Default).ToList();
+
+        Assert.Equal(defaults.Count, defaults.Distinct().Count());
+        Assert.Equal(ShortcutRegistry.All.Count, ShortcutRegistry.All.Select(c => c.Id).Distinct().Count());
+        Assert.All(ShortcutRegistry.All.Where(c => !c.Fixed && c.Default is not null), c => Assert.True(ShortcutRegistry.IsAllowed(c.Default!), c.Default));
+        Assert.All(["A", "Shift+A", "Enter", "Tab", "Ctrl+Alt+Q", "Ctrl+C", "Ctrl+D", "Escape"], g => Assert.False(ShortcutRegistry.IsAllowed(g), g));
+        Assert.All(["F2", "Shift+F12", "Ctrl+K", "Alt+D1", "Ctrl+Shift+Enter"], g => Assert.True(ShortcutRegistry.IsAllowed(g), g));
+    }
+
+    [Fact]
+    public async Task Shortcuts_TheUserGivesTakesAndRestoresKeys()
+    {
+        var shell = Build(new FakeBackend()).Shell;
+        var window = new ShortcutsViewModel(shell);
+        var rows = window.Groups.SelectMany(g => g.Items).ToDictionary(r => r.Id);
+
+        window.Capture(rows["pageModel"]);
+        await window.AssignAsync("Ctrl+K");
+        Assert.Equal("Ctrl+K", shell.Shortcuts["pageModel"]);
+        Assert.Equal("pageModel", shell.Shortcuts.Find("Ctrl+K", _ => true)!.Id);
+
+        // Keys of another function ask first, and then leave it without any.
+        window.Capture(rows["pageAudit"]);
+        await window.AssignAsync("Ctrl+K");
+        Assert.True(window.IsConfirming);
+        Assert.Null(shell.Shortcuts["pageAudit"]);
+        await window.ConfirmCommand.ExecuteAsync(null);
+        Assert.Equal("Ctrl+K", rows["pageAudit"].Keys);
+        Assert.Null(rows["pageModel"].Keys);
+
+        await window.RemoveAsync(rows["save"]);
+        Assert.Null(shell.Shortcuts["save"]);
+        await window.RestoreDefaultsCommand.ExecuteAsync(null);
+        Assert.Equal("Ctrl+S", shell.Shortcuts["save"]);
+        Assert.Null(shell.Shortcuts["pageAudit"]);
     }
 
     [Fact]

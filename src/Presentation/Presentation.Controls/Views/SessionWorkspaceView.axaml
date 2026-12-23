@@ -1,80 +1,158 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
              xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
              xmlns:editor="using:MyDataAdministrator.Presentation.Controls.Editor"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.SessionWorkspaceView"
              x:DataType="ws:SessionWorkspaceViewModel">
   <DockPanel>
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
-      <StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
-          <Border Classes="badge" IsVisible="{Binding IsReadOnly}" VerticalAlignment="Center">
-            <TextBlock Text="{Binding ReadOnlyText}" FontSize="12" FontWeight="SemiBold" />
-          </Border>
+    <Border DockPanel.Dock="Left" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,1,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom">
+          <Button Name="CloseSessionButton" Classes="side" Command="{Binding CloseCommand}" ToolTip.Tip="{Binding CloseText}" AutomationProperties.Name="{Binding CloseText}">
+            <PathIcon Data="{StaticResource IconPlugOff}" Foreground="{DynamicResource IconRedBrush}" />
+          </Button>
         </StackPanel>
-        <TextBlock Text="{Binding Subtitle}" Opacity="0.7" />
-      </StackPanel>
-      <Button Grid.Column="1" Name="CloseSessionButton" Content="{Binding CloseText}" Command="{Binding CloseCommand}" VerticalAlignment="Top" />
-    </Grid>
+        <StackPanel>
+          <Button Name="ExecuteButton" Classes="side" Command="{Binding ActiveTab.ExecuteCommand}" ToolTip.Tip="{Binding ExecuteText}" AutomationProperties.Name="{Binding ExecuteText}">
+            <PathIcon Data="{StaticResource IconPlay}" Foreground="{DynamicResource IconOrangeBrush}" />
+          </Button>
+          <Button Classes="side" Command="{Binding ActiveTab.ExecuteCancelCommand}" ToolTip.Tip="{Binding CancelText}" AutomationProperties.Name="{Binding CancelText}" IsEnabled="{Binding ActiveTab.IsRunning}">
+            <PathIcon Data="{StaticResource IconStop}" Foreground="{DynamicResource IconRedBrush}" />
+          </Button>
+          <Button Name="OpenFileButton" Classes="side" Command="{Binding OpenFileCommand}" ToolTip.Tip="{Binding OpenFileText}" AutomationProperties.Name="{Binding OpenFileText}">
+            <PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconBlueBrush}" />
+          </Button>
+          <Button Name="SaveButton" Classes="side" Command="{Binding SaveCommand}" ToolTip.Tip="{Binding SaveText}" AutomationProperties.Name="{Binding SaveText}">
+            <PathIcon Data="{StaticResource IconSave}" Foreground="{DynamicResource IconBlueBrush}" />
+          </Button>
+          <Button Classes="side" Command="{Binding SaveAsCommand}" ToolTip.Tip="{Binding SaveAsText}" AutomationProperties.Name="{Binding SaveAsText}">
+            <PathIcon Data="{StaticResource IconSaveAs}" Foreground="{DynamicResource IconBlueBrush}" />
+          </Button>
+          <Button Name="PropertiesButton" Classes="side" Command="{Binding TogglePropertiesCommand}" ToolTip.Tip="{Binding PropertiesText}" AutomationProperties.Name="{Binding PropertiesText}">
+            <PathIcon Data="{StaticResource IconDatabase}" Foreground="{DynamicResource IconBlueBrush}" />
+          </Button>
+          <Button Name="AssistantButton" Classes="side" Command="{Binding Assistant.ToggleCommand}" ToolTip.Tip="{Binding Assistant.TitleText}" AutomationProperties.Name="{Binding Assistant.TitleText}">
+            <PathIcon Data="{StaticResource IconSparkle}" Foreground="{DynamicResource IconBlueBrush}" />
+          </Button>
+        </StackPanel>
+      </DockPanel>
+    </Border>
 
     <Border DockPanel.Dock="Top" IsVisible="{Binding HasPendingSessionClose}" BorderBrush="{DynamicResource SystemFillColorCautionBrush}"
             BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,8">
       <StackPanel Spacing="6">
         <TextBlock Text="{Binding PendingSessionCloseText}" TextWrapping="Wrap" />
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <Button Name="CloseAnywayButton" Content="{Binding CloseAnywayText}" Command="{Binding ConfirmCloseSessionCommand}" Classes="accent" />
-          <Button Name="KeepSessionButton" Content="{Binding KeepOpenText}" Command="{Binding CancelCloseSessionCommand}" />
+          <Button services:ButtonIcon.Name="PlugOff" Name="CloseAnywayButton" Content="{Binding CloseAnywayText}" Command="{Binding ConfirmCloseSessionCommand}" Classes="accent" />
+          <Button services:ButtonIcon.Name="Back" Name="KeepSessionButton" Content="{Binding KeepOpenText}" Command="{Binding CancelCloseSessionCommand}" />
         </StackPanel>
       </StackPanel>
     </Border>
 
-    <Grid ColumnDefinitions="320,4,*,Auto">
-      <Grid RowDefinitions="Auto,Auto,Auto,*,4,Auto">
-        <TextBlock Text="{Binding ObjectsText}" FontWeight="SemiBold" Margin="0,0,0,6" />
-        <TextBox Grid.Row="1" Name="ObjectFilter" Text="{Binding ObjectFilter}" PlaceholderText="{Binding FilterText}"
-                 Margin="0,0,0,6" AutomationProperties.Name="{Binding FilterText}" />
-        <TextBlock Grid.Row="2" Text="{Binding MetadataError}" IsVisible="{Binding HasMetadataError}"
-                   TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
-        <Border Grid.Row="3" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
-          <TreeView Name="ObjectTree" ItemsSource="{Binding Objects}" SelectedItem="{Binding SelectedNode}" AutomationProperties.Name="Objects">
-            <TreeView.Styles>
-              <Style Selector="TreeViewItem" x:DataType="ws:MetadataNodeViewModel">
-                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
-                <Setter Property="IsVisible" Value="{Binding IsVisible}" />
-              </Style>
-            </TreeView.Styles>
-            <TreeView.ItemTemplate>
-              <TreeDataTemplate DataType="ws:MetadataNodeViewModel" ItemsSource="{Binding Children}">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock Text="{Binding Name}" />
-                  <TextBlock Text="{Binding Detail}" Opacity="0.55" FontSize="11" VerticalAlignment="Center" />
+    <Grid ColumnDefinitions="*,Auto,Auto">
+      <Grid Grid.Column="0" Name="EditorGrid" RowDefinitions="Auto,Auto,Auto,*,4,*,Auto" Margin="4,0,0,0">
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,2">
+          <ListBox Name="EditorTabs" ItemsSource="{Binding Tabs}" SelectedItem="{Binding ActiveTab}" AutomationProperties.Name="Tabs"
+                   ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="ws:SqlEditorTabViewModel">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
+                  <Button Content="×" Padding="4,0" MinWidth="0" MinHeight="0" Background="Transparent"
+                          Command="{Binding $parent[ListBox].((ws:SessionWorkspaceViewModel)DataContext).CloseTabCommand}"
+                          CommandParameter="{Binding}" AutomationProperties.Name="{Binding $parent[ListBox].((ws:SessionWorkspaceViewModel)DataContext).CloseTabText}" />
                 </StackPanel>
-              </TreeDataTemplate>
-            </TreeView.ItemTemplate>
-          </TreeView>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Button Grid.Column="1" Name="NewTabButton" Content="+" Command="{Binding NewTabCommand}" Margin="4,0,0,0"
+                  AutomationProperties.Name="{Binding NewTabText}" />
+          <Border Grid.Column="2" Classes="badge" IsVisible="{Binding IsReadOnly}" VerticalAlignment="Center" Margin="8,0,0,0">
+            <TextBlock Text="{Binding ReadOnlyText}" FontSize="12" FontWeight="SemiBold" />
+          </Border>
+        </Grid>
+
+        <Border Grid.Row="2" IsVisible="{Binding ActiveTab.Confirmation, Converter={x:Static ObjectConverters.IsNotNull}}"
+                BorderBrush="{DynamicResource SystemFillColorCautionBrush}" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,4">
+          <StackPanel Spacing="6" DataContext="{Binding ActiveTab.Confirmation}" x:DataType="ws:ConfirmationPromptViewModel">
+            <TextBlock Name="ConfirmationMessage" Text="{Binding Message}" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button services:ButtonIcon.Name="Play" Name="ConfirmRunButton" Content="{Binding ConfirmText}" Classes="accent"
+                      Command="{Binding $parent[UserControl].((ws:SessionWorkspaceViewModel)DataContext).ActiveTab.ConfirmRunCommand}" />
+              <Button services:ButtonIcon.Name="Close" Content="{Binding CancelText}"
+                      Command="{Binding $parent[UserControl].((ws:SessionWorkspaceViewModel)DataContext).ActiveTab.CancelConfirmationCommand}" />
+            </StackPanel>
+          </StackPanel>
         </Border>
 
-        <GridSplitter Grid.Row="4" ResizeDirection="Rows" Background="Transparent" />
+        <Border Grid.Row="2" IsVisible="{Binding HasPendingClose}" BorderBrush="{DynamicResource SystemFillColorCautionBrush}"
+                BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,4">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{Binding PendingCloseText}" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button services:ButtonIcon.Name="Save" Content="{Binding SaveText}" Command="{Binding SaveAndCloseCommand}" Classes="accent" />
+              <Button services:ButtonIcon.Name="Delete" Content="{Binding DiscardText}" Command="{Binding DiscardAndCloseCommand}" />
+              <Button services:ButtonIcon.Name="Back" Content="{Binding KeepOpenText}" Command="{Binding KeepOpenCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
 
-        <Border Grid.Row="5" Name="PropertiesPanel" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                BorderThickness="1" CornerRadius="4" Padding="8" MaxHeight="420">
+        <Border Grid.Row="3" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
+          <editor:SqlEditorHost Name="SqlEditorHost" Document="{Binding ActiveTab.Document}" ExecuteCommand="{Binding ActiveTab.ExecuteCommand}" BreakLongLinesCommand="{Binding ActiveTab.BreakLongLinesCommand}"
+                                CompletionSource="{Binding}" Hint="{Binding SqlHintText}" />
+        </Border>
+
+        <GridSplitter Grid.Row="4" Name="ResultSplitter" ResizeDirection="Rows" Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+
+        <TabControl Grid.Row="5" Name="ResultTabs" ItemsSource="{Binding ActiveTab.Results}" SelectedItem="{Binding ActiveTab.SelectedResult}" Padding="0,4,0,0">
+          <TabControl.ItemTemplate>
+            <DataTemplate DataType="ws:ResultGridViewModel">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="{Binding Title}" FontSize="13" VerticalAlignment="Center" />
+                <Button Classes="close" Command="{Binding CloseTab}" ToolTip.Tip="{x:Static res:Strings.TabCloseTip}" AutomationProperties.Name="{x:Static res:Strings.TabCloseTip}"><PathIcon Data="{StaticResource IconClose}" Width="9" Height="9" /></Button>
+              </StackPanel>
+            </DataTemplate>
+          </TabControl.ItemTemplate>
+          <TabControl.ContentTemplate>
+            <DataTemplate DataType="ws:ResultGridViewModel">
+              <views:ResultGridView />
+            </DataTemplate>
+          </TabControl.ContentTemplate>
+        </TabControl>
+
+        <SelectableTextBlock Grid.Row="6" Text="{Binding ActiveTab.Status}" IsVisible="{Binding ActiveTab.HasStatus}" FontSize="12"
+                             Margin="4,2" Classes.error="{Binding ActiveTab.StatusIsError}" TextWrapping="Wrap" />
+      </Grid>
+
+        <Border Grid.Column="1" Name="PropertiesPanel" IsVisible="{Binding ShowProperties}" Width="380" Margin="8,0,0,0" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                BorderThickness="1" CornerRadius="4" Padding="8">
+          <ScrollViewer>
           <DockPanel>
-            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,2">
               <TextBlock Text="{Binding PropertiesText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Classes="close" Command="{Binding TogglePropertiesCommand}" ToolTip.Tip="{x:Static res:Strings.TabCloseTip}" AutomationProperties.Name="{x:Static res:Strings.TabCloseTip}" Grid.Column="1" Name="PropertiesCloseButton"><PathIcon Data="{StaticResource IconClose}" Width="9" Height="9" /></Button>
+            </Grid>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                <Button Name="OpenDataButton" Content="{Binding OpenDataText}" Command="{Binding OpenDataCommand}" />
-                <Button Name="ShowDdlButton" Content="{Binding ShowDdlText}" Command="{Binding ShowDdlCommand}" />
+                <Button services:ButtonIcon.Name="Table" Name="OpenDataButton" Content="{Binding OpenDataText}" Command="{Binding OpenDataCommand}" />
+                <Button services:ButtonIcon.Name="Script" Name="ShowDdlButton" Content="{Binding ShowDdlText}" Command="{Binding ShowDdlCommand}" />
               </StackPanel>
             </Grid>
             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-              <Button Name="CreateTableButton" Content="{Binding CreateTableText}" Command="{Binding CreateTableCommand}" Margin="0,0,6,4" />
-              <Button Name="RenameTableButton" Content="{Binding RenameTableText}" Command="{Binding RenameTableCommand}" Margin="0,0,6,4" />
-              <Button Name="TruncateTableButton" Content="{Binding TruncateTableText}" Command="{Binding TruncateTableCommand}" Margin="0,0,6,4" />
-              <Button Name="DropTableButton" Content="{Binding DropTableText}" Command="{Binding DropTableCommand}" Margin="0,0,6,4" />
-              <Button Name="CreateIndexButton" Content="{Binding CreateIndexText}" Command="{Binding CreateIndexCommand}" Margin="0,0,6,4" />
-              <Button Name="DropIndexButton" Content="{Binding DropIndexText}" Command="{Binding DropIndexCommand}" Margin="0,0,6,4" />
+              <Button services:ButtonIcon.Name="Add" Name="CreateTableButton" Content="{Binding CreateTableText}" Command="{Binding CreateTableCommand}" Margin="0,0,6,4" />
+              <Button services:ButtonIcon.Name="NewScript" Name="RenameTableButton" Content="{Binding RenameTableText}" Command="{Binding RenameTableCommand}" Margin="0,0,6,4" />
+              <Button services:ButtonIcon.Name="Delete" Name="TruncateTableButton" Content="{Binding TruncateTableText}" Command="{Binding TruncateTableCommand}" Margin="0,0,6,4" />
+              <Button services:ButtonIcon.Name="Delete" Name="DropTableButton" Content="{Binding DropTableText}" Command="{Binding DropTableCommand}" Margin="0,0,6,4" />
+              <Button services:ButtonIcon.Name="Add" Name="CreateIndexButton" Content="{Binding CreateIndexText}" Command="{Binding CreateIndexCommand}" Margin="0,0,6,4" />
+              <Button services:ButtonIcon.Name="Delete" Name="DropIndexButton" Content="{Binding DropIndexText}" Command="{Binding DropIndexCommand}" Margin="0,0,6,4" />
             </WrapPanel>
             <Border DockPanel.Dock="Top" Name="AdminPanel" IsVisible="{Binding Admin, Converter={x:Static ObjectConverters.IsNotNull}}"
                     BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,6">
@@ -102,15 +180,15 @@
                                 <TextBox Text="{Binding Length}" Width="70" Margin="0,0,6,0" PlaceholderText="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).LengthText}" />
                                 <CheckBox IsChecked="{Binding PrimaryKey}" Content="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).PrimaryKeyText}" Margin="0,0,6,0" />
                                 <CheckBox IsChecked="{Binding NotNull}" Content="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).NotNullText}" Margin="0,0,6,0" />
-                                <Button Content="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).RemoveColumnText}"
+                                <Button services:ButtonIcon.Name="Delete" Content="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).RemoveColumnText}"
                                         Command="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).RemoveColumnCommand}" CommandParameter="{Binding}" />
                               </WrapPanel>
                             </DataTemplate>
                           </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <Button Content="{Binding AddColumnText}" Command="{Binding AddColumnCommand}" HorizontalAlignment="Left" />
+                        <Button services:ButtonIcon.Name="Add" Content="{Binding AddColumnText}" Command="{Binding AddColumnCommand}" HorizontalAlignment="Left" />
                       </StackPanel>
-                      <Button Name="AdminPreviewButton" Content="{Binding PreviewText}" Command="{Binding PreviewCommand}" HorizontalAlignment="Left" />
+                      <Button services:ButtonIcon.Name="Search" Name="AdminPreviewButton" Content="{Binding PreviewText}" Command="{Binding PreviewCommand}" HorizontalAlignment="Left" />
                       <StackPanel IsVisible="{Binding HasScript}" Spacing="4">
                         <TextBlock Text="{Binding ScriptTitle}" FontSize="12" Opacity="0.7" />
                         <TextBox Name="AdminScriptBox" Text="{Binding Script, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60"
@@ -126,12 +204,12 @@
                       <StackPanel IsVisible="{Binding Confirmation, Converter={x:Static ObjectConverters.IsNotNull}}" Spacing="6">
                         <TextBlock Text="{Binding Confirmation.Message}" TextWrapping="Wrap" FontWeight="SemiBold" />
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                          <Button Name="AdminRunButton" Content="{Binding RunText}" Command="{Binding RunCommand}" Classes="accent" />
-                          <Button Name="AdminCancelButton" Content="{Binding CancelText}" Command="{Binding CancelRunCommand}" />
+                          <Button services:ButtonIcon.Name="Play" Name="AdminRunButton" Content="{Binding RunText}" Command="{Binding RunCommand}" Classes="accent" />
+                          <Button services:ButtonIcon.Name="Close" Name="AdminCancelButton" Content="{Binding CancelText}" Command="{Binding CancelRunCommand}" />
                         </StackPanel>
                       </StackPanel>
                       <SelectableTextBlock Name="AdminStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" />
-                      <Button Name="AdminCloseButton" Content="{Binding CloseText}" Command="{Binding CloseCommand}" HorizontalAlignment="Left" />
+                      <Button services:ButtonIcon.Name="Close" Name="AdminCloseButton" Content="{Binding CloseText}" Command="{Binding CloseCommand}" HorizontalAlignment="Left" />
                     </StackPanel>
                   </DataTemplate>
                 </ContentControl.DataTemplates>
@@ -151,103 +229,43 @@
             <SelectableTextBlock DockPanel.Dock="Top" Text="{Binding DdlMessage}" IsVisible="{Binding HasDdlMessage}" TextWrapping="Wrap"
                                  Margin="0,6,0,0" Opacity="0.8" />
             <DockPanel IsVisible="{Binding HasDdl}" Margin="0,6,0,0">
-              <Button DockPanel.Dock="Bottom" Content="{Binding DdlToEditorText}" Command="{Binding CopyDdlToEditorCommand}" Margin="0,6,0,0" />
+              <Button services:ButtonIcon.Name="Copy" DockPanel.Dock="Bottom" Content="{Binding DdlToEditorText}" Command="{Binding CopyDdlToEditorCommand}" Margin="0,6,0,0" />
               <TextBox Name="DdlBox" Text="{Binding Ddl}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="120"
                        FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace" FontSize="12"
                        ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="DDL" />
             </DockPanel>
           </DockPanel>
-        </Border>
-      </Grid>
-
-      <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent" />
-
-      <Grid Grid.Column="2" RowDefinitions="Auto,Auto,Auto,200,4,*" Margin="8,0,0,0">
-        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,6">
-          <Button Name="ExecuteButton" Content="{Binding ExecuteText}" Command="{Binding ActiveTab.ExecuteCommand}" Classes="accent" />
-          <Button Content="{Binding CancelText}" Command="{Binding ActiveTab.ExecuteCancelCommand}" IsEnabled="{Binding ActiveTab.IsRunning}" />
-          <Button Name="OpenFileButton" Content="{Binding OpenFileText}" Command="{Binding OpenFileCommand}" />
-          <Button Name="SaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" />
-          <Button Content="{Binding SaveAsText}" Command="{Binding SaveAsCommand}" />
-          <Button Name="AssistantButton" Content="{Binding Assistant.TitleText}" Command="{Binding Assistant.ToggleCommand}" />
-          <SelectableTextBlock Text="{Binding ActiveTab.Status}" IsVisible="{Binding ActiveTab.HasStatus}" VerticalAlignment="Center"
-                               Margin="8,0,0,0" Classes.error="{Binding ActiveTab.StatusIsError}" TextWrapping="Wrap" />
-        </StackPanel>
-
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,4">
-          <ListBox Name="EditorTabs" ItemsSource="{Binding Tabs}" SelectedItem="{Binding ActiveTab}" AutomationProperties.Name="Tabs"
-                   ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
-            <ListBox.ItemsPanel>
-              <ItemsPanelTemplate>
-                <StackPanel Orientation="Horizontal" />
-              </ItemsPanelTemplate>
-            </ListBox.ItemsPanel>
-            <ListBox.ItemTemplate>
-              <DataTemplate DataType="ws:SqlEditorTabViewModel">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
-                  <Button Content="×" Padding="4,0" MinWidth="0" MinHeight="0" Background="Transparent"
-                          Command="{Binding $parent[ListBox].((ws:SessionWorkspaceViewModel)DataContext).CloseTabCommand}"
-                          CommandParameter="{Binding}" AutomationProperties.Name="{Binding $parent[ListBox].((ws:SessionWorkspaceViewModel)DataContext).CloseTabText}" />
-                </StackPanel>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-          <Button Grid.Column="1" Name="NewTabButton" Content="+" Command="{Binding NewTabCommand}" Margin="4,0,0,0"
-                  AutomationProperties.Name="{Binding NewTabText}" />
-        </Grid>
-
-        <Border Grid.Row="2" IsVisible="{Binding ActiveTab.Confirmation, Converter={x:Static ObjectConverters.IsNotNull}}"
-                BorderBrush="{DynamicResource SystemFillColorCautionBrush}" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,4">
-          <StackPanel Spacing="6" DataContext="{Binding ActiveTab.Confirmation}" x:DataType="ws:ConfirmationPromptViewModel">
-            <TextBlock Name="ConfirmationMessage" Text="{Binding Message}" TextWrapping="Wrap" />
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button Name="ConfirmRunButton" Content="{Binding ConfirmText}" Classes="accent"
-                      Command="{Binding $parent[UserControl].((ws:SessionWorkspaceViewModel)DataContext).ActiveTab.ConfirmRunCommand}" />
-              <Button Content="{Binding CancelText}"
-                      Command="{Binding $parent[UserControl].((ws:SessionWorkspaceViewModel)DataContext).ActiveTab.CancelConfirmationCommand}" />
-            </StackPanel>
-          </StackPanel>
+          </ScrollViewer>
         </Border>
 
-        <Border Grid.Row="2" IsVisible="{Binding HasPendingClose}" BorderBrush="{DynamicResource SystemFillColorCautionBrush}"
-                BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,4">
-          <StackPanel Spacing="6">
-            <TextBlock Text="{Binding PendingCloseText}" TextWrapping="Wrap" />
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button Content="{Binding SaveText}" Command="{Binding SaveAndCloseCommand}" Classes="accent" />
-              <Button Content="{Binding DiscardText}" Command="{Binding DiscardAndCloseCommand}" />
-              <Button Content="{Binding KeepOpenText}" Command="{Binding KeepOpenCommand}" />
-            </StackPanel>
-          </StackPanel>
-        </Border>
-
-        <Border Grid.Row="3" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
-          <editor:SqlEditorHost Name="SqlEditorHost" Document="{Binding ActiveTab.Document}" ExecuteCommand="{Binding ActiveTab.ExecuteCommand}" BreakLongLinesCommand="{Binding ActiveTab.BreakLongLinesCommand}"
-                                CompletionSource="{Binding}" Hint="{Binding SqlHintText}" />
-        </Border>
-
-        <GridSplitter Grid.Row="4" ResizeDirection="Rows" Background="Transparent" />
-
-        <TabControl Grid.Row="5" Name="ResultTabs" ItemsSource="{Binding ActiveTab.Results}" SelectedItem="{Binding ActiveTab.SelectedResult}" Padding="0,4,0,0">
-          <TabControl.ItemTemplate>
-            <DataTemplate DataType="ws:ResultGridViewModel">
-              <TextBlock Text="{Binding Title}" FontSize="13" />
-            </DataTemplate>
-          </TabControl.ItemTemplate>
-          <TabControl.ContentTemplate>
-            <DataTemplate DataType="ws:ResultGridViewModel">
-              <views:ResultGridView />
-            </DataTemplate>
-          </TabControl.ContentTemplate>
-        </TabControl>
-      </Grid>
-
-      <views:AiAssistantView Grid.Column="3" DataContext="{Binding Assistant}" IsVisible="{Binding IsOpen}" Width="380" Margin="8,0,0,0" />
+      <views:AiAssistantView Grid.Column="2" DataContext="{Binding Assistant}" IsVisible="{Binding IsOpen}" Width="380" Margin="8,0,0,0" />
     </Grid>
   </DockPanel>
 
   <UserControl.Styles>
+    <Style Selector="Button.close">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TabControl#ResultTabs > TabItem">
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Padding" Value="8,0" />
+    </Style>
+    <Style Selector="Button.side">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="6" />
+      <Setter Property="Margin" Value="1" />
+    </Style>
+    <Style Selector="Button.side PathIcon">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+    </Style>
+    <Style Selector="Button.side:disabled PathIcon">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
     <Style Selector="SelectableTextBlock.error">
       <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
     </Style>

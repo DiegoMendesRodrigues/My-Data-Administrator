@@ -1,10 +1,17 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using MyDataAdministrator.Application.Contracts.Appearance;
+using MyDataAdministrator.Presentation.Controls.Editor;
+using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.ViewModels;
+using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.Controls.Views;
 
@@ -13,12 +20,56 @@ public partial class MainWindow : Window
 {
     private static readonly TimeSpan StatusInterval = TimeSpan.FromMilliseconds(300);
     private DispatcherTimer? _statusTimer;
+    private GridLength _navigatorWidth = new(250);
     private WindowState _stateBeforeFullScreen = WindowState.Normal;
 
     /// <summary>Creates the window.</summary>
-    public MainWindow() => InitializeComponent();
+    public MainWindow()
+    {
+        InitializeComponent();
+        AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
+        // Bubbling: a completion list, the search panel or a cell being edited takes Esc first.
+        AddHandler(KeyDownEvent, OnCancelKey, RoutingStrategies.Bubble);
+        StartMessages();
+
+        // A click or a key inside a page is what keeps its tab open when another page opens.
+        PageContent.AddHandler(PointerPressedEvent, (_, _) => Shell?.MarkPageUsed(), RoutingStrategies.Tunnel, handledEventsToo: true);
+        PageContent.AddHandler(KeyDownEvent, (_, _) => Shell?.MarkPageUsed(), RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
 
     private ShellViewModel? Shell => DataContext as ShellViewModel;
+
+    /// <summary>The window of the connection being created or edited, while it is open.</summary>
+    public ConnectionWindow? ConnectionDialog { get; private set; }
+
+    // The form exists while the view model has one; closing the window cancels it.
+    private void OnConnectionFormChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(ConnectionsViewModel.Editor) || Shell?.ConnectionsPage is not { } connections)
+        {
+            return;
+        }
+
+        var previous = ConnectionDialog;
+        ConnectionDialog = null;
+        previous?.Close();
+        if (connections.Editor is not { } editor)
+        {
+            return;
+        }
+
+        var window = new ConnectionWindow { DataContext = editor };
+        window.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ConnectionDialog, window))
+            {
+                ConnectionDialog = null;
+                editor.CancelCommand.Execute(null);
+            }
+        };
+        ConnectionDialog = window;
+        _ = window.ShowDialog(this);
+    }
 
     /// <inheritdoc />
     protected override void OnOpened(EventArgs e)
@@ -28,6 +79,8 @@ public partial class MainWindow : Window
         if (Shell is { } shell)
         {
             shell.Appearance.PropertyChanged += OnAppearanceChanged;
+            shell.ConnectionsPage.PropertyChanged += OnConnectionFormChanged;
+            shell.PreferencesRequested += OnPreferencesRequestedAsync;
             _ = LoadAppearanceAsync(shell);
             _statusTimer = new DispatcherTimer(StatusInterval, DispatcherPriority.Background, (_, _) => Shell?.RefreshEditorStatus());
             _statusTimer.Start();
@@ -41,6 +94,7 @@ public partial class MainWindow : Window
         if (Shell is { } shell)
         {
             shell.Appearance.PropertyChanged -= OnAppearanceChanged;
+            shell.PreferencesRequested -= OnPreferencesRequestedAsync;
         }
 
         base.OnClosed(e);
@@ -50,10 +104,50 @@ public partial class MainWindow : Window
     {
         await shell.InitializeAsync();
         ApplyTheme(shell.Appearance.ThemeValue);
+        ShowNavigatorColumn(shell.Appearance.ShowNavigator);
+    }
+
+    /// <summary>The preferences window, while it is open.</summary>
+    public PreferencesWindow? PreferencesDialog { get; private set; }
+
+    private async void OnPreferencesRequestedAsync(object? sender, EventArgs e)
+    {
+        if (Shell is { } shell && PreferencesDialog is null)
+        {
+            PreferencesDialog = new PreferencesWindow { DataContext = shell.Appearance };
+            await PreferencesDialog.ShowDialog(this);
+            PreferencesDialog = null;
+        }
+    }
+
+    private void OnToggleNavigator(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (Shell is { } shell)
+        {
+            shell.Appearance.ShowNavigator = !shell.Appearance.ShowNavigator;
+        }
+    }
+
+    // A hidden panel gives its column back; the width the user dragged comes back with it.
+    private void ShowNavigatorColumn(bool show)
+    {
+        var column = MainGrid.ColumnDefinitions[0];
+        if (!show && column.Width.IsAbsolute && column.Width.Value > 0)
+        {
+            _navigatorWidth = column.Width;
+        }
+
+        // Hidden, the column keeps only the button that brings the panel back.
+        column.Width = show ? _navigatorWidth : GridLength.Auto;
     }
 
     private void OnAppearanceChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(PreferencesViewModel.ShowNavigator) && sender is PreferencesViewModel appearance)
+        {
+            ShowNavigatorColumn(appearance.ShowNavigator);
+        }
+
         if (e.PropertyName == nameof(PreferencesViewModel.ThemeValue) && sender is PreferencesViewModel preferences)
         {
             ApplyTheme(preferences.ThemeValue);
@@ -74,9 +168,103 @@ public partial class MainWindow : Window
         }
     }
 
+    // Every shortcut is handled here, before the focused control, so the user's choice wins.
+    private void OnShortcut(object? sender, KeyEventArgs e)
+    {
+        if (Shell is not { } shell || MainMenu.IsOpen || ShortcutGestures.FromKey(e) is not { } gesture)
+        {
+            return;
+        }
+
+        var editor = (FocusManager?.GetFocusedElement() as Visual)?.FindAncestorOfType<SqlEditorHost>(includeSelf: true);
+        var workspace = shell.CurrentPage is SessionWorkspaceViewModel;
+        var command = shell.Shortcuts.Find(gesture, scope => scope switch
+        {
+            ShortcutScope.Editor => editor is not null && workspace,
+            ShortcutScope.Workspace => workspace,
+            _ => true,
+        });
+        if (command is null)
+        {
+            return;
+        }
+
+        // Handled even when the command cannot run now: Ctrl+Enter must not break the line while a script runs.
+        e.Handled = true;
+        if (command.Run is { } run)
+        {
+            var (target, parameter) = run(shell);
+            if (target?.CanExecute(parameter) == true)
+            {
+                target.Execute(parameter);
+            }
+
+            return;
+        }
+
+        switch (command.Id)
+        {
+            case "complete":
+                _ = editor!.ShowCompletionAsync();
+                break;
+            case "nextRegion" or "previousRegion":
+                this.GetVisualDescendants().OfType<SessionWorkspaceView>().FirstOrDefault()?.MoveRegion(command.Id == "previousRegion", Explorer.GetVisualDescendants().OfType<TreeView>().FirstOrDefault());
+                break;
+            case "showNavigator":
+                shell.Appearance.ShowNavigator = !shell.Appearance.ShowNavigator;
+                break;
+            case "showToolbar":
+                shell.Appearance.ShowToolbar = !shell.Appearance.ShowToolbar;
+                break;
+            case "showStatusBar":
+                shell.Appearance.ShowStatusBar = !shell.Appearance.ShowStatusBar;
+                break;
+            case "fullScreen":
+                ToggleFullScreen();
+                break;
+            case "shortcuts":
+                OnShortcutsAsync(this, new RoutedEventArgs());
+                break;
+            case "generateUuid":
+                GenerateUuid();
+                break;
+            case "about":
+                OnAboutAsync(this, new RoutedEventArgs());
+                break;
+        }
+    }
+
+    private void OnCancelKey(object? sender, KeyEventArgs e)
+    {
+        if (!e.Handled && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None
+            && Shell is { CurrentPage: SessionWorkspaceViewModel workspace } && workspace.ExecuteCancelCommand.CanExecute(null))
+        {
+            workspace.ExecuteCancelCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    private async void OnAboutAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (Shell is { } shell)
+        {
+            await new AboutWindow { DataContext = shell.About }.ShowDialog(this);
+        }
+    }
+
+    private async void OnShortcutsAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (Shell is { } shell)
+        {
+            await new ShortcutsWindow { DataContext = new ShortcutsViewModel(shell) }.ShowDialog(this);
+        }
+    }
+
     private void OnExit(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Close();
 
-    private void OnFullScreen(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    private void OnFullScreen(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => ToggleFullScreen();
+
+    private void ToggleFullScreen()
     {
         if (WindowState == WindowState.FullScreen)
         {
@@ -152,6 +340,12 @@ public partial class MainWindow : Window
 
         Width = width;
         Height = height;
+        // A maximized window already fills the area; the size above is the one it restores to.
+        if (WindowState != WindowState.Normal)
+        {
+            return;
+        }
+
         var scaling = screen.Scaling > 0 ? screen.Scaling : 1;
         Position = new PixelPoint(
             area.X + Math.Max(0, (area.Width - (int)(width * scaling)) / 2),

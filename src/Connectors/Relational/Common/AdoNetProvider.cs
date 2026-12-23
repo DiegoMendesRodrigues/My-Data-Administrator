@@ -30,6 +30,8 @@ public abstract class AdoNetProvider
         DisplayName = displayName;
         SessionMismatch = Error.Validation($"{errorPrefix}.session_mismatch", $"The session was not opened by the {displayName} connector.");
         SessionClosed = Error.Validation($"{errorPrefix}.session_closed", "The session is closed.");
+        ConnectionLostInTransaction = Error.Conflict(
+            $"{errorPrefix}.connection_lost_in_transaction", "The connection dropped and the server rolled the transaction back.");
         NoTransaction = Error.Validation($"{errorPrefix}.no_transaction", "There is no open transaction.");
         TransactionOpen = Error.Conflict($"{errorPrefix}.transaction_open", "A transaction is already open in this session.");
         ObjectNotFound = Error.NotFound($"{errorPrefix}.object_not_found", "The database object was not found.");
@@ -48,6 +50,12 @@ public abstract class AdoNetProvider
 
     /// <summary>The session was closed.</summary>
     public Error SessionClosed { get; }
+
+    /// <summary>The connection dropped with a transaction open.</summary>
+    public Error ConnectionLostInTransaction { get; }
+
+    /// <summary>Cheapest statement the server answers, used to check an idle connection.</summary>
+    public virtual string PingCommandText => "SELECT 1";
 
     /// <summary>Commit or rollback without a transaction.</summary>
     public Error NoTransaction { get; }

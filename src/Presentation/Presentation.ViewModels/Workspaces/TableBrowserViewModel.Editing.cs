@@ -7,6 +7,7 @@ using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Editing;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -89,7 +90,7 @@ public sealed partial class TableBrowserViewModel
     public ImportViewModel Import { get; }
 
     /// <summary>Whether a file can be imported into this table (a table, on a connection that is not read-only).</summary>
-    public bool CanImport => _isTable && !_owner.Profile.ReadOnly;
+    public bool CanImport => _isTable && !_attached && !_owner.Profile.ReadOnly;
 
     /// <summary>Whether the rows of this table can be changed.</summary>
     [ObservableProperty]
@@ -120,6 +121,10 @@ public sealed partial class TableBrowserViewModel
     /// <summary>Whether a save is running.</summary>
     [ObservableProperty]
     private bool _isSaving;
+
+    /// <summary>What the progress bar says while <see cref="IsSaving"/>.</summary>
+    [ObservableProperty]
+    private string _savingText = string.Empty;
 
     /// <summary>The question shown before the changes are applied.</summary>
     [ObservableProperty]
@@ -156,7 +161,7 @@ public sealed partial class TableBrowserViewModel
     public string SaveText => Strings.Format(Strings.EditSave, Pending.Count);
 
     /// <summary>Label.</summary>
-    public string ApplyEditText => Strings.EditApply;
+    public string ApplyEditText => Strings.EditSaveNow;
 
     /// <summary>Label.</summary>
     public string CancelEditText => Strings.EditCancel;
@@ -178,7 +183,7 @@ public sealed partial class TableBrowserViewModel
 
     private void UpdateEditability()
     {
-        var hasKey = _columns?.Any(c => c.IsPrimaryKey) == true;
+        var hasKey = _attached ? _keyOrder.Count > 0 : _columns?.Any(c => c.IsPrimaryKey) == true;
         if (!_isTable)
         {
             (CanEdit, EditNotice) = (false, Strings.EditNotTable);
@@ -200,7 +205,10 @@ public sealed partial class TableBrowserViewModel
     private static string EditText(object? value) => value switch
     {
         null => string.Empty,
+        DateTime { Kind: DateTimeKind.Unspecified } dt => dt.ToString("yyyy-MM-dd HH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture),
         DateTime dt => dt.ToString("O", CultureInfo.InvariantCulture),
+        DateOnly day => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        TimeOnly time => time.ToString("HH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture),
         DateTimeOffset dto => dto.ToString("O", CultureInfo.InvariantCulture),
         bool b => b ? "true" : "false",
         double d => d.ToString("R", CultureInfo.InvariantCulture),
@@ -223,6 +231,12 @@ public sealed partial class TableBrowserViewModel
             return null;
         }
 
+        if (_attached)
+        {
+            // The use case reads the key in the order of the table, not of the result.
+            return [.. _keyOrder.Select(i => raw[i])];
+        }
+
         var key = new List<object?>();
         for (var i = 0; i < _columns.Count; i++)
         {
@@ -242,6 +256,11 @@ public sealed partial class TableBrowserViewModel
         Fields.Clear();
         for (var i = 0; i < _columns!.Count; i++)
         {
+            if (_unmapped.Contains(i))
+            {
+                continue;
+            }
+
             var column = _columns[i];
             var value = raw?[i];
             var editable = IsEditableValue(column.Kind, value) && (kind == RowChangeKind.Insert || !column.IsPrimaryKey);
@@ -255,7 +274,7 @@ public sealed partial class TableBrowserViewModel
         }
 
         _editKind = kind;
-        _editKey = raw is null ? null : KeyOf(raw);
+        _editKey = raw is null || kind == RowChangeKind.Insert ? null : KeyOf(raw);
         _editRowKey = _editKey is null ? string.Empty : KeyText(_editKey);
         EditTitle = title;
         IsEditing = true;
@@ -289,6 +308,65 @@ public sealed partial class TableBrowserViewModel
         {
             OpenForm(Strings.EditNewRow, RowChangeKind.Insert, null);
         }
+    }
+
+    /// <summary>Opens a new row filled with the selected one; the key is left for the database or the user to fill.</summary>
+    [RelayCommand]
+    private void DuplicateSelected()
+    {
+        if (!CanEdit || _columns is null)
+        {
+            return;
+        }
+
+        if (SelectedGrid.SelectedRow?.Raw is not { } raw)
+        {
+            EditStatus = Strings.EditSelectRow;
+            EditStatusIsError = true;
+            return;
+        }
+
+        OpenForm(Strings.EditNewRow, RowChangeKind.Insert, raw);
+        var keys = _columns.Where(c => c.IsPrimaryKey).Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+        foreach (var field in Fields.Where(f => keys.Contains(f.Name)))
+        {
+            field.Text = string.Empty;
+            field.IsNull = false;
+        }
+    }
+
+    /// <summary>Whether the cell of <paramref name="column"/> in <paramref name="raw"/> can be changed.</summary>
+    internal bool CanEditCell(IReadOnlyList<object?>? raw, int column) =>
+        CanEdit && _columns is not null && raw is not null && column >= 0 && column < _columns.Count && !_unmapped.Contains(column)
+        && !_columns[column].IsPrimaryKey && IsEditableValue(_columns[column].Kind, raw[column]);
+
+    /// <summary>The text that edits the value of a cell, as the save reads it back.</summary>
+    internal static string CellText(object? value) => EditText(value);
+
+    /// <summary>Puts the new value of one cell in the pending changes; <c>null</c> is NULL.</summary>
+    internal bool SetCell(IReadOnlyList<object?>? raw, int column, string? text)
+    {
+        if (!CanEditCell(raw, column))
+        {
+            return false;
+        }
+
+        var value = raw![column];
+        var same = text is null ? value is null : value is not null && text == EditText(value);
+        var key = KeyOf(raw)!;
+        var rowKey = KeyText(key);
+        var earlier = Pending.FirstOrDefault(p => p.RowKey == rowKey && p.Change.Kind == RowChangeKind.Update);
+        if (same && earlier?.Change.Values.Any(c => c.Column == _columns![column].Name) != true)
+        {
+            return false;
+        }
+
+        var cell = new CellEditDto(_columns![column].Name, text);
+        List<CellEditDto> cells = [.. earlier?.Change.Values.Where(c => c.Column != cell.Column) ?? [], cell];
+        var summary = string.Join(", ", cells.Select(c => c.Column + "=" + (c.Text ?? "NULL")));
+        AddPending(new PendingChangeViewModel(
+            new RowChangeDto(RowChangeKind.Update, key, cells), rowKey, Strings.Format(Strings.EditSummaryUpdate, rowKey, summary)));
+        return true;
     }
 
     /// <summary>Marks the selected row for deletion.</summary>
@@ -458,6 +536,80 @@ public sealed partial class TableBrowserViewModel
         IsEditing = false;
     }
 
+    /// <summary>Keeps the form and saves at once, with anything else still pending (production still asks first).</summary>
+    [RelayCommand]
+    private Task SaveEditAsync()
+    {
+        ApplyEdit();
+        return IsEditing || !CanSave() ? Task.CompletedTask : SaveAsync();
+    }
+
+    /// <summary>
+    /// Deletes the selected row right away. The view has already asked the user, so the confirmation of the Security Engine is
+    /// answered with its own token; other pending changes stay pending.
+    /// </summary>
+    [RelayCommand]
+    private async Task DeleteSelectedNowAsync()
+    {
+        if (!CanEdit || _columns is null || IsSaving)
+        {
+            return;
+        }
+
+        if (SelectedGrid.SelectedRow?.Raw is not { } raw)
+        {
+            EditStatus = Strings.EditSelectRow;
+            EditStatusIsError = true;
+            return;
+        }
+
+        var key = KeyOf(raw)!;
+        var rowKey = KeyText(key);
+        var request = new ApplyDataChangesRequest(
+            _owner.Session.SessionId.Value, _objectId, [new RowChangeDto(RowChangeKind.Delete, key, [])]);
+        SavingText = Strings.ProgressDeleting;
+        IsSaving = true;
+        SaveCommand.NotifyCanExecuteChanged();
+        EditStatus = null;
+        EditStatusIsError = false;
+        try
+        {
+            var result = await _owner.RunAsync<IApplyDataChangesUseCase, Result<DataChangesResultDto>>(
+                uc => uc.ExecuteAsync(request, CancellationToken.None));
+            if (result is { IsSuccess: true, Value.Confirmation: { } needed })
+            {
+                var confirmed = request with { ConfirmationToken = needed.Token };
+                result = await _owner.RunAsync<IApplyDataChangesUseCase, Result<DataChangesResultDto>>(
+                    uc => uc.ExecuteAsync(confirmed, CancellationToken.None));
+            }
+
+            if (result.IsSuccess && result.Value.Applied)
+            {
+                foreach (var stale in Pending.Where(p => p.RowKey == rowKey).ToList())
+                {
+                    Pending.Remove(stale);
+                }
+
+                PendingChanged();
+                EditStatus = Strings.Format(Strings.EditApplied, result.Value.ChangesApplied);
+                UserNotices.Post(false, EditStatus);
+                await ReloadDataAsync();
+                return;
+            }
+
+            EditStatusIsError = !result.IsCancelled;
+            EditStatus = result.IsCancelled
+                ? Strings.BrowseCancelled
+                : Strings.Format(Strings.EditFailed, result.IsFailure ? result.Error.Message : result.Value.ErrorMessage);
+            UserNotices.Post(EditStatusIsError, EditStatus);
+        }
+        finally
+        {
+            IsSaving = false;
+            SaveCommand.NotifyCanExecuteChanged();
+        }
+    }
+
     /// <summary>Closes the form without keeping it.</summary>
     [RelayCommand]
     private void CancelEdit() => IsEditing = false;
@@ -534,6 +686,7 @@ public sealed partial class TableBrowserViewModel
 
     private async Task ApplyAsync(ApplyDataChangesRequest request)
     {
+        SavingText = Strings.ProgressSaving;
         IsSaving = true;
         SaveCommand.NotifyCanExecuteChanged();
         EditStatus = null;
@@ -546,6 +699,7 @@ public sealed partial class TableBrowserViewModel
             {
                 EditStatusIsError = !result.IsCancelled;
                 EditStatus = result.IsCancelled ? Strings.BrowseCancelled : Strings.Format(Strings.EditFailed, result.Error.Message);
+                UserNotices.Post(EditStatusIsError, EditStatus);
                 return;
             }
 
@@ -567,7 +721,8 @@ public sealed partial class TableBrowserViewModel
                 Pending.Clear();
                 PendingChanged();
                 EditStatus = Strings.Format(Strings.EditApplied, outcome.ChangesApplied);
-                await LoadAsync();
+                UserNotices.Post(false, EditStatus);
+                await ReloadDataAsync();
                 return;
             }
 
@@ -588,6 +743,7 @@ public sealed partial class TableBrowserViewModel
             }
 
             EditStatus = message;
+            UserNotices.Post(true, EditStatus);
         }
         finally
         {

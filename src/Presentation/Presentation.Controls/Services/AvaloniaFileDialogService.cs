@@ -29,4 +29,16 @@ public sealed class AvaloniaFileDialogService : IFileDialogService
 
         return files.Count == 0 ? null : files[0].TryGetLocalPath();
     }
+
+    /// <inheritdoc />
+    public async Task<string?> PickFolderAsync()
+    {
+        if (Avalonia.Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: Window window })
+        {
+            return null;
+        }
+
+        var folders = await window.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { AllowMultiple = false });
+        return folders.Count == 0 ? null : folders[0].TryGetLocalPath();
+    }
 }

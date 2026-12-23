@@ -7,6 +7,7 @@ using MyDataAdministrator.Application.Contracts.Ai;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 
@@ -22,10 +23,18 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
     [
         new(AiProviderKinds.Ollama, Strings.AiKindOllama), new(AiProviderKinds.OpenAiLocal, Strings.AiKindOpenAiLocal),
         new(AiProviderKinds.Anthropic, Strings.AiKindAnthropic), new(AiProviderKinds.OpenAi, Strings.AiKindOpenAi),
+        new(AiProviderKinds.DeepSeek, Strings.AiKindDeepSeek), new(AiProviderKinds.Gemini, Strings.AiKindGemini),
+        new(AiProviderKinds.Mistral, Strings.AiKindMistral),
     ];
 
     /// <summary>Whether the address can be typed: remote providers have a fixed one.</summary>
     public bool CanEditEndpoint => SelectedKind is null || !AiProviderKinds.IsRemote(SelectedKind.Value);
+
+    /// <summary>The address used when the field is empty; for a remote service, the only one.</summary>
+    public string EndpointHint => AiProviderKinds.DefaultEndpoint(SelectedKind?.Value ?? AiProviderKinds.Ollama);
+
+    /// <summary>Why the address cannot be typed.</summary>
+    public string EndpointNote => CanEditEndpoint ? Strings.AiEndpointLocalNote : Strings.AiEndpointFixedNote;
 
     /// <summary>Configured providers.</summary>
     public ObservableCollection<AiProviderDto> Providers { get; } = [];
@@ -52,7 +61,7 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
 
     /// <summary>Kind of the form.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanEditEndpoint))]
+    [NotifyPropertyChangedFor(nameof(CanEditEndpoint), nameof(EndpointHint), nameof(EndpointNote))]
     private ChoiceItem? _selectedKind;
 
     /// <summary>Name of the form.</summary>
@@ -79,6 +88,14 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
     [ObservableProperty]
     private string? _status;
 
+    partial void OnSelectedKindChanged(ChoiceItem? value)
+    {
+        if (!CanEditEndpoint)
+        {
+            Endpoint = string.Empty;
+        }
+    }
+
     /// <summary>Loads the preferences and providers.</summary>
     public async Task LoadAsync()
     {
@@ -100,12 +117,14 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
         if (!int.TryParse(MaxCharactersText, NumberStyles.None, CultureInfo.InvariantCulture, out var max))
         {
             Status = Strings.AiInvalidLimit;
+            UserNotices.Post(true, Status);
             return;
         }
 
         var settings = new AiSettingsDto(Enabled, MaskNames, max);
         var saved = await useCases.RunAsync<IAiProviderUseCases, Result<Unit>>(u => u.SaveSettingsAsync(settings, CancellationToken.None));
         Status = saved.IsFailure ? saved.Error!.Message : Strings.AiSaved;
+        UserNotices.Post(saved.IsFailure, Status);
     }
 
     [RelayCommand]
@@ -127,11 +146,13 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
         if (saved.IsFailure)
         {
             Status = saved.Error!.Message;
+            UserNotices.Post(true, Status);
             return;
         }
 
         await ReloadProvidersAsync(saved.Value.Id);
         Status = Strings.AiSaved;
+        UserNotices.Post(false, Status);
     }
 
     private bool HasSelection => SelectedProvider is not null;
@@ -142,6 +163,7 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
         var id = SelectedProvider!.Id;
         var deleted = await useCases.RunAsync<IAiProviderUseCases, Result<Unit>>(u => u.DeleteAsync(id, CancellationToken.None));
         Status = deleted.IsFailure ? deleted.Error!.Message : Strings.AiDeleted;
+        UserNotices.Post(deleted.IsFailure, Status);
         New();
         await ReloadProvidersAsync(null);
     }
@@ -156,6 +178,7 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
         if (listed.IsFailure)
         {
             Status = listed.Error!.Message;
+            UserNotices.Post(true, Status);
             return;
         }
 
@@ -165,6 +188,7 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
         }
 
         Status = string.Format(CultureInfo.CurrentCulture, Strings.AiConnected, listed.Value.Count);
+        UserNotices.Post(false, Status);
     }
 
     partial void OnSelectedProviderChanged(AiProviderDto? value)
@@ -196,6 +220,7 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
         if (listed.IsFailure)
         {
             Status = listed.Error!.Message;
+            UserNotices.Post(true, Status);
             return;
         }
 

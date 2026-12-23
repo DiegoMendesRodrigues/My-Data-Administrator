@@ -15,8 +15,29 @@ public static class AiProviderKinds
     /// <summary>OpenAI API (remote).</summary>
     public const string OpenAi = "openai";
 
+    /// <summary>DeepSeek API (remote).</summary>
+    public const string DeepSeek = "deepseek";
+
+    /// <summary>Google Gemini API, through its OpenAI-compatible address (remote).</summary>
+    public const string Gemini = "gemini";
+
+    /// <summary>Mistral API (remote).</summary>
+    public const string Mistral = "mistral";
+
     /// <summary>Whether what is sent leaves this computer.</summary>
-    public static bool IsRemote(string kind) => kind is Anthropic or OpenAi;
+    public static bool IsRemote(string kind) => kind is Anthropic or OpenAi or DeepSeek or Gemini or Mistral;
+
+    /// <summary>The fixed address of a remote kind (ADR-MDA-051 and 058), or the usual one of a local kind.</summary>
+    public static string DefaultEndpoint(string kind) => kind switch
+    {
+        Anthropic => "https://api.anthropic.com/",
+        OpenAi => "https://api.openai.com/",
+        DeepSeek => "https://api.deepseek.com/",
+        Gemini => "https://generativelanguage.googleapis.com/v1beta/openai/",
+        Mistral => "https://api.mistral.ai/",
+        Ollama => "http://localhost:11434",
+        _ => "http://localhost:1234",
+    };
 }
 
 /// <summary>A configured provider. The API key is never returned.</summary>

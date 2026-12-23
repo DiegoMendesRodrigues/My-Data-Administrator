@@ -10,6 +10,7 @@ using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Editor;
 using MyDataAdministrator.Presentation.ViewModels.Files;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Pages;
@@ -24,7 +25,12 @@ public sealed partial class ConnectionsViewModel(
     : PageViewModel
 {
     /// <inheritdoc />
-    public override string Title => Strings.NavConnections;
+    public override string Title => Editor switch
+    {
+        null => Strings.NavConnections,
+        { IsEditMode: true } => Strings.NavEditConnection,
+        _ => Strings.ConnectionsNew,
+    };
 
     private bool _watching;
 
@@ -56,6 +62,7 @@ public sealed partial class ConnectionsViewModel(
     /// <summary>The connection form while it is open.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEditing))]
+    [NotifyPropertyChangedFor(nameof(Title))]
     private ConnectionEditorViewModel? _editor;
 
     /// <summary>Text that filters the list by name, group, connector or endpoint.</summary>
@@ -195,7 +202,7 @@ public sealed partial class ConnectionsViewModel(
         item.ShowError(Strings.Format(Strings.ConnectionsTestFailed, result.IsSuccess ? result.Value.ErrorMessage : result.Error.Message));
     }
 
-    internal async Task OpenAsync(ConnectionItemViewModel item, bool forceNew)
+    internal async Task OpenAsync(ConnectionItemViewModel item, bool forceNew, bool activate = true)
     {
         item.Status = null;
         if (!forceNew && workspaces.FirstOf(item.Id) is { } existing)
@@ -217,7 +224,7 @@ public sealed partial class ConnectionsViewModel(
 
         var workspace = new SessionWorkspaceViewModel(useCases, workspaces, result.Value, item.Profile, documents, scripts, splitter, dialects, completion, simpleSelect, lineBreaker);
         await workspace.RestoreDraftsAsync();
-        workspaces.Open(workspace);
+        workspaces.Open(workspace, activate);
     }
 
     private async Task OpenEditorAsync(ConnectionProfileDto? existing)
@@ -229,8 +236,9 @@ public sealed partial class ConnectionsViewModel(
 
     private async Task OnSavedAsync(ConnectionProfileDto saved)
     {
-        Editor = null;
+        // The list is current before the form closes: closing it shows the list.
         await RefreshCommand.ExecuteAsync(null);
+        Editor = null;
     }
 
     private void RebuildGroups()
@@ -363,6 +371,7 @@ public sealed partial class ConnectionItemViewModel : ViewModelBase
     {
         StatusIsError = true;
         Status = message;
+        UserNotices.Post(true, message);
     }
 
     [RelayCommand(AllowConcurrentExecutions = false)]

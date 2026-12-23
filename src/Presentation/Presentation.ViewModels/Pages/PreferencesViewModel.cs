@@ -1,18 +1,24 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Appearance;
+using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 
 /// <summary>
-/// Arquivo, Preferências: the theme (following the operating system by default) and which bars are visible. Changes apply at
-/// once and are saved in the local preferences; nothing here is sensitive.
+/// Arquivo, Preferências: theme, language, visible bars and data folder. The page edits a draft that only Salvar applies; the
+/// switches of the Janela menu apply and are saved at once. Nothing here is sensitive.
 /// </summary>
-public sealed partial class PreferencesViewModel(IUseCaseRunner useCases) : PageViewModel
+public sealed partial class PreferencesViewModel(IUseCaseRunner useCases, IDataLocationService location, IFileDialogService files)
+    : PageViewModel
 {
+    private readonly SemaphoreSlim _saving = new(1, 1);
+    private string _language = AppearanceSettingsDto.LanguageSystem;
     private bool _loading;
 
     /// <inheritdoc />
@@ -24,8 +30,29 @@ public sealed partial class PreferencesViewModel(IUseCaseRunner useCases) : Page
     /// <summary>Label of the theme choice.</summary>
     public string ThemeText => Strings.PrefTheme;
 
+    /// <summary>Label of the language choice.</summary>
+    public string LanguageText => Strings.PrefLanguage;
+
     /// <summary>Heading of the visibility switches.</summary>
     public string VisibleText => Strings.PrefVisible;
+
+    /// <summary>Label of the data folder.</summary>
+    public string DataFolderText => Strings.PrefDataFolder;
+
+    /// <summary>What changing the data folder does, or why it cannot be changed.</summary>
+    public string DataFolderHint => location.IsOverridden ? Strings.PrefDataFolderOverridden : Strings.PrefDataFolderHint;
+
+    /// <summary>Whether the folder can be changed here.</summary>
+    public bool CanChangeDataFolder => !location.IsOverridden;
+
+    /// <summary>Text of the button that picks a folder.</summary>
+    public string BrowseText => Strings.PrefBrowse;
+
+    /// <summary>Text of the save button.</summary>
+    public string SaveText => Strings.PrefSave;
+
+    /// <summary>Text of the cancel button.</summary>
+    public string CancelText => Strings.PrefCancel;
 
     /// <summary>Where the preferences are kept.</summary>
     public string NoteText => Strings.PrefNote;
@@ -47,9 +74,17 @@ public sealed partial class PreferencesViewModel(IUseCaseRunner useCases) : Page
         new(AppearanceSettingsDto.ThemeDark, Strings.PrefThemeDark),
     ];
 
-    /// <summary>The theme picked.</summary>
+    /// <summary>The languages the user can pick.</summary>
+    public ObservableCollection<ChoiceItem> Languages { get; } =
+    [
+        new(AppearanceSettingsDto.LanguageSystem, Strings.PrefLanguageSystem),
+        new(AppearanceSettingsDto.LanguagePortuguese, Strings.PrefLanguagePortuguese),
+        new(AppearanceSettingsDto.LanguageEnglish, Strings.PrefLanguageEnglish),
+    ];
+
+    /// <summary>The theme in use (<c>system</c>, <c>light</c> or <c>dark</c>).</summary>
     [ObservableProperty]
-    private ChoiceItem? _selectedTheme;
+    private string _themeValue = AppearanceSettingsDto.ThemeSystem;
 
     /// <summary>Whether the navigation panel is shown.</summary>
     [ObservableProperty]
@@ -63,27 +98,137 @@ public sealed partial class PreferencesViewModel(IUseCaseRunner useCases) : Page
     [ObservableProperty]
     private bool _showStatusBar = true;
 
+    /// <summary>The theme picked on the page.</summary>
+    [ObservableProperty]
+    private ChoiceItem? _selectedTheme;
+
+    /// <summary>The language picked on the page.</summary>
+    [ObservableProperty]
+    private ChoiceItem? _selectedLanguage;
+
+    /// <summary>The navigation panel switch of the page.</summary>
+    [ObservableProperty]
+    private bool _draftShowNavigator = true;
+
+    /// <summary>The toolbars switch of the page.</summary>
+    [ObservableProperty]
+    private bool _draftShowToolbar = true;
+
+    /// <summary>The status bar switch of the page.</summary>
+    [ObservableProperty]
+    private bool _draftShowStatusBar = true;
+
+    /// <summary>The data folder typed or picked on the page.</summary>
+    [ObservableProperty]
+    private string _dataFolder = location.ConfiguredFolder;
+
+    /// <summary>The result of the last save.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasStatus))]
+    private string? _status;
+
     /// <summary>The message of the last failed save, if any.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
     private string? _errorMessage;
 
+    /// <summary>Whether there is a result to show.</summary>
+    public bool HasStatus => Status is not null;
+
     /// <summary>Whether the last save failed.</summary>
     public bool HasError => ErrorMessage is not null;
-
-    /// <summary>The theme value (<c>system</c>, <c>light</c> or <c>dark</c>).</summary>
-    public string ThemeValue => SelectedTheme?.Value ?? AppearanceSettingsDto.ThemeSystem;
 
     /// <summary>Reads the saved settings (the defaults when there are none).</summary>
     public async Task LoadAsync()
     {
-        var loaded = await useCases.RunAsync<IAppearanceUseCases, MyDataAdministrator.BuildingBlocks.Result<AppearanceSettingsDto>>(
+        var loaded = await useCases.RunAsync<IAppearanceUseCases, Result<AppearanceSettingsDto>>(
             uc => uc.GetAsync(CancellationToken.None));
-        var settings = loaded.IsSuccess ? loaded.Value : AppearanceSettingsDto.Default;
+        Apply(loaded.IsSuccess ? loaded.Value : AppearanceSettingsDto.Default);
+        Cancel();
+    }
+
+    /// <summary>The window showing the preferences is done: the user cancelled or saved with nothing left to read.</summary>
+    public event EventHandler? Closing;
+
+    [RelayCommand]
+    private void Dismiss() => Closing?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Throws away what was changed on the page.</summary>
+    [RelayCommand]
+    private void Cancel()
+    {
+        SelectedTheme = Themes.First(t => t.Value == ThemeValue);
+        SelectedLanguage = Languages.First(l => l.Value == _language);
+        DraftShowNavigator = ShowNavigator;
+        DraftShowToolbar = ShowToolbar;
+        DraftShowStatusBar = ShowStatusBar;
+        DataFolder = location.ConfiguredFolder;
+        ErrorMessage = null;
+        Status = null;
+    }
+
+    [RelayCommand]
+    private async Task BrowseAsync()
+    {
+        if (await files.PickFolderAsync() is { } folder)
+        {
+            DataFolder = folder;
+        }
+    }
+
+    /// <summary>Applies and saves what the page shows. The data folder is checked first, so an invalid one saves nothing.</summary>
+    [RelayCommand(AllowConcurrentExecutions = false)]
+    private async Task SaveAsync()
+    {
+        ErrorMessage = null;
+        Status = null;
+        var settings = new AppearanceSettingsDto(
+            SelectedTheme?.Value ?? ThemeValue, DraftShowNavigator, DraftShowToolbar, DraftShowStatusBar,
+            SelectedLanguage?.Value ?? _language);
+        var restart = settings.Language != _language;
+        var hasDatabase = false;
+        var folder = DataFolder.Trim();
+        if (!location.IsOverridden && folder != location.ConfiguredFolder)
+        {
+            var changed = location.Change(folder);
+            if (changed.Problem != DataFolderProblem.None)
+            {
+                ErrorMessage = changed.Problem switch
+                {
+                    DataFolderProblem.NotAbsolute => Strings.PrefFolderNotAbsolute,
+                    DataFolderProblem.InsideCurrent => Strings.PrefFolderInside,
+                    _ => Strings.PrefFolderNotWritable,
+                };
+                return;
+            }
+
+            restart = true;
+            hasDatabase = changed.HasDatabase;
+            DataFolder = location.ConfiguredFolder;
+        }
+
+        Apply(settings);
+        if (!await PersistAsync())
+        {
+            return;
+        }
+
+        var done = restart ? Strings.PrefRestart : Strings.PrefSaved;
+        Status = hasDatabase ? done + " " + Strings.PrefFolderHasDatabase : done;
+        UserNotices.Post(false, Status);
+        if (!restart)
+        {
+            Closing?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void Apply(AppearanceSettingsDto settings)
+    {
         _loading = true;
         try
         {
-            SelectedTheme = Themes.First(t => t.Value == settings.Theme);
+            _language = settings.Language;
+            ThemeValue = settings.Theme;
             ShowNavigator = settings.ShowNavigator;
             ShowToolbar = settings.ShowToolbar;
             ShowStatusBar = settings.ShowStatusBar;
@@ -94,35 +239,33 @@ public sealed partial class PreferencesViewModel(IUseCaseRunner useCases) : Page
         }
     }
 
-    partial void OnSelectedThemeChanged(ChoiceItem? value)
+    // A switch of the Janela menu: the page follows it and it is saved at once.
+    partial void OnShowNavigatorChanged(bool value) => Toggled(() => DraftShowNavigator = value);
+
+    partial void OnShowToolbarChanged(bool value) => Toggled(() => DraftShowToolbar = value);
+
+    partial void OnShowStatusBarChanged(bool value) => Toggled(() => DraftShowStatusBar = value);
+
+    private void Toggled(Action follow)
     {
-        OnPropertyChanged(nameof(ThemeValue));
-        _ = SaveAsync();
+        if (!_loading)
+        {
+            follow();
+            _ = PersistAsync();
+        }
     }
 
-    partial void OnShowNavigatorChanged(bool value) => _ = SaveAsync();
-
-    partial void OnShowToolbarChanged(bool value) => _ = SaveAsync();
-
-    partial void OnShowStatusBarChanged(bool value) => _ = SaveAsync();
-
-    private readonly SemaphoreSlim _saving = new(1, 1);
-
-    private async Task SaveAsync()
+    private async Task<bool> PersistAsync()
     {
-        if (_loading)
-        {
-            return;
-        }
-
         // One save at a time, each with the settings of its turn: the last one written is what the window shows.
         await _saving.WaitAsync();
         try
         {
-            var settings = new AppearanceSettingsDto(ThemeValue, ShowNavigator, ShowToolbar, ShowStatusBar);
-            var saved = await useCases.RunAsync<IAppearanceUseCases, MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.BuildingBlocks.Unit>>(
+            var settings = new AppearanceSettingsDto(ThemeValue, ShowNavigator, ShowToolbar, ShowStatusBar, _language);
+            var saved = await useCases.RunAsync<IAppearanceUseCases, Result<Unit>>(
                 uc => uc.SaveAsync(settings, CancellationToken.None));
             ErrorMessage = saved.IsSuccess ? null : Strings.PrefSaveFailed;
+            return saved.IsSuccess;
         }
         finally
         {

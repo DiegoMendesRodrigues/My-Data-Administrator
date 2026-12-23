@@ -1,16 +1,18 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:hist="using:MyDataAdministrator.Presentation.ViewModels.History"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.QueryHistoryView"
              x:DataType="hist:QueryHistoryViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="12" MaxWidth="980" HorizontalAlignment="Stretch">
-      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" />
+    <StackPanel Spacing="12" Margin="0,10,14,0">
 
       <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
         <StackPanel Spacing="8">
-          <TextBlock Text="{Binding SettingsTitle}" FontWeight="SemiBold" />
-          <Grid ColumnDefinitions="Auto,240" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+          <Border Classes="section">
+            <TextBlock Text="{Binding SettingsTitle}" FontWeight="SemiBold" />
+          </Border>
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
             <TextBlock Text="{Binding ModeLabel}" VerticalAlignment="Center" />
             <ComboBox Grid.Column="1" ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}" HorizontalAlignment="Stretch"
                       AutomationProperties.Name="{Binding ModeLabel}" />
@@ -22,15 +24,15 @@
                            AutomationProperties.Name="{Binding MaxEntriesLabel}" />
           </Grid>
           <TextBlock Text="{Binding ModeHelp}" TextWrapping="Wrap" Opacity="0.8" />
-          <Button Content="{Binding SaveText}" Command="{Binding SaveSettingsCommand}" HorizontalAlignment="Left" />
+          <Button services:ButtonIcon.Name="Save" Content="{Binding SaveText}" Command="{Binding SaveSettingsCommand}" HorizontalAlignment="Left" />
         </StackPanel>
       </Border>
 
-      <Grid ColumnDefinitions="Auto,260,*,Auto" ColumnSpacing="12">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
         <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
         <ComboBox Grid.Column="1" ItemsSource="{Binding ConnectionChoices}" SelectedItem="{Binding SelectedConnection}"
                   HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding ConnectionLabel}" />
-        <Button Grid.Column="3" Content="{Binding ClearText}" Command="{Binding AskClearCommand}" />
+        <Button services:ButtonIcon.Name="Delete" Grid.Column="2" Content="{Binding ClearText}" Command="{Binding AskClearCommand}" />
       </Grid>
 
       <Border IsVisible="{Binding IsConfirmingClear}" BorderBrush="{DynamicResource SystemFillColorCriticalBrush}" BorderThickness="1"
@@ -38,12 +40,15 @@
         <StackPanel Spacing="8">
           <TextBlock Text="{Binding ClearConfirmText}" TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Content="{Binding ConfirmText}" Command="{Binding ConfirmClearCommand}" Classes="accent" />
-            <Button Content="{Binding CancelText}" Command="{Binding CancelClearCommand}" />
+            <Button services:ButtonIcon.Name="Delete" Content="{Binding ConfirmText}" Command="{Binding ConfirmClearCommand}" Classes="accent" />
+            <Button services:ButtonIcon.Name="Close" Content="{Binding CancelText}" Command="{Binding CancelClearCommand}" />
           </StackPanel>
         </StackPanel>
       </Border>
 
+      <Border Classes="section">
+        <TextBlock Text="{Binding EntriesTitle}" FontWeight="SemiBold" />
+      </Border>
       <SelectableTextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap"
                            Classes.error="{Binding StatusIsError}" />
       <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" Opacity="0.7" />
@@ -61,8 +66,8 @@
                 <TextBlock Grid.Row="1" Text="{Binding Preview}" FontFamily="Consolas,Menlo,monospace" TextTrimming="CharacterEllipsis" />
                 <TextBlock Grid.Row="2" Text="{Binding Details}" Opacity="0.7" FontSize="12" />
                 <StackPanel Grid.Column="1" Grid.RowSpan="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                  <Button Content="{Binding $parent[ItemsControl].((hist:QueryHistoryViewModel)DataContext).OpenText}" Command="{Binding OpenCommand}" />
-                  <Button Content="{Binding $parent[ItemsControl].((hist:QueryHistoryViewModel)DataContext).DeleteText}" Command="{Binding DeleteCommand}" />
+                  <Button services:ButtonIcon.Name="Folder" Content="{Binding $parent[ItemsControl].((hist:QueryHistoryViewModel)DataContext).OpenText}" Command="{Binding OpenCommand}" />
+                  <Button services:ButtonIcon.Name="Delete" Content="{Binding $parent[ItemsControl].((hist:QueryHistoryViewModel)DataContext).DeleteText}" Command="{Binding DeleteCommand}" />
                 </StackPanel>
               </Grid>
             </Border>
@@ -70,7 +75,11 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <Button Content="{Binding LoadMoreText}" Command="{Binding LoadMoreCommand}" IsVisible="{Binding CanLoadMore}" HorizontalAlignment="Left" />
+      <StackPanel Name="Pager" Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasPaging}">
+        <Button services:ButtonIcon.Name="Back" Name="PreviousPageButton" Content="{Binding PreviousText}" Command="{Binding PreviousPageCommand}" />
+        <TextBlock Text="{Binding PageText}" VerticalAlignment="Center" />
+        <Button services:ButtonIcon.Name="Forward" Name="NextPageButton" Content="{Binding NextText}" Command="{Binding NextPageCommand}" />
+      </StackPanel>
     </StackPanel>
   </ScrollViewer>
 

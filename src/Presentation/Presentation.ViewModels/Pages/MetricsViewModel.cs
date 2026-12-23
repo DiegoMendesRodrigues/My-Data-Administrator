@@ -17,7 +17,17 @@ namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 /// <param name="ChangeText">The change in the window, formatted, or empty.</param>
 /// <param name="GranularityText">How the number was measured.</param>
 /// <param name="Points">The points of the chart.</param>
-public sealed record MetricCard(string Title, string LatestText, string ChangeText, string GranularityText, IReadOnlyList<MetricPointDto> Points);
+public sealed record MetricCard(string Title, string LatestText, string ChangeText, string GranularityText, IReadOnlyList<MetricPointDto> Points)
+{
+    /// <summary>Unit of the values.</summary>
+    public string Unit { get; init; } = "count";
+
+    /// <summary>What the metric means and what deserves attention.</summary>
+    public string Help { get; init; } = string.Empty;
+
+    /// <summary>Minimum, average and maximum of the period.</summary>
+    public string Summary { get; init; } = string.Empty;
+}
 
 /// <summary>
 /// The Monitoring page (RF-MDA-051, ADR-MDA-043): the counters of the server over time as line charts, with the latest value and
@@ -193,7 +203,26 @@ public sealed partial class MetricsViewModel(IUseCaseRunner useCases, WorkspaceH
             MonitorGranularity.Sampled => Strings.MetricsGranularitySampled,
             _ => Strings.MetricsGranularityInstantaneous,
         },
-        series.Points);
+        series.Points)
+    {
+        Unit = series.Unit,
+        Help = series.Metric switch
+        {
+            MetricNames.Connections => Strings.MetricsHelpConnections,
+            MetricNames.ActiveSessions => Strings.MetricsHelpActiveSessions,
+            MetricNames.TransactionsPerSecond => Strings.MetricsHelpTransactions,
+            MetricNames.CacheHitRatio => Strings.MetricsHelpCache,
+            MetricNames.DatabaseSizeBytes => Strings.MetricsHelpSize,
+            _ => string.Empty,
+        },
+        Summary = series.Points.Count == 0
+            ? string.Empty
+            : Strings.Format(
+                Strings.MetricsSummary,
+                Format(series.Points.Min(p => p.Value), series.Unit),
+                Format(series.Points.Average(p => p.Value), series.Unit),
+                Format(series.Points.Max(p => p.Value), series.Unit)),
+    };
 
     /// <summary>Formats a value with its unit, for the culture of the user.</summary>
     public static string Format(double value, string unit) => unit switch

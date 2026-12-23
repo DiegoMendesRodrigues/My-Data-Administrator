@@ -7,6 +7,7 @@ using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.History;
 
@@ -16,7 +17,7 @@ namespace MyDataAdministrator.Presentation.ViewModels.History;
 /// </summary>
 public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces) : PageViewModel
 {
-    private const int PageSize = 100;
+    private const int PageSize = 50;
 
     private readonly ConnectionChoices _choices = new(useCases);
     private bool _loadingChoices;
@@ -63,9 +64,29 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
     [ObservableProperty]
     private decimal? _maxEntries = 10_000;
 
-    /// <summary>Whether another page may exist.</summary>
+    /// <summary>The page being shown, from 1.</summary>
     [ObservableProperty]
-    private bool _canLoadMore;
+    [NotifyPropertyChangedFor(nameof(PageText), nameof(HasPaging))]
+    [NotifyCanExecuteChangedFor(nameof(PreviousPageCommand))]
+    private int _pageNumber = 1;
+
+    /// <summary>Whether there is a page after this one.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPaging))]
+    [NotifyCanExecuteChangedFor(nameof(NextPageCommand))]
+    private bool _hasNextPage;
+
+    /// <summary>Whether the list spans more than one page.</summary>
+    public bool HasPaging => HasNextPage || PageNumber > 1;
+
+    /// <summary>Which page this is.</summary>
+    public string PageText => Strings.Format(Strings.PagerPage, PageNumber);
+
+    /// <summary>Previous page button.</summary>
+    public string PreviousText => Strings.PagerPrevious;
+
+    /// <summary>Next page button.</summary>
+    public string NextText => Strings.PagerNext;
 
     /// <summary>Whether the clear confirmation is showing.</summary>
     [ObservableProperty]
@@ -144,51 +165,51 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
     }
 
     /// <summary>Reloads the first page.</summary>
-    private Task ReloadAsync() => LoadPageAsync(reset: true);
+    private Task ReloadAsync() => LoadPageAsync(1);
 
-    /// <summary>Adds the next page.</summary>
-    [RelayCommand]
-    private Task LoadMoreAsync() => LoadPageAsync(reset: false);
+    [RelayCommand(CanExecute = nameof(HasPreviousPage))]
+    private Task PreviousPageAsync() => LoadPageAsync(PageNumber - 1);
 
-    private async Task LoadPageAsync(bool reset)
+    private bool HasPreviousPage() => PageNumber > 1;
+
+    [RelayCommand(CanExecute = nameof(HasNextPage))]
+    private Task NextPageAsync() => LoadPageAsync(PageNumber + 1);
+
+    private async Task LoadPageAsync(int page)
     {
-        if (reset)
-        {
-            // Until the first page answers there is nothing to continue.
-            _reload++;
-            CanLoadMore = false;
-        }
-
-        var reload = _reload;
-        var skip = reset ? 0 : Entries.Count;
+        var reload = ++_reload;
         var connection = SelectedConnectionId;
+        // One row more than the page shows says whether there is a next one.
         var result = await useCases.RunAsync<IQueryHistoryUseCases, Result<IReadOnlyList<QueryHistoryEntryDto>>>(
-            uc => uc.ListAsync(connection, skip, PageSize, CancellationToken.None));
+            uc => uc.ListAsync(connection, (page - 1) * PageSize, PageSize + 1, CancellationToken.None));
         if (reload != _reload)
         {
             return; // The filter changed meanwhile: a newer list is on the way.
         }
 
-
-        if (reset)
+        if (result.IsSuccess && result.Value.Count == 0 && page > 1)
         {
-            Entries.Clear();
+            await LoadPageAsync(page - 1); // The last row of this page is gone.
+            return;
         }
 
+        Entries.Clear();
         if (result.IsFailure)
         {
+            PageNumber = 1;
+            HasNextPage = false;
             Show(Strings.Format(Strings.HistoryLoadFailed, result.Error.Message), error: true);
-            CanLoadMore = false;
             OnPropertyChanged(nameof(IsEmpty));
             return;
         }
 
-        foreach (var entry in result.Value)
+        PageNumber = page;
+        HasNextPage = result.Value.Count > PageSize;
+        foreach (var entry in result.Value.Take(PageSize))
         {
             Entries.Add(new HistoryEntryViewModel(entry, _choices.NameOf(entry.ConnectionId), this));
         }
 
-        CanLoadMore = result.Value.Count == PageSize;
         OnPropertyChanged(nameof(IsEmpty));
     }
 
@@ -202,8 +223,7 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
             return;
         }
 
-        Entries.Remove(item);
-        OnPropertyChanged(nameof(IsEmpty));
+        await LoadPageAsync(PageNumber);
     }
 
     /// <summary>
@@ -276,6 +296,7 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
     {
         StatusIsError = error;
         Status = message;
+        UserNotices.Post(error, message);
     }
 
     /// <summary>Localized texts for the view.</summary>
@@ -300,7 +321,8 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
     public string CancelText => Strings.HistoryCancel;
 
     /// <summary>Localized texts for the view.</summary>
-    public string LoadMoreText => Strings.HistoryLoadMore;
+    /// <summary>Heading of the list.</summary>
+    public string EntriesTitle => Strings.HistoryEntriesTitle;
 
     /// <summary>Localized texts for the view.</summary>
     public string SettingsTitle => Strings.HistorySettingsTitle;

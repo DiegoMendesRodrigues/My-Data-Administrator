@@ -7,6 +7,7 @@ using MyDataAdministrator.Application.Contracts.Monitoring;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Pages;
@@ -27,8 +28,12 @@ public sealed record AlertRuleRow(Guid Id, string Text, string StateText, bool E
 }
 
 /// <summary>One line of the history.</summary>
-/// <param name="Text">What happened.</param>
-public sealed record AlertEventRow(string Text);
+/// <param name="When">Date and time.</param>
+/// <param name="Metric">What was measured.</param>
+/// <param name="State">What happened to the alert.</param>
+/// <param name="Value">The measured value.</param>
+/// <param name="Fired">Whether the limit was passed (otherwise it went back to normal).</param>
+public sealed record AlertEventRow(string When, string Metric, string State, string Value, bool Fired);
 
 /// <summary>The Alerts page (RF-MDA-053, ADR-MDA-045): local rules on the metric history, their state and history.</summary>
 public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces) : PageViewModel
@@ -97,6 +102,12 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
     /// <summary>History heading.</summary>
     public string HistoryText => Strings.AlertsHistory;
 
+    /// <summary>Whether there is history to show.</summary>
+    public bool HasEvents => Events.Count > 0;
+
+    /// <summary>Whether to say that nothing fired yet.</summary>
+    public bool HasNoEvents => Events.Count == 0;
+
     /// <summary>Metric label.</summary>
     public string MetricLabel => Strings.AlertsMetric;
 
@@ -144,6 +155,8 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
         {
             Rules.Clear();
             Events.Clear();
+            OnPropertyChanged(nameof(HasEvents));
+            OnPropertyChanged(nameof(HasNoEvents));
             Status = Strings.AlertsNeedConnection;
             return;
         }
@@ -170,12 +183,15 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
         {
             foreach (var e in events.Value)
             {
-                Events.Add(new AlertEventRow(Strings.Format(
-                    e.State == "fired" ? Strings.AlertsEventFired : Strings.AlertsEventResolved,
-                    e.AtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), MetricName(e.Metric), e.Value.ToString("0.##", CultureInfo.CurrentCulture))));
+                var fired = e.State == "fired";
+                Events.Add(new AlertEventRow(
+                    e.AtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), MetricName(e.Metric),
+                    fired ? Strings.AlertsEventFired : Strings.AlertsEventResolved, e.Value.ToString("0.##", CultureInfo.CurrentCulture), fired));
             }
         }
 
+        OnPropertyChanged(nameof(HasEvents));
+        OnPropertyChanged(nameof(HasNoEvents));
         Status = rules.IsFailure ? rules.Error!.Message : (Rules.Count == 0 ? Strings.AlertsNone : null);
     }
 
@@ -192,6 +208,7 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
         if (!TryNumber(ThresholdText, out var threshold) || !TryNumber(WindowMinutesText, out var minutes))
         {
             Status = Strings.AlertsInvalidNumber;
+            UserNotices.Post(true, Status);
             return;
         }
 
@@ -201,6 +218,7 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
         if (created.IsFailure)
         {
             Status = created.Error!.Message;
+            UserNotices.Post(true, Status);
         }
     }
 

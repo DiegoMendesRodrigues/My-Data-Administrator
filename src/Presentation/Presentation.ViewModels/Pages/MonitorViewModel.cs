@@ -6,6 +6,7 @@ using MyDataAdministrator.Application.Contracts.Monitoring;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Pages;
@@ -13,7 +14,7 @@ namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 /// <summary>
 /// The Sessions page (RF-MDA-050, ADR-MDA-042): the server's sessions and lock waits of an open connection, with where the
 /// numbers come from and when they were read. Ending a session asks first (the confirmation comes from the use case) and
-/// never offers the session the application itself uses.
+/// never offers to end the session the application itself uses.
 /// </summary>
 public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces) : PageViewModel
 {
@@ -65,6 +66,14 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
     [NotifyPropertyChangedFor(nameof(HasPendingEnd))]
     private string? _pendingEndText;
 
+    /// <summary>Why the lock waits could not be read.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLocksNote), nameof(NoLocks))]
+    private string? _locksNote;
+
+    /// <summary>Whether there is a note about the locks.</summary>
+    public bool HasLocksNote => LocksNote is not null;
+
     /// <summary>Whether a message is showing.</summary>
     public bool HasStatus => !string.IsNullOrEmpty(Status);
 
@@ -72,7 +81,7 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
     public bool HasPendingEnd => PendingEndText is not null;
 
     /// <summary>Whether there are no lock waits to show.</summary>
-    public bool NoLocks => Locks.Count == 0 && SourceText is not null;
+    public bool NoLocks => Locks.Count == 0 && SourceText is not null && LocksNote is null;
 
     /// <summary>Page explanation.</summary>
     public string Intro => Strings.MonitorIntro;
@@ -109,6 +118,7 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
         {
             Sessions.Clear();
             Locks.Clear();
+            LocksNote = null;
             SourceText = null;
             ShowStatus(Strings.MonitorNeedConnection, error: false);
             return;
@@ -134,6 +144,7 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
         // The rows are of the previous server: ending one of them would hit another session here.
         Sessions.Clear();
         Locks.Clear();
+        LocksNote = null;
         SourceText = null;
         if (value is not null)
         {
@@ -174,19 +185,19 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
                 return;
             }
 
-            Replace(Sessions, sessions.Value.Sessions.Where(s => !s.IsCurrent));
+            // The session of the application is listed, marked: without it a user who only sees their own would get an empty list.
+            Replace(Sessions, sessions.Value.Sessions.Select(s => s.IsCurrent ? s with { State = Strings.Format(Strings.MonitorOwnSession, s.State) } : s));
             Replace(Locks, locks.IsSuccess ? locks.Value.Locks : []);
             SourceText = Strings.Format(
                 Strings.MonitorSource,
                 sessions.Value.Origin,
                 sessions.Value.Granularity == MonitorGranularity.Instantaneous ? Strings.MonitorGranularityInstantaneous : sessions.Value.Granularity,
                 sessions.Value.CollectedAtUtc.ToLocalTime().ToString("T", System.Globalization.CultureInfo.CurrentCulture));
+            LocksNote = locks.IsSuccess ? null
+                : locks.Error!.Category == ErrorCategory.Authorization ? Strings.MonitorLocksDenied
+                : Strings.Format(Strings.MonitorLocksFailed, locks.Error.Message);
             OnPropertyChanged(nameof(NoLocks));
-            if (locks.IsFailure)
-            {
-                ShowStatus(locks.Error!.Message, error: true);
-            }
-            else if (StatusIsError || Status == Strings.MonitorNeedConnection)
+            if (StatusIsError || Status == Strings.MonitorNeedConnection)
             {
                 Status = null;
             }
@@ -210,7 +221,7 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
         await SendEndAsync(new KillSessionRequest(Connection.Session.SessionId.Value, target.Id, null));
     }
 
-    private bool CanEnd() => Connection is not null && SelectedSession is not null && !IsBusy;
+    private bool CanEnd() => Connection is not null && SelectedSession is { IsCurrent: false } && !IsBusy;
 
     /// <summary>Confirms the end the use case asked about.</summary>
     [RelayCommand]
@@ -258,6 +269,7 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
             }
 
             ShowStatus(Strings.Format(Strings.MonitorEnded, request.TargetSessionId), error: false);
+            UserNotices.Post(false, Status);
         }
         finally
         {
@@ -280,5 +292,9 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
     {
         Status = message;
         StatusIsError = error;
+        if (error)
+        {
+            UserNotices.Post(true, message);
+        }
     }
 }

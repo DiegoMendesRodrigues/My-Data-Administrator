@@ -54,8 +54,19 @@ public abstract class AdoNetConnectionFactory(string connectorId, TimeProvider t
             opened.Value.Version,
             timeProvider.GetUtcNow(),
             SessionState.Open);
-        return Result<IDatabaseSession>.Success(CreateSession(opened.Value.Connection, descriptor, options));
+        var session = CreateSession(opened.Value.Connection, descriptor, options);
+        if (session is AdoNetSession adoNet && SupportsReconnect)
+        {
+            adoNet.Clock = timeProvider;
+            adoNet.Reopen = async (again, token) =>
+                (await OpenConnectionAsync(again, token).ConfigureAwait(false)).Map(o => o.Connection);
+        }
+
+        return Result<IDatabaseSession>.Success(session);
     }
+
+    /// <summary>Whether a dropped connection is opened again by the session.</summary>
+    protected virtual bool SupportsReconnect => true;
 
     /// <summary>Opens a connection and reads the identity and version of the server; on failure nothing stays open.</summary>
     protected abstract Task<Result<OpenedConnection>> OpenConnectionAsync(ConnectionOptions options, CancellationToken cancellationToken);

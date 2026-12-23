@@ -30,12 +30,12 @@ public sealed partial class ShellViewModel : ViewModelBase
     private readonly List<PageViewModel> _forward = [];
     private bool _navigatingInHistory;
     private readonly AlertSignal _alertSignal;
+    private readonly WorkspaceHost _workspaces;
     private SessionWorkspaceViewModel? _watched;
     private (IEditorDocument? Document, int Version, int Caret) _shownPlace;
 
     /// <summary>Creates the shell with its pages, starting on the home page.</summary>
     public ShellViewModel(
-        HomeViewModel home,
         ConnectionsViewModel connections,
         QueryHistoryViewModel history,
         AuditViewModel audit,
@@ -47,37 +47,52 @@ public sealed partial class ShellViewModel : ViewModelBase
         QueriesViewModel queries,
         AlertsViewModel alerts,
         BackupViewModel backup,
-        TasksViewModel tasks,
         AiViewModel ai,
         AlertSignal alertSignal,
         PreferencesViewModel preferences,
+        ConnectViewModel connect,
+        ShortcutMap shortcuts,
         AboutViewModel about,
         WorkspaceHost workspaces)
     {
         ArgumentNullException.ThrowIfNull(workspaces);
         ArgumentNullException.ThrowIfNull(preferences);
+        _workspaces = workspaces;
         _alertSignal = alertSignal;
-        Pages = new ReadOnlyCollection<PageViewModel>([home, connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, tasks, ai, preferences, about]);
-        NavigationItems = [.. Pages];
-        OpenTabs = [home];
+        Pages = new ReadOnlyCollection<PageViewModel>([connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, ai, preferences, connect]);
+        NavigationItems = [];
+        About = about;
+        Explorer = new ConnectionTreeViewModel(connections, workspaces);
+        Shortcuts = shortcuts;
+        ConnectPage = connect;
+        HistoryPage = history;
+        AuditPage = audit;
+        ModelPage = model;
+        ComparePage = compare;
+        TransferPage = transfer;
+        MonitorPage = monitor;
+        MetricsPage = metrics;
+        QueriesPage = queries;
+        AlertsPage = alerts;
+        BackupPage = backup;
+        AiPage = ai;
+
+        OpenTabs = [];
         Appearance = preferences;
-        _currentPage = home;
+        _currentPage = Empty;
         _connections = connections;
 
-        workspaces.Opened += (_, workspace) =>
-        {
-            NavigationItems.Add(workspace);
-            CurrentPage = workspace;
-        };
+        workspaces.Opened += (_, workspace) => NavigationItems.Add(workspace);
         workspaces.Activated += (_, workspace) => CurrentPage = workspace;
         workspaces.Closed += (_, workspace) =>
         {
-            if (CurrentPage == workspace)
+            var wasCurrent = CurrentPage == workspace;
+            OpenTabs.Remove(workspace);
+            if (wasCurrent)
             {
-                CurrentPage = _connections;
+                CurrentPage = LastTab();
             }
 
-            OpenTabs.Remove(workspace);
             NavigationItems.Remove(workspace);
             ForgetInHistory(workspace);
             foreach (var page in Pages)
@@ -93,20 +108,101 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// <summary>Pages available in the navigation list.</summary>
     public ReadOnlyCollection<PageViewModel> Pages { get; }
 
-    /// <summary>Fixed pages followed by the open session workspaces.</summary>
+    /// <summary>What the About window shows.</summary>
+    public AboutViewModel About { get; }
+
+    /// <summary>The list of saved connections to manage or connect to (Banco de Dados, Conectar).</summary>
+    public PageViewModel ConnectPage { get; }
+
+    /// <summary>Query history (Ferramentas).</summary>
+    public PageViewModel HistoryPage { get; }
+
+    /// <summary>Audit trail (Ferramentas).</summary>
+    public PageViewModel AuditPage { get; }
+
+    /// <summary>Schema model (Ferramentas).</summary>
+    public PageViewModel ModelPage { get; }
+
+    /// <summary>Schema comparison (Ferramentas).</summary>
+    public PageViewModel ComparePage { get; }
+
+    /// <summary>Table transfer (Ferramentas).</summary>
+    public PageViewModel TransferPage { get; }
+
+    /// <summary>Server sessions (Banco de Dados).</summary>
+    public PageViewModel MonitorPage { get; }
+
+    /// <summary>Server metrics (Ferramentas).</summary>
+    public PageViewModel MetricsPage { get; }
+
+    /// <summary>Query analysis (Ferramentas).</summary>
+    public PageViewModel QueriesPage { get; }
+
+    /// <summary>Alerts (Ferramentas and the status-bar notice).</summary>
+    public PageViewModel AlertsPage { get; }
+
+    /// <summary>Backups (Ferramentas).</summary>
+    public PageViewModel BackupPage { get; }
+
+    /// <summary>AI providers (Ferramentas).</summary>
+    public PageViewModel AiPage { get; }
+
+    /// <summary>The selected item of the navigation panel; null when the current page is not listed there.</summary>
+    public PageViewModel? NavigationSelection
+    {
+        get => NavigationItems.Contains(CurrentPage) ? CurrentPage : null;
+        set
+        {
+            // The list reports null when the current page is one that it does not list.
+            if (value is not null)
+            {
+                CurrentPage = value;
+            }
+        }
+    }
+
+    /// <summary>The "Conexões" panel.</summary>
+    public ConnectionTreeViewModel Explorer { get; }
+
+    /// <summary>What the central area shows with no tab open.</summary>
+    public EmptyViewModel Empty { get; } = new();
+
+    /// <summary>Offset of the local time zone, for the status bar.</summary>
+    public string TimeZoneText { get; } = "UTC" + DateTimeOffset.Now.ToString("zzz", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Language of the interface, for the status bar.</summary>
+    public string LanguageText { get; } = System.Globalization.CultureInfo.CurrentUICulture.Name;
+
+    /// <summary>Whether the current session writes, for the status bar.</summary>
+    public string AccessText => CurrentWorkspace is not { } w ? string.Empty : w.IsReadOnly ? Strings.StatusReadOnly : Strings.StatusWritable;
+
+    /// <summary>The selected tab: none while the central area is empty.</summary>
+    public PageViewModel? SelectedTab
+    {
+        get => OpenTabs.Contains(CurrentPage) ? CurrentPage : null;
+        set
+        {
+            // The tab strip reports "nothing selected" when its selected tab goes away: the page is chosen here.
+            if (value is not null)
+            {
+                CurrentPage = value;
+            }
+        }
+    }
+
+    private PageViewModel LastTab() => OpenTabs.Count == 0 ? Empty : OpenTabs[^1];
+
+    /// <summary>The open session workspaces.</summary>
     public ObservableCollection<PageViewModel> NavigationItems { get; }
 
     /// <summary>The tabs of the central area: the pages the user opened and the open workspaces.</summary>
     public ObservableCollection<PageViewModel> OpenTabs { get; }
 
-    /// <summary>The connections page (the home page links to it).</summary>
+    /// <summary>The page of the connection form.</summary>
     public ConnectionsViewModel ConnectionsPage => _connections;
 
     /// <summary>Whether the session of the current workspace is running something (the session runs one operation at a time).</summary>
     public bool IsBusy => CurrentWorkspace?.IsBusy == true;
-
-    /// <summary>What the "Tarefas" button of the context bar says: an operation is running or nothing is.</summary>
-    public string TasksText => IsBusy ? Strings.ContextRunning : Strings.ContextIdle;
 
     /// <summary>The look of the window (Arquivo, Preferências); also the page of the same name.</summary>
     public PreferencesViewModel Appearance { get; }
@@ -136,7 +232,7 @@ public sealed partial class ShellViewModel : ViewModelBase
     public bool CanGoForward => _forward.Count > 0;
 
     /// <summary>The connection of the current session, or the text that says there is none.</summary>
-    public string ContextConnection => CurrentWorkspace is { } w ? w.Subtitle : Strings.ContextNoSession;
+    public string ContextConnection => CurrentWorkspace is { } w ? Strings.Format(Strings.ContextActiveSession, w.Subtitle) : Strings.ContextNoSession;
 
     /// <summary>The environment of the current session (Local, Produção...), or empty.</summary>
     public string ContextEnvironment => CurrentWorkspace is { } w ? EnvironmentLabels.Label(w.Profile.Environment) : string.Empty;
@@ -174,32 +270,64 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// <summary>Whether the notice is shown.</summary>
     public bool HasAlertNotice => AlertNotice.Length > 0;
 
-    /// <summary>The alerts page, opened when the notice is clicked.</summary>
-    public PageViewModel AlertsPage => Pages[10];
+    /// <summary>The keys of every function.</summary>
+    public ShortcutMap Shortcuts { get; }
 
-    /// <summary>Loads what the window needs when it opens (the saved preferences).</summary>
-    public Task InitializeAsync() => Appearance.LoadAsync();
+    /// <summary>Loads what the window needs when it opens: the saved preferences and the first page.</summary>
+    public async Task InitializeAsync()
+    {
+        await Appearance.LoadAsync();
+        await Shortcuts.LoadAsync();
+        await _connections.OnNavigatedToAsync();
+        LastNavigation = CurrentPage.OnNavigatedToAsync();
+        await LastNavigation;
+    }
 
     /// <summary>Shows a page, opening its tab when it is not open.</summary>
     [RelayCommand]
     private void Navigate(PageViewModel? page)
     {
-        if (page is not null)
+        // Preferences are a window of their own, not a tab of the central area.
+        if (page is not null && page == Appearance)
+        {
+            PreferencesRequested?.Invoke(this, EventArgs.Empty);
+        }
+        else if (page is not null)
         {
             CurrentPage = page;
         }
     }
 
-    /// <summary>Goes to the connections page and opens the form of a new connection.</summary>
+    /// <summary>The user asked for the preferences window.</summary>
+    public event EventHandler? PreferencesRequested;
+
+    /// <summary>Opens the form of a new connection.</summary>
     [RelayCommand]
     private void NewConnection()
     {
-        CurrentPage = _connections;
         if (_connections.NewConnectionCommand.CanExecute(null))
         {
             _connections.NewConnectionCommand.Execute(null);
         }
     }
+
+    /// <summary>A new SQL editor tab in the open session; with no session, the list of connections to open one.</summary>
+    [RelayCommand]
+    private void NewEditor()
+    {
+        var workspace = CurrentWorkspace ?? _workspaces.Workspaces.LastOrDefault();
+        if (workspace is null)
+        {
+            CurrentPage = ConnectPage;
+            return;
+        }
+
+        CurrentPage = workspace;
+        workspace.NewTabCommand.Execute(null);
+    }
+
+    /// <summary>Records that the user clicked or typed in the current page.</summary>
+    public void MarkPageUsed() => CurrentPage.WasUsed = true;
 
     /// <summary>Goes back to the page shown before.</summary>
     [RelayCommand(CanExecute = nameof(CanGoBack))]
@@ -228,19 +356,20 @@ public sealed partial class ShellViewModel : ViewModelBase
             return;
         }
 
-        if (page is HomeViewModel && OpenTabs.Count == 1)
+        if (page == Empty)
         {
             return;
         }
 
         var index = OpenTabs.IndexOf(page);
         OpenTabs.Remove(page);
+        page.WasUsed = false;
         if (CurrentPage == page)
         {
             _navigatingInHistory = true;
             try
             {
-                CurrentPage = OpenTabs.Count == 0 ? Pages[0] : OpenTabs[Math.Clamp(index - 1, 0, OpenTabs.Count - 1)];
+                CurrentPage = OpenTabs.Count == 0 ? Empty : OpenTabs[Math.Clamp(index - 1, 0, OpenTabs.Count - 1)];
             }
             finally
             {
@@ -307,7 +436,7 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     partial void OnCurrentPageChanged(PageViewModel? oldValue, PageViewModel newValue)
     {
-        if (!OpenTabs.Contains(newValue))
+        if (newValue != Empty && !OpenTabs.Contains(newValue))
         {
             OpenTabs.Add(newValue);
         }
@@ -322,11 +451,19 @@ public sealed partial class ShellViewModel : ViewModelBase
             _forward.Clear();
         }
 
+        // A page the user only looked at closes when another one opens. The history still leads back to it.
+        if (oldValue is not null && oldValue != newValue && oldValue is not SessionWorkspaceViewModel && !oldValue.WasUsed)
+        {
+            OpenTabs.Remove(oldValue);
+        }
+
         RaiseHistoryChanged();
+        OnPropertyChanged(nameof(NavigationSelection));
+        OnPropertyChanged(nameof(SelectedTab));
+        OnPropertyChanged(nameof(AccessText));
         Watch(newValue as SessionWorkspaceViewModel);
         OnPropertyChanged(nameof(IsProduction));
         OnPropertyChanged(nameof(IsBusy));
-        OnPropertyChanged(nameof(TasksText));
         OnPropertyChanged(nameof(StatusText));
         DisconnectCommand.NotifyCanExecuteChanged();
         RefreshEditorStatus();
@@ -357,7 +494,6 @@ public sealed partial class ShellViewModel : ViewModelBase
         if (e.PropertyName == nameof(SessionWorkspaceViewModel.IsBusy))
         {
             OnPropertyChanged(nameof(IsBusy));
-            OnPropertyChanged(nameof(TasksText));
         }
     }
 

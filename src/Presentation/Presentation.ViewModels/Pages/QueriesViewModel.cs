@@ -7,6 +7,7 @@ using MyDataAdministrator.Application.Contracts.Monitoring;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Pages;
@@ -139,6 +140,7 @@ public sealed partial class QueriesViewModel(IUseCaseRunner useCases, WorkspaceH
             else
             {
                 Status = top.Error!.Message;
+                UserNotices.Post(true, Status);
             }
 
             var indexes = await useCases.RunAsync<IQueryAnalysisUseCases, Result<IndexFindingsDto>>(uc => uc.ListIndexFindingsAsync(id, CancellationToken.None));

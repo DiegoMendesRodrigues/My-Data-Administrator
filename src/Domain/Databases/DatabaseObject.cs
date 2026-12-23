@@ -72,6 +72,9 @@ public sealed record DatabaseObject(
     string? NativeType,
     IReadOnlyDictionary<string, string?> Properties)
 {
+    /// <summary>Property of a constraint that says what it is: <c>PK</c>, <c>UK</c>, <c>FK</c> or <c>CK</c>.</summary>
+    public const string ConstraintTypeProperty = "constraint_type";
+
     /// <summary>Property that marks a column of the unique, non-null index that identifies the rows of a table without primary key.</summary>
     public const string RowKeyProperty = "row_key";
 

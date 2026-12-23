@@ -18,23 +18,11 @@ public static class Strings
     /// <summary>My Data Administrator</summary>
     public static string AppTitle => Get(nameof(AppTitle));
 
-    /// <summary>Início</summary>
-    public static string NavHome => Get(nameof(NavHome));
-
     /// <summary>Conexões</summary>
     public static string NavConnections => Get(nameof(NavConnections));
 
     /// <summary>Sobre</summary>
     public static string NavAbout => Get(nameof(NavAbout));
-
-    /// <summary>Bem-vindo ao My Data Administrator</summary>
-    public static string HomeTitle => Get(nameof(HomeTitle));
-
-    /// <summary>Administre, desenvolva, explore e analise seus bancos de dados em um só lugar.</summary>
-    public static string HomeSubtitle => Get(nameof(HomeSubtitle));
-
-    /// <summary>Comece pela página Conexões.</summary>
-    public static string HomeConnectionsHint => Get(nameof(HomeConnectionsHint));
 
     /// <summary>Nenhuma conexão cadastrada.</summary>
     public static string ConnectionsEmpty => Get(nameof(ConnectionsEmpty));
@@ -59,9 +47,6 @@ public static class Strings
 
     /// <summary>Licenciado sob a Apache License 2.0.</summary>
     public static string AboutLicense => Get(nameof(AboutLicense));
-
-    /// <summary>Pasta de dados: {0}</summary>
-    public static string AboutDataFolder => Get(nameof(AboutDataFolder));
 
     /// <summary>Não foi possível iniciar</summary>
     public static string StartupErrorTitle => Get(nameof(StartupErrorTitle));
@@ -531,9 +516,6 @@ public static class Strings
     /// <summary>Não foi possível concluir a ação: {0}</summary>
     public static string HistoryActionFailed => Get(nameof(HistoryActionFailed));
 
-    /// <summary>Mostrar mais</summary>
-    public static string HistoryLoadMore => Get(nameof(HistoryLoadMore));
-
     /// <summary>Configuração do histórico</summary>
     public static string HistorySettingsTitle => Get(nameof(HistorySettingsTitle));
 
@@ -891,9 +873,6 @@ public static class Strings
 
     /// <summary>Save changes ({0})</summary>
     public static string EditSave => Get(nameof(EditSave));
-
-    /// <summary>Add to changes</summary>
-    public static string EditApply => Get(nameof(EditApply));
 
     /// <summary>Cancel edit</summary>
     public static string EditCancel => Get(nameof(EditCancel));
@@ -1505,6 +1484,159 @@ public static class Strings
     /// <summary>Barras de ferramentas</summary>
     public static string MenuShowToolbar => Get(nameof(MenuShowToolbar));
 
+    /// <summary>Painéis</summary>
+    public static string ResultPanels => Get(nameof(ResultPanels));
+
+    /// <summary>Remover todos os filtros</summary>
+    public static string FilterRemoveAll => Get(nameof(FilterRemoveAll));
+
+    /// <summary>Personalizar filtros</summary>
+    public static string FilterCustomize => Get(nameof(FilterCustomize));
+
+    /// <summary>Ordenação e filtro do resultado</summary>
+    public static string FilterTitle => Get(nameof(FilterTitle));
+
+    /// <summary>Buscar coluna por nome</summary>
+    public static string FilterSearch => Get(nameof(FilterSearch));
+
+    /// <summary>Nome</summary>
+    public static string FilterColName => Get(nameof(FilterColName));
+
+    /// <summary>Visível</summary>
+    public static string FilterColVisible => Get(nameof(FilterColVisible));
+
+    /// <summary>Fixada</summary>
+    public static string FilterColPinned => Get(nameof(FilterColPinned));
+
+    /// <summary>Ordem</summary>
+    public static string FilterColOrder => Get(nameof(FilterColOrder));
+
+    /// <summary>Critério</summary>
+    public static string FilterColCriterion => Get(nameof(FilterColCriterion));
+
+    /// <summary>Valor</summary>
+    public static string FilterColValue => Get(nameof(FilterColValue));
+
+    /// <summary>Aplicar</summary>
+    public static string FilterApply => Get(nameof(FilterApply));
+
+    /// <summary>Crescente</summary>
+    public static string FilterOrderAscending => Get(nameof(FilterOrderAscending));
+
+    /// <summary>Decrescente</summary>
+    public static string FilterOrderDescending => Get(nameof(FilterOrderDescending));
+
+    /// <summary>O filtro é aplicado pelo banco de dados, à tabela inteira.</summary>
+    public static string FilterScopeServer => Get(nameof(FilterScopeServer));
+
+    /// <summary>O filtro vale só para as linhas já carregadas; o comando não é executado de novo.</summary>
+    public static string FilterScopeLoaded => Get(nameof(FilterScopeLoaded));
+
+    /// <summary>Atualizar</summary>
+    public static string GridRefresh => Get(nameof(GridRefresh));
+
+    /// <summary>Salvar</summary>
+    public static string GridSave => Get(nameof(GridSave));
+
+    /// <summary>Cancelar</summary>
+    public static string GridCancel => Get(nameof(GridCancel));
+
+    /// <summary>Editar célula</summary>
+    public static string GridEditCell => Get(nameof(GridEditCell));
+
+    /// <summary>Adicionar linha</summary>
+    public static string GridAddRow => Get(nameof(GridAddRow));
+
+    /// <summary>Duplicar linha</summary>
+    public static string GridDuplicateRow => Get(nameof(GridDuplicateRow));
+
+    /// <summary>Excluir linha</summary>
+    public static string GridDeleteRow => Get(nameof(GridDeleteRow));
+
+    /// <summary>Primeira linha</summary>
+    public static string GridFirstRow => Get(nameof(GridFirstRow));
+
+    /// <summary>Linha anterior</summary>
+    public static string GridPreviousRow => Get(nameof(GridPreviousRow));
+
+    /// <summary>Próxima linha</summary>
+    public static string GridNextRow => Get(nameof(GridNextRow));
+
+    /// <summary>Última linha</summary>
+    public static string GridLastRow => Get(nameof(GridLastRow));
+
+    /// <summary>Exportar dados</summary>
+    public static string GridExport => Get(nameof(GridExport));
+
+    /// <summary>Tamanho do conjunto de resultados</summary>
+    public static string GridResultSize => Get(nameof(GridResultSize));
+
+    /// <summary>Selecione uma célula para ver/editar o valor</summary>
+    public static string ValueHint => Get(nameof(ValueHint));
+
+    /// <summary>Aplicar</summary>
+    public static string ValueApply => Get(nameof(ValueApply));
+
+    /// <summary>Definir NULL</summary>
+    public static string ValueSetNull => Get(nameof(ValueSetNull));
+
+    /// <summary>Desfazer</summary>
+    public static string ValueRevert => Get(nameof(ValueRevert));
+
+    /// <summary>Editar o valor da célula</summary>
+    public static string ShortcutEditCell => Get(nameof(ShortcutEditCell));
+
+    /// <summary>Lendo os dados</summary>
+    public static string ProgressLoading => Get(nameof(ProgressLoading));
+
+    /// <summary>Exportando</summary>
+    public static string ProgressExporting => Get(nameof(ProgressExporting));
+
+    /// <summary>Texto MetricsSummary.</summary>
+    public static string MetricsSummary => Get(nameof(MetricsSummary));
+
+    /// <summary>Texto MetricsHelpConnections.</summary>
+    public static string MetricsHelpConnections => Get(nameof(MetricsHelpConnections));
+
+    /// <summary>Texto MetricsHelpActiveSessions.</summary>
+    public static string MetricsHelpActiveSessions => Get(nameof(MetricsHelpActiveSessions));
+
+    /// <summary>Texto MetricsHelpTransactions.</summary>
+    public static string MetricsHelpTransactions => Get(nameof(MetricsHelpTransactions));
+
+    /// <summary>Texto MetricsHelpCache.</summary>
+    public static string MetricsHelpCache => Get(nameof(MetricsHelpCache));
+
+    /// <summary>Texto MetricsHelpSize.</summary>
+    public static string MetricsHelpSize => Get(nameof(MetricsHelpSize));
+
+    /// <summary>Texto MenuGenerateUuid.</summary>
+    public static string MenuGenerateUuid => Get(nameof(MenuGenerateUuid));
+
+    /// <summary>Texto UuidCopied.</summary>
+    public static string UuidCopied => Get(nameof(UuidCopied));
+
+    /// <summary>Texto MessageTitle.</summary>
+    public static string MessageTitle => Get(nameof(MessageTitle));
+
+    /// <summary>Texto MessageErrorTitle.</summary>
+    public static string MessageErrorTitle => Get(nameof(MessageErrorTitle));
+
+    /// <summary>Texto AiKindDeepSeek.</summary>
+    public static string AiKindDeepSeek => Get(nameof(AiKindDeepSeek));
+
+    /// <summary>Texto AiKindGemini.</summary>
+    public static string AiKindGemini => Get(nameof(AiKindGemini));
+
+    /// <summary>Texto AiKindMistral.</summary>
+    public static string AiKindMistral => Get(nameof(AiKindMistral));
+
+    /// <summary>Texto AiEndpointFixedNote.</summary>
+    public static string AiEndpointFixedNote => Get(nameof(AiEndpointFixedNote));
+
+    /// <summary>Texto AiEndpointLocalNote.</summary>
+    public static string AiEndpointLocalNote => Get(nameof(AiEndpointLocalNote));
+
     /// <summary>Barra de status</summary>
     public static string MenuShowStatusBar => Get(nameof(MenuShowStatusBar));
 
@@ -1532,17 +1664,14 @@ public static class Strings
     /// <summary>Barra de status</summary>
     public static string StatusWindow => Get(nameof(StatusWindow));
 
+    /// <summary>Ocultar o painel de conexões</summary>
+    public static string NavigatorHide => Get(nameof(NavigatorHide));
+
+    /// <summary>Mostrar o painel de conexões</summary>
+    public static string NavigatorShow => Get(nameof(NavigatorShow));
+
     /// <summary>Sem sessão ativa</summary>
     public static string ContextNoSession => Get(nameof(ContextNoSession));
-
-    /// <summary>Tarefas</summary>
-    public static string ContextTasks => Get(nameof(ContextTasks));
-
-    /// <summary>Nenhuma operação em andamento</summary>
-    public static string ContextIdle => Get(nameof(ContextIdle));
-
-    /// <summary>Executando…</summary>
-    public static string ContextRunning => Get(nameof(ContextRunning));
 
     /// <summary>Ambiente</summary>
     public static string ContextEnvironment => Get(nameof(ContextEnvironment));
@@ -1585,21 +1714,6 @@ public static class Strings
 
     /// <summary>Não foi possível salvar as preferências.</summary>
     public static string PrefSaveFailed => Get(nameof(PrefSaveFailed));
-
-    /// <summary>Comece por aqui</summary>
-    public static string HomeStart => Get(nameof(HomeStart));
-
-    /// <summary>Nova conexão</summary>
-    public static string HomeNewConnection => Get(nameof(HomeNewConnection));
-
-    /// <summary>Abrir conexões salvas</summary>
-    public static string HomeOpenConnections => Get(nameof(HomeOpenConnections));
-
-    /// <summary>Atalhos úteis</summary>
-    public static string HomeShortcutsTitle => Get(nameof(HomeShortcutsTitle));
-
-    /// <summary>Ctrl+T nova aba · Ctrl+Enter executa a instrução · F5 executa o script · Ctrl+Espaço sugere · Ctrl+F busca</summary>
-    public static string HomeShortcutsText => Get(nameof(HomeShortcutsText));
 
     /// <summary>Preferências</summary>
     public static string NavPreferences => Get(nameof(NavPreferences));
@@ -1952,125 +2066,6 @@ public static class Strings
     /// <summary>NavTasks</summary>
     public static string NavTasks => Get(nameof(NavTasks));
 
-    /// <summary>TasksIntro</summary>
-    public static string TasksIntro => Get(nameof(TasksIntro));
-
-    /// <summary>TasksName</summary>
-    public static string TasksName => Get(nameof(TasksName));
-
-    /// <summary>TasksKind</summary>
-    public static string TasksKind => Get(nameof(TasksKind));
-
-    /// <summary>TasksKindQuery</summary>
-    public static string TasksKindQuery => Get(nameof(TasksKindQuery));
-
-    /// <summary>TasksKindBackup</summary>
-    public static string TasksKindBackup => Get(nameof(TasksKindBackup));
-
-    /// <summary>TasksPayloadQuery</summary>
-    public static string TasksPayloadQuery => Get(nameof(TasksPayloadQuery));
-
-    /// <summary>TasksPayloadBackup</summary>
-    public static string TasksPayloadBackup => Get(nameof(TasksPayloadBackup));
-
-    /// <summary>TasksSchedule</summary>
-    public static string TasksSchedule => Get(nameof(TasksSchedule));
-
-    /// <summary>TasksScheduleInterval</summary>
-    public static string TasksScheduleInterval => Get(nameof(TasksScheduleInterval));
-
-    /// <summary>TasksScheduleDaily</summary>
-    public static string TasksScheduleDaily => Get(nameof(TasksScheduleDaily));
-
-    /// <summary>TasksScheduleWeekly</summary>
-    public static string TasksScheduleWeekly => Get(nameof(TasksScheduleWeekly));
-
-    /// <summary>TasksEvery</summary>
-    public static string TasksEvery => Get(nameof(TasksEvery));
-
-    /// <summary>TasksTimeOfDay</summary>
-    public static string TasksTimeOfDay => Get(nameof(TasksTimeOfDay));
-
-    /// <summary>TasksDay</summary>
-    public static string TasksDay => Get(nameof(TasksDay));
-
-    /// <summary>TasksTimeout</summary>
-    public static string TasksTimeout => Get(nameof(TasksTimeout));
-
-    /// <summary>TasksAttempts</summary>
-    public static string TasksAttempts => Get(nameof(TasksAttempts));
-
-    /// <summary>TasksRetryWait</summary>
-    public static string TasksRetryWait => Get(nameof(TasksRetryWait));
-
-    /// <summary>TasksAllowProduction</summary>
-    public static string TasksAllowProduction => Get(nameof(TasksAllowProduction));
-
-    /// <summary>TasksCreate</summary>
-    public static string TasksCreate => Get(nameof(TasksCreate));
-
-    /// <summary>TasksConfirmBackup</summary>
-    public static string TasksConfirmBackup => Get(nameof(TasksConfirmBackup));
-
-    /// <summary>TasksConfirm</summary>
-    public static string TasksConfirm => Get(nameof(TasksConfirm));
-
-    /// <summary>TasksCancel</summary>
-    public static string TasksCancel => Get(nameof(TasksCancel));
-
-    /// <summary>TasksEnable</summary>
-    public static string TasksEnable => Get(nameof(TasksEnable));
-
-    /// <summary>TasksDisable</summary>
-    public static string TasksDisable => Get(nameof(TasksDisable));
-
-    /// <summary>TasksRunNow</summary>
-    public static string TasksRunNow => Get(nameof(TasksRunNow));
-
-    /// <summary>TasksDelete</summary>
-    public static string TasksDelete => Get(nameof(TasksDelete));
-
-    /// <summary>TasksNone</summary>
-    public static string TasksNone => Get(nameof(TasksNone));
-
-    /// <summary>TasksNeedConnection</summary>
-    public static string TasksNeedConnection => Get(nameof(TasksNeedConnection));
-
-    /// <summary>TasksInvalidNumber</summary>
-    public static string TasksInvalidNumber => Get(nameof(TasksInvalidNumber));
-
-    /// <summary>TasksList</summary>
-    public static string TasksList => Get(nameof(TasksList));
-
-    /// <summary>TasksHistory</summary>
-    public static string TasksHistory => Get(nameof(TasksHistory));
-
-    /// <summary>TasksTaskText</summary>
-    public static string TasksTaskText => Get(nameof(TasksTaskText));
-
-    /// <summary>TasksNextOff</summary>
-    public static string TasksNextOff => Get(nameof(TasksNextOff));
-
-    /// <summary>TasksRunText</summary>
-    public static string TasksRunText => Get(nameof(TasksRunText));
-
-    /// <summary>TasksOutcomeSucceeded</summary>
-    public static string TasksOutcomeSucceeded => Get(nameof(TasksOutcomeSucceeded));
-
-    /// <summary>TasksOutcomeFailed</summary>
-    public static string TasksOutcomeFailed => Get(nameof(TasksOutcomeFailed));
-
-    /// <summary>TasksOutcomeSkipped</summary>
-    public static string TasksOutcomeSkipped => Get(nameof(TasksOutcomeSkipped));
-
-    /// <summary>TasksOutcomeMissed</summary>
-    public static string TasksOutcomeMissed => Get(nameof(TasksOutcomeMissed));
-
-    /// <summary>TasksRowsText</summary>
-    public static string TasksRowsText => Get(nameof(TasksRowsText));
-
-    /// <summary>TasksRunDone</summary>
-    public static string TasksRunDone => Get(nameof(TasksRunDone));
     /// <summary>NavAi</summary>
     public static string NavAi => Get(nameof(NavAi));
 
@@ -2326,4 +2321,307 @@ public static class Strings
     /// <summary>AiAnsweredBy</summary>
     public static string AiAnsweredBy => Get(nameof(AiAnsweredBy));
 
+    /// <summary>MenuTools</summary>
+    public static string MenuTools => Get(nameof(MenuTools));
+
+    /// <summary>NavConnect</summary>
+    public static string NavConnect => Get(nameof(NavConnect));
+
+    /// <summary>ConnectAction</summary>
+    public static string ConnectAction => Get(nameof(ConnectAction));
+
+    /// <summary>ConnectColName</summary>
+    public static string ConnectColName => Get(nameof(ConnectColName));
+
+    /// <summary>ConnectColServer</summary>
+    public static string ConnectColServer => Get(nameof(ConnectColServer));
+
+    /// <summary>ConnectColActions</summary>
+    public static string ConnectColActions => Get(nameof(ConnectColActions));
+
+    /// <summary>AboutWindowTitle</summary>
+    public static string AboutWindowTitle => Get(nameof(AboutWindowTitle));
+
+    /// <summary>AboutDeveloper</summary>
+    public static string AboutDeveloper => Get(nameof(AboutDeveloper));
+
+    /// <summary>AboutLinkedIn</summary>
+    public static string AboutLinkedIn => Get(nameof(AboutLinkedIn));
+
+    /// <summary>AboutWebsite</summary>
+    public static string AboutWebsite => Get(nameof(AboutWebsite));
+
+    /// <summary>AboutGitHub</summary>
+    public static string AboutGitHub => Get(nameof(AboutGitHub));
+
+    /// <summary>AboutLicenseLink</summary>
+    public static string AboutLicenseLink => Get(nameof(AboutLicenseLink));
+
+    /// <summary>CloseButton</summary>
+    public static string CloseButton => Get(nameof(CloseButton));
+
+    /// <summary>ShortcutsTitle</summary>
+    public static string ShortcutsTitle => Get(nameof(ShortcutsTitle));
+
+    /// <summary>ShortcutsIntro</summary>
+    public static string ShortcutsIntro => Get(nameof(ShortcutsIntro));
+
+    /// <summary>ShortcutsGroupDiagram</summary>
+    public static string ShortcutsGroupDiagram => Get(nameof(ShortcutsGroupDiagram));
+
+    /// <summary>ShortcutsGroupView</summary>
+    public static string ShortcutsGroupView => Get(nameof(ShortcutsGroupView));
+
+    /// <summary>ShortcutExecute</summary>
+    public static string ShortcutExecute => Get(nameof(ShortcutExecute));
+
+    /// <summary>ShortcutExecuteScript</summary>
+    public static string ShortcutExecuteScript => Get(nameof(ShortcutExecuteScript));
+
+    /// <summary>ShortcutComplete</summary>
+    public static string ShortcutComplete => Get(nameof(ShortcutComplete));
+
+    /// <summary>ShortcutFind</summary>
+    public static string ShortcutFind => Get(nameof(ShortcutFind));
+
+    /// <summary>ShortcutFindNext</summary>
+    public static string ShortcutFindNext => Get(nameof(ShortcutFindNext));
+
+    /// <summary>ShortcutFindPrevious</summary>
+    public static string ShortcutFindPrevious => Get(nameof(ShortcutFindPrevious));
+
+    /// <summary>ShortcutRegions</summary>
+    public static string ShortcutRegions => Get(nameof(ShortcutRegions));
+
+    /// <summary>ShortcutRegionsBack</summary>
+    public static string ShortcutRegionsBack => Get(nameof(ShortcutRegionsBack));
+
+    /// <summary>ShortcutZoomIn</summary>
+    public static string ShortcutZoomIn => Get(nameof(ShortcutZoomIn));
+
+    /// <summary>ShortcutZoomOut</summary>
+    public static string ShortcutZoomOut => Get(nameof(ShortcutZoomOut));
+
+    /// <summary>ShortcutZoomReset</summary>
+    public static string ShortcutZoomReset => Get(nameof(ShortcutZoomReset));
+
+    /// <summary>ShortcutPan</summary>
+    public static string ShortcutPan => Get(nameof(ShortcutPan));
+
+    /// <summary>WebsiteLanguage</summary>
+    public static string WebsiteLanguage => Get(nameof(WebsiteLanguage));
+
+    /// <summary>PrefLanguage</summary>
+    public static string PrefLanguage => Get(nameof(PrefLanguage));
+
+    /// <summary>PrefLanguageSystem</summary>
+    public static string PrefLanguageSystem => Get(nameof(PrefLanguageSystem));
+
+    /// <summary>PrefLanguagePortuguese</summary>
+    public static string PrefLanguagePortuguese => Get(nameof(PrefLanguagePortuguese));
+
+    /// <summary>PrefLanguageEnglish</summary>
+    public static string PrefLanguageEnglish => Get(nameof(PrefLanguageEnglish));
+
+    /// <summary>PrefDataFolder</summary>
+    public static string PrefDataFolder => Get(nameof(PrefDataFolder));
+
+    /// <summary>PrefDataFolderHint</summary>
+    public static string PrefDataFolderHint => Get(nameof(PrefDataFolderHint));
+
+    /// <summary>PrefDataFolderOverridden</summary>
+    public static string PrefDataFolderOverridden => Get(nameof(PrefDataFolderOverridden));
+
+    /// <summary>PrefBrowse</summary>
+    public static string PrefBrowse => Get(nameof(PrefBrowse));
+
+    /// <summary>PrefSave</summary>
+    public static string PrefSave => Get(nameof(PrefSave));
+
+    /// <summary>PrefCancel</summary>
+    public static string PrefCancel => Get(nameof(PrefCancel));
+
+    /// <summary>PrefSaved</summary>
+    public static string PrefSaved => Get(nameof(PrefSaved));
+
+    /// <summary>PrefRestart</summary>
+    public static string PrefRestart => Get(nameof(PrefRestart));
+
+    /// <summary>PrefFolderNotAbsolute</summary>
+    public static string PrefFolderNotAbsolute => Get(nameof(PrefFolderNotAbsolute));
+
+    /// <summary>PrefFolderInside</summary>
+    public static string PrefFolderInside => Get(nameof(PrefFolderInside));
+
+    /// <summary>PrefFolderNotWritable</summary>
+    public static string PrefFolderNotWritable => Get(nameof(PrefFolderNotWritable));
+
+    /// <summary>PrefFolderHasDatabase</summary>
+    public static string PrefFolderHasDatabase => Get(nameof(PrefFolderHasDatabase));
+
+    /// <summary>StartupFolderMissing</summary>
+    public static string StartupFolderMissing => Get(nameof(StartupFolderMissing));
+
+    /// <summary>StartupCopyFailed</summary>
+    public static string StartupCopyFailed => Get(nameof(StartupCopyFailed));
+
+    /// <summary>StartupUseDefaultFolder</summary>
+    public static string StartupUseDefaultFolder => Get(nameof(StartupUseDefaultFolder));
+
+    /// <summary>NavEditConnection</summary>
+    public static string NavEditConnection => Get(nameof(NavEditConnection));
+
+    /// <summary>ShortcutCloseEditorTab</summary>
+    public static string ShortcutCloseEditorTab => Get(nameof(ShortcutCloseEditorTab));
+    /// <summary>ShortcutsPress</summary>
+    public static string ShortcutsPress => Get(nameof(ShortcutsPress));
+    /// <summary>ShortcutsNotAllowed</summary>
+    public static string ShortcutsNotAllowed => Get(nameof(ShortcutsNotAllowed));
+    /// <summary>ShortcutsConflict</summary>
+    public static string ShortcutsConflict => Get(nameof(ShortcutsConflict));
+    /// <summary>ShortcutsChange</summary>
+    public static string ShortcutsChange => Get(nameof(ShortcutsChange));
+    /// <summary>ShortcutsRemove</summary>
+    public static string ShortcutsRemove => Get(nameof(ShortcutsRemove));
+    /// <summary>ShortcutsFixed</summary>
+    public static string ShortcutsFixed => Get(nameof(ShortcutsFixed));
+    /// <summary>ShortcutsReplace</summary>
+    public static string ShortcutsReplace => Get(nameof(ShortcutsReplace));
+    /// <summary>ShortcutsRestore</summary>
+    public static string ShortcutsRestore => Get(nameof(ShortcutsRestore));
+    /// <summary>ShortcutsChangeName</summary>
+    public static string ShortcutsChangeName => Get(nameof(ShortcutsChangeName));
+    /// <summary>ShortcutsRemoveName</summary>
+    public static string ShortcutsRemoveName => Get(nameof(ShortcutsRemoveName));
+
+    /// <summary>FolderTables</summary>
+    public static string FolderTables => Get(nameof(FolderTables));
+    /// <summary>FolderViews</summary>
+    public static string FolderViews => Get(nameof(FolderViews));
+    /// <summary>FolderCollections</summary>
+    public static string FolderCollections => Get(nameof(FolderCollections));
+    /// <summary>FolderColumns</summary>
+    public static string FolderColumns => Get(nameof(FolderColumns));
+    /// <summary>FolderKeys</summary>
+    public static string FolderKeys => Get(nameof(FolderKeys));
+    /// <summary>FolderForeignKeys</summary>
+    public static string FolderForeignKeys => Get(nameof(FolderForeignKeys));
+    /// <summary>FolderIndexes</summary>
+    public static string FolderIndexes => Get(nameof(FolderIndexes));
+    /// <summary>FolderTriggers</summary>
+    public static string FolderTriggers => Get(nameof(FolderTriggers));
+    /// <summary>FolderSequences</summary>
+    public static string FolderSequences => Get(nameof(FolderSequences));
+    /// <summary>FolderRoutines</summary>
+    public static string FolderRoutines => Get(nameof(FolderRoutines));
+    /// <summary>ExplorerFilter</summary>
+    public static string ExplorerFilter => Get(nameof(ExplorerFilter));
+    /// <summary>ExplorerOpenEditor</summary>
+    public static string ExplorerOpenEditor => Get(nameof(ExplorerOpenEditor));
+    /// <summary>ExplorerConnected</summary>
+    public static string ExplorerConnected => Get(nameof(ExplorerConnected));
+    /// <summary>ExplorerOpenData</summary>
+    public static string ExplorerOpenData => Get(nameof(ExplorerOpenData));
+    /// <summary>ExplorerProperties</summary>
+    public static string ExplorerProperties => Get(nameof(ExplorerProperties));
+
+    /// <summary>StatusWritable</summary>
+    public static string StatusWritable => Get(nameof(StatusWritable));
+    /// <summary>StatusReadOnly</summary>
+    public static string StatusReadOnly => Get(nameof(StatusReadOnly));
+    /// <summary>ResultViewGrid</summary>
+    public static string ResultViewGrid => Get(nameof(ResultViewGrid));
+    /// <summary>ResultViewText</summary>
+    public static string ResultViewText => Get(nameof(ResultViewText));
+    /// <summary>ResultViewRecord</summary>
+    public static string ResultViewRecord => Get(nameof(ResultViewRecord));
+    /// <summary>ResultValue</summary>
+    public static string ResultValue => Get(nameof(ResultValue));
+
+    /// <summary>WizardFinish</summary>
+    public static string WizardFinish => Get(nameof(WizardFinish));
+    /// <summary>WizardChooseType</summary>
+    public static string WizardChooseType => Get(nameof(WizardChooseType));
+    /// <summary>WizardNext</summary>
+    public static string WizardNext => Get(nameof(WizardNext));
+    /// <summary>WizardBack</summary>
+    public static string WizardBack => Get(nameof(WizardBack));
+    /// <summary>WizardMain</summary>
+    public static string WizardMain => Get(nameof(WizardMain));
+    /// <summary>WizardAdvanced</summary>
+    public static string WizardAdvanced => Get(nameof(WizardAdvanced));
+    /// <summary>WizardDriver</summary>
+    public static string WizardDriver => Get(nameof(WizardDriver));
+    /// <summary>WizardNoOptions</summary>
+    public static string WizardNoOptions => Get(nameof(WizardNoOptions));
+    /// <summary>ConnectionsTestOk</summary>
+    public static string ConnectionsTestOk => Get(nameof(ConnectionsTestOk));
+
+    /// <summary>ExportOptions</summary>
+    public static string ExportOptions => Get(nameof(ExportOptions));
+    /// <summary>ResultRetry</summary>
+    public static string ResultRetry => Get(nameof(ResultRetry));
+
+    /// <summary>ErrorSessionNotOpen</summary>
+    public static string ErrorSessionNotOpen => Get(nameof(ErrorSessionNotOpen));
+    /// <summary>ErrorLostInTransaction</summary>
+    public static string ErrorLostInTransaction => Get(nameof(ErrorLostInTransaction));
+    /// <summary>ErrorUnreachable</summary>
+    public static string ErrorUnreachable => Get(nameof(ErrorUnreachable));
+    /// <summary>SessionReconnected</summary>
+    public static string SessionReconnected => Get(nameof(SessionReconnected));
+
+    /// <summary>Saves the row form at once</summary>
+    public static string EditSaveNow => Get(nameof(EditSaveNow));
+
+    /// <summary>Progress of a save</summary>
+    public static string ProgressSaving => Get(nameof(ProgressSaving));
+
+    /// <summary>Progress of a delete</summary>
+    public static string ProgressDeleting => Get(nameof(ProgressDeleting));
+
+    /// <summary>Title of the delete question</summary>
+    public static string DeleteRowTitle => Get(nameof(DeleteRowTitle));
+
+    /// <summary>Delete question</summary>
+    public static string DeleteRowQuestion => Get(nameof(DeleteRowQuestion));
+
+    /// <summary>Session in use</summary>
+    public static string ContextActiveSession => Get(nameof(ContextActiveSession));
+
+    /// <summary>Heading of the audit list</summary>
+    public static string AuditEventsTitle => Get(nameof(AuditEventsTitle));
+
+    /// <summary>Heading of the history list</summary>
+    public static string HistoryEntriesTitle => Get(nameof(HistoryEntriesTitle));
+
+    /// <summary>Marks the own session</summary>
+    public static string MonitorOwnSession => Get(nameof(MonitorOwnSession));
+
+    /// <summary>No right to read locks</summary>
+    public static string MonitorLocksDenied => Get(nameof(MonitorLocksDenied));
+
+    /// <summary>Locks read failed</summary>
+    public static string MonitorLocksFailed => Get(nameof(MonitorLocksFailed));
+
+    /// <summary>Column</summary>
+    public static string AlertsColWhen => Get(nameof(AlertsColWhen));
+
+    /// <summary>Column</summary>
+    public static string AlertsColState => Get(nameof(AlertsColState));
+
+    /// <summary>Column</summary>
+    public static string AlertsColValue => Get(nameof(AlertsColValue));
+
+    /// <summary>Empty history</summary>
+    public static string AlertsNoHistory => Get(nameof(AlertsNoHistory));
+
+    /// <summary>Previous page button</summary>
+    public static string PagerPrevious => Get(nameof(PagerPrevious));
+
+    /// <summary>Next page button</summary>
+    public static string PagerNext => Get(nameof(PagerNext));
+
+    /// <summary>Page number</summary>
+    public static string PagerPage => Get(nameof(PagerPage));
 }

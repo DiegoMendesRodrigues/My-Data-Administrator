@@ -12,6 +12,7 @@ internal sealed class AppearanceUseCases(IPreferenceRepository preferences) : IA
     internal const string NavigatorKey = "appearance.show_navigator";
     internal const string ToolbarKey = "appearance.show_toolbar";
     internal const string StatusBarKey = "appearance.show_status_bar";
+    internal const string LanguageKey = "appearance.language";
 
     public async Task<Result<AppearanceSettingsDto>> GetAsync(CancellationToken cancellationToken)
     {
@@ -21,7 +22,8 @@ internal sealed class AppearanceUseCases(IPreferenceRepository preferences) : IA
             theme ?? defaults.Theme,
             await ReadFlagAsync(NavigatorKey, defaults.ShowNavigator, cancellationToken).ConfigureAwait(false),
             await ReadFlagAsync(ToolbarKey, defaults.ShowToolbar, cancellationToken).ConfigureAwait(false),
-            await ReadFlagAsync(StatusBarKey, defaults.ShowStatusBar, cancellationToken).ConfigureAwait(false));
+            await ReadFlagAsync(StatusBarKey, defaults.ShowStatusBar, cancellationToken).ConfigureAwait(false),
+            await ReadAsync(LanguageKey, cancellationToken).ConfigureAwait(false) ?? defaults.Language);
         return settings.IsValid ? settings : defaults;
     }
 
@@ -30,7 +32,7 @@ internal sealed class AppearanceUseCases(IPreferenceRepository preferences) : IA
         ArgumentNullException.ThrowIfNull(settings);
         if (!settings.IsValid)
         {
-            return Error.Validation("appearance.theme_invalid", "The theme must be system, light or dark.");
+            return Error.Validation("appearance.settings_invalid", "The theme or the language is not a known value.");
         }
 
         foreach (var (key, value) in new[]
@@ -39,6 +41,7 @@ internal sealed class AppearanceUseCases(IPreferenceRepository preferences) : IA
             (NavigatorKey, settings.ShowNavigator.ToString()),
             (ToolbarKey, settings.ShowToolbar.ToString()),
             (StatusBarKey, settings.ShowStatusBar.ToString()),
+            (LanguageKey, settings.Language),
         })
         {
             var saved = await preferences.SetAsync(key, value, cancellationToken).ConfigureAwait(false);

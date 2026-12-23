@@ -12,6 +12,7 @@ public sealed partial class App : Avalonia.Application
 {
     private readonly IServiceProvider? _services;
     private readonly Error? _startupError;
+    private readonly StartupErrorWindow? _locationProblem;
 
     /// <summary>Designer-only constructor.</summary>
     public App()
@@ -25,6 +26,9 @@ public sealed partial class App : Avalonia.Application
         _startupError = startupError;
     }
 
+    /// <summary>Creates the application that only reports that the data folder cannot be used.</summary>
+    internal App(StartupErrorWindow locationProblem) => _locationProblem = locationProblem;
+
     /// <inheritdoc />
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -36,6 +40,11 @@ public sealed partial class App : Avalonia.Application
             desktop.MainWindow = _startupError is null
                 ? new MainWindow { DataContext = _services.GetRequiredService<ShellViewModel>() }
                 : new StartupErrorWindow(_startupError.Message);
+        }
+
+        else if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime problem && _locationProblem is not null)
+        {
+            problem.MainWindow = _locationProblem;
         }
 
         base.OnFrameworkInitializationCompleted();

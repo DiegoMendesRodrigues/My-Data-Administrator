@@ -3,7 +3,7 @@ namespace MyDataAdministrator.Desktop;
 /// <summary>
 /// Where local data lives: <c>%LOCALAPPDATA%\MyDataAdministrator</c> on Windows and
 /// <c>~/.local/share/MyDataAdministrator</c> on Linux. <c>MDA_DATA_DIR</c> overrides it
-/// (portable use and tests).
+/// (portable use and tests); without it, the folder chosen in the preferences is used (<see cref="DataLocation"/>).
 /// </summary>
 /// <param name="DataDirectory">Root folder of local data.</param>
 internal sealed record AppPaths(string DataDirectory)
@@ -17,14 +17,22 @@ internal sealed record AppPaths(string DataDirectory)
     /// <summary>Folder of the log files.</summary>
     public string LogDirectory => Path.Combine(DataDirectory, "logs");
 
-    /// <summary>Resolves the paths from the environment.</summary>
+    /// <summary>Whether <see cref="OverrideVariable"/> sets the folder.</summary>
+    public static bool IsOverridden => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(OverrideVariable));
+
+    /// <summary>Resolves the paths: the environment variable, then the chosen folder, then the default one.</summary>
     public static AppPaths Resolve()
     {
-        var overridden = Environment.GetEnvironmentVariable(OverrideVariable);
-        return new AppPaths(!string.IsNullOrWhiteSpace(overridden) ? Path.GetFullPath(overridden) : DefaultDirectory());
+        if (IsOverridden)
+        {
+            return new AppPaths(Path.GetFullPath(Environment.GetEnvironmentVariable(OverrideVariable)!));
+        }
+
+        return new AppPaths(DataLocation.Read(DefaultDirectory())?.Path ?? DefaultDirectory());
     }
 
-    private static string DefaultDirectory() => Path.Combine(
+    /// <summary>The folder used when nothing else was chosen.</summary>
+    public static string DefaultDirectory() => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create),
         "MyDataAdministrator");
 

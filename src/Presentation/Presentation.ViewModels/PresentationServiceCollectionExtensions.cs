@@ -17,8 +17,9 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton(appInfo);
         services.AddSingleton<IUseCaseRunner, ScopedUseCaseRunner>();
         services.AddSingleton<WorkspaceHost>();
-        services.AddSingleton<HomeViewModel>();
         services.AddSingleton<ConnectionsViewModel>();
+        services.AddSingleton<ConnectViewModel>();
+        services.AddSingleton<Infrastructure.ShortcutMap>();
         services.AddSingleton<QueryHistoryViewModel>();
         services.AddSingleton<Audit.AuditViewModel>();
         services.AddSingleton<Model.ModelViewModel>();
@@ -29,7 +30,6 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton<QueriesViewModel>();
         services.AddSingleton<AlertsViewModel>();
         services.AddSingleton<BackupViewModel>();
-        services.AddSingleton<TasksViewModel>();
         services.AddSingleton<AiViewModel>();
         services.AddSingleton<PreferencesViewModel>();
         services.AddSingleton<AboutViewModel>();

@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels"
+             xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.ConnectionTreeView"
+             x:DataType="vm:ConnectionTreeViewModel">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" FontWeight="SemiBold" Margin="10,8,8,4" />
+    <TextBox DockPanel.Dock="Top" Name="ConnectionFilter" Text="{Binding Filter}" PlaceholderText="{x:Static res:Strings.ExplorerFilter}"
+             AutomationProperties.Name="{x:Static res:Strings.ExplorerFilter}" Margin="4,0,4,4" MinHeight="28" />
+    <!-- The tree is not virtualized: recycled containers would keep closed sessions in memory. -->
+    <TreeView Name="ObjectTree" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" DoubleTapped="OnDoubleTapped"
+              Background="Transparent" AutomationProperties.Name="{Binding Title}">
+      <TreeView.Styles>
+        <Style Selector="TreeViewItem" x:DataType="vm:ExplorerItemViewModel">
+          <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+          <Setter Property="IsVisible" Value="{Binding IsVisible}" />
+          <Setter Property="MinHeight" Value="24" />
+        </Style>
+      </TreeView.Styles>
+      <TreeView.DataTemplates>
+        <TreeDataTemplate DataType="vm:ConnectionFolderViewModel" ItemsSource="{Binding Items}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconGrayBrush}" Width="15" Height="15" />
+            <TextBlock Text="{Binding Name}" />
+          </StackPanel>
+        </TreeDataTemplate>
+        <TreeDataTemplate DataType="vm:ConnectionNodeViewModel" ItemsSource="{Binding Children}">
+          <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent">
+            <StackPanel.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="{x:Static res:Strings.ExplorerOpenEditor}" Click="OnOpenEditorAsync" />
+                <MenuItem Header="{x:Static res:Strings.MenuDisconnect}" IsEnabled="{Binding IsConnected}" Click="OnDisconnect" />
+                <Separator />
+                <MenuItem Header="{x:Static res:Strings.ConnectionsTest}" Command="{Binding Item.TestCommand}" />
+                <MenuItem Header="{x:Static res:Strings.ConnectionsEdit}" Command="{Binding Item.EditCommand}" />
+                <MenuItem Header="{x:Static res:Strings.ConnectionsDuplicate}" Command="{Binding Item.DuplicateCommand}" />
+                <MenuItem Header="{x:Static res:Strings.ConnectionsDelete}" Click="OnDelete" />
+              </ContextMenu>
+            </StackPanel.ContextMenu>
+            <Panel>
+              <Image Source="{Binding Item.Profile.ConnectorId, Converter={x:Static services:ConnectorIconConverter.Instance}}" Width="16" Height="16" />
+              <Ellipse Width="7" Height="7" Fill="{DynamicResource IconGreenBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                       IsVisible="{Binding IsConnected}" AutomationProperties.Name="{x:Static res:Strings.ExplorerConnected}" />
+            </Panel>
+            <TextBlock Text="{Binding Name}" />
+            <TextBlock Text="{Binding Item.Status}" Opacity="0.6" FontSize="11" VerticalAlignment="Center" />
+          </StackPanel>
+        </TreeDataTemplate>
+        <TreeDataTemplate DataType="vm:MetadataFolderViewModel" ItemsSource="{Binding Items}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconGrayBrush}" Width="15" Height="15" />
+            <TextBlock Text="{Binding Name}" />
+          </StackPanel>
+        </TreeDataTemplate>
+        <TreeDataTemplate DataType="ws:MetadataNodeViewModel" ItemsSource="{Binding DisplayChildren}">
+          <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent">
+            <StackPanel.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="{x:Static res:Strings.ExplorerOpenData}" Click="OnOpenData" />
+                <MenuItem Header="{x:Static res:Strings.ExplorerProperties}" Click="OnProperties" />
+              </ContextMenu>
+            </StackPanel.ContextMenu>
+            <PathIcon Data="{Binding Icon, Converter={x:Static services:IconConverter.Instance}}" Foreground="{DynamicResource IconBlueBrush}" Width="15" Height="15" />
+            <TextBlock Text="{Binding Name}" />
+            <TextBlock Text="{Binding TypeText}" Opacity="0.55" FontSize="11" VerticalAlignment="Center" />
+          </StackPanel>
+        </TreeDataTemplate>
+        <DataTemplate DataType="vm:ExplorerLeafViewModel">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Data="{Binding Icon, Converter={x:Static services:IconConverter.Instance}}" Foreground="{DynamicResource IconBlueBrush}" Width="15" Height="15" />
+            <TextBlock Text="{Binding Name}" />
+          </StackPanel>
+        </DataTemplate>
+      </TreeView.DataTemplates>
+    </TreeView>
+  </DockPanel>
+</UserControl>

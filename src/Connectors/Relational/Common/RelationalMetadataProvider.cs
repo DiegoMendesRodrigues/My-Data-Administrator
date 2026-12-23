@@ -105,6 +105,20 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
         RelationalObjectId id,
         CancellationToken cancellationToken);
 
+    /// <summary>Says which of the constraints in <paramref name="items"/> are foreign keys, so the explorer shows them apart.</summary>
+    protected static void MarkForeignKeys(List<DatabaseObject> items, IEnumerable<string> names)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        var foreign = names.ToHashSet(StringComparer.Ordinal);
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (items[i].Kind == DatabaseObjectKind.Constraint && foreign.Contains(items[i].Name))
+            {
+                items[i] = items[i] with { Properties = new Dictionary<string, string?>(items[i].Properties) { [DatabaseObject.ConstraintTypeProperty] = "FK" } };
+            }
+        }
+    }
+
     /// <summary>Creates a metadata object.</summary>
     protected static DatabaseObject Node(
         RelationalObjectId id,

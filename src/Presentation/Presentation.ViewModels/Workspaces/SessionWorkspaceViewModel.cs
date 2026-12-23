@@ -35,7 +35,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     private readonly ISqlCompletionService _completion;
     private readonly ISimpleSelectAnalyzer _simpleSelect;
     private readonly ISqlLineBreaker _lineBreaker;
-    private bool _metadataLoaded;
+    private Task? _metadataLoad;
     private readonly IEditorDocumentFactory _documents;
     private readonly IScriptFileService _files;
     private int _untitledCount;
@@ -116,6 +116,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     /// <summary>The text of the active tab.</summary>
     public IEditorDocument Document => ActiveTab.Document;
+
+    /// <inheritdoc />
+    public override string? IconConnectorId => Profile.ConnectorId;
 
     /// <summary>Result sets of the active tab.</summary>
     public ObservableCollection<ResultGridViewModel> Results => ActiveTab.Results;
@@ -470,14 +473,10 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 #pragma warning restore CA1822
 
     /// <inheritdoc />
-    public override async Task OnNavigatedToAsync()
-    {
-        if (_metadataLoaded)
-        {
-            return;
-        }
+    public override Task OnNavigatedToAsync() => _metadataLoad ??= LoadRootsAsync();
 
-        _metadataLoaded = true;
+    private async Task LoadRootsAsync()
+    {
         var roots = await LoadChildrenAsync(null);
         foreach (var node in roots)
         {
@@ -513,6 +512,13 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     }
 
     partial void OnObjectFilterChanged(string value) => ReapplyFilter();
+
+    /// <summary>Whether the panel with the properties, the DDL and the table actions is open.</summary>
+    [ObservableProperty]
+    private bool _showProperties;
+
+    [RelayCommand]
+    private void ToggleProperties() => ShowProperties = !ShowProperties;
 
     partial void OnSelectedNodeChanged(MetadataNodeViewModel? value)
     {
@@ -814,7 +820,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     /// <summary>Opens a tab with this text, as an unsaved script.</summary>
     public void OpenInNewTab(string text) => AddTab(text);
 
-    /// <summary>Opens an empty tab (Ctrl+T).</summary>
+    /// <summary>Opens an empty tab (Ctrl+E).</summary>
     [RelayCommand]
     private void NewTab() => AddTab();
 
@@ -988,6 +994,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         if (Tabs.Any(t => t.IsDirty || t.Results.Any(r => r.Browser?.HasPending == true)))
         {
             OnPropertyChanged(nameof(PendingSessionCloseText));
+            PendingClose = null;
             HasPendingSessionClose = true;
             return;
         }

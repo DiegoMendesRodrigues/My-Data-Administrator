@@ -1,10 +1,14 @@
+using System.Globalization;
 using Avalonia;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Appearance;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Infrastructure.Logging;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
+using MyDataAdministrator.Presentation.Controls.Views;
+using MyDataAdministrator.Presentation.Resources;
 using Serilog;
 
 namespace MyDataAdministrator.Desktop;
@@ -15,7 +19,21 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
-        var paths = AppPaths.Resolve();
+        // Before the log: a change of data folder is applied first, and nothing is created when the chosen folder is gone.
+        AppPaths paths;
+        try
+        {
+            if (PrepareDataFolder(out paths) is { } problem)
+            {
+                return ShowLocationProblem(args, problem);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException
+            or Microsoft.Data.Sqlite.SqliteException)
+        {
+            return ShowLocationProblem(args, Strings.Format(Strings.StartupCopyFailed, ex.Message));
+        }
+
         paths.EnsureDataDirectory();
         Log.Logger = new LoggerConfiguration()
             .Configure(paths.LogDirectory, new SensitiveDataRedactor())
@@ -36,7 +54,7 @@ internal static class Program
                 PurgeAuditInBackground(host.Services);
                 PurgeMigrationHistoryInBackground(host.Services);
                 _ = Task.Run(() => host.Services.GetRequiredService<IMetricsCollectionLoop>().RunAsync(collectorStop.Token));
-                _ = Task.Run(() => host.Services.GetRequiredService<IScheduleLoop>().RunAsync(collectorStop.Token));
+                ApplyLanguage(host.Services);
             }
 
             var exitCode = BuildAvaloniaApp(() => new App(host.Services, startupError))
@@ -55,6 +73,47 @@ internal static class Program
         finally
         {
             Log.CloseAndFlush();
+        }
+    }
+
+    // Returns the message to show when the chosen folder cannot be used.
+    private static string? PrepareDataFolder(out AppPaths paths)
+    {
+        if (!AppPaths.IsOverridden && DataLocation.Read(AppPaths.DefaultDirectory()) is { } pointer)
+        {
+            if (!Directory.Exists(pointer.Path))
+            {
+                paths = new AppPaths(pointer.Path);
+                return Strings.Format(Strings.StartupFolderMissing, pointer.Path);
+            }
+
+            DataLocation.CopyPending(AppPaths.DefaultDirectory());
+        }
+
+        paths = AppPaths.Resolve();
+        return null;
+    }
+
+    private static int ShowLocationProblem(string[] args, string message)
+    {
+        BuildAvaloniaApp(() => new App(new StartupErrorWindow(
+                message, Strings.StartupUseDefaultFolder, () => DataLocation.Reset(AppPaths.DefaultDirectory()))))
+            .StartWithClassicDesktopLifetime(args);
+        return 1;
+    }
+
+    /// <summary>The language chosen in the preferences; "system" keeps the one of the operating system.</summary>
+    private static void ApplyLanguage(IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var settings = scope.ServiceProvider.GetRequiredService<IAppearanceUseCases>()
+            .GetAsync(CancellationToken.None).GetAwaiter().GetResult();
+        if (settings.IsSuccess && settings.Value.Language != AppearanceSettingsDto.LanguageSystem)
+        {
+            var culture = CultureInfo.GetCultureInfo(settings.Value.Language);
+            CultureInfo.DefaultThreadCurrentUICulture = culture;
+            CultureInfo.CurrentUICulture = culture;
+            Strings.Culture = culture;
         }
     }
 

@@ -1,13 +1,26 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ai="using:MyDataAdministrator.Presentation.ViewModels.Assistant"
              xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.AiAssistantView"
              x:DataType="ai:AiAssistantViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.close">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
   <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4" Padding="8">
     <ScrollViewer>
       <StackPanel Spacing="8">
-        <TextBlock Text="{Binding TitleText}" FontWeight="SemiBold" />
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding TitleText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Classes="close" Command="{Binding ToggleCommand}" ToolTip.Tip="{x:Static res:Strings.TabCloseTip}" AutomationProperties.Name="{x:Static res:Strings.TabCloseTip}" Grid.Column="1" Name="AiCloseButton"><PathIcon Data="{StaticResource IconClose}" Width="9" Height="9" /></Button>
+        </Grid>
         <ComboBox Name="AiProviderBox" ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider}" DisplayMemberBinding="{Binding DisplayName}"
                   HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.AiProvider}" />
         <ComboBox ItemsSource="{Binding Tasks}" SelectedItem="{Binding SelectedTask}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch"
@@ -20,17 +33,17 @@
                  PlaceholderText="{x:Static res:Strings.AiInstruction}" AutomationProperties.Name="{x:Static res:Strings.AiInstruction}" />
         <TextBox Text="{Binding Tables}" PlaceholderText="{x:Static res:Strings.AiTables}" AutomationProperties.Name="{x:Static res:Strings.AiTables}" />
         <StackPanel Orientation="Horizontal" Spacing="6">
-          <Button Name="AiPreviewButton" Content="{x:Static res:Strings.AiPreview}" Command="{Binding PrepareCommand}" />
-          <Button Content="{x:Static res:Strings.EditorCancel}" Command="{Binding SendCancelCommand}" IsEnabled="{Binding SendCommand.IsRunning}" />
+          <Button services:ButtonIcon.Name="Search" Name="AiPreviewButton" Content="{x:Static res:Strings.AiPreview}" Command="{Binding PrepareCommand}" />
+          <Button services:ButtonIcon.Name="Stop" Content="{x:Static res:Strings.EditorCancel}" Command="{Binding SendCancelCommand}" IsEnabled="{Binding SendCommand.IsRunning}" />
         </StackPanel>
         <StackPanel IsVisible="{Binding HasPreview}" Spacing="6">
           <TextBlock Text="{Binding PreviewInfo}" TextWrapping="Wrap" FontSize="12" />
           <TextBox Name="AiPreviewBox" Text="{Binding PreviewText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="220"
                    FontSize="12" AutomationProperties.Name="{x:Static res:Strings.AiPreview}" />
-          <Button Name="AiAuthorizeButton" Content="{x:Static res:Strings.AiAuthorize}" Command="{Binding AuthorizeCommand}" IsVisible="{Binding NeedsConsent}" />
+          <Button services:ButtonIcon.Name="Shield" Name="AiAuthorizeButton" Content="{x:Static res:Strings.AiAuthorize}" Command="{Binding AuthorizeCommand}" IsVisible="{Binding NeedsConsent}" />
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <Button Name="AiSendButton" Content="{x:Static res:Strings.AiSend}" Command="{Binding SendCommand}" Classes="accent" />
-            <Button Content="{x:Static res:Strings.AiDiscard}" Command="{Binding DiscardCommand}" />
+            <Button services:ButtonIcon.Name="Play" Name="AiSendButton" Content="{x:Static res:Strings.AiSend}" Command="{Binding SendCommand}" Classes="accent" />
+            <Button services:ButtonIcon.Name="Close" Content="{x:Static res:Strings.AiDiscard}" Command="{Binding DiscardCommand}" />
           </StackPanel>
         </StackPanel>
         <SelectableTextBlock Name="AiStatus" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
@@ -45,7 +58,7 @@
                              Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" />
                   <TextBox Text="{Binding Sql, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontSize="12"
                            FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace" AutomationProperties.Name="SQL" />
-                  <Button Content="{x:Static res:Strings.AiInsert}"
+                  <Button services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.AiInsert}"
                           Command="{Binding $parent[UserControl].((ai:AiAssistantViewModel)DataContext).InsertCommand}" CommandParameter="{Binding}" />
                 </StackPanel>
               </DataTemplate>

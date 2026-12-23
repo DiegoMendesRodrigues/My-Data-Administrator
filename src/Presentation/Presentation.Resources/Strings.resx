@@ -15,23 +15,11 @@
   <data name="AppTitle" xml:space="preserve">
     <value>My Data Administrator</value>
   </data>
-  <data name="NavHome" xml:space="preserve">
-    <value>Início</value>
-  </data>
   <data name="NavConnections" xml:space="preserve">
     <value>Conexões</value>
   </data>
   <data name="NavAbout" xml:space="preserve">
     <value>Sobre</value>
-  </data>
-  <data name="HomeTitle" xml:space="preserve">
-    <value>Bem-vindo ao My Data Administrator</value>
-  </data>
-  <data name="HomeSubtitle" xml:space="preserve">
-    <value>Administre, desenvolva, explore e analise seus bancos de dados em um só lugar.</value>
-  </data>
-  <data name="HomeConnectionsHint" xml:space="preserve">
-    <value>Comece pela página Conexões.</value>
   </data>
   <data name="ConnectionsEmpty" xml:space="preserve">
     <value>Nenhuma conexão cadastrada.</value>
@@ -52,13 +40,10 @@
     <value>Versão {0}</value>
   </data>
   <data name="AboutDescription" xml:space="preserve">
-    <value>Plataforma desktop open source para administração, desenvolvimento, exploração e análise de bancos de dados.</value>
+    <value>Plataforma open source para administração, desenvolvimento, exploração e análise de dados.</value>
   </data>
   <data name="AboutLicense" xml:space="preserve">
     <value>Licenciado sob a Apache License 2.0.</value>
-  </data>
-  <data name="AboutDataFolder" xml:space="preserve">
-    <value>Pasta de dados: {0}</value>
   </data>
   <data name="StartupErrorTitle" xml:space="preserve">
     <value>Não foi possível iniciar</value>
@@ -459,9 +444,6 @@
   <data name="HistoryActionFailed" xml:space="preserve">
     <value>Não foi possível concluir a ação: {0}</value>
   </data>
-  <data name="HistoryLoadMore" xml:space="preserve">
-    <value>Mostrar mais</value>
-  </data>
   <data name="HistorySettingsTitle" xml:space="preserve">
     <value>Configuração do histórico</value>
   </data>
@@ -743,9 +725,6 @@
   </data>
   <data name="EditSave" xml:space="preserve">
     <value>Salvar alterações ({0})</value>
-  </data>
-  <data name="EditApply" xml:space="preserve">
-    <value>Adicionar às alterações</value>
   </data>
   <data name="EditCancel" xml:space="preserve">
     <value>Cancelar edição</value>
@@ -1036,7 +1015,7 @@
     <value>Falha: {0}</value>
   </data>
   <data name="AuditExplanation" xml:space="preserve">
-    <value>Registra só operações que alteram dados ou esquema, bloqueios e confirmações: operação, alvo, ambiente, risco, resultado e um hash do texto. Nunca guarda o texto SQL nem valores. É um registro local de prevenção de acidentes; a autorização final é do banco.</value>
+    <value>A auditoria guarda no seu computador o que alterou, ou tentou alterar, os bancos. Entram operações que mudam dados ou estrutura, bloqueios e confirmações. Cada registro traz a operação, o alvo, o ambiente, o risco, o resultado e um código de conferência do texto. O texto SQL e os valores nunca são guardados. Use os filtros por conexão e resultado para procurar um registro. Os dias de retenção e o máximo de eventos definem quando os registros antigos são apagados. Este registro ajuda a prevenir acidentes, mas a autorização final é do banco.</value>
   </data>
   <data name="EditBinaryHint" xml:space="preserve">
     <value>hexadecimal, até 8 KiB</value>
@@ -1066,7 +1045,7 @@
     <value>Modelo</value>
   </data>
   <data name="ModelIntro" xml:space="preserve">
-    <value>Leia a estrutura do banco de uma conexão aberta (tabelas, colunas, chaves, índices) e guarde-a num arquivo de modelo, ou abra um modelo salvo. Nada é alterado no banco.</value>
+    <value>O Modelo mostra a estrutura de um banco: tabelas, colunas, chaves e índices. Escolha uma conexão aberta e leia a estrutura. Depois, consulte a árvore ou o diagrama de relacionamentos. Você pode salvar o modelo num arquivo e abri-lo mais tarde, mesmo sem conexão. O diagrama pode ser exportado como imagem. Nada é alterado no banco.</value>
   </data>
   <data name="ModelConnection" xml:space="preserve">
     <value>Conexão aberta</value>
@@ -1099,7 +1078,7 @@
     <value>Leia a estrutura de uma conexão aberta ou abra um arquivo de modelo.</value>
   </data>
   <data name="ModelNoConnection" xml:space="preserve">
-    <value>Abra uma conexão em Conexões para ler a estrutura.</value>
+    <value>Abra uma conexão em Banco de Dados, Conectar para ler a estrutura.</value>
   </data>
   <data name="ModelSummary" xml:space="preserve">
     <value>Dialeto {0} · versão {1} · banco {2}</value>
@@ -1171,7 +1150,7 @@
     <value>Comparar</value>
   </data>
   <data name="CompareIntro" xml:space="preserve">
-    <value>Compara a estrutura desejada (um arquivo de modelo ou outra conexão) com a atual e propõe o script que leva a atual até a desejada. Nada é executado.</value>
+    <value>Comparar mostra o que falta para uma estrutura ficar igual a outra. Escolha a estrutura desejada, que pode ser um arquivo de modelo ou outra conexão. Escolha também a conexão que você quer atualizar. O aplicativo lista as diferenças e gera o script que as resolve. Comandos que apagam dados são marcados. Nada é executado sem a sua confirmação.</value>
   </data>
   <data name="CompareDesired" xml:space="preserve">
     <value>Estrutura desejada</value>
@@ -1186,7 +1165,7 @@
     <value>Comparar</value>
   </data>
   <data name="CompareNoSource" xml:space="preserve">
-    <value>Abra uma conexão em Conexões ou abra um arquivo de modelo para comparar.</value>
+    <value>Abra uma conexão em Banco de Dados, Conectar ou abra um arquivo de modelo para comparar.</value>
   </data>
   <data name="CompareReading" xml:space="preserve">
     <value>Lendo e comparando as estruturas…</value>
@@ -1285,7 +1264,7 @@
     <value>Transferir</value>
   </data>
   <data name="TransferIntro" xml:space="preserve">
-    <value>Copia as linhas de uma tabela de uma conexão aberta para uma tabela existente de outra conexão. A análise vem primeiro e nada é gravado até você confirmar; para criar a tabela de destino, compare as estruturas e aplique em Comparar antes.</value>
+    <value>Transferir copia as linhas de uma tabela de um banco para uma tabela de outro. Abra as duas conexões antes. Escolha a origem, o destino e as tabelas, e clique em Analisar. A análise mostra quantas linhas serão copiadas e como as colunas se correspondem. Nada é gravado até você confirmar. A tabela de destino precisa existir; para criá-la, use a área Comparar.</value>
   </data>
   <data name="TransferSource" xml:space="preserve">
     <value>Origem</value>
@@ -1303,7 +1282,7 @@
     <value>Analisar</value>
   </data>
   <data name="TransferNeedTwo" xml:space="preserve">
-    <value>Abra duas conexões em Conexões: uma de origem e uma de destino.</value>
+    <value>Abra duas conexões em Banco de Dados, Conectar: uma de origem e uma de destino.</value>
   </data>
   <data name="TransferAnalyzing" xml:space="preserve">
     <value>Contando as linhas e conferindo as colunas…</value>
@@ -1414,7 +1393,7 @@
     <value>Nova conexão…</value>
   </data>
   <data name="MenuNewScript" xml:space="preserve">
-    <value>Novo script SQL</value>
+    <value>Novo Editor SQL</value>
   </data>
   <data name="MenuOpenScript" xml:space="preserve">
     <value>Abrir script…</value>
@@ -1527,15 +1506,6 @@
   <data name="ContextNoSession" xml:space="preserve">
     <value>Sem sessão ativa</value>
   </data>
-  <data name="ContextTasks" xml:space="preserve">
-    <value>Tarefas</value>
-  </data>
-  <data name="ContextIdle" xml:space="preserve">
-    <value>Nenhuma operação em andamento</value>
-  </data>
-  <data name="ContextRunning" xml:space="preserve">
-    <value>Executando…</value>
-  </data>
   <data name="ContextEnvironment" xml:space="preserve">
     <value>Ambiente</value>
   </data>
@@ -1578,21 +1548,6 @@
   <data name="PrefSaveFailed" xml:space="preserve">
     <value>Não foi possível salvar as preferências.</value>
   </data>
-  <data name="HomeStart" xml:space="preserve">
-    <value>Comece por aqui</value>
-  </data>
-  <data name="HomeNewConnection" xml:space="preserve">
-    <value>Nova conexão</value>
-  </data>
-  <data name="HomeOpenConnections" xml:space="preserve">
-    <value>Abrir conexões salvas</value>
-  </data>
-  <data name="HomeShortcutsTitle" xml:space="preserve">
-    <value>Atalhos úteis</value>
-  </data>
-  <data name="HomeShortcutsText" xml:space="preserve">
-    <value>Ctrl+T nova aba · Ctrl+Enter executa a instrução · F5 executa o script · Ctrl+Espaço sugere · Ctrl+F busca</value>
-  </data>
   <data name="NavPreferences" xml:space="preserve">
     <value>Preferências</value>
   </data>
@@ -1600,7 +1555,7 @@
     <value>Sessões</value>
   </data>
   <data name="MonitorIntro" xml:space="preserve">
-    <value>Quem está conectado ao servidor e quem bloqueia quem, lido das visões do próprio servidor. Encerrar uma sessão sempre pede confirmação e fica na auditoria.</value>
+    <value>Sessões mostra quem está conectado ao servidor neste momento. Também mostra quem está bloqueando quem. Os dados vêm das visões do próprio servidor, e o botão Atualizar os lê de novo. Você pode encerrar uma sessão travada. Encerrar sempre pede confirmação e fica registrado na auditoria.</value>
   </data>
   <data name="MonitorConnection" xml:space="preserve">
     <value>Conexão</value>
@@ -1687,7 +1642,7 @@
     <value>Monitoramento</value>
   </data>
   <data name="MetricsIntro" xml:space="preserve">
-    <value>Contadores do servidor ao longo do tempo, coletados a cada 30 segundos enquanto a conexão está aberta e guardados só neste computador por 7 dias.</value>
+    <value>O Monitoramento mostra como o servidor se comporta ao longo do tempo. As medidas são coletadas a cada 30 segundos enquanto a conexão está aberta. Escolha a conexão e o período. Cada gráfico traz o valor atual, o mínimo, a média e o máximo. Passe o mouse sobre a linha para ver o valor de um horário. Os dados ficam só neste computador, por 7 dias.</value>
   </data>
   <data name="MetricsWindow" xml:space="preserve">
     <value>Período</value>
@@ -1753,7 +1708,7 @@
     <value>Consultas</value>
   </data>
   <data name="QueriesIntro" xml:space="preserve">
-    <value>Consultas mais custosas segundo as estatísticas do próprio servidor (números acumulados desde que foram criadas ou zeradas), plano de execução sem executar a instrução e índices que o servidor aponta com evidência. O texto das consultas vem do servidor e não é gravado em log nem na auditoria.</value>
+    <value>Consultas ajuda a descobrir o que deixa o banco lento. A lista mostra as consultas mais custosas segundo as estatísticas do próprio servidor. Os números são acumulados desde que as estatísticas foram criadas ou zeradas. Você pode ver o plano de execução de uma instrução sem executá-la. O servidor também aponta índices que podem faltar ou sobrar. O texto das consultas não é gravado em log nem na auditoria.</value>
   </data>
   <data name="QueriesTop" xml:space="preserve">
     <value>Mais custosas</value>
@@ -1795,7 +1750,7 @@
     <value>Alertas</value>
   </data>
   <data name="AlertsIntro" xml:space="preserve">
-    <value>Regras locais sobre as métricas do servidor: dispara quando a condição vale durante toda a janela e resolve quando deixa de valer. Nada sai deste computador (sem e-mail nem webhook); a avaliação roda a cada coleta, enquanto a conexão está aberta.</value>
+    <value>Os Alertas avisam quando uma medida do servidor passa do limite que você definir. Escolha a conexão, a métrica, a comparação, o limite e por quanto tempo a condição deve durar. O alerta dispara quando a condição vale por todo esse tempo. Ele se resolve sozinho quando a condição deixa de valer. Os avisos aparecem na barra de status. A avaliação só roda com o aplicativo aberto e a conexão ativa. Nada é enviado por e-mail nem para fora deste computador.</value>
   </data>
   <data name="AlertsRules" xml:space="preserve">
     <value>Regras</value>
@@ -1864,10 +1819,10 @@
     <value>{0} {1} {2}, por {3} min</value>
   </data>
   <data name="AlertsEventFired" xml:space="preserve">
-    <value>{0}: {1} disparou (valor {2})</value>
+    <value>Alerta disparado: passou do limite</value>
   </data>
   <data name="AlertsEventResolved" xml:space="preserve">
-    <value>{0}: {1} resolveu (valor {2})</value>
+    <value>Resolvido: voltou ao normal</value>
   </data>
   <data name="StatusAlerts" xml:space="preserve">
     <value>{0} alerta(s) disparado(s)</value>
@@ -1876,7 +1831,7 @@
     <value>Backup</value>
   </data>
   <data name="BackupIntro" xml:space="preserve">
-    <value>Backup e restauração com os comandos do próprio servidor (SQL Server: BACKUP/RESTORE em arquivo da máquina do servidor; SQLite: cópia do arquivo; DuckDB: exportar/importar pasta). Sempre pede confirmação e é auditado; restaurar substitui dados. PostgreSQL e MySQL/MariaDB (pg_dump, mysqldump) ficam para uma versão futura.</value>
+    <value>Backup cria uma cópia do banco para você recuperar os dados depois. O aplicativo usa os comandos do próprio servidor. No SQL Server, o arquivo é gravado na máquina do servidor. No SQLite, é feita uma cópia do arquivo do banco. No DuckDB, o banco é exportado para uma pasta. Restaurar substitui os dados atuais, por isso sempre pede confirmação. Backups e restaurações ficam na auditoria. PostgreSQL, MySQL e MariaDB ainda não têm backup neste aplicativo.</value>
   </data>
   <data name="BackupPath" xml:space="preserve">
     <value>Arquivo ou pasta de destino</value>
@@ -1941,131 +1896,11 @@
   <data name="NavTasks" xml:space="preserve">
     <value>Tarefas</value>
   </data>
-  <data name="TasksIntro" xml:space="preserve">
-    <value>Agenda local de consultas somente leitura (só contam as linhas) e de backups. Só roda enquanto o aplicativo está aberto e a conexão tem sessão aberta; o que venceu com o aplicativo fechado é registrado como perdido e não é executado depois. Restaurar e comandos que alteram dados nunca são agendados. Backup agendado é confirmado uma vez, ao criar.</value>
-  </data>
-  <data name="TasksName" xml:space="preserve">
-    <value>Nome</value>
-  </data>
-  <data name="TasksKind" xml:space="preserve">
-    <value>Tipo</value>
-  </data>
-  <data name="TasksKindQuery" xml:space="preserve">
-    <value>Consulta (leitura)</value>
-  </data>
-  <data name="TasksKindBackup" xml:space="preserve">
-    <value>Backup</value>
-  </data>
-  <data name="TasksPayloadQuery" xml:space="preserve">
-    <value>Instrução SELECT</value>
-  </data>
-  <data name="TasksPayloadBackup" xml:space="preserve">
-    <value>Arquivo ou pasta do backup</value>
-  </data>
-  <data name="TasksSchedule" xml:space="preserve">
-    <value>Agenda</value>
-  </data>
-  <data name="TasksScheduleInterval" xml:space="preserve">
-    <value>A cada N minutos</value>
-  </data>
-  <data name="TasksScheduleDaily" xml:space="preserve">
-    <value>Todo dia</value>
-  </data>
-  <data name="TasksScheduleWeekly" xml:space="preserve">
-    <value>Toda semana</value>
-  </data>
-  <data name="TasksEvery" xml:space="preserve">
-    <value>Minutos</value>
-  </data>
-  <data name="TasksTimeOfDay" xml:space="preserve">
-    <value>Hora (HH:mm)</value>
-  </data>
-  <data name="TasksDay" xml:space="preserve">
-    <value>Dia da semana</value>
-  </data>
-  <data name="TasksTimeout" xml:space="preserve">
-    <value>Tempo limite (s)</value>
-  </data>
-  <data name="TasksAttempts" xml:space="preserve">
-    <value>Tentativas</value>
-  </data>
-  <data name="TasksRetryWait" xml:space="preserve">
-    <value>Espera entre tentativas (s)</value>
-  </data>
-  <data name="TasksAllowProduction" xml:space="preserve">
-    <value>Permitir em conexão de produção</value>
-  </data>
-  <data name="TasksCreate" xml:space="preserve">
-    <value>Criar tarefa</value>
-  </data>
-  <data name="TasksConfirmBackup" xml:space="preserve">
-    <value>Agendar o backup em {0}? Ele será executado sem novas confirmações, nos horários da agenda.</value>
-  </data>
-  <data name="TasksConfirm" xml:space="preserve">
-    <value>Confirmar</value>
-  </data>
-  <data name="TasksCancel" xml:space="preserve">
-    <value>Cancelar</value>
-  </data>
-  <data name="TasksEnable" xml:space="preserve">
-    <value>Ligar</value>
-  </data>
-  <data name="TasksDisable" xml:space="preserve">
-    <value>Desligar</value>
-  </data>
-  <data name="TasksRunNow" xml:space="preserve">
-    <value>Executar agora</value>
-  </data>
-  <data name="TasksDelete" xml:space="preserve">
-    <value>Excluir</value>
-  </data>
-  <data name="TasksNone" xml:space="preserve">
-    <value>Nenhuma tarefa.</value>
-  </data>
-  <data name="TasksNeedConnection" xml:space="preserve">
-    <value>Abra uma conexão para criar tarefas.</value>
-  </data>
-  <data name="TasksInvalidNumber" xml:space="preserve">
-    <value>Informe números e horário válidos.</value>
-  </data>
-  <data name="TasksList" xml:space="preserve">
-    <value>Tarefas</value>
-  </data>
-  <data name="TasksHistory" xml:space="preserve">
-    <value>Histórico</value>
-  </data>
-  <data name="TasksTaskText" xml:space="preserve">
-    <value>{0} ({1}, {2}) — próxima: {3}</value>
-  </data>
-  <data name="TasksNextOff" xml:space="preserve">
-    <value>desligada</value>
-  </data>
-  <data name="TasksRunText" xml:space="preserve">
-    <value>{0}: {1} — {2} ({3}, {4} tentativa(s)){5}</value>
-  </data>
-  <data name="TasksOutcomeSucceeded" xml:space="preserve">
-    <value>concluída</value>
-  </data>
-  <data name="TasksOutcomeFailed" xml:space="preserve">
-    <value>falhou</value>
-  </data>
-  <data name="TasksOutcomeSkipped" xml:space="preserve">
-    <value>ignorada (sem sessão aberta)</value>
-  </data>
-  <data name="TasksOutcomeMissed" xml:space="preserve">
-    <value>perdida (aplicativo fechado)</value>
-  </data>
-  <data name="TasksRowsText" xml:space="preserve">
-    <value>, {0} linhas</value>
-  </data>
-  <data name="TasksRunDone" xml:space="preserve">
-    <value>Execução registrada: {0}.</value>
-  </data>
   <data name="NavAi" xml:space="preserve">
-    <value>IA</value>
+    <value>IA - Inteligência Artificial</value>
   </data>
   <data name="AiIntro" xml:space="preserve">
-    <value>A IA vem desligada. Nada é enviado sem um provedor configurado e sem você ver antes exatamente o que vai sair. A IA só devolve texto: não executa comandos.</value>
+    <value>A IA ajuda a escrever e explicar SQL, e vem desligada. Ligue os recursos e cadastre um provedor. Você pode usar um modelo neste computador ou um serviço remoto. Antes de cada envio, o aplicativo mostra exatamente o texto que vai sair. Linhas de dados nunca são enviadas. A IA só devolve texto e não executa comandos.</value>
   </data>
   <data name="AiEnabled" xml:space="preserve">
     <value>Ligar os recursos de IA</value>
@@ -2233,7 +2068,7 @@
     <value>Provedor</value>
   </data>
   <data name="AiKindAnthropic" xml:space="preserve">
-    <value>Anthropic (remoto)</value>
+    <value>Claude, da Anthropic (remoto)</value>
   </data>
   <data name="AiKindOpenAi" xml:space="preserve">
     <value>OpenAI (remoto)</value>
@@ -2315,5 +2150,509 @@
   </data>
   <data name="AiAnsweredBy" xml:space="preserve">
     <value>Respondido pelo modelo {0}.</value>
+  </data>
+  <data name="MenuTools" xml:space="preserve">
+    <value>Ferramentas</value>
+  </data>
+  <data name="NavConnect" xml:space="preserve">
+    <value>Conectar</value>
+  </data>
+  <data name="ConnectAction" xml:space="preserve">
+    <value>Conectar</value>
+  </data>
+  <data name="ConnectColName" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="ConnectColServer" xml:space="preserve">
+    <value>Conector e servidor</value>
+  </data>
+  <data name="ConnectColActions" xml:space="preserve">
+    <value>Ações</value>
+  </data>
+  <data name="AboutWindowTitle" xml:space="preserve">
+    <value>Sobre o My Data Administrator</value>
+  </data>
+  <data name="AboutDeveloper" xml:space="preserve">
+    <value>Desenvolvedor: Diego Mendes Rodrigues</value>
+  </data>
+  <data name="AboutLinkedIn" xml:space="preserve">
+    <value>LinkedIn de Diego Mendes Rodrigues</value>
+  </data>
+  <data name="AboutWebsite" xml:space="preserve">
+    <value>Visite nosso website</value>
+  </data>
+  <data name="AboutGitHub" xml:space="preserve">
+    <value>Visite nosso GitHub</value>
+  </data>
+  <data name="AboutLicenseLink" xml:space="preserve">
+    <value>Ler a licença</value>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="ShortcutsTitle" xml:space="preserve">
+    <value>Teclas de atalho</value>
+  </data>
+  <data name="ShortcutsIntro" xml:space="preserve">
+    <value>Escolha as teclas de cada função. As marcadas como fixas pertencem ao editor, ao diagrama ou ao sistema.</value>
+  </data>
+  <data name="ShortcutsGroupDiagram" xml:space="preserve">
+    <value>Diagrama ER</value>
+  </data>
+  <data name="ShortcutsGroupView" xml:space="preserve">
+    <value>Navegar e janela</value>
+  </data>
+  <data name="ShortcutExecute" xml:space="preserve">
+    <value>Executar a seleção ou a instrução sob o cursor</value>
+  </data>
+  <data name="ShortcutExecuteScript" xml:space="preserve">
+    <value>Executar a seleção ou o script inteiro</value>
+  </data>
+  <data name="ShortcutComplete" xml:space="preserve">
+    <value>Sugerir (autocompletar)</value>
+  </data>
+  <data name="ShortcutFind" xml:space="preserve">
+    <value>Localizar no editor</value>
+  </data>
+  <data name="ShortcutFindNext" xml:space="preserve">
+    <value>Próxima ocorrência</value>
+  </data>
+  <data name="ShortcutFindPrevious" xml:space="preserve">
+    <value>Ocorrência anterior</value>
+  </data>
+  <data name="ShortcutRegions" xml:space="preserve">
+    <value>Ir para a próxima área: explorador, editor, resultados</value>
+  </data>
+  <data name="ShortcutRegionsBack" xml:space="preserve">
+    <value>Ir para a área anterior</value>
+  </data>
+  <data name="ShortcutZoomIn" xml:space="preserve">
+    <value>Ampliar o diagrama</value>
+  </data>
+  <data name="ShortcutZoomOut" xml:space="preserve">
+    <value>Reduzir o diagrama</value>
+  </data>
+  <data name="ShortcutZoomReset" xml:space="preserve">
+    <value>Ajustar o diagrama</value>
+  </data>
+  <data name="ShortcutPan" xml:space="preserve">
+    <value>Mover o diagrama</value>
+  </data>
+  <data name="WebsiteLanguage" xml:space="preserve">
+    <value>pt-BR</value>
+  </data>
+  <data name="PrefLanguage" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="PrefLanguageSystem" xml:space="preserve">
+    <value>Seguir o sistema</value>
+  </data>
+  <data name="PrefLanguagePortuguese" xml:space="preserve">
+    <value>Português (Brasil)</value>
+  </data>
+  <data name="PrefLanguageEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="PrefDataFolder" xml:space="preserve">
+    <value>Pasta de dados</value>
+  </data>
+  <data name="PrefDataFolderHint" xml:space="preserve">
+    <value>Onde ficam o banco local, os logs e os backups. Ao mudar, o banco é copiado para a nova pasta na próxima abertura; a pasta antiga não é apagada.</value>
+  </data>
+  <data name="PrefDataFolderOverridden" xml:space="preserve">
+    <value>A pasta é definida pela variável de ambiente MDA_DATA_DIR e não pode ser mudada aqui.</value>
+  </data>
+  <data name="PrefBrowse" xml:space="preserve">
+    <value>Procurar…</value>
+  </data>
+  <data name="PrefSave" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="PrefCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="PrefSaved" xml:space="preserve">
+    <value>Preferências salvas.</value>
+  </data>
+  <data name="PrefRestart" xml:space="preserve">
+    <value>Preferências salvas. O idioma e a pasta de dados valem na próxima vez que o aplicativo abrir.</value>
+  </data>
+  <data name="PrefFolderNotAbsolute" xml:space="preserve">
+    <value>Informe o caminho completo da pasta.</value>
+  </data>
+  <data name="PrefFolderInside" xml:space="preserve">
+    <value>A nova pasta não pode ficar dentro da pasta atual.</value>
+  </data>
+  <data name="PrefFolderNotWritable" xml:space="preserve">
+    <value>Não é possível gravar nessa pasta.</value>
+  </data>
+  <data name="PrefFolderHasDatabase" xml:space="preserve">
+    <value>Essa pasta já tem um banco do aplicativo: ele será usado, e as conexões e o histórico atuais não aparecerão nele.</value>
+  </data>
+  <data name="StartupFolderMissing" xml:space="preserve">
+    <value>A pasta de dados escolhida não foi encontrada: {0}. Nada foi criado. Reconecte a unidade e abra o aplicativo de novo, ou volte para a pasta padrão.</value>
+  </data>
+  <data name="StartupCopyFailed" xml:space="preserve">
+    <value>Não foi possível copiar o banco local para a nova pasta: {0}. O banco original não foi alterado.</value>
+  </data>
+  <data name="StartupUseDefaultFolder" xml:space="preserve">
+    <value>Usar a pasta padrão</value>
+  </data>
+  <data name="NavEditConnection" xml:space="preserve">
+    <value>Editar conexão</value>
+  </data>
+  <data name="ShortcutCloseEditorTab" xml:space="preserve">
+    <value>Fechar aba do editor</value>
+  </data>
+  <data name="ShortcutsPress" xml:space="preserve">
+    <value>Pressione a combinação para &quot;{0}&quot;. Esc cancela.</value>
+  </data>
+  <data name="ShortcutsNotAllowed" xml:space="preserve">
+    <value>{0} não pode ser usado. Use F1 a F24, ou Ctrl ou Alt com outra tecla que o editor não use.</value>
+  </data>
+  <data name="ShortcutsConflict" xml:space="preserve">
+    <value>{0} já é usado por &quot;{1}&quot;. Substituir?</value>
+  </data>
+  <data name="ShortcutsChange" xml:space="preserve">
+    <value>Alterar</value>
+  </data>
+  <data name="ShortcutsRemove" xml:space="preserve">
+    <value>Remover</value>
+  </data>
+  <data name="ShortcutsFixed" xml:space="preserve">
+    <value>Fixo</value>
+  </data>
+  <data name="ShortcutsReplace" xml:space="preserve">
+    <value>Substituir</value>
+  </data>
+  <data name="ShortcutsRestore" xml:space="preserve">
+    <value>Restaurar padrões</value>
+  </data>
+  <data name="ShortcutsChangeName" xml:space="preserve">
+    <value>Alterar o atalho de {0}</value>
+  </data>
+  <data name="ShortcutsRemoveName" xml:space="preserve">
+    <value>Remover o atalho de {0}</value>
+  </data>
+  <data name="FolderTables" xml:space="preserve">
+    <value>Tabelas</value>
+  </data>
+  <data name="FolderViews" xml:space="preserve">
+    <value>Views</value>
+  </data>
+  <data name="FolderCollections" xml:space="preserve">
+    <value>Coleções</value>
+  </data>
+  <data name="FolderColumns" xml:space="preserve">
+    <value>Colunas</value>
+  </data>
+  <data name="FolderKeys" xml:space="preserve">
+    <value>Chaves</value>
+  </data>
+  <data name="FolderForeignKeys" xml:space="preserve">
+    <value>Chaves estrangeiras</value>
+  </data>
+  <data name="FolderIndexes" xml:space="preserve">
+    <value>Índices</value>
+  </data>
+  <data name="FolderTriggers" xml:space="preserve">
+    <value>Triggers</value>
+  </data>
+  <data name="FolderSequences" xml:space="preserve">
+    <value>Sequências</value>
+  </data>
+  <data name="FolderRoutines" xml:space="preserve">
+    <value>Funções e procedimentos</value>
+  </data>
+  <data name="ExplorerFilter" xml:space="preserve">
+    <value>Filtra conexões por nome</value>
+  </data>
+  <data name="ExplorerOpenEditor" xml:space="preserve">
+    <value>Editor SQL</value>
+  </data>
+  <data name="ExplorerConnected" xml:space="preserve">
+    <value>Conectada</value>
+  </data>
+  <data name="ExplorerOpenData" xml:space="preserve">
+    <value>Abrir dados</value>
+  </data>
+  <data name="ExplorerProperties" xml:space="preserve">
+    <value>Propriedades e DDL</value>
+  </data>
+  <data name="StatusWritable" xml:space="preserve">
+    <value>Gravável</value>
+  </data>
+  <data name="StatusReadOnly" xml:space="preserve">
+    <value>Somente leitura</value>
+  </data>
+  <data name="ResultViewGrid" xml:space="preserve">
+    <value>Grade</value>
+  </data>
+  <data name="ResultViewText" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="ResultViewRecord" xml:space="preserve">
+    <value>Registro</value>
+  </data>
+  <data name="ResultValue" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="WizardFinish" xml:space="preserve">
+    <value>Concluir</value>
+  </data>
+  <data name="WizardChooseType" xml:space="preserve">
+    <value>Selecione o tipo de banco de dados</value>
+  </data>
+  <data name="WizardNext" xml:space="preserve">
+    <value>Avançar</value>
+  </data>
+  <data name="WizardBack" xml:space="preserve">
+    <value>Voltar</value>
+  </data>
+  <data name="WizardMain" xml:space="preserve">
+    <value>Principal</value>
+  </data>
+  <data name="WizardAdvanced" xml:space="preserve">
+    <value>Avançado</value>
+  </data>
+  <data name="WizardDriver" xml:space="preserve">
+    <value>Propriedades do driver</value>
+  </data>
+  <data name="WizardNoOptions" xml:space="preserve">
+    <value>Este conector não tem propriedades adicionais.</value>
+  </data>
+  <data name="ConnectionsTestOk" xml:space="preserve">
+    <value>Conectado: {0} {1} ({2} ms)</value>
+  </data>
+  <data name="ExportOptions" xml:space="preserve">
+    <value>Opções de exportação</value>
+  </data>
+  <data name="ResultRetry" xml:space="preserve">
+    <value>Tentar de novo</value>
+  </data>
+  <data name="ErrorSessionNotOpen" xml:space="preserve">
+    <value>A sessão foi encerrada. Feche a aba da conexão e abra-a novamente.</value>
+  </data>
+  <data name="ErrorLostInTransaction" xml:space="preserve">
+    <value>A conexão caiu e o servidor desfez a transação. Execute de novo.</value>
+  </data>
+  <data name="ErrorUnreachable" xml:space="preserve">
+    <value>Não foi possível falar com o servidor. Verifique a rede e tente de novo. Detalhe: {0}</value>
+  </data>
+  <data name="SessionReconnected" xml:space="preserve">
+    <value>A conexão tinha caído e foi reaberta; variáveis, banco escolhido com USE e tabelas temporárias voltaram ao padrão.</value>
+  </data>
+  <data name="NavigatorHide" xml:space="preserve">
+    <value>Ocultar o painel de conexões</value>
+  </data>
+  <data name="NavigatorShow" xml:space="preserve">
+    <value>Mostrar o painel de conexões</value>
+  </data>
+  <data name="ResultPanels" xml:space="preserve">
+    <value>Painéis</value>
+  </data>
+  <data name="FilterRemoveAll" xml:space="preserve">
+    <value>Remover todos os filtros</value>
+  </data>
+  <data name="FilterCustomize" xml:space="preserve">
+    <value>Personalizar filtros</value>
+  </data>
+  <data name="FilterTitle" xml:space="preserve">
+    <value>Ordenação e filtro do resultado</value>
+  </data>
+  <data name="FilterSearch" xml:space="preserve">
+    <value>Buscar coluna por nome</value>
+  </data>
+  <data name="FilterColName" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="FilterColVisible" xml:space="preserve">
+    <value>Visível</value>
+  </data>
+  <data name="FilterColPinned" xml:space="preserve">
+    <value>Fixada</value>
+  </data>
+  <data name="FilterColOrder" xml:space="preserve">
+    <value>Ordem</value>
+  </data>
+  <data name="FilterColCriterion" xml:space="preserve">
+    <value>Critério</value>
+  </data>
+  <data name="FilterColValue" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="FilterApply" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="FilterOrderAscending" xml:space="preserve">
+    <value>Crescente</value>
+  </data>
+  <data name="FilterOrderDescending" xml:space="preserve">
+    <value>Decrescente</value>
+  </data>
+  <data name="FilterScopeServer" xml:space="preserve">
+    <value>O filtro é aplicado pelo banco de dados, à tabela inteira.</value>
+  </data>
+  <data name="FilterScopeLoaded" xml:space="preserve">
+    <value>O filtro vale só para as linhas já carregadas; o comando não é executado de novo.</value>
+  </data>
+  <data name="GridRefresh" xml:space="preserve">
+    <value>Atualizar</value>
+  </data>
+  <data name="GridSave" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="GridCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="GridEditCell" xml:space="preserve">
+    <value>Editar célula</value>
+  </data>
+  <data name="GridAddRow" xml:space="preserve">
+    <value>Adicionar linha</value>
+  </data>
+  <data name="GridDuplicateRow" xml:space="preserve">
+    <value>Duplicar linha</value>
+  </data>
+  <data name="GridDeleteRow" xml:space="preserve">
+    <value>Excluir linha</value>
+  </data>
+  <data name="GridFirstRow" xml:space="preserve">
+    <value>Primeira linha</value>
+  </data>
+  <data name="GridPreviousRow" xml:space="preserve">
+    <value>Linha anterior</value>
+  </data>
+  <data name="GridNextRow" xml:space="preserve">
+    <value>Próxima linha</value>
+  </data>
+  <data name="GridLastRow" xml:space="preserve">
+    <value>Última linha</value>
+  </data>
+  <data name="GridExport" xml:space="preserve">
+    <value>Exportar dados</value>
+  </data>
+  <data name="GridResultSize" xml:space="preserve">
+    <value>Tamanho do conjunto de resultados</value>
+  </data>
+  <data name="ValueHint" xml:space="preserve">
+    <value>Selecione uma célula para ver/editar o valor</value>
+  </data>
+  <data name="ValueApply" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="ValueSetNull" xml:space="preserve">
+    <value>Definir NULL</value>
+  </data>
+  <data name="ValueRevert" xml:space="preserve">
+    <value>Desfazer</value>
+  </data>
+  <data name="ShortcutEditCell" xml:space="preserve">
+    <value>Editar o valor da célula</value>
+  </data>
+  <data name="ProgressLoading" xml:space="preserve">
+    <value>Lendo os dados</value>
+  </data>
+  <data name="ProgressExporting" xml:space="preserve">
+    <value>Exportando</value>
+  </data>
+  <data name="MetricsSummary" xml:space="preserve">
+    <value>Mínimo {0} · Média {1} · Máximo {2}</value>
+  </data>
+  <data name="MetricsHelpConnections" xml:space="preserve">
+    <value>Quantas conexões de clientes o servidor tem abertas. Perto do limite do servidor, novas conexões passam a ser recusadas.</value>
+  </data>
+  <data name="MetricsHelpActiveSessions" xml:space="preserve">
+    <value>Sessões executando um comando agora. Um valor alto por muito tempo indica fila ou consultas lentas; veja a área Sessões.</value>
+  </data>
+  <data name="MetricsHelpTransactions" xml:space="preserve">
+    <value>Quantas transações o servidor conclui por segundo. Mostra o volume de trabalho; quedas bruscas merecem atenção.</value>
+  </data>
+  <data name="MetricsHelpCache" xml:space="preserve">
+    <value>Parte das leituras atendidas pela memória, sem ir ao disco. Quanto mais perto de 100%, melhor; abaixo de 90% vale investigar.</value>
+  </data>
+  <data name="MetricsHelpSize" xml:space="preserve">
+    <value>Espaço ocupado por todos os bancos do servidor. Acompanhe o crescimento para não faltar disco.</value>
+  </data>
+  <data name="MenuGenerateUuid" xml:space="preserve">
+    <value>Gerar UUID</value>
+  </data>
+  <data name="UuidCopied" xml:space="preserve">
+    <value>UUID gerado e copiado para a área de transferência: {0}</value>
+  </data>
+  <data name="MessageTitle" xml:space="preserve">
+    <value>Aviso</value>
+  </data>
+  <data name="MessageErrorTitle" xml:space="preserve">
+    <value>Não foi possível concluir</value>
+  </data>
+  <data name="AiKindDeepSeek" xml:space="preserve">
+    <value>DeepSeek (remoto)</value>
+  </data>
+  <data name="AiKindGemini" xml:space="preserve">
+    <value>Gemini, do Google (remoto)</value>
+  </data>
+  <data name="AiKindMistral" xml:space="preserve">
+    <value>Mistral (remoto)</value>
+  </data>
+  <data name="AiEndpointFixedNote" xml:space="preserve">
+    <value>Endereço fixo do fornecedor: não precisa ser informado.</value>
+  </data>
+  <data name="AiEndpointLocalNote" xml:space="preserve">
+    <value>Deixe em branco para usar o endereço sugerido. Só são aceitos endereços deste computador.</value>
+  </data>
+  <data name="EditSaveNow" xml:space="preserve">
+    <value>Salvar alterações</value>
+  </data>
+  <data name="ProgressSaving" xml:space="preserve">
+    <value>Salvando as alterações…</value>
+  </data>
+  <data name="ProgressDeleting" xml:space="preserve">
+    <value>Excluindo a linha…</value>
+  </data>
+  <data name="DeleteRowTitle" xml:space="preserve">
+    <value>Excluir linha</value>
+  </data>
+  <data name="DeleteRowQuestion" xml:space="preserve">
+    <value>Deseja excluir a linha selecionada? A exclusão é gravada no banco e não pode ser desfeita.</value>
+  </data>
+  <data name="ContextActiveSession" xml:space="preserve">
+    <value>Sessão ativa: {0}</value>
+  </data>
+  <data name="AuditEventsTitle" xml:space="preserve">
+    <value>Eventos registrados</value>
+  </data>
+  <data name="HistoryEntriesTitle" xml:space="preserve">
+    <value>Comandos executados</value>
+  </data>
+  <data name="MonitorOwnSession" xml:space="preserve">
+    <value>{0} (este aplicativo)</value>
+  </data>
+  <data name="MonitorLocksDenied" xml:space="preserve">
+    <value>O usuário desta conexão não tem permissão para consultar os bloqueios neste servidor. A lista de sessões acima continua válida.</value>
+  </data>
+  <data name="MonitorLocksFailed" xml:space="preserve">
+    <value>Não foi possível ler os bloqueios: {0}</value>
+  </data>
+  <data name="AlertsColWhen" xml:space="preserve">
+    <value>Data e hora</value>
+  </data>
+  <data name="AlertsColState" xml:space="preserve">
+    <value>O que aconteceu</value>
+  </data>
+  <data name="AlertsColValue" xml:space="preserve">
+    <value>Valor medido</value>
+  </data>
+  <data name="AlertsNoHistory" xml:space="preserve">
+    <value>Nenhum alerta disparou ainda. Quando uma regra passar do limite, o registro aparece aqui.</value>
+  </data>
+  <data name="PagerPrevious" xml:space="preserve">
+    <value>Anterior</value>
+  </data>
+  <data name="PagerNext" xml:space="preserve">
+    <value>Próxima</value>
+  </data>
+  <data name="PagerPage" xml:space="preserve">
+    <value>Página {0}</value>
   </data>
 </root>

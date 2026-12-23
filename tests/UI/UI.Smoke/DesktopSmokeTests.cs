@@ -1,4 +1,5 @@
 using System.Globalization;
+using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
@@ -80,24 +81,89 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
     }
 
     [Fact]
-    public Task MainWindow_ShowsNavigationAndHome() => HeadlessSession.Current.Dispatch(
+    public Task MainWindow_OpensEmptyBesideTheExplorerAndShowsEveryPage() => HeadlessSession.Current.Dispatch(
         () =>
         {
             var window = Show();
             Snapshot(window, "01-home");
 
-            var navigation = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "Navigation");
-            Assert.Equal(16, navigation.ItemCount);
-            Assert.Contains(window.GetVisualDescendants().OfType<HomeView>(), _ => true);
-            navigation.SelectedIndex = 2;
+            var explorer = window.GetVisualDescendants().OfType<ConnectionTreeView>().Single();
+            Assert.True(explorer.IsEffectivelyVisible);
+            Assert.DoesNotContain(window.GetVisualDescendants().OfType<ConnectView>(), _ => true);
+
+            var shell = (ShellViewModel)window.DataContext!;
+            shell.NavigateCommand.Execute(shell.HistoryPage);
             Pump();
             Assert.Contains(window.GetVisualDescendants().OfType<QueryHistoryView>(), _ => true);
             Snapshot(window, "01b-history");
-            navigation.SelectedIndex = 4;
+            shell.NavigateCommand.Execute(shell.ModelPage);
             Pump();
             Assert.Contains(window.GetVisualDescendants().OfType<ModelView>(), _ => true);
             Snapshot(window, "01c-model");
+            shell.NavigateCommand.Execute(shell.ComparePage);
+            Pump();
+            Snapshot(window, "01d-compare");
+            shell.NavigateCommand.Execute(shell.MonitorPage);
+            Pump();
+            Snapshot(window, "01e-sessions");
+            foreach (var (name, page) in new[]
+            {
+                ("01j-audit", shell.AuditPage), ("01k-transfer", shell.TransferPage), ("01l-metrics", shell.MetricsPage),
+                ("01m-queries", shell.QueriesPage), ("01n-alerts", shell.AlertsPage), ("01o-backup", shell.BackupPage),
+                ("01q-ai", shell.AiPage),
+            })
+            {
+                shell.NavigateCommand.Execute(page);
+                Pump();
+                Snapshot(window, name);
+            }
+            shell.NavigateCommand.Execute(shell.ConnectPage);
+            Pump();
+            Assert.Contains(window.GetVisualDescendants().OfType<ConnectView>(), _ => true);
+            Snapshot(window, "01f-connect");
+            shell.NavigateCommand.Execute(shell.Appearance);
+            Pump();
+            var preferences = ((MainWindow)window).PreferencesDialog!;
+            Assert.Contains(preferences.GetVisualDescendants().OfType<PreferencesView>(), _ => true);
+            Assert.DoesNotContain(shell.Appearance, shell.OpenTabs);
+            Snapshot(preferences, "01g-preferences");
+            preferences.Close();
             window.Close();
+
+            var about = new AboutWindow { DataContext = shell.About };
+            about.Show();
+            Pump();
+            Snapshot(about, "01h-about");
+            about.Close();
+            var shortcuts = new ShortcutsWindow { DataContext = new MyDataAdministrator.Presentation.ViewModels.Pages.ShortcutsViewModel(shell) };
+            shortcuts.Show();
+            Pump();
+            Snapshot(shortcuts, "01i-shortcuts");
+            shortcuts.Close();
+        },
+        Ct);
+
+    [Fact]
+    public Task AShortcutTheUserChose_RunsItsFunctionAndShowsInTheMenu() => HeadlessSession.Current.Dispatch(
+        async Task<bool> () =>
+        {
+            var window = Show();
+            var shell = (ShellViewModel)window.DataContext!;
+            var shortcuts = new ShortcutsViewModel(shell);
+            var row = shortcuts.Groups.SelectMany(g => g.Items).Single(r => r.Id == "pageModel");
+            shortcuts.Capture(row);
+            await shortcuts.AssignAsync("Ctrl+K");
+            Pump();
+
+            Assert.Equal(new KeyGesture(Key.K, KeyModifiers.Control), Find<Menu>(window, "MainMenu").Items.OfType<MenuItem>()
+                .Single(m => m.Name == "ToolsMenu").Items.OfType<MenuItem>().Single(m => m.Name == "MenuModelPage").InputGesture);
+            window.KeyPress(Key.K, RawInputModifiers.Control, PhysicalKey.K, null);
+            Pump();
+            Assert.Same(shell.ModelPage, shell.CurrentPage);
+
+            await shortcuts.RestoreDefaultsCommand.ExecuteAsync(null);
+            window.Close();
+            return true;
         },
         Ct);
 
@@ -317,23 +383,30 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             var window = Show();
             var shell = (ShellViewModel)window.DataContext!;
 
-            // Connections page and the new-connection form.
-            var connections = shell.Pages.OfType<ConnectionsViewModel>().Single();
-            shell.CurrentPage = connections;
-            await shell.LastNavigation;
-            Pump();
-            Find<Button>(window, "NewConnectionButton").Command!.Execute(null);
+            // The new-connection form, opened as the menu does.
+            var connections = shell.ConnectionsPage;
+            shell.NewConnectionCommand.Execute(null);
             await WaitUntilAsync(() => connections.Editor is { Connectors.Count: > 0 });
             var editor = connections.Editor!;
             Pump();
-            var connectorBox = Find<ComboBox>(window, "ConnectorBox");
+            var dialog = ((MainWindow)window).ConnectionDialog!;
+            var connectorBox = Find<ListBox>(dialog, "ConnectorBox");
             connectorBox.SelectedItem = editor.Connectors.Single(c => c.Value == "sqlite");
             Pump();
             Assert.Equal("sqlite", editor.SelectedConnector?.Value);
-            Type(window, Find<TextBox>(window, "NameBox"), "Loja");
-            Type(window, Find<TextBox>(window, "EndpointBox"), TargetPath);
+            Snapshot(dialog, "02-new-connection-type");
+            Find<Button>(dialog, "NextButton").Command!.Execute(null);
+            Pump();
+            Type(dialog, Find<TextBox>(dialog, "NameBox"), "Loja");
+            Type(dialog, Find<TextBox>(dialog, "EndpointBox"), TargetPath);
             Assert.Equal("Loja", editor.Name);
-            Snapshot(window, "02-new-connection");
+
+            // The settings are tested before anything is saved.
+            await editor.TestCommand.ExecuteAsync(null);
+            Assert.False(editor.TestFailed, editor.TestResult);
+            Assert.Empty(connections.Connections);
+            Pump();
+            Snapshot(dialog, "02-new-connection");
 
             await editor.SaveCommand.ExecuteAsync(null);
             Assert.Null(editor.Message);
@@ -349,11 +422,14 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             await item.EditCommand.ExecuteAsync(null);
             await WaitUntilAsync(() => connections.Editor is { IsEditMode: true, Connectors.Count: > 0 });
             Pump();
-            Type(window, Find<TextBox>(window, "GroupBox"), "Lojas");
+            dialog = ((MainWindow)window).ConnectionDialog!;
+            Find<TabControl>(dialog, "EditorTabsControl").SelectedIndex = 1;
+            Pump();
+            Type(dialog, Find<TextBox>(dialog, "GroupBox"), "Lojas");
             await connections.Editor!.SaveCommand.ExecuteAsync(null);
             await WaitUntilAsync(() => connections.Groups is [{ Header: "Lojas" }]);
             Pump();
-            Assert.Contains(Find<ItemsControl>(window, "ConnectionGroups").GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Lojas");
+            Assert.Contains(Find<TreeView>(window, "ObjectTree").GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Lojas");
             item = connections.Connections[0];
 
             // Open the session: the workspace becomes the current page and lists the schema.
@@ -367,12 +443,20 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             var table = main.Children.Single(c => c.Name == "clientes");
             table.IsExpanded = true;
             await table.Loading;
+
+            // The explorer shows the same nodes, in folders, under the connection.
+            var connectionNode = shell.Explorer.Items.OfType<ConnectionFolderViewModel>().Single().Items[0];
+            Assert.True(connectionNode.IsConnected);
+            connectionNode.IsExpanded = true;
+            Pump();
+            connectionNode.Children.OfType<MetadataFolderViewModel>().Single(f => f.Name == Strings.FolderTables).IsExpanded = true;
             Pump();
             var tree = Find<TreeView>(window, "ObjectTree");
             Assert.Contains(tree.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "cidade");
 
             // Properties and DDL of the selected table (RF-MDA-011), from the real SQLite connector.
             workspace.SelectedNode = table;
+            workspace.ShowProperties = true;
             Pump();
             Find<Button>(window, "ShowDdlButton").Command!.Execute(null);
             await WaitUntilAsync(() => workspace.Ddl is not null || workspace.DdlMessage is not null);
@@ -399,6 +483,44 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Assert.Contains("Ana", cells);
             Assert.Contains("NULL", cells);
 
+            // A double click on a cell edits it in the value panel; saving writes to the database and reads again (ADR-MDA-057).
+            var result = workspace.Results[0];
+            await WaitUntilAsync(() => result.CanEditRows);
+            foreach (var (from, to) in new[] { ("Bruno", "Beto"), ("Beto", "Bruno") })
+            {
+                Pump();
+                var cell = rows.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == from);
+                var center = cell.TranslatePoint(new Point(cell.Bounds.Width / 2, cell.Bounds.Height / 2), window)!.Value;
+                for (var click = 0; click < 2; click++)
+                {
+                    window.MouseDown(center, MouseButton.Left);
+                    window.MouseUp(center, MouseButton.Left);
+                }
+
+                Pump();
+                var value = Find<TextBox>(window, "ValueBox");
+                Assert.True(value.IsKeyboardFocusWithin);
+                Assert.Equal(from, value.Text);
+                value.Text = to;
+                window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+                Pump();
+                Assert.True(result.HasPendingChanges);
+                await result.Editor!.SaveCommand.ExecuteAsync(null);
+                await WaitUntilAsync(() => !result.HasPendingChanges && result.Rows.Any(r => r.Cells.Contains(to)));
+            }
+
+            sql.FocusTarget!.Focus();
+            Pump();
+
+            // Ctrl+Shift+U writes a new UUID where the cursor is.
+            var before = workspace.Document.GetText();
+            window.KeyPress(Key.U, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.U, null);
+            Pump();
+            Assert.Matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", workspace.Document.GetText());
+            window.KeyPress(Key.Z, RawInputModifiers.Control, PhysicalKey.Z, null);
+            Pump();
+            Assert.Equal(before, workspace.Document.GetText());
+
             // F6 cycles explorer -> editor -> results and back (Shift+F6 goes the other way).
             window.KeyPress(Key.F6, RawInputModifiers.None, PhysicalKey.F6, null);
             Pump();
@@ -424,7 +546,7 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Snapshot(window, "06-close-confirmation");
             await workspace.ConfirmCloseSessionCommand.ExecuteAsync(null);
             Pump();
-            Assert.Same(connections, shell.CurrentPage);
+            Assert.Same(shell.Empty, shell.CurrentPage);
             Assert.DoesNotContain(workspace, shell.NavigationItems);
             window.Close();
             return true;
@@ -453,12 +575,12 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             {
                 var window = Show();
                 var shell = (ShellViewModel)window.DataContext!;
-                shell.CurrentPage = shell.ConnectionsPage;
-                await shell.LastNavigation;
+                await shell.ConnectPage.OnNavigatedToAsync();
                 var closed = await OpenRunAndCloseAsync(shell);
 
                 // AvaloniaEdit remembers the last focused element in a static field: the user goes on in another control.
-                Assert.True(Find<ListBox>(window, "Navigation").GetVisualDescendants().OfType<ListBoxItem>().First().Focus());
+                Pump();
+                Assert.True(Find<TextBox>(window, "ConnectionFilter").Focus());
 
                 // The last answer, a frame and the layout may still hold it for a moment.
                 for (var attempt = 0; attempt < 50 && closed.IsAlive; attempt++)

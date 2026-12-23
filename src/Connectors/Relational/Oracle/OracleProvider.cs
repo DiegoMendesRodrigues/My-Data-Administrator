@@ -13,6 +13,8 @@ namespace MyDataAdministrator.Connectors.Oracle;
 /// </summary>
 internal sealed class OracleProvider(string connectorId, string displayName) : AdoNetProvider(connectorId, displayName)
 {
+    public override string PingCommandText => "SELECT 1 FROM DUAL";
+
     /// <summary>Largest text, in characters, read from a LOB cell; the rest is cut and marked.</summary>
     private const int MaxLobCharacters = 1_048_576;
 

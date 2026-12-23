@@ -59,6 +59,8 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
         ORDER BY 1
         """;
 
+    private const string ForeignKeysSql = "SELECT TRIM(RDB$CONSTRAINT_NAME) FROM RDB$RELATION_CONSTRAINTS WHERE RDB$RELATION_NAME = @name AND RDB$CONSTRAINT_TYPE = 'FOREIGN KEY'";
+
     private const string ConstraintsSql = """
         SELECT TRIM(RDB$CONSTRAINT_NAME) FROM RDB$RELATION_CONSTRAINTS
         WHERE RDB$RELATION_NAME = @name AND RDB$CONSTRAINT_TYPE IN ('PRIMARY KEY', 'UNIQUE', 'FOREIGN KEY', 'CHECK')
@@ -154,6 +156,8 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
             var names = await QueryAsync(connection, transaction, sql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
             items.AddRange(names.Select(n => Node(RelationalObjectId.Create(kind, table, n), n, parent, null)));
         }
+
+        MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false));
 
         return items;
     }
