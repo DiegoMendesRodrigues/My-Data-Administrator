@@ -72,7 +72,7 @@
 
     <!-- Header: the command of these rows and the filter buttons. -->
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="2" IsVisible="{Binding !LoadFailed}" Margin="0,0,0,2">
-      <TextBlock Text="{Binding Statement}" FontSize="12" Opacity="0.75" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="4,0" />
+      <TextBlock Text="{Binding Statement}" IsVisible="{Binding ShowStatement}" FontSize="12" Opacity="0.75" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="4,0" />
         <Button Name="RemoveFiltersButton" Classes="tool" Command="{Binding RemoveFiltersCommand}" ToolTip.Tip="{x:Static res:Strings.FilterRemoveAll}" AutomationProperties.Name="{x:Static res:Strings.FilterRemoveAll}" Grid.Column="1" IsEnabled="{Binding HasFilters}">
           <PathIcon Data="{StaticResource IconFilter}" Foreground="{DynamicResource IconRedBrush}" Width="14" Height="14" />
         </Button>

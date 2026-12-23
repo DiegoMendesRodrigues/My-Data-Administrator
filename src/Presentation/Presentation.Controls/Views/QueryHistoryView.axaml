@@ -75,7 +75,11 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <Button services:ButtonIcon.Name="Refresh" Content="{Binding LoadMoreText}" Command="{Binding LoadMoreCommand}" IsVisible="{Binding CanLoadMore}" HorizontalAlignment="Left" />
+      <StackPanel Name="Pager" Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasPaging}">
+        <Button services:ButtonIcon.Name="Back" Name="PreviousPageButton" Content="{Binding PreviousText}" Command="{Binding PreviousPageCommand}" />
+        <TextBlock Text="{Binding PageText}" VerticalAlignment="Center" />
+        <Button services:ButtonIcon.Name="Forward" Name="NextPageButton" Content="{Binding NextText}" Command="{Binding NextPageCommand}" />
+      </StackPanel>
     </StackPanel>
   </ScrollViewer>
 

@@ -113,6 +113,8 @@ Preferências guardadas só neste computador (tabela `preferences`): **Tema**, *
 - Sessões: a sessão do próprio aplicativo aparece marcada (não pode ser encerrada); sem permissão para ler bloqueios, a lista
   de sessões continua e a área de bloqueios explica o motivo.
 - Alertas: o histórico é uma tabela (data e hora, métrica, o que aconteceu, valor medido).
+- Auditoria e Histórico mostram 50 registros por página, com Anterior e Próxima.
+- A grade de uma tabela aberta não repete o nome que já está na aba.
   O botão "Editar a tabela de origem" deixou de existir.
 
 ## Mensagens, avisos e apoio ao usuário (22/12/2026)

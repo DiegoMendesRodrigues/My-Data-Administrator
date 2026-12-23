@@ -516,9 +516,6 @@ public static class Strings
     /// <summary>Não foi possível concluir a ação: {0}</summary>
     public static string HistoryActionFailed => Get(nameof(HistoryActionFailed));
 
-    /// <summary>Mostrar mais</summary>
-    public static string HistoryLoadMore => Get(nameof(HistoryLoadMore));
-
     /// <summary>Configuração do histórico</summary>
     public static string HistorySettingsTitle => Get(nameof(HistorySettingsTitle));
 
@@ -2618,4 +2615,13 @@ public static class Strings
 
     /// <summary>Empty history</summary>
     public static string AlertsNoHistory => Get(nameof(AlertsNoHistory));
+
+    /// <summary>Previous page button</summary>
+    public static string PagerPrevious => Get(nameof(PagerPrevious));
+
+    /// <summary>Next page button</summary>
+    public static string PagerNext => Get(nameof(PagerNext));
+
+    /// <summary>Page number</summary>
+    public static string PagerPage => Get(nameof(PagerPage));
 }

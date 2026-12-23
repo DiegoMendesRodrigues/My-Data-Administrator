@@ -292,7 +292,9 @@
         </MenuItem>
         <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuGoTo}">
-          <MenuItem Header="{Binding ConnectPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectPage}" />
+          <MenuItem Header="{Binding ConnectPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconPlug}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
           <MenuItem Header="{Binding MonitorPage.Title}" InputGesture="{Binding Shortcuts.Keys[sessions], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MonitorPage}">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconTasks}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
           </MenuItem>
@@ -326,7 +328,9 @@
           <MenuItem Header="{Binding TransferPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
           </MenuItem>
-          <MenuItem Header="{Binding Appearance.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Appearance}" />
+          <MenuItem Header="{Binding Appearance.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Appearance}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
+          </MenuItem>
         </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuWindow}">

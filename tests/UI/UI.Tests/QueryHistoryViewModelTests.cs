@@ -29,6 +29,26 @@ public sealed class QueryHistoryViewModelTests
     }
 
     [Fact]
+    public async Task Paging_ShowsFiftyAtATime_AndRefillsAfterDeleting()
+    {
+        var (history, backend, _) = await OpenAsync([.. Enumerable.Range(0, 51).Select(i => (string?)("select " + i))]);
+
+        Assert.Equal(50, history.Entries.Count);
+        Assert.True(history.HasNextPage);
+        Assert.False(history.PreviousPageCommand.CanExecute(null));
+
+        await history.NextPageCommand.ExecuteAsync(null);
+        Assert.Single(history.Entries);
+        Assert.Equal(2, history.PageNumber);
+
+        backend.History.RemoveAt(50);
+        await history.Entries[0].DeleteCommand.ExecuteAsync(null);
+        Assert.Equal(1, history.PageNumber);
+        Assert.Equal(50, history.Entries.Count);
+        Assert.False(history.HasPaging);
+    }
+
+    [Fact]
     public async Task Navigating_ListsEntriesWithTheConnectionName_AndSettings()
     {
         var (history, backend, _) = await OpenAsync("select 1\nfrom t", null);

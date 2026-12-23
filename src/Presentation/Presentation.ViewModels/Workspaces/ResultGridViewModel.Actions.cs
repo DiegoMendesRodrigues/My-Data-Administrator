@@ -27,6 +27,9 @@ public sealed partial class ResultGridViewModel
     /// <summary>The command whose rows are shown, or the name of the opened table.</summary>
     public string Statement { get; internal set; } = string.Empty;
 
+    /// <summary>Whether the header says something the tab does not: an opened table would only repeat its name.</summary>
+    public bool ShowStatement => Statement != Title;
+
     /// <summary>Runs the statement of a query result again; <c>null</c> when it cannot.</summary>
     internal Func<int, Task<QueryResultPageDto?>>? Rerun { get; set; }
 

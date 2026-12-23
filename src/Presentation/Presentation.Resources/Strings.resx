@@ -444,9 +444,6 @@
   <data name="HistoryActionFailed" xml:space="preserve">
     <value>Não foi possível concluir a ação: {0}</value>
   </data>
-  <data name="HistoryLoadMore" xml:space="preserve">
-    <value>Mostrar mais</value>
-  </data>
   <data name="HistorySettingsTitle" xml:space="preserve">
     <value>Configuração do histórico</value>
   </data>
@@ -2648,5 +2645,14 @@
   </data>
   <data name="AlertsNoHistory" xml:space="preserve">
     <value>Nenhum alerta disparou ainda. Quando uma regra passar do limite, o registro aparece aqui.</value>
+  </data>
+  <data name="PagerPrevious" xml:space="preserve">
+    <value>Anterior</value>
+  </data>
+  <data name="PagerNext" xml:space="preserve">
+    <value>Próxima</value>
+  </data>
+  <data name="PagerPage" xml:space="preserve">
+    <value>Página {0}</value>
   </data>
 </root>
