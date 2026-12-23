@@ -453,6 +453,12 @@ public sealed partial class ShellViewModel : ViewModelBase
             OpenTabs.Add(newValue);
         }
 
+        // Backup looks at the database the user was working in, not at the one it showed the last time.
+        if (newValue == BackupPage && oldValue is SessionWorkspaceViewModel used)
+        {
+            ((BackupViewModel)BackupPage).Follow(used);
+        }
+
         if (!_navigatingInHistory)
         {
             if (oldValue is not null && oldValue != newValue && OpenTabs.Contains(oldValue))

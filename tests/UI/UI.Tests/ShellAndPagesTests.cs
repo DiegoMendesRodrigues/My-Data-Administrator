@@ -331,6 +331,32 @@ public sealed class ShellAndPagesTests
     }
 
     [Fact]
+    public async Task Backup_FollowsTheConnectionTheUserWasWorkingIn()
+    {
+        var backend = new FakeBackend();
+        backend.Connections.Add(Dto("Senhas"));
+        backend.Connections.Add(Dto("Arquivo"));
+        var (shell, connections, workspaces) = Build(backend);
+        shell.CurrentPage = connections;
+        await shell.LastNavigation;
+        foreach (var node in shell.Explorer.Items.OfType<MyDataAdministrator.Presentation.ViewModels.ConnectionNodeViewModel>().ToList())
+        {
+            await shell.Explorer.ConnectAsync(node);
+        }
+
+        var backup = (BackupViewModel)shell.BackupPage;
+        foreach (var workspace in workspaces.Workspaces.ToList())
+        {
+            shell.CurrentPage = workspace;
+            shell.CurrentPage = backup;
+
+            Assert.Same(workspace, backup.Connection);
+        }
+
+        Assert.Equal(2, workspaces.Workspaces.Count);
+    }
+
+    [Fact]
     public async Task ConnectionFilter_HidesTheUncheckedOnes_AndRemembersThem()
     {
         var backend = new FakeBackend();

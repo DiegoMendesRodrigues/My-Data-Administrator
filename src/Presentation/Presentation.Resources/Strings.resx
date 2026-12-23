@@ -2864,7 +2864,7 @@ Restaurar substitui os dados atuais.</value>
     <value>Esta conexão é somente leitura. Backup e restauração ficam bloqueados.</value>
   </data>
   <data name="BackupDatabaseType" xml:space="preserve">
-    <value>Tipo do banco: {0}</value>
+    <value>Tipo do banco: {0} — {1}</value>
   </data>
   <data name="BackupSavedIn" xml:space="preserve">
     <value>Backup concluído e salvo em {0}</value>

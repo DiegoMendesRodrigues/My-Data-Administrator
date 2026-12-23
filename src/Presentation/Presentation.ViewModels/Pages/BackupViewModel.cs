@@ -125,7 +125,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
     public bool TypesPath => Support is { Supported: true, PathIsOnServer: true };
 
     /// <summary>The kind of database of the connection.</summary>
-    public string? DatabaseType => Support is null ? null : Strings.Format(Strings.BackupDatabaseType, Support.ConnectorName);
+    public string? DatabaseType => Support is null ? null : Strings.Format(Strings.BackupDatabaseType, Support.ConnectorName, Connection?.Profile.Endpoint);
 
     /// <summary>Title of the details of the confirmation.</summary>
     public string DetailsText => Strings.BackupShowCommands;
@@ -182,6 +182,15 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
         }
 
         await LoadHistoryAsync();
+    }
+
+    /// <summary>Looks at <paramref name="workspace"/>, unless a run is going.</summary>
+    public void Follow(SessionWorkspaceViewModel workspace)
+    {
+        if (!IsBusy)
+        {
+            Connection = workspace;
+        }
     }
 
     /// <inheritdoc />

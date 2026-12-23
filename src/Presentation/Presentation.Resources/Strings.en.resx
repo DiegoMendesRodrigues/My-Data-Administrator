@@ -2864,7 +2864,7 @@ A restore replaces the current data.</value>
     <value>This connection is read only. Backup and restore are blocked.</value>
   </data>
   <data name="BackupDatabaseType" xml:space="preserve">
-    <value>Database type: {0}</value>
+    <value>Database type: {0} — {1}</value>
   </data>
   <data name="BackupSavedIn" xml:space="preserve">
     <value>Backup finished and saved in {0}</value>
