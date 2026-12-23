@@ -30,13 +30,7 @@
           <Button services:ButtonIcon.Name="Folder" Grid.Column="6" Name="ModelOpenButton" Content="{Binding OpenText}" Command="{Binding OpenCommand}" />
         </Grid>
         <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
-        <TextBlock Name="ModelStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Classes.error="{Binding StatusIsError}">
-          <TextBlock.Styles>
-            <Style Selector="TextBlock.error">
-              <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
-            </Style>
-          </TextBlock.Styles>
-        </TextBlock>
+        <services:StatusLine Name="ModelStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
         <TextBlock Text="{Binding Summary}" IsVisible="{Binding HasModel}" Opacity="0.7" />
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" IsVisible="{Binding HasModel}">
           <TextBlock Text="{Binding ScriptTargetLabel}" VerticalAlignment="Center" />

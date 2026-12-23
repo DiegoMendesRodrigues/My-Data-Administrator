@@ -10,6 +10,8 @@ using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
 
+using MyDataAdministrator.Presentation.ViewModels.Services;
+
 namespace MyDataAdministrator.Presentation.ViewModels.Assistant;
 
 /// <summary>A suggested block with its risk; inserting it only writes text.</summary>
@@ -175,6 +177,7 @@ public sealed partial class AiAssistantViewModel(IUseCaseRunner useCases, IAiEdi
         if (prepared.IsFailure)
         {
             Status = prepared.IsCancelled ? Strings.AiCancelled : prepared.Error!.Message;
+            UserNotices.Remember(true, Status);
             return;
         }
 
@@ -206,6 +209,7 @@ public sealed partial class AiAssistantViewModel(IUseCaseRunner useCases, IAiEdi
         if (granted.IsFailure)
         {
             Status = granted.Error!.Message;
+            UserNotices.Remember(true, Status);
             return;
         }
 
@@ -229,6 +233,7 @@ public sealed partial class AiAssistantViewModel(IUseCaseRunner useCases, IAiEdi
         if (sent.IsFailure)
         {
             Status = sent.IsCancelled ? Strings.AiCancelled : sent.Error!.Message;
+            UserNotices.Remember(true, Status);
             return;
         }
 

@@ -14,11 +14,48 @@ public static class UserNotices
     /// <summary>Raised for each message.</summary>
     public static event EventHandler<UserNotice>? Posted;
 
+    private const int Remembered = 64;
+
+    private static readonly List<UserNotice> Results = [];
+
+    /// <summary>Whether the text was the result of an action that failed or not; <c>null</c> when it was not a result.</summary>
+    public static bool? ErrorOf(string? text)
+    {
+        lock (Results)
+        {
+            return Results.FindLast(r => r.Text == text)?.IsError;
+        }
+    }
+
+    /// <summary>Records the result shown in a status line, without announcing it.</summary>
+    public static void Remember(bool isError, string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return;
+        }
+
+        lock (Results)
+        {
+            Results.Add(new UserNotice(isError, text));
+            if (Results.Count > Remembered)
+            {
+                Results.RemoveAt(0);
+            }
+        }
+
+        Changed?.Invoke(null, EventArgs.Empty);
+    }
+
+    /// <summary>Raised when a result is recorded.</summary>
+    public static event EventHandler? Changed;
+
     /// <summary>Announces a message.</summary>
     public static void Post(bool isError, string? text)
     {
         if (!string.IsNullOrWhiteSpace(text))
         {
+            Remember(isError, text);
             Posted?.Invoke(null, new UserNotice(isError, text));
         }
     }

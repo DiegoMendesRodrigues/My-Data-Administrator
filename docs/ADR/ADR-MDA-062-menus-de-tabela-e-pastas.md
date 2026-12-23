@@ -24,7 +24,8 @@ Colunas, Chaves, Índices, Chaves estrangeiras, Triggers e Views, criar, ver, fi
    referências são só de consulta.
 4. **Copiar e colar** duplica a tabela na mesma sessão (`CopyTableChange`): `CREATE TABLE`, índices e, se pedido,
    `INSERT ... SELECT`. Chaves estrangeiras não são copiadas. A cópia não usa a área de transferência do sistema.
-5. **Renomear, esvaziar e excluir** reutilizam as ações do ADR-MDA-020, numa janela própria. O painel Propriedades foi
+5. **Renomear, esvaziar e excluir** reutilizam as ações do ADR-MDA-020, numa janela própria. A janela
+   de renomear também permite executar sem abrir o script (a prévia ainda decide se pode executar, e a auditoria é a mesma). O painel Propriedades foi
    removido; o DDL está em Gerar SQL.
 6. As teclas F2, Delete, Ctrl+C e Ctrl+V valem só com o painel de conexões em foco.
 

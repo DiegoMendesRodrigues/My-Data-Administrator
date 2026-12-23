@@ -28,6 +28,14 @@ public partial class AdminActionWindow : Window
             }
         }
 
+        window.Opened += (_, _) =>
+        {
+            if (action.NeedsName && window.FindControl<TextBox>("AdminNameBox") is { } box)
+            {
+                box.Focus();
+                box.SelectAll();
+            }
+        };
         workspace.PropertyChanged += OnChanged;
         try
         {

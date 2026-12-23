@@ -111,6 +111,15 @@
       <Setter Property="FontSize" Value="12" />
       <Setter Property="MinHeight" Value="26" />
     </Style>
+    <Style Selector="ContentControl#PageContent DataGridCell">
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="ContentControl#PageContent DataGridCell TextBlock">
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="ContentControl#PageContent DataGridColumnHeader">
+      <Setter Property="FontSize" Value="12" />
+    </Style>
     <Style Selector="Border.bar">
       <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />

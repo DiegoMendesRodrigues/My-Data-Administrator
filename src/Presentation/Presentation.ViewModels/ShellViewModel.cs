@@ -428,7 +428,7 @@ public sealed partial class ShellViewModel : ViewModelBase
     public async Task ShowTableEditorAsync(MetadataNodeViewModel table, int tab, bool create = false)
     {
         ArgumentNullException.ThrowIfNull(table);
-        if (table.Owner is not { } workspace || await workspace.DesignTableAsync(table) is not { } page)
+        if (table.Owner is not { } workspace || workspace.DesignTable(table) is not { } page)
         {
             return;
         }

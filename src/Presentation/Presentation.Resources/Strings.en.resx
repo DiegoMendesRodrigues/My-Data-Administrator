@@ -3286,4 +3286,28 @@ A restore replaces the current data.</value>
   <data name="DesignerKeyReferenced" xml:space="preserve">
     <value>The key ({0}) is used by foreign keys of other tables and cannot be dropped here.</value>
   </data>
+  <data name="DesignerEmptyColumns" xml:space="preserve">
+    <value>No columns</value>
+  </data>
+  <data name="DesignerEmptyKeys" xml:space="preserve">
+    <value>No keys</value>
+  </data>
+  <data name="DesignerEmptyForeignKeys" xml:space="preserve">
+    <value>No foreign keys</value>
+  </data>
+  <data name="DesignerEmptyIndexes" xml:space="preserve">
+    <value>No indexes</value>
+  </data>
+  <data name="DesignerEmptyReferences" xml:space="preserve">
+    <value>No references</value>
+  </data>
+  <data name="DesignerEmptyTriggers" xml:space="preserve">
+    <value>No triggers</value>
+  </data>
+  <data name="DesignerEmptyDdl" xml:space="preserve">
+    <value>No DDL to show</value>
+  </data>
+  <data name="DesignerEmptyVirtual" xml:space="preserve">
+    <value>No virtual items</value>
+  </data>
 </root>

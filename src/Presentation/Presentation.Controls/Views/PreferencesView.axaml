@@ -8,7 +8,7 @@
     <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
       <TextBlock Name="PreferencesError" Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}"
                  Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" />
-      <TextBlock Name="PreferencesStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" />
+      <services:StatusLine Name="PreferencesStatus" Text="{Binding Status}" />
       <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
         <Button services:ButtonIcon.Name="Close" Name="PreferencesCancelButton" Content="{Binding CancelText}" Command="{Binding DismissCommand}"
                 MinWidth="120" HorizontalContentAlignment="Center" />

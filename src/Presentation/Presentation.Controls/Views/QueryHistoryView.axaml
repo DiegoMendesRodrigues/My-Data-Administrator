@@ -49,8 +49,7 @@
       <Border Classes="section">
         <TextBlock Text="{Binding EntriesTitle}" FontWeight="SemiBold" />
       </Border>
-      <SelectableTextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap"
-                           Classes.error="{Binding StatusIsError}" />
+      <services:StatusLine Text="{Binding Status}" IsError="{Binding StatusIsError}" />
       <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" Opacity="0.7" />
 
       <Border Classes="table" IsVisible="{Binding !IsEmpty}">

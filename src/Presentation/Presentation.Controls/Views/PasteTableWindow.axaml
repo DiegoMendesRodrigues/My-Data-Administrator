@@ -19,7 +19,7 @@
       <Button services:ButtonIcon.Name="Save" Name="PasteTableConfirm" Classes="accent" Content="{x:Static res:Strings.TablePaste}" IsEnabled="{Binding CanPaste}" Click="OnPasteAsync" />
       <Button services:ButtonIcon.Name="Close" IsCancel="True" Content="{x:Static res:Strings.ConnectionFilterCancel}" Click="OnCancel" />
     </StackPanel>
-    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" MaxHeight="90" Margin="0,8,0,0" />
+    <services:StatusLine DockPanel.Dock="Bottom" Text="{Binding Status}" IsError="True" Margin="0,8,0,0" />
     <TextBox Name="PasteTableScript" Text="{Binding Script}" IsReadOnly="True" AcceptsReturn="True" FontFamily="Consolas,monospace" />
   </DockPanel>
 </Window>
