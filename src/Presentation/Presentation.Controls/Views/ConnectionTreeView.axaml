@@ -130,7 +130,9 @@
               </ContextMenu>
             </StackPanel.ContextMenu>
             <Panel>
-              <Image Source="{Binding Item.Profile.ConnectorId, Converter={x:Static services:ConnectorIconConverter.Instance}}" Width="16" Height="16" />
+              <Border Width="20" Height="20" CornerRadius="4" Background="#E4E6E9">
+                <Image Source="{Binding Item.Profile.ConnectorId, Converter={x:Static services:ConnectorIconConverter.Instance}}" Width="16" Height="16" />
+              </Border>
               <Ellipse Width="7" Height="7" Fill="{DynamicResource IconGreenBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                        IsVisible="{Binding IsConnected}" AutomationProperties.Name="{x:Static res:Strings.ExplorerConnected}" />
             </Panel>

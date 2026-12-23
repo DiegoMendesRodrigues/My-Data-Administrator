@@ -78,13 +78,46 @@ public sealed class CompareViewModelTests
         Assert.Equal(
             [$"{Strings.CompareDifferences} (2)", $"{Strings.CompareIncompatibilities} (1)", $"{Strings.CompareNotVerifiable} (1)"],
             page.Groups.Select(g => g.Title));
-        Assert.StartsWith("⚠ " + Strings.CompareDestructive, page.Groups[0].Lines[0], StringComparison.Ordinal);
-        Assert.DoesNotContain(Strings.CompareDestructive, page.Groups[0].Lines[1], StringComparison.Ordinal);
+        Assert.StartsWith("⚠ " + Strings.CompareDestructive, page.Groups[0].Lines[0].Text, StringComparison.Ordinal);
+        Assert.DoesNotContain(Strings.CompareDestructive, page.Groups[0].Lines[1].Text, StringComparison.Ordinal);
         Assert.Contains("DROP TABLE old;", page.ScriptText, StringComparison.Ordinal);
         Assert.StartsWith("-- " + Strings.CompareDestructive, page.ScriptText, StringComparison.Ordinal);
         Assert.True(page.HasScriptNotes);
         Assert.True(page.StatusIsError);
         Assert.False(page.IsBusy);
+    }
+
+    [Theory]
+    [InlineData("txt")]
+    [InlineData("md")]
+    [InlineData("docx")]
+    public async Task Export_WritesTheResultWithItsSeverities(string format)
+    {
+        var (page, backend, files) = await BuildAsync();
+        backend.CompareResult = Plan();
+        await page.OnNavigatedToAsync();
+        page.Desired = page.Sources[0];
+        page.Current = page.Sources[0];
+        await page.CompareCommand.ExecuteAsync(null);
+        files.NextDiagramPath = "report." + format;
+
+        await page.ExportCommand.ExecuteAsync(format);
+
+        string content;
+        if (format == "docx")
+        {
+            using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(files.Binary["report.docx"]));
+            using var reader = new StreamReader(zip.GetEntry("word/document.xml")!.Open());
+            content = System.Xml.Linq.XDocument.Parse(await reader.ReadToEndAsync(TestContext.Current.CancellationToken)).Root!.Value;
+        }
+        else
+        {
+            content = files.Files["report." + format];
+        }
+
+        Assert.Contains(Strings.CompareSeveritySevere, content, StringComparison.Ordinal);
+        Assert.Contains("DROP TABLE old;", content, StringComparison.Ordinal);
+        Assert.Equal(Strings.Format(Strings.CompareExported, "report." + format), page.Status);
     }
 
     [Fact]

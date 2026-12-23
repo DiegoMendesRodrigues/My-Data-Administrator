@@ -3398,7 +3398,7 @@ Restaurar substitui os dados atuais.</value>
     <value>Parar</value>
   </data>
   <data name="CompareCopyConfirm" xml:space="preserve">
-    <value>Copiar {0} linha(s) de {1} tabela(s) de "{2}" para "{3}"? As tabelas de destino precisam estar vazias; se algo falhar, nada é mantido.</value>
+    <value>Copiar {0} linha(s) de {1} tabela(s) de "{2}" para "{3}"? Só tabelas de destino vazias são preenchidas; se algo falhar, nada é mantido.</value>
   </data>
   <data name="CompareCopyAsk" xml:space="preserve">
     <value>Confirme a cópia dos dados.</value>
@@ -3447,5 +3447,32 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="EditorFileRequired" xml:space="preserve">
     <value>Informe o arquivo.</value>
+  </data>
+  <data name="CompareConfirmWithData" xml:space="preserve">
+    <value>Em seguida, as linhas de "{0}" serão copiadas para as tabelas vazias; tabelas que já têm linhas não são alteradas.</value>
+  </data>
+  <data name="CompareCopySkipped" xml:space="preserve">
+    <value>Tabelas que já tinham linhas não foram alteradas: {0}.</value>
+  </data>
+  <data name="CompareSeveritySevere" xml:space="preserve">
+    <value>Grave</value>
+  </data>
+  <data name="CompareSeverityMedium" xml:space="preserve">
+    <value>Atenção</value>
+  </data>
+  <data name="CompareSeverityNotice" xml:space="preserve">
+    <value>Aviso</value>
+  </data>
+  <data name="CompareExport" xml:space="preserve">
+    <value>Exportar…</value>
+  </data>
+  <data name="CompareExportTitle" xml:space="preserve">
+    <value>Comparação de esquemas</value>
+  </data>
+  <data name="CompareExportFileName" xml:space="preserve">
+    <value>comparacao</value>
+  </data>
+  <data name="CompareExported" xml:space="preserve">
+    <value>Comparação exportada para {0}.</value>
   </data>
 </root>

@@ -123,6 +123,23 @@ public sealed class CopyDatabaseTests
     }
 
     [Fact]
+    public async Task ATableWithRows_IsLeftAsItIs_AndTheEmptyOnesAreFilled()
+    {
+        var (request, target) = Open();
+        _target.OnExecute = (command, _) => command.Text.StartsWith("SELECT", StringComparison.Ordinal)
+            ? Count(command.Text.Contains("parent", StringComparison.Ordinal) ? 1 : 0)
+            : Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], command.Text.Split(';').Length, TimeSpan.Zero, null)));
+
+        var analysis = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        var report = (await UseCase().ExecuteAsync(request with { ConfirmationToken = analysis.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.True(report.Applied, report.ErrorCode);
+        Assert.Equal(2, report.RowsCopied);
+        Assert.Equal(["parent"], report.SkippedTables);
+        Assert.Equal(1, target.Commits);
+    }
+
+    [Fact]
     public async Task AFailureInTheSecondTable_UndoesEverything()
     {
         var (request, target) = Open();

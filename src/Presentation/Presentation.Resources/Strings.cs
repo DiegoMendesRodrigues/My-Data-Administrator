@@ -3421,4 +3421,31 @@ public static class Strings
 
     /// <summary>Enter the file.</summary>
     public static string EditorFileRequired => Get(nameof(EditorFileRequired));
+
+    /// <summary>Then the rows of "{0}" are copied into the empty tables; tables that already have rows are not changed.</summary>
+    public static string CompareConfirmWithData => Get(nameof(CompareConfirmWithData));
+
+    /// <summary>Tables that already had rows were not changed: {0}.</summary>
+    public static string CompareCopySkipped => Get(nameof(CompareCopySkipped));
+
+    /// <summary>Severe</summary>
+    public static string CompareSeveritySevere => Get(nameof(CompareSeveritySevere));
+
+    /// <summary>Attention</summary>
+    public static string CompareSeverityMedium => Get(nameof(CompareSeverityMedium));
+
+    /// <summary>Notice</summary>
+    public static string CompareSeverityNotice => Get(nameof(CompareSeverityNotice));
+
+    /// <summary>Export…</summary>
+    public static string CompareExport => Get(nameof(CompareExport));
+
+    /// <summary>Schema comparison</summary>
+    public static string CompareExportTitle => Get(nameof(CompareExportTitle));
+
+    /// <summary>comparison</summary>
+    public static string CompareExportFileName => Get(nameof(CompareExportFileName));
+
+    /// <summary>Comparison exported to {0}.</summary>
+    public static string CompareExported => Get(nameof(CompareExported));
 }

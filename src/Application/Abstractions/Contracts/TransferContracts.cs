@@ -99,4 +99,8 @@ public sealed record CopyDatabaseReportDto(
     string? ErrorCode,
     string? Message,
     string? FailedTable,
-    ConfirmationRequestDto? Confirmation);
+    ConfirmationRequestDto? Confirmation)
+{
+    /// <summary>Tables left as they were because the target already had rows in them.</summary>
+    public IReadOnlyList<string> SkippedTables { get; init; } = [];
+}

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.Connectors;
@@ -45,14 +46,41 @@ public sealed class CompareSource
     public SchemaSnapshot? Snapshot { get; }
 }
 
+/// <summary>One result of the comparison and how much attention it asks for.</summary>
+public sealed class CompareLineViewModel(string text, CompareSeverity severity) : ViewModelBase
+{
+    /// <summary>What was found.</summary>
+    public string Text { get; } = text;
+
+    /// <summary>Red, orange or green.</summary>
+    public CompareSeverity Severity { get; } = severity;
+
+    /// <summary>Name of the severity, for the tooltip, screen readers and the exported files.</summary>
+    public string SeverityText => Severity switch
+    {
+        CompareSeverity.Severe => Strings.CompareSeveritySevere,
+        CompareSeverity.Medium => Strings.CompareSeverityMedium,
+        _ => Strings.CompareSeverityNotice,
+    };
+
+    /// <summary>Whether the red icon shows.</summary>
+    public bool IsSevere => Severity == CompareSeverity.Severe;
+
+    /// <summary>Whether the orange icon shows.</summary>
+    public bool IsMedium => Severity == CompareSeverity.Medium;
+
+    /// <summary>Whether the green icon shows.</summary>
+    public bool IsNotice => Severity == CompareSeverity.Notice;
+}
+
 /// <summary>One group of results: its title and the lines under it.</summary>
-public sealed class CompareGroupViewModel(string title, IEnumerable<string> lines) : ViewModelBase
+public sealed class CompareGroupViewModel(string title, IEnumerable<CompareLineViewModel> lines) : ViewModelBase
 {
     /// <summary>Title with the count.</summary>
     public string Title { get; } = title;
 
     /// <summary>The lines.</summary>
-    public ObservableCollection<string> Lines { get; } = [.. lines];
+    public ObservableCollection<CompareLineViewModel> Lines { get; } = [.. lines];
 }
 
 /// <summary>
@@ -146,6 +174,7 @@ public sealed partial class CompareViewModel(
         using var cancellation = new CancellationTokenSource(AnalysisLimit);
         _copyCancellation = cancellation;
         var applied = Status;
+        CopyDatabaseReportDto? confirmed = null;
         ShowStatus(Strings.CompareCopyAnalysing, error: false);
         var progress = new Progress<OperationProgress>(p =>
         {
@@ -167,16 +196,7 @@ public sealed partial class CompareViewModel(
 
             if (analysis.IsFailure)
             {
-                // Right after the structure was applied, a database that already had rows is not an error of the user.
-                if (!afterApply || analysis.Error!.Code != "copy.target_not_empty")
-                {
-                    ShowStatus(analysis.Error!.Message, error: true);
-                }
-                else
-                {
-                    Status = applied;
-                }
-
+                ShowStatus(afterApply ? applied + " " + analysis.Error!.Message : analysis.Error!.Message, error: true);
                 return;
             }
 
@@ -194,14 +214,26 @@ public sealed partial class CompareViewModel(
                 return;
             }
 
+            if (afterApply)
+            {
+                // The user already agreed to bring the rows when the synchronization was confirmed.
+                confirmed = analysis.Value;
+                return;
+            }
+
             PendingCopy = analysis.Value;
-            ShowStatus(afterApply && applied is not null ? applied + " " + Strings.CompareCopyAsk : Strings.CompareCopyAsk, error: false);
+            ShowStatus(Strings.CompareCopyAsk, error: false);
         }
         finally
         {
             _copyCancellation = null;
             IsCopying = false;
             IsBusy = false;
+        }
+
+        if (confirmed is not null)
+        {
+            await RunCopyAsync(confirmed, applied);
         }
     }
 
@@ -221,9 +253,13 @@ public sealed partial class CompareViewModel(
 
     /// <summary>Copies the rows the user confirmed.</summary>
     [RelayCommand(CanExecute = nameof(CanAnswerCopy))]
-    private async Task ConfirmCopyAsync()
+    private Task ConfirmCopyAsync() => PendingCopy is { } pending ? RunCopyAsync(pending, null) : Task.CompletedTask;
+
+    // Copies what was analysed; after a synchronization, "applied" is its result, kept in front of the one of the copy.
+    private async Task RunCopyAsync(CopyDatabaseReportDto analysis, string? applied)
     {
-        if (PendingCopy?.Confirmation is not { } confirmation || Desired?.Workspace is not { } source || Current?.Workspace is not { } target)
+        var lead = applied is null ? string.Empty : applied + " ";
+        if (analysis.Confirmation is not { } confirmation || Desired?.Workspace is not { } source || Current?.Workspace is not { } target)
         {
             return;
         }
@@ -248,7 +284,7 @@ public sealed partial class CompareViewModel(
             IsCopying = false;
             if (result.IsFailure)
             {
-                ShowStatus(result.IsCancelled ? Strings.CompareCopyCancelled : result.Error!.Message, error: !result.IsCancelled);
+                ShowStatus(lead + (result.IsCancelled ? Strings.CompareCopyCancelled : result.Error!.Message), error: !result.IsCancelled);
                 return;
             }
 
@@ -256,18 +292,22 @@ public sealed partial class CompareViewModel(
             if (report.Applied)
             {
                 ShowStatus(
-                    Strings.Format(Strings.CompareCopyDone, report.RowsCopied, report.Tables)
-                    + (report.ZeroDates > 0 ? " " + Strings.Format(Strings.CompareCopyZeroDates, report.ZeroDates) : string.Empty),
+                    lead + Strings.Format(Strings.CompareCopyDone, report.RowsCopied, report.Tables)
+                    + (report.ZeroDates > 0 ? " " + Strings.Format(Strings.CompareCopyZeroDates, report.ZeroDates) : string.Empty)
+                    + (report.SkippedTables.Count > 0 ? " " + Strings.Format(Strings.CompareCopySkipped, string.Join(", ", report.SkippedTables)) : string.Empty),
                     error: false);
-                UserNotices.Post(false, Status);
+                if (applied is null)
+                {
+                    UserNotices.Post(false, Status);
+                }
             }
             else if (report.Confirmation is not null)
             {
-                ShowStatus(Strings.CompareCopyChanged, error: true);
+                ShowStatus(lead + Strings.CompareCopyChanged, error: true);
             }
             else
             {
-                ShowStatus(Strings.Format(Strings.CompareCopyFailed, report.FailedTable ?? "-", report.Message ?? report.ErrorCode ?? string.Empty), error: true);
+                ShowStatus(lead + Strings.Format(Strings.CompareCopyFailed, report.FailedTable ?? "-", report.Message ?? report.ErrorCode ?? string.Empty), error: true);
             }
         }
         finally
@@ -301,6 +341,8 @@ public sealed partial class CompareViewModel(
     /// <summary>The structure the last comparison wanted, to synchronize the current database with.</summary>
     private SchemaSnapshot? _lastDesired;
 
+    private CompareSource? _comparedSource;
+
     /// <summary>The preview the user is asked to confirm; null when nothing waits for an answer.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPendingConfirmation), nameof(PendingText))]
@@ -321,7 +363,11 @@ public sealed partial class CompareViewModel(
         ? string.Empty
         : Strings.Format(
             Pending.Production ? Strings.CompareConfirmProduction : Strings.CompareConfirm,
-            Pending.Plan.Script.Statements.Count, Pending.Plan.Script.Statements.Count(s => s.Destructive), Current?.Label ?? string.Empty);
+            Pending.Plan.Script.Statements.Count, Pending.Plan.Script.Statements.Count(s => s.Destructive), Current?.Label ?? string.Empty)
+            + (CopiesAfterApply ? " " + Strings.Format(Strings.CompareConfirmWithData, Desired!.Label) : string.Empty);
+
+    // A connection has rows to bring; a model file does not.
+    private bool CopiesAfterApply => Desired == _comparedSource && Desired?.Workspace is not null && Current?.Workspace is not null && Desired != Current;
 
     /// <summary>Apply button.</summary>
     public string ApplyText => Strings.CompareApply;
@@ -530,10 +576,16 @@ public sealed partial class CompareViewModel(
             if (sync.Status == SyncStatus.Applied)
             {
                 IsBusy = false;
-                await OfferCopyAsync(afterApply: true);
+                if (CopiesAfterApply)
+                {
+                    await OfferCopyAsync(afterApply: true);
+                }
 
-                // The notice says the work is over, so it waits for the analysis of the data that follows the structure.
-                UserNotices.Post(false, Strings.Format(Strings.CompareApplied, sync.StepsApplied));
+                // The notice says the work is over, so it waits for the rows that follow the structure; a failure has its own.
+                if (!StatusIsError)
+                {
+                    UserNotices.Post(false, Status);
+                }
             }
         }
         finally
@@ -612,6 +664,7 @@ public sealed partial class CompareViewModel(
             }
 
             _lastDesired = desired.Value;
+            _comparedSource = Desired;
             Show(result.Value);
         }
         finally
@@ -633,6 +686,7 @@ public sealed partial class CompareViewModel(
         AddGroup(plan, SchemaDifferenceClass.Incompatibility, Strings.CompareIncompatibilities);
         AddGroup(plan, SchemaDifferenceClass.NotVerifiable, Strings.CompareNotVerifiable);
         OnPropertyChanged(nameof(HasGroups));
+        OnPropertyChanged(nameof(CanExport));
 
         ScriptText = string.Join("\n\n", plan.Script.Statements.Select(s => (s.Destructive ? "-- " + Strings.CompareDestructive + "\n" : string.Empty) + s.Text + ";"));
         ScriptNotes.Clear();
@@ -642,6 +696,7 @@ public sealed partial class CompareViewModel(
         }
 
         OnPropertyChanged(nameof(HasScriptNotes));
+        OnPropertyChanged(nameof(CanExport));
         _lastBlocking = plan.Script.HasBlockingNotes;
         Pending = null;
         ApplyCommand.NotifyCanExecuteChanged();
@@ -663,7 +718,62 @@ public sealed partial class CompareViewModel(
 
         Groups.Add(new CompareGroupViewModel(
             $"{title} ({items.Count})",
-            items.Select(d => (d.Destructive ? "⚠ " + Strings.CompareDestructive + " · " : string.Empty) + $"{d.Target}: {d.Description}")));
+            items.Select(d => new CompareLineViewModel(
+                (d.Destructive ? "⚠ " + Strings.CompareDestructive + " · " : string.Empty) + $"{d.Target}: {d.Description}",
+                kind == SchemaDifferenceClass.Incompatibility ? CompareSeverity.Severe
+                : kind == SchemaDifferenceClass.NotVerifiable || d.Destructive ? CompareSeverity.Medium
+                : CompareSeverity.Notice))));
+    }
+
+    /// <summary>Whether there is a comparison to export.</summary>
+    public bool CanExport => HasGroups || HasScript;
+
+    /// <summary>Export button.</summary>
+    public string ExportText => Strings.CompareExport;
+
+    /// <summary>Saves the result of the comparison as <c>txt</c>, <c>md</c> or <c>docx</c>.</summary>
+    [RelayCommand]
+    private async Task ExportAsync(string format)
+    {
+        if (!CanExport)
+        {
+            return;
+        }
+
+        var path = await files.PickDiagramSavePathAsync(Strings.CompareExportFileName + "." + format, format, CancellationToken.None);
+        if (path is null)
+        {
+            return;
+        }
+
+        var title = Strings.CompareExportTitle;
+        string[] header =
+        [
+            DateTime.Now.ToString("g", CultureInfo.CurrentCulture),
+            $"{DesiredLabel}: {_comparedSource?.Label}",
+            $"{CurrentLabel}: {Current?.Label}",
+        ];
+        var sections = Groups
+            .Select(g => new ReportSection(g.Title, [.. g.Lines.Select(l => ((string?)l.SeverityText, (CompareSeverity?)l.Severity, l.Text))]))
+            .ToList();
+        if (ScriptNotes.Count > 0)
+        {
+            sections.Add(new ReportSection(ScriptNotesText, [.. ScriptNotes.Select(n => ((string?)null, (CompareSeverity?)null, n))]));
+        }
+
+        var written = format == "docx"
+            ? await files.WriteBytesAsync(path, CompareReport.ToWord(title, header, sections, ScriptTitle, ScriptText), CancellationToken.None)
+            : await files.WriteAsync(
+                path,
+                format == "md"
+                    ? CompareReport.ToMarkdown(title, header, sections, ScriptTitle, ScriptText)
+                    : CompareReport.ToText(title, header, sections, ScriptTitle, ScriptText),
+                CancellationToken.None);
+        ShowStatus(written.IsSuccess ? Strings.Format(Strings.CompareExported, path) : written.Error.Message, written.IsFailure);
+        if (written.IsSuccess)
+        {
+            UserNotices.Post(false, Status);
+        }
     }
 
     private void ShowStatus(string message, bool error)

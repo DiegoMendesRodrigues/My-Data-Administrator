@@ -60,6 +60,15 @@
         </Border>
         <Button services:ButtonIcon.Name="Close" Name="CompareStopCopyButton" Content="{Binding StopCopyText}" Command="{Binding StopCopyCommand}"
                 IsVisible="{Binding IsCopying}" HorizontalAlignment="Left" />
+        <Button services:ButtonIcon.Name="Export" Name="CompareExportButton" Content="{Binding ExportText}" IsVisible="{Binding CanExport}" HorizontalAlignment="Left">
+          <Button.Flyout>
+            <MenuFlyout>
+              <MenuItem Header="TXT" Command="{Binding ExportCommand}" CommandParameter="txt" />
+              <MenuItem Header="Markdown (MD)" Command="{Binding ExportCommand}" CommandParameter="md" />
+              <MenuItem Header="Word (DOCX)" Command="{Binding ExportCommand}" CommandParameter="docx" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
         <services:StatusLine Name="CompareStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
       </StackPanel>
 
@@ -100,8 +109,15 @@
                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
                 <ItemsControl ItemsSource="{Binding Lines}">
                   <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="x:String">
-                      <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="12,0,0,0" />
+                    <DataTemplate x:DataType="vm:CompareLineViewModel">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="12,0,0,0">
+                        <Panel VerticalAlignment="Top" Margin="0,2,0,0" Background="Transparent" ToolTip.Tip="{Binding SeverityText}" AutomationProperties.Name="{Binding SeverityText}">
+                          <PathIcon Data="{StaticResource IconFailure}" Foreground="{DynamicResource IconRedBrush}" Width="14" Height="14" IsVisible="{Binding IsSevere}" />
+                          <PathIcon Data="{StaticResource IconWarning}" Foreground="{DynamicResource IconOrangeBrush}" Width="14" Height="14" IsVisible="{Binding IsMedium}" />
+                          <PathIcon Data="{StaticResource IconSuccess}" Foreground="{DynamicResource IconGreenBrush}" Width="14" Height="14" IsVisible="{Binding IsNotice}" />
+                        </Panel>
+                        <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                      </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>

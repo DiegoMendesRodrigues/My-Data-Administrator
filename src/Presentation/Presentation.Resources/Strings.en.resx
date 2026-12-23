@@ -3398,7 +3398,7 @@ A restore replaces the current data.</value>
     <value>Stop</value>
   </data>
   <data name="CompareCopyConfirm" xml:space="preserve">
-    <value>Copy {0} row(s) of {1} table(s) from "{2}" to "{3}"? The target tables must be empty; if anything fails, nothing is kept.</value>
+    <value>Copy {0} row(s) of {1} table(s) from "{2}" to "{3}"? Only empty target tables are filled; if anything fails, nothing is kept.</value>
   </data>
   <data name="CompareCopyAsk" xml:space="preserve">
     <value>Confirm the copy of the data.</value>
@@ -3447,5 +3447,32 @@ A restore replaces the current data.</value>
   </data>
   <data name="EditorFileRequired" xml:space="preserve">
     <value>Enter the file.</value>
+  </data>
+  <data name="CompareConfirmWithData" xml:space="preserve">
+    <value>Then the rows of "{0}" are copied into the empty tables; tables that already have rows are not changed.</value>
+  </data>
+  <data name="CompareCopySkipped" xml:space="preserve">
+    <value>Tables that already had rows were not changed: {0}.</value>
+  </data>
+  <data name="CompareSeveritySevere" xml:space="preserve">
+    <value>Severe</value>
+  </data>
+  <data name="CompareSeverityMedium" xml:space="preserve">
+    <value>Attention</value>
+  </data>
+  <data name="CompareSeverityNotice" xml:space="preserve">
+    <value>Notice</value>
+  </data>
+  <data name="CompareExport" xml:space="preserve">
+    <value>Export…</value>
+  </data>
+  <data name="CompareExportTitle" xml:space="preserve">
+    <value>Schema comparison</value>
+  </data>
+  <data name="CompareExportFileName" xml:space="preserve">
+    <value>comparison</value>
+  </data>
+  <data name="CompareExported" xml:space="preserve">
+    <value>Comparison exported to {0}.</value>
   </data>
 </root>

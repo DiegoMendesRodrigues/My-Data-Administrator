@@ -58,12 +58,22 @@ public sealed partial class FieldEditViewModel : ViewModelBase
 /// <summary>A change waiting for "Save".</summary>
 public sealed class PendingChangeViewModel : ViewModelBase
 {
-    internal PendingChangeViewModel(RowChangeDto change, string rowKey, string summary)
+    internal PendingChangeViewModel(RowChangeDto change, string rowKey, string summary, IReadOnlyList<object?>? raw = null)
     {
+        Raw = raw;
         Change = change;
         RowKey = rowKey;
         Summary = summary;
     }
+
+    /// <summary>The row as it was read, for a change to an existing one.</summary>
+    internal IReadOnlyList<object?>? Raw { get; }
+
+    /// <summary>Whether the typed values can be opened again in the form (a deletion has none).</summary>
+    public bool CanReopen => Change.Kind != RowChangeKind.Delete;
+
+    /// <summary>Label.</summary>
+    public string EditText => Strings.EditEditRow;
 
     /// <summary>What goes to the use case.</summary>
     internal RowChangeDto Change { get; }
@@ -82,7 +92,9 @@ public sealed class PendingChangeViewModel : ViewModelBase
 public sealed partial class TableBrowserViewModel
 {
     private ApplyDataChangesRequest? _awaiting;
+    private PendingChangeViewModel? _reopened;
     private RowChangeKind? _editKind;
+    private IReadOnlyList<object?>? _editRaw;
     private IReadOnlyList<object?>? _editKey;
     private string _editRowKey = string.Empty;
 
@@ -273,7 +285,9 @@ public sealed partial class TableBrowserViewModel
                 column.Name, note, editable, EditText(value), raw is not null && value is null));
         }
 
+        _reopened = null;
         _editKind = kind;
+        _editRaw = raw;
         _editKey = raw is null || kind == RowChangeKind.Insert ? null : KeyOf(raw);
         _editRowKey = _editKey is null ? string.Empty : KeyText(_editKey);
         EditTitle = title;
@@ -372,7 +386,7 @@ public sealed partial class TableBrowserViewModel
         List<CellEditDto> cells = [.. earlier?.Change.Values.Where(c => c.Column != cell.Column) ?? [], cell];
         var summary = string.Join(", ", cells.Select(c => c.Column + "=" + (c.Text ?? "NULL")));
         AddPending(new PendingChangeViewModel(
-            new RowChangeDto(RowChangeKind.Update, key, cells), rowKey, Strings.Format(Strings.EditSummaryUpdate, rowKey, summary)));
+            new RowChangeDto(RowChangeKind.Update, key, cells), rowKey, Strings.Format(Strings.EditSummaryUpdate, rowKey, summary), raw));
         return true;
     }
 
@@ -477,7 +491,7 @@ public sealed partial class TableBrowserViewModel
                 var key = KeyOf(raw)!;
                 var summary = string.Join(", ", cells.Select(c => c.Column + "=" + (c.Text ?? "NULL")));
                 changes.Add(new PendingChangeViewModel(
-                    new RowChangeDto(RowChangeKind.Update, key, cells), KeyText(key), Strings.Format(Strings.EditSummaryUpdate, KeyText(key), summary)));
+                    new RowChangeDto(RowChangeKind.Update, key, cells), KeyText(key), Strings.Format(Strings.EditSummaryUpdate, KeyText(key), summary), raw));
             }
         }
 
@@ -528,8 +542,18 @@ public sealed partial class TableBrowserViewModel
             }
         }
 
+        var reopened = _reopened is not null && Pending.Contains(_reopened) ? _reopened : null;
         if (cells.Count == 0)
         {
+            if (reopened is not null && kind == RowChangeKind.Update)
+            {
+                // Every field went back to what was read: there is no change left.
+                Pending.Remove(reopened);
+                PendingChanged();
+                IsEditing = false;
+                return;
+            }
+
             EditStatus = Strings.EditNothingChanged;
             EditStatusIsError = true;
             return;
@@ -538,8 +562,19 @@ public sealed partial class TableBrowserViewModel
         var summary = string.Join(", ", cells.Select(c => c.Column + "=" + (c.Text ?? "NULL")));
         var change = kind == RowChangeKind.Insert
             ? new PendingChangeViewModel(new RowChangeDto(kind, null, cells), "#" + Guid.NewGuid().ToString("N"), Strings.Format(Strings.EditSummaryInsert, summary))
-            : new PendingChangeViewModel(new RowChangeDto(kind, _editKey, cells), _editRowKey, Strings.Format(Strings.EditSummaryUpdate, _editRowKey, summary));
-        AddPending(change);
+            : new PendingChangeViewModel(new RowChangeDto(kind, _editKey, cells), _editRowKey, Strings.Format(Strings.EditSummaryUpdate, _editRowKey, summary), _editRaw);
+        if (reopened is null)
+        {
+            AddPending(change);
+        }
+        else
+        {
+            Pending[Pending.IndexOf(reopened)] = change;
+            EditStatus = null;
+            PendingChanged();
+        }
+
+        _reopened = null;
         IsEditing = false;
     }
 
@@ -617,9 +652,55 @@ public sealed partial class TableBrowserViewModel
         }
     }
 
+    /// <summary>Puts the values of a pending change back in the form, to be corrected without typing them again.</summary>
+    [RelayCommand]
+    private void ReopenPending(PendingChangeViewModel change)
+    {
+        if (!change.CanReopen || _columns is null || !Pending.Contains(change))
+        {
+            return;
+        }
+
+        var insert = change.Change.Kind == RowChangeKind.Insert;
+        if (!insert && change.Raw is null)
+        {
+            return;
+        }
+
+        OpenForm(insert ? Strings.EditNewRow : change.Summary, change.Change.Kind, insert ? null : change.Raw);
+        foreach (var cell in change.Change.Values)
+        {
+            if (Fields.FirstOrDefault(f => f.Name == cell.Column) is { } field)
+            {
+                field.Text = cell.Text ?? string.Empty;
+                field.IsNull = cell.Text is null;
+            }
+        }
+
+        _reopened = change;
+    }
+
+    // After a failed save the change that was refused comes back in the form, with what was typed.
+    private void ReopenFailed(int? index, string? errorMessage)
+    {
+        var column = errorMessage?.Split('\'') is [_, var named, ..] ? named : null;
+        var failed = index is { } i && i >= 0 && i < Pending.Count
+            ? Pending[i]
+            : Pending.FirstOrDefault(p => p.Change.Values.Any(c => c.Column == column))
+                ?? (Pending.Count == 1 ? Pending[0] : null);
+        if (failed is not null)
+        {
+            ReopenPending(failed);
+        }
+    }
+
     /// <summary>Closes the form without keeping it.</summary>
     [RelayCommand]
-    private void CancelEdit() => IsEditing = false;
+    private void CancelEdit()
+    {
+        _reopened = null;
+        IsEditing = false;
+    }
 
     /// <summary>Drops every pending change.</summary>
     [RelayCommand]
@@ -666,8 +747,21 @@ public sealed partial class TableBrowserViewModel
 
     /// <summary>Applies the pending changes in one transaction.</summary>
     [RelayCommand(CanExecute = nameof(CanSave))]
-    private Task SaveAsync() => ApplyAsync(new ApplyDataChangesRequest(
-        _owner.Session.SessionId.Value, _objectId, [.. Pending.Select(p => p.Change)]));
+    private Task SaveAsync()
+    {
+        // A pending change open for correction is saved as it is in the form.
+        if (IsEditing && _reopened is not null)
+        {
+            ApplyEdit();
+            if (IsEditing || !HasPending)
+            {
+                return Task.CompletedTask;
+            }
+        }
+
+        return ApplyAsync(new ApplyDataChangesRequest(
+            _owner.Session.SessionId.Value, _objectId, [.. Pending.Select(p => p.Change)]));
+    }
 
     /// <summary>Applies the changes the user just confirmed.</summary>
     [RelayCommand]
@@ -704,8 +798,13 @@ public sealed partial class TableBrowserViewModel
                 uc => uc.ExecuteAsync(request, CancellationToken.None));
             if (result.IsFailure)
             {
+                if (!result.IsCancelled)
+                {
+                    ReopenFailed(null, result.Error.Message);
+                }
+
                 EditStatusIsError = !result.IsCancelled;
-                EditStatus = result.IsCancelled ? Strings.BrowseCancelled : Strings.Format(Strings.EditFailed, result.Error.Message);
+                EditStatus = result.IsCancelled ? Strings.BrowseCancelled : Strings.Format(Strings.EditFailed, SaveError(result.Error.Code, result.Error.Message));
                 UserNotices.Post(EditStatusIsError, EditStatus);
                 return;
             }
@@ -733,7 +832,7 @@ public sealed partial class TableBrowserViewModel
                 return;
             }
 
-            EditStatusIsError = true;
+            var refused = outcome.FailedChangeIndex is { } at && at >= 0 && at < Pending.Count ? Pending[at] : null;
             var message = outcome.FailedChangeIndex is { } index
                 ? Strings.Format(Strings.EditFailedAt, index + 1, outcome.ErrorMessage)
                 : Strings.Format(Strings.EditFailed, outcome.ErrorMessage);
@@ -749,6 +848,8 @@ public sealed partial class TableBrowserViewModel
                 message += " " + Strings.EditNoTransaction;
             }
 
+            ReopenFailed(refused is null ? null : Pending.IndexOf(refused), outcome.ErrorMessage);
+            EditStatusIsError = true;
             EditStatus = message;
             UserNotices.Post(true, EditStatus);
         }

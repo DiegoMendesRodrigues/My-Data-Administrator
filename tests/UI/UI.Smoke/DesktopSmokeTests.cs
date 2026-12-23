@@ -22,6 +22,7 @@ using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.Controls.Views;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
+using MyDataAdministrator.Presentation.ViewModels.Compare;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
 using MyDataAdministrator.Presentation.ViewModels.TableDesigner;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
@@ -111,6 +112,16 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             notice.IsMinimized = false;
             Pump();
             Snapshot(window, "01d2-compare-explained");
+            notice.IsMinimized = true;
+            ((CompareViewModel)shell.ComparePage).Groups.Add(new CompareGroupViewModel("Resultados",
+            [
+                new CompareLineViewModel("tipo sem equivalente", CompareSeverity.Severe),
+                new CompareLineViewModel("atributos que seriam perdidos", CompareSeverity.Medium),
+                new CompareLineViewModel("tabela que será criada", CompareSeverity.Notice),
+            ]));
+            Pump();
+            Snapshot(window, "01d3-compare-severities");
+            ((CompareViewModel)shell.ComparePage).Groups.Clear();
             shell.NavigateCommand.Execute(shell.MonitorPage);
             Pump();
             Snapshot(window, "01e-sessions");

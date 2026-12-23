@@ -11,8 +11,8 @@ O usuário precisa levar um banco para outro servidor, inclusive de outro tipo (
 
 ## Decisão
 
-1. A página Comparar ganha "Copiar dados": copia as linhas de todas as tabelas da conexão desejada para as mesmas tabelas da conexão atual. Depois de aplicar a estrutura, a confirmação da cópia é oferecida sozinha.
-2. A cópia só preenche tabelas vazias: nada é sobrescrito. Todas as tabelas da origem precisam existir no destino, com todas as colunas.
+1. A página Comparar ganha "Copiar dados": copia as linhas de todas as tabelas da conexão desejada para as mesmas tabelas da conexão atual. A confirmação de aplicar a estrutura avisa que os dados vêm junto, e a cópia roda em seguida, sem uma segunda pergunta.
+2. A cópia só preenche tabelas vazias: nada é sobrescrito; as que já têm linhas são deixadas como estão e citadas no resultado (se todas têm, a cópia é recusada). Todas as tabelas da origem precisam existir no destino, com todas as colunas.
 3. A ordem segue as chaves estrangeiras do destino. Um ciclo entre tabelas é recusado (`copy.foreign_key_cycle`).
 4. Uma única transação no destino; falha ou cancelamento não deixa nada. No PostgreSQL, MySQL e MariaDB a origem é lida numa transação (mesma fotografia).
 5. Sempre com confirmação (token ligado às tabelas e contagens), Security Engine como escrita, somente leitura bloqueia, auditoria `data.transfer` sem valores.
