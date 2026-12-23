@@ -3500,6 +3500,21 @@ public static class Strings
     /// <summary>FAILURE: the data was not copied. Reason: the analysis took more than {0} minutes. Use "Copy data" to try again.</summary>
     public static string CompareCopyAnalysisTimeout => Get(nameof(CompareCopyAnalysisTimeout));
 
+    /// <summary>UI text CompareReopening.</summary>
+    public static string CompareReopening => Get(nameof(CompareReopening));
+
+    /// <summary>UI text CompareReopenFailed.</summary>
+    public static string CompareReopenFailed => Get(nameof(CompareReopenFailed));
+
+    /// <summary>UI text CompareReopenAsk.</summary>
+    public static string CompareReopenAsk => Get(nameof(CompareReopenAsk));
+
+    /// <summary>UI text CompareCopyUnknown.</summary>
+    public static string CompareCopyUnknown => Get(nameof(CompareCopyUnknown));
+
+    /// <summary>UI text CompareSummaryUnknown.</summary>
+    public static string CompareSummaryUnknown => Get(nameof(CompareSummaryUnknown));
+
     /// <summary>To bring the rows, use "Copy data".</summary>
     public static string CompareCopyHint => Get(nameof(CompareCopyHint));
 

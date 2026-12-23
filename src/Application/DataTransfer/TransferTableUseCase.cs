@@ -368,7 +368,7 @@ internal sealed class TransferTableUseCase(
         bool applied, TransferSink sink, long inserted, bool transactional, string? code, string? message, long? failedRow, TransferAnalysisDto analysis, Stopwatch stopwatch) =>
         new TransferReportDto(applied, sink.Read, inserted, transactional, code, message, failedRow, stopwatch.ElapsedMilliseconds, analysis, null);
 
-    internal sealed record SinkFatal(string Code, string Message, long? Row);
+    internal sealed record SinkFatal(string Code, string Message, long? Row, bool ConnectionLost = false);
 
     /// <summary>Receives the rows of the source, converts them to the target's types and writes them in batches.</summary>
     internal sealed class TransferSink(
@@ -474,7 +474,7 @@ internal sealed class TransferTableUseCase(
 
             if (executed.IsFailure)
             {
-                Fatal = new SinkFatal(executed.Error!.Code, executed.Error.Message, _batchFirstRow);
+                Fatal = new SinkFatal(executed.Error!.Code, executed.Error.Message, _batchFirstRow, ConnectionLoss.Is(executed.Error));
                 return;
             }
 

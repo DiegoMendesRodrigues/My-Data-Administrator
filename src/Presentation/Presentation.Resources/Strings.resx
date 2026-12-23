@@ -3547,4 +3547,19 @@ Restaurar substitui os dados atuais.</value>
   <data name="CompareKeepExtraTables" xml:space="preserve">
     <value>Manter as tabelas que só existem na Estrutura atual</value>
   </data>
+  <data name="CompareReopening" xml:space="preserve">
+    <value>A sessão de {0} foi fechada. Reabrindo…</value>
+  </data>
+  <data name="CompareReopenFailed" xml:space="preserve">
+    <value>A sessão de {0} foi fechada e não pôde ser reaberta. {1}</value>
+  </data>
+  <data name="CompareReopenAsk" xml:space="preserve">
+    <value>A sessão foi reaberta, mas os dados não são mais os que você confirmou. Confira o resumo e confirme de novo.</value>
+  </data>
+  <data name="CompareCopyUnknown" xml:space="preserve">
+    <value>ATENÇÃO: a conexão caiu no momento de gravar a cópia e não dá para saber se os dados ficaram no destino. Confira as tabelas antes de copiar de novo.</value>
+  </data>
+  <data name="CompareSummaryUnknown" xml:space="preserve">
+    <value>Não confirmada</value>
+  </data>
 </root>

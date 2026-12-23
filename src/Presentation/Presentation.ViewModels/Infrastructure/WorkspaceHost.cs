@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using MyDataAdministrator.Application.Contracts.Connections;
+using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Infrastructure;
@@ -51,6 +53,12 @@ public sealed class WorkspaceHost
             Closed?.Invoke(this, workspace);
         }
     }
+
+    /// <summary>Opens a session of a saved connection without showing it; the shell sets it.</summary>
+    public Func<ConnectionProfileDto, Task<Result<SessionWorkspaceViewModel>>>? Opener { get; set; }
+
+    /// <summary>Whether the workspace is still here and nobody asked to close its session.</summary>
+    public bool IsUsable(SessionWorkspaceViewModel? workspace) => workspace is { IsClosing: false } && Workspaces.Contains(workspace);
 
     /// <summary>Whether the connection has an open session.</summary>
     public bool IsOpen(Guid connectionId) => Workspaces.Any(w => w.Profile.Id == connectionId);

@@ -84,6 +84,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         _currentPage = Empty;
         _connections = connections;
 
+        workspaces.Opener = connections.OpenInBackgroundAsync;
         workspaces.Opened += (_, workspace) => NavigationItems.Add(workspace);
         workspaces.Activated += (_, workspace) => CurrentPage = workspace;
         workspaces.Closed += (_, workspace) =>

@@ -230,4 +230,28 @@ public sealed class AdoNetSessionReconnectTests
         Assert.True(next.IsSuccess);
         Assert.Equal(2, _factory.Connections.Count);
     }
+
+    // MySqlProtocolException and others report a broken connection as an InvalidOperationException.
+    [Fact]
+    public async Task ABrokenConnection_IsNotReportedAsAClosedSession_AndTheNextOperationReconnects()
+    {
+        await using var session = (AdoNetSession)await OpenAsync();
+        var runs = 0;
+
+        var broken = await session.RunAsync<int>(
+            (connection, _, _) =>
+            {
+                runs++;
+                connection.Close();
+                throw new InvalidOperationException("Packet received out-of-order.");
+            },
+            Ct);
+        var next = await session.RunAsync<int>((_, _, _) => Task.FromResult<Result<int>>(1), Ct);
+
+        Assert.Equal(("fake.connection_lost", ErrorCategory.Network), (broken.Error!.Code, broken.Error.Category));
+        Assert.Contains("out-of-order", broken.Error.Message, StringComparison.Ordinal);
+        Assert.Equal(1, runs);
+        Assert.True(next.IsSuccess);
+        Assert.Equal(2, _factory.Connections.Count);
+    }
 }

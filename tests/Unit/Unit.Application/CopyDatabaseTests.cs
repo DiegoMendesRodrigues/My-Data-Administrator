@@ -284,4 +284,90 @@ public sealed class CopyDatabaseTests
             ["query.confirmation_required", "applied", "session.not_found", "copy.target_not_empty", Error.Cancelled.Code],
             _log.Lines.Where(l => l.StartsWith("Copy ended: ", StringComparison.Ordinal)).Select(l => l["Copy ended: ".Length..]));
     }
+
+    private static Task<Result<QueryExecutionResult>> Written(int rows) =>
+        Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], rows, TimeSpan.Zero, null)));
+
+    private static readonly Error Dropped = new("dst.connection_lost", "dropped", ErrorCategory.Network, IsTransient: true);
+
+    [Fact]
+    public async Task AConnectionThatDropsBeforeTheCommit_StartsTheWholeCopyOnceMore()
+    {
+        var (request, target) = Open();
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        var inserts = 0;
+        _target.OnExecute = (command, _) => command.Text.StartsWith("SELECT", StringComparison.Ordinal)
+            ? Count(0)
+            : ++inserts == 2 ? Task.FromResult(Result<QueryExecutionResult>.Failure(Dropped)) : Written(2);
+
+        var report = (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.True(report.Applied, report.ErrorCode);
+        Assert.Equal(4, report.RowsCopied);
+        Assert.Equal((2, 1, 1), (target.Begins, target.Commits, target.Rollbacks));
+    }
+
+    [Fact]
+    public async Task AConnectionThatKeepsDropping_EndsWithItsReason()
+    {
+        var (request, target) = Open();
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        _target.OnExecute = (command, _) => command.Text.StartsWith("SELECT", StringComparison.Ordinal)
+            ? Count(0)
+            : Task.FromResult(Result<QueryExecutionResult>.Failure(Dropped));
+
+        var report = (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.Equal((false, "dst.connection_lost", "dropped"), (report.Applied, report.ErrorCode, report.Message));
+        Assert.Equal((2, 0, 2), (target.Begins, target.Commits, target.Rollbacks));
+    }
+
+    // Rows that stayed (a table without transactions) mean that the target is no longer what was confirmed.
+    [Fact]
+    public async Task AfterADrop_ATargetThatChanged_IsNotWrittenAgain()
+    {
+        var (request, target) = Open();
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        var dropped = false;
+        _target.OnExecute = (command, _) =>
+        {
+            if (command.Text.StartsWith("SELECT", StringComparison.Ordinal))
+            {
+                return Count(dropped ? 2 : 0);
+            }
+
+            dropped = true;
+            return Task.FromResult(Result<QueryExecutionResult>.Failure(Dropped));
+        };
+
+        var report = (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.False(report.Applied);
+        Assert.Equal(1, target.Begins);
+    }
+
+    [Fact]
+    public async Task AConnectionThatDropsDuringTheCommit_IsReportedAsUnknown_AndNeverRunsAgain()
+    {
+        var (request, target) = Open();
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        target.FailCommitWith = Dropped;
+
+        var report = (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.Equal((false, "copy.commit_unknown"), (report.Applied, report.ErrorCode));
+        Assert.Equal(1, target.Begins);
+    }
+
+    [Fact]
+    public async Task AConnectionThatDropsInTheAnalysis_AnalysesOnceMore()
+    {
+        var (request, _) = Open();
+        var reads = 0;
+        _source.OnExecute = (_, _) => ++reads == 1 ? Task.FromResult(Result<QueryExecutionResult>.Failure(Dropped)) : Count(2);
+
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+
+        Assert.NotNull(asked.Confirmation);
+    }
 }

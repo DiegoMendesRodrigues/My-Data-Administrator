@@ -3,6 +3,8 @@ using MyDataAdministrator.Application.Contracts.Transfer;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Compare;
+using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Pages;
 using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.UI.Tests;
@@ -449,5 +451,215 @@ public sealed class CompareViewModelTests
 
         Assert.Equal($"{Strings.CompareNoChanges} {Strings.CompareCopyHint}", page.Status);
         Assert.True(page.CopyDataCommand.CanExecute(null));
+    }
+
+    // As PairAsync, but with the page of the shell, which hears about the sessions that close.
+    private static async Task<(CompareViewModel Page, FakeBackend Backend, WorkspaceHost Workspaces, ConnectionsViewModel Connections)> ShellPairAsync()
+    {
+        var backend = new FakeBackend { Schema = new SchemaSnapshot("sqlite", "3", "shop.db", [], []), CompareResult = Runnable() };
+        backend.Connections.Add(ShellAndPagesTests.Dto("Origem"));
+        backend.Connections.Add(ShellAndPagesTests.Dto("Destino"));
+        var (shell, connections, workspaces) = ShellAndPagesTests.Build(backend);
+        shell.CurrentPage = connections;
+        await shell.LastNavigation;
+        await connections.Connections[0].OpenCommand.ExecuteAsync(null);
+        await connections.Connections[1].OpenCommand.ExecuteAsync(null);
+        var page = shell.Pages.OfType<CompareViewModel>().Single();
+        await page.OnNavigatedToAsync();
+        page.Desired = page.Sources[0];
+        page.Current = page.Sources[1];
+        return (page, backend, workspaces, connections);
+    }
+
+    private static Guid IdOf(CompareSource side) => side.Workspace!.Session.SessionId.Value;
+
+    private static Task CloseAsync(CompareSource side) => side.Workspace!.CloseCommand.ExecuteAsync(null);
+
+    [Fact]
+    public async Task AClosedSession_KeepsTheConnectionPicked_AndIsOpenedAgainToCompare()
+    {
+        var (page, backend, workspaces, _) = await ShellPairAsync();
+        var (desired, current) = (page.Desired, page.Current!);
+        var before = IdOf(current);
+
+        await CloseAsync(current);
+
+        Assert.Same(current, page.Current);
+        Assert.Null(current.Workspace);
+        Assert.True(page.CompareCommand.CanExecute(null));
+
+        await page.CompareCommand.ExecuteAsync(null);
+
+        Assert.Equal((desired, current), (page.Desired, page.Current));
+        Assert.NotEqual(before, IdOf(current));
+        Assert.Equal(IdOf(current), backend.LastSchemaRead!.Value.Session);
+        Assert.False(page.StatusIsError, page.Status);
+        Assert.Equal(2, workspaces.Workspaces.Count);
+        Assert.Equal(2, page.Sources.Count);
+        await page.OnNavigatedToAsync();
+        Assert.Equal(2, page.Sources.Count);
+    }
+
+    [Fact]
+    public async Task ASessionThatCannotBeOpenedAgain_IsReportedWithItsReason()
+    {
+        var (page, backend, _, _) = await ShellPairAsync();
+        await CloseAsync(page.Current!);
+        backend.OpenError = Error.Conflict("x.offline", "offline");
+
+        await page.CompareCommand.ExecuteAsync(null);
+
+        Assert.True(page.StatusIsError);
+        Assert.Contains("offline", page.Status, StringComparison.Ordinal);
+        Assert.Null(backend.LastCompare);
+    }
+
+    [Fact]
+    public async Task AConfirmedCopy_WhoseSessionWasClosed_IsAnalysedAgain_AndGoesOnWithTheSameRows()
+    {
+        var (page, backend, _, _) = await ShellPairAsync();
+        backend.CopyTables = [new("records", 13, 4, 0, false)];
+        await page.CopyDataCommand.ExecuteAsync(null);
+        Assert.True(page.HasPendingCopy);
+        await CloseAsync(page.Current!);
+
+        await page.ConfirmCopyCommand.ExecuteAsync(null);
+
+        Assert.Equal([null, null, "copy-token"], backend.CopyRequests.Select(r => r.ConfirmationToken));
+        Assert.Equal(IdOf(page.Current!), backend.CopyRequests[2].TargetSessionId);
+        Assert.NotEqual(backend.CopyRequests[0].TargetSessionId, backend.CopyRequests[2].TargetSessionId);
+        Assert.Equal(Strings.Format(Strings.CompareCopyDone, 13, 1), page.Status);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AConfirmedCopy_WhoseSessionWasClosed_AsksAgain_WhenTheRowsOrTheDatabaseChanged(bool rows)
+    {
+        var (page, backend, _, connections) = await ShellPairAsync();
+        backend.CopyTables = [new("records", 13, 4, 0, false)];
+        await page.CopyDataCommand.ExecuteAsync(null);
+        await CloseAsync(page.Current!);
+        if (rows)
+        {
+            backend.CopyTables = [new("records", 13, 900, 0, false)];
+        }
+        else
+        {
+            var i = backend.Connections.FindIndex(c => c.Name == "Destino");
+            backend.Connections[i] = backend.Connections[i] with { Endpoint = "C:/other.db" };
+            await connections.RefreshCommand.ExecuteAsync(null);
+        }
+
+        await page.ConfirmCopyCommand.ExecuteAsync(null);
+
+        Assert.All(backend.CopyRequests, r => Assert.Null(r.ConfirmationToken));
+        Assert.True(page.HasPendingCopy);
+        Assert.Contains(rows ? "records (900)" : "records (4)", page.PendingCopyText, StringComparison.Ordinal);
+        Assert.Equal(Strings.CompareReopenAsk, page.Status);
+
+        // The new answer is good for what is on screen now.
+        await page.ConfirmCopyCommand.ExecuteAsync(null);
+        Assert.Equal(Strings.Format(Strings.CompareCopyDone, 13, 1), page.Status);
+    }
+
+    [Fact]
+    public async Task ASessionClosedDuringTheCopy_IsOpenedAgain_AndTheCopyStartsOver()
+    {
+        var (page, backend, _, _) = await ShellPairAsync();
+        var closed = false;
+        async Task<Result<CopyDatabaseReportDto>> CloseMeanwhileAsync()
+        {
+            closed = true;
+            await CloseAsync(page.Current!);
+            return Result<CopyDatabaseReportDto>.Cancelled();
+        }
+
+        backend.OnCopy = () => closed ? null : CloseMeanwhileAsync();
+        await page.CompareCommand.ExecuteAsync(null);
+        await page.ApplyCommand.ExecuteAsync(null);
+
+        await page.ConfirmApplyCommand.ExecuteAsync(null);
+
+        Assert.True(closed);
+        Assert.Equal([null, "copy-token", null, "copy-token"], backend.CopyRequests.Select(r => r.ConfirmationToken));
+        Assert.Equal($"{Applied} {Strings.Format(Strings.CompareCopyDone, 13, 1)}", page.Status);
+        Assert.False(page.StatusIsError);
+    }
+
+    [Fact]
+    public async Task ACopyWhoseCommitIsUnknown_IsNeverRepeated_AndSaysSo()
+    {
+        var (page, backend) = await PairAsync();
+        backend.CopyOutcome = () => new CopyDatabaseReportDto(false, 1, 13, 0, 0, "copy.commit_unknown", "dropped", null, null) { Details = backend.CopyTables };
+
+        await page.ConfirmApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal(2, backend.CopyRequests.Count);
+        Assert.Equal($"{Applied} {Strings.CompareCopyUnknown}", page.Status);
+        Assert.Equal(Strings.CompareSummaryUnknown, Assert.Single(page.Summary).State);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AConfirmedSynchronization_WhoseSessionWasClosed_RunsOnlyTheSameScript(bool same)
+    {
+        var (page, backend, _, _) = await ShellPairAsync();
+        await page.CompareCommand.ExecuteAsync(null);
+        await page.ApplyCommand.ExecuteAsync(null);
+        await CloseAsync(page.Current!);
+        if (!same)
+        {
+            backend.PreviewResult = backend.PreviewResult.Value with { Plan = new SchemaPlan([], new SchemaScript([new("DROP TABLE other", "other", true)], [])) };
+        }
+
+        await page.ConfirmApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal(same ? 1 : 0, backend.Syncs);
+        Assert.Equal(!same, page.StatusIsError);
+        if (same)
+        {
+            Assert.Equal(IdOf(page.Current!), backend.LastSync!.SessionId);
+        }
+        else
+        {
+            Assert.Equal(Strings.CompareChanged, page.Status);
+        }
+    }
+
+    [Fact]
+    public async Task ASessionClosedWhileTheScriptRuns_NeverSendsTheScriptAgain()
+    {
+        var (page, backend, _, _) = await ShellPairAsync();
+        await page.CompareCommand.ExecuteAsync(null);
+        await page.ApplyCommand.ExecuteAsync(null);
+        backend.OnSync = async () =>
+        {
+            await CloseAsync(page.Current!);
+            return Result<SyncResultDto>.Cancelled();
+        };
+
+        await page.ConfirmApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, backend.Syncs);
+        Assert.Empty(backend.CopyRequests);
+    }
+
+    // The question appears while the page is busy; a button only looks at the command again when it is told to.
+    [Fact]
+    public async Task TheButtonsOfTheCopy_AreEnabledWhenTheAnalysisEnds()
+    {
+        var (page, backend) = await PairAsync(replace: true);
+        page.CancelApplyCommand.Execute(null);
+        backend.CopyTables = [new("records", 13, 4, 0, false)];
+        var (confirm, cancel) = (false, false);
+        page.ConfirmCopyCommand.CanExecuteChanged += (_, _) => confirm = page.ConfirmCopyCommand.CanExecute(null);
+        page.CancelCopyCommand.CanExecuteChanged += (_, _) => cancel = page.CancelCopyCommand.CanExecute(null);
+
+        await page.CopyDataCommand.ExecuteAsync(null);
+
+        Assert.True(confirm);
+        Assert.True(cancel);
     }
 }

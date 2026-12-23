@@ -324,6 +324,11 @@ internal sealed class FakeBackend :
             { Details = CopyTables });
         }
 
+        if (OnCopy?.Invoke() is { } running)
+        {
+            return running;
+        }
+
         return Task.FromResult(CopyOutcome?.Invoke() ?? new MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseReportDto(
             true, CopyTables.Count, rows, rows, 0, null, null, null, null)
         { Details = [.. CopyTables.Select(t => t with { RowsCopied = t.Skipped ? 0 : t.SourceRows })] });
@@ -343,6 +348,15 @@ internal sealed class FakeBackend :
     /// <summary>The request of the last run.</summary>
     public SyncRequest? LastSync { get; private set; }
 
+    /// <summary>How many times a run was asked for.</summary>
+    public int Syncs { get; private set; }
+
+    /// <summary>Replaces <see cref="SyncResult"/> when something has to happen during the run.</summary>
+    public Func<Task<Result<SyncResultDto>>>? OnSync { get; set; }
+
+    /// <summary>Replaces the other results of a copy when something has to happen during it.</summary>
+    public Func<Task<Result<MyDataAdministrator.Application.Contracts.Transfer.CopyDatabaseReportDto>>?>? OnCopy { get; set; }
+
     /// <summary>Runs shown in the history.</summary>
     public List<MigrationRunDto> MigrationRuns { get; } = [];
 
@@ -355,7 +369,8 @@ internal sealed class FakeBackend :
     Task<Result<SyncResultDto>> MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase.ExecuteAsync(SyncRequest request, CancellationToken cancellationToken)
     {
         LastSync = request;
-        return Task.FromResult(SyncResult);
+        Syncs++;
+        return OnSync?.Invoke() ?? Task.FromResult(SyncResult);
     }
 
     Task<Result<IReadOnlyList<MigrationRunDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases.ListAsync(Guid? connectionId, int take, CancellationToken cancellationToken) =>

@@ -929,8 +929,12 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         await CloseSessionAsync(discardChanges: false);
     }
 
+    /// <summary>Whether the session is being closed: it takes no more work.</summary>
+    internal bool IsClosing { get; private set; }
+
     private async Task CloseSessionAsync(bool discardChanges)
     {
+        IsClosing = true;
         PendingClose = null;
         foreach (var tab in Tabs.Where(t => t.IsRunning))
         {
@@ -954,6 +958,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         // A session that is already gone (closed elsewhere or failed) still leaves the workspace.
         if (result.IsFailure && result.Error.Category != ErrorCategory.NotFound)
         {
+            IsClosing = false;
             ActiveTab.ShowStatus(Strings.Format(Strings.WorkspaceCloseFailed, result.Error.Message), error: true);
             return;
         }

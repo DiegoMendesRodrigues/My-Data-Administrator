@@ -94,18 +94,27 @@ public class AdoNetSession : IReconnectableSession
     protected DbTransaction? Transaction { get; private set; }
 
     /// <inheritdoc />
-    public Task<Result<Unit>> BeginTransactionAsync(TransactionOptions options, CancellationToken cancellationToken)
+    public async Task<Result<Unit>> BeginTransactionAsync(TransactionOptions options, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(options);
         var isolation = Provider.ParseIsolationLevel(options.IsolationLevel);
         if (isolation.IsFailure)
         {
-            return Task.FromResult(Result.Failure(isolation.Error));
+            return isolation.Error;
         }
 
-        return RunAsync<Unit>(
+        var sent = false;
+        var begun = await BeginAsync().ConfigureAwait(false);
+
+        // Starting a transaction changes nothing: when the connection breaks right there, it starts once more on a new one.
+        return sent && CanReconnect && !Disposing && begun is { IsFailure: true, Error.Category: ErrorCategory.Network }
+            ? await BeginAsync().ConfigureAwait(false)
+            : begun;
+
+        Task<Result<Unit>> BeginAsync() => RunAsync<Unit>(
             async (connection, transaction, token) =>
             {
+                sent = true;
                 if (transaction is not null)
                 {
                     return Provider.TransactionOpen;
@@ -179,9 +188,10 @@ public class AdoNetSession : IReconnectableSession
             {
                 return Checked(error);
             }
-            catch (InvalidOperationException) when (!IsOpen || Connection.State != ConnectionState.Open)
+            catch (InvalidOperationException ex) when (!IsOpen || Connection.State != ConnectionState.Open)
             {
-                return Provider.SessionClosed;
+                // Drivers also report a broken connection this way (MySqlProtocolException): the session itself is still there.
+                return Disposing || !CanReconnect ? Provider.SessionClosed : Checked(Provider.ConnectionLost(ex.Message));
             }
         }
         finally

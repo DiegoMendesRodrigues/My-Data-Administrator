@@ -3547,4 +3547,19 @@ A restore replaces the current data.</value>
   <data name="CompareKeepExtraTables" xml:space="preserve">
     <value>Keep the tables that only the current structure has</value>
   </data>
+  <data name="CompareReopening" xml:space="preserve">
+    <value>The session of {0} was closed. Opening it again…</value>
+  </data>
+  <data name="CompareReopenFailed" xml:space="preserve">
+    <value>The session of {0} was closed and could not be opened again. {1}</value>
+  </data>
+  <data name="CompareReopenAsk" xml:space="preserve">
+    <value>The session was opened again, but the data is no longer what you confirmed. Check the summary and confirm again.</value>
+  </data>
+  <data name="CompareCopyUnknown" xml:space="preserve">
+    <value>WARNING: the connection dropped while the copy was being committed, and it is not known whether the data stayed in the target. Check the tables before copying again.</value>
+  </data>
+  <data name="CompareSummaryUnknown" xml:space="preserve">
+    <value>Not confirmed</value>
+  </data>
 </root>

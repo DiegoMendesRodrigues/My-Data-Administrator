@@ -15,6 +15,7 @@ using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
 using MyDataAdministrator.Presentation.ViewModels.Compare;
+using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
 using MyDataAdministrator.Security;
 
@@ -365,8 +366,10 @@ public sealed class DesktopCompositionTests : IAsyncLifetime
             CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
     }
 
-    [Fact]
-    public async Task ComparePage_SynchronizesTheStructure_AndThenBringsTheRows()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ComparePage_SynchronizesTheStructure_AndThenBringsTheRows_EvenWhenTheSessionsAreClosed(bool closeSessions)
     {
         async Task<long> ScalarAsync(string name, string sql)
         {
@@ -398,6 +401,17 @@ public sealed class DesktopCompositionTests : IAsyncLifetime
 
         await UiThread.RunAsync(async () =>
         {
+            // The shell tells the pages about closed sessions, and lets them open new ones.
+            Assert.NotNull(_host.Services.GetRequiredService<ShellViewModel>());
+            var workspaces = _host.Services.GetRequiredService<WorkspaceHost>();
+            async Task CloseSessionsAsync()
+            {
+                foreach (var workspace in closeSessions ? workspaces.Workspaces.ToArray() : [])
+                {
+                    await workspace.CloseCommand.ExecuteAsync(null);
+                }
+            }
+
             var connections = _host.Services.GetRequiredService<ConnectionsViewModel>();
             await connections.RefreshCommand.ExecuteAsync(null);
             foreach (var connection in connections.Connections)
@@ -410,9 +424,12 @@ public sealed class DesktopCompositionTests : IAsyncLifetime
             page.Desired = page.Sources.Single(s => s.Label.Contains("a-source", StringComparison.Ordinal));
             page.Current = page.Sources.Single(s => s.Label.Contains("b-target", StringComparison.Ordinal));
             page.ReplaceTarget = true;
+            await CloseSessionsAsync();
             await page.CompareCommand.ExecuteAsync(null);
+            await CloseSessionsAsync();
             await page.ApplyCommand.ExecuteAsync(null);
             Assert.True(page.HasPendingConfirmation, page.Status);
+            await CloseSessionsAsync();
 
             await page.ConfirmApplyCommand.ExecuteAsync(null);
 
@@ -421,8 +438,10 @@ public sealed class DesktopCompositionTests : IAsyncLifetime
             Assert.All(page.Summary, r => Assert.Equal(Strings.CompareSummaryCopied, r.State));
 
             // Now the target has rows: they are listed, and replaced only after the answer.
+            await CloseSessionsAsync();
             await page.CopyDataCommand.ExecuteAsync(null);
             Assert.Contains("records (3)", page.PendingCopyText, StringComparison.Ordinal);
+            await CloseSessionsAsync();
             await page.ConfirmCopyCommand.ExecuteAsync(null);
             Assert.Equal(Strings.Format(Strings.CompareCopyDone, 5, 2), page.Status);
         });

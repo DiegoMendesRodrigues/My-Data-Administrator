@@ -44,6 +44,7 @@ internal sealed class CopyDatabaseUseCase(
     private const string Operation = "data.transfer";
     private const int BatchRows = 500;
     private const string TargetNotEmpty = "copy.target_not_empty";
+    private const string CommitUnknown = "copy.commit_unknown";
 
     /// <summary>Message of the progress reported while the two databases are analysed.</summary>
     internal const string AnalysisMessage = "analyze";
@@ -56,6 +57,9 @@ internal sealed class CopyDatabaseUseCase(
 
     private static readonly Action<ILogger, string, Exception?> EndLog = LoggerMessage.Define<string>(
         LogLevel.Information, new EventId(3, "CopyEnd"), "Copy ended: {Outcome}");
+
+    private static readonly Action<ILogger, string, Exception?> ReconnectLog = LoggerMessage.Define<string>(
+        LogLevel.Information, new EventId(5, "CopyReconnect"), "Copy lost a connection while {Stage}; trying once more on a new one");
 
     private static readonly Action<ILogger, string, Exception?> UnexpectedLog = LoggerMessage.Define<string>(
         LogLevel.Error, new EventId(4, "CopyUnexpected"), "Copy failed with an unexpected {ExceptionType}");
@@ -180,6 +184,13 @@ internal sealed class CopyDatabaseUseCase(
                 try
                 {
                     var planned = await PlanAsync(request, source, target, progress, linked.Token);
+                    if (planned is { IsFailure: true, IsCancelled: false } && ConnectionLoss.Is(planned.Error!))
+                    {
+                        // The analysis only reads, so it can start again; the sessions open their connections by themselves.
+                        ReconnectLog(logger, "analysing", null);
+                        planned = await PlanAsync(request, source, target, progress, linked.Token);
+                    }
+
                     if (planned.IsFailure)
                     {
                         return planned.IsCancelled ? Result<CopyDatabaseReportDto>.Cancelled() : planned.Error!;
@@ -222,7 +233,18 @@ internal sealed class CopyDatabaseUseCase(
                     Result<CopyDatabaseReportDto> outcome;
                     try
                     {
-                        outcome = await ApplyAsync(source, target, jobs, progress, linked.Token);
+                        (outcome, var lost) = await ApplyAsync(source, target, jobs, progress, linked.Token);
+                        if (lost && !linked.IsCancellationRequested)
+                        {
+                            // Commit was never sent, so the server undoes what was written. The tables are counted again and the
+                            // copy only runs once more when they are exactly what the user confirmed.
+                            ReconnectLog(logger, "copying", null);
+                            var again = await PlanAsync(request, source, target, progress, linked.Token);
+                            if (again.IsSuccess && HashOf(request, again.Value.Jobs) == hash)
+                            {
+                                (outcome, _) = await ApplyAsync(source, target, again.Value.Jobs, progress, linked.Token);
+                            }
+                        }
                     }
                     catch (OperationCanceledException) when (linked.IsCancellationRequested)
                     {
@@ -424,7 +446,8 @@ internal sealed class CopyDatabaseUseCase(
         return TextHash.Sha256(text.ToString());
     }
 
-    private async Task<Result<CopyDatabaseReportDto>> ApplyAsync(
+    // "Lost" says that a connection dropped before the commit was sent: nothing of the copy stays in the target.
+    private async Task<(Result<CopyDatabaseReportDto> Outcome, bool Lost)> ApplyAsync(
         SessionHandle source, SessionHandle target, IReadOnlyList<Job> jobs, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
         var total = jobs.Sum(j => j.Rows);
@@ -440,7 +463,7 @@ internal sealed class CopyDatabaseUseCase(
         if (begun.IsFailure)
         {
             await TransferTableUseCase.RollbackAsync(source, snapshot);
-            return begun.IsCancelled ? Result<CopyDatabaseReportDto>.Cancelled() : begun.Error!;
+            return begun.IsCancelled ? (Result<CopyDatabaseReportDto>.Cancelled(), false) : (begun.Error!, ConnectionLoss.Is(begun.Error!));
         }
 
         var committed = false;
@@ -458,8 +481,8 @@ internal sealed class CopyDatabaseUseCase(
                 if (failure is not null)
                 {
                     return failure.Code == Error.Cancelled.Code
-                        ? Result<CopyDatabaseReportDto>.Cancelled()
-                        : new CopyDatabaseReportDto(false, jobs.Count, total, 0, 0, failure.Code, failure.Message, job.Name, null);
+                        ? (Result<CopyDatabaseReportDto>.Cancelled(), false)
+                        : (new CopyDatabaseReportDto(false, jobs.Count, total, 0, 0, failure.Code, failure.Message, job.Name, null), ConnectionLoss.Is(failure));
                 }
             }
 
@@ -471,25 +494,31 @@ internal sealed class CopyDatabaseUseCase(
                 {
                     if (failure.Code == Error.Cancelled.Code)
                     {
-                        return Result<CopyDatabaseReportDto>.Cancelled();
+                        return (Result<CopyDatabaseReportDto>.Cancelled(), false);
                     }
 
-                    return new CopyDatabaseReportDto(false, jobs.Count, total, 0, 0, failure.Code, failure.Message, job.Name, null);
+                    return (new CopyDatabaseReportDto(false, jobs.Count, total, 0, 0, failure.Code, failure.Message, job.Name, null), ConnectionLoss.Is(failure));
                 }
 
                 copied += written.Rows;
                 zeroDates += written.ZeroDates;
             }
 
-            var commit = await target.Session.CommitAsync(cancellationToken);
+            // Once it is sent, giving up on the commit would only hide its result.
+            cancellationToken.ThrowIfCancellationRequested();
+            var commit = await target.Session.CommitAsync(CancellationToken.None);
             if (commit.IsFailure)
             {
-                return new CopyDatabaseReportDto(false, jobs.Count, total, 0, 0, commit.Error!.Code, commit.Error.Message, null, null);
+                // Found dead before the commit was sent, the transaction is gone; lost while it ran, nobody knows, so it never runs again.
+                var error = commit.Error!;
+                var undone = error.Code.EndsWith(".connection_lost_in_transaction", StringComparison.Ordinal);
+                var unknown = !undone && (ConnectionLoss.Is(error) || error.Category == ErrorCategory.Timeout || error.Code.EndsWith(".session_closed", StringComparison.Ordinal));
+                return (new CopyDatabaseReportDto(false, jobs.Count, total, 0, 0, unknown ? CommitUnknown : error.Code, error.Message, null, null), undone);
             }
 
             committed = true;
             progress?.Report(new OperationProgress("completed", copied, total, null));
-            return new CopyDatabaseReportDto(true, jobs.Count, total, copied, zeroDates, null, null, null, null);
+            return (new CopyDatabaseReportDto(true, jobs.Count, total, copied, zeroDates, null, null, null, null), false);
         }
         finally
         {
@@ -540,7 +569,7 @@ internal sealed class CopyDatabaseUseCase(
             await sink.FlushAsync(cancellationToken);
             if (sink.Fatal is { } fatal)
             {
-                return (0, 0, new Error(fatal.Code, fatal.Message, ErrorCategory.Provider));
+                return (0, 0, new Error(fatal.Code, fatal.Message, fatal.ConnectionLost ? ErrorCategory.Network : ErrorCategory.Provider));
             }
 
             if (before is null && after is not null && await RunAsync(target, after, cancellationToken) is { } sequence)
