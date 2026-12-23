@@ -2893,4 +2893,22 @@ A restore replaces the current data.</value>
   <data name="ConnectionFilterCancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
+  <data name="ExplorerNewTable" xml:space="preserve">
+    <value>Create new table...</value>
+  </data>
+  <data name="ExplorerAllTables" xml:space="preserve">
+    <value>Show all tables</value>
+  </data>
+  <data name="ExplorerRefreshTables" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="TableFilterTitle" xml:space="preserve">
+    <value>Filter tables</value>
+  </data>
+  <data name="TableFilterHint" xml:space="preserve">
+    <value>Check the tables the panel shows. The choice lasts while the session is open.</value>
+  </data>
+  <data name="BackupErrorUnsafeFile" xml:space="preserve">
+    <value>The file switches, creates or drops a database, so it was not restored.</value>
+  </data>
 </root>

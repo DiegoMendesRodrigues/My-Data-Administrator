@@ -34,11 +34,13 @@ public sealed record ToolInvocation(
 /// <param name="Run">The backup or restore.</param>
 /// <param name="Verify">A second run of the same program that checks the file, or <c>null</c>.</param>
 /// <param name="ExpectedEnding">Text the backup file must end with, or <c>null</c>.</param>
+/// <param name="RejectedLineStarts">A restore is refused when a line of its file begins with one of these, or <c>null</c>.</param>
 public sealed record ToolBackupScript(
     IReadOnlyList<string> Tools,
     ToolInvocation Run,
     ToolInvocation? Verify = null,
-    string? ExpectedEnding = null);
+    string? ExpectedEnding = null,
+    IReadOnlyList<string>? RejectedLineStarts = null);
 
 /// <summary>
 /// Backup and restore with the client programs of the database (RF-MDA-054, ADR-MDA-059). The connector only builds the

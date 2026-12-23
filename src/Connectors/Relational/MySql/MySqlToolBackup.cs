@@ -61,11 +61,13 @@ internal sealed class MySqlToolBackup(bool mariaDb) : IToolBackupProvider
         if (restore)
         {
             // The dump is a script: without these the client would also obey commands such as \! found in the file.
-            // --one-database keeps the file from writing into another database.
+            // --one-database is not used: the client then skips everything until a USE, which these dumps do not have. A file
+            // that switches or creates a database is refused instead.
             arguments.Add(mariaDb ? "--sandbox" : "--binary-mode");
-            arguments.Add("--one-database");
             arguments.Add($"--database={database}");
-            return new ToolBackupScript(Tools(true), new ToolInvocation(arguments, environment, SecretFile: ToolSecretFile.MySqlOptions, InputFile: path));
+            return new ToolBackupScript(
+                Tools(true), new ToolInvocation(arguments, environment, SecretFile: ToolSecretFile.MySqlOptions, InputFile: path),
+                RejectedLineStarts: ["USE ", "CREATE DATABASE", "DROP DATABASE"]);
         }
 
         // "loose-": mariadb-dump does not know column-statistics, and a MySQL dump of a MariaDB server needs it off.

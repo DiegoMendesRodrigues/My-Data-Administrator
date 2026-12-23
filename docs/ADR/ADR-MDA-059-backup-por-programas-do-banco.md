@@ -18,14 +18,16 @@ O ADR-MDA-046 cobriu só os bancos que fazem backup por comando SQL (SQL Server,
 | Conector | Backup | Restauração |
 |---|---|---|
 | PostgreSQL, AlloyDB, Cloud SQL e Aurora PostgreSQL | `pg_dump` (formato custom) | `pg_restore --clean --if-exists --single-transaction` |
-| MySQL, Aurora e Cloud SQL MySQL | `mysqldump --single-transaction` | `mysql --binary-mode --one-database` |
-| MariaDB | `mariadb-dump` | `mariadb --sandbox --one-database` |
-| Firebird | `gbak -b` | `gbak -rep` |
+| MySQL, Aurora e Cloud SQL MySQL | `mysqldump --single-transaction` | `mysql --binary-mode` |
+| MariaDB | `mariadb-dump` | `mariadb --sandbox` |
+| Firebird | `gbak -b` | não oferecida (banco em uso) |
 | MongoDB | `mongodump --archive` | não (conector somente leitura) |
 | Redis e Valkey | `redis-cli`/`valkey-cli --rdb` | não |
 
 2. **Sem programa embutido nem download.** O programa é procurado na pasta indicada pelo usuário e nas pastas absolutas do `PATH`; no Windows só `.exe`. A pasta fica em `preferences` (`backup.tools.<família>`).
 3. **Senha nunca em argumento.** Vai por variável do processo filho (`PGPASSWORD`, `ISC_PASSWORD`, `REDISCLI_AUTH`) ou por arquivo temporário na pasta de dados (`tmp/`, só do usuário), apagado ao fim (MySQL `--defaults-extra-file`, MongoDB `--config`). Sem shell; as variáveis `PG*`, `MYSQL*`, `ISC_*` e afins do ambiente são removidas; a saída de erro perde a senha antes de chegar à tela e nunca vai para log ou auditoria.
+Os testes contra servidores mostraram dois limites: com `--one-database` o cliente do MySQL e do MariaDB ignora o arquivo inteiro (o dump não tem `USE`), então a opção saiu e um arquivo com `USE`, `CREATE DATABASE` ou `DROP DATABASE` é recusado; e o `gbak` não substitui um banco em uso, então o Firebird não oferece restauração.
+
 4. **TLS do perfil nunca é rebaixado.** Quando o programa não garante a criptografia exigida (Firebird), o backup é recusado.
 5. **Arquivo só ganha o nome ao final**: grava em `.nome.guid.tmp`, confere que não está vazio (no MySQL/MariaDB, que termina em `-- Dump completed`) e renomeia; falha apaga o temporário. Restaurar usa sempre o banco da conexão.
 6. **Autenticação por identidade da nuvem** não é aceita nos programas de MySQL (`backup.auth_unsupported`).

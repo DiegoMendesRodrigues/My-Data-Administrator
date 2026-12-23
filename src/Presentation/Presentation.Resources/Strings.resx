@@ -2893,4 +2893,22 @@ Restaurar substitui os dados atuais.</value>
   <data name="ConnectionFilterCancel" xml:space="preserve">
     <value>Cancelar</value>
   </data>
+  <data name="ExplorerNewTable" xml:space="preserve">
+    <value>Criar nova tabela...</value>
+  </data>
+  <data name="ExplorerAllTables" xml:space="preserve">
+    <value>Ver todas as tabelas</value>
+  </data>
+  <data name="ExplorerRefreshTables" xml:space="preserve">
+    <value>Atualizar</value>
+  </data>
+  <data name="TableFilterTitle" xml:space="preserve">
+    <value>Filtrar tabelas</value>
+  </data>
+  <data name="TableFilterHint" xml:space="preserve">
+    <value>Marque as tabelas que devem aparecer no painel. A escolha vale enquanto a sessão estiver aberta.</value>
+  </data>
+  <data name="BackupErrorUnsafeFile" xml:space="preserve">
+    <value>O arquivo troca, cria ou apaga um banco, por isso não foi restaurado.</value>
+  </data>
 </root>

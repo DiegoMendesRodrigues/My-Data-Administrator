@@ -2864,4 +2864,22 @@ public static class Strings
     /// <summary>Menu or window text.</summary>
     public static string ConnectionFilterCancel => Get(nameof(ConnectionFilterCancel));
 
+
+    /// <inheritdoc/>
+    public static string ExplorerNewTable => Get(nameof(ExplorerNewTable));
+
+    /// <inheritdoc/>
+    public static string ExplorerAllTables => Get(nameof(ExplorerAllTables));
+
+    /// <inheritdoc/>
+    public static string ExplorerRefreshTables => Get(nameof(ExplorerRefreshTables));
+
+    /// <inheritdoc/>
+    public static string TableFilterTitle => Get(nameof(TableFilterTitle));
+
+    /// <inheritdoc/>
+    public static string TableFilterHint => Get(nameof(TableFilterHint));
+
+    /// <inheritdoc/>
+    public static string BackupErrorUnsafeFile => Get(nameof(BackupErrorUnsafeFile));
 }

@@ -330,7 +330,7 @@ Observações declaradas pelos conectores (texto do manifesto):
 | SQLite | Não | Sim (`VACUUM INTO`) |
 | DuckDB | Não | Sim (`EXPORT`/`IMPORT DATABASE`) |
 | Serviços gerenciados derivados (Aurora, AlloyDB, Cloud SQL, Azure SQL e SQL MI) | Herdam o código do motor, **sem teste próprio**; privilégios de monitoramento costumam ser restritos pelo provedor (capacidade parcial) | Não nos do Azure (o Azure SQL Database não tem `BACKUP`/`RESTORE`; o SQL MI só faz cópia para URL); o Cloud SQL para SQL Server herda os comandos, que o provedor pode não permitir; sem teste |
-| Firebird | Não | Sim (`gbak`; não testado contra servidor) |
+| Firebird | Não | Só backup (`gbak`) |
 | MongoDB, Redis, Valkey | Não | Só backup (`mongodump`, `redis-cli --rdb`; não testado contra servidor) |
 | Aurora DSQL, SingleStore, FerretDB (sem a porta), Oracle, Db2, demais NoSQL | Não | Não |
 

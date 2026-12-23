@@ -85,6 +85,12 @@ public sealed class ToolBackupServerTests : IDisposable
         await ExecuteAsync(open, "INSERT INTO items VALUES (1, 'um')");
         await ExecuteAsync(open, "INSERT INTO items VALUES (2, 'dois')");
         var path = await RunAsync(connector, profile, tools, password, BackupKinds.Backup, Path.Combine(_folder.FullName, file));
+        if (!connector.ToolBackup!.CanRestore)
+        {
+            Assert.True(new FileInfo(path).Length > 0);
+            return;
+        }
+
         await ExecuteAsync(open, "DELETE FROM items");
 
         await RunAsync(connector, profile, tools, password, BackupKinds.Restore, path);
@@ -137,7 +143,7 @@ public sealed class ToolBackupServerTests : IDisposable
     }
 
     [Fact]
-    public async Task Firebird_BackupAndRestore()
+    public async Task Firebird_Backup()
     {
         var (tools, server) = Require("MDA_TEST_FIREBIRD");
         var admin = new FbConnectionStringBuilder(server) { Pooling = false };

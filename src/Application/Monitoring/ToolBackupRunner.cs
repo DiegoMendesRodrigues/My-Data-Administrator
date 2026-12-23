@@ -70,12 +70,31 @@ internal static class ToolBackups
             profile.Id.Value, profile.Endpoint, profile.DatabaseOrCatalog, Describe(plan), file?.Length, file?.LastWriteTimeUtc.Ticks);
     }
 
+    private static async Task<bool> HasLineAsync(string path, IReadOnlyList<string> starts, CancellationToken cancellationToken)
+    {
+        await foreach (var line in File.ReadLinesAsync(path, cancellationToken))
+        {
+            var text = line.TrimStart();
+            if (starts.Any(s => text.StartsWith(s, StringComparison.OrdinalIgnoreCase)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static async Task<Result<BackupResultDto>> RunAsync(
         IExternalToolRunner runner, ToolBackupPlan plan, ReadOnlyMemory<char> password, CancellationToken cancellationToken)
     {
         var finished = false;
         try
         {
+            if (plan.Restore && plan.Script.RejectedLineStarts is { } rejected && await HasLineAsync(plan.Script.Run.InputFile!, rejected, cancellationToken))
+            {
+                return new BackupResultDto(false, "backup.unsafe_file", "The file switches, creates or drops a database, so it was not restored.", null, null);
+            }
+
             var run = await runner.RunAsync(plan.Executable, plan.Script.Run, password, cancellationToken);
             if (Failure(run) is { } failed)
             {

@@ -304,6 +304,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
         "backup.tool_failed_to_start" => Strings.BackupErrorStart,
         "backup.tool_io_failed" => Strings.BackupErrorIo,
         "backup.verify_failed" => Strings.BackupErrorVerify,
+        "backup.unsafe_file" => Strings.BackupErrorUnsafeFile,
         "query.read_only" or "query.read_only_violation" => Strings.BackupErrorReadOnly,
         _ => message is null ? code ?? string.Empty : ErrorTexts.Describe(code, message),
     };

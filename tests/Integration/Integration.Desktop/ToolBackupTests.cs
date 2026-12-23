@@ -62,7 +62,7 @@ public sealed class ToolBackupTests
 
         Assert.Contains("--binary-mode", mysql.Arguments);
         Assert.Contains("--sandbox", mariadb.Arguments);
-        Assert.Contains("--one-database", mysql.Arguments);
+        Assert.DoesNotContain("--one-database", mysql.Arguments);
         Assert.Contains("--database=vendas", mariadb.Arguments);
         Assert.Equal("/b/x.sql", mysql.InputFile);
     }

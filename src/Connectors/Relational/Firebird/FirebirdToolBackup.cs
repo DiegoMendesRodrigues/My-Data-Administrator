@@ -11,7 +11,8 @@ internal sealed class FirebirdToolBackup : IToolBackupProvider
 {
     public string Family => "firebird";
 
-    public bool CanRestore => true;
+    // gbak cannot replace a database in use, and the application keeps a session open while the page works.
+    public bool CanRestore => false;
 
     public IReadOnlyList<string> Tools(bool restore) => ["gbak"];
 
