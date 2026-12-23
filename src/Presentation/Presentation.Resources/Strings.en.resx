@@ -3541,4 +3541,7 @@ A restore replaces the current data.</value>
   <data name="CompareCopyHint" xml:space="preserve">
     <value>To bring the rows, use "Copy data".</value>
   </data>
+  <data name="EditorDuckDbServerHint" xml:space="preserve">
+    <value>For a DuckDB server (host, port, user and password), choose the authentication "User name and password".</value>
+  </data>
 </root>

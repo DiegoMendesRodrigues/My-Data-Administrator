@@ -65,17 +65,27 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowCredentials))]
     [NotifyPropertyChangedFor(nameof(ShowSecret))]
+    [NotifyPropertyChangedFor(nameof(ShowPort), nameof(IsFileConnector), nameof(EndpointText), nameof(DefaultPortText), nameof(ShowDuckDbHint))]
     private ChoiceItem? _selectedAuthentication;
 
     /// <summary>Whether the connector is a server (file-based connectors have no port).</summary>
-    public bool ShowPort => SelectedConnector is { } c && !FileConnectors.Contains(c.Value);
+    public bool ShowPort => SelectedConnector is not null && !IsFileConnector;
 
     /// <summary>Whether the database is a file on this computer, chosen with "Browse".</summary>
-    public bool IsFileConnector => SelectedConnector is { } c && FileConnectors.Contains(c.Value);
+    public bool IsFileConnector => SelectedConnector is { } c && FileConnectors.Contains(c.Value) && !IsDuckDbServer;
+
+    // DuckDB with user and password is a server reached over the network (ADR-MDA-065).
+    private bool IsDuckDbServer => SelectedConnector?.Value == "duckdb" && SelectedAuthentication?.Value == nameof(AuthenticationKind.UsernamePassword);
+
+    /// <summary>Whether to say how a DuckDB server is reached.</summary>
+    public bool ShowDuckDbHint => SelectedConnector?.Value == "duckdb" && !IsDuckDbServer;
+
+    /// <summary>How a DuckDB server is reached.</summary>
+    public string DuckDbHintText => Strings.EditorDuckDbServerHint;
 
     /// <summary>Hint with the default port of the selected connector.</summary>
-    public string? DefaultPortText => SelectedConnector is { } c && DefaultPorts.TryGetValue(c.Value, out var p)
-        ? Strings.Format(Strings.EditorPortDefault, p)
+    public string? DefaultPortText => IsDuckDbServer ? Strings.Format(Strings.EditorPortDefault, 5432)
+        : SelectedConnector is { } c && DefaultPorts.TryGetValue(c.Value, out var p) ? Strings.Format(Strings.EditorPortDefault, p)
         : null;
 
     /// <summary>Host, address or file path.</summary>
@@ -353,6 +363,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsFileConnector));
         OnPropertyChanged(nameof(DatabaseText));
         OnPropertyChanged(nameof(DatabaseHint));
+        OnPropertyChanged(nameof(ShowDuckDbHint));
         OnPropertyChanged(nameof(IsDatabaseIgnored));
         OnPropertyChanged(nameof(EndpointText));
         OnPropertyChanged(nameof(DefaultPortText));

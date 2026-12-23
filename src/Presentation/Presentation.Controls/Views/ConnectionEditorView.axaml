@@ -82,6 +82,7 @@
                   <ComboBox Grid.Row="4" Grid.Column="1" Name="AuthenticationBox" ItemsSource="{Binding Authentications}"
                             SelectedItem="{Binding SelectedAuthentication}" HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" />
                 </Grid>
+                <TextBlock Name="DuckDbHintText" Text="{Binding DuckDbHintText}" IsVisible="{Binding ShowDuckDbHint}" TextWrapping="Wrap" />
 
                 <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12" IsVisible="{Binding ShowCredentials}">
                   <Label Content="{Binding UserNameText}" Target="UserBox" VerticalAlignment="Center" />

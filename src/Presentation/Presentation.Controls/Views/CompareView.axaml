@@ -122,9 +122,18 @@
               BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
         <DockPanel>
           <Border Classes="section" DockPanel.Dock="Top">
-            <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Name="CompareHistoryToggle" Command="{Binding ToggleHistoryCommand}" Padding="8,4"
+                      ToolTip.Tip="{Binding HistoryToggleText}" AutomationProperties.Name="{Binding HistoryToggleText}">
+                <Panel>
+                  <PathIcon Data="{StaticResource IconRestore}" Width="12" Height="12" IsVisible="{Binding !IsHistoryExpanded}" />
+                  <PathIcon Data="{StaticResource IconMinimize}" Width="12" Height="12" IsVisible="{Binding IsHistoryExpanded}" />
+                </Panel>
+              </Button>
+            </Grid>
           </Border>
-          <ListBox Name="CompareHistoryList" ItemsSource="{Binding History}" AutomationProperties.Name="{Binding HistoryText}" />
+          <ListBox Name="CompareHistoryList" IsVisible="{Binding IsHistoryExpanded}" ItemsSource="{Binding History}" AutomationProperties.Name="{Binding HistoryText}" />
         </DockPanel>
       </Border>
 

@@ -3541,4 +3541,7 @@ Restaurar substitui os dados atuais.</value>
   <data name="CompareCopyHint" xml:space="preserve">
     <value>Para levar os registros, use "Copiar dados".</value>
   </data>
+  <data name="EditorDuckDbServerHint" xml:space="preserve">
+    <value>Para um servidor DuckDB (host, porta, usuário e senha), escolha a autenticação "Usuário e senha".</value>
+  </data>
 </root>

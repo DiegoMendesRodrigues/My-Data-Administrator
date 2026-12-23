@@ -189,6 +189,17 @@ public sealed partial class CompareViewModel(
 
     partial void OnReplaceTargetChanged(bool value) => ForgetCopy();
 
+    /// <summary>Whether the list of past synchronizations shows; it starts minimized.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HistoryToggleText))]
+    private bool _isHistoryExpanded;
+
+    /// <summary>What the button of the history does now.</summary>
+    public string HistoryToggleText => IsHistoryExpanded ? Strings.PanelMinimize : Strings.PanelMaximize;
+
+    [RelayCommand]
+    private void ToggleHistory() => IsHistoryExpanded = !IsHistoryExpanded;
+
     /// <summary>Whether both sides are connections, so that there are rows to replace.</summary>
     public bool ShowReplaceOption => Desired?.Workspace is not null && Current?.Workspace is not null && Desired != Current;
 

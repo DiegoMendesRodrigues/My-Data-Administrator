@@ -206,7 +206,7 @@ public sealed class LayerDependencyTests
             Name(DuckDbConnectorAssembly),
             [
                 Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
-                Name(RelationalCommonAssembly), "DuckDB.NET.Data", "DuckDB.NET.Bindings", "Microsoft.Extensions.DependencyInjection.Abstractions",
+                Name(RelationalCommonAssembly), "DuckDB.NET.Data", "DuckDB.NET.Bindings", "Npgsql", "Microsoft.Extensions.DependencyInjection.Abstractions",
             ]
         },
         {

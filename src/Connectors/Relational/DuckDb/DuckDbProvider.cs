@@ -46,6 +46,21 @@ internal sealed class DuckDbProvider() : AdoNetProvider(DuckDbConnector.Id, "Duc
     {
         ArgumentNullException.ThrowIfNull(exception);
         var message = exception.Message;
+
+        // A server answers over the PostgreSQL protocol, which puts its five-character state before the message.
+        if (exception.SqlState is { Length: 5 } state)
+        {
+            if (message.StartsWith(state + ": ", StringComparison.Ordinal))
+            {
+                message = message[(state.Length + 2)..];
+            }
+
+            if (state.StartsWith("28", StringComparison.Ordinal))
+            {
+                return new Error($"{ErrorPrefix}.{state}", message, ErrorCategory.Authentication);
+            }
+        }
+
         if (message.StartsWith("DuckDBOpen failed: ", StringComparison.Ordinal))
         {
             message = message["DuckDBOpen failed: ".Length..];

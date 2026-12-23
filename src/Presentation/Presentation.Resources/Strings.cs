@@ -3514,4 +3514,7 @@ public static class Strings
 
     /// <summary>Redis numbers its databases. The name typed is ignored and the connection uses database 0.</summary>
     public static string EditorRedisNameIgnored => Get(nameof(EditorRedisNameIgnored));
+
+    /// <summary>For a DuckDB server (host, port, user and password), choose the authentication "User name and password".</summary>
+    public static string EditorDuckDbServerHint => Get(nameof(EditorDuckDbServerHint));
 }

@@ -8,7 +8,8 @@ namespace MyDataAdministrator.Connectors.DuckDb;
 
 /// <summary>
 /// Official DuckDB connector over DuckDB.NET (ADR-MDA-013). The profile endpoint is an existing
-/// database file or <c>:memory:</c>; both query CSV, Parquet and JSON files directly.
+/// database file or <c>:memory:</c>; both query CSV, Parquet and JSON files directly. With a user name it is the host of a
+/// DuckDB server that speaks the PostgreSQL wire protocol (ADR-MDA-065).
 /// </summary>
 public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
 {
@@ -30,7 +31,7 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
     }
 
     /// <inheritdoc />
-    public ConnectorDescriptor Descriptor { get; } = new(Id, "DuckDB", "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.None)]);
+    public ConnectorDescriptor Descriptor { get; } = new(Id, "DuckDB", "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)]);
 
     /// <inheritdoc />
     public IConnectionFactory ConnectionFactory { get; }

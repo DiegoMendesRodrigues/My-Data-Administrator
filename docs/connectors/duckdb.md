@@ -38,3 +38,7 @@ Todas as ações geram DDL do dialeto. **Renomear tabela** é Parcial: falha se 
 ## Backup (Fase 7, ADR-MDA-046)
 
 `EXPORT DATABASE` grava uma pasta (esquema e dados em Parquet ou CSV) e `IMPORT DATABASE` a lê de volta. Restaurar é de risco alto (prévia, confirmação, auditoria). Sem monitoramento.
+
+## Servidor (ADR-MDA-065)
+
+Com autenticação "Usuário e senha", o perfil é o host e a porta (5432) de um servidor DuckDB que fala o protocolo do PostgreSQL. O SQL continua o do DuckDB. Somente leitura é garantido só pelo aplicativo (não há `ACCESS_MODE`), e extensões e arquivos são os do servidor. **Não verificado contra um servidor real.**
