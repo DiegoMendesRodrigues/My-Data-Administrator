@@ -163,6 +163,8 @@ internal sealed class ExternalToolRunner(string temporaryDirectory, string? tool
                 startInfo.ArgumentList.Insert(at, option + certificatesPath);
             }
 
+            // Opened before the program starts: a file that cannot be read must not leave it waiting for an input that never comes.
+            await using var input = invocation.InputFile is { } inputFile ? File.OpenRead(inputFile) : null;
             using var process = new Process { StartInfo = startInfo };
             try
             {
@@ -177,7 +179,7 @@ internal sealed class ExternalToolRunner(string temporaryDirectory, string? tool
             {
                 var output = process.StandardOutput.BaseStream.CopyToAsync(Stream.Null, cancellationToken);
                 var error = ReadTailAsync(process.StandardError, cancellationToken);
-                await SendInputAsync(process, invocation.InputFile, cancellationToken).ConfigureAwait(false);
+                await SendInputAsync(process, input, cancellationToken).ConfigureAwait(false);
                 await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
                 await output.ConfigureAwait(false);
                 var tail = await error.ConfigureAwait(false);
@@ -193,6 +195,12 @@ internal sealed class ExternalToolRunner(string temporaryDirectory, string? tool
                 process.Kill(entireProcessTree: true);
                 await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
                 return Result<ToolRunOutcome>.Cancelled();
+            }
+            catch
+            {
+                // Whatever went wrong here, the program (which knows the password) does not outlive the call.
+                process.Kill(entireProcessTree: true);
+                throw;
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -244,26 +252,25 @@ internal sealed class ExternalToolRunner(string temporaryDirectory, string? tool
             }
         }
 
-        Directory.CreateDirectory(temporaryDirectory);
+        CreatePrivateFolder();
         var path = Path.Combine(temporaryDirectory, "roots-" + Guid.NewGuid().ToString("N") + ".pem");
         await File.WriteAllTextAsync(path, string.Join('\n', roots.Where(r => !distrusted.Contains(r.Key)).Select(r => r.Value)) + "\n", cancellationToken)
             .ConfigureAwait(false);
         return path;
     }
 
-    private static async Task SendInputAsync(Process process, string? inputFile, CancellationToken cancellationToken)
+    private static async Task SendInputAsync(Process process, FileStream? input, CancellationToken cancellationToken)
     {
         try
         {
-            if (inputFile is not null)
+            if (input is not null)
             {
-                await using var file = File.OpenRead(inputFile);
-                await file.CopyToAsync(process.StandardInput.BaseStream, cancellationToken).ConfigureAwait(false);
+                await input.CopyToAsync(process.StandardInput.BaseStream, cancellationToken).ConfigureAwait(false);
             }
 
             process.StandardInput.Close();
         }
-        catch (IOException) when (inputFile is not null)
+        catch (IOException) when (input is not null)
         {
             // The program stopped reading; its exit code and error output say why.
         }
@@ -286,7 +293,7 @@ internal sealed class ExternalToolRunner(string temporaryDirectory, string? tool
         return tail.ToString();
     }
 
-    private async Task<string> WriteSecretFileAsync(ToolSecretFile kind, ReadOnlyMemory<char> password, CancellationToken cancellationToken)
+    private void CreatePrivateFolder()
     {
         if (OperatingSystem.IsWindows())
         {
@@ -296,7 +303,11 @@ internal sealed class ExternalToolRunner(string temporaryDirectory, string? tool
         {
             Directory.CreateDirectory(temporaryDirectory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
+    }
 
+    private async Task<string> WriteSecretFileAsync(ToolSecretFile kind, ReadOnlyMemory<char> password, CancellationToken cancellationToken)
+    {
+        CreatePrivateFolder();
         var path = Path.Combine(temporaryDirectory, Guid.NewGuid().ToString("N") + ".tmp");
         var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write };
         if (!OperatingSystem.IsWindows())
@@ -309,8 +320,18 @@ internal sealed class ExternalToolRunner(string temporaryDirectory, string? tool
             ? "[client]\npassword=\"" + value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal)
                 .Replace("\n", "\\n", StringComparison.Ordinal).Replace("\r", "\\r", StringComparison.Ordinal) + "\"\n"
             : "password: '" + value.Replace("'", "''", StringComparison.Ordinal) + "'\n";
-        await using var stream = new FileStream(path, options);
-        await stream.WriteAsync(Encoding.UTF8.GetBytes(content), cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await using var stream = new FileStream(path, options);
+            await stream.WriteAsync(Encoding.UTF8.GetBytes(content), cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            // The caller only removes a file it knows about.
+            TryDelete(path);
+            throw;
+        }
+
         return path;
     }
 

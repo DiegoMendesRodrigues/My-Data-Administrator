@@ -110,6 +110,30 @@ public sealed class ToolBackupTests
         }
     }
 
+    // A program that reads its standard input would wait for ever for a file that nobody could open.
+    [Fact]
+    public async Task ABackupFileThatCannotBeRead_IsAnError_AndTheProgramNeverWaits()
+    {
+        var folder = Directory.CreateTempSubdirectory("mda-tools-");
+        try
+        {
+            var runner = new ExternalToolRunner(folder.FullName);
+            var windows = OperatingSystem.IsWindows();
+            var program = windows ? Path.Combine(Environment.SystemDirectory, "sort.exe") : "/bin/cat";
+            var invocation = new ToolInvocation(
+                [], new Dictionary<string, string>(), SecretFile: ToolSecretFile.None, InputFile: Path.Combine(folder.FullName, "missing.sql"));
+
+            var run = await runner.RunAsync(program, invocation, default, TestContext.Current.CancellationToken)
+                .WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+            Assert.Equal("backup.tool_io_failed", run.Error!.Code);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     [Fact]
     public async Task Process_GetsTheRootCertificatesInAFile_RemovedAfterTheRun()
     {
