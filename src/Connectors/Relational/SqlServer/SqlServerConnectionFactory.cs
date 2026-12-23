@@ -43,9 +43,9 @@ internal sealed class SqlServerConnectionFactory(SqlServerProvider provider, Tim
             ApplicationIntent = options.ReadOnly ? ApplicationIntent.ReadOnly : ApplicationIntent.ReadWrite,
         };
 
-        if (TlsMaterial.Load(options.ProviderOptions) is { IsFailure: true } tls)
+        if (TlsMaterial.Check(options.ProviderOptions) is { } tls)
         {
-            return tls.Error!;
+            return tls;
         }
 
         var mode = options.ProviderOptions.GetValueOrDefault(TlsOptionKeys.Mode);

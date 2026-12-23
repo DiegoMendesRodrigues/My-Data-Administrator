@@ -41,9 +41,9 @@ internal sealed class PostgreSqlConnectionFactory(PostgreSqlProvider provider, T
             IncludeErrorDetail = false,
         };
 
-        if (TlsMaterial.Load(options.ProviderOptions) is { IsFailure: true } tls)
+        if (TlsMaterial.Check(options.ProviderOptions) is { } tls)
         {
-            return tls.Error!;
+            return tls;
         }
 
         builder.SslMode = options.ProviderOptions.GetValueOrDefault(TlsOptionKeys.Mode) switch

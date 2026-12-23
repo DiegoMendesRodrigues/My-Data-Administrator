@@ -37,8 +37,11 @@ public sealed partial class ConnectionEditorViewModel
     [ObservableProperty]
     private string _sslKey = string.Empty;
 
-    /// <summary>Whether the chosen mode does not validate the server, which the user is told (EFT, TLS).</summary>
-    public bool ShowSslWarning => SelectedSslMode?.Value is TlsModes.Disable or TlsModes.Allow or TlsModes.Prefer or TlsModes.Require or TlsModes.VerifyCa;
+    /// <summary>
+    /// Whether the mode does not validate the server, which the user is told (EFT, TLS). The default of every connector of this tab
+    /// is one of them.
+    /// </summary>
+    public bool ShowSslWarning => ShowSsl && !SavedRequireTls;
 
     /// <summary>Label of the CA field.</summary>
     public string SslCaText => Tls?.CaPinsServer == true ? Strings.SslServerCertificate : Strings.SslCa;
@@ -57,6 +60,7 @@ public sealed partial class ConnectionEditorViewModel
         SelectedSslMode = SslModes[0];
         SslCa = SslCertificate = SslKey = string.Empty;
         OnPropertyChanged(nameof(ShowSsl));
+        OnPropertyChanged(nameof(ShowSslWarning));
         OnPropertyChanged(nameof(ShowRequireTls));
         OnPropertyChanged(nameof(ShowClientCertificate));
         OnPropertyChanged(nameof(SslCaText));

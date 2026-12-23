@@ -60,6 +60,26 @@ public sealed class ConnectionManagementUseCaseTests
     }
 
     [Fact]
+    public async Task SetGroup_ChangesOnlyTheGroup_AndRefusesWhatIsNotValid()
+    {
+        var profile = await SavedAsync();
+        var secret = profile.Secret;
+        var useCase = new SetConnectionGroupUseCase(_profiles, _time);
+
+        Assert.True((await useCase.ExecuteAsync(profile.Id.Value, "Europa", Ct)).IsSuccess);
+        Assert.Equal(("Europa", "Sales", "db:5432", true, secret), (_profiles.Items[profile.Id].Group, profile.Name, profile.Endpoint, profile.ReadOnly, profile.Secret));
+
+        Assert.True((await useCase.ExecuteAsync(profile.Id.Value, new string('x', ConnectionProfile.MaxGroupLength + 1), Ct)).IsFailure);
+        Assert.Equal("Europa", _profiles.Items[profile.Id].Group);
+
+        Assert.True((await useCase.ExecuteAsync(profile.Id.Value, "  ", Ct)).IsSuccess);
+        Assert.Null(_profiles.Items[profile.Id].Group);
+
+        Assert.True((await useCase.ExecuteAsync(Guid.Empty, "Europa", Ct)).IsFailure);
+        Assert.True((await useCase.ExecuteAsync(Guid.NewGuid(), "Europa", Ct)).IsFailure);
+    }
+
+    [Fact]
     public async Task Update_ReplaceStoresNewSecretThenDeletesOld()
     {
         var profile = await SavedAsync();

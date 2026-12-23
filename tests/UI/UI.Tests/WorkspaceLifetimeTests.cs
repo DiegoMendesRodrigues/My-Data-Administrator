@@ -87,6 +87,23 @@ public sealed class WorkspaceLifetimeTests
     }
 
     [Fact]
+    public async Task ClosingASession_ForgetsTheTableCopiedFromIt_AndOnlyThatOne()
+    {
+        var backend = new FakeBackend();
+        backend.Metadata[string.Empty] = [FakeBackend.Object("table/customers", "customers", Domain.Databases.DatabaseObjectKind.Table)];
+        var (shell, host) = await OpenTwoAsync(backend);
+        var (closing, other) = (host.Workspaces[0], host.Workspaces[1]);
+        await closing.OnNavigatedToAsync();
+        shell.Explorer.CopiedTable = closing.Objects[0];
+
+        host.Close(other);
+        Assert.NotNull(shell.Explorer.CopiedTable);
+
+        host.Close(closing);
+        Assert.Null(shell.Explorer.CopiedTable);
+    }
+
+    [Fact]
     public async Task Alerts_TwoRefreshesAtOnce_ListEachRuleOnce()
     {
         var backend = new FakeBackend();

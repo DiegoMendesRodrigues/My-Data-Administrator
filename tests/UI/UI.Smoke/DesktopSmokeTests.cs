@@ -420,6 +420,7 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Find<Button>(dialog, "NextButton").Command!.Execute(null);
             Pump();
             Assert.True(editor.ShowSsl);
+            Assert.True(editor.ShowSslWarning); // The default of the connector does not validate the server either.
             Find<TabControl>(dialog, "EditorTabsControl").SelectedItem = Find<TabItem>(dialog, "SslTab");
             editor.SelectedSslMode = editor.SslModes.Single(m => m.Value == "require");
             Pump();

@@ -96,6 +96,7 @@ public partial class MainWindow : Window
         if (Shell is { } shell)
         {
             shell.Appearance.PropertyChanged -= OnAppearanceChanged;
+            shell.ConnectionsPage.PropertyChanged -= OnConnectionFormChanged;
             shell.PreferencesRequested -= OnPreferencesRequestedAsync;
         }
 

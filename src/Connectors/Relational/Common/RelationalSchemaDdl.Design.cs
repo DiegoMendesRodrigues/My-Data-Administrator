@@ -234,7 +234,6 @@ internal sealed partial class RelationalSchemaDdl
             others = all;
         }
 
-        static string Marker(string column) => ":" + new string([.. column.Trim('"', '`', '[', ']').Select(c => char.IsLetterOrDigit(c) ? c : '_')]);
         var where = keys.Count > 0 ? string.Join(" AND ", keys.Select(c => $"{c} = {Marker(c)}")) : $"{all[0]} = {Marker(all[0])}";
         var columns = string.Join(", ", all);
         var values = string.Join(", ", all.Select(Marker));
@@ -252,9 +251,10 @@ internal sealed partial class RelationalSchemaDdl
         };
     }
 
+    private static string Marker(string column) => ":" + new string([.. column.Trim('"', '`', '[', ']').Select(c => char.IsLetterOrDigit(c) ? c : '_')]);
+
     private Result<string> Upsert(string name, List<string> all, List<string> keys, List<string> others, string columns, string values)
     {
-        static string Marker(string column) => ":" + new string([.. column.Trim('"', '`', '[', ']').Select(c => char.IsLetterOrDigit(c) ? c : '_')]);
         switch (flavor)
         {
             case AdminFlavor.MySql:

@@ -20,6 +20,20 @@ public sealed class TlsMaterial
     /// <summary>Client certificate with its key; null when the profile names none.</summary>
     public X509Certificate2? ClientCertificate { get; }
 
+    /// <summary>What is wrong with the files the options name, for a driver that reads them itself; null when nothing is.</summary>
+    public static Error? Check(IReadOnlyDictionary<string, string> options)
+    {
+        var material = Load(options);
+        if (material.IsFailure)
+        {
+            return material.Error;
+        }
+
+        // On Windows the key was written to a file of the user until the certificate is disposed.
+        material.Value.ClientCertificate?.Dispose();
+        return null;
+    }
+
     /// <summary>Reads the files the options name.</summary>
     public static Result<TlsMaterial> Load(IReadOnlyDictionary<string, string> options)
     {
@@ -98,6 +112,9 @@ public sealed class TlsMaterial
             custom.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
             custom.ChainPolicy.CustomTrustStore.AddRange(roots);
             custom.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+
+            // A certificate the same authority issued for a client does not identify a server.
+            custom.ChainPolicy.ApplicationPolicy.Add(new Oid("1.3.6.1.5.5.7.3.1"));
             if (chain is not null)
             {
                 custom.ChainPolicy.ExtraStore.AddRange(chain.ChainPolicy.ExtraStore);

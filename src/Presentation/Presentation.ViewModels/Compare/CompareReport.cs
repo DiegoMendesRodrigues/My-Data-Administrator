@@ -178,8 +178,8 @@ internal static class CompareReport
             body.Append("<w:color w:val=\"").Append(color).Append("\"/>");
         }
 
-        // Control characters that XML does not allow would make Word refuse the whole file.
-        var clean = new string([.. text.Where(c => c is '\t' || !char.IsControl(c))]);
+        // Characters that XML does not allow would make Word refuse the whole file; half of a surrogate pair is one of them.
+        var clean = string.Concat(text.EnumerateRunes().Where(r => r.Value is '\t' or not ('\uFFFE' or '\uFFFF') && !Rune.IsControl(r)));
         body.Append("<w:sz w:val=\"").Append(size).Append("\"/></w:rPr><w:t xml:space=\"preserve\">")
             .Append(SecurityElement.Escape(clean)).Append("</w:t></w:r>");
     }

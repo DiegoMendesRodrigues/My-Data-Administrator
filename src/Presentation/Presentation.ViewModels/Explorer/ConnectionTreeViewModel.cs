@@ -38,6 +38,12 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         workspaces.Closed += (_, workspace) =>
         {
             SelectedItem = null;
+            if (ReferenceEquals(CopiedTable?.Owner, workspace))
+            {
+                // It cannot be pasted any more, and it would keep the closed session in memory.
+                CopiedTable = null;
+            }
+
             Node(workspace.Profile.Id)?.Attach(workspaces.FirstOf(workspace.Profile.Id));
         };
         Rebuild();
