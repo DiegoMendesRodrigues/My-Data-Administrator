@@ -462,6 +462,8 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             await shell.Explorer.CreateGroupAsync("Arquivo morto");
             foreach (var (destination, shot) in new[] { ("Arquivo morto", "04a-dragging"), (home, null) })
             {
+                await WaitUntilAsync(() => tree.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == connectionNode.Name)
+                    && tree.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == destination));
                 Pump();
                 var line = tree.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == connectionNode.Name);
                 var onto = tree.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == destination);
@@ -481,7 +483,12 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
                 Assert.True(connectionNode.IsConnected);
             }
 
-            var groupLine = window.GetVisualDescendants().OfType<Border>().First(b => b.ContextMenu is not null && b.DataContext is ConnectionFolderViewModel { Name: "Arquivo morto" });
+            // The tree draws the rebuilt lines on a later layout pass.
+            Border? DrawnGroup() => window.GetVisualDescendants().OfType<Border>()
+                .FirstOrDefault(b => b.ContextMenu is not null && b.DataContext is ConnectionFolderViewModel { Name: "Arquivo morto", CanDelete: true } folder
+                    && shell.Explorer.Items.Contains(folder));
+            await WaitUntilAsync(() => DrawnGroup() is not null);
+            var groupLine = DrawnGroup()!;
             groupLine.RaiseEvent(new ContextRequestedEventArgs());
             Pump();
             Snapshot(window, "04b-group-menu");
