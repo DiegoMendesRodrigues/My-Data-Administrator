@@ -222,11 +222,11 @@ internal sealed class ApplyDataChangesUseCase(
 
             if (transactional)
             {
-                var committed = await handle.Session.CommitAsync(cancellationToken);
-                if (committed.IsFailure)
+                if (await SessionTransactions.CommitAsync(handle.Session, cancellationToken) is { } refused)
                 {
-                    await RollbackQuietlyAsync(handle);
-                    return new DataChangesResultDto(false, 0, true, committed.Error!.Code, committed.Error.Message, null, null);
+                    return refused.Code == SessionTransactions.CommitUnknown
+                        ? refused
+                        : new DataChangesResultDto(false, 0, true, refused.Code, refused.Message, null, null);
                 }
             }
 
@@ -237,7 +237,7 @@ internal sealed class ApplyDataChangesUseCase(
             // Also for what a driver throws unexpectedly: the session must never be left inside the transaction.
             if (transactional)
             {
-                await RollbackQuietlyAsync(handle);
+                await SessionTransactions.RollbackQuietlyAsync(handle.Session);
             }
 
             throw;
@@ -249,17 +249,11 @@ internal sealed class ApplyDataChangesUseCase(
     {
         if (transactional)
         {
-            await RollbackQuietlyAsync(handle);
+            await SessionTransactions.RollbackQuietlyAsync(handle.Session);
             return new DataChangesResultDto(false, 0, true, code, message, index, null);
         }
 
         return new DataChangesResultDto(false, applied, false, code, message, index, null);
-    }
-
-    private static async Task RollbackQuietlyAsync(SessionHandle handle)
-    {
-        // The transaction may already be gone (a broken connection); the outcome is reported either way.
-        _ = await handle.Session.RollbackAsync(CancellationToken.None);
     }
 
     private static Result<DatabaseCommand> BuildCommand(

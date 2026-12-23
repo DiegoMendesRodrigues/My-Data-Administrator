@@ -24,9 +24,6 @@
   <data name="ConnectionsEmpty" xml:space="preserve">
     <value>No connections yet.</value>
   </data>
-  <data name="ConnectionsRefresh" xml:space="preserve">
-    <value>Refresh</value>
-  </data>
   <data name="ConnectionsLoading" xml:space="preserve">
     <value>Loading connections…</value>
   </data>
@@ -78,9 +75,6 @@
   <data name="EditorName" xml:space="preserve">
     <value>Name</value>
   </data>
-  <data name="EditorConnector" xml:space="preserve">
-    <value>Connector</value>
-  </data>
   <data name="EditorEnvironment" xml:space="preserve">
     <value>Environment</value>
   </data>
@@ -107,9 +101,6 @@
   </data>
   <data name="EditorRequireTls" xml:space="preserve">
     <value>Require TLS</value>
-  </data>
-  <data name="EditorSave" xml:space="preserve">
-    <value>Save</value>
   </data>
   <data name="EditorCancel" xml:space="preserve">
     <value>Cancel</value>
@@ -176,9 +167,6 @@
   </data>
   <data name="AuthenticationExternalIdentity" xml:space="preserve">
     <value>External identity</value>
-  </data>
-  <data name="WorkspaceObjects" xml:space="preserve">
-    <value>Objects</value>
   </data>
   <data name="WorkspaceSqlHint" xml:space="preserve">
     <value>Type SQL and press Run (Ctrl+Enter).</value>
@@ -327,53 +315,8 @@
   <data name="EditorClearSecret" xml:space="preserve">
     <value>Remove the saved password</value>
   </data>
-  <data name="WorkspaceFilter" xml:space="preserve">
-    <value>Filter loaded objects</value>
-  </data>
-  <data name="WorkspaceProperties" xml:space="preserve">
-    <value>Properties</value>
-  </data>
-  <data name="WorkspaceShowDdl" xml:space="preserve">
-    <value>Show DDL</value>
-  </data>
-  <data name="WorkspaceDdlToEditor" xml:space="preserve">
-    <value>Copy to editor</value>
-  </data>
-  <data name="WorkspaceDdlFailed" xml:space="preserve">
-    <value>DDL unavailable: {0}</value>
-  </data>
-  <data name="WorkspaceDdlUnsupported" xml:space="preserve">
-    <value>The connector does not generate DDL for this kind of object.</value>
-  </data>
-  <data name="WorkspaceSelectObject" xml:space="preserve">
-    <value>Select an object to see its properties.</value>
-  </data>
-  <data name="PropertyKind" xml:space="preserve">
-    <value>Object type</value>
-  </data>
   <data name="PropertyName" xml:space="preserve">
     <value>Name</value>
-  </data>
-  <data name="PropertySchema" xml:space="preserve">
-    <value>Schema</value>
-  </data>
-  <data name="PropertyDataType" xml:space="preserve">
-    <value>Data type</value>
-  </data>
-  <data name="PropertyNullable" xml:space="preserve">
-    <value>Nullable</value>
-  </data>
-  <data name="PropertyPrimaryKey" xml:space="preserve">
-    <value>Primary key</value>
-  </data>
-  <data name="PropertyId" xml:space="preserve">
-    <value>Identifier</value>
-  </data>
-  <data name="PropertyYes" xml:space="preserve">
-    <value>Yes</value>
-  </data>
-  <data name="PropertyNo" xml:space="preserve">
-    <value>No</value>
   </data>
   <data name="NavHistory" xml:space="preserve">
     <value>History</value>
@@ -477,9 +420,6 @@
   <data name="HistoryRows" xml:space="preserve">
     <value>{0} rows</value>
   </data>
-  <data name="HistoryDuration" xml:space="preserve">
-    <value>{0} ms</value>
-  </data>
   <data name="HistoryStatements" xml:space="preserve">
     <value>{0} statements</value>
   </data>
@@ -581,33 +521,6 @@
   </data>
   <data name="ConfirmCancel" xml:space="preserve">
     <value>Cancel</value>
-  </data>
-  <data name="BrowseOpenData" xml:space="preserve">
-    <value>Open data</value>
-  </data>
-  <data name="BrowseFilterColumn" xml:space="preserve">
-    <value>Column</value>
-  </data>
-  <data name="BrowseFilterValue" xml:space="preserve">
-    <value>Value</value>
-  </data>
-  <data name="BrowseApply" xml:space="preserve">
-    <value>Filter</value>
-  </data>
-  <data name="BrowseClear" xml:space="preserve">
-    <value>Clear filter</value>
-  </data>
-  <data name="BrowsePrevious" xml:space="preserve">
-    <value>Previous</value>
-  </data>
-  <data name="BrowseNext" xml:space="preserve">
-    <value>Next</value>
-  </data>
-  <data name="BrowseClose" xml:space="preserve">
-    <value>Close data</value>
-  </data>
-  <data name="BrowseReload" xml:space="preserve">
-    <value>Reload</value>
   </data>
   <data name="BrowsePage" xml:space="preserve">
     <value>Page {0}</value>
@@ -714,9 +627,6 @@
   <data name="EditDeleteRow" xml:space="preserve">
     <value>Delete row</value>
   </data>
-  <data name="EditDiscardAll" xml:space="preserve">
-    <value>Discard changes</value>
-  </data>
   <data name="EditSave" xml:space="preserve">
     <value>Save changes ({0})</value>
   </data>
@@ -818,9 +728,6 @@
   </data>
   <data name="ImportCancel" xml:space="preserve">
     <value>Cancel</value>
-  </data>
-  <data name="ImportClose" xml:space="preserve">
-    <value>Close</value>
   </data>
   <data name="ImportFilterAll" xml:space="preserve">
     <value>Data files (CSV, TSV, JSON, JSONL, XLSX)</value>
@@ -1031,9 +938,6 @@
   </data>
   <data name="EditPasted" xml:space="preserve">
     <value>{0} row(s) changed in the pending list.</value>
-  </data>
-  <data name="WorkspaceEditSource" xml:space="preserve">
-    <value>Edit the source table</value>
   </data>
   <data name="NavModel" xml:space="preserve">
     <value>Model</value>
@@ -1353,15 +1257,6 @@
   <data name="ConnectionsAlreadyOpen" xml:space="preserve">
     <value>This connection already has an open session; I showed the existing one. Use "New session" to open another.</value>
   </data>
-  <data name="EditorOptions" xml:space="preserve">
-    <value>Connector options</value>
-  </data>
-  <data name="EditorOptionsHint" xml:space="preserve">
-    <value>One per line as key=value. Accepted keys: {0}. Never put passwords or tokens here.</value>
-  </data>
-  <data name="EditorOptionsInvalid" xml:space="preserve">
-    <value>Each option must be key=value, one per line, with no repeated keys.</value>
-  </data>
   <data name="MenuFile" xml:space="preserve">
     <value>File</value>
   </data>
@@ -1535,9 +1430,6 @@
   </data>
   <data name="PrefVisible" xml:space="preserve">
     <value>Visible elements</value>
-  </data>
-  <data name="PrefNote" xml:space="preserve">
-    <value>Preferences stay on this computer only.</value>
   </data>
   <data name="PrefSaveFailed" xml:space="preserve">
     <value>Could not save the preferences.</value>
@@ -1870,15 +1762,6 @@ A restore replaces the current data.</value>
   <data name="BackupHistory" xml:space="preserve">
     <value>History</value>
   </data>
-  <data name="BackupRunText" xml:space="preserve">
-    <value>{0}: {1} {2} at {3} ({4})</value>
-  </data>
-  <data name="BackupKindBackup" xml:space="preserve">
-    <value>backup</value>
-  </data>
-  <data name="BackupKindRestore" xml:space="preserve">
-    <value>restore</value>
-  </data>
   <data name="BackupOutcomeSucceeded" xml:space="preserve">
     <value>succeeded</value>
   </data>
@@ -1887,9 +1770,6 @@ A restore replaces the current data.</value>
   </data>
   <data name="BackupOutcomeCancelled" xml:space="preserve">
     <value>cancelled</value>
-  </data>
-  <data name="NavTasks" xml:space="preserve">
-    <value>Tasks</value>
   </data>
   <data name="NavAi" xml:space="preserve">
     <value>AI - Artificial Intelligence</value>
@@ -2152,18 +2032,6 @@ A restore replaces the current data.</value>
   <data name="NavConnect" xml:space="preserve">
     <value>Connect</value>
   </data>
-  <data name="ConnectAction" xml:space="preserve">
-    <value>Connect</value>
-  </data>
-  <data name="ConnectColName" xml:space="preserve">
-    <value>Name</value>
-  </data>
-  <data name="ConnectColServer" xml:space="preserve">
-    <value>Connector and server</value>
-  </data>
-  <data name="ConnectColActions" xml:space="preserve">
-    <value>Actions</value>
-  </data>
   <data name="AboutWindowTitle" xml:space="preserve">
     <value>About My Data Administrator</value>
   </data>
@@ -2371,9 +2239,6 @@ A restore replaces the current data.</value>
   <data name="ExplorerOpenData" xml:space="preserve">
     <value>Open data</value>
   </data>
-  <data name="ExplorerProperties" xml:space="preserve">
-    <value>Properties and DDL</value>
-  </data>
   <data name="StatusWritable" xml:space="preserve">
     <value>Writable</value>
   </data>
@@ -2413,9 +2278,6 @@ A restore replaces the current data.</value>
   <data name="WizardDriver" xml:space="preserve">
     <value>Driver properties</value>
   </data>
-  <data name="WizardNoOptions" xml:space="preserve">
-    <value>This connector has no additional properties.</value>
-  </data>
   <data name="ConnectionsTestOk" xml:space="preserve">
     <value>Connected: {0} {1} ({2} ms)</value>
   </data>
@@ -2431,6 +2293,9 @@ A restore replaces the current data.</value>
   <data name="ErrorLostInTransaction" xml:space="preserve">
     <value>The connection dropped and the server rolled the transaction back. Run it again.</value>
   </data>
+  <data name="ErrorCommitUnknown" xml:space="preserve">
+    <value>WARNING: the connection dropped while the changes were being committed, and it is not known whether they stayed in the database. Check the data before trying again.</value>
+  </data>
   <data name="ErrorUnreachable" xml:space="preserve">
     <value>The server could not be reached. Check the network and try again. Detail: {0}</value>
   </data>
@@ -2442,9 +2307,6 @@ A restore replaces the current data.</value>
   </data>
   <data name="NavigatorShow" xml:space="preserve">
     <value>Show the connections panel</value>
-  </data>
-  <data name="ResultPanels" xml:space="preserve">
-    <value>Panels</value>
   </data>
   <data name="FilterRemoveAll" xml:space="preserve">
     <value>Remove all filters</value>
@@ -2532,9 +2394,6 @@ A restore replaces the current data.</value>
   </data>
   <data name="ValueHint" xml:space="preserve">
     <value>Select a cell to see or edit its value</value>
-  </data>
-  <data name="ValueApply" xml:space="preserve">
-    <value>Apply</value>
   </data>
   <data name="ValueSetNull" xml:space="preserve">
     <value>Set NULL</value>
@@ -2796,15 +2655,6 @@ A restore replaces the current data.</value>
   </data>
   <data name="BackupPickPrograms" xml:space="preserve">
     <value>Choose the folder of the programs</value>
-  </data>
-  <data name="BackupPickSave" xml:space="preserve">
-    <value>Save to...</value>
-  </data>
-  <data name="BackupPickFolder" xml:space="preserve">
-    <value>Choose folder...</value>
-  </data>
-  <data name="BackupPickOpen" xml:space="preserve">
-    <value>Open file...</value>
   </data>
   <data name="BackupNoOracle" xml:space="preserve">
     <value>{0} has no backup in this application: RMAN and Data Pump write on the server and need their own setup. Use them directly.</value>
@@ -3228,12 +3078,6 @@ A restore replaces the current data.</value>
   </data>
   <data name="DesignerAltered" xml:space="preserve">
     <value>Table {0} changed.</value>
-  </data>
-  <data name="DesignerHasPrimaryKey" xml:space="preserve">
-    <value>The table already has a primary key; clear the key of the new column.</value>
-  </data>
-  <data name="DesignerNothingToAdd" xml:space="preserve">
-    <value>Add a column, key or index.</value>
   </data>
   <data name="TableTruncate" xml:space="preserve">
     <value>Empty table</value>

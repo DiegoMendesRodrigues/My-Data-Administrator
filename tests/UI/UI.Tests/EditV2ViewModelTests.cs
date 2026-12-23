@@ -153,4 +153,29 @@ public sealed class EditV2ViewModelTests
         await grid.RemoveFiltersCommand.ExecuteAsync(null);
         Assert.Equal(["2", "10", "1"], grid.Rows.Select(r => r.Cells[0]));
     }
+
+    // A double has about 15 digits: neighbouring identifiers of 19 digits must not be taken for one another.
+    [Theory]
+    [InlineData("Equals", "9007199254740993", new[] { "9007199254740993" })]
+    [InlineData("NotEquals", "9007199254740993", new[] { "9007199254740992" })]
+    [InlineData("Less", "9007199254740993", new[] { "9007199254740992" })]
+    [InlineData("LessOrEqual", "9007199254740992", new[] { "9007199254740992" })]
+    [InlineData("StartsWith", "9007", new[] { "9007199254740992", "9007199254740993" })]
+    [InlineData("IsNotNull", "", new[] { "9007199254740992", "9007199254740993" })]
+    public async Task Filters_OfAQueryResult_CompareLongNumbersExactly_AndLeaveNullsOut(string operation, string typed, string[] expected)
+    {
+        var (backend, workspace) = await OpenAsync();
+        backend.Execute = (_, _) => Task.FromResult<MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.Application.Contracts.Queries.QueryExecutionSummaryDto>>(
+            FakeBackend.Summary(new QueryResultPageDto([new("n", "INTEGER", true)], [[9007199254740992L], [9007199254740993L], [null]], null, false)));
+        workspace.Document.SetText("select n from numbers");
+        await workspace.ExecuteCommand.ExecuteAsync(null);
+        var grid = workspace.Results[0];
+
+        var filter = grid.CreateFilter();
+        filter.Columns[0].Operator = filter.Columns[0].Operators.First(o => o.Value == operation);
+        filter.Columns[0].Value = typed;
+        await filter.ApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal(expected, grid.Rows.Select(r => r.Cells[0]));
+    }
 }

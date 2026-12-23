@@ -56,9 +56,6 @@ public sealed partial class ExportViewModel : ViewModelBase
     public bool HasStatus => !string.IsNullOrEmpty(Status);
 
     /// <summary>Label.</summary>
-    public string ExportText => Strings.ExportButton;
-
-    /// <summary>Label.</summary>
     public string HeaderText => Strings.ExportHeader;
 
     /// <summary>Label.</summary>

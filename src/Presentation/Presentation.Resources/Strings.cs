@@ -27,9 +27,6 @@ public static class Strings
     /// <summary>Nenhuma conexão cadastrada.</summary>
     public static string ConnectionsEmpty => Get(nameof(ConnectionsEmpty));
 
-    /// <summary>Atualizar</summary>
-    public static string ConnectionsRefresh => Get(nameof(ConnectionsRefresh));
-
     /// <summary>Carregando conexões…</summary>
     public static string ConnectionsLoading => Get(nameof(ConnectionsLoading));
 
@@ -81,9 +78,6 @@ public static class Strings
     /// <summary>Nome</summary>
     public static string EditorName => Get(nameof(EditorName));
 
-    /// <summary>Conector</summary>
-    public static string EditorConnector => Get(nameof(EditorConnector));
-
     /// <summary>Ambiente</summary>
     public static string EditorEnvironment => Get(nameof(EditorEnvironment));
 
@@ -106,23 +100,11 @@ public static class Strings
     /// <summary>Guardada no cofre do sistema operacional, nunca no banco local.</summary>
     public static string EditorSecretHint => Get(nameof(EditorSecretHint));
 
-    /// <summary>Opções do conector</summary>
-    public static string EditorOptions => Get(nameof(EditorOptions));
-
-    /// <summary>Uma por linha, no formato chave=valor.</summary>
-    public static string EditorOptionsHint => Get(nameof(EditorOptionsHint));
-
-    /// <summary>Opção inválida.</summary>
-    public static string EditorOptionsInvalid => Get(nameof(EditorOptionsInvalid));
-
     /// <summary>Somente leitura</summary>
     public static string EditorReadOnly => Get(nameof(EditorReadOnly));
 
     /// <summary>Exigir TLS</summary>
     public static string EditorRequireTls => Get(nameof(EditorRequireTls));
-
-    /// <summary>Salvar</summary>
-    public static string EditorSave => Get(nameof(EditorSave));
 
     /// <summary>Cancelar</summary>
     public static string EditorCancel => Get(nameof(EditorCancel));
@@ -190,9 +172,6 @@ public static class Strings
 
     /// <summary>Identidade externa</summary>
     public static string AuthenticationExternalIdentity => Get(nameof(AuthenticationExternalIdentity));
-
-    /// <summary>Objetos</summary>
-    public static string WorkspaceObjects => Get(nameof(WorkspaceObjects));
 
     /// <summary>Digite o SQL e pressione Executar (Ctrl+Enter).</summary>
     public static string WorkspaceSqlHint => Get(nameof(WorkspaceSqlHint));
@@ -341,53 +320,8 @@ public static class Strings
     /// <summary>Remover a senha salva</summary>
     public static string EditorClearSecret => Get(nameof(EditorClearSecret));
 
-    /// <summary>Filtrar objetos carregados</summary>
-    public static string WorkspaceFilter => Get(nameof(WorkspaceFilter));
-
-    /// <summary>Propriedades</summary>
-    public static string WorkspaceProperties => Get(nameof(WorkspaceProperties));
-
-    /// <summary>Ver DDL</summary>
-    public static string WorkspaceShowDdl => Get(nameof(WorkspaceShowDdl));
-
-    /// <summary>Copiar para o editor</summary>
-    public static string WorkspaceDdlToEditor => Get(nameof(WorkspaceDdlToEditor));
-
-    /// <summary>DDL indisponível: {0}</summary>
-    public static string WorkspaceDdlFailed => Get(nameof(WorkspaceDdlFailed));
-
-    /// <summary>O conector não gera DDL para este tipo de objeto.</summary>
-    public static string WorkspaceDdlUnsupported => Get(nameof(WorkspaceDdlUnsupported));
-
-    /// <summary>Selecione um objeto para ver as propriedades.</summary>
-    public static string WorkspaceSelectObject => Get(nameof(WorkspaceSelectObject));
-
-    /// <summary>Tipo de objeto</summary>
-    public static string PropertyKind => Get(nameof(PropertyKind));
-
     /// <summary>Nome</summary>
     public static string PropertyName => Get(nameof(PropertyName));
-
-    /// <summary>Schema</summary>
-    public static string PropertySchema => Get(nameof(PropertySchema));
-
-    /// <summary>Tipo de dado</summary>
-    public static string PropertyDataType => Get(nameof(PropertyDataType));
-
-    /// <summary>Aceita nulo</summary>
-    public static string PropertyNullable => Get(nameof(PropertyNullable));
-
-    /// <summary>Chave primária</summary>
-    public static string PropertyPrimaryKey => Get(nameof(PropertyPrimaryKey));
-
-    /// <summary>Identificador</summary>
-    public static string PropertyId => Get(nameof(PropertyId));
-
-    /// <summary>Sim</summary>
-    public static string PropertyYes => Get(nameof(PropertyYes));
-
-    /// <summary>Não</summary>
-    public static string PropertyNo => Get(nameof(PropertyNo));
 
     /// <summary>Histórico</summary>
     public static string NavHistory => Get(nameof(NavHistory));
@@ -412,9 +346,6 @@ public static class Strings
 
     /// <summary>{0} row(s) changed in the pending list.</summary>
     public static string EditPasted => Get(nameof(EditPasted));
-
-    /// <summary>Edit the source table</summary>
-    public static string WorkspaceEditSource => Get(nameof(WorkspaceEditSource));
 
     /// <summary>Audit</summary>
     public static string NavAudit => Get(nameof(NavAudit));
@@ -551,9 +482,6 @@ public static class Strings
     /// <summary>{0} linhas</summary>
     public static string HistoryRows => Get(nameof(HistoryRows));
 
-    /// <summary>{0} ms</summary>
-    public static string HistoryDuration => Get(nameof(HistoryDuration));
-
     /// <summary>{0} instruções</summary>
     public static string HistoryStatements => Get(nameof(HistoryStatements));
 
@@ -656,9 +584,6 @@ public static class Strings
 
     /// <summary>Cancelar</summary>
     public static string ConfirmCancel => Get(nameof(ConfirmCancel));
-
-    /// <summary>Open data</summary>
-    public static string BrowseOpenData => Get(nameof(BrowseOpenData));
 
     /// <summary>Create table…</summary>
     public static string AdminCreateTable => Get(nameof(AdminCreateTable));
@@ -807,9 +732,6 @@ public static class Strings
     /// <summary>Cancel</summary>
     public static string ImportCancel => Get(nameof(ImportCancel));
 
-    /// <summary>Close</summary>
-    public static string ImportClose => Get(nameof(ImportClose));
-
     /// <summary>Data files (CSV, TSV, JSON, JSONL, XLSX)</summary>
     public static string ImportFilterAll => Get(nameof(ImportFilterAll));
 
@@ -863,9 +785,6 @@ public static class Strings
 
     /// <summary>Delete row</summary>
     public static string EditDeleteRow => Get(nameof(EditDeleteRow));
-
-    /// <summary>Discard changes</summary>
-    public static string EditDiscardAll => Get(nameof(EditDiscardAll));
 
     /// <summary>Save changes ({0})</summary>
     public static string EditSave => Get(nameof(EditSave));
@@ -980,30 +899,6 @@ public static class Strings
 
     /// <summary>SQL script (INSERT)</summary>
     public static string ExportFilterInsert => Get(nameof(ExportFilterInsert));
-
-    /// <summary>Column</summary>
-    public static string BrowseFilterColumn => Get(nameof(BrowseFilterColumn));
-
-    /// <summary>Value</summary>
-    public static string BrowseFilterValue => Get(nameof(BrowseFilterValue));
-
-    /// <summary>Filter</summary>
-    public static string BrowseApply => Get(nameof(BrowseApply));
-
-    /// <summary>Clear filter</summary>
-    public static string BrowseClear => Get(nameof(BrowseClear));
-
-    /// <summary>Previous</summary>
-    public static string BrowsePrevious => Get(nameof(BrowsePrevious));
-
-    /// <summary>Next</summary>
-    public static string BrowseNext => Get(nameof(BrowseNext));
-
-    /// <summary>Close data</summary>
-    public static string BrowseClose => Get(nameof(BrowseClose));
-
-    /// <summary>Reload</summary>
-    public static string BrowseReload => Get(nameof(BrowseReload));
 
     /// <summary>Page {0}</summary>
     public static string BrowsePage => Get(nameof(BrowsePage));
@@ -1480,9 +1375,6 @@ public static class Strings
     /// <summary>Barras de ferramentas</summary>
     public static string MenuShowToolbar => Get(nameof(MenuShowToolbar));
 
-    /// <summary>Painéis</summary>
-    public static string ResultPanels => Get(nameof(ResultPanels));
-
     /// <summary>Remover todos os filtros</summary>
     public static string FilterRemoveAll => Get(nameof(FilterRemoveAll));
 
@@ -1569,9 +1461,6 @@ public static class Strings
 
     /// <summary>Selecione uma célula para ver/editar o valor</summary>
     public static string ValueHint => Get(nameof(ValueHint));
-
-    /// <summary>Aplicar</summary>
-    public static string ValueApply => Get(nameof(ValueApply));
 
     /// <summary>Definir NULL</summary>
     public static string ValueSetNull => Get(nameof(ValueSetNull));
@@ -1704,9 +1593,6 @@ public static class Strings
 
     /// <summary>Elementos visíveis</summary>
     public static string PrefVisible => Get(nameof(PrefVisible));
-
-    /// <summary>As preferências ficam só neste computador.</summary>
-    public static string PrefNote => Get(nameof(PrefNote));
 
     /// <summary>Não foi possível salvar as preferências.</summary>
     public static string PrefSaveFailed => Get(nameof(PrefSaveFailed));
@@ -2041,15 +1927,6 @@ public static class Strings
     /// <summary>BackupHistory</summary>
     public static string BackupHistory => Get(nameof(BackupHistory));
 
-    /// <summary>BackupRunText</summary>
-    public static string BackupRunText => Get(nameof(BackupRunText));
-
-    /// <summary>BackupKindBackup</summary>
-    public static string BackupKindBackup => Get(nameof(BackupKindBackup));
-
-    /// <summary>BackupKindRestore</summary>
-    public static string BackupKindRestore => Get(nameof(BackupKindRestore));
-
     /// <summary>BackupOutcomeSucceeded</summary>
     public static string BackupOutcomeSucceeded => Get(nameof(BackupOutcomeSucceeded));
 
@@ -2058,9 +1935,6 @@ public static class Strings
 
     /// <summary>BackupOutcomeCancelled</summary>
     public static string BackupOutcomeCancelled => Get(nameof(BackupOutcomeCancelled));
-
-    /// <summary>NavTasks</summary>
-    public static string NavTasks => Get(nameof(NavTasks));
 
     /// <summary>NavAi</summary>
     public static string NavAi => Get(nameof(NavAi));
@@ -2323,18 +2197,6 @@ public static class Strings
     /// <summary>NavConnect</summary>
     public static string NavConnect => Get(nameof(NavConnect));
 
-    /// <summary>ConnectAction</summary>
-    public static string ConnectAction => Get(nameof(ConnectAction));
-
-    /// <summary>ConnectColName</summary>
-    public static string ConnectColName => Get(nameof(ConnectColName));
-
-    /// <summary>ConnectColServer</summary>
-    public static string ConnectColServer => Get(nameof(ConnectColServer));
-
-    /// <summary>ConnectColActions</summary>
-    public static string ConnectColActions => Get(nameof(ConnectColActions));
-
     /// <summary>AboutWindowTitle</summary>
     public static string AboutWindowTitle => Get(nameof(AboutWindowTitle));
 
@@ -2518,9 +2380,6 @@ public static class Strings
     public static string ExplorerConnected => Get(nameof(ExplorerConnected));
     /// <summary>ExplorerOpenData</summary>
     public static string ExplorerOpenData => Get(nameof(ExplorerOpenData));
-    /// <summary>ExplorerProperties</summary>
-    public static string ExplorerProperties => Get(nameof(ExplorerProperties));
-
     /// <summary>StatusWritable</summary>
     public static string StatusWritable => Get(nameof(StatusWritable));
     /// <summary>StatusReadOnly</summary>
@@ -2548,8 +2407,6 @@ public static class Strings
     public static string WizardAdvanced => Get(nameof(WizardAdvanced));
     /// <summary>WizardDriver</summary>
     public static string WizardDriver => Get(nameof(WizardDriver));
-    /// <summary>WizardNoOptions</summary>
-    public static string WizardNoOptions => Get(nameof(WizardNoOptions));
     /// <summary>ConnectionsTestOk</summary>
     public static string ConnectionsTestOk => Get(nameof(ConnectionsTestOk));
 
@@ -2562,6 +2419,8 @@ public static class Strings
     public static string ErrorSessionNotOpen => Get(nameof(ErrorSessionNotOpen));
     /// <summary>ErrorLostInTransaction</summary>
     public static string ErrorLostInTransaction => Get(nameof(ErrorLostInTransaction));
+    /// <summary>ErrorCommitUnknown</summary>
+    public static string ErrorCommitUnknown => Get(nameof(ErrorCommitUnknown));
     /// <summary>ErrorUnreachable</summary>
     public static string ErrorUnreachable => Get(nameof(ErrorUnreachable));
     /// <summary>SessionReconnected</summary>
@@ -2767,15 +2626,6 @@ public static class Strings
 
     /// <summary>Backup page text.</summary>
     public static string BackupPickPrograms => Get(nameof(BackupPickPrograms));
-
-    /// <summary>Backup page text.</summary>
-    public static string BackupPickSave => Get(nameof(BackupPickSave));
-
-    /// <summary>Backup page text.</summary>
-    public static string BackupPickFolder => Get(nameof(BackupPickFolder));
-
-    /// <summary>Backup page text.</summary>
-    public static string BackupPickOpen => Get(nameof(BackupPickOpen));
 
     /// <summary>Backup page text.</summary>
     public static string BackupNoOracle => Get(nameof(BackupNoOracle));
@@ -3202,12 +3052,6 @@ public static class Strings
 
     /// <summary>Table {0} changed.</summary>
     public static string DesignerAltered => Get(nameof(DesignerAltered));
-
-    /// <summary>The table already has a primary key; clear the key of the new column.</summary>
-    public static string DesignerHasPrimaryKey => Get(nameof(DesignerHasPrimaryKey));
-
-    /// <summary>Add a column, key or index.</summary>
-    public static string DesignerNothingToAdd => Get(nameof(DesignerNothingToAdd));
 
     /// <summary>Empty table</summary>
     public static string TableTruncate => Get(nameof(TableTruncate));

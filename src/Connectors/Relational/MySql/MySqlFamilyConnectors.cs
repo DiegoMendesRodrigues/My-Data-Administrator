@@ -45,6 +45,9 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
     /// <summary>Backup by the client programs (ADR-MDA-059); SingleStore has its own backup command and is left out.</summary>
     public IToolBackupProvider? ToolBackup => Descriptor.Id == "singlestore" ? null : new MySqlToolBackup(Descriptor.Id == "mariadb");
 
+    /// <summary>InnoDB reads from one snapshot; SingleStore only has READ COMMITTED.</summary>
+    public string? SnapshotIsolationLevel => Descriptor.Id == "singlestore" ? null : "REPEATABLE READ";
+
     /// <inheritdoc />
     public IQueryExecutor QueryExecutor { get; }
 

@@ -38,6 +38,12 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         workspaces.Closed += (_, workspace) =>
         {
             SelectedItem = null;
+            if (ReferenceEquals(CopiedTable?.Owner, workspace))
+            {
+                // It cannot be pasted any more, and it would keep the closed session in memory.
+                CopiedTable = null;
+            }
+
             Node(workspace.Profile.Id)?.Attach(workspaces.FirstOf(workspace.Profile.Id));
         };
         Rebuild();
@@ -406,7 +412,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
             }
 
             var members = MembersOf(group);
-            Items.Add(new ConnectionFolderViewModel(group, items, members.Count, members.Count(_hidden.Contains))
+            Items.Add(new ConnectionFolderViewModel(group, items, members.Count)
             {
                 IsExpanded = !_closedGroups.GetValueOrDefault(group),
             });
@@ -445,14 +451,12 @@ public sealed partial class ConnectionChoiceViewModel : ObservableObject
 public sealed partial class ConnectionFolderViewModel : ExplorerItemViewModel
 {
     private readonly int _total;
-    private readonly int _hidden;
 
-    internal ConnectionFolderViewModel(string name, IReadOnlyList<ConnectionNodeViewModel> items, int total, int hidden)
+    internal ConnectionFolderViewModel(string name, IReadOnlyList<ConnectionNodeViewModel> items, int total)
     {
         Name = name;
         Items = items;
         _total = total;
-        _hidden = hidden;
     }
 
     /// <summary>Group name.</summary>
@@ -463,9 +467,6 @@ public sealed partial class ConnectionFolderViewModel : ExplorerItemViewModel
 
     /// <summary>Whether it has no connection at all, so it may be deleted.</summary>
     public bool CanDelete => _total == 0;
-
-    /// <summary>Whether a filter hides a connection of the group.</summary>
-    public bool HasHidden => _hidden > 0;
 
     /// <summary>Whether the group shows fewer connections than it has.</summary>
     public bool IsFiltered => Items.Count < _total;

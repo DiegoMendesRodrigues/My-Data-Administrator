@@ -225,7 +225,7 @@ internal sealed class ImportDataUseCase(
             {
                 if (transactional)
                 {
-                    _ = await handle.Session.RollbackAsync(CancellationToken.None);
+                    await SessionTransactions.RollbackQuietlyAsync(handle.Session);
                 }
 
                 return pass.IsCancelled ? Result<ImportReportDto>.Cancelled() : pass.Error!;
@@ -235,7 +235,7 @@ internal sealed class ImportDataUseCase(
             {
                 if (transactional)
                 {
-                    _ = await handle.Session.RollbackAsync(CancellationToken.None);
+                    await SessionTransactions.RollbackQuietlyAsync(handle.Session);
                     inserted = 0;
                 }
 
@@ -244,11 +244,11 @@ internal sealed class ImportDataUseCase(
 
             if (transactional)
             {
-                var committed = await handle.Session.CommitAsync(cancellationToken);
-                if (committed.IsFailure)
+                if (await SessionTransactions.CommitAsync(handle.Session, cancellationToken) is { } refused)
                 {
-                    _ = await handle.Session.RollbackAsync(CancellationToken.None);
-                    return Report(false, pass.Value.Summary, 0, true, committed.Error!.Code, committed.Error.Message, null, stopwatch, null);
+                    return refused.Code == SessionTransactions.CommitUnknown
+                        ? refused
+                        : Report(false, pass.Value.Summary, 0, true, refused.Code, refused.Message, null, stopwatch, null);
                 }
             }
 
@@ -259,7 +259,7 @@ internal sealed class ImportDataUseCase(
             // Also for a file that stops being readable: the session must never be left inside the transaction.
             if (transactional)
             {
-                _ = await handle.Session.RollbackAsync(CancellationToken.None);
+                await SessionTransactions.RollbackQuietlyAsync(handle.Session);
             }
 
             throw;

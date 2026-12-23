@@ -73,11 +73,12 @@ public sealed class MetricChart : Control
             return;
         }
 
+        var scale = ScaleOf(points);
         var nearest = 0;
         var distance = double.MaxValue;
         for (var i = 0; i < points.Count; i++)
         {
-            var d = Math.Abs(Map(points, i).X - x);
+            var d = Math.Abs(scale.Map(points[i]).X - x);
             if (d < distance)
             {
                 (nearest, distance) = (i, d);
@@ -91,17 +92,21 @@ public sealed class MetricChart : Control
         }
     }
 
-    private Point Map(IReadOnlyList<MetricPointDto> points, int index)
+    // The extremes are found once per drawing, not once per point.
+    private Scale ScaleOf(IReadOnlyList<MetricPointDto> points) => new(
+        points[0].AtUtc,
+        points.Count == 1 ? 0 : Math.Max((points[^1].AtUtc - points[0].AtUtc).TotalSeconds, 1),
+        points.Min(p => p.Value),
+        points.Max(p => p.Value),
+        Math.Max(Bounds.Width - Left - 4, 1),
+        Math.Max(Bounds.Height - Top - Bottom, 1));
+
+    private readonly record struct Scale(DateTimeOffset First, double Seconds, double Min, double Max, double Width, double Height)
     {
-        var first = points[0].AtUtc;
-        var span = Math.Max((points[^1].AtUtc - first).TotalSeconds, 1);
-        var min = points.Min(p => p.Value);
-        var range = points.Max(p => p.Value) - min;
-        var width = Math.Max(Bounds.Width - Left - 4, 1);
-        var height = Math.Max(Bounds.Height - Top - Bottom, 1);
-        var x = Left + (points.Count == 1 ? width / 2 : (points[index].AtUtc - first).TotalSeconds / span * width);
-        var y = range <= 0 ? Top + height / 2 : Top + (1 - (points[index].Value - min) / range) * height;
-        return new Point(x, y);
+        public Point Map(MetricPointDto point) => new(
+            Left + (Seconds <= 0 ? Width / 2 : (point.AtUtc - First).TotalSeconds / Seconds * Width), Y(point.Value));
+
+        public double Y(double value) => Max - Min <= 0 ? Top + Height / 2 : Top + (1 - (value - Min) / (Max - Min)) * Height;
     }
 
     private FormattedText Label(string text) => new(
@@ -125,11 +130,9 @@ public sealed class MetricChart : Control
         }
 
         var unit = Unit ?? "count";
-        var min = points.Min(p => p.Value);
-        var max = points.Max(p => p.Value);
-        var average = points.Average(p => p.Value);
-        var height = Math.Max(Bounds.Height - Top - Bottom, 1);
-        var averageY = max - min <= 0 ? Top + height / 2 : Top + (1 - (average - min) / (max - min)) * height;
+        var scale = ScaleOf(points);
+        var (min, max) = (scale.Min, scale.Max);
+        var averageY = scale.Y(points.Average(p => p.Value));
 
         // Values on the left: highest, lowest (only the one value when the line is flat); times at the bottom.
         void Value(double value, double y)
@@ -160,17 +163,17 @@ public sealed class MetricChart : Control
         var pen = new Pen(line, 2, lineJoin: PenLineJoin.Round);
         if (points.Count == 1)
         {
-            context.DrawEllipse(pen.Brush, null, Map(points, 0), 3, 3);
+            context.DrawEllipse(pen.Brush, null, scale.Map(points[0]), 3, 3);
         }
         else
         {
             var geometry = new StreamGeometry();
             using (var ctx = geometry.Open())
             {
-                ctx.BeginFigure(Map(points, 0), false);
+                ctx.BeginFigure(scale.Map(points[0]), false);
                 for (var i = 1; i < points.Count; i++)
                 {
-                    ctx.LineTo(Map(points, i));
+                    ctx.LineTo(scale.Map(points[i]));
                 }
 
                 ctx.EndFigure(false);
@@ -181,7 +184,7 @@ public sealed class MetricChart : Control
 
         if (_hover >= 0 && _hover < points.Count)
         {
-            var at = Map(points, _hover);
+            var at = scale.Map(points[_hover]);
             context.DrawLine(axis, new Point(at.X, Top), new Point(at.X, bottom));
             context.DrawEllipse(line, null, at, 4, 4);
             var label = Label(points[_hover].AtUtc.ToLocalTime().ToString("T", CultureInfo.CurrentCulture) + " · " + MetricsViewModel.Format(points[_hover].Value, unit));

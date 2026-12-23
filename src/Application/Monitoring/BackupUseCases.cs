@@ -58,7 +58,7 @@ internal sealed class BackupUseCases(
         }
 
         return handle.Connector.Backup is { } server
-            ? new BackupSupportDto(true, server.CanRestore, server.PathIsFolder, server.PathIsOnServer, id, name, [], null)
+            ? new BackupSupportDto(true, server.CanRestore, server.PathIsFolder, server.PathIsOnServerOf(handle.Session), id, name, [], null)
             : new BackupSupportDto(false, false, false, false, id, name, [], null);
     }
 
@@ -130,13 +130,13 @@ internal sealed class BackupUseCases(
             var planned = await PrepareToolAsync(session, program, request.Kind, request.Path, cancellationToken);
             return planned.IsFailure
                 ? planned.Error!
-                : new BackupPreviewDto([ToolBackups.Describe(planned.Value.Plan)], false, request.Kind == BackupKinds.Restore);
+                : new BackupPreviewDto([ToolBackups.Describe(planned.Value.Plan)], request.Kind == BackupKinds.Restore);
         }
 
         var prepared = await PrepareAsync(request.SessionId, request.Kind, request.Path, cancellationToken);
         return prepared.IsFailure
             ? prepared.Error!
-            : new BackupPreviewDto(prepared.Value.Script.All.Select(c => c.Text).ToArray(), prepared.Value.Provider.PathIsOnServer, request.Kind == BackupKinds.Restore);
+            : new BackupPreviewDto(prepared.Value.Script.All.Select(c => c.Text).ToArray(), request.Kind == BackupKinds.Restore);
     }
 
     public async Task<Result<BackupResultDto>> RunAsync(BackupRequest request, CancellationToken cancellationToken)
@@ -245,7 +245,9 @@ internal sealed class BackupUseCases(
 
             clock.Stop();
             var (auditOutcome, historyOutcome, code, verified) = outcome.IsFailure
-                ? (AuditOutcome.Cancelled, "cancelled", (string?)null, (bool?)null)
+                ? outcome.IsCancelled
+                    ? (AuditOutcome.Cancelled, "cancelled", (string?)null, (bool?)null)
+                    : (AuditOutcome.Failed, "failed", outcome.Error!.Code, null)
                 : outcome.Value.Done
                     ? (AuditOutcome.Succeeded, "succeeded", null, outcome.Value.Verified)
                     : (AuditOutcome.Failed, "failed", outcome.Value.ErrorCode, outcome.Value.Verified);

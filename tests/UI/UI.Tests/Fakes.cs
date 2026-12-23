@@ -56,7 +56,7 @@ internal sealed class FakeEditorDocument : IEditorDocument
         _text = _text.Remove(offset, length).Insert(offset, text);
         Version++;
         ChangeCount++;
-        Changed?.Invoke(this, new EditorDocumentChangedEventArgs(offset, length, text.Length));
+        Changed?.Invoke(this, new EditorDocumentChangedEventArgs(offset, text.Length));
     }
 
     public void SetText(string text) => Replace(0, _text.Length, text);
@@ -519,7 +519,7 @@ internal sealed class FakeBackend :
     }
 
     Task<Result<MyDataAdministrator.Application.Contracts.Backup.BackupPreviewDto>> MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases.PreviewAsync(MyDataAdministrator.Application.Contracts.Backup.BackupPreviewRequest request, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Backup.BackupPreviewDto>.Success(new(["VACUUM INTO 'x'"], false, false)));
+        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Backup.BackupPreviewDto>.Success(new(["VACUUM INTO 'x'"], false)));
 
     Task<Result<MyDataAdministrator.Application.Contracts.Backup.BackupResultDto>> MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases.RunAsync(MyDataAdministrator.Application.Contracts.Backup.BackupRequest request, CancellationToken cancellationToken)
     {

@@ -18,13 +18,13 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | DuckDB.NET.Data.Full (inclui DuckDB.NET.Bindings.Full e o motor DuckDB nativo) | 2.0.1 | MIT (DuckDB.NET e DuckDB) | Conector DuckDB embutido (ADR-MDA-013) | https://github.com/Giorgi/DuckDB.NET · https://duckdb.org |
 | MongoDB.Driver (com MongoDB.Bson) | 3.5.0 | Apache 2.0 | Driver do conector MongoDB (ADR-MDA-023) | https://github.com/mongodb/mongo-csharp-driver |
 | SharpCompress | 0.48.0 | MIT | Dependência transitiva do MongoDB.Driver, fixada acima da versão com vulnerabilidade conhecida (GHSA-6c8g-7p36-r338) | https://github.com/adamhathcock/sharpcompress |
-| Snappier | 1.3.1 | BSD 3-Clause | Dependência transitiva do MongoDB.Driver, fixada acima da versão com vulnerabilidade conhecida (GHSA-pggp-6c3x-2xmx) | https://github.com/brantburnett/Snappier |
+| Snappier | 1.3.3 | BSD 3-Clause | Dependência transitiva do MongoDB.Driver, fixada acima da versão com vulnerabilidade conhecida (GHSA-pggp-6c3x-2xmx) | https://github.com/brantburnett/Snappier |
 | StackExchange.Redis | 3.6.0 | MIT | Driver do conector Redis (ADR-MDA-024) | https://github.com/StackExchange/StackExchange.Redis |
 | AWSSDK.RDS (com AWSSDK.Core) | 4.1.100.1 | Apache 2.0 | Token IAM do RDS e do Aurora (ADR-MDA-031) | https://github.com/aws/aws-sdk-net |
 | AWSSDK.DynamoDBv2 | 4.1.100.1 | Apache 2.0 | Conector DynamoDB, somente leitura (ADR-MDA-037) | https://github.com/aws/aws-sdk-net |
 | Newtonsoft.Json | 13.0.4 | MIT | Exigido pelo Microsoft.Azure.Cosmos (referência explícita) | https://github.com/JamesNK/Newtonsoft.Json |
 | Microsoft.Azure.Cosmos (inclui as bibliotecas nativas ServiceInterop e QueryPlanInterop e, no Windows, o runtime do Visual C++) | 3.65.0 | MIT (pacote); avisos de terceiros em `licenses/` | Conector Cosmos DB (API NoSQL), somente leitura, modo Gateway (ADR-MDA-038) | https://github.com/Azure/azure-cosmos-dotnet-v3 |
-| AWSSDK.DSQL | 4.1.101.1 | Apache 2.0 | Token IAM do Aurora DSQL (ADR-MDA-031) | https://github.com/aws/aws-sdk-net |
+| AWSSDK.DSQL | 4.1.102 | Apache 2.0 | Token IAM do Aurora DSQL (ADR-MDA-031) | https://github.com/aws/aws-sdk-net |
 | Azure.Identity | 1.21.0 | MIT | Token do Microsoft Entra ID para o Azure SQL (ADR-MDA-031) | https://github.com/Azure/azure-sdk-for-net |
 | Google.Apis.Auth | 1.80.0 | Apache 2.0 | Token do Google Cloud IAM para o Cloud SQL e o AlloyDB (ADR-MDA-031) | https://github.com/googleapis/google-api-dotnet-client |
 | MySqlConnector | 2.6.2 | MIT | Driver dos conectores MySQL e MariaDB (ADR-MDA-012) | https://github.com/mysql-net/MySqlConnector |

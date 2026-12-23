@@ -43,7 +43,6 @@ internal sealed class DuckDbConnectionFactory(DuckDbProvider provider, TimeProvi
             SslMode = options.RequireTls ? SslMode.VerifyFull : SslMode.Prefer,
             ApplicationName = "My Data Administrator",
             IncludeErrorDetail = false,
-
         };
 
         // The server is not PostgreSQL: the driver must not read PostgreSQL's type catalog. The replacement of this

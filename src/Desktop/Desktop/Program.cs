@@ -50,9 +50,7 @@ internal static class Program
             var startupError = InitializeLocalDatabase(host.Services);
             if (startupError is null)
             {
-                PurgeQueryHistoryInBackground(host.Services);
-                PurgeAuditInBackground(host.Services);
-                PurgeMigrationHistoryInBackground(host.Services);
+                PurgeInBackground(host.Services);
                 _ = Task.Run(() => host.Services.GetRequiredService<IMetricsCollectionLoop>().RunAsync(collectorStop.Token));
                 ApplyLanguage(host.Services);
             }
@@ -134,64 +132,35 @@ internal static class Program
         return result.IsFailure ? result.Error : null;
     }
 
-    /// <summary>Applies the SQL history retention (ADR-MDA-006) without delaying the window.</summary>
-    private static void PurgeQueryHistoryInBackground(IServiceProvider services) =>
+    /// <summary>
+    /// Applies the retentions of the SQL history (ADR-MDA-006), of the audit trail (ADR-MDA-016) and of the synchronizations without
+    /// delaying the window. One that fails does not stop the others.
+    /// </summary>
+    private static void PurgeInBackground(IServiceProvider services) =>
         _ = Task.Run(async () =>
         {
-            try
-            {
-                using var scope = services.CreateScope();
-                var purged = await scope.ServiceProvider.GetRequiredService<IQueryHistoryUseCases>()
-                    .PurgeAsync(CancellationToken.None);
-                if (purged.IsSuccess && purged.Value > 0)
-                {
-                    Log.Information("SQL history retention removed {Count} entries", purged.Value);
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Warning(ex, "SQL history retention could not run");
-            }
+            await PurgeAsync<IQueryHistoryUseCases>(services, "SQL history", useCases => useCases.PurgeAsync(CancellationToken.None));
+            await PurgeAsync<IAuditUseCases>(services, "Audit", useCases => useCases.PurgeAsync(CancellationToken.None));
+            await PurgeAsync<IMigrationHistoryUseCases>(services, "Migration history", useCases => useCases.PurgeAsync(CancellationToken.None));
         });
 
-    /// <summary>Applies the audit trail retention (ADR-MDA-016) without delaying the window.</summary>
-    private static void PurgeAuditInBackground(IServiceProvider services) =>
-        _ = Task.Run(async () =>
+    private static async Task PurgeAsync<TUseCases>(IServiceProvider services, string name, Func<TUseCases, Task<Result<int>>> purge)
+        where TUseCases : notnull
+    {
+        try
         {
-            try
+            using var scope = services.CreateScope();
+            var purged = await purge(scope.ServiceProvider.GetRequiredService<TUseCases>());
+            if (purged.IsSuccess && purged.Value > 0)
             {
-                using var scope = services.CreateScope();
-                var purged = await scope.ServiceProvider.GetRequiredService<IAuditUseCases>()
-                    .PurgeAsync(CancellationToken.None);
-                if (purged.IsSuccess && purged.Value > 0)
-                {
-                    Log.Information("Audit retention removed {Count} events", purged.Value);
-                }
+                Log.Information("{Retention} retention removed {Count} entries", name, purged.Value);
             }
-            catch (Exception ex)
-            {
-                Log.Warning(ex, "Audit retention could not run");
-            }
-        });
-
-    private static void PurgeMigrationHistoryInBackground(IServiceProvider services) =>
-        _ = Task.Run(async () =>
+        }
+        catch (Exception ex)
         {
-            try
-            {
-                using var scope = services.CreateScope();
-                var purged = await scope.ServiceProvider.GetRequiredService<IMigrationHistoryUseCases>()
-                    .PurgeAsync(CancellationToken.None);
-                if (purged.IsSuccess && purged.Value > 0)
-                {
-                    Log.Information("Migration history retention removed {Count} runs", purged.Value);
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Warning(ex, "Migration history retention could not run");
-            }
-        });
+            Log.Warning(ex, "{Retention} retention could not run", name);
+        }
+    }
 
     private static void RegisterUnhandledExceptionLogging()
     {

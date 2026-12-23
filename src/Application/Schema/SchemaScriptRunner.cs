@@ -1,5 +1,6 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Sessions;
+using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.Domain.Migration;
 
@@ -45,11 +46,10 @@ internal static class SchemaScriptRunner
 
             if (transactional)
             {
-                var committed = await handle.Session.CommitAsync(cancellationToken);
-                if (committed.IsFailure)
+                if (await SessionTransactions.CommitAsync(handle.Session, cancellationToken) is { } refused)
                 {
-                    _ = await handle.Session.RollbackAsync(CancellationToken.None);
-                    return (MigrationStatus.RolledBack, 0, committed.Error!.Code, committed.Error.Message, null);
+                    var unknown = refused.Code == SessionTransactions.CommitUnknown;
+                    return (unknown ? MigrationStatus.Failed : MigrationStatus.RolledBack, 0, refused.Code, refused.Message, null);
                 }
             }
 
@@ -59,8 +59,7 @@ internal static class SchemaScriptRunner
         {
             if (transactional)
             {
-                // The transaction may already be gone (a broken connection); the outcome is reported either way.
-                _ = await handle.Session.RollbackAsync(CancellationToken.None);
+                await SessionTransactions.RollbackQuietlyAsync(handle.Session);
                 return (MigrationStatus.Cancelled, 0, null, null, null);
             }
 
@@ -69,7 +68,7 @@ internal static class SchemaScriptRunner
         catch when (transactional)
         {
             // What a driver throws unexpectedly must not leave the session inside the transaction.
-            _ = await handle.Session.RollbackAsync(CancellationToken.None);
+            await SessionTransactions.RollbackQuietlyAsync(handle.Session);
             throw;
         }
     }
@@ -79,7 +78,7 @@ internal static class SchemaScriptRunner
     {
         if (transactional)
         {
-            _ = await handle.Session.RollbackAsync(CancellationToken.None);
+            await SessionTransactions.RollbackQuietlyAsync(handle.Session);
             return (MigrationStatus.RolledBack, 0, code, message, step);
         }
 

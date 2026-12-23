@@ -52,7 +52,7 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
     public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.DuckDb, AdminFlavor.DuckDb);
 
     /// <inheritdoc />
-    public IBackupProvider? Backup { get; } = new RelationalBackupProvider(BackupFlavor.DuckDb);
+    public IBackupProvider? Backup { get; } = new RelationalBackupProvider(BackupFlavor.DuckDb, session => session is DuckDbSession { IsServer: true });
 
     /// <inheritdoc />
     public ISchemaReader SchemaReader { get; }
@@ -76,7 +76,7 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
             ServerVersion: null,
             [
                 new(CapabilityKeys.QueryExecute, context.ReadOnly ? CapabilityState.ReadOnly : CapabilityState.Complete,
-                    context.ReadOnly ? "The database file is opened with ACCESS_MODE=READ_ONLY." : null),
+                    context.ReadOnly ? "A database file is opened with ACCESS_MODE=READ_ONLY; on a DuckDB server the application refuses what is not a read." : null),
                 new(CapabilityKeys.QueryCancel, CapabilityState.Complete),
                 new(CapabilityKeys.Transactions, CapabilityState.Complete, "Snapshot isolation only."),
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Complete),

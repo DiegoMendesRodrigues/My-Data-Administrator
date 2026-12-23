@@ -193,7 +193,7 @@ public sealed class ErDiagramTests
     [Fact]
     public void ThePdf_EscapesParenthesesAndScalesALargeDrawing()
     {
-        var wide = new ErDiagramModel([new ErBox("a(b)", "a(b)\\", [new ErRow("x", false, false)], 0, 0, 100, 50)], [], 40_000, 100);
+        var wide = new ErDiagramModel([new ErBox("a(b)", "a(b)\\", [new ErRow("x", false)], 0, 0, 100, 50)], [], 40_000, 100);
 
         var text = Encoding.Latin1.GetString(_service.ToPdf(wide));
 

@@ -88,14 +88,8 @@ public sealed partial class ConnectionsViewModel(
     /// <summary>Empty-state text.</summary>
     public string EmptyText => Strings.ConnectionsEmpty;
 
-    /// <summary>Refresh button text.</summary>
-    public string RefreshText => Strings.ConnectionsRefresh;
-
     /// <summary>Loading text.</summary>
     public string LoadingText => Strings.ConnectionsLoading;
-
-    /// <summary>New connection button text.</summary>
-    public string NewText => Strings.ConnectionsNew;
 
     /// <summary>Filter hint.</summary>
     public string FilterText => Strings.ConnectionsFilter;

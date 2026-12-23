@@ -158,18 +158,6 @@ public sealed partial class TableBrowserViewModel
     public bool HasEditStatus => !string.IsNullOrEmpty(EditStatus);
 
     /// <summary>Label.</summary>
-    public string EditRowText => Strings.EditEditRow;
-
-    /// <summary>Label.</summary>
-    public string NewRowText => Strings.EditNewRow;
-
-    /// <summary>Label.</summary>
-    public string DeleteRowText => Strings.EditDeleteRow;
-
-    /// <summary>Label.</summary>
-    public string DiscardText => Strings.EditDiscardAll;
-
-    /// <summary>Label.</summary>
     public string SaveText => Strings.Format(Strings.EditSave, Pending.Count);
 
     /// <summary>Label.</summary>
@@ -359,7 +347,7 @@ public sealed partial class TableBrowserViewModel
     private static string SaveError(string? code, string? message) =>
         code == "edit.value_invalid" && message?.Split('\'') is [_, var column, ..]
             ? Strings.Format(Strings.EditValueInvalid, column)
-            : message ?? string.Empty;
+            : ErrorTexts.Describe(code, message);
 
     /// <summary>The text that edits the value of a cell, as the save reads it back.</summary>
     internal static string CellText(object? value) => EditText(value);

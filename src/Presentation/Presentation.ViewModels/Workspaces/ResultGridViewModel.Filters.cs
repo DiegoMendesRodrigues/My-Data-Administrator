@@ -190,8 +190,8 @@ public sealed partial class ResultGridViewModel
         IEnumerable<ResultRowViewModel> rows = _allRows;
         foreach (var setting in _settings.Where(s => s.Operator.Value.Length > 0))
         {
-            var current = setting;
-            rows = rows.Where(r => Matches(r, current));
+            var criterion = new LoadedCriterion(setting);
+            rows = rows.Where(criterion.Matches);
         }
 
         IOrderedEnumerable<ResultRowViewModel>? ordered = null;
@@ -224,47 +224,50 @@ public sealed partial class ResultGridViewModel
         _ => string.Compare(Format(left), Format(right), StringComparison.CurrentCultureIgnoreCase),
     };
 
-    private static bool Matches(ResultRowViewModel row, ColumnSettingViewModel setting)
+    // What was typed is read once, not once per row.
+    private sealed class LoadedCriterion(ColumnSettingViewModel setting)
     {
-        var value = row.Raw?[setting.Index];
-        var operation = Enum.Parse<BrowseOperator>(setting.Operator.Value);
-        if (operation is BrowseOperator.IsNull or BrowseOperator.IsNotNull)
+        private readonly BrowseOperator _operation = Enum.Parse<BrowseOperator>(setting.Operator.Value);
+        private readonly int _index = setting.Index;
+        private readonly string _typed = setting.Value;
+        private readonly decimal? _number = decimal.TryParse(setting.Value, NumberStyles.Number, CultureInfo.CurrentCulture, out var number) ? number : null;
+        private readonly DateTime? _date = DateTime.TryParse(setting.Value, CultureInfo.CurrentCulture, DateTimeStyles.None, out var date) ? date : null;
+
+        public bool Matches(ResultRowViewModel row)
         {
-            return value is null == (operation == BrowseOperator.IsNull);
+            var value = row.Raw?[_index];
+            if (_operation is BrowseOperator.IsNull or BrowseOperator.IsNotNull)
+            {
+                return value is null == (_operation == BrowseOperator.IsNull);
+            }
+
+            if (value is null)
+            {
+                return false;
+            }
+
+            var text = row.Cells[_index];
+            return _operation switch
+            {
+                BrowseOperator.Equals => Order(value, text) == 0,
+                BrowseOperator.NotEquals => Order(value, text) != 0,
+                BrowseOperator.Contains => text.Contains(_typed, StringComparison.CurrentCultureIgnoreCase),
+                BrowseOperator.StartsWith => text.StartsWith(_typed, StringComparison.CurrentCultureIgnoreCase),
+                BrowseOperator.Less => Order(value, text) < 0,
+                BrowseOperator.LessOrEqual => Order(value, text) <= 0,
+                BrowseOperator.Greater => Order(value, text) > 0,
+                _ => Order(value, text) >= 0,
+            };
         }
 
-        if (value is null)
+        private int Order(object value, string text) => value switch
         {
-            return false;
-        }
-
-        var text = row.Cells[setting.Index];
-        var typed = setting.Value;
-        int order;
-        if (value is IConvertible and not (string or bool or DateTime or char)
-            && decimal.TryParse(typed, NumberStyles.Number, CultureInfo.CurrentCulture, out var number))
-        {
-            order = Convert.ToDouble(value, CultureInfo.InvariantCulture).CompareTo((double)number);
-        }
-        else if (value is DateTime date && DateTime.TryParse(typed, CultureInfo.CurrentCulture, DateTimeStyles.None, out var when))
-        {
-            order = date.CompareTo(when);
-        }
-        else
-        {
-            order = string.Compare(text, typed, StringComparison.CurrentCultureIgnoreCase);
-        }
-
-        return operation switch
-        {
-            BrowseOperator.Equals => order == 0,
-            BrowseOperator.NotEquals => order != 0,
-            BrowseOperator.Contains => text.Contains(typed, StringComparison.CurrentCultureIgnoreCase),
-            BrowseOperator.StartsWith => text.StartsWith(typed, StringComparison.CurrentCultureIgnoreCase),
-            BrowseOperator.Less => order < 0,
-            BrowseOperator.LessOrEqual => order <= 0,
-            BrowseOperator.Greater => order > 0,
-            _ => order >= 0,
+            // A double has 15 digits: two long identifiers next to each other would be "equal".
+            float or double when _number is { } number => Convert.ToDouble(value, CultureInfo.InvariantCulture).CompareTo((double)number),
+            IConvertible and not (string or bool or DateTime or char) when _number is { } number =>
+                Convert.ToDecimal(value, CultureInfo.InvariantCulture).CompareTo(number),
+            DateTime date when _date is { } when => date.CompareTo(when),
+            _ => string.Compare(text, _typed, StringComparison.CurrentCultureIgnoreCase),
         };
     }
 }

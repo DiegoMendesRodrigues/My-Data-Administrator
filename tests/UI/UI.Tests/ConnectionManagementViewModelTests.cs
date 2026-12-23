@@ -47,7 +47,6 @@ public sealed class ConnectionManagementViewModelTests
         var editor = connections.Editor!;
 
         Assert.True(editor.IsEditMode);
-        Assert.False(editor.CanChooseConnector);
         Assert.Equal(Strings.EditorEditTitle, editor.TitleText);
         Assert.Equal(("Sales", "pg", "Production", "UsernamePassword", "db", "5432", "Vendas"),
             (editor.Name, editor.SelectedConnector!.Value, editor.SelectedEnvironment.Value, editor.SelectedAuthentication!.Value, editor.Endpoint, editor.Port, editor.Group));

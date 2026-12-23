@@ -54,9 +54,6 @@ public sealed partial class PreferencesViewModel(IUseCaseRunner useCases, IDataL
     /// <summary>Text of the cancel button.</summary>
     public string CancelText => Strings.PrefCancel;
 
-    /// <summary>Where the preferences are kept.</summary>
-    public string NoteText => Strings.PrefNote;
-
     /// <summary>Label of the navigation panel switch.</summary>
     public string NavigatorText => Strings.MenuShowNavigator;
 

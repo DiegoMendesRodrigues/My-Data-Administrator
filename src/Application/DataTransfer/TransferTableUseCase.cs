@@ -336,11 +336,11 @@ internal sealed class TransferTableUseCase(
 
             if (transactional)
             {
-                var committed = await target.Session.CommitAsync(cancellationToken);
-                if (committed.IsFailure)
+                if (await SessionTransactions.CommitAsync(target.Session, cancellationToken) is { } refused)
                 {
-                    await RollbackAsync(target, true);
-                    return Report(false, sink, 0, true, committed.Error!.Code, committed.Error.Message, null, analysis, stopwatch);
+                    return refused.Code == SessionTransactions.CommitUnknown
+                        ? refused
+                        : Report(false, sink, 0, true, refused.Code, refused.Message, null, analysis, stopwatch);
                 }
             }
 
@@ -359,8 +359,7 @@ internal sealed class TransferTableUseCase(
     {
         if (transactional)
         {
-            // The transaction may already be gone (a broken connection); the outcome is reported either way.
-            _ = await target.Session.RollbackAsync(CancellationToken.None);
+            await SessionTransactions.RollbackQuietlyAsync(target.Session);
         }
     }
 

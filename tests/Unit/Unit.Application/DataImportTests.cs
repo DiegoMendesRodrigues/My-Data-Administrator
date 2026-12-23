@@ -377,6 +377,20 @@ public sealed class DataImportTests : IDisposable
     }
 
     [Fact]
+    public async Task ACommitWhoseAnswerIsLost_IsReportedAsUnknown_NeverAsUndone()
+    {
+        var (id, session) = Open();
+        session.FailCommitWith = new Error("db.timeout", "late", ErrorCategory.Timeout);
+        var request = Request(id, File("id,name,price\n1,Ana,1\n"));
+        var asked = await UseCase().ExecuteAsync(request, null, Ct);
+
+        var result = await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Value.Confirmation!.Token }, null, Ct);
+
+        Assert.Equal("transaction.commit_unknown", result.Error!.Code);
+        Assert.False(session.InTransaction);
+    }
+
+    [Fact]
     public async Task AnInsertThatWritesFewerRowsThanSent_UndoesEverything()
     {
         _connector.InsertBatchRows = 3;
