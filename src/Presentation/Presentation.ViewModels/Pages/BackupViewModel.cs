@@ -13,8 +13,14 @@ using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 
 /// <summary>One line of the history.</summary>
-/// <param name="Text">What happened.</param>
-public sealed record BackupRunRow(string Text);
+/// <param name="When">Date and time.</param>
+/// <param name="Operation">Backup or restore.</param>
+/// <param name="Connection">The connection.</param>
+/// <param name="Path">File or folder.</param>
+/// <param name="Result">How it ended.</param>
+/// <param name="Duration">How long it took.</param>
+/// <param name="IsProblem">Whether it did not succeed.</param>
+public sealed record BackupRunRow(string When, string Operation, string Connection, string Path, string Result, string Duration, bool IsProblem);
 
 /// <summary>
 /// The Backup page (RF-MDA-054, ADR-MDA-046): shows the commands, asks for confirmation (stronger for a restore) and runs a
@@ -91,6 +97,27 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
 
     /// <summary>Cancel button.</summary>
     public string CancelText => Strings.BackupCancel;
+
+    /// <summary>Whether nothing was done yet.</summary>
+    public bool HasNoHistory => History.Count == 0;
+
+    /// <summary>Column header.</summary>
+    public string WhenHeader => Strings.ColWhen;
+
+    /// <summary>Column header.</summary>
+    public string OperationHeader => Strings.ColOperation;
+
+    /// <summary>Column header.</summary>
+    public string ConnectionHeader => Strings.ColConnection;
+
+    /// <summary>Column header.</summary>
+    public string PathHeader => Strings.ColPath;
+
+    /// <summary>Column header.</summary>
+    public string ResultHeader => Strings.ColResult;
+
+    /// <summary>Column header.</summary>
+    public string DurationHeader => Strings.ColDuration;
 
     /// <summary>History heading.</summary>
     public string HistoryText => Strings.BackupHistory;
@@ -234,6 +261,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
         }
 
         History.Clear();
+        OnPropertyChanged(nameof(HasNoHistory));
         if (runs.IsFailure)
         {
             return;
@@ -241,14 +269,23 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
 
         foreach (var run in runs.Value)
         {
-            History.Add(new BackupRunRow(Strings.Format(
-                Strings.BackupRunText,
+            var connection = Connections.FirstOrDefault(c => c.Session.ConnectionId.Value == run.ConnectionId);
+            History.Add(new BackupRunRow(
                 run.StartedAtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture),
-                run.Kind == BackupKinds.Restore ? Strings.BackupKindRestore : Strings.BackupKindBackup,
+                run.Kind == BackupKinds.Restore ? Strings.OpRestore : Strings.OpBackup,
+                connection?.Title ?? string.Empty,
                 run.Path,
-                run.Outcome switch { "succeeded" => Strings.BackupOutcomeSucceeded, "cancelled" => Strings.BackupOutcomeCancelled, _ => Strings.BackupOutcomeFailed },
-                TimeSpan.FromMilliseconds(run.DurationMilliseconds).ToString("g", CultureInfo.CurrentCulture))));
+                run.Outcome switch
+                {
+                    "succeeded" => run.Verified == true ? Strings.BackupOutcomeVerified : Strings.BackupOutcomeSucceeded,
+                    "cancelled" => Strings.BackupOutcomeCancelled,
+                    _ => run.ErrorCode is { Length: > 0 } code ? Strings.Format(Strings.BackupOutcomeFailedWith, code) : Strings.BackupOutcomeFailed,
+                },
+                DurationText.Of(run.DurationMilliseconds),
+                run.Outcome != "succeeded"));
         }
+
+        OnPropertyChanged(nameof(HasNoHistory));
     }
 
     private static string Describe(BackupResultDto result) =>

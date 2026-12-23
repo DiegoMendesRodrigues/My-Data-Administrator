@@ -25,6 +25,26 @@
       <Setter Property="BorderThickness" Value="0,0,0,2" />
       <Setter Property="Padding" Value="0,0,0,3" />
     </Style>
+    <!-- A table of the central area: frame, shaded header and one line per row. -->
+    <Style Selector="Border.table">
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.th">
+      <Setter Property="Background" Value="{DynamicResource SystemListLowColor}" />
+      <Setter Property="Padding" Value="10,7" />
+    </Style>
+    <Style Selector="Border.th TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.tr">
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
   </Window.Styles>
   <Window.DataTemplates>
     <DataTemplate DataType="pages:EmptyViewModel">

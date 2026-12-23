@@ -32,6 +32,97 @@ public sealed class AuditEntryViewModel(AuditEventDto entry, string connectionNa
     /// <summary>Whether it did not succeed.</summary>
     public bool IsProblem => Entry.Outcome != "Succeeded";
 
+    /// <summary>The operation, in words.</summary>
+    public string Operation => Entry.Operation switch
+    {
+        "query.execute" => Strings.OpQuery,
+        "data.edit" => Strings.OpDataEdit,
+        "data.import" => Strings.OpDataImport,
+        "data.transfer" => Strings.OpDataTransfer,
+        "schema.sync" => Strings.OpSchemaSync,
+        "admin.table.create" => Strings.OpTableCreate,
+        "admin.table.rename" => Strings.OpTableRename,
+        "admin.table.truncate" => Strings.OpTableTruncate,
+        "admin.table.drop" => Strings.OpTableDrop,
+        "admin.index.create" => Strings.OpIndexCreate,
+        "admin.index.drop" => Strings.OpIndexDrop,
+        "monitor.kill_session" => Strings.OpKillSession,
+        "backup.run" => Strings.OpBackup,
+        "backup.restore" => Strings.OpRestore,
+        "ai.send" => Strings.OpAiSend,
+        _ => Entry.Operation,
+    };
+
+    /// <summary>The table, object or server it was about.</summary>
+    public string Target => Entry.Target ?? string.Empty;
+
+    /// <summary>What kind of command it was and how it was let through, in words.</summary>
+    public string Summary
+    {
+        get
+        {
+            var parts = new List<string>();
+            var reason = Fact("reason");
+            if (reason == "destructive")
+            {
+                parts.Add(Strings.AuditDestructive);
+            }
+            else if (Fact("intent") is { } intent)
+            {
+                parts.Add(intent switch
+                {
+                    "Read" => Strings.AuditRead,
+                    "Write" => Strings.AuditWrite,
+                    "SchemaChange" => Strings.AuditSchema,
+                    "Administrative" => Strings.AuditAdmin,
+                    _ => Strings.AuditUnknown,
+                });
+            }
+
+            var confirmed = string.Equals(Fact("confirmed"), "true", StringComparison.OrdinalIgnoreCase);
+            switch (Fact("decision"))
+            {
+                case "Block":
+                    parts.Add(reason == "read_only" ? Strings.AuditBlockedReadOnly : Strings.AuditBlocked);
+                    break;
+                case "Allow":
+                    parts.Add(Strings.AuditAllowed);
+                    break;
+                case { } decision when decision.StartsWith("Confirm", StringComparison.Ordinal):
+                    parts.Add(confirmed ? Strings.AuditConfirmed : Strings.AuditNeededConfirmation);
+                    break;
+            }
+
+            if (Fact("environment") is { } environment)
+            {
+                parts.Add(Strings.Format(Strings.AuditEnvironment, environment switch
+                {
+                    "Local" => Strings.EnvironmentLocal,
+                    "Development" => Strings.EnvironmentDevelopment,
+                    "Test" => Strings.EnvironmentTest,
+                    "Staging" => Strings.EnvironmentStaging,
+                    "Production" => Strings.EnvironmentProduction,
+                    "Cloud" => Strings.EnvironmentCloud,
+                    _ => Strings.EnvironmentOther,
+                }));
+            }
+
+            if (Fact("statements") is { } statements)
+            {
+                parts.Add(statements == "1" ? Strings.AuditOneStatement : Strings.Format(Strings.AuditStatements, statements));
+            }
+
+            if (Fact("errorCode") is { Length: > 0 } code)
+            {
+                parts.Add(Strings.Format(Strings.AuditError, code));
+            }
+
+            return string.Join(" · ", parts);
+        }
+    }
+
+    private string? Fact(string key) => Entry.Details.FirstOrDefault(d => d.Key == key).Value;
+
     /// <summary>Facts kept with the event, on one line (never SQL or values).</summary>
     public string Details => string.Join(" · ", Entry.Details.Select(d => $"{d.Key}={d.Value}"));
 }
@@ -304,6 +395,24 @@ public sealed partial class AuditViewModel(IUseCaseRunner useCases) : PageViewMo
     public string CancelText => Strings.HistoryCancel;
 
     /// <summary>Label.</summary>
+    /// <summary>Column header.</summary>
+    public string WhenHeader => Strings.ColWhen;
+
+    /// <summary>Column header.</summary>
+    public string ConnectionHeader => Strings.ColConnection;
+
+    /// <summary>Column header.</summary>
+    public string OperationHeader => Strings.ColOperation;
+
+    /// <summary>Column header.</summary>
+    public string TargetHeader => Strings.ColTarget;
+
+    /// <summary>Column header.</summary>
+    public string ResultHeader => Strings.ColResult;
+
+    /// <summary>Column header.</summary>
+    public string DetailsHeader => Strings.ColDetails;
+
     /// <summary>Heading of the list.</summary>
     public string EventsTitle => Strings.AuditEventsTitle;
 

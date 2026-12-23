@@ -1690,13 +1690,13 @@
     <value>Database size</value>
   </data>
   <data name="MetricsGranularityInstantaneous" xml:space="preserve">
-    <value>instantaneous</value>
+    <value>Instantaneous</value>
   </data>
   <data name="MetricsGranularityCumulative" xml:space="preserve">
-    <value>accumulated since the server started</value>
+    <value>Accumulated since the server started</value>
   </data>
   <data name="MetricsGranularitySampled" xml:space="preserve">
-    <value>rate between two samples</value>
+    <value>Rate between two samples</value>
   </data>
   <data name="MetricsChange" xml:space="preserve">
     <value>change {0}</value>
@@ -2654,5 +2654,143 @@
   </data>
   <data name="PagerPage" xml:space="preserve">
     <value>Page {0}</value>
+  </data>
+  <data name="ColWhen" xml:space="preserve">
+    <value>Date and time</value>
+  </data>
+  <data name="ColConnection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="ColOperation" xml:space="preserve">
+    <value>Operation</value>
+  </data>
+  <data name="ColTarget" xml:space="preserve">
+    <value>Target</value>
+  </data>
+  <data name="ColResult" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="ColDetails" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="ColCommand" xml:space="preserve">
+    <value>Command</value>
+  </data>
+  <data name="ColDuration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="ColActions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="ColPath" xml:space="preserve">
+    <value>File or folder</value>
+  </data>
+  <data name="OpQuery" xml:space="preserve">
+    <value>Editor command</value>
+  </data>
+  <data name="OpDataEdit" xml:space="preserve">
+    <value>Data editing</value>
+  </data>
+  <data name="OpDataImport" xml:space="preserve">
+    <value>Data import</value>
+  </data>
+  <data name="OpDataTransfer" xml:space="preserve">
+    <value>Table transfer</value>
+  </data>
+  <data name="OpSchemaSync" xml:space="preserve">
+    <value>Schema synchronization</value>
+  </data>
+  <data name="OpTableCreate" xml:space="preserve">
+    <value>Table creation</value>
+  </data>
+  <data name="OpTableRename" xml:space="preserve">
+    <value>Table rename</value>
+  </data>
+  <data name="OpTableTruncate" xml:space="preserve">
+    <value>Table truncate</value>
+  </data>
+  <data name="OpTableDrop" xml:space="preserve">
+    <value>Table drop</value>
+  </data>
+  <data name="OpIndexCreate" xml:space="preserve">
+    <value>Index creation</value>
+  </data>
+  <data name="OpIndexDrop" xml:space="preserve">
+    <value>Index drop</value>
+  </data>
+  <data name="OpKillSession" xml:space="preserve">
+    <value>Session end</value>
+  </data>
+  <data name="OpBackup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="OpRestore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="OpAiSend" xml:space="preserve">
+    <value>Sent to artificial intelligence</value>
+  </data>
+  <data name="AuditRead" xml:space="preserve">
+    <value>Read</value>
+  </data>
+  <data name="AuditWrite" xml:space="preserve">
+    <value>Data write</value>
+  </data>
+  <data name="AuditSchema" xml:space="preserve">
+    <value>Schema change</value>
+  </data>
+  <data name="AuditAdmin" xml:space="preserve">
+    <value>Administration</value>
+  </data>
+  <data name="AuditUnknown" xml:space="preserve">
+    <value>Unrecognized command</value>
+  </data>
+  <data name="AuditDestructive" xml:space="preserve">
+    <value>Removes or replaces data</value>
+  </data>
+  <data name="AuditBlockedReadOnly" xml:space="preserve">
+    <value>Blocked: read-only connection</value>
+  </data>
+  <data name="AuditBlocked" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="AuditConfirmed" xml:space="preserve">
+    <value>Confirmed by you</value>
+  </data>
+  <data name="AuditNeededConfirmation" xml:space="preserve">
+    <value>Asked for confirmation</value>
+  </data>
+  <data name="AuditAllowed" xml:space="preserve">
+    <value>Allowed without confirmation</value>
+  </data>
+  <data name="AuditEnvironment" xml:space="preserve">
+    <value>Environment: {0}</value>
+  </data>
+  <data name="AuditOneStatement" xml:space="preserve">
+    <value>1 command</value>
+  </data>
+  <data name="AuditStatements" xml:space="preserve">
+    <value>{0} commands</value>
+  </data>
+  <data name="AuditError" xml:space="preserve">
+    <value>Error: {0}</value>
+  </data>
+  <data name="DurationMilliseconds" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
+  <data name="DurationSeconds" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>{0} min {1} s</value>
+  </data>
+  <data name="BackupNone" xml:space="preserve">
+    <value>No backup or restore yet.</value>
+  </data>
+  <data name="BackupOutcomeFailedWith" xml:space="preserve">
+    <value>Failed: {0}</value>
+  </data>
+  <data name="BackupOutcomeVerified" xml:space="preserve">
+    <value>Done and checked</value>
   </data>
 </root>
