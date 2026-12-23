@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.Security;
@@ -35,10 +37,19 @@ internal sealed class CopyDatabaseUseCase(
     IRiskEvaluator riskEvaluator,
     IConfirmationTokens confirmationTokens,
     AuditRecorder auditRecorder,
-    QueryExecutionLimits limits) : ICopyDatabaseUseCase
+    QueryExecutionLimits limits,
+    ILogger<CopyDatabaseUseCase> logger) : ICopyDatabaseUseCase
 {
     private const string Operation = "data.transfer";
     private const int BatchRows = 500;
+
+    /// <summary>Message of the progress reported while the two databases are analysed.</summary>
+    internal const string AnalysisMessage = "analyze";
+
+    private static readonly Action<ILogger, string, int, int, long, Exception?> StepLog = LoggerMessage.Define<string, int, int, long>(
+        LogLevel.Information, new EventId(1, "CopyAnalysis"), "Copy analysis: {Step} ({Done}/{Total}) at {Elapsed} ms");
+
+    private static void LogStep(ILogger logger, string step, int done, int total, long elapsed) => StepLog(logger, step, done, total, elapsed, null);
 
     private sealed record Job(
         string Name,
@@ -107,7 +118,7 @@ internal sealed class CopyDatabaseUseCase(
                 using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, source.Lifetime.Closing, target.Lifetime.Closing);
                 try
                 {
-                    var planned = await PlanAsync(request, source, target, linked.Token);
+                    var planned = await PlanAsync(request, source, target, progress, linked.Token);
                     if (planned.IsFailure)
                     {
                         return planned.IsCancelled ? Result<CopyDatabaseReportDto>.Cancelled() : planned.Error!;
@@ -144,14 +155,23 @@ internal sealed class CopyDatabaseUseCase(
 
     // Matches the tables of the two databases, in the order the target's foreign keys ask, and checks that the target is empty.
     private async Task<Result<IReadOnlyList<Job>>> PlanAsync(
-        CopyDatabaseRequest request, SessionHandle source, SessionHandle target, CancellationToken cancellationToken)
+        CopyDatabaseRequest request, SessionHandle source, SessionHandle target, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
+        var clock = Stopwatch.StartNew();
+        void Step(string step, int done, int total)
+        {
+            progress?.Report(new OperationProgress(step, done, total, AnalysisMessage));
+            LogStep(logger, step, done, total, clock.ElapsedMilliseconds);
+        }
+
+        Step("source structure", 0, 0);
         var from = await source.Connector.SchemaReader.ReadAsync(source.Session, null, cancellationToken);
         if (from.IsFailure)
         {
             return from.IsCancelled ? Result<IReadOnlyList<Job>>.Cancelled() : from.Error!;
         }
 
+        Step("target structure", 0, 0);
         var to = await target.Connector.SchemaReader.ReadAsync(target.Session, null, cancellationToken);
         if (to.IsFailure)
         {
@@ -173,6 +193,7 @@ internal sealed class CopyDatabaseUseCase(
             }
         }
 
+        Step("table lists", 0, 0);
         var sourceRefs = await listTables.ExecuteAsync(request.SourceSessionId, cancellationToken);
         if (sourceRefs.IsFailure)
         {
@@ -198,6 +219,7 @@ internal sealed class CopyDatabaseUseCase(
                 return Error.Validation("copy.foreign_key_cycle", $"The foreign keys of {change.Table.Name} form a cycle; the data cannot be copied in order.");
             }
 
+            Step(change.Table.Name, jobs.Count + 1, pairs.Count);
             var sourceId = IdOf(sourceRefs.Value, origin, from.Value.DatabaseName);
             var targetId = IdOf(targetRefs.Value, change.Table, to.Value.DatabaseName);
             if (sourceId is null || targetId is null)

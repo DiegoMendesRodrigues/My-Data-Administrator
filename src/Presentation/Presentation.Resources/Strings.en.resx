@@ -3401,7 +3401,7 @@ A restore replaces the current data.</value>
     <value>Copy data</value>
   </data>
   <data name="CompareCopyStop" xml:space="preserve">
-    <value>Stop copying</value>
+    <value>Stop</value>
   </data>
   <data name="CompareCopyConfirm" xml:space="preserve">
     <value>Copy {0} row(s) of {1} table(s) from "{2}" to "{3}"? The target tables must be empty; if anything fails, nothing is kept.</value>
@@ -3432,5 +3432,14 @@ A restore replaces the current data.</value>
   </data>
   <data name="CompareCopyFailed" xml:space="preserve">
     <value>The copy failed on table {0} and nothing was kept: {1}</value>
+  </data>
+  <data name="CompareCopyAnalysing" xml:space="preserve">
+    <value>Analysing the data to copy…</value>
+  </data>
+  <data name="CompareCopyAnalysingTable" xml:space="preserve">
+    <value>Analysing table {0} ({1} of {2})…</value>
+  </data>
+  <data name="CompareCopyAnalysisStopped" xml:space="preserve">
+    <value>The analysis of the copy was stopped. Use "Copy data" to try again.</value>
   </data>
 </root>

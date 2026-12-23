@@ -15,7 +15,7 @@ public sealed class RelationalEditBuilder(BrowseDialect dialect) : IDataEditProv
     /// <inheritdoc />
     public (DatabaseCommand? Before, DatabaseCommand? After) BuildIdentityCommands(DataEditTarget target, string column)
     {
-        var table = Table(target, 0);
+        var table = Table(target, null);
         if (table.IsFailure)
         {
             return (null, null);

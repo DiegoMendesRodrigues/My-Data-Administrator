@@ -3401,7 +3401,7 @@ Restaurar substitui os dados atuais.</value>
     <value>Copiar dados</value>
   </data>
   <data name="CompareCopyStop" xml:space="preserve">
-    <value>Parar cópia</value>
+    <value>Parar</value>
   </data>
   <data name="CompareCopyConfirm" xml:space="preserve">
     <value>Copiar {0} linha(s) de {1} tabela(s) de "{2}" para "{3}"? As tabelas de destino precisam estar vazias; se algo falhar, nada é mantido.</value>
@@ -3432,5 +3432,14 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="CompareCopyFailed" xml:space="preserve">
     <value>A cópia falhou na tabela {0} e nada foi mantido: {1}</value>
+  </data>
+  <data name="CompareCopyAnalysing" xml:space="preserve">
+    <value>Analisando os dados para a cópia…</value>
+  </data>
+  <data name="CompareCopyAnalysingTable" xml:space="preserve">
+    <value>Analisando a tabela {0} ({1} de {2})…</value>
+  </data>
+  <data name="CompareCopyAnalysisStopped" xml:space="preserve">
+    <value>A análise da cópia foi parada. Use "Copiar dados" para tentar de novo.</value>
   </data>
 </root>

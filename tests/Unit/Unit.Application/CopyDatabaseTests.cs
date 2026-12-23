@@ -82,7 +82,7 @@ public sealed class CopyDatabaseTests
     private CopyDatabaseUseCase UseCase() => new(
         _sessions, new Tables(), _planner, SqlEngine.Classifier, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
         new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time, NullLogger<AuditRecorder>.Instance),
-        new QueryExecutionLimits());
+        new QueryExecutionLimits(), NullLogger<CopyDatabaseUseCase>.Instance);
 
     private (CopyDatabaseRequest Request, FakeSession Target) Open()
     {

@@ -7,7 +7,7 @@
         x:Class="MyDataAdministrator.Presentation.Controls.Views.ResultFilterWindow"
         x:DataType="ws:ResultFilterViewModel"
         Title="{x:Static res:Strings.FilterTitle}"
-        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/logotipo_proposta_4_64x64.png"
+        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/app-icon.png"
         Width="860" Height="520" MinWidth="720" MinHeight="320"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <DockPanel Margin="16">

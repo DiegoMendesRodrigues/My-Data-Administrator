@@ -103,6 +103,8 @@ public sealed partial class CompareViewModel(
     [NotifyCanExecuteChangedFor(nameof(StopCopyCommand))]
     private bool _isCopying;
 
+    private static readonly TimeSpan AnalysisLimit = TimeSpan.FromMinutes(3);
+
     private CancellationTokenSource? _copyCancellation;
 
     /// <summary>Whether the user is being asked to confirm the copy.</summary>
@@ -138,17 +140,41 @@ public sealed partial class CompareViewModel(
             return;
         }
 
+        // The analysis asks both servers about every table: it says where it is, can be stopped and never runs forever.
         IsBusy = true;
+        IsCopying = true;
+        using var cancellation = new CancellationTokenSource(AnalysisLimit);
+        _copyCancellation = cancellation;
+        var applied = Status;
+        ShowStatus(Strings.CompareCopyAnalysing, error: false);
+        var progress = new Progress<OperationProgress>(p =>
+        {
+            if (IsCopying && p.Message is not null && p.Total > 0)
+            {
+                ShowStatus(Strings.Format(Strings.CompareCopyAnalysingTable, p.Stage, p.Completed ?? 0, p.Total ?? 0), error: false);
+            }
+        });
         try
         {
             var request = new CopyDatabaseRequest(source.Session.SessionId.Value, target.Session.SessionId.Value);
-            var analysis = await useCases.RunAsync<ICopyDatabaseUseCase, Result<CopyDatabaseReportDto>>(uc => uc.ExecuteAsync(request, null, CancellationToken.None));
+            var analysis = await useCases.RunAsync<ICopyDatabaseUseCase, Result<CopyDatabaseReportDto>>(uc => uc.ExecuteAsync(request, progress, cancellation.Token));
+            IsCopying = false;
+            if (analysis.IsCancelled)
+            {
+                ShowStatus(Strings.CompareCopyAnalysisStopped, error: true);
+                return;
+            }
+
             if (analysis.IsFailure)
             {
                 // Right after the structure was applied, a database that already had rows is not an error of the user.
                 if (!afterApply || analysis.Error!.Code != "copy.target_not_empty")
                 {
-                    ShowStatus(analysis.IsCancelled ? Strings.CompareCancelled : analysis.Error!.Message, error: !analysis.IsCancelled);
+                    ShowStatus(analysis.Error!.Message, error: true);
+                }
+                else
+                {
+                    Status = applied;
                 }
 
                 return;
@@ -160,18 +186,21 @@ public sealed partial class CompareViewModel(
                 {
                     ShowStatus(Strings.CompareCopyNoRows, error: false);
                 }
+                else
+                {
+                    Status = applied;
+                }
 
                 return;
             }
 
             PendingCopy = analysis.Value;
-            if (!afterApply)
-            {
-                ShowStatus(Strings.CompareCopyAsk, error: false);
-            }
+            ShowStatus(afterApply && applied is not null ? applied + " " + Strings.CompareCopyAsk : Strings.CompareCopyAsk, error: false);
         }
         finally
         {
+            _copyCancellation = null;
+            IsCopying = false;
             IsBusy = false;
         }
     }
@@ -207,7 +236,7 @@ public sealed partial class CompareViewModel(
         ShowStatus(Strings.CompareCopying, error: false);
         var progress = new Progress<OperationProgress>(p =>
         {
-            if (IsCopying && p.Total is { } total && p.Stage != "transfer")
+            if (IsCopying && p.Message is null && p.Total is { } total && p.Stage != "transfer")
             {
                 ShowStatus(Strings.Format(Strings.CompareCopyProgress, p.Stage, p.Completed ?? 0, total), error: false);
             }

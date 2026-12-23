@@ -6,7 +6,7 @@
         x:Class="MyDataAdministrator.Presentation.Controls.Views.ShortcutsWindow"
         x:DataType="pages:ShortcutsViewModel"
         Title="{x:Static res:Strings.ShortcutsTitle}"
-        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/logotipo_proposta_4_64x64.png"
+        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/app-icon.png"
         Width="1100" Height="680" MinWidth="560" MinHeight="360"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <Window.DataTemplates>

@@ -3404,4 +3404,13 @@ public static class Strings
 
     /// <summary>The copy failed on table {0} and nothing was kept: {1}</summary>
     public static string CompareCopyFailed => Get(nameof(CompareCopyFailed));
+
+    /// <summary>Analysing the data to copy…</summary>
+    public static string CompareCopyAnalysing => Get(nameof(CompareCopyAnalysing));
+
+    /// <summary>Analysing table {0} ({1} of {2})…</summary>
+    public static string CompareCopyAnalysingTable => Get(nameof(CompareCopyAnalysingTable));
+
+    /// <summary>The analysis of the copy was stopped. Use "Copy data" to try again.</summary>
+    public static string CompareCopyAnalysisStopped => Get(nameof(CompareCopyAnalysisStopped));
 }

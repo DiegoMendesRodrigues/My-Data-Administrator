@@ -26,4 +26,4 @@ O usuário precisa levar um banco para outro servidor, inclusive de outro tipo (
 - Colunas geradas não são detectadas: o banco recusa o `INSERT` e tudo é desfeito.
 - Valores que o driver não converte chegam como texto `<tipo>` (tipos geométricos, por exemplo).
 - Views, procedimentos, gatilhos e usuários não são copiados.
-- Não foi executado contra servidores MariaDB, PostgreSQL ou SQL Server reais.
+- Testado de SQLite para SQLite e entre bancos SQL Server (LocalDB). Não foi executado contra MariaDB ou PostgreSQL reais.

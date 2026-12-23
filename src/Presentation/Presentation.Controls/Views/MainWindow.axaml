@@ -15,7 +15,7 @@
         x:Class="MyDataAdministrator.Presentation.Controls.Views.MainWindow"
         x:DataType="vm:ShellViewModel"
         Title="{Binding Title}"
-        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/logotipo_proposta_4_64x64.png"
+        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/app-icon.png"
         Width="1280" Height="800" MinWidth="720" MinHeight="480"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized">

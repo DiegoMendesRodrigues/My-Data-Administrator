@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -191,6 +192,61 @@ public sealed class DesktopCompositionTests : IAsyncLifetime
         Assert.Equal(5, report.RowsCopied);
         var again = await RunAsync<ICopyDatabaseUseCase, Result<Application.Contracts.Transfer.CopyDatabaseReportDto>>(u => u.ExecuteAsync(request, null, Ct));
         Assert.Equal("copy.target_not_empty", again.Error!.Code);
+    }
+
+    [Fact]
+    public async Task CopyDatabase_BetweenSqlServerDatabases_KeepsTheIdentityValues()
+    {
+        var server = Environment.GetEnvironmentVariable("MDA_TEST_SQLSERVER");
+        Assert.SkipWhen(string.IsNullOrWhiteSpace(server) || !server.Contains("(localdb)", StringComparison.OrdinalIgnoreCase), "MDA_TEST_SQLSERVER is not a LocalDB.");
+        const string Schema = "CREATE TABLE zz_owners (id int IDENTITY PRIMARY KEY, name nvarchar(50)); CREATE TABLE accounts (id int IDENTITY PRIMARY KEY, owner int NOT NULL REFERENCES zz_owners (id), ok bit);";
+        var names = new[] { "mda_from_" + Guid.NewGuid().ToString("N"), "mda_to_" + Guid.NewGuid().ToString("N") };
+
+        async Task RunSqlAsync(string database, string sql)
+        {
+            await using var connection = new SqlConnection($"{server};Initial Catalog={database};Pooling=False");
+            await connection.OpenAsync(Ct);
+            await using var command = connection.CreateCommand();
+            command.CommandText = sql;
+            await command.ExecuteNonQueryAsync(Ct);
+        }
+
+        try
+        {
+            var sessions = new List<Guid>();
+            foreach (var name in names)
+            {
+                await RunSqlAsync("master", $"CREATE DATABASE [{name}]");
+                await RunSqlAsync(name, Schema);
+                var created = await RunAsync<ICreateConnectionUseCase, Result<ConnectionProfileDto>>(u => u.ExecuteAsync(
+                    new CreateConnectionRequest(name, "sqlserver", "Local", "Integrated", @"(localdb)\MSSQLLocalDB", name, null, null, false, false, 30), Ct));
+                Assert.True(created.IsSuccess, created.Error?.Message);
+                var opened = await RunAsync<IOpenSessionUseCase, Result<Domain.Connections.SessionDescriptor>>(u => u.ExecuteAsync(created.Value.Id, Ct));
+                Assert.True(opened.IsSuccess, opened.Error?.Message);
+                sessions.Add(opened.Value.SessionId.Value);
+            }
+
+            await RunSqlAsync(names[0], "SET IDENTITY_INSERT zz_owners ON; INSERT INTO zz_owners (id, name) VALUES (7, 'Ana'), (9, 'Bruno'); SET IDENTITY_INSERT zz_owners OFF; INSERT INTO accounts (owner, ok) VALUES (7, 1), (9, 0);");
+            var request = new Application.Contracts.Transfer.CopyDatabaseRequest(sessions[0], sessions[1]);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+
+            var asked = await RunAsync<ICopyDatabaseUseCase, Result<Application.Contracts.Transfer.CopyDatabaseReportDto>>(u => u.ExecuteAsync(request, null, Ct));
+            Assert.True(asked.IsSuccess, asked.Error?.Message);
+            var report = (await RunAsync<ICopyDatabaseUseCase, Result<Application.Contracts.Transfer.CopyDatabaseReportDto>>(u => u.ExecuteAsync(
+                request with { ConfirmationToken = asked.Value.Confirmation!.Token }, null, Ct))).Value;
+
+            Assert.True(report.Applied, report.ErrorCode + " " + report.Message);
+            Assert.Equal(4, report.RowsCopied);
+            Assert.True(clock.Elapsed < TimeSpan.FromSeconds(60), clock.Elapsed.ToString());
+        }
+        finally
+        {
+            SqlConnection.ClearAllPools();
+            foreach (var name in names)
+            {
+                await RunSqlAsync("master", $"IF DB_ID('{name}') IS NOT NULL BEGIN ALTER DATABASE [{name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{name}]; END");
+            }
+        }
     }
 
     [Fact]

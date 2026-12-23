@@ -557,6 +557,9 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             await ((MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel)shell.ModelPage).ReadCommand.ExecuteAsync(null);
             Pump();
             Snapshot(window, "04f-model-loaded");
+            var modelTree = window.GetVisualDescendants().OfType<TreeView>().Single(t => t.Name == "ModelTree");
+            modelTree.GetVisualDescendants().OfType<TreeViewItem>().First().IsExpanded = true;
+            Snapshot(window, "04f1-model-tree");
             var modelPage = (MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel)shell.ModelPage;
             modelPage.GenerateScriptCommand.Execute(null);
             await WaitUntilAsync(() => modelPage.HasScript);

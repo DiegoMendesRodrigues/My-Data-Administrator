@@ -5,7 +5,7 @@
         x:Class="MyDataAdministrator.Presentation.Controls.Views.ConnectionWindow"
         x:DataType="pages:ConnectionEditorViewModel"
         Title="{Binding TitleText}"
-        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/logotipo_proposta_4_64x64.png"
+        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/app-icon.png"
         Width="760" Height="620" MinWidth="560" MinHeight="480"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <views:ConnectionEditorView />

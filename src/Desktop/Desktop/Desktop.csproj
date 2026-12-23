@@ -4,6 +4,7 @@
     <AssemblyName>MyDataAdministrator</AssemblyName>
     <RootNamespace>MyDataAdministrator.Desktop</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\Presentation\Presentation.Controls\Assets\Logo\app-icon.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <Version>0.1.0</Version>
   </PropertyGroup>

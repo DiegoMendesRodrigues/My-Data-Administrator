@@ -6,9 +6,34 @@
         x:Class="MyDataAdministrator.Presentation.Controls.Views.AboutWindow"
         x:DataType="pages:AboutViewModel"
         Title="{Binding Title}"
-        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/logotipo_proposta_4_64x64.png"
+        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/app-icon.png"
         Width="640" SizeToContent="Height" MaxHeight="640" CanResize="False"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+  <!-- Links read as links: blue, underlined text without the face of a button. -->
+  <Window.Styles>
+    <Style Selector="Button.logo">
+      <Setter Property="Padding" Value="4,0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.link:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.link TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource AreaTitleBrush}" />
+      <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
+  </Window.Styles>
 
   <ScrollViewer>
     <StackPanel Margin="20" Spacing="16">
@@ -20,12 +45,9 @@
           <TextBlock Name="AboutVersionText" Text="{Binding Version}" Opacity="0.8" />
           <StackPanel Orientation="Horizontal" Spacing="12">
             <TextBlock Text="{Binding Developer}" VerticalAlignment="Center" />
-            <Button Name="LinkedInButton" Tag="{Binding LinkedInUri}" Click="OnOpenLinkAsync"
+            <Button Name="LinkedInButton" Classes="logo" Tag="{Binding LinkedInUri}" Click="OnOpenLinkAsync"
                     ToolTip.Tip="{x:Static res:Strings.AboutLinkedIn}" AutomationProperties.Name="{x:Static res:Strings.AboutLinkedIn}">
-              <Border Width="30" Height="30" CornerRadius="4" Background="#0A66C2">
-                <TextBlock Text="in" FontSize="18" FontWeight="Bold" Foreground="White" TextDecorations=""
-                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-              </Border>
+              <TextBlock Text="in" FontSize="22" FontWeight="Bold" Foreground="#0A66C2" />
             </Button>
           </StackPanel>
           <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
@@ -33,15 +55,21 @@
       </Grid>
       <StackPanel>
         <TextBlock Text="{Binding License}" TextWrapping="Wrap" />
-        <Button services:ButtonIcon.Name="Link" Name="LicenseButton" Tag="{Binding LicenseUri}" Click="OnOpenLinkAsync" Content="{x:Static res:Strings.AboutLicenseLink}" HorizontalAlignment="Left" />
+        <Button Name="LicenseButton" Classes="link" Tag="{Binding LicenseUri}" Click="OnOpenLinkAsync" HorizontalAlignment="Left" AutomationProperties.Name="{x:Static res:Strings.AboutLicenseLink}">
+          <TextBlock Text="{x:Static res:Strings.AboutLicenseLink}" />
+        </Button>
       </StackPanel>
       <StackPanel>
         <TextBlock Text="{x:Static res:Strings.AboutWebsite}" FontWeight="SemiBold" />
-        <Button services:ButtonIcon.Name="Link" Name="WebsiteButton" Tag="{Binding WebsiteUri}" Click="OnOpenLinkAsync" Content="{Binding WebsiteUri}" HorizontalAlignment="Left" />
+        <Button Name="WebsiteButton" Classes="link" Tag="{Binding WebsiteUri}" Click="OnOpenLinkAsync" HorizontalAlignment="Left" AutomationProperties.Name="{Binding WebsiteUri}">
+          <TextBlock Text="{Binding WebsiteUri}" />
+        </Button>
       </StackPanel>
       <StackPanel>
         <TextBlock Text="{x:Static res:Strings.AboutGitHub}" FontWeight="SemiBold" />
-        <Button services:ButtonIcon.Name="Link" Name="GitHubButton" Tag="{Binding GitHubUri}" Click="OnOpenLinkAsync" Content="{Binding GitHubUri}" HorizontalAlignment="Left" />
+        <Button Name="GitHubButton" Classes="link" Tag="{Binding GitHubUri}" Click="OnOpenLinkAsync" HorizontalAlignment="Left" AutomationProperties.Name="{Binding GitHubUri}">
+          <TextBlock Text="{Binding GitHubUri}" />
+        </Button>
       </StackPanel>
       <Button services:ButtonIcon.Name="Close" Content="{x:Static res:Strings.CloseButton}" Click="OnClose" IsCancel="True" IsDefault="True"
               HorizontalAlignment="Right" MinWidth="130" HorizontalContentAlignment="Center" />
