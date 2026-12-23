@@ -21,6 +21,7 @@ using MyDataAdministrator.Presentation.Controls.Views;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.Presentation.ViewModels.TableDesigner;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.UI.Smoke;
@@ -538,6 +539,48 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Assert.True(sql.IsKeyboardFocusWithin);
             Snapshot(window, "05-query-results");
+
+            var tablesLine = window.GetVisualDescendants().OfType<StackPanel>().First(s => s.ContextMenu is not null && s.DataContext is TablesFolderViewModel);
+            tablesLine.RaiseEvent(new ContextRequestedEventArgs());
+            Pump();
+            Assert.True(tablesLine.ContextMenu!.IsOpen);
+            Snapshot(window, "05a-tables-menu");
+            tablesLine.ContextMenu.Close();
+            Pump();
+
+            // New table, drawn on the screen and created after the confirmation (ADR-MDA-060).
+            await shell.NewTableCommand.ExecuteAsync(null);
+            Pump();
+            var designer = Assert.IsType<TableDesignerViewModel>(shell.CurrentPage);
+            await designer.Loading;
+            var key = designer.DraftColumn(isNew: true);
+            (key.Name, key.PrimaryKey, key.AutoIncrement, key.NotNull) = ("id", true, true, true);
+            designer.ApplyColumn(key, isNew: true);
+            designer.TableName = "pedidos";
+            Pump();
+            Snapshot(window, "05b-new-table");
+            var columnWindow = new ColumnWindow(designer.DraftColumn(isNew: false), designer);
+            columnWindow.Show();
+            Pump();
+            Snapshot(columnWindow, "05c-new-column");
+            columnWindow.Close();
+            designer.SelectedTab = 7;
+            Pump();
+            Snapshot(window, "05d-new-table-virtual");
+            await designer.SaveCommand.ExecuteAsync(null);
+            Pump();
+            Assert.True(designer.IsConfirming, designer.Status);
+            Assert.Contains("CREATE TABLE", designer.Ddl, StringComparison.Ordinal);
+            Snapshot(window, "05e-new-table-confirm");
+            await designer.ConfirmCommand.ExecuteAsync(null);
+            Pump();
+            Assert.True(designer.IsCreated, designer.Status);
+            var tables = shell.Explorer.Items.OfType<ConnectionFolderViewModel>().SelectMany(f => f.Items).First().Children
+                .OfType<MetadataFolderViewModel>().First(f => f.TablesOf is not null);
+            Assert.Contains(tables.Items.OfType<MetadataNodeViewModel>(), n => n.Name == "pedidos");
+            shell.CloseTabCommand.Execute(designer);
+            shell.NavigateCommand.Execute(workspace);
+            Pump();
 
             // Close the session: the typed text is unsaved, so it asks first; then back to the connections page.
             await workspace.CloseCommand.ExecuteAsync(null);

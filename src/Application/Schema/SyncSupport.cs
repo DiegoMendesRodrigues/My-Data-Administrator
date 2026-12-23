@@ -84,10 +84,24 @@ internal static class SyncSupport
             return script.Error!;
         }
 
-        var differences = new List<SchemaDifference>(comparison.Differences);
-        differences.AddRange(script.Value.Notes.Where(n => n.Blocking)
+        return Gate(handle, script.Value, comparison.Differences, classifier, splitter, dialects, analyzer, evaluator);
+    }
+
+    /// <summary>Everything after the script exists: each step is one change, its risk, what blocks it and its hash.</summary>
+    public static Result<PreparedSync> Gate(
+        SessionHandle handle,
+        SchemaScript script,
+        IReadOnlyList<SchemaDifference> found,
+        IStatementClassifier classifier,
+        IStatementSplitter splitter,
+        ISqlDialectRegistry dialects,
+        IStatementRiskAnalyzer analyzer,
+        IRiskEvaluator evaluator)
+    {
+        var differences = new List<SchemaDifference>(found);
+        differences.AddRange(script.Notes.Where(n => n.Blocking)
             .Select(n => new SchemaDifference(SchemaDifferenceClass.Incompatibility, n.Code, n.Target, n.Message, Destructive: false)));
-        var plan = new SchemaPlan(differences, script.Value);
+        var plan = new SchemaPlan(differences, script);
 
         var connectorId = handle.Context.ConnectorId.Value;
         var dialect = dialects.Resolve(connectorId).Id;

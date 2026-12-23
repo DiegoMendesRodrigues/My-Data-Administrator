@@ -95,16 +95,20 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         var rest = Children.ToList();
         var table = Object.Kind is DatabaseObjectKind.Table or DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView;
 
-        void Folder(string name, Func<DatabaseObject, bool> belongs, bool open = false)
+        void Folder(string name, Func<DatabaseObject, bool> belongs, bool open = false, MetadataNodeViewModel? tablesOf = null)
         {
             var items = rest.Where(c => belongs(c.Object)).ToList();
-            if (items.Count == 0)
+
+            // The folder of tables of a schema shows even when empty: a table is created from its menu.
+            if (items.Count == 0 && tablesOf is null)
             {
                 return;
             }
 
             rest.RemoveAll(items.Contains);
-            DisplayChildren.Add(new MetadataFolderViewModel(name, items) { IsExpanded = expanded.GetValueOrDefault(name, open) });
+            var folder = tablesOf is null ? new MetadataFolderViewModel(name, items) : new TablesFolderViewModel(name, items, tablesOf);
+            folder.IsExpanded = expanded.GetValueOrDefault(name, open);
+            DisplayChildren.Add(folder);
         }
 
         if (table)
@@ -128,7 +132,7 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         }
         else
         {
-            Folder(Strings.FolderTables, o => o.Kind == DatabaseObjectKind.Table);
+            Folder(Strings.FolderTables, o => o.Kind == DatabaseObjectKind.Table, tablesOf: Object.Kind == DatabaseObjectKind.Schema ? this : null);
             Folder(Strings.FolderViews, o => o.Kind is DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView);
             Folder(Strings.FolderCollections, o => o.Kind == DatabaseObjectKind.Collection);
             Folder(Strings.FolderIndexes, o => o.Kind == DatabaseObjectKind.Index);
@@ -182,6 +186,12 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
     /// </summary>
     internal bool ApplyFilter(string filter, bool ancestorMatches = false)
     {
+        if (Object.Kind == DatabaseObjectKind.Table && _owner?.HiddenTables.Contains(Object.Id) == true)
+        {
+            IsVisible = false;
+            return false;
+        }
+
         var matches = filter.Length == 0 || ancestorMatches
             || (!IsPlaceholder && Object.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase));
         var childMatches = false;

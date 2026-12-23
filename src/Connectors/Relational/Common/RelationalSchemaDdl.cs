@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Schema;
+using MyDataAdministrator.Application.Contracts.TableDesign;
 using MyDataAdministrator.BuildingBlocks;
 
 namespace MyDataAdministrator.Connectors.Relational;
@@ -26,10 +27,12 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
             return Error.Unsupported("ddl.db2_unsupported", "Schema scripts for Db2 are not available: the DDL was not validated against a real server.");
         }
 
-        var context = new Context(string.Equals(sourceDialect, dialectId, StringComparison.Ordinal), []);
+        // A designed table is always written in the connected dialect.
+        var context = new Context(change is DesignTableChange || string.Equals(sourceDialect, dialectId, StringComparison.Ordinal), []);
         return change switch
         {
             CreateTableChange create => CreateTable(create, context),
+            DesignTableChange design => Design(design, context),
             AddForeignKeyChange add => AddForeignKey(add, context),
             DropTableChange drop => One($"DROP TABLE {Table(drop.Table.Schema, drop.Table.Name, Target(drop.Table), context)}", drop.Table, destructive: true, context),
             AddColumnChange add => AddColumn(add, context),

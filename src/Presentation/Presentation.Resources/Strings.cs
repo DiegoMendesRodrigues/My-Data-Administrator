@@ -2882,4 +2882,178 @@ public static class Strings
 
     /// <inheritdoc/>
     public static string BackupErrorUnsafeFile => Get(nameof(BackupErrorUnsafeFile));
+
+    /// <inheritdoc/>
+    public static string DesignerTitle => Get(nameof(DesignerTitle));
+
+    /// <inheritdoc/>
+    public static string DesignerColumnTitle => Get(nameof(DesignerColumnTitle));
+
+    /// <inheritdoc/>
+    public static string DesignerProperties => Get(nameof(DesignerProperties));
+
+    /// <inheritdoc/>
+    public static string DesignerName => Get(nameof(DesignerName));
+
+    /// <inheritdoc/>
+    public static string DesignerColumnName => Get(nameof(DesignerColumnName));
+
+    /// <inheritdoc/>
+    public static string DesignerNumber => Get(nameof(DesignerNumber));
+
+    /// <inheritdoc/>
+    public static string DesignerType => Get(nameof(DesignerType));
+
+    /// <inheritdoc/>
+    public static string DesignerLength => Get(nameof(DesignerLength));
+
+    /// <inheritdoc/>
+    public static string DesignerNotNull => Get(nameof(DesignerNotNull));
+
+    /// <inheritdoc/>
+    public static string DesignerAutoIncrement => Get(nameof(DesignerAutoIncrement));
+
+    /// <inheritdoc/>
+    public static string DesignerDefault => Get(nameof(DesignerDefault));
+
+    /// <inheritdoc/>
+    public static string DesignerDescription => Get(nameof(DesignerDescription));
+
+    /// <inheritdoc/>
+    public static string DesignerKeys => Get(nameof(DesignerKeys));
+
+    /// <inheritdoc/>
+    public static string DesignerPrimaryKey => Get(nameof(DesignerPrimaryKey));
+
+    /// <inheritdoc/>
+    public static string DesignerUnique => Get(nameof(DesignerUnique));
+
+    /// <inheritdoc/>
+    public static string DesignerOk => Get(nameof(DesignerOk));
+
+    /// <inheritdoc/>
+    public static string DesignerTableName => Get(nameof(DesignerTableName));
+
+    /// <inheritdoc/>
+    public static string DesignerTableDescription => Get(nameof(DesignerTableDescription));
+
+    /// <inheritdoc/>
+    public static string DesignerNoDescription => Get(nameof(DesignerNoDescription));
+
+    /// <inheritdoc/>
+    public static string DesignerStrict => Get(nameof(DesignerStrict));
+
+    /// <inheritdoc/>
+    public static string DesignerTableType => Get(nameof(DesignerTableType));
+
+    /// <inheritdoc/>
+    public static string DesignerSave => Get(nameof(DesignerSave));
+
+    /// <inheritdoc/>
+    public static string DesignerRevert => Get(nameof(DesignerRevert));
+
+    /// <inheritdoc/>
+    public static string DesignerAdd => Get(nameof(DesignerAdd));
+
+    /// <inheritdoc/>
+    public static string DesignerEdit => Get(nameof(DesignerEdit));
+
+    /// <inheritdoc/>
+    public static string DesignerRemove => Get(nameof(DesignerRemove));
+
+    /// <inheritdoc/>
+    public static string DesignerConfirm => Get(nameof(DesignerConfirm));
+
+    /// <inheritdoc/>
+    public static string DesignerConfirmText => Get(nameof(DesignerConfirmText));
+
+    /// <inheritdoc/>
+    public static string DesignerColumns => Get(nameof(DesignerColumns));
+
+    /// <inheritdoc/>
+    public static string DesignerForeignKeys => Get(nameof(DesignerForeignKeys));
+
+    /// <inheritdoc/>
+    public static string DesignerIndexes => Get(nameof(DesignerIndexes));
+
+    /// <inheritdoc/>
+    public static string DesignerReferences => Get(nameof(DesignerReferences));
+
+    /// <inheritdoc/>
+    public static string DesignerTriggers => Get(nameof(DesignerTriggers));
+
+    /// <inheritdoc/>
+    public static string DesignerDdl => Get(nameof(DesignerDdl));
+
+    /// <inheritdoc/>
+    public static string DesignerVirtual => Get(nameof(DesignerVirtual));
+
+    /// <inheritdoc/>
+    public static string DesignerKind => Get(nameof(DesignerKind));
+
+    /// <inheritdoc/>
+    public static string DesignerColumnList => Get(nameof(DesignerColumnList));
+
+    /// <inheritdoc/>
+    public static string DesignerColumnsOrExpression => Get(nameof(DesignerColumnsOrExpression));
+
+    /// <inheritdoc/>
+    public static string DesignerKeysHint => Get(nameof(DesignerKeysHint));
+
+    /// <inheritdoc/>
+    public static string DesignerReferencedTable => Get(nameof(DesignerReferencedTable));
+
+    /// <inheritdoc/>
+    public static string DesignerReferencedColumns => Get(nameof(DesignerReferencedColumns));
+
+    /// <inheritdoc/>
+    public static string DesignerOnDelete => Get(nameof(DesignerOnDelete));
+
+    /// <inheritdoc/>
+    public static string DesignerOnUpdate => Get(nameof(DesignerOnUpdate));
+
+    /// <inheritdoc/>
+    public static string DesignerReferencesHint => Get(nameof(DesignerReferencesHint));
+
+    /// <inheritdoc/>
+    public static string DesignerTriggersHint => Get(nameof(DesignerTriggersHint));
+
+    /// <inheritdoc/>
+    public static string DesignerTriggerModel => Get(nameof(DesignerTriggerModel));
+
+    /// <inheritdoc/>
+    public static string DesignerExpression => Get(nameof(DesignerExpression));
+
+    /// <inheritdoc/>
+    public static string DesignerDataSource => Get(nameof(DesignerDataSource));
+
+    /// <inheritdoc/>
+    public static string DesignerSourceTable => Get(nameof(DesignerSourceTable));
+
+    /// <inheritdoc/>
+    public static string DesignerVirtualColumns => Get(nameof(DesignerVirtualColumns));
+
+    /// <inheritdoc/>
+    public static string DesignerVirtualKeys => Get(nameof(DesignerVirtualKeys));
+
+    /// <inheritdoc/>
+    public static string DesignerVirtualForeignKeys => Get(nameof(DesignerVirtualForeignKeys));
+
+    /// <inheritdoc/>
+    public static string DesignerVirtualReferences => Get(nameof(DesignerVirtualReferences));
+
+    /// <inheritdoc/>
+    public static string DesignerVirtualHint => Get(nameof(DesignerVirtualHint));
+
+    /// <inheritdoc/>
+    public static string DesignerUnavailable => Get(nameof(DesignerUnavailable));
+
+    /// <inheritdoc/>
+    public static string DesignerReadOnly => Get(nameof(DesignerReadOnly));
+
+    /// <inheritdoc/>
+    public static string DesignerCreated => Get(nameof(DesignerCreated));
+
+    /// <inheritdoc/>
+    public static string DesignerPartial => Get(nameof(DesignerPartial));
 }

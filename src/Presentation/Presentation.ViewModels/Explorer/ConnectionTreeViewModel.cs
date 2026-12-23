@@ -100,6 +100,60 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The tables of a schema and whether the panel shows each one, for the filter window.</summary>
+    public IReadOnlyList<ConnectionChoiceViewModel> TableChoices(MetadataFolderViewModel folder)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        return [.. folder.Items.OfType<MetadataNodeViewModel>().Select(n => new ConnectionChoiceViewModel(Guid.NewGuid(), n.Name, n.Owner?.HiddenTables.Contains(n.Object.Id) != true))];
+    }
+
+    /// <summary>Shows only the chosen tables of a schema, while the session is open.</summary>
+    public void ShowTables(MetadataFolderViewModel folder, IReadOnlyList<ConnectionChoiceViewModel> choices)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        ArgumentNullException.ThrowIfNull(choices);
+        if (folder.TablesOf?.Owner is not { } owner)
+        {
+            return;
+        }
+
+        var shown = choices.Where(c => c.IsShown).Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+        foreach (var node in folder.Items.OfType<MetadataNodeViewModel>())
+        {
+            if (shown.Contains(node.Name))
+            {
+                owner.HiddenTables.Remove(node.Object.Id);
+            }
+            else
+            {
+                owner.HiddenTables.Add(node.Object.Id);
+            }
+        }
+
+        owner.ReapplyFilter();
+    }
+
+    /// <summary>Shows every table of a schema again and opens its folder.</summary>
+    public void ShowAllTables(MetadataFolderViewModel folder)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        ShowTables(folder, [.. TableChoices(folder).Select(c => new ConnectionChoiceViewModel(c.Id, c.Name, true))]);
+        Filter = string.Empty;
+        folder.IsExpanded = true;
+    }
+
+    /// <summary>Reads the tables of a schema again.</summary>
+    public Task RefreshTablesAsync(MetadataFolderViewModel folder) => folder?.TablesOf?.ReloadChildrenAsync() ?? Task.CompletedTask;
+
+    /// <summary>Shows the SQL editor of the session that loaded the folder.</summary>
+    public void OpenEditorOf(MetadataFolderViewModel folder)
+    {
+        if (folder?.TablesOf is { } schema)
+        {
+            ActivateOwner(schema);
+        }
+    }
+
     /// <summary>Shows the editor of the session that loaded the object.</summary>
     public SessionWorkspaceViewModel? ActivateOwner(MetadataNodeViewModel node)
     {

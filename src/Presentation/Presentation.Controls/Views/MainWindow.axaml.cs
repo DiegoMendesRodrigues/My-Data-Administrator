@@ -190,10 +190,40 @@ public partial class MainWindow : Window
         return true;
     }
 
+    // With the folder of tables selected in the panel, F5 reads them again and Ctrl+E opens the editor of their session.
+    private bool OnSelectedTables(ShellViewModel shell, string gesture)
+    {
+        if (shell.Explorer.SelectedItem is not MetadataFolderViewModel { TablesOf: not null } folder
+            || (FocusManager?.GetFocusedElement() as Visual)?.FindAncestorOfType<ConnectionTreeView>(includeSelf: true) is null)
+        {
+            return false;
+        }
+
+        if (gesture == shell.Shortcuts.Keys["refreshTables"])
+        {
+            _ = shell.Explorer.RefreshTablesAsync(folder);
+            return true;
+        }
+
+        if (gesture == shell.Shortcuts.Keys["newScript"])
+        {
+            shell.Explorer.OpenEditorOf(folder);
+            return true;
+        }
+
+        return false;
+    }
+
     private void OnShortcut(object? sender, KeyEventArgs e)
     {
         if (Shell is not { } shell || MainMenu.IsOpen || ShortcutGestures.FromKey(e) is not { } gesture)
         {
+            return;
+        }
+
+        if (OnSelectedTables(shell, gesture))
+        {
+            e.Handled = true;
             return;
         }
 

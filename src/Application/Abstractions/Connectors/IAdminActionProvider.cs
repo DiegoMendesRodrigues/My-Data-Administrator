@@ -1,5 +1,6 @@
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Schema;
+using MyDataAdministrator.Application.Contracts.TableDesign;
 using MyDataAdministrator.BuildingBlocks;
 
 namespace MyDataAdministrator.Application.Abstractions.Connectors;
@@ -12,6 +13,9 @@ public interface IAdminActionProvider
 {
     /// <summary>Builds the script; fails with a validation error for a bad name or type, or an unsupported action.</summary>
     Result<AdminScript> Build(AdminActionRequest request);
+
+    /// <summary>What the table designer offers, or <c>null</c> when this database has no designer (ADR-MDA-060).</summary>
+    TableDesignerProfile? DesignerProfile => null;
 
     /// <summary>
     /// Renders a change of structure as DDL for this dialect (ADR-MDA-026). <paramref name="sourceDialect"/> is the dialect the

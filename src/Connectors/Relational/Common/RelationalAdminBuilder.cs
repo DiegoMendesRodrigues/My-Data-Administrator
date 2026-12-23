@@ -3,6 +3,7 @@ using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Schema;
+using MyDataAdministrator.Application.Contracts.TableDesign;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Databases;
 
@@ -84,6 +85,9 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
             _ => Error.Validation("admin.action_invalid", "The action is not valid."),
         };
     }
+
+    /// <inheritdoc />
+    public TableDesignerProfile? DesignerProfile => _schemaDdl.DesignerProfile;
 
     /// <inheritdoc />
     public Result<SchemaScript> BuildSchemaScript(ISchemaChange change, string sourceDialect) => _schemaDdl.Build(change, sourceDialect);

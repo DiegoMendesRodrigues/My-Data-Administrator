@@ -513,6 +513,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     partial void OnObjectFilterChanged(string value) => ReapplyFilter();
 
+    /// <summary>Identifiers of the tables the panel does not show, chosen in the table filter.</summary>
+    internal HashSet<string> HiddenTables { get; } = [];
+
     /// <summary>Whether the panel with the properties, the DDL and the table actions is open.</summary>
     [ObservableProperty]
     private bool _showProperties;

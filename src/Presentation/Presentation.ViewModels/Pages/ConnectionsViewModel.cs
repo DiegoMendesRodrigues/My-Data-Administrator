@@ -24,6 +24,9 @@ public sealed partial class ConnectionsViewModel(
     IScriptFileService scripts, IStatementSplitter splitter, ISqlDialectRegistry dialects, ISqlCompletionService completion, ISimpleSelectAnalyzer simpleSelect, ISqlLineBreaker lineBreaker)
     : PageViewModel
 {
+    /// <summary>Runner of the use cases, for the pages the shell creates on demand.</summary>
+    internal IUseCaseRunner UseCases => useCases;
+
     /// <inheritdoc />
     public override string Title => Editor switch
     {

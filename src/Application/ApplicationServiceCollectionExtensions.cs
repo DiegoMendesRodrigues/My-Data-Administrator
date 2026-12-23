@@ -67,6 +67,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ITransferTableUseCase, DataTransfer.TransferTableUseCase>();
         services.AddScoped<IPreviewSyncUseCase, Schema.PreviewSyncUseCase>();
         services.AddScoped<IExecuteSyncUseCase, Schema.ExecuteSyncUseCase>();
+        services.AddScoped<ITableDesignUseCases, Schema.TableDesignUseCases>();
         services.AddScoped<Schema.MigrationRecorder>();
         services.AddScoped<IMigrationHistoryUseCases, Schema.MigrationHistoryUseCases>();
         services.AddScoped<IExportDataUseCase, DataExport.ExportDataUseCase>();

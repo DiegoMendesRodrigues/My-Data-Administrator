@@ -78,6 +78,8 @@ public static class ShortcutRegistry
         new("preferences", ShortcutArea.File, _ => Strings.MenuPreferences, null, Run: s => (s.NavigateCommand, s.Appearance)),
         new("exit", ShortcutArea.File, _ => Strings.MenuExit, "Alt+F4", Fixed: true),
         new("editConnection", ShortcutArea.Database, _ => Strings.MenuEditConnection, "F4", Run: s => (s.EditConnectionCommand, null)),
+        new("newTable", ShortcutArea.Database, _ => Strings.ExplorerNewTable, "Alt+Insert", Run: s => (s.NewTableCommand, null)),
+        new("refreshTables", ShortcutArea.Database, _ => Strings.ExplorerRefreshTables, "F5", Fixed: true),
         new("connect", ShortcutArea.Database, _ => Strings.MenuConnect, "Ctrl+Shift+C", Run: s => (s.NavigateCommand, s.ConnectPage)),
         new("sessions", ShortcutArea.Database, s => s.MonitorPage.Title, "Ctrl+Shift+E", Run: s => (s.NavigateCommand, s.MonitorPage)),
         new("disconnect", ShortcutArea.Database, _ => Strings.MenuDisconnect, null, Run: s => (s.DisconnectCommand, null)),
@@ -142,7 +144,8 @@ public static class ShortcutRegistry
         var key = parts[^1];
         var ctrl = parts[..^1].Contains("Ctrl");
         var alt = parts[..^1].Contains("Alt");
-        if (Reserved.Contains(gesture) || All.Any(c => c.Fixed && c.Default == gesture))
+        if (Reserved.Contains(gesture) || // F5 in the panel only works with the folder of tables selected, so the editor keeps it.
+        All.Any(c => c.Fixed && c.Id != "refreshTables" && c.Default == gesture))
         {
             return false;
         }

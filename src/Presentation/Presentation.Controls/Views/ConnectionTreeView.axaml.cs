@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Controls.Services;
+using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -40,6 +41,53 @@ public partial class ConnectionTreeView : UserControl
             {
                 item.InputGesture = ShortcutGestures.ToKeyGesture.Convert(shell.Shortcuts.Keys[id], typeof(KeyGesture), null, CultureInfo.InvariantCulture) as KeyGesture;
             }
+        }
+    }
+
+    private static MetadataFolderViewModel? Folder(object? sender) => (sender as Control)?.DataContext as MetadataFolderViewModel;
+
+    private void OnTablesEditor(object? sender, RoutedEventArgs e)
+    {
+        if (Folder(sender) is { } folder)
+        {
+            (DataContext as ConnectionTreeViewModel)?.OpenEditorOf(folder);
+        }
+    }
+
+    private void OnNewTable(object? sender, RoutedEventArgs e)
+    {
+        if (Folder(sender) is { } folder && Shell is { } shell)
+        {
+            shell.Explorer.SelectedItem = folder;
+            shell.NewTableCommand.Execute(null);
+        }
+    }
+
+    private void OnAllTables(object? sender, RoutedEventArgs e)
+    {
+        if (Folder(sender) is { } folder)
+        {
+            (DataContext as ConnectionTreeViewModel)?.ShowAllTables(folder);
+        }
+    }
+
+    private async void OnFilterTablesAsync(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ConnectionTreeViewModel tree && Folder(sender) is { } folder && TopLevel.GetTopLevel(this) is Window owner)
+        {
+            var choices = tree.TableChoices(folder);
+            if (await new ConnectionFilterWindow(choices, Strings.TableFilterTitle, Strings.TableFilterHint).ShowDialog<bool>(owner))
+            {
+                tree.ShowTables(folder, choices);
+            }
+        }
+    }
+
+    private async void OnRefreshTablesAsync(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ConnectionTreeViewModel tree && Folder(sender) is { } folder)
+        {
+            await tree.RefreshTablesAsync(folder);
         }
     }
 

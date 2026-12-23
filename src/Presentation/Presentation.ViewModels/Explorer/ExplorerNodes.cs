@@ -23,7 +23,7 @@ public abstract partial class ExplorerItemViewModel : ViewModelBase
 }
 
 /// <summary>A folder of the explorer: objects of one kind.</summary>
-public sealed class MetadataFolderViewModel : ExplorerItemViewModel
+public class MetadataFolderViewModel : ExplorerItemViewModel
 {
     internal MetadataFolderViewModel(string name, IReadOnlyList<ViewModelBase> items)
     {
@@ -34,17 +34,27 @@ public sealed class MetadataFolderViewModel : ExplorerItemViewModel
     /// <summary>Folder name.</summary>
     public string Name { get; }
 
+    /// <summary>The schema node, when this is its folder of tables; it has the menu of tables.</summary>
+    public MetadataNodeViewModel? TablesOf { get; internal init; }
+
     /// <summary>What it holds.</summary>
     public IReadOnlyList<ViewModelBase> Items { get; }
 
     internal void ApplyVisibility(bool expandMatches)
     {
-        IsVisible = Items.Any(i => i is not MetadataNodeViewModel node || node.IsVisible);
+        IsVisible = Items.Count == 0 || Items.Any(i => i is not MetadataNodeViewModel node || node.IsVisible);
         if (expandMatches && IsVisible)
         {
             IsExpanded = true;
         }
     }
+}
+
+/// <summary>The folder of tables of a schema: the one with a menu.</summary>
+public sealed class TablesFolderViewModel : MetadataFolderViewModel
+{
+    internal TablesFolderViewModel(string name, IReadOnlyList<ViewModelBase> items, MetadataNodeViewModel schema)
+        : base(name, items) => TablesOf = schema;
 }
 
 /// <summary>A line of the explorer that is not an object of its own.</summary>

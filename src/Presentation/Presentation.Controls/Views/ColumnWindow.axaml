@@ -1,0 +1,38 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="using:MyDataAdministrator.Presentation.ViewModels.TableDesigner"
+        xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+        xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.ColumnWindow"
+        x:DataType="d:DesignColumn"
+        Title="{x:Static res:Strings.DesignerColumnTitle}"
+        Width="560" SizeToContent="Height" CanResize="False" WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="16" Spacing="10">
+    <TextBlock Text="{x:Static res:Strings.DesignerProperties}" FontWeight="SemiBold" />
+    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+      <TextBlock Text="{x:Static res:Strings.DesignerName}" VerticalAlignment="Center" />
+      <TextBox Grid.Column="1" Name="ColumnName" Text="{Binding Name}" />
+      <TextBlock Grid.Row="1" Text="{x:Static res:Strings.DesignerType}" VerticalAlignment="Center" />
+      <AutoCompleteBox Grid.Row="1" Grid.Column="1" Name="ColumnType" Text="{Binding Type}" MinimumPrefixLength="0" FilterMode="None" />
+      <TextBlock Grid.Row="2" Text="{x:Static res:Strings.DesignerLength}" VerticalAlignment="Center" />
+      <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Length}" />
+      <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Spacing="16">
+        <CheckBox Content="{x:Static res:Strings.DesignerNotNull}" IsChecked="{Binding NotNull}" />
+        <CheckBox Name="ColumnAutoIncrement" Content="{x:Static res:Strings.DesignerAutoIncrement}" IsChecked="{Binding AutoIncrement}" />
+      </StackPanel>
+      <TextBlock Grid.Row="4" Text="{x:Static res:Strings.DesignerDefault}" VerticalAlignment="Center" />
+      <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding DefaultValue}" />
+      <TextBlock Grid.Row="5" Text="{x:Static res:Strings.DesignerDescription}" VerticalAlignment="Center" />
+      <TextBox Grid.Row="5" Grid.Column="1" Name="ColumnComment" Text="{Binding Comment}" />
+    </Grid>
+    <TextBlock Text="{x:Static res:Strings.DesignerKeys}" FontWeight="SemiBold" />
+    <StackPanel Orientation="Horizontal" Spacing="16">
+      <CheckBox Content="{x:Static res:Strings.DesignerPrimaryKey}" IsChecked="{Binding PrimaryKey}" />
+      <CheckBox Content="{x:Static res:Strings.DesignerUnique}" IsChecked="{Binding Unique}" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button services:ButtonIcon.Name="Save" Name="ColumnOk" Classes="accent" IsDefault="True" Content="{x:Static res:Strings.DesignerOk}" Click="OnOk" />
+      <Button services:ButtonIcon.Name="Close" IsCancel="True" Content="{x:Static res:Strings.ConnectionFilterCancel}" Click="OnCancel" />
+    </StackPanel>
+  </StackPanel>
+</Window>

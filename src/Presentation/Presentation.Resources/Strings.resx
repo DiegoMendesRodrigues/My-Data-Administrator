@@ -2911,4 +2911,178 @@ Restaurar substitui os dados atuais.</value>
   <data name="BackupErrorUnsafeFile" xml:space="preserve">
     <value>O arquivo troca, cria ou apaga um banco, por isso não foi restaurado.</value>
   </data>
+  <data name="DesignerTitle" xml:space="preserve">
+    <value>Nova tabela</value>
+  </data>
+  <data name="DesignerColumnTitle" xml:space="preserve">
+    <value>Coluna</value>
+  </data>
+  <data name="DesignerProperties" xml:space="preserve">
+    <value>Propriedades</value>
+  </data>
+  <data name="DesignerName" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="DesignerColumnName" xml:space="preserve">
+    <value>Nome da coluna</value>
+  </data>
+  <data name="DesignerNumber" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="DesignerType" xml:space="preserve">
+    <value>Tipo de dados</value>
+  </data>
+  <data name="DesignerLength" xml:space="preserve">
+    <value>Comprimento</value>
+  </data>
+  <data name="DesignerNotNull" xml:space="preserve">
+    <value>Não nulo</value>
+  </data>
+  <data name="DesignerAutoIncrement" xml:space="preserve">
+    <value>Incremento automático</value>
+  </data>
+  <data name="DesignerDefault" xml:space="preserve">
+    <value>Padrão</value>
+  </data>
+  <data name="DesignerDescription" xml:space="preserve">
+    <value>Descrição</value>
+  </data>
+  <data name="DesignerKeys" xml:space="preserve">
+    <value>Chaves</value>
+  </data>
+  <data name="DesignerPrimaryKey" xml:space="preserve">
+    <value>Chave primária</value>
+  </data>
+  <data name="DesignerUnique" xml:space="preserve">
+    <value>Única</value>
+  </data>
+  <data name="DesignerOk" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="DesignerTableName" xml:space="preserve">
+    <value>Nome da tabela:</value>
+  </data>
+  <data name="DesignerTableDescription" xml:space="preserve">
+    <value>Descrição da tabela:</value>
+  </data>
+  <data name="DesignerNoDescription" xml:space="preserve">
+    <value>Alguns bancos não guardam descrição.</value>
+  </data>
+  <data name="DesignerStrict" xml:space="preserve">
+    <value>Tipagem estrita</value>
+  </data>
+  <data name="DesignerTableType" xml:space="preserve">
+    <value>Tipo de tabela:</value>
+  </data>
+  <data name="DesignerSave" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="DesignerRevert" xml:space="preserve">
+    <value>Reverter</value>
+  </data>
+  <data name="DesignerAdd" xml:space="preserve">
+    <value>Adicionar</value>
+  </data>
+  <data name="DesignerEdit" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="DesignerRemove" xml:space="preserve">
+    <value>Remover</value>
+  </data>
+  <data name="DesignerConfirm" xml:space="preserve">
+    <value>Confirmar e criar</value>
+  </data>
+  <data name="DesignerConfirmText" xml:space="preserve">
+    <value>Este é o comando que será executado no banco:</value>
+  </data>
+  <data name="DesignerColumns" xml:space="preserve">
+    <value>Colunas</value>
+  </data>
+  <data name="DesignerForeignKeys" xml:space="preserve">
+    <value>Chaves estrangeiras</value>
+  </data>
+  <data name="DesignerIndexes" xml:space="preserve">
+    <value>Índices</value>
+  </data>
+  <data name="DesignerReferences" xml:space="preserve">
+    <value>Referências</value>
+  </data>
+  <data name="DesignerTriggers" xml:space="preserve">
+    <value>Triggers</value>
+  </data>
+  <data name="DesignerDdl" xml:space="preserve">
+    <value>DDL</value>
+  </data>
+  <data name="DesignerVirtual" xml:space="preserve">
+    <value>Virtual</value>
+  </data>
+  <data name="DesignerKind" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="DesignerColumnList" xml:space="preserve">
+    <value>Colunas (separadas por vírgula)</value>
+  </data>
+  <data name="DesignerColumnsOrExpression" xml:space="preserve">
+    <value>Colunas ou expressão</value>
+  </data>
+  <data name="DesignerKeysHint" xml:space="preserve">
+    <value>A chave primária é marcada na janela da coluna. Aqui ficam as chaves únicas compostas e as restrições CHECK.</value>
+  </data>
+  <data name="DesignerReferencedTable" xml:space="preserve">
+    <value>Tabela de destino</value>
+  </data>
+  <data name="DesignerReferencedColumns" xml:space="preserve">
+    <value>Colunas de destino</value>
+  </data>
+  <data name="DesignerOnDelete" xml:space="preserve">
+    <value>Ao excluir</value>
+  </data>
+  <data name="DesignerOnUpdate" xml:space="preserve">
+    <value>Ao atualizar</value>
+  </data>
+  <data name="DesignerReferencesHint" xml:space="preserve">
+    <value>Referências são as chaves estrangeiras de outras tabelas que apontam para esta. Uma tabela nova ainda não tem nenhuma.</value>
+  </data>
+  <data name="DesignerTriggersHint" xml:space="preserve">
+    <value>O trigger é criado depois da tabela. O modelo abre no editor SQL, onde o comando passa pelas mesmas confirmações dos demais.</value>
+  </data>
+  <data name="DesignerTriggerModel" xml:space="preserve">
+    <value>Abrir modelo no editor SQL</value>
+  </data>
+  <data name="DesignerExpression" xml:space="preserve">
+    <value>Expressão</value>
+  </data>
+  <data name="DesignerDataSource" xml:space="preserve">
+    <value>Fonte de dados</value>
+  </data>
+  <data name="DesignerSourceTable" xml:space="preserve">
+    <value>Tabela de origem</value>
+  </data>
+  <data name="DesignerVirtualColumns" xml:space="preserve">
+    <value>Colunas virtuais</value>
+  </data>
+  <data name="DesignerVirtualKeys" xml:space="preserve">
+    <value>Chaves únicas virtuais</value>
+  </data>
+  <data name="DesignerVirtualForeignKeys" xml:space="preserve">
+    <value>Chaves estrangeiras virtuais</value>
+  </data>
+  <data name="DesignerVirtualReferences" xml:space="preserve">
+    <value>Referências virtuais</value>
+  </data>
+  <data name="DesignerVirtualHint" xml:space="preserve">
+    <value>Os itens virtuais existem só no aplicativo, nunca no banco. Nesta versão eles não são guardados ao fechar a aba.</value>
+  </data>
+  <data name="DesignerUnavailable" xml:space="preserve">
+    <value>Este banco não permite criar tabelas por esta tela.</value>
+  </data>
+  <data name="DesignerReadOnly" xml:space="preserve">
+    <value>A conexão é somente leitura: o DDL pode ser visto, mas não salvo.</value>
+  </data>
+  <data name="DesignerCreated" xml:space="preserve">
+    <value>Tabela {0} criada.</value>
+  </data>
+  <data name="DesignerPartial" xml:space="preserve">
+    <value>A criação parou: {0} de {1} passos aplicados. {2}</value>
+  </data>
 </root>
