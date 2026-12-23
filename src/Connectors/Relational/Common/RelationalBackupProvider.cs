@@ -20,6 +20,9 @@ public enum BackupFlavor
 /// <param name="flavor">Which commands to write.</param>
 public sealed class RelationalBackupProvider(BackupFlavor flavor) : IBackupProvider
 {
+    /// <inheritdoc />
+    public bool PathIsFolder => flavor == BackupFlavor.DuckDb;
+
     private const int MaxPathLength = 1_000;
 
     /// <inheritdoc />

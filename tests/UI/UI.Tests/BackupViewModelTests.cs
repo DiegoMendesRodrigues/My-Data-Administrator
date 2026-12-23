@@ -60,4 +60,48 @@ public sealed class BackupViewModelTests
         Assert.False(page.BackupCommand.CanExecute(null));
         Assert.False(page.RestoreCommand.CanExecute(null));
     }
+
+    [Fact]
+    public async Task WithoutBackup_TheReasonIsShown_AndNothingCanRun()
+    {
+        var (backend, page) = await OpenAsync();
+        backend.BackupSupport = new(false, false, false, false, "oracle", "Oracle", [], null);
+        await page.OnNavigatedToAsync();
+        page.Path = "/b/x.dmp";
+
+        Assert.Contains("Oracle", page.Unavailable, StringComparison.Ordinal);
+        Assert.False(page.BackupCommand.CanExecute(null));
+        Assert.False(page.RestoreCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task MissingProgram_BlocksTheBackup_AndTheFolderCanBeChosen()
+    {
+        var (backend, page) = await OpenAsync();
+        backend.BackupSupport = new(true, false, false, false, "mongodb", "MongoDB", ["mongodump"], null);
+        await page.OnNavigatedToAsync();
+        page.Path = "/b/x.archive";
+
+        Assert.True(page.ProgramMissing);
+        Assert.False(page.BackupCommand.CanExecute(null));
+        Assert.False(page.CanRestore);
+
+        backend.Paths.Path = "/opt/tools";
+        backend.BackupSupport = backend.BackupSupport with { ToolPath = "/opt/tools/mongodump" };
+        await page.PickProgramsCommand.ExecuteAsync(null);
+
+        Assert.Equal("/opt/tools", backend.ToolFolder);
+        Assert.True(page.BackupCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task ChoosingTheDestination_FillsThePath()
+    {
+        var (backend, page) = await OpenAsync();
+        backend.Paths.Path = "/b/novo.db";
+
+        await page.PickTargetCommand.ExecuteAsync(null);
+
+        Assert.Equal("/b/novo.db", page.Path);
+    }
 }

@@ -11,6 +11,7 @@
     <ProjectReference Include="..\..\Application\Application.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Persistence.Sqlite\Persistence.Sqlite.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Logging\Logging.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\ExternalTools\ExternalTools.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Security.Windows\Security.Windows.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Security.Linux\Security.Linux.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Cloud.Aws\Cloud.Aws.csproj" />

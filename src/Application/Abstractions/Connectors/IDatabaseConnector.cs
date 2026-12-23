@@ -44,4 +44,7 @@ public interface IDatabaseConnector
 
     /// <summary>Backup and restore with the server's own commands (RF-MDA-054); <c>null</c> when the connector has none.</summary>
     IBackupProvider? Backup => null;
+
+    /// <summary>Backup by a client program of the database (ADR-MDA-059), or <c>null</c> when there is none.</summary>
+    IToolBackupProvider? ToolBackup => null;
 }

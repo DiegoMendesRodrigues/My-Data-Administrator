@@ -91,6 +91,7 @@ Preferências guardadas só neste computador (tabela `preferences`): **Tema**, *
 
 ## Botões e largura das telas (22/12/2026)
 
+- **Backup**: "Salvar em..." ou "Escolher pasta..." escolhem o destino e "Abrir arquivo..." o arquivo a restaurar; quando o backup usa um programa do banco, a tela mostra o caminho achado ou pede a pasta ("Indicar a pasta dos programas"); conexão sem backup mostra o motivo e fica com os botões desabilitados.
 - Todo botão das telas Nova conexão, Conectar, Sessões, Preferências, Alertas, Auditoria, Backup, Comparar, Consultas, Histórico, IA, Modelo, Monitoramento, Transferir, Teclas de atalho e Sobre tem o retângulo cinza do tema (a ação principal em azul) e um ícone, posto por `services:ButtonIcon.Name="..."` (ícone de `Assets/Icons.axaml`; o texto continua sendo o conteúdo do botão). Exceção: o botão do LinkedIn, que já é o próprio logotipo.
 - Campos e listas ocupam a largura da tela: linhas de rótulo e campo são grades com colunas proporcionais, sem largura máxima nas páginas.
 

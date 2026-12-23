@@ -49,6 +49,10 @@ public sealed class LayerDependencyTests
             [Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions"]
         },
         {
+            Name(ExternalToolsAssembly),
+            [Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions"]
+        },
+        {
             Name(CloudAwsAssembly),
             [Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions", "AWSSDK.Core", "AWSSDK.RDS", "AWSSDK.DSQL"]
         },

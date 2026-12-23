@@ -950,6 +950,7 @@
           "MyDataAdministrator.Infrastructure.Cloud.Aws": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Cloud.Azure": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Cloud.Google": "[1.0.0, )",
+          "MyDataAdministrator.Infrastructure.ExternalTools": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Logging": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Persistence.Sqlite": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Security.Linux": "[1.0.0, )",
@@ -1203,6 +1204,13 @@
         "type": "Project",
         "dependencies": {
           "Google.Apis.Auth": "[1.80.0, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Infrastructure.ExternalTools": {
+        "type": "Project",
+        "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
         }

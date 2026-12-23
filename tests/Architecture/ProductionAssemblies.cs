@@ -31,6 +31,7 @@ using MyDataAdministrator.Engines.Sql;
 using MyDataAdministrator.Infrastructure.Cloud.Aws;
 using MyDataAdministrator.Infrastructure.Cloud.Azure;
 using MyDataAdministrator.Infrastructure.Cloud.Google;
+using MyDataAdministrator.Infrastructure.ExternalTools;
 using MyDataAdministrator.Infrastructure.Logging;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 using MyDataAdministrator.Infrastructure.Security.Linux;
@@ -56,6 +57,7 @@ internal static class ProductionAssemblies
     public static readonly Assembly LoggingAssembly = typeof(MdaLogging).Assembly;
     public static readonly Assembly SecurityWindowsAssembly = typeof(WindowsSecurityServiceCollectionExtensions).Assembly;
     public static readonly Assembly SecurityLinuxAssembly = typeof(LinuxSecurityServiceCollectionExtensions).Assembly;
+    public static readonly Assembly ExternalToolsAssembly = typeof(ExternalToolsServiceCollectionExtensions).Assembly;
     public static readonly Assembly CloudAwsAssembly = typeof(AwsIdentityServiceCollectionExtensions).Assembly;
     public static readonly Assembly CloudAzureAssembly = typeof(AzureIdentityServiceCollectionExtensions).Assembly;
     public static readonly Assembly CloudGoogleAssembly = typeof(GoogleIdentityServiceCollectionExtensions).Assembly;
@@ -103,7 +105,7 @@ internal static class ProductionAssemblies
 
     public static IEnumerable<Assembly> All =>
         [
-            .. Core, PersistenceAssembly, LoggingAssembly, SecurityWindowsAssembly, SecurityLinuxAssembly, CloudAwsAssembly, CloudAzureAssembly,
+            .. Core, PersistenceAssembly, LoggingAssembly, SecurityWindowsAssembly, SecurityLinuxAssembly, ExternalToolsAssembly, CloudAwsAssembly, CloudAzureAssembly,
             CloudGoogleAssembly, ConnectivityAssembly,
             SqlEngineAssembly, SecurityEngineAssembly, ImportExportEngineAssembly, ModelingEngineAssembly, MigrationEngineAssembly, AiEngineAssembly,
             SqliteConnectorAssembly, ConnectorsCommonAssembly, RelationalCommonAssembly, IsolationAssembly, PostgreSqlConnectorAssembly, SqlServerConnectorAssembly,

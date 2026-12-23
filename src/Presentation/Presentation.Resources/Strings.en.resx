@@ -1831,7 +1831,7 @@
     <value>Backup</value>
   </data>
   <data name="BackupIntro" xml:space="preserve">
-    <value>Backup makes a copy of the database so that you can recover the data later. The application uses the commands of the server itself. On SQL Server, the file is written on the server machine. On SQLite, the database file is copied. On DuckDB, the database is exported to a folder. Restoring replaces the current data, so it always asks for confirmation. Backups and restores are recorded in the audit. PostgreSQL, MySQL and MariaDB have no backup in this application yet.</value>
+    <value>A backup is a copy of the database to recover the data later. SQL Server, SQLite and DuckDB copy with their own commands (on SQL Server the file is written on the server machine; DuckDB exports the database into a folder). MySQL, MariaDB, PostgreSQL, Firebird, MongoDB, Redis and Valkey use the programs of the database, which must be installed on this computer. A restore replaces the current data, so it always asks for confirmation. Backups and restores are audited.</value>
   </data>
   <data name="BackupPath" xml:space="preserve">
     <value>File or folder</value>
@@ -2792,5 +2792,74 @@
   </data>
   <data name="BackupOutcomeVerified" xml:space="preserve">
     <value>Done and checked</value>
+  </data>
+  <data name="BackupProgramFound" xml:space="preserve">
+    <value>Program found: {0}</value>
+  </data>
+  <data name="BackupProgramMissing" xml:space="preserve">
+    <value>Backup of this database uses the program {0}, which was not found. Install the client tools of the database or point to their folder.</value>
+  </data>
+  <data name="BackupPickPrograms" xml:space="preserve">
+    <value>Choose the folder of the programs</value>
+  </data>
+  <data name="BackupPickSave" xml:space="preserve">
+    <value>Save to...</value>
+  </data>
+  <data name="BackupPickFolder" xml:space="preserve">
+    <value>Choose folder...</value>
+  </data>
+  <data name="BackupPickOpen" xml:space="preserve">
+    <value>Open file...</value>
+  </data>
+  <data name="BackupNoOracle" xml:space="preserve">
+    <value>{0} has no backup in this application: RMAN and Data Pump write on the server and need their own setup. Use them directly.</value>
+  </data>
+  <data name="BackupNoDb2" xml:space="preserve">
+    <value>{0} has no backup in this application: the BACKUP command runs on the IBM server. Use it directly.</value>
+  </data>
+  <data name="BackupNoCluster" xml:space="preserve">
+    <value>{0} has no backup in this application: the copy is made on the servers of the cluster, with the database tools.</value>
+  </data>
+  <data name="BackupNoManaged" xml:space="preserve">
+    <value>Backup of {0} is managed by the cloud provider. Use the console or the tools of the service.</value>
+  </data>
+  <data name="BackupNoOther" xml:space="preserve">
+    <value>{0} has no backup in this application.</value>
+  </data>
+  <data name="BackupErrorPath" xml:space="preserve">
+    <value>Enter the full path of the file, or use the button to choose it.</value>
+  </data>
+  <data name="BackupErrorFolder" xml:space="preserve">
+    <value>The folder does not exist.</value>
+  </data>
+  <data name="BackupErrorFile" xml:space="preserve">
+    <value>The backup file does not exist.</value>
+  </data>
+  <data name="BackupErrorName" xml:space="preserve">
+    <value>The address, user or database name of the connection has characters the backup program does not take.</value>
+  </data>
+  <data name="BackupErrorDatabase" xml:space="preserve">
+    <value>Choose the database in the connection before the backup.</value>
+  </data>
+  <data name="BackupErrorAuthentication" xml:space="preserve">
+    <value>The backup program only takes a user name and a password.</value>
+  </data>
+  <data name="BackupErrorTls" xml:space="preserve">
+    <value>The connection requires encryption and the backup program cannot guarantee it. No backup was made.</value>
+  </data>
+  <data name="BackupErrorProgram" xml:space="preserve">
+    <value>The program reported an error: {0}</value>
+  </data>
+  <data name="BackupErrorStart" xml:space="preserve">
+    <value>The backup program could not be started.</value>
+  </data>
+  <data name="BackupErrorIo" xml:space="preserve">
+    <value>A file of the backup could not be read or written.</value>
+  </data>
+  <data name="BackupErrorVerify" xml:space="preserve">
+    <value>The backup file was empty or incomplete and was discarded.</value>
+  </data>
+  <data name="BackupErrorReadOnly" xml:space="preserve">
+    <value>This connection is read only. Backup and restore are blocked.</value>
   </data>
 </root>

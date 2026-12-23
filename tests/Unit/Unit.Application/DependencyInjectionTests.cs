@@ -34,6 +34,7 @@ public sealed class DependencyInjectionTests
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.IAiProviderRepository, MemoryAiProviders>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.IAiConsentRepository, MemoryAiConsents>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Ai.IAiProviderRegistry>(new FakeAiRegistry(new FakeAiProvider()))
+            .AddSingleton<MyDataAdministrator.Application.Abstractions.Connectors.IExternalToolRunner, NoPrograms>()
             .AddSingleton<ISecretStore, InMemorySecretStore>()
             .AddSingleton<ICredentialSource, StoreCredentialSource>()
             .AddScoped<IConnectionProfileRepository, InMemoryConnectionProfileRepository>()
@@ -70,4 +71,13 @@ public sealed class DependencyInjectionTests
 
         Assert.Same(custom, provider.GetRequiredService<TimeProvider>());
     }
+}
+
+internal sealed class NoPrograms : MyDataAdministrator.Application.Abstractions.Connectors.IExternalToolRunner
+{
+    public string? Find(IReadOnlyList<string> tools, string? folder) => null;
+
+    public Task<MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.Application.Abstractions.Connectors.ToolRunOutcome>> RunAsync(
+        string executable, MyDataAdministrator.Application.Abstractions.Connectors.ToolInvocation invocation, ReadOnlyMemory<char> password,
+        CancellationToken cancellationToken) => throw new NotSupportedException();
 }

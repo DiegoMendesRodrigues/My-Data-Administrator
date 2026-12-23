@@ -29,15 +29,86 @@ internal sealed class BackupUseCases(
     IConfirmationTokens confirmationTokens,
     AuditRecorder auditRecorder,
     IBackupRunRepository runs,
+    IExternalToolRunner tools,
+    IConnectionProfileRepository profiles,
+    ICredentialSource credentials,
+    IPreferenceRepository preferences,
     QueryExecutionLimits limits,
     TimeProvider timeProvider) : IBackupUseCases
 {
     internal static readonly TimeSpan Retention = TimeSpan.FromDays(365);
     internal const int MaxEntries = 1_000;
 
+    public async Task<Result<BackupSupportDto>> DescribeAsync(Guid sessionId, CancellationToken cancellationToken)
+    {
+        if (!sessions.TryGet(new SessionId(sessionId), out var handle))
+        {
+            return ApplicationErrors.SessionNotFound;
+        }
+
+        var id = handle.Connector.Descriptor.Id;
+        var name = handle.Connector.Descriptor.DisplayName;
+        if (handle.Connector.ToolBackup is { } program)
+        {
+            var folder = await preferences.GetAsync(FolderKey(program), cancellationToken);
+            var names = program.Tools(false);
+            return new BackupSupportDto(true, program.CanRestore, false, false, id, name, names, tools.Find(names, folder.IsSuccess ? folder.Value : null));
+        }
+
+        return handle.Connector.Backup is { } server
+            ? new BackupSupportDto(true, true, server.PathIsFolder, server.PathIsOnServer, id, name, [], null)
+            : new BackupSupportDto(false, false, false, false, id, name, [], null);
+    }
+
+    public async Task<Result<Unit>> SetToolFolderAsync(Guid sessionId, string folder, CancellationToken cancellationToken)
+    {
+        if (!sessions.TryGet(new SessionId(sessionId), out var handle))
+        {
+            return ApplicationErrors.SessionNotFound;
+        }
+
+        if (handle.Connector.ToolBackup is not { } program)
+        {
+            return Error.Unsupported("backup.unsupported", "This connector does not use a program for backup.");
+        }
+
+        return Path.IsPathFullyQualified(folder) && Directory.Exists(folder)
+            ? await preferences.SetAsync(FolderKey(program), folder, cancellationToken)
+            : Error.Validation("backup.folder_missing", "Choose an existing folder.");
+    }
+
+    private static string FolderKey(IToolBackupProvider provider) => "backup.tools." + provider.Family;
+
+    private async Task<Result<(ToolBackupPlan Plan, ConnectionProfile Profile)>> PrepareToolAsync(
+        SessionHandle handle, IToolBackupProvider provider, string kind, string path, CancellationToken cancellationToken)
+    {
+        if (kind is not (BackupKinds.Backup or BackupKinds.Restore))
+        {
+            return Error.Validation("backup.kind_invalid", "The operation must be backup or restore.");
+        }
+
+        var profile = await profiles.GetAsync(handle.Context.ConnectionId, cancellationToken);
+        if (profile.IsFailure)
+        {
+            return profile.Error!;
+        }
+
+        var folder = await preferences.GetAsync(FolderKey(provider), cancellationToken);
+        var plan = ToolBackups.Plan(provider, tools, profile.Value, kind, path, folder.IsSuccess ? folder.Value : null);
+        return plan.IsFailure ? plan.Error! : (plan.Value, profile.Value);
+    }
+
     public async Task<Result<BackupPreviewDto>> PreviewAsync(BackupPreviewRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (sessions.TryGet(new SessionId(request.SessionId), out var session) && session.Connector.ToolBackup is { } program)
+        {
+            var planned = await PrepareToolAsync(session, program, request.Kind, request.Path, cancellationToken);
+            return planned.IsFailure
+                ? planned.Error!
+                : new BackupPreviewDto([ToolBackups.Describe(planned.Value.Plan)], false, request.Kind == BackupKinds.Restore);
+        }
+
         var prepared = await PrepareAsync(request.SessionId, request.Kind, request.Path, cancellationToken);
         return prepared.IsFailure
             ? prepared.Error!
@@ -53,14 +124,35 @@ internal sealed class BackupUseCases(
         }
 
         var operation = request.Kind == BackupKinds.Restore ? "backup.restore" : "backup.run";
-        var prepared = await PrepareAsync(request.SessionId, request.Kind, request.Path, cancellationToken);
-        if (prepared.IsFailure)
+        BackupScript? script = null;
+        ToolBackupPlan? plan = null;
+        ConnectionProfile? profile = null;
+        string hashed;
+        if (handle.Connector.ToolBackup is { } program)
         {
-            return prepared.Error!;
+            var planned = await PrepareToolAsync(handle, program, request.Kind, request.Path, cancellationToken);
+            if (planned.IsFailure)
+            {
+                return planned.Error!;
+            }
+
+            (plan, profile) = planned.Value;
+            hashed = ToolBackups.HashText(plan, profile);
+        }
+        else
+        {
+            var prepared = await PrepareAsync(request.SessionId, request.Kind, request.Path, cancellationToken);
+            if (prepared.IsFailure)
+            {
+                return prepared.Error!;
+            }
+
+            script = prepared.Value.Script;
+            hashed = string.Join("\n", script.All.Select(c => c.Text));
         }
 
-        var script = prepared.Value.Script;
-        var hash = AdminSupport.HashOf(string.Join("\n", script.All.Select(c => c.Text)) + "\n" + request.Kind);
+        var hash = AdminSupport.HashOf(hashed + "\n" + request.Kind);
+        var steps = script?.All.Count() ?? 1;
         var destructive = request.Kind == BackupKinds.Restore;
         var assessment = evaluator.Evaluate(new RiskRequest(
             StatementIntent.Administrative,
@@ -75,7 +167,8 @@ internal sealed class BackupUseCases(
             return ApplicationErrors.ReadOnlyViolation;
         }
 
-        if (!handle.Lifetime.TryBeginOperation(out var lifetime))
+        IDisposable? lifetime = null;
+        if (plan is null && !handle.Lifetime.TryBeginOperation(out lifetime))
         {
             return ApplicationErrors.SessionNotFound;
         }
@@ -98,7 +191,9 @@ internal sealed class BackupUseCases(
             Result<BackupResultDto> outcome;
             try
             {
-                outcome = await ExecuteAsync(handle, script, attempted: () => attempted = true, linked.Token);
+                outcome = plan is null
+                    ? await ExecuteAsync(handle, script!, attempted: () => attempted = true, linked.Token)
+                    : await RunProgramAsync(plan, profile!, linked.Token);
             }
             catch (OperationCanceledException) when (linked.IsCancellationRequested)
             {
@@ -107,7 +202,7 @@ internal sealed class BackupUseCases(
             finally
             {
                 // The cleanup always goes, even when the main command failed or was cancelled (for example, back to multi-user).
-                if (attempted)
+                if (attempted && script is not null)
                 {
                     foreach (var after in script.After)
                     {
@@ -131,7 +226,7 @@ internal sealed class BackupUseCases(
                     ? (AuditOutcome.Succeeded, "succeeded", null, outcome.Value.Verified)
                     : (AuditOutcome.Failed, "failed", outcome.Value.ErrorCode, outcome.Value.Verified);
             await auditRecorder.RecordAsync(new AuditEntry(
-                handle.Context, Guid.NewGuid(), StatementIntent.Administrative, assessment, true, hash, script.All.Count(), auditOutcome, code, operation));
+                handle.Context, Guid.NewGuid(), StatementIntent.Administrative, assessment, true, hash, steps, auditOutcome, code, operation));
             await runs.AddAsync(new BackupRun(0, handle.Context.ConnectionId, request.Kind, request.Path, historyOutcome, verified, code, started, clock.ElapsedMilliseconds), CancellationToken.None);
             await runs.PurgeAsync(timeProvider.GetUtcNow() - Retention, MaxEntries, CancellationToken.None);
             return outcome;
@@ -144,6 +239,21 @@ internal sealed class BackupUseCases(
         return listed.IsFailure
             ? listed.Error!
             : listed.Value.Select(r => new BackupRunDto(r.ConnectionId.Value, r.Kind, r.Path, r.Outcome, r.Verified, r.ErrorCode, r.StartedAtUtc, r.DurationMilliseconds)).ToArray();
+    }
+
+    /// <summary>The password is read only now and dropped as soon as the program ends.</summary>
+    private async Task<Result<BackupResultDto>> RunProgramAsync(ToolBackupPlan plan, ConnectionProfile profile, CancellationToken cancellationToken)
+    {
+        var acquired = await credentials.AcquireAsync(profile, cancellationToken);
+        if (acquired.IsFailure)
+        {
+            return acquired.IsCancelled
+                ? Result<BackupResultDto>.Cancelled()
+                : new BackupResultDto(false, acquired.Error!.Code, acquired.Error.Message, null, null);
+        }
+
+        using var lease = acquired.Value;
+        return await ToolBackups.RunAsync(tools, plan, lease?.Value ?? ReadOnlyMemory<char>.Empty, cancellationToken);
     }
 
     private async Task<Result<BackupResultDto>> ExecuteAsync(SessionHandle handle, BackupScript script, Action attempted, CancellationToken cancellationToken)

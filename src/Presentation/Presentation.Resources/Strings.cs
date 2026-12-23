@@ -2762,4 +2762,74 @@ public static class Strings
 
     /// <summary>Done and checked</summary>
     public static string BackupOutcomeVerified => Get(nameof(BackupOutcomeVerified));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupProgramFound => Get(nameof(BackupProgramFound));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupProgramMissing => Get(nameof(BackupProgramMissing));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupPickPrograms => Get(nameof(BackupPickPrograms));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupPickSave => Get(nameof(BackupPickSave));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupPickFolder => Get(nameof(BackupPickFolder));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupPickOpen => Get(nameof(BackupPickOpen));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupNoOracle => Get(nameof(BackupNoOracle));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupNoDb2 => Get(nameof(BackupNoDb2));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupNoCluster => Get(nameof(BackupNoCluster));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupNoManaged => Get(nameof(BackupNoManaged));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupNoOther => Get(nameof(BackupNoOther));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorPath => Get(nameof(BackupErrorPath));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorFolder => Get(nameof(BackupErrorFolder));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorFile => Get(nameof(BackupErrorFile));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorName => Get(nameof(BackupErrorName));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorDatabase => Get(nameof(BackupErrorDatabase));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorAuthentication => Get(nameof(BackupErrorAuthentication));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorTls => Get(nameof(BackupErrorTls));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorProgram => Get(nameof(BackupErrorProgram));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorStart => Get(nameof(BackupErrorStart));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorIo => Get(nameof(BackupErrorIo));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorVerify => Get(nameof(BackupErrorVerify));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorReadOnly => Get(nameof(BackupErrorReadOnly));
+
 }

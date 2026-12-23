@@ -20,13 +20,24 @@
           </ComboBox.ItemTemplate>
         </ComboBox>
       </Grid>
+      <services:NoticeBox Name="BackupUnavailable" Icon="Backup" Text="{Binding Unavailable}" IsVisible="{Binding IsUnavailable}" />
+      <StackPanel IsVisible="{Binding UsesProgram}" Spacing="6">
+        <TextBlock Name="BackupProgram" Text="{Binding ProgramText}" TextWrapping="Wrap" />
+        <Button services:ButtonIcon.Name="Search" Name="BackupProgramsButton" Content="{Binding PickProgramsText}" Command="{Binding PickProgramsCommand}" />
+      </StackPanel>
       <TextBlock Text="{Binding PathLabel}" />
-      <TextBox Name="BackupPathBox" Text="{Binding Path}" AutomationProperties.Name="{Binding PathLabel}" />
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBox Name="BackupPathBox" Text="{Binding Path}" IsEnabled="{Binding IsSupported}" AutomationProperties.Name="{Binding PathLabel}" />
+        <Button Grid.Column="1" services:ButtonIcon.Name="Search" Name="BackupPickTargetButton" Content="{Binding PickTargetText}"
+                Command="{Binding PickTargetCommand}" IsEnabled="{Binding IsSupported}" />
+        <Button Grid.Column="2" services:ButtonIcon.Name="Search" Name="BackupPickOpenButton" Content="{Binding PickOpenText}"
+                Command="{Binding PickOpenCommand}" IsVisible="{Binding CanPickFile}" />
+      </Grid>
       <TextBlock Text="{Binding PathNote}" Opacity="0.75" TextWrapping="Wrap" />
       <StackPanel Orientation="Horizontal" Spacing="8">
         <Button services:ButtonIcon.Name="Search" Name="BackupPreviewButton" Content="{Binding PreviewText}" Command="{Binding PreviewCommand}" />
         <Button services:ButtonIcon.Name="Backup" Name="BackupRunButton" Content="{Binding BackupText}" Command="{Binding BackupCommand}" />
-        <Button services:ButtonIcon.Name="Undo" Name="BackupRestoreButton" Content="{Binding RestoreText}" Command="{Binding RestoreCommand}" />
+        <Button services:ButtonIcon.Name="Undo" Name="BackupRestoreButton" Content="{Binding RestoreText}" Command="{Binding RestoreCommand}" IsVisible="{Binding ShowsRestore}" />
       </StackPanel>
       <Border IsVisible="{Binding HasConfirmation}" Padding="12" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
         <StackPanel Spacing="8">

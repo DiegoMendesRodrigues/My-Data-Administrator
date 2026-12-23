@@ -41,6 +41,9 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }
 
+    /// <summary>Backup by the client programs (ADR-MDA-059); SingleStore has its own backup command and is left out.</summary>
+    public IToolBackupProvider? ToolBackup => Descriptor.Id == "singlestore" ? null : new MySqlToolBackup(Descriptor.Id == "mariadb");
+
     /// <inheritdoc />
     public IQueryExecutor QueryExecutor { get; }
 

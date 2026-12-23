@@ -6,6 +6,7 @@ using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Backup;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Files;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
@@ -23,13 +24,14 @@ namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 public sealed record BackupRunRow(string When, string Operation, string Connection, string Path, string Result, string Duration, bool IsProblem);
 
 /// <summary>
-/// The Backup page (RF-MDA-054, ADR-MDA-046): shows the commands, asks for confirmation (stronger for a restore) and runs a
-/// backup or restore with the server's own commands, then lists the history.
+/// The Backup page (RF-MDA-054, ADR-MDA-046 and 059): shows the commands, asks for confirmation (stronger for a restore) and runs a
+/// backup or restore with the server's own commands or the vendor's program, then lists the history.
 /// </summary>
-public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces) : PageViewModel
+public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces, IPathPickerService picker) : PageViewModel
 {
     private BackupRequest? _pending;
     private int _historyLoad;
+    private int _supportLoad;
 
     /// <inheritdoc />
     public override string Title => Strings.NavBackup;
@@ -70,6 +72,54 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
     /// <summary>A note that the path is on the server, when it is.</summary>
     [ObservableProperty]
     private string? _pathNote;
+
+    /// <summary>What the connection can do; <c>null</c> while unknown.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(BackupCommand), nameof(RestoreCommand))]
+    [NotifyPropertyChangedFor(
+        nameof(IsSupported), nameof(CanRestore), nameof(ShowsRestore), nameof(Unavailable), nameof(IsUnavailable), nameof(UsesProgram), nameof(ProgramText),
+        nameof(ProgramMissing), nameof(PickTargetText), nameof(CanPickFile))]
+    private BackupSupportDto? _support;
+
+    /// <summary>Whether the connection has a backup.</summary>
+    public bool IsSupported => Support?.Supported == true;
+
+    /// <summary>Whether a restore is offered.</summary>
+    public bool CanRestore => Support is { Supported: true, CanRestore: true };
+
+    /// <summary>Whether the restore button is shown; it is hidden only when the connection is known to have no restore.</summary>
+    public bool ShowsRestore => Support is not { Supported: true, CanRestore: false };
+
+    /// <summary>Why there is no backup, or <c>null</c>.</summary>
+    public string? Unavailable => Support is { Supported: false } support ? WhyNot(support) : null;
+
+    /// <summary>Whether the connection has no backup.</summary>
+    public bool IsUnavailable => Unavailable is not null;
+
+    /// <summary>Whether the backup is made by a program of the vendor.</summary>
+    public bool UsesProgram => Support is { Tools.Count: > 0 };
+
+    /// <summary>Whether that program was not found.</summary>
+    public bool ProgramMissing => Support is { Tools.Count: > 0, ToolPath: null };
+
+    /// <summary>The program in use, or what to do to have it.</summary>
+    public string? ProgramText => Support is not { Tools.Count: > 0 } support
+        ? null
+        : support.ToolPath is { } path
+            ? Strings.Format(Strings.BackupProgramFound, path)
+            : Strings.Format(Strings.BackupProgramMissing, support.Tools[0]);
+
+    /// <summary>Text of the button that chooses the destination.</summary>
+    public string PickTargetText => Support?.PathIsFolder == true ? Strings.BackupPickFolder : Strings.BackupPickSave;
+
+    /// <summary>Whether an existing file can be chosen for a restore.</summary>
+    public bool CanPickFile => CanRestore && Support?.PathIsFolder == false;
+
+    /// <summary>Text of the button that chooses the file of a restore.</summary>
+    public string PickOpenText => Strings.BackupPickOpen;
+
+    /// <summary>Text of the button that points to the programs.</summary>
+    public string PickProgramsText => Strings.BackupPickPrograms;
 
     /// <summary>Whether a confirmation waits.</summary>
     public bool HasConfirmation => ConfirmationText.Length > 0;
@@ -125,7 +175,15 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
     /// <inheritdoc />
     public override async Task OnNavigatedToAsync()
     {
-        Connection ??= Connections.FirstOrDefault();
+        if (Connection is null)
+        {
+            Connection = Connections.FirstOrDefault();
+        }
+        else
+        {
+            await LoadSupportAsync();
+        }
+
         await LoadHistoryAsync();
     }
 
@@ -142,10 +200,135 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
     {
         CancelConfirmation();
         Steps.Clear();
+        Status = null;
+        PathNote = null;
+        _ = LoadSupportAsync();
         _ = LoadHistoryAsync();
     }
 
-    private bool CanRun() => Connection is not null && !IsBusy && !string.IsNullOrWhiteSpace(Path);
+    private bool CanRun() => Connection is not null && IsSupported && !ProgramMissing && !IsBusy && !string.IsNullOrWhiteSpace(Path);
+
+    private bool CanRunRestore() => CanRun() && CanRestore;
+
+    private async Task LoadSupportAsync()
+    {
+        var load = ++_supportLoad;
+        Support = null;
+        if (Connection is not { } connection)
+        {
+            return;
+        }
+
+        var session = connection.Session.SessionId.Value;
+        var support = await useCases.RunAsync<IBackupUseCases, Result<BackupSupportDto>>(uc => uc.DescribeAsync(session, CancellationToken.None));
+        if (load != _supportLoad)
+        {
+            return;
+        }
+
+        if (support.IsFailure)
+        {
+            Status = support.Error!.Message;
+            return;
+        }
+
+        Support = support.Value;
+        PathNote = support.Value.PathIsOnServer ? Strings.BackupPathOnServer : null;
+    }
+
+    [RelayCommand]
+    private async Task PickTargetAsync()
+    {
+        if (Connection is not { } connection || Support is not { Supported: true } support)
+        {
+            return;
+        }
+
+        var picked = support.PathIsFolder
+            ? await picker.PickFolderAsync(CancellationToken.None)
+            : await picker.PickSaveAsync(SuggestedName(connection, support), CancellationToken.None);
+        if (picked is null)
+        {
+            return;
+        }
+
+        // DuckDB exports into a folder of its own, inside the chosen one.
+        Path = support.PathIsFolder ? System.IO.Path.Combine(picked, System.IO.Path.GetFileNameWithoutExtension(SuggestedName(connection, support))) : picked;
+    }
+
+    [RelayCommand]
+    private async Task PickOpenAsync()
+    {
+        if (await picker.PickOpenAsync(CancellationToken.None) is { } picked)
+        {
+            Path = picked;
+        }
+    }
+
+    [RelayCommand]
+    private async Task PickProgramsAsync()
+    {
+        if (Connection is not { } connection || await picker.PickFolderAsync(CancellationToken.None) is not { } folder)
+        {
+            return;
+        }
+
+        var session = connection.Session.SessionId.Value;
+        var saved = await useCases.RunAsync<IBackupUseCases, Result<Unit>>(uc => uc.SetToolFolderAsync(session, folder, CancellationToken.None));
+        if (saved.IsFailure)
+        {
+            Status = Localize(saved.Error!.Code, saved.Error.Message);
+            UserNotices.Post(true, Status);
+            return;
+        }
+
+        await LoadSupportAsync();
+    }
+
+    private static string SuggestedName(SessionWorkspaceViewModel connection, BackupSupportDto support)
+    {
+        var name = string.Concat(connection.Title.Split(System.IO.Path.GetInvalidFileNameChars())).Replace(' ', '-');
+        var extension = support.ConnectorId switch
+        {
+            "sqlite" => ".db",
+            "mysql" or "aurora-mysql" or "cloudsql-mysql" or "mariadb" => ".sql",
+            "postgresql" or "alloydb" or "cloudsql-postgresql" or "aurora-postgresql" => ".dump",
+            "firebird" => ".fbk",
+            "mongodb" => ".archive",
+            "redis" or "valkey" => ".rdb",
+            _ => ".bak",
+        };
+        return (name.Length == 0 ? "backup" : name) + "-" + DateTime.Now.ToString("yyyyMMdd-HHmm", CultureInfo.InvariantCulture) + extension;
+    }
+
+    private static string WhyNot(BackupSupportDto support) => Strings.Format(
+        support.ConnectorId switch
+        {
+            "oracle" => Strings.BackupNoOracle,
+            "db2" => Strings.BackupNoDb2,
+            "cassandra" or "couchbase" or "couchdb" => Strings.BackupNoCluster,
+            "dynamodb" or "cosmosdb" or "azure-sql" or "azure-sql-mi" or "cloudsql-sqlserver" or "aurora-dsql" => Strings.BackupNoManaged,
+            _ => Strings.BackupNoOther,
+        },
+        support.ConnectorName);
+
+    private static string Localize(string? code, string? message) => code switch
+    {
+        "backup.path_invalid" => Strings.BackupErrorPath,
+        "backup.folder_missing" => Strings.BackupErrorFolder,
+        "backup.file_missing" => Strings.BackupErrorFile,
+        "backup.name_invalid" => Strings.BackupErrorName,
+        "backup.database_required" => Strings.BackupErrorDatabase,
+        "backup.auth_unsupported" => Strings.BackupErrorAuthentication,
+        "backup.tls_unsupported" => Strings.BackupErrorTls,
+        "backup.tool_missing" => Strings.Format(Strings.BackupProgramMissing, message?[(message.LastIndexOf(':') + 1)..].Trim() ?? string.Empty),
+        "backup.tool_failed" => Strings.Format(Strings.BackupErrorProgram, message ?? string.Empty),
+        "backup.tool_failed_to_start" => Strings.BackupErrorStart,
+        "backup.tool_io_failed" => Strings.BackupErrorIo,
+        "backup.verify_failed" => Strings.BackupErrorVerify,
+        "query.read_only" or "query.read_only_violation" => Strings.BackupErrorReadOnly,
+        _ => message ?? code ?? string.Empty,
+    };
 
     [RelayCommand(CanExecute = nameof(CanRun))]
     private async Task PreviewAsync()
@@ -160,7 +343,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
         Steps.Clear();
         if (preview.IsFailure)
         {
-            Status = preview.Error!.Message;
+            Status = Localize(preview.Error!.Code, preview.Error.Message);
             UserNotices.Post(true, Status);
             return;
         }
@@ -177,7 +360,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
     [RelayCommand(CanExecute = nameof(CanRun))]
     private Task BackupAsync() => AskAsync(BackupKinds.Backup);
 
-    [RelayCommand(CanExecute = nameof(CanRun))]
+    [RelayCommand(CanExecute = nameof(CanRunRestore))]
     private Task RestoreAsync() => AskAsync(BackupKinds.Restore);
 
     private async Task AskAsync(string kind)
@@ -194,7 +377,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
             var asked = await useCases.RunAsync<IBackupUseCases, Result<BackupResultDto>>(uc => uc.RunAsync(request, CancellationToken.None));
             if (asked.IsFailure)
             {
-                Status = asked.Error!.Message;
+                Status = Localize(asked.Error!.Code, asked.Error.Message);
                 UserNotices.Post(true, Status);
                 return;
             }
@@ -231,8 +414,8 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
         try
         {
             var done = await useCases.RunAsync<IBackupUseCases, Result<BackupResultDto>>(uc => uc.RunAsync(request, CancellationToken.None));
-            Status = done.IsFailure ? done.Error!.Message : Describe(done.Value);
-            UserNotices.Post(done.IsFailure, Status);
+            Status = done.IsFailure ? Localize(done.Error!.Code, done.Error.Message) : Describe(done.Value);
+            UserNotices.Post(done.IsFailure || !done.Value.Done, Status);
         }
         finally
         {
@@ -289,5 +472,5 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
     }
 
     private static string Describe(BackupResultDto result) =>
-        result.Done ? (result.Verified == true ? Strings.BackupDoneVerified : Strings.BackupDone) : Strings.Format(Strings.BackupFailed, result.Message ?? result.ErrorCode ?? string.Empty);
+        result.Done ? (result.Verified == true ? Strings.BackupDoneVerified : Strings.BackupDone) : Strings.Format(Strings.BackupFailed, Localize(result.ErrorCode, result.Message));
 }

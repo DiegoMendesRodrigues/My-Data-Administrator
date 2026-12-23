@@ -37,6 +37,17 @@ internal static class FilePickers
         return file?.TryGetLocalPath();
     }
 
+    public static async Task<string?> FolderAsync()
+    {
+        if (MainWindow is not { } window)
+        {
+            return null;
+        }
+
+        var folders = await window.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { AllowMultiple = false });
+        return folders.Count == 0 ? null : folders[0].TryGetLocalPath();
+    }
+
     private static Window? MainWindow =>
         (Avalonia.Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
 }
