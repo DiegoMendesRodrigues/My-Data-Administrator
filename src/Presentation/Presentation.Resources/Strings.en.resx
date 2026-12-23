@@ -3334,4 +3334,31 @@ A restore replaces the current data.</value>
   <data name="PromptOk" xml:space="preserve">
     <value>OK</value>
   </data>
+  <data name="PanelMinimize" xml:space="preserve">
+    <value>Minimize</value>
+  </data>
+  <data name="PanelMaximize" xml:space="preserve">
+    <value>Maximize</value>
+  </data>
+  <data name="ConnectionRefresh" xml:space="preserve">
+    <value>Refresh connection</value>
+  </data>
+  <data name="GroupManage" xml:space="preserve">
+    <value>Manage groups</value>
+  </data>
+  <data name="GroupManageLine" xml:space="preserve">
+    <value>{0} — {1} connection(s)</value>
+  </data>
+  <data name="GroupManageClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="GroupFilterTitle" xml:space="preserve">
+    <value>Filter groups</value>
+  </data>
+  <data name="GroupFilterHint" xml:space="preserve">
+    <value>Check the groups the panel shows. A group with an open connection stays visible.</value>
+  </data>
+  <data name="EditorNoTabs" xml:space="preserve">
+    <value>No editor is open. Use the + button or Ctrl+E to open one.</value>
+  </data>
 </root>

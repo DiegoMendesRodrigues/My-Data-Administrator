@@ -573,6 +573,18 @@ internal sealed class FakeBackend :
 
     public List<string> Groups { get; } = [];
 
+    public List<string> HiddenGroups { get; } = [];
+
+    Task<Result<IReadOnlyList<string>>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.GetHiddenGroupsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<Result<IReadOnlyList<string>>>(HiddenGroups.ToArray());
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.SaveHiddenGroupsAsync(IReadOnlyList<string> groups, CancellationToken cancellationToken)
+    {
+        HiddenGroups.Clear();
+        HiddenGroups.AddRange(groups);
+        return Task.FromResult<Result<Unit>>(Unit.Value);
+    }
+
     Task<Result<IReadOnlyList<string>>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.GetGroupsAsync(CancellationToken cancellationToken) =>
         Task.FromResult<Result<IReadOnlyList<string>>>(Groups.ToArray());
 

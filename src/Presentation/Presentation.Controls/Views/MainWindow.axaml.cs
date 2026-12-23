@@ -212,6 +212,12 @@ public partial class MainWindow : Window
             }
         }
 
+        if (shell.Explorer.SelectedSession is { } session && gesture == shell.Shortcuts.Keys["refreshConnection"])
+        {
+            _ = session.RefreshObjectsAsync();
+            return true;
+        }
+
         if (shell.Explorer.SelectedItem is not MetadataFolderViewModel folder)
         {
             return false;

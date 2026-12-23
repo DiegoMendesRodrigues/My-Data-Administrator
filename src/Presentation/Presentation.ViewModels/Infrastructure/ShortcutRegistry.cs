@@ -80,6 +80,7 @@ public static class ShortcutRegistry
         new("editConnection", ShortcutArea.Database, _ => Strings.MenuEditConnection, "F4", Run: s => (s.EditConnectionCommand, null)),
         new("newTable", ShortcutArea.Database, _ => Strings.ExplorerNewTable, "Alt+Insert", Run: s => (s.NewTableCommand, null)),
         new("refreshTables", ShortcutArea.Database, _ => Strings.ExplorerRefreshTables, "F5", Fixed: true),
+        new("refreshConnection", ShortcutArea.Database, _ => Strings.ConnectionRefresh, "F5", Fixed: true),
         new("copyTable", ShortcutArea.Database, _ => Strings.TableCopy, "Ctrl+C", Fixed: true),
         new("pasteTable", ShortcutArea.Database, _ => Strings.TablePaste, "Ctrl+V", Fixed: true),
         new("renameTable", ShortcutArea.Database, _ => Strings.AdminRenameTable, "F2", Fixed: true),
@@ -138,7 +139,7 @@ public static class ShortcutRegistry
     ];
 
     /// <summary>Whether the keys of a command work only with the panel of connections focused, so other places may use them too.</summary>
-    public static bool OnlyInPanel(string id) => id is "refreshTables" or "copyTable" or "pasteTable" or "renameTable" or "dropTable";
+    public static bool OnlyInPanel(string id) => id is "refreshConnection" or "refreshTables" or "copyTable" or "pasteTable" or "renameTable" or "dropTable";
 
     /// <summary>
     /// Whether the user may choose the gesture (<c>Ctrl+Alt+Shift+Key</c>): function keys alone or with Shift, other keys only with

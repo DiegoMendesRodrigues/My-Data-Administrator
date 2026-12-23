@@ -29,8 +29,9 @@ Colunas, Chaves, Índices, Chaves estrangeiras, Triggers e Views, criar, ver, fi
    removido; o DDL está em Gerar SQL.
 6. As teclas F2, Delete, Ctrl+C e Ctrl+V valem só com o painel de conexões em foco.
 
-7. **Grupos de conexões**: o menu do grupo cria, renomeia, filtra e exclui (só vazio), e uma conexão é arrastada de um grupo
-   para outro. O grupo da conexão continua sendo o texto `group_name` do perfil; a lista de grupos vai também para
+7. **Grupos de conexões**: o menu do grupo cria, renomeia, gerencia, filtra e exclui (só vazio), e uma conexão é arrastada de um
+   grupo para outro. O filtro escolhe quais grupos o painel mostra (`preferences`, `explorer.hidden_groups`); um grupo com
+   conexão aberta continua visível, e o mesmo menu existe na área vazia do painel. O grupo da conexão continua sendo o texto `group_name` do perfil; a lista de grupos vai também para
    `preferences` (`explorer.groups`), só para que um grupo sem conexões não desapareça.
 
 ## Consequências

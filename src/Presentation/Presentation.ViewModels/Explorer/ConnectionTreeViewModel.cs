@@ -23,6 +23,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     private readonly Dictionary<string, bool> _closedGroups = [];
     private HashSet<Guid> _hidden = [];
     private List<string> _groups = [];
+    private HashSet<string> _hiddenGroups = new(StringComparer.CurrentCultureIgnoreCase);
     private string? _filterNote;
 
     /// <summary>Creates the panel.</summary>
@@ -98,7 +99,8 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     {
         _hidden = [.. await _connections.LoadHiddenAsync()];
         _groups = [.. await _connections.LoadGroupsAsync()];
-        if (_hidden.Count > 0 || _groups.Count > 0)
+        _hiddenGroups = new(await _connections.LoadHiddenGroupsAsync(), StringComparer.CurrentCultureIgnoreCase);
+        if (_hidden.Count > 0 || _groups.Count > 0 || _hiddenGroups.Count > 0)
         {
             Rebuild();
         }
@@ -136,19 +138,25 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     }
 
     /// <summary>Gives a group another name, keeping its connections in it.</summary>
-    public async Task RenameGroupAsync(ConnectionFolderViewModel folder, string name)
+    public async Task RenameGroupAsync(string group, string name)
     {
-        ArgumentNullException.ThrowIfNull(folder);
-        if (GroupNameProblem(name, folder.Name) is { } problem)
+        ArgumentNullException.ThrowIfNull(group);
+        if (GroupNameProblem(name, group) is { } problem)
         {
             UserNotices.Post(true, problem);
             return;
         }
 
         var wanted = name.Trim();
-        var members = MembersOf(folder.Name);
-        _closedGroups[wanted] = !folder.IsExpanded;
-        _groups = [.. AllGroups().Where(g => !Same(g, folder.Name)), wanted];
+        var members = MembersOf(group);
+        _closedGroups[wanted] = Items.OfType<ConnectionFolderViewModel>().Any(f => Same(f.Name, group) && !f.IsExpanded);
+        _groups = [.. AllGroups().Where(g => !Same(g, group)), wanted];
+        if (_hiddenGroups.Remove(group))
+        {
+            _hiddenGroups.Add(wanted);
+            await _connections.SaveHiddenGroupsAsync([.. _hiddenGroups]);
+        }
+
         await _connections.SaveGroupsAsync(_groups);
         if (await _connections.MoveToGroupAsync(members, wanted) is { } failure)
         {
@@ -162,18 +170,23 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     }
 
     /// <summary>Removes a group that has no connection.</summary>
-    public async Task DeleteGroupAsync(ConnectionFolderViewModel folder)
+    public async Task DeleteGroupAsync(string group)
     {
-        ArgumentNullException.ThrowIfNull(folder);
-        if (MembersOf(folder.Name).Count > 0)
+        if (MembersOf(group).Count > 0)
         {
             return;
         }
 
-        _groups = [.. AllGroups().Where(g => !Same(g, folder.Name))];
+        _groups = [.. AllGroups().Where(g => !Same(g, group))];
+        _hiddenGroups.Remove(group);
         Rebuild();
         await _connections.SaveGroupsAsync(_groups);
+        await _connections.SaveHiddenGroupsAsync([.. _hiddenGroups]);
     }
+
+    /// <summary>Every group and how many connections it has, by name.</summary>
+    public IReadOnlyList<(string Name, int Connections)> GroupSummaries() =>
+        [.. AllGroups().Order(StringComparer.CurrentCultureIgnoreCase).Select(g => (g, MembersOf(g).Count))];
 
     /// <summary>Moves a connection to a group (drag and drop).</summary>
     public async Task MoveAsync(ConnectionNodeViewModel node, ConnectionFolderViewModel target)
@@ -194,27 +207,24 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         }
     }
 
-    /// <summary>The connections of a group and whether the panel shows each one, for the filter window.</summary>
-    public IReadOnlyList<ConnectionChoiceViewModel> GroupChoices(ConnectionFolderViewModel folder)
-    {
-        ArgumentNullException.ThrowIfNull(folder);
-        var members = MembersOf(folder.Name).ToHashSet();
-        return [.. Choices().Where(c => members.Contains(c.Id))];
-    }
+    /// <summary>The groups and whether the panel shows each one, for the filter window.</summary>
+    public IReadOnlyList<ConnectionChoiceViewModel> GroupChoices() =>
+        [.. GroupSummaries().Select(g => new ConnectionChoiceViewModel(Guid.NewGuid(), g.Name, !_hiddenGroups.Contains(g.Name)))];
 
-    /// <summary>Applies the choice made for one group; the other groups keep theirs.</summary>
-    public async Task ShowGroupAsync(IReadOnlyList<ConnectionChoiceViewModel> choices)
+    /// <summary>Shows only the chosen groups; one with an open session stays visible.</summary>
+    public async Task ShowGroupsAsync(IReadOnlyList<ConnectionChoiceViewModel> choices)
     {
         ArgumentNullException.ThrowIfNull(choices);
-        _hidden.ExceptWith(choices.Select(c => c.Id));
-        _hidden.UnionWith(choices.Where(c => !c.IsShown).Select(c => c.Id));
+        _hiddenGroups = new(choices.Where(c => !c.IsShown).Select(c => c.Name), StringComparer.CurrentCultureIgnoreCase);
         Rebuild();
-        await _connections.SaveHiddenAsync([.. _hidden]);
+        await _connections.SaveHiddenGroupsAsync([.. _hiddenGroups]);
     }
 
-    /// <summary>Shows every connection of a group again.</summary>
-    public Task ClearGroupFilterAsync(ConnectionFolderViewModel folder) =>
-        ShowGroupAsync([.. GroupChoices(folder).Select(c => new ConnectionChoiceViewModel(c.Id, c.Name, true))]);
+    /// <summary>Whether the filter hides any group.</summary>
+    public bool HasHiddenGroups => _hiddenGroups.Count > 0;
+
+    /// <summary>Shows every group again.</summary>
+    public Task ClearGroupFilterAsync() => ShowGroupsAsync([]);
 
     private static bool Same(string? first, string? second) => string.Equals(first, second, StringComparison.CurrentCultureIgnoreCase);
 
@@ -244,6 +254,11 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
 
         if (node.Workspace is { } workspace)
         {
+            if (!workspace.HasTabs)
+            {
+                workspace.NewTabCommand.Execute(null);
+            }
+
             _workspaces.Activate(workspace);
         }
     }
@@ -313,6 +328,14 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The open session of the selected connection or object, if any.</summary>
+    public SessionWorkspaceViewModel? SelectedSession => SelectedItem switch
+    {
+        ConnectionNodeViewModel node => node.Workspace,
+        MetadataNodeViewModel node => node.Owner,
+        _ => null,
+    };
+
     /// <summary>Shows the editor of the session that loaded the object.</summary>
     public SessionWorkspaceViewModel? ActivateOwner(MetadataNodeViewModel node)
     {
@@ -370,13 +393,14 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         }
 
         var total = _connections.Connections.Count;
-        FilterNote = shown.Count < total ? Strings.Format(Strings.FilteredCount, shown.Count, total) : null;
+        var listed = shown.Count(n => n.Workspace is not null || n.Item.Group is not { Length: > 0 } g || !_hiddenGroups.Contains(g));
+        FilterNote = listed < total ? Strings.Format(Strings.FilteredCount, listed, total) : null;
 
         Items.Clear();
         foreach (var group in AllGroups().Order(StringComparer.CurrentCultureIgnoreCase))
         {
             var items = shown.Where(n => Same(n.Item.Group, group)).ToArray();
-            if (items.Length == 0 && filter.Length > 0)
+            if ((items.Length == 0 && filter.Length > 0) || (_hiddenGroups.Contains(group) && !items.Any(n => n.Workspace is not null)))
             {
                 continue;
             }

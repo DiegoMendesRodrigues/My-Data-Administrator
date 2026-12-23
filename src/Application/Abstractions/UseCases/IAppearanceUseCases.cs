@@ -18,6 +18,12 @@ public interface IAppearanceUseCases
     /// <summary>Saves the connections that are not shown in the panel.</summary>
     Task<Result<Unit>> SaveHiddenConnectionsAsync(IReadOnlyList<Guid> connectionIds, CancellationToken cancellationToken);
 
+    /// <summary>The groups the user chose not to show in the panel.</summary>
+    Task<Result<IReadOnlyList<string>>> GetHiddenGroupsAsync(CancellationToken cancellationToken);
+
+    /// <summary>Saves the groups that are not shown in the panel.</summary>
+    Task<Result<Unit>> SaveHiddenGroupsAsync(IReadOnlyList<string> groups, CancellationToken cancellationToken);
+
     /// <summary>The groups of the explorer that were saved, so one with no connection stays.</summary>
     Task<Result<IReadOnlyList<string>>> GetGroupsAsync(CancellationToken cancellationToken);
 

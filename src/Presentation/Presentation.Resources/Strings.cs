@@ -3305,4 +3305,31 @@ public static class Strings
 
     /// <summary>OK</summary>
     public static string PromptOk => Get(nameof(PromptOk));
+
+    /// <summary>Minimize</summary>
+    public static string PanelMinimize => Get(nameof(PanelMinimize));
+
+    /// <summary>Maximize</summary>
+    public static string PanelMaximize => Get(nameof(PanelMaximize));
+
+    /// <summary>Refresh connection</summary>
+    public static string ConnectionRefresh => Get(nameof(ConnectionRefresh));
+
+    /// <summary>Manage groups</summary>
+    public static string GroupManage => Get(nameof(GroupManage));
+
+    /// <summary>{0} — {1} connection(s)</summary>
+    public static string GroupManageLine => Get(nameof(GroupManageLine));
+
+    /// <summary>Close</summary>
+    public static string GroupManageClose => Get(nameof(GroupManageClose));
+
+    /// <summary>Filter groups</summary>
+    public static string GroupFilterTitle => Get(nameof(GroupFilterTitle));
+
+    /// <summary>Check the groups the panel shows. A group with an open connection stays visible.</summary>
+    public static string GroupFilterHint => Get(nameof(GroupFilterHint));
+
+    /// <summary>No editor is open. Use the + button or Ctrl+E to open one.</summary>
+    public static string EditorNoTabs => Get(nameof(EditorNoTabs));
 }

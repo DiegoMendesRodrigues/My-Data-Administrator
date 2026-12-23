@@ -2,9 +2,11 @@ using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Media;
+using MyDataAdministrator.Presentation.Resources;
 
 namespace MyDataAdministrator.Presentation.Controls.Services;
 
@@ -20,29 +22,69 @@ public sealed partial class NoticeBox : Border
     /// <summary>Color of the icon: the one the area has in the "Ferramentas" menu; blue when not given.</summary>
     public static readonly StyledProperty<IBrush?> IconBrushProperty = AvaloniaProperty.Register<NoticeBox, IBrush?>(nameof(IconBrush));
 
+    /// <summary>Name of the area, shown when the box is minimized.</summary>
+    public static readonly StyledProperty<string?> TitleProperty = AvaloniaProperty.Register<NoticeBox, string?>(nameof(Title));
+
+    /// <summary>Whether only the icon and the name of the area show; the box starts like this.</summary>
+    public static readonly StyledProperty<bool> IsMinimizedProperty = AvaloniaProperty.Register<NoticeBox, bool>(nameof(IsMinimized), true);
+
     private readonly Ellipse _ring = new() { StrokeThickness = 1.5 };
     private readonly StackPanel _lines = new() { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
-    private readonly PathIcon _icon = new() { Width = 28, Height = 28 };
+    private readonly PathIcon _icon = new();
+    private readonly Panel _circle = new() { VerticalAlignment = VerticalAlignment.Top };
+    private readonly TextBlock _title = new() { Name = "NoticeTitle", FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+    private readonly Button _toggle = new() { Name = "NoticeToggle", VerticalAlignment = VerticalAlignment.Top, Padding = new Thickness(8, 2), FontSize = 11 };
 
     /// <summary>Creates the box.</summary>
     public NoticeBox()
     {
-        var circle = new Panel { Width = 46, Height = 46, VerticalAlignment = VerticalAlignment.Top };
         ApplyIconBrush();
-        circle.Children.Add(_ring);
-        circle.Children.Add(_icon);
+        _circle.Children.Add(_ring);
+        _circle.Children.Add(_icon);
+        _title[!TextBlock.ForegroundProperty] = this.GetResourceObservable("AreaTitleBrush").ToBinding();
+        _toggle.Click += (_, _) => IsMinimized = !IsMinimized;
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 12 };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 12 };
         Grid.SetColumn(_lines, 1);
-        grid.Children.Add(circle);
+        Grid.SetColumn(_title, 1);
+        Grid.SetColumn(_toggle, 2);
+        grid.Children.Add(_circle);
         grid.Children.Add(_lines);
+        grid.Children.Add(_title);
+        grid.Children.Add(_toggle);
 
         Child = grid;
-        Padding = new Thickness(12, 10);
         Margin = new Thickness(0, 10, 0, 8);
         BorderThickness = new Thickness(2);
         CornerRadius = new CornerRadius(4);
         this[!BorderBrushProperty] = this.GetResourceObservable("IconBlueBrush").ToBinding();
+        ApplyState();
+    }
+
+    /// <summary>Name of the area.</summary>
+    public string? Title
+    {
+        get => GetValue(TitleProperty);
+        set => SetValue(TitleProperty, value);
+    }
+
+    /// <summary>Whether the explanation is hidden.</summary>
+    public bool IsMinimized
+    {
+        get => GetValue(IsMinimizedProperty);
+        set => SetValue(IsMinimizedProperty, value);
+    }
+
+    private void ApplyState()
+    {
+        var small = IsMinimized;
+        _lines.IsVisible = !small;
+        _title.IsVisible = small;
+        _circle.Width = _circle.Height = small ? 28 : 46;
+        _icon.Width = _icon.Height = small ? 16 : 28;
+        _title.FontSize = TextElement.GetFontSize(this) + 4;
+        Padding = small ? new Thickness(12, 4) : new Thickness(12, 10);
+        _toggle.Content = small ? Strings.PanelMaximize : Strings.PanelMinimize;
     }
 
     /// <summary>Text of the notice.</summary>
@@ -96,6 +138,14 @@ public sealed partial class NoticeBox : Border
         {
             ApplyIconBrush();
         }
+        else if (change.Property == IsMinimizedProperty || change.Property == TextElement.FontSizeProperty)
+        {
+            ApplyState();
+        }
+        else if (change.Property == TitleProperty)
+        {
+            _title.Text = Title;
+        }
         else if (change.Property == TextProperty)
         {
             _lines.Children.Clear();
@@ -116,6 +166,7 @@ public sealed partial class NoticeBox : Border
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        ApplyState();
         if (this.TryFindResource("Icon" + Icon, out var data))
         {
             _icon.Data = data as Geometry;

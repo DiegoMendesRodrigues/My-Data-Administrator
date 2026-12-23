@@ -55,7 +55,7 @@ public class AdoNetSession : IReconnectableSession
     internal TimeProvider Clock { get; set; } = TimeProvider.System;
 
     /// <summary>Idle time after which the connection is checked before it is used.</summary>
-    internal TimeSpan IdleBeforeCheck { get; set; } = TimeSpan.FromSeconds(30);
+    internal TimeSpan IdleBeforeCheck { get; set; } = TimeSpan.FromSeconds(5);
 
     /// <summary>How often an idle connection is pinged so that the server does not drop it.</summary>
     internal TimeSpan KeepAliveInterval { get; set; } = TimeSpan.FromSeconds(45);

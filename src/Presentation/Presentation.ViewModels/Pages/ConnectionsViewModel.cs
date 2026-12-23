@@ -225,6 +225,15 @@ public sealed partial class ConnectionsViewModel(
     internal Task SaveGroupsAsync(IReadOnlyList<string> groups) =>
         useCases.RunAsync<IAppearanceUseCases, Result<Unit>>(uc => uc.SaveGroupsAsync(groups, CancellationToken.None));
 
+    internal async Task<IReadOnlyList<string>> LoadHiddenGroupsAsync()
+    {
+        var read = await useCases.RunAsync<IAppearanceUseCases, Result<IReadOnlyList<string>>>(uc => uc.GetHiddenGroupsAsync(CancellationToken.None));
+        return read.IsSuccess ? read.Value : [];
+    }
+
+    internal Task SaveHiddenGroupsAsync(IReadOnlyList<string> groups) =>
+        useCases.RunAsync<IAppearanceUseCases, Result<Unit>>(uc => uc.SaveHiddenGroupsAsync(groups, CancellationToken.None));
+
     /// <summary>Moves connections to a group and reads the list again; returns the first failure.</summary>
     internal async Task<string?> MoveToGroupAsync(IReadOnlyList<Guid> ids, string group)
     {

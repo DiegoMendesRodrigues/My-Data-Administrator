@@ -28,6 +28,16 @@
     <StreamGeometry x:Key="IconLast">M5.59 7.41L10.18 12l-4.59 4.59L7 18l6-6-6-6zM16 6h2v12h-2z</StreamGeometry>
     <StreamGeometry x:Key="IconClose">M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z</StreamGeometry>
 
+  <!-- Name of an area in its minimized explanation box. -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Default">
+      <SolidColorBrush x:Key="AreaTitleBrush" Color="#0B3D91" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="AreaTitleBrush" Color="#8AB4F8" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
   <!-- Colors of the icons (docs/ui/Interface-v1.md). -->
   <SolidColorBrush x:Key="IconBlueBrush" Color="#2E86C1" />
   <SolidColorBrush x:Key="IconOrangeBrush" Color="#E67E22" />

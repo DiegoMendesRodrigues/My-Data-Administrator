@@ -396,18 +396,25 @@ public sealed class ShellAndPagesTests
         Assert.False(group.CanDelete);
         Assert.Equal("Vendas", Assert.Single(group.Items).Name);
 
-        await tree.RenameGroupAsync(group, "Casa");
+        await tree.RenameGroupAsync(group.Name, "Casa");
         group = Assert.Single(tree.Items.OfType<MyDataAdministrator.Presentation.ViewModels.ConnectionFolderViewModel>());
         Assert.Equal("Casa", group.Name);
         Assert.Equal("Casa", Assert.Single(backend.Connections).Group);
         Assert.Equal(["Casa"], backend.Groups);
 
-        var choices = tree.GroupChoices(group);
-        choices[0].IsShown = false;
-        await tree.ShowGroupAsync(choices);
-        group = Assert.Single(tree.Items.OfType<MyDataAdministrator.Presentation.ViewModels.ConnectionFolderViewModel>());
-        Assert.True(group.IsFiltered);
-        await tree.ClearGroupFilterAsync(group);
-        Assert.False(Assert.Single(tree.Items.OfType<MyDataAdministrator.Presentation.ViewModels.ConnectionFolderViewModel>()).IsFiltered);
+        // The filter of the group menu chooses which groups show.
+        await tree.CreateGroupAsync("Vazio");
+        var choices = tree.GroupChoices();
+        choices.Single(c => c.Name == "Casa").IsShown = false;
+        await tree.ShowGroupsAsync(choices);
+        Assert.Equal("Vazio", Assert.Single(tree.Items.OfType<MyDataAdministrator.Presentation.ViewModels.ConnectionFolderViewModel>()).Name);
+        Assert.Equal(["Casa"], backend.HiddenGroups);
+        Assert.True(tree.IsFiltered);
+        await tree.ClearGroupFilterAsync();
+        Assert.Equal(2, tree.Items.OfType<MyDataAdministrator.Presentation.ViewModels.ConnectionFolderViewModel>().Count());
+        Assert.False(tree.HasHiddenGroups);
+
+        await tree.DeleteGroupAsync("Vazio");
+        Assert.Equal([("Casa", 1)], tree.GroupSummaries());
     }
 }

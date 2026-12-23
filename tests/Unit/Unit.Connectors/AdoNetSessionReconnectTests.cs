@@ -50,6 +50,20 @@ public sealed class AdoNetSessionReconnectTests
         Assert.Equal(2, _factory.Connections.Count);
     }
 
+    // Hosted MySQL servers close idle connections after a few seconds, without the driver noticing.
+    [Fact]
+    public async Task AConnectionIdleForTenSecondsIsCheckedBeforeItIsUsed()
+    {
+        await using var session = await OpenAsync();
+        _factory.Last.Silent = true;
+        _factory.Clock.Advance(TimeSpan.FromSeconds(10));
+
+        var result = await RunAsync(new CountingExecutor(_provider), session);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(2, _factory.Connections.Count);
+    }
+
     [Fact]
     public async Task ADropWithATransactionOpenIsReportedAndTheWorkDoesNotRun()
     {

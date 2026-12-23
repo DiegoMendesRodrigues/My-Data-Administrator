@@ -463,7 +463,7 @@ public sealed partial class ShellViewModel : ViewModelBase
             AlertNotice = notice;
         }
 
-        if (CurrentWorkspace is not { Document: not null } workspace)
+        if (CurrentWorkspace is not { HasTabs: true } workspace)
         {
             _shownPlace = default;
             EditorPosition = string.Empty;

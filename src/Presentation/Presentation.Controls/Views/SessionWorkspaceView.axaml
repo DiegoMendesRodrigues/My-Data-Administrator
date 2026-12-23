@@ -16,7 +16,7 @@
           </Button>
         </StackPanel>
         <StackPanel>
-          <Button Name="ExecuteButton" Classes="side" Command="{Binding ActiveTab.ExecuteCommand}" ToolTip.Tip="{Binding ExecuteText}" AutomationProperties.Name="{Binding ExecuteText}">
+          <Button Name="ExecuteButton" Classes="side" IsEnabled="{Binding HasTabs}" Command="{Binding ActiveTab.ExecuteCommand}" ToolTip.Tip="{Binding ExecuteText}" AutomationProperties.Name="{Binding ExecuteText}">
             <PathIcon Data="{StaticResource IconPlay}" Foreground="{DynamicResource IconOrangeBrush}" />
           </Button>
           <Button Classes="side" Command="{Binding ActiveTab.ExecuteCancelCommand}" ToolTip.Tip="{Binding CancelText}" AutomationProperties.Name="{Binding CancelText}" IsEnabled="{Binding ActiveTab.IsRunning}">
@@ -25,10 +25,10 @@
           <Button Name="OpenFileButton" Classes="side" Command="{Binding OpenFileCommand}" ToolTip.Tip="{Binding OpenFileText}" AutomationProperties.Name="{Binding OpenFileText}">
             <PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconBlueBrush}" />
           </Button>
-          <Button Name="SaveButton" Classes="side" Command="{Binding SaveCommand}" ToolTip.Tip="{Binding SaveText}" AutomationProperties.Name="{Binding SaveText}">
+          <Button Name="SaveButton" Classes="side" IsEnabled="{Binding HasTabs}" Command="{Binding SaveCommand}" ToolTip.Tip="{Binding SaveText}" AutomationProperties.Name="{Binding SaveText}">
             <PathIcon Data="{StaticResource IconSave}" Foreground="{DynamicResource IconBlueBrush}" />
           </Button>
-          <Button Classes="side" Command="{Binding SaveAsCommand}" ToolTip.Tip="{Binding SaveAsText}" AutomationProperties.Name="{Binding SaveAsText}">
+          <Button Classes="side" Command="{Binding SaveAsCommand}" IsEnabled="{Binding HasTabs}" ToolTip.Tip="{Binding SaveAsText}" AutomationProperties.Name="{Binding SaveAsText}">
             <PathIcon Data="{StaticResource IconSaveAs}" Foreground="{DynamicResource IconBlueBrush}" />
           </Button>
           <Button Name="AssistantButton" Classes="side" Command="{Binding Assistant.ToggleCommand}" ToolTip.Tip="{Binding Assistant.TitleText}" AutomationProperties.Name="{Binding Assistant.TitleText}">
@@ -102,7 +102,9 @@
           </StackPanel>
         </Border>
 
-        <Border Grid.Row="3" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
+        <TextBlock Grid.Row="3" Name="NoEditorText" IsVisible="{Binding !HasTabs}" Text="{x:Static res:Strings.EditorNoTabs}" Opacity="0.7"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Border Grid.Row="3" IsVisible="{Binding HasTabs}" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
           <editor:SqlEditorHost Name="SqlEditorHost" Document="{Binding ActiveTab.Document}" ExecuteCommand="{Binding ActiveTab.ExecuteCommand}" BreakLongLinesCommand="{Binding ActiveTab.BreakLongLinesCommand}"
                                 CompletionSource="{Binding}" Hint="{Binding SqlHintText}" />
         </Border>

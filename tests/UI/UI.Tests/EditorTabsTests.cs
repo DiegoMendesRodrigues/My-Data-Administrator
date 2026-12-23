@@ -86,15 +86,20 @@ public sealed class EditorTabsTests
     }
 
     [Fact]
-    public async Task ClosingTheLastTab_LeavesAFreshOne()
+    public async Task ClosingTheLastTab_LeavesNoEditor_UntilOneIsAskedFor()
     {
         var (workspace, _, _) = await OpenAsync();
         var first = workspace.ActiveTab;
 
         workspace.CloseTabCommand.Execute(null);
 
-        var tab = Assert.Single(workspace.Tabs);
-        Assert.NotSame(first, tab);
+        Assert.Empty(workspace.Tabs);
+        Assert.False(workspace.HasTabs);
+        workspace.CloseTabCommand.Execute(null);
+        workspace.NextTabCommand.Execute(null);
+        workspace.NewTabCommand.Execute(null);
+        Assert.NotSame(first, Assert.Single(workspace.Tabs));
+        Assert.Same(workspace.Tabs[0], workspace.ActiveTab);
     }
 
     [Fact]

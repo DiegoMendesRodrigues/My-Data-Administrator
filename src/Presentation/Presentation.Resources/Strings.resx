@@ -3334,4 +3334,31 @@ Restaurar substitui os dados atuais.</value>
   <data name="PromptOk" xml:space="preserve">
     <value>OK</value>
   </data>
+  <data name="PanelMinimize" xml:space="preserve">
+    <value>Minimizar</value>
+  </data>
+  <data name="PanelMaximize" xml:space="preserve">
+    <value>Maximizar</value>
+  </data>
+  <data name="ConnectionRefresh" xml:space="preserve">
+    <value>Atualizar conexão</value>
+  </data>
+  <data name="GroupManage" xml:space="preserve">
+    <value>Gerenciar os Grupos</value>
+  </data>
+  <data name="GroupManageLine" xml:space="preserve">
+    <value>{0} — {1} conexão(ões)</value>
+  </data>
+  <data name="GroupManageClose" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="GroupFilterTitle" xml:space="preserve">
+    <value>Filtrar grupos</value>
+  </data>
+  <data name="GroupFilterHint" xml:space="preserve">
+    <value>Marque os grupos que o painel mostra. Um grupo com conexão aberta continua visível.</value>
+  </data>
+  <data name="EditorNoTabs" xml:space="preserve">
+    <value>Nenhum editor aberto. Use o botão + ou Ctrl+E para abrir um.</value>
+  </data>
 </root>

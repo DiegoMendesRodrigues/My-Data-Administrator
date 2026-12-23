@@ -106,6 +106,11 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             shell.NavigateCommand.Execute(shell.ComparePage);
             Pump();
             Snapshot(window, "01d-compare");
+            var notice = window.GetVisualDescendants().OfType<NoticeBox>().Single(n => n.IsEffectivelyVisible);
+            Assert.True(notice.IsMinimized);
+            notice.IsMinimized = false;
+            Pump();
+            Snapshot(window, "01d2-compare-explained");
             shell.NavigateCommand.Execute(shell.MonitorPage);
             Pump();
             Snapshot(window, "01e-sessions");
@@ -493,7 +498,7 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Snapshot(window, "04b-group-menu");
             groupLine.ContextMenu!.Close();
-            await shell.Explorer.DeleteGroupAsync((ConnectionFolderViewModel)groupLine.DataContext!);
+            await shell.Explorer.DeleteGroupAsync("Arquivo morto");
             Pump();
             Assert.Single(shell.Explorer.Items.OfType<ConnectionFolderViewModel>());
 
@@ -504,6 +509,43 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Assert.Equal(WindowCentering.Corner(area, PixelSize.FromSize(prompt.FrameSize ?? prompt.ClientSize, prompt.Screens.Primary.Scaling)), prompt.Position);
             Snapshot(prompt, "04c-group-name");
             prompt.Close();
+
+            // Closing the last editor leaves the area empty; a new one only comes when asked for.
+            Pump();
+            workspace.CloseTabCommand.Execute(null);
+            Pump();
+            Assert.Empty(workspace.Tabs);
+            Assert.True(Find<TextBlock>(window, "NoEditorText").IsEffectivelyVisible);
+            Snapshot(window, "04d-no-editor");
+            workspace.NewTabCommand.Execute(null);
+            Pump();
+
+            var manager = new GroupManagerWindow(shell.Explorer);
+            manager.Show();
+            Pump();
+            Snapshot(manager, "04e-manage-groups");
+            manager.Close();
+
+            // F5 on the connection reads its objects again; in the editor it keeps running the script.
+            var previous = shell.Explorer.SelectedItem;
+            shell.Explorer.SelectedItem = shell.Explorer.Items.OfType<ConnectionFolderViewModel>()
+                .SelectMany(f => f.Items).OfType<ConnectionNodeViewModel>().Single(n => n.IsConnected);
+            var oldRoot = workspace.Objects[0];
+            Pump();
+            Assert.True(Find<TreeView>(window, "ObjectTree").GetVisualDescendants().OfType<TreeViewItem>().First(i => ReferenceEquals(i.DataContext, shell.Explorer.SelectedItem)).Focus());
+            window.KeyPress(Key.F5, RawInputModifiers.None, PhysicalKey.F5, null);
+            await WaitUntilAsync(() => workspace.Objects.Count > 0 && !ReferenceEquals(workspace.Objects[0], oldRoot));
+            shell.Explorer.SelectedItem = previous;
+
+            // The model of the open database: warnings start minimized and the summary stays beside the status.
+            shell.NavigateCommand.Execute(shell.ModelPage);
+            Pump();
+            await ((MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel)shell.ModelPage).ReadCommand.ExecuteAsync(null);
+            Pump();
+            Snapshot(window, "04f-model-loaded");
+            shell.Explorer.OpenEditorCommand.Execute(shell.Explorer.Items.OfType<ConnectionFolderViewModel>()
+                .SelectMany(f => f.Items).OfType<ConnectionNodeViewModel>().Single(n => n.IsConnected));
+            Pump();
 
             // Type SQL in the editor and run it with Ctrl+Enter.
             var sql = Find<SqlEditorHost>(window, "SqlEditorHost");

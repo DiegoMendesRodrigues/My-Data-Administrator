@@ -167,6 +167,17 @@ public sealed partial class ModelViewModel(
     /// <summary>Page explanation.</summary>
     public string Intro => Strings.ModelIntro;
 
+    /// <summary>Whether the warnings of the reading show; they start minimized, so the diagram has the room.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WarningsToggleText))]
+    private bool _isWarningsExpanded;
+
+    /// <summary>Label of the button that shows or hides the warnings.</summary>
+    public string WarningsToggleText => IsWarningsExpanded ? Strings.PanelMinimize : Strings.PanelMaximize;
+
+    [RelayCommand]
+    private void ToggleWarnings() => IsWarningsExpanded = !IsWarningsExpanded;
+
     /// <summary>Label of the connection list.</summary>
     public string ConnectionLabel => Strings.ModelConnection;
 
