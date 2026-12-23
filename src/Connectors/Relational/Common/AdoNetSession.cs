@@ -20,6 +20,7 @@ public class AdoNetSession : IReconnectableSession
     private int _disposed;
     private int _reconnected;
     private long _lastUsed;
+    private bool _suspect;
     private ConnectionOptionsSource? _optionsSource;
     private ITimer? _keepAlive;
 
@@ -172,11 +173,11 @@ public class AdoNetSession : IReconnectableSession
             }
             catch (DbException ex)
             {
-                return Provider.MapException(ex);
+                return Checked(Provider.MapException(ex));
             }
             catch (Exception ex) when (Provider.MapOtherException(ex) is { } error)
             {
-                return error;
+                return Checked(error);
             }
             catch (InvalidOperationException) when (!IsOpen || Connection.State != ConnectionState.Open)
             {
@@ -221,13 +222,14 @@ public class AdoNetSession : IReconnectableSession
     private async Task<Result<Unit>> EnsureConnectedAsync(CancellationToken cancellationToken)
     {
         var alive = Connection.State == ConnectionState.Open;
-        if (alive && Transaction is null && Clock.GetElapsedTime(_lastUsed) >= IdleBeforeCheck)
+        if (alive && Transaction is null && (_suspect || Clock.GetElapsedTime(_lastUsed) >= IdleBeforeCheck))
         {
             alive = await PingAsync(cancellationToken).ConfigureAwait(false);
         }
 
         if (alive)
         {
+            _suspect = false;
             return Result.Success();
         }
 
@@ -257,10 +259,18 @@ public class AdoNetSession : IReconnectableSession
         if (reopened.IsSuccess)
         {
             _lastUsed = Clock.GetTimestamp();
+            _suspect = false;
             Interlocked.Exchange(ref _reconnected, 1);
         }
 
         return reopened;
+    }
+
+    // A network failure may leave the driver saying "open": the next operation pings first.
+    private Error Checked(Error error)
+    {
+        _suspect |= error.Category == ErrorCategory.Network;
+        return error;
     }
 
     private async Task<bool> PingAsync(CancellationToken cancellationToken)

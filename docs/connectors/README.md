@@ -320,17 +320,19 @@ Observações declaradas pelos conectores (texto do manifesto):
 
 ## Monitoramento, backup e agendamento (Fase 7)
 
-`Monitoring` (`IMonitoringProvider`) e `Backup` (`IBackupProvider`) são portas **opcionais** do `IDatabaseConnector`: o membro padrão devolve `null` e não existe chave em `CapabilityKeys`, pois a matriz acima exige toda chave em todo conector. Quem não tem a porta simplesmente não mostra a função (ADR-MDA-042 e 046). A tabela abaixo é a referência do que cada conector oferece.
+`Monitoring` (`IMonitoringProvider`) e `Backup` (`IBackupProvider`) são portas **opcionais** do `IDatabaseConnector`: o membro padrão devolve `null` e não existe chave em `CapabilityKeys`, pois a matriz acima exige toda chave em todo conector. Quem não tem a porta de monitoramento não mostra a função; a página Backup explica por que não há backup (ADR-MDA-042, 046 e 059). O backup por programa usa a porta `ToolBackup`. A tabela abaixo é a referência do que cada conector oferece.
 
 | Conector | Sessões, bloqueios, métricas, consultas e planos | Backup e restauração |
 |---|---|---|
-| PostgreSQL | Sim (`pg_stat_activity`, `pg_stat_statements` quando existe) | Adiado (`pg_dump`/`pg_restore`) |
+| PostgreSQL | Sim (`pg_stat_activity`, `pg_stat_statements` quando existe) | Sim (`pg_dump`/`pg_restore`, programas no computador; não testado contra servidor) |
 | SQL Server | Sim (DMVs, `SHOWPLAN_TEXT`) | Sim (`BACKUP`/`RESTORE DATABASE`, caminho do servidor) |
-| MySQL e MariaDB | Sim (`performance_schema`) | Adiado (`mysqldump`) |
+| MySQL e MariaDB | Sim (`performance_schema`) | Sim (`mysqldump`/`mariadb-dump`; não testado contra servidor) |
 | SQLite | Não | Sim (`VACUUM INTO`) |
 | DuckDB | Não | Sim (`EXPORT`/`IMPORT DATABASE`) |
 | Serviços gerenciados derivados (Aurora, AlloyDB, Cloud SQL, Azure SQL e SQL MI) | Herdam o código do motor, **sem teste próprio**; privilégios de monitoramento costumam ser restritos pelo provedor (capacidade parcial) | Não nos do Azure (o Azure SQL Database não tem `BACKUP`/`RESTORE`; o SQL MI só faz cópia para URL); o Cloud SQL para SQL Server herda os comandos, que o provedor pode não permitir; sem teste |
-| Aurora DSQL, SingleStore (sem a porta), Oracle, Firebird, Db2, NoSQL | Não | Não |
+| Firebird | Não | Só backup (`gbak`) |
+| MongoDB, Redis, Valkey | Não | Só backup (`mongodump`, `redis-cli --rdb`; não testado contra servidor) |
+| Aurora DSQL, SingleStore, FerretDB (sem a porta), Oracle, Db2, demais NoSQL | Não | Não |
 
 Regras comuns:
 

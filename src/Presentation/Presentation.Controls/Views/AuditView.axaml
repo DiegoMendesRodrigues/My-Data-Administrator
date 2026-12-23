@@ -53,23 +53,36 @@
       <SelectableTextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" />
       <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" Opacity="0.7" />
 
-      <ItemsControl Name="AuditEntries" ItemsSource="{Binding Entries}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate DataType="aud:AuditEntryViewModel">
-            <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,0,1" Padding="4,8">
-              <StackPanel Spacing="2">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <TextBlock Text="{Binding When}" FontWeight="SemiBold" />
-                  <TextBlock Text="{Binding ConnectionName}" />
-                  <TextBlock Text="{Binding Outcome}" Classes.problem="{Binding IsProblem}" />
-                </StackPanel>
-                <TextBlock Text="{Binding What}" />
-                <TextBlock Text="{Binding Details}" Opacity="0.7" FontSize="12" TextWrapping="Wrap" />
-              </StackPanel>
-            </Border>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      <Border Classes="table" IsVisible="{Binding !IsEmpty}">
+        <StackPanel>
+          <Border Classes="th">
+            <Grid ColumnDefinitions="140,130,190,*,100,1.8*" ColumnSpacing="12">
+              <TextBlock Text="{Binding WhenHeader}" />
+              <TextBlock Grid.Column="1" Text="{Binding ConnectionHeader}" />
+              <TextBlock Grid.Column="2" Text="{Binding OperationHeader}" />
+              <TextBlock Grid.Column="3" Text="{Binding TargetHeader}" />
+              <TextBlock Grid.Column="4" Text="{Binding ResultHeader}" />
+              <TextBlock Grid.Column="5" Text="{Binding DetailsHeader}" />
+            </Grid>
+          </Border>
+          <ItemsControl Name="AuditEntries" ItemsSource="{Binding Entries}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="aud:AuditEntryViewModel">
+                <Border Classes="tr" ToolTip.Tip="{Binding Details}">
+                  <Grid ColumnDefinitions="140,130,190,*,100,1.8*" ColumnSpacing="12">
+                    <TextBlock Text="{Binding When}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="1" Text="{Binding ConnectionName}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="2" Text="{Binding Operation}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="3" Text="{Binding Target}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="4" Text="{Binding Outcome}" Classes.problem="{Binding IsProblem}" />
+                    <TextBlock Grid.Column="5" Text="{Binding Summary}" TextWrapping="Wrap" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
 
       <StackPanel Name="Pager" Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasPaging}">
         <Button services:ButtonIcon.Name="Back" Name="PreviousPageButton" Content="{Binding PreviousText}" Command="{Binding PreviousPageCommand}" />

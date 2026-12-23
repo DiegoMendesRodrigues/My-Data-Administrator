@@ -26,6 +26,9 @@ public sealed class BackupUseCasesTests
     private readonly InMemoryAuditRepository _audit = new();
     private readonly MemoryBackupRuns _runs = new();
     private readonly IServiceProvider _security;
+    private readonly FakeToolRunner _programs = new();
+    private readonly InMemoryConnectionProfileRepository _profiles = new();
+    private readonly InMemorySecretStore _secrets = new();
 
     public BackupUseCasesTests()
     {
@@ -39,7 +42,7 @@ public sealed class BackupUseCasesTests
     private BackupUseCases UseCases() => new(
         _sessions, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
         new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time, NullLogger<AuditRecorder>.Instance),
-        _runs, new QueryExecutionLimits(), _time);
+        _runs, _programs, _profiles, new StoreCredentialSource(_secrets), _preferences, new QueryExecutionLimits(), _time);
 
     private Guid Open(bool readOnly = false)
     {
@@ -125,6 +128,92 @@ public sealed class BackupUseCasesTests
         var result = await UseCases().PreviewAsync(new BackupPreviewRequest(Open(), BackupKinds.Backup, "/b/a.bak"), Ct);
 
         Assert.Equal("backup.unsupported", result.Error!.Code);
+    }
+
+    private Guid OpenWithProgram()
+    {
+        _connector.Backup = null;
+        _connector.ToolBackup = new StubProgram();
+        _sessions.Environment = EnvironmentKind.Test;
+        var handle = _sessions.Add(_connector);
+        var reference = new SecretReference("memory", "key");
+        _secrets.Secrets[reference] = "segredo";
+        var profile = ConnectionProfile.Create(
+            "c", new ConnectorId("sqlite"), EnvironmentKind.Test, AuthenticationKind.UsernamePassword, "server", "db", "user",
+            reference, false, false, 30, _time.GetUtcNow()).Value;
+        _profiles.Items[handle.Context.ConnectionId] = profile;
+        return handle.Session.Descriptor.SessionId.Value;
+    }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    public async Task Program_RunsAfterTheConfirmation_AndTheFileOnlyGetsItsNameOnSuccess(int exitCode, bool done)
+    {
+        var folder = Directory.CreateTempSubdirectory("mda-backup-");
+        try
+        {
+            var path = Path.Combine(folder.FullName, "copy.dump");
+            _programs.ExitCode = exitCode;
+            var session = OpenWithProgram();
+            var uc = UseCases();
+            var asked = (await uc.RunAsync(new BackupRequest(session, BackupKinds.Backup, path, null), Ct)).Value;
+            Assert.Empty(_programs.Passwords);
+
+            var result = (await uc.RunAsync(new BackupRequest(session, BackupKinds.Backup, path, asked.Confirmation!.Token), Ct)).Value;
+
+            Assert.Equal(done, result.Done);
+            Assert.Equal(["segredo"], _programs.Passwords);
+            Assert.Equal(done, File.Exists(path));
+            Assert.Equal(done ? 1 : 0, folder.GetFiles().Length);
+            Assert.Equal(done ? "succeeded" : "failed", Assert.Single(_runs.Items).Outcome);
+            Assert.DoesNotContain("copy.dump", Assert.Single(_audit.Items).DetailsJson, StringComparison.Ordinal);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Program_NotFound_IsAnError_BeforeAnyConfirmation()
+    {
+        _programs.Missing = true;
+
+        var result = await UseCases().RunAsync(new BackupRequest(OpenWithProgram(), BackupKinds.Backup, Path.Combine(Path.GetTempPath(), "x.dump"), null), Ct);
+
+        Assert.Equal("backup.tool_missing", result.Error!.Code);
+    }
+
+    private sealed class StubProgram : IToolBackupProvider
+    {
+        public string Family => "stub";
+
+        public bool CanRestore => true;
+
+        public IReadOnlyList<string> Tools(bool restore) => ["stub-dump"];
+
+        public Result<ToolBackupScript> Build(ConnectionProfile profile, bool restore, string path) =>
+            new ToolBackupScript(Tools(restore), new ToolInvocation([path], new Dictionary<string, string>(), PasswordVariable: "PW"));
+    }
+
+    private sealed class FakeToolRunner : IExternalToolRunner
+    {
+        public bool Missing { get; set; }
+
+        public int ExitCode { get; set; }
+
+        public List<string> Passwords { get; } = [];
+
+        public string? Find(IReadOnlyList<string> tools, string? folder) => Missing ? null : "/opt/" + tools[0];
+
+        public Task<Result<ToolRunOutcome>> RunAsync(
+            string executable, ToolInvocation invocation, ReadOnlyMemory<char> password, CancellationToken cancellationToken)
+        {
+            Passwords.Add(new string(password.Span));
+            File.WriteAllText(invocation.Arguments[0], "data");
+            return Task.FromResult(Result<ToolRunOutcome>.Success(new ToolRunOutcome(ExitCode, "boom")));
+        }
     }
 
     private sealed class StubBackup : IBackupProvider

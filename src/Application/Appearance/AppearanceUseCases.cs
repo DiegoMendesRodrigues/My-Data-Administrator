@@ -13,6 +13,7 @@ internal sealed class AppearanceUseCases(IPreferenceRepository preferences) : IA
     internal const string ToolbarKey = "appearance.show_toolbar";
     internal const string StatusBarKey = "appearance.show_status_bar";
     internal const string LanguageKey = "appearance.language";
+    internal const string HiddenConnectionsKey = "explorer.hidden_connections";
 
     public async Task<Result<AppearanceSettingsDto>> GetAsync(CancellationToken cancellationToken)
     {
@@ -52,6 +53,21 @@ internal sealed class AppearanceUseCases(IPreferenceRepository preferences) : IA
         }
 
         return Unit.Value;
+    }
+
+    public async Task<Result<IReadOnlyList<Guid>>> GetHiddenConnectionsAsync(CancellationToken cancellationToken)
+    {
+        var text = await ReadAsync(HiddenConnectionsKey, cancellationToken).ConfigureAwait(false) ?? string.Empty;
+        return text.Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(part => Guid.TryParse(part, out var id) ? id : Guid.Empty)
+            .Where(id => id != Guid.Empty)
+            .ToArray();
+    }
+
+    public Task<Result<Unit>> SaveHiddenConnectionsAsync(IReadOnlyList<Guid> connectionIds, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(connectionIds);
+        return preferences.SetAsync(HiddenConnectionsKey, string.Join(',', connectionIds), cancellationToken);
     }
 
     private async Task<string?> ReadAsync(string key, CancellationToken cancellationToken)

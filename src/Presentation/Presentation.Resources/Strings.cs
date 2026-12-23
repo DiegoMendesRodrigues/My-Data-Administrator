@@ -2624,4 +2624,262 @@ public static class Strings
 
     /// <summary>Page number</summary>
     public static string PagerPage => Get(nameof(PagerPage));
+
+    /// <summary>Date and time</summary>
+    public static string ColWhen => Get(nameof(ColWhen));
+
+    /// <summary>Connection</summary>
+    public static string ColConnection => Get(nameof(ColConnection));
+
+    /// <summary>Operation</summary>
+    public static string ColOperation => Get(nameof(ColOperation));
+
+    /// <summary>Target</summary>
+    public static string ColTarget => Get(nameof(ColTarget));
+
+    /// <summary>Result</summary>
+    public static string ColResult => Get(nameof(ColResult));
+
+    /// <summary>Details</summary>
+    public static string ColDetails => Get(nameof(ColDetails));
+
+    /// <summary>Command</summary>
+    public static string ColCommand => Get(nameof(ColCommand));
+
+    /// <summary>Duration</summary>
+    public static string ColDuration => Get(nameof(ColDuration));
+
+    /// <summary>Actions</summary>
+    public static string ColActions => Get(nameof(ColActions));
+
+    /// <summary>File or folder</summary>
+    public static string ColPath => Get(nameof(ColPath));
+
+    /// <summary>Editor command</summary>
+    public static string OpQuery => Get(nameof(OpQuery));
+
+    /// <summary>Data editing</summary>
+    public static string OpDataEdit => Get(nameof(OpDataEdit));
+
+    /// <summary>Data import</summary>
+    public static string OpDataImport => Get(nameof(OpDataImport));
+
+    /// <summary>Table transfer</summary>
+    public static string OpDataTransfer => Get(nameof(OpDataTransfer));
+
+    /// <summary>Schema synchronization</summary>
+    public static string OpSchemaSync => Get(nameof(OpSchemaSync));
+
+    /// <summary>Table creation</summary>
+    public static string OpTableCreate => Get(nameof(OpTableCreate));
+
+    /// <summary>Table rename</summary>
+    public static string OpTableRename => Get(nameof(OpTableRename));
+
+    /// <summary>Table truncate</summary>
+    public static string OpTableTruncate => Get(nameof(OpTableTruncate));
+
+    /// <summary>Table drop</summary>
+    public static string OpTableDrop => Get(nameof(OpTableDrop));
+
+    /// <summary>Index creation</summary>
+    public static string OpIndexCreate => Get(nameof(OpIndexCreate));
+
+    /// <summary>Index drop</summary>
+    public static string OpIndexDrop => Get(nameof(OpIndexDrop));
+
+    /// <summary>Session end</summary>
+    public static string OpKillSession => Get(nameof(OpKillSession));
+
+    /// <summary>Backup</summary>
+    public static string OpBackup => Get(nameof(OpBackup));
+
+    /// <summary>Restore</summary>
+    public static string OpRestore => Get(nameof(OpRestore));
+
+    /// <summary>Sent to artificial intelligence</summary>
+    public static string OpAiSend => Get(nameof(OpAiSend));
+
+    /// <summary>Read</summary>
+    public static string AuditRead => Get(nameof(AuditRead));
+
+    /// <summary>Data write</summary>
+    public static string AuditWrite => Get(nameof(AuditWrite));
+
+    /// <summary>Schema change</summary>
+    public static string AuditSchema => Get(nameof(AuditSchema));
+
+    /// <summary>Administration</summary>
+    public static string AuditAdmin => Get(nameof(AuditAdmin));
+
+    /// <summary>Unrecognized command</summary>
+    public static string AuditUnknown => Get(nameof(AuditUnknown));
+
+    /// <summary>Removes or replaces data</summary>
+    public static string AuditDestructive => Get(nameof(AuditDestructive));
+
+    /// <summary>Blocked: read-only connection</summary>
+    public static string AuditBlockedReadOnly => Get(nameof(AuditBlockedReadOnly));
+
+    /// <summary>Blocked</summary>
+    public static string AuditBlocked => Get(nameof(AuditBlocked));
+
+    /// <summary>Confirmed by you</summary>
+    public static string AuditConfirmed => Get(nameof(AuditConfirmed));
+
+    /// <summary>Asked for confirmation</summary>
+    public static string AuditNeededConfirmation => Get(nameof(AuditNeededConfirmation));
+
+    /// <summary>Allowed without confirmation</summary>
+    public static string AuditAllowed => Get(nameof(AuditAllowed));
+
+    /// <summary>Environment: (0)</summary>
+    public static string AuditEnvironment => Get(nameof(AuditEnvironment));
+
+    /// <summary>1 command</summary>
+    public static string AuditOneStatement => Get(nameof(AuditOneStatement));
+
+    /// <summary>(0) commands</summary>
+    public static string AuditStatements => Get(nameof(AuditStatements));
+
+    /// <summary>Error: (0)</summary>
+    public static string AuditError => Get(nameof(AuditError));
+
+    /// <summary>(0) ms</summary>
+    public static string DurationMilliseconds => Get(nameof(DurationMilliseconds));
+
+    /// <summary>(0) s</summary>
+    public static string DurationSeconds => Get(nameof(DurationSeconds));
+
+    /// <summary>(0) min (1) s</summary>
+    public static string DurationMinutes => Get(nameof(DurationMinutes));
+
+    /// <summary>No backup or restore yet.</summary>
+    public static string BackupNone => Get(nameof(BackupNone));
+
+    /// <summary>Failed: (0)</summary>
+    public static string BackupOutcomeFailedWith => Get(nameof(BackupOutcomeFailedWith));
+
+    /// <summary>Done and checked</summary>
+    public static string BackupOutcomeVerified => Get(nameof(BackupOutcomeVerified));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupProgramFound => Get(nameof(BackupProgramFound));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupProgramMissing => Get(nameof(BackupProgramMissing));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupPickPrograms => Get(nameof(BackupPickPrograms));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupPickSave => Get(nameof(BackupPickSave));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupPickFolder => Get(nameof(BackupPickFolder));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupPickOpen => Get(nameof(BackupPickOpen));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupNoOracle => Get(nameof(BackupNoOracle));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupNoDb2 => Get(nameof(BackupNoDb2));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupNoCluster => Get(nameof(BackupNoCluster));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupNoManaged => Get(nameof(BackupNoManaged));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupNoOther => Get(nameof(BackupNoOther));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorPath => Get(nameof(BackupErrorPath));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorFolder => Get(nameof(BackupErrorFolder));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorFile => Get(nameof(BackupErrorFile));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorName => Get(nameof(BackupErrorName));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorDatabase => Get(nameof(BackupErrorDatabase));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorAuthentication => Get(nameof(BackupErrorAuthentication));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorTls => Get(nameof(BackupErrorTls));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorProgram => Get(nameof(BackupErrorProgram));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorStart => Get(nameof(BackupErrorStart));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorIo => Get(nameof(BackupErrorIo));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorVerify => Get(nameof(BackupErrorVerify));
+
+    /// <summary>Backup page text.</summary>
+    public static string BackupErrorReadOnly => Get(nameof(BackupErrorReadOnly));
+
+
+    /// <summary>Message text.</summary>
+    public static string BackupDatabaseType => Get(nameof(BackupDatabaseType));
+
+    /// <summary>Message text.</summary>
+    public static string BackupSavedIn => Get(nameof(BackupSavedIn));
+
+
+    /// <summary>Menu or window text.</summary>
+    public static string MenuEditConnection => Get(nameof(MenuEditConnection));
+
+    /// <summary>Menu or window text.</summary>
+    public static string MenuConnectionFilter => Get(nameof(MenuConnectionFilter));
+
+    /// <summary>Menu or window text.</summary>
+    public static string MenuConnectNow => Get(nameof(MenuConnectNow));
+
+    /// <summary>Menu or window text.</summary>
+    public static string ConnectionFilterTitle => Get(nameof(ConnectionFilterTitle));
+
+    /// <summary>Menu or window text.</summary>
+    public static string ConnectionFilterHint => Get(nameof(ConnectionFilterHint));
+
+    /// <summary>Menu or window text.</summary>
+    public static string ConnectionFilterAll => Get(nameof(ConnectionFilterAll));
+
+    /// <summary>Menu or window text.</summary>
+    public static string ConnectionFilterApply => Get(nameof(ConnectionFilterApply));
+
+    /// <summary>Menu or window text.</summary>
+    public static string ConnectionFilterCancel => Get(nameof(ConnectionFilterCancel));
+
+
+    /// <inheritdoc/>
+    public static string ExplorerNewTable => Get(nameof(ExplorerNewTable));
+
+    /// <inheritdoc/>
+    public static string ExplorerAllTables => Get(nameof(ExplorerAllTables));
+
+    /// <inheritdoc/>
+    public static string ExplorerRefreshTables => Get(nameof(ExplorerRefreshTables));
+
+    /// <inheritdoc/>
+    public static string TableFilterTitle => Get(nameof(TableFilterTitle));
+
+    /// <inheritdoc/>
+    public static string TableFilterHint => Get(nameof(TableFilterHint));
+
+    /// <inheritdoc/>
+    public static string BackupErrorUnsafeFile => Get(nameof(BackupErrorUnsafeFile));
 }

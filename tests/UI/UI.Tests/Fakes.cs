@@ -454,6 +454,22 @@ internal sealed class FakeBackend :
 
     public List<MyDataAdministrator.Application.Contracts.Backup.BackupRequest> BackupRequests { get; } = [];
 
+    public FakePathPicker Paths { get; } = new();
+
+    public MyDataAdministrator.Application.Contracts.Backup.BackupSupportDto BackupSupport { get; set; } =
+        new(true, true, false, false, "sqlite", "SQLite", [], null);
+
+    public string? ToolFolder { get; private set; }
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Backup.BackupSupportDto>> MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases.DescribeAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Backup.BackupSupportDto>.Success(BackupSupport));
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases.SetToolFolderAsync(Guid sessionId, string folder, CancellationToken cancellationToken)
+    {
+        ToolFolder = folder;
+        return Task.FromResult(Result<Unit>.Success(Unit.Value));
+    }
+
     Task<Result<MyDataAdministrator.Application.Contracts.Backup.BackupPreviewDto>> MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases.PreviewAsync(MyDataAdministrator.Application.Contracts.Backup.BackupPreviewRequest request, CancellationToken cancellationToken) =>
         Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Backup.BackupPreviewDto>.Success(new(["VACUUM INTO 'x'"], false, false)));
 
@@ -541,6 +557,17 @@ internal sealed class FakeBackend :
     }
 
     public MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto Appearance { get; set; } = MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto.Default;
+
+    public IReadOnlyList<Guid> HiddenConnections { get; set; } = [];
+
+    Task<Result<IReadOnlyList<Guid>>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.GetHiddenConnectionsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<Guid>>.Success(HiddenConnections));
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.SaveHiddenConnectionsAsync(IReadOnlyList<Guid> connectionIds, CancellationToken cancellationToken)
+    {
+        HiddenConnections = connectionIds;
+        return Task.FromResult(Result<Unit>.Success(Unit.Value));
+    }
 
     Task<Result<MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.GetAsync(CancellationToken cancellationToken) =>
         Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto>.Success(Appearance));
@@ -878,4 +905,15 @@ internal sealed class FakeLineBreaker : ISqlLineBreaker
 {
     public SqlLineBreakResult Break(string dialectId, string sql, int maxLineLength) =>
         new(sql.Replace(", ", ",\n", StringComparison.Ordinal), 1, 5, Complete: true);
+}
+
+internal sealed class FakePathPicker : MyDataAdministrator.Presentation.ViewModels.Files.IPathPickerService
+{
+    public string? Path { get; set; }
+
+    public Task<string?> PickSaveAsync(string suggestedName, CancellationToken cancellationToken) => Task.FromResult(Path);
+
+    public Task<string?> PickOpenAsync(CancellationToken cancellationToken) => Task.FromResult(Path);
+
+    public Task<string?> PickFolderAsync(CancellationToken cancellationToken) => Task.FromResult(Path);
 }

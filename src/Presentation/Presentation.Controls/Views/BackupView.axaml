@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.BackupView"
              x:DataType="pages:BackupViewModel">
@@ -19,41 +20,80 @@
           </ComboBox.ItemTemplate>
         </ComboBox>
       </Grid>
-      <TextBlock Text="{Binding PathLabel}" />
-      <TextBox Name="BackupPathBox" Text="{Binding Path}" AutomationProperties.Name="{Binding PathLabel}" />
-      <TextBlock Text="{Binding PathNote}" Opacity="0.75" TextWrapping="Wrap" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button services:ButtonIcon.Name="Search" Name="BackupPreviewButton" Content="{Binding PreviewText}" Command="{Binding PreviewCommand}" />
-        <Button services:ButtonIcon.Name="Backup" Name="BackupRunButton" Content="{Binding BackupText}" Command="{Binding BackupCommand}" />
-        <Button services:ButtonIcon.Name="Undo" Name="BackupRestoreButton" Content="{Binding RestoreText}" Command="{Binding RestoreCommand}" />
+      <TextBlock Name="BackupDatabaseType" Text="{Binding DatabaseType}" Opacity="0.75" />
+      <services:NoticeBox Name="BackupUnavailable" Icon="Backup" Text="{Binding Unavailable}" IsVisible="{Binding IsUnavailable}" />
+      <StackPanel IsVisible="{Binding UsesProgram}" Spacing="6">
+        <TextBlock Name="BackupProgram" Text="{Binding ProgramText}" TextWrapping="Wrap" />
+        <Button services:ButtonIcon.Name="Search" Name="BackupProgramsButton" Content="{Binding PickProgramsText}" Command="{Binding PickProgramsCommand}" />
+      </StackPanel>
+      <StackPanel IsVisible="{Binding TypesPath}" Spacing="6">
+        <TextBlock Text="{Binding PathLabel}" />
+        <TextBox Name="BackupPathBox" Text="{Binding Path}" AutomationProperties.Name="{Binding PathLabel}" />
+        <TextBlock Text="{Binding PathNote}" Opacity="0.75" TextWrapping="Wrap" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+        <Button services:ButtonIcon.Name="Backup" Name="BackupRunButton" Classes="accent" Content="{Binding BackupText}" Command="{Binding BackupCommand}" />
+        <Button services:ButtonIcon.Name="Undo" Name="BackupRestoreButton" Content="{Binding RestoreText}" Command="{Binding RestoreCommand}" IsVisible="{Binding ShowsRestore}" />
       </StackPanel>
       <Border IsVisible="{Binding HasConfirmation}" Padding="12" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
         <StackPanel Spacing="8">
           <TextBlock Name="BackupConfirmationText" Text="{Binding ConfirmationText}" TextWrapping="Wrap" FontWeight="SemiBold" />
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button services:ButtonIcon.Name="Play" Name="BackupConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" />
+            <Button services:ButtonIcon.Name="Play" Name="BackupConfirmButton" Classes="accent" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" />
             <Button services:ButtonIcon.Name="Close" Name="BackupCancelButton" Content="{Binding CancelText}" Command="{Binding CancelConfirmationCommand}" />
           </StackPanel>
+          <Expander Header="{Binding DetailsText}" HorizontalAlignment="Stretch">
+            <ItemsControl ItemsSource="{Binding Steps}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <SelectableTextBlock Text="{Binding}" FontFamily="Consolas,Menlo,monospace" TextWrapping="Wrap" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Expander>
         </StackPanel>
       </Border>
       <TextBlock Name="BackupStatus" Text="{Binding Status}" TextWrapping="Wrap" />
-      <ItemsControl ItemsSource="{Binding Steps}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="x:String">
-            <TextBlock Text="{Binding}" FontFamily="Consolas,Menlo,monospace" TextWrapping="Wrap" />
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
       <Border Classes="section" Margin="0,8,0,0">
         <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" />
       </Border>
-      <ItemsControl ItemsSource="{Binding History}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate DataType="pages:BackupRunRow">
-            <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      <TextBlock Name="BackupNoHistory" Text="{x:Static res:Strings.BackupNone}" IsVisible="{Binding HasNoHistory}" Opacity="0.75" />
+      <Border Name="BackupHistoryTable" Classes="table" IsVisible="{Binding !HasNoHistory}">
+        <StackPanel>
+          <Border Classes="th">
+            <Grid ColumnDefinitions="140,110,130,*,200,90" ColumnSpacing="12">
+              <TextBlock Text="{Binding WhenHeader}" />
+              <TextBlock Grid.Column="1" Text="{Binding OperationHeader}" />
+              <TextBlock Grid.Column="2" Text="{Binding ConnectionHeader}" />
+              <TextBlock Grid.Column="3" Text="{Binding PathHeader}" />
+              <TextBlock Grid.Column="4" Text="{Binding ResultHeader}" />
+              <TextBlock Grid.Column="5" Text="{Binding DurationHeader}" />
+            </Grid>
+          </Border>
+          <ItemsControl ItemsSource="{Binding History}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="pages:BackupRunRow">
+                <Border Classes="tr">
+                  <Grid ColumnDefinitions="140,110,130,*,200,90" ColumnSpacing="12">
+                    <TextBlock Text="{Binding When}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="1" Text="{Binding Operation}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Connection}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="3" Text="{Binding Path}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="4" Text="{Binding Result}" TextWrapping="Wrap" Classes.problem="{Binding IsProblem}" />
+                    <TextBlock Grid.Column="5" Text="{Binding Duration}" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
     </StackPanel>
   </ScrollViewer>
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.problem">
+      <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+    </Style>
+  </UserControl.Styles>
 </UserControl>

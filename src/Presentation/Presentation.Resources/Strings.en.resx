@@ -1690,13 +1690,13 @@
     <value>Database size</value>
   </data>
   <data name="MetricsGranularityInstantaneous" xml:space="preserve">
-    <value>instantaneous</value>
+    <value>Instantaneous</value>
   </data>
   <data name="MetricsGranularityCumulative" xml:space="preserve">
-    <value>accumulated since the server started</value>
+    <value>Accumulated since the server started</value>
   </data>
   <data name="MetricsGranularitySampled" xml:space="preserve">
-    <value>rate between two samples</value>
+    <value>Rate between two samples</value>
   </data>
   <data name="MetricsChange" xml:space="preserve">
     <value>change {0}</value>
@@ -1831,7 +1831,8 @@
     <value>Backup</value>
   </data>
   <data name="BackupIntro" xml:space="preserve">
-    <value>Backup makes a copy of the database so that you can recover the data later. The application uses the commands of the server itself. On SQL Server, the file is written on the server machine. On SQLite, the database file is copied. On DuckDB, the database is exported to a folder. Restoring replaces the current data, so it always asks for confirmation. Backups and restores are recorded in the audit. PostgreSQL, MySQL and MariaDB have no backup in this application yet.</value>
+    <value>To make a safety copy, choose the connection and click "Back up...". The application asks where to save and for your confirmation.
+A restore replaces the current data.</value>
   </data>
   <data name="BackupPath" xml:space="preserve">
     <value>File or folder</value>
@@ -1840,13 +1841,13 @@
     <value>On this server the path is on the server machine, not on this computer.</value>
   </data>
   <data name="BackupShowCommands" xml:space="preserve">
-    <value>Show commands</value>
+    <value>See the command that will run</value>
   </data>
   <data name="BackupDoBackup" xml:space="preserve">
-    <value>Back up</value>
+    <value>Back up...</value>
   </data>
   <data name="BackupDoRestore" xml:space="preserve">
-    <value>Restore</value>
+    <value>Restore from a file...</value>
   </data>
   <data name="BackupConfirm" xml:space="preserve">
     <value>Confirm</value>
@@ -2654,5 +2655,260 @@
   </data>
   <data name="PagerPage" xml:space="preserve">
     <value>Page {0}</value>
+  </data>
+  <data name="ColWhen" xml:space="preserve">
+    <value>Date and time</value>
+  </data>
+  <data name="ColConnection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="ColOperation" xml:space="preserve">
+    <value>Operation</value>
+  </data>
+  <data name="ColTarget" xml:space="preserve">
+    <value>Target</value>
+  </data>
+  <data name="ColResult" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="ColDetails" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="ColCommand" xml:space="preserve">
+    <value>Command</value>
+  </data>
+  <data name="ColDuration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="ColActions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="ColPath" xml:space="preserve">
+    <value>File or folder</value>
+  </data>
+  <data name="OpQuery" xml:space="preserve">
+    <value>Editor command</value>
+  </data>
+  <data name="OpDataEdit" xml:space="preserve">
+    <value>Data editing</value>
+  </data>
+  <data name="OpDataImport" xml:space="preserve">
+    <value>Data import</value>
+  </data>
+  <data name="OpDataTransfer" xml:space="preserve">
+    <value>Table transfer</value>
+  </data>
+  <data name="OpSchemaSync" xml:space="preserve">
+    <value>Schema synchronization</value>
+  </data>
+  <data name="OpTableCreate" xml:space="preserve">
+    <value>Table creation</value>
+  </data>
+  <data name="OpTableRename" xml:space="preserve">
+    <value>Table rename</value>
+  </data>
+  <data name="OpTableTruncate" xml:space="preserve">
+    <value>Table truncate</value>
+  </data>
+  <data name="OpTableDrop" xml:space="preserve">
+    <value>Table drop</value>
+  </data>
+  <data name="OpIndexCreate" xml:space="preserve">
+    <value>Index creation</value>
+  </data>
+  <data name="OpIndexDrop" xml:space="preserve">
+    <value>Index drop</value>
+  </data>
+  <data name="OpKillSession" xml:space="preserve">
+    <value>Session end</value>
+  </data>
+  <data name="OpBackup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="OpRestore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="OpAiSend" xml:space="preserve">
+    <value>Sent to artificial intelligence</value>
+  </data>
+  <data name="AuditRead" xml:space="preserve">
+    <value>Read</value>
+  </data>
+  <data name="AuditWrite" xml:space="preserve">
+    <value>Data write</value>
+  </data>
+  <data name="AuditSchema" xml:space="preserve">
+    <value>Schema change</value>
+  </data>
+  <data name="AuditAdmin" xml:space="preserve">
+    <value>Administration</value>
+  </data>
+  <data name="AuditUnknown" xml:space="preserve">
+    <value>Unrecognized command</value>
+  </data>
+  <data name="AuditDestructive" xml:space="preserve">
+    <value>Removes or replaces data</value>
+  </data>
+  <data name="AuditBlockedReadOnly" xml:space="preserve">
+    <value>Blocked: read-only connection</value>
+  </data>
+  <data name="AuditBlocked" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="AuditConfirmed" xml:space="preserve">
+    <value>Confirmed by you</value>
+  </data>
+  <data name="AuditNeededConfirmation" xml:space="preserve">
+    <value>Asked for confirmation</value>
+  </data>
+  <data name="AuditAllowed" xml:space="preserve">
+    <value>Allowed without confirmation</value>
+  </data>
+  <data name="AuditEnvironment" xml:space="preserve">
+    <value>Environment: {0}</value>
+  </data>
+  <data name="AuditOneStatement" xml:space="preserve">
+    <value>1 command</value>
+  </data>
+  <data name="AuditStatements" xml:space="preserve">
+    <value>{0} commands</value>
+  </data>
+  <data name="AuditError" xml:space="preserve">
+    <value>Error: {0}</value>
+  </data>
+  <data name="DurationMilliseconds" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
+  <data name="DurationSeconds" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>{0} min {1} s</value>
+  </data>
+  <data name="BackupNone" xml:space="preserve">
+    <value>No backup or restore yet.</value>
+  </data>
+  <data name="BackupOutcomeFailedWith" xml:space="preserve">
+    <value>Failed: {0}</value>
+  </data>
+  <data name="BackupOutcomeVerified" xml:space="preserve">
+    <value>Done and checked</value>
+  </data>
+  <data name="BackupProgramFound" xml:space="preserve">
+    <value>Program found: {0}</value>
+  </data>
+  <data name="BackupProgramMissing" xml:space="preserve">
+    <value>Backup of this database uses the program {0}, which was not found. Install the client tools of the database or point to their folder.</value>
+  </data>
+  <data name="BackupPickPrograms" xml:space="preserve">
+    <value>Choose the folder of the programs</value>
+  </data>
+  <data name="BackupPickSave" xml:space="preserve">
+    <value>Save to...</value>
+  </data>
+  <data name="BackupPickFolder" xml:space="preserve">
+    <value>Choose folder...</value>
+  </data>
+  <data name="BackupPickOpen" xml:space="preserve">
+    <value>Open file...</value>
+  </data>
+  <data name="BackupNoOracle" xml:space="preserve">
+    <value>{0} has no backup in this application: RMAN and Data Pump write on the server and need their own setup. Use them directly.</value>
+  </data>
+  <data name="BackupNoDb2" xml:space="preserve">
+    <value>{0} has no backup in this application: the BACKUP command runs on the IBM server. Use it directly.</value>
+  </data>
+  <data name="BackupNoCluster" xml:space="preserve">
+    <value>{0} has no backup in this application: the copy is made on the servers of the cluster, with the database tools.</value>
+  </data>
+  <data name="BackupNoManaged" xml:space="preserve">
+    <value>Backup of {0} is managed by the cloud provider. Use the console or the tools of the service.</value>
+  </data>
+  <data name="BackupNoOther" xml:space="preserve">
+    <value>{0} has no backup in this application.</value>
+  </data>
+  <data name="BackupErrorPath" xml:space="preserve">
+    <value>Enter the full path of the file, or use the button to choose it.</value>
+  </data>
+  <data name="BackupErrorFolder" xml:space="preserve">
+    <value>The folder does not exist.</value>
+  </data>
+  <data name="BackupErrorFile" xml:space="preserve">
+    <value>The backup file does not exist.</value>
+  </data>
+  <data name="BackupErrorName" xml:space="preserve">
+    <value>The address, user or database name of the connection has characters the backup program does not take.</value>
+  </data>
+  <data name="BackupErrorDatabase" xml:space="preserve">
+    <value>Choose the database in the connection before the backup.</value>
+  </data>
+  <data name="BackupErrorAuthentication" xml:space="preserve">
+    <value>The backup program only takes a user name and a password.</value>
+  </data>
+  <data name="BackupErrorTls" xml:space="preserve">
+    <value>The connection requires encryption and the backup program cannot guarantee it. No backup was made.</value>
+  </data>
+  <data name="BackupErrorProgram" xml:space="preserve">
+    <value>The program reported an error: {0}</value>
+  </data>
+  <data name="BackupErrorStart" xml:space="preserve">
+    <value>The backup program could not be started.</value>
+  </data>
+  <data name="BackupErrorIo" xml:space="preserve">
+    <value>A file of the backup could not be read or written.</value>
+  </data>
+  <data name="BackupErrorVerify" xml:space="preserve">
+    <value>The backup file was empty or incomplete and was discarded.</value>
+  </data>
+  <data name="BackupErrorReadOnly" xml:space="preserve">
+    <value>This connection is read only. Backup and restore are blocked.</value>
+  </data>
+  <data name="BackupDatabaseType" xml:space="preserve">
+    <value>Database type: {0} — {1}</value>
+  </data>
+  <data name="BackupSavedIn" xml:space="preserve">
+    <value>Backup finished and saved in {0}</value>
+  </data>
+  <data name="MenuEditConnection" xml:space="preserve">
+    <value>Edit connection...</value>
+  </data>
+  <data name="MenuConnectionFilter" xml:space="preserve">
+    <value>Filter...</value>
+  </data>
+  <data name="MenuConnectNow" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="ConnectionFilterTitle" xml:space="preserve">
+    <value>Connections shown in the panel</value>
+  </data>
+  <data name="ConnectionFilterHint" xml:space="preserve">
+    <value>Check the connections to show. Open connections stay visible.</value>
+  </data>
+  <data name="ConnectionFilterAll" xml:space="preserve">
+    <value>Check all</value>
+  </data>
+  <data name="ConnectionFilterApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="ConnectionFilterCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ExplorerNewTable" xml:space="preserve">
+    <value>Create new table...</value>
+  </data>
+  <data name="ExplorerAllTables" xml:space="preserve">
+    <value>Show all tables</value>
+  </data>
+  <data name="ExplorerRefreshTables" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="TableFilterTitle" xml:space="preserve">
+    <value>Filter tables</value>
+  </data>
+  <data name="TableFilterHint" xml:space="preserve">
+    <value>Check the tables the panel shows. The choice lasts while the session is open.</value>
+  </data>
+  <data name="BackupErrorUnsafeFile" xml:space="preserve">
+    <value>The file switches, creates or drops a database, so it was not restored.</value>
   </data>
 </root>

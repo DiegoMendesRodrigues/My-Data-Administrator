@@ -49,12 +49,18 @@ public sealed partial class HistoryEntryViewModel : ViewModelBase
     /// <summary>Whether the entry did not succeed.</summary>
     public bool IsProblem => Entry.Outcome != "Succeeded";
 
-    /// <summary>Duration, statements and rows on one line.</summary>
+    /// <summary>The whole command, for the tooltip.</summary>
+    public string FullText => Entry.SqlText ?? Strings.HistoryTextNotKept;
+
+    /// <summary>How long it took.</summary>
+    public string Duration => DurationText.Of(Entry.DurationMilliseconds);
+
+    /// <summary>Statements, rows and error, under the command.</summary>
     public string Details
     {
         get
         {
-            var parts = new List<string> { Strings.Format(Strings.HistoryDuration, Entry.DurationMilliseconds) };
+            var parts = new List<string>();
             if (Entry.StatementCount > 1)
             {
                 parts.Add(Strings.Format(Strings.HistoryStatements, Entry.StatementCount));
@@ -67,12 +73,15 @@ public sealed partial class HistoryEntryViewModel : ViewModelBase
 
             if (Entry.ErrorCode is { Length: > 0 } code)
             {
-                parts.Add(code);
+                parts.Add(Strings.Format(Strings.AuditError, code));
             }
 
             return string.Join(" · ", parts);
         }
     }
+
+    /// <summary>Whether there is something to say under the command.</summary>
+    public bool HasDetails => Details.Length > 0;
 
     /// <summary>Whether the text is available to open.</summary>
     public bool CanOpen => Entry.SqlText is not null;

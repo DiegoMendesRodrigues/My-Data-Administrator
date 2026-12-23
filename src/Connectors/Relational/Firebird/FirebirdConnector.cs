@@ -9,6 +9,9 @@ namespace MyDataAdministrator.Connectors.Firebird;
 /// <summary>Official Firebird connector over FirebirdClient, network mode only (ADR-MDA-033).</summary>
 public sealed class FirebirdConnector : IDatabaseConnector, ICapabilityProvider
 {
+    /// <summary>Backup and restore by <c>gbak</c> (ADR-MDA-059).</summary>
+    public IToolBackupProvider? ToolBackup { get; } = new FirebirdToolBackup();
+
     /// <summary>Connector ID stored in connection profiles.</summary>
     public const string Id = "firebird";
 

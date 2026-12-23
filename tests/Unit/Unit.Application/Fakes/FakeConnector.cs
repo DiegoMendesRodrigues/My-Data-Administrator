@@ -37,6 +37,8 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
 
     public IBackupProvider? Backup { get; set; }
 
+    public IToolBackupProvider? ToolBackup { get; set; }
+
     public IAdminActionProvider AdminActions => this;
 
     /// <summary>Builds the script of an administrative action; by default a table drop.</summary>

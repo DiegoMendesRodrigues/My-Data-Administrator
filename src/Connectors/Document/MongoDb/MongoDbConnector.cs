@@ -12,6 +12,9 @@ namespace MyDataAdministrator.Connectors.MongoDb;
 /// </summary>
 public class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
 {
+    /// <summary>Backup by <c>mongodump</c> (ADR-MDA-059); FerretDB is left out, it was not verified with the program.</summary>
+    public IToolBackupProvider? ToolBackup => Descriptor.Id == "ferretdb" ? null : new MongoDbToolBackup();
+
     /// <summary>Connector ID stored in connection profiles.</summary>
     public const string Id = "mongodb";
 

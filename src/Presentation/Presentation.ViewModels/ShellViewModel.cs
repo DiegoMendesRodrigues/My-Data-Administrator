@@ -311,6 +311,18 @@ public sealed partial class ShellViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Edits the connection selected in the panel, or the one of the open session.</summary>
+    [RelayCommand]
+    private void EditConnection()
+    {
+        var item = (Explorer.SelectedItem as ConnectionNodeViewModel)?.Item
+            ?? _connections.Connections.FirstOrDefault(c => c.Id == CurrentWorkspace?.Profile.Id);
+        if (item?.EditCommand.CanExecute(null) == true)
+        {
+            item.EditCommand.Execute(null);
+        }
+    }
+
     /// <summary>A new SQL editor tab in the open session; with no session, the list of connections to open one.</summary>
     [RelayCommand]
     private void NewEditor()
@@ -397,7 +409,7 @@ public sealed partial class ShellViewModel : ViewModelBase
             AlertNotice = notice;
         }
 
-        if (CurrentWorkspace is not { } workspace)
+        if (CurrentWorkspace is not { Document: not null } workspace)
         {
             _shownPlace = default;
             EditorPosition = string.Empty;
@@ -439,6 +451,12 @@ public sealed partial class ShellViewModel : ViewModelBase
         if (newValue != Empty && !OpenTabs.Contains(newValue))
         {
             OpenTabs.Add(newValue);
+        }
+
+        // Backup looks at the database the user was working in, not at the one it showed the last time.
+        if (newValue == BackupPage && oldValue is SessionWorkspaceViewModel used)
+        {
+            ((BackupViewModel)BackupPage).Follow(used);
         }
 
         if (!_navigatingInHistory)

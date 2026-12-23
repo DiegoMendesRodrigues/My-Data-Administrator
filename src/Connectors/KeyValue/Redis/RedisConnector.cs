@@ -12,6 +12,9 @@ namespace MyDataAdministrator.Connectors.Redis;
 /// </summary>
 public class RedisConnector : IDatabaseConnector, ICapabilityProvider
 {
+    /// <summary>Snapshot by the command line client (ADR-MDA-059).</summary>
+    public IToolBackupProvider? ToolBackup => new RedisToolBackup(Descriptor.Id == "valkey");
+
     /// <summary>Connector ID stored in connection profiles.</summary>
     public const string Id = "redis";
 

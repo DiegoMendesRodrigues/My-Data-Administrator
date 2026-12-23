@@ -91,6 +91,8 @@ Preferências guardadas só neste computador (tabela `preferences`): **Tema**, *
 
 ## Botões e largura das telas (22/12/2026)
 
+- **Backup**: escolhe-se a conexão e clica-se em "Fazer backup..." ou "Restaurar de um arquivo..."; o seletor de arquivo ou pasta abre em seguida e a confirmação mostra o comando sob "Ver o comando que será executado". Só o caminho do servidor (SQL Server) é digitado. Quando o backup usa um programa do banco, ele é procurado no `PATH` e nas pastas de instalação em "Program Files"; se não for achado, a tela pede a pasta. Conexão sem backup mostra o motivo.
+- **Menus**: todo item tem ícone. O clique direito numa conexão traz Editor SQL (Ctrl+E), Nova conexão, Editar conexão (F4), Filtro (escolhe as conexões exibidas no painel; a escolha é gravada e conexões abertas continuam visíveis), Conectar (Ctrl+Shift+C), Desconectar, Testar, Duplicar e Excluir. Com uma conexão selecionada no painel, Ctrl+E e Ctrl+Shift+C agem sobre ela.
 - Todo botão das telas Nova conexão, Conectar, Sessões, Preferências, Alertas, Auditoria, Backup, Comparar, Consultas, Histórico, IA, Modelo, Monitoramento, Transferir, Teclas de atalho e Sobre tem o retângulo cinza do tema (a ação principal em azul) e um ícone, posto por `services:ButtonIcon.Name="..."` (ícone de `Assets/Icons.axaml`; o texto continua sendo o conteúdo do botão). Exceção: o botão do LinkedIn, que já é o próprio logotipo.
 - Campos e listas ocupam a largura da tela: linhas de rótulo e campo são grades com colunas proporcionais, sem largura máxima nas páginas.
 

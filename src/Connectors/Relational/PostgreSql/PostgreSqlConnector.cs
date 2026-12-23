@@ -63,6 +63,10 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
     public virtual IMonitoringProvider? Monitoring { get; } = new RelationalMonitoringProvider(MonitorFlavor.PostgreSql);
 
     /// <inheritdoc />
+    /// <summary>Backup by <c>pg_dump</c> and restore by <c>pg_restore</c> (ADR-MDA-059).</summary>
+    public virtual IToolBackupProvider? ToolBackup { get; } = new PostgreSqlToolBackup();
+
+    /// <inheritdoc />
     public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.PostgreSql, AdminFlavor.PostgreSql);
 
     /// <inheritdoc />

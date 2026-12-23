@@ -24,7 +24,7 @@ public sealed class BackupViewModelTests
     public async Task Restore_ShowsTheStrongConfirmation_AndOnlyRunsAfterConfirm()
     {
         var (backend, page) = await OpenAsync();
-        page.Path = "/b/x.bak";
+        backend.Paths.Path = "/b/x.bak";
 
         await page.RestoreCommand.ExecuteAsync(null);
 
@@ -43,7 +43,7 @@ public sealed class BackupViewModelTests
     public async Task Cancel_DropsTheConfirmation_WithoutRunning()
     {
         var (backend, page) = await OpenAsync();
-        page.Path = "/b/x.bak";
+        backend.Paths.Path = "/b/x.bak";
         await page.BackupCommand.ExecuteAsync(null);
 
         page.CancelConfirmationCommand.Execute(null);
@@ -53,11 +53,55 @@ public sealed class BackupViewModelTests
     }
 
     [Fact]
-    public async Task WithoutAPath_NothingCanRun()
+    public async Task GivingUpTheDialog_AsksNothing()
     {
-        var (_, page) = await OpenAsync();
+        var (backend, page) = await OpenAsync();
 
+        await page.BackupCommand.ExecuteAsync(null);
+
+        Assert.False(page.HasConfirmation);
+        Assert.Empty(backend.BackupRequests);
+    }
+
+    [Fact]
+    public async Task APathOnTheServer_IsTyped()
+    {
+        var (backend, page) = await OpenAsync();
+        backend.BackupSupport = new(true, true, false, true, "sqlserver", "SQL Server", [], null);
+        await page.OnNavigatedToAsync();
+
+        Assert.True(page.TypesPath);
+        Assert.False(page.BackupCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task WithoutBackup_TheReasonIsShown_AndNothingCanRun()
+    {
+        var (backend, page) = await OpenAsync();
+        backend.BackupSupport = new(false, false, false, false, "oracle", "Oracle", [], null);
+        await page.OnNavigatedToAsync();
+
+        Assert.Contains("Oracle", page.Unavailable, StringComparison.Ordinal);
         Assert.False(page.BackupCommand.CanExecute(null));
         Assert.False(page.RestoreCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task MissingProgram_BlocksTheBackup_AndTheFolderCanBeChosen()
+    {
+        var (backend, page) = await OpenAsync();
+        backend.BackupSupport = new(true, false, false, false, "mongodb", "MongoDB", ["mongodump"], null);
+        await page.OnNavigatedToAsync();
+
+        Assert.True(page.ProgramMissing);
+        Assert.False(page.BackupCommand.CanExecute(null));
+        Assert.False(page.CanRestore);
+
+        backend.Paths.Path = "/opt/tools";
+        backend.BackupSupport = backend.BackupSupport with { ToolPath = "/opt/tools/mongodump" };
+        await page.PickProgramsCommand.ExecuteAsync(null);
+
+        Assert.Equal("/opt/tools", backend.ToolFolder);
+        Assert.True(page.BackupCommand.CanExecute(null));
     }
 }

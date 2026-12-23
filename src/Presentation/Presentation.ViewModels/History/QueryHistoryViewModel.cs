@@ -321,6 +321,24 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
     public string CancelText => Strings.HistoryCancel;
 
     /// <summary>Localized texts for the view.</summary>
+    /// <summary>Column header.</summary>
+    public string WhenHeader => Strings.ColWhen;
+
+    /// <summary>Column header.</summary>
+    public string ConnectionHeader => Strings.ColConnection;
+
+    /// <summary>Column header.</summary>
+    public string CommandHeader => Strings.ColCommand;
+
+    /// <summary>Column header.</summary>
+    public string ResultHeader => Strings.ColResult;
+
+    /// <summary>Column header.</summary>
+    public string DurationHeader => Strings.ColDuration;
+
+    /// <summary>Column header.</summary>
+    public string ActionsHeader => Strings.ColActions;
+
     /// <summary>Heading of the list.</summary>
     public string EntriesTitle => Strings.HistoryEntriesTitle;
 

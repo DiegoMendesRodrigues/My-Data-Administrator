@@ -169,6 +169,27 @@ public partial class MainWindow : Window
     }
 
     // Every shortcut is handled here, before the focused control, so the user's choice wins.
+    // In the panel, "new editor" and "connect" mean the connection under the selection.
+    private bool OnSelectedConnection(ShellViewModel shell, string id)
+    {
+        if (id is not ("newScript" or "connect") || shell.Explorer.SelectedItem is not ConnectionNodeViewModel node
+            || (FocusManager?.GetFocusedElement() as Visual)?.FindAncestorOfType<ConnectionTreeView>(includeSelf: true) is null)
+        {
+            return false;
+        }
+
+        if (id == "newScript")
+        {
+            shell.Explorer.OpenEditorCommand.Execute(node);
+        }
+        else if (!node.IsConnected)
+        {
+            _ = shell.Explorer.ConnectAsync(node);
+        }
+
+        return true;
+    }
+
     private void OnShortcut(object? sender, KeyEventArgs e)
     {
         if (Shell is not { } shell || MainMenu.IsOpen || ShortcutGestures.FromKey(e) is not { } gesture)
@@ -191,6 +212,11 @@ public partial class MainWindow : Window
 
         // Handled even when the command cannot run now: Ctrl+Enter must not break the line while a script runs.
         e.Handled = true;
+        if (OnSelectedConnection(shell, command.Id))
+        {
+            return;
+        }
+
         if (command.Run is { } run)
         {
             var (target, parameter) = run(shell);

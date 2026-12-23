@@ -22,6 +22,12 @@ public interface IBackupProvider
     /// <summary>Whether the path names a place on the server's machine (SQL Server) and not on this computer.</summary>
     bool PathIsOnServer { get; }
 
+    /// <summary>Whether the path names a folder (DuckDB) and not a file.</summary>
+    bool PathIsFolder => false;
+
+    /// <summary>Whether there is a restore (SQLite restores by replacing the file, which a session cannot do).</summary>
+    bool CanRestore => true;
+
     /// <summary>A read that returns the name of the current database in the column <c>database_name</c>, or <c>null</c> when the backup does not need it.</summary>
     DatabaseCommand? BuildCurrentDatabaseCommand();
 

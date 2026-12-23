@@ -16,6 +16,8 @@
 
 ## Adiado (limite desta sprint)
 
+Substituído em 23/12/2026 pelo [ADR-MDA-059](ADR-MDA-059-backup-por-programas-do-banco.md).
+
 PostgreSQL e MySQL/MariaDB por `pg_dump`/`pg_restore` e `mysqldump`: exigem executável do usuário, caminho no perfil (opções do conector, ADR-MDA-028), segredo por variável do processo filho e um executor de processo; **não foram feitos**. Esses conectores ficam sem a porta (`unsupported` com explicação), e o item entra como pendência da Fase 7.
 
 ## Consequências

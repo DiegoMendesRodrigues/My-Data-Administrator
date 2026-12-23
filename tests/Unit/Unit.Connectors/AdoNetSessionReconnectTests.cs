@@ -199,4 +199,21 @@ public sealed class AdoNetSessionReconnectTests
         {
         }
     }
+
+    [Fact]
+    public async Task AfterANetworkFailure_TheConnectionIsCheckedEvenWhenItWasJustUsed()
+    {
+        await using var session = (AdoNetSession)await OpenAsync();
+        _factory.Last.Silent = true; // Still "open" for the driver.
+
+        var failed = await session.RunAsync<int>((_, _, _) => Task.FromResult<Result<int>>(_provider.Unreachable("dropped")), Ct);
+        Assert.Single(_factory.Connections);
+        var thrown = await session.RunAsync<int>((_, _, _) => throw new IOException("dropped"), Ct);
+        var next = await session.RunAsync<int>((_, _, _) => Task.FromResult<Result<int>>(1), Ct);
+
+        Assert.True(failed.IsFailure);
+        Assert.True(thrown.IsFailure);
+        Assert.True(next.IsSuccess);
+        Assert.Equal(2, _factory.Connections.Count);
+    }
 }

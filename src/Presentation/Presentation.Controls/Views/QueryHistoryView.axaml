@@ -53,27 +53,42 @@
                            Classes.error="{Binding StatusIsError}" />
       <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" Opacity="0.7" />
 
-      <ItemsControl Name="HistoryEntries" ItemsSource="{Binding Entries}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate DataType="hist:HistoryEntryViewModel">
-            <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,0,1" Padding="4,8">
-              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <TextBlock Text="{Binding When}" FontWeight="SemiBold" />
-                  <TextBlock Text="{Binding ConnectionName}" />
-                  <TextBlock Text="{Binding Outcome}" Classes.problem="{Binding IsProblem}" />
-                </StackPanel>
-                <TextBlock Grid.Row="1" Text="{Binding Preview}" FontFamily="Consolas,Menlo,monospace" TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Row="2" Text="{Binding Details}" Opacity="0.7" FontSize="12" />
-                <StackPanel Grid.Column="1" Grid.RowSpan="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                  <Button services:ButtonIcon.Name="Folder" Content="{Binding $parent[ItemsControl].((hist:QueryHistoryViewModel)DataContext).OpenText}" Command="{Binding OpenCommand}" />
-                  <Button services:ButtonIcon.Name="Delete" Content="{Binding $parent[ItemsControl].((hist:QueryHistoryViewModel)DataContext).DeleteText}" Command="{Binding DeleteCommand}" />
-                </StackPanel>
-              </Grid>
-            </Border>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      <Border Classes="table" IsVisible="{Binding !IsEmpty}">
+        <StackPanel>
+          <Border Classes="th">
+            <Grid ColumnDefinitions="140,130,*,100,90,270" ColumnSpacing="12">
+              <TextBlock Text="{Binding WhenHeader}" />
+              <TextBlock Grid.Column="1" Text="{Binding ConnectionHeader}" />
+              <TextBlock Grid.Column="2" Text="{Binding CommandHeader}" />
+              <TextBlock Grid.Column="3" Text="{Binding ResultHeader}" />
+              <TextBlock Grid.Column="4" Text="{Binding DurationHeader}" />
+              <TextBlock Grid.Column="5" Text="{Binding ActionsHeader}" />
+            </Grid>
+          </Border>
+          <ItemsControl Name="HistoryEntries" ItemsSource="{Binding Entries}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="hist:HistoryEntryViewModel">
+                <Border Classes="tr">
+                  <Grid ColumnDefinitions="140,130,*,100,90,270" ColumnSpacing="12">
+                    <TextBlock Text="{Binding When}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="1" Text="{Binding ConnectionName}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Background="Transparent" ToolTip.Tip="{Binding FullText}">
+                      <TextBlock Text="{Binding Preview}" FontFamily="Consolas,Menlo,monospace" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Details}" IsVisible="{Binding HasDetails}" Opacity="0.7" FontSize="12" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="3" Text="{Binding Outcome}" Classes.problem="{Binding IsProblem}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="4" Text="{Binding Duration}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <Button services:ButtonIcon.Name="Folder" Content="{Binding $parent[ItemsControl].((hist:QueryHistoryViewModel)DataContext).OpenText}" Command="{Binding OpenCommand}" />
+                      <Button services:ButtonIcon.Name="Delete" Content="{Binding $parent[ItemsControl].((hist:QueryHistoryViewModel)DataContext).DeleteText}" Command="{Binding DeleteCommand}" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
 
       <StackPanel Name="Pager" Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasPaging}">
         <Button services:ButtonIcon.Name="Back" Name="PreviousPageButton" Content="{Binding PreviousText}" Command="{Binding PreviousPageCommand}" />

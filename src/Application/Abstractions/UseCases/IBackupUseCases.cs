@@ -14,4 +14,10 @@ public interface IBackupUseCases
 
     /// <summary>The history, newest first.</summary>
     Task<Result<IReadOnlyList<BackupRunDto>>> ListRunsAsync(Guid? connectionId, CancellationToken cancellationToken);
+
+    /// <summary>Says whether the connection has a backup, and where its programs are.</summary>
+    Task<Result<BackupSupportDto>> DescribeAsync(Guid sessionId, CancellationToken cancellationToken);
+
+    /// <summary>Remembers the folder of the programs of the connection's family.</summary>
+    Task<Result<Unit>> SetToolFolderAsync(Guid sessionId, string folder, CancellationToken cancellationToken);
 }

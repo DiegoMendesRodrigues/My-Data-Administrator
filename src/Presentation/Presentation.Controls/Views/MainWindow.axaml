@@ -25,6 +25,26 @@
       <Setter Property="BorderThickness" Value="0,0,0,2" />
       <Setter Property="Padding" Value="0,0,0,3" />
     </Style>
+    <!-- A table of the central area: frame, shaded header and one line per row. -->
+    <Style Selector="Border.table">
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.th">
+      <Setter Property="Background" Value="{DynamicResource SystemListLowColor}" />
+      <Setter Property="Padding" Value="10,7" />
+    </Style>
+    <Style Selector="Border.th TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.tr">
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
   </Window.Styles>
   <Window.DataTemplates>
     <DataTemplate DataType="pages:EmptyViewModel">
@@ -190,6 +210,9 @@
         <MenuItem Header="{x:Static res:Strings.MenuNewConnection}" InputGesture="{Binding Shortcuts.Keys[newConnection], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NewConnectionCommand}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconPlugAdd}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuEditConnection}" InputGesture="{Binding Shortcuts.Keys[editConnection], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding EditConnectionCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <MenuItem Header="{x:Static res:Strings.MenuConnect}" InputGesture="{Binding Shortcuts.Keys[connect], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectPage}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconPlug}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
@@ -292,6 +315,7 @@
         </MenuItem>
         <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuGoTo}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
           <MenuItem Header="{Binding ConnectPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding ConnectPage}">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconPlug}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
           </MenuItem>
@@ -334,9 +358,15 @@
         </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuWindow}">
-        <MenuItem Header="{x:Static res:Strings.MenuShowNavigator}" InputGesture="{Binding Shortcuts.Keys[showNavigator], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowNavigator}" />
-        <MenuItem Header="{x:Static res:Strings.MenuShowToolbar}" InputGesture="{Binding Shortcuts.Keys[showToolbar], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowToolbar}" />
-        <MenuItem Header="{x:Static res:Strings.MenuShowStatusBar}" InputGesture="{Binding Shortcuts.Keys[showStatusBar], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowStatusBar}" />
+        <MenuItem Header="{x:Static res:Strings.MenuShowNavigator}" InputGesture="{Binding Shortcuts.Keys[showNavigator], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowNavigator}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconDatabase}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuShowToolbar}" InputGesture="{Binding Shortcuts.Keys[showToolbar], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowToolbar}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.MenuShowStatusBar}" InputGesture="{Binding Shortcuts.Keys[showStatusBar], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" ToggleType="CheckBox" IsChecked="{Binding Appearance.ShowStatusBar}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconChart}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuFullScreen}" InputGesture="{Binding Shortcuts.Keys[fullScreen], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnFullScreen">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconFullscreen}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>

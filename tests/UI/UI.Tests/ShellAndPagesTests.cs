@@ -23,7 +23,7 @@ public sealed class ShellAndPagesTests
     {
         var workspaces = new WorkspaceHost();
         var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory(), scripts ?? new FakeScriptFileService(), new FakeStatementSplitter(), new FakeDialectRegistry(), new FakeCompletionService(), new FakeSimpleSelectAnalyzer(), new FakeLineBreaker());
-        return (new ShellViewModel(connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages(), new FakeDictionary()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new MonitorViewModel(new FakeRunner(backend), workspaces), new MetricsViewModel(new FakeRunner(backend), workspaces), new QueriesViewModel(new FakeRunner(backend), workspaces), new AlertsViewModel(new FakeRunner(backend), workspaces), new BackupViewModel(new FakeRunner(backend), workspaces), new AiViewModel(new FakeRunner(backend)), alertSignal ?? new MyDataAdministrator.Application.Contracts.Monitoring.AlertSignal(), new PreferencesViewModel(new FakeRunner(backend), new FakeDataLocation(), files ?? new FakeFileDialog()), new ConnectViewModel(connections), new ShortcutMap(new FakeRunner(backend)), new AboutViewModel(Info), workspaces), connections, workspaces);
+        return (new ShellViewModel(connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages(), new FakeDictionary()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new MonitorViewModel(new FakeRunner(backend), workspaces), new MetricsViewModel(new FakeRunner(backend), workspaces), new QueriesViewModel(new FakeRunner(backend), workspaces), new AlertsViewModel(new FakeRunner(backend), workspaces), new BackupViewModel(new FakeRunner(backend), workspaces, backend.Paths), new AiViewModel(new FakeRunner(backend)), alertSignal ?? new MyDataAdministrator.Application.Contracts.Monitoring.AlertSignal(), new PreferencesViewModel(new FakeRunner(backend), new FakeDataLocation(), files ?? new FakeFileDialog()), new ConnectViewModel(connections), new ShortcutMap(new FakeRunner(backend)), new AboutViewModel(Info), workspaces), connections, workspaces);
     }
 
     [Fact]
@@ -328,5 +328,49 @@ public sealed class ShellAndPagesTests
         {
             CultureInfo.CurrentUICulture = previous;
         }
+    }
+
+    [Fact]
+    public async Task Backup_FollowsTheConnectionTheUserWasWorkingIn()
+    {
+        var backend = new FakeBackend();
+        backend.Connections.Add(Dto("Senhas"));
+        backend.Connections.Add(Dto("Arquivo"));
+        var (shell, connections, workspaces) = Build(backend);
+        shell.CurrentPage = connections;
+        await shell.LastNavigation;
+        foreach (var node in shell.Explorer.Items.OfType<MyDataAdministrator.Presentation.ViewModels.ConnectionNodeViewModel>().ToList())
+        {
+            await shell.Explorer.ConnectAsync(node);
+        }
+
+        var backup = (BackupViewModel)shell.BackupPage;
+        foreach (var workspace in workspaces.Workspaces.ToList())
+        {
+            shell.CurrentPage = workspace;
+            shell.CurrentPage = backup;
+
+            Assert.Same(workspace, backup.Connection);
+        }
+
+        Assert.Equal(2, workspaces.Workspaces.Count);
+    }
+
+    [Fact]
+    public async Task ConnectionFilter_HidesTheUncheckedOnes_AndRemembersThem()
+    {
+        var backend = new FakeBackend();
+        backend.Connections.Add(Dto("Vendas"));
+        backend.Connections.Add(Dto("Estoque"));
+        var (shell, connections, _) = Build(backend);
+        shell.CurrentPage = connections;
+        await shell.LastNavigation;
+
+        var choices = shell.Explorer.Choices();
+        choices.Single(c => c.Name == "Estoque").IsShown = false;
+        await shell.Explorer.ShowAsync(choices);
+
+        Assert.Equal("Vendas", Assert.IsType<MyDataAdministrator.Presentation.ViewModels.ConnectionNodeViewModel>(Assert.Single(shell.Explorer.Items)).Name);
+        Assert.Single(backend.HiddenConnections);
     }
 }

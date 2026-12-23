@@ -28,6 +28,7 @@ using MyDataAdministrator.Engines.Sql;
 using MyDataAdministrator.Infrastructure.Cloud.Aws;
 using MyDataAdministrator.Infrastructure.Cloud.Azure;
 using MyDataAdministrator.Infrastructure.Cloud.Google;
+using MyDataAdministrator.Infrastructure.ExternalTools;
 using MyDataAdministrator.Infrastructure.Logging;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 using MyDataAdministrator.Infrastructure.Security.Linux;
@@ -105,6 +106,8 @@ internal static class DesktopHost
         builder.Services.AddSingleton<IDataLocationService>(
             new DataLocation(AppPaths.DefaultDirectory(), paths.DataDirectory, AppPaths.IsOverridden));
         builder.Services.AddSingleton<IScriptFileService, AvaloniaScriptFileService>();
+        builder.Services.AddSingleton<IPathPickerService, AvaloniaPathPickerService>();
+        builder.Services.AddMdaExternalTools(Path.Combine(paths.DataDirectory, "tmp"));
         builder.Services.AddSingleton<IModelFileService, AvaloniaModelFileService>();
         builder.Services.AddSingleton<IDiagramImageRenderer, AvaloniaDiagramImageRenderer>();
         builder.Services.AddSingleton<IEditorDocumentFactory, AvaloniaEditDocumentFactory>();
