@@ -20,6 +20,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     private readonly Dictionary<Guid, ConnectionNodeViewModel> _nodes = [];
     private readonly Dictionary<string, bool> _closedGroups = [];
     private HashSet<Guid> _hidden = [];
+    private string? _filterNote;
 
     /// <summary>Creates the panel.</summary>
     public ConnectionTreeViewModel(ConnectionsViewModel connections, WorkspaceHost workspaces)
@@ -52,6 +53,22 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
 #pragma warning disable CA1822 // Bound from XAML.
     /// <summary>Panel title.</summary>
     public string Title => Strings.NavConnections;
+
+    /// <summary>"3 of 5" while a filter hides connections; <c>null</c> when all show.</summary>
+    public string? FilterNote
+    {
+        get => _filterNote;
+        private set
+        {
+            if (SetProperty(ref _filterNote, value))
+            {
+                OnPropertyChanged(nameof(IsFiltered));
+            }
+        }
+    }
+
+    /// <summary>Whether a filter hides connections.</summary>
+    public bool IsFiltered => FilterNote is not null;
 #pragma warning restore CA1822
 
     /// <summary>The saved connections and whether the panel shows each one, for the filter window.</summary>
@@ -209,6 +226,9 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
                 shown.Add(node);
             }
         }
+
+        var total = _connections.Connections.Count;
+        FilterNote = shown.Count < total ? Strings.Format(Strings.FilteredCount, shown.Count, total) : null;
 
         Items.Clear();
         foreach (var group in shown.Where(n => !string.IsNullOrEmpty(n.Item.Group)).GroupBy(n => n.Item.Group!, StringComparer.CurrentCultureIgnoreCase)

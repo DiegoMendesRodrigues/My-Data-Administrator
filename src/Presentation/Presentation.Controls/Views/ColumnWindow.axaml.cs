@@ -15,8 +15,9 @@ public partial class ColumnWindow : Window
         : this()
     {
         ArgumentNullException.ThrowIfNull(table);
+        var types = this.FindControl<ComboBox>("ColumnType")!;
+        types.ItemsSource = table.Types;
         DataContext = column;
-        this.FindControl<AutoCompleteBox>("ColumnType")!.ItemsSource = table.Types;
         this.FindControl<CheckBox>("ColumnAutoIncrement")!.IsEnabled = table.HasIdentity;
         this.FindControl<TextBox>("ColumnComment")!.IsEnabled = table.HasColumnComment;
     }

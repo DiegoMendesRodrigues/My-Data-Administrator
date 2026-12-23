@@ -3020,7 +3020,7 @@ Restaurar substitui os dados atuais.</value>
     <value>Tipo</value>
   </data>
   <data name="DesignerColumnList" xml:space="preserve">
-    <value>Colunas (separadas por vírgula)</value>
+    <value>Colunas</value>
   </data>
   <data name="DesignerColumnsOrExpression" xml:space="preserve">
     <value>Colunas ou expressão</value>
@@ -3084,5 +3084,77 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="DesignerPartial" xml:space="preserve">
     <value>A criação parou: {0} de {1} passos aplicados. {2}</value>
+  </data>
+  <data name="FilteredCount" xml:space="preserve">
+    <value>({0} de {1})</value>
+  </data>
+  <data name="FilteredTip" xml:space="preserve">
+    <value>Há um filtro aplicado: parte dos itens está oculta.</value>
+  </data>
+  <data name="DesignerChooseColumns" xml:space="preserve">
+    <value>Escolher colunas…</value>
+  </data>
+  <data name="DesignerNoColumns" xml:space="preserve">
+    <value>Nenhuma coluna para escolher.</value>
+  </data>
+  <data name="DesignerCheckExample" xml:space="preserve">
+    <value>Expressão, por exemplo: idade &gt;= 0</value>
+  </data>
+  <data name="DesignerNeedColumn" xml:space="preserve">
+    <value>Adicione ao menos uma coluna na aba Colunas.</value>
+  </data>
+  <data name="DesignerColumnUnnamed" xml:space="preserve">
+    <value>A coluna {0} está sem nome.</value>
+  </data>
+  <data name="DesignerColumnRepeated" xml:space="preserve">
+    <value>Há mais de uma coluna com o nome {0}.</value>
+  </data>
+  <data name="DesignerKeyIncomplete" xml:space="preserve">
+    <value>Chave {0}: escolha as colunas.</value>
+  </data>
+  <data name="DesignerCheckIncomplete" xml:space="preserve">
+    <value>Restrição CHECK {0}: escreva a expressão.</value>
+  </data>
+  <data name="DesignerForeignIncomplete" xml:space="preserve">
+    <value>Chave estrangeira {0}: escolha as colunas, a tabela de destino e a mesma quantidade de colunas de destino.</value>
+  </data>
+  <data name="DesignerIndexIncomplete" xml:space="preserve">
+    <value>Índice {0}: informe o nome e escolha as colunas.</value>
+  </data>
+  <data name="DesignerTypeInvalid" xml:space="preserve">
+    <value>O tipo ou o comprimento de uma coluna não é válido.</value>
+  </data>
+  <data name="DesignerExpressionInvalid" xml:space="preserve">
+    <value>O valor padrão ou a expressão CHECK não é válido.</value>
+  </data>
+  <data name="DesignerNameInvalid" xml:space="preserve">
+    <value>Há um nome inválido ou repetido na tabela, nas colunas, nas chaves ou nos índices.</value>
+  </data>
+  <data name="BackupDownload" xml:space="preserve">
+    <value>Baixar as ferramentas</value>
+  </data>
+  <data name="BackupDownloadConfirm" xml:space="preserve">
+    <value>Baixar</value>
+  </data>
+  <data name="BackupDownloadQuestion" xml:space="preserve">
+    <value>Baixar {0} {1} de {2} ({3:0} MB, licença {4})? O arquivo é conferido e fica na pasta de dados do aplicativo; nada é instalado no Windows.</value>
+  </data>
+  <data name="BackupDownloading" xml:space="preserve">
+    <value>Baixando as ferramentas…</value>
+  </data>
+  <data name="BackupDownloaded" xml:space="preserve">
+    <value>Ferramentas baixadas e prontas para uso.</value>
+  </data>
+  <data name="BackupDownloadIntegrity" xml:space="preserve">
+    <value>O arquivo recebido não é o esperado e foi descartado.</value>
+  </data>
+  <data name="BackupDownloadFailed" xml:space="preserve">
+    <value>O download falhou. Confira a rede e tente de novo.</value>
+  </data>
+  <data name="BackupDownloadUnpack" xml:space="preserve">
+    <value>Não foi possível descompactar as ferramentas.</value>
+  </data>
+  <data name="BackupInstallYourself" xml:space="preserve">
+    <value>Para este programa não há download por aqui. Instale pelo pacote do fabricante ou do seu sistema e, se preciso, indique a pasta.</value>
   </data>
 </root>

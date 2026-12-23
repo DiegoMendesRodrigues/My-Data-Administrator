@@ -7,7 +7,13 @@
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ConnectionTreeView"
              x:DataType="vm:ConnectionTreeViewModel">
   <DockPanel>
-    <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" FontWeight="SemiBold" Margin="10,8,8,4" />
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="10,8,8,4">
+      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+      <StackPanel Orientation="Horizontal" Spacing="3" IsVisible="{Binding IsFiltered}" Background="Transparent" ToolTip.Tip="{x:Static res:Strings.FilteredTip}" Name="ConnectionsFiltered">
+              <PathIcon Data="{StaticResource IconFilter}" Foreground="{DynamicResource IconBlueBrush}" Width="12" Height="12" />
+              <TextBlock Text="{Binding FilterNote}" FontSize="11" Opacity="0.75" VerticalAlignment="Center" />
+            </StackPanel>
+    </StackPanel>
     <TextBox DockPanel.Dock="Top" Name="ConnectionFilter" Text="{Binding Filter}" PlaceholderText="{x:Static res:Strings.ExplorerFilter}"
              AutomationProperties.Name="{x:Static res:Strings.ExplorerFilter}" Margin="4,0,4,4" MinHeight="28" />
     <!-- The tree is not virtualized: recycled containers would keep closed sessions in memory. -->
@@ -96,12 +102,20 @@
             </StackPanel.ContextMenu>
             <PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconGrayBrush}" Width="15" Height="15" />
             <TextBlock Text="{Binding Name}" />
+            <StackPanel Orientation="Horizontal" Spacing="3" IsVisible="{Binding IsFiltered}" Background="Transparent" ToolTip.Tip="{x:Static res:Strings.FilteredTip}">
+              <PathIcon Data="{StaticResource IconFilter}" Foreground="{DynamicResource IconBlueBrush}" Width="12" Height="12" />
+              <TextBlock Text="{Binding FilterNote}" FontSize="11" Opacity="0.75" VerticalAlignment="Center" />
+            </StackPanel>
           </StackPanel>
         </TreeDataTemplate>
         <TreeDataTemplate DataType="vm:MetadataFolderViewModel" ItemsSource="{Binding Items}">
           <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent">
             <PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconGrayBrush}" Width="15" Height="15" />
             <TextBlock Text="{Binding Name}" />
+            <StackPanel Orientation="Horizontal" Spacing="3" IsVisible="{Binding IsFiltered}" Background="Transparent" ToolTip.Tip="{x:Static res:Strings.FilteredTip}">
+              <PathIcon Data="{StaticResource IconFilter}" Foreground="{DynamicResource IconBlueBrush}" Width="12" Height="12" />
+              <TextBlock Text="{Binding FilterNote}" FontSize="11" Opacity="0.75" VerticalAlignment="Center" />
+            </StackPanel>
           </StackPanel>
         </TreeDataTemplate>
         <TreeDataTemplate DataType="ws:MetadataNodeViewModel" ItemsSource="{Binding DisplayChildren}">

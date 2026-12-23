@@ -3020,7 +3020,7 @@ A restore replaces the current data.</value>
     <value>Kind</value>
   </data>
   <data name="DesignerColumnList" xml:space="preserve">
-    <value>Columns (comma separated)</value>
+    <value>Columns</value>
   </data>
   <data name="DesignerColumnsOrExpression" xml:space="preserve">
     <value>Columns or expression</value>
@@ -3084,5 +3084,77 @@ A restore replaces the current data.</value>
   </data>
   <data name="DesignerPartial" xml:space="preserve">
     <value>Creation stopped: {0} of {1} steps applied. {2}</value>
+  </data>
+  <data name="FilteredCount" xml:space="preserve">
+    <value>({0} of {1})</value>
+  </data>
+  <data name="FilteredTip" xml:space="preserve">
+    <value>A filter is applied: some items are hidden.</value>
+  </data>
+  <data name="DesignerChooseColumns" xml:space="preserve">
+    <value>Choose columns…</value>
+  </data>
+  <data name="DesignerNoColumns" xml:space="preserve">
+    <value>No columns to choose from.</value>
+  </data>
+  <data name="DesignerCheckExample" xml:space="preserve">
+    <value>Expression, for example: age &gt;= 0</value>
+  </data>
+  <data name="DesignerNeedColumn" xml:space="preserve">
+    <value>Add at least one column on the Columns tab.</value>
+  </data>
+  <data name="DesignerColumnUnnamed" xml:space="preserve">
+    <value>Column {0} has no name.</value>
+  </data>
+  <data name="DesignerColumnRepeated" xml:space="preserve">
+    <value>More than one column is named {0}.</value>
+  </data>
+  <data name="DesignerKeyIncomplete" xml:space="preserve">
+    <value>Key {0}: choose the columns.</value>
+  </data>
+  <data name="DesignerCheckIncomplete" xml:space="preserve">
+    <value>CHECK constraint {0}: write the expression.</value>
+  </data>
+  <data name="DesignerForeignIncomplete" xml:space="preserve">
+    <value>Foreign key {0}: choose the columns, the target table and as many target columns.</value>
+  </data>
+  <data name="DesignerIndexIncomplete" xml:space="preserve">
+    <value>Index {0}: give it a name and choose the columns.</value>
+  </data>
+  <data name="DesignerTypeInvalid" xml:space="preserve">
+    <value>The type or length of a column is not valid.</value>
+  </data>
+  <data name="DesignerExpressionInvalid" xml:space="preserve">
+    <value>The default value or the CHECK expression is not valid.</value>
+  </data>
+  <data name="DesignerNameInvalid" xml:space="preserve">
+    <value>A name of the table, a column, a key or an index is not valid or is repeated.</value>
+  </data>
+  <data name="BackupDownload" xml:space="preserve">
+    <value>Download the tools</value>
+  </data>
+  <data name="BackupDownloadConfirm" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="BackupDownloadQuestion" xml:space="preserve">
+    <value>Download {0} {1} from {2} ({3:0} MB, license {4})? The file is checked and stays in the application data folder; nothing is installed in Windows.</value>
+  </data>
+  <data name="BackupDownloading" xml:space="preserve">
+    <value>Downloading the tools…</value>
+  </data>
+  <data name="BackupDownloaded" xml:space="preserve">
+    <value>Tools downloaded and ready to use.</value>
+  </data>
+  <data name="BackupDownloadIntegrity" xml:space="preserve">
+    <value>The file received is not the expected one and was discarded.</value>
+  </data>
+  <data name="BackupDownloadFailed" xml:space="preserve">
+    <value>The download failed. Check the network and try again.</value>
+  </data>
+  <data name="BackupDownloadUnpack" xml:space="preserve">
+    <value>The tools could not be unpacked.</value>
+  </data>
+  <data name="BackupInstallYourself" xml:space="preserve">
+    <value>There is no download for this program here. Install it from the vendor or your system packages and, if needed, point to its folder.</value>
   </data>
 </root>

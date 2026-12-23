@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels;
@@ -23,8 +24,13 @@ public abstract partial class ExplorerItemViewModel : ViewModelBase
 }
 
 /// <summary>A folder of the explorer: objects of one kind.</summary>
-public class MetadataFolderViewModel : ExplorerItemViewModel
+public partial class MetadataFolderViewModel : ExplorerItemViewModel
 {
+    /// <summary>"3 of 5" while a filter hides part of the folder; <c>null</c> when everything shows.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFiltered))]
+    private string? _filterNote;
+
     internal MetadataFolderViewModel(string name, IReadOnlyList<ViewModelBase> items)
     {
         Name = name;
@@ -40,9 +46,17 @@ public class MetadataFolderViewModel : ExplorerItemViewModel
     /// <summary>What it holds.</summary>
     public IReadOnlyList<ViewModelBase> Items { get; }
 
+    /// <summary>Whether a filter hides part of the folder.</summary>
+    public bool IsFiltered => FilterNote is not null;
+
     internal void ApplyVisibility(bool expandMatches)
     {
-        IsVisible = Items.Count == 0 || Items.Any(i => i is not MetadataNodeViewModel node || node.IsVisible);
+        var shown = Items.Count(i => i is not MetadataNodeViewModel node || node.IsVisible);
+        FilterNote = shown < Items.Count ? Strings.Format(Strings.FilteredCount, shown, Items.Count) : null;
+
+        // A folder of tables hidden by its own filter stays, so the filter can be seen and undone.
+        var keep = TablesOf?.Owner is { } owner && Items.OfType<MetadataNodeViewModel>().Any(n => owner.HiddenTables.Contains(n.Object.Id));
+        IsVisible = Items.Count == 0 || shown > 0 || keep;
         if (expandMatches && IsVisible)
         {
             IsExpanded = true;

@@ -3056,4 +3056,76 @@ public static class Strings
 
     /// <inheritdoc/>
     public static string DesignerPartial => Get(nameof(DesignerPartial));
+
+    /// <summary>({0} of {1})</summary>
+    public static string FilteredCount => Get(nameof(FilteredCount));
+
+    /// <summary>A filter is applied: some items are hidden.</summary>
+    public static string FilteredTip => Get(nameof(FilteredTip));
+
+    /// <summary>Choose columns…</summary>
+    public static string DesignerChooseColumns => Get(nameof(DesignerChooseColumns));
+
+    /// <summary>No columns to choose from.</summary>
+    public static string DesignerNoColumns => Get(nameof(DesignerNoColumns));
+
+    /// <summary>Expression, for example: age &gt;= 0</summary>
+    public static string DesignerCheckExample => Get(nameof(DesignerCheckExample));
+
+    /// <summary>Add at least one column on the Columns tab.</summary>
+    public static string DesignerNeedColumn => Get(nameof(DesignerNeedColumn));
+
+    /// <summary>Column {0} has no name.</summary>
+    public static string DesignerColumnUnnamed => Get(nameof(DesignerColumnUnnamed));
+
+    /// <summary>More than one column is named {0}.</summary>
+    public static string DesignerColumnRepeated => Get(nameof(DesignerColumnRepeated));
+
+    /// <summary>Key {0}: choose the columns.</summary>
+    public static string DesignerKeyIncomplete => Get(nameof(DesignerKeyIncomplete));
+
+    /// <summary>CHECK constraint {0}: write the expression.</summary>
+    public static string DesignerCheckIncomplete => Get(nameof(DesignerCheckIncomplete));
+
+    /// <summary>Foreign key {0}: choose the columns, the target table and as many target columns.</summary>
+    public static string DesignerForeignIncomplete => Get(nameof(DesignerForeignIncomplete));
+
+    /// <summary>Index {0}: give it a name and choose the columns.</summary>
+    public static string DesignerIndexIncomplete => Get(nameof(DesignerIndexIncomplete));
+
+    /// <summary>The type or length of a column is not valid.</summary>
+    public static string DesignerTypeInvalid => Get(nameof(DesignerTypeInvalid));
+
+    /// <summary>The default value or the CHECK expression is not valid.</summary>
+    public static string DesignerExpressionInvalid => Get(nameof(DesignerExpressionInvalid));
+
+    /// <summary>A name of the table, a column, a key or an index is not valid or is repeated.</summary>
+    public static string DesignerNameInvalid => Get(nameof(DesignerNameInvalid));
+
+    /// <summary>Download the tools</summary>
+    public static string BackupDownload => Get(nameof(BackupDownload));
+
+    /// <summary>Download</summary>
+    public static string BackupDownloadConfirm => Get(nameof(BackupDownloadConfirm));
+
+    /// <summary>Download {0} {1} from {2} ({3:0} MB, license {4})? The file is checked and stays in the application data folder; nothing is installed in Windows.</summary>
+    public static string BackupDownloadQuestion => Get(nameof(BackupDownloadQuestion));
+
+    /// <summary>Downloading the tools…</summary>
+    public static string BackupDownloading => Get(nameof(BackupDownloading));
+
+    /// <summary>Tools downloaded and ready to use.</summary>
+    public static string BackupDownloaded => Get(nameof(BackupDownloaded));
+
+    /// <summary>The file received is not the expected one and was discarded.</summary>
+    public static string BackupDownloadIntegrity => Get(nameof(BackupDownloadIntegrity));
+
+    /// <summary>The download failed. Check the network and try again.</summary>
+    public static string BackupDownloadFailed => Get(nameof(BackupDownloadFailed));
+
+    /// <summary>The tools could not be unpacked.</summary>
+    public static string BackupDownloadUnpack => Get(nameof(BackupDownloadUnpack));
+
+    /// <summary>There is no download for this program here. Install it from the vendor or your system packages and, if needed, point to its folder.</summary>
+    public static string BackupInstallYourself => Get(nameof(BackupInstallYourself));
 }

@@ -7,6 +7,8 @@
 | Requisitos | EFT §5.9, RF-MDA-054, ADR-MDA-015/016 (confirmação e auditoria), ADR-MDA-003 (segredos) |
 | Substitui | A seção "Adiado" do ADR-MDA-046 |
 
+> Alterado em parte pelo [ADR-MDA-061](ADR-MDA-061-download-das-ferramentas-de-backup.md): o aplicativo pode baixar os programas quando o usuário pede.
+
 ## Contexto
 
 O ADR-MDA-046 cobriu só os bancos que fazem backup por comando SQL (SQL Server, SQLite e DuckDB). MySQL, MariaDB, PostgreSQL, Firebird, MongoDB, Redis e Valkey fazem backup por um programa de cliente.

@@ -47,6 +47,23 @@ public sealed partial class DesignColumn : ObservableObject
     [ObservableProperty]
     private int _position;
 
+    /// <summary>The length usually given to <paramref name="type"/>, or empty.</summary>
+    public static string SuggestedLength(string? type) => type?.Trim().ToUpperInvariant() switch
+    {
+        "VARCHAR" or "NVARCHAR" or "VARCHAR2" or "NVARCHAR2" or "VARBINARY" or "BIT VARYING" or "RAW" => "255",
+        "CHAR" or "NCHAR" or "BINARY" => "1",
+        "DECIMAL" or "NUMERIC" => "10,2",
+        _ => string.Empty,
+    };
+
+    partial void OnTypeChanged(string? oldValue, string newValue)
+    {
+        if (Length.Length == 0 || Length == SuggestedLength(oldValue))
+        {
+            Length = SuggestedLength(newValue);
+        }
+    }
+
     /// <summary>The type with its length.</summary>
     public string FullType => string.IsNullOrWhiteSpace(Length) ? Type.Trim() : $"{Type.Trim()}({Length.Trim()})";
 
@@ -71,6 +88,17 @@ public sealed partial class DesignKey : ObservableObject
     /// <summary>Columns separated by commas, or the expression of a check.</summary>
     [ObservableProperty]
     private string _columns = string.Empty;
+
+    /// <summary>Columns of the table, to choose from.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<string> _choices = [];
+
+    /// <summary>Whether it is a check, which has an expression instead of columns.</summary>
+    public bool IsCheck => Kind == "CHECK";
+
+    partial void OnKindChanged(string value) => OnPropertyChanged(nameof(IsCheck));
+
+    internal string SuggestedName { get; set; } = string.Empty;
 }
 
 /// <summary>A foreign key of the table.</summary>
@@ -102,6 +130,20 @@ public sealed partial class DesignForeignKey : ObservableObject
     /// <summary>On update.</summary>
     [ObservableProperty]
     private string _onUpdate = "NO ACTION";
+
+    /// <summary>Columns of this table, to choose from.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<string> _choices = [];
+
+    /// <summary>Tables of the schema, to choose from.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<string> _tableChoices = [];
+
+    /// <summary>Columns of the referenced table, to choose from.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<string> _referencedChoices = [];
+
+    internal string SuggestedName { get; set; } = string.Empty;
 }
 
 /// <summary>An index of the table.</summary>
@@ -118,6 +160,12 @@ public sealed partial class DesignIndex : ObservableObject
     /// <summary>Whether values are unique.</summary>
     [ObservableProperty]
     private bool _unique;
+
+    /// <summary>Columns of the table, to choose from.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<string> _choices = [];
+
+    internal string SuggestedName { get; set; } = string.Empty;
 }
 
 /// <summary>A virtual column, key or reference: it exists only in the application.</summary>
@@ -134,4 +182,16 @@ public sealed partial class DesignVirtual : ObservableObject
     /// <summary>Expression of a virtual column, or the other data source.</summary>
     [ObservableProperty]
     private string _detail = string.Empty;
+
+    /// <summary>Columns to choose from.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<string> _choices = [];
+
+    /// <summary>Tables of the schema, to choose from.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<string> _tableChoices = [];
+
+    /// <summary>Type names to choose from.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<string> _types = [];
 }

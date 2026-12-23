@@ -3,9 +3,16 @@
              xmlns:d="using:MyDataAdministrator.Presentation.ViewModels.TableDesigner"
              xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+             xmlns:controls="using:MyDataAdministrator.Presentation.Controls"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.TableDesignerView"
              x:DataType="d:TableDesignerViewModel">
   <UserControl.Styles>
+    <Style Selector="Border.card">
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseMediumLowBrush}" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="8" />
+    </Style>
     <Style Selector="TabItem">
       <Setter Property="FontSize" Value="13" />
       <Setter Property="MinHeight" Value="28" />
@@ -77,7 +84,16 @@
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerName}" Binding="{Binding Name, DataType=d:DesignKey}" Width="*" />
-              <DataGridTextColumn Header="{x:Static res:Strings.DesignerColumnsOrExpression}" Binding="{Binding Columns, DataType=d:DesignKey}" Width="2*" />
+              <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerColumnsOrExpression}" Width="2*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="d:DesignKey">
+                    <Panel>
+                      <controls:ColumnListPicker Choices="{Binding Choices}" Value="{Binding Columns}" HorizontalAlignment="Stretch" IsVisible="{Binding !IsCheck}" />
+                      <TextBox Text="{Binding Columns}" IsVisible="{Binding IsCheck}" PlaceholderText="{x:Static res:Strings.DesignerCheckExample}" />
+                    </Panel>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
             </DataGrid.Columns>
           </DataGrid>
         </DockPanel>
@@ -86,9 +102,27 @@
           <DataGrid Name="DesignerForeignKeyGrid" ItemsSource="{Binding ForeignKeys}" SelectedItem="{Binding SelectedForeignKey}" AutoGenerateColumns="False" GridLinesVisibility="All">
             <DataGrid.Columns>
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerName}" Binding="{Binding Name, DataType=d:DesignForeignKey}" Width="*" />
-              <DataGridTextColumn Header="{x:Static res:Strings.DesignerColumnList}" Binding="{Binding Columns, DataType=d:DesignForeignKey}" Width="*" />
-              <DataGridTextColumn Header="{x:Static res:Strings.DesignerReferencedTable}" Binding="{Binding ReferencedTable, DataType=d:DesignForeignKey}" Width="*" />
-              <DataGridTextColumn Header="{x:Static res:Strings.DesignerReferencedColumns}" Binding="{Binding ReferencedColumns, DataType=d:DesignForeignKey}" Width="*" />
+              <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerColumnList}" Width="*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="d:DesignForeignKey">
+                    <controls:ColumnListPicker Choices="{Binding Choices}" Value="{Binding Columns}" HorizontalAlignment="Stretch" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerReferencedTable}" Width="*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="d:DesignForeignKey">
+                    <ComboBox ItemsSource="{Binding TableChoices}" SelectedItem="{Binding ReferencedTable}" HorizontalAlignment="Stretch" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerReferencedColumns}" Width="*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="d:DesignForeignKey">
+                    <controls:ColumnListPicker Choices="{Binding ReferencedChoices}" Value="{Binding ReferencedColumns}" HorizontalAlignment="Stretch" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
               <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerOnDelete}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="d:DesignForeignKey">
@@ -110,7 +144,13 @@
           <DataGrid Name="DesignerIndexGrid" ItemsSource="{Binding Indexes}" SelectedItem="{Binding SelectedIndex}" AutoGenerateColumns="False" GridLinesVisibility="All">
             <DataGrid.Columns>
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerName}" Binding="{Binding Name, DataType=d:DesignIndex}" Width="*" />
-              <DataGridTextColumn Header="{x:Static res:Strings.DesignerColumnList}" Binding="{Binding Columns, DataType=d:DesignIndex}" Width="2*" />
+              <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerColumnList}" Width="2*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="d:DesignIndex">
+                    <controls:ColumnListPicker Choices="{Binding Choices}" Value="{Binding Columns}" HorizontalAlignment="Stretch" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
               <DataGridCheckBoxColumn Header="{x:Static res:Strings.DesignerUnique}" Binding="{Binding Unique, DataType=d:DesignIndex}" />
             </DataGrid.Columns>
           </DataGrid>
@@ -129,10 +169,12 @@
       </TabItem>
       <TabItem Header="{x:Static res:Strings.DesignerVirtual}">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Bottom" Text="{x:Static res:Strings.DesignerVirtualHint}" TextWrapping="Wrap" />
-          <Grid ColumnDefinitions="*,*" RowDefinitions="*,*">
-          <DockPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,8">
-            <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.DesignerVirtualColumns}" FontWeight="SemiBold" />
+          <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.DesignerVirtualHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+          <ScrollViewer>
+          <Grid ColumnDefinitions="*,*" RowDefinitions="260,260" ColumnSpacing="12" RowSpacing="12" Margin="0,0,14,0">
+          <Border Grid.Row="0" Grid.Column="0" Classes="card">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.DesignerVirtualColumns}" FontWeight="SemiBold" Margin="0,0,0,6" />
             <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
               <Button services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.DesignerAdd}" Command="{Binding AddVirtualCommand}" CommandParameter="{Binding VirtualColumns}" />
               <Button services:ButtonIcon.Name="Delete" Content="{x:Static res:Strings.DesignerRemove}" Command="{Binding RemoveVirtualCommand}" CommandParameter="{Binding VirtualColumns}" />
@@ -140,13 +182,21 @@
           <DataGrid Name="VirtualColumnsGrid" ItemsSource="{Binding VirtualColumns}" AutoGenerateColumns="False" GridLinesVisibility="All">
             <DataGrid.Columns>
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerName}" Binding="{Binding Name, DataType=d:DesignVirtual}" Width="*" />
-              <DataGridTextColumn Header="{x:Static res:Strings.DesignerType}" Binding="{Binding Columns, DataType=d:DesignVirtual}" Width="*" />
+              <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerType}" Width="*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="d:DesignVirtual">
+                    <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Columns}" HorizontalAlignment="Stretch" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerExpression}" Binding="{Binding Detail, DataType=d:DesignVirtual}" Width="*" />
             </DataGrid.Columns>
           </DataGrid>
           </DockPanel>
-          <DockPanel Grid.Row="0" Grid.Column="1" Margin="0,0,8,8">
-            <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.DesignerVirtualKeys}" FontWeight="SemiBold" />
+          </Border>
+          <Border Grid.Row="0" Grid.Column="1" Classes="card">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.DesignerVirtualKeys}" FontWeight="SemiBold" Margin="0,0,0,6" />
             <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
               <Button services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.DesignerAdd}" Command="{Binding AddVirtualCommand}" CommandParameter="{Binding VirtualKeys}" />
               <Button services:ButtonIcon.Name="Delete" Content="{x:Static res:Strings.DesignerRemove}" Command="{Binding RemoveVirtualCommand}" CommandParameter="{Binding VirtualKeys}" />
@@ -154,40 +204,76 @@
           <DataGrid Name="VirtualKeysGrid" ItemsSource="{Binding VirtualKeys}" AutoGenerateColumns="False" GridLinesVisibility="All">
             <DataGrid.Columns>
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerName}" Binding="{Binding Name, DataType=d:DesignVirtual}" Width="*" />
-              <DataGridTextColumn Header="{x:Static res:Strings.DesignerColumnList}" Binding="{Binding Columns, DataType=d:DesignVirtual}" Width="*" />
+              <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerColumnList}" Width="*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="d:DesignVirtual">
+                    <controls:ColumnListPicker Choices="{Binding Choices}" Value="{Binding Columns}" HorizontalAlignment="Stretch" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerDescription}" Binding="{Binding Detail, DataType=d:DesignVirtual}" Width="*" />
             </DataGrid.Columns>
           </DataGrid>
           </DockPanel>
-          <DockPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,8">
-            <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.DesignerVirtualForeignKeys}" FontWeight="SemiBold" />
+          </Border>
+          <Border Grid.Row="1" Grid.Column="0" Classes="card">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.DesignerVirtualForeignKeys}" FontWeight="SemiBold" Margin="0,0,0,6" />
             <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
               <Button services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.DesignerAdd}" Command="{Binding AddVirtualCommand}" CommandParameter="{Binding VirtualForeignKeys}" />
               <Button services:ButtonIcon.Name="Delete" Content="{x:Static res:Strings.DesignerRemove}" Command="{Binding RemoveVirtualCommand}" CommandParameter="{Binding VirtualForeignKeys}" />
             </StackPanel>
           <DataGrid Name="VirtualForeignKeysGrid" ItemsSource="{Binding VirtualForeignKeys}" AutoGenerateColumns="False" GridLinesVisibility="All">
             <DataGrid.Columns>
-              <DataGridTextColumn Header="{x:Static res:Strings.DesignerReferencedTable}" Binding="{Binding Name, DataType=d:DesignVirtual}" Width="*" />
-              <DataGridTextColumn Header="{x:Static res:Strings.DesignerColumnList}" Binding="{Binding Columns, DataType=d:DesignVirtual}" Width="*" />
+              <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerReferencedTable}" Width="*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="d:DesignVirtual">
+                    <ComboBox ItemsSource="{Binding TableChoices}" SelectedItem="{Binding Name}" HorizontalAlignment="Stretch" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerColumnList}" Width="*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="d:DesignVirtual">
+                    <controls:ColumnListPicker Choices="{Binding Choices}" Value="{Binding Columns}" HorizontalAlignment="Stretch" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerDataSource}" Binding="{Binding Detail, DataType=d:DesignVirtual}" Width="*" />
             </DataGrid.Columns>
           </DataGrid>
           </DockPanel>
-          <DockPanel Grid.Row="1" Grid.Column="1" Margin="0,0,8,8">
-            <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.DesignerVirtualReferences}" FontWeight="SemiBold" />
+          </Border>
+          <Border Grid.Row="1" Grid.Column="1" Classes="card">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.DesignerVirtualReferences}" FontWeight="SemiBold" Margin="0,0,0,6" />
             <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
               <Button services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.DesignerAdd}" Command="{Binding AddVirtualCommand}" CommandParameter="{Binding VirtualReferences}" />
               <Button services:ButtonIcon.Name="Delete" Content="{x:Static res:Strings.DesignerRemove}" Command="{Binding RemoveVirtualCommand}" CommandParameter="{Binding VirtualReferences}" />
             </StackPanel>
           <DataGrid Name="VirtualReferencesGrid" ItemsSource="{Binding VirtualReferences}" AutoGenerateColumns="False" GridLinesVisibility="All">
             <DataGrid.Columns>
-              <DataGridTextColumn Header="{x:Static res:Strings.DesignerSourceTable}" Binding="{Binding Name, DataType=d:DesignVirtual}" Width="*" />
-              <DataGridTextColumn Header="{x:Static res:Strings.DesignerColumnList}" Binding="{Binding Columns, DataType=d:DesignVirtual}" Width="*" />
+              <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerSourceTable}" Width="*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="d:DesignVirtual">
+                    <ComboBox ItemsSource="{Binding TableChoices}" SelectedItem="{Binding Name}" HorizontalAlignment="Stretch" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerColumnList}" Width="*">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="d:DesignVirtual">
+                    <controls:ColumnListPicker Choices="{Binding Choices}" Value="{Binding Columns}" HorizontalAlignment="Stretch" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerDataSource}" Binding="{Binding Detail, DataType=d:DesignVirtual}" Width="*" />
             </DataGrid.Columns>
           </DataGrid>
           </DockPanel>
+          </Border>
           </Grid>
+          </ScrollViewer>
         </DockPanel>
       </TabItem>
     </TabControl>

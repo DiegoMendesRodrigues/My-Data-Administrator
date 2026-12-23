@@ -547,6 +547,16 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Snapshot(window, "05a-tables-menu");
             tablesLine.ContextMenu.Close();
             Pump();
+            var folder = (TablesFolderViewModel)tablesLine.DataContext!;
+            var choices = shell.Explorer.TableChoices(folder);
+            choices[0].IsShown = false;
+            shell.Explorer.ShowTables(folder, choices);
+            Pump();
+            Assert.True(folder.IsFiltered);
+            Snapshot(window, "05a2-tables-filtered");
+            shell.Explorer.ShowAllTables(folder);
+            Pump();
+            Assert.False(folder.IsFiltered);
 
             // New table, drawn on the screen and created after the confirmation (ADR-MDA-060).
             await shell.NewTableCommand.ExecuteAsync(null);
@@ -559,12 +569,29 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             designer.TableName = "pedidos";
             Pump();
             Snapshot(window, "05b-new-table");
+            var name = designer.DraftColumn(isNew: true);
+            name.Name = "cliente";
+            designer.ApplyColumn(name, isNew: true);
+            designer.SelectedTab = 3;
+            designer.AddItem();
+            await designer.Loading;
+            Pump();
+            Assert.Equal("ix_pedidos_cliente", designer.Indexes[0].Name);
+            Assert.Contains("CREATE INDEX", designer.Ddl, StringComparison.Ordinal);
+            Snapshot(window, "05b2-new-table-index");
+            designer.SelectedTab = 1;
+            designer.AddItem();
+            Pump();
+            Snapshot(window, "05b3-new-table-key");
+            designer.Keys.Clear();
             var columnWindow = new ColumnWindow(designer.DraftColumn(isNew: false), designer);
             columnWindow.Show();
             Pump();
             Snapshot(columnWindow, "05c-new-column");
             columnWindow.Close();
             designer.SelectedTab = 7;
+            designer.AddVirtualCommand.Execute(designer.VirtualColumns);
+            designer.AddVirtualCommand.Execute(designer.VirtualForeignKeys);
             Pump();
             Snapshot(window, "05d-new-table-virtual");
             await designer.SaveCommand.ExecuteAsync(null);

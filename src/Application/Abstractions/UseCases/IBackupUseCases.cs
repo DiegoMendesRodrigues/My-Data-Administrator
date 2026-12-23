@@ -20,4 +20,10 @@ public interface IBackupUseCases
 
     /// <summary>Remembers the folder of the programs of the connection's family.</summary>
     Task<Result<Unit>> SetToolFolderAsync(Guid sessionId, string folder, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Downloads the programs the connection of the session needs (the user confirmed it on the screen) and audits it
+    /// as <c>tools.download</c>.
+    /// </summary>
+    Task<Result<Unit>> DownloadToolsAsync(Guid sessionId, IProgress<long>? progress, CancellationToken cancellationToken);
 }

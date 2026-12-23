@@ -9,9 +9,9 @@ namespace MyDataAdministrator.Infrastructure.ExternalTools;
 
 /// <summary>
 /// Runs the backup programs of the database vendors (ADR-MDA-059): only by full path, without a shell, with the password in the
-/// child's environment or in a private temporary file, and never downloading anything.
+/// child's environment or in a private temporary file. It downloads nothing; see <see cref="ToolPackageInstaller"/>.
 /// </summary>
-internal sealed class ExternalToolRunner(string temporaryDirectory) : IExternalToolRunner
+internal sealed class ExternalToolRunner(string temporaryDirectory, string? toolsDirectory = null) : IExternalToolRunner
 {
     private const int ErrorTailLength = 2_000;
 
@@ -26,7 +26,11 @@ internal sealed class ExternalToolRunner(string temporaryDirectory) : IExternalT
     ];
 
     public string? Find(IReadOnlyList<string> tools, string? folder) =>
-        Find(tools, folder, Environment.GetEnvironmentVariable("PATH"), File.Exists, OperatingSystem.IsWindows())
+        (folder is null ? null : Find(tools, folder, null, File.Exists, OperatingSystem.IsWindows()))
+        ?? (OperatingSystem.IsWindows() && toolsDirectory is not null
+            ? Find(tools, null, string.Join(';', ToolPackageInstaller.Downloaded(toolsDirectory)), File.Exists, windows: true)
+            : null)
+        ?? Find(tools, null, Environment.GetEnvironmentVariable("PATH"), File.Exists, OperatingSystem.IsWindows())
         ?? (OperatingSystem.IsWindows()
             ? Find(tools, null, string.Join(';', Installed(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles))), File.Exists, windows: true)
             : null);
@@ -264,11 +268,17 @@ internal sealed class ExternalToolRunner(string temporaryDirectory) : IExternalT
 /// <summary>Registration of the runner of external programs.</summary>
 public static class ExternalToolsServiceCollectionExtensions
 {
-    /// <summary>Adds the runner; secret files go under <paramref name="temporaryDirectory"/> and are removed after each run.</summary>
-    public static IServiceCollection AddMdaExternalTools(this IServiceCollection services, string temporaryDirectory)
+    /// <summary>
+    /// Adds the runner and the installer; secret files go under <paramref name="temporaryDirectory"/> and are removed after each run,
+    /// and downloaded programs stay under <paramref name="toolsDirectory"/>.
+    /// </summary>
+    public static IServiceCollection AddMdaExternalTools(this IServiceCollection services, string temporaryDirectory, string toolsDirectory)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentException.ThrowIfNullOrEmpty(temporaryDirectory);
-        return services.AddSingleton<IExternalToolRunner>(new ExternalToolRunner(temporaryDirectory));
+        ArgumentException.ThrowIfNullOrEmpty(toolsDirectory);
+        services.AddSingleton<IToolPackageInstaller>(_ => new ToolPackageInstaller(
+            toolsDirectory, OperatingSystem.IsWindows() ? ToolCatalog.Windows : [], new SocketsHttpHandler { AllowAutoRedirect = false }));
+        return services.AddSingleton<IExternalToolRunner>(new ExternalToolRunner(temporaryDirectory, toolsDirectory));
     }
 }
