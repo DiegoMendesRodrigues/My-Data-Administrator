@@ -3365,4 +3365,43 @@ public static class Strings
 
     /// <summary>The files are optional, in PEM format, and the private key cannot have a passphrase. The application stores only the path.</summary>
     public static string SslHint => Get(nameof(SslHint));
+
+    /// <summary>All</summary>
+    public static string ModelSchemaAll => Get(nameof(ModelSchemaAll));
+
+    /// <summary>Copy data</summary>
+    public static string CompareCopyData => Get(nameof(CompareCopyData));
+
+    /// <summary>Stop copying</summary>
+    public static string CompareCopyStop => Get(nameof(CompareCopyStop));
+
+    /// <summary>Copy {0} row(s) of {1} table(s) from "{2}" to "{3}"? The target tables must be empty; if anything fails, nothing is kept.</summary>
+    public static string CompareCopyConfirm => Get(nameof(CompareCopyConfirm));
+
+    /// <summary>Confirm the copy of the data.</summary>
+    public static string CompareCopyAsk => Get(nameof(CompareCopyAsk));
+
+    /// <summary>The source tables have no rows to copy.</summary>
+    public static string CompareCopyNoRows => Get(nameof(CompareCopyNoRows));
+
+    /// <summary>Copy cancelled: nothing was written to the target.</summary>
+    public static string CompareCopyCancelled => Get(nameof(CompareCopyCancelled));
+
+    /// <summary>Copying the data…</summary>
+    public static string CompareCopying => Get(nameof(CompareCopying));
+
+    /// <summary>Copying {0}: {1} of {2} row(s)…</summary>
+    public static string CompareCopyProgress => Get(nameof(CompareCopyProgress));
+
+    /// <summary>Data copied: {0} row(s) into {1} table(s).</summary>
+    public static string CompareCopyDone => Get(nameof(CompareCopyDone));
+
+    /// <summary>{0} zero date(s) (0000-00-00) became null.</summary>
+    public static string CompareCopyZeroDates => Get(nameof(CompareCopyZeroDates));
+
+    /// <summary>The databases changed since the confirmation. Ask for the copy again.</summary>
+    public static string CompareCopyChanged => Get(nameof(CompareCopyChanged));
+
+    /// <summary>The copy failed on table {0} and nothing was kept: {1}</summary>
+    public static string CompareCopyFailed => Get(nameof(CompareCopyFailed));
 }

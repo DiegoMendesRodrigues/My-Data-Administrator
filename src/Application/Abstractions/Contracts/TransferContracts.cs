@@ -73,3 +73,30 @@ public sealed record TransferReportDto(
     long ElapsedMilliseconds,
     TransferAnalysisDto Analysis,
     ConfirmationRequestDto? Confirmation);
+
+/// <summary>Copies the rows of every table of one open session into the same tables of another (ADR-MDA-064).</summary>
+/// <param name="SourceSessionId">Session that reads.</param>
+/// <param name="TargetSessionId">Session that writes; its tables must exist and be empty.</param>
+/// <param name="ConfirmationToken">Token of the preview; null only analyses.</param>
+public sealed record CopyDatabaseRequest(Guid SourceSessionId, Guid TargetSessionId, string? ConfirmationToken = null);
+
+/// <summary>What the copy of a database would do, or did.</summary>
+/// <param name="Applied">Whether everything was copied and kept.</param>
+/// <param name="Tables">Tables to copy.</param>
+/// <param name="SourceRows">Rows in the source.</param>
+/// <param name="RowsCopied">Rows kept in the target.</param>
+/// <param name="ZeroDates">MySQL zero dates written as NULL.</param>
+/// <param name="ErrorCode">Why it failed; null on success.</param>
+/// <param name="Message">Message of the failure.</param>
+/// <param name="FailedTable">Table that failed.</param>
+/// <param name="Confirmation">Set when the user has to confirm.</param>
+public sealed record CopyDatabaseReportDto(
+    bool Applied,
+    int Tables,
+    long SourceRows,
+    long RowsCopied,
+    long ZeroDates,
+    string? ErrorCode,
+    string? Message,
+    string? FailedTable,
+    ConfirmationRequestDto? Confirmation);

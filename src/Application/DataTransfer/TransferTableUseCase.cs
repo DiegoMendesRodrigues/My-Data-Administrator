@@ -98,7 +98,7 @@ internal sealed class TransferTableUseCase(
             return mapping.Error!;
         }
 
-        var counted = await CountAsync(source, request.SourceObjectId, cancellationToken);
+        var counted = await CountAsync(source, request.SourceObjectId, classifier, limits, cancellationToken);
         if (counted.IsFailure)
         {
             return counted.IsCancelled ? Result<TransferReportDto>.Cancelled() : counted.Error!;
@@ -169,9 +169,9 @@ internal sealed class TransferTableUseCase(
         return parts.Length > 1 ? string.Join('.', parts[1..].Select(Uri.UnescapeDataString)) : objectId;
     }
 
-    private sealed record MappedColumn(BrowseColumnDto Source, BrowseColumnDto Target);
+    internal sealed record MappedColumn(BrowseColumnDto Source, BrowseColumnDto Target);
 
-    private static Result<IReadOnlyList<MappedColumn>> ResolveMapping(
+    internal static Result<IReadOnlyList<MappedColumn>> ResolveMapping(
         IReadOnlyList<TransferColumnMapping>? requested, IReadOnlyList<BrowseColumnDto> source, IReadOnlyList<BrowseColumnDto> target)
     {
         var pairs = requested ?? [.. source
@@ -201,7 +201,8 @@ internal sealed class TransferTableUseCase(
         return result;
     }
 
-    private async Task<Result<long>> CountAsync(SessionHandle handle, string objectId, CancellationToken cancellationToken)
+    internal static async Task<Result<long>> CountAsync(
+        SessionHandle handle, string objectId, IStatementClassifier classifier, QueryExecutionLimits limits, CancellationToken cancellationToken)
     {
         var quoted = handle.Connector.LiteralFormatter.QuoteObject(objectId);
         if (quoted is null)
@@ -354,7 +355,7 @@ internal sealed class TransferTableUseCase(
         }
     }
 
-    private static async Task RollbackAsync(SessionHandle target, bool transactional)
+    internal static async Task RollbackAsync(SessionHandle target, bool transactional)
     {
         if (transactional)
         {
@@ -367,10 +368,10 @@ internal sealed class TransferTableUseCase(
         bool applied, TransferSink sink, long inserted, bool transactional, string? code, string? message, long? failedRow, TransferAnalysisDto analysis, Stopwatch stopwatch) =>
         new TransferReportDto(applied, sink.Read, inserted, transactional, code, message, failedRow, stopwatch.ElapsedMilliseconds, analysis, null);
 
-    private sealed record SinkFatal(string Code, string Message, long? Row);
+    internal sealed record SinkFatal(string Code, string Message, long? Row);
 
     /// <summary>Receives the rows of the source, converts them to the target's types and writes them in batches.</summary>
-    private sealed class TransferSink(
+    internal sealed class TransferSink(
         SessionHandle target,
         DataEditTarget editTarget,
         IReadOnlyList<MappedColumn> mapped,
@@ -390,6 +391,9 @@ internal sealed class TransferTableUseCase(
         public long Read { get; private set; }
 
         public long Inserted { get; private set; }
+
+        /// <summary>MySQL zero dates (0000-00-00) written as NULL.</summary>
+        public long ZeroDates { get; private set; }
 
         public ValueTask BeginAsync(IReadOnlyList<ColumnDefinition> columns, CancellationToken cancellationToken)
         {
@@ -420,6 +424,10 @@ internal sealed class TransferTableUseCase(
                 }
 
                 values[i] = value;
+                if (value is null && row[i] is string text && TransferValues.IsZeroDate(text))
+                {
+                    ZeroDates++;
+                }
             }
 
             if (_batch.Count == 0)

@@ -24,7 +24,14 @@
             </ComboBox.ItemTemplate>
           </ComboBox>
           <TextBlock Grid.Column="2" Text="{Binding SchemaFilterLabel}" VerticalAlignment="Center" />
-          <TextBox Grid.Column="3" Name="ModelSchemaBox" Text="{Binding SchemaFilter}" AutomationProperties.Name="{Binding SchemaFilterLabel}" />
+          <ComboBox Grid.Column="3" Name="ModelSchemaBox" ItemsSource="{Binding Schemas}" SelectedItem="{Binding SelectedSchema}" IsEnabled="{Binding HasSchemas}"
+                    HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding SchemaFilterLabel}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate DataType="pg:ChoiceItem">
+                <TextBlock Text="{Binding Label}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
           <Button services:ButtonIcon.Name="Refresh" Grid.Column="4" Name="ModelReadButton" Content="{Binding ReadText}" Command="{Binding ReadCommand}" Classes="accent" />
           <Button services:ButtonIcon.Name="Save" Grid.Column="5" Name="ModelSaveButton" Content="{Binding SaveText}" Command="{Binding SaveCommand}" />
           <Button services:ButtonIcon.Name="Folder" Grid.Column="6" Name="ModelOpenButton" Content="{Binding OpenText}" Command="{Binding OpenCommand}" />
@@ -52,7 +59,13 @@
               BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
         <DockPanel>
           <Border Classes="section" DockPanel.Dock="Top">
-            <TextBlock Text="{Binding ScriptTitle}" FontWeight="SemiBold" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding ScriptTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Name="ModelScriptFullScreenButton" Click="OnScriptFullScreenAsync" Padding="8,4"
+                      ToolTip.Tip="{x:Static res:Strings.DiagramFullScreen}" AutomationProperties.Name="{x:Static res:Strings.DiagramFullScreen}">
+                <PathIcon Data="{StaticResource IconFullscreen}" Width="12" Height="12" />
+              </Button>
+            </Grid>
           </Border>
           <ListBox DockPanel.Dock="Bottom" Name="ModelScriptNotesList" IsVisible="{Binding HasScriptNotes}" ItemsSource="{Binding ScriptNotes}" MaxHeight="90"
                    AutomationProperties.Name="{Binding ScriptNotesText}" />
@@ -99,10 +112,6 @@
         <Border Classes="section" DockPanel.Dock="Top" Margin="0,0,0,4">
             <WrapPanel Name="ModelDiagramBar">
               <TextBlock Text="{Binding DiagramText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,4" />
-              <Button Name="ModelFullScreenButton" Click="OnFullScreenAsync" Margin="0,0,8,4" Padding="8,6"
-                      ToolTip.Tip="{x:Static res:Strings.DiagramFullScreen}" AutomationProperties.Name="{x:Static res:Strings.DiagramFullScreen}">
-                <PathIcon Data="{StaticResource IconFullscreen}" Width="14" Height="14" />
-              </Button>
               <Button services:ButtonIcon.Name="Export" Name="ModelExportPngButton" Content="{Binding ExportPngText}" Command="{Binding ExportPngCommand}" Margin="0,0,8,4" />
               <Button services:ButtonIcon.Name="Export" Name="ModelExportSvgButton" Content="{Binding ExportSvgText}" Command="{Binding ExportSvgCommand}" Margin="0,0,8,4" />
               <Button services:ButtonIcon.Name="Export" Name="ModelExportPdfButton" Content="{Binding ExportPdfText}" Command="{Binding ExportPdfCommand}" Margin="0,0,8,4" />
@@ -110,10 +119,16 @@
               <Button services:ButtonIcon.Name="Export" Name="ModelDictionaryHtmlButton" Content="{x:Static res:Strings.DictExportHtml}" Command="{Binding ExportHtmlCommand}" Margin="0,0,8,4" />
             </WrapPanel>
         </Border>
-        <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
-          <diagram:ErDiagramControl Name="ModelDiagram" Model="{Binding Diagram}" SelectedId="{Binding SelectedTableId, Mode=TwoWay}"
-                                    AutomationProperties.Name="{Binding DiagramText}" AutomationProperties.HelpText="{Binding DiagramHint}" />
-        </Border>
+        <Panel>
+          <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
+            <diagram:ErDiagramControl Name="ModelDiagram" Model="{Binding Diagram}" SelectedId="{Binding SelectedTableId, Mode=TwoWay}"
+                                      AutomationProperties.Name="{Binding DiagramText}" AutomationProperties.HelpText="{Binding DiagramHint}" />
+          </Border>
+  <Button Name="ModelFullScreenButton" Click="OnFullScreenAsync" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Padding="8,6"
+                  ToolTip.Tip="{x:Static res:Strings.DiagramFullScreen}" AutomationProperties.Name="{x:Static res:Strings.DiagramFullScreen}">
+            <PathIcon Data="{StaticResource IconFullscreen}" Width="14" Height="14" />
+          </Button>
+        </Panel>
       </DockPanel>
       </Grid>
     </DockPanel>

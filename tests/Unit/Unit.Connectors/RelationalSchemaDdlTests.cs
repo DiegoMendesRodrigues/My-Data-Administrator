@@ -418,4 +418,20 @@ public sealed class RelationalSchemaDdlTests
         Assert.Equal("ddl.unsigned_converted", note.Code);
         Assert.False(note.Blocking);
     }
+
+    [Fact]
+    public void BetweenDialects_KeysAreUnnamed_AndIndexNamesCarryTheirTable()
+    {
+        var table = new SchemaTable(
+            null, "admin", [Col("id", "int(11)", AdminColumnType.Integer, nullable: false)],
+            new SchemaKey("PRIMARY", ["id"]), [], [], [new SchemaIndex("idx", ["id"], false)], []);
+
+        var other = Text(Build(For(AdminFlavor.PostgreSql), new CreateTableChange(table, new HashSet<SchemaForeignKey>()), "mysql"));
+        var same = Text(Build(For(AdminFlavor.MySql), new CreateTableChange(table, new HashSet<SchemaForeignKey>()), "mysql"));
+
+        Assert.DoesNotContain("CONSTRAINT", other, StringComparison.Ordinal);
+        Assert.Contains("\"admin_idx\"", other, StringComparison.Ordinal);
+        Assert.Contains("PRIMARY KEY", same, StringComparison.Ordinal);
+        Assert.Contains("`idx`", same, StringComparison.Ordinal);
+    }
 }

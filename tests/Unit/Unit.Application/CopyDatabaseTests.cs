@@ -1,0 +1,152 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Security;
+using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Audit;
+using MyDataAdministrator.Application.Contracts.Schema;
+using MyDataAdministrator.Application.Contracts.Transfer;
+using MyDataAdministrator.Application.DataTransfer;
+using MyDataAdministrator.Application.QueryExecution;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Databases;
+using MyDataAdministrator.UnitTests.Application.Fakes;
+
+namespace MyDataAdministrator.UnitTests.Application;
+
+/// <summary>Copying the data of a database: empty target tables, parents first, one confirmation, one transaction (ADR-MDA-064).</summary>
+public sealed class CopyDatabaseTests
+{
+    private static readonly CapabilityDescriptor[] All =
+    [
+        new(CapabilityKeys.DataTransfer, CapabilityState.Complete),
+        new(CapabilityKeys.SchemaRead, CapabilityState.Complete),
+        new(CapabilityKeys.Transactions, CapabilityState.Complete),
+    ];
+
+    private readonly FakeConnector _source = new("src");
+    private readonly FakeConnector _target = new("dst");
+    private readonly FakeSessionManager _sessions = new();
+    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 23, 12, 0, 0, TimeSpan.Zero));
+    private readonly InMemoryPreferenceRepository _preferences = new();
+    private readonly InMemoryAuditRepository _audit = new();
+    private readonly FakePlanner _planner = new();
+    private readonly IServiceProvider _security;
+    private long _targetRows;
+
+    public CopyDatabaseTests()
+    {
+        _security = QueryUseCaseFactory.NewSecurity(_time);
+        _source.Objects = [Column("a", "INTEGER", key: true)];
+        _target.Objects = [Column("a", "INTEGER", key: true)];
+        var parent = Table("parent");
+        var child = Table("child");
+        _source.Schema = new("fake", "1", "db", [child, parent], []);
+        _target.Schema = new("fake", "1", "db", [child, parent], []);
+        _planner.Create = new SchemaChangePlan([new CreateTableChange(parent, new HashSet<SchemaForeignKey>()), new CreateTableChange(child, new HashSet<SchemaForeignKey>())], []);
+        _source.OnExecute = (_, _) => Count(2);
+        _target.OnExecute = (command, _) => command.Text.StartsWith("SELECT", StringComparison.Ordinal)
+            ? Count(_targetRows)
+            : Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], command.Text.Split(';').Length, TimeSpan.Zero, null)));
+        _target.InsertBatchRows = 10;
+        _source.StreamColumns = [new ColumnDefinition("a", "integer", typeof(long), false)];
+        _source.StreamRows = [[1], [2]];
+    }
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private static Task<Result<QueryExecutionResult>> Count(long count) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult(
+        [new QueryResultSet([new ColumnDefinition("n", "bigint", typeof(long), false)], Rows(count))], null, TimeSpan.Zero, null)));
+
+    private static async IAsyncEnumerable<IReadOnlyList<object?>> Rows(long count)
+    {
+        yield return [count];
+        await Task.CompletedTask;
+    }
+
+    private static DatabaseObject Column(string name, string type, bool key = false) =>
+        new($"column/main/t/{name}", name, DatabaseObjectKind.Column, "table/main/t", null, type, null, key, type, new Dictionary<string, string?>());
+
+    private static SchemaTable Table(string name) =>
+        new(null, name, [new SchemaColumn("a", "integer", null, null, null, null, false, null, false)], null, [], [], [], []);
+
+    private sealed class Tables : IListTablesUseCase
+    {
+        public Task<Result<IReadOnlyList<TableRefDto>>> ExecuteAsync(Guid sessionId, CancellationToken cancellationToken) =>
+            Task.FromResult(Result<IReadOnlyList<TableRefDto>>.Success(
+                [new("table/main/child", "main", "child"), new("table/main/parent", "main", "parent"), new("table/other/parent", "other", "parent")]));
+    }
+
+    private CopyDatabaseUseCase UseCase() => new(
+        _sessions, new Tables(), _planner, SqlEngine.Classifier, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
+        new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time, NullLogger<AuditRecorder>.Instance),
+        new QueryExecutionLimits());
+
+    private (CopyDatabaseRequest Request, FakeSession Target) Open()
+    {
+        var source = _sessions.Add(_source, false, All);
+        var target = _sessions.Add(_target, false, All);
+        return (new CopyDatabaseRequest(source.Session.Descriptor.SessionId.Value, target.Session.Descriptor.SessionId.Value), (FakeSession)target.Session);
+    }
+
+    [Fact]
+    public async Task FirstCall_OnlyAnalyses_AndTheTokenThenCopiesEveryTableInOneTransaction()
+    {
+        var (request, target) = Open();
+
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+
+        Assert.False(asked.Applied);
+        Assert.Equal((2, 4L), (asked.Tables, asked.SourceRows));
+        Assert.Equal(0, target.Begins);
+
+        var report = (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.True(report.Applied, report.ErrorCode);
+        Assert.Equal(4, report.RowsCopied);
+        Assert.Equal((1, 1, 0), (target.Begins, target.Commits, target.Rollbacks));
+        Assert.Equal("data.transfer", Assert.Single(_audit.Items).Operation);
+    }
+
+    [Fact]
+    public async Task ATargetWithRows_IsRefused_AndNothingIsWritten()
+    {
+        var (request, target) = Open();
+        _targetRows = 1;
+
+        var result = await UseCase().ExecuteAsync(request, null, Ct);
+
+        Assert.Equal("copy.target_not_empty", result.Error!.Code);
+        Assert.Equal(0, target.Begins);
+    }
+
+    [Fact]
+    public async Task AFailureInTheSecondTable_UndoesEverything()
+    {
+        var (request, target) = Open();
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        var inserts = 0;
+        _target.OnExecute = (command, _) => command.Text.StartsWith("SELECT", StringComparison.Ordinal)
+            ? Count(0)
+            : Task.FromResult(++inserts == 2
+                ? Result<QueryExecutionResult>.Failure(Error.Conflict("db.duplicate_key", "duplicate"))
+                : Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 2, TimeSpan.Zero, null)));
+
+        var report = (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.False(report.Applied);
+        Assert.Equal(("db.duplicate_key", "child", 0L), (report.ErrorCode, report.FailedTable, report.RowsCopied));
+        Assert.Equal((1, 0, 1), (target.Begins, target.Commits, target.Rollbacks));
+    }
+
+    [Fact]
+    public async Task ATableMissingInTheTarget_IsRefused()
+    {
+        var (request, _) = Open();
+        _target.Schema = new("fake", "1", "db", [Table("child")], []);
+
+        Assert.Equal("copy.table_missing", (await UseCase().ExecuteAsync(request, null, Ct)).Error!.Code);
+    }
+}

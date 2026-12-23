@@ -13,6 +13,32 @@ namespace MyDataAdministrator.Connectors.Relational;
 public sealed class RelationalEditBuilder(BrowseDialect dialect) : IDataEditProvider
 {
     /// <inheritdoc />
+    public (DatabaseCommand? Before, DatabaseCommand? After) BuildIdentityCommands(DataEditTarget target, string column)
+    {
+        var table = Table(target, 0);
+        if (table.IsFailure)
+        {
+            return (null, null);
+        }
+
+        static DatabaseCommand Command(string text) => new(text, new Dictionary<string, object?>(), null, false);
+        if (ReferenceEquals(dialect, BrowseDialect.SqlServer))
+        {
+            return (Command($"SET IDENTITY_INSERT {table.Value} ON"), Command($"SET IDENTITY_INSERT {table.Value} OFF"));
+        }
+
+        if (!ReferenceEquals(dialect, BrowseDialect.PostgreSql))
+        {
+            return (null, null);
+        }
+
+        // The sequence does not move by itself when the values are given.
+        var quoted = dialect.Quote(column);
+        return (null, Command(
+            $"SELECT setval(pg_get_serial_sequence('{table.Value.Replace("'", "''", StringComparison.Ordinal)}', '{column.Replace("'", "''", StringComparison.Ordinal)}'), MAX({quoted})) FROM {table.Value} HAVING MAX({quoted}) IS NOT NULL"));
+    }
+
+    /// <inheritdoc />
     public Result<DatabaseCommand> BuildUpdate(DataEditTarget target, IReadOnlyList<EditValue> values, IReadOnlyList<object?> key)
     {
         ArgumentNullException.ThrowIfNull(values);

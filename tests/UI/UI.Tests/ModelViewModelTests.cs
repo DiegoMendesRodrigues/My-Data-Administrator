@@ -115,7 +115,7 @@ public sealed class ModelViewModelTests
     {
         var (page, backend, _, workspace) = await BuildAsync();
         await page.OnNavigatedToAsync();
-        page.SchemaFilter = " main ";
+        page.SelectedSchema = new("main", "main");
 
         await page.ReadCommand.ExecuteAsync(null);
 

@@ -158,6 +158,42 @@ public sealed class DesktopCompositionTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task CopyDatabase_FillsTheEmptyTablesParentsFirst()
+    {
+        const string Schema = "CREATE TABLE zz_owners (id INTEGER PRIMARY KEY, name TEXT); CREATE TABLE accounts (id INTEGER PRIMARY KEY, owner INTEGER NOT NULL REFERENCES zz_owners (id), ok INTEGER);";
+        async Task<Guid> OpenAsync(string name, string sql)
+        {
+            var path = Path.Combine(_directory, name + ".db");
+            await using (var connection = new SqliteConnection($"Data Source={path};Pooling=False"))
+            {
+                await connection.OpenAsync(Ct);
+                await using var command = connection.CreateCommand();
+                command.CommandText = sql;
+                await command.ExecuteNonQueryAsync(Ct);
+            }
+
+            var created = (await RunAsync<ICreateConnectionUseCase, Result<ConnectionProfileDto>>(u => u.ExecuteAsync(
+                new CreateConnectionRequest(name, "sqlite", "Local", "None", path, null, null, null, false, false, 15), Ct))).Value;
+            return (await RunAsync<IOpenSessionUseCase, Result<Domain.Connections.SessionDescriptor>>(u => u.ExecuteAsync(created.Id, Ct))).Value.SessionId.Value;
+        }
+
+        var source = await OpenAsync("from", Schema + "INSERT INTO zz_owners VALUES (1, 'Ana'), (2, 'Bruno'); INSERT INTO accounts VALUES (10, 1, 1), (11, 2, 0), (12, 2, NULL);");
+        var target = await OpenAsync("to", Schema);
+        var request = new Application.Contracts.Transfer.CopyDatabaseRequest(source, target);
+
+        var asked = await RunAsync<ICopyDatabaseUseCase, Result<Application.Contracts.Transfer.CopyDatabaseReportDto>>(u => u.ExecuteAsync(request, null, Ct));
+        Assert.True(asked.IsSuccess, asked.Error?.Code);
+        Assert.Equal((2, 5L), (asked.Value.Tables, asked.Value.SourceRows));
+        var report = (await RunAsync<ICopyDatabaseUseCase, Result<Application.Contracts.Transfer.CopyDatabaseReportDto>>(u => u.ExecuteAsync(
+            request with { ConfirmationToken = asked.Value.Confirmation!.Token }, null, Ct))).Value;
+
+        Assert.True(report.Applied, report.Message);
+        Assert.Equal(5, report.RowsCopied);
+        var again = await RunAsync<ICopyDatabaseUseCase, Result<Application.Contracts.Transfer.CopyDatabaseReportDto>>(u => u.ExecuteAsync(request, null, Ct));
+        Assert.Equal("copy.target_not_empty", again.Error!.Code);
+    }
+
+    [Fact]
     public async Task Transfer_OfOneHundredThousandRows_CopiesEverythingWithAReport_AndAFailureUndoesAll()
     {
         var sourcePath = Path.Combine(_directory, "source.db");

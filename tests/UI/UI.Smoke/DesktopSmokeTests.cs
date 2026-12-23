@@ -557,6 +557,14 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             await ((MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel)shell.ModelPage).ReadCommand.ExecuteAsync(null);
             Pump();
             Snapshot(window, "04f-model-loaded");
+            var modelPage = (MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel)shell.ModelPage;
+            modelPage.GenerateScriptCommand.Execute(null);
+            await WaitUntilAsync(() => modelPage.HasScript);
+            Snapshot(window, "04f2-model-ddl");
+            var preview = ScriptWindow.Create(modelPage.ScriptTitle, modelPage.ScriptText, modelPage.ScriptNotes);
+            preview.Show();
+            Snapshot(preview, "04f3-ddl-full-screen");
+            preview.Close();
             var full = new DiagramWindow { DataContext = shell.ModelPage };
             full.Show();
             Pump();

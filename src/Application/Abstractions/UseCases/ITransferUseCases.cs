@@ -17,3 +17,10 @@ public interface ITransferTableUseCase
     /// <summary>Executes the use case; without a token it only analyses.</summary>
     Task<Result<TransferReportDto>> ExecuteAsync(TransferRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken);
 }
+
+/// <summary>Copies the data of a whole database into empty tables of another connection (ADR-MDA-064).</summary>
+public interface ICopyDatabaseUseCase
+{
+    /// <summary>Without a token only analyses and returns the confirmation; with it, copies in one transaction.</summary>
+    Task<Result<CopyDatabaseReportDto>> ExecuteAsync(CopyDatabaseRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken);
+}

@@ -1336,7 +1336,7 @@
     <value>ATENÇÃO, PRODUÇÃO: o destino é uma conexão de produção.</value>
   </data>
   <data name="ModelDiagram" xml:space="preserve">
-    <value>Diagrama (Crow's Foot)</value>
+    <value>Diagrama</value>
   </data>
   <data name="ModelDiagramHint" xml:space="preserve">
     <value>Arraste para mover, roda do mouse ou +/− para o zoom, 0 para ajustar, clique para selecionar. A árvore ao lado é a alternativa com teclado e leitor de tela.</value>
@@ -3393,5 +3393,44 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="SslHint" xml:space="preserve">
     <value>Os arquivos são opcionais, em formato PEM, e a chave privada não pode ter senha. O aplicativo guarda só o caminho.</value>
+  </data>
+  <data name="ModelSchemaAll" xml:space="preserve">
+    <value>Todos</value>
+  </data>
+  <data name="CompareCopyData" xml:space="preserve">
+    <value>Copiar dados</value>
+  </data>
+  <data name="CompareCopyStop" xml:space="preserve">
+    <value>Parar cópia</value>
+  </data>
+  <data name="CompareCopyConfirm" xml:space="preserve">
+    <value>Copiar {0} linha(s) de {1} tabela(s) de "{2}" para "{3}"? As tabelas de destino precisam estar vazias; se algo falhar, nada é mantido.</value>
+  </data>
+  <data name="CompareCopyAsk" xml:space="preserve">
+    <value>Confirme a cópia dos dados.</value>
+  </data>
+  <data name="CompareCopyNoRows" xml:space="preserve">
+    <value>As tabelas de origem não têm linhas para copiar.</value>
+  </data>
+  <data name="CompareCopyCancelled" xml:space="preserve">
+    <value>Cópia cancelada: nada foi gravado no destino.</value>
+  </data>
+  <data name="CompareCopying" xml:space="preserve">
+    <value>Copiando os dados…</value>
+  </data>
+  <data name="CompareCopyProgress" xml:space="preserve">
+    <value>Copiando {0}: {1} de {2} linha(s)…</value>
+  </data>
+  <data name="CompareCopyDone" xml:space="preserve">
+    <value>Dados copiados: {0} linha(s) em {1} tabela(s).</value>
+  </data>
+  <data name="CompareCopyZeroDates" xml:space="preserve">
+    <value>{0} data(s) zero (0000-00-00) viraram nulo.</value>
+  </data>
+  <data name="CompareCopyChanged" xml:space="preserve">
+    <value>Os bancos mudaram desde a confirmação. Peça a cópia de novo.</value>
+  </data>
+  <data name="CompareCopyFailed" xml:space="preserve">
+    <value>A cópia falhou na tabela {0} e nada foi mantido: {1}</value>
   </data>
 </root>

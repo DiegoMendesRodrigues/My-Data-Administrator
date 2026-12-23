@@ -1,9 +1,11 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Schema;
+using MyDataAdministrator.Application.Contracts.Transfer;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Files;
@@ -83,6 +85,169 @@ public sealed partial class CompareViewModel(
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CompareCommand), nameof(OpenDesiredCommand), nameof(OpenCurrentCommand), nameof(ApplyCommand), nameof(ConfirmApplyCommand))]
     private bool _isBusy;
+
+    partial void OnIsBusyChanged(bool value) => CopyDataCommand.NotifyCanExecuteChanged();
+
+    partial void OnDesiredChanged(CompareSource? value) => ForgetCopy();
+
+    partial void OnCurrentChanged(CompareSource? value) => ForgetCopy();
+
+    /// <summary>The copy of the data the user is asked to confirm; null when nothing waits for an answer.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPendingCopy), nameof(PendingCopyText))]
+    [NotifyCanExecuteChangedFor(nameof(CopyDataCommand), nameof(ConfirmCopyCommand), nameof(CancelCopyCommand))]
+    private CopyDatabaseReportDto? _pendingCopy;
+
+    /// <summary>Whether rows are being copied, which can be stopped.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(StopCopyCommand))]
+    private bool _isCopying;
+
+    private CancellationTokenSource? _copyCancellation;
+
+    /// <summary>Whether the user is being asked to confirm the copy.</summary>
+    public bool HasPendingCopy => PendingCopy is not null;
+
+    /// <summary>What the confirmation of the copy says.</summary>
+    public string PendingCopyText => PendingCopy is null
+        ? string.Empty
+        : Strings.Format(Strings.CompareCopyConfirm, PendingCopy.SourceRows, PendingCopy.Tables, Desired?.Label ?? string.Empty, Current?.Label ?? string.Empty);
+
+    /// <summary>Copy data button.</summary>
+    public string CopyDataText => Strings.CompareCopyData;
+
+    /// <summary>Stop button of the copy.</summary>
+    public string StopCopyText => Strings.CompareCopyStop;
+
+    private void ForgetCopy()
+    {
+        PendingCopy = null;
+        CopyDataCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanCopyData() => !IsBusy && PendingCopy is null && Desired?.Workspace is not null && Current?.Workspace is not null && Desired != Current;
+
+    /// <summary>Analyses the copy of the rows of the desired connection into the current one and asks to confirm it.</summary>
+    [RelayCommand(CanExecute = nameof(CanCopyData))]
+    private Task CopyDataAsync() => OfferCopyAsync(afterApply: false);
+
+    private async Task OfferCopyAsync(bool afterApply)
+    {
+        if (Desired?.Workspace is not { } source || Current?.Workspace is not { } target || source == target)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var request = new CopyDatabaseRequest(source.Session.SessionId.Value, target.Session.SessionId.Value);
+            var analysis = await useCases.RunAsync<ICopyDatabaseUseCase, Result<CopyDatabaseReportDto>>(uc => uc.ExecuteAsync(request, null, CancellationToken.None));
+            if (analysis.IsFailure)
+            {
+                // Right after the structure was applied, a database that already had rows is not an error of the user.
+                if (!afterApply || analysis.Error!.Code != "copy.target_not_empty")
+                {
+                    ShowStatus(analysis.IsCancelled ? Strings.CompareCancelled : analysis.Error!.Message, error: !analysis.IsCancelled);
+                }
+
+                return;
+            }
+
+            if (analysis.Value.SourceRows == 0)
+            {
+                if (!afterApply)
+                {
+                    ShowStatus(Strings.CompareCopyNoRows, error: false);
+                }
+
+                return;
+            }
+
+            PendingCopy = analysis.Value;
+            if (!afterApply)
+            {
+                ShowStatus(Strings.CompareCopyAsk, error: false);
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private bool CanAnswerCopy() => !IsBusy && PendingCopy is not null;
+
+    /// <summary>Drops the copy; no row is written.</summary>
+    [RelayCommand(CanExecute = nameof(CanAnswerCopy))]
+    private void CancelCopy()
+    {
+        PendingCopy = null;
+        ShowStatus(Strings.CompareCopyCancelled, error: false);
+    }
+
+    /// <summary>Stops a copy that is running; the target stays as it was.</summary>
+    [RelayCommand(CanExecute = nameof(IsCopying))]
+    private void StopCopy() => _copyCancellation?.Cancel();
+
+    /// <summary>Copies the rows the user confirmed.</summary>
+    [RelayCommand(CanExecute = nameof(CanAnswerCopy))]
+    private async Task ConfirmCopyAsync()
+    {
+        if (PendingCopy?.Confirmation is not { } confirmation || Desired?.Workspace is not { } source || Current?.Workspace is not { } target)
+        {
+            return;
+        }
+
+        PendingCopy = null;
+        IsBusy = true;
+        IsCopying = true;
+        using var cancellation = new CancellationTokenSource();
+        _copyCancellation = cancellation;
+        ShowStatus(Strings.CompareCopying, error: false);
+        var progress = new Progress<OperationProgress>(p =>
+        {
+            if (IsCopying && p.Total is { } total && p.Stage != "transfer")
+            {
+                ShowStatus(Strings.Format(Strings.CompareCopyProgress, p.Stage, p.Completed ?? 0, total), error: false);
+            }
+        });
+        try
+        {
+            var request = new CopyDatabaseRequest(source.Session.SessionId.Value, target.Session.SessionId.Value, confirmation.Token);
+            var result = await useCases.RunAsync<ICopyDatabaseUseCase, Result<CopyDatabaseReportDto>>(uc => uc.ExecuteAsync(request, progress, cancellation.Token));
+            IsCopying = false;
+            if (result.IsFailure)
+            {
+                ShowStatus(result.IsCancelled ? Strings.CompareCopyCancelled : result.Error!.Message, error: !result.IsCancelled);
+                return;
+            }
+
+            var report = result.Value;
+            if (report.Applied)
+            {
+                ShowStatus(
+                    Strings.Format(Strings.CompareCopyDone, report.RowsCopied, report.Tables)
+                    + (report.ZeroDates > 0 ? " " + Strings.Format(Strings.CompareCopyZeroDates, report.ZeroDates) : string.Empty),
+                    error: false);
+                UserNotices.Post(false, Status);
+            }
+            else if (report.Confirmation is not null)
+            {
+                ShowStatus(Strings.CompareCopyChanged, error: true);
+            }
+            else
+            {
+                ShowStatus(Strings.Format(Strings.CompareCopyFailed, report.FailedTable ?? "-", report.Message ?? report.ErrorCode ?? string.Empty), error: true);
+            }
+        }
+        finally
+        {
+            _copyCancellation = null;
+            IsCopying = false;
+            IsBusy = false;
+        }
+    }
 
     /// <summary>Message of the last action.</summary>
     [ObservableProperty]
@@ -334,6 +499,11 @@ public sealed partial class CompareViewModel(
             }
 
             await LoadHistoryAsync();
+            if (sync.Status == SyncStatus.Applied)
+            {
+                IsBusy = false;
+                await OfferCopyAsync(afterApply: true);
+            }
         }
         finally
         {

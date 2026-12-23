@@ -1,0 +1,29 @@
+# ADR-MDA-064: Cópia dos dados de um banco inteiro
+
+- Status: Proposto
+- Data: 23/12/2026
+- Requisitos: RF-MDA-043, RF-MDA-044
+- Complementa: ADR-MDA-026 e ADR-MDA-027
+
+## Contexto
+
+O usuário precisa levar um banco para outro servidor, inclusive de outro tipo (MariaDB para PostgreSQL). A página Comparar já cria a estrutura e a página Transferir copia uma tabela por vez.
+
+## Decisão
+
+1. A página Comparar ganha "Copiar dados": copia as linhas de todas as tabelas da conexão desejada para as mesmas tabelas da conexão atual. Depois de aplicar a estrutura, a confirmação da cópia é oferecida sozinha.
+2. A cópia só preenche tabelas vazias: nada é sobrescrito. Todas as tabelas da origem precisam existir no destino, com todas as colunas.
+3. A ordem segue as chaves estrangeiras do destino. Um ciclo entre tabelas é recusado (`copy.foreign_key_cycle`).
+4. Uma única transação no destino; falha ou cancelamento não deixa nada. No PostgreSQL, MySQL e MariaDB a origem é lida numa transação (mesma fotografia).
+5. Sempre com confirmação (token ligado às tabelas e contagens), Security Engine como escrita, somente leitura bloqueia, auditoria `data.transfer` sem valores.
+6. Identidade: PostgreSQL ajusta a sequência depois; SQL Server usa `SET IDENTITY_INSERT`.
+7. Data zero do MySQL vira nulo, e o relatório diz quantas. No PostgreSQL o texto inserido vai sem tipo, para a coluna decidir (uuid, jsonb, enum).
+8. Entre dialetos diferentes, o `CREATE TABLE` não nomeia restrições e prefixa o índice com a tabela.
+
+## Limitações conhecidas
+
+- Linha que referencia outra da própria tabela só entra se a referenciada vier antes pela ordem da chave primária.
+- Colunas geradas não são detectadas: o banco recusa o `INSERT` e tudo é desfeito.
+- Valores que o driver não converte chegam como texto `<tipo>` (tipos geométricos, por exemplo).
+- Views, procedimentos, gatilhos e usuários não são copiados.
+- Não foi executado contra servidores MariaDB, PostgreSQL ou SQL Server reais.

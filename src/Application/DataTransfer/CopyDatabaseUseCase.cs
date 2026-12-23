@@ -1,0 +1,420 @@
+using System.Globalization;
+using System.Text;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Schema;
+using MyDataAdministrator.Application.Abstractions.Security;
+using MyDataAdministrator.Application.Abstractions.Sessions;
+using MyDataAdministrator.Application.Abstractions.Sql;
+using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Audit;
+using MyDataAdministrator.Application.Common;
+using MyDataAdministrator.Application.Contracts.Queries;
+using MyDataAdministrator.Application.Contracts.Schema;
+using MyDataAdministrator.Application.Contracts.Transfer;
+using MyDataAdministrator.Application.DataBrowsing;
+using MyDataAdministrator.Application.QueryExecution;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Audit;
+using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Domain.Connections;
+
+namespace MyDataAdministrator.Application.DataTransfer;
+
+/// <summary>
+/// Copies the rows of every table of a database into the same tables of another connection (RF-MDA-044, ADR-MDA-064). The
+/// structure must already be there (the Compare page creates it) and the target tables must be empty, so nothing is ever
+/// overwritten. Tables go in the order of the target's foreign keys, all in one transaction: a failure or a cancellation
+/// leaves the target as it was. The first call only analyses and returns the confirmation.
+/// </summary>
+internal sealed class CopyDatabaseUseCase(
+    ISessionManager sessions,
+    IListTablesUseCase listTables,
+    ISchemaPlanner planner,
+    IStatementClassifier classifier,
+    IRiskEvaluator riskEvaluator,
+    IConfirmationTokens confirmationTokens,
+    AuditRecorder auditRecorder,
+    QueryExecutionLimits limits) : ICopyDatabaseUseCase
+{
+    private const string Operation = "data.transfer";
+    private const int BatchRows = 500;
+
+    private sealed record Job(
+        string Name,
+        string SourceId,
+        string TargetId,
+        IReadOnlyList<TransferTableUseCase.MappedColumn> Columns,
+        IReadOnlyList<string> TargetColumns,
+        string? IdentityColumn,
+        long Rows);
+
+    public async Task<Result<CopyDatabaseReportDto>> ExecuteAsync(
+        CopyDatabaseRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.SourceSessionId == request.TargetSessionId)
+        {
+            return Error.Validation("transfer.same_session", "The source and the target must be two different open connections.");
+        }
+
+        if (!sessions.TryGet(new SessionId(request.SourceSessionId), out var source) || !sessions.TryGet(new SessionId(request.TargetSessionId), out var target))
+        {
+            return ApplicationErrors.SessionNotFound;
+        }
+
+        foreach (var handle in new[] { source, target })
+        {
+            foreach (var capability in new[] { CapabilityKeys.DataTransfer, CapabilityKeys.SchemaRead })
+            {
+                if (!handle.Capabilities.GetState(capability).IsUsable())
+                {
+                    return ApplicationErrors.CapabilityUnsupported(capability);
+                }
+            }
+        }
+
+        if (!target.Capabilities.GetState(CapabilityKeys.Transactions).IsUsable())
+        {
+            return ApplicationErrors.CapabilityUnsupported(CapabilityKeys.Transactions);
+        }
+
+        var database = target.Context.DatabaseOrCatalog ?? target.Context.ConnectorId.Value;
+        var assessment = riskEvaluator.Evaluate(new RiskRequest(
+            StatementIntent.Write, new SqlRiskFacts(StatementRisk.None, database), target.Context.Environment, target.Context.ReadOnly));
+        if (assessment.Decision == RiskDecision.Block || target.Context.ReadOnly)
+        {
+            await auditRecorder.RecordAsync(new AuditEntry(
+                target.Context, Guid.NewGuid(), StatementIntent.Write, assessment, false, string.Empty, 0,
+                AuditOutcome.Blocked, ApplicationErrors.ReadOnlyViolation.Code, Operation));
+            return ApplicationErrors.ReadOnlyViolation;
+        }
+
+        if (!source.Lifetime.TryBeginOperation(out var sourceOperation))
+        {
+            return ApplicationErrors.SessionNotFound;
+        }
+
+        using (sourceOperation)
+        {
+            if (!target.Lifetime.TryBeginOperation(out var targetOperation))
+            {
+                return ApplicationErrors.SessionNotFound;
+            }
+
+            using (targetOperation)
+            {
+                using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, source.Lifetime.Closing, target.Lifetime.Closing);
+                try
+                {
+                    var planned = await PlanAsync(request, source, target, linked.Token);
+                    if (planned.IsFailure)
+                    {
+                        return planned.IsCancelled ? Result<CopyDatabaseReportDto>.Cancelled() : planned.Error!;
+                    }
+
+                    var jobs = planned.Value;
+                    var rows = jobs.Sum(j => j.Rows);
+                    var hash = HashOf(request, jobs);
+                    if (request.ConfirmationToken is null || !confirmationTokens.TryConsume(request.ConfirmationToken, request.TargetSessionId, hash))
+                    {
+                        var ticket = confirmationTokens.Issue(request.TargetSessionId, hash);
+                        var prompt = new ConfirmationRequestDto(
+                            ticket.Token, database, StatementIntent.Write.ToString(), false,
+                            target.Context.Environment == EnvironmentKind.Production, ticket.ExpiresAtUtc);
+                        return new CopyDatabaseReportDto(
+                            false, jobs.Count, rows, 0, 0, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, prompt);
+                    }
+
+                    var outcome = await ApplyAsync(source, target, jobs, progress, linked.Token);
+                    await auditRecorder.RecordAsync(new AuditEntry(
+                        target.Context, Guid.NewGuid(), StatementIntent.Write, assessment, true, hash,
+                        (int)Math.Min(outcome.IsSuccess ? outcome.Value.RowsCopied : 0, int.MaxValue),
+                        outcome.IsSuccess && outcome.Value.Applied ? AuditOutcome.Succeeded : outcome.IsCancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed,
+                        outcome.IsFailure ? outcome.Error?.Code : outcome.Value.ErrorCode, Operation));
+                    return outcome;
+                }
+                catch (OperationCanceledException) when (linked.IsCancellationRequested)
+                {
+                    return Result<CopyDatabaseReportDto>.Cancelled();
+                }
+            }
+        }
+    }
+
+    // Matches the tables of the two databases, in the order the target's foreign keys ask, and checks that the target is empty.
+    private async Task<Result<IReadOnlyList<Job>>> PlanAsync(
+        CopyDatabaseRequest request, SessionHandle source, SessionHandle target, CancellationToken cancellationToken)
+    {
+        var from = await source.Connector.SchemaReader.ReadAsync(source.Session, null, cancellationToken);
+        if (from.IsFailure)
+        {
+            return from.IsCancelled ? Result<IReadOnlyList<Job>>.Cancelled() : from.Error!;
+        }
+
+        var to = await target.Connector.SchemaReader.ReadAsync(target.Session, null, cancellationToken);
+        if (to.IsFailure)
+        {
+            return to.IsCancelled ? Result<IReadOnlyList<Job>>.Cancelled() : to.Error!;
+        }
+
+        if (from.Value.Tables.Count == 0)
+        {
+            return Error.Validation("copy.nothing_to_copy", "The source database has no tables.");
+        }
+
+        var pairs = new Dictionary<SchemaTable, SchemaTable>();
+        foreach (var table in from.Value.Tables)
+        {
+            var match = Find(to.Value.Tables, table.Name, t => t.Name);
+            if (match is null || !pairs.TryAdd(match, table))
+            {
+                return Error.Validation("copy.table_missing", $"The table {table.Name} has no single match in the target; create the structure first.");
+            }
+        }
+
+        var sourceRefs = await listTables.ExecuteAsync(request.SourceSessionId, cancellationToken);
+        if (sourceRefs.IsFailure)
+        {
+            return sourceRefs.IsCancelled ? Result<IReadOnlyList<Job>>.Cancelled() : sourceRefs.Error!;
+        }
+
+        var targetRefs = await listTables.ExecuteAsync(request.TargetSessionId, cancellationToken);
+        if (targetRefs.IsFailure)
+        {
+            return targetRefs.IsCancelled ? Result<IReadOnlyList<Job>>.Cancelled() : targetRefs.Error!;
+        }
+
+        var jobs = new List<Job>();
+        foreach (var change in planner.PlanCreate(to.Value).Changes.OfType<CreateTableChange>())
+        {
+            if (!pairs.TryGetValue(change.Table, out var origin))
+            {
+                continue;
+            }
+
+            if (change.DeferredForeignKeys.Count > 0)
+            {
+                return Error.Validation("copy.foreign_key_cycle", $"The foreign keys of {change.Table.Name} form a cycle; the data cannot be copied in order.");
+            }
+
+            var sourceId = IdOf(sourceRefs.Value, origin, from.Value.DatabaseName);
+            var targetId = IdOf(targetRefs.Value, change.Table, to.Value.DatabaseName);
+            if (sourceId is null || targetId is null)
+            {
+                return Error.Validation("copy.table_not_found", $"The table {origin.Name} could not be located.");
+            }
+
+            var sourceColumns = await BrowseTableDataUseCase.LoadColumnsAsync(source, sourceId, null, cancellationToken);
+            if (sourceColumns.IsFailure)
+            {
+                return sourceColumns.IsCancelled ? Result<IReadOnlyList<Job>>.Cancelled() : sourceColumns.Error!;
+            }
+
+            var targetColumns = await BrowseTableDataUseCase.LoadColumnsAsync(target, targetId, null, cancellationToken);
+            if (targetColumns.IsFailure)
+            {
+                return targetColumns.IsCancelled ? Result<IReadOnlyList<Job>>.Cancelled() : targetColumns.Error!;
+            }
+
+            var mapping = TransferTableUseCase.ResolveMapping(null, sourceColumns.Value, targetColumns.Value);
+            if (mapping.IsFailure || mapping.Value.Count != sourceColumns.Value.Count)
+            {
+                return Error.Validation("copy.columns_missing", $"The target table {change.Table.Name} does not have all the columns of the source.");
+            }
+
+            var existing = await TransferTableUseCase.CountAsync(target, targetId, classifier, limits, cancellationToken);
+            if (existing.IsFailure)
+            {
+                return existing.IsCancelled ? Result<IReadOnlyList<Job>>.Cancelled() : existing.Error!;
+            }
+
+            if (existing.Value > 0)
+            {
+                return Error.Validation("copy.target_not_empty", $"The target table {change.Table.Name} already has rows; the copy only fills empty tables.");
+            }
+
+            var counted = await TransferTableUseCase.CountAsync(source, sourceId, classifier, limits, cancellationToken);
+            if (counted.IsFailure)
+            {
+                return counted.IsCancelled ? Result<IReadOnlyList<Job>>.Cancelled() : counted.Error!;
+            }
+
+            var identity = change.Table.Columns.FirstOrDefault(c => c.IsIdentity)?.Name;
+            jobs.Add(new Job(
+                change.Table.Name, sourceId, targetId, mapping.Value, [.. targetColumns.Value.Select(c => c.Name)],
+                identity is not null && mapping.Value.Any(m => m.Target.Name == identity) ? identity : null, counted.Value));
+        }
+
+        return jobs;
+    }
+
+    private static T? Find<T>(IReadOnlyList<T> items, string name, Func<T, string> nameOf)
+        where T : class
+    {
+        var exact = items.Where(i => string.Equals(nameOf(i), name, StringComparison.Ordinal)).ToList();
+        if (exact.Count == 0)
+        {
+            exact = [.. items.Where(i => string.Equals(nameOf(i), name, StringComparison.OrdinalIgnoreCase))];
+        }
+
+        return exact.Count == 1 ? exact[0] : null;
+    }
+
+    // Where the dialect has no schemas the tree still shows the database (MySQL) or "main" (SQLite) above the table.
+    private static string? IdOf(IReadOnlyList<TableRefDto> refs, SchemaTable table, string? database)
+    {
+        var named = refs.Where(r => string.Equals(r.Name, table.Name, StringComparison.Ordinal)).ToList();
+        var schema = table.Schema ?? database;
+        var found = named.Where(r => string.Equals(r.Schema, schema, StringComparison.Ordinal)).ToList();
+        if (found.Count == 0 && table.Schema is null)
+        {
+            found = [.. named.Where(r => r.Schema is null or "main")];
+        }
+
+        return found.Count == 1 ? found[0].ObjectId : null;
+    }
+
+    private static string HashOf(CopyDatabaseRequest request, IReadOnlyList<Job> jobs)
+    {
+        var text = new StringBuilder("copy|");
+        void Add(string value) => text.Append(value.Length.ToString(CultureInfo.InvariantCulture)).Append(':').Append(value).Append('|');
+        Add(request.SourceSessionId.ToString("N"));
+        Add(request.TargetSessionId.ToString("N"));
+        foreach (var job in jobs)
+        {
+            Add(job.SourceId);
+            Add(job.TargetId);
+            Add(job.Rows.ToString(CultureInfo.InvariantCulture));
+        }
+
+        return TextHash.Sha256(text.ToString());
+    }
+
+    private async Task<Result<CopyDatabaseReportDto>> ApplyAsync(
+        SessionHandle source, SessionHandle target, IReadOnlyList<Job> jobs, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+    {
+        var total = jobs.Sum(j => j.Rows);
+
+        // One snapshot of the source, where it costs the writers nothing, so the foreign keys stay consistent.
+        var snapshot = false;
+        if (source.Context.ConnectorId.Value is "postgresql" or "mysql" or "mariadb")
+        {
+            snapshot = (await source.Session.BeginTransactionAsync(new TransactionOptions("RepeatableRead", true), cancellationToken)).IsSuccess;
+        }
+
+        var begun = await target.Session.BeginTransactionAsync(new TransactionOptions(null, false), cancellationToken);
+        if (begun.IsFailure)
+        {
+            await TransferTableUseCase.RollbackAsync(source, snapshot);
+            return begun.IsCancelled ? Result<CopyDatabaseReportDto>.Cancelled() : begun.Error!;
+        }
+
+        var committed = false;
+        long copied = 0;
+        long zeroDates = 0;
+        try
+        {
+            foreach (var job in jobs)
+            {
+                progress?.Report(new OperationProgress(job.Name, copied, total, null));
+                var written = await CopyTableAsync(source, target, job, progress, cancellationToken);
+                if (written.Failure is { } failure)
+                {
+                    if (failure.Code == Error.Cancelled.Code)
+                    {
+                        return Result<CopyDatabaseReportDto>.Cancelled();
+                    }
+
+                    return new CopyDatabaseReportDto(false, jobs.Count, total, 0, 0, failure.Code, failure.Message, job.Name, null);
+                }
+
+                copied += written.Rows;
+                zeroDates += written.ZeroDates;
+            }
+
+            var commit = await target.Session.CommitAsync(cancellationToken);
+            if (commit.IsFailure)
+            {
+                return new CopyDatabaseReportDto(false, jobs.Count, total, 0, 0, commit.Error!.Code, commit.Error.Message, null, null);
+            }
+
+            committed = true;
+            progress?.Report(new OperationProgress("completed", copied, total, null));
+            return new CopyDatabaseReportDto(true, jobs.Count, total, copied, zeroDates, null, null, null, null);
+        }
+        finally
+        {
+            await TransferTableUseCase.RollbackAsync(target, !committed);
+            await TransferTableUseCase.RollbackAsync(source, snapshot);
+        }
+    }
+
+    private async Task<(long Rows, long ZeroDates, Error? Failure)> CopyTableAsync(
+        SessionHandle source, SessionHandle target, Job job, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
+    {
+        var browse = source.Connector.DataBrowser.BuildReadAllCommand(new DataPageQuery(
+            job.SourceId, [.. job.Columns.Select(m => new BrowseColumn(m.Source.Name, m.Source.IsPrimaryKey, m.Source.Kind))], [], [], PageSize: 1, AfterKey: null, Offset: 0));
+        if (browse.IsFailure)
+        {
+            return (0, 0, browse.Error);
+        }
+
+        var read = browse.Value with { TimeoutSeconds = limits.MaxCommandTimeoutSeconds };
+        if (classifier.Classify(source.Context.ConnectorId.Value, read.Text) != StatementIntent.Read)
+        {
+            return (0, 0, new Error("transfer.generated_not_read", "The generated command is not a read and was not run.", ErrorCategory.Provider));
+        }
+
+        var editTarget = new DataEditTarget(job.TargetId, job.TargetColumns, []);
+        var (before, after) = job.IdentityColumn is { } identity
+            ? target.Connector.DataEditor.BuildIdentityCommands(editTarget, identity)
+            : (null, null);
+        var sink = new TransferTableUseCase.TransferSink(
+            target, editTarget, job.Columns, limits.DefaultCommandTimeoutSeconds, BatchRows, null, job.Rows, progress);
+
+        // SET IDENTITY_INSERT belongs to the session and survives a rollback: it is turned off whatever happens.
+        var turnOff = before is not null;
+        try
+        {
+            if (before is not null && await RunAsync(target, before, cancellationToken) is { } refused)
+            {
+                turnOff = false;
+                return (0, 0, refused);
+            }
+
+            var streamed = await source.Connector.StreamingExecutor.StreamAsync(source.Session, read, sink, cancellationToken);
+            if (streamed.IsFailure && sink.Fatal is null)
+            {
+                return (0, 0, streamed.IsCancelled ? Error.Cancelled : streamed.Error);
+            }
+
+            await sink.FlushAsync(cancellationToken);
+            if (sink.Fatal is { } fatal)
+            {
+                return (0, 0, new Error(fatal.Code, fatal.Message, ErrorCategory.Provider));
+            }
+
+            if (before is null && after is not null && await RunAsync(target, after, cancellationToken) is { } sequence)
+            {
+                return (0, 0, sequence);
+            }
+
+            return (sink.Inserted, sink.ZeroDates, null);
+        }
+        finally
+        {
+            if (turnOff && after is not null)
+            {
+                await RunAsync(target, after, CancellationToken.None);
+            }
+        }
+    }
+
+    private async Task<Error?> RunAsync(SessionHandle target, DatabaseCommand command, CancellationToken cancellationToken)
+    {
+        var run = await target.Connector.QueryExecutor.ExecuteAsync(
+            target.Session, command with { TimeoutSeconds = limits.DefaultCommandTimeoutSeconds }, null, cancellationToken);
+        return run.IsCancelled ? Error.Cancelled : run.IsFailure ? run.Error : null;
+    }
+}
