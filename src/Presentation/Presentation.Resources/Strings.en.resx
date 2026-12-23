@@ -1831,7 +1831,8 @@
     <value>Backup</value>
   </data>
   <data name="BackupIntro" xml:space="preserve">
-    <value>A backup is a copy of the database to recover the data later. SQL Server, SQLite and DuckDB copy with their own commands (on SQL Server the file is written on the server machine; DuckDB exports the database into a folder). MySQL, MariaDB, PostgreSQL, Firebird, MongoDB, Redis and Valkey use the programs of the database, which must be installed on this computer. A restore replaces the current data, so it always asks for confirmation. Backups and restores are audited.</value>
+    <value>To make a safety copy, choose the connection and click "Back up...". The application asks where to save and for your confirmation.
+A restore replaces the current data.</value>
   </data>
   <data name="BackupPath" xml:space="preserve">
     <value>File or folder</value>
@@ -1840,13 +1841,13 @@
     <value>On this server the path is on the server machine, not on this computer.</value>
   </data>
   <data name="BackupShowCommands" xml:space="preserve">
-    <value>Show commands</value>
+    <value>See the command that will run</value>
   </data>
   <data name="BackupDoBackup" xml:space="preserve">
-    <value>Back up</value>
+    <value>Back up...</value>
   </data>
   <data name="BackupDoRestore" xml:space="preserve">
-    <value>Restore</value>
+    <value>Restore from a file...</value>
   </data>
   <data name="BackupConfirm" xml:space="preserve">
     <value>Confirm</value>
@@ -2861,5 +2862,35 @@
   </data>
   <data name="BackupErrorReadOnly" xml:space="preserve">
     <value>This connection is read only. Backup and restore are blocked.</value>
+  </data>
+  <data name="BackupDatabaseType" xml:space="preserve">
+    <value>Database type: {0}</value>
+  </data>
+  <data name="BackupSavedIn" xml:space="preserve">
+    <value>Backup finished and saved in {0}</value>
+  </data>
+  <data name="MenuEditConnection" xml:space="preserve">
+    <value>Edit connection...</value>
+  </data>
+  <data name="MenuConnectionFilter" xml:space="preserve">
+    <value>Filter...</value>
+  </data>
+  <data name="MenuConnectNow" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="ConnectionFilterTitle" xml:space="preserve">
+    <value>Connections shown in the panel</value>
+  </data>
+  <data name="ConnectionFilterHint" xml:space="preserve">
+    <value>Check the connections to show. Open connections stay visible.</value>
+  </data>
+  <data name="ConnectionFilterAll" xml:space="preserve">
+    <value>Check all</value>
+  </data>
+  <data name="ConnectionFilterApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="ConnectionFilterCancel" xml:space="preserve">
+    <value>Cancel</value>
   </data>
 </root>

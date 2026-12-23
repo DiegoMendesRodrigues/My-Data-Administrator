@@ -1,7 +1,10 @@
+using System.ComponentModel;
+using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using MyDataAdministrator.Domain.Databases;
+using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.ViewModels;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -11,7 +14,56 @@ namespace MyDataAdministrator.Presentation.Controls.Views;
 public partial class ConnectionTreeView : UserControl
 {
     /// <summary>Creates the view.</summary>
-    public ConnectionTreeView() => InitializeComponent();
+    public ConnectionTreeView()
+    {
+        InitializeComponent();
+        DataContextChanged += async (_, _) =>
+        {
+            if (DataContext is ConnectionTreeViewModel tree)
+            {
+                await tree.LoadHiddenAsync();
+            }
+        };
+    }
+
+    // The keys shown are the ones in use, which the user may have changed.
+    private void OnConnectionMenuOpening(object? sender, CancelEventArgs e)
+    {
+        if (sender is not ContextMenu menu || Shell is not { } shell)
+        {
+            return;
+        }
+
+        foreach (var item in menu.Items.OfType<MenuItem>())
+        {
+            if (item.Tag is string id)
+            {
+                item.InputGesture = ShortcutGestures.ToKeyGesture.Convert(shell.Shortcuts.Keys[id], typeof(KeyGesture), null, CultureInfo.InvariantCulture) as KeyGesture;
+            }
+        }
+    }
+
+    private void OnNewConnection(object? sender, RoutedEventArgs e) => Shell?.NewConnectionCommand.Execute(null);
+
+    private async void OnConnectAsync(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ConnectionTreeViewModel tree && (sender as Control)?.DataContext is ConnectionNodeViewModel node)
+        {
+            await tree.ConnectAsync(node);
+        }
+    }
+
+    private async void OnFilterAsync(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ConnectionTreeViewModel tree && TopLevel.GetTopLevel(this) is Window owner)
+        {
+            var choices = tree.Choices();
+            if (await new ConnectionFilterWindow(choices).ShowDialog<bool>(owner))
+            {
+                await tree.ShowAsync(choices);
+            }
+        }
+    }
 
     private ShellViewModel? Shell => TopLevel.GetTopLevel(this)?.DataContext as ShellViewModel;
 

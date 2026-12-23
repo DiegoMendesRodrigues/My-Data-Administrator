@@ -18,8 +18,59 @@ internal sealed class ExternalToolRunner(string temporaryDirectory) : IExternalT
     // Credentials and options of the user's shell must not mix with the ones of the profile.
     private static readonly string[] InheritedPrefixes = ["PG", "MYSQL", "MARIADB", "ISC_", "REDISCLI_", "VALKEYCLI_"];
 
+    // Where the Windows installers put the programs; only under "Program Files", which a common user cannot write to.
+    private static readonly string[] InstallFolders =
+    [
+        @"MySQL\MySQL Server *\bin", @"MySQL\MySQL Workbench *", @"MariaDB *\bin", @"PostgreSQL\*\bin",
+        @"Firebird\Firebird_*", @"MongoDB\Tools\*\bin", "Redis",
+    ];
+
     public string? Find(IReadOnlyList<string> tools, string? folder) =>
-        Find(tools, folder, Environment.GetEnvironmentVariable("PATH"), File.Exists, OperatingSystem.IsWindows());
+        Find(tools, folder, Environment.GetEnvironmentVariable("PATH"), File.Exists, OperatingSystem.IsWindows())
+        ?? (OperatingSystem.IsWindows()
+            ? Find(tools, null, string.Join(';', Installed(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles))), File.Exists, windows: true)
+            : null);
+
+    /// <summary>The install folders that exist under <paramref name="programFiles"/>, newest version first.</summary>
+    internal static IEnumerable<string> Installed(string programFiles)
+    {
+        foreach (var pattern in InstallFolders)
+        {
+            IEnumerable<string> found = [programFiles];
+            foreach (var part in pattern.Split('\\'))
+            {
+                found = found.SelectMany(parent => Subfolders(parent, part)).ToArray();
+            }
+
+            foreach (var path in found.OrderByDescending(VersionOf))
+            {
+                yield return path;
+            }
+        }
+    }
+
+    private static string[] Subfolders(string parent, string pattern)
+    {
+        try
+        {
+            return Directory.Exists(parent) ? Directory.GetDirectories(parent, pattern) : [];
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return [];
+        }
+    }
+
+    private static Version VersionOf(string path)
+    {
+        var numbers = System.Text.RegularExpressions.Regex.Matches(path, @"\d+").Select(m => int.TryParse(m.Value, out var n) ? n : 0).Take(4).ToList();
+        while (numbers.Count < 4)
+        {
+            numbers.Add(0);
+        }
+
+        return new Version(numbers[0], numbers[1], numbers[2], numbers[3]);
+    }
 
     internal static string? Find(IReadOnlyList<string> tools, string? folder, string? searchPath, Func<string, bool> exists, bool windows)
     {

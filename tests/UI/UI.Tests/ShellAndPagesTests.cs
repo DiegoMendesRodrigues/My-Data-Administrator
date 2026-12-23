@@ -329,4 +329,22 @@ public sealed class ShellAndPagesTests
             CultureInfo.CurrentUICulture = previous;
         }
     }
+
+    [Fact]
+    public async Task ConnectionFilter_HidesTheUncheckedOnes_AndRemembersThem()
+    {
+        var backend = new FakeBackend();
+        backend.Connections.Add(Dto("Vendas"));
+        backend.Connections.Add(Dto("Estoque"));
+        var (shell, connections, _) = Build(backend);
+        shell.CurrentPage = connections;
+        await shell.LastNavigation;
+
+        var choices = shell.Explorer.Choices();
+        choices.Single(c => c.Name == "Estoque").IsShown = false;
+        await shell.Explorer.ShowAsync(choices);
+
+        Assert.Equal("Vendas", Assert.IsType<MyDataAdministrator.Presentation.ViewModels.ConnectionNodeViewModel>(Assert.Single(shell.Explorer.Items)).Name);
+        Assert.Single(backend.HiddenConnections);
+    }
 }

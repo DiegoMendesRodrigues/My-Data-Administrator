@@ -56,7 +56,7 @@ internal sealed class BackupUseCases(
         }
 
         return handle.Connector.Backup is { } server
-            ? new BackupSupportDto(true, true, server.PathIsFolder, server.PathIsOnServer, id, name, [], null)
+            ? new BackupSupportDto(true, server.CanRestore, server.PathIsFolder, server.PathIsOnServer, id, name, [], null)
             : new BackupSupportDto(false, false, false, false, id, name, [], null);
     }
 

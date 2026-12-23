@@ -11,4 +11,10 @@ public interface IAppearanceUseCases
 
     /// <summary>Saves the settings; an unknown theme is refused.</summary>
     Task<Result<Unit>> SaveAsync(AppearanceSettingsDto settings, CancellationToken cancellationToken);
+
+    /// <summary>The connections the user chose not to show in the panel.</summary>
+    Task<Result<IReadOnlyList<Guid>>> GetHiddenConnectionsAsync(CancellationToken cancellationToken);
+
+    /// <summary>Saves the connections that are not shown in the panel.</summary>
+    Task<Result<Unit>> SaveHiddenConnectionsAsync(IReadOnlyList<Guid> connectionIds, CancellationToken cancellationToken);
 }

@@ -19,6 +19,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     private readonly WorkspaceHost _workspaces;
     private readonly Dictionary<Guid, ConnectionNodeViewModel> _nodes = [];
     private readonly Dictionary<string, bool> _closedGroups = [];
+    private HashSet<Guid> _hidden = [];
 
     /// <summary>Creates the panel.</summary>
     public ConnectionTreeViewModel(ConnectionsViewModel connections, WorkspaceHost workspaces)
@@ -53,8 +54,31 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     public string Title => Strings.NavConnections;
 #pragma warning restore CA1822
 
+    /// <summary>The saved connections and whether the panel shows each one, for the filter window.</summary>
+    public IReadOnlyList<ConnectionChoiceViewModel> Choices() =>
+        [.. _connections.Connections.Select(c => new ConnectionChoiceViewModel(c.Id, c.Name, !_hidden.Contains(c.Id)))];
+
+    /// <summary>Shows only the chosen connections; one with an open session stays visible.</summary>
+    public async Task ShowAsync(IReadOnlyList<ConnectionChoiceViewModel> choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        _hidden = [.. choices.Where(c => !c.IsShown).Select(c => c.Id)];
+        Rebuild();
+        await _connections.SaveHiddenAsync([.. _hidden]);
+    }
+
+    /// <summary>Reads which connections were hidden before.</summary>
+    public async Task LoadHiddenAsync()
+    {
+        _hidden = [.. await _connections.LoadHiddenAsync()];
+        if (_hidden.Count > 0)
+        {
+            Rebuild();
+        }
+    }
+
     /// <summary>Opens the session of a connection, without leaving the page.</summary>
-    internal Task ConnectAsync(ConnectionNodeViewModel node) => _connections.OpenAsync(node.Item, forceNew: false, activate: false);
+    public Task ConnectAsync(ConnectionNodeViewModel node) => _connections.OpenAsync(node.Item, forceNew: false, activate: false);
 
     /// <summary>Shows the SQL editor of a connection, connecting first when needed.</summary>
     [RelayCommand]
@@ -126,7 +150,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
                 workspace.ObjectFilter = named ? string.Empty : filter;
             }
 
-            if (named || node.Workspace is not null)
+            if (node.Workspace is not null || (named && !_hidden.Contains(item.Id)))
             {
                 shown.Add(node);
             }
@@ -144,6 +168,28 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
             Items.Add(node);
         }
     }
+}
+
+/// <summary>One connection of the filter window.</summary>
+public sealed partial class ConnectionChoiceViewModel : ObservableObject
+{
+    /// <summary>Creates the line.</summary>
+    public ConnectionChoiceViewModel(Guid id, string name, bool isShown)
+    {
+        Id = id;
+        Name = name;
+        _isShown = isShown;
+    }
+
+    /// <summary>The connection.</summary>
+    public Guid Id { get; }
+
+    /// <summary>Its name.</summary>
+    public string Name { get; }
+
+    /// <summary>Whether the panel shows it.</summary>
+    [ObservableProperty]
+    private bool _isShown;
 }
 
 /// <summary>A group of connections in the tree.</summary>

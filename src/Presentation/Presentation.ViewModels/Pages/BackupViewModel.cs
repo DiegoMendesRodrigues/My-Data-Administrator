@@ -47,17 +47,17 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
 
     /// <summary>The connection that is looked at.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(BackupCommand), nameof(RestoreCommand))]
+    [NotifyCanExecuteChangedFor(nameof(BackupCommand), nameof(RestoreCommand))]
     private SessionWorkspaceViewModel? _connection;
 
     /// <summary>The file or folder, as typed.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(BackupCommand), nameof(RestoreCommand))]
+    [NotifyCanExecuteChangedFor(nameof(BackupCommand), nameof(RestoreCommand))]
     private string _path = string.Empty;
 
     /// <summary>Whether a run is going.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(BackupCommand), nameof(RestoreCommand))]
+    [NotifyCanExecuteChangedFor(nameof(BackupCommand), nameof(RestoreCommand))]
     private bool _isBusy;
 
     /// <summary>The text the user must confirm; empty when nothing waits.</summary>
@@ -75,10 +75,10 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
 
     /// <summary>What the connection can do; <c>null</c> while unknown.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(BackupCommand), nameof(RestoreCommand))]
+    [NotifyCanExecuteChangedFor(nameof(BackupCommand), nameof(RestoreCommand))]
     [NotifyPropertyChangedFor(
         nameof(IsSupported), nameof(CanRestore), nameof(ShowsRestore), nameof(Unavailable), nameof(IsUnavailable), nameof(UsesProgram), nameof(ProgramText),
-        nameof(ProgramMissing), nameof(PickTargetText), nameof(CanPickFile))]
+        nameof(ProgramMissing), nameof(TypesPath), nameof(DatabaseType))]
     private BackupSupportDto? _support;
 
     /// <summary>Whether the connection has a backup.</summary>
@@ -109,15 +109,6 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
             ? Strings.Format(Strings.BackupProgramFound, path)
             : Strings.Format(Strings.BackupProgramMissing, support.Tools[0]);
 
-    /// <summary>Text of the button that chooses the destination.</summary>
-    public string PickTargetText => Support?.PathIsFolder == true ? Strings.BackupPickFolder : Strings.BackupPickSave;
-
-    /// <summary>Whether an existing file can be chosen for a restore.</summary>
-    public bool CanPickFile => CanRestore && Support?.PathIsFolder == false;
-
-    /// <summary>Text of the button that chooses the file of a restore.</summary>
-    public string PickOpenText => Strings.BackupPickOpen;
-
     /// <summary>Text of the button that points to the programs.</summary>
     public string PickProgramsText => Strings.BackupPickPrograms;
 
@@ -130,11 +121,17 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
     /// <summary>Label of the connection list.</summary>
     public string ConnectionLabel => Strings.MonitorConnection;
 
+    /// <summary>Whether the path has to be typed: it is on the machine of the server.</summary>
+    public bool TypesPath => Support is { Supported: true, PathIsOnServer: true };
+
+    /// <summary>The kind of database of the connection.</summary>
+    public string? DatabaseType => Support is null ? null : Strings.Format(Strings.BackupDatabaseType, Support.ConnectorName);
+
+    /// <summary>Title of the details of the confirmation.</summary>
+    public string DetailsText => Strings.BackupShowCommands;
+
     /// <summary>Label of the path box.</summary>
     public string PathLabel => Strings.BackupPath;
-
-    /// <summary>Preview button.</summary>
-    public string PreviewText => Strings.BackupShowCommands;
 
     /// <summary>Backup button.</summary>
     public string BackupText => Strings.BackupDoBackup;
@@ -206,7 +203,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
         _ = LoadHistoryAsync();
     }
 
-    private bool CanRun() => Connection is not null && IsSupported && !ProgramMissing && !IsBusy && !string.IsNullOrWhiteSpace(Path);
+    private bool CanRun() => Connection is not null && IsSupported && !ProgramMissing && !IsBusy && (!TypesPath || !string.IsNullOrWhiteSpace(Path));
 
     private bool CanRunRestore() => CanRun() && CanRestore;
 
@@ -233,36 +230,8 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
         }
 
         Support = support.Value;
+        Path = string.Empty;
         PathNote = support.Value.PathIsOnServer ? Strings.BackupPathOnServer : null;
-    }
-
-    [RelayCommand]
-    private async Task PickTargetAsync()
-    {
-        if (Connection is not { } connection || Support is not { Supported: true } support)
-        {
-            return;
-        }
-
-        var picked = support.PathIsFolder
-            ? await picker.PickFolderAsync(CancellationToken.None)
-            : await picker.PickSaveAsync(SuggestedName(connection, support), CancellationToken.None);
-        if (picked is null)
-        {
-            return;
-        }
-
-        // DuckDB exports into a folder of its own, inside the chosen one.
-        Path = support.PathIsFolder ? System.IO.Path.Combine(picked, System.IO.Path.GetFileNameWithoutExtension(SuggestedName(connection, support))) : picked;
-    }
-
-    [RelayCommand]
-    private async Task PickOpenAsync()
-    {
-        if (await picker.PickOpenAsync(CancellationToken.None) is { } picked)
-        {
-            Path = picked;
-        }
     }
 
     [RelayCommand]
@@ -327,41 +296,59 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
         "backup.tool_io_failed" => Strings.BackupErrorIo,
         "backup.verify_failed" => Strings.BackupErrorVerify,
         "query.read_only" or "query.read_only_violation" => Strings.BackupErrorReadOnly,
-        _ => message ?? code ?? string.Empty,
+        _ => message is null ? code ?? string.Empty : ErrorTexts.Describe(code, message),
     };
 
     [RelayCommand(CanExecute = nameof(CanRun))]
-    private async Task PreviewAsync()
-    {
-        if (Connection is not { } connection)
-        {
-            return;
-        }
-
-        var request = new BackupPreviewRequest(connection.Session.SessionId.Value, BackupKinds.Backup, Path.Trim());
-        var preview = await useCases.RunAsync<IBackupUseCases, Result<BackupPreviewDto>>(uc => uc.PreviewAsync(request, CancellationToken.None));
-        Steps.Clear();
-        if (preview.IsFailure)
-        {
-            Status = Localize(preview.Error!.Code, preview.Error.Message);
-            UserNotices.Post(true, Status);
-            return;
-        }
-
-        foreach (var step in preview.Value.Steps)
-        {
-            Steps.Add(step);
-        }
-
-        PathNote = preview.Value.PathIsOnServer ? Strings.BackupPathOnServer : null;
-        Status = null;
-    }
-
-    [RelayCommand(CanExecute = nameof(CanRun))]
-    private Task BackupAsync() => AskAsync(BackupKinds.Backup);
+    private Task BackupAsync() => ChooseAndAskAsync(BackupKinds.Backup);
 
     [RelayCommand(CanExecute = nameof(CanRunRestore))]
-    private Task RestoreAsync() => AskAsync(BackupKinds.Restore);
+    private Task RestoreAsync() => ChooseAndAskAsync(BackupKinds.Restore);
+
+    // The file is chosen in a dialog; only a path on a server machine has to be typed.
+    private async Task ChooseAndAskAsync(string kind)
+    {
+        if (Connection is not { } connection || Support is not { Supported: true } support)
+        {
+            return;
+        }
+
+        CancelConfirmation();
+        Status = null;
+        if (!support.PathIsOnServer)
+        {
+            var name = SuggestedName(connection, support);
+            var picked = support.PathIsFolder ? await picker.PickFolderAsync(CancellationToken.None)
+                : kind == BackupKinds.Backup ? await picker.PickSaveAsync(name, CancellationToken.None)
+                : await picker.PickOpenAsync(CancellationToken.None);
+            if (picked is null)
+            {
+                return;
+            }
+
+            // DuckDB exports into a folder of its own, inside the chosen one.
+            Path = support.PathIsFolder && kind == BackupKinds.Backup
+                ? System.IO.Path.Combine(picked, System.IO.Path.GetFileNameWithoutExtension(name))
+                : picked;
+        }
+
+        await AskAsync(kind);
+    }
+
+    // What will run, shown under the confirmation for whoever wants to see it.
+    private async Task LoadStepsAsync(Guid sessionId, string kind, string path)
+    {
+        var request = new BackupPreviewRequest(sessionId, kind, path);
+        var preview = await useCases.RunAsync<IBackupUseCases, Result<BackupPreviewDto>>(uc => uc.PreviewAsync(request, CancellationToken.None));
+        Steps.Clear();
+        if (preview.IsSuccess)
+        {
+            foreach (var step in preview.Value.Steps)
+            {
+                Steps.Add(step);
+            }
+        }
+    }
 
     private async Task AskAsync(string kind)
     {
@@ -388,6 +375,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
                 ConfirmationText = Strings.Format(kind == BackupKinds.Restore ? Strings.BackupConfirmRestore : Strings.BackupConfirmBackup, request.Path)
                     + (prompt.Production ? Strings.BackupProduction : string.Empty);
                 Status = null;
+                await LoadStepsAsync(request.SessionId, kind, request.Path);
                 return;
             }
 
@@ -415,6 +403,11 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
         {
             var done = await useCases.RunAsync<IBackupUseCases, Result<BackupResultDto>>(uc => uc.RunAsync(request, CancellationToken.None));
             Status = done.IsFailure ? Localize(done.Error!.Code, done.Error.Message) : Describe(done.Value);
+            if (done.IsSuccess && done.Value.Done && request.Kind == BackupKinds.Backup)
+            {
+                Status = Strings.Format(Strings.BackupSavedIn, request.Path);
+            }
+
             UserNotices.Post(done.IsFailure || !done.Value.Done, Status);
         }
         finally
@@ -431,6 +424,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
     {
         _pending = null;
         ConfirmationText = string.Empty;
+        Steps.Clear();
     }
 
     private async Task LoadHistoryAsync()

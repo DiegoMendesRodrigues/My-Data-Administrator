@@ -77,6 +77,7 @@ public static class ShortcutRegistry
         new("refresh", ShortcutArea.File, _ => Strings.MenuRefresh, null, Run: s => (s.RefreshCommand, null)),
         new("preferences", ShortcutArea.File, _ => Strings.MenuPreferences, null, Run: s => (s.NavigateCommand, s.Appearance)),
         new("exit", ShortcutArea.File, _ => Strings.MenuExit, "Alt+F4", Fixed: true),
+        new("editConnection", ShortcutArea.Database, _ => Strings.MenuEditConnection, "F4", Run: s => (s.EditConnectionCommand, null)),
         new("connect", ShortcutArea.Database, _ => Strings.MenuConnect, "Ctrl+Shift+C", Run: s => (s.NavigateCommand, s.ConnectPage)),
         new("sessions", ShortcutArea.Database, s => s.MonitorPage.Title, "Ctrl+Shift+E", Run: s => (s.NavigateCommand, s.MonitorPage)),
         new("disconnect", ShortcutArea.Database, _ => Strings.MenuDisconnect, null, Run: s => (s.DisconnectCommand, null)),

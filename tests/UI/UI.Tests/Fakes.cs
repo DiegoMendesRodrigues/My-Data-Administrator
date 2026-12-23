@@ -558,6 +558,17 @@ internal sealed class FakeBackend :
 
     public MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto Appearance { get; set; } = MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto.Default;
 
+    public IReadOnlyList<Guid> HiddenConnections { get; set; } = [];
+
+    Task<Result<IReadOnlyList<Guid>>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.GetHiddenConnectionsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<Guid>>.Success(HiddenConnections));
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.SaveHiddenConnectionsAsync(IReadOnlyList<Guid> connectionIds, CancellationToken cancellationToken)
+    {
+        HiddenConnections = connectionIds;
+        return Task.FromResult(Result<Unit>.Success(Unit.Value));
+    }
+
     Task<Result<MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto>> MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases.GetAsync(CancellationToken cancellationToken) =>
         Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Appearance.AppearanceSettingsDto>.Success(Appearance));
 

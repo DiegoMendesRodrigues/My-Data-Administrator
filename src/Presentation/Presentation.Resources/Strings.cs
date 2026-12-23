@@ -2832,4 +2832,36 @@ public static class Strings
     /// <summary>Backup page text.</summary>
     public static string BackupErrorReadOnly => Get(nameof(BackupErrorReadOnly));
 
+
+    /// <summary>Message text.</summary>
+    public static string BackupDatabaseType => Get(nameof(BackupDatabaseType));
+
+    /// <summary>Message text.</summary>
+    public static string BackupSavedIn => Get(nameof(BackupSavedIn));
+
+
+    /// <summary>Menu or window text.</summary>
+    public static string MenuEditConnection => Get(nameof(MenuEditConnection));
+
+    /// <summary>Menu or window text.</summary>
+    public static string MenuConnectionFilter => Get(nameof(MenuConnectionFilter));
+
+    /// <summary>Menu or window text.</summary>
+    public static string MenuConnectNow => Get(nameof(MenuConnectNow));
+
+    /// <summary>Menu or window text.</summary>
+    public static string ConnectionFilterTitle => Get(nameof(ConnectionFilterTitle));
+
+    /// <summary>Menu or window text.</summary>
+    public static string ConnectionFilterHint => Get(nameof(ConnectionFilterHint));
+
+    /// <summary>Menu or window text.</summary>
+    public static string ConnectionFilterAll => Get(nameof(ConnectionFilterAll));
+
+    /// <summary>Menu or window text.</summary>
+    public static string ConnectionFilterApply => Get(nameof(ConnectionFilterApply));
+
+    /// <summary>Menu or window text.</summary>
+    public static string ConnectionFilterCancel => Get(nameof(ConnectionFilterCancel));
+
 }

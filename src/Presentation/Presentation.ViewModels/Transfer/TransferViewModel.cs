@@ -186,7 +186,7 @@ public sealed partial class TransferViewModel(IUseCaseRunner useCases, Workspace
 
         if (tables.IsFailure)
         {
-            ShowStatus(tables.Error!.Message, error: true);
+            ShowStatus(ErrorTexts.Describe(tables.Error!.Code, tables.Error.Message), error: true);
             return;
         }
 
@@ -218,7 +218,7 @@ public sealed partial class TransferViewModel(IUseCaseRunner useCases, Workspace
             var result = await useCases.RunAsync<ITransferTableUseCase, Result<TransferReportDto>>(uc => uc.ExecuteAsync(request, null, CancellationToken.None));
             if (result.IsFailure)
             {
-                ShowStatus(result.Error!.Message, error: true);
+                ShowStatus(ErrorTexts.Describe(result.Error!.Code, result.Error.Message), error: true);
                 return;
             }
 
@@ -271,7 +271,7 @@ public sealed partial class TransferViewModel(IUseCaseRunner useCases, Workspace
             Pending = null;
             if (result.IsFailure)
             {
-                ShowStatus(result.IsCancelled ? Strings.TransferCancelled : result.Error!.Message, error: !result.IsCancelled);
+                ShowStatus(result.IsCancelled ? Strings.TransferCancelled : ErrorTexts.Describe(result.Error!.Code, result.Error.Message), error: !result.IsCancelled);
                 UserNotices.Post(false, Status);
                 return;
             }

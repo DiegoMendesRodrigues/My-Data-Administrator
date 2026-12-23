@@ -51,9 +51,8 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
             return Provider.InvalidContinuation;
         }
 
-        var loaded = await adoNet.RunAsync(
-            (connection, transaction, token) => LoadChildrenAsync(connection, transaction, parent, token),
-            cancellationToken).ConfigureAwait(false);
+        var loaded = await ReadAsync(
+            adoNet, (connection, transaction, token) => LoadChildrenAsync(connection, transaction, parent, token), cancellationToken).ConfigureAwait(false);
         if (loaded.IsFailure)
         {
             return loaded;
@@ -86,7 +85,8 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
             return Provider.ObjectNotFound;
         }
 
-        return await adoNet.RunAsync(
+        return await ReadAsync(
+            adoNet,
             (connection, transaction, token) => GetCreateScriptCoreAsync(connection, transaction, id, token),
             cancellationToken).ConfigureAwait(false);
     }
@@ -180,5 +180,15 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
     {
         ArgumentNullException.ThrowIfNull(reader);
         return reader.IsDBNull(ordinal) ? null : Convert.ToString(reader.GetValue(ordinal), CultureInfo.InvariantCulture);
+    }
+
+    // Catalog reads change nothing, so one that lost the connection runs again on a new one; a user's command never does.
+    private static async Task<Result<T>> ReadAsync<T>(
+        AdoNetSession session, Func<DbConnection, DbTransaction?, CancellationToken, Task<Result<T>>> read, CancellationToken cancellationToken)
+    {
+        var result = await session.RunAsync(read, cancellationToken).ConfigureAwait(false);
+        return result.IsFailure && !result.IsCancelled && result.Error.Category == ErrorCategory.Network
+            ? await session.RunAsync(read, cancellationToken).ConfigureAwait(false)
+            : result;
     }
 }
