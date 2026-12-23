@@ -15,7 +15,6 @@ internal sealed class FakeMySqlServer : IAsyncDisposable
     private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
     private readonly CancellationTokenSource _stop = new();
     private readonly Task _accepting;
-    private readonly List<string> _commands = [];
 
     public FakeMySqlServer()
     {
@@ -34,18 +33,6 @@ internal sealed class FakeMySqlServer : IAsyncDisposable
 
     /// <summary>Connections accepted so far.</summary>
     public int Connections { get; private set; }
-
-    /// <summary>Commands received, in order.</summary>
-    public IReadOnlyList<string> Commands
-    {
-        get
-        {
-            lock (_commands)
-            {
-                return [.. _commands];
-            }
-        }
-    }
 
     public async ValueTask DisposeAsync()
     {
@@ -91,11 +78,6 @@ internal sealed class FakeMySqlServer : IAsyncDisposable
                 }
 
                 var text = packet[0] == 0x03 ? Encoding.UTF8.GetString(packet, 1, packet.Length - 1) : $"command {packet[0]}";
-                lock (_commands)
-                {
-                    _commands.Add(text);
-                }
-
                 // Gives a pipelined command time to arrive.
                 await Task.Delay(20, _stop.Token);
                 if (DropsOn(text))

@@ -36,8 +36,7 @@ public static class ErMetrics
 /// <summary>A column row of a box.</summary>
 /// <param name="Text">Text shown: key marks, name and type.</param>
 /// <param name="IsKey">Whether the column is part of the primary key.</param>
-/// <param name="IsForeignKey">Whether the column is part of a foreign key.</param>
-public sealed record ErRow(string Text, bool IsKey, bool IsForeignKey);
+public sealed record ErRow(string Text, bool IsKey);
 
 /// <summary>A table box with its absolute position.</summary>
 /// <param name="Id">Key of the table (<c>schema.name</c>, or the name when there is no schema).</param>

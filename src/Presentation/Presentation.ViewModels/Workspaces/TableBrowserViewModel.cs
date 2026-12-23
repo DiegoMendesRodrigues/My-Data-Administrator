@@ -177,30 +177,6 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
     /// <summary>Whether the filter value box is needed.</summary>
     public bool NeedsValue => SelectedOperator.Value is not (nameof(BrowseOperator.IsNull) or nameof(BrowseOperator.IsNotNull));
 
-    /// <summary>Label.</summary>
-    public string FilterColumnLabel => Strings.BrowseFilterColumn;
-
-    /// <summary>Label.</summary>
-    public string FilterValueLabel => Strings.BrowseFilterValue;
-
-    /// <summary>Label.</summary>
-    public string ApplyText => Strings.BrowseApply;
-
-    /// <summary>Label.</summary>
-    public string ClearText => Strings.BrowseClear;
-
-    /// <summary>Label.</summary>
-    public string PreviousText => Strings.BrowsePrevious;
-
-    /// <summary>Label.</summary>
-    public string NextText => Strings.BrowseNext;
-
-    /// <summary>Label.</summary>
-    public string CloseText => Strings.BrowseClose;
-
-    /// <summary>Label.</summary>
-    public string ReloadText => Strings.BrowseReload;
-
     /// <summary>The export of the whole table with the filter and the sort on screen.</summary>
     private ExportRequest CreateExportRequest() =>
         new(_owner.Session.SessionId.Value, _objectId, _columns, _sort, _filters, null, ExportFormat.Csv, new ExportOptions(), string.Empty, true);

@@ -130,13 +130,13 @@ internal sealed class BackupUseCases(
             var planned = await PrepareToolAsync(session, program, request.Kind, request.Path, cancellationToken);
             return planned.IsFailure
                 ? planned.Error!
-                : new BackupPreviewDto([ToolBackups.Describe(planned.Value.Plan)], false, request.Kind == BackupKinds.Restore);
+                : new BackupPreviewDto([ToolBackups.Describe(planned.Value.Plan)], request.Kind == BackupKinds.Restore);
         }
 
         var prepared = await PrepareAsync(request.SessionId, request.Kind, request.Path, cancellationToken);
         return prepared.IsFailure
             ? prepared.Error!
-            : new BackupPreviewDto(prepared.Value.Script.All.Select(c => c.Text).ToArray(), prepared.Value.Provider.PathIsOnServer, request.Kind == BackupKinds.Restore);
+            : new BackupPreviewDto(prepared.Value.Script.All.Select(c => c.Text).ToArray(), request.Kind == BackupKinds.Restore);
     }
 
     public async Task<Result<BackupResultDto>> RunAsync(BackupRequest request, CancellationToken cancellationToken)

@@ -74,7 +74,7 @@ public sealed class AvaloniaEditDocument : IEditorDocument
     private void OnDocumentChanged(object? sender, DocumentChangeEventArgs e)
     {
         Version++;
-        Changed?.Invoke(this, new EditorDocumentChangedEventArgs(e.Offset, e.RemovalLength, e.InsertionLength));
+        Changed?.Invoke(this, new EditorDocumentChangedEventArgs(e.Offset, e.InsertionLength));
     }
 }
 

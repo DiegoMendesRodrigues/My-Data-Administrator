@@ -11,9 +11,8 @@ public readonly record struct EditorSelection(int Start, int Length)
 
 /// <summary>Describes one change to an <see cref="IEditorDocument"/>; carries no text, so a change costs nothing.</summary>
 /// <param name="Offset">Offset where the change happened.</param>
-/// <param name="RemovedLength">Number of characters removed.</param>
 /// <param name="InsertedLength">Number of characters inserted.</param>
-public sealed record EditorDocumentChangedEventArgs(int Offset, int RemovedLength, int InsertedLength);
+public sealed record EditorDocumentChangedEventArgs(int Offset, int InsertedLength);
 
 /// <summary>
 /// The SQL text as view models see it, without knowing the editor component (ADR-MDA-001): the control

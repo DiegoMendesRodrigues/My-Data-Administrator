@@ -163,9 +163,6 @@ public sealed partial class ImportViewModel : ViewModelBase
     /// <summary>Label.</summary>
     public string CancelText => Strings.ImportCancel;
 
-    /// <summary>Label.</summary>
-    public string CloseText => Strings.ImportClose;
-
     private bool CanAct() => !IsBusy;
 
     partial void OnIsBusyChanged(bool value)

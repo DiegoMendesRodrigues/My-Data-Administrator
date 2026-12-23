@@ -109,12 +109,12 @@ internal static class ErLayout
         foreach (var column in table.Columns.Take(table.Columns.Count > ErMetrics.MaxRows ? ErMetrics.MaxRows - 1 : ErMetrics.MaxRows))
         {
             var marks = (pk.Contains(column.Name) ? "PK" : "  ") + (fk.Contains(column.Name) ? "FK " : "   ");
-            rows.Add(new ErRow($"{marks}{column.Name}  {column.NativeType}", pk.Contains(column.Name), fk.Contains(column.Name)));
+            rows.Add(new ErRow($"{marks}{column.Name}  {column.NativeType}", pk.Contains(column.Name)));
         }
 
         if (table.Columns.Count > ErMetrics.MaxRows)
         {
-            rows.Add(new ErRow($"… +{table.Columns.Count - rows.Count}", false, false));
+            rows.Add(new ErRow($"… +{table.Columns.Count - rows.Count}", false));
         }
 
         var title = KeyOf(table);

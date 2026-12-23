@@ -405,9 +405,6 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
 #pragma warning disable CA1822 // Bound from XAML.
     /// <summary>Label.</summary>
-    public string ObjectsText => Strings.WorkspaceObjects;
-
-    /// <summary>Label.</summary>
     public string SqlHintText => Strings.WorkspaceSqlHint;
 
     /// <summary>Label.</summary>
@@ -442,9 +439,6 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     /// <summary>Label.</summary>
     public string ReadOnlyText => Strings.WorkspaceReadOnly;
-
-    /// <summary>Label.</summary>
-    public string FilterText => Strings.WorkspaceFilter;
 #pragma warning restore CA1822
 
     /// <inheritdoc />

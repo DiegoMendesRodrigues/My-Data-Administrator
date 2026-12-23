@@ -20,9 +20,8 @@ public sealed record BackupPreviewRequest(Guid SessionId, string Kind, string Pa
 
 /// <summary>What would be sent, in order, and what to know before.</summary>
 /// <param name="Steps">The commands, in order.</param>
-/// <param name="PathIsOnServer">Whether the path is on the machine of the server.</param>
 /// <param name="Destructive">Whether it replaces data (a restore).</param>
-public sealed record BackupPreviewDto(IReadOnlyList<string> Steps, bool PathIsOnServer, bool Destructive);
+public sealed record BackupPreviewDto(IReadOnlyList<string> Steps, bool Destructive);
 
 /// <summary>Runs a backup or restore; the first call returns the confirmation to show.</summary>
 /// <param name="SessionId">The application session.</param>

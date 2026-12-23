@@ -192,8 +192,8 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
         {
             var model = new MyDataAdministrator.Application.Abstractions.Schema.ErDiagramModel(
                 [
-                    new("a", "a", [new("PK id  integer", true, false)], 24, 24, 160, 44),
-                    new("b", "b", [new("   x  text", false, false)], 280, 24, 160, 44),
+                    new("a", "a", [new("PK id  integer", true)], 24, 24, 160, 44),
+                    new("b", "b", [new("   x  text", false)], 280, 24, 160, 44),
                 ],
                 [new("b", "a", [new(280, 40, 184, 40)], null)],
                 480,

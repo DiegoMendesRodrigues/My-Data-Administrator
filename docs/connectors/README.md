@@ -318,7 +318,7 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Cassandra**, `query.execute` (somente leitura): Only SELECT statements; the connector refuses anything else before it reaches the driver.
 <!-- capability-matrix:end -->
 
-## Monitoramento, backup e agendamento (Fase 7)
+## Monitoramento e backup (Fase 7)
 
 `Monitoring` (`IMonitoringProvider`) e `Backup` (`IBackupProvider`) são portas **opcionais** do `IDatabaseConnector`: o membro padrão devolve `null` e não existe chave em `CapabilityKeys`, pois a matriz acima exige toda chave em todo conector. Quem não tem a porta de monitoramento não mostra a função; a página Backup explica por que não há backup (ADR-MDA-042, 046 e 059). O backup por programa usa a porta `ToolBackup`. A tabela abaixo é a referência do que cada conector oferece.
 
@@ -336,9 +336,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 
 Regras comuns:
 
-- **Leitura por padrão.** Coletar e listar nunca altera o banco. Encerrar sessão, fazer backup e restaurar são as únicas escritas e passam pelo Security Engine: confirmação por token, auditoria sem texto (`monitor.kill_session`, `backup.run`, `backup.restore`). Restaurar nunca é agendado.
+- **Leitura por padrão.** Coletar e listar nunca altera o banco. Encerrar sessão, fazer backup e restaurar são as únicas escritas e passam pelo Security Engine: confirmação por token, auditoria sem texto (`monitor.kill_session`, `backup.run`, `backup.restore`).
 - **Origem e granularidade** acompanham cada valor (RF-MDA-052). Sem privilégio (`pg_monitor`, `VIEW SERVER STATE`, `performance_schema`), a função fica parcial com a mensagem do papel necessário.
-- **Segundo plano só com o aplicativo aberto.** A coleta de métricas (30 s), os alertas e o agendador (15 s) rodam enquanto o aplicativo e a conexão com sessão estão abertos; não há serviço do sistema (ADR-MDA-047).
+- **Segundo plano só com o aplicativo aberto.** A coleta de métricas (30 s) e os alertas rodam enquanto o aplicativo e a conexão com sessão estão abertos; não há serviço do sistema. O agendamento de tarefas foi removido (ADR-MDA-047).
 - **Sem e-mail nem webhook** nos alertas; sem métrica do sistema operacional do servidor (CPU e disco) fora do que o SGBD informa.
 
 ## O que vale para todos

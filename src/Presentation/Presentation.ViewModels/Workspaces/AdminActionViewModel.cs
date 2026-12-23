@@ -185,9 +185,6 @@ public sealed partial class AdminActionViewModel : ViewModelBase
     /// <summary>Label.</summary>
     public string UniqueText => Strings.AdminUnique;
 
-    /// <summary>Label.</summary>
-    public string CloseText => Strings.ImportClose;
-
     /// <summary>Starts the preview straight away when the action needs no input.</summary>
     internal Task StartAsync() => NeedsName ? Task.CompletedTask : PreviewAsync();
 

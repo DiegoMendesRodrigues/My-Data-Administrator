@@ -107,22 +107,11 @@ public sealed partial class ResultGridViewModel : ViewModelBase
         : string.Empty;
 
 #pragma warning disable CA1822 // Bound from XAML.
-    /// <summary>Grid view label.</summary>
-    public string GridViewText => Strings.ResultViewGrid;
-
     /// <summary>Text view label.</summary>
     public string TextViewText => Strings.ResultViewText;
 
-    /// <summary>Record view label.</summary>
-    public string RecordViewText => Strings.ResultViewRecord;
-
     /// <summary>Value panel label.</summary>
     public string ValuePanelText => Strings.ResultValue;
-#pragma warning restore CA1822
-
-    /// <summary>Label of the strip on the right that opens the value panel.</summary>
-#pragma warning disable CA1822 // Bound from XAML.
-    public string PanelsText => Strings.ResultPanels;
 #pragma warning restore CA1822
 
     /// <summary>Label of the button that reads the table again.</summary>

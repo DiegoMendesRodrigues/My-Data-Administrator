@@ -216,9 +216,6 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     /// <summary>Whether the form edits a saved connection.</summary>
     public bool IsEditMode => _existing is not null;
 
-    /// <summary>Whether the connector can be chosen: only for new connections.</summary>
-    public bool CanChooseConnector => _existing is null;
-
     /// <summary>Whether the edited connection has a stored password that a blank field keeps.</summary>
     public bool HasStoredSecret => _existing?.HasStoredSecret == true;
 
@@ -228,9 +225,6 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
 
     /// <summary>Label.</summary>
     public string NameText => Strings.EditorName;
-
-    /// <summary>Label.</summary>
-    public string ConnectorText => Strings.EditorConnector;
 
     /// <summary>Label.</summary>
     public string EnvironmentText => Strings.EditorEnvironment;
@@ -307,9 +301,6 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
 
     /// <summary>Label.</summary>
     public string DriverTabText => Strings.WizardDriver;
-
-    /// <summary>Label.</summary>
-    public string NoOptionsText => Strings.WizardNoOptions;
 
     /// <summary>Label.</summary>
     public string CancelText => Strings.EditorCancel;

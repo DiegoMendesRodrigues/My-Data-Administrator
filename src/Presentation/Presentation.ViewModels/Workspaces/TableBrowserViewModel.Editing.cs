@@ -158,18 +158,6 @@ public sealed partial class TableBrowserViewModel
     public bool HasEditStatus => !string.IsNullOrEmpty(EditStatus);
 
     /// <summary>Label.</summary>
-    public string EditRowText => Strings.EditEditRow;
-
-    /// <summary>Label.</summary>
-    public string NewRowText => Strings.EditNewRow;
-
-    /// <summary>Label.</summary>
-    public string DeleteRowText => Strings.EditDeleteRow;
-
-    /// <summary>Label.</summary>
-    public string DiscardText => Strings.EditDiscardAll;
-
-    /// <summary>Label.</summary>
     public string SaveText => Strings.Format(Strings.EditSave, Pending.Count);
 
     /// <summary>Label.</summary>
