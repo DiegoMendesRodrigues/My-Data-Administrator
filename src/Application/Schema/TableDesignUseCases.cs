@@ -36,7 +36,7 @@ internal sealed class TableDesignUseCases(
     QueryExecutionLimits limits) : ITableDesignUseCases
 {
 
-    private static string OperationOf(CreateTableRequest request) => request.Design is AddToTableChange ? "admin.table.alter" : "admin.table.create";
+    private static string OperationOf(CreateTableRequest request) => request.Design is EditTableChange ? "admin.table.alter" : "admin.table.create";
 
     public Task<Result<string>> TemplateAsync(Guid sessionId, SqlTemplateKind kind, SchemaTable table, CancellationToken cancellationToken) =>
         Task.FromResult(sessions.TryGet(new SessionId(sessionId), out var handle)
@@ -147,7 +147,7 @@ internal sealed class TableDesignUseCases(
             return ApplicationErrors.CapabilityUnsupported(CapabilityKeys.AdminTableCreate);
         }
 
-        if (request.Design is not (DesignTableChange or AddToTableChange or CopyTableChange))
+        if (request.Design is not (DesignTableChange or EditTableChange or CopyTableChange))
         {
             return Error.Validation("ddl.change_unsupported", "This change of structure cannot be made here.");
         }

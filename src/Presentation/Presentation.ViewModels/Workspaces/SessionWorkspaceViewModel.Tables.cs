@@ -67,8 +67,8 @@ public sealed partial class SessionWorkspaceViewModel
         OpenInNewTab(text.Value + "\n");
     }
 
-    /// <summary>The designer that adds columns, keys or indexes to a table that exists.</summary>
-    internal async Task<TableDesignerViewModel?> DesignAdditionsAsync(MetadataNodeViewModel table)
+    /// <summary>The designer of a table that exists.</summary>
+    internal async Task<TableDesignerViewModel?> DesignTableAsync(MetadataNodeViewModel table)
     {
         if (SchemaOf(table) is not { } schema || await ReadTableAsync(table) is not { } structure)
         {

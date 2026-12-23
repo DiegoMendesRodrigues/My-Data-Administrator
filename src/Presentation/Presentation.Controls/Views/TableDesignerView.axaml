@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="using:MyDataAdministrator.Presentation.ViewModels.TableDesigner"
+             xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
              xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              xmlns:controls="using:MyDataAdministrator.Presentation.Controls"
@@ -49,7 +50,7 @@
         <TextBlock Text="{x:Static res:Strings.DesignerConfirmText}" FontWeight="SemiBold" />
         <TextBox Name="DesignerConfirmDdl" Text="{Binding Ddl}" IsReadOnly="True" MaxHeight="160" FontFamily="Consolas,monospace" />
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <Button services:ButtonIcon.Name="Save" Name="DesignerConfirm" Classes="accent" Content="{x:Static res:Strings.DesignerConfirm}" Command="{Binding ConfirmCommand}" />
+          <Button services:ButtonIcon.Name="Save" Name="DesignerConfirm" Classes="accent" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" />
           <Button services:ButtonIcon.Name="Close" Content="{x:Static res:Strings.ConnectionFilterCancel}" Command="{Binding CancelConfirmationCommand}" />
         </StackPanel>
       </StackPanel>
@@ -156,13 +157,28 @@
           </DataGrid>
       </TabItem>
       <TabItem Header="{x:Static res:Strings.DesignerReferences}">
-        <TextBlock Text="{x:Static res:Strings.DesignerReferencesHint}" TextWrapping="Wrap" />
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.DesignerReferencesHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+          <ListBox Name="DesignerReferenceList" ItemsSource="{Binding References}" />
+        </DockPanel>
       </TabItem>
       <TabItem Header="{x:Static res:Strings.DesignerTriggers}">
-        <StackPanel Spacing="8">
-          <TextBlock Text="{x:Static res:Strings.DesignerTriggersHint}" TextWrapping="Wrap" />
-          <Button services:ButtonIcon.Name="NewScript" HorizontalAlignment="Left" Content="{x:Static res:Strings.DesignerTriggerModel}" Command="{Binding OpenTriggerModelCommand}" />
-        </StackPanel>
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
+            <TextBlock Text="{x:Static res:Strings.DesignerTriggersHint}" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button services:ButtonIcon.Name="NewScript" Content="{x:Static res:Strings.DesignerTriggerModel}" Command="{Binding OpenTriggerModelCommand}" />
+              <Button services:ButtonIcon.Name="Script" Content="{x:Static res:Strings.DesignerTriggerOpen}" Command="{Binding OpenTriggerCommand}" IsVisible="{Binding !IsNewTable}" />
+            </StackPanel>
+          </StackPanel>
+          <ListBox Name="DesignerTriggerList" ItemsSource="{Binding Triggers}" SelectedItem="{Binding SelectedTrigger}" IsVisible="{Binding !IsNewTable}">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="ws:MetadataNodeViewModel">
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
       </TabItem>
       <TabItem Header="{x:Static res:Strings.DesignerDdl}">
         <TextBox Name="DesignerDdlText" Text="{Binding Ddl}" IsReadOnly="True" AcceptsReturn="True" FontFamily="Consolas,monospace" />

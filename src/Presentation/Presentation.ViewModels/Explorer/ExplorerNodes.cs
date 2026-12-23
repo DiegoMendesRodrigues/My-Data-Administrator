@@ -83,6 +83,9 @@ public partial class MetadataFolderViewModel : ExplorerItemViewModel
         _ => Strings.FolderNewItem,
     };
 
+    /// <summary>Text of "edit" in the menu of a folder of a table.</summary>
+    public string EditText => Strings.Format(Strings.FolderEdit, Name);
+
     /// <summary>Text of "show all" in the menu of the folder.</summary>
     public string ShowAllText => Strings.Format(Strings.FolderShowAll, Name);
 

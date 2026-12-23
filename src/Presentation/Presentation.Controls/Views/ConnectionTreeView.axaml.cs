@@ -143,7 +143,7 @@ public partial class ConnectionTreeView : UserControl
                 (DataContext as ConnectionTreeViewModel)?.OpenEditorCommand.Execute(connection);
                 break;
             case MetadataNodeViewModel node when IsData(node):
-                Show(node, openData: true);
+                Show(node);
                 break;
         }
     }
@@ -180,22 +180,14 @@ public partial class ConnectionTreeView : UserControl
     {
         if ((sender as Control)?.DataContext is MetadataNodeViewModel node)
         {
-            Show(node, openData: true);
-        }
-    }
-
-    private void OnProperties(object? sender, RoutedEventArgs e)
-    {
-        if ((sender as Control)?.DataContext is MetadataNodeViewModel node)
-        {
-            Show(node, openData: false);
+            Show(node);
         }
     }
 
     private static bool IsData(MetadataNodeViewModel node) =>
         node.Object.Kind is DatabaseObjectKind.Table or DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView or DatabaseObjectKind.Collection;
 
-    private void Show(MetadataNodeViewModel node, bool openData)
+    private void Show(MetadataNodeViewModel node)
     {
         if (DataContext is not ConnectionTreeViewModel tree)
         {
@@ -203,16 +195,7 @@ public partial class ConnectionTreeView : UserControl
         }
 
         tree.SelectedItem = node;
-        if (tree.ActivateOwner(node) is not { } workspace)
-        {
-            return;
-        }
-
-        if (!openData)
-        {
-            workspace.ShowProperties = true;
-        }
-        else if (workspace.OpenDataCommand.CanExecute(null))
+        if (tree.ActivateOwner(node) is { } workspace && workspace.OpenDataCommand.CanExecute(null))
         {
             workspace.OpenDataCommand.Execute(null);
         }

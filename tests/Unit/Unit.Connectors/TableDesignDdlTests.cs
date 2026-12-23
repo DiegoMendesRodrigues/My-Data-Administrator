@@ -38,6 +38,20 @@ public sealed class TableDesignDdlTests
     }
 
     [Fact]
+    public void MySql_EditsATableInOneStatement()
+    {
+        var table = new SchemaTable(
+            null, "t", [new SchemaColumn("a", "int", null, null, null, null, true, null, false)], null, [], [], [new SchemaIndex("ix", ["a"], false)], []);
+        var edit = new EditTableChange(table,
+            [new DropIndexChange(table, table.Indexes[0]), new RenameColumnChange(table, "a", "b"), new CreateIndexChange(table, new SchemaIndex("ix", ["b"], true))]);
+
+        var script = new RelationalAdminBuilder(BrowseDialect.MySql, AdminFlavor.MySql).BuildSchemaScript(edit, "x").Value!;
+
+        Assert.Equal("ALTER TABLE `t` DROP INDEX `ix`,\n    RENAME COLUMN `a` TO `b`,\n    ADD UNIQUE INDEX `ix` (`b`)", Assert.Single(script.Statements).Text);
+        Assert.True(script.Statements[0].Destructive);
+    }
+
+    [Fact]
     public void Sqlite_WritesStrict() => Assert.EndsWith(") STRICT", Script(BrowseDialect.Sqlite, AdminFlavor.Sqlite, Design()), StringComparison.Ordinal);
 
     [Fact]

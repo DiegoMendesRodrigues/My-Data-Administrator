@@ -67,6 +67,13 @@ public sealed partial class DesignColumn : ObservableObject
     /// <summary>The type with its length.</summary>
     public string FullType => string.IsNullOrWhiteSpace(Length) ? Type.Trim() : $"{Type.Trim()}({Length.Trim()})";
 
+    // Set when the line shows a column that exists; a copy keeps it.
+    internal Application.Contracts.Schema.SchemaColumn? Origin { get; set; }
+
+    internal string LoadedType { get; set; } = string.Empty;
+
+    internal string LoadedDefault { get; set; } = string.Empty;
+
     /// <summary>A copy, so the column window can be cancelled.</summary>
     public DesignColumn Copy() => (DesignColumn)MemberwiseClone();
 }
@@ -97,6 +104,8 @@ public sealed partial class DesignKey : ObservableObject
     public bool IsCheck => Kind == "CHECK";
 
     partial void OnKindChanged(string value) => OnPropertyChanged(nameof(IsCheck));
+
+    internal object? Origin { get; set; }
 
     internal string SuggestedName { get; set; } = string.Empty;
 }
@@ -143,6 +152,8 @@ public sealed partial class DesignForeignKey : ObservableObject
     [ObservableProperty]
     private IReadOnlyList<string> _referencedChoices = [];
 
+    internal object? Origin { get; set; }
+
     internal string SuggestedName { get; set; } = string.Empty;
 }
 
@@ -164,6 +175,8 @@ public sealed partial class DesignIndex : ObservableObject
     /// <summary>Columns of the table, to choose from.</summary>
     [ObservableProperty]
     private IReadOnlyList<string> _choices = [];
+
+    internal object? Origin { get; set; }
 
     internal string SuggestedName { get; set; } = string.Empty;
 }

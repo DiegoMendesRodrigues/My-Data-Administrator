@@ -456,18 +456,6 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             var tree = Find<TreeView>(window, "ObjectTree");
             Assert.Contains(tree.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "cidade");
 
-            // Properties and DDL of the selected table (RF-MDA-011), from the real SQLite connector.
-            workspace.SelectedNode = table;
-            workspace.ShowProperties = true;
-            Pump();
-            Find<Button>(window, "ShowDdlButton").Command!.Execute(null);
-            await WaitUntilAsync(() => workspace.Ddl is not null || workspace.DdlMessage is not null);
-            Assert.Null(workspace.DdlMessage);
-            Assert.Contains("CREATE TABLE", workspace.Ddl, StringComparison.OrdinalIgnoreCase);
-            Pump();
-            Assert.Contains("CREATE TABLE", Find<TextBox>(window, "DdlBox").Text, StringComparison.OrdinalIgnoreCase);
-            Snapshot(window, "04-object-ddl");
-
             // Type SQL in the editor and run it with Ctrl+Enter.
             var sql = Find<SqlEditorHost>(window, "SqlEditorHost");
             Assert.Equal(SqlEditorMode.Highlighted, sql.Mode);
@@ -639,7 +627,7 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             await workspace.GenerateSqlAsync(created, null);
             Assert.Contains("CREATE TABLE", workspace.Document.GetText(), StringComparison.Ordinal);
 
-            await shell.ShowAdditionsAsync(created, FolderKind.Columns);
+            await shell.ShowTableEditorAsync(created, TableDesignerViewModel.ColumnsTab);
             var additions = Assert.IsType<TableDesignerViewModel>(shell.CurrentPage);
             await additions.Loading;
             var extra = additions.DraftColumn(isNew: true);
@@ -656,6 +644,44 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             shell.CloseTabCommand.Execute(additions);
             shell.NavigateCommand.Execute(workspace);
             Pump();
+
+            // The screen starts with what the table has, and only what changes becomes a command.
+            await shell.ShowTableEditorAsync(created, TableDesignerViewModel.ColumnsTab);
+            var edit = Assert.IsType<TableDesignerViewModel>(shell.CurrentPage);
+            Assert.Equal(["id", "cliente", "observacao"], edit.Columns.Select(c => c.Name));
+            Assert.Equal("ix_pedidos_cliente", Assert.Single(edit.Indexes).Name);
+            await edit.SaveCommand.ExecuteAsync(null);
+            Assert.False(edit.IsConfirming);
+            Assert.Contains(Strings.DesignerNothingChanged, edit.Status, StringComparison.Ordinal);
+
+            edit.SelectedColumn = edit.Columns[1];
+            var renamed = edit.DraftColumn(isNew: false);
+            renamed.Name = "comprador";
+            edit.ApplyColumn(renamed, isNew: false);
+            edit.SelectedColumn = edit.Columns[2];
+            edit.RemoveCommand.Execute(null);
+            await edit.SaveCommand.ExecuteAsync(null);
+            Pump();
+            Assert.True(edit.IsConfirming, edit.Status);
+            Assert.Contains("DROP COLUMN \"observacao\"", edit.Ddl, StringComparison.Ordinal);
+            Assert.Contains("RENAME COLUMN \"cliente\" TO \"comprador\"", edit.Ddl, StringComparison.Ordinal);
+            Assert.DoesNotContain("INDEX", edit.Ddl, StringComparison.Ordinal);
+            Snapshot(window, "05h2-edit-table");
+            await edit.ConfirmCommand.ExecuteAsync(null);
+            Pump();
+            Assert.True(edit.IsCreated, edit.Status);
+            shell.CloseTabCommand.Execute(edit);
+            shell.NavigateCommand.Execute(workspace);
+            Pump();
+
+            workspace.SelectedNode = created;
+            workspace.RenameTableCommand.Execute(null);
+            var admin = new AdminActionWindow { DataContext = workspace.Admin };
+            admin.Show();
+            Pump();
+            Snapshot(admin, "05h3-rename-window");
+            admin.Close();
+            workspace.Admin!.CloseCommand.Execute(null);
 
             shell.Explorer.CopiedTable = created;
             Assert.True(shell.Explorer.CanPasteOn(created));

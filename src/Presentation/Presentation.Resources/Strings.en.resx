@@ -3230,7 +3230,7 @@ A restore replaces the current data.</value>
     <value>Check what the panel must show.</value>
   </data>
   <data name="DesignerAlterTitle" xml:space="preserve">
-    <value>Add to {0}</value>
+    <value>Edit {0}</value>
   </data>
   <data name="DesignerAltered" xml:space="preserve">
     <value>Table {0} changed.</value>
@@ -3240,5 +3240,50 @@ A restore replaces the current data.</value>
   </data>
   <data name="DesignerNothingToAdd" xml:space="preserve">
     <value>Add a column, key or index.</value>
+  </data>
+  <data name="TableTruncate" xml:space="preserve">
+    <value>Empty table</value>
+  </data>
+  <data name="EditColumns" xml:space="preserve">
+    <value>Edit Columns</value>
+  </data>
+  <data name="EditKeys" xml:space="preserve">
+    <value>Edit Keys</value>
+  </data>
+  <data name="EditForeignKeys" xml:space="preserve">
+    <value>Edit Foreign Keys</value>
+  </data>
+  <data name="EditReferences" xml:space="preserve">
+    <value>Edit References</value>
+  </data>
+  <data name="EditIndexes" xml:space="preserve">
+    <value>Edit Indexes</value>
+  </data>
+  <data name="EditTriggers" xml:space="preserve">
+    <value>Edit Triggers</value>
+  </data>
+  <data name="FolderEdit" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="DesignerConfirmChanges" xml:space="preserve">
+    <value>Confirm and run</value>
+  </data>
+  <data name="DesignerTriggerOpen" xml:space="preserve">
+    <value>Open trigger in the editor</value>
+  </data>
+  <data name="DesignerNothingChanged" xml:space="preserve">
+    <value>Nothing was changed.</value>
+  </data>
+  <data name="DesignerIdentityUnchangeable" xml:space="preserve">
+    <value>The auto increment of an existing column cannot be changed here.</value>
+  </data>
+  <data name="DesignerColumnLocked" xml:space="preserve">
+    <value>Column {0} has a comment, collation or expression that would be lost; change it in the SQL editor.</value>
+  </data>
+  <data name="DesignerIndexLocked" xml:space="preserve">
+    <value>Index {0} is partial and its condition would be lost; change it in the SQL editor.</value>
+  </data>
+  <data name="DesignerKeyReferenced" xml:space="preserve">
+    <value>The key ({0}) is used by foreign keys of other tables and cannot be dropped here.</value>
   </data>
 </root>

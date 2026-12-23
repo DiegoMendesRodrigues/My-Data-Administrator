@@ -3212,4 +3212,49 @@ public static class Strings
 
     /// <summary>Add a column, key or index.</summary>
     public static string DesignerNothingToAdd => Get(nameof(DesignerNothingToAdd));
+
+    /// <summary>Empty table</summary>
+    public static string TableTruncate => Get(nameof(TableTruncate));
+
+    /// <summary>Edit Columns</summary>
+    public static string EditColumns => Get(nameof(EditColumns));
+
+    /// <summary>Edit Keys</summary>
+    public static string EditKeys => Get(nameof(EditKeys));
+
+    /// <summary>Edit Foreign Keys</summary>
+    public static string EditForeignKeys => Get(nameof(EditForeignKeys));
+
+    /// <summary>Edit References</summary>
+    public static string EditReferences => Get(nameof(EditReferences));
+
+    /// <summary>Edit Indexes</summary>
+    public static string EditIndexes => Get(nameof(EditIndexes));
+
+    /// <summary>Edit Triggers</summary>
+    public static string EditTriggers => Get(nameof(EditTriggers));
+
+    /// <summary>Edit {0}</summary>
+    public static string FolderEdit => Get(nameof(FolderEdit));
+
+    /// <summary>Confirm and run</summary>
+    public static string DesignerConfirmChanges => Get(nameof(DesignerConfirmChanges));
+
+    /// <summary>Open trigger in the editor</summary>
+    public static string DesignerTriggerOpen => Get(nameof(DesignerTriggerOpen));
+
+    /// <summary>Nothing was changed.</summary>
+    public static string DesignerNothingChanged => Get(nameof(DesignerNothingChanged));
+
+    /// <summary>The auto increment of an existing column cannot be changed here.</summary>
+    public static string DesignerIdentityUnchangeable => Get(nameof(DesignerIdentityUnchangeable));
+
+    /// <summary>Column {0} has a comment, collation or expression that would be lost; change it in the SQL editor.</summary>
+    public static string DesignerColumnLocked => Get(nameof(DesignerColumnLocked));
+
+    /// <summary>Index {0} is partial and its condition would be lost; change it in the SQL editor.</summary>
+    public static string DesignerIndexLocked => Get(nameof(DesignerIndexLocked));
+
+    /// <summary>The key ({0}) is used by foreign keys of other tables and cannot be dropped here.</summary>
+    public static string DesignerKeyReferenced => Get(nameof(DesignerKeyReferenced));
 }

@@ -421,18 +421,33 @@ public sealed partial class ShellViewModel : ViewModelBase
         await LastNavigation;
     }
 
-    /// <summary>Shows the screen that adds columns, keys or indexes to a table, on the part of the folder.</summary>
-    public async Task ShowAdditionsAsync(MetadataNodeViewModel table, FolderKind folder)
+    /// <summary>
+    /// Shows the screen that edits a table, on the tab given (the positions of <see cref="TableDesignerViewModel"/>);
+    /// with <paramref name="create"/>, a new line is started there.
+    /// </summary>
+    public async Task ShowTableEditorAsync(MetadataNodeViewModel table, int tab, bool create = false)
     {
         ArgumentNullException.ThrowIfNull(table);
-        if (table.Owner is not { } workspace || await workspace.DesignAdditionsAsync(table) is not { } page)
+        if (table.Owner is not { } workspace || await workspace.DesignTableAsync(table) is not { } page)
         {
             return;
         }
 
-        page.SelectedTab = folder switch { FolderKind.Keys => 1, FolderKind.ForeignKeys => 2, FolderKind.Indexes => 3, _ => TableDesignerViewModel.ColumnsTab };
+        page.SelectedTab = tab;
         CurrentPage = page;
         await LastNavigation;
+        await page.Loading;
+        if (create)
+        {
+            if (tab == TableDesignerViewModel.ColumnsTab)
+            {
+                page.ApplyColumn(page.DraftColumn(isNew: true), isNew: true);
+            }
+            else
+            {
+                page.AddItem();
+            }
+        }
     }
 
     /// <summary>

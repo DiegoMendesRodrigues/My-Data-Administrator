@@ -28,13 +28,14 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
         }
 
         // A designed table is always written in the connected dialect.
-        var context = new Context(change is DesignTableChange or AddToTableChange or CopyTableChange || string.Equals(sourceDialect, dialectId, StringComparison.Ordinal), []);
+        var context = new Context(change is DesignTableChange or EditTableChange or RenameColumnChange or CopyTableChange || string.Equals(sourceDialect, dialectId, StringComparison.Ordinal), []);
         return change switch
         {
             CreateTableChange create => CreateTable(create, context),
             DesignTableChange design => Design(design, context),
-            AddToTableChange additions => AddToTable(additions, context),
+            EditTableChange additions => EditTable(additions, context),
             CopyTableChange copy => CopyTable(copy, context),
+            RenameColumnChange rename => RenameColumn(rename, context),
             AddForeignKeyChange add => AddForeignKey(add, context),
             DropTableChange drop => One($"DROP TABLE {Table(drop.Table.Schema, drop.Table.Name, Target(drop.Table), context)}", drop.Table, destructive: true, context),
             AddColumnChange add => AddColumn(add, context),
@@ -290,6 +291,11 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
                 if (line.IsFailure)
                 {
                     return line.Error!;
+                }
+
+                if (typeChanged || (alter.Before.IsNullable && !column.IsNullable))
+                {
+                    context.Note("ddl.mysql_truncation", target, $"Without strict mode, the server may cut or replace values of {column.Name} to fit; check the data first.");
                 }
 
                 Add($"MODIFY COLUMN {line.Value}");

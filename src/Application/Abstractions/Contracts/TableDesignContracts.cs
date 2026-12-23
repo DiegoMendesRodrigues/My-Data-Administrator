@@ -12,10 +12,16 @@ namespace MyDataAdministrator.Application.Contracts.TableDesign;
 public sealed record DesignTableChange(SchemaTable Table, string? Comment, IReadOnlyDictionary<string, string> ColumnComments, bool Strict)
     : ISchemaChange;
 
-/// <summary>New parts for a table that exists: only additions, rendered one after the other (ADR-MDA-062).</summary>
+/// <summary>Changes to a table that exists, rendered one after the other in the order given (ADR-MDA-062).</summary>
+/// <param name="Table">The table as it was read.</param>
+/// <param name="Changes">What to add, change, rename or drop.</param>
+public sealed record EditTableChange(SchemaTable Table, IReadOnlyList<ISchemaChange> Changes) : ISchemaChange;
+
+/// <summary>Gives a column of an existing table another name.</summary>
 /// <param name="Table">The table.</param>
-/// <param name="Changes">Columns, keys, checks, foreign keys and indexes to add.</param>
-public sealed record AddToTableChange(SchemaTable Table, IReadOnlyList<ISchemaChange> Changes) : ISchemaChange;
+/// <param name="Column">The name it has.</param>
+/// <param name="NewName">The name it gets.</param>
+public sealed record RenameColumnChange(SchemaTable Table, string Column, string NewName) : ISchemaChange;
 
 /// <summary>A new table with the structure of an existing one and, optionally, its rows (ADR-MDA-062).</summary>
 /// <param name="Table">The table copied.</param>

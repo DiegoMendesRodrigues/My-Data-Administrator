@@ -142,3 +142,5 @@ Preferências guardadas só neste computador (tabela `preferences`): **Tema**, *
 
 A tabela oferece Gerar SQL, Copiar (Ctrl+C), Colar (Ctrl+V), Renomear (F2) e Excluir tabela (Delete). As pastas oferecem Editor
 SQL, criar, visualizar, filtros, limpar filtros, abrir dados e atualizar. "Limpar Filtros" também está na conexão e em Tabelas.
+O painel Propriedades foi removido. A tabela também oferece Editar Colunas, Chaves, Chaves Estrangeiras, Referências, Índices
+e Triggers, e Esvaziar tabela.

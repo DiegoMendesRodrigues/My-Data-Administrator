@@ -45,6 +45,14 @@ public partial class ConnectionTreeView
         }
     }
 
+    private void OnTruncateTable(object? sender, RoutedEventArgs e)
+    {
+        if (NodeOf(sender) is { } node)
+        {
+            RunTableActionAsync("truncateTable", node);
+        }
+    }
+
     private void OnDropTable(object? sender, RoutedEventArgs e)
     {
         if (NodeOf(sender) is { } node)
@@ -85,11 +93,16 @@ public partial class ConnectionTreeView
         }
 
         workspace.SelectedNode = node;
-        var command = id == "renameTable" ? workspace.RenameTableCommand : workspace.DropTableCommand;
-        if (command.CanExecute(null))
+        var command = id switch
         {
-            workspace.ShowProperties = true; // The script and its confirmation show in the properties panel.
+            "renameTable" => workspace.RenameTableCommand,
+            "truncateTable" => workspace.TruncateTableCommand,
+            _ => workspace.DropTableCommand,
+        };
+        if (command.CanExecute(null) && TopLevel.GetTopLevel(this) is Window parent)
+        {
             command.Execute(null);
+            await AdminActionWindow.ShowAsync(parent, workspace);
         }
     }
 
@@ -120,7 +133,33 @@ public partial class ConnectionTreeView
         }
         else if (Shell is { } shell)
         {
-            await shell.ShowAdditionsAsync(parent, folder.Kind);
+            await shell.ShowTableEditorAsync(parent, TabOf(folder.Kind), create: true);
+        }
+    }
+
+    // The positions of the tabs of the table screen.
+    private static int TabOf(FolderKind kind) => kind switch
+    {
+        FolderKind.Keys => 1,
+        FolderKind.ForeignKeys => 2,
+        FolderKind.Indexes => 3,
+        FolderKind.Triggers => 5,
+        _ => 0,
+    };
+
+    private async void OnFolderEditAsync(object? sender, RoutedEventArgs e)
+    {
+        if (Folder(sender) is { IsOfTable: true, Parent: { } table } folder && Shell is { } shell)
+        {
+            await shell.ShowTableEditorAsync(table, TabOf(folder.Kind));
+        }
+    }
+
+    private async void OnEditTableAsync(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Tag: int tab } && NodeOf(sender) is { } node && Shell is { } shell)
+        {
+            await shell.ShowTableEditorAsync(node, tab);
         }
     }
 
@@ -142,7 +181,7 @@ public partial class ConnectionTreeView
     {
         if (Folder(sender) is { IsOfTable: true, Parent: { } table })
         {
-            Show(table, openData: true);
+            Show(table);
         }
     }
 }

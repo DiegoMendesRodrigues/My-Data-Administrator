@@ -163,7 +163,9 @@ public sealed partial class TableDesignerViewModel : PageViewModel
     private bool _isCreated;
 
     /// <summary>Type names to choose from.</summary>
-    public IReadOnlyList<string> Types => Strict && HasStrict ? StrictTypes : Profile?.Types ?? [];
+    public IReadOnlyList<string> Types => Strict && HasStrict ? StrictTypes
+        : _existing is null ? Profile?.Types ?? []
+        : [.. (Profile?.Types ?? []).Union(_existing.Columns.Select(c => SplitType(c.NativeType).Type), StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>Whether a table has a description.</summary>
     public bool HasComment => IsNewTable && Profile?.TableComment == true;
@@ -207,13 +209,17 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         }
 
         // The other tables of the schema, to choose the target of a foreign key.
+        await LoadTriggersAsync();
         var schema = _schema.Object.Name;
         var snapshot = await _useCases.RunAsync<IReadSchemaUseCase, Result<SchemaSnapshot>>(u => u.ExecuteAsync(session, schema, CancellationToken.None));
         if (snapshot.IsSuccess)
         {
             _tables = snapshot.Value.Tables;
+            _warnings = snapshot.Value.Warnings;
             UpdateChoices();
         }
+
+        Populate();
     }
 
     /// <summary>A column to edit in the window: a copy of the selected one, or a new one.</summary>
@@ -309,6 +315,9 @@ public sealed partial class TableDesignerViewModel : PageViewModel
             case ColumnsTab when SelectedColumn is { } column:
                 Columns.Remove(column);
                 RenameInLists(column.Name.Trim(), null);
+                RemoveEmptied(Keys, k => !k.IsCheck && Split(k.Columns).Length == 0);
+                RemoveEmptied(ForeignKeys, k => Split(k.Columns).Length == 0);
+                RemoveEmptied(Indexes, i => Split(i.Columns).Length == 0);
                 Renumber();
                 break;
             case 1 when SelectedKey is { } key:
@@ -362,6 +371,7 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         }
 
         Ddl = string.Empty;
+        Populate();
         CancelConfirmation();
         Status = null;
     }
@@ -529,6 +539,11 @@ public sealed partial class TableDesignerViewModel : PageViewModel
     // Names follow what is chosen until the user writes one of their own.
     private void Suggest(object item)
     {
+        if (item is DesignKey { Origin: not null } or DesignForeignKey { Origin: not null } or DesignIndex { Origin: not null })
+        {
+            return;
+        }
+
         var table = TableName.Trim();
         static string Name(params string[] parts)
         {
@@ -576,12 +591,19 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         }
     }
 
-    private bool HasAdditions() => Columns.Any(c => c.Name.Trim().Length > 0) || Keys.Any(IsComplete) || ForeignKeys.Any(IsComplete) || Indexes.Any(IsComplete);
+    private static void RemoveEmptied<T>(ObservableCollection<T> list, Func<T, bool> emptied)
+    {
+        foreach (var item in list.Where(emptied).ToList())
+        {
+            list.Remove(item);
+        }
+    }
 
     private List<string> ColumnNames() =>
-        [.. (_existing?.Columns.Select(c => c.Name) ?? []).Concat(Columns.Select(c => c.Name.Trim())).Where(n => n.Length > 0).Distinct()];
+        [.. Columns.Select(c => c.Name.Trim()).Where(n => n.Length > 0).Distinct()];
 
-    private List<string> TableNames() => [.. _tables.Select(t => t.Name).Order(StringComparer.CurrentCultureIgnoreCase)];
+    private List<string> TableNames() =>
+        [.. _tables.Select(t => t.Name).Union(_existing?.ForeignKeys.Select(f => f.ReferencedTable) ?? []).Order(StringComparer.CurrentCultureIgnoreCase)];
 
     private SchemaTable? Find(string? name) => _tables.FirstOrDefault(t => t.Name == name);
 
@@ -648,15 +670,10 @@ public sealed partial class TableDesignerViewModel : PageViewModel
             issues.Add(Strings.DesignerNeedColumn);
         }
 
-        var seen = new HashSet<string>(_existing?.Columns.Select(c => c.Name) ?? [], StringComparer.OrdinalIgnoreCase);
-        if (_existing?.PrimaryKey is not null && Columns.Any(c => c.PrimaryKey))
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (!IsNewTable && Columns.Any(c => c.Origin is { } original && c.AutoIncrement != original.IsIdentity))
         {
-            issues.Add(Strings.DesignerHasPrimaryKey);
-        }
-
-        if (!IsNewTable && !HasAdditions())
-        {
-            issues.Add(Strings.DesignerNothingToAdd);
+            issues.Add(Strings.DesignerIdentityUnchangeable);
         }
 
         for (var i = 0; i < Columns.Count; i++)
@@ -696,6 +713,7 @@ public sealed partial class TableDesignerViewModel : PageViewModel
             }
         }
 
+        issues.AddRange(Risks());
         return issues;
     }
 
@@ -716,7 +734,7 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         }
 
         var issues = Issues();
-        if (IsNewTable ? !Columns.Any(c => c.Name.Trim().Length > 0) : !HasAdditions())
+        if (IsNewTable && !Columns.Any(c => c.Name.Trim().Length > 0))
         {
             Ddl = string.Empty;
             Status = string.Join('\n', issues);
@@ -725,6 +743,12 @@ public sealed partial class TableDesignerViewModel : PageViewModel
 
         var version = _ddlVersion;
         var request = Request(null);
+        if (request.Design is EditTableChange { Changes.Count: 0 })
+        {
+            Ddl = string.Empty;
+            Status = string.Join('\n', issues.Append(Strings.DesignerNothingChanged));
+            return null;
+        }
         var preview = await _useCases.RunAsync<ITableDesignUseCases, Result<SyncPreviewDto>>(u => u.PreviewAsync(request, CancellationToken.None));
         if (version != _ddlVersion)
         {
@@ -758,10 +782,10 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         _ => ErrorTexts.Describe(error.Code, error.Message),
     };
 
-    private CreateTableRequest Request(string? token)
-    {
-        static string? Optional(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+    private static string? Optional(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
+    private SchemaTable Drawn(SchemaTable? existing)
+    {
         var schema = _schema.Object.Name;
         var named = Columns.Where(c => c.Name.Trim().Length > 0).DistinctBy(c => c.Name.Trim(), StringComparer.OrdinalIgnoreCase).ToList();
         var columns = named.Select(c => new SchemaColumn(
@@ -773,29 +797,19 @@ public sealed partial class TableDesignerViewModel : PageViewModel
             Optional(f.Name), Split(f.Columns), schema, f.ReferencedTable.Trim(), Split(f.ReferencedColumns), f.OnDelete, f.OnUpdate)).ToList();
         var indexes = Indexes.Where(IsComplete).Select(i => new SchemaIndex(i.Name.Trim(), Split(i.Columns), i.Unique)).ToList();
         var checks = Keys.Where(k => k.IsCheck && IsComplete(k)).Select(k => new SchemaCheck(Optional(k.Name), k.Columns.Trim())).ToList();
-        var table = new SchemaTable(
-            schema, TableName.Trim(), columns, primary.Count > 0 ? new SchemaKey(null, primary) : null, uniques, foreignKeys, indexes, checks);
-        var comments = named.Where(c => !string.IsNullOrWhiteSpace(c.Comment)).ToDictionary(c => c.Name.Trim(), c => c.Comment);
-        ISchemaChange change = _existing is null
-            ? new DesignTableChange(table, Optional(Comment), comments, Strict && HasStrict)
-            : new AddToTableChange(_existing, Additions(_existing, table));
-        return new CreateTableRequest(Workspace.Session.SessionId.Value, change, token);
+        return new SchemaTable(
+            existing?.Schema ?? schema, TableName.Trim(), columns, primary.Count > 0 ? new SchemaKey(null, primary) : null, uniques, foreignKeys, indexes, checks);
     }
 
-    // What was drawn, as additions to the table that exists.
-    private static List<ISchemaChange> Additions(SchemaTable existing, SchemaTable drawn)
+    private CreateTableRequest Request(string? token)
     {
-        var changes = drawn.Columns.Select(c => (ISchemaChange)new AddColumnChange(existing, c)).ToList();
-        if (drawn.PrimaryKey is { } primary)
-        {
-            changes.Add(new AddPrimaryKeyChange(existing, primary));
-        }
-
-        changes.AddRange(drawn.UniqueKeys.Select(k => new AddUniqueChange(existing, k)));
-        changes.AddRange(drawn.ForeignKeys.Select(k => new AddForeignKeyChange(existing, k)));
-        changes.AddRange(drawn.Indexes.Select(i => new CreateIndexChange(existing, i)));
-        changes.AddRange(drawn.Checks.Select(k => new AddCheckChange(existing, k)));
-        return changes;
+        var table = Drawn(_existing);
+        var comments = Columns.Where(c => c.Name.Trim().Length > 0 && !string.IsNullOrWhiteSpace(c.Comment))
+            .DistinctBy(c => c.Name.Trim(), StringComparer.OrdinalIgnoreCase).ToDictionary(c => c.Name.Trim(), c => c.Comment);
+        ISchemaChange change = _existing is null
+            ? new DesignTableChange(table, Optional(Comment), comments, Strict && HasStrict)
+            : new EditTableChange(_existing, Changes(_existing, table));
+        return new CreateTableRequest(Workspace.Session.SessionId.Value, change, token);
     }
 
     private void Renumber()

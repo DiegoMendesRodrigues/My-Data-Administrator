@@ -15,16 +15,21 @@ Colunas, Chaves, Índices, Chaves estrangeiras, Triggers e Views, criar, ver, fi
 1. **Gerar SQL** escreve o comando numa aba nova do editor, sem executar. O texto vem do conector
    (`IAdminActionProvider.BuildStatementTemplate`), com marcadores no lugar dos valores. O DDL é o do próprio banco.
 2. **MERGE** usa o comando de cada banco (`MERGE`, `ON CONFLICT` ou `ON DUPLICATE KEY UPDATE`) e exige chave primária.
-3. **Acrescentar** coluna, chave, chave estrangeira, índice ou `CHECK` usa a tela de nova tabela em modo de acréscimo
-   (`AddToTableChange`): só adições, com as mesmas validações, prévia, token e confirmação. Alterar ou remover partes continua fora.
-   Auditoria `admin.table.alter`, sem texto.
+3. **Editar** colunas, chaves, chaves estrangeiras, índices e `CHECK` usa a tela de tabela preenchida com o que existe. Só o
+   que o usuário muda ou remove vira comando (`EditTableChange`, com `RenameColumnChange` para o novo nome de coluna), com a
+   mesma prévia, token e confirmação. Auditoria `admin.table.alter`, sem texto. No MySQL e no MariaDB as mudanças vão num só
+   `ALTER TABLE`, que vale por inteiro ou não vale.
+   São recusados, porque algo se perderia: alterar coluna com comentário, ordenação de texto própria ou expressão gerada;
+   alterar índice parcial; e remover chave usada por chave estrangeira de outra tabela. Triggers são abertos no editor SQL e
+   referências são só de consulta.
 4. **Copiar e colar** duplica a tabela na mesma sessão (`CopyTableChange`): `CREATE TABLE`, índices e, se pedido,
    `INSERT ... SELECT`. Chaves estrangeiras não são copiadas. A cópia não usa a área de transferência do sistema.
-5. **Renomear e excluir** reutilizam as ações do ADR-MDA-020.
+5. **Renomear, esvaziar e excluir** reutilizam as ações do ADR-MDA-020, numa janela própria. O painel Propriedades foi
+   removido; o DDL está em Gerar SQL.
 6. As teclas F2, Delete, Ctrl+C e Ctrl+V valem só com o painel de conexões em foco.
 
 ## Consequências
 
 - No SQL Server, copiar com dados uma tabela com coluna de identidade é recusado (só a estrutura).
-- O que um banco não permite acrescentar (por exemplo, chave em tabela existente no SQLite) aparece como aviso na tela.
+- O que um banco não permite (por exemplo, mudar chave ou tipo no SQLite) aparece como aviso na tela.
 - Validado por testes apenas contra SQLite; os demais dialetos precisam do aceite contra servidor real.

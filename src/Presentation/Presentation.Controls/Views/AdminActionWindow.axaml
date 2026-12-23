@@ -1,0 +1,64 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+        xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+        xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.AdminActionWindow"
+        x:DataType="ws:AdminActionViewModel"
+        Title="{Binding Title}"
+        Width="560" Height="420" WindowStartupLocation="CenterOwner">
+  <ScrollViewer Padding="12">
+    <StackPanel Spacing="6">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                      <StackPanel IsVisible="{Binding NeedsName}" Spacing="2">
+                        <TextBlock Text="{Binding NameLabel}" FontSize="12" />
+                        <TextBox Name="AdminNameBox" Text="{Binding Name}" AutomationProperties.Name="{Binding NameLabel}" />
+                      </StackPanel>
+                      <StackPanel IsVisible="{Binding NeedsIndexColumns}" Spacing="2">
+                        <TextBlock Text="{Binding IndexColumnsText}" FontSize="12" />
+                        <TextBox Name="AdminIndexColumnsBox" Text="{Binding IndexColumns}" AutomationProperties.Name="{Binding IndexColumnsText}" />
+                        <CheckBox Content="{Binding UniqueText}" IsChecked="{Binding Unique}" />
+                      </StackPanel>
+                      <StackPanel IsVisible="{Binding NeedsColumns}" Spacing="4">
+                        <ItemsControl ItemsSource="{Binding Columns}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="ws:AdminColumnRowViewModel">
+                              <WrapPanel Margin="0,0,0,4">
+                                <TextBox Text="{Binding Name}" Width="140" Margin="0,0,6,0" PlaceholderText="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).ColumnNameText}" />
+                                <ComboBox ItemsSource="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).Types}" SelectedItem="{Binding Type}" Width="150" Margin="0,0,6,0" DisplayMemberBinding="{Binding Label}" />
+                                <TextBox Text="{Binding Length}" Width="70" Margin="0,0,6,0" PlaceholderText="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).LengthText}" />
+                                <CheckBox IsChecked="{Binding PrimaryKey}" Content="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).PrimaryKeyText}" Margin="0,0,6,0" />
+                                <CheckBox IsChecked="{Binding NotNull}" Content="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).NotNullText}" Margin="0,0,6,0" />
+                                <Button services:ButtonIcon.Name="Delete" Content="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).RemoveColumnText}"
+                                        Command="{Binding $parent[ItemsControl].((ws:AdminActionViewModel)DataContext).RemoveColumnCommand}" CommandParameter="{Binding}" />
+                              </WrapPanel>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button services:ButtonIcon.Name="Add" Content="{Binding AddColumnText}" Command="{Binding AddColumnCommand}" HorizontalAlignment="Left" />
+                      </StackPanel>
+                      <Button services:ButtonIcon.Name="Search" Name="AdminPreviewButton" Content="{Binding PreviewText}" Command="{Binding PreviewCommand}" HorizontalAlignment="Left" />
+                      <StackPanel IsVisible="{Binding HasScript}" Spacing="4">
+                        <TextBlock Text="{Binding ScriptTitle}" FontSize="12" Opacity="0.7" />
+                        <TextBox Name="AdminScriptBox" Text="{Binding Script, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60"
+                                 FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace" FontSize="12" AutomationProperties.Name="{Binding ScriptTitle}" />
+                        <ItemsControl ItemsSource="{Binding Notes}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="x:String">
+                              <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" Opacity="0.85" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                      <StackPanel IsVisible="{Binding Confirmation, Converter={x:Static ObjectConverters.IsNotNull}}" Spacing="6">
+                        <TextBlock Text="{Binding Confirmation.Message}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <Button services:ButtonIcon.Name="Play" Name="AdminRunButton" Content="{Binding RunText}" Command="{Binding RunCommand}" Classes="accent" />
+                          <Button services:ButtonIcon.Name="Close" Name="AdminCancelButton" Content="{Binding CancelText}" Command="{Binding CancelRunCommand}" />
+                        </StackPanel>
+                      </StackPanel>
+                      <SelectableTextBlock Name="AdminStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" />
+                      <Button services:ButtonIcon.Name="Close" Name="AdminCloseButton" Content="{Binding CloseText}" Command="{Binding CloseCommand}" HorizontalAlignment="Left" />
+                    </StackPanel>
+  </ScrollViewer>
+</Window>

@@ -347,13 +347,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     /// <summary>Top-level objects (schemas, catalogs...).</summary>
     public ObservableCollection<MetadataNodeViewModel> Objects { get; } = [];
 
-    /// <summary>Properties of the selected object (RF-MDA-011).</summary>
-    public ObservableCollection<PropertyItemViewModel> Properties { get; } = [];
-
     /// <summary>Object selected in the explorer.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
-    [NotifyCanExecuteChangedFor(nameof(ShowDdlCommand))]
     [NotifyCanExecuteChangedFor(nameof(OpenDataCommand))]
     [NotifyCanExecuteChangedFor(nameof(CreateTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(RenameTableCommand))]
@@ -367,17 +363,6 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [ObservableProperty]
     private string _objectFilter = string.Empty;
 
-    /// <summary>DDL of the selected object, once requested.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasDdl))]
-    [NotifyCanExecuteChangedFor(nameof(CopyDdlToEditorCommand))]
-    private string? _ddl;
-
-    /// <summary>Why the DDL is not available.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasDdlMessage))]
-    private string? _ddlMessage;
-
     /// <summary>Metadata load error.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasMetadataError))]
@@ -388,12 +373,6 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     /// <summary>Whether an object is selected.</summary>
     public bool HasSelection => SelectedNode is { IsPlaceholder: false };
-
-    /// <summary>Whether <see cref="Ddl"/> is set.</summary>
-    public bool HasDdl => Ddl is not null;
-
-    /// <summary>Whether <see cref="DdlMessage"/> is set.</summary>
-    public bool HasDdlMessage => DdlMessage is not null;
 
 #pragma warning disable CA1822 // Bound from XAML.
     /// <summary>Label.</summary>
@@ -437,39 +416,6 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     /// <summary>Label.</summary>
     public string FilterText => Strings.WorkspaceFilter;
-
-    /// <summary>Label.</summary>
-    public string PropertiesText => Strings.WorkspaceProperties;
-
-    /// <summary>Label.</summary>
-    public string ShowDdlText => Strings.WorkspaceShowDdl;
-
-    /// <summary>Label.</summary>
-    public string OpenDataText => Strings.BrowseOpenData;
-
-    /// <summary>Label.</summary>
-    public string CreateTableText => Strings.AdminCreateTable;
-
-    /// <summary>Label.</summary>
-    public string RenameTableText => Strings.AdminRenameTable;
-
-    /// <summary>Label.</summary>
-    public string TruncateTableText => Strings.AdminTruncateTable;
-
-    /// <summary>Label.</summary>
-    public string DropTableText => Strings.AdminDropTable;
-
-    /// <summary>Label.</summary>
-    public string CreateIndexText => Strings.AdminCreateIndex;
-
-    /// <summary>Label.</summary>
-    public string DropIndexText => Strings.AdminDropIndex;
-
-    /// <summary>Label.</summary>
-    public string DdlToEditorText => Strings.WorkspaceDdlToEditor;
-
-    /// <summary>Label.</summary>
-    public string SelectObjectText => Strings.WorkspaceSelectObject;
 #pragma warning restore CA1822
 
     /// <inheritdoc />
@@ -516,49 +462,6 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     /// <summary>Identifiers of the tables the panel does not show, chosen in the table filter.</summary>
     internal HashSet<string> HiddenTables { get; } = [];
 
-    /// <summary>Whether the panel with the properties, the DDL and the table actions is open.</summary>
-    [ObservableProperty]
-    private bool _showProperties;
-
-    [RelayCommand]
-    private void ToggleProperties() => ShowProperties = !ShowProperties;
-
-    partial void OnSelectedNodeChanged(MetadataNodeViewModel? value)
-    {
-        Ddl = null;
-        DdlMessage = null;
-        Properties.Clear();
-        if (value is null || value.IsPlaceholder)
-        {
-            return;
-        }
-
-        var o = value.Object;
-        Add(Strings.PropertyName, o.Name);
-        Add(Strings.PropertyKind, o.Kind.ToString());
-        Add(Strings.PropertySchema, o.Schema);
-        Add(Strings.PropertyDataType, o.DataType);
-        Add(Strings.PropertyNullable, YesNo(o.IsNullable));
-        Add(Strings.PropertyPrimaryKey, YesNo(o.IsPrimaryKey));
-        foreach (var (name, extra) in o.Properties)
-        {
-            Add(name, extra);
-        }
-
-        Add(Strings.PropertyId, o.Id);
-
-        void Add(string name, string? text)
-        {
-            if (!string.IsNullOrEmpty(text))
-            {
-                Properties.Add(new PropertyItemViewModel(name, text));
-            }
-        }
-
-        static string? YesNo(bool? flag) => flag is null ? null : flag.Value ? Strings.PropertyYes : Strings.PropertyNo;
-    }
-
-    private bool CanShowDdl() => HasSelection;
 
     private bool CanOpenData() =>
         SelectedNode is { IsPlaceholder: false, Object.Kind: DatabaseObjectKind.Table or DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView };
@@ -721,36 +624,6 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
             }
         }
     }
-
-    /// <summary>Loads the DDL of the selected object (RF-MDA-011).</summary>
-    [RelayCommand(CanExecute = nameof(CanShowDdl), AllowConcurrentExecutions = false)]
-    private async Task ShowDdlAsync()
-    {
-        var node = SelectedNode!;
-        Ddl = null;
-        DdlMessage = null;
-        var result = await _useCases.RunAsync<IGetCreateScriptUseCase, Result<string>>(
-            uc => uc.ExecuteAsync(Session.SessionId.Value, node.Object.Id, CancellationToken.None));
-        if (!ReferenceEquals(node, SelectedNode))
-        {
-            return;
-        }
-
-        if (result.IsSuccess)
-        {
-            Ddl = result.Value;
-            return;
-        }
-
-        // Unsupported is not a failure of this object: say so plainly (RF-MDA-015).
-        DdlMessage = result.IsUnsupported ? Strings.WorkspaceDdlUnsupported : Strings.Format(Strings.WorkspaceDdlFailed, result.Error.Message);
-    }
-
-    private bool CanCopyDdl() => Ddl is not null;
-
-    /// <summary>Puts the DDL in the SQL editor, where it runs through the normal flow.</summary>
-    [RelayCommand(CanExecute = nameof(CanCopyDdl))]
-    private void CopyDdlToEditor() => Document.SetText(Ddl!);
 
     /// <summary>
     /// Suggestions for Ctrl+Space (RF-MDA-021): keywords plus the objects the explorer has loaded; after
@@ -1040,8 +913,3 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         _host.Close(this);
     }
 }
-
-/// <summary>One property of the selected object.</summary>
-/// <param name="Name">Property name.</param>
-/// <param name="Value">Property value.</param>
-public sealed record PropertyItemViewModel(string Name, string Value);

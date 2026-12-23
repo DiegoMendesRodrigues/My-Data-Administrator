@@ -180,49 +180,16 @@ public sealed class ConnectionManagementViewModelTests
     }
 
     [Fact]
-    public async Task Explorer_ShowsPropertiesAndDdlThatCanGoToTheEditor()
+    public async Task Explorer_WritesTheDdlInTheEditor()
     {
         var workspace = await WorkspaceAsync(TreeBackend());
         var main = workspace.Objects[0];
         main.IsExpanded = true;
         await main.Loading;
-        var customers = main.Children[0];
-        customers.IsExpanded = true;
-        await customers.Loading;
 
-        Assert.False(workspace.ShowDdlCommand.CanExecute(null));
-        workspace.SelectedNode = customers.Children[0];
+        await workspace.GenerateSqlAsync(main.Children[0], null);
 
-        Assert.Contains(workspace.Properties, p => p.Name == Strings.PropertyDataType && p.Value == "INTEGER");
-        Assert.Contains(workspace.Properties, p => p.Name == Strings.PropertyPrimaryKey && p.Value == Strings.PropertyYes);
-        Assert.Contains(workspace.Properties, p => p.Name == Strings.PropertyId && p.Value == "column/main/customers/id");
-
-        workspace.SelectedNode = customers;
-        await workspace.ShowDdlCommand.ExecuteAsync(null);
-        Assert.Equal("CREATE TABLE table/main/customers;", workspace.Ddl);
-
-        workspace.CopyDdlToEditorCommand.Execute(null);
-        Assert.Equal(workspace.Ddl, workspace.Document.GetText());
-
-        workspace.SelectedNode = main;
-        Assert.Null(workspace.Ddl);
-    }
-
-    [Fact]
-    public async Task Explorer_DistinguishesUnsupportedDdlFromFailure()
-    {
-        var backend = TreeBackend();
-        var workspace = await WorkspaceAsync(backend);
-        workspace.SelectedNode = workspace.Objects[0];
-
-        backend.CreateScript = _ => Error.Unsupported("capability.unsupported", "No.");
-        await workspace.ShowDdlCommand.ExecuteAsync(null);
-        Assert.Equal(Strings.WorkspaceDdlUnsupported, workspace.DdlMessage);
-
-        backend.CreateScript = _ => Error.Forbidden("x.denied", "Permission denied.");
-        await workspace.ShowDdlCommand.ExecuteAsync(null);
-        Assert.Equal(Strings.Format(Strings.WorkspaceDdlFailed, "Permission denied."), workspace.DdlMessage);
-        Assert.Null(workspace.Ddl);
+        Assert.Equal("CREATE TABLE table/main/customers;\n", workspace.Document.GetText());
     }
 
     internal static MyDataAdministrator.Application.Contracts.Browsing.DataPageDto Page(bool more, object? nextKey = null, bool keyset = true)

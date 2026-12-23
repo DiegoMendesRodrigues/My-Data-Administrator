@@ -97,23 +97,22 @@ internal sealed partial class RelationalSchemaDdl
         return new SchemaScript(statements, context.Notes);
     }
 
-    // Only additions; what the user typed (types, defaults, checks) is checked like in a new table.
-    private Result<SchemaScript> AddToTable(AddToTableChange additions, Context context)
+    // What the user typed (types, defaults, checks) is checked like in a new table; what came from the catalog is not.
+    private Result<SchemaScript> EditTable(EditTableChange edit, Context context)
     {
         var statements = new List<SchemaScriptStatement>();
-        foreach (var change in additions.Changes)
+        foreach (var change in edit.Changes)
         {
             switch (change)
             {
                 case AddColumnChange add when !TypeText().IsMatch(add.Column.NativeType):
                     return Error.Validation("ddl.type_invalid", $"The type of the column '{add.Column.Name}' is not valid.");
+                case AlterColumnChange alter when alter.After.NativeType != alter.Before.NativeType && !TypeText().IsMatch(alter.After.NativeType):
+                    return Error.Validation("ddl.type_invalid", $"The type of the column '{alter.After.Name}' is not valid.");
                 case AddColumnChange { Column.DefaultValue: { Length: > 0 } value } when !IsExpression(value):
+                case AlterColumnChange { After.DefaultValue: { Length: > 0 } changed } altered when changed != altered.Before.DefaultValue && !IsExpression(changed):
                 case AddCheckChange check when !IsExpression(check.Check.Expression):
                     return Error.Validation("ddl.expression_invalid", "A default or check expression is not valid.");
-                case AddColumnChange or AddPrimaryKeyChange or AddUniqueChange or AddCheckChange or AddForeignKeyChange or CreateIndexChange:
-                    break;
-                default:
-                    return Error.Validation("ddl.change_unsupported", "Only additions can be made to a table here.");
             }
 
             var built = Build(change, dialectId);
@@ -126,7 +125,63 @@ internal sealed partial class RelationalSchemaDdl
             context.Notes.AddRange(built.Value.Notes);
         }
 
+        if (flavor == AdminFlavor.MySql && statements.Count > 1)
+        {
+            statements = Combined(edit.Table, statements, context);
+        }
+
         return new SchemaScript(statements, context.Notes);
+    }
+
+    // MySQL and MariaDB have no transaction for DDL, but one ALTER TABLE is all or nothing: a dropped key is never left dropped.
+    private List<SchemaScriptStatement> Combined(SchemaTable table, List<SchemaScriptStatement> statements, Context context)
+    {
+        var name = TableOf(table, context);
+        var alter = $"ALTER TABLE {name} ";
+        var parts = new List<string>();
+        foreach (var text in statements.Select(s => s.Text))
+        {
+            if (text.StartsWith(alter, StringComparison.Ordinal))
+            {
+                parts.Add(text[alter.Length..]);
+            }
+            else if (text.StartsWith("DROP INDEX ", StringComparison.Ordinal) && text.EndsWith(" ON " + name, StringComparison.Ordinal))
+            {
+                parts.Add(text[..^(name.Length + 4)]);
+            }
+            else if (IndexStatementParts().Match(text) is { Success: true } index)
+            {
+                parts.Add($"ADD {index.Groups[1].Value}INDEX {index.Groups[2].Value} {index.Groups[4].Value}");
+            }
+            else
+            {
+                return statements;
+            }
+        }
+
+        return [new(alter + string.Join(",\n    ", parts), Target(table), statements.Any(s => s.Destructive))];
+    }
+
+    [GeneratedRegex(@"^CREATE (UNIQUE )?INDEX (`(?:[^`]|``)+`) ON (.+?) (\(.+\))$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex IndexStatementParts();
+
+    private Result<SchemaScript> RenameColumn(RenameColumnChange rename, Context context)
+    {
+        var target = Target(rename.Table);
+        if (!ValidName(rename.NewName, MaxName))
+        {
+            return Error.Validation("ddl.name_invalid", $"A column of '{target}' has a name that is not valid.");
+        }
+
+        var table = TableOf(rename.Table, context);
+        var (from, to) = (dialect.Quote(rename.Column), dialect.Quote(rename.NewName));
+        var text = flavor switch
+        {
+            AdminFlavor.SqlServer => $"EXEC sp_rename {Quoted($"{table}.{from}")}, {Quoted(rename.NewName)}, 'COLUMN'",
+            AdminFlavor.Firebird => $"ALTER TABLE {table} ALTER COLUMN {from} TO {to}",
+            _ => $"ALTER TABLE {table} RENAME COLUMN {from} TO {to}",
+        };
+        return One(text, rename.Table, destructive: false, context);
     }
 
     // Keys and indexes get names of their own (names are shared by the schema); foreign keys point elsewhere and stay out.

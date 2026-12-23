@@ -3230,7 +3230,7 @@ Restaurar substitui os dados atuais.</value>
     <value>Marque o que deve aparecer no painel.</value>
   </data>
   <data name="DesignerAlterTitle" xml:space="preserve">
-    <value>Adicionar em {0}</value>
+    <value>Editar {0}</value>
   </data>
   <data name="DesignerAltered" xml:space="preserve">
     <value>Tabela {0} alterada.</value>
@@ -3240,5 +3240,50 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="DesignerNothingToAdd" xml:space="preserve">
     <value>Adicione uma coluna, chave ou índice.</value>
+  </data>
+  <data name="TableTruncate" xml:space="preserve">
+    <value>Esvaziar tabela</value>
+  </data>
+  <data name="EditColumns" xml:space="preserve">
+    <value>Editar Colunas</value>
+  </data>
+  <data name="EditKeys" xml:space="preserve">
+    <value>Editar Chaves</value>
+  </data>
+  <data name="EditForeignKeys" xml:space="preserve">
+    <value>Editar Chaves Estrangeiras</value>
+  </data>
+  <data name="EditReferences" xml:space="preserve">
+    <value>Editar Referências</value>
+  </data>
+  <data name="EditIndexes" xml:space="preserve">
+    <value>Editar Índices</value>
+  </data>
+  <data name="EditTriggers" xml:space="preserve">
+    <value>Editar Triggers</value>
+  </data>
+  <data name="FolderEdit" xml:space="preserve">
+    <value>Editar {0}</value>
+  </data>
+  <data name="DesignerConfirmChanges" xml:space="preserve">
+    <value>Confirmar e executar</value>
+  </data>
+  <data name="DesignerTriggerOpen" xml:space="preserve">
+    <value>Abrir trigger no editor</value>
+  </data>
+  <data name="DesignerNothingChanged" xml:space="preserve">
+    <value>Nada foi alterado.</value>
+  </data>
+  <data name="DesignerIdentityUnchangeable" xml:space="preserve">
+    <value>O incremento automático de uma coluna que já existe não pode ser alterado aqui.</value>
+  </data>
+  <data name="DesignerColumnLocked" xml:space="preserve">
+    <value>A coluna {0} tem comentário, ordenação de texto ou expressão que seriam perdidos; altere-a pelo editor SQL.</value>
+  </data>
+  <data name="DesignerIndexLocked" xml:space="preserve">
+    <value>O índice {0} é parcial e a condição seria perdida; altere-o pelo editor SQL.</value>
+  </data>
+  <data name="DesignerKeyReferenced" xml:space="preserve">
+    <value>A chave ({0}) é usada por chaves estrangeiras de outras tabelas e não pode ser removida aqui.</value>
   </data>
 </root>
