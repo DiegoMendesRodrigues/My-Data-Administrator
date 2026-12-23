@@ -498,6 +498,17 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
         }
         else if (column.PortableType is { } portable)
         {
+            if (column.NativeType.Contains("unsigned", StringComparison.OrdinalIgnoreCase))
+            {
+                // A generated number cannot be a decimal here; bigint keeps every value the sequence will reach.
+                if (column.IsIdentity && portable == AdminColumnType.Decimal)
+                {
+                    portable = AdminColumnType.BigInteger;
+                }
+
+                context.Note("ddl.unsigned_converted", where, $"The type {column.NativeType} was converted to a signed type that holds its values; negative values are no longer refused.");
+            }
+
             var rendered = RelationalAdminBuilder.RenderType(
                 flavor, new AdminColumnSpec(column.Name, portable, column.Length, column.Precision, column.Scale), []);
             if (rendered.IsFailure)

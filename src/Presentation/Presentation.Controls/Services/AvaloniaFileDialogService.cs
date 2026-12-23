@@ -10,6 +10,23 @@ namespace MyDataAdministrator.Presentation.Controls.Services;
 public sealed class AvaloniaFileDialogService : IFileDialogService
 {
     /// <inheritdoc />
+    public async Task<string?> PickCertificateFileAsync()
+    {
+        if (Avalonia.Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: Window window })
+        {
+            return null;
+        }
+
+        var owner = (Avalonia.Application.Current.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows.LastOrDefault(w => w.IsActive) ?? window;
+        var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType(Strings.SslFiles) { Patterns = ["*.pem", "*.crt", "*.cer", "*.key"] }, FilePickerFileTypes.All],
+        });
+        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+    }
+
+    /// <inheritdoc />
     public async Task<string?> PickDatabaseFileAsync()
     {
         if (Avalonia.Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: Window window })

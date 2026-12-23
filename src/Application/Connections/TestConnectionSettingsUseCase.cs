@@ -45,7 +45,8 @@ internal sealed partial class TestConnectionSettingsUseCase(
             return ApplicationErrors.AuthenticationInvalid(request.Authentication);
         }
 
-        if (ProviderOptionRules.CheckAuthentication(connector.Descriptor, authentication, request.RequireTls) is { } authError)
+        if ((ProviderOptionRules.CheckAuthentication(connector.Descriptor, authentication, request.RequireTls)
+            ?? ProviderOptionRules.CheckTls(connector.Descriptor, request.ProviderOptions, request.RequireTls)) is { } authError)
         {
             return authError;
         }

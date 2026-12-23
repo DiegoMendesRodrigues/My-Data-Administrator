@@ -3332,4 +3332,37 @@ public static class Strings
 
     /// <summary>No editor is open. Use the + button or Ctrl+E to open one.</summary>
     public static string EditorNoTabs => Get(nameof(EditorNoTabs));
+
+    /// <summary>Full screen</summary>
+    public static string DiagramFullScreen => Get(nameof(DiagramFullScreen));
+
+    /// <summary>Leave full screen (Esc)</summary>
+    public static string DiagramExitFullScreen => Get(nameof(DiagramExitFullScreen));
+
+    /// <summary>SSL mode</summary>
+    public static string SslMode => Get(nameof(SslMode));
+
+    /// <summary>Connector default</summary>
+    public static string SslModeDefault => Get(nameof(SslModeDefault));
+
+    /// <summary>CA certificate</summary>
+    public static string SslCa => Get(nameof(SslCa));
+
+    /// <summary>Server certificate</summary>
+    public static string SslServerCertificate => Get(nameof(SslServerCertificate));
+
+    /// <summary>Client certificate</summary>
+    public static string SslClientCertificate => Get(nameof(SslClientCertificate));
+
+    /// <summary>Client private key</summary>
+    public static string SslClientKey => Get(nameof(SslClientKey));
+
+    /// <summary>Certificates and keys</summary>
+    public static string SslFiles => Get(nameof(SslFiles));
+
+    /// <summary>Warning: this mode does not fully validate the server, and the connection can be intercepted.</summary>
+    public static string SslWarning => Get(nameof(SslWarning));
+
+    /// <summary>The files are optional, in PEM format, and the private key cannot have a passphrase. The application stores only the path.</summary>
+    public static string SslHint => Get(nameof(SslHint));
 }

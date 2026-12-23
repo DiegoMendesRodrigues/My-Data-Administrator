@@ -43,6 +43,26 @@ public static class SchemaTypes
             return default;
         }
 
+        // MySQL and MariaDB unsigned types go to the next portable type that holds every value.
+        if (name.EndsWith(" zerofill", StringComparison.Ordinal))
+        {
+            name = name[..^" zerofill".Length];
+        }
+
+        if (name.EndsWith(" unsigned", StringComparison.Ordinal))
+        {
+            return name[..^" unsigned".Length] switch
+            {
+                "tinyint" or "smallint" or "mediumint" => new(AdminColumnType.Integer, null, null, null),
+                "int" or "integer" => new(AdminColumnType.BigInteger, null, null, null),
+                "bigint" => new(AdminColumnType.Decimal, null, 20, 0),
+                "decimal" or "numeric" => new(AdminColumnType.Decimal, null, args.Length > 0 && int.TryParse(args[0], NumberStyles.None, CultureInfo.InvariantCulture, out var p) ? p : null,
+                    args.Length > 1 && int.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out var s) ? s : 0),
+                "float" or "double" => new(AdminColumnType.Double, null, null, null),
+                _ => default,
+            };
+        }
+
         int? first = args.Length > 0 && int.TryParse(LeadingDigits(args[0]), NumberStyles.None, CultureInfo.InvariantCulture, out var a) ? a : null;
         int? second = args.Length > 1 && int.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out var b) ? b : null;
         return name switch

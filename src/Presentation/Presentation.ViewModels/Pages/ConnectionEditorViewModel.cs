@@ -324,6 +324,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         Group = _existing.Group ?? string.Empty;
         ReadOnly = _existing.ReadOnly;
         RequireTls = _existing.RequireTls;
+        LoadTls(_existing);
         foreach (var row in DriverProperties)
         {
             row.Value = _existing.ProviderOptions?.FirstOrDefault(o => string.Equals(o.Key, row.Key, StringComparison.OrdinalIgnoreCase)).Value ?? string.Empty;
@@ -350,6 +351,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
 
         OnPropertyChanged(nameof(ShowOptions));
         OnPropertyChanged(nameof(SelectedConnectorName));
+        ResetTls();
         TestResult = null;
     }
 
@@ -405,7 +407,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         ShowCredentials ? NullIfBlank(UserName) : null,
         ShowSecret && Secret.Length > 0 ? Secret : null,
         ReadOnly,
-        RequireTls,
+        SavedRequireTls,
         ConnectTimeoutSeconds: _existing?.ConnectTimeoutSeconds ?? 15,
         NullIfBlank(Group),
         ParseOptions());
@@ -428,7 +430,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
             secret,
             secret == SecretUpdate.Replace ? Secret : null,
             ReadOnly,
-            RequireTls,
+            SavedRequireTls,
             existing.ConnectTimeoutSeconds,
             NullIfBlank(Group),
             ParseOptions());
@@ -451,9 +453,14 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         : null;
 
     /// <summary>The options the user filled in.</summary>
-    private Dictionary<string, string> ParseOptions() => DriverProperties
-        .Where(p => !string.IsNullOrWhiteSpace(p.Value))
-        .ToDictionary(p => p.Key, p => p.Value.Trim(), StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, string> ParseOptions()
+    {
+        var options = DriverProperties
+            .Where(p => !string.IsNullOrWhiteSpace(p.Value))
+            .ToDictionary(p => p.Key, p => p.Value.Trim(), StringComparer.OrdinalIgnoreCase);
+        AddTlsOptions(options);
+        return options;
+    }
 
     private static readonly HashSet<string> FileConnectors = ["sqlite", "duckdb"];
 

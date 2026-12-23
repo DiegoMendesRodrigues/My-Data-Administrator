@@ -50,6 +50,17 @@ internal sealed class MongoDbToolBackup : IToolBackupProvider
             arguments.Add("--ssl");
         }
 
+        // The tools want the client certificate and key in one file, and no temporary copy of the key is made.
+        if (profile.ProviderOptions.ContainsKey(TlsOptionKeys.Certificate))
+        {
+            return ToolArguments.TlsUnsupported;
+        }
+
+        if (profile.ProviderOptions.TryGetValue(TlsOptionKeys.Ca, out var ca))
+        {
+            arguments.Add($"--sslCAFile={ca}");
+        }
+
         if (database is not null)
         {
             arguments.Add($"--db={database}");

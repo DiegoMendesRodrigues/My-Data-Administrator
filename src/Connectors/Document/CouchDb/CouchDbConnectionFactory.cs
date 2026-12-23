@@ -77,7 +77,20 @@ internal sealed class CouchDbConnectionFactory(TimeProvider timeProvider) : ICon
             return Error.Cancelled;
         }
 
-        var client = new HttpClient
+        var tls = TlsMaterial.Load(options.ProviderOptions);
+        if (tls.IsFailure)
+        {
+            return tls.Error!;
+        }
+
+        var handler = new SocketsHttpHandler();
+        handler.SslOptions.RemoteCertificateValidationCallback = tls.Value.ValidationCallback;
+        if (tls.Value.ClientCertificate is { } certificate)
+        {
+            handler.SslOptions.ClientCertificates = [certificate];
+        }
+
+        var client = new HttpClient(handler)
         {
             BaseAddress = address.Value,
             Timeout = TimeSpan.FromMinutes(5),

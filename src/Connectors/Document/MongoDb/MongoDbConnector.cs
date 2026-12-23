@@ -36,7 +36,7 @@ public class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
     private protected MongoDbConnector(string id, string displayName, TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
-        Descriptor = new ConnectorDescriptor(id, displayName, "Document", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)]);
+        Descriptor = new ConnectorDescriptor(id, displayName, "Document", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)], Tls: TlsSupport.OnOff);
         ConnectionFactory = new MongoDbConnectionFactory(id, timeProvider);
     }
 

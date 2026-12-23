@@ -3361,4 +3361,37 @@ Restaurar substitui os dados atuais.</value>
   <data name="EditorNoTabs" xml:space="preserve">
     <value>Nenhum editor aberto. Use o botão + ou Ctrl+E para abrir um.</value>
   </data>
+  <data name="DiagramFullScreen" xml:space="preserve">
+    <value>Tela cheia</value>
+  </data>
+  <data name="DiagramExitFullScreen" xml:space="preserve">
+    <value>Sair da tela cheia (Esc)</value>
+  </data>
+  <data name="SslMode" xml:space="preserve">
+    <value>Modo SSL</value>
+  </data>
+  <data name="SslModeDefault" xml:space="preserve">
+    <value>Padrão do conector</value>
+  </data>
+  <data name="SslCa" xml:space="preserve">
+    <value>Certificado CA</value>
+  </data>
+  <data name="SslServerCertificate" xml:space="preserve">
+    <value>Certificado do servidor</value>
+  </data>
+  <data name="SslClientCertificate" xml:space="preserve">
+    <value>Certificado de cliente</value>
+  </data>
+  <data name="SslClientKey" xml:space="preserve">
+    <value>Chave privada de cliente</value>
+  </data>
+  <data name="SslFiles" xml:space="preserve">
+    <value>Certificados e chaves</value>
+  </data>
+  <data name="SslWarning" xml:space="preserve">
+    <value>Atenção: este modo não valida completamente o servidor, e a conexão pode ser interceptada.</value>
+  </data>
+  <data name="SslHint" xml:space="preserve">
+    <value>Os arquivos são opcionais, em formato PEM, e a chave privada não pode ter senha. O aplicativo guarda só o caminho.</value>
+  </data>
 </root>

@@ -3361,4 +3361,37 @@ A restore replaces the current data.</value>
   <data name="EditorNoTabs" xml:space="preserve">
     <value>No editor is open. Use the + button or Ctrl+E to open one.</value>
   </data>
+  <data name="DiagramFullScreen" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
+  <data name="DiagramExitFullScreen" xml:space="preserve">
+    <value>Leave full screen (Esc)</value>
+  </data>
+  <data name="SslMode" xml:space="preserve">
+    <value>SSL mode</value>
+  </data>
+  <data name="SslModeDefault" xml:space="preserve">
+    <value>Connector default</value>
+  </data>
+  <data name="SslCa" xml:space="preserve">
+    <value>CA certificate</value>
+  </data>
+  <data name="SslServerCertificate" xml:space="preserve">
+    <value>Server certificate</value>
+  </data>
+  <data name="SslClientCertificate" xml:space="preserve">
+    <value>Client certificate</value>
+  </data>
+  <data name="SslClientKey" xml:space="preserve">
+    <value>Client private key</value>
+  </data>
+  <data name="SslFiles" xml:space="preserve">
+    <value>Certificates and keys</value>
+  </data>
+  <data name="SslWarning" xml:space="preserve">
+    <value>Warning: this mode does not fully validate the server, and the connection can be intercepted.</value>
+  </data>
+  <data name="SslHint" xml:space="preserve">
+    <value>The files are optional, in PEM format, and the private key cannot have a passphrase. The application stores only the path.</value>
+  </data>
 </root>

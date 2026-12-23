@@ -67,7 +67,13 @@
           <Border Classes="section" DockPanel.Dock="Top">
             <Grid ColumnDefinitions="*,Auto">
               <TextBlock Text="{Binding WarningsText}" FontWeight="SemiBold" VerticalAlignment="Center" />
-              <Button Grid.Column="1" Name="ModelWarningsToggle" Content="{Binding WarningsToggleText}" Command="{Binding ToggleWarningsCommand}" Padding="8,2" FontSize="11" />
+              <Button Grid.Column="1" Name="ModelWarningsToggle" Command="{Binding ToggleWarningsCommand}" Padding="8,4"
+                      ToolTip.Tip="{Binding WarningsToggleText}" AutomationProperties.Name="{Binding WarningsToggleText}">
+                <Panel Width="12" Height="12">
+                  <PathIcon Data="{StaticResource IconMinimize}" Width="12" Height="12" IsVisible="{Binding IsWarningsExpanded}" />
+                  <PathIcon Data="{StaticResource IconRestore}" Width="12" Height="12" IsVisible="{Binding !IsWarningsExpanded}" />
+                </Panel>
+              </Button>
             </Grid>
           </Border>
           <ListBox Name="ModelWarningsList" ItemsSource="{Binding Warnings}" IsVisible="{Binding IsWarningsExpanded}" AutomationProperties.Name="{Binding WarningsText}" />
@@ -91,21 +97,22 @@
       <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
       <DockPanel Grid.Column="2" IsVisible="{Binding HasDiagram}">
         <Border Classes="section" DockPanel.Dock="Top" Margin="0,0,0,4">
-          <StackPanel Spacing="2">
             <WrapPanel Name="ModelDiagramBar">
               <TextBlock Text="{Binding DiagramText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,4" />
+              <Button Name="ModelFullScreenButton" Click="OnFullScreenAsync" Margin="0,0,8,4" Padding="8,6"
+                      ToolTip.Tip="{x:Static res:Strings.DiagramFullScreen}" AutomationProperties.Name="{x:Static res:Strings.DiagramFullScreen}">
+                <PathIcon Data="{StaticResource IconFullscreen}" Width="14" Height="14" />
+              </Button>
               <Button services:ButtonIcon.Name="Export" Name="ModelExportPngButton" Content="{Binding ExportPngText}" Command="{Binding ExportPngCommand}" Margin="0,0,8,4" />
               <Button services:ButtonIcon.Name="Export" Name="ModelExportSvgButton" Content="{Binding ExportSvgText}" Command="{Binding ExportSvgCommand}" Margin="0,0,8,4" />
               <Button services:ButtonIcon.Name="Export" Name="ModelExportPdfButton" Content="{Binding ExportPdfText}" Command="{Binding ExportPdfCommand}" Margin="0,0,8,4" />
               <Button services:ButtonIcon.Name="Export" Name="ModelDictionaryMarkdownButton" Content="{x:Static res:Strings.DictExportMarkdown}" Command="{Binding ExportMarkdownCommand}" Margin="0,0,8,4" />
               <Button services:ButtonIcon.Name="Export" Name="ModelDictionaryHtmlButton" Content="{x:Static res:Strings.DictExportHtml}" Command="{Binding ExportHtmlCommand}" Margin="0,0,8,4" />
             </WrapPanel>
-            <TextBlock Name="ModelDiagramHint" Text="{Binding DiagramHint}" Opacity="0.6" FontSize="11" TextWrapping="Wrap" />
-          </StackPanel>
         </Border>
         <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
           <diagram:ErDiagramControl Name="ModelDiagram" Model="{Binding Diagram}" SelectedId="{Binding SelectedTableId, Mode=TwoWay}"
-                                    AutomationProperties.Name="{Binding DiagramText}" />
+                                    AutomationProperties.Name="{Binding DiagramText}" AutomationProperties.HelpText="{Binding DiagramHint}" />
         </Border>
       </DockPanel>
       </Grid>

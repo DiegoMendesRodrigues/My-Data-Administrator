@@ -403,6 +403,20 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Assert.Equal("sqlite", editor.SelectedConnector?.Value);
             Snapshot(dialog, "02-new-connection-type");
+
+            // A server database has the SSL tab, in place of "Require TLS"; a file database does not.
+            editor.SelectedConnector = editor.Connectors.Single(c => c.Value == "postgresql");
+            Find<Button>(dialog, "NextButton").Command!.Execute(null);
+            Pump();
+            Assert.True(editor.ShowSsl);
+            Find<TabControl>(dialog, "EditorTabsControl").SelectedItem = Find<TabItem>(dialog, "SslTab");
+            editor.SelectedSslMode = editor.SslModes.Single(m => m.Value == "require");
+            Pump();
+            Snapshot(dialog, "02b-ssl-tab");
+            Find<Button>(dialog, "BackButton").Command!.Execute(null);
+            editor.SelectedConnector = editor.Connectors.Single(c => c.Value == "sqlite");
+            Assert.False(editor.ShowSsl);
+            Find<TabControl>(dialog, "EditorTabsControl").SelectedIndex = 0;
             Find<Button>(dialog, "NextButton").Command!.Execute(null);
             Pump();
             Type(dialog, Find<TextBox>(dialog, "NameBox"), "Loja");
@@ -543,6 +557,11 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             await ((MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel)shell.ModelPage).ReadCommand.ExecuteAsync(null);
             Pump();
             Snapshot(window, "04f-model-loaded");
+            var full = new DiagramWindow { DataContext = shell.ModelPage };
+            full.Show();
+            Pump();
+            Snapshot(full, "04g-diagram-full-screen");
+            full.Close();
             shell.Explorer.OpenEditorCommand.Execute(shell.Explorer.Items.OfType<ConnectionFolderViewModel>()
                 .SelectMany(f => f.Items).OfType<ConnectionNodeViewModel>().Single(n => n.IsConnected));
             Pump();

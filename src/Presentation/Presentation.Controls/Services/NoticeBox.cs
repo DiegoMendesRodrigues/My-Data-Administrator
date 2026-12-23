@@ -33,7 +33,8 @@ public sealed partial class NoticeBox : Border
     private readonly PathIcon _icon = new();
     private readonly Panel _circle = new() { VerticalAlignment = VerticalAlignment.Top };
     private readonly TextBlock _title = new() { Name = "NoticeTitle", FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
-    private readonly Button _toggle = new() { Name = "NoticeToggle", VerticalAlignment = VerticalAlignment.Top, Padding = new Thickness(8, 2), FontSize = 11 };
+    private readonly PathIcon _glyph = new() { Width = 12, Height = 12 };
+    private readonly Button _toggle = new() { Name = "NoticeToggle", VerticalAlignment = VerticalAlignment.Top, Padding = new Thickness(8, 4) };
 
     /// <summary>Creates the box.</summary>
     public NoticeBox()
@@ -42,6 +43,7 @@ public sealed partial class NoticeBox : Border
         _circle.Children.Add(_ring);
         _circle.Children.Add(_icon);
         _title[!TextBlock.ForegroundProperty] = this.GetResourceObservable("AreaTitleBrush").ToBinding();
+        _toggle.Content = _glyph;
         _toggle.Click += (_, _) => IsMinimized = !IsMinimized;
 
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 12 };
@@ -84,7 +86,10 @@ public sealed partial class NoticeBox : Border
         _icon.Width = _icon.Height = small ? 16 : 28;
         _title.FontSize = TextElement.GetFontSize(this) + 4;
         Padding = small ? new Thickness(12, 4) : new Thickness(12, 10);
-        _toggle.Content = small ? Strings.PanelMaximize : Strings.PanelMinimize;
+        var action = small ? Strings.PanelMaximize : Strings.PanelMinimize;
+        _glyph[!PathIcon.DataProperty] = this.GetResourceObservable(small ? "IconRestore" : "IconMinimize").ToBinding();
+        ToolTip.SetTip(_toggle, action);
+        AutomationProperties.SetName(_toggle, action);
     }
 
     /// <summary>Text of the notice.</summary>

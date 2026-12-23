@@ -44,6 +44,30 @@ internal sealed class MySqlFamilyConnectionFactory(MySqlFamilyProvider provider,
             AllowZeroDateTime = true,
         };
 
+        if (TlsMaterial.Load(options.ProviderOptions) is { IsFailure: true } tls)
+        {
+            return tls.Error!;
+        }
+
+        builder.SslMode = options.ProviderOptions.GetValueOrDefault(TlsOptionKeys.Mode) switch
+        {
+            TlsModes.Disable => MySqlSslMode.None,
+            TlsModes.Prefer => MySqlSslMode.Preferred,
+            TlsModes.Require => MySqlSslMode.Required,
+            TlsModes.VerifyCa => MySqlSslMode.VerifyCA,
+            _ => builder.SslMode,
+        };
+        if (options.ProviderOptions.TryGetValue(TlsOptionKeys.Ca, out var ca))
+        {
+            builder.SslCa = ca;
+        }
+
+        if (options.ProviderOptions.TryGetValue(TlsOptionKeys.Certificate, out var certificate) && options.ProviderOptions.TryGetValue(TlsOptionKeys.Key, out var key))
+        {
+            builder.SslCert = certificate;
+            builder.SslKey = key;
+        }
+
         if (!string.IsNullOrWhiteSpace(options.DatabaseOrCatalog))
         {
             builder.Database = options.DatabaseOrCatalog.Trim();

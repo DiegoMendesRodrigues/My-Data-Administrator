@@ -96,9 +96,22 @@ internal sealed class CouchbaseConnectionFactory(TimeProvider timeProvider) : IC
                 "Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes(options.UserName.Trim() + ":" + new string(options.Secret.Value.Span))));
         }
 
+        var tls = TlsMaterial.Load(options.ProviderOptions);
+        if (tls.IsFailure)
+        {
+            return tls.Error!;
+        }
+
         HttpClient Create(Uri address)
         {
-            var client = new HttpClient { BaseAddress = address, Timeout = TimeSpan.FromMinutes(10) };
+            var handler = new SocketsHttpHandler();
+            handler.SslOptions.RemoteCertificateValidationCallback = tls.Value.ValidationCallback;
+            if (tls.Value.ClientCertificate is { } certificate)
+            {
+                handler.SslOptions.ClientCertificates = [certificate];
+            }
+
+            var client = new HttpClient(handler) { BaseAddress = address, Timeout = TimeSpan.FromMinutes(10) };
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
             client.DefaultRequestHeaders.Authorization = authorization;
             return client;

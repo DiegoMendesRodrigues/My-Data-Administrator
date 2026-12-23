@@ -259,6 +259,8 @@ internal sealed class FakeFileDialog : IFileDialogService
 
     public Task<string?> PickDatabaseFileAsync() => Task.FromResult(NextPath);
 
+    public Task<string?> PickCertificateFileAsync() => Task.FromResult(NextPath);
+
     public string? NextFolder { get; set; }
 
     public Task<string?> PickFolderAsync() => Task.FromResult(NextFolder);

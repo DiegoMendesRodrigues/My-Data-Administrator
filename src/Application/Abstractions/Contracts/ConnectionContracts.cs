@@ -141,10 +141,12 @@ public sealed record ConnectionTestDto(
 /// <param name="DisplayName">Name shown to the user.</param>
 /// <param name="Family">Family (Relational, Document...).</param>
 /// <param name="AuthenticationKinds">Names of the supported <c>AuthenticationKind</c> values.</param>
+/// <param name="Tls">TLS settings the connector accepts; none when it has no such settings.</param>
 /// <param name="ProviderOptionKeys">Keys of the connector-specific options the profile may carry.</param>
 public sealed record ConnectorDto(
     string Id,
     string DisplayName,
     string Family,
     IReadOnlyList<string> AuthenticationKinds,
-    IReadOnlyList<string>? ProviderOptionKeys = null);
+    IReadOnlyList<string>? ProviderOptionKeys = null,
+    MyDataAdministrator.Application.Abstractions.Connectors.TlsSupport? Tls = null);

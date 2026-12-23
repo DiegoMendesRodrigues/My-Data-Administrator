@@ -66,6 +66,22 @@ internal sealed class RedisConnectionFactory(string connectorId, TimeProvider ti
             AllowAdmin = true, // The driver gates INFO behind admin mode; the connector only ever sends scan, read and info (KeyValueCommand).
             ConnectRetry = 1,
         };
+        var tls = TlsMaterial.Load(options.ProviderOptions);
+        if (tls.IsFailure)
+        {
+            return tls.Error!;
+        }
+
+        if (tls.Value.ValidationCallback is { } validate)
+        {
+            configuration.CertificateValidation += validate;
+        }
+
+        if (tls.Value.ClientCertificate is { } client)
+        {
+            configuration.CertificateSelection += (_, _, _, _, _) => client;
+        }
+
         foreach (var host in endpoint.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             if (!HostAddress.TryParse(host, DefaultPort, out var name, out var port))
