@@ -70,7 +70,8 @@ internal sealed class MySqlFamilySchemaReader(MySqlFamilyProvider provider) : Ad
     {
         var args = new Dictionary<string, object?> { ["schema"] = schema };
         var warnings = new List<SchemaWarning>();
-        var mariaDb = provider.DialectId == MariaDbConnector.Id;
+        // A MariaDB server reached through the MySQL connector answers like MariaDB, so the server says what it is.
+        var mariaDb = provider.DialectId == MariaDbConnector.Id || connection.ServerVersion.Contains("MariaDB", StringComparison.OrdinalIgnoreCase);
         var names = await QueryAsync(connection, transaction, TablesSql, args, r => r.GetString(0), cancellationToken).ConfigureAwait(false);
         var columns = (await QueryAsync(connection, transaction, ColumnsSql, args,
             r => (Table: r.GetString(0), Column: r.GetString(1), Type: r.GetString(2), Nullable: r.GetString(3) == "YES", Default: Text(r, 4), Extra: Text(r, 5) ?? string.Empty,

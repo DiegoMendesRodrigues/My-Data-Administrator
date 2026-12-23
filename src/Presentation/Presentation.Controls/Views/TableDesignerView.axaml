@@ -14,6 +14,12 @@
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="Padding" Value="8" />
     </Style>
+    <Style Selector="TextBlock.empty">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Opacity" Value="0.65" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
     <Style Selector="TabItem">
       <Setter Property="FontSize" Value="13" />
       <Setter Property="MinHeight" Value="28" />
@@ -33,6 +39,8 @@
         <TextBox Text="TABLE" IsReadOnly="True" Width="120" />
       </StackPanel>
     </Grid>
+
+    <ProgressBar DockPanel.Dock="Top" Name="DesignerProgress" IsIndeterminate="True" IsVisible="{Binding IsWorking}" Margin="0,0,0,6" />
 
     <Border DockPanel.Dock="Bottom" Classes="section" Margin="0,8,0,0">
       <WrapPanel ItemSpacing="8" LineSpacing="4">
@@ -55,11 +63,12 @@
         </StackPanel>
       </StackPanel>
     </Border>
-    <TextBlock DockPanel.Dock="Bottom" Name="DesignerStatus" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0" />
+    <services:StatusLine DockPanel.Dock="Bottom" Name="DesignerStatus" Text="{Binding Status}" Margin="0,6,0,0" />
 
     <TabControl Name="DesignerTabs" TabStripPlacement="Left" SelectedIndex="{Binding SelectedTab}">
       <TabItem Header="{x:Static res:Strings.DesignerColumns}">
-          <DataGrid Name="DesignerColumnGrid" ItemsSource="{Binding Columns}" SelectedItem="{Binding SelectedColumn}" AutoGenerateColumns="False" GridLinesVisibility="All" IsReadOnly="True" DoubleTapped="OnEditAsync">
+          <Panel>
+            <DataGrid Name="DesignerColumnGrid" ItemsSource="{Binding Columns}" SelectedItem="{Binding SelectedColumn}" AutoGenerateColumns="False" GridLinesVisibility="All" IsReadOnly="True" DoubleTapped="OnEditAsync">
             <DataGrid.Columns>
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerColumnName}" Binding="{Binding Name, DataType=d:DesignColumn}" Width="160" />
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerNumber}" Binding="{Binding Position, DataType=d:DesignColumn}" Width="40" />
@@ -71,11 +80,14 @@
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerDescription}" Binding="{Binding Comment, DataType=d:DesignColumn}" Width="200" />
             </DataGrid.Columns>
           </DataGrid>
+            <Panel IsVisible="{Binding !IsLoading}"><TextBlock Classes="empty" Text="{x:Static res:Strings.DesignerEmptyColumns}" IsVisible="{Binding !Columns.Count}" /></Panel>
+          </Panel>
       </TabItem>
       <TabItem Header="{x:Static res:Strings.DesignerKeys}">
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.DesignerKeysHint}" TextWrapping="Wrap" Margin="0,0,0,6" />
-          <DataGrid Name="DesignerKeyGrid" ItemsSource="{Binding Keys}" SelectedItem="{Binding SelectedKey}" AutoGenerateColumns="False" GridLinesVisibility="All">
+          <Panel>
+            <DataGrid Name="DesignerKeyGrid" ItemsSource="{Binding Keys}" SelectedItem="{Binding SelectedKey}" AutoGenerateColumns="False" GridLinesVisibility="All">
             <DataGrid.Columns>
               <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerKind}">
                 <DataGridTemplateColumn.CellTemplate>
@@ -97,10 +109,13 @@
               </DataGridTemplateColumn>
             </DataGrid.Columns>
           </DataGrid>
+            <Panel IsVisible="{Binding !IsLoading}"><TextBlock Classes="empty" Text="{x:Static res:Strings.DesignerEmptyKeys}" IsVisible="{Binding !Keys.Count}" /></Panel>
+          </Panel>
         </DockPanel>
       </TabItem>
       <TabItem Header="{x:Static res:Strings.DesignerForeignKeys}" IsEnabled="{Binding HasForeignKeys}">
-          <DataGrid Name="DesignerForeignKeyGrid" ItemsSource="{Binding ForeignKeys}" SelectedItem="{Binding SelectedForeignKey}" AutoGenerateColumns="False" GridLinesVisibility="All">
+          <Panel>
+            <DataGrid Name="DesignerForeignKeyGrid" ItemsSource="{Binding ForeignKeys}" SelectedItem="{Binding SelectedForeignKey}" AutoGenerateColumns="False" GridLinesVisibility="All">
             <DataGrid.Columns>
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerName}" Binding="{Binding Name, DataType=d:DesignForeignKey}" Width="*" />
               <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerColumnList}" Width="*">
@@ -140,9 +155,12 @@
               </DataGridTemplateColumn>
             </DataGrid.Columns>
           </DataGrid>
+            <Panel IsVisible="{Binding !IsLoading}"><TextBlock Classes="empty" Text="{x:Static res:Strings.DesignerEmptyForeignKeys}" IsVisible="{Binding !ForeignKeys.Count}" /></Panel>
+          </Panel>
       </TabItem>
       <TabItem Header="{x:Static res:Strings.DesignerIndexes}" IsEnabled="{Binding HasIndexes}">
-          <DataGrid Name="DesignerIndexGrid" ItemsSource="{Binding Indexes}" SelectedItem="{Binding SelectedIndex}" AutoGenerateColumns="False" GridLinesVisibility="All">
+          <Panel>
+            <DataGrid Name="DesignerIndexGrid" ItemsSource="{Binding Indexes}" SelectedItem="{Binding SelectedIndex}" AutoGenerateColumns="False" GridLinesVisibility="All">
             <DataGrid.Columns>
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerName}" Binding="{Binding Name, DataType=d:DesignIndex}" Width="*" />
               <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerColumnList}" Width="2*">
@@ -155,11 +173,16 @@
               <DataGridCheckBoxColumn Header="{x:Static res:Strings.DesignerUnique}" Binding="{Binding Unique, DataType=d:DesignIndex}" />
             </DataGrid.Columns>
           </DataGrid>
+            <Panel IsVisible="{Binding !IsLoading}"><TextBlock Classes="empty" Text="{x:Static res:Strings.DesignerEmptyIndexes}" IsVisible="{Binding !Indexes.Count}" /></Panel>
+          </Panel>
       </TabItem>
       <TabItem Header="{x:Static res:Strings.DesignerReferences}">
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.DesignerReferencesHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
-          <ListBox Name="DesignerReferenceList" ItemsSource="{Binding References}" />
+          <Panel>
+            <ListBox Name="DesignerReferenceList" ItemsSource="{Binding References}" />
+            <Panel IsVisible="{Binding !IsLoading}"><TextBlock Classes="empty" Text="{x:Static res:Strings.DesignerEmptyReferences}" IsVisible="{Binding !References.Count}" /></Panel>
+          </Panel>
         </DockPanel>
       </TabItem>
       <TabItem Header="{x:Static res:Strings.DesignerTriggers}">
@@ -171,17 +194,23 @@
               <Button services:ButtonIcon.Name="Script" Content="{x:Static res:Strings.DesignerTriggerOpen}" Command="{Binding OpenTriggerCommand}" IsVisible="{Binding !IsNewTable}" />
             </StackPanel>
           </StackPanel>
-          <ListBox Name="DesignerTriggerList" ItemsSource="{Binding Triggers}" SelectedItem="{Binding SelectedTrigger}" IsVisible="{Binding !IsNewTable}">
+          <Panel>
+            <ListBox Name="DesignerTriggerList" ItemsSource="{Binding Triggers}" SelectedItem="{Binding SelectedTrigger}" IsVisible="{Binding !IsNewTable}">
             <ListBox.ItemTemplate>
               <DataTemplate DataType="ws:MetadataNodeViewModel">
                 <TextBlock Text="{Binding Name}" />
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
+            <Panel IsVisible="{Binding !IsLoading}"><TextBlock Classes="empty" Text="{x:Static res:Strings.DesignerEmptyTriggers}" IsVisible="{Binding !Triggers.Count}" /></Panel>
+          </Panel>
         </DockPanel>
       </TabItem>
       <TabItem Header="{x:Static res:Strings.DesignerDdl}">
-        <TextBox Name="DesignerDdlText" Text="{Binding Ddl}" IsReadOnly="True" AcceptsReturn="True" FontFamily="Consolas,monospace" />
+        <Panel>
+          <TextBox Name="DesignerDdlText" Text="{Binding Ddl}" IsReadOnly="True" AcceptsReturn="True" FontFamily="Consolas,monospace" />
+          <Panel IsVisible="{Binding !IsLoading}"><TextBlock Classes="empty" Text="{x:Static res:Strings.DesignerEmptyDdl}" IsVisible="{Binding Ddl, Converter={x:Static StringConverters.IsNullOrEmpty}}" /></Panel>
+        </Panel>
       </TabItem>
       <TabItem Header="{x:Static res:Strings.DesignerVirtual}">
         <DockPanel>
@@ -195,7 +224,8 @@
               <Button services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.DesignerAdd}" Command="{Binding AddVirtualCommand}" CommandParameter="{Binding VirtualColumns}" />
               <Button services:ButtonIcon.Name="Delete" Content="{x:Static res:Strings.DesignerRemove}" Command="{Binding RemoveVirtualCommand}" CommandParameter="{Binding VirtualColumns}" />
             </StackPanel>
-          <DataGrid Name="VirtualColumnsGrid" ItemsSource="{Binding VirtualColumns}" AutoGenerateColumns="False" GridLinesVisibility="All">
+          <Panel>
+            <DataGrid Name="VirtualColumnsGrid" ItemsSource="{Binding VirtualColumns}" AutoGenerateColumns="False" GridLinesVisibility="All">
             <DataGrid.Columns>
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerName}" Binding="{Binding Name, DataType=d:DesignVirtual}" Width="*" />
               <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerType}" Width="*">
@@ -208,6 +238,8 @@
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerExpression}" Binding="{Binding Detail, DataType=d:DesignVirtual}" Width="*" />
             </DataGrid.Columns>
           </DataGrid>
+            <Panel IsVisible="{Binding !IsLoading}"><TextBlock Classes="empty" Text="{x:Static res:Strings.DesignerEmptyVirtual}" IsVisible="{Binding !VirtualColumns.Count}" /></Panel>
+          </Panel>
           </DockPanel>
           </Border>
           <Border Grid.Row="0" Grid.Column="1" Classes="card">
@@ -217,7 +249,8 @@
               <Button services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.DesignerAdd}" Command="{Binding AddVirtualCommand}" CommandParameter="{Binding VirtualKeys}" />
               <Button services:ButtonIcon.Name="Delete" Content="{x:Static res:Strings.DesignerRemove}" Command="{Binding RemoveVirtualCommand}" CommandParameter="{Binding VirtualKeys}" />
             </StackPanel>
-          <DataGrid Name="VirtualKeysGrid" ItemsSource="{Binding VirtualKeys}" AutoGenerateColumns="False" GridLinesVisibility="All">
+          <Panel>
+            <DataGrid Name="VirtualKeysGrid" ItemsSource="{Binding VirtualKeys}" AutoGenerateColumns="False" GridLinesVisibility="All">
             <DataGrid.Columns>
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerName}" Binding="{Binding Name, DataType=d:DesignVirtual}" Width="*" />
               <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerColumnList}" Width="*">
@@ -230,6 +263,8 @@
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerDescription}" Binding="{Binding Detail, DataType=d:DesignVirtual}" Width="*" />
             </DataGrid.Columns>
           </DataGrid>
+            <Panel IsVisible="{Binding !IsLoading}"><TextBlock Classes="empty" Text="{x:Static res:Strings.DesignerEmptyVirtual}" IsVisible="{Binding !VirtualKeys.Count}" /></Panel>
+          </Panel>
           </DockPanel>
           </Border>
           <Border Grid.Row="1" Grid.Column="0" Classes="card">
@@ -239,7 +274,8 @@
               <Button services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.DesignerAdd}" Command="{Binding AddVirtualCommand}" CommandParameter="{Binding VirtualForeignKeys}" />
               <Button services:ButtonIcon.Name="Delete" Content="{x:Static res:Strings.DesignerRemove}" Command="{Binding RemoveVirtualCommand}" CommandParameter="{Binding VirtualForeignKeys}" />
             </StackPanel>
-          <DataGrid Name="VirtualForeignKeysGrid" ItemsSource="{Binding VirtualForeignKeys}" AutoGenerateColumns="False" GridLinesVisibility="All">
+          <Panel>
+            <DataGrid Name="VirtualForeignKeysGrid" ItemsSource="{Binding VirtualForeignKeys}" AutoGenerateColumns="False" GridLinesVisibility="All">
             <DataGrid.Columns>
               <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerReferencedTable}" Width="*">
                 <DataGridTemplateColumn.CellTemplate>
@@ -258,6 +294,8 @@
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerDataSource}" Binding="{Binding Detail, DataType=d:DesignVirtual}" Width="*" />
             </DataGrid.Columns>
           </DataGrid>
+            <Panel IsVisible="{Binding !IsLoading}"><TextBlock Classes="empty" Text="{x:Static res:Strings.DesignerEmptyVirtual}" IsVisible="{Binding !VirtualForeignKeys.Count}" /></Panel>
+          </Panel>
           </DockPanel>
           </Border>
           <Border Grid.Row="1" Grid.Column="1" Classes="card">
@@ -267,7 +305,8 @@
               <Button services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.DesignerAdd}" Command="{Binding AddVirtualCommand}" CommandParameter="{Binding VirtualReferences}" />
               <Button services:ButtonIcon.Name="Delete" Content="{x:Static res:Strings.DesignerRemove}" Command="{Binding RemoveVirtualCommand}" CommandParameter="{Binding VirtualReferences}" />
             </StackPanel>
-          <DataGrid Name="VirtualReferencesGrid" ItemsSource="{Binding VirtualReferences}" AutoGenerateColumns="False" GridLinesVisibility="All">
+          <Panel>
+            <DataGrid Name="VirtualReferencesGrid" ItemsSource="{Binding VirtualReferences}" AutoGenerateColumns="False" GridLinesVisibility="All">
             <DataGrid.Columns>
               <DataGridTemplateColumn Header="{x:Static res:Strings.DesignerSourceTable}" Width="*">
                 <DataGridTemplateColumn.CellTemplate>
@@ -286,6 +325,8 @@
               <DataGridTextColumn Header="{x:Static res:Strings.DesignerDataSource}" Binding="{Binding Detail, DataType=d:DesignVirtual}" Width="*" />
             </DataGrid.Columns>
           </DataGrid>
+            <Panel IsVisible="{Binding !IsLoading}"><TextBlock Classes="empty" Text="{x:Static res:Strings.DesignerEmptyVirtual}" IsVisible="{Binding !VirtualReferences.Count}" /></Panel>
+          </Panel>
           </DockPanel>
           </Border>
           </Grid>

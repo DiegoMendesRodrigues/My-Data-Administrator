@@ -66,6 +66,10 @@ public sealed partial class AdminActionViewModel : ViewModelBase
         {
             Columns.Add(new AdminColumnRowViewModel { Name = "id", PrimaryKey = true, NotNull = true });
         }
+        else if (kind == AdminActionKind.RenameTable)
+        {
+            _name = node.Object.Name;
+        }
     }
 
     /// <summary>The action.</summary>
@@ -93,6 +97,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
 
     /// <summary>The name the user typed.</summary>
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(RunDirectCommand))]
     private string _name = string.Empty;
 
     /// <summary>Columns of the new index, separated by commas.</summary>
@@ -252,11 +257,37 @@ public sealed partial class AdminActionViewModel : ViewModelBase
         }
     }
 
-    private bool CanAct() => !IsBusy && !IsDone;
+    // Renaming needs a name, and another one than the table has.
+    private bool CanAct() => !IsBusy && !IsDone
+        && (Kind != AdminActionKind.RenameTable || (!string.IsNullOrWhiteSpace(Name) && Name.Trim() != _node.Object.Name));
 
-    partial void OnIsBusyChanged(bool value) => PreviewCommand.NotifyCanExecuteChanged();
+    partial void OnIsBusyChanged(bool value) => NotifyCanAct();
 
-    partial void OnIsDoneChanged(bool value) => PreviewCommand.NotifyCanExecuteChanged();
+    partial void OnIsDoneChanged(bool value) => NotifyCanAct();
+
+    private void NotifyCanAct()
+    {
+        PreviewCommand.NotifyCanExecuteChanged();
+        RunDirectCommand.NotifyCanExecuteChanged();
+    }
+
+    // The script on screen is of the old name.
+    partial void OnNameChanged(string value)
+    {
+        if (Kind == AdminActionKind.RenameTable && _preview is not null)
+        {
+            ResetPreview();
+            Status = null;
+        }
+    }
+
+    /// <summary>Runs without stopping to show the script; the preview still decides whether it may run.</summary>
+    [RelayCommand(CanExecute = nameof(CanAct))]
+    private async Task RunDirectAsync()
+    {
+        await PreviewAsync();
+        await RunAsync();
+    }
 
     /// <summary>Runs the script the user just saw.</summary>
     [RelayCommand]
@@ -289,6 +320,12 @@ public sealed partial class AdminActionViewModel : ViewModelBase
             {
                 // The script changed since the preview (or the token expired): show it again.
                 ResetPreview();
+                if (!NeedsName)
+                {
+                    // There is no button to ask for the script again.
+                    await PreviewAsync();
+                }
+
                 StatusIsError = true;
                 Status = Strings.AdminExpired;
                 UserNotices.Post(true, Status);
@@ -310,6 +347,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
             Status = Strings.AdminDone;
             UserNotices.Post(false, Status);
             await _owner.AfterAdminActionAsync(_node, Kind);
+            _owner.CloseAdmin();
         }
         finally
         {
@@ -319,7 +357,11 @@ public sealed partial class AdminActionViewModel : ViewModelBase
 
     /// <summary>Gives up the confirmation; nothing ran.</summary>
     [RelayCommand]
-    private void CancelRun() => ResetPreview();
+    private void CancelRun()
+    {
+        ResetPreview();
+        Close();
+    }
 
     /// <summary>Closes the panel.</summary>
     [RelayCommand]

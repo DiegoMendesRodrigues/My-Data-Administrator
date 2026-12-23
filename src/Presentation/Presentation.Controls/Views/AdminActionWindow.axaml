@@ -6,13 +6,18 @@
         x:Class="MyDataAdministrator.Presentation.Controls.Views.AdminActionWindow"
         x:DataType="ws:AdminActionViewModel"
         Title="{Binding Title}"
-        Width="560" Height="420" WindowStartupLocation="CenterOwner">
+        Width="560" SizeToContent="Height" MaxHeight="640" WindowStartupLocation="CenterOwner">
   <ScrollViewer Padding="12">
     <StackPanel Spacing="6">
                       <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
                       <StackPanel IsVisible="{Binding NeedsName}" Spacing="2">
                         <TextBlock Text="{Binding NameLabel}" FontSize="12" />
-                        <TextBox Name="AdminNameBox" Text="{Binding Name}" AutomationProperties.Name="{Binding NameLabel}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                          <TextBox Name="AdminNameBox" Text="{Binding Name}" AutomationProperties.Name="{Binding NameLabel}" />
+                          <Button Grid.Column="1" services:ButtonIcon.Name="Search" Name="AdminPreviewButton" Content="{Binding PreviewText}" Command="{Binding PreviewCommand}" />
+                        </Grid>
+                        <Button services:ButtonIcon.Name="Play" Name="AdminDirectButton" Classes="accent" Content="{Binding RunText}" Command="{Binding RunDirectCommand}"
+                                IsVisible="{Binding Confirmation, Converter={x:Static ObjectConverters.IsNull}}" HorizontalAlignment="Right" Margin="0,4,0,0" />
                       </StackPanel>
                       <StackPanel IsVisible="{Binding NeedsIndexColumns}" Spacing="2">
                         <TextBlock Text="{Binding IndexColumnsText}" FontSize="12" />
@@ -37,7 +42,6 @@
                         </ItemsControl>
                         <Button services:ButtonIcon.Name="Add" Content="{Binding AddColumnText}" Command="{Binding AddColumnCommand}" HorizontalAlignment="Left" />
                       </StackPanel>
-                      <Button services:ButtonIcon.Name="Search" Name="AdminPreviewButton" Content="{Binding PreviewText}" Command="{Binding PreviewCommand}" HorizontalAlignment="Left" />
                       <StackPanel IsVisible="{Binding HasScript}" Spacing="4">
                         <TextBlock Text="{Binding ScriptTitle}" FontSize="12" Opacity="0.7" />
                         <TextBox Name="AdminScriptBox" Text="{Binding Script, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60"
@@ -57,8 +61,7 @@
                           <Button services:ButtonIcon.Name="Close" Name="AdminCancelButton" Content="{Binding CancelText}" Command="{Binding CancelRunCommand}" />
                         </StackPanel>
                       </StackPanel>
-                      <SelectableTextBlock Name="AdminStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" />
-                      <Button services:ButtonIcon.Name="Close" Name="AdminCloseButton" Content="{Binding CloseText}" Command="{Binding CloseCommand}" HorizontalAlignment="Left" />
+                      <services:StatusLine Name="AdminStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
                     </StackPanel>
   </ScrollViewer>
 </Window>

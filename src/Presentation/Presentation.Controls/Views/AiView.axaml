@@ -56,7 +56,7 @@
         <Button services:ButtonIcon.Name="Bolt" Name="AiTestButton" Content="{x:Static res:Strings.AiTest}" Command="{Binding TestCommand}" />
         <Button services:ButtonIcon.Name="Delete" Name="AiDeleteButton" Content="{x:Static res:Strings.AiDelete}" Command="{Binding DeleteCommand}" />
       </StackPanel>
-      <TextBlock Name="AiStatus" Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.85" />
+      <services:StatusLine Name="AiStatus" Text="{Binding Status}" />
     </StackPanel>
   </ScrollViewer>
 </UserControl>

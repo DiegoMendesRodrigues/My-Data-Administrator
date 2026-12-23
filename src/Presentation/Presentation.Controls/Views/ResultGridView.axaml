@@ -159,7 +159,7 @@
                 </StackPanel>
               </StackPanel>
             </Border>
-            <TextBlock Name="ImportStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" />
+            <services:StatusLine Name="ImportStatus" Text="{Binding Status}" />
           </StackPanel>
         </Border>
         <Border Name="EditForm" IsVisible="{Binding IsEditing}" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" Padding="8">
@@ -218,7 +218,7 @@
             </StackPanel>
           </StackPanel>
         </Border>
-        <TextBlock Name="EditStatus" Text="{Binding EditStatus}" IsVisible="{Binding HasEditStatus}" TextWrapping="Wrap" FontSize="12" />
+        <services:StatusLine Name="EditStatus" Text="{Binding EditStatus}" />
       </StackPanel>
     </StackPanel>
     </ScrollViewer>

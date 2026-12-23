@@ -20,7 +20,7 @@
         </ComboBox>
         <Button services:ButtonIcon.Name="Refresh" Grid.Column="2" Name="QueriesLoadButton" Content="{Binding LoadText}" Command="{Binding LoadCommand}" />
       </Grid>
-      <TextBlock Name="QueriesStatus" Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.85" />
+      <services:StatusLine Name="QueriesStatus" Text="{Binding Status}" />
 
       <Border Classes="section" Margin="0,8,0,0">
         <TextBlock Text="{Binding TopText}" FontWeight="SemiBold" />

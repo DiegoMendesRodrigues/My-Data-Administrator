@@ -31,7 +31,7 @@
         <TextBox Grid.Column="7" Name="AlertsWindowBox" Text="{Binding WindowMinutesText}" AutomationProperties.Name="{Binding WindowLabel}" />
         <Button services:ButtonIcon.Name="Add" Grid.Column="8" Name="AlertsAddButton" Content="{Binding AddText}" Command="{Binding AddCommand}" />
       </Grid>
-      <TextBlock Name="AlertsStatus" Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.85" />
+      <services:StatusLine Name="AlertsStatus" Text="{Binding Status}" />
 
       <Border Classes="section" Margin="0,8,0,0">
         <TextBlock Text="{Binding RulesText}" FontWeight="SemiBold" />

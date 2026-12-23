@@ -46,7 +46,7 @@
             <Button services:ButtonIcon.Name="Close" Content="{x:Static res:Strings.AiDiscard}" Command="{Binding DiscardCommand}" />
           </StackPanel>
         </StackPanel>
-        <SelectableTextBlock Name="AiStatus" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+        <services:StatusLine Name="AiStatus" Text="{Binding Status}" />
         <StackPanel IsVisible="{Binding HasAnswer}" Spacing="6">
           <TextBlock Text="{x:Static res:Strings.AiReviewNote}" TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
           <SelectableTextBlock Name="AiAnswerText" Text="{Binding Answer}" TextWrapping="Wrap" />

@@ -670,18 +670,40 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             await edit.ConfirmCommand.ExecuteAsync(null);
             Pump();
             Assert.True(edit.IsCreated, edit.Status);
+            edit.SelectedTab = 2;
+            Pump();
+            Snapshot(window, "05h2b-edit-table-empty");
             shell.CloseTabCommand.Execute(edit);
             shell.NavigateCommand.Execute(workspace);
             Pump();
 
             workspace.SelectedNode = created;
             workspace.RenameTableCommand.Execute(null);
+            Assert.Equal("pedidos", workspace.Admin!.Name);
+            Assert.False(workspace.Admin.PreviewCommand.CanExecute(null));
+            Assert.False(workspace.Admin.RunDirectCommand.CanExecute(null));
+            workspace.Admin.Name = "compras";
+            Assert.True(workspace.Admin.RunDirectCommand.CanExecute(null));
             var admin = new AdminActionWindow { DataContext = workspace.Admin };
             admin.Show();
             Pump();
             Snapshot(admin, "05h3-rename-window");
             admin.Close();
             workspace.Admin!.CloseCommand.Execute(null);
+            workspace.DropTableCommand.Execute(null);
+            for (var wait = 0; wait < 100 && workspace.Admin?.Confirmation is null; wait++)
+            {
+                await Task.Delay(50);
+                Pump();
+            }
+
+            var drop = new AdminActionWindow { DataContext = workspace.Admin };
+            drop.Show();
+            Pump();
+            Snapshot(drop, "05h4-drop-window");
+            drop.Close();
+            workspace.Admin!.CancelRunCommand.Execute(null);
+            Assert.Null(workspace.Admin);
 
             shell.Explorer.CopiedTable = created;
             Assert.True(shell.Explorer.CanPasteOn(created));

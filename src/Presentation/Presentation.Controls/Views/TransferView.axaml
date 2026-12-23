@@ -52,13 +52,7 @@
       </StackPanel>
       <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
       <TextBlock Name="TransferProgressText" Text="{Binding ProgressText}" IsVisible="{Binding IsBusy}" />
-      <TextBlock Name="TransferStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Classes.error="{Binding StatusIsError}">
-        <TextBlock.Styles>
-          <Style Selector="TextBlock.error">
-            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
-          </Style>
-        </TextBlock.Styles>
-      </TextBlock>
+      <services:StatusLine Name="TransferStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
       <Border IsVisible="{Binding HasPendingConfirmation}" Padding="8" CornerRadius="4" BorderThickness="1"
               BorderBrush="{DynamicResource SystemFillColorCautionBrush}">
         <StackPanel Spacing="8">

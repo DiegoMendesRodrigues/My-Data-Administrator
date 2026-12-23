@@ -3257,4 +3257,28 @@ public static class Strings
 
     /// <summary>The key ({0}) is used by foreign keys of other tables and cannot be dropped here.</summary>
     public static string DesignerKeyReferenced => Get(nameof(DesignerKeyReferenced));
+
+    /// <summary>No columns</summary>
+    public static string DesignerEmptyColumns => Get(nameof(DesignerEmptyColumns));
+
+    /// <summary>No keys</summary>
+    public static string DesignerEmptyKeys => Get(nameof(DesignerEmptyKeys));
+
+    /// <summary>No foreign keys</summary>
+    public static string DesignerEmptyForeignKeys => Get(nameof(DesignerEmptyForeignKeys));
+
+    /// <summary>No indexes</summary>
+    public static string DesignerEmptyIndexes => Get(nameof(DesignerEmptyIndexes));
+
+    /// <summary>No references</summary>
+    public static string DesignerEmptyReferences => Get(nameof(DesignerEmptyReferences));
+
+    /// <summary>No triggers</summary>
+    public static string DesignerEmptyTriggers => Get(nameof(DesignerEmptyTriggers));
+
+    /// <summary>No DDL to show</summary>
+    public static string DesignerEmptyDdl => Get(nameof(DesignerEmptyDdl));
+
+    /// <summary>No virtual items</summary>
+    public static string DesignerEmptyVirtual => Get(nameof(DesignerEmptyVirtual));
 }

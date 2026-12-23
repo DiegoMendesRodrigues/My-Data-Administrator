@@ -50,7 +50,7 @@
       <Border Classes="section">
         <TextBlock Text="{Binding EventsTitle}" FontWeight="SemiBold" />
       </Border>
-      <SelectableTextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" />
+      <services:StatusLine Text="{Binding Status}" />
       <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" Opacity="0.7" />
 
       <Border Classes="table" IsVisible="{Binding !IsEmpty}">

@@ -46,13 +46,7 @@
             </StackPanel>
           </StackPanel>
         </Border>
-        <TextBlock Name="CompareStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Classes.error="{Binding StatusIsError}">
-          <TextBlock.Styles>
-            <Style Selector="TextBlock.error">
-              <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
-            </Style>
-          </TextBlock.Styles>
-        </TextBlock>
+        <services:StatusLine Name="CompareStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
       </StackPanel>
 
       <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasScript}" Margin="0,8,0,0" Padding="8" CornerRadius="4" MaxHeight="260"

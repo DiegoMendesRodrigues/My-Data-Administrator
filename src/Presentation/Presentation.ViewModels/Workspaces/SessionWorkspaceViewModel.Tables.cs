@@ -68,15 +68,8 @@ public sealed partial class SessionWorkspaceViewModel
     }
 
     /// <summary>The designer of a table that exists.</summary>
-    internal async Task<TableDesignerViewModel?> DesignTableAsync(MetadataNodeViewModel table)
-    {
-        if (SchemaOf(table) is not { } schema || await ReadTableAsync(table) is not { } structure)
-        {
-            return null;
-        }
-
-        return new TableDesignerViewModel(_useCases, _host, this, schema, structure, table);
-    }
+    internal TableDesignerViewModel? DesignTable(MetadataNodeViewModel table) =>
+        SchemaOf(table) is { } schema ? new TableDesignerViewModel(_useCases, _host, this, schema, table) : null;
 
     /// <summary>The window that copies <paramref name="source"/> to a new table of the same schema.</summary>
     internal async Task<PasteTableViewModel?> PrepareCopyAsync(MetadataNodeViewModel source)

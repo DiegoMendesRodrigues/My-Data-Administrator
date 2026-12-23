@@ -46,6 +46,7 @@
         <TextBox Name="BackupPathBox" Text="{Binding Path}" AutomationProperties.Name="{Binding PathLabel}" />
         <TextBlock Text="{Binding PathNote}" Opacity="0.75" TextWrapping="Wrap" />
       </StackPanel>
+      <ProgressBar Name="BackupProgress" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
       <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
         <Button services:ButtonIcon.Name="Backup" Name="BackupRunButton" Classes="accent" Content="{Binding BackupText}" Command="{Binding BackupCommand}" />
         <Button services:ButtonIcon.Name="Undo" Name="BackupRestoreButton" Content="{Binding RestoreText}" Command="{Binding RestoreCommand}" IsVisible="{Binding ShowsRestore}" />
@@ -68,7 +69,7 @@
           </Expander>
         </StackPanel>
       </Border>
-      <TextBlock Name="BackupStatus" Text="{Binding Status}" TextWrapping="Wrap" />
+      <services:StatusLine Name="BackupStatus" Text="{Binding Status}" />
       <Border Classes="section" Margin="0,8,0,0">
         <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" />
       </Border>

@@ -34,13 +34,7 @@
             </StackPanel>
           </StackPanel>
         </Border>
-        <TextBlock Name="MonitorStatus" Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Classes.error="{Binding StatusIsError}">
-          <TextBlock.Styles>
-            <Style Selector="TextBlock.error">
-              <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
-            </Style>
-          </TextBlock.Styles>
-        </TextBlock>
+        <services:StatusLine Name="MonitorStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
         <TextBlock Text="{Binding SourceText}" Opacity="0.7" FontSize="12" />
       </StackPanel>
       <!-- The tables are only as tall as their rows, up to a limit where they scroll. -->

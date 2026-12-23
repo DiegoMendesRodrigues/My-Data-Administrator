@@ -49,27 +49,26 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         VirtualReferences.CollectionChanged += OnListChanged;
     }
 
-    private readonly SchemaTable? _existing;
+    private SchemaTable? _existing;
     private readonly MetadataNodeViewModel? _existingNode;
 
-    /// <summary>Creates the screen that adds parts to <paramref name="existing"/> (ADR-MDA-062); only new lines are drawn.</summary>
+    /// <summary>Creates the screen that edits the table of <paramref name="node"/> (ADR-MDA-062); it is read when the page opens.</summary>
     internal TableDesignerViewModel(
-        IUseCaseRunner useCases, WorkspaceHost workspaces, SessionWorkspaceViewModel workspace, MetadataNodeViewModel schema, SchemaTable existing, MetadataNodeViewModel node)
+        IUseCaseRunner useCases, WorkspaceHost workspaces, SessionWorkspaceViewModel workspace, MetadataNodeViewModel schema, MetadataNodeViewModel node)
         : this(useCases, workspaces, workspace, schema)
     {
-        _existing = existing;
         _existingNode = node;
-        _tableName = existing.Name;
+        _tableName = node.Object.Name;
     }
 
     /// <summary>Whether a new table is being drawn, not parts of one that exists.</summary>
-    public bool IsNewTable => _existing is null;
+    public bool IsNewTable => _existingNode is null;
 
     /// <summary>The session the table is created in.</summary>
     public SessionWorkspaceViewModel Workspace { get; }
 
     /// <inheritdoc />
-    public override string Title => _existing is not null ? Strings.Format(Strings.DesignerAlterTitle, _existing.Name)
+    public override string Title => _existingNode is not null ? Strings.Format(Strings.DesignerAlterTitle, _existingNode.Object.Name)
         : TableName.Trim().Length == 0 ? Strings.DesignerTitle : TableName.Trim();
 
     /// <inheritdoc />
@@ -155,7 +154,17 @@ public sealed partial class TableDesignerViewModel : PageViewModel
     /// <summary>Whether something is running.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    [NotifyPropertyChangedFor(nameof(IsWorking))]
     private bool _isBusy;
+
+    /// <summary>Whether the structure is still being read.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsWorking))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    private bool _isLoading;
+
+    /// <summary>Whether the progress bar shows.</summary>
+    public bool IsWorking => IsLoading || IsBusy;
 
     /// <summary>Whether the table was created; the drawing can no longer be saved.</summary>
     [ObservableProperty]
@@ -189,7 +198,20 @@ public sealed partial class TableDesignerViewModel : PageViewModel
     public Task Loading { get; private set; } = Task.CompletedTask;
 
     /// <inheritdoc />
-    public override Task OnNavigatedToAsync() => Loading = Profile is null ? LoadAsync() : Task.CompletedTask;
+    public override Task OnNavigatedToAsync() => Loading = Profile is null ? LoadShowingProgressAsync() : Task.CompletedTask;
+
+    private async Task LoadShowingProgressAsync()
+    {
+        IsLoading = true;
+        try
+        {
+            await LoadAsync();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
 
     private async Task LoadAsync()
     {
@@ -206,6 +228,19 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         if (Profile is null)
         {
             return;
+        }
+
+        if (_existingNode is not null)
+        {
+            _existing = await Workspace.ReadTableAsync(_existingNode);
+            if (_existing is null)
+            {
+                Status = Workspace.ActiveTab.Status;
+                UserNotices.Remember(true, Status);
+                return;
+            }
+
+            OnPropertyChanged(nameof(Types));
         }
 
         // The other tables of the schema, to choose the target of a foreign key.
@@ -384,7 +419,8 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         await PreviewAsync();
     }
 
-    private bool CanSave() => Profile is not null && !Workspace.IsReadOnly && !IsBusy && !IsCreated && TableName.Trim().Length > 0;
+    // A table that exists and was not read must never be drawn as a new one.
+    private bool CanSave() => Profile is not null && (IsNewTable || _existing is not null) && !IsLoading && !Workspace.IsReadOnly && !IsBusy && !IsCreated && TableName.Trim().Length > 0;
 
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAsync()
@@ -429,6 +465,7 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         if (result.IsFailure)
         {
             Status = result.IsCancelled ? Strings.BackupCancel : ErrorTexts.Describe(result.Error!.Code, result.Error.Message);
+            UserNotices.Remember(true, Status);
             return;
         }
 
@@ -437,6 +474,7 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         {
             IsCreated = true;
             Status = Strings.Format(IsNewTable ? Strings.DesignerCreated : Strings.DesignerAltered, request.Design.Table.Name);
+            UserNotices.Remember(false, Status);
             await ReloadAsync();
         }
         else
@@ -444,6 +482,7 @@ public sealed partial class TableDesignerViewModel : PageViewModel
             Status = outcome.Status == SyncStatus.PartiallyApplied
                 ? Strings.Format(Strings.DesignerPartial, outcome.StepsApplied, outcome.StepsTotal, outcome.Message)
                 : outcome.Message;
+            UserNotices.Remember(true, Status);
             if (outcome.StepsApplied > 0)
             {
                 await ReloadAsync();

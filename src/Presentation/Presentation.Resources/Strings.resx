@@ -3286,4 +3286,28 @@ Restaurar substitui os dados atuais.</value>
   <data name="DesignerKeyReferenced" xml:space="preserve">
     <value>A chave ({0}) é usada por chaves estrangeiras de outras tabelas e não pode ser removida aqui.</value>
   </data>
+  <data name="DesignerEmptyColumns" xml:space="preserve">
+    <value>Nenhuma coluna</value>
+  </data>
+  <data name="DesignerEmptyKeys" xml:space="preserve">
+    <value>Nenhuma chave</value>
+  </data>
+  <data name="DesignerEmptyForeignKeys" xml:space="preserve">
+    <value>Nenhuma chave estrangeira</value>
+  </data>
+  <data name="DesignerEmptyIndexes" xml:space="preserve">
+    <value>Nenhum índice</value>
+  </data>
+  <data name="DesignerEmptyReferences" xml:space="preserve">
+    <value>Nenhuma referência</value>
+  </data>
+  <data name="DesignerEmptyTriggers" xml:space="preserve">
+    <value>Nenhum trigger</value>
+  </data>
+  <data name="DesignerEmptyDdl" xml:space="preserve">
+    <value>Nenhum DDL para exibir</value>
+  </data>
+  <data name="DesignerEmptyVirtual" xml:space="preserve">
+    <value>Nenhum item virtual</value>
+  </data>
 </root>
