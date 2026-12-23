@@ -18,6 +18,7 @@ public partial class ConnectionTreeView : UserControl
     public ConnectionTreeView()
     {
         InitializeComponent();
+        WatchDragging();
         DataContextChanged += async (_, _) =>
         {
             if (DataContext is ConnectionTreeViewModel tree)

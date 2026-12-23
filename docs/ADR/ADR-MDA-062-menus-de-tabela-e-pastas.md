@@ -29,6 +29,10 @@ Colunas, Chaves, Índices, Chaves estrangeiras, Triggers e Views, criar, ver, fi
    removido; o DDL está em Gerar SQL.
 6. As teclas F2, Delete, Ctrl+C e Ctrl+V valem só com o painel de conexões em foco.
 
+7. **Grupos de conexões**: o menu do grupo cria, renomeia, filtra e exclui (só vazio), e uma conexão é arrastada de um grupo
+   para outro. O grupo da conexão continua sendo o texto `group_name` do perfil; a lista de grupos vai também para
+   `preferences` (`explorer.groups`), só para que um grupo sem conexões não desapareça.
+
 ## Consequências
 
 - No SQL Server, copiar com dados uma tabela com coluna de identidade é recusado (só a estrutura).

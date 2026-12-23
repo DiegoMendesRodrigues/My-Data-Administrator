@@ -209,7 +209,8 @@ public partial class ResultGridView : UserControl
             {
                 Header = Header(name, index < _model.ColumnIcons.Count ? _model.ColumnIcons[index] : "Text"),
                 Tag = name,
-                Width = new DataGridLength(140),
+                Width = new DataGridLength(1, DataGridLengthUnitType.Star),
+                MinWidth = 140,
                 CanUserSort = _model.CanSort,
                 CellTemplate = new FuncDataTemplate<ResultRowViewModel>((row, _) => new TextBlock
                 {

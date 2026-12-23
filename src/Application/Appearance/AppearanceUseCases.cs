@@ -1,3 +1,4 @@
+using System.Text.Json;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Appearance;
@@ -14,6 +15,7 @@ internal sealed class AppearanceUseCases(IPreferenceRepository preferences) : IA
     internal const string StatusBarKey = "appearance.show_status_bar";
     internal const string LanguageKey = "appearance.language";
     internal const string HiddenConnectionsKey = "explorer.hidden_connections";
+    internal const string GroupsKey = "explorer.groups";
 
     public async Task<Result<AppearanceSettingsDto>> GetAsync(CancellationToken cancellationToken)
     {
@@ -68,6 +70,26 @@ internal sealed class AppearanceUseCases(IPreferenceRepository preferences) : IA
     {
         ArgumentNullException.ThrowIfNull(connectionIds);
         return preferences.SetAsync(HiddenConnectionsKey, string.Join(',', connectionIds), cancellationToken);
+    }
+
+    public async Task<Result<IReadOnlyList<string>>> GetGroupsAsync(CancellationToken cancellationToken)
+    {
+        var text = await ReadAsync(GroupsKey, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var stored = text is null ? null : JsonSerializer.Deserialize<string?[]>(text);
+            return (stored ?? []).OfType<string>().Where(g => !string.IsNullOrWhiteSpace(g)).ToArray();
+        }
+        catch (JsonException)
+        {
+            return Array.Empty<string>();
+        }
+    }
+
+    public Task<Result<Unit>> SaveGroupsAsync(IReadOnlyList<string> groups, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(groups);
+        return preferences.SetAsync(GroupsKey, JsonSerializer.Serialize(groups), cancellationToken);
     }
 
     private async Task<string?> ReadAsync(string key, CancellationToken cancellationToken)

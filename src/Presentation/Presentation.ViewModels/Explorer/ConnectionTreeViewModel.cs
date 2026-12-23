@@ -2,9 +2,11 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels;
@@ -20,6 +22,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     private readonly Dictionary<Guid, ConnectionNodeViewModel> _nodes = [];
     private readonly Dictionary<string, bool> _closedGroups = [];
     private HashSet<Guid> _hidden = [];
+    private List<string> _groups = [];
     private string? _filterNote;
 
     /// <summary>Creates the panel.</summary>
@@ -90,15 +93,137 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     /// <summary>Shows every connection again.</summary>
     public Task ClearFilterAsync() => ShowAsync([.. Choices().Select(c => new ConnectionChoiceViewModel(c.Id, c.Name, true))]);
 
-    /// <summary>Reads which connections were hidden before.</summary>
+    /// <summary>Reads which connections were hidden before, and the saved groups.</summary>
     public async Task LoadHiddenAsync()
     {
         _hidden = [.. await _connections.LoadHiddenAsync()];
-        if (_hidden.Count > 0)
+        _groups = [.. await _connections.LoadGroupsAsync()];
+        if (_hidden.Count > 0 || _groups.Count > 0)
         {
             Rebuild();
         }
     }
+
+    /// <summary>Why <paramref name="name"/> cannot be the name of a new group, or <c>null</c> when it can.</summary>
+    public string? GroupNameProblem(string name, string? current = null)
+    {
+        var wanted = name?.Trim() ?? string.Empty;
+        if (wanted.Length == 0)
+        {
+            return Strings.GroupNameRequired;
+        }
+
+        if (wanted.Length > ConnectionProfile.MaxGroupLength)
+        {
+            return Strings.Format(Strings.GroupNameTooLong, ConnectionProfile.MaxGroupLength);
+        }
+
+        return !Same(wanted, current) && AllGroups().Any(g => Same(g, wanted)) ? Strings.GroupNameTaken : null;
+    }
+
+    /// <summary>Creates an empty group.</summary>
+    public async Task CreateGroupAsync(string name)
+    {
+        if (GroupNameProblem(name) is { } problem)
+        {
+            UserNotices.Post(true, problem);
+            return;
+        }
+
+        _groups = [.. AllGroups(), name.Trim()];
+        Rebuild();
+        await _connections.SaveGroupsAsync(_groups);
+    }
+
+    /// <summary>Gives a group another name, keeping its connections in it.</summary>
+    public async Task RenameGroupAsync(ConnectionFolderViewModel folder, string name)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        if (GroupNameProblem(name, folder.Name) is { } problem)
+        {
+            UserNotices.Post(true, problem);
+            return;
+        }
+
+        var wanted = name.Trim();
+        var members = MembersOf(folder.Name);
+        _closedGroups[wanted] = !folder.IsExpanded;
+        _groups = [.. AllGroups().Where(g => !Same(g, folder.Name)), wanted];
+        await _connections.SaveGroupsAsync(_groups);
+        if (await _connections.MoveToGroupAsync(members, wanted) is { } failure)
+        {
+            // Some stayed under the old name: it is a group again.
+            _groups = [.. AllGroups()];
+            await _connections.SaveGroupsAsync(_groups);
+            UserNotices.Post(true, failure);
+        }
+
+        Rebuild();
+    }
+
+    /// <summary>Removes a group that has no connection.</summary>
+    public async Task DeleteGroupAsync(ConnectionFolderViewModel folder)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        if (MembersOf(folder.Name).Count > 0)
+        {
+            return;
+        }
+
+        _groups = [.. AllGroups().Where(g => !Same(g, folder.Name))];
+        Rebuild();
+        await _connections.SaveGroupsAsync(_groups);
+    }
+
+    /// <summary>Moves a connection to a group (drag and drop).</summary>
+    public async Task MoveAsync(ConnectionNodeViewModel node, ConnectionFolderViewModel target)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        ArgumentNullException.ThrowIfNull(target);
+        if (Same(node.Item.Group, target.Name))
+        {
+            return;
+        }
+
+        // The group it leaves stays, even when it becomes empty.
+        _groups = [.. AllGroups()];
+        await _connections.SaveGroupsAsync(_groups);
+        if (await _connections.MoveToGroupAsync([node.Item.Id], target.Name) is { } failure)
+        {
+            UserNotices.Post(true, failure);
+        }
+    }
+
+    /// <summary>The connections of a group and whether the panel shows each one, for the filter window.</summary>
+    public IReadOnlyList<ConnectionChoiceViewModel> GroupChoices(ConnectionFolderViewModel folder)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        var members = MembersOf(folder.Name).ToHashSet();
+        return [.. Choices().Where(c => members.Contains(c.Id))];
+    }
+
+    /// <summary>Applies the choice made for one group; the other groups keep theirs.</summary>
+    public async Task ShowGroupAsync(IReadOnlyList<ConnectionChoiceViewModel> choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        _hidden.ExceptWith(choices.Select(c => c.Id));
+        _hidden.UnionWith(choices.Where(c => !c.IsShown).Select(c => c.Id));
+        Rebuild();
+        await _connections.SaveHiddenAsync([.. _hidden]);
+    }
+
+    /// <summary>Shows every connection of a group again.</summary>
+    public Task ClearGroupFilterAsync(ConnectionFolderViewModel folder) =>
+        ShowGroupAsync([.. GroupChoices(folder).Select(c => new ConnectionChoiceViewModel(c.Id, c.Name, true))]);
+
+    private static bool Same(string? first, string? second) => string.Equals(first, second, StringComparison.CurrentCultureIgnoreCase);
+
+    private List<Guid> MembersOf(string group) => [.. _connections.Connections.Where(c => Same(c.Group, group)).Select(c => c.Id)];
+
+    // The saved groups and the ones connections are in.
+    private IEnumerable<string> AllGroups() => _groups
+        .Concat(_connections.Connections.Select(c => c.Group).OfType<string>().Where(g => g.Length > 0))
+        .Distinct(StringComparer.CurrentCultureIgnoreCase);
 
     /// <summary>Opens the session of a connection, without leaving the page.</summary>
     public Task ConnectAsync(ConnectionNodeViewModel node) => _connections.OpenAsync(node.Item, forceNew: false, activate: false);
@@ -248,10 +373,19 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         FilterNote = shown.Count < total ? Strings.Format(Strings.FilteredCount, shown.Count, total) : null;
 
         Items.Clear();
-        foreach (var group in shown.Where(n => !string.IsNullOrEmpty(n.Item.Group)).GroupBy(n => n.Item.Group!, StringComparer.CurrentCultureIgnoreCase)
-            .OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase))
+        foreach (var group in AllGroups().Order(StringComparer.CurrentCultureIgnoreCase))
         {
-            Items.Add(new ConnectionFolderViewModel(group.Key, [.. group]) { IsExpanded = !_closedGroups.GetValueOrDefault(group.Key) });
+            var items = shown.Where(n => Same(n.Item.Group, group)).ToArray();
+            if (items.Length == 0 && filter.Length > 0)
+            {
+                continue;
+            }
+
+            var members = MembersOf(group);
+            Items.Add(new ConnectionFolderViewModel(group, items, members.Count, members.Count(_hidden.Contains))
+            {
+                IsExpanded = !_closedGroups.GetValueOrDefault(group),
+            });
         }
 
         foreach (var node in shown.Where(n => string.IsNullOrEmpty(n.Item.Group)))
@@ -284,19 +418,40 @@ public sealed partial class ConnectionChoiceViewModel : ObservableObject
 }
 
 /// <summary>A group of connections in the tree.</summary>
-public sealed class ConnectionFolderViewModel : ExplorerItemViewModel
+public sealed partial class ConnectionFolderViewModel : ExplorerItemViewModel
 {
-    internal ConnectionFolderViewModel(string name, IReadOnlyList<ConnectionNodeViewModel> items)
+    private readonly int _total;
+    private readonly int _hidden;
+
+    internal ConnectionFolderViewModel(string name, IReadOnlyList<ConnectionNodeViewModel> items, int total, int hidden)
     {
         Name = name;
         Items = items;
+        _total = total;
+        _hidden = hidden;
     }
 
     /// <summary>Group name.</summary>
     public string Name { get; }
 
-    /// <summary>Its connections.</summary>
+    /// <summary>Its connections that show.</summary>
     public IReadOnlyList<ConnectionNodeViewModel> Items { get; }
+
+    /// <summary>Whether it has no connection at all, so it may be deleted.</summary>
+    public bool CanDelete => _total == 0;
+
+    /// <summary>Whether a filter hides a connection of the group.</summary>
+    public bool HasHidden => _hidden > 0;
+
+    /// <summary>Whether the group shows fewer connections than it has.</summary>
+    public bool IsFiltered => Items.Count < _total;
+
+    /// <summary>"1 of 2" while filtered.</summary>
+    public string? FilterNote => IsFiltered ? Strings.Format(Strings.FilteredCount, Items.Count, _total) : null;
+
+    /// <summary>Whether a connection being dragged would be dropped here.</summary>
+    [ObservableProperty]
+    private bool _isDropTarget;
 }
 
 /// <summary>A connection in the tree.</summary>

@@ -3310,4 +3310,28 @@ A restore replaces the current data.</value>
   <data name="DesignerEmptyVirtual" xml:space="preserve">
     <value>No virtual items</value>
   </data>
+  <data name="GroupCreate" xml:space="preserve">
+    <value>Create a group</value>
+  </data>
+  <data name="GroupRename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="GroupDelete" xml:space="preserve">
+    <value>Delete group</value>
+  </data>
+  <data name="GroupName" xml:space="preserve">
+    <value>Group name</value>
+  </data>
+  <data name="GroupNameRequired" xml:space="preserve">
+    <value>Type the name of the group.</value>
+  </data>
+  <data name="GroupNameTooLong" xml:space="preserve">
+    <value>A group name has at most {0} characters.</value>
+  </data>
+  <data name="GroupNameTaken" xml:space="preserve">
+    <value>There is a group with this name already.</value>
+  </data>
+  <data name="PromptOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
 </root>
