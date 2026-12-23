@@ -77,7 +77,7 @@ internal static class SyncSupport
             return current.IsCancelled ? Result<PreparedSync>.Cancelled() : current.Error!;
         }
 
-        var comparison = planner.Compare(request.Desired, current.Value);
+        var comparison = planner.Compare(request.Desired, current.Value, request.KeepExtraTables);
         var script = SchemaScripts.Render(handle.Connector, comparison.Plan.Changes, comparison.Plan.Notes, request.Desired.Dialect);
         if (script.IsFailure)
         {

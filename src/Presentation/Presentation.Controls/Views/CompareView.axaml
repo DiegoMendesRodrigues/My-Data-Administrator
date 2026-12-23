@@ -60,10 +60,11 @@
         </Border>
         <Button services:ButtonIcon.Name="Close" Name="CompareStopCopyButton" Content="{Binding StopCopyText}" Command="{Binding StopCopyCommand}"
                 IsVisible="{Binding IsCopying}" HorizontalAlignment="Left" />
-        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
           <services:StatusLine Name="CompareStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" VerticalAlignment="Center" />
-          <CheckBox Grid.Column="1" Name="CompareReplaceBox" Content="{Binding ReplaceText}" IsChecked="{Binding ReplaceTarget}" IsVisible="{Binding ShowReplaceOption}" IsEnabled="{Binding !IsBusy}" />
-          <Button services:ButtonIcon.Name="Export" Grid.Column="2" Name="CompareExportButton" Content="{Binding ExportText}" IsVisible="{Binding CanExport}">
+          <CheckBox Grid.Column="1" Name="CompareKeepExtraBox" Content="{Binding KeepExtraText}" IsChecked="{Binding KeepExtraTables}" IsEnabled="{Binding !IsBusy}" />
+          <CheckBox Grid.Column="2" Name="CompareReplaceBox" Content="{Binding ReplaceText}" IsChecked="{Binding ReplaceTarget}" IsVisible="{Binding ShowReplaceOption}" IsEnabled="{Binding !IsBusy}" />
+          <Button services:ButtonIcon.Name="Export" Grid.Column="3" Name="CompareExportButton" Content="{Binding ExportText}" IsVisible="{Binding CanExport}">
             <Button.Flyout>
               <MenuFlyout>
                 <MenuItem Header="TXT" Command="{Binding ExportCommand}" CommandParameter="txt" />

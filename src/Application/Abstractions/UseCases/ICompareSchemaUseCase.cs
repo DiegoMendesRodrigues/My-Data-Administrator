@@ -9,6 +9,7 @@ public interface ICompareSchemaUseCase
     /// <summary>Executes the use case.</summary>
     /// <param name="desired">The structure to reach (a model file or another database).</param>
     /// <param name="current">The structure now; its dialect is the one of the script.</param>
+    /// <param name="keepExtraTables">Whether tables that only the current structure has stay, instead of being dropped.</param>
     /// <returns>The differences and the proposed script, or a failure when the dialect of <paramref name="current"/> cannot generate scripts.</returns>
-    Result<SchemaPlan> Execute(SchemaSnapshot desired, SchemaSnapshot current);
+    Result<SchemaPlan> Execute(SchemaSnapshot desired, SchemaSnapshot current, bool keepExtraTables = false);
 }

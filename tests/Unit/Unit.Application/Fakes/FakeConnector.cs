@@ -404,7 +404,7 @@ internal sealed class FakePlanner : MyDataAdministrator.Application.Abstractions
     public MyDataAdministrator.Application.Contracts.Schema.SchemaChangePlan PlanCreate(MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot model) => Create;
 
     public MyDataAdministrator.Application.Contracts.Schema.SchemaComparison Compare(
-        MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot desired, MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot current)
+        MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot desired, MyDataAdministrator.Application.Contracts.Schema.SchemaSnapshot current, bool keepExtraTables = false)
     {
         LastCompare = (desired, current);
         return Comparison;

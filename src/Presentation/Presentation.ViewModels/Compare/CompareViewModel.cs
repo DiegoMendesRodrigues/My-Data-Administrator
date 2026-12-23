@@ -164,10 +164,10 @@ public sealed partial class CompareViewModel(
 
     partial void OnCurrentChanged(CompareSource? value) => ForgetChoice();
 
-    // Deleting the data of a target is chosen for that pair of connections, never carried to another one.
+    // Every pair of connections starts with the default; deleting rows is still listed and confirmed.
     private void ForgetChoice()
     {
-        ReplaceTarget = false;
+        ReplaceTarget = true;
         ForgetCopy();
     }
 
@@ -185,7 +185,7 @@ public sealed partial class CompareViewModel(
     /// <summary>Whether the copy empties the target tables that have rows, instead of leaving them as they are.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PendingText))]
-    private bool _replaceTarget;
+    private bool _replaceTarget = true;
 
     partial void OnReplaceTargetChanged(bool value) => ForgetCopy();
 
@@ -199,6 +199,24 @@ public sealed partial class CompareViewModel(
 
     [RelayCommand]
     private void ToggleHistory() => IsHistoryExpanded = !IsHistoryExpanded;
+
+    /// <summary>Whether tables that only the current structure has stay, instead of being dropped.</summary>
+    [ObservableProperty]
+    private bool _keepExtraTables = true;
+
+    /// <summary>Label of the option.</summary>
+    public string KeepExtraText => Strings.CompareKeepExtraTables;
+
+    // The script on screen answers to the option: a comparison already shown is made again.
+    partial void OnKeepExtraTablesChanged(bool value)
+    {
+        Pending = null;
+        ApplyCommand.NotifyCanExecuteChanged();
+        if (_comparedSource is not null && _comparedSource == Desired && CompareCommand.CanExecute(null))
+        {
+            CompareCommand.Execute(null);
+        }
+    }
 
     /// <summary>Whether both sides are connections, so that there are rows to replace.</summary>
     public bool ShowReplaceOption => Desired?.Workspace is not null && Current?.Workspace is not null && Desired != Current;
@@ -662,7 +680,7 @@ public sealed partial class CompareViewModel(
         IsBusy = true;
         try
         {
-            var request = new SyncRequest(workspace.Session.SessionId.Value, desired);
+            var request = new SyncRequest(workspace.Session.SessionId.Value, desired, KeepExtraTables: KeepExtraTables);
             var preview = await useCases.RunAsync<IPreviewSyncUseCase, Result<SyncPreviewDto>>(uc => uc.ExecuteAsync(request, CancellationToken.None));
             if (preview.IsFailure)
             {
@@ -715,7 +733,7 @@ public sealed partial class CompareViewModel(
         ShowStatus(Strings.CompareApplying, error: false);
         try
         {
-            var request = new SyncRequest(workspace.Session.SessionId.Value, desired, confirmation.Token);
+            var request = new SyncRequest(workspace.Session.SessionId.Value, desired, confirmation.Token, KeepExtraTables);
             var result = await useCases.RunAsync<IExecuteSyncUseCase, Result<SyncResultDto>>(uc => uc.ExecuteAsync(request, CancellationToken.None));
             Pending = null;
             if (result.IsFailure)
@@ -831,8 +849,9 @@ public sealed partial class CompareViewModel(
                 return;
             }
 
+            var keep = KeepExtraTables;
             var result = await useCases.RunAsync<ICompareSchemaUseCase, Result<SchemaPlan>>(
-                uc => Task.FromResult(uc.Execute(desired.Value, current.Value)));
+                uc => Task.FromResult(uc.Execute(desired.Value, current.Value, keep)));
             if (result.IsFailure)
             {
                 ShowStatus(result.Error!.Message, error: true);

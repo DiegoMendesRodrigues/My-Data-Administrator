@@ -3544,4 +3544,7 @@ Restaurar substitui os dados atuais.</value>
   <data name="EditorDuckDbServerHint" xml:space="preserve">
     <value>Para um servidor DuckDB (host, porta, usuário e senha), escolha a autenticação "Usuário e senha".</value>
   </data>
+  <data name="CompareKeepExtraTables" xml:space="preserve">
+    <value>Manter as tabelas que só existem na Estrutura atual</value>
+  </data>
 </root>

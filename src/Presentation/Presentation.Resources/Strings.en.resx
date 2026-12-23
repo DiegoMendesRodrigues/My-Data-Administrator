@@ -3544,4 +3544,7 @@ A restore replaces the current data.</value>
   <data name="EditorDuckDbServerHint" xml:space="preserve">
     <value>For a DuckDB server (host, port, user and password), choose the authentication "User name and password".</value>
   </data>
+  <data name="CompareKeepExtraTables" xml:space="preserve">
+    <value>Keep the tables that only the current structure has</value>
+  </data>
 </root>

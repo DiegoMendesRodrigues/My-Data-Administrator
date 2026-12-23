@@ -376,7 +376,7 @@ internal sealed class FakeBackend :
     /// <summary>The structures of the last comparison.</summary>
     public (SchemaSnapshot Desired, SchemaSnapshot Current)? LastCompare { get; private set; }
 
-    Result<SchemaPlan> MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase.Execute(SchemaSnapshot desired, SchemaSnapshot current)
+    Result<SchemaPlan> MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase.Execute(SchemaSnapshot desired, SchemaSnapshot current, bool keepExtraTables)
     {
         LastCompare = (desired, current);
         return CompareResult;

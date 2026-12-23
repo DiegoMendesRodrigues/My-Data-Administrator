@@ -3517,4 +3517,7 @@ public static class Strings
 
     /// <summary>For a DuckDB server (host, port, user and password), choose the authentication "User name and password".</summary>
     public static string EditorDuckDbServerHint => Get(nameof(EditorDuckDbServerHint));
+
+    /// <summary>Keep the tables that only the current structure has</summary>
+    public static string CompareKeepExtraTables => Get(nameof(CompareKeepExtraTables));
 }
