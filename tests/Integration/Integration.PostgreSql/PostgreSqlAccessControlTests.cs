@@ -1,4 +1,5 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Contracts.Access;
 using MyDataAdministrator.Connectors.PostgreSql;
 
 namespace MyDataAdministrator.IntegrationTests.PostgreSql;
@@ -52,11 +53,59 @@ public sealed class PostgreSqlAccessControlTests : IAsyncLifetime
         var memberships = await RowsAsync(session, provider.BuildMembershipsCommand());
         Assert.Contains(memberships, r => (string)r["role_name"]! == _role && (string)r["member_name"]! == _user);
 
-        var grants = await RowsAsync(session, provider.BuildPrivilegesCommand(_user));
+        var grants = await RowsAsync(session, provider.BuildPrivilegesCommand(_user, null));
         var found = grants.Select(r => ((string)r["object_type"]!, (string)r["object_name"]!, (string)r["privilege"]!, (string)r["grantee"]!)).ToList();
         Assert.Contains(("table", "t", "SELECT", _role), found);
         Assert.Contains(("table", "t", "INSERT", _user), found);
         Assert.Contains(("column", "t.secret", "UPDATE", _user), found);
+    }
+
+    [Fact]
+    public async Task Changes_AreAcceptedByTheServer_AndTheVerifierLetsTheUserIn()
+    {
+        var provider = _connector.AccessControl!;
+        var created = _user + "_n";
+        const string Password = "Se'nha\\ com \"aspas\" 1";
+        var script = provider.BuildScript(
+        [
+            new(AccessChangeKind.CreatePrincipal, created, Options: new(true, ValidUntil: "2099-01-01"), Password: new(Password)),
+            new(AccessChangeKind.GrantRole, created, Role: _role),
+            new(AccessChangeKind.GrantPrivilege, created, ObjectType: "table", Schema: "public", Object: "t", Privilege: "DELETE"),
+            new(AccessChangeKind.GrantPrivilege, created, ObjectType: "schema", Object: "public", Privilege: "USAGE", WithOption: true),
+        ], null).Value;
+        await using var session = (await _connector.ConnectionFactory.OpenAsync(_server.Options(), Ct)).Value;
+        foreach (var step in script)
+        {
+            await RunAsync(session, step.Text);
+        }
+
+        try
+        {
+            var options = _server.Options(password: Password) with { UserName = created };
+            var opened = await _connector.ConnectionFactory.TestAsync(options, Ct);
+            Assert.True(opened.IsSuccess, opened.Error?.Message);
+        }
+        finally
+        {
+            var undo = provider.BuildScript(
+            [
+                new(AccessChangeKind.RevokePrivilege, created, ObjectType: "table", Schema: "public", Object: "t", Privilege: "DELETE"),
+                new(AccessChangeKind.RevokePrivilege, created, ObjectType: "schema", Object: "public", Privilege: "USAGE"),
+                new(AccessChangeKind.RevokeRole, created, Role: _role),
+                new(AccessChangeKind.DropPrincipal, created),
+            ], null).Value;
+            foreach (var step in undo)
+            {
+                await RunAsync(session, step.Text);
+            }
+        }
+    }
+
+    private async Task RunAsync(IDatabaseSession session, string text)
+    {
+        var run = await _connector.QueryExecutor.ExecuteAsync(
+            session, new DatabaseCommand(text, new Dictionary<string, object?>(), 30, false), null, Ct);
+        Assert.True(run.IsSuccess, run.Error?.Message);
     }
 
     private async Task<List<Dictionary<string, object?>>> RowsAsync(IDatabaseSession session, DatabaseCommand command)

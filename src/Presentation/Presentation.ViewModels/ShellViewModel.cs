@@ -443,8 +443,25 @@ public sealed partial class ShellViewModel : ViewModelBase
     public async Task ShowPrincipalAsync(PrincipalNodeViewModel node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        CurrentPage = OpenTabs.OfType<PrincipalViewModel>().FirstOrDefault(p => p.Workspace == node.Workspace && p.Name == node.Name)
-            ?? new PrincipalViewModel(_connections.UseCases, node.Workspace, node.Name);
+        var page = OpenTabs.OfType<PrincipalViewModel>()
+            .FirstOrDefault(p => p.Workspace == node.Workspace && p.Name == node.Name && p.Scope == node.Principal.Scope);
+        if (page is null)
+        {
+            page = new PrincipalViewModel(_connections.UseCases, node.Workspace, node.Name, node.Principal.Scope);
+            page.Applied += (_, _) => _ = node.Folder.RefreshAsync();
+        }
+
+        CurrentPage = page;
+        await LastNavigation;
+    }
+
+    /// <summary>Shows the tab that creates a user or a role.</summary>
+    public async Task ShowNewPrincipalAsync(PrincipalFolderViewModel folder)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        var page = PrincipalViewModel.New(_connections.UseCases, folder.Security.Workspace, folder.IsRoles);
+        page.Applied += (_, _) => _ = folder.Security.RefreshAsync();
+        CurrentPage = page;
         await LastNavigation;
     }
 

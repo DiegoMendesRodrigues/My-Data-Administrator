@@ -3990,7 +3990,7 @@ Restaurar substitui os dados atuais.</value>
     <value>Papéis</value>
   </data>
   <data name="SecurityIntro" xml:space="preserve">
-    <value>Somente leitura. Os privilégios mostram o que foi concedido ao usuário ou papel, aos papéis dele e a PUBLIC, no banco desta conexão; o privilégio efetivo não é calculado. Papéis valem para o servidor inteiro. Funções e tipos não são listados.</value>
+    <value>Os privilégios mostram o que foi concedido ao usuário ou papel, aos papéis dele e a PUBLIC; o privilégio efetivo não é calculado. As alterações ficam pendentes até você ver o SQL e aplicar.</value>
   </data>
   <data name="SecurityGeneral" xml:space="preserve">
     <value>Geral</value>
@@ -4066,5 +4066,158 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="SecurityTruncated" xml:space="preserve">
     <value>Mostrando os primeiros {0} privilégios.</value>
+  </data>
+  <data name="SecurityNewUser" xml:space="preserve">
+    <value>Novo usuário</value>
+  </data>
+  <data name="SecurityNewRole" xml:space="preserve">
+    <value>Novo papel</value>
+  </data>
+  <data name="SecurityNewUserMenu" xml:space="preserve">
+    <value>Novo usuário...</value>
+  </data>
+  <data name="SecurityNewRoleMenu" xml:space="preserve">
+    <value>Novo papel...</value>
+  </data>
+  <data name="SecurityDrop" xml:space="preserve">
+    <value>Excluir</value>
+  </data>
+  <data name="SecurityPending" xml:space="preserve">
+    <value>Alterações pendentes</value>
+  </data>
+  <data name="SecurityPreview" xml:space="preserve">
+    <value>Ver SQL</value>
+  </data>
+  <data name="SecurityDiscard" xml:space="preserve">
+    <value>Descartar</value>
+  </data>
+  <data name="SecurityApply" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="SecurityCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="SecurityName" xml:space="preserve">
+    <value>Nome (no MySQL e MariaDB: usuario@host)</value>
+  </data>
+  <data name="SecurityServerLevel" xml:space="preserve">
+    <value>No servidor (login ou papel do servidor)</value>
+  </data>
+  <data name="SecurityValidUntilHint" xml:space="preserve">
+    <value>Senha válida até (aaaa-mm-dd)</value>
+  </data>
+  <data name="SecurityLogin" xml:space="preserve">
+    <value>Login do usuário</value>
+  </data>
+  <data name="SecurityPassword" xml:space="preserve">
+    <value>Nova senha</value>
+  </data>
+  <data name="SecurityPasswordAgain" xml:space="preserve">
+    <value>Repita a senha</value>
+  </data>
+  <data name="SecurityAddPassword" xml:space="preserve">
+    <value>Trocar a senha</value>
+  </data>
+  <data name="SecurityAddChange" xml:space="preserve">
+    <value>Adicionar às alterações</value>
+  </data>
+  <data name="SecurityAddRole" xml:space="preserve">
+    <value>Adicionar ao papel</value>
+  </data>
+  <data name="SecurityRemoveRole" xml:space="preserve">
+    <value>Retirar do papel</value>
+  </data>
+  <data name="SecurityRevoke" xml:space="preserve">
+    <value>Revogar o selecionado</value>
+  </data>
+  <data name="SecurityGrant" xml:space="preserve">
+    <value>Conceder</value>
+  </data>
+  <data name="SecuritySchema" xml:space="preserve">
+    <value>Esquema ou banco</value>
+  </data>
+  <data name="SecurityObjectHint" xml:space="preserve">
+    <value>Objeto (vazio: todas as tabelas)</value>
+  </data>
+  <data name="SecurityBadLimit" xml:space="preserve">
+    <value>O limite de conexões é um número inteiro.</value>
+  </data>
+  <data name="SecurityPasswordMismatch" xml:space="preserve">
+    <value>As duas senhas são diferentes.</value>
+  </data>
+  <data name="SecurityPasswordRequired" xml:space="preserve">
+    <value>Digite a nova senha.</value>
+  </data>
+  <data name="SecurityNameRequired" xml:space="preserve">
+    <value>Informe o nome.</value>
+  </data>
+  <data name="SecurityObjectRequired" xml:space="preserve">
+    <value>Informe o objeto (ou o esquema, para todas as tabelas dele).</value>
+  </data>
+  <data name="SecurityNotRevocable" xml:space="preserve">
+    <value>Só concessões diretas e editáveis podem ser revogadas aqui.</value>
+  </data>
+  <data name="SecurityNothingPending" xml:space="preserve">
+    <value>Não há alterações pendentes.</value>
+  </data>
+  <data name="SecurityPendingCount" xml:space="preserve">
+    <value>{0} alteração(ões) pendente(s).</value>
+  </data>
+  <data name="SecurityPendingCreate" xml:space="preserve">
+    <value>Criar {0}</value>
+  </data>
+  <data name="SecurityPendingAttributes" xml:space="preserve">
+    <value>Alterar os atributos</value>
+  </data>
+  <data name="SecurityPendingPassword" xml:space="preserve">
+    <value>Trocar a senha</value>
+  </data>
+  <data name="SecurityPendingGrantRole" xml:space="preserve">
+    <value>Adicionar ao papel {0}</value>
+  </data>
+  <data name="SecurityPendingRevokeRole" xml:space="preserve">
+    <value>Retirar do papel {0}</value>
+  </data>
+  <data name="SecurityPendingGrant" xml:space="preserve">
+    <value>Conceder {0} em {1}</value>
+  </data>
+  <data name="SecurityPendingRevoke" xml:space="preserve">
+    <value>Revogar {0} em {1}</value>
+  </data>
+  <data name="SecurityPendingDrop" xml:space="preserve">
+    <value>Excluir {0}</value>
+  </data>
+  <data name="SecurityApplied" xml:space="preserve">
+    <value>Alterações aplicadas.</value>
+  </data>
+  <data name="SecurityPartial" xml:space="preserve">
+    <value>Aplicação parcial: {0} de {1} comandos ficaram. {2}</value>
+  </data>
+  <data name="SecurityProduction" xml:space="preserve">
+    <value>ATENÇÃO: conexão de PRODUÇÃO.</value>
+  </data>
+  <data name="SecurityWarnOwn" xml:space="preserve">
+    <value>ATENÇÃO: altera o seu próprio acesso; você pode perder a conexão ou permissões.</value>
+  </data>
+  <data name="SecurityWarnLogin" xml:space="preserve">
+    <value>Um usuário deixa de poder conectar.</value>
+  </data>
+  <data name="SecurityWarnDrop" xml:space="preserve">
+    <value>Um usuário ou papel será excluído.</value>
+  </data>
+  <data name="SecurityWarnPublic" xml:space="preserve">
+    <value>Altera PUBLIC: vale para todos.</value>
+  </data>
+  <data name="SecurityWarnSuperuser" xml:space="preserve">
+    <value>O servidor ficaria sem superusuário.</value>
+  </data>
+  <data name="SecurityWarnPartial" xml:space="preserve">
+    <value>Os comandos não são desfeitos juntos: uma falha deixa a alteração parcial.</value>
+  </data>
+  <data name="SecurityAtServer" xml:space="preserve">
+    <value>servidor</value>
+  </data>
+  <data name="SecurityAtDatabase" xml:space="preserve">
+    <value>banco</value>
   </data>
 </root>

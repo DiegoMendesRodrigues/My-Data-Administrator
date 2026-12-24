@@ -4042,4 +4042,157 @@ public static class Strings
 
     /// <summary>Showing the first {0} privileges.</summary>
     public static string SecurityTruncated => Get(nameof(SecurityTruncated));
+
+    /// <summary>New user</summary>
+    public static string SecurityNewUser => Get(nameof(SecurityNewUser));
+
+    /// <summary>New role</summary>
+    public static string SecurityNewRole => Get(nameof(SecurityNewRole));
+
+    /// <summary>New user...</summary>
+    public static string SecurityNewUserMenu => Get(nameof(SecurityNewUserMenu));
+
+    /// <summary>New role...</summary>
+    public static string SecurityNewRoleMenu => Get(nameof(SecurityNewRoleMenu));
+
+    /// <summary>Drop</summary>
+    public static string SecurityDrop => Get(nameof(SecurityDrop));
+
+    /// <summary>Pending changes</summary>
+    public static string SecurityPending => Get(nameof(SecurityPending));
+
+    /// <summary>Show SQL</summary>
+    public static string SecurityPreview => Get(nameof(SecurityPreview));
+
+    /// <summary>Discard</summary>
+    public static string SecurityDiscard => Get(nameof(SecurityDiscard));
+
+    /// <summary>Apply</summary>
+    public static string SecurityApply => Get(nameof(SecurityApply));
+
+    /// <summary>Cancel</summary>
+    public static string SecurityCancel => Get(nameof(SecurityCancel));
+
+    /// <summary>Name (on MySQL and MariaDB: user@host)</summary>
+    public static string SecurityName => Get(nameof(SecurityName));
+
+    /// <summary>On the server (login or server role)</summary>
+    public static string SecurityServerLevel => Get(nameof(SecurityServerLevel));
+
+    /// <summary>Password valid until (yyyy-mm-dd)</summary>
+    public static string SecurityValidUntilHint => Get(nameof(SecurityValidUntilHint));
+
+    /// <summary>Login of the user</summary>
+    public static string SecurityLogin => Get(nameof(SecurityLogin));
+
+    /// <summary>New password</summary>
+    public static string SecurityPassword => Get(nameof(SecurityPassword));
+
+    /// <summary>Repeat the password</summary>
+    public static string SecurityPasswordAgain => Get(nameof(SecurityPasswordAgain));
+
+    /// <summary>Change the password</summary>
+    public static string SecurityAddPassword => Get(nameof(SecurityAddPassword));
+
+    /// <summary>Add to the changes</summary>
+    public static string SecurityAddChange => Get(nameof(SecurityAddChange));
+
+    /// <summary>Add to the role</summary>
+    public static string SecurityAddRole => Get(nameof(SecurityAddRole));
+
+    /// <summary>Remove from the role</summary>
+    public static string SecurityRemoveRole => Get(nameof(SecurityRemoveRole));
+
+    /// <summary>Revoke the selected one</summary>
+    public static string SecurityRevoke => Get(nameof(SecurityRevoke));
+
+    /// <summary>Grant</summary>
+    public static string SecurityGrant => Get(nameof(SecurityGrant));
+
+    /// <summary>Schema or database</summary>
+    public static string SecuritySchema => Get(nameof(SecuritySchema));
+
+    /// <summary>Object (empty: every table)</summary>
+    public static string SecurityObjectHint => Get(nameof(SecurityObjectHint));
+
+    /// <summary>The connection limit is a whole number.</summary>
+    public static string SecurityBadLimit => Get(nameof(SecurityBadLimit));
+
+    /// <summary>The two passwords differ.</summary>
+    public static string SecurityPasswordMismatch => Get(nameof(SecurityPasswordMismatch));
+
+    /// <summary>Type the new password.</summary>
+    public static string SecurityPasswordRequired => Get(nameof(SecurityPasswordRequired));
+
+    /// <summary>Type the name.</summary>
+    public static string SecurityNameRequired => Get(nameof(SecurityNameRequired));
+
+    /// <summary>Type the object (or the schema, for all of its tables).</summary>
+    public static string SecurityObjectRequired => Get(nameof(SecurityObjectRequired));
+
+    /// <summary>Only direct grants that can be edited are revoked here.</summary>
+    public static string SecurityNotRevocable => Get(nameof(SecurityNotRevocable));
+
+    /// <summary>There is no pending change.</summary>
+    public static string SecurityNothingPending => Get(nameof(SecurityNothingPending));
+
+    /// <summary>{0} pending change(s).</summary>
+    public static string SecurityPendingCount => Get(nameof(SecurityPendingCount));
+
+    /// <summary>Create {0}</summary>
+    public static string SecurityPendingCreate => Get(nameof(SecurityPendingCreate));
+
+    /// <summary>Change the attributes</summary>
+    public static string SecurityPendingAttributes => Get(nameof(SecurityPendingAttributes));
+
+    /// <summary>Change the password</summary>
+    public static string SecurityPendingPassword => Get(nameof(SecurityPendingPassword));
+
+    /// <summary>Add to the role {0}</summary>
+    public static string SecurityPendingGrantRole => Get(nameof(SecurityPendingGrantRole));
+
+    /// <summary>Remove from the role {0}</summary>
+    public static string SecurityPendingRevokeRole => Get(nameof(SecurityPendingRevokeRole));
+
+    /// <summary>Grant {0} on {1}</summary>
+    public static string SecurityPendingGrant => Get(nameof(SecurityPendingGrant));
+
+    /// <summary>Revoke {0} on {1}</summary>
+    public static string SecurityPendingRevoke => Get(nameof(SecurityPendingRevoke));
+
+    /// <summary>Drop {0}</summary>
+    public static string SecurityPendingDrop => Get(nameof(SecurityPendingDrop));
+
+    /// <summary>Changes applied.</summary>
+    public static string SecurityApplied => Get(nameof(SecurityApplied));
+
+    /// <summary>Partially applied: {0} of {1} commands stayed. {2}</summary>
+    public static string SecurityPartial => Get(nameof(SecurityPartial));
+
+    /// <summary>WARNING: PRODUCTION connection.</summary>
+    public static string SecurityProduction => Get(nameof(SecurityProduction));
+
+    /// <summary>WARNING: this changes your own access; you may lose the connection or permissions.</summary>
+    public static string SecurityWarnOwn => Get(nameof(SecurityWarnOwn));
+
+    /// <summary>A user can no longer log in.</summary>
+    public static string SecurityWarnLogin => Get(nameof(SecurityWarnLogin));
+
+    /// <summary>A user or role will be dropped.</summary>
+    public static string SecurityWarnDrop => Get(nameof(SecurityWarnDrop));
+
+    /// <summary>Changes PUBLIC: it applies to everyone.</summary>
+    public static string SecurityWarnPublic => Get(nameof(SecurityWarnPublic));
+
+    /// <summary>The server would be left without a superuser.</summary>
+    public static string SecurityWarnSuperuser => Get(nameof(SecurityWarnSuperuser));
+
+    /// <summary>The commands are not undone together: a failure leaves the change partial.</summary>
+    public static string SecurityWarnPartial => Get(nameof(SecurityWarnPartial));
+
+    /// <summary>server</summary>
+    public static string SecurityAtServer => Get(nameof(SecurityAtServer));
+
+    /// <summary>database</summary>
+    public static string SecurityAtDatabase => Get(nameof(SecurityAtDatabase));
 }

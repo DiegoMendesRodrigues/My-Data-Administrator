@@ -184,6 +184,22 @@ public partial class ConnectionTreeView : UserControl
         }
     }
 
+    private async void OnNewPrincipal(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is PrincipalFolderViewModel folder && Shell is { } shell)
+        {
+            await shell.ShowNewPrincipalAsync(folder);
+        }
+    }
+
+    private async void OnRefreshPrincipals(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is PrincipalFolderViewModel folder)
+        {
+            await folder.Security.RefreshAsync();
+        }
+    }
+
     private async void OnOpenEditorAsync(object? sender, RoutedEventArgs e)
     {
         if (DataContext is ConnectionTreeViewModel tree && (sender as Control)?.DataContext is ConnectionNodeViewModel node)

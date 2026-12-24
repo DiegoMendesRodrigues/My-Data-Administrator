@@ -15,8 +15,8 @@ public sealed class SecurityFolderViewModel : ExplorerItemViewModel
     {
         Workspace = workspace;
         _read = read;
-        Users = new PrincipalFolderViewModel(Strings.SecurityUsers);
-        Roles = new PrincipalFolderViewModel(Strings.SecurityRoles);
+        Users = new PrincipalFolderViewModel(this, Strings.SecurityUsers, isRoles: false);
+        Roles = new PrincipalFolderViewModel(this, Strings.SecurityRoles, isRoles: true);
         Users.Items.Add(new ExplorerLeafViewModel(Strings.WorkspaceLoading, "Database"));
         Items = [Users, Roles];
     }
@@ -72,8 +72,8 @@ public sealed class SecurityFolderViewModel : ExplorerItemViewModel
 
         foreach (var principal in list.Value.Where(p => !p.IsSystem))
         {
-            var folder = principal.CanLogin ? Users : Roles;
-            folder.Items.Add(new PrincipalNodeViewModel(Workspace, principal));
+            var folder = principal.IsRole ? Roles : Users;
+            folder.Items.Add(new PrincipalNodeViewModel(this, principal));
         }
     }
 }
@@ -81,7 +81,21 @@ public sealed class SecurityFolderViewModel : ExplorerItemViewModel
 /// <summary>The users, or the roles.</summary>
 public sealed class PrincipalFolderViewModel : ExplorerItemViewModel
 {
-    internal PrincipalFolderViewModel(string name) => Name = name;
+    internal PrincipalFolderViewModel(SecurityFolderViewModel security, string name, bool isRoles)
+    {
+        Security = security;
+        Name = name;
+        IsRoles = isRoles;
+    }
+
+    /// <summary>The folder above.</summary>
+    public SecurityFolderViewModel Security { get; }
+
+    /// <summary>Whether it holds roles.</summary>
+    public bool IsRoles { get; }
+
+    /// <summary>Text of "new" in its menu.</summary>
+    public string NewText => IsRoles ? Strings.SecurityNewRoleMenu : Strings.SecurityNewUserMenu;
 
     /// <summary>Folder name.</summary>
     public string Name { get; }
@@ -93,18 +107,30 @@ public sealed class PrincipalFolderViewModel : ExplorerItemViewModel
 /// <summary>A user or role in the tree.</summary>
 public sealed class PrincipalNodeViewModel : ExplorerItemViewModel
 {
-    internal PrincipalNodeViewModel(SessionWorkspaceViewModel workspace, PrincipalDto principal)
+    internal PrincipalNodeViewModel(SecurityFolderViewModel folder, PrincipalDto principal)
     {
-        Workspace = workspace;
+        Folder = folder;
+        Workspace = folder.Workspace;
         Principal = principal;
     }
 
     /// <summary>The session.</summary>
     public SessionWorkspaceViewModel Workspace { get; }
 
+    /// <summary>The security folder of the connection.</summary>
+    public SecurityFolderViewModel Folder { get; }
+
     /// <summary>What the list said about it.</summary>
     public PrincipalDto Principal { get; }
 
     /// <summary>Name.</summary>
     public string Name => Principal.Name;
+
+    /// <summary>Level, on servers that have two.</summary>
+    public string LevelText => Principal.Scope switch
+    {
+        PrincipalScopes.Login or PrincipalScopes.ServerRole => Strings.SecurityAtServer,
+        PrincipalScopes.User or PrincipalScopes.DatabaseRole => Strings.SecurityAtDatabase,
+        _ => string.Empty,
+    };
 }
