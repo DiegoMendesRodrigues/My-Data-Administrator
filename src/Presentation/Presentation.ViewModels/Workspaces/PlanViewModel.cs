@@ -133,12 +133,15 @@ public sealed partial class PlanViewModel : ObservableObject
         _shelf = shelf ?? new PlanShelf();
         _shelf.Changed += (_, _) => CompareCommand.NotifyCanExecuteChanged();
         Raw = plan.Raw;
+        Measured = plan.Measured;
         Roots = plan.Root is null ? [] : [new PlanNodeViewModel(plan.Root)];
         Note = Strings.Format(plan.Root is null ? Strings.PlanNoTree : plan.Measured ? Strings.PlanMeasured : Strings.PlanOrigin, plan.Origin);
         _showRaw = plan.Root is null;
         MarkCostliest();
         _selected = Roots.Count > 0 ? Roots[0] : null;
     }
+
+    internal bool Measured { get; }
 
     /// <summary>The root of the tree; empty when there is none.</summary>
     public IReadOnlyList<PlanNodeViewModel> Roots { get; }

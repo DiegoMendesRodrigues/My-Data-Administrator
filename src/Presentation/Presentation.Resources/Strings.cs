@@ -3946,4 +3946,7 @@ public static class Strings
 
     /// <summary>estimate far from actual</summary>
     public static string PlanMisestimated => Get(nameof(PlanMisestimated));
+
+    /// <summary>Plan {0} (measured)</summary>
+    public static string PlanMeasuredTabTitle => Get(nameof(PlanMeasuredTabTitle));
 }

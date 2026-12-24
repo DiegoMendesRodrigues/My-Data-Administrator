@@ -140,4 +140,18 @@ public sealed class PlanReaderTests
     public void ThroughTheMySqlConnector_TheServerSaysHowToMeasure(string version, string expected) =>
         Assert.Equal(expected, new RelationalPlanProvider(PlanFlavor.MySql).ForServer(version).BuildMeasuredPlan("select 1").Value.Plan.Text);
 
+
+    [Fact]
+    public void MariaDbMeasuredTable_TakesItsTimeFromTheTwoParts()
+    {
+        const string Answer = """
+            {"query_block":{"select_id":1,"r_loops":1,"r_total_time_ms":0.5,"nested_loop":[{"table":{"table_name":"admin","access_type":"ALL","rows":1,"loops":1,"r_loops":2,"r_rows":1,"r_table_time_ms":0.006,"r_other_time_ms":0.002}}]}}
+            """;
+
+        var root = new RelationalPlanProvider(PlanFlavor.MariaDb).Parse(["ANALYZE"], [[Answer]])!;
+
+        Assert.Equal(0.5, root.ActualMilliseconds);
+        Assert.Equal(0.004, root.Children[0].Children[0].ActualMilliseconds!.Value, 6);
+    }
+
 }

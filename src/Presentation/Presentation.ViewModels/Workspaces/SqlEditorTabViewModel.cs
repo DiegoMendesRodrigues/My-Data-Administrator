@@ -277,7 +277,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
 
     private void AddPlan(PlanViewModel plan, string sql)
     {
-        var grid = new ResultGridViewModel(Strings.Format(Strings.PlanTabTitle, Results.Count + 1), plan, sql.ReplaceLineEndings(" ").Trim());
+        var grid = new ResultGridViewModel(Strings.Format(plan.Measured ? Strings.PlanMeasuredTabTitle : Strings.PlanTabTitle, Results.Count + 1), plan, sql.ReplaceLineEndings(" ").Trim());
         grid.CloseTab = new RelayCommand(() => Results.Remove(grid));
         Results.Add(grid);
         SelectedResult = grid;

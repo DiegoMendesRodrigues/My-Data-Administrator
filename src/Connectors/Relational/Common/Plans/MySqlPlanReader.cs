@@ -36,7 +36,10 @@ internal static class MySqlPlanReader
         Collect(element, children, ref budget, ref failed);
         var cost = element.ValueKind == JsonValueKind.Object ? CostOf(element) : null;
         IReadOnlyList<PlanDetail> details = element.ValueKind == JsonValueKind.Object ? JsonPlanReader.Details(element, "cost") : [];
-        return new PlanNode(name, null, null, null, cost, details, children);
+        return new PlanNode(name, null, null, null, cost, details, children)
+        {
+            ActualMilliseconds = element.ValueKind == JsonValueKind.Object ? MillisecondsPerRun(element) : null,
+        };
     }
 
     private static PlanNode Table(JsonElement element, ref int budget, ref bool failed)
@@ -60,7 +63,7 @@ internal static class MySqlPlanReader
         {
             // Only MariaDB ANALYZE writes these.
             ActualRows = JsonPlanReader.Number(element, "r_rows"),
-            ActualMilliseconds = JsonPlanReader.Number(element, "r_total_time_ms") / JsonPlanReader.Number(element, "r_loops"),
+            ActualMilliseconds = MillisecondsPerRun(element),
             Loops = JsonPlanReader.Number(element, "r_loops"),
         };
     }
@@ -102,6 +105,14 @@ internal static class MySqlPlanReader
                 }
             }
         }
+    }
+
+    // MariaDB writes the total of all runs; newer versions split the one of a table in two.
+    private static double? MillisecondsPerRun(JsonElement element)
+    {
+        var total = JsonPlanReader.Number(element, "r_total_time_ms")
+            ?? JsonPlanReader.Number(element, "r_table_time_ms") + (JsonPlanReader.Number(element, "r_other_time_ms") ?? 0);
+        return total / Math.Max(1, JsonPlanReader.Number(element, "r_loops") ?? JsonPlanReader.Number(element, "loops") ?? 1);
     }
 
     // MySQL keeps the cost apart, as text; MariaDB writes a number.

@@ -3973,4 +3973,7 @@ A restore replaces the current data.</value>
   <data name="PlanMisestimated" xml:space="preserve">
     <value>estimate far from actual</value>
   </data>
+  <data name="PlanMeasuredTabTitle" xml:space="preserve">
+    <value>Plan {0} (measured)</value>
+  </data>
 </root>

@@ -3973,4 +3973,7 @@ Restaurar substitui os dados atuais.</value>
   <data name="PlanMisestimated" xml:space="preserve">
     <value>estimativa longe do real</value>
   </data>
+  <data name="PlanMeasuredTabTitle" xml:space="preserve">
+    <value>Plano {0} (medido)</value>
+  </data>
 </root>
