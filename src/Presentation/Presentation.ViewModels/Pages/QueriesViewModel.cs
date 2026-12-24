@@ -197,7 +197,7 @@ public sealed partial class QueriesViewModel(IUseCaseRunner useCases, WorkspaceH
                 return;
             }
 
-            Plan = plan.IsSuccess ? new PlanViewModel(plan.Value) : null;
+            Plan = plan.IsSuccess ? new PlanViewModel(plan.Value, connection.PlanShelf) : null;
             PlanStatus = plan.IsSuccess ? null
                 : plan.Error!.Code == "monitor.unsupported" ? Strings.PlanUnsupported
                 : ErrorTexts.Describe(plan.Error.Code, plan.Error.Message);

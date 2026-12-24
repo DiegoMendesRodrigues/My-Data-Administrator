@@ -1,5 +1,6 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.Monitoring;
 using MyDataAdministrator.Presentation.Resources;
@@ -21,9 +22,7 @@ public sealed class PlanNodeViewModel
     public IReadOnlyList<PlanNodeViewModel> Children { get; }
 
     /// <summary>What the step does and on what.</summary>
-    public string Title => Node.Operation
-        + (Node.ObjectName is { } name && !Node.Operation.Split(' ').Contains(name, StringComparer.OrdinalIgnoreCase) ? " · " + name : string.Empty)
-        + (Node.IndexName is { } index ? " (" + index + ")" : string.Empty);
+    public string Title => PlanComparer.Title(Node);
 
     /// <summary>Estimated rows and cost, as far as the server gives them.</summary>
     public string Summary => string.Join(", ", new[]
@@ -50,8 +49,12 @@ public sealed class PlanNodeViewModel
 /// </summary>
 public sealed partial class PlanViewModel : ObservableObject
 {
-    internal PlanViewModel(PlanTreeDto plan)
+    private readonly PlanShelf _shelf;
+
+    internal PlanViewModel(PlanTreeDto plan, PlanShelf? shelf = null)
     {
+        _shelf = shelf ?? new PlanShelf();
+        _shelf.Changed += (_, _) => CompareCommand.NotifyCanExecuteChanged();
         Raw = plan.Raw;
         Roots = plan.Root is null ? [] : [new PlanNodeViewModel(plan.Root)];
         Note = Strings.Format(plan.Root is null ? Strings.PlanNoTree : Strings.PlanOrigin, plan.Origin);
@@ -77,8 +80,69 @@ public sealed partial class PlanViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowTree))]
     private bool _showRaw;
 
+    /// <summary>Whether the boxes show instead of the tree.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowTree))]
+    private bool _showGraph;
+
+    /// <summary>Whether the comparison shows instead of the tree.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowTree))]
+    private bool _showComparison;
+
     /// <summary>Whether the tree shows.</summary>
-    public bool ShowTree => !ShowRaw;
+    public bool ShowTree => !ShowRaw && !ShowGraph && !ShowComparison;
+
+    /// <summary>The differences from the kept plan, once compared.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<PlanDifference> _differences = [];
+
+    /// <summary>A message after keeping the plan.</summary>
+    [ObservableProperty]
+    private string? _keptNote;
+
+    // One view at a time; switching one off goes back to the tree.
+    partial void OnShowRawChanged(bool value)
+    {
+        if (value)
+        {
+            ShowGraph = ShowComparison = false;
+        }
+    }
+
+    partial void OnShowGraphChanged(bool value)
+    {
+        if (value)
+        {
+            ShowRaw = ShowComparison = false;
+        }
+    }
+
+    partial void OnShowComparisonChanged(bool value)
+    {
+        if (value)
+        {
+            ShowRaw = ShowGraph = false;
+        }
+    }
+
+    private bool CanKeep() => HasTree;
+
+    private bool CanCompare() => HasTree && _shelf.Kept is { } kept && !ReferenceEquals(kept, Roots[0].Node);
+
+    [RelayCommand(CanExecute = nameof(CanKeep))]
+    private void Keep()
+    {
+        _shelf.Keep(Roots[0].Node);
+        KeptNote = Strings.PlanKept;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanCompare))]
+    private void Compare()
+    {
+        Differences = PlanComparer.Compare(_shelf.Kept!, Roots[0].Node);
+        ShowComparison = true;
+    }
 
     /// <summary>The selected step.</summary>
     [ObservableProperty]
@@ -97,6 +161,18 @@ public sealed partial class PlanViewModel : ObservableObject
 
     /// <summary>Label of the copy button.</summary>
     public string CopyText => Strings.PlanCopy;
+
+    /// <summary>Label of the switch to the boxes.</summary>
+    public string GraphText => Strings.PlanGraph;
+
+    /// <summary>Label of the keep button.</summary>
+    public string KeepText => Strings.PlanKeep;
+
+    /// <summary>Label of the compare button.</summary>
+    public string CompareText => Strings.PlanCompare;
+
+    /// <summary>How to read the comparison.</summary>
+    public string CompareHelpText => Strings.PlanCompareHelp;
 
     /// <summary>Accessible name of the tree.</summary>
     public string TreeName => Strings.QueriesPlan;

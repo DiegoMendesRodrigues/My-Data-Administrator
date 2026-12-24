@@ -3922,4 +3922,19 @@ A restore replaces the current data.</value>
   <data name="ValuesCancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
+  <data name="PlanGraph" xml:space="preserve">
+    <value>Graph</value>
+  </data>
+  <data name="PlanKeep" xml:space="preserve">
+    <value>Keep for comparison</value>
+  </data>
+  <data name="PlanCompare" xml:space="preserve">
+    <value>Compare with the kept one</value>
+  </data>
+  <data name="PlanKept" xml:space="preserve">
+    <value>Plan kept. Explain another statement on this connection and compare.</value>
+  </data>
+  <data name="PlanCompareHelp" xml:space="preserve">
+    <value>Kept → current. + new step, − step gone, ~ other numbers or index. Rows (≈) and cost ($) are the server’s estimates.</value>
+  </data>
 </root>

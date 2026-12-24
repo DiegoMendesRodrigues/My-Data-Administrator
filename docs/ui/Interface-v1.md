@@ -156,3 +156,4 @@ e Triggers, e Esvaziar tabela.
 - Plano em árvore (ADR-MDA-066): "Explicar plano" (menu Editor SQL, menu do editor e Ctrl+Shift+P) abre a aba "Plano" com a árvore das etapas, os detalhes da selecionada e o texto original; a página Consultas usa a mesma visão. A instrução nunca é executada.
 - Vários cursores no editor: Ctrl+Shift+D (próxima ocorrência), Ctrl+Shift+L (todas), Ctrl+Alt+clique (acrescentar), Esc (voltar a um) e Alt+Shift+setas ou Alt+arrastar (coluna).
 - Script com :nome ou ${nome}: ao executar, a janela "Valores do script" pede cada campo e mostra o SQL resultante das variáveis (ADR-MDA-067).
+- Na aba do plano: "Gráfico" (caixas), "Guardar para comparar" e "Comparar com o guardado".

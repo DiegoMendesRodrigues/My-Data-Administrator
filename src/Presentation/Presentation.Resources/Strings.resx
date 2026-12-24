@@ -3922,4 +3922,19 @@ Restaurar substitui os dados atuais.</value>
   <data name="ValuesCancel" xml:space="preserve">
     <value>Cancelar</value>
   </data>
+  <data name="PlanGraph" xml:space="preserve">
+    <value>Gráfico</value>
+  </data>
+  <data name="PlanKeep" xml:space="preserve">
+    <value>Guardar para comparar</value>
+  </data>
+  <data name="PlanCompare" xml:space="preserve">
+    <value>Comparar com o guardado</value>
+  </data>
+  <data name="PlanKept" xml:space="preserve">
+    <value>Plano guardado. Explique outra instrução desta conexão e compare.</value>
+  </data>
+  <data name="PlanCompareHelp" xml:space="preserve">
+    <value>Guardado → atual. + etapa nova, − etapa que saiu, ~ números ou índice diferentes. Linhas (≈) e custo ($) são estimativas do servidor.</value>
+  </data>
 </root>

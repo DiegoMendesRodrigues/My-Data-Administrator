@@ -17,6 +17,7 @@ using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.TableDesign;
 using MyDataAdministrator.Desktop;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
+using MyDataAdministrator.Presentation.Controls.Diagram;
 using MyDataAdministrator.Presentation.Controls.Editor;
 using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.Controls.Views;
@@ -433,6 +434,8 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
         Assert.True(completed);
     }
 
+    private static int PlanNodes(IEnumerable<PlanNodeViewModel> steps) => steps.Sum(s => 1 + PlanNodes(s.Children));
+
     private async Task<bool> RunFirstVerticalFlowAsync()
     {
         {
@@ -750,6 +753,23 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Assert.True(planTab.Plan!.HasTree, planTab.Plan.Raw);
             Assert.NotEmpty(Find<TreeView>(window, "PlanTree").GetVisualDescendants().OfType<TreeViewItem>());
             Snapshot(window, "05-plan");
+
+            // The boxes, then another plan compared with this one (stages 5 and 6).
+            var first = planTab.Plan!;
+            first.ShowGraph = true;
+            Pump();
+            Assert.Equal(PlanNodes(first.Roots), Find<PlanGraphControl>(window, "PlanGraph").Boxes.Count);
+            Snapshot(window, "05-plan-graph");
+            first.KeepCommand.Execute(null);
+            workspace.Document.SetText("SELECT * FROM clientes a ORDER BY a.nome");
+            await workspace.ExplainCommand.ExecuteAsync(null);
+            Pump();
+            var second = workspace.SelectedResult!.Plan!;
+            second.CompareCommand.Execute(null);
+            Pump();
+            Assert.Contains(second.Differences, d => d.Change == PlanChange.Removed);
+            Snapshot(window, "05-plan-compare");
+            workspace.SelectedResult.CloseTab!.Execute(null);
             planTab.CloseTab!.Execute(null);
             workspace.Document.SetText(scriptText);
             Pump();

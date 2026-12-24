@@ -3895,4 +3895,19 @@ public static class Strings
 
     /// <summary>Cancel</summary>
     public static string ValuesCancel => Get(nameof(ValuesCancel));
+
+    /// <summary>Graph</summary>
+    public static string PlanGraph => Get(nameof(PlanGraph));
+
+    /// <summary>Keep for comparison</summary>
+    public static string PlanKeep => Get(nameof(PlanKeep));
+
+    /// <summary>Compare with the kept one</summary>
+    public static string PlanCompare => Get(nameof(PlanCompare));
+
+    /// <summary>Plan kept. Explain another statement on this connection and compare.</summary>
+    public static string PlanKept => Get(nameof(PlanKept));
+
+    /// <summary>Kept → current. + new step, − step gone, ~ other numbers or index. Rows (≈) and cost ($) are the server’s estimates.</summary>
+    public static string PlanCompareHelp => Get(nameof(PlanCompareHelp));
 }

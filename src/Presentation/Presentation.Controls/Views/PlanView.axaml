@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             xmlns:diagram="using:MyDataAdministrator.Presentation.Controls.Diagram"
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.PlanView"
              x:DataType="ws:PlanViewModel">
@@ -14,10 +15,16 @@
   <DockPanel Margin="4">
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+        <ToggleButton Name="PlanGraphButton" Content="{Binding GraphText}" IsChecked="{Binding ShowGraph}" IsEnabled="{Binding HasTree}" FontSize="12" />
+        <Button Name="PlanKeepButton" Content="{Binding KeepText}" Command="{Binding KeepCommand}" FontSize="12" />
+        <Button Name="PlanCompareButton" Content="{Binding CompareText}" Command="{Binding CompareCommand}" FontSize="12" />
         <ToggleButton Name="PlanOriginalButton" Content="{Binding OriginalText}" IsChecked="{Binding ShowRaw}" IsEnabled="{Binding HasTree}" FontSize="12" />
         <Button Name="PlanCopyButton" services:ButtonIcon.Name="Copy" Content="{Binding CopyText}" Click="OnCopyAsync" FontSize="12" />
       </StackPanel>
-      <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontSize="12" Opacity="0.85" VerticalAlignment="Center" />
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontSize="12" Opacity="0.85" />
+        <TextBlock Text="{Binding KeptNote}" IsVisible="{Binding KeptNote, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" FontSize="12" />
+      </StackPanel>
     </DockPanel>
 
     <Panel>
@@ -39,6 +46,25 @@
         <TextBox Grid.Column="2" Name="PlanDetailsBox" Text="{Binding SelectedDetails, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontSize="12"
                  AutomationProperties.Name="{Binding DetailsName}" />
       </Grid>
+      <Grid ColumnDefinitions="3*,Auto,2*" IsVisible="{Binding ShowGraph}">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+          <diagram:PlanGraphControl Name="PlanGraph" Roots="{Binding Roots}" Selected="{Binding Selected}" AutomationProperties.Name="{Binding GraphText}"
+                                    HorizontalAlignment="Left" VerticalAlignment="Top" />
+        </ScrollViewer>
+        <GridSplitter Grid.Column="1" Width="4" ResizeDirection="Columns" Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+        <TextBox Grid.Column="2" Text="{Binding SelectedDetails, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontSize="12"
+                 AutomationProperties.Name="{Binding DetailsName}" />
+      </Grid>
+      <DockPanel IsVisible="{Binding ShowComparison}">
+        <TextBlock DockPanel.Dock="Top" Text="{Binding CompareHelpText}" TextWrapping="Wrap" FontSize="12" Opacity="0.8" Margin="0,0,0,4" />
+        <ListBox Name="PlanDifferences" ItemsSource="{Binding Differences}">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="ws:PlanDifference">
+              <TextBlock Text="{Binding Text}" FontFamily="Consolas,Menlo,monospace" FontSize="12" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
       <TextBox Name="PlanRawBox" Text="{Binding Raw, Mode=OneWay}" IsVisible="{Binding ShowRaw}" IsReadOnly="True" AcceptsReturn="True" FontSize="12"
                FontFamily="Consolas,Menlo,monospace" AutomationProperties.Name="{Binding OriginalText}" />
     </Panel>

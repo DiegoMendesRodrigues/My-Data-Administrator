@@ -201,6 +201,8 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     /// <summary>Asks the user for the values of a script; the view sets it. False means do not run.</summary>
     public Func<ScriptValuesViewModel, Task<bool>>? AskValues { get; set; }
 
+    internal PlanShelf PlanShelf => _host.PlanShelf(Profile.Id);
+
     internal Dictionary<string, ScriptValue> RememberedValues => _host.ScriptValues(Profile.Id);
 
     /// <summary>Longest line the "break lines" action aims for.</summary>

@@ -19,9 +19,14 @@ O plano aparecia só como texto. O usuário quer ver as etapas em árvore, na p�
 - O texto usado pelo assistente de IA não muda.
 - Em sessão somente leitura do SQL Server, os comandos enviados com `SHOWPLAN` ligado não passam pela transação de guarda (ADR-MDA-011): nesse modo o servidor só compila. A conexão volta à guarda quando o modo é desligado.
 
+## Comparação e visão gráfica
+
+- Um plano pode ser guardado, por conexão e só na memória, e comparado com outro: as etapas iguais (mesma operação e objeto) são alinhadas em ordem; o resto aparece como etapa nova ou que saiu.
+- A visão gráfica desenha a mesma árvore em caixas, sem pacote novo; um clique seleciona a etapa.
+
 ## Fora deste ADR
 
-Execução real com medição e comparação de planos (ADR próprio antes da execução real) e visão gráfica. Bancos não relacionais, Oracle, Firebird e Db2 não têm esta porta.
+Execução real com medição (ADR-MDA-068, ainda não aprovado). Bancos não relacionais, Oracle, Firebird e Db2 não têm esta porta.
 
 ## Limites conhecidos
 

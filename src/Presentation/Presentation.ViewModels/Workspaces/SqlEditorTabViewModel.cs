@@ -320,7 +320,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
                 return;
             }
 
-            var grid = new ResultGridViewModel(Strings.Format(Strings.PlanTabTitle, Results.Count + 1), new PlanViewModel(result.Value), sql.ReplaceLineEndings(" ").Trim());
+            var grid = new ResultGridViewModel(Strings.Format(Strings.PlanTabTitle, Results.Count + 1), new PlanViewModel(result.Value, _owner.PlanShelf), sql.ReplaceLineEndings(" ").Trim());
             grid.CloseTab = new RelayCommand(() => Results.Remove(grid));
             Results.Add(grid);
             SelectedResult = grid;
