@@ -21,6 +21,22 @@ public sealed partial class ResultGridViewModel
     /// <summary>Whether there are changes to save or discard.</summary>
     public bool HasPendingChanges => Editor is { HasPending: true };
 
+    /// <summary>The whole value of the current cell, as copied to the clipboard; a NULL copies nothing.</summary>
+    public string CopyText => SelectedRow is { } row && CurrentColumn >= 0 && CurrentColumn < row.Cells.Count
+        && row.Raw?[CurrentColumn] is not null ? ValueText : string.Empty;
+
+    /// <summary>Orders by the current column only, keeping the filters: on the server for an opened table.</summary>
+    public Task SortByCurrentColumnAsync(bool descending)
+    {
+        var chosen = ColumnSettings.Select(s =>
+        {
+            var copy = s.Copy();
+            copy.Order = copy.Orders[copy.Index != CurrentColumn ? 0 : descending ? 2 : 1];
+            return copy;
+        });
+        return ApplySettingsAsync(chosen.ToList());
+    }
+
     /// <summary>Whether the rows can be read again.</summary>
     public bool CanRefresh => Browser is not null || Rerun is not null;
 

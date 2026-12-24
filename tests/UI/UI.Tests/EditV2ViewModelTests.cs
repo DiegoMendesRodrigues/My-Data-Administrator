@@ -154,6 +154,27 @@ public sealed class EditV2ViewModelTests
         Assert.Equal(["2", "10", "1"], grid.Rows.Select(r => r.Cells[0]));
     }
 
+    [Fact]
+    public async Task CellMenu_SortsByTheCurrentColumnKeepingTheFilters_AndCopiesNothingForNull()
+    {
+        var (backend, workspace) = await OpenAsync();
+        backend.Execute = (_, _) => Task.FromResult<MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.Application.Contracts.Queries.QueryExecutionSummaryDto>>(
+            FakeBackend.Summary(new QueryResultPageDto([new("n", "INTEGER", true)], [[2L], [null], [1L]], null, false)));
+        workspace.Document.SetText("select n from numbers");
+        await workspace.ExecuteCommand.ExecuteAsync(null);
+        var grid = workspace.Results[0];
+
+        await grid.SortByCurrentColumnAsync(descending: true);
+        Assert.Equal([2L, 1L, null], grid.Rows.Select(r => r.Raw![0]));
+        await grid.SortByCurrentColumnAsync(descending: false);
+        Assert.Equal([null, 1L, 2L], grid.Rows.Select(r => r.Raw![0]));
+
+        grid.SelectedRow = grid.Rows[0];
+        Assert.Equal(string.Empty, grid.CopyText);
+        grid.SelectedRow = grid.Rows[1];
+        Assert.Equal("1", grid.CopyText);
+    }
+
     // A double has about 15 digits: neighbouring identifiers of 19 digits must not be taken for one another.
     [Theory]
     [InlineData("Equals", "9007199254740993", new[] { "9007199254740993" })]

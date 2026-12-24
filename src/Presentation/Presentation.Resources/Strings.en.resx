@@ -3691,4 +3691,19 @@ A restore replaces the current data.</value>
   <data name="ImportConfirmRun" xml:space="preserve">
     <value>Import</value>
   </data>
+  <data name="GridFilter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="GridSort" xml:space="preserve">
+    <value>Sort</value>
+  </data>
+  <data name="GridSortAscending" xml:space="preserve">
+    <value>Ascending</value>
+  </data>
+  <data name="GridSortDescending" xml:space="preserve">
+    <value>Descending</value>
+  </data>
+  <data name="GridEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
 </root>

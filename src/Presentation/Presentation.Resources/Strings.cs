@@ -3664,4 +3664,19 @@ public static class Strings
 
     /// <summary>Import</summary>
     public static string ImportConfirmRun => Get(nameof(ImportConfirmRun));
+
+    /// <summary>Filter</summary>
+    public static string GridFilter => Get(nameof(GridFilter));
+
+    /// <summary>Sort</summary>
+    public static string GridSort => Get(nameof(GridSort));
+
+    /// <summary>Ascending</summary>
+    public static string GridSortAscending => Get(nameof(GridSortAscending));
+
+    /// <summary>Descending</summary>
+    public static string GridSortDescending => Get(nameof(GridSortDescending));
+
+    /// <summary>Edit</summary>
+    public static string GridEdit => Get(nameof(GridEdit));
 }

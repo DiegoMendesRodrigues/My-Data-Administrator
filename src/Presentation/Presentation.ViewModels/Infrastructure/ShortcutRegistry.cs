@@ -105,6 +105,7 @@ public static class ShortcutRegistry
         new("commentLines", ShortcutArea.Sql, _ => Strings.EditorComment, null, Scope: ShortcutScope.Editor),
         new("uncommentLines", ShortcutArea.Sql, _ => Strings.EditorUncomment, null, Scope: ShortcutScope.Editor),
         new("editorSelectAll", ShortcutArea.Sql, _ => Strings.EditorSelectAll, "Ctrl+T", Scope: ShortcutScope.Editor),
+        new("refreshResult", ShortcutArea.Sql, _ => Strings.GridRefresh, "F5", Fixed: true),
         new("complete", ShortcutArea.Sql, _ => Strings.ShortcutComplete, "Ctrl+Space", Scope: ShortcutScope.Editor),
         new("nextTab", ShortcutArea.Sql, _ => Strings.MenuNextTab, "Ctrl+Tab", Run: s => (s.CurrentWorkspace?.NextTabCommand, null), Scope: ShortcutScope.Workspace),
         new("previousTab", ShortcutArea.Sql, _ => Strings.MenuPreviousTab, "Ctrl+Shift+Tab", Run: s => (s.CurrentWorkspace?.PreviousTabCommand, null), Scope: ShortcutScope.Workspace),
@@ -152,8 +153,9 @@ public static class ShortcutRegistry
         "Ctrl+Shift+Left", "Ctrl+Shift+Right", "Ctrl+Shift+Home", "Ctrl+Shift+End", "Ctrl+Shift+Z",
     ];
 
-    /// <summary>Whether the keys of a command work only with the panel of connections focused, so other places may use them too.</summary>
-    public static bool OnlyInPanel(string id) => id is "refreshConnection" or "refreshTables" or "copyTable" or "pasteTable" or "renameTable" or "dropTable";
+    /// <summary>Whether the keys of a command work only in the panel of connections or the result grid, so other places may use them too.</summary>
+    public static bool OnlyInPanel(string id) =>
+        id is "refreshConnection" or "refreshTables" or "copyTable" or "pasteTable" or "renameTable" or "dropTable" or "refreshResult";
 
     /// <summary>
     /// Whether the user may choose the gesture (<c>Ctrl+Alt+Shift+Key</c>): function keys alone or with Shift, other keys only with

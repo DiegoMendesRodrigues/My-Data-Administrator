@@ -340,7 +340,34 @@
     <Grid ColumnDefinitions="*,4,220" IsVisible="{Binding !LoadFailed}">
       <DataGrid Name="Grid" IsVisible="{Binding IsGridView}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}" IsReadOnly="True" AutoGenerateColumns="False" CanUserReorderColumns="True"
                 CanUserResizeColumns="True" GridLinesVisibility="All" HeadersVisibility="All" SelectionMode="Extended" ClipboardCopyMode="IncludeHeader"
-                AutomationProperties.Name="Rows" />
+                AutomationProperties.Name="Rows">
+        <DataGrid.ContextMenu>
+          <ContextMenu Opening="OnCellMenuOpening">
+          <MenuItem Name="CellCopy" Header="{x:Static res:Strings.MenuCopy}" Click="OnCellCopy" InputGesture="Ctrl+C">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconCopy}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Name="CellPaste" Header="{x:Static res:Strings.MenuPaste}" Click="OnPasteCellsClickAsync" InputGesture="Ctrl+V">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconPaste}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Name="CellFilter" Header="{x:Static res:Strings.GridFilter}" Click="OnCellFilter">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconFilter}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem Name="CellSort" Header="{x:Static res:Strings.GridSort}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconText}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+            <MenuItem Header="{x:Static res:Strings.GridSortAscending}" Name="CellSortAscending" Click="OnCellSortAscending" />
+            <MenuItem Header="{x:Static res:Strings.GridSortDescending}" Name="CellSortDescending" Click="OnCellSortDescending" />
+          </MenuItem>
+          <MenuItem Name="CellEdit" Header="{x:Static res:Strings.GridEdit}" Click="OnCellEdit">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem Name="CellRefresh" Header="{x:Static res:Strings.GridRefresh}" Click="OnCellRefresh" InputGesture="F5">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconRefresh}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          </ContextMenu>
+        </DataGrid.ContextMenu>
+      </DataGrid>
       <TextBox Name="TextResult" IsVisible="{Binding IsTextView}" Text="{Binding PlainText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
                FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace" FontSize="12"
                ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="{Binding TextViewText}" />

@@ -3691,4 +3691,19 @@ Restaurar substitui os dados atuais.</value>
   <data name="ImportConfirmRun" xml:space="preserve">
     <value>Importar</value>
   </data>
+  <data name="GridFilter" xml:space="preserve">
+    <value>Filtrar</value>
+  </data>
+  <data name="GridSort" xml:space="preserve">
+    <value>Ordenar</value>
+  </data>
+  <data name="GridSortAscending" xml:space="preserve">
+    <value>De forma crescente</value>
+  </data>
+  <data name="GridSortDescending" xml:space="preserve">
+    <value>De forma decrescente</value>
+  </data>
+  <data name="GridEdit" xml:space="preserve">
+    <value>Editar</value>
+  </data>
 </root>

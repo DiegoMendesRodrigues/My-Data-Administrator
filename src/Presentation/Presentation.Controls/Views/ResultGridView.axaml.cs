@@ -24,6 +24,7 @@ public partial class ResultGridView : UserControl
     public ResultGridView()
     {
         InitializeComponent();
+        ListenCellMenu();
         // The bar above the grid (row form, import, pending changes) scrolls instead of pushing over the grid and the footer.
         SizeChanged += (_, e) => BrowserScroll.MaxHeight = Math.Max(90, e.NewSize.Height - 130);
         DataContextChanged += (_, _) => Attach();
@@ -103,11 +104,20 @@ public partial class ResultGridView : UserControl
         ValueBox.SelectAll();
     });
 
-    private async void OnCustomizeFiltersAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    private void OnCustomizeFiltersAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => _ = ShowFiltersAsync(onCurrentColumn: false);
+
+    // Opened from a cell, the window starts narrowed to its column.
+    private async Task ShowFiltersAsync(bool onCurrentColumn)
     {
         if (_model is { } model && TopLevel.GetTopLevel(this) is Window owner)
         {
-            await new ResultFilterWindow { DataContext = model.CreateFilter() }.ShowDialog(owner);
+            var filter = model.CreateFilter();
+            if (onCurrentColumn && model.CurrentColumn >= 0 && model.CurrentColumn < model.Columns.Count)
+            {
+                filter.Search = model.Columns[model.CurrentColumn];
+            }
+
+            await new ResultFilterWindow { DataContext = filter }.ShowDialog(owner);
         }
     }
 
