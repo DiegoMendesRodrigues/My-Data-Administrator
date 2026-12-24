@@ -42,6 +42,12 @@ public sealed class RelationalPlanProvider(PlanFlavor flavor) : IPlanProvider
     };
 
     /// <inheritdoc />
+    public IPlanProvider ForServer(string? serverVersion) =>
+        flavor == PlanFlavor.MySql && serverVersion?.Contains("MariaDB", StringComparison.OrdinalIgnoreCase) == true
+            ? new RelationalPlanProvider(PlanFlavor.MariaDb)
+            : this;
+
+    /// <inheritdoc />
     public Result<PlanScript> BuildEstimatedPlan(string statement)
     {
         var text = (statement ?? string.Empty).Trim().TrimEnd(';').Trim();

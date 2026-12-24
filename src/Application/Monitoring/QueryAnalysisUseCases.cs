@@ -185,6 +185,11 @@ internal sealed class QueryAnalysisUseCases(
             return Error.Unsupported("monitor.unsupported", "This connector has no plan view.");
         }
 
+        if (provider is IPlanProvider plans)
+        {
+            provider = (T)plans.ForServer(handle.Session.Descriptor.ServerVersion);
+        }
+
         var text = request.Statement ?? string.Empty;
         if (text.Length > MaxStatementLength)
         {

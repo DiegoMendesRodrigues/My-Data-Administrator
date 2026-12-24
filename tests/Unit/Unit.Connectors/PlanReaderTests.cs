@@ -133,4 +133,11 @@ public sealed class PlanReaderTests
     [Fact]
     public void Sqlite_DoesNotMeasure() => Assert.Null(new RelationalPlanProvider(PlanFlavor.Sqlite).MeasuredOrigin);
 
+
+    [Theory]
+    [InlineData("11.4.2-MariaDB", "ANALYZE FORMAT=JSON select 1")]
+    [InlineData("8.4.0", "EXPLAIN ANALYZE select 1")]
+    public void ThroughTheMySqlConnector_TheServerSaysHowToMeasure(string version, string expected) =>
+        Assert.Equal(expected, new RelationalPlanProvider(PlanFlavor.MySql).ForServer(version).BuildMeasuredPlan("select 1").Value.Plan.Text);
+
 }

@@ -43,6 +43,12 @@ public interface IPlanProvider
     /// <summary>Where the plan comes from.</summary>
     string Origin { get; }
 
+    /// <summary>
+    /// The provider for the server actually reached, when the connector is used against a compatible server that asks in
+    /// another way (a MariaDB server through the MySQL connector).
+    /// </summary>
+    IPlanProvider ForServer(string? serverVersion) => this;
+
     /// <summary>The commands that ask for the estimated plan of one statement.</summary>
     Result<PlanScript> BuildEstimatedPlan(string statement);
 
