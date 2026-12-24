@@ -74,7 +74,7 @@ internal sealed class SqlServerQueryExecutor(SqlServerProvider provider) : AdoNe
             Result<QueryExecutionResult> result;
             await using (var dbCommand = CreateCommand(connection, guard, command))
             {
-                result = await ReadResultsAsync(dbCommand, stopEarly: true, cancellationToken).ConfigureAwait(false);
+                result = await ReadResultsAsync(dbCommand, stopEarly: !command.ReadAllResultSets, cancellationToken).ConfigureAwait(false);
             }
 
             if (await TransactionCountAsync(connection, guard, cancellationToken).ConfigureAwait(false) == 0)

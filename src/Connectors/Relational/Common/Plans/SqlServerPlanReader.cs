@@ -55,6 +55,9 @@ internal static class SqlServerPlanReader
         details.AddRange(own.Where(e => e.Name.LocalName == "Predicate")
             .SelectMany(p => p.Descendants().Attributes("ScalarString").Take(1))
             .Select(a => new PlanDetail("Predicate", a.Value)));
+        // A measured plan has one counter per thread: rows add up, and the step took as long as its slowest thread.
+        var threads = own.Where(e => e.Name.LocalName == "RunTimeCountersPerThread").ToList();
+        var loops = threads.Count == 0 ? (double?)null : threads.Sum(t => Number(t, "ActualExecutions") ?? 0);
         return new PlanNode(
             logical is null || logical == physical ? physical : $"{physical} ({logical})",
             Name(target, "Table"),
@@ -62,7 +65,12 @@ internal static class SqlServerPlanReader
             rows,
             Number(element, "EstimatedTotalSubtreeCost"),
             details,
-            children);
+            children)
+        {
+            ActualRows = threads.Count == 0 ? null : threads.Sum(t => Number(t, "ActualRows") ?? 0) / Math.Max(1, loops ?? 1),
+            ActualMilliseconds = threads.Count == 0 ? null : threads.Max(t => Number(t, "ActualElapsedms")),
+            Loops = loops,
+        };
     }
 
     // The elements of this step: everything below it down to (and including) the next RelOp.

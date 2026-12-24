@@ -5,6 +5,7 @@ using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.Editor;
 using MyDataAdministrator.Application.Contracts.History;
+using MyDataAdministrator.Application.Contracts.Monitoring;
 using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.BuildingBlocks;
@@ -1028,6 +1029,7 @@ internal sealed class FakeBackend :
 
     Task<Result<string>> IGetCreateScriptUseCase.ExecuteAsync(Guid sessionId, string objectId, CancellationToken cancellationToken) =>
         Task.FromResult(CreateScript(objectId));
+    public Task<Result<MeasuredPlanDto>> MeasureAsync(MeasurePlanRequest request, CancellationToken cancellationToken) => throw new NotImplementedException();
 }
 
 /// <summary>Recognizes only "select * from customers" as a simple select.</summary>

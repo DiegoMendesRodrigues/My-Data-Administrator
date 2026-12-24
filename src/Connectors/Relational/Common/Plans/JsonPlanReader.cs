@@ -64,10 +64,17 @@ internal static class JsonPlanReader
                 String(element, "Index Name"),
                 rows,
                 Number(element, "Total Cost"),
-                Details(element, "Node Type", "Plans", "Plan Rows", "Total Cost", "Relation Name", "Index Name", "Join Type"),
-                children);
+                Details(element, "Node Type", "Plans", "Plan Rows", "Total Cost", "Relation Name", "Index Name", "Join Type", "Actual Rows", "Actual Total Time", "Actual Loops"),
+                children)
+            {
+                ActualRows = Number(element, "Actual Rows"),
+                ActualMilliseconds = Number(element, "Actual Total Time"),
+                Loops = Number(element, "Actual Loops"),
+            };
         }
     }
+
+    private static string? Name(JsonElement element) => String(element, "name") ?? String(element, "operator_name") ?? String(element, "operator_type");
 
     public static PlanNode? DuckDb(string text)
     {
@@ -88,19 +95,41 @@ internal static class JsonPlanReader
             root = root[0];
         }
 
+        // The measured plan is an object with the query and, under "operator" or "children", the steps that only wrap it.
+        foreach (var list in new[] { "operator", "children" })
+        {
+            if (root.ValueKind == JsonValueKind.Object && Name(root) is null && root.TryGetProperty(list, out var top)
+                && top.ValueKind == JsonValueKind.Array && top.GetArrayLength() == 1)
+            {
+                root = top[0];
+            }
+        }
+
+        while (root.ValueKind == JsonValueKind.Object && Name(root) is "RESULT_COLLECTOR" or "EXECUTE" or "EXPLAIN_ANALYZE"
+            && root.TryGetProperty("children", out var wrapped) && wrapped.ValueKind == JsonValueKind.Array && wrapped.GetArrayLength() == 1)
+        {
+            root = wrapped[0];
+        }
+
         var budget = MaxNodes;
         return Node(root, ref budget);
 
         static PlanNode? Node(JsonElement element, ref int budget)
         {
-            if (element.ValueKind != JsonValueKind.Object || --budget < 0 || String(element, "name") is not { } name
-                || !element.TryGetProperty("children", out var list) || list.ValueKind != JsonValueKind.Array)
+            if (element.ValueKind != JsonValueKind.Object || --budget < 0 || Name(element) is not { } name)
+            {
+                return null;
+            }
+
+            // The estimated plan always writes the list; a leaf of a measured one does not.
+            var listed = element.TryGetProperty("children", out var list);
+            if (listed ? list.ValueKind != JsonValueKind.Array : !element.TryGetProperty("intermediate_rows", out _))
             {
                 return null;
             }
 
             var children = new List<PlanNode>();
-            foreach (var child in list.EnumerateArray())
+            foreach (var child in listed ? list.EnumerateArray().ToArray() : [])
             {
                 if (Node(child, ref budget) is not { } read)
                 {
@@ -119,7 +148,12 @@ internal static class JsonPlanReader
                 known ? Number(info, "Estimated Cardinality") : null,
                 null,
                 known ? Details(info, "Table", "Estimated Cardinality") : [],
-                children);
+                children)
+            {
+                // Seconds; the names changed between versions of DuckDB.
+                ActualRows = Number(element, "intermediate_rows") ?? Number(element, "operator_cardinality"),
+                ActualMilliseconds = (Number(element, "timing") ?? Number(element, "operator_timing")) * 1000,
+            };
         }
     }
 

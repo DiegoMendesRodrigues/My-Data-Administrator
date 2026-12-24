@@ -26,7 +26,7 @@ O plano aparecia só como texto. O usuário quer ver as etapas em árvore, na p�
 
 ## Fora deste ADR
 
-Execução real com medição (ADR-MDA-068, ainda não aprovado). Bancos não relacionais, Oracle, Firebird e Db2 não têm esta porta.
+Execução real com medição (ADR-MDA-068). Bancos não relacionais, Oracle, Firebird e Db2 não têm esta porta.
 
 ## Limites conhecidos
 

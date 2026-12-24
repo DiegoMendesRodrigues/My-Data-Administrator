@@ -85,4 +85,52 @@ public sealed class PlanReaderTests
         Assert.True(provider.BuildEstimatedPlan("ANALYZE DELETE FROM t").IsFailure);
         Assert.True(provider.BuildEstimatedPlan("(analyze) DELETE FROM t").IsFailure);
     }
+
+    [Fact]
+    public void MySqlMeasuredTree_IsReadByIndentation()
+    {
+        const string Answer = """
+            -> Nested loop inner join  (cost=4.5 rows=9) (actual time=0.05..0.071 rows=90 loops=1)
+                -> Table scan on c  (cost=1.15 rows=9) (actual time=0.03..0.04 rows=9 loops=1)
+                -> Single-row index lookup on r using PRIMARY (code=c.region)  (cost=0.26 rows=1) (actual time=0.002..0.003 rows=1 loops=9)
+            """;
+
+        var root = new RelationalPlanProvider(PlanFlavor.MySql).Parse(["EXPLAIN"], [[Answer]])!;
+
+        Assert.Equal(("Nested loop inner join", 9d, 90d, 0.071), (root.Operation, root.EstimatedRows!.Value, root.ActualRows!.Value, root.ActualMilliseconds!.Value));
+        Assert.Equal(["c", "r"], root.Children.Select(n => n.ObjectName));
+        Assert.Equal(("PRIMARY", 9d), (root.Children[1].IndexName, root.Children[1].Loops!.Value));
+    }
+
+    [Fact]
+    public void SqlServerMeasuredPlan_AddsTheThreads()
+    {
+        const string Answer = """
+            <ShowPlanXML xmlns="http://schemas.microsoft.com/sqlserver/2004/07/showplan">
+              <RelOp PhysicalOp="Clustered Index Scan" LogicalOp="Clustered Index Scan" EstimateRows="10" EstimatedTotalSubtreeCost="0.1">
+                <RunTimeInformation>
+                  <RunTimeCountersPerThread Thread="1" ActualRows="30" ActualElapsedms="4" ActualExecutions="1" />
+                  <RunTimeCountersPerThread Thread="2" ActualRows="50" ActualElapsedms="7" ActualExecutions="1" />
+                </RunTimeInformation>
+              </RelOp>
+            </ShowPlanXML>
+            """;
+
+        var root = new RelationalPlanProvider(PlanFlavor.SqlServer).Parse(["plan"], [[Answer]])!;
+
+        Assert.Equal((40d, 7d, 2d), (root.ActualRows!.Value, root.ActualMilliseconds!.Value, root.Loops!.Value));
+    }
+
+    [Theory]
+    [InlineData(PlanFlavor.PostgreSql)]
+    [InlineData(PlanFlavor.SqlServer)]
+    [InlineData(PlanFlavor.MySql)]
+    [InlineData(PlanFlavor.MariaDb)]
+    [InlineData(PlanFlavor.DuckDb)]
+    public void Measuring_RefusesAnOptionInFrontOfTheStatement(PlanFlavor flavor) =>
+        Assert.True(new RelationalPlanProvider(flavor).BuildMeasuredPlan("(ANALYZE) DELETE FROM t").IsFailure);
+
+    [Fact]
+    public void Sqlite_DoesNotMeasure() => Assert.Null(new RelationalPlanProvider(PlanFlavor.Sqlite).MeasuredOrigin);
+
 }

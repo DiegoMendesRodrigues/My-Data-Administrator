@@ -3937,4 +3937,40 @@ Restaurar substitui os dados atuais.</value>
   <data name="PlanCompareHelp" xml:space="preserve">
     <value>Guardado → atual. + etapa nova, − etapa que saiu, ~ números ou índice diferentes. Linhas (≈) e custo ($) são estimativas do servidor.</value>
   </data>
+  <data name="MeasureButton" xml:space="preserve">
+    <value>Executar e medir</value>
+  </data>
+  <data name="MeasureQuestion" xml:space="preserve">
+    <value>A instrução abaixo vai ser executada de verdade para medir o plano. A transação é desfeita no fim; efeitos fora dela (sequências, funções externas) não são. Continuar?</value>
+  </data>
+  <data name="MeasureProduction" xml:space="preserve">
+    <value>ATENÇÃO: esta conexão é de PRODUÇÃO. A consulta vai consumir o servidor e pode segurar bloqueios.</value>
+  </data>
+  <data name="MeasureConfirm" xml:space="preserve">
+    <value>Executar</value>
+  </data>
+  <data name="MeasureDismiss" xml:space="preserve">
+    <value>Não executar</value>
+  </data>
+  <data name="MeasureRunning" xml:space="preserve">
+    <value>Executando para medir…</value>
+  </data>
+  <data name="MeasureStop" xml:space="preserve">
+    <value>Cancelar execução</value>
+  </data>
+  <data name="PlanMeasured" xml:space="preserve">
+    <value>Plano medido ({0}). A instrução foi executada e a transação desfeita.</value>
+  </data>
+  <data name="PlanActualRows" xml:space="preserve">
+    <value>linhas reais {0}</value>
+  </data>
+  <data name="PlanActualTime" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
+  <data name="PlanActualLoops" xml:space="preserve">
+    <value>{0} vezes</value>
+  </data>
+  <data name="PlanMisestimated" xml:space="preserve">
+    <value>estimativa longe do real</value>
+  </data>
 </root>

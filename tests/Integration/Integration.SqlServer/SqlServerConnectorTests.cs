@@ -456,6 +456,29 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
         Assert.True(result.IsSuccess, result.Error?.Message);
     }
 
+    // The statement really runs, and the steps say how many rows came out (ADR-MDA-068).
+    [Fact]
+    public async Task Measured_PlanCarriesWhatEachStepReallyDid()
+    {
+        var session = await OpenAsync(readOnly: true);
+
+        var plan = await PlanProbe.MeasureAsync(_connector, session, "SELECT c.email FROM sales.customers c JOIN sales.regions r ON r.code = c.region WHERE c.score > 1", Ct);
+
+        Assert.Contains(PlanProbe.All(plan), n => n.ActualRows is > 0);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Measured_PlanSurvivesAResultOverTheRowLimit(bool readOnly)
+    {
+        var session = await OpenAsync(readOnly: readOnly);
+
+        var plan = await PlanProbe.MeasureAsync(_connector, session, "SELECT TOP (20000) a.object_id FROM sys.all_columns a CROSS JOIN sys.all_columns b", Ct);
+
+        Assert.Contains(PlanProbe.All(plan), n => n.ActualRows is > 0);
+    }
+
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)
     {
         var session = (await _connector.ConnectionFactory.OpenAsync(_server.Options(readOnly), Ct)).Value;

@@ -275,6 +275,14 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         return null;
     }
 
+    private void AddPlan(PlanViewModel plan, string sql)
+    {
+        var grid = new ResultGridViewModel(Strings.Format(Strings.PlanTabTitle, Results.Count + 1), plan, sql.ReplaceLineEndings(" ").Trim());
+        grid.CloseTab = new RelayCommand(() => Results.Remove(grid));
+        Results.Add(grid);
+        SelectedResult = grid;
+    }
+
     // The plan of the selection, or of the statement under the caret, in a result tab of its own (ADR-MDA-066). Nothing runs.
     [RelayCommand(CanExecute = nameof(CanExecute), AllowConcurrentExecutions = false)]
     private async Task ExplainAsync(CancellationToken cancellationToken)
@@ -320,10 +328,13 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
                 return;
             }
 
-            var grid = new ResultGridViewModel(Strings.Format(Strings.PlanTabTitle, Results.Count + 1), new PlanViewModel(result.Value, _owner.PlanShelf), sql.ReplaceLineEndings(" ").Trim());
-            grid.CloseTab = new RelayCommand(() => Results.Remove(grid));
-            Results.Add(grid);
-            SelectedResult = grid;
+            var session = _owner.Session.SessionId.Value;
+            var measurement = new PlanMeasurement(
+                sql.Trim(),
+                (token, cancel) => _owner.UseCases.RunAsync<IQueryAnalysisUseCases, Result<MeasuredPlanDto>>(
+                    uc => uc.MeasureAsync(new MeasurePlanRequest(session, sql, token), cancel)),
+                measured => AddPlan(new PlanViewModel(measured, _owner.PlanShelf), sql));
+            AddPlan(new PlanViewModel(result.Value, _owner.PlanShelf, measurement), sql);
             Status = string.Empty;
         }
         finally

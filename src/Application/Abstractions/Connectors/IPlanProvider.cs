@@ -17,7 +17,17 @@ public sealed record PlanNode(
     double? EstimatedRows,
     double? Cost,
     IReadOnlyList<PlanDetail> Details,
-    IReadOnlyList<PlanNode> Children);
+    IReadOnlyList<PlanNode> Children)
+{
+    /// <summary>Rows the step returned in one run of it, when the statement was measured (ADR-MDA-068).</summary>
+    public double? ActualRows { get; init; }
+
+    /// <summary>Time of one run of the step with its children, in milliseconds, when measured.</summary>
+    public double? ActualMilliseconds { get; init; }
+
+    /// <summary>Times the step ran, when measured.</summary>
+    public double? Loops { get; init; }
+}
 
 /// <summary>A named value of a plan step.</summary>
 /// <param name="Name">Name, as the server writes it.</param>
@@ -25,8 +35,8 @@ public sealed record PlanNode(
 public sealed record PlanDetail(string Name, string Value);
 
 /// <summary>
-/// The plan of a statement as a tree (RF-MDA-052, ADR-MDA-066). The statement is never run. The connector writes the
-/// commands and reads the answer of its own database.
+/// The plan of a statement as a tree (RF-MDA-052, ADR-MDA-066). The connector writes the commands and reads the answer of
+/// its own database. Only <see cref="BuildMeasuredPlan"/> makes the server run the statement (ADR-MDA-068).
 /// </summary>
 public interface IPlanProvider
 {
@@ -35,6 +45,16 @@ public interface IPlanProvider
 
     /// <summary>The commands that ask for the estimated plan of one statement.</summary>
     Result<PlanScript> BuildEstimatedPlan(string statement);
+
+    /// <summary>Where the measured plan comes from, or <c>null</c> when the database cannot measure one.</summary>
+    string? MeasuredOrigin => null;
+
+    /// <summary>
+    /// The commands that <b>run</b> one statement and answer with its plan and what each step really did. The caller accepts
+    /// only reads and always rolls the transaction back.
+    /// </summary>
+    Result<PlanScript> BuildMeasuredPlan(string statement) =>
+        Error.Unsupported("monitor.measure_unsupported", "This database cannot measure a plan.");
 
     /// <summary>
     /// Reads the answer: the column names and the values of the last result set, as text. <c>null</c> when something the

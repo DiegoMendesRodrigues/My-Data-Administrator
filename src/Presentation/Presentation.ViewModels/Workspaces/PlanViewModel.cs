@@ -3,9 +3,17 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.Monitoring;
+using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
+
+/// <summary>How a plan view runs its statement to measure it, and where the measured plan goes.</summary>
+internal sealed record PlanMeasurement(
+    string Statement,
+    Func<string?, CancellationToken, Task<Result<MeasuredPlanDto>>> Run,
+    Action<PlanTreeDto> Show);
 
 /// <summary>One step of a plan, as the tree shows it.</summary>
 public sealed class PlanNodeViewModel
@@ -29,7 +37,15 @@ public sealed class PlanNodeViewModel
     {
         Node.EstimatedRows is { } rows ? Strings.Format(Strings.PlanRows, Number(rows)) : null,
         Node.Cost is { } cost ? Strings.Format(Strings.PlanCost, Number(cost)) : null,
+        Node.ActualRows is { } actual ? Strings.Format(Strings.PlanActualRows, Number(actual)) : null,
+        Node.ActualMilliseconds is { } time ? Strings.Format(Strings.PlanActualTime, Number(time)) : null,
+        Node.Loops is > 1 and { } loops ? Strings.Format(Strings.PlanActualLoops, Number(loops)) : null,
+        IsMisestimated ? Strings.PlanMisestimated : null,
     }.Where(t => t is not null));
+
+    // Ten times more or fewer rows than the server expected.
+    internal bool IsMisestimated => Node is { EstimatedRows: { } expected, ActualRows: { } real }
+        && (Math.Max(real, 1) / Math.Max(expected, 1) >= 10 || Math.Max(expected, 1) / Math.Max(real, 1) >= 10);
 
     /// <summary>Whether this step costs the most by itself.</summary>
     public bool IsCostliest { get; internal set; }
@@ -50,14 +66,75 @@ public sealed class PlanNodeViewModel
 public sealed partial class PlanViewModel : ObservableObject
 {
     private readonly PlanShelf _shelf;
+    private readonly PlanMeasurement? _measurement;
+    private string? _token;
 
-    internal PlanViewModel(PlanTreeDto plan, PlanShelf? shelf = null)
+    /// <summary>Whether this plan offers to run the statement and measure it (ADR-MDA-068).</summary>
+    public bool CanMeasure => _measurement is not null;
+
+    /// <summary>What is asked before the statement runs; <c>null</c> when nothing is being asked.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAsking))]
+    private string? _question;
+
+    /// <summary>Whether the question shows.</summary>
+    public bool IsAsking => Question is not null;
+
+    /// <summary>The statement that would run.</summary>
+    public string? Statement => _measurement?.Statement;
+
+    /// <summary>Why the measurement failed or was cancelled.</summary>
+    [ObservableProperty]
+    private string? _measureProblem;
+
+    // The first click only asks; the second one, with the token, runs.
+    [RelayCommand(IncludeCancelCommand = true)]
+    private async Task MeasureAsync(CancellationToken cancellationToken)
     {
+        if (_measurement is not { } measurement)
+        {
+            return;
+        }
+
+        var token = _token;
+        _token = null;
+        Question = null;
+        MeasureProblem = null;
+        var result = await measurement.Run(token, cancellationToken);
+        if (result.IsCancelled)
+        {
+            MeasureProblem = Strings.WorkspaceCancelled;
+        }
+        else if (result.IsFailure)
+        {
+            MeasureProblem = Strings.Format(Strings.WorkspaceFailed, ErrorTexts.Describe(result.Error!.Code, result.Error.Message));
+        }
+        else if (result.Value.Confirmation is { } needed)
+        {
+            _token = needed.Token;
+            Question = needed.Production ? Strings.MeasureProduction + "\n" + Strings.MeasureQuestion : Strings.MeasureQuestion;
+        }
+        else
+        {
+            measurement.Show(result.Value.Plan!);
+        }
+    }
+
+    [RelayCommand]
+    private void Dismiss()
+    {
+        _token = null;
+        Question = null;
+    }
+
+    internal PlanViewModel(PlanTreeDto plan, PlanShelf? shelf = null, PlanMeasurement? measurement = null)
+    {
+        _measurement = plan.CanMeasure ? measurement : null;
         _shelf = shelf ?? new PlanShelf();
         _shelf.Changed += (_, _) => CompareCommand.NotifyCanExecuteChanged();
         Raw = plan.Raw;
         Roots = plan.Root is null ? [] : [new PlanNodeViewModel(plan.Root)];
-        Note = Strings.Format(plan.Root is null ? Strings.PlanNoTree : Strings.PlanOrigin, plan.Origin);
+        Note = Strings.Format(plan.Root is null ? Strings.PlanNoTree : plan.Measured ? Strings.PlanMeasured : Strings.PlanOrigin, plan.Origin);
         _showRaw = plan.Root is null;
         MarkCostliest();
         _selected = Roots.Count > 0 ? Roots[0] : null;
@@ -173,6 +250,21 @@ public sealed partial class PlanViewModel : ObservableObject
 
     /// <summary>How to read the comparison.</summary>
     public string CompareHelpText => Strings.PlanCompareHelp;
+
+    /// <summary>Label of the measure button.</summary>
+    public string MeasureText => Strings.MeasureButton;
+
+    /// <summary>Label of the confirm button.</summary>
+    public string ConfirmText => Strings.MeasureConfirm;
+
+    /// <summary>Label of the refuse button.</summary>
+    public string DismissText => Strings.MeasureDismiss;
+
+    /// <summary>Label of the progress.</summary>
+    public string RunningText => Strings.MeasureRunning;
+
+    /// <summary>Label of the cancel button.</summary>
+    public string StopText => Strings.MeasureStop;
 
     /// <summary>Accessible name of the tree.</summary>
     public string TreeName => Strings.QueriesPlan;

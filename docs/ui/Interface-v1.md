@@ -157,3 +157,4 @@ e Triggers, e Esvaziar tabela.
 - Vários cursores no editor: Ctrl+Shift+D (próxima ocorrência), Ctrl+Shift+L (todas), Ctrl+Alt+clique (acrescentar), Esc (voltar a um) e Alt+Shift+setas ou Alt+arrastar (coluna).
 - Script com :nome ou ${nome}: ao executar, a janela "Valores do script" pede cada campo e mostra o SQL resultante das variáveis (ADR-MDA-067).
 - Na aba do plano: "Gráfico" (caixas), "Guardar para comparar" e "Comparar com o guardado".
+- Na aba do plano de uma leitura (menos no SQLite): "Executar e medir" pergunta antes (aviso forte em produção), pode ser cancelado e mostra linhas e tempo reais.

@@ -55,8 +55,14 @@ internal static class MySqlPlanReader
             JsonPlanReader.String(element, "key"),
             rows,
             CostOf(element),
-            JsonPlanReader.Details(element, "table_name", "access_type", "key", "rows", "rows_examined_per_scan", "cost"),
-            children);
+            JsonPlanReader.Details(element, "table_name", "access_type", "key", "rows", "rows_examined_per_scan", "cost", "r_rows", "r_loops", "r_total_time_ms"),
+            children)
+        {
+            // Only MariaDB ANALYZE writes these.
+            ActualRows = JsonPlanReader.Number(element, "r_rows"),
+            ActualMilliseconds = JsonPlanReader.Number(element, "r_total_time_ms") / JsonPlanReader.Number(element, "r_loops"),
+            Loops = JsonPlanReader.Number(element, "r_loops"),
+        };
     }
 
     private static void Collect(JsonElement element, List<PlanNode> into, ref int budget, ref bool failed)

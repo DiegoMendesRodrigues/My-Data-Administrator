@@ -384,6 +384,7 @@ internal sealed class FakeAnalysis : IQueryAnalysisUseCases
 
     public Task<Result<IndexFindingsDto>> ListIndexFindingsAsync(Guid sessionId, CancellationToken cancellationToken) =>
         Task.FromResult(Result<IndexFindingsDto>.Success(new IndexFindingsDto(Findings, "test", DateTimeOffset.UnixEpoch)));
+    public Task<Result<MeasuredPlanDto>> MeasureAsync(MeasurePlanRequest request, CancellationToken cancellationToken) => throw new NotImplementedException();
 }
 
 internal sealed class FakeMonitoring : IMonitoringUseCases

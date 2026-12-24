@@ -347,6 +347,17 @@ public abstract class MySqlFamilyConnectorTests : IAsyncLifetime
         Assert.Contains(PlanProbe.All(plan), n => n.ObjectName is "c" or "r" or "customers" or "regions");
     }
 
+    // The statement really runs, and the steps say how many rows came out (ADR-MDA-068).
+    [Fact]
+    public async Task Measured_PlanCarriesWhatEachStepReallyDid()
+    {
+        var session = await OpenAsync(readOnly: true);
+
+        var plan = await PlanProbe.MeasureAsync(Connector, session, "SELECT * FROM customers c JOIN regions r ON r.code = c.region", Ct);
+
+        Assert.Contains(PlanProbe.All(plan), n => n.ActualRows is > 0);
+    }
+
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)
     {
         var session = (await Connector.ConnectionFactory.OpenAsync(Options(readOnly), Ct)).Value;

@@ -269,6 +269,17 @@ public sealed class PostgreSqlConnectorTests : IAsyncLifetime
         Assert.Contains(PlanProbe.All(plan), n => n.ObjectName?.Contains("customers", StringComparison.OrdinalIgnoreCase) == true && n.EstimatedRows is not null);
     }
 
+    // The statement really runs, and the steps say how many rows came out (ADR-MDA-068).
+    [Fact]
+    public async Task Measured_PlanCarriesWhatEachStepReallyDid()
+    {
+        var session = await OpenAsync(readOnly: true);
+
+        var plan = await PlanProbe.MeasureAsync(_connector, session, "SELECT * FROM sales.customers c JOIN sales.customers d ON d.id = c.id", Ct);
+
+        Assert.Contains(PlanProbe.All(plan), n => n.ActualRows is > 0);
+    }
+
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)
     {
         var session = (await _connector.ConnectionFactory.OpenAsync(_server.Options(readOnly), Ct)).Value;

@@ -197,7 +197,14 @@ public sealed partial class QueriesViewModel(IUseCaseRunner useCases, WorkspaceH
                 return;
             }
 
-            Plan = plan.IsSuccess ? new PlanViewModel(plan.Value, connection.PlanShelf) : null;
+            var statement = Statement;
+            var session = connection.Session.SessionId.Value;
+            var measurement = new PlanMeasurement(
+                statement.Trim(),
+                (token, cancel) => useCases.RunAsync<IQueryAnalysisUseCases, Result<MeasuredPlanDto>>(
+                    uc => uc.MeasureAsync(new MeasurePlanRequest(session, statement, token), cancel)),
+                measured => Plan = new PlanViewModel(measured, connection.PlanShelf));
+            Plan = plan.IsSuccess ? new PlanViewModel(plan.Value, connection.PlanShelf, measurement) : null;
             PlanStatus = plan.IsSuccess ? null
                 : plan.Error!.Code == "monitor.unsupported" ? Strings.PlanUnsupported
                 : ErrorTexts.Describe(plan.Error.Code, plan.Error.Message);

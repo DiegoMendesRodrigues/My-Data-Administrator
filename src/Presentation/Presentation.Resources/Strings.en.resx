@@ -3937,4 +3937,40 @@ A restore replaces the current data.</value>
   <data name="PlanCompareHelp" xml:space="preserve">
     <value>Kept → current. + new step, − step gone, ~ other numbers or index. Rows (≈) and cost ($) are the server’s estimates.</value>
   </data>
+  <data name="MeasureButton" xml:space="preserve">
+    <value>Run and measure</value>
+  </data>
+  <data name="MeasureQuestion" xml:space="preserve">
+    <value>The statement below will really run to measure the plan. The transaction is rolled back at the end; effects outside it (sequences, external functions) are not. Continue?</value>
+  </data>
+  <data name="MeasureProduction" xml:space="preserve">
+    <value>WARNING: this is a PRODUCTION connection. The query will use server resources and may hold locks.</value>
+  </data>
+  <data name="MeasureConfirm" xml:space="preserve">
+    <value>Run</value>
+  </data>
+  <data name="MeasureDismiss" xml:space="preserve">
+    <value>Do not run</value>
+  </data>
+  <data name="MeasureRunning" xml:space="preserve">
+    <value>Running to measure…</value>
+  </data>
+  <data name="MeasureStop" xml:space="preserve">
+    <value>Cancel the run</value>
+  </data>
+  <data name="PlanMeasured" xml:space="preserve">
+    <value>Measured plan ({0}). The statement ran and the transaction was rolled back.</value>
+  </data>
+  <data name="PlanActualRows" xml:space="preserve">
+    <value>actual rows {0}</value>
+  </data>
+  <data name="PlanActualTime" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
+  <data name="PlanActualLoops" xml:space="preserve">
+    <value>{0} times</value>
+  </data>
+  <data name="PlanMisestimated" xml:space="preserve">
+    <value>estimate far from actual</value>
+  </data>
 </root>

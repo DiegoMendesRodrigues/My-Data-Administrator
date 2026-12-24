@@ -3910,4 +3910,40 @@ public static class Strings
 
     /// <summary>Kept → current. + new step, − step gone, ~ other numbers or index. Rows (≈) and cost ($) are the server’s estimates.</summary>
     public static string PlanCompareHelp => Get(nameof(PlanCompareHelp));
+
+    /// <summary>Run and measure</summary>
+    public static string MeasureButton => Get(nameof(MeasureButton));
+
+    /// <summary>The statement below will really run to measure the plan. The transaction is rolled back at the end; effects outside it (sequences, external functions) are not. Continue?</summary>
+    public static string MeasureQuestion => Get(nameof(MeasureQuestion));
+
+    /// <summary>WARNING: this is a PRODUCTION connection. The query will use server resources and may hold locks.</summary>
+    public static string MeasureProduction => Get(nameof(MeasureProduction));
+
+    /// <summary>Run</summary>
+    public static string MeasureConfirm => Get(nameof(MeasureConfirm));
+
+    /// <summary>Do not run</summary>
+    public static string MeasureDismiss => Get(nameof(MeasureDismiss));
+
+    /// <summary>Running to measure…</summary>
+    public static string MeasureRunning => Get(nameof(MeasureRunning));
+
+    /// <summary>Cancel the run</summary>
+    public static string MeasureStop => Get(nameof(MeasureStop));
+
+    /// <summary>Measured plan ({0}). The statement ran and the transaction was rolled back.</summary>
+    public static string PlanMeasured => Get(nameof(PlanMeasured));
+
+    /// <summary>actual rows {0}</summary>
+    public static string PlanActualRows => Get(nameof(PlanActualRows));
+
+    /// <summary>{0} ms</summary>
+    public static string PlanActualTime => Get(nameof(PlanActualTime));
+
+    /// <summary>{0} times</summary>
+    public static string PlanActualLoops => Get(nameof(PlanActualLoops));
+
+    /// <summary>estimate far from actual</summary>
+    public static string PlanMisestimated => Get(nameof(PlanMisestimated));
 }

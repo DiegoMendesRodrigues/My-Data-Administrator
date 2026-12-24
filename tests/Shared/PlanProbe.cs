@@ -6,10 +6,16 @@ namespace MyDataAdministrator.IntegrationTests;
 /// <summary>Asks a real database for a plan and reads it with the connector, the way the application does (ADR-MDA-066).</summary>
 internal static class PlanProbe
 {
-    public static async Task<PlanNode> ExplainAsync(IDatabaseConnector connector, IDatabaseSession session, string statement, CancellationToken cancellationToken)
+    public static Task<PlanNode> ExplainAsync(IDatabaseConnector connector, IDatabaseSession session, string statement, CancellationToken cancellationToken) =>
+        ReadAsync(connector, session, connector.Plans!.BuildEstimatedPlan(statement).Value, cancellationToken);
+
+    /// <summary>The same for the plan that runs the statement (ADR-MDA-068).</summary>
+    public static Task<PlanNode> MeasureAsync(IDatabaseConnector connector, IDatabaseSession session, string statement, CancellationToken cancellationToken) =>
+        ReadAsync(connector, session, connector.Plans!.BuildMeasuredPlan(statement).Value, cancellationToken);
+
+    private static async Task<PlanNode> ReadAsync(IDatabaseConnector connector, IDatabaseSession session, PlanScript script, CancellationToken cancellationToken)
     {
         var plans = connector.Plans!;
-        var script = plans.BuildEstimatedPlan(statement).Value;
         foreach (var before in script.Before)
         {
             var prepared = await connector.QueryExecutor.ExecuteAsync(session, before, null, cancellationToken);

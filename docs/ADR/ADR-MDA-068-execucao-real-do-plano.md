@@ -1,6 +1,6 @@
 # ADR-MDA-068: execução real para medir o plano
 
-**Status:** Proposto (24/12/2026); **não implementado**. Precisa de aprovação do responsável pelo produto.
+**Status:** Aprovado pelo responsável pelo produto (24/12/2026); implementado.
 **Requisitos:** RF-MDA-052. Muda o ADR-MDA-044, que proíbe `ANALYZE`.
 
 ## Contexto
@@ -24,10 +24,13 @@ O plano estimado (ADR-MDA-066) não diz quantas linhas cada etapa realmente leu 
 - Efeitos fora da transação (sequências, `dblink`, funções externas) não são desfeitos.
 - No SQL Server o plano real muda o que volta da execução; os resultados são descartados.
 
-## Decidido
+## Decidido (responsável pelo produto, 24/12/2026)
 
-- Em produção, **permitir com aviso forte** (responsável pelo produto, 24/12/2026).
+- Em produção, **permitir com aviso forte**.
+- Perfil somente leitura **pode medir**: é leitura e a transação é desfeita.
 
-## A decidir
+## Como foi implementado
 
-- Perfil somente leitura: proposto **permitir**, pois é leitura e a transação é desfeita.
+- `IPlanProvider.BuildMeasuredPlan`, `IQueryAnalysisUseCases.MeasureAsync` (token ligado ao texto, transação sempre desfeita, auditoria `query.measure` sem texto, histórico) e o botão "Executar e medir" na vista do plano.
+- Tempo limite de 120 s, com cancelamento na própria vista.
+- Executado contra DuckDB e SQL Server LocalDB. PostgreSQL, MySQL e MariaDB só no CI; MariaDB e MySQL dependem das versões do servidor.

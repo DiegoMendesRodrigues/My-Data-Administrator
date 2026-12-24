@@ -14,18 +14,38 @@
 
   <DockPanel Margin="4">
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
-      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+      <WrapPanel DockPanel.Dock="Bottom" ItemSpacing="6" LineSpacing="4">
         <ToggleButton Name="PlanGraphButton" Content="{Binding GraphText}" IsChecked="{Binding ShowGraph}" IsEnabled="{Binding HasTree}" FontSize="12" />
+        <Button Name="PlanMeasureButton" services:ButtonIcon.Name="Play" Content="{Binding MeasureText}" Command="{Binding MeasureCommand}" IsVisible="{Binding CanMeasure}" FontSize="12" />
         <Button Name="PlanKeepButton" Content="{Binding KeepText}" Command="{Binding KeepCommand}" FontSize="12" />
         <Button Name="PlanCompareButton" Content="{Binding CompareText}" Command="{Binding CompareCommand}" FontSize="12" />
         <ToggleButton Name="PlanOriginalButton" Content="{Binding OriginalText}" IsChecked="{Binding ShowRaw}" IsEnabled="{Binding HasTree}" FontSize="12" />
         <Button Name="PlanCopyButton" services:ButtonIcon.Name="Copy" Content="{Binding CopyText}" Click="OnCopyAsync" FontSize="12" />
-      </StackPanel>
-      <StackPanel VerticalAlignment="Center">
+      </WrapPanel>
+      <StackPanel Margin="0,0,0,4">
         <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontSize="12" Opacity="0.85" />
         <TextBlock Text="{Binding KeptNote}" IsVisible="{Binding KeptNote, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" FontSize="12" />
       </StackPanel>
     </DockPanel>
+
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,4" IsVisible="{Binding CanMeasure}">
+      <Border Name="PlanMeasureQuestion" IsVisible="{Binding IsAsking}" Background="#33FFB900" CornerRadius="4" Padding="8">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding Question}" TextWrapping="Wrap" />
+          <TextBox Text="{Binding Statement, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" MaxHeight="90" FontFamily="Consolas,Menlo,monospace" FontSize="12" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Name="PlanMeasureConfirm" services:ButtonIcon.Name="Play" Content="{Binding ConfirmText}" Command="{Binding MeasureCommand}" />
+            <Button services:ButtonIcon.Name="Close" Content="{Binding DismissText}" Command="{Binding DismissCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding MeasureCommand.IsRunning}">
+        <TextBlock Text="{Binding RunningText}" VerticalAlignment="Center" />
+        <ProgressBar IsIndeterminate="True" Width="120" VerticalAlignment="Center" />
+        <Button services:ButtonIcon.Name="Stop" Content="{Binding StopText}" Command="{Binding MeasureCancelCommand}" />
+      </StackPanel>
+      <TextBlock Text="{Binding MeasureProblem}" IsVisible="{Binding MeasureProblem, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+    </StackPanel>
 
     <Panel>
       <Grid ColumnDefinitions="3*,Auto,2*" IsVisible="{Binding ShowTree}">

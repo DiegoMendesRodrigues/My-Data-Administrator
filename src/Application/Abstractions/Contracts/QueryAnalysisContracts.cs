@@ -1,3 +1,5 @@
+using MyDataAdministrator.Application.Contracts.Queries;
+
 namespace MyDataAdministrator.Application.Contracts.Monitoring;
 
 /// <summary>One statement of the server's statistics.</summary>
@@ -30,7 +32,25 @@ public sealed record PlanDto(IReadOnlyList<string> Lines, string Origin, bool Tr
 /// <param name="Root">The first step, or <c>null</c> when the answer could not be read as a tree.</param>
 /// <param name="Raw">The answer of the server as it came, to read or copy.</param>
 /// <param name="Origin">Where the plan comes from.</param>
-public sealed record PlanTreeDto(MyDataAdministrator.Application.Abstractions.Connectors.PlanNode? Root, string Raw, string Origin);
+public sealed record PlanTreeDto(MyDataAdministrator.Application.Abstractions.Connectors.PlanNode? Root, string Raw, string Origin)
+{
+    /// <summary>Whether the statement was run and the plan carries what it really did.</summary>
+    public bool Measured { get; init; }
+
+    /// <summary>Whether this statement can be run to measure its plan: a read, on a database that does it.</summary>
+    public bool CanMeasure { get; init; }
+}
+
+/// <summary>Asks to run one read and measure its plan (ADR-MDA-068).</summary>
+/// <param name="SessionId">The application session.</param>
+/// <param name="Statement">One statement.</param>
+/// <param name="ConfirmationToken">The token of the confirmation; without it nothing runs.</param>
+public sealed record MeasurePlanRequest(Guid SessionId, string Statement, string? ConfirmationToken = null);
+
+/// <summary>The answer to a measure request: either the question to ask, or the plan.</summary>
+/// <param name="Confirmation">What must be confirmed before anything runs.</param>
+/// <param name="Plan">The measured plan.</param>
+public sealed record MeasuredPlanDto(ConfirmationRequestDto? Confirmation, PlanTreeDto? Plan);
 
 /// <summary>An index the server's own statistics point at.</summary>
 /// <param name="Kind"><c>unused</c> or <c>missing</c>.</param>

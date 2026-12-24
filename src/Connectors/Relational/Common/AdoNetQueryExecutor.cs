@@ -174,7 +174,7 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
     {
         ArgumentNullException.ThrowIfNull(connection);
         await using var dbCommand = CreateCommand(connection, transaction, command);
-        return await ReadResultsAsync(dbCommand, stopEarly: transaction is null || !Provider.CancelAbortsTransaction, cancellationToken).ConfigureAwait(false);
+        return await ReadResultsAsync(dbCommand, stopEarly: !command.ReadAllResultSets && (transaction is null || !Provider.CancelAbortsTransaction), cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Creates the driver command with bound parameters (never concatenated).</summary>
