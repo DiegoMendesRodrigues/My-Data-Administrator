@@ -3409,4 +3409,13 @@ A restore replaces the current data.</value>
   <data name="HistoryIntro" xml:space="preserve">
     <value>History shows the commands you ran on each connection. Open a command in the editor to review it or run it again, nothing runs by itself. In the settings you choose what is kept and for how long. Everything stays on this computer only.</value>
   </data>
+  <data name="AiMarkFound" xml:space="preserve">
+    <value>Available on this computer</value>
+  </data>
+  <data name="AiMarkMissing" xml:space="preserve">
+    <value>Not found on this computer</value>
+  </data>
+  <data name="AiMarkRemote" xml:space="preserve">
+    <value>Remote service</value>
+  </data>
 </root>

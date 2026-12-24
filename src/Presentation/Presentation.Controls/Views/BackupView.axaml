@@ -70,7 +70,7 @@
         </StackPanel>
       </Border>
       <services:StatusLine Name="BackupStatus" Text="{Binding Status}" />
-      <Border Classes="section" Margin="0,8,0,0">
+      <Border Classes="section" Margin="0,8,0,2">
         <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" />
       </Border>
       <TextBlock Name="BackupNoHistory" Text="{x:Static res:Strings.BackupNone}" IsVisible="{Binding HasNoHistory}" Opacity="0.75" />

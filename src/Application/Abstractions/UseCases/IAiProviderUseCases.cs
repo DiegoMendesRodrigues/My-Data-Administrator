@@ -15,6 +15,9 @@ public interface IAiProviderUseCases
     /// <summary>Configured providers.</summary>
     Task<Result<IReadOnlyList<AiProviderDto>>> ListAsync(CancellationToken cancellationToken);
 
+    /// <summary>Which kinds of local provider are on this computer. Works with AI off: nothing is sent.</summary>
+    Task<Result<IReadOnlyDictionary<string, bool>>> DetectLocalAsync(CancellationToken cancellationToken);
+
     /// <summary>Creates or changes a provider.</summary>
     Task<Result<AiProviderDto>> SaveAsync(SaveAiProviderRequest request, CancellationToken cancellationToken);
 

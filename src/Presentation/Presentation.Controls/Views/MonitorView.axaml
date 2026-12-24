@@ -38,7 +38,7 @@
       </StackPanel>
       <!-- The tables are only as tall as their rows, up to a limit where they scroll. -->
       <StackPanel Spacing="6">
-        <Border Classes="section">
+        <Border Classes="section" Margin="0,0,0,4">
           <TextBlock Text="{Binding SessionsTitle}" FontWeight="SemiBold" />
         </Border>
         <DataGrid Name="MonitorSessions" MinHeight="64" MaxHeight="420" ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSession}" AutoGenerateColumns="False"
@@ -54,7 +54,7 @@
             <DataGridTextColumn Header="{x:Static res:Strings.MonitorColQuery}" Binding="{Binding QueryText, DataType=mon:SessionInfoDto}" Width="*" />
           </DataGrid.Columns>
         </DataGrid>
-        <Border Classes="section" Margin="0,8,0,0">
+        <Border Classes="section" Margin="0,8,0,4">
           <TextBlock Text="{Binding LocksTitle}" FontWeight="SemiBold" />
         </Border>
         <Grid>

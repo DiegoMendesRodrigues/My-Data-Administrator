@@ -33,7 +33,7 @@
       </Grid>
       <services:StatusLine Name="AlertsStatus" Text="{Binding Status}" />
 
-      <Border Classes="section" Margin="0,8,0,0">
+      <Border Classes="section" Margin="0,8,0,2">
         <TextBlock Text="{Binding RulesText}" FontWeight="SemiBold" />
       </Border>
       <ItemsControl ItemsSource="{Binding Rules}">
@@ -50,7 +50,7 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <Border Classes="section" Margin="0,8,0,0">
+      <Border Classes="section" Margin="0,8,0,2">
         <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" />
       </Border>
       <TextBlock Name="AlertsNoHistory" Text="{x:Static res:Strings.AlertsNoHistory}" IsVisible="{Binding HasNoEvents}" Opacity="0.75" />

@@ -34,6 +34,7 @@ public sealed class DependencyInjectionTests
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.IAiProviderRepository, MemoryAiProviders>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.IAiConsentRepository, MemoryAiConsents>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Ai.IAiProviderRegistry>(new FakeAiRegistry(new FakeAiProvider()))
+            .AddSingleton<MyDataAdministrator.Application.Abstractions.Ai.ILocalAiDetector, NoDetector>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Connectors.IExternalToolRunner, NoPrograms>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Connectors.IToolPackageInstaller, NoPackages>()
             .AddSingleton<ISecretStore, InMemorySecretStore>()
@@ -90,4 +91,9 @@ internal sealed class NoPackages : MyDataAdministrator.Application.Abstractions.
     public Task<MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.BuildingBlocks.Unit>> InstallAsync(
         string packageId, IProgress<long>? progress, CancellationToken cancellationToken) =>
         Task.FromResult<MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.BuildingBlocks.Unit>>(MyDataAdministrator.BuildingBlocks.Unit.Value);
+}
+
+internal sealed class NoDetector : MyDataAdministrator.Application.Abstractions.Ai.ILocalAiDetector
+{
+    public Task<bool> IsAvailableAsync(string kind, Uri endpoint, CancellationToken cancellationToken) => Task.FromResult(false);
 }

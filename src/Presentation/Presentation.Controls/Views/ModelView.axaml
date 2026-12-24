@@ -85,7 +85,7 @@
       </Border>
       <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
       <DockPanel Grid.Column="2" IsVisible="{Binding HasDiagram}">
-        <Border Classes="section" DockPanel.Dock="Top" Margin="0,0,0,4">
+        <Border Classes="section" DockPanel.Dock="Top" Margin="0,0,0,10">
             <WrapPanel Name="ModelDiagramBar">
               <TextBlock Text="{Binding DiagramText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,4" />
               <Button services:ButtonIcon.Name="Export" Name="ModelExportPngButton" Content="{Binding ExportPngText}" Command="{Binding ExportPngCommand}" Margin="0,0,8,4" />
@@ -110,7 +110,7 @@
       <Border IsVisible="{Binding HasWarnings}" Margin="0,8,0,0" Padding="8" CornerRadius="4"
               BorderBrush="{DynamicResource SystemFillColorCautionBrush}" BorderThickness="1">
         <DockPanel>
-          <Border Classes="section" DockPanel.Dock="Top">
+          <Border Classes="section" Margin="0,0,0,10" DockPanel.Dock="Top">
             <Grid ColumnDefinitions="*,Auto">
               <TextBlock Text="{Binding WarningsText}" FontWeight="SemiBold" VerticalAlignment="Center" />
               <Button Grid.Column="1" Name="ModelWarningsToggle" Command="{Binding ToggleWarningsCommand}" Padding="8,4"
@@ -129,7 +129,7 @@
       <Border IsVisible="{Binding HasScript}" Margin="0,8,0,0" Padding="8" CornerRadius="4"
               BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
         <DockPanel>
-          <Border Classes="section" DockPanel.Dock="Top">
+          <Border Classes="section" Margin="0,0,0,10" DockPanel.Dock="Top">
             <Grid ColumnDefinitions="*,Auto">
               <TextBlock Text="{Binding ScriptTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
               <Button Grid.Column="1" Name="ModelScriptFullScreenButton" Click="OnScriptFullScreenAsync" Padding="8,4"

@@ -191,12 +191,29 @@ public sealed partial class ShellViewModel : ViewModelBase
         get => OpenTabs.Contains(CurrentPage) ? CurrentPage : null;
         set
         {
-            // The tab strip reports "nothing selected" when its selected tab goes away: the page is chosen here.
-            if (value is not null)
+            // The tab strip reports "nothing selected", or a neighbour, when its selected tab goes away: the page is chosen here.
+            if (value is not null && !_removingTab)
             {
                 CurrentPage = value;
             }
         }
+    }
+
+    private bool _removingTab;
+
+    private void RemoveTab(PageViewModel page)
+    {
+        _removingTab = true;
+        try
+        {
+            OpenTabs.Remove(page);
+        }
+        finally
+        {
+            _removingTab = false;
+        }
+
+        OnPropertyChanged(nameof(SelectedTab));
     }
 
     private PageViewModel LastTab() => OpenTabs.Count == 0 ? Empty : OpenTabs[^1];
@@ -383,7 +400,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         }
 
         var index = OpenTabs.IndexOf(page);
-        OpenTabs.Remove(page);
+        RemoveTab(page);
         page.WasUsed = false;
         if (CurrentPage == page)
         {
@@ -527,7 +544,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         // A page the user only looked at closes when another one opens. The history still leads back to it.
         if (oldValue is not null && oldValue != newValue && oldValue is not SessionWorkspaceViewModel && !oldValue.WasUsed)
         {
-            OpenTabs.Remove(oldValue);
+            RemoveTab(oldValue);
         }
 
         RaiseHistoryChanged();

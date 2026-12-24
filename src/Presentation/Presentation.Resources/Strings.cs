@@ -3382,4 +3382,13 @@ public static class Strings
 
     /// <summary>History shows the commands you ran on each connection. Open a command in the editor to review it or run it again, nothing runs by itself. In the settings you choose what is kept and for how long. Everything stays on this computer only.</summary>
     public static string HistoryIntro => Get(nameof(HistoryIntro));
+
+    /// <summary>Available on this computer</summary>
+    public static string AiMarkFound => Get(nameof(AiMarkFound));
+
+    /// <summary>Not found on this computer</summary>
+    public static string AiMarkMissing => Get(nameof(AiMarkMissing));
+
+    /// <summary>Remote service</summary>
+    public static string AiMarkRemote => Get(nameof(AiMarkRemote));
 }

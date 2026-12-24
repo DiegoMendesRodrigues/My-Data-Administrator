@@ -4,7 +4,7 @@
         x:Class="MyDataAdministrator.Presentation.Controls.Views.ScriptWindow"
         WindowState="FullScreen" ShowInTaskbar="False">
   <DockPanel Margin="12">
-    <Border Classes="section" DockPanel.Dock="Top" Margin="0,0,0,8">
+    <Border Classes="section" DockPanel.Dock="Top" Margin="0,0,0,10">
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Name="ScriptHeading" FontWeight="SemiBold" VerticalAlignment="Center" />
         <Button Grid.Column="1" Name="ExitFullScreenButton" IsCancel="True" Click="OnClose" Padding="10,8"

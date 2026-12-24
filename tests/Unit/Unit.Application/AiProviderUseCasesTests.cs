@@ -19,7 +19,12 @@ public sealed class AiProviderUseCasesTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     private AiProviderUseCases Create() =>
-        new(_providers, new FakeAiRegistry(_adapter), _consents, new AiSettingsStore(_preferences), _secrets, new FakeTimeProvider());
+        new(_providers, new FakeAiRegistry(_adapter), _consents, new AiSettingsStore(_preferences), _secrets, new FakeTimeProvider(), new NoLocalAi());
+
+    private sealed class NoLocalAi : MyDataAdministrator.Application.Abstractions.Ai.ILocalAiDetector
+    {
+        public Task<bool> IsAvailableAsync(string kind, Uri endpoint, CancellationToken cancellationToken) => Task.FromResult(false);
+    }
 
     private static SaveAiProviderRequest Request(string endpoint = "", string? key = null, Guid? id = null) =>
         new(id, AiProviderKinds.Ollama, "Local", endpoint, "llama", key);

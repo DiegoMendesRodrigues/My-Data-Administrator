@@ -22,7 +22,7 @@
       </Grid>
       <services:StatusLine Name="QueriesStatus" Text="{Binding Status}" />
 
-      <Border Classes="section" Margin="0,8,0,0">
+      <Border Classes="section" Margin="0,8,0,2">
         <TextBlock Text="{Binding TopText}" FontWeight="SemiBold" />
       </Border>
       <ItemsControl ItemsSource="{Binding TopQueries}">
@@ -36,7 +36,7 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <Border Classes="section" Margin="0,8,0,0">
+      <Border Classes="section" Margin="0,8,0,2">
         <TextBlock Text="{Binding PlanText}" FontWeight="SemiBold" />
       </Border>
       <TextBlock Text="{Binding StatementHint}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
@@ -52,7 +52,7 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <Border Classes="section" Margin="0,8,0,0">
+      <Border Classes="section" Margin="0,8,0,2">
         <TextBlock Text="{Binding IndexesText}" FontWeight="SemiBold" />
       </Border>
       <TextBlock Text="{Binding IndexStatus}" TextWrapping="Wrap" Opacity="0.85" />

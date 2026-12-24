@@ -85,6 +85,29 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
     }
 
     [Fact]
+    public Task Navigate_WithAnotherTabOpen_OpensTheChosenPageAtTheFirstClick() => HeadlessSession.Current.Dispatch(
+        () =>
+        {
+            var window = Show();
+            var shell = (ShellViewModel)window.DataContext!;
+
+            // A tab in use stays; the one only looked at closes when another page opens.
+            shell.NavigateCommand.Execute(shell.BackupPage);
+            Pump();
+            shell.MarkPageUsed();
+            shell.NavigateCommand.Execute(shell.QueriesPage);
+            Pump();
+            shell.NavigateCommand.Execute(shell.HistoryPage);
+            Pump();
+
+            Assert.Same(shell.HistoryPage, shell.CurrentPage);
+            Assert.Equal([shell.BackupPage, shell.HistoryPage], shell.OpenTabs);
+            Assert.Same(shell.HistoryPage, window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.TabStrip>().Single(t => t.Name == "Tabs").SelectedItem);
+            window.Close();
+            return Task.FromResult(true);
+        }, Ct);
+
+    [Fact]
     public Task MainWindow_OpensEmptyBesideTheExplorerAndShowsEveryPage() => HeadlessSession.Current.Dispatch(
         () =>
         {

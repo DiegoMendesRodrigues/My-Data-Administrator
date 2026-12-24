@@ -18,13 +18,13 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
     public override string Title => Strings.NavAi;
 
     /// <summary>The kinds of provider.</summary>
-    public IReadOnlyList<ChoiceItem> Kinds { get; } =
+    public IReadOnlyList<AiKindChoice> Kinds { get; } =
 
     [
-        new(AiProviderKinds.Ollama, Strings.AiKindOllama), new(AiProviderKinds.OpenAiLocal, Strings.AiKindOpenAiLocal),
-        new(AiProviderKinds.Anthropic, Strings.AiKindAnthropic), new(AiProviderKinds.OpenAi, Strings.AiKindOpenAi),
-        new(AiProviderKinds.DeepSeek, Strings.AiKindDeepSeek), new(AiProviderKinds.Gemini, Strings.AiKindGemini),
-        new(AiProviderKinds.Mistral, Strings.AiKindMistral),
+        new AiKindChoice(AiProviderKinds.Ollama, Strings.AiKindOllama), new AiKindChoice(AiProviderKinds.OpenAiLocal, Strings.AiKindOpenAiLocal),
+        new AiKindChoice(AiProviderKinds.Anthropic, Strings.AiKindAnthropic), new AiKindChoice(AiProviderKinds.OpenAi, Strings.AiKindOpenAi),
+        new AiKindChoice(AiProviderKinds.DeepSeek, Strings.AiKindDeepSeek), new AiKindChoice(AiProviderKinds.Gemini, Strings.AiKindGemini),
+        new AiKindChoice(AiProviderKinds.Mistral, Strings.AiKindMistral),
     ];
 
     /// <summary>Whether the address can be typed: remote providers have a fixed one.</summary>
@@ -62,7 +62,7 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
     /// <summary>Kind of the form.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanEditEndpoint), nameof(EndpointHint), nameof(EndpointNote))]
-    private ChoiceItem? _selectedKind;
+    private AiKindChoice? _selectedKind;
 
     /// <summary>Name of the form.</summary>
     [ObservableProperty]
@@ -88,7 +88,7 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
     [ObservableProperty]
     private string? _status;
 
-    partial void OnSelectedKindChanged(ChoiceItem? value)
+    partial void OnSelectedKindChanged(AiKindChoice? value)
     {
         if (!CanEditEndpoint)
         {
@@ -109,6 +109,15 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
         }
 
         await ReloadProvidersAsync(SelectedProvider?.Id);
+
+        var found = await useCases.RunAsync<IAiProviderUseCases, Result<IReadOnlyDictionary<string, bool>>>(u => u.DetectLocalAsync(CancellationToken.None));
+        if (found.IsSuccess)
+        {
+            foreach (var kind in Kinds)
+            {
+                kind.IsAvailable = found.Value.TryGetValue(kind.Value, out var here) ? here : null;
+            }
+        }
     }
 
     [RelayCommand]

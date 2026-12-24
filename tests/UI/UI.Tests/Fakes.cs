@@ -481,6 +481,9 @@ internal sealed class FakeBackend :
     Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Ai.AiProviderDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases.ListAsync(CancellationToken cancellationToken) =>
         Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Ai.AiProviderDto>>.Success([.. AiProviders]));
 
+    Task<Result<IReadOnlyDictionary<string, bool>>> MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases.DetectLocalAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyDictionary<string, bool>>.Success(new Dictionary<string, bool>()));
+
     Task<Result<MyDataAdministrator.Application.Contracts.Ai.AiProviderDto>> MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases.SaveAsync(MyDataAdministrator.Application.Contracts.Ai.SaveAiProviderRequest request, CancellationToken cancellationToken)
     {
         var saved = new MyDataAdministrator.Application.Contracts.Ai.AiProviderDto(request.Id ?? Guid.NewGuid(), request.Kind, request.DisplayName, request.Endpoint, request.Model, false, request.ApiKey is { Length: > 0 });
