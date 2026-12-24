@@ -90,7 +90,20 @@ internal sealed class AlertUseCases(
             await RecordAsync(current, "resolved", 0, cancellationToken);
         }
 
-        var updated = await repository.UpdateRuleAsync(current with { Enabled = enabled, Firing = enabled && current.Firing }, cancellationToken);
+        var updated = await repository.UpdateRuleAsync(current with { Enabled = enabled, Firing = enabled && current.Firing, Dismissed = enabled && current.Dismissed }, cancellationToken);
+        await RefreshSignalAsync(cancellationToken);
+        return updated;
+    }
+
+    public async Task<Result<Unit>> DismissAsync(Guid ruleId, CancellationToken cancellationToken)
+    {
+        var rule = await FindAsync(ruleId, cancellationToken);
+        if (rule.IsFailure || !rule.Value.Firing)
+        {
+            return rule.IsFailure ? rule.Error! : Result.Success();
+        }
+
+        var updated = await repository.UpdateRuleAsync(rule.Value with { Dismissed = true }, cancellationToken);
         await RefreshSignalAsync(cancellationToken);
         return updated;
     }
@@ -120,7 +133,7 @@ internal sealed class AlertUseCases(
 
     public async Task<Result<IReadOnlyList<AlertEventDto>>> ListEventsAsync(Guid? connectionId, CancellationToken cancellationToken)
     {
-        var events = await repository.ListEventsAsync(connectionId is { } id ? new ConnectionId(id) : null, 200, cancellationToken);
+        var events = await repository.ListEventsAsync(connectionId is { } id ? new ConnectionId(id) : null, MaxEvents, cancellationToken);
         return events.IsFailure
             ? events.Error!
             : events.Value.Select(e => new AlertEventDto(e.RuleId, e.ConnectionId.Value, e.Metric, e.State, e.Value, e.AtUtc)).ToArray();
@@ -166,13 +179,13 @@ internal sealed class AlertUseCases(
             var latest = points[^1].Value;
             if (holds && !rule.Firing && !(rule.SilencedUntilUtc is { } until && until > now))
             {
-                await repository.UpdateRuleAsync(rule with { Firing = true }, cancellationToken);
+                await repository.UpdateRuleAsync(rule with { Firing = true, Dismissed = false }, cancellationToken);
                 await RecordAsync(rule, "fired", latest, cancellationToken);
                 changes++;
             }
             else if (!holds && rule.Firing)
             {
-                await repository.UpdateRuleAsync(rule with { Firing = false }, cancellationToken);
+                await repository.UpdateRuleAsync(rule with { Firing = false, Dismissed = false }, cancellationToken);
                 await RecordAsync(rule, "resolved", latest, cancellationToken);
                 changes++;
             }
@@ -228,5 +241,5 @@ internal sealed class AlertUseCases(
         }
     }
 
-    private static AlertRuleDto ToDto(AlertRule r) => new(r.Id, r.ConnectionId.Value, r.Metric, r.Comparator, r.Threshold, r.WindowSeconds, r.Enabled, r.Firing, r.SilencedUntilUtc);
+    private static AlertRuleDto ToDto(AlertRule r) => new(r.Id, r.ConnectionId.Value, r.Metric, r.Comparator, r.Threshold, r.WindowSeconds, r.Enabled, r.Firing, r.SilencedUntilUtc, r.Dismissed);
 }

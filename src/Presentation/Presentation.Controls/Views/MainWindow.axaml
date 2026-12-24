@@ -68,7 +68,9 @@
       <views:CompareView />
     </DataTemplate>
     <DataTemplate DataType="designer:TableDesignerViewModel">
-      <views:TableDesignerView />
+      <views:PageScrollViewer ContentMinHeight="600">
+        <views:TableDesignerView Margin="14,4,4,0" />
+      </views:PageScrollViewer>
     </DataTemplate>
     <DataTemplate DataType="transfer:TransferViewModel">
       <views:TransferView />
@@ -98,10 +100,12 @@
       <views:MonitorView />
     </DataTemplate>
     <DataTemplate DataType="pages:ConnectViewModel">
-      <views:ConnectView />
+      <views:ConnectView Margin="14,4,4,0" />
     </DataTemplate>
     <DataTemplate DataType="ws:SessionWorkspaceViewModel">
-      <views:SessionWorkspaceView />
+      <views:PageScrollViewer ContentMinHeight="600">
+        <views:SessionWorkspaceView Margin="14,4,4,0" />
+      </views:PageScrollViewer>
     </DataTemplate>
   </Window.DataTemplates>
 
@@ -168,6 +172,7 @@
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="Border.env">
+      <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="Padding" Value="6,1" />
       <Setter Property="Background" Value="{DynamicResource SystemFillColorSuccessBackgroundBrush}" />
@@ -537,7 +542,7 @@
             </TabStrip.ItemTemplate>
           </TabStrip>
         </Border>
-        <ContentControl Name="PageContent" Content="{Binding CurrentPage}" Margin="14,4,4,4" FontSize="12" />
+        <ContentControl Name="PageContent" Content="{Binding CurrentPage}" Margin="0,0,0,10" FontSize="12" />
       </DockPanel>
       </Border>
     </Grid>

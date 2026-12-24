@@ -3,6 +3,7 @@ using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.Resources;
@@ -36,11 +37,26 @@ public partial class ConnectionTreeView : UserControl
             return;
         }
 
+        // The menu gets the data of its line only when it opens: what depends on it is set right after.
+        EnableItems(menu, shell);
+        Dispatcher.UIThread.Post(() => EnableItems(menu, shell));
+    }
+
+    private void EnableItems(ContextMenu menu, ShellViewModel shell)
+    {
         foreach (var item in menu.Items.OfType<MenuItem>())
         {
             if (item.Name == "ClearConnectionFilter")
             {
                 item.IsEnabled = (DataContext as ConnectionTreeViewModel)?.HasHidden == true;
+            }
+
+            if (item.Name is "ImportConnectionItem" or "CompareConnectionItem" or "ImportFolderItem" or "ModelFolderItem" or "ImportTableItem" or "ModelTableItem")
+            {
+                // Only relational databases have a structure to model, compare and import into; importing also writes.
+                var profile = ProfileOf(menu.DataContext);
+                item.IsEnabled = profile is { } p && (DataContext as ConnectionTreeViewModel)?.IsRelational(p.ConnectorId) == true
+                    && !(p.ReadOnly && item.Name.StartsWith("Import", StringComparison.Ordinal));
             }
 
             if (item.Name == "PasteTableItem")

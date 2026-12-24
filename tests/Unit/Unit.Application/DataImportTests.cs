@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Export;
 using MyDataAdministrator.Application.Abstractions.Import;
 using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Audit;
@@ -26,6 +27,9 @@ public sealed class DataImportTests : IDisposable
 
     private static readonly IImportReaderFactory Readers =
         new ServiceCollection().AddMdaImportExport().BuildServiceProvider().GetRequiredService<IImportReaderFactory>();
+
+    private static readonly IExportWriterFactory Writers =
+        new ServiceCollection().AddMdaImportExport().BuildServiceProvider().GetRequiredService<IExportWriterFactory>();
 
     private readonly FakeConnector _connector = new();
     private readonly FakeSessionManager _sessions = new();
@@ -445,5 +449,41 @@ public sealed class DataImportTests : IDisposable
 
         Assert.Equal(5, asked.Value.Analysis!.RowsInvalid);
         Assert.NotNull(asked.Value.Confirmation);
+    }
+
+    [Fact]
+    public async Task APartialImport_KeepsWhatTheDatabaseAccepts_AndListsEveryOtherRow()
+    {
+        _connector.InsertBatchRows = 2;
+        _connector.OnExecute = (command, _) => Task.FromResult(command.Text.Contains("name=dup", StringComparison.Ordinal)
+            ? Result<QueryExecutionResult>.Failure(Error.Validation("db.constraint", "Duplicate key."))
+            : Result<QueryExecutionResult>.Success(new QueryExecutionResult([], command.Text.Split(';').Length, TimeSpan.Zero, null)));
+        var (id, session) = Open();
+        var path = File("id,name,price\n1,a,1\n2,dup,2\n3,c,x\n4,d,4\n");
+        var request = Request(id, path, ImportErrorPolicy.Partial);
+
+        var report = await ConfirmAndRunAsync(id, request);
+
+        Assert.True(report.Applied);
+        Assert.Equal((4L, 2L), (report.RowsRead, report.RowsInserted));
+        Assert.Equal([2L, 5L], report.InsertedLines!.Order());
+        Assert.Equal([(3L, "", "Duplicate key."), (4L, "price")], report.Failures!.OrderBy(f => f.Line)
+            .Select(f => f.Column.Length == 0 ? (object)(f.Line, f.Column, f.Reason) : (f.Line, f.Column)));
+        Assert.False(session.InTransaction);
+
+        var output = Path.Combine(_dir, "report.csv");
+        var labels = new ImportReportLabels(["total"], "line", "status", "reason", "in", "out", "unread");
+        var export = new ExportImportReportUseCase(_sessions, Readers, Writers);
+        var saved = await export.ExecuteAsync(new ImportReportExportRequest(id, request, report, ImportReportFormat.Csv, output, labels), Ct);
+
+        Assert.True(saved.IsSuccess, saved.Error?.Message);
+        var lines = await System.IO.File.ReadAllLinesAsync(output, Ct);
+        Assert.Equal(5, lines.Length);
+        Assert.Contains("3,out,Duplicate key.,2,dup,2", lines);
+        Assert.Contains("2,in,,1,a,1", lines);
+
+        System.IO.File.AppendAllText(path, "5,e,5\n");
+        var changed = await export.ExecuteAsync(new ImportReportExportRequest(id, request, report, ImportReportFormat.Txt, output, labels), Ct);
+        Assert.Equal("import.report_file_changed", changed.Error!.Code);
     }
 }

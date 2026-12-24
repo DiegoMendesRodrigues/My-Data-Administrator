@@ -19,6 +19,8 @@ internal sealed class AlertRuleRecord
 
     public bool Firing { get; set; }
 
+    public bool Dismissed { get; set; }
+
     public string? SilencedUntilUtc { get; set; }
 
     public required string CreatedAtUtc { get; set; }

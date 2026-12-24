@@ -19,7 +19,12 @@ public sealed class AiProviderUseCasesTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     private AiProviderUseCases Create() =>
-        new(_providers, new FakeAiRegistry(_adapter), _consents, new AiSettingsStore(_preferences), _secrets, new FakeTimeProvider());
+        new(_providers, new FakeAiRegistry(_adapter), _consents, new AiSettingsStore(_preferences), _secrets, new FakeTimeProvider(), new NoLocalAi());
+
+    private sealed class NoLocalAi : MyDataAdministrator.Application.Abstractions.Ai.ILocalAiDetector
+    {
+        public Task<bool> IsAvailableAsync(string kind, Uri endpoint, CancellationToken cancellationToken) => Task.FromResult(false);
+    }
 
     private static SaveAiProviderRequest Request(string endpoint = "", string? key = null, Guid? id = null) =>
         new(id, AiProviderKinds.Ollama, "Local", endpoint, "llama", key);
@@ -35,6 +40,22 @@ public sealed class AiProviderUseCasesTests
         Assert.False((await useCases.GetSettingsAsync(Token)).Value.Enabled);
         Assert.Equal("ai.disabled", listed.Error!.Code);
         Assert.Equal(0, _adapter.Calls);
+    }
+
+    [Fact]
+    public async Task LocalModelsAreListedBeforeSavingButNeverForARemoteKind()
+    {
+        var useCases = Create();
+        await useCases.SaveSettingsAsync(AiSettingsDto.Default with { Enabled = true }, Token);
+
+        var local = await useCases.ListLocalModelsAsync(AiProviderKinds.Ollama, string.Empty, Token);
+        var remote = await useCases.ListLocalModelsAsync(AiProviderKinds.Anthropic, string.Empty, Token);
+        var elsewhere = await useCases.ListLocalModelsAsync(AiProviderKinds.Ollama, "http://example.com:11434", Token);
+
+        Assert.True(local.IsSuccess);
+        Assert.True(remote.IsFailure);
+        Assert.True(elsewhere.IsFailure);
+        Assert.Equal(1, _adapter.Calls);
     }
 
     [Theory]

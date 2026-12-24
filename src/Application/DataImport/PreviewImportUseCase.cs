@@ -2,6 +2,7 @@ using MyDataAdministrator.Application.Abstractions.Import;
 using MyDataAdministrator.Application.Abstractions.Sessions;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Common;
+using MyDataAdministrator.Application.Contracts.Browsing;
 using MyDataAdministrator.Application.Contracts.Import;
 using MyDataAdministrator.Application.DataBrowsing;
 using MyDataAdministrator.Application.DataEditing;
@@ -17,7 +18,9 @@ internal sealed class PreviewImportUseCase(ISessionManager sessions, IImportRead
     public async Task<Result<ImportPreviewDto>> ExecuteAsync(ImportPreviewRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (string.IsNullOrWhiteSpace(request.ObjectId) || request.MaxRows is < 1 or > 100)
+        // Without a table only the file is read, with a larger sample: it is what the types of a new table come from.
+        var newTable = string.IsNullOrWhiteSpace(request.ObjectId);
+        if (request.MaxRows < 1 || request.MaxRows > (newTable ? 10_000 : 100))
         {
             return Error.Validation("import.request_invalid", "The preview request is not valid.");
         }
@@ -32,10 +35,16 @@ internal sealed class PreviewImportUseCase(ISessionManager sessions, IImportRead
             return ApplicationErrors.CapabilityUnsupported(CapabilityKeys.DataImport);
         }
 
-        var columns = await BrowseTableDataUseCase.LoadColumnsAsync(handle, request.ObjectId, null, cancellationToken);
-        if (columns.IsFailure)
+        IReadOnlyList<BrowseColumnDto> columns = [];
+        if (!newTable)
         {
-            return columns.IsCancelled ? Result<ImportPreviewDto>.Cancelled() : columns.Error!;
+            var loaded = await BrowseTableDataUseCase.LoadColumnsAsync(handle, request.ObjectId, null, cancellationToken);
+            if (loaded.IsFailure)
+            {
+                return loaded.IsCancelled ? Result<ImportPreviewDto>.Cancelled() : loaded.Error!;
+            }
+
+            columns = loaded.Value;
         }
 
         var opened = ImportSupport.OpenFile(request.FilePath);
@@ -87,8 +96,8 @@ internal sealed class PreviewImportUseCase(ISessionManager sessions, IImportRead
         return new ImportPreviewDto(
             source.Columns,
             rows,
-            [.. columns.Value.Select(c => new ImportTargetColumnDto(c.Name, c.DataType, c.IsPrimaryKey, EditValueParser.IsEditable(c.Kind)))],
-            ImportSupport.Suggest(source.Columns, columns.Value),
+            [.. columns.Select(c => new ImportTargetColumnDto(c.Name, c.DataType, c.IsPrimaryKey, EditValueParser.IsEditable(c.Kind)))],
+            ImportSupport.Suggest(source.Columns, columns),
             sheets);
     }
 }

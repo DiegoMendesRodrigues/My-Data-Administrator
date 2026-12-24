@@ -12,6 +12,9 @@ public interface IAuditUseCases
     /// <summary>Lists events, newest first.</summary>
     Task<Result<IReadOnlyList<AuditEventDto>>> ListAsync(AuditFilter filter, int skip, int take, CancellationToken cancellationToken);
 
+    /// <summary>Counts the events that match the filter.</summary>
+    Task<Result<int>> CountAsync(AuditFilter filter, CancellationToken cancellationToken);
+
     /// <summary>Deletes every event, or only those of one connection. Returns how many were removed.</summary>
     Task<Result<int>> ClearAsync(Guid? connectionId, CancellationToken cancellationToken);
 

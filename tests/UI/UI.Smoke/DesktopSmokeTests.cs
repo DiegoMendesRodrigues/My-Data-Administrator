@@ -85,6 +85,29 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
     }
 
     [Fact]
+    public Task Navigate_WithAnotherTabOpen_OpensTheChosenPageAtTheFirstClick() => HeadlessSession.Current.Dispatch(
+        () =>
+        {
+            var window = Show();
+            var shell = (ShellViewModel)window.DataContext!;
+
+            // A tab in use stays; the one only looked at closes when another page opens.
+            shell.NavigateCommand.Execute(shell.BackupPage);
+            Pump();
+            shell.MarkPageUsed();
+            shell.NavigateCommand.Execute(shell.QueriesPage);
+            Pump();
+            shell.NavigateCommand.Execute(shell.HistoryPage);
+            Pump();
+
+            Assert.Same(shell.HistoryPage, shell.CurrentPage);
+            Assert.Equal([shell.BackupPage, shell.HistoryPage], shell.OpenTabs);
+            Assert.Same(shell.HistoryPage, window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.TabStrip>().Single(t => t.Name == "Tabs").SelectedItem);
+            window.Close();
+            return Task.FromResult(true);
+        }, Ct);
+
+    [Fact]
     public Task MainWindow_OpensEmptyBesideTheExplorerAndShowsEveryPage() => HeadlessSession.Current.Dispatch(
         () =>
         {
@@ -108,11 +131,12 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Snapshot(window, "01d-compare");
             var notice = window.GetVisualDescendants().OfType<NoticeBox>().Single(n => n.IsEffectivelyVisible);
-            Assert.True(notice.IsMinimized);
-            notice.IsMinimized = false;
+            Assert.Equal(NoticeBox.BandHeight, notice.Bounds.Height);
+            var help = notice.GetVisualDescendants().OfType<Avalonia.Controls.Button>().Single(b => b.Name == "NoticeHelp");
+            help.Flyout!.ShowAt(help);
             Pump();
             Snapshot(window, "01d2-compare-explained");
-            notice.IsMinimized = true;
+            help.Flyout.Hide();
             ((CompareViewModel)shell.ComparePage).Groups.Add(new CompareGroupViewModel("Resultados",
             [
                 new CompareLineViewModel("tipo sem equivalente", CompareSeverity.Severe),
@@ -573,6 +597,7 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             modelTree.GetVisualDescendants().OfType<TreeViewItem>().First().IsExpanded = true;
             Snapshot(window, "04f1-model-tree");
             var modelPage = (MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel)shell.ModelPage;
+            modelPage.SelectedScriptTarget = modelPage.ScriptTargets.Single(t => t.Value == "sqlite");
             modelPage.GenerateScriptCommand.Execute(null);
             await WaitUntilAsync(() => modelPage.HasScript);
             Snapshot(window, "04f2-model-ddl");
@@ -644,20 +669,20 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Assert.Equal(before, workspace.Document.GetText());
 
-            // F6 cycles explorer -> editor -> results and back (Shift+F6 goes the other way).
-            window.KeyPress(Key.F6, RawInputModifiers.None, PhysicalKey.F6, null);
+            // Ctrl+F6 cycles explorer -> editor -> results and back (Ctrl+Shift+F6 goes the other way).
+            window.KeyPress(Key.F6, RawInputModifiers.Control, PhysicalKey.F6, null);
             Pump();
             Assert.True(Find<TabControl>(window, "ResultTabs").IsKeyboardFocusWithin);
-            window.KeyPress(Key.F6, RawInputModifiers.None, PhysicalKey.F6, null);
+            window.KeyPress(Key.F6, RawInputModifiers.Control, PhysicalKey.F6, null);
             Pump();
             Assert.True(Find<TreeView>(window, "ObjectTree").IsKeyboardFocusWithin);
-            window.KeyPress(Key.F6, RawInputModifiers.None, PhysicalKey.F6, null);
+            window.KeyPress(Key.F6, RawInputModifiers.Control, PhysicalKey.F6, null);
             Pump();
             Assert.True(sql.IsKeyboardFocusWithin);
-            window.KeyPress(Key.F6, RawInputModifiers.Shift, PhysicalKey.F6, null);
+            window.KeyPress(Key.F6, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.F6, null);
             Pump();
             Assert.True(Find<TreeView>(window, "ObjectTree").IsKeyboardFocusWithin);
-            window.KeyPress(Key.F6, RawInputModifiers.None, PhysicalKey.F6, null);
+            window.KeyPress(Key.F6, RawInputModifiers.Control, PhysicalKey.F6, null);
             Pump();
             Assert.True(sql.IsKeyboardFocusWithin);
             Snapshot(window, "05-query-results");

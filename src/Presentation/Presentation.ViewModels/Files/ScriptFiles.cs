@@ -52,6 +52,9 @@ public interface IScriptFileService
     /// <summary>Asks for a file to import; <c>null</c> when the user gives up.</summary>
     Task<string?> PickImportFileAsync(CancellationToken cancellationToken);
 
+    /// <summary>Asks where to save a report with this extension; <c>null</c> when the user gives up.</summary>
+    Task<string?> PickReportFileAsync(string suggestedName, string extension, CancellationToken cancellationToken);
+
     /// <summary>Reads a script.</summary>
     Task<Result<ScriptFileContent>> ReadAsync(string path, CancellationToken cancellationToken);
 

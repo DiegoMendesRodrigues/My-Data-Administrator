@@ -87,6 +87,68 @@ public sealed class WorkspaceLifetimeTests
     }
 
     [Fact]
+    public async Task AFiringAlert_IsShownOnTheAlertsPage_EvenWithoutASession()
+    {
+        var backend = new FakeBackend { RulesAreFiring = true };
+        backend.CreatedRules.Add(new(Guid.NewGuid(), "connections", "gt", 1, 0));
+        var page = new AlertsViewModel(new FakeRunner(backend), new WorkspaceHost());
+
+        await page.OnNavigatedToAsync();
+
+        Assert.True(page.HasFiring);
+        var row = Assert.Single(page.Firing);
+
+        await page.DismissCommand.ExecuteAsync(row.RuleId);
+
+        Assert.Equal([row.RuleId], backend.DismissedRules);
+    }
+
+    [Fact]
+    public async Task TheAlertHistory_IsShownFiftyAtATime()
+    {
+        var backend = new FakeBackend();
+        backend.AlertEvents.AddRange(Enumerable.Range(0, 120).Select(i =>
+            new Application.Contracts.Monitoring.AlertEventDto(Guid.NewGuid(), Guid.NewGuid(), "connections", "resolved", i, DateTimeOffset.UnixEpoch)));
+        var page = new AlertsViewModel(new FakeRunner(backend), new WorkspaceHost());
+
+        await page.OnNavigatedToAsync();
+
+        Assert.Equal(3, page.PageCount);
+        Assert.Equal(50, page.Events.Count);
+        page.GoToPageCommand.Execute(3);
+        Assert.Equal(20, page.Events.Count);
+    }
+
+    [Fact]
+    public async Task ClosingTheTabOfASession_KeepsItConnected_AndItComesBackWhenActivated()
+    {
+        var (shell, host) = await OpenTwoAsync(new FakeBackend());
+        var workspace = host.Workspaces[1];
+
+        shell.CloseTabCommand.Execute(workspace);
+
+        Assert.DoesNotContain(workspace, shell.OpenTabs);
+        Assert.Contains(workspace, host.Workspaces);
+        Assert.Contains(workspace, shell.NavigationItems);
+        host.Activate(workspace);
+        Assert.Same(workspace, shell.CurrentPage);
+        Assert.Contains(workspace, shell.OpenTabs);
+    }
+
+    [Fact]
+    public async Task ComparingFromTheMenu_FillsTheDesiredSide_ThenTheCurrentOne()
+    {
+        var (shell, host) = await OpenTwoAsync(new FakeBackend());
+        var compare = shell.Pages.OfType<CompareViewModel>().Single();
+
+        await shell.ShowCompareAsync(host.Workspaces[0]);
+        await shell.ShowCompareAsync(host.Workspaces[1]);
+
+        Assert.Same(host.Workspaces[0], compare.Desired!.Workspace);
+        Assert.Same(host.Workspaces[1], compare.Current!.Workspace);
+    }
+
+    [Fact]
     public async Task ClosingASession_ForgetsTheTableCopiedFromIt_AndOnlyThatOne()
     {
         var backend = new FakeBackend();
@@ -114,6 +176,7 @@ public sealed class WorkspaceLifetimeTests
         await page.OnNavigatedToAsync();
         page.ThresholdText = "1";
         await page.AddCommand.ExecuteAsync(null);
+        Assert.All(backend.EventQueries, Assert.Null); // the history is of every connection, even with one chosen
         var expected = page.Rules.Count;
         Assert.True(expected > 0);
 

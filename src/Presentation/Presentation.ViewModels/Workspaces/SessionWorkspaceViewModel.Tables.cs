@@ -14,6 +14,20 @@ public sealed partial class SessionWorkspaceViewModel
     /// <summary>The schema node that lists a table.</summary>
     internal MetadataNodeViewModel? SchemaOf(MetadataNodeViewModel table) => FindParent(table);
 
+    /// <summary>Opens the data of a table and asks where to export it.</summary>
+    public async Task ExportTableAsync(MetadataNodeViewModel node)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        var browser = await OpenTableAsync(node);
+        if (browser.Grid.Export?.ExportCommand is { } export && export.CanExecute(null))
+        {
+            await export.ExecuteAsync(null);
+        }
+    }
+
+    /// <summary>The window that imports a file, with <paramref name="table"/> already chosen when given.</summary>
+    public ImportWizardViewModel ImportWizard(MetadataNodeViewModel? table = null) => new(this, table?.Object.Id);
+
     /// <summary>The structure of a table of the explorer, or <c>null</c> with the reason in the status of the editor.</summary>
     internal async Task<SchemaTable?> ReadTableAsync(MetadataNodeViewModel node)
     {

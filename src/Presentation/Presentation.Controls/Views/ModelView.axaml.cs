@@ -8,7 +8,12 @@ namespace MyDataAdministrator.Presentation.Controls.Views;
 public partial class ModelView : UserControl
 {
     /// <summary>Creates the view.</summary>
-    public ModelView() => InitializeComponent();
+    public ModelView()
+    {
+        InitializeComponent();
+        ModelScroll.SizeChanged += (_, _) => FitBody();
+        ModelHeader.SizeChanged += (_, _) => FitBody();
+    }
 
     private async void OnFullScreenAsync(object? sender, RoutedEventArgs e)
     {
@@ -25,4 +30,7 @@ public partial class ModelView : UserControl
             await ScriptWindow.Create(model.ScriptTitle, model.ScriptText, model.ScriptNotes).ShowDialog(owner);
         }
     }
+
+    // The tree and the diagram end where the page ends; a small window scrolls instead of squeezing them.
+    private void FitBody() => ModelBody.Height = Math.Max(320, ModelScroll.Bounds.Height - ModelHeader.Bounds.Height - 16);
 }

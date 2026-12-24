@@ -21,7 +21,7 @@ namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 /// </summary>
 public sealed partial class ConnectionsViewModel(
     IUseCaseRunner useCases, WorkspaceHost workspaces, IFileDialogService files, IEditorDocumentFactory documents,
-    IScriptFileService scripts, IStatementSplitter splitter, ISqlDialectRegistry dialects, ISqlCompletionService completion, ISimpleSelectAnalyzer simpleSelect, ISqlLineBreaker lineBreaker)
+    IScriptFileService scripts, IStatementSplitter splitter, ISqlDialectRegistry dialects, ISqlCompletionService completion, ISimpleSelectAnalyzer simpleSelect, ISqlLineBreaker lineBreaker, ISqlFormatter formatter)
     : PageViewModel
 {
     /// <summary>Runner of the use cases, for the pages the shell creates on demand.</summary>
@@ -246,6 +246,16 @@ public sealed partial class ConnectionsViewModel(
         return failure;
     }
 
+    internal async Task<string?> RenameAsync(Guid id, string name)
+    {
+        var renamed = await useCases.RunAsync<IRenameConnectionUseCase, Result<Unit>>(uc => uc.ExecuteAsync(id, name, CancellationToken.None));
+        await RefreshCommand.ExecuteAsync(null);
+        return renamed.IsFailure ? renamed.Error.Message : null;
+    }
+
+    internal Task<IReadOnlyList<ConnectorDto>> ListConnectorsAsync() =>
+        useCases.RunAsync<IListConnectorsUseCase, IReadOnlyList<ConnectorDto>>(uc => Task.FromResult(uc.Execute()));
+
     internal async Task OpenAsync(ConnectionItemViewModel item, bool forceNew, bool activate = true)
     {
         item.Status = null;
@@ -278,7 +288,7 @@ public sealed partial class ConnectionsViewModel(
             return result.Error;
         }
 
-        var workspace = new SessionWorkspaceViewModel(useCases, workspaces, result.Value, profile, documents, scripts, splitter, dialects, completion, simpleSelect, lineBreaker);
+        var workspace = new SessionWorkspaceViewModel(useCases, workspaces, result.Value, profile, documents, scripts, splitter, dialects, completion, simpleSelect, lineBreaker, formatter);
         await workspace.RestoreDraftsAsync();
         workspaces.Open(workspace, activate);
         return workspace;

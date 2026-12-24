@@ -11,9 +11,12 @@ public sealed class ConfirmationPromptViewModel : ViewModelBase
 {
     private readonly ConfirmationRequestDto _request;
 
-    internal ConfirmationPromptViewModel(ConfirmationRequestDto request)
+    private readonly string? _confirmText;
+
+    internal ConfirmationPromptViewModel(ConfirmationRequestDto request, string? confirmText = null)
     {
         _request = request;
+        _confirmText = confirmText;
     }
 
     /// <summary>Single-use token to send back.</summary>
@@ -49,7 +52,7 @@ public sealed class ConfirmationPromptViewModel : ViewModelBase
     }
 
     /// <summary>Label.</summary>
-    public string ConfirmText => Strings.ConfirmRun;
+    public string ConfirmText => _confirmText ?? Strings.ConfirmRun;
 
     /// <summary>Label.</summary>
     public string CancelText => Strings.ConfirmCancel;

@@ -275,8 +275,6 @@ public sealed partial class ModelViewModel(
             {
                 ScriptTargets.Add(new ChoiceItem(connector.Id, connector.DisplayName));
             }
-
-            SelectedScriptTarget ??= ScriptTargets.FirstOrDefault();
         }
 
         SelectedConnection ??= Connections.FirstOrDefault();
@@ -292,6 +290,25 @@ public sealed partial class ModelViewModel(
         if (SelectedConnection == workspace)
         {
             SelectedConnection = null;
+        }
+    }
+
+    /// <summary>Reads a connection from scratch for one schema (or all), and selects a table when given.</summary>
+    public async Task ShowAsync(SessionWorkspaceViewModel connection, string? schema, string? table)
+    {
+        SelectedConnection = connection;
+        await SchemaListTask;
+        SelectedSchema = Schemas.FirstOrDefault(s => s.Value == schema) ?? Schemas.FirstOrDefault();
+        if (!ReadCommand.CanExecute(null))
+        {
+            return;
+        }
+
+        await ReadCommand.ExecuteAsync(null);
+        if (table is not null && Snapshot is { } read)
+        {
+            var found = read.Tables.FirstOrDefault(t => t.Name == table && (schema is null || t.Schema is null || t.Schema == schema));
+            SelectedTableId = found is null ? null : Qualified(found.Schema, found.Name);
         }
     }
 
@@ -366,6 +383,7 @@ public sealed partial class ModelViewModel(
 
     partial void OnSnapshotChanged(SchemaSnapshot? value)
     {
+        SelectedScriptTarget = null;
         ScriptText = string.Empty;
         ScriptNotes.Clear();
         OnPropertyChanged(nameof(HasScriptNotes));

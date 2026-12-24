@@ -48,7 +48,14 @@ public interface ISetConnectionGroupUseCase
     Task<Result<Unit>> ExecuteAsync(Guid id, string? group, CancellationToken cancellationToken);
 }
 
-/// <summary>Edits a saved profile and, if asked, replaces or deletes its secret.</summary>
+/// <summary>Renames a saved connection.</summary>
+public interface IRenameConnectionUseCase
+{
+    /// <summary>Changes only the name of a saved connection.</summary>
+    Task<Result<Unit>> ExecuteAsync(Guid id, string name, CancellationToken cancellationToken);
+}
+
+/// <summary>Updates a saved connection profile and its secret.</summary>
 public interface IUpdateConnectionUseCase
 {
     /// <summary>Executes the use case.</summary>

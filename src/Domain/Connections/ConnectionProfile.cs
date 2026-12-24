@@ -247,6 +247,20 @@ public sealed class ConnectionProfile
         return Result.Success();
     }
 
+    /// <summary>Gives the profile another name, without touching its settings.</summary>
+    public Result<Unit> Rename(string name, DateTimeOffset nowUtc)
+    {
+        var error = Validate(name, ConnectorId, Environment, Authentication, Endpoint, ConnectTimeoutSeconds, Group);
+        if (error is not null)
+        {
+            return error;
+        }
+
+        Name = name.Trim();
+        UpdatedAtUtc = nowUtc.ToUniversalTime();
+        return Result.Success();
+    }
+
     /// <summary>Lists the profile under another group; blank takes it out of any group.</summary>
     public Result<Unit> MoveToGroup(string? group, DateTimeOffset nowUtc)
     {

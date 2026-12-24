@@ -15,8 +15,32 @@ internal sealed class AiProviderUseCases(
     IAiConsentRepository consents,
     AiSettingsStore settings,
     ISecretStore secrets,
-    TimeProvider timeProvider) : IAiProviderUseCases
+    TimeProvider timeProvider,
+    ILocalAiDetector detector) : IAiProviderUseCases
 {
+    public async Task<Result<IReadOnlyDictionary<string, bool>>> DetectLocalAsync(CancellationToken cancellationToken)
+    {
+        var listed = await providers.ListAsync(cancellationToken);
+        var found = new Dictionary<string, bool>();
+        foreach (var kind in new[] { AiProviderKinds.Ollama, AiProviderKinds.OpenAiLocal })
+        {
+            // The usual address and the ones the user configured for this kind.
+            var addresses = (listed.IsSuccess ? listed.Value.Where(p => p.Kind == kind).Select(p => p.Endpoint) : [])
+                .Append(AiProviderKinds.DefaultEndpoint(kind));
+            found[kind] = false;
+            foreach (var address in addresses)
+            {
+                if (Uri.TryCreate(address, UriKind.Absolute, out var uri) && await detector.IsAvailableAsync(kind, uri, cancellationToken))
+                {
+                    found[kind] = true;
+                    break;
+                }
+            }
+        }
+
+        return found;
+    }
+
     public async Task<Result<AiSettingsDto>> GetSettingsAsync(CancellationToken cancellationToken) => await settings.LoadAsync(cancellationToken);
 
     public async Task<Result<Unit>> SaveSettingsAsync(AiSettingsDto value, CancellationToken cancellationToken)
@@ -130,6 +154,24 @@ internal sealed class AiProviderUseCases(
         }
 
         return deleted;
+    }
+
+    public async Task<Result<IReadOnlyList<string>>> ListLocalModelsAsync(string kind, string endpoint, CancellationToken cancellationToken)
+    {
+        if (!(await settings.LoadAsync(cancellationToken)).Enabled)
+        {
+            return AiErrors.Disabled;
+        }
+
+        if (AiProviderKinds.IsRemote(kind) || registry.Find(kind) is not { } provider)
+        {
+            return Error.Validation("ai.kind_unknown", "The kind of provider is not a local one.");
+        }
+
+        var address = AiEndpointRules.Resolve(kind, endpoint);
+        return address.IsFailure
+            ? address.Error!
+            : await provider.ListModelsAsync(new AiEndpoint(address.Value, null), cancellationToken);
     }
 
     public async Task<Result<IReadOnlyList<string>>> ListModelsAsync(Guid id, CancellationToken cancellationToken)

@@ -91,11 +91,26 @@ public static class ShortcutRegistry
         new("execute", ShortcutArea.Sql, _ => Strings.ShortcutExecute, "Ctrl+Enter", Scope: ShortcutScope.Editor, Run: s => (s.CurrentWorkspace?.ExecuteCommand, true)),
         new("executeScript", ShortcutArea.Sql, _ => Strings.ShortcutExecuteScript, "F5", Scope: ShortcutScope.Editor, Run: s => (s.CurrentWorkspace?.ExecuteCommand, false)),
         new("cancelExecution", ShortcutArea.Sql, _ => Strings.MenuCancelExecution, "Escape", Fixed: true, Scope: ShortcutScope.Workspace),
+        new("executeNewResult", ShortcutArea.Sql, _ => Strings.EditorRunNewResult, "F6", Scope: ShortcutScope.Editor, Run: s => (s.CurrentWorkspace?.ExecuteInNewResultCommand, null)),
+        new("renameScript", ShortcutArea.Sql, _ => Strings.EditorRenameScript, "Ctrl+F2", Scope: ShortcutScope.Workspace),
+        new("revertScript", ShortcutArea.Sql, _ => Strings.EditorRevert, null, Scope: ShortcutScope.Workspace),
+        new("importScript", ShortcutArea.Sql, _ => Strings.EditorImportScript, "Ctrl+Alt+Shift+O", Scope: ShortcutScope.Workspace, Run: s => (s.CurrentWorkspace?.OpenFileCommand, null)),
+        new("exportScript", ShortcutArea.Sql, _ => Strings.EditorExportScript, null, Scope: ShortcutScope.Workspace, Run: s => (s.CurrentWorkspace?.ExportScriptCommand, null)),
+        new("formatSql", ShortcutArea.Sql, _ => Strings.EditorFormatSql, "Ctrl+Shift+F", Scope: ShortcutScope.Editor),
+        new("upperCase", ShortcutArea.Sql, _ => Strings.EditorUpper, "Ctrl+Shift+X", Scope: ShortcutScope.Editor),
+        new("lowerCase", ShortcutArea.Sql, _ => Strings.EditorLower, "Ctrl+Shift+Y", Scope: ShortcutScope.Editor),
+        new("removeSpaces", ShortcutArea.Sql, _ => Strings.EditorRemoveSpaces, null, Scope: ShortcutScope.Editor),
+        new("trimStart", ShortcutArea.Sql, _ => Strings.EditorTrimStart, null, Scope: ShortcutScope.Editor),
+        new("trimEnd", ShortcutArea.Sql, _ => Strings.EditorTrimEnd, null, Scope: ShortcutScope.Editor),
+        new("commentLines", ShortcutArea.Sql, _ => Strings.EditorComment, null, Scope: ShortcutScope.Editor),
+        new("uncommentLines", ShortcutArea.Sql, _ => Strings.EditorUncomment, null, Scope: ShortcutScope.Editor),
+        new("editorSelectAll", ShortcutArea.Sql, _ => Strings.EditorSelectAll, "Ctrl+T", Scope: ShortcutScope.Editor),
+        new("refreshResult", ShortcutArea.Sql, _ => Strings.GridRefresh, "F5", Fixed: true),
         new("complete", ShortcutArea.Sql, _ => Strings.ShortcutComplete, "Ctrl+Space", Scope: ShortcutScope.Editor),
         new("nextTab", ShortcutArea.Sql, _ => Strings.MenuNextTab, "Ctrl+Tab", Run: s => (s.CurrentWorkspace?.NextTabCommand, null), Scope: ShortcutScope.Workspace),
         new("previousTab", ShortcutArea.Sql, _ => Strings.MenuPreviousTab, "Ctrl+Shift+Tab", Run: s => (s.CurrentWorkspace?.PreviousTabCommand, null), Scope: ShortcutScope.Workspace),
-        new("nextRegion", ShortcutArea.Sql, _ => Strings.ShortcutRegions, "F6", Scope: ShortcutScope.Workspace),
-        new("previousRegion", ShortcutArea.Sql, _ => Strings.ShortcutRegionsBack, "Shift+F6", Scope: ShortcutScope.Workspace),
+        new("nextRegion", ShortcutArea.Sql, _ => Strings.ShortcutRegions, "Ctrl+F6", Scope: ShortcutScope.Workspace),
+        new("previousRegion", ShortcutArea.Sql, _ => Strings.ShortcutRegionsBack, "Ctrl+Shift+F6", Scope: ShortcutScope.Workspace),
         new("editCell", ShortcutArea.Sql, _ => Strings.ShortcutEditCell, "F2", Scope: ShortcutScope.Workspace, Run: s => (s.CurrentWorkspace?.ActiveTab?.SelectedResult?.EditCellCommand, null)),
         new("find", ShortcutArea.Sql, _ => Strings.ShortcutFind, "Ctrl+F", Fixed: true),
         new("findNext", ShortcutArea.Sql, _ => Strings.ShortcutFindNext, "F3", Fixed: true),
@@ -138,8 +153,9 @@ public static class ShortcutRegistry
         "Ctrl+Shift+Left", "Ctrl+Shift+Right", "Ctrl+Shift+Home", "Ctrl+Shift+End", "Ctrl+Shift+Z",
     ];
 
-    /// <summary>Whether the keys of a command work only with the panel of connections focused, so other places may use them too.</summary>
-    public static bool OnlyInPanel(string id) => id is "refreshConnection" or "refreshTables" or "copyTable" or "pasteTable" or "renameTable" or "dropTable";
+    /// <summary>Whether the keys of a command work only in the panel of connections or the result grid, so other places may use them too.</summary>
+    public static bool OnlyInPanel(string id) =>
+        id is "refreshConnection" or "refreshTables" or "copyTable" or "pasteTable" or "renameTable" or "dropTable" or "refreshResult";
 
     /// <summary>
     /// Whether the user may choose the gesture (<c>Ctrl+Alt+Shift+Key</c>): function keys alone or with Shift, other keys only with

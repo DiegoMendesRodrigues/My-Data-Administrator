@@ -4,14 +4,13 @@
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
              xmlns:mon="using:MyDataAdministrator.Application.Contracts.Monitoring"
              xmlns:res="using:MyDataAdministrator.Presentation.Resources"
-             xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.MonitorView"
              x:DataType="pages:MonitorViewModel">
-  <views:PageScrollViewer>
-    <DockPanel Margin="0,0,14,0">
-      <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
-        <services:NoticeBox Title="{Binding Title}" Icon="Tasks" IconBrush="{DynamicResource IconGreenBrush}" Text="{Binding Intro}" />
+  <ScrollViewer>
+    <StackPanel Margin="14,0,14,0">
+      <StackPanel Spacing="8" Margin="0,0,0,8">
+        <services:NoticeBox Title="{Binding Title}" Icon="Tasks" Text="{Binding Intro}" />
         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
           <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
           <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="MonitorConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}"
@@ -39,7 +38,7 @@
       </StackPanel>
       <!-- The tables are only as tall as their rows, up to a limit where they scroll. -->
       <StackPanel Spacing="6">
-        <Border Classes="section">
+        <Border Classes="section" Margin="0,0,0,4">
           <TextBlock Text="{Binding SessionsTitle}" FontWeight="SemiBold" />
         </Border>
         <DataGrid Name="MonitorSessions" MinHeight="64" MaxHeight="420" ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSession}" AutoGenerateColumns="False"
@@ -55,7 +54,7 @@
             <DataGridTextColumn Header="{x:Static res:Strings.MonitorColQuery}" Binding="{Binding QueryText, DataType=mon:SessionInfoDto}" Width="*" />
           </DataGrid.Columns>
         </DataGrid>
-        <Border Classes="section" Margin="0,8,0,0">
+        <Border Classes="section" Margin="0,8,0,4">
           <TextBlock Text="{Binding LocksTitle}" FontWeight="SemiBold" />
         </Border>
         <Grid>
@@ -74,6 +73,6 @@
           </DataGrid>
         </Grid>
       </StackPanel>
-    </DockPanel>
-  </views:PageScrollViewer>
+    </StackPanel>
+  </ScrollViewer>
 </UserControl>

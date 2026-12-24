@@ -28,8 +28,23 @@ internal sealed class AuditRepository(MdaDbContext db) : IAuditRepository
         return await db.TrySaveAsync("The audit trail could not be saved.", cancellationToken);
     }
 
+    public async Task<Result<int>> CountAsync(
+        ConnectionId? connectionId, AuditOutcome? outcome, string? operationPrefix, CancellationToken cancellationToken) =>
+        await Filter(connectionId, outcome, operationPrefix).CountAsync(cancellationToken);
+
     public async Task<Result<IReadOnlyList<AuditEvent>>> ListAsync(
         ConnectionId? connectionId, AuditOutcome? outcome, string? operationPrefix, int skip, int take, CancellationToken cancellationToken)
+    {
+        var query = Filter(connectionId, outcome, operationPrefix);
+
+        var records = await query
+            .OrderByDescending(x => x.OccurredAtUtc).ThenByDescending(x => x.Id)
+            .Skip(skip).Take(take)
+            .ToListAsync(cancellationToken);
+        return records.Select(ToDomain).ToArray();
+    }
+
+    private IQueryable<AuditEventRecord> Filter(ConnectionId? connectionId, AuditOutcome? outcome, string? operationPrefix)
     {
         var query = db.AuditEvents.AsNoTracking();
         if (connectionId is { } id)
@@ -49,11 +64,7 @@ internal sealed class AuditRepository(MdaDbContext db) : IAuditRepository
             query = query.Where(x => x.Operation.StartsWith(operationPrefix));
         }
 
-        var records = await query
-            .OrderByDescending(x => x.OccurredAtUtc).ThenByDescending(x => x.Id)
-            .Skip(skip).Take(take)
-            .ToListAsync(cancellationToken);
-        return records.Select(ToDomain).ToArray();
+        return query;
     }
 
     public async Task<Result<int>> ClearAsync(ConnectionId? connectionId, CancellationToken cancellationToken)

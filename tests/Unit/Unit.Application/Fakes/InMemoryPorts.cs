@@ -132,6 +132,9 @@ internal sealed class InMemoryQueryHistoryRepository : IQueryHistoryRepository
         return Task.FromResult(Result.Success());
     }
 
+    public Task<Result<int>> CountAsync(ConnectionId? connectionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<int>.Success(Items.Count(e => connectionId is null || e.ConnectionId == connectionId)));
+
     public Task<Result<IReadOnlyList<QueryHistoryEntry>>> ListAsync(
         ConnectionId? connectionId, int skip, int take, CancellationToken cancellationToken) =>
         Task.FromResult(Result<IReadOnlyList<QueryHistoryEntry>>.Success(Items
@@ -191,6 +194,10 @@ internal sealed class InMemoryAuditRepository : IAuditRepository
         Items.Add(auditEvent);
         return Task.FromResult(Result.Success());
     }
+
+    public async Task<Result<int>> CountAsync(
+        ConnectionId? connectionId, AuditOutcome? outcome, string? operationPrefix, CancellationToken cancellationToken) =>
+        (await ListAsync(connectionId, outcome, operationPrefix, 0, int.MaxValue, cancellationToken)).Value.Count;
 
     public Task<Result<IReadOnlyList<AuditEvent>>> ListAsync(
         ConnectionId? connectionId, AuditOutcome? outcome, string? operationPrefix, int skip, int take, CancellationToken cancellationToken) =>

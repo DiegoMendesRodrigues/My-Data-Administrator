@@ -12,6 +12,7 @@ public static class AiServiceCollectionExtensions
     public static IServiceCollection AddMdaAi(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+        services.TryAddSingleton<ILocalAiDetector, LocalAiDetector>();
         services.TryAddSingleton<IAiProviderRegistry>(_ => CreateRegistry());
         return services;
     }

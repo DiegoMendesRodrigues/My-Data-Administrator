@@ -25,6 +25,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     private List<string> _groups = [];
     private HashSet<string> _hiddenGroups = new(StringComparer.CurrentCultureIgnoreCase);
     private string? _filterNote;
+    private HashSet<string> _relational = new(StringComparer.Ordinal);
 
     /// <summary>Creates the panel.</summary>
     public ConnectionTreeViewModel(ConnectionsViewModel connections, WorkspaceHost workspaces)
@@ -105,11 +106,42 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     {
         _hidden = [.. await _connections.LoadHiddenAsync()];
         _groups = [.. await _connections.LoadGroupsAsync()];
+        _relational = (await _connections.ListConnectorsAsync()).Where(c => c.Family == "Relational").Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _hiddenGroups = new(await _connections.LoadHiddenGroupsAsync(), StringComparer.CurrentCultureIgnoreCase);
         if (_hidden.Count > 0 || _groups.Count > 0 || _hiddenGroups.Count > 0)
         {
             Rebuild();
         }
+    }
+
+    /// <summary>Whether the connector has structures to model, compare and import into.</summary>
+    public bool IsRelational(string connectorId) => _relational.Contains(connectorId);
+
+    /// <summary>Changes the name of a connection.</summary>
+    public async Task RenameConnectionAsync(ConnectionNodeViewModel node, string name)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        if (await _connections.RenameAsync(node.Item.Id, name.Trim()) is { } failure)
+        {
+            UserNotices.Post(true, failure);
+        }
+    }
+
+    /// <summary>The session of a connection, opening it first when needed; <c>null</c> when it does not open.</summary>
+    public async Task<SessionWorkspaceViewModel?> EnsureSessionAsync(ConnectionNodeViewModel node)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        if (node.Workspace is null)
+        {
+            await ConnectAsync(node);
+        }
+
+        if (node.Workspace is null && node.Item.Status is { Length: > 0 } why)
+        {
+            UserNotices.Post(true, why);
+        }
+
+        return node.Workspace;
     }
 
     /// <summary>Why <paramref name="name"/> cannot be the name of a new group, or <c>null</c> when it can.</summary>

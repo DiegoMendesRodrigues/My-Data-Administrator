@@ -147,6 +147,7 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
             e.Property(x => x.WindowSeconds).HasColumnName("window_seconds");
             e.Property(x => x.Enabled).HasColumnName("enabled");
             e.Property(x => x.Firing).HasColumnName("firing");
+            e.Property(x => x.Dismissed).HasColumnName("dismissed");
             e.Property(x => x.SilencedUntilUtc).HasColumnName("silenced_until_utc");
             e.Property(x => x.CreatedAtUtc).HasColumnName("created_at_utc");
             e.HasOne<ConnectionProfileRecord>().WithMany().HasForeignKey(x => x.ConnectionId).OnDelete(DeleteBehavior.Cascade);

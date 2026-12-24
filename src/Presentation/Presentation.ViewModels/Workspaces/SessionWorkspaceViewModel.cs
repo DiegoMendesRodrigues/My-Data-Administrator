@@ -35,6 +35,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     private readonly ISqlCompletionService _completion;
     private readonly ISimpleSelectAnalyzer _simpleSelect;
     private readonly ISqlLineBreaker _lineBreaker;
+    private readonly ISqlFormatter _formatter;
     private Task? _metadataLoad;
     private readonly IEditorDocumentFactory _documents;
     private readonly IScriptFileService _files;
@@ -55,9 +56,11 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         ISqlDialectRegistry dialects,
         ISqlCompletionService completion,
         ISimpleSelectAnalyzer simpleSelect,
-        ISqlLineBreaker lineBreaker)
+        ISqlLineBreaker lineBreaker,
+        ISqlFormatter formatter)
     {
         _lineBreaker = lineBreaker;
+        _formatter = formatter;
         _simpleSelect = simpleSelect;
         _completion = completion;
         _splitter = splitter;
@@ -529,7 +532,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     }
 
     /// <summary>Opens a table or view as a paged, editable grid in the active tab.</summary>
-    internal async Task OpenTableAsync(MetadataNodeViewModel node)
+    internal async Task<TableBrowserViewModel> OpenTableAsync(MetadataNodeViewModel node)
     {
         var browser = new TableBrowserViewModel(this, node.Object.Id, node.Object.Name, node.Object.Kind == DatabaseObjectKind.Table);
         EnsureTab();
@@ -537,6 +540,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         tab.Results.Add(browser.Grid);
         tab.SelectedResult = browser.Grid;
         await browser.OpenAsync();
+        return browser;
     }
 
     /// <summary>The administrative action in progress on the selected object, if any.</summary>
@@ -917,6 +921,8 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
             OnPropertyChanged(nameof(PendingSessionCloseText));
             PendingClose = null;
             HasPendingSessionClose = true;
+            // The question is inside the session page, whose tab may be closed.
+            _host.Activate(this);
             return;
         }
 

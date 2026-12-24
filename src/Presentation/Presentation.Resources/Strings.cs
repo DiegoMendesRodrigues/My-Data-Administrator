@@ -3379,4 +3379,304 @@ public static class Strings
 
     /// <summary>Keep the tables that only the current structure has</summary>
     public static string CompareKeepExtraTables => Get(nameof(CompareKeepExtraTables));
+
+    /// <summary>History shows the commands you ran on each connection. Open a command in the editor to review it or run it again, nothing runs by itself. In the settings you choose what is kept and for how long. Everything stays on this computer only.</summary>
+    public static string HistoryIntro => Get(nameof(HistoryIntro));
+
+    /// <summary>Available on this computer</summary>
+    public static string AiMarkFound => Get(nameof(AiMarkFound));
+
+    /// <summary>Not found on this computer</summary>
+    public static string AiMarkMissing => Get(nameof(AiMarkMissing));
+
+    /// <summary>Remote service</summary>
+    public static string AiMarkRemote => Get(nameof(AiMarkRemote));
+
+    /// <summary>Ollama is installed but not running. Open the Ollama app and use "Test and list models".</summary>
+    public static string AiOllamaStopped => Get(nameof(AiOllamaStopped));
+
+    /// <summary>Alerts firing now</summary>
+    public static string AlertsFiringNow => Get(nameof(AlertsFiringNow));
+
+    /// <summary>Fired at {0}, with the value {1}.</summary>
+    public static string AlertsFiringSince => Get(nameof(AlertsFiringSince));
+
+    /// <summary>Dismiss: remove this alert from the status bar</summary>
+    public static string AlertsDismiss => Get(nameof(AlertsDismiss));
+
+    /// <summary>Data transfer</summary>
+    public static string WizardTitle => Get(nameof(WizardTitle));
+
+    /// <summary>Import source</summary>
+    public static string WizardSource => Get(nameof(WizardSource));
+
+    /// <summary>Input file</summary>
+    public static string WizardFile => Get(nameof(WizardFile));
+
+    /// <summary>Table mapping</summary>
+    public static string WizardMapping => Get(nameof(WizardMapping));
+
+    /// <summary>Data load settings</summary>
+    public static string WizardLoad => Get(nameof(WizardLoad));
+
+    /// <summary>Confirmation</summary>
+    public static string WizardConfirm => Get(nameof(WizardConfirm));
+
+    /// <summary>Close</summary>
+    public static string WizardClose => Get(nameof(WizardClose));
+
+    /// <summary>Destination</summary>
+    public static string WizardDestination => Get(nameof(WizardDestination));
+
+    /// <summary>Source format</summary>
+    public static string WizardFormat => Get(nameof(WizardFormat));
+
+    /// <summary>Browse...</summary>
+    public static string WizardBrowse => Get(nameof(WizardBrowse));
+
+    /// <summary>No file chosen.</summary>
+    public static string WizardNoFile => Get(nameof(WizardNoFile));
+
+    /// <summary>Importer settings</summary>
+    public static string WizardReading => Get(nameof(WizardReading));
+
+    /// <summary>Column delimiter (empty uses the format default)</summary>
+    public static string WizardDelimiter => Get(nameof(WizardDelimiter));
+
+    /// <summary>Destination table</summary>
+    public static string WizardTable => Get(nameof(WizardTable));
+
+    /// <summary>Import data...</summary>
+    public static string MenuImportData => Get(nameof(MenuImportData));
+
+    /// <summary>Export data...</summary>
+    public static string MenuExportData => Get(nameof(MenuExportData));
+
+    /// <summary>Compare/Migrate</summary>
+    public static string MenuCompareMigrate => Get(nameof(MenuCompareMigrate));
+
+    /// <summary>Rename</summary>
+    public static string MenuRenameConnection => Get(nameof(MenuRenameConnection));
+
+    /// <summary>View model</summary>
+    public static string MenuViewModel => Get(nameof(MenuViewModel));
+
+    /// <summary>View column</summary>
+    public static string MenuViewColumn => Get(nameof(MenuViewColumn));
+
+    /// <summary>Edit...</summary>
+    public static string MenuEditSubmenu => Get(nameof(MenuEditSubmenu));
+
+    /// <summary>Columns</summary>
+    public static string SubColumns => Get(nameof(SubColumns));
+
+    /// <summary>Keys</summary>
+    public static string SubKeys => Get(nameof(SubKeys));
+
+    /// <summary>Foreign keys</summary>
+    public static string SubForeignKeys => Get(nameof(SubForeignKeys));
+
+    /// <summary>References</summary>
+    public static string SubReferences => Get(nameof(SubReferences));
+
+    /// <summary>Indexes</summary>
+    public static string SubIndexes => Get(nameof(SubIndexes));
+
+    /// <summary>Triggers</summary>
+    public static string SubTriggers => Get(nameof(SubTriggers));
+
+    /// <summary>Rename connection</summary>
+    public static string RenameConnectionTitle => Get(nameof(RenameConnectionTitle));
+
+    /// <summary>Name</summary>
+    public static string RenameConnectionLabel => Get(nameof(RenameConnectionLabel));
+
+    /// <summary>The desired and the current structure are already chosen.</summary>
+    public static string CompareBothChosen => Get(nameof(CompareBothChosen));
+
+    /// <summary>Select</summary>
+    public static string SelectPlaceholder => Get(nameof(SelectPlaceholder));
+
+    /// <summary>Existing table</summary>
+    public static string WizardExistingTable => Get(nameof(WizardExistingTable));
+
+    /// <summary>New table</summary>
+    public static string WizardNewTable => Get(nameof(WizardNewTable));
+
+    /// <summary>Name of the new table</summary>
+    public static string WizardNewName => Get(nameof(WizardNewName));
+
+    /// <summary>Schema</summary>
+    public static string WizardSchema => Get(nameof(WizardSchema));
+
+    /// <summary>Columns (check the ones to include; the type was suggested by the file content)</summary>
+    public static string WizardColumns => Get(nameof(WizardColumns));
+
+    /// <summary>Type</summary>
+    public static string WizardColumnType => Get(nameof(WizardColumnType));
+
+    /// <summary>Create table</summary>
+    public static string WizardCreate => Get(nameof(WizardCreate));
+
+    /// <summary>Table created. Check the summary and confirm to import the data.</summary>
+    public static string WizardCreated => Get(nameof(WizardCreated));
+
+    /// <summary>The table was created but is not in the list. Close and import from the table in the explorer.</summary>
+    public static string WizardCreatedNotFound => Get(nameof(WizardCreatedNotFound));
+
+    /// <summary>Schema *</summary>
+    public static string WizardSchemaRequired => Get(nameof(WizardSchemaRequired));
+
+    /// <summary>Name of the new table *</summary>
+    public static string WizardNewNameRequired => Get(nameof(WizardNewNameRequired));
+
+    /// <summary>Destination table *</summary>
+    public static string WizardTableRequired => Get(nameof(WizardTableRequired));
+
+    /// <summary>Sheet *</summary>
+    public static string WizardSheetRequired => Get(nameof(WizardSheetRequired));
+
+    /// <summary>Map at least one column.</summary>
+    public static string WizardMapOne => Get(nameof(WizardMapOne));
+
+    /// <summary>The file has empty values in this column: those rows will not be inserted.</summary>
+    public static string WizardNotNullEmpty => Get(nameof(WizardNotNullEmpty));
+
+    /// <summary>Valid rows are inserted and stay in the database even if others fail; importing the same file again may duplicate rows.</summary>
+    public static string ImportPartialNotice => Get(nameof(ImportPartialNotice));
+
+    /// <summary>Table: {0} · File: {1}</summary>
+    public static string ImportResultTarget => Get(nameof(ImportResultTarget));
+
+    /// <summary>Rows read: {0} · Inserted: {1} · Not inserted: {2}</summary>
+    public static string ImportResultCounts => Get(nameof(ImportResultCounts));
+
+    /// <summary>Line {0}: {1}{2}</summary>
+    public static string ImportResultRow => Get(nameof(ImportResultRow));
+
+    /// <summary>… and {0} more; save the report to see all.</summary>
+    public static string ImportResultMore => Get(nameof(ImportResultMore));
+
+    /// <summary>The import stopped: {0} Rows already inserted: {1}.</summary>
+    public static string ImportStopped => Get(nameof(ImportStopped));
+
+    /// <summary>Save report:</summary>
+    public static string ImportReportSave => Get(nameof(ImportReportSave));
+
+    /// <summary>Line</summary>
+    public static string ImportReportLine => Get(nameof(ImportReportLine));
+
+    /// <summary>Status</summary>
+    public static string ImportReportStatus => Get(nameof(ImportReportStatus));
+
+    /// <summary>Reason</summary>
+    public static string ImportReportReason => Get(nameof(ImportReportReason));
+
+    /// <summary>Inserted</summary>
+    public static string ImportReportInserted => Get(nameof(ImportReportInserted));
+
+    /// <summary>Not inserted</summary>
+    public static string ImportReportNotInserted => Get(nameof(ImportReportNotInserted));
+
+    /// <summary>Not processed</summary>
+    public static string ImportReportNotProcessed => Get(nameof(ImportReportNotProcessed));
+
+    /// <summary>Report saved to {0}.</summary>
+    public static string ImportReportSaved => Get(nameof(ImportReportSaved));
+
+    /// <summary>The report could not be saved: {0}</summary>
+    public static string ImportReportFailed => Get(nameof(ImportReportFailed));
+
+    /// <summary>Run</summary>
+    public static string EditorMenuRun => Get(nameof(EditorMenuRun));
+
+    /// <summary>File</summary>
+    public static string EditorMenuFile => Get(nameof(EditorMenuFile));
+
+    /// <summary>Format</summary>
+    public static string EditorMenuFormat => Get(nameof(EditorMenuFormat));
+
+    /// <summary>SQL query</summary>
+    public static string EditorRunQuery => Get(nameof(EditorRunQuery));
+
+    /// <summary>SQL script</summary>
+    public static string EditorRunScript => Get(nameof(EditorRunScript));
+
+    /// <summary>SQL query in a new tab</summary>
+    public static string EditorRunNewResult => Get(nameof(EditorRunNewResult));
+
+    /// <summary>Rename the SQL script</summary>
+    public static string EditorRenameScript => Get(nameof(EditorRenameScript));
+
+    /// <summary>Revert</summary>
+    public static string EditorRevert => Get(nameof(EditorRevert));
+
+    /// <summary>Import a SQL script</summary>
+    public static string EditorImportScript => Get(nameof(EditorImportScript));
+
+    /// <summary>Export the SQL script</summary>
+    public static string EditorExportScript => Get(nameof(EditorExportScript));
+
+    /// <summary>Format SQL</summary>
+    public static string EditorFormatSql => Get(nameof(EditorFormatSql));
+
+    /// <summary>To upper case</summary>
+    public static string EditorUpper => Get(nameof(EditorUpper));
+
+    /// <summary>To lower case</summary>
+    public static string EditorLower => Get(nameof(EditorLower));
+
+    /// <summary>Remove spaces</summary>
+    public static string EditorRemoveSpaces => Get(nameof(EditorRemoveSpaces));
+
+    /// <summary>Remove leading spaces</summary>
+    public static string EditorTrimStart => Get(nameof(EditorTrimStart));
+
+    /// <summary>Remove trailing spaces</summary>
+    public static string EditorTrimEnd => Get(nameof(EditorTrimEnd));
+
+    /// <summary>Comment the line</summary>
+    public static string EditorComment => Get(nameof(EditorComment));
+
+    /// <summary>Uncomment into SQL</summary>
+    public static string EditorUncomment => Get(nameof(EditorUncomment));
+
+    /// <summary>SQL assistant</summary>
+    public static string EditorAssist => Get(nameof(EditorAssist));
+
+    /// <summary>Select All</summary>
+    public static string EditorSelectAll => Get(nameof(EditorSelectAll));
+
+    /// <summary>Discard the changes to {0} and go back to the saved text?</summary>
+    public static string EditorRevertQuestion => Get(nameof(EditorRevertQuestion));
+
+    /// <summary>The name has characters a file cannot have.</summary>
+    public static string ScriptNameInvalid => Get(nameof(ScriptNameInvalid));
+
+    /// <summary>Could not rename: {0}</summary>
+    public static string ScriptRenameFailed => Get(nameof(ScriptRenameFailed));
+
+    /// <summary>Script exported to {0}.</summary>
+    public static string ScriptExported => Get(nameof(ScriptExported));
+
+    /// <summary>Warning: only the first {0} rows of the file were read.</summary>
+    public static string ImportResultTruncated => Get(nameof(ImportResultTruncated));
+
+    /// <summary>Import</summary>
+    public static string ImportConfirmRun => Get(nameof(ImportConfirmRun));
+
+    /// <summary>Filter</summary>
+    public static string GridFilter => Get(nameof(GridFilter));
+
+    /// <summary>Sort</summary>
+    public static string GridSort => Get(nameof(GridSort));
+
+    /// <summary>Ascending</summary>
+    public static string GridSortAscending => Get(nameof(GridSortAscending));
+
+    /// <summary>Descending</summary>
+    public static string GridSortDescending => Get(nameof(GridSortDescending));
+
+    /// <summary>Edit</summary>
+    public static string GridEdit => Get(nameof(GridEdit));
 }

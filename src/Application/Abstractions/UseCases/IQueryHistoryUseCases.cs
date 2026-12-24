@@ -10,6 +10,9 @@ public interface IQueryHistoryUseCases
     Task<Result<IReadOnlyList<QueryHistoryEntryDto>>> ListAsync(
         Guid? connectionId, int skip, int take, CancellationToken cancellationToken);
 
+    /// <summary>Counts the entries; <paramref name="connectionId"/> null counts every connection.</summary>
+    Task<Result<int>> CountAsync(Guid? connectionId, CancellationToken cancellationToken);
+
     /// <summary>Deletes one entry.</summary>
     Task<Result<Unit>> DeleteEntryAsync(Guid entryId, CancellationToken cancellationToken);
 

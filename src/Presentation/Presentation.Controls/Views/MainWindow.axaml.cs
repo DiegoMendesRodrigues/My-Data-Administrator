@@ -288,6 +288,10 @@ public partial class MainWindow : Window
             case "complete":
                 _ = editor!.ShowCompletionAsync();
                 break;
+            case "editorSelectAll" or "formatSql" or "upperCase" or "lowerCase" or "removeSpaces" or "trimStart" or "trimEnd"
+                or "commentLines" or "uncommentLines" or "renameScript" or "revertScript":
+                _ = this.GetVisualDescendants().OfType<SessionWorkspaceView>().FirstOrDefault()?.RunAsync(command.Id);
+                break;
             case "nextRegion" or "previousRegion":
                 this.GetVisualDescendants().OfType<SessionWorkspaceView>().FirstOrDefault()?.MoveRegion(command.Id == "previousRegion", Explorer.GetVisualDescendants().OfType<TreeView>().FirstOrDefault());
                 break;

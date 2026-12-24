@@ -6,7 +6,7 @@
              x:Class="MyDataAdministrator.Presentation.Controls.Views.QueriesView"
              x:DataType="pages:QueriesViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="8" Margin="0,0,14,8">
+    <StackPanel Spacing="8" Margin="14,0,14,0">
       <services:NoticeBox Title="{Binding Title}" Icon="Search" Text="{Binding Intro}" />
       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
         <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
@@ -22,7 +22,7 @@
       </Grid>
       <services:StatusLine Name="QueriesStatus" Text="{Binding Status}" />
 
-      <Border Classes="section" Margin="0,8,0,0">
+      <Border Classes="section" Margin="0,8,0,2">
         <TextBlock Text="{Binding TopText}" FontWeight="SemiBold" />
       </Border>
       <ItemsControl ItemsSource="{Binding TopQueries}">
@@ -36,7 +36,7 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <Border Classes="section" Margin="0,8,0,0">
+      <Border Classes="section" Margin="0,8,0,2">
         <TextBlock Text="{Binding PlanText}" FontWeight="SemiBold" />
       </Border>
       <TextBlock Text="{Binding StatementHint}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
@@ -52,7 +52,7 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <Border Classes="section" Margin="0,8,0,0">
+      <Border Classes="section" Margin="0,8,0,2">
         <TextBlock Text="{Binding IndexesText}" FontWeight="SemiBold" />
       </Border>
       <TextBlock Text="{Binding IndexStatus}" TextWrapping="Wrap" Opacity="0.85" />

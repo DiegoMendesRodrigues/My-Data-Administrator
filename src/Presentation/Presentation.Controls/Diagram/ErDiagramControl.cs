@@ -29,6 +29,7 @@ public sealed class ErDiagramControl : Control
     private readonly Dictionary<(string Text, bool Bold), TextLayout> _texts = [];
     private Point? _dragFrom;
     private bool _dragged;
+    private bool _autoFit = true;
 
     static ErDiagramControl()
     {
@@ -51,16 +52,17 @@ public sealed class ErDiagramControl : Control
         set => SetValue(SelectedIdProperty, value);
     }
 
-    /// <summary>Scales the diagram so it fits the control.</summary>
+    /// <summary>Scales and centres the diagram so every table shows; it keeps fitting until the user zooms or drags.</summary>
     public void FitToView()
     {
-        if (Model is not { } model || Bounds.Width <= 0 || Bounds.Height <= 0)
+        _autoFit = true;
+        if (Model is not { Width: > 0, Height: > 0 } model || Bounds.Width <= 0 || Bounds.Height <= 0)
         {
             return;
         }
 
-        _zoom = Math.Clamp(Math.Min(Bounds.Width / model.Width, Bounds.Height / model.Height), MinZoom, 1);
-        _offset = default;
+        _zoom = Math.Min(1, Math.Min(Bounds.Width / model.Width, Bounds.Height / model.Height));
+        _offset = new Vector((Bounds.Width - model.Width * _zoom) / 2, (Bounds.Height - model.Height * _zoom) / 2);
         InvalidateVisual();
     }
 
@@ -71,6 +73,10 @@ public sealed class ErDiagramControl : Control
         if (change.Property == ModelProperty)
         {
             _texts.Clear();
+            FitToView();
+        }
+        else if (change.Property == BoundsProperty && _autoFit)
+        {
             FitToView();
         }
         else if (change.Property == SelectedIdProperty && Model is { } model && model.Boxes.FirstOrDefault(b => b.Id == SelectedId) is { } box)
@@ -116,7 +122,8 @@ public sealed class ErDiagramControl : Control
 
     private void ZoomAt(Point anchor, double factor)
     {
-        var next = Math.Clamp(_zoom * factor, MinZoom, MaxZoom);
+        _autoFit = false;
+        var next = Math.Clamp(_zoom * factor, Math.Min(MinZoom, _zoom), MaxZoom);
         var diagram = new Point((anchor.X - _offset.X) / _zoom, (anchor.Y - _offset.Y) / _zoom);
         _zoom = next;
         _offset = new Vector(anchor.X - diagram.X * _zoom, anchor.Y - diagram.Y * _zoom);
@@ -148,6 +155,7 @@ public sealed class ErDiagramControl : Control
         }
 
         _dragged = true;
+        _autoFit = false;
         _offset += now - from;
         _dragFrom = now;
         InvalidateVisual();
@@ -172,6 +180,7 @@ public sealed class ErDiagramControl : Control
     {
         base.OnKeyDown(e);
         var step = 48.0;
+        _autoFit &= e.Key is not (Key.Left or Key.Right or Key.Up or Key.Down);
         switch (e.Key)
         {
             case Key.Add or Key.OemPlus:

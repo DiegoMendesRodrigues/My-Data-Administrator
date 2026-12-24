@@ -43,6 +43,10 @@ public sealed class AvaloniaScriptFileService : IScriptFileService
     }
 
     /// <inheritdoc />
+    public Task<string?> PickReportFileAsync(string suggestedName, string extension, CancellationToken cancellationToken) =>
+        FilePickers.SaveAsync(suggestedName, extension, [new FilePickerFileType(extension.ToUpperInvariant()) { Patterns = ["*." + extension] }]);
+
+    /// <inheritdoc />
     public Task<string?> PickImportFileAsync(CancellationToken cancellationToken) =>
         FilePickers.OpenAsync(
             new FilePickerFileType(Strings.ImportFilterAll) { Patterns = ["*.csv", "*.tsv", "*.json", "*.jsonl", "*.ndjson", "*.xlsx"] },

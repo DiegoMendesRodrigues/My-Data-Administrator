@@ -20,7 +20,7 @@ public sealed class PageScrollViewer : ScrollViewer
     {
         if (Content is Control content && double.IsFinite(availableSize.Height))
         {
-            content.Height = Math.Max(availableSize.Height, ContentMinHeight);
+            content.Height = Math.Max(availableSize.Height - content.Margin.Top - content.Margin.Bottom, ContentMinHeight);
         }
 
         return base.MeasureOverride(availableSize);

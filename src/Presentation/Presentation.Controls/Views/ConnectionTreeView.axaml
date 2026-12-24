@@ -101,6 +101,9 @@
                 <MenuItem Header="{x:Static res:Strings.MenuEditConnection}" Tag="editConnection" Command="{Binding Item.EditCommand}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.MenuRenameConnection}" Click="OnRenameConnectionAsync">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconSaveAs}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.MenuConnectionFilter}" Click="OnFilterAsync">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconFilter}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
@@ -116,6 +119,13 @@
                 </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.MenuDisconnect}" Tag="disconnect" IsEnabled="{Binding IsConnected}" Click="OnDisconnect">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconPlugOff}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="{x:Static res:Strings.MenuImportData}" Click="OnImportConnectionAsync" Name="ImportConnectionItem">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconImport}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.MenuCompareMigrate}" Click="OnCompareAsync" Name="CompareConnectionItem">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconSync}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
                 <MenuItem Header="{x:Static res:Strings.ConnectionsTest}" Command="{Binding Item.TestCommand}">
@@ -158,6 +168,13 @@
                 </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.MenuClearFilter}" Name="ClearTableFilter" Click="OnClearTableFilter" IsEnabled="{Binding IsFiltered}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconClose}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="{x:Static res:Strings.MenuViewModel}" Click="OnFolderModelAsync" Name="ModelFolderItem">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconDiagram}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.MenuImportData}" Click="OnFolderImportAsync" Name="ImportFolderItem">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconImport}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
                 <MenuItem Header="{x:Static res:Strings.ExplorerRefreshTables}" Tag="refreshTables" Click="OnRefreshTablesAsync">
@@ -219,6 +236,9 @@
                 <MenuItem Header="{x:Static res:Strings.ExplorerOpenData}" Click="OnOpenData">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconTable}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.MenuViewColumn}" Click="OnViewColumnAsync" IsVisible="{Binding IsColumn}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <Separator IsVisible="{Binding IsTable}" />
                 <MenuItem Header="{x:Static res:Strings.GenerateSql}" IsVisible="{Binding IsTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
@@ -231,28 +251,53 @@
                   <MenuItem Header="DDL" Click="OnGenerateSqlAsync" />
                 </MenuItem>
                 <Separator IsVisible="{Binding IsTable}" />
-                <MenuItem Header="{x:Static res:Strings.EditColumns}" Click="OnEditTableAsync" IsVisible="{Binding IsTable}">
-                  <MenuItem.Tag><sys:Int32>0</sys:Int32></MenuItem.Tag>
-                </MenuItem>
-                <MenuItem Header="{x:Static res:Strings.EditKeys}" Click="OnEditTableAsync" IsVisible="{Binding IsTable}">
-                  <MenuItem.Tag><sys:Int32>1</sys:Int32></MenuItem.Tag>
-                </MenuItem>
-                <MenuItem Header="{x:Static res:Strings.EditForeignKeys}" Click="OnEditTableAsync" IsVisible="{Binding IsTable}">
-                  <MenuItem.Tag><sys:Int32>2</sys:Int32></MenuItem.Tag>
-                </MenuItem>
-                <MenuItem Header="{x:Static res:Strings.EditReferences}" Click="OnEditTableAsync" IsVisible="{Binding IsTable}">
-                  <MenuItem.Tag><sys:Int32>4</sys:Int32></MenuItem.Tag>
-                </MenuItem>
-                <MenuItem Header="{x:Static res:Strings.EditIndexes}" Click="OnEditTableAsync" IsVisible="{Binding IsTable}">
-                  <MenuItem.Tag><sys:Int32>3</sys:Int32></MenuItem.Tag>
-                </MenuItem>
-                <MenuItem Header="{x:Static res:Strings.EditTriggers}" Click="OnEditTableAsync" IsVisible="{Binding IsTable}">
-                  <MenuItem.Tag><sys:Int32>5</sys:Int32></MenuItem.Tag>
+                <MenuItem Header="{x:Static res:Strings.MenuEditSubmenu}" Name="EditSubmenu" IsVisible="{Binding IsTable}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                  <MenuItem Header="{x:Static res:Strings.SubColumns}" Click="OnEditTableAsync">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource IconTable}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                    <MenuItem.Tag><sys:Int32>0</sys:Int32></MenuItem.Tag>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.SubKeys}" Click="OnEditTableAsync">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource IconKey}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                    <MenuItem.Tag><sys:Int32>1</sys:Int32></MenuItem.Tag>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.SubForeignKeys}" Click="OnEditTableAsync">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource IconLink}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                    <MenuItem.Tag><sys:Int32>2</sys:Int32></MenuItem.Tag>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.SubReferences}" Click="OnEditTableAsync">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource IconSync}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                    <MenuItem.Tag><sys:Int32>4</sys:Int32></MenuItem.Tag>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.SubIndexes}" Click="OnEditTableAsync">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource IconIndex}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                    <MenuItem.Tag><sys:Int32>3</sys:Int32></MenuItem.Tag>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.SubTriggers}" Click="OnEditTableAsync">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource IconBolt}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                    <MenuItem.Tag><sys:Int32>5</sys:Int32></MenuItem.Tag>
+                  </MenuItem>
                 </MenuItem>
                 <Separator IsVisible="{Binding IsTable}" />
-                <MenuItem Header="{x:Static res:Strings.TableCopy}" Tag="copyTable" Click="OnCopyTable" IsVisible="{Binding IsTable}" />
-                <MenuItem Header="{x:Static res:Strings.TablePaste}" Name="PasteTableItem" Tag="pasteTable" Click="OnPasteTable" IsVisible="{Binding IsTable}" />
-                <MenuItem Header="{x:Static res:Strings.TableRename}" Tag="renameTable" Click="OnRenameTable" IsVisible="{Binding IsTable}" />
+                <MenuItem Header="{x:Static res:Strings.MenuViewModel}" Click="OnNodeModelAsync" Name="ModelTableItem" IsVisible="{Binding IsTable}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconDiagram}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.MenuExportData}" Click="OnExportTableAsync" IsVisible="{Binding IsTable}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconExport}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.MenuImportData}" Click="OnImportTableAsync" Name="ImportTableItem" IsVisible="{Binding IsTable}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconImport}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <Separator IsVisible="{Binding IsTable}" />
+                <MenuItem Header="{x:Static res:Strings.TableCopy}" Tag="copyTable" Click="OnCopyTable" IsVisible="{Binding IsTable}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconCopy}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.TablePaste}" Name="PasteTableItem" Tag="pasteTable" Click="OnPasteTable" IsVisible="{Binding IsTable}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconPaste}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.TableRename}" Tag="renameTable" Click="OnRenameTable" IsVisible="{Binding IsTable}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconSaveAs}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.TableTruncate}" Click="OnTruncateTable" IsVisible="{Binding IsTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconEraser}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>
                 </MenuItem>

@@ -14,6 +14,9 @@ public interface IQueryHistoryRepository
     Task<Result<IReadOnlyList<QueryHistoryEntry>>> ListAsync(
         ConnectionId? connectionId, int skip, int take, CancellationToken cancellationToken);
 
+    /// <summary>Counts the entries, optionally of one connection.</summary>
+    Task<Result<int>> CountAsync(ConnectionId? connectionId, CancellationToken cancellationToken);
+
     /// <summary>Deletes an entry; a missing entry fails with <see cref="ErrorCategory.NotFound"/>.</summary>
     Task<Result<Unit>> DeleteAsync(Guid id, CancellationToken cancellationToken);
 

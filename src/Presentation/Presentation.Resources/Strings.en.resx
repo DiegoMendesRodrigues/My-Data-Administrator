@@ -763,7 +763,7 @@
     <value>{0}: {1} in {2} row(s) (from line {3})</value>
   </data>
   <data name="ImportDone" xml:space="preserve">
-    <value>{0} row(s) inserted, {1} skipped.</value>
+    <value>{0} row(s) inserted, {1} not inserted.</value>
   </data>
   <data name="ImportFailed" xml:space="preserve">
     <value>Import failed: {0}</value>
@@ -3405,5 +3405,305 @@ A restore replaces the current data.</value>
   </data>
   <data name="CompareSummaryUnknown" xml:space="preserve">
     <value>Not confirmed</value>
+  </data>
+  <data name="HistoryIntro" xml:space="preserve">
+    <value>History shows the commands you ran on each connection. Open a command in the editor to review it or run it again, nothing runs by itself. In the settings you choose what is kept and for how long. Everything stays on this computer only.</value>
+  </data>
+  <data name="AiMarkFound" xml:space="preserve">
+    <value>Available on this computer</value>
+  </data>
+  <data name="AiMarkMissing" xml:space="preserve">
+    <value>Not found on this computer</value>
+  </data>
+  <data name="AiMarkRemote" xml:space="preserve">
+    <value>Remote service</value>
+  </data>
+  <data name="AiOllamaStopped" xml:space="preserve">
+    <value>Ollama is installed but not running. Open the Ollama app and use "Test and list models".</value>
+  </data>
+  <data name="AlertsFiringNow" xml:space="preserve">
+    <value>Alerts firing now</value>
+  </data>
+  <data name="AlertsFiringSince" xml:space="preserve">
+    <value>Fired at {0}, with the value {1}.</value>
+  </data>
+  <data name="AlertsDismiss" xml:space="preserve">
+    <value>Dismiss: remove this alert from the status bar</value>
+  </data>
+  <data name="WizardTitle" xml:space="preserve">
+    <value>Data transfer</value>
+  </data>
+  <data name="WizardSource" xml:space="preserve">
+    <value>Import source</value>
+  </data>
+  <data name="WizardFile" xml:space="preserve">
+    <value>Input file</value>
+  </data>
+  <data name="WizardMapping" xml:space="preserve">
+    <value>Table mapping</value>
+  </data>
+  <data name="WizardLoad" xml:space="preserve">
+    <value>Data load settings</value>
+  </data>
+  <data name="WizardConfirm" xml:space="preserve">
+    <value>Confirmation</value>
+  </data>
+  <data name="WizardClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="WizardDestination" xml:space="preserve">
+    <value>Destination</value>
+  </data>
+  <data name="WizardFormat" xml:space="preserve">
+    <value>Source format</value>
+  </data>
+  <data name="WizardBrowse" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="WizardNoFile" xml:space="preserve">
+    <value>No file chosen.</value>
+  </data>
+  <data name="WizardReading" xml:space="preserve">
+    <value>Importer settings</value>
+  </data>
+  <data name="WizardDelimiter" xml:space="preserve">
+    <value>Column delimiter (empty uses the format default)</value>
+  </data>
+  <data name="WizardTable" xml:space="preserve">
+    <value>Destination table</value>
+  </data>
+  <data name="MenuImportData" xml:space="preserve">
+    <value>Import data...</value>
+  </data>
+  <data name="MenuExportData" xml:space="preserve">
+    <value>Export data...</value>
+  </data>
+  <data name="MenuCompareMigrate" xml:space="preserve">
+    <value>Compare/Migrate</value>
+  </data>
+  <data name="MenuRenameConnection" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="MenuViewModel" xml:space="preserve">
+    <value>View model</value>
+  </data>
+  <data name="MenuViewColumn" xml:space="preserve">
+    <value>View column</value>
+  </data>
+  <data name="MenuEditSubmenu" xml:space="preserve">
+    <value>Edit...</value>
+  </data>
+  <data name="SubColumns" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="SubKeys" xml:space="preserve">
+    <value>Keys</value>
+  </data>
+  <data name="SubForeignKeys" xml:space="preserve">
+    <value>Foreign keys</value>
+  </data>
+  <data name="SubReferences" xml:space="preserve">
+    <value>References</value>
+  </data>
+  <data name="SubIndexes" xml:space="preserve">
+    <value>Indexes</value>
+  </data>
+  <data name="SubTriggers" xml:space="preserve">
+    <value>Triggers</value>
+  </data>
+  <data name="RenameConnectionTitle" xml:space="preserve">
+    <value>Rename connection</value>
+  </data>
+  <data name="RenameConnectionLabel" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="CompareBothChosen" xml:space="preserve">
+    <value>The desired and the current structure are already chosen.</value>
+  </data>
+  <data name="SelectPlaceholder" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="WizardExistingTable" xml:space="preserve">
+    <value>Existing table</value>
+  </data>
+  <data name="WizardNewTable" xml:space="preserve">
+    <value>New table</value>
+  </data>
+  <data name="WizardNewName" xml:space="preserve">
+    <value>Name of the new table</value>
+  </data>
+  <data name="WizardSchema" xml:space="preserve">
+    <value>Schema</value>
+  </data>
+  <data name="WizardColumns" xml:space="preserve">
+    <value>Columns (check the ones to include; the type was suggested by the file content)</value>
+  </data>
+  <data name="WizardColumnType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="WizardCreate" xml:space="preserve">
+    <value>Create table</value>
+  </data>
+  <data name="WizardCreated" xml:space="preserve">
+    <value>Table created.</value>
+  </data>
+  <data name="WizardCreatedNotFound" xml:space="preserve">
+    <value>The table was created but is not in the list. Close and import from the table in the explorer.</value>
+  </data>
+  <data name="WizardSchemaRequired" xml:space="preserve">
+    <value>Schema *</value>
+  </data>
+  <data name="WizardNewNameRequired" xml:space="preserve">
+    <value>Name of the new table *</value>
+  </data>
+  <data name="WizardTableRequired" xml:space="preserve">
+    <value>Destination table *</value>
+  </data>
+  <data name="WizardSheetRequired" xml:space="preserve">
+    <value>Sheet *</value>
+  </data>
+  <data name="WizardMapOne" xml:space="preserve">
+    <value>Map at least one column.</value>
+  </data>
+  <data name="WizardNotNullEmpty" xml:space="preserve">
+    <value>The file has empty values in this column: those rows will not be inserted.</value>
+  </data>
+  <data name="ImportPartialNotice" xml:space="preserve">
+    <value>Valid rows are inserted and stay in the database even if others fail; importing the same file again may duplicate rows.</value>
+  </data>
+  <data name="ImportResultTarget" xml:space="preserve">
+    <value>Table: {0} · File: {1}</value>
+  </data>
+  <data name="ImportResultCounts" xml:space="preserve">
+    <value>Rows read: {0} · Inserted: {1} · Not inserted: {2}</value>
+  </data>
+  <data name="ImportResultRow" xml:space="preserve">
+    <value>Line {0}: {1}{2}</value>
+  </data>
+  <data name="ImportResultMore" xml:space="preserve">
+    <value>… and {0} more; save the report to see all.</value>
+  </data>
+  <data name="ImportStopped" xml:space="preserve">
+    <value>The import stopped: {0} Rows already inserted: {1}.</value>
+  </data>
+  <data name="ImportReportSave" xml:space="preserve">
+    <value>Save report:</value>
+  </data>
+  <data name="ImportReportLine" xml:space="preserve">
+    <value>Line</value>
+  </data>
+  <data name="ImportReportStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ImportReportReason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="ImportReportInserted" xml:space="preserve">
+    <value>Inserted</value>
+  </data>
+  <data name="ImportReportNotInserted" xml:space="preserve">
+    <value>Not inserted</value>
+  </data>
+  <data name="ImportReportNotProcessed" xml:space="preserve">
+    <value>Not processed</value>
+  </data>
+  <data name="ImportReportSaved" xml:space="preserve">
+    <value>Report saved to {0}.</value>
+  </data>
+  <data name="ImportReportFailed" xml:space="preserve">
+    <value>The report could not be saved: {0}</value>
+  </data>
+  <data name="EditorMenuRun" xml:space="preserve">
+    <value>Run</value>
+  </data>
+  <data name="EditorMenuFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="EditorMenuFormat" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="EditorRunQuery" xml:space="preserve">
+    <value>SQL query</value>
+  </data>
+  <data name="EditorRunScript" xml:space="preserve">
+    <value>SQL script</value>
+  </data>
+  <data name="EditorRunNewResult" xml:space="preserve">
+    <value>SQL query in a new tab</value>
+  </data>
+  <data name="EditorRenameScript" xml:space="preserve">
+    <value>Rename the SQL script</value>
+  </data>
+  <data name="EditorRevert" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="EditorImportScript" xml:space="preserve">
+    <value>Import a SQL script</value>
+  </data>
+  <data name="EditorExportScript" xml:space="preserve">
+    <value>Export the SQL script</value>
+  </data>
+  <data name="EditorFormatSql" xml:space="preserve">
+    <value>Format SQL</value>
+  </data>
+  <data name="EditorUpper" xml:space="preserve">
+    <value>To upper case</value>
+  </data>
+  <data name="EditorLower" xml:space="preserve">
+    <value>To lower case</value>
+  </data>
+  <data name="EditorRemoveSpaces" xml:space="preserve">
+    <value>Remove spaces</value>
+  </data>
+  <data name="EditorTrimStart" xml:space="preserve">
+    <value>Remove leading spaces</value>
+  </data>
+  <data name="EditorTrimEnd" xml:space="preserve">
+    <value>Remove trailing spaces</value>
+  </data>
+  <data name="EditorComment" xml:space="preserve">
+    <value>Comment the line</value>
+  </data>
+  <data name="EditorUncomment" xml:space="preserve">
+    <value>Uncomment into SQL</value>
+  </data>
+  <data name="EditorAssist" xml:space="preserve">
+    <value>SQL assistant</value>
+  </data>
+  <data name="EditorSelectAll" xml:space="preserve">
+    <value>Select All</value>
+  </data>
+  <data name="EditorRevertQuestion" xml:space="preserve">
+    <value>Discard the changes to {0} and go back to the saved text?</value>
+  </data>
+  <data name="ScriptNameInvalid" xml:space="preserve">
+    <value>The name has characters a file cannot have.</value>
+  </data>
+  <data name="ScriptRenameFailed" xml:space="preserve">
+    <value>Could not rename: {0}</value>
+  </data>
+  <data name="ScriptExported" xml:space="preserve">
+    <value>Script exported to {0}.</value>
+  </data>
+  <data name="ImportResultTruncated" xml:space="preserve">
+    <value>Warning: only the first {0} rows of the file were read.</value>
+  </data>
+  <data name="ImportConfirmRun" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="GridFilter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="GridSort" xml:space="preserve">
+    <value>Sort</value>
+  </data>
+  <data name="GridSortAscending" xml:space="preserve">
+    <value>Ascending</value>
+  </data>
+  <data name="GridSortDescending" xml:space="preserve">
+    <value>Descending</value>
+  </data>
+  <data name="GridEdit" xml:space="preserve">
+    <value>Edit</value>
   </data>
 </root>

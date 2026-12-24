@@ -1,14 +1,13 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels.Compare"
-             xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.CompareView"
              x:DataType="vm:CompareViewModel">
-  <views:PageScrollViewer>
-    <DockPanel Margin="0,0,14,0">
-      <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
+  <ScrollViewer>
+    <StackPanel Margin="14,0,14,0">
+      <StackPanel Spacing="8" Margin="0,0,0,8">
         <services:NoticeBox Title="{Binding Title}" Icon="Sync" Text="{Binding Intro}" />
         <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
           <TextBlock Text="{Binding DesiredLabel}" VerticalAlignment="Center" />
@@ -74,8 +73,7 @@
             </Button.Flyout>
           </Button>
         </Grid>
-        <ScrollViewer Name="CompareSummary" IsVisible="{Binding HasSummary}" MaxHeight="170">
-          <StackPanel>
+        <StackPanel Name="CompareSummary" IsVisible="{Binding HasSummary}">
             <Grid ColumnDefinitions="2*,*,*,*,2*" ColumnSpacing="8">
               <TextBlock Text="{Binding SummaryTableText}" FontWeight="SemiBold" />
               <TextBlock Grid.Column="1" Text="{Binding SummarySourceText}" FontWeight="SemiBold" />
@@ -96,49 +94,9 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-          </StackPanel>
-        </ScrollViewer>
+        </StackPanel>
       </StackPanel>
 
-      <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasScript}" Margin="0,8,0,0" Padding="8" CornerRadius="4" MaxHeight="260"
-              BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
-        <DockPanel>
-          <Border Classes="section" DockPanel.Dock="Top">
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="{Binding ScriptTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
-              <Button Grid.Column="1" Name="CompareScriptFullScreenButton" Click="OnScriptFullScreenAsync" Padding="8,4"
-                      ToolTip.Tip="{x:Static res:Strings.DiagramFullScreen}" AutomationProperties.Name="{x:Static res:Strings.DiagramFullScreen}">
-                <PathIcon Data="{StaticResource IconFullscreen}" Width="12" Height="12" />
-              </Button>
-            </Grid>
-          </Border>
-          <ListBox DockPanel.Dock="Bottom" Name="CompareScriptNotesList" IsVisible="{Binding HasScriptNotes}" ItemsSource="{Binding ScriptNotes}" MaxHeight="90"
-                   AutomationProperties.Name="{Binding ScriptNotesText}" />
-          <TextBox Name="CompareScriptBox" Text="{Binding ScriptText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
-                   FontFamily="Consolas,Menlo,monospace" AutomationProperties.Name="{Binding ScriptTitle}" />
-        </DockPanel>
-      </Border>
-
-      <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasHistory}" Margin="0,8,0,0" Padding="8" CornerRadius="4" MaxHeight="130"
-              BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
-        <DockPanel>
-          <Border Classes="section" DockPanel.Dock="Top">
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" VerticalAlignment="Center" />
-              <Button Grid.Column="1" Name="CompareHistoryToggle" Command="{Binding ToggleHistoryCommand}" Padding="8,4"
-                      ToolTip.Tip="{Binding HistoryToggleText}" AutomationProperties.Name="{Binding HistoryToggleText}">
-                <Panel>
-                  <PathIcon Data="{StaticResource IconRestore}" Width="12" Height="12" IsVisible="{Binding !IsHistoryExpanded}" />
-                  <PathIcon Data="{StaticResource IconMinimize}" Width="12" Height="12" IsVisible="{Binding IsHistoryExpanded}" />
-                </Panel>
-              </Button>
-            </Grid>
-          </Border>
-          <ListBox Name="CompareHistoryList" IsVisible="{Binding IsHistoryExpanded}" ItemsSource="{Binding History}" AutomationProperties.Name="{Binding HistoryText}" />
-        </DockPanel>
-      </Border>
-
-      <ScrollViewer>
         <ItemsControl Name="CompareGroups" ItemsSource="{Binding Groups}" AutomationProperties.Name="{Binding ResultsText}">
           <ItemsControl.ItemTemplate>
             <DataTemplate DataType="vm:CompareGroupViewModel">
@@ -162,7 +120,43 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-      </ScrollViewer>
-    </DockPanel>
-  </views:PageScrollViewer>
+      <Border IsVisible="{Binding HasScript}" Margin="0,8,0,0" Padding="8" CornerRadius="4"
+              BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+        <DockPanel>
+          <Border Classes="section" Margin="0,0,0,10" DockPanel.Dock="Top">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding ScriptTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Name="CompareScriptFullScreenButton" Click="OnScriptFullScreenAsync" Padding="8,4"
+                      ToolTip.Tip="{x:Static res:Strings.DiagramFullScreen}" AutomationProperties.Name="{x:Static res:Strings.DiagramFullScreen}">
+                <PathIcon Data="{StaticResource IconFullscreen}" Width="12" Height="12" />
+              </Button>
+            </Grid>
+          </Border>
+          <ListBox DockPanel.Dock="Bottom" Name="CompareScriptNotesList" IsVisible="{Binding HasScriptNotes}" ItemsSource="{Binding ScriptNotes}" MaxHeight="90"
+                   AutomationProperties.Name="{Binding ScriptNotesText}" />
+          <TextBox Name="CompareScriptBox" Height="360" Text="{Binding ScriptText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                   FontFamily="Consolas,Menlo,monospace" AutomationProperties.Name="{Binding ScriptTitle}" />
+        </DockPanel>
+      </Border>
+
+      <Border IsVisible="{Binding HasHistory}" Margin="0,8,0,0" Padding="8" CornerRadius="4"
+              BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+        <DockPanel>
+          <Border Classes="section" Margin="0,0,0,10" DockPanel.Dock="Top">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding HistoryText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Name="CompareHistoryToggle" Command="{Binding ToggleHistoryCommand}" Padding="8,4"
+                      ToolTip.Tip="{Binding HistoryToggleText}" AutomationProperties.Name="{Binding HistoryToggleText}">
+                <Panel>
+                  <PathIcon Data="{StaticResource IconRestore}" Width="12" Height="12" IsVisible="{Binding !IsHistoryExpanded}" />
+                  <PathIcon Data="{StaticResource IconMinimize}" Width="12" Height="12" IsVisible="{Binding IsHistoryExpanded}" />
+                </Panel>
+              </Button>
+            </Grid>
+          </Border>
+          <ListBox Name="CompareHistoryList" MaxHeight="320" IsVisible="{Binding IsHistoryExpanded}" ItemsSource="{Binding History}" AutomationProperties.Name="{Binding HistoryText}" />
+        </DockPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
 </UserControl>

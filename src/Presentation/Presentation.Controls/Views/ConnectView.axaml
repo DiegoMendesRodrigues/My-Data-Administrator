@@ -19,7 +19,7 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="pages:ConnectionGroupViewModel">
             <StackPanel Margin="0,0,0,12">
-              <Border Classes="section" Margin="4,0,0,4">
+              <Border Classes="section" Margin="4,0,0,10">
                 <TextBlock Text="{Binding Header}" FontWeight="SemiBold" Opacity="0.8" />
               </Border>
               <ItemsControl ItemsSource="{Binding Items}">

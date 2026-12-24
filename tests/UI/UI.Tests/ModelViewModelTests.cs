@@ -178,11 +178,13 @@ public sealed class ModelViewModelTests
         Assert.Equal(["sqlite", "pg"], page.ScriptTargets.Select(t => t.Value));
         Assert.False(page.GenerateScriptCommand.CanExecute(null));
         await page.ReadCommand.ExecuteAsync(null);
-        Assert.True(page.GenerateScriptCommand.CanExecute(null));
+        Assert.Null(page.SelectedScriptTarget);
+        Assert.False(page.GenerateScriptCommand.CanExecute(null));
         backend.ScriptResult = new SchemaScript(
             [new("CREATE TABLE a (x int)", "a", false), new("CREATE INDEX i ON a (x)", "a", false)],
             [new("ddl.type_no_equivalent", "a.y", "no type", true), new("ddl.identity_unsupported", "a.z", "no identity", false)]);
         page.SelectedScriptTarget = page.ScriptTargets[1];
+        Assert.True(page.GenerateScriptCommand.CanExecute(null));
 
         await page.GenerateScriptCommand.ExecuteAsync(null);
 
@@ -202,6 +204,7 @@ public sealed class ModelViewModelTests
         var (page, _, files, _) = await BuildAsync();
         await page.OnNavigatedToAsync();
         await page.ReadCommand.ExecuteAsync(null);
+        page.SelectedScriptTarget = page.ScriptTargets[0];
         await page.GenerateScriptCommand.ExecuteAsync(null);
         Assert.True(page.HasScript);
         Assert.False(page.StatusIsError);

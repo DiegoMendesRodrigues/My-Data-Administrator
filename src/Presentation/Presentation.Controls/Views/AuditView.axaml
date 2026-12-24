@@ -5,12 +5,12 @@
              x:Class="MyDataAdministrator.Presentation.Controls.Views.AuditView"
              x:DataType="aud:AuditViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="12" Margin="0,0,14,0">
+    <StackPanel Spacing="12" Margin="14,0,14,0">
       <services:NoticeBox Title="{Binding Title}" Icon="Shield" Text="{Binding Explanation}" />
 
       <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
         <StackPanel Spacing="8">
-          <Border Classes="section">
+          <Border Classes="section" Margin="0,0,0,2">
             <TextBlock Text="{Binding SettingsTitle}" FontWeight="SemiBold" />
           </Border>
           <CheckBox Name="AuditEnabledBox" Content="{Binding EnabledText}" IsChecked="{Binding Enabled}" />
@@ -84,11 +84,7 @@
         </StackPanel>
       </Border>
 
-      <StackPanel Name="Pager" Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasPaging}">
-        <Button services:ButtonIcon.Name="Back" Name="PreviousPageButton" Content="{Binding PreviousText}" Command="{Binding PreviousPageCommand}" />
-        <TextBlock Text="{Binding PageText}" VerticalAlignment="Center" />
-        <Button services:ButtonIcon.Name="Forward" Name="NextPageButton" Content="{Binding NextText}" Command="{Binding NextPageCommand}" />
-      </StackPanel>
+      <services:Pager x:Name="Pager" Page="{Binding PageNumber}" PageCount="{Binding PageCount}" GoCommand="{Binding GoToPageCommand}" IsVisible="{Binding HasPaging}" />
     </StackPanel>
   </ScrollViewer>
 

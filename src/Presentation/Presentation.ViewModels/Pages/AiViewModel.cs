@@ -18,13 +18,13 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
     public override string Title => Strings.NavAi;
 
     /// <summary>The kinds of provider.</summary>
-    public IReadOnlyList<ChoiceItem> Kinds { get; } =
+    public IReadOnlyList<AiKindChoice> Kinds { get; } =
 
     [
-        new(AiProviderKinds.Ollama, Strings.AiKindOllama), new(AiProviderKinds.OpenAiLocal, Strings.AiKindOpenAiLocal),
-        new(AiProviderKinds.Anthropic, Strings.AiKindAnthropic), new(AiProviderKinds.OpenAi, Strings.AiKindOpenAi),
-        new(AiProviderKinds.DeepSeek, Strings.AiKindDeepSeek), new(AiProviderKinds.Gemini, Strings.AiKindGemini),
-        new(AiProviderKinds.Mistral, Strings.AiKindMistral),
+        new AiKindChoice(AiProviderKinds.Ollama, Strings.AiKindOllama), new AiKindChoice(AiProviderKinds.OpenAiLocal, Strings.AiKindOpenAiLocal),
+        new AiKindChoice(AiProviderKinds.Anthropic, Strings.AiKindAnthropic), new AiKindChoice(AiProviderKinds.OpenAi, Strings.AiKindOpenAi),
+        new AiKindChoice(AiProviderKinds.DeepSeek, Strings.AiKindDeepSeek), new AiKindChoice(AiProviderKinds.Gemini, Strings.AiKindGemini),
+        new AiKindChoice(AiProviderKinds.Mistral, Strings.AiKindMistral),
     ];
 
     /// <summary>Whether the address can be typed: remote providers have a fixed one.</summary>
@@ -62,7 +62,8 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
     /// <summary>Kind of the form.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanEditEndpoint), nameof(EndpointHint), nameof(EndpointNote))]
-    private ChoiceItem? _selectedKind;
+    [NotifyCanExecuteChangedFor(nameof(TestCommand))]
+    private AiKindChoice? _selectedKind;
 
     /// <summary>Name of the form.</summary>
     [ObservableProperty]
@@ -88,12 +89,63 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
     [ObservableProperty]
     private string? _status;
 
-    partial void OnSelectedKindChanged(ChoiceItem? value)
+    partial void OnSelectedKindChanged(AiKindChoice? value)
     {
         if (!CanEditEndpoint)
         {
             Endpoint = string.Empty;
         }
+
+        Models.Clear();
+        if (_loaded && SelectedProvider is null)
+        {
+            _ = LoadLocalModelsAsync();
+        }
+    }
+
+    private bool _loaded;
+
+    // A saved provider needs its key and address; a local server can be asked before anything is saved.
+    private bool CanTest => SelectedProvider is not null || SelectedKind is { IsRemote: false };
+
+    /// <summary>Fills the list with the models of the local server of the form, and says why when there are none.</summary>
+    private async Task LoadLocalModelsAsync()
+    {
+        if (SelectedKind is not { IsRemote: false } kind)
+        {
+            return;
+        }
+
+        var endpoint = Endpoint;
+        var listed = await useCases.RunAsync<IAiProviderUseCases, Result<IReadOnlyList<string>>>(
+            u => u.ListLocalModelsAsync(kind.Value, endpoint, CancellationToken.None));
+        if (kind != SelectedKind || endpoint != Endpoint)
+        {
+            return; // The form changed meanwhile.
+        }
+
+        Show(listed, kind);
+    }
+
+    private bool Show(Result<IReadOnlyList<string>> listed, AiKindChoice? kind)
+    {
+        Models.Clear();
+        if (listed.IsFailure)
+        {
+            // Installed but stopped is the common case, and "no connection" alone does not say what to do.
+            Status = kind is { Value: AiProviderKinds.Ollama, IsFound: true } && listed.Error!.Code != "ai.disabled"
+                ? Strings.AiOllamaStopped
+                : listed.Error!.Message;
+            return false;
+        }
+
+        foreach (var model in listed.Value)
+        {
+            Models.Add(model);
+        }
+
+        Status = string.Format(CultureInfo.CurrentCulture, Strings.AiConnected, listed.Value.Count);
+        return true;
     }
 
     /// <summary>Loads the preferences and providers.</summary>
@@ -109,6 +161,21 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
         }
 
         await ReloadProvidersAsync(SelectedProvider?.Id);
+
+        var found = await useCases.RunAsync<IAiProviderUseCases, Result<IReadOnlyDictionary<string, bool>>>(u => u.DetectLocalAsync(CancellationToken.None));
+        if (found.IsSuccess)
+        {
+            foreach (var kind in Kinds)
+            {
+                kind.IsAvailable = found.Value.TryGetValue(kind.Value, out var here) ? here : null;
+            }
+        }
+
+        _loaded = true;
+        if (Models.Count == 0)
+        {
+            await LoadLocalModelsAsync();
+        }
     }
 
     [RelayCommand]
@@ -125,6 +192,10 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
         var saved = await useCases.RunAsync<IAiProviderUseCases, Result<Unit>>(u => u.SaveSettingsAsync(settings, CancellationToken.None));
         Status = saved.IsFailure ? saved.Error!.Message : Strings.AiSaved;
         UserNotices.Post(saved.IsFailure, Status);
+        if (saved.IsSuccess && Enabled)
+        {
+            await LoadLocalModelsAsync();
+        }
     }
 
     [RelayCommand]
@@ -168,27 +239,23 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
         await ReloadProvidersAsync(null);
     }
 
-    [RelayCommand(CanExecute = nameof(HasSelection))]
+    [RelayCommand(CanExecute = nameof(CanTest))]
     private async Task TestAsync()
     {
-        var id = SelectedProvider!.Id;
+        var kind = SelectedKind;
         Status = Strings.AiTesting;
         Models.Clear();
-        var listed = await useCases.RunAsync<IAiProviderUseCases, Result<IReadOnlyList<string>>>(u => u.ListModelsAsync(id, CancellationToken.None));
-        if (listed.IsFailure)
+        if (SelectedProvider?.Id is not { } id)
         {
-            Status = listed.Error!.Message;
+            await LoadLocalModelsAsync();
+        }
+        else if (!Show(await useCases.RunAsync<IAiProviderUseCases, Result<IReadOnlyList<string>>>(u => u.ListModelsAsync(id, CancellationToken.None)), kind))
+        {
             UserNotices.Post(true, Status);
             return;
         }
 
-        foreach (var model in listed.Value)
-        {
-            Models.Add(model);
-        }
-
-        Status = string.Format(CultureInfo.CurrentCulture, Strings.AiConnected, listed.Value.Count);
-        UserNotices.Post(false, Status);
+        UserNotices.Post(Models.Count == 0, Status ?? string.Empty);
     }
 
     partial void OnSelectedProviderChanged(AiProviderDto? value)
@@ -204,6 +271,10 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
         Model = value.Model;
         ApiKey = string.Empty;
         Models.Clear();
+        if (SelectedKind is { IsRemote: false })
+        {
+            _ = LoadLocalModelsAsync();
+        }
     }
 
     partial void OnPickedModelChanged(string? value)

@@ -18,7 +18,10 @@
     <ScrollViewer>
       <StackPanel Spacing="8">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{Binding TitleText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Name="AiTitleIcon" Data="{StaticResource IconSparkle}" Foreground="{DynamicResource IconOrangeBrush}" Width="16" Height="16" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding TitleText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
           <Button Classes="close" Command="{Binding ToggleCommand}" ToolTip.Tip="{x:Static res:Strings.TabCloseTip}" AutomationProperties.Name="{x:Static res:Strings.TabCloseTip}" Grid.Column="1" Name="AiCloseButton"><PathIcon Data="{StaticResource IconClose}" Width="9" Height="9" /></Button>
         </Grid>
         <ComboBox Name="AiProviderBox" ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider}" DisplayMemberBinding="{Binding DisplayName}"
@@ -47,9 +50,13 @@
           </StackPanel>
         </StackPanel>
         <services:StatusLine Name="AiStatus" Text="{Binding Status}" />
+        <ProgressBar Name="AiProgress" IsIndeterminate="True" IsVisible="{Binding SendCommand.IsRunning}" Height="4" AutomationProperties.Name="{Binding Status}" />
         <StackPanel IsVisible="{Binding HasAnswer}" Spacing="6">
           <TextBlock Text="{x:Static res:Strings.AiReviewNote}" TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
-          <SelectableTextBlock Name="AiAnswerText" Text="{Binding Answer}" TextWrapping="Wrap" />
+          <Border BorderBrush="{DynamicResource IconBlueBrush}" BorderThickness="3,0,0,0" CornerRadius="4" Padding="10,8"
+                  Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+            <services:AnswerView x:Name="AiAnswerText" Text="{Binding Answer}" />
+          </Border>
           <ItemsControl ItemsSource="{Binding Blocks}">
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="ai:AiBlockItem">
