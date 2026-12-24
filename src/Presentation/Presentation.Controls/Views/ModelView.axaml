@@ -8,9 +8,9 @@
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ModelView"
              x:DataType="vm:ModelViewModel">
-  <ScrollViewer>
+  <ScrollViewer Name="ModelScroll">
     <StackPanel Margin="14,0,14,0">
-      <StackPanel Spacing="8" Margin="0,0,0,8">
+      <StackPanel Name="ModelHeader" Spacing="8" Margin="0,0,0,8">
         <services:NoticeBox Title="{Binding Title}" Icon="Diagram" Text="{Binding Intro}" />
         <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,Auto,Auto" ColumnSpacing="12">
           <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
@@ -42,7 +42,7 @@
         </WrapPanel>
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" IsVisible="{Binding HasModel}">
           <TextBlock Text="{Binding ScriptTargetLabel}" VerticalAlignment="Center" />
-          <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="ModelScriptTargetBox" ItemsSource="{Binding ScriptTargets}" SelectedItem="{Binding SelectedScriptTarget}"
+          <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="ModelScriptTargetBox" ItemsSource="{Binding ScriptTargets}" SelectedItem="{Binding SelectedScriptTarget}" PlaceholderText="{x:Static res:Strings.SelectPlaceholder}"
                     AutomationProperties.Name="{Binding ScriptTargetLabel}">
             <ComboBox.ItemTemplate>
               <DataTemplate DataType="pg:ChoiceItem">
@@ -55,7 +55,7 @@
       </StackPanel>
 
       <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" Opacity="0.7" TextWrapping="Wrap" />
-      <Grid Height="560" IsVisible="{Binding HasModel}" ColumnDefinitions="260,6,*">
+      <Grid Name="ModelBody" Height="560" IsVisible="{Binding HasModel}" ColumnDefinitions="260,6,*">
       <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
         <TreeView Name="ModelTree" ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedNode}" FontSize="12" AutomationProperties.Name="{Binding TreeText}">
           <!-- A structure has many lines: they are tighter than the ones of the other trees. -->

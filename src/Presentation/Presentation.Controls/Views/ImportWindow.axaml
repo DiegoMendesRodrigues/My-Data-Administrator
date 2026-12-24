@@ -74,15 +74,53 @@
         </StackPanel>
 
         <StackPanel IsVisible="{Binding IsMapping}" Spacing="6">
-          <TextBlock Classes="label" Text="{x:Static res:Strings.WizardTable}" />
-          <ComboBox Name="WizardTables" ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedTable}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.WizardTable}">
+          <StackPanel Orientation="Horizontal" Spacing="16">
+            <RadioButton Name="WizardExisting" GroupName="target" Content="{x:Static res:Strings.WizardExistingTable}" IsChecked="{Binding IsExistingTable}" />
+            <RadioButton Name="WizardNew" GroupName="target" Content="{x:Static res:Strings.WizardNewTable}" IsChecked="{Binding IsNewTable, Mode=OneWay}" />
+          </StackPanel>
+
+          <StackPanel Spacing="6" IsVisible="{Binding IsNewTable}">
+            <TextBlock Classes="label" Text="{x:Static res:Strings.WizardSchema}" />
+            <ComboBox Name="WizardSchemas" ItemsSource="{Binding Schemas}" SelectedItem="{Binding SelectedSchema}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.WizardSchema}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="pages:ChoiceItem">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Classes="label" Text="{x:Static res:Strings.WizardNewName}" />
+            <TextBox Name="WizardNewName" Text="{Binding NewTableName}" AutomationProperties.Name="{x:Static res:Strings.WizardNewName}" />
+            <TextBlock Classes="label" Text="{x:Static res:Strings.WizardColumns}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding NewColumns}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="ws:NewColumnRowViewModel">
+                  <Grid ColumnDefinitions="Auto,*,170,Auto" ColumnSpacing="8" Margin="0,2">
+                    <CheckBox IsChecked="{Binding Include}" MinWidth="0" AutomationProperties.Name="{Binding Name}" />
+                    <TextBox Grid.Column="1" Text="{Binding Name}" IsEnabled="{Binding Include}" />
+                    <ComboBox Grid.Column="2" ItemsSource="{Binding $parent[Window].((ws:ImportWizardViewModel)DataContext).ColumnTypes}" SelectedItem="{Binding Type}"
+                              IsEnabled="{Binding Include}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.WizardColumnType}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="pages:ChoiceItem">
+                          <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <CheckBox Grid.Column="3" Content="{x:Static res:Strings.AdminColumnPk}" IsChecked="{Binding PrimaryKey}" IsEnabled="{Binding Include}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <TextBlock Classes="label" Text="{x:Static res:Strings.WizardTable}" IsVisible="{Binding IsExistingTable}" />
+          <ComboBox Name="WizardTables" IsVisible="{Binding IsExistingTable}" ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedTable}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.WizardTable}">
             <ComboBox.ItemTemplate>
               <DataTemplate x:DataType="pages:ChoiceItem">
                 <TextBlock Text="{Binding Label}" />
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
-          <StackPanel Spacing="6" DataContext="{Binding Import}" x:DataType="ws:ImportViewModel" IsVisible="{Binding IsOpen, FallbackValue=False}">
+          <StackPanel Spacing="6" DataContext="{Binding Import}" x:DataType="ws:ImportViewModel" IsVisible="{Binding $parent[Window].((ws:ImportWizardViewModel)DataContext).IsExistingTable}">
             <services:StatusLine Text="{Binding Status}" />
             <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasSheets}">
               <TextBlock Text="{Binding SheetText}" VerticalAlignment="Center" />
@@ -127,7 +165,14 @@
         </StackPanel>
         </Panel>
 
-        <Panel IsVisible="{Binding IsConfirmation}">
+        <StackPanel Spacing="6" IsVisible="{Binding IsConfirmation}">
+          <TextBox Name="WizardScript" Text="{Binding CreateScript}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="260" FontFamily="Consolas,Menlo,monospace"
+                   IsVisible="{Binding CreateScript, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Text="{Binding CreateQuestion}" TextWrapping="Wrap" />
+          <Button Name="WizardCreate" Classes="accent" services:ButtonIcon.Name="Play" Content="{x:Static res:Strings.WizardCreate}" Command="{Binding CreateTableCommand}"
+                  IsVisible="{Binding CreateQuestion, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+        <Panel IsVisible="{Binding IsImportConfirmation}">
         <StackPanel Spacing="6" DataContext="{Binding Import}" x:DataType="ws:ImportViewModel">
           <TextBlock Name="WizardSummary" Text="{Binding Summary}" TextWrapping="Wrap" />
           <ItemsControl ItemsSource="{Binding ErrorLines}">

@@ -597,6 +597,7 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             modelTree.GetVisualDescendants().OfType<TreeViewItem>().First().IsExpanded = true;
             Snapshot(window, "04f1-model-tree");
             var modelPage = (MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel)shell.ModelPage;
+            modelPage.SelectedScriptTarget = modelPage.ScriptTargets.Single(t => t.Value == "sqlite");
             modelPage.GenerateScriptCommand.Execute(null);
             await WaitUntilAsync(() => modelPage.HasScript);
             Snapshot(window, "04f2-model-ddl");

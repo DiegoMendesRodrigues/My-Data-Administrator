@@ -379,18 +379,12 @@ public sealed partial class ShellViewModel : ViewModelBase
     [RelayCommand]
     private void Refresh() => LastNavigation = CurrentPage.OnNavigatedToAsync();
 
-    /// <summary>Closes a tab; a session workspace goes through its own close flow (it asks about unsaved scripts).</summary>
+    /// <summary>Closes a tab; the tab of a session only hides it: the connection stays open until it is disconnected.</summary>
     [RelayCommand]
     private void CloseTab(PageViewModel? page)
     {
         if (page is null)
         {
-            return;
-        }
-
-        if (page is SessionWorkspaceViewModel workspace)
-        {
-            workspace.CloseCommand.Execute(null);
             return;
         }
 

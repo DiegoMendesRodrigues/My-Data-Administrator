@@ -53,7 +53,7 @@ public sealed partial class ImportWizardViewModel : ViewModelBase
     public string Destination => _owner.Title;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSource), nameof(IsFile), nameof(IsMapping), nameof(IsLoad), nameof(IsConfirmation), nameof(StepTitle), nameof(IsNotLast))]
+    [NotifyPropertyChangedFor(nameof(IsSource), nameof(IsFile), nameof(IsMapping), nameof(IsLoad), nameof(IsConfirmation), nameof(IsImportConfirmation), nameof(StepTitle), nameof(IsNotLast))]
     [NotifyCanExecuteChangedFor(nameof(BackCommand), nameof(NextCommand))]
     private int _step;
 
@@ -106,6 +106,9 @@ public sealed partial class ImportWizardViewModel : ViewModelBase
     /// <summary>Whether the confirmation shows.</summary>
     public bool IsConfirmation => Step == LastStep;
 
+    /// <summary>Whether the confirmation of the import shows; a new table has to be created first.</summary>
+    public bool IsImportConfirmation => IsConfirmation && !IsNewTable;
+
     /// <summary>Whether there is a step after this one.</summary>
     public bool IsNotLast => Step < LastStep;
 
@@ -124,12 +127,21 @@ public sealed partial class ImportWizardViewModel : ViewModelBase
     /// <summary>Lists the tables of the connection.</summary>
     public async Task LoadAsync()
     {
+        LoadSchemas();
+        if (await LoadTablesAsync())
+        {
+            SelectedTable = Tables.FirstOrDefault(t => t.Value == _initialTable);
+        }
+    }
+
+    private async Task<bool> LoadTablesAsync()
+    {
         var session = _owner.Session.SessionId.Value;
         var listed = await _owner.RunAsync<IListTablesUseCase, Result<IReadOnlyList<TableRefDto>>>(uc => uc.ExecuteAsync(session, CancellationToken.None));
         if (listed.IsFailure)
         {
             Status = listed.Error!.Message;
-            return;
+            return false;
         }
 
         Tables.Clear();
@@ -138,7 +150,7 @@ public sealed partial class ImportWizardViewModel : ViewModelBase
             Tables.Add(new ChoiceItem(table.ObjectId, table.Schema is null ? table.Name : table.Schema + "." + table.Name));
         }
 
-        SelectedTable = Tables.FirstOrDefault(t => t.Value == _initialTable);
+        return true;
     }
 
     /// <summary>Asks for the file.</summary>
@@ -169,7 +181,7 @@ public sealed partial class ImportWizardViewModel : ViewModelBase
     private bool CanNext() => Step switch
     {
         1 => !string.IsNullOrEmpty(FilePath),
-        2 => Import is not null && Import.Mapping.Any(m => m.Mappable && m.Selected.Value.Length > 0),
+        2 => IsNewTable ? CanCreateFromMapping() : Import is not null && Import.Mapping.Any(m => m.Mappable && m.Selected.Value.Length > 0),
         LastStep => false,
         _ => true,
     };
@@ -181,7 +193,11 @@ public sealed partial class ImportWizardViewModel : ViewModelBase
         ShowSteps();
         if (IsMapping)
         {
-            await LoadPreviewAsync();
+            await (IsNewTable ? LoadSampleAsync() : LoadPreviewAsync());
+        }
+        else if (IsConfirmation && IsNewTable)
+        {
+            await PreviewCreateAsync();
         }
         else if (IsConfirmation && Import is { } import)
         {
@@ -201,7 +217,7 @@ public sealed partial class ImportWizardViewModel : ViewModelBase
 
     partial void OnSelectedTableChanged(ChoiceItem? value)
     {
-        if (IsMapping)
+        if (IsMapping && !IsNewTable)
         {
             Previewing = LoadPreviewAsync();
         }

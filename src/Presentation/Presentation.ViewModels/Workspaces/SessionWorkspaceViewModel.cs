@@ -918,6 +918,8 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
             OnPropertyChanged(nameof(PendingSessionCloseText));
             PendingClose = null;
             HasPendingSessionClose = true;
+            // The question is inside the session page, whose tab may be closed.
+            _host.Activate(this);
             return;
         }
 

@@ -3520,4 +3520,34 @@ A restore replaces the current data.</value>
   <data name="CompareBothChosen" xml:space="preserve">
     <value>The desired and the current structure are already chosen.</value>
   </data>
+  <data name="SelectPlaceholder" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="WizardExistingTable" xml:space="preserve">
+    <value>Existing table</value>
+  </data>
+  <data name="WizardNewTable" xml:space="preserve">
+    <value>New table</value>
+  </data>
+  <data name="WizardNewName" xml:space="preserve">
+    <value>Name of the new table</value>
+  </data>
+  <data name="WizardSchema" xml:space="preserve">
+    <value>Schema</value>
+  </data>
+  <data name="WizardColumns" xml:space="preserve">
+    <value>Columns (check the ones to include; the type was suggested by the file content)</value>
+  </data>
+  <data name="WizardColumnType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="WizardCreate" xml:space="preserve">
+    <value>Create table</value>
+  </data>
+  <data name="WizardCreated" xml:space="preserve">
+    <value>Table created.</value>
+  </data>
+  <data name="WizardCreatedNotFound" xml:space="preserve">
+    <value>The table was created but is not in the list. Close and import from the table in the explorer.</value>
+  </data>
 </root>

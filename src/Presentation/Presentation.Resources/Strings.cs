@@ -3493,4 +3493,34 @@ public static class Strings
 
     /// <summary>The desired and the current structure are already chosen.</summary>
     public static string CompareBothChosen => Get(nameof(CompareBothChosen));
+
+    /// <summary>Select</summary>
+    public static string SelectPlaceholder => Get(nameof(SelectPlaceholder));
+
+    /// <summary>Existing table</summary>
+    public static string WizardExistingTable => Get(nameof(WizardExistingTable));
+
+    /// <summary>New table</summary>
+    public static string WizardNewTable => Get(nameof(WizardNewTable));
+
+    /// <summary>Name of the new table</summary>
+    public static string WizardNewName => Get(nameof(WizardNewName));
+
+    /// <summary>Schema</summary>
+    public static string WizardSchema => Get(nameof(WizardSchema));
+
+    /// <summary>Columns (check the ones to include; the type was suggested by the file content)</summary>
+    public static string WizardColumns => Get(nameof(WizardColumns));
+
+    /// <summary>Type</summary>
+    public static string WizardColumnType => Get(nameof(WizardColumnType));
+
+    /// <summary>Create table</summary>
+    public static string WizardCreate => Get(nameof(WizardCreate));
+
+    /// <summary>Table created. Check the summary and confirm to import the data.</summary>
+    public static string WizardCreated => Get(nameof(WizardCreated));
+
+    /// <summary>The table was created but is not in the list. Close and import from the table in the explorer.</summary>
+    public static string WizardCreatedNotFound => Get(nameof(WizardCreatedNotFound));
 }

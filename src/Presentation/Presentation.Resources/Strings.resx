@@ -3520,4 +3520,34 @@ Restaurar substitui os dados atuais.</value>
   <data name="CompareBothChosen" xml:space="preserve">
     <value>A estrutura desejada e a atual já estão escolhidas.</value>
   </data>
+  <data name="SelectPlaceholder" xml:space="preserve">
+    <value>Selecione</value>
+  </data>
+  <data name="WizardExistingTable" xml:space="preserve">
+    <value>Tabela existente</value>
+  </data>
+  <data name="WizardNewTable" xml:space="preserve">
+    <value>Nova tabela</value>
+  </data>
+  <data name="WizardNewName" xml:space="preserve">
+    <value>Nome da nova tabela</value>
+  </data>
+  <data name="WizardSchema" xml:space="preserve">
+    <value>Schema</value>
+  </data>
+  <data name="WizardColumns" xml:space="preserve">
+    <value>Colunas (marque as que entram; o tipo foi sugerido pelo conteúdo do arquivo)</value>
+  </data>
+  <data name="WizardColumnType" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="WizardCreate" xml:space="preserve">
+    <value>Criar tabela</value>
+  </data>
+  <data name="WizardCreated" xml:space="preserve">
+    <value>Tabela criada.</value>
+  </data>
+  <data name="WizardCreatedNotFound" xml:space="preserve">
+    <value>A tabela foi criada, mas não apareceu na lista. Feche e importe pela tabela no explorador.</value>
+  </data>
 </root>

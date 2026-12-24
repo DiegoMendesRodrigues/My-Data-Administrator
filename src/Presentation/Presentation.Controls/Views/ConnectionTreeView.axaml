@@ -254,21 +254,27 @@
                 <MenuItem Header="{x:Static res:Strings.MenuEditSubmenu}" Name="EditSubmenu" IsVisible="{Binding IsTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                   <MenuItem Header="{x:Static res:Strings.SubColumns}" Click="OnEditTableAsync">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource IconTable}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                     <MenuItem.Tag><sys:Int32>0</sys:Int32></MenuItem.Tag>
                   </MenuItem>
                   <MenuItem Header="{x:Static res:Strings.SubKeys}" Click="OnEditTableAsync">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource IconKey}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                     <MenuItem.Tag><sys:Int32>1</sys:Int32></MenuItem.Tag>
                   </MenuItem>
                   <MenuItem Header="{x:Static res:Strings.SubForeignKeys}" Click="OnEditTableAsync">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource IconLink}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                     <MenuItem.Tag><sys:Int32>2</sys:Int32></MenuItem.Tag>
                   </MenuItem>
                   <MenuItem Header="{x:Static res:Strings.SubReferences}" Click="OnEditTableAsync">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource IconSync}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                     <MenuItem.Tag><sys:Int32>4</sys:Int32></MenuItem.Tag>
                   </MenuItem>
                   <MenuItem Header="{x:Static res:Strings.SubIndexes}" Click="OnEditTableAsync">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource IconIndex}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                     <MenuItem.Tag><sys:Int32>3</sys:Int32></MenuItem.Tag>
                   </MenuItem>
                   <MenuItem Header="{x:Static res:Strings.SubTriggers}" Click="OnEditTableAsync">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource IconBolt}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                     <MenuItem.Tag><sys:Int32>5</sys:Int32></MenuItem.Tag>
                   </MenuItem>
                 </MenuItem>

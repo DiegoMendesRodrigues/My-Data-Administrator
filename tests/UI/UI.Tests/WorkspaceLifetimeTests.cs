@@ -120,6 +120,22 @@ public sealed class WorkspaceLifetimeTests
     }
 
     [Fact]
+    public async Task ClosingTheTabOfASession_KeepsItConnected_AndItComesBackWhenActivated()
+    {
+        var (shell, host) = await OpenTwoAsync(new FakeBackend());
+        var workspace = host.Workspaces[1];
+
+        shell.CloseTabCommand.Execute(workspace);
+
+        Assert.DoesNotContain(workspace, shell.OpenTabs);
+        Assert.Contains(workspace, host.Workspaces);
+        Assert.Contains(workspace, shell.NavigationItems);
+        host.Activate(workspace);
+        Assert.Same(workspace, shell.CurrentPage);
+        Assert.Contains(workspace, shell.OpenTabs);
+    }
+
+    [Fact]
     public async Task ComparingFromTheMenu_FillsTheDesiredSide_ThenTheCurrentOne()
     {
         var (shell, host) = await OpenTwoAsync(new FakeBackend());

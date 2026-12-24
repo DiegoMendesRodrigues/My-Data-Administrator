@@ -275,8 +275,6 @@ public sealed partial class ModelViewModel(
             {
                 ScriptTargets.Add(new ChoiceItem(connector.Id, connector.DisplayName));
             }
-
-            SelectedScriptTarget ??= ScriptTargets.FirstOrDefault();
         }
 
         SelectedConnection ??= Connections.FirstOrDefault();
@@ -385,6 +383,7 @@ public sealed partial class ModelViewModel(
 
     partial void OnSnapshotChanged(SchemaSnapshot? value)
     {
+        SelectedScriptTarget = null;
         ScriptText = string.Empty;
         ScriptNotes.Clear();
         OnPropertyChanged(nameof(HasScriptNotes));
