@@ -592,6 +592,16 @@ internal sealed class FakeBackend :
         return Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.PlanDto>.Success(new(["Seq Scan on t"], "server")));
     }
 
+    /// <summary>The tree the plan view receives.</summary>
+    public MyDataAdministrator.Application.Abstractions.Connectors.PlanNode? PlanRoot { get; set; } =
+        new("Seq Scan", "t", null, 3, 1.5, [new("Filter", "(a = 1)")], []);
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.PlanTreeDto>> MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases.ExplainTreeAsync(MyDataAdministrator.Application.Contracts.Monitoring.ExplainRequest request, CancellationToken cancellationToken)
+    {
+        Explained.Add(request.Statement);
+        return Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.PlanTreeDto>.Success(new(PlanRoot, "raw plan", "server")));
+    }
+
     Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.IndexFindingsDto>> MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases.ListIndexFindingsAsync(Guid sessionId, CancellationToken cancellationToken) =>
         Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.IndexFindingsDto>.Success(new([new("unused", "public.ix_a", "on t", 0)], "server", DateTimeOffset.UtcNow)));
 

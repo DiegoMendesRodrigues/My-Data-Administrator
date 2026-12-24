@@ -259,6 +259,16 @@ public sealed class PostgreSqlConnectorTests : IAsyncLifetime
 
     }
 
+    [Fact]
+    public async Task Plans_AreReadAsATree()
+    {
+        var session = await OpenAsync();
+
+        var plan = await PlanProbe.ExplainAsync(_connector, session, "SELECT * FROM sales.customers c JOIN sales.customers d ON d.id = c.id", Ct);
+
+        Assert.Contains(PlanProbe.All(plan), n => n.ObjectName?.Contains("customers", StringComparison.OrdinalIgnoreCase) == true && n.EstimatedRows is not null);
+    }
+
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)
     {
         var session = (await _connector.ConnectionFactory.OpenAsync(_server.Options(readOnly), Ct)).Value;

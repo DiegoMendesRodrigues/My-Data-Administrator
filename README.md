@@ -75,6 +75,7 @@ A interface está em português (Brasil) e em inglês. Nem todo recurso existe e
 - Sessões e bloqueios do servidor, com encerramento de sessão.
 - Métricas com gráficos e histórico local.
 - Consultas mais caras, plano de execução (sem executar a instrução) e apontamentos de índices.
+- Plano estimado em árvore, com a etapa mais cara e o texto original, na página Consultas e no editor SQL ("Explicar plano", Ctrl+Shift+L): PostgreSQL, SQL Server, MySQL, MariaDB, SQLite e DuckDB.
 - Alertas locais sobre as métricas.
 - Backup e restauração: comandos do próprio banco (SQL Server, SQLite, DuckDB) ou os programas dele (`pg_dump`, `mysqldump`, `mariadb-dump`, `gbak`, `mongodump`, `redis-cli`). No Windows, o aplicativo oferece baixar do fabricante o programa que faltar.
 

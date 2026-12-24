@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Connectors.Relational.Plans;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
 
@@ -50,6 +51,9 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.DuckDb, AdminFlavor.DuckDb);
+
+    /// <inheritdoc />
+    public IPlanProvider? Plans { get; } = new RelationalPlanProvider(PlanFlavor.DuckDb);
 
     /// <inheritdoc />
     public IBackupProvider? Backup { get; } = new RelationalBackupProvider(BackupFlavor.DuckDb, session => session is DuckDbSession { IsServer: true });

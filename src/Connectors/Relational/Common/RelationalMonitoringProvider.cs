@@ -144,11 +144,6 @@ public sealed class RelationalMonitoringProvider(MonitorFlavor flavor, bool sing
             """,
     });
 
-    private static readonly HashSet<string> Plannable = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "SELECT", "WITH", "VALUES", "TABLE", "INSERT", "UPDATE", "DELETE", "REPLACE", "MERGE",
-    };
-
     /// <inheritdoc />
     public Result<PlanScript> BuildPlanScript(string statement)
     {
@@ -165,16 +160,9 @@ public sealed class RelationalMonitoringProvider(MonitorFlavor flavor, bool sing
 
         // EXPLAIN without ANALYZE: the server only plans, it never runs the statement. The text must start with a statement that can be
         // planned, because an option in front of it ("ANALYZE DELETE ...", "(ANALYZE) DELETE ...") would make the server run it.
-        var start = text.AsSpan().TrimStart("( \t\r\n");
-        var length = 0;
-        while (length < start.Length && (char.IsLetterOrDigit(start[length]) || start[length] == '_'))
+        if (!Plans.PlannableStatement.Accepts(text))
         {
-            length++;
-        }
-
-        if (!Plannable.Contains(start[..length].ToString()))
-        {
-            return Error.Validation("monitor.plan_not_plannable", "Only SELECT, WITH, VALUES, TABLE, INSERT, UPDATE, DELETE, REPLACE and MERGE can be explained.");
+            return Plans.PlannableStatement.Refused;
         }
 
         return new PlanScript([], Plain("EXPLAIN " + text), []);

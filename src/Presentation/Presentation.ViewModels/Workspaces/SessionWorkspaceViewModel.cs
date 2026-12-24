@@ -173,6 +173,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     /// <summary>Run (or cancel) in the active tab.</summary>
     public IAsyncRelayCommand<bool?> ExecuteCommand => ActiveTab.ExecuteCommand;
 
+    /// <summary>Shows the estimated plan of the statement of the active tab.</summary>
+    public IAsyncRelayCommand ExplainCommand => ActiveTab.ExplainCommand;
+
     /// <summary>Cancels the run of the active tab.</summary>
     public ICommand ExecuteCancelCommand => ActiveTab.ExecuteCancelCommand;
 
@@ -198,7 +201,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     private void OnActiveTabReplaced()
     {
-        foreach (var name in new[] { nameof(Document), nameof(Results), nameof(SelectedResult), nameof(Status), nameof(StatusIsError), nameof(IsRunning), nameof(ExecuteCommand), nameof(ExecuteCancelCommand) })
+        foreach (var name in new[] { nameof(Document), nameof(Results), nameof(SelectedResult), nameof(Status), nameof(StatusIsError), nameof(IsRunning), nameof(ExecuteCommand), nameof(ExecuteCancelCommand), nameof(ExplainCommand) })
         {
             OnPropertyChanged(name);
         }

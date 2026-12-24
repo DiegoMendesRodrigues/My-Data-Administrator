@@ -153,3 +153,4 @@ e Triggers, e Esvaziar tabela.
 - Editor SQL: as abas dos scripts e o botão "+" têm 30 px de altura. Abreviação + Tab, ou Ctrl+Espaço, escreve um modelo; Tab passa de um campo ao outro.
 - Menu Editor SQL, "Modelos de código...": lista os seus modelos e os prontos, com Novo, Duplicar, Salvar, Excluir, Importar e Exportar. Os prontos só podem ser desativados ou copiados.
 - Página Consultas: avisa quando o plano é cortado nas primeiras 5.000 linhas.
+- Plano em árvore (ADR-MDA-066): "Explicar plano" (menu Editor SQL, menu do editor e Ctrl+Shift+L) abre a aba "Plano" com a árvore das etapas, os detalhes da selecionada e o texto original; a página Consultas usa a mesma visão. A instrução nunca é executada.

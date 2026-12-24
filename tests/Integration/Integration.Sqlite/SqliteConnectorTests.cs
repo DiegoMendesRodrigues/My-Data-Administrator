@@ -48,6 +48,17 @@ public sealed class SqliteConnectorTests : IAsyncLifetime
     private ConnectionOptions Options(string? endpoint = null, bool readOnly = false) =>
         new(endpoint ?? DatabasePath, null, null, null, readOnly, false, TimeSpan.FromSeconds(5), new Dictionary<string, string>());
 
+    [Fact]
+    public async Task Plans_AreReadAsATree()
+    {
+        var session = await OpenAsync();
+
+        var plan = await PlanProbe.ExplainAsync(_connector, session, "SELECT * FROM numbers a JOIN numbers b ON a.n = b.n", Ct);
+
+        Assert.Equal("QUERY PLAN", plan.Operation);
+        Assert.Contains(PlanProbe.All(plan), n => n.ObjectName is "a" or "b" or "numbers");
+    }
+
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)
     {
         var session = (await _connector.ConnectionFactory.OpenAsync(Options(readOnly: readOnly), Ct)).Value;

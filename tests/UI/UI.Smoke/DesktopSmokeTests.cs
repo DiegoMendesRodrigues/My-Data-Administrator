@@ -711,6 +711,20 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             window.KeyTextInput("cliente");
             Pump();
             Snapshot(window, "05-snippet");
+
+            // The estimated plan of the statement under the caret, in a result tab of its own (RF-MDA-052).
+            var scriptText = workspace.Document.GetText();
+            workspace.Document.SetText("SELECT * FROM clientes a JOIN clientes b ON a.rowid = b.rowid ORDER BY a.nome");
+            await workspace.ExplainCommand.ExecuteAsync(null);
+            Pump();
+            var planTab = workspace.SelectedResult!;
+            Assert.True(planTab.IsPlan, workspace.ActiveTab.Status);
+            Assert.True(planTab.Plan!.HasTree, planTab.Plan.Raw);
+            Assert.NotEmpty(Find<TreeView>(window, "PlanTree").GetVisualDescendants().OfType<TreeViewItem>());
+            Snapshot(window, "05-plan");
+            planTab.CloseTab!.Execute(null);
+            workspace.Document.SetText(scriptText);
+            Pump();
             window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
             Pump();
             Assert.Contains("FROM cliente\nLIMIT 100;", workspace.Document.GetText().ReplaceLineEndings("\n"), StringComparison.Ordinal);

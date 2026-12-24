@@ -26,6 +26,12 @@ public sealed record ExplainRequest(Guid SessionId, string Statement);
 /// <param name="Truncated">The plan was longer than what is shown.</param>
 public sealed record PlanDto(IReadOnlyList<string> Lines, string Origin, bool Truncated = false);
 
+/// <summary>The plan as a tree.</summary>
+/// <param name="Root">The first step, or <c>null</c> when the answer could not be read as a tree.</param>
+/// <param name="Raw">The answer of the server as it came, to read or copy.</param>
+/// <param name="Origin">Where the plan comes from.</param>
+public sealed record PlanTreeDto(MyDataAdministrator.Application.Abstractions.Connectors.PlanNode? Root, string Raw, string Origin);
+
 /// <summary>An index the server's own statistics point at.</summary>
 /// <param name="Kind"><c>unused</c> or <c>missing</c>.</param>
 /// <param name="ObjectName">The index or the table.</param>

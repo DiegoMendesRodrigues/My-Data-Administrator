@@ -3817,4 +3817,40 @@ public static class Strings
 
     /// <summary>The plan was cut: only the first {0} lines are shown.</summary>
     public static string QueriesPlanTruncated => Get(nameof(QueriesPlanTruncated));
+
+    /// <summary>estimated rows: {0}</summary>
+    public static string PlanRows => Get(nameof(PlanRows));
+
+    /// <summary>cost: {0}</summary>
+    public static string PlanCost => Get(nameof(PlanCost));
+
+    /// <summary>costliest step</summary>
+    public static string PlanCostliest => Get(nameof(PlanCostliest));
+
+    /// <summary>Estimated plan ({0}). The statement was not run.</summary>
+    public static string PlanOrigin => Get(nameof(PlanOrigin));
+
+    /// <summary>The plan could not be read as a tree; this is the original text ({0}).</summary>
+    public static string PlanNoTree => Get(nameof(PlanNoTree));
+
+    /// <summary>Original text</summary>
+    public static string PlanOriginal => Get(nameof(PlanOriginal));
+
+    /// <summary>Copy original plan</summary>
+    public static string PlanCopy => Get(nameof(PlanCopy));
+
+    /// <summary>Step details</summary>
+    public static string PlanDetails => Get(nameof(PlanDetails));
+
+    /// <summary>Plan {0}</summary>
+    public static string PlanTabTitle => Get(nameof(PlanTabTitle));
+
+    /// <summary>Explain plan</summary>
+    public static string MenuExplainPlan => Get(nameof(MenuExplainPlan));
+
+    /// <summary>Explain the statement plan</summary>
+    public static string ShortcutExplainPlan => Get(nameof(ShortcutExplainPlan));
+
+    /// <summary>This database has no execution plan view.</summary>
+    public static string PlanUnsupported => Get(nameof(PlanUnsupported));
 }

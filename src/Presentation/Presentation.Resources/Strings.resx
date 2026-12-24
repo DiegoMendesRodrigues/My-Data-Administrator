@@ -3844,4 +3844,40 @@ Restaurar substitui os dados atuais.</value>
   <data name="QueriesPlanTruncated" xml:space="preserve">
     <value>O plano foi cortado: só as primeiras {0} linhas aparecem.</value>
   </data>
+  <data name="PlanRows" xml:space="preserve">
+    <value>linhas estimadas: {0}</value>
+  </data>
+  <data name="PlanCost" xml:space="preserve">
+    <value>custo: {0}</value>
+  </data>
+  <data name="PlanCostliest" xml:space="preserve">
+    <value>etapa mais cara</value>
+  </data>
+  <data name="PlanOrigin" xml:space="preserve">
+    <value>Plano estimado ({0}). A instrução não foi executada.</value>
+  </data>
+  <data name="PlanNoTree" xml:space="preserve">
+    <value>O plano não pôde ser lido como árvore; este é o texto original ({0}).</value>
+  </data>
+  <data name="PlanOriginal" xml:space="preserve">
+    <value>Texto original</value>
+  </data>
+  <data name="PlanCopy" xml:space="preserve">
+    <value>Copiar plano original</value>
+  </data>
+  <data name="PlanDetails" xml:space="preserve">
+    <value>Detalhes da etapa</value>
+  </data>
+  <data name="PlanTabTitle" xml:space="preserve">
+    <value>Plano {0}</value>
+  </data>
+  <data name="MenuExplainPlan" xml:space="preserve">
+    <value>Explicar plano</value>
+  </data>
+  <data name="ShortcutExplainPlan" xml:space="preserve">
+    <value>Explicar o plano da instrução</value>
+  </data>
+  <data name="PlanUnsupported" xml:space="preserve">
+    <value>Este banco não oferece o plano de execução.</value>
+  </data>
 </root>

@@ -37,6 +37,9 @@ public sealed class AuroraDsqlConnector(TimeProvider timeProvider)
     /// <inheritdoc />
     public override IMonitoringProvider? Monitoring => null;
 
+    /// <inheritdoc />
+    public override IPlanProvider? Plans => null;
+
     /// <summary>The service does not support <c>pg_dump</c>.</summary>
     public override IToolBackupProvider? ToolBackup => null;
 

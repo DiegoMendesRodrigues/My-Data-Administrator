@@ -12,6 +12,9 @@ public interface IQueryAnalysisUseCases
     /// <summary>The plan of one statement, without running it; more than one statement is refused.</summary>
     Task<Result<PlanDto>> ExplainAsync(ExplainRequest request, CancellationToken cancellationToken);
 
+    /// <summary>The same plan as a tree, for the connectors that offer it (<c>IDatabaseConnector.Plans</c>).</summary>
+    Task<Result<PlanTreeDto>> ExplainTreeAsync(ExplainRequest request, CancellationToken cancellationToken);
+
     /// <summary>Unused and missing indexes, only where the server gives the evidence; unsupported elsewhere.</summary>
     Task<Result<IndexFindingsDto>> ListIndexFindingsAsync(Guid sessionId, CancellationToken cancellationToken);
 }

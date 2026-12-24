@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Connectors.Relational.Plans;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
 
@@ -62,6 +63,9 @@ public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public virtual IMonitoringProvider? Monitoring { get; } = new RelationalMonitoringProvider(MonitorFlavor.SqlServer);
+
+    /// <inheritdoc />
+    public IPlanProvider? Plans { get; } = new RelationalPlanProvider(PlanFlavor.SqlServer);
 
     /// <inheritdoc />
     public virtual IBackupProvider? Backup { get; } = new RelationalBackupProvider(BackupFlavor.SqlServer);

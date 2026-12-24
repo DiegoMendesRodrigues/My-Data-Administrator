@@ -425,6 +425,25 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
     private async Task<int> CountAsync(IDatabaseSession session) =>
         Convert.ToInt32((await ReadAsync((await ExecuteAsync(session, "SELECT count(*) FROM sales.customers")).Value.ResultSets.Single()))[0][0], System.Globalization.CultureInfo.InvariantCulture);
 
+    [Fact]
+    public async Task Plans_AreReadAsATree()
+    {
+        var session = await OpenAsync(readOnly: true);
+
+        var plan = await PlanProbe.ExplainAsync(_connector, session, "SELECT c.email FROM sales.customers c JOIN sales.regions r ON r.code = c.region WHERE c.score > 1", Ct);
+
+        Assert.Contains(PlanProbe.All(plan), n => n.ObjectName?.Contains("customers", StringComparison.OrdinalIgnoreCase) == true && n.EstimatedRows is not null);
+    }
+
+    [Fact]
+    public async Task ReadOnly_AfterAPlan_StillRollsWritesBack()
+    {
+        var session = await OpenAsync(readOnly: true);
+        await PlanProbe.ExplainAsync(_connector, session, "SELECT email FROM sales.customers", Ct);
+
+        Assert.Equal("sqlserver.read_only", (await ExecuteAsync(session, "UPDATE sales.customers SET score = 0")).Error!.Code);
+    }
+
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)
     {
         var session = (await _connector.ConnectionFactory.OpenAsync(_server.Options(readOnly), Ct)).Value;

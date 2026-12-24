@@ -368,6 +368,8 @@ internal sealed class FakeSchema : IReadSchemaUseCase
 
 internal sealed class FakeAnalysis : IQueryAnalysisUseCases
 {
+    public Task<Result<PlanTreeDto>> ExplainTreeAsync(ExplainRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
+
     public string[] Lines { get; set; } = [];
 
     public IReadOnlyList<TopQueryDto> Top { get; set; } = [];

@@ -54,12 +54,57 @@ internal sealed class QueryAnalysisUseCases(
     public async Task<Result<PlanDto>> ExplainAsync(ExplainRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        var prepared = Prepare(request, connector => connector.Monitoring, provider => provider.BuildPlanScript);
+        if (prepared.IsFailure)
+        {
+            return prepared.Error!;
+        }
+
+        var (handle, provider, script) = prepared.Value;
+        var answer = await RunPlanAsync(handle, script, cancellationToken);
+        if (answer.IsFailure)
+        {
+            return answer.IsCancelled ? Result<PlanDto>.Cancelled() : answer.Error!;
+        }
+
+        var lines = AsLines(answer.Value);
+        return lines.Count > MaxPlanLines
+            ? new PlanDto([.. lines.Take(MaxPlanLines)], provider.Origin, Truncated: true)
+            : new PlanDto(lines, provider.Origin);
+    }
+
+    public async Task<Result<PlanTreeDto>> ExplainTreeAsync(ExplainRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var prepared = Prepare(request, connector => connector.Plans, provider => provider.BuildEstimatedPlan);
+        if (prepared.IsFailure)
+        {
+            return prepared.Error!;
+        }
+
+        var (handle, provider, script) = prepared.Value;
+        var answer = await RunPlanAsync(handle, script, cancellationToken);
+        if (answer.IsFailure)
+        {
+            return answer.IsCancelled ? Result<PlanTreeDto>.Cancelled() : answer.Error!;
+        }
+
+        return new PlanTreeDto(provider.Parse(answer.Value.Columns, answer.Value.Rows), string.Join('\n', AsLines(answer.Value)), provider.Origin);
+    }
+
+    /// <summary>The last result set of the answer, as text (SQL Server answers with the statement first and the plan after it).</summary>
+    private sealed record PlanAnswer(IReadOnlyList<string> Columns, IReadOnlyList<IReadOnlyList<string?>> Rows);
+
+    private Result<(SessionHandle Handle, T Provider, PlanScript Script)> Prepare<T>(
+        ExplainRequest request, Func<IDatabaseConnector, T?> port, Func<T, Func<string, Result<PlanScript>>> build)
+        where T : class
+    {
         if (!sessions.TryGet(new SessionId(request.SessionId), out var handle))
         {
             return ApplicationErrors.SessionNotFound;
         }
 
-        if (handle.Connector.Monitoring is not { } provider)
+        if (port(handle.Connector) is not { } provider)
         {
             return Error.Unsupported("monitor.unsupported", "This connector has no plan view.");
         }
@@ -78,12 +123,12 @@ internal sealed class QueryAnalysisUseCases(
         }
 
         var span = split.Statements[0];
-        var script = provider.BuildPlanScript(text.Substring(span.Start, span.Length));
-        if (script.IsFailure)
-        {
-            return script.Error!;
-        }
+        var script = build(provider)(text.Substring(span.Start, span.Length));
+        return script.IsFailure ? script.Error! : (handle, provider, script.Value);
+    }
 
+    private static async Task<Result<PlanAnswer>> RunPlanAsync(SessionHandle handle, PlanScript script, CancellationToken cancellationToken)
+    {
         if (!handle.Lifetime.TryBeginOperation(out var lifetime))
         {
             return ApplicationErrors.SessionNotFound;
@@ -95,35 +140,27 @@ internal sealed class QueryAnalysisUseCases(
             var started = false;
             try
             {
-                foreach (var before in script.Value.Before)
+                foreach (var before in script.Before)
                 {
                     started = true;
                     var prepared = await handle.Connector.QueryExecutor.ExecuteAsync(handle.Session, before, null, linked.Token);
                     if (prepared.IsFailure)
                     {
-                        return prepared.IsCancelled ? Result<PlanDto>.Cancelled() : prepared.Error!;
+                        return prepared.IsCancelled ? Result<PlanAnswer>.Cancelled() : prepared.Error!;
                     }
                 }
 
-                var rows = await ReadSetAsync(handle, script.Value.Plan, linked.Token);
-                if (rows.IsFailure)
-                {
-                    return rows.IsCancelled ? Result<PlanDto>.Cancelled() : rows.Error!;
-                }
-
-                return rows.Value.Count > MaxPlanLines
-                    ? new PlanDto([.. rows.Value.Take(MaxPlanLines)], provider.Origin, Truncated: true)
-                    : new PlanDto(rows.Value, provider.Origin);
+                return await ReadSetAsync(handle, script.Plan, linked.Token);
             }
             catch (OperationCanceledException) when (linked.IsCancellationRequested)
             {
-                return Result<PlanDto>.Cancelled();
+                return Result<PlanAnswer>.Cancelled();
             }
             finally
             {
                 if (started)
                 {
-                    foreach (var after in script.Value.After)
+                    foreach (var after in script.After)
                     {
                         using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(10));
                         try
@@ -181,36 +218,45 @@ internal sealed class QueryAnalysisUseCases(
         }
     }
 
-    /// <summary>
-    /// The last result set as text lines (SQL Server answers with the statement first and the plan after it): the only column as is,
-    /// several columns as a header and rows joined by <c> | </c>. Reads one line past the limit so the cut can be told.
-    /// </summary>
-    private static async Task<Result<IReadOnlyList<string>>> ReadSetAsync(SessionHandle handle, DatabaseCommand command, CancellationToken cancellationToken)
+    private static async Task<Result<PlanAnswer>> ReadSetAsync(SessionHandle handle, DatabaseCommand command, CancellationToken cancellationToken)
     {
         var run = await handle.Connector.QueryExecutor.ExecuteAsync(handle.Session, command, null, cancellationToken);
         if (run.IsFailure)
         {
-            return run.IsCancelled ? Result<IReadOnlyList<string>>.Cancelled() : run.Error!;
+            return run.IsCancelled ? Result<PlanAnswer>.Cancelled() : run.Error!;
         }
 
-        var lines = new List<string>();
-        if (run.Value.ResultSets.Count > 0)
+        if (run.Value.ResultSets.Count == 0)
         {
-            var set = run.Value.ResultSets[^1];
-            var single = set.Columns.Count == 1;
-            if (!single)
-            {
-                lines.Add(string.Join(" | ", set.Columns.Select(c => c.Name)));
-            }
+            return new PlanAnswer([], []);
+        }
 
-            await foreach (var row in set.Rows.WithCancellation(cancellationToken))
+        var set = run.Value.ResultSets[^1];
+        var rows = new List<IReadOnlyList<string?>>();
+        await foreach (var row in set.Rows.WithCancellation(cancellationToken))
+        {
+            rows.Add([.. row.Select(v => v is null or DBNull ? null : Convert.ToString(v, CultureInfo.InvariantCulture))]);
+            if (rows.Count > MaxPlanLines)
             {
-                lines.AddRange(string.Join(" | ", row.Select(v => v is null or DBNull ? string.Empty : Convert.ToString(v, CultureInfo.InvariantCulture))).Split('\n').Select(l => l.TrimEnd('\r')));
-                if (lines.Count > MaxPlanLines)
-                {
-                    break;
-                }
+                break;
             }
+        }
+
+        return new PlanAnswer([.. set.Columns.Select(c => c.Name)], rows);
+    }
+
+    /// <summary>Text lines: the only column as is, several columns as a header and rows joined by <c> | </c>.</summary>
+    private static List<string> AsLines(PlanAnswer answer)
+    {
+        var lines = new List<string>();
+        if (answer.Columns.Count > 1)
+        {
+            lines.Add(string.Join(" | ", answer.Columns));
+        }
+
+        foreach (var row in answer.Rows)
+        {
+            lines.AddRange(string.Join(" | ", row.Select(v => v ?? string.Empty)).Split('\n').Select(l => l.TrimEnd('\r')));
         }
 
         return lines;

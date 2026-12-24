@@ -4,12 +4,12 @@ using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Browsing;
 using MyDataAdministrator.Application.Contracts.Export;
+using MyDataAdministrator.Application.Contracts.Monitoring;
 using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Editor;
 using MyDataAdministrator.Presentation.ViewModels.Files;
-
 using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
@@ -154,7 +154,11 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         }
     }
 
-    internal void RefreshCanExecute() => ExecuteCommand.NotifyCanExecuteChanged();
+    internal void RefreshCanExecute()
+    {
+        ExecuteCommand.NotifyCanExecuteChanged();
+        ExplainCommand.NotifyCanExecuteChanged();
+    }
 
     // Only a change between empty and not empty matters for Run, and dirtiness for the tab title: never each key stroke.
     private void OnDocumentChanged(object? sender, EditorDocumentChangedEventArgs e)
@@ -172,6 +176,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         {
             _documentHasText = hasText;
             ExecuteCommand.NotifyCanExecuteChanged();
+            ExplainCommand.NotifyCanExecuteChanged();
         }
     }
 
@@ -268,6 +273,64 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         Status = Strings.Format(Strings.WorkspaceFailed, result.IsFailure ? ErrorTexts.Describe(result.Error.Code, result.Error.Message) : ErrorTexts.Describe(result.Value.ErrorCode, result.Value.ErrorMessage));
         UserNotices.Post(true, Status);
         return null;
+    }
+
+    // The plan of the selection, or of the statement under the caret, in a result tab of its own (ADR-MDA-066). Nothing runs.
+    [RelayCommand(CanExecute = nameof(CanExecute), AllowConcurrentExecutions = false)]
+    private async Task ExplainAsync(CancellationToken cancellationToken)
+    {
+        var selection = Document.Selection;
+        string sql;
+        if (!selection.IsEmpty)
+        {
+            sql = Document.GetText(selection.Start, selection.Length);
+        }
+        else
+        {
+            var text = Document.GetText();
+            var split = _owner.Splitter.Split(_owner.DialectId, text);
+            sql = CurrentStatementLocator.Find(split.Statements, Document.CaretOffset) is { } span ? text.Substring(span.Start, span.Length) : text;
+        }
+
+        if (string.IsNullOrWhiteSpace(sql))
+        {
+            return;
+        }
+
+        IsRunning = true;
+        _owner.OnTabRunningChanged();
+        StatusIsError = false;
+        Status = Strings.WorkspaceRunning;
+        try
+        {
+            var request = new ExplainRequest(_owner.Session.SessionId.Value, sql);
+            var result = await _owner.UseCases.RunAsync<IQueryAnalysisUseCases, Result<PlanTreeDto>>(uc => uc.ExplainTreeAsync(request, cancellationToken));
+            if (result.IsCancelled)
+            {
+                Status = Strings.WorkspaceCancelled;
+                return;
+            }
+
+            if (result.IsFailure)
+            {
+                StatusIsError = true;
+                Status = result.Error!.Code == "monitor.unsupported"
+                    ? Strings.PlanUnsupported
+                    : Strings.Format(Strings.WorkspaceFailed, ErrorTexts.Describe(result.Error.Code, result.Error.Message));
+                return;
+            }
+
+            var grid = new ResultGridViewModel(Strings.Format(Strings.PlanTabTitle, Results.Count + 1), new PlanViewModel(result.Value), sql.ReplaceLineEndings(" ").Trim());
+            grid.CloseTab = new RelayCommand(() => Results.Remove(grid));
+            Results.Add(grid);
+            SelectedResult = grid;
+            Status = string.Empty;
+        }
+        finally
+        {
+            IsRunning = false;
+            _owner.OnTabRunningChanged();
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanExecute), IncludeCancelCommand = true, AllowConcurrentExecutions = false)]

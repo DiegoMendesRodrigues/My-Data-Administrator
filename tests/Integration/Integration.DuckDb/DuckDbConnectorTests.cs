@@ -380,6 +380,16 @@ public sealed class DuckDbConnectorTests : IAsyncLifetime
     public void IndexColumns_ReadsOnlyAPlainColumnList(string? sql, string[] expected) =>
         Assert.Equal(expected, DuckDbSchemaReader.IndexColumns(sql));
 
+    [Fact]
+    public async Task Plans_AreReadAsATree()
+    {
+        var session = await OpenAsync(DatabasePath);
+
+        var plan = await PlanProbe.ExplainAsync(_connector, session, "SELECT * FROM sales.customers c JOIN sales.customers d ON d.id = c.id", Ct);
+
+        Assert.Contains(PlanProbe.All(plan), n => n.ObjectName?.Contains("customers", StringComparison.Ordinal) == true && n.EstimatedRows is not null);
+    }
+
     private async Task<IDatabaseSession> OpenAsync(string endpoint, bool readOnly = false)
     {
         var opened = await _connector.ConnectionFactory.OpenAsync(Options(endpoint, readOnly), Ct);

@@ -337,6 +337,16 @@ public abstract class MySqlFamilyConnectorTests : IAsyncLifetime
         // The digest and unused-index views depend on performance_schema, which a server may turn off: only the plan is required.
     }
 
+    [Fact]
+    public async Task Plans_AreReadAsATree()
+    {
+        var session = await OpenAsync();
+
+        var plan = await PlanProbe.ExplainAsync(Connector, session, "SELECT * FROM customers c JOIN regions r ON r.code = c.region", Ct);
+
+        Assert.Contains(PlanProbe.All(plan), n => n.ObjectName is "c" or "r" or "customers" or "regions");
+    }
+
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)
     {
         var session = (await Connector.ConnectionFactory.OpenAsync(Options(readOnly), Ct)).Value;

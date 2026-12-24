@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.PlanView"
+             x:DataType="ws:PlanViewModel">
+  <UserControl.Styles>
+    <Style Selector="TreeViewItem" x:DataType="ws:PlanNodeViewModel">
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+      <Setter Property="MinHeight" Value="24" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel Margin="4">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+        <ToggleButton Name="PlanOriginalButton" Content="{Binding OriginalText}" IsChecked="{Binding ShowRaw}" IsEnabled="{Binding HasTree}" FontSize="12" />
+        <Button Name="PlanCopyButton" services:ButtonIcon.Name="Copy" Content="{Binding CopyText}" Click="OnCopyAsync" FontSize="12" />
+      </StackPanel>
+      <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontSize="12" Opacity="0.85" VerticalAlignment="Center" />
+    </DockPanel>
+
+    <Panel>
+      <Grid ColumnDefinitions="3*,Auto,2*" IsVisible="{Binding ShowTree}">
+        <TreeView Name="PlanTree" ItemsSource="{Binding Roots}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{Binding TreeName}">
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate DataType="ws:PlanNodeViewModel" ItemsSource="{Binding Children}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Summary}" FontSize="12" Opacity="0.7" VerticalAlignment="Center" />
+                <Border IsVisible="{Binding IsCostliest}" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}" CornerRadius="3" Padding="5,1">
+                  <TextBlock Text="{Binding CostliestText}" FontSize="11" />
+                </Border>
+              </StackPanel>
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+        <GridSplitter Grid.Column="1" Width="4" ResizeDirection="Columns" Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+        <TextBox Grid.Column="2" Name="PlanDetailsBox" Text="{Binding SelectedDetails, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontSize="12"
+                 AutomationProperties.Name="{Binding DetailsName}" />
+      </Grid>
+      <TextBox Name="PlanRawBox" Text="{Binding Raw, Mode=OneWay}" IsVisible="{Binding ShowRaw}" IsReadOnly="True" AcceptsReturn="True" FontSize="12"
+               FontFamily="Consolas,Menlo,monospace" AutomationProperties.Name="{Binding OriginalText}" />
+    </Panel>
+  </DockPanel>
+</UserControl>

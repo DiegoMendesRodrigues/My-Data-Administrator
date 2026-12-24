@@ -3844,4 +3844,40 @@ A restore replaces the current data.</value>
   <data name="QueriesPlanTruncated" xml:space="preserve">
     <value>The plan was cut: only the first {0} lines are shown.</value>
   </data>
+  <data name="PlanRows" xml:space="preserve">
+    <value>estimated rows: {0}</value>
+  </data>
+  <data name="PlanCost" xml:space="preserve">
+    <value>cost: {0}</value>
+  </data>
+  <data name="PlanCostliest" xml:space="preserve">
+    <value>costliest step</value>
+  </data>
+  <data name="PlanOrigin" xml:space="preserve">
+    <value>Estimated plan ({0}). The statement was not run.</value>
+  </data>
+  <data name="PlanNoTree" xml:space="preserve">
+    <value>The plan could not be read as a tree; this is the original text ({0}).</value>
+  </data>
+  <data name="PlanOriginal" xml:space="preserve">
+    <value>Original text</value>
+  </data>
+  <data name="PlanCopy" xml:space="preserve">
+    <value>Copy original plan</value>
+  </data>
+  <data name="PlanDetails" xml:space="preserve">
+    <value>Step details</value>
+  </data>
+  <data name="PlanTabTitle" xml:space="preserve">
+    <value>Plan {0}</value>
+  </data>
+  <data name="MenuExplainPlan" xml:space="preserve">
+    <value>Explain plan</value>
+  </data>
+  <data name="ShortcutExplainPlan" xml:space="preserve">
+    <value>Explain the statement plan</value>
+  </data>
+  <data name="PlanUnsupported" xml:space="preserve">
+    <value>This database has no execution plan view.</value>
+  </data>
 </root>

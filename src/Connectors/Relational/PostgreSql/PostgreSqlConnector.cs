@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Connectors.Relational.Plans;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
 
@@ -62,6 +63,9 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public virtual IMonitoringProvider? Monitoring { get; } = new RelationalMonitoringProvider(MonitorFlavor.PostgreSql);
+
+    /// <inheritdoc />
+    public virtual IPlanProvider? Plans { get; } = new RelationalPlanProvider(PlanFlavor.PostgreSql);
 
     /// <summary>Backup by <c>pg_dump</c> and restore by <c>pg_restore</c> (ADR-MDA-059).</summary>
     public virtual IToolBackupProvider? ToolBackup { get; } = new PostgreSqlToolBackup();

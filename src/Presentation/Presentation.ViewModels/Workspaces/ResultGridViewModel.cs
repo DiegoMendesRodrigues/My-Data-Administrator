@@ -33,6 +33,26 @@ public sealed partial class ResultGridViewModel : ViewModelBase
         MoreRowsText = string.Empty;
     }
 
+    /// <summary>Creates the result tab of an estimated plan.</summary>
+    internal ResultGridViewModel(string title, PlanViewModel plan, string statement)
+    {
+        Title = title;
+        Plan = plan;
+        Statement = statement;
+        Columns = [];
+        Rows = [];
+        MoreRowsText = string.Empty;
+    }
+
+    /// <summary>The plan this tab shows instead of rows.</summary>
+    public PlanViewModel? Plan { get; }
+
+    /// <summary>Whether the tab shows a plan.</summary>
+    public bool IsPlan => Plan is not null;
+
+    /// <summary>Whether the tab shows rows.</summary>
+    public bool IsGrid => Plan is null;
+
     /// <summary>Tab header.</summary>
     public string Title { get; }
 

@@ -90,6 +90,7 @@ public static class ShortcutRegistry
         new("disconnect", ShortcutArea.Database, _ => Strings.MenuDisconnect, null, Run: s => (s.DisconnectCommand, null)),
         new("execute", ShortcutArea.Sql, _ => Strings.ShortcutExecute, "Ctrl+Enter", Scope: ShortcutScope.Editor, Run: s => (s.CurrentWorkspace?.ExecuteCommand, true)),
         new("executeScript", ShortcutArea.Sql, _ => Strings.ShortcutExecuteScript, "F5", Scope: ShortcutScope.Editor, Run: s => (s.CurrentWorkspace?.ExecuteCommand, false)),
+        new("explainPlan", ShortcutArea.Sql, _ => Strings.ShortcutExplainPlan, "Ctrl+Shift+L", Scope: ShortcutScope.Editor, Run: s => (s.CurrentWorkspace?.ExplainCommand, null)),
         new("cancelExecution", ShortcutArea.Sql, _ => Strings.MenuCancelExecution, "Escape", Fixed: true, Scope: ShortcutScope.Workspace),
         new("executeNewResult", ShortcutArea.Sql, _ => Strings.EditorRunNewResult, "F6", Scope: ShortcutScope.Editor, Run: s => (s.CurrentWorkspace?.ExecuteInNewResultCommand, null)),
         new("renameScript", ShortcutArea.Sql, _ => Strings.EditorRenameScript, "Ctrl+F2", Scope: ShortcutScope.Workspace),

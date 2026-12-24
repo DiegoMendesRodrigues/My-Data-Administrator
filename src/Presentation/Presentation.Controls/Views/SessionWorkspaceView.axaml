@@ -114,6 +114,7 @@
                         <MenuItem Header="{x:Static res:Strings.EditorRunQuery}" Tag="execute" Click="OnEditorMenu"><MenuItem.Icon><PathIcon Data="{StaticResource IconPlay}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{x:Static res:Strings.EditorRunScript}" Tag="executeScript" Click="OnEditorMenu"><MenuItem.Icon><PathIcon Data="{StaticResource IconScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{x:Static res:Strings.EditorRunNewResult}" Tag="executeNewResult" Click="OnEditorMenu"><MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Name="EditorExplainItem" Header="{x:Static res:Strings.MenuExplainPlan}" Command="{Binding ActiveTab.ExplainCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon></MenuItem>
                       </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.EditorMenuFile}">
                         <MenuItem.Icon><PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
@@ -157,7 +158,16 @@
           </TabControl.ItemTemplate>
           <TabControl.ContentTemplate>
             <DataTemplate DataType="ws:ResultGridViewModel">
-              <views:ResultGridView />
+              <Panel>
+                <views:ResultGridView IsVisible="{Binding IsGrid}" />
+                <ContentControl Content="{Binding Plan}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate DataType="ws:PlanViewModel">
+                      <views:PlanView />
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
+              </Panel>
             </DataTemplate>
           </TabControl.ContentTemplate>
         </TabControl>
