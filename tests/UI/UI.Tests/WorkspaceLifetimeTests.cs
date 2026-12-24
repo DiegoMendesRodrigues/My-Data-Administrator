@@ -104,6 +104,22 @@ public sealed class WorkspaceLifetimeTests
     }
 
     [Fact]
+    public async Task TheAlertHistory_IsShownFiftyAtATime()
+    {
+        var backend = new FakeBackend();
+        backend.AlertEvents.AddRange(Enumerable.Range(0, 120).Select(i =>
+            new Application.Contracts.Monitoring.AlertEventDto(Guid.NewGuid(), Guid.NewGuid(), "connections", "resolved", i, DateTimeOffset.UnixEpoch)));
+        var page = new AlertsViewModel(new FakeRunner(backend), new WorkspaceHost());
+
+        await page.OnNavigatedToAsync();
+
+        Assert.Equal(3, page.PageCount);
+        Assert.Equal(50, page.Events.Count);
+        page.GoToPageCommand.Execute(3);
+        Assert.Equal(20, page.Events.Count);
+    }
+
+    [Fact]
     public async Task ClosingASession_ForgetsTheTableCopiedFromIt_AndOnlyThatOne()
     {
         var backend = new FakeBackend();

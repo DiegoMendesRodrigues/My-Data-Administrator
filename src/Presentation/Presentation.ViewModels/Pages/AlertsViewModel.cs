@@ -55,7 +55,22 @@ public sealed record FiringAlertRow(string Text, string Detail, Guid RuleId)
 /// <summary>The Alerts page (RF-MDA-053, ADR-MDA-045): local rules on the metric history, their state and history.</summary>
 public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces) : PageViewModel
 {
+    private const int PageSize = 50;
+
     private int _refresh;
+    private List<AlertEventRow> _history = [];
+
+    /// <summary>Page of the history being shown, from 1.</summary>
+    [ObservableProperty]
+    private int _pageNumber = 1;
+
+    /// <summary>How many pages the history has.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPaging))]
+    private int _pageCount = 1;
+
+    /// <summary>Whether the history has more than one page.</summary>
+    public bool HasPaging => PageCount > 1;
 
     /// <inheritdoc />
     public override string Title => Strings.NavAlerts;
@@ -201,7 +216,7 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
         }
 
         Rules.Clear();
-        Events.Clear();
+        var history = new List<AlertEventRow>();
         if (rules is { IsSuccess: true })
         {
             foreach (var rule in rules.Value)
@@ -218,18 +233,35 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
             {
                 var fired = e.State == "fired";
                 var metric = names.TryGetValue(e.ConnectionId, out var name) ? name + ": " + MetricName(e.Metric) : MetricName(e.Metric);
-                Events.Add(new AlertEventRow(
+                history.Add(new AlertEventRow(
                     e.AtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), metric,
                     fired ? Strings.AlertsEventFired : Strings.AlertsEventResolved, e.Value.ToString("0.##", CultureInfo.CurrentCulture), fired,
                     e.RuleId, fired && pending.Remove(e.RuleId)));
             }
         }
 
-        OnPropertyChanged(nameof(HasEvents));
-        OnPropertyChanged(nameof(HasNoEvents));
+        _history = history;
+        ShowPage(PageNumber);
         Status = connection is null
             ? Strings.AlertsNeedConnection
             : rules!.IsFailure ? rules.Error!.Message : (Rules.Count == 0 ? Strings.AlertsNone : null);
+    }
+
+    [RelayCommand]
+    private void GoToPage(int page) => ShowPage(page);
+
+    private void ShowPage(int page)
+    {
+        PageCount = Math.Max(1, (_history.Count + PageSize - 1) / PageSize);
+        PageNumber = Math.Clamp(page, 1, PageCount);
+        Events.Clear();
+        foreach (var row in _history.Skip((PageNumber - 1) * PageSize).Take(PageSize))
+        {
+            Events.Add(row);
+        }
+
+        OnPropertyChanged(nameof(HasEvents));
+        OnPropertyChanged(nameof(HasNoEvents));
     }
 
     private static bool IsShown(AlertRuleDto rule) => rule.Enabled && rule.Firing && !rule.Dismissed;

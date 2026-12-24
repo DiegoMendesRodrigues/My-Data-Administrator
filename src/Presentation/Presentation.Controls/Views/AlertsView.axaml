@@ -112,6 +112,7 @@
           </ItemsControl>
         </StackPanel>
       </Border>
+      <services:Pager x:Name="AlertsPager" Page="{Binding PageNumber}" PageCount="{Binding PageCount}" GoCommand="{Binding GoToPageCommand}" IsVisible="{Binding HasPaging}" />
     </StackPanel>
   </ScrollViewer>
 </UserControl>

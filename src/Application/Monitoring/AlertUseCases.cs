@@ -133,7 +133,7 @@ internal sealed class AlertUseCases(
 
     public async Task<Result<IReadOnlyList<AlertEventDto>>> ListEventsAsync(Guid? connectionId, CancellationToken cancellationToken)
     {
-        var events = await repository.ListEventsAsync(connectionId is { } id ? new ConnectionId(id) : null, 200, cancellationToken);
+        var events = await repository.ListEventsAsync(connectionId is { } id ? new ConnectionId(id) : null, MaxEvents, cancellationToken);
         return events.IsFailure
             ? events.Error!
             : events.Value.Select(e => new AlertEventDto(e.RuleId, e.ConnectionId.Value, e.Metric, e.State, e.Value, e.AtUtc)).ToArray();
