@@ -465,7 +465,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
     {
         if (RoleToAdd is { } role)
         {
-            Queue(new AccessChange(AccessChangeKind.GrantRole, Name, Scope, Role: role, WithOption: RoleWithAdmin),
+            Queue(new AccessChange(AccessChangeKind.GrantRole, Name, Scope, Role: role, WithOption: RoleWithAdmin && !HasScopes),
                 Strings.Format(Strings.SecurityPendingGrantRole, role));
         }
     }

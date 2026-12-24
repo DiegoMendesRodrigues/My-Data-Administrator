@@ -121,8 +121,8 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
                 new(CapabilityKeys.AccessRead, CapabilityState.Complete),
-                new(CapabilityKeys.AccessPrincipalsWrite, CapabilityState.Unsupported, "Managing users and privileges arrives in the next phases of ADR-MDA-069."),
-                new(CapabilityKeys.AccessPrivilegesWrite, CapabilityState.Unsupported, "Managing users and privileges arrives in the next phases of ADR-MDA-069."),
+                new(CapabilityKeys.AccessPrincipalsWrite, CapabilityState.Complete),
+                new(CapabilityKeys.AccessPrivilegesWrite, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Partial,
                     "Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes."),
             ]));
