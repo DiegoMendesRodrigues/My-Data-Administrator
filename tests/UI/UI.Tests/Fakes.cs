@@ -544,6 +544,8 @@ internal sealed class FakeBackend :
 
     public List<Guid> DismissedRules { get; } = [];
 
+    public List<Guid?> EventQueries { get; } = [];
+
     Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.DismissAsync(Guid ruleId, CancellationToken cancellationToken)
     {
         DismissedRules.Add(ruleId);
@@ -565,8 +567,11 @@ internal sealed class FakeBackend :
 
     Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.DeleteRuleAsync(Guid ruleId, CancellationToken cancellationToken) => Task.FromResult(Result.Success());
 
-    Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Monitoring.AlertEventDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.ListEventsAsync(Guid? connectionId, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Monitoring.AlertEventDto>>.Success([]));
+    Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Monitoring.AlertEventDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.ListEventsAsync(Guid? connectionId, CancellationToken cancellationToken)
+    {
+        EventQueries.Add(connectionId);
+        return Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Monitoring.AlertEventDto>>.Success([]));
+    }
 
     Task<Result<int>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.EvaluateAsync(Guid sessionId, CancellationToken cancellationToken) => Task.FromResult(Result<int>.Success(0));
 

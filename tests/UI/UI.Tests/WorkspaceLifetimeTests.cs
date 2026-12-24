@@ -131,6 +131,7 @@ public sealed class WorkspaceLifetimeTests
         await page.OnNavigatedToAsync();
         page.ThresholdText = "1";
         await page.AddCommand.ExecuteAsync(null);
+        Assert.All(backend.EventQueries, Assert.Null); // the history is of every connection, even with one chosen
         var expected = page.Rules.Count;
         Assert.True(expected > 0);
 

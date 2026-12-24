@@ -193,8 +193,8 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
         var connection = Connection;
         Guid? id = connection?.Session.ConnectionId.Value;
         var rules = id is null ? null : await useCases.RunAsync<IAlertUseCases, Result<IReadOnlyList<AlertRuleDto>>>(uc => uc.ListRulesAsync(id, CancellationToken.None));
-        var events = await useCases.RunAsync<IAlertUseCases, Result<IReadOnlyList<AlertEventDto>>>(uc => uc.ListEventsAsync(id, CancellationToken.None));
-        var names = id is null ? await LoadNamesAsync() : [];
+        var events = await useCases.RunAsync<IAlertUseCases, Result<IReadOnlyList<AlertEventDto>>>(uc => uc.ListEventsAsync(null, CancellationToken.None)); // every connection, like the status bar
+        var names = await LoadNamesAsync();
         if (refresh != _refresh)
         {
             return; // A newer refresh answers: two of them must not fill the lists twice.
