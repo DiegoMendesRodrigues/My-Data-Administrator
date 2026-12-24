@@ -47,6 +47,7 @@ public sealed class MeasuredPlanTests
         if (Environment.GetEnvironmentVariable("MDA_SMOKE_SCREENSHOTS") is { Length: > 0 } folder)
         {
             using var frame = Avalonia.Headless.HeadlessWindowExtensions.CaptureRenderedFrame(window)!;
+            Directory.CreateDirectory(folder);
             frame.Save(Path.Combine(folder, "05-plan-measure.png"));
         }
 
