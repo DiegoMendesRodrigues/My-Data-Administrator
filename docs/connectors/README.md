@@ -60,9 +60,9 @@ A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTest
 | `schema.transactional_ddl` | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.transfer` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Parcial | Parcial | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial | Parcial | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Parcial | Parcial | Parcial | Parcial |
-| `access.read` | Não suportada | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
-| `access.principals.write` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
-| `access.privileges.write` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `access.read` | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `access.principals.write` | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `access.privileges.write` | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `query.execute` (perfil somente leitura) | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura |
 
 Observações declaradas pelos conectores (texto do manifesto):
@@ -73,25 +73,14 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **SQLite**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **SQLite**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **SQLite**, `query.execute` (somente leitura): The database file is opened read-only.
-- **PostgreSQL**, `access.principals.write`: Managing users and privileges arrives in the next phases of ADR-MDA-069.
-- **PostgreSQL**, `access.privileges.write`: Managing users and privileges arrives in the next phases of ADR-MDA-069.
 - **PostgreSQL**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes.
 - **PostgreSQL**, `query.execute` (somente leitura): Sessions run with default_transaction_read_only=on.
 - **SQL Server**, `schema.sync`: SQL Server keeps a default as a named constraint, so a change of default is not scripted.
-- **SQL Server**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
-- **SQL Server**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
-- **SQL Server**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **SQL Server**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, keys, foreign keys, checks, defaults and indexes.
 - **SQL Server**, `query.execute` (somente leitura): Each command runs in a transaction that is rolled back if it changed data.
 - **MySQL**, `schema.transactional_ddl`: MySQL and MariaDB commit each DDL statement on its own; a failure in the middle leaves the earlier steps applied.
-- **MySQL**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
-- **MySQL**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
-- **MySQL**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **MySQL**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
 - **MariaDB**, `schema.transactional_ddl`: MySQL and MariaDB commit each DDL statement on its own; a failure in the middle leaves the earlier steps applied.
-- **MariaDB**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
-- **MariaDB**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
-- **MariaDB**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **MariaDB**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
 - **DuckDB**, `transactions`: Snapshot isolation only.
 - **DuckDB**, `schema.sync`: DuckDB cannot add or drop constraints on an existing table; those steps appear as incompatibilities and block the script.
@@ -169,12 +158,8 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Valkey**, `access.principals.write`: The Redis connector is read-only (ADR-MDA-024).
 - **Valkey**, `access.privileges.write`: The Redis connector is read-only (ADR-MDA-024).
 - **Valkey**, `query.execute` (somente leitura): Only scan, read and info, written as a JSON command; no SQL.
-- **Amazon Aurora PostgreSQL**, `access.principals.write`: Managing users and privileges arrives in the next phases of ADR-MDA-069.
-- **Amazon Aurora PostgreSQL**, `access.privileges.write`: Managing users and privileges arrives in the next phases of ADR-MDA-069.
 - **Amazon Aurora PostgreSQL**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes.
 - **Amazon Aurora PostgreSQL**, `query.execute` (somente leitura): Sessions run with default_transaction_read_only=on.
-- **Google AlloyDB for PostgreSQL**, `access.principals.write`: Managing users and privileges arrives in the next phases of ADR-MDA-069.
-- **Google AlloyDB for PostgreSQL**, `access.privileges.write`: Managing users and privileges arrives in the next phases of ADR-MDA-069.
 - **Google AlloyDB for PostgreSQL**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes.
 - **Google AlloyDB for PostgreSQL**, `query.execute` (somente leitura): Sessions run with default_transaction_read_only=on.
 - **Amazon Aurora DSQL**, `transactions`: Optimistic concurrency: a conflicting transaction fails and must be retried. Aurora DSQL has no foreign keys, one DDL statement per transaction and at most 3,000 rows changed per transaction.
@@ -188,19 +173,11 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Amazon Aurora DSQL**, `access.privileges.write`: Access is managed by IAM in Aurora DSQL.
 - **Amazon Aurora DSQL**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes.
 - **Amazon Aurora DSQL**, `query.execute` (somente leitura): Sessions run with default_transaction_read_only=on.
-- **Google Cloud SQL for PostgreSQL**, `access.principals.write`: Managing users and privileges arrives in the next phases of ADR-MDA-069.
-- **Google Cloud SQL for PostgreSQL**, `access.privileges.write`: Managing users and privileges arrives in the next phases of ADR-MDA-069.
 - **Google Cloud SQL for PostgreSQL**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes.
 - **Google Cloud SQL for PostgreSQL**, `query.execute` (somente leitura): Sessions run with default_transaction_read_only=on.
 - **Amazon Aurora MySQL**, `schema.transactional_ddl`: MySQL and MariaDB commit each DDL statement on its own; a failure in the middle leaves the earlier steps applied.
-- **Amazon Aurora MySQL**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
-- **Amazon Aurora MySQL**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
-- **Amazon Aurora MySQL**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **Amazon Aurora MySQL**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
 - **Google Cloud SQL for MySQL**, `schema.transactional_ddl`: MySQL and MariaDB commit each DDL statement on its own; a failure in the middle leaves the earlier steps applied.
-- **Google Cloud SQL for MySQL**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
-- **Google Cloud SQL for MySQL**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
-- **Google Cloud SQL for MySQL**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **Google Cloud SQL for MySQL**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
 - **SingleStore**, `transactions`: Only READ COMMITTED transactions. Not verified against a SingleStore server (paid service, outside the CI).
 - **SingleStore**, `schema.read`: Foreign keys are read as declared but SingleStore does not enforce them. Not verified against a SingleStore server (paid service, outside the CI).
@@ -221,21 +198,15 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **SingleStore**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
 - **Azure SQL Database**, `metadata.browse`: Azure SQL Database exposes only the database of the connection: the explorer lists that database, never the others of the server.
 - **Azure SQL Database**, `schema.sync`: SQL Server keeps a default as a named constraint, so a change of default is not scripted.
-- **Azure SQL Database**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
-- **Azure SQL Database**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
-- **Azure SQL Database**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
+- **Azure SQL Database**, `access.read`: Logins and users of Azure SQL Database are not managed (ADR-MDA-069).
+- **Azure SQL Database**, `access.principals.write`: Logins and users of Azure SQL Database are not managed (ADR-MDA-069).
+- **Azure SQL Database**, `access.privileges.write`: Logins and users of Azure SQL Database are not managed (ADR-MDA-069).
 - **Azure SQL Database**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, keys, foreign keys, checks, defaults and indexes.
 - **Azure SQL Database**, `query.execute` (somente leitura): Each command runs in a transaction that is rolled back if it changed data.
 - **Azure SQL Managed Instance**, `schema.sync`: SQL Server keeps a default as a named constraint, so a change of default is not scripted.
-- **Azure SQL Managed Instance**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
-- **Azure SQL Managed Instance**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
-- **Azure SQL Managed Instance**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **Azure SQL Managed Instance**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, keys, foreign keys, checks, defaults and indexes.
 - **Azure SQL Managed Instance**, `query.execute` (somente leitura): Each command runs in a transaction that is rolled back if it changed data.
 - **Google Cloud SQL for SQL Server**, `schema.sync`: SQL Server keeps a default as a named constraint, so a change of default is not scripted.
-- **Google Cloud SQL for SQL Server**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
-- **Google Cloud SQL for SQL Server**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
-- **Google Cloud SQL for SQL Server**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **Google Cloud SQL for SQL Server**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, keys, foreign keys, checks, defaults and indexes.
 - **Google Cloud SQL for SQL Server**, `query.execute` (somente leitura): Each command runs in a transaction that is rolled back if it changed data.
 - **FerretDB**, `query.execute`: Only find and countDocuments, written as a JSON command; no SQL.

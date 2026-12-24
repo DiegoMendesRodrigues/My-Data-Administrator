@@ -88,3 +88,11 @@ SQLite e DuckDB (sem usuários); bancos não relacionais; Oracle, Firebird e Db2
 - Vazamento: senha ausente de auditoria, histórico, rascunhos e log.
 - Contrato (PostgreSQL, SQL Server, MySQL, MariaDB): papéis descartáveis removidos ao fim, login real com a senha definida (com aspas e barra invertida), revogação com dependentes e os pontos a confirmar.
 - Matriz de capacidades e teste de arquitetura da porta.
+
+## Notas da implementação (24/12/2026)
+
+- SQL Server: confirmado no LocalDB que `CREATE LOGIN`, `ALTER LOGIN`, `CREATE SERVER ROLE` e `ALTER SERVER ROLE` participam da transação (teste `SqlServerAccessControlTests`); a aplicação é atômica.
+- MySQL: a barra invertida é escapada conforme o `sql_mode` da sessão. **Continua a confirmar** o mascaramento da senha nos logs do servidor, no SQL Server e no MySQL.
+- Desvios: concessão por formulário (tipo, esquema, objeto e privilégio) no lugar da árvore com caixas; no SQL Server, usuários e papéis de banco são os do banco da conexão, numa só lista com o nível indicado; a auditoria guarda o hash do script mascarado, a quantidade de comandos e os nomes dos principais (sem contagem por tipo); ao trocar a senha do próprio usuário da conexão, o aplicativo ainda não oferece atualizar o cofre.
+- Azure SQL Database, Aurora DSQL e SingleStore ficam `Unsupported`.
+

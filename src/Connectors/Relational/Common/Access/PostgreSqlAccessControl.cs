@@ -47,29 +47,29 @@ public sealed partial class PostgreSqlAccessControl : IAccessControlProvider
             switch (change.Kind)
             {
                 case AccessChangeKind.CreatePrincipal or AccessChangeKind.AlterPrincipal when change.Options is { } options:
-                {
-                    if (Attributes(options) is not { } attributes)
                     {
-                        return AccessScript.Invalid("The connection limit or the expiry date is not valid.");
-                    }
+                        if (Attributes(options) is not { } attributes)
+                        {
+                            return AccessScript.Invalid("The connection limit or the expiry date is not valid.");
+                        }
 
-                    var verb = change.Kind == AccessChangeKind.CreatePrincipal ? "CREATE" : "ALTER";
-                    var text = $"{verb} ROLE {who} WITH {attributes}";
-                    if (change.Password is null)
-                    {
-                        steps.Add(new AccessStep(text));
-                    }
-                    else if (change.Kind == AccessChangeKind.CreatePrincipal && AccessScript.IsPassword(change.Password))
-                    {
-                        steps.Add(new AccessStep($"{text} PASSWORD '{ScramSha256.Verifier(change.Password.Value)}'", $"{text} PASSWORD '********'"));
-                    }
-                    else
-                    {
-                        return AccessScript.Invalid("The password is not valid.");
-                    }
+                        var verb = change.Kind == AccessChangeKind.CreatePrincipal ? "CREATE" : "ALTER";
+                        var text = $"{verb} ROLE {who} WITH {attributes}";
+                        if (change.Password is null)
+                        {
+                            steps.Add(new AccessStep(text));
+                        }
+                        else if (change.Kind == AccessChangeKind.CreatePrincipal && AccessScript.IsPassword(change.Password))
+                        {
+                            steps.Add(new AccessStep($"{text} PASSWORD '{ScramSha256.Verifier(change.Password.Value)}'", $"{text} PASSWORD '********'"));
+                        }
+                        else
+                        {
+                            return AccessScript.Invalid("The password is not valid.");
+                        }
 
-                    break;
-                }
+                        break;
+                    }
 
                 case AccessChangeKind.SetPassword when AccessScript.IsPassword(change.Password):
                     steps.Add(new AccessStep(

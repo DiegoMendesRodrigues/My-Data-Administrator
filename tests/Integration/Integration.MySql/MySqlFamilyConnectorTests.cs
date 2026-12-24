@@ -1,4 +1,5 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Contracts.Access;
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.MySql;
@@ -64,6 +65,71 @@ public abstract class MySqlFamilyConnectorTests : IAsyncLifetime
         }
 
         GC.SuppressFinalize(this);
+    }
+
+    [Fact]
+    public async Task Access_CreatesAUserThatCanLogIn_GrantsThroughARole_AndRemovesBoth()
+    {
+        var provider = Connector.AccessControl!;
+        var mariaDb = Connector.Descriptor.Id == "mariadb";
+        var user = "mda_" + _database[^8..] + "@%";
+        var role = "mda_" + _database[^8..] + "_r" + (mariaDb ? string.Empty : "@%");
+        const string Password = "Se'nha\\ Forte \"1\" !";
+        var session = await OpenAsync();
+        var sqlMode = (await RowsAsync(session, provider.BuildSettingsCommand()!))[0].Values.First() as string;
+
+        async Task ApplyAsync(params AccessChange[] changes)
+        {
+            foreach (var step in provider.BuildScript(changes, sqlMode).Value)
+            {
+                var run = await Connector.QueryExecutor.ExecuteAsync(
+                    session, new DatabaseCommand(step.Text, new Dictionary<string, object?>(), 30, false), null, Ct);
+                Assert.True(run.IsSuccess, run.Error?.Message);
+            }
+        }
+
+        await ApplyAsync(
+            new(AccessChangeKind.CreatePrincipal, role, Options: new(false)),
+            new(AccessChangeKind.CreatePrincipal, user, Options: new(true, ConnectionLimit: 5), Password: new(Password)));
+        try
+        {
+            await ApplyAsync(
+                new(AccessChangeKind.GrantRole, user, Role: role),
+                new(AccessChangeKind.GrantPrivilege, role, ObjectType: "table", Schema: _database, Object: "customers", Privilege: "SELECT"),
+                new(AccessChangeKind.GrantPrivilege, user, ObjectType: "database", Object: _database, Privilege: "INSERT"));
+
+            var opened = await Connector.ConnectionFactory.TestAsync(
+                Options() with { UserName = user[..^2], Secret = new SecretLease(Password.ToCharArray()) }, Ct);
+            Assert.True(opened.IsSuccess, opened.Error?.Message);
+
+            Assert.Contains(await RowsAsync(session, provider.BuildPrincipalsCommand()), r => (string)r["name"]! == user);
+            Assert.Contains(await RowsAsync(session, provider.BuildMembershipsCommand()), r => (string)r["member_name"]! == user);
+            var grants = await RowsAsync(session, provider.BuildPrivilegesCommand(user, null));
+            Assert.Contains(grants, r => (string)r["privilege"]! == "INSERT");
+            Assert.Contains(grants, r => (string)r["privilege"]! == "SELECT");
+
+            await ApplyAsync(
+                new(AccessChangeKind.AlterPrincipal, user, Options: new(false)),
+                new(AccessChangeKind.RevokeRole, user, Role: role));
+        }
+        finally
+        {
+            await ApplyAsync(new(AccessChangeKind.DropPrincipal, user), new(AccessChangeKind.DropPrincipal, role));
+        }
+    }
+
+    private async Task<List<Dictionary<string, object?>>> RowsAsync(IDatabaseSession session, DatabaseCommand command)
+    {
+        var run = await Connector.QueryExecutor.ExecuteAsync(session, command, null, Ct);
+        Assert.True(run.IsSuccess, run.Error?.Message);
+        var set = run.Value.ResultSets[0];
+        var rows = new List<Dictionary<string, object?>>();
+        await foreach (var row in set.Rows.WithCancellation(Ct))
+        {
+            rows.Add(set.Columns.Select((c, i) => (c.Name, row[i])).ToDictionary(c => c.Name, c => c.Item2, StringComparer.Ordinal));
+        }
+
+        return rows;
     }
 
     [Fact]
