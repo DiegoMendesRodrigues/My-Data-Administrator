@@ -7,6 +7,8 @@ using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.Sessions;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Queries;
 using MyDataAdministrator.Engines.ImportExport;
 using MyDataAdministrator.Engines.Security;
 using MyDataAdministrator.Engines.Sql;
@@ -44,6 +46,7 @@ public sealed class DependencyInjectionTests
             .AddScoped<IEditorDraftRepository, InMemoryEditorDraftRepository>()
             .AddScoped<IAuditRepository, InMemoryAuditRepository>()
             .AddScoped<IPreferenceRepository, InMemoryPreferenceRepository>()
+            .AddScoped<ISqlSnippetRepository, NoSnippets>()
             .AddMdaSql()
             .AddMdaSecurity()
             .AddMdaImportExport()
@@ -72,6 +75,15 @@ public sealed class DependencyInjectionTests
         using var provider = services.BuildServiceProvider();
 
         Assert.Same(custom, provider.GetRequiredService<TimeProvider>());
+    }
+
+    private sealed class NoSnippets : ISqlSnippetRepository
+    {
+        public Task<Result<IReadOnlyList<UserSnippet>>> ListAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> SaveAsync(UserSnippet snippet, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> DeleteAsync(Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 }
 

@@ -96,6 +96,7 @@ public static class ShortcutRegistry
         new("revertScript", ShortcutArea.Sql, _ => Strings.EditorRevert, null, Scope: ShortcutScope.Workspace),
         new("importScript", ShortcutArea.Sql, _ => Strings.EditorImportScript, "Ctrl+Alt+Shift+O", Scope: ShortcutScope.Workspace, Run: s => (s.CurrentWorkspace?.OpenFileCommand, null)),
         new("exportScript", ShortcutArea.Sql, _ => Strings.EditorExportScript, null, Scope: ShortcutScope.Workspace, Run: s => (s.CurrentWorkspace?.ExportScriptCommand, null)),
+        new("codeSnippets", ShortcutArea.Sql, _ => Strings.SnippetTitle, null, Run: s => (s.Appearance.OpenSnippetsCommand, null)),
         new("formatSql", ShortcutArea.Sql, _ => Strings.EditorFormatSql, "Ctrl+Shift+F", Scope: ShortcutScope.Editor),
         new("upperCase", ShortcutArea.Sql, _ => Strings.EditorUpper, "Ctrl+Shift+X", Scope: ShortcutScope.Editor),
         new("lowerCase", ShortcutArea.Sql, _ => Strings.EditorLower, "Ctrl+Shift+Y", Scope: ShortcutScope.Editor),

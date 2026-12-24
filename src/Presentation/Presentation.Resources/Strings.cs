@@ -3691,4 +3691,127 @@ public static class Strings
 
     /// <summary>Vacuum can take a while and block access while it runs.</summary>
     public static string ConfirmVacuum => Get(nameof(ConfirmVacuum));
+
+    /// <summary>template</summary>
+    public static string SnippetKind => Get(nameof(SnippetKind));
+
+    /// <summary>First 100 rows of a table</summary>
+    public static string SnippetSel => Get(nameof(SnippetSel));
+
+    /// <summary>Query with a condition</summary>
+    public static string SnippetSelw => Get(nameof(SnippetSelw));
+
+    /// <summary>Row count</summary>
+    public static string SnippetCnt => Get(nameof(SnippetCnt));
+
+    /// <summary>Grouping with count</summary>
+    public static string SnippetGrp => Get(nameof(SnippetGrp));
+
+    /// <summary>Join of two tables</summary>
+    public static string SnippetJn => Get(nameof(SnippetJn));
+
+    /// <summary>Left join</summary>
+    public static string SnippetLj => Get(nameof(SnippetLj));
+
+    /// <summary>Insert a row</summary>
+    public static string SnippetIns => Get(nameof(SnippetIns));
+
+    /// <summary>Update rows</summary>
+    public static string SnippetUpd => Get(nameof(SnippetUpd));
+
+    /// <summary>Delete rows</summary>
+    public static string SnippetDel => Get(nameof(SnippetDel));
+
+    /// <summary>Create a table</summary>
+    public static string SnippetCt => Get(nameof(SnippetCt));
+
+    /// <summary>Code templates</summary>
+    public static string SnippetTitle => Get(nameof(SnippetTitle));
+
+    /// <summary>Code templates...</summary>
+    public static string SnippetMenu => Get(nameof(SnippetMenu));
+
+    /// <summary>All databases</summary>
+    public static string SnippetAllDialects => Get(nameof(SnippetAllDialects));
+
+    /// <summary>Built-in templates of</summary>
+    public static string SnippetViewDialect => Get(nameof(SnippetViewDialect));
+
+    /// <summary>Built-in</summary>
+    public static string SnippetBuiltIn => Get(nameof(SnippetBuiltIn));
+
+    /// <summary>Abbreviation</summary>
+    public static string SnippetAbbreviation => Get(nameof(SnippetAbbreviation));
+
+    /// <summary>Description</summary>
+    public static string SnippetDescription => Get(nameof(SnippetDescription));
+
+    /// <summary>Database</summary>
+    public static string SnippetDialect => Get(nameof(SnippetDialect));
+
+    /// <summary>Command</summary>
+    public static string SnippetBody => Get(nameof(SnippetBody));
+
+    /// <summary>Offer in the editor</summary>
+    public static string SnippetEnabled => Get(nameof(SnippetEnabled));
+
+    /// <summary>Use ${name} for a field and ${cursor} for where the caret stays. A template only writes text, it never runs. Do not keep passwords or keys: the text is stored unencrypted on this computer.</summary>
+    public static string SnippetHint => Get(nameof(SnippetHint));
+
+    /// <summary>New</summary>
+    public static string SnippetNew => Get(nameof(SnippetNew));
+
+    /// <summary>Duplicate</summary>
+    public static string SnippetDuplicateAction => Get(nameof(SnippetDuplicateAction));
+
+    /// <summary>Save</summary>
+    public static string SnippetSave => Get(nameof(SnippetSave));
+
+    /// <summary>Delete</summary>
+    public static string SnippetDelete => Get(nameof(SnippetDelete));
+
+    /// <summary>Import...</summary>
+    public static string SnippetImport => Get(nameof(SnippetImport));
+
+    /// <summary>Export...</summary>
+    public static string SnippetExport => Get(nameof(SnippetExport));
+
+    /// <summary>Close</summary>
+    public static string SnippetClose => Get(nameof(SnippetClose));
+
+    /// <summary>Delete the template {0}?</summary>
+    public static string SnippetDeleteConfirm => Get(nameof(SnippetDeleteConfirm));
+
+    /// <summary>Template saved.</summary>
+    public static string SnippetSaved => Get(nameof(SnippetSaved));
+
+    /// <summary>Template deleted.</summary>
+    public static string SnippetDeleted => Get(nameof(SnippetDeleted));
+
+    /// <summary>Templates exported.</summary>
+    public static string SnippetExported => Get(nameof(SnippetExported));
+
+    /// <summary>Imported: {0}. Already there: {1}. Refused: {2}.</summary>
+    public static string SnippetImported => Get(nameof(SnippetImported));
+
+    /// <summary>There is already a template with this abbreviation for this database.</summary>
+    public static string SnippetDuplicate => Get(nameof(SnippetDuplicate));
+
+    /// <summary>The abbreviation has up to 30 letters, digits or underscores.</summary>
+    public static string SnippetBadAbbreviation => Get(nameof(SnippetBadAbbreviation));
+
+    /// <summary>The command is empty or too long.</summary>
+    public static string SnippetBadBody => Get(nameof(SnippetBadBody));
+
+    /// <summary>A template cannot carry passwords or keys.</summary>
+    public static string SnippetCredentials => Get(nameof(SnippetCredentials));
+
+    /// <summary>The file is not a valid file of templates.</summary>
+    public static string SnippetBadFile => Get(nameof(SnippetBadFile));
+
+    /// <summary>The file could not be read or written.</summary>
+    public static string SnippetFileFailed => Get(nameof(SnippetFileFailed));
+
+    /// <summary>Code templates (JSON)</summary>
+    public static string SnippetFiles => Get(nameof(SnippetFiles));
 }

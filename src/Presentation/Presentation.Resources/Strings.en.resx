@@ -3718,4 +3718,127 @@ A restore replaces the current data.</value>
   <data name="ConfirmVacuum" xml:space="preserve">
     <value>Vacuum can take a while and block access while it runs.</value>
   </data>
+  <data name="SnippetKind" xml:space="preserve">
+    <value>template</value>
+  </data>
+  <data name="SnippetSel" xml:space="preserve">
+    <value>First 100 rows of a table</value>
+  </data>
+  <data name="SnippetSelw" xml:space="preserve">
+    <value>Query with a condition</value>
+  </data>
+  <data name="SnippetCnt" xml:space="preserve">
+    <value>Row count</value>
+  </data>
+  <data name="SnippetGrp" xml:space="preserve">
+    <value>Grouping with count</value>
+  </data>
+  <data name="SnippetJn" xml:space="preserve">
+    <value>Join of two tables</value>
+  </data>
+  <data name="SnippetLj" xml:space="preserve">
+    <value>Left join</value>
+  </data>
+  <data name="SnippetIns" xml:space="preserve">
+    <value>Insert a row</value>
+  </data>
+  <data name="SnippetUpd" xml:space="preserve">
+    <value>Update rows</value>
+  </data>
+  <data name="SnippetDel" xml:space="preserve">
+    <value>Delete rows</value>
+  </data>
+  <data name="SnippetCt" xml:space="preserve">
+    <value>Create a table</value>
+  </data>
+  <data name="SnippetTitle" xml:space="preserve">
+    <value>Code templates</value>
+  </data>
+  <data name="SnippetMenu" xml:space="preserve">
+    <value>Code templates...</value>
+  </data>
+  <data name="SnippetAllDialects" xml:space="preserve">
+    <value>All databases</value>
+  </data>
+  <data name="SnippetViewDialect" xml:space="preserve">
+    <value>Built-in templates of</value>
+  </data>
+  <data name="SnippetBuiltIn" xml:space="preserve">
+    <value>Built-in</value>
+  </data>
+  <data name="SnippetAbbreviation" xml:space="preserve">
+    <value>Abbreviation</value>
+  </data>
+  <data name="SnippetDescription" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="SnippetDialect" xml:space="preserve">
+    <value>Database</value>
+  </data>
+  <data name="SnippetBody" xml:space="preserve">
+    <value>Command</value>
+  </data>
+  <data name="SnippetEnabled" xml:space="preserve">
+    <value>Offer in the editor</value>
+  </data>
+  <data name="SnippetHint" xml:space="preserve">
+    <value>Use ${name} for a field and ${cursor} for where the caret stays. A template only writes text, it never runs. Do not keep passwords or keys: the text is stored unencrypted on this computer.</value>
+  </data>
+  <data name="SnippetNew" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="SnippetDuplicateAction" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="SnippetSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SnippetDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="SnippetImport" xml:space="preserve">
+    <value>Import...</value>
+  </data>
+  <data name="SnippetExport" xml:space="preserve">
+    <value>Export...</value>
+  </data>
+  <data name="SnippetClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="SnippetDeleteConfirm" xml:space="preserve">
+    <value>Delete the template {0}?</value>
+  </data>
+  <data name="SnippetSaved" xml:space="preserve">
+    <value>Template saved.</value>
+  </data>
+  <data name="SnippetDeleted" xml:space="preserve">
+    <value>Template deleted.</value>
+  </data>
+  <data name="SnippetExported" xml:space="preserve">
+    <value>Templates exported.</value>
+  </data>
+  <data name="SnippetImported" xml:space="preserve">
+    <value>Imported: {0}. Already there: {1}. Refused: {2}.</value>
+  </data>
+  <data name="SnippetDuplicate" xml:space="preserve">
+    <value>There is already a template with this abbreviation for this database.</value>
+  </data>
+  <data name="SnippetBadAbbreviation" xml:space="preserve">
+    <value>The abbreviation has up to 30 letters, digits or underscores.</value>
+  </data>
+  <data name="SnippetBadBody" xml:space="preserve">
+    <value>The command is empty or too long.</value>
+  </data>
+  <data name="SnippetCredentials" xml:space="preserve">
+    <value>A template cannot carry passwords or keys.</value>
+  </data>
+  <data name="SnippetBadFile" xml:space="preserve">
+    <value>The file is not a valid file of templates.</value>
+  </data>
+  <data name="SnippetFileFailed" xml:space="preserve">
+    <value>The file could not be read or written.</value>
+  </data>
+  <data name="SnippetFiles" xml:space="preserve">
+    <value>Code templates (JSON)</value>
+  </data>
 </root>

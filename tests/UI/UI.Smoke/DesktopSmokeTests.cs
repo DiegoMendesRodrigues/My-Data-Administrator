@@ -108,8 +108,8 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
         }, Ct);
 
     [Fact]
-    public Task MainWindow_OpensEmptyBesideTheExplorerAndShowsEveryPage() => HeadlessSession.Current.Dispatch(
-        () =>
+    public Task MainWindow_OpensEmptyBesideTheExplorerAndShowsEveryPage() => HeadlessSession.Current.Dispatch<object?>(
+        async () =>
         {
             var window = Show();
             Snapshot(window, "01-home");
@@ -170,6 +170,18 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Assert.Contains(preferences.GetVisualDescendants().OfType<PreferencesView>(), _ => true);
             Assert.DoesNotContain(shell.Appearance, shell.OpenTabs);
             Snapshot(preferences, "01g-preferences");
+
+            var snippets = new SnippetsWindow { DataContext = shell.Appearance.CreateSnippets() };
+            snippets.Show();
+            var model = (MyDataAdministrator.Presentation.ViewModels.Snippets.SnippetsViewModel)snippets.DataContext!;
+            await WaitUntilAsync(() => model.Rows.Count > 0);
+            (model.Abbreviation, model.Description, model.Body) = ("vendas", "Vendas do dia", "SELECT *\nFROM vendas\nWHERE dia = ${dia};");
+            await model.SaveCommand.ExecuteAsync(null);
+            Assert.False(model.StatusIsError, model.Status);
+            Pump();
+            Assert.Equal("vendas", model.Selected?.Abbreviation);
+            Snapshot(snippets, "01g2-snippets");
+            snippets.Close();
             preferences.Close();
             window.Close();
 
@@ -183,6 +195,7 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Snapshot(shortcuts, "01i-shortcuts");
             shortcuts.Close();
+            return null;
         },
         Ct);
 
@@ -686,6 +699,32 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Assert.True(sql.IsKeyboardFocusWithin);
             Snapshot(window, "05-query-results");
+
+            // A template: the abbreviation and Tab write the command, Tab goes on from the field (RF-MDA-021).
+            var script = workspace.Document.GetText();
+            window.KeyPress(Key.End, RawInputModifiers.Control, PhysicalKey.End, null);
+            window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            window.KeyTextInput("sel");
+            window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+            Pump();
+            Assert.Contains("FROM tabela", workspace.Document.GetText(), StringComparison.Ordinal);
+            window.KeyTextInput("cliente");
+            Pump();
+            Snapshot(window, "05-snippet");
+            window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+            Pump();
+            Assert.Contains("FROM cliente\nLIMIT 100;", workspace.Document.GetText().ReplaceLineEndings("\n"), StringComparison.Ordinal);
+            workspace.Document.Replace(0, workspace.Document.GetText().Length, script);
+            Pump();
+
+            // Ctrl+Space offers the same template, first when the abbreviation is complete.
+            window.KeyPress(Key.End, RawInputModifiers.Control, PhysicalKey.End, null);
+            window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            window.KeyTextInput("sel");
+            var suggestions = (await workspace.GetCompletionAsync(Ct))!.Items;
+            Assert.Equal("sel", suggestions[0].Snippet?.Abbreviation);
+            workspace.Document.Replace(0, workspace.Document.GetText().Length, script);
+            Pump();
 
             var tablesLine = window.GetVisualDescendants().OfType<StackPanel>().First(s => s.ContextMenu is not null && s.DataContext is TablesFolderViewModel);
             tablesLine.RaiseEvent(new ContextRequestedEventArgs());

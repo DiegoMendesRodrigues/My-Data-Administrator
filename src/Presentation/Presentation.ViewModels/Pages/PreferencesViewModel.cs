@@ -14,10 +14,19 @@ namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 /// Arquivo, Preferências: theme, language, visible bars and data folder. The page edits a draft that only Salvar applies; the
 /// switches of the Janela menu apply and are saved at once. Nothing here is sensitive.
 /// </summary>
-public sealed partial class PreferencesViewModel(IUseCaseRunner useCases, IDataLocationService location, IFileDialogService files)
+public sealed partial class PreferencesViewModel(IUseCaseRunner useCases, IDataLocationService location, IFileDialogService files, Snippets.SnippetLibrary? snippets = null)
     : PageViewModel
 {
     private readonly SemaphoreSlim _saving = new(1, 1);
+
+    /// <summary>Raised when the window of the code templates should open.</summary>
+    public event EventHandler? SnippetsRequested;
+
+    /// <summary>A view model for the window of the code templates; <c>null</c> when there are none.</summary>
+    public Snippets.SnippetsViewModel? CreateSnippets() => snippets is null ? null : new Snippets.SnippetsViewModel(snippets);
+
+    [RelayCommand]
+    private void OpenSnippets() => SnippetsRequested?.Invoke(this, EventArgs.Empty);
     private string _language = AppearanceSettingsDto.LanguageSystem;
     private bool _loading;
 

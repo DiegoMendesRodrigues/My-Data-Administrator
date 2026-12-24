@@ -3,6 +3,7 @@
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.PreferencesView"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              x:DataType="pages:PreferencesViewModel">
   <DockPanel>
     <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
@@ -38,6 +39,7 @@
             </ComboBox.ItemTemplate>
           </ComboBox>
         </StackPanel>
+        <Button services:ButtonIcon.Name="Script" Name="SnippetsButton" Content="{x:Static res:Strings.SnippetMenu}" Command="{Binding OpenSnippetsCommand}" HorizontalAlignment="Left" />
         <TextBlock Text="{Binding VisibleText}" FontWeight="SemiBold" Opacity="0.85" Margin="0,8,0,0" />
         <CheckBox Name="NavigatorCheck" Content="{Binding NavigatorText}" IsChecked="{Binding DraftShowNavigator}" />
         <CheckBox Name="ToolbarCheck" Content="{Binding ToolbarText}" IsChecked="{Binding DraftShowToolbar}" />

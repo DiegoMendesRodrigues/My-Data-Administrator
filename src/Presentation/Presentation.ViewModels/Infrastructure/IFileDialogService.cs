@@ -11,4 +11,10 @@ public interface IFileDialogService
 
     /// <summary>Lets the user pick a folder. Returns null when cancelled.</summary>
     Task<string?> PickFolderAsync();
+
+    /// <summary>Lets the user choose a file of code templates and reads it; <c>null</c> when cancelled.</summary>
+    Task<string?> ReadSnippetFileAsync() => Task.FromResult<string?>(null);
+
+    /// <summary>Lets the user choose where to write the file of code templates; <c>false</c> when cancelled.</summary>
+    Task<bool> SaveSnippetFileAsync(string content) => Task.FromResult(false);
 }

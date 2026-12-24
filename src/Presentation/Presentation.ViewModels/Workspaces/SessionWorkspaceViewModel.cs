@@ -36,6 +36,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     private readonly ISimpleSelectAnalyzer _simpleSelect;
     private readonly ISqlLineBreaker _lineBreaker;
     private readonly ISqlFormatter _formatter;
+    private readonly Snippets.SnippetLibrary? _snippets;
     private Task? _metadataLoad;
     private readonly IEditorDocumentFactory _documents;
     private readonly IScriptFileService _files;
@@ -57,8 +58,10 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         ISqlCompletionService completion,
         ISimpleSelectAnalyzer simpleSelect,
         ISqlLineBreaker lineBreaker,
-        ISqlFormatter formatter)
+        ISqlFormatter formatter,
+        Snippets.SnippetLibrary? snippets = null)
     {
+        _snippets = snippets;
         _lineBreaker = lineBreaker;
         _formatter = formatter;
         _simpleSelect = simpleSelect;
@@ -701,10 +704,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         CollectKnown(Objects, null, known);
         cancellationToken.ThrowIfCancellationRequested();
         var items = await Task.Run(() => _completion.Complete(dialect, text, context, known), cancellationToken);
-        return new EditorCompletion(
-            context.ReplaceStart,
-            context.ReplaceLength,
-            [.. items.Select(i => new EditorCompletionItem(i.Label, i.InsertText, i.Kind.ToString().ToLowerInvariant(), i.Detail))]);
+        var suggestions = items.Select(i => new EditorCompletionItem(i.Label, i.InsertText, i.Kind.ToString().ToLowerInvariant(), i.Detail)).ToList();
+        AddSnippetSuggestions(suggestions, dialect, text, context);
+        return new EditorCompletion(context.ReplaceStart, context.ReplaceLength, suggestions);
     }
 
     private static bool IsQualifier(DatabaseObjectKind kind) =>

@@ -242,6 +242,10 @@
         </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuSql}">
+        <MenuItem Header="{x:Static res:Strings.SnippetMenu}" Name="SnippetsMenuItem" Command="{Binding Appearance.OpenSnippetsCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="{Binding Shortcuts.Keys[newScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NewEditorCommand}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>

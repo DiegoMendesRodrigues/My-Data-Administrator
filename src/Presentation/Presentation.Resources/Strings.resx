@@ -3718,4 +3718,127 @@ Restaurar substitui os dados atuais.</value>
   <data name="ConfirmVacuum" xml:space="preserve">
     <value>O Vacuum pode demorar e bloquear o acesso enquanto roda.</value>
   </data>
+  <data name="SnippetKind" xml:space="preserve">
+    <value>modelo</value>
+  </data>
+  <data name="SnippetSel" xml:space="preserve">
+    <value>Primeiras 100 linhas de uma tabela</value>
+  </data>
+  <data name="SnippetSelw" xml:space="preserve">
+    <value>Consulta com condição</value>
+  </data>
+  <data name="SnippetCnt" xml:space="preserve">
+    <value>Contagem de linhas</value>
+  </data>
+  <data name="SnippetGrp" xml:space="preserve">
+    <value>Agrupamento com contagem</value>
+  </data>
+  <data name="SnippetJn" xml:space="preserve">
+    <value>Junção de duas tabelas</value>
+  </data>
+  <data name="SnippetLj" xml:space="preserve">
+    <value>Junção à esquerda</value>
+  </data>
+  <data name="SnippetIns" xml:space="preserve">
+    <value>Inserir uma linha</value>
+  </data>
+  <data name="SnippetUpd" xml:space="preserve">
+    <value>Atualizar linhas</value>
+  </data>
+  <data name="SnippetDel" xml:space="preserve">
+    <value>Excluir linhas</value>
+  </data>
+  <data name="SnippetCt" xml:space="preserve">
+    <value>Criar tabela</value>
+  </data>
+  <data name="SnippetTitle" xml:space="preserve">
+    <value>Modelos de código</value>
+  </data>
+  <data name="SnippetMenu" xml:space="preserve">
+    <value>Modelos de código...</value>
+  </data>
+  <data name="SnippetAllDialects" xml:space="preserve">
+    <value>Todos os bancos</value>
+  </data>
+  <data name="SnippetViewDialect" xml:space="preserve">
+    <value>Modelos prontos de</value>
+  </data>
+  <data name="SnippetBuiltIn" xml:space="preserve">
+    <value>Pronto</value>
+  </data>
+  <data name="SnippetAbbreviation" xml:space="preserve">
+    <value>Abreviação</value>
+  </data>
+  <data name="SnippetDescription" xml:space="preserve">
+    <value>Descrição</value>
+  </data>
+  <data name="SnippetDialect" xml:space="preserve">
+    <value>Banco</value>
+  </data>
+  <data name="SnippetBody" xml:space="preserve">
+    <value>Comando</value>
+  </data>
+  <data name="SnippetEnabled" xml:space="preserve">
+    <value>Oferecer no editor</value>
+  </data>
+  <data name="SnippetHint" xml:space="preserve">
+    <value>Use ${nome} para um campo e ${cursor} para onde o cursor para. O modelo só escreve texto, nunca executa. Não guarde senhas nem chaves: o texto fica sem criptografia neste computador.</value>
+  </data>
+  <data name="SnippetNew" xml:space="preserve">
+    <value>Novo</value>
+  </data>
+  <data name="SnippetDuplicateAction" xml:space="preserve">
+    <value>Duplicar</value>
+  </data>
+  <data name="SnippetSave" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="SnippetDelete" xml:space="preserve">
+    <value>Excluir</value>
+  </data>
+  <data name="SnippetImport" xml:space="preserve">
+    <value>Importar...</value>
+  </data>
+  <data name="SnippetExport" xml:space="preserve">
+    <value>Exportar...</value>
+  </data>
+  <data name="SnippetClose" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="SnippetDeleteConfirm" xml:space="preserve">
+    <value>Excluir o modelo {0}?</value>
+  </data>
+  <data name="SnippetSaved" xml:space="preserve">
+    <value>Modelo salvo.</value>
+  </data>
+  <data name="SnippetDeleted" xml:space="preserve">
+    <value>Modelo excluído.</value>
+  </data>
+  <data name="SnippetExported" xml:space="preserve">
+    <value>Modelos exportados.</value>
+  </data>
+  <data name="SnippetImported" xml:space="preserve">
+    <value>Importados: {0}. Já existiam: {1}. Recusados: {2}.</value>
+  </data>
+  <data name="SnippetDuplicate" xml:space="preserve">
+    <value>Já existe um modelo com essa abreviação para esse banco.</value>
+  </data>
+  <data name="SnippetBadAbbreviation" xml:space="preserve">
+    <value>A abreviação tem até 30 letras, números ou sublinhados.</value>
+  </data>
+  <data name="SnippetBadBody" xml:space="preserve">
+    <value>O comando está vazio ou é longo demais.</value>
+  </data>
+  <data name="SnippetCredentials" xml:space="preserve">
+    <value>O modelo não pode conter senhas ou chaves.</value>
+  </data>
+  <data name="SnippetBadFile" xml:space="preserve">
+    <value>O arquivo não é um arquivo de modelos válido.</value>
+  </data>
+  <data name="SnippetFileFailed" xml:space="preserve">
+    <value>Não foi possível ler ou gravar o arquivo.</value>
+  </data>
+  <data name="SnippetFiles" xml:space="preserve">
+    <value>Modelos de código (JSON)</value>
+  </data>
 </root>

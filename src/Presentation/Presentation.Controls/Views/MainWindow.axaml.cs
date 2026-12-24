@@ -83,6 +83,7 @@ public partial class MainWindow : Window
             shell.Appearance.PropertyChanged += OnAppearanceChanged;
             shell.ConnectionsPage.PropertyChanged += OnConnectionFormChanged;
             shell.PreferencesRequested += OnPreferencesRequestedAsync;
+            shell.Appearance.SnippetsRequested += OnSnippetsRequestedAsync;
             _ = LoadAppearanceAsync(shell);
             _statusTimer = new DispatcherTimer(StatusInterval, DispatcherPriority.Background, (_, _) => Shell?.RefreshEditorStatus());
             _statusTimer.Start();
@@ -98,6 +99,7 @@ public partial class MainWindow : Window
             shell.Appearance.PropertyChanged -= OnAppearanceChanged;
             shell.ConnectionsPage.PropertyChanged -= OnConnectionFormChanged;
             shell.PreferencesRequested -= OnPreferencesRequestedAsync;
+            shell.Appearance.SnippetsRequested -= OnSnippetsRequestedAsync;
         }
 
         base.OnClosed(e);
@@ -112,6 +114,15 @@ public partial class MainWindow : Window
 
     /// <summary>The preferences window, while it is open.</summary>
     public PreferencesWindow? PreferencesDialog { get; private set; }
+
+    private async void OnSnippetsRequestedAsync(object? sender, EventArgs e)
+    {
+        if (Shell?.Appearance.CreateSnippets() is { } snippets)
+        {
+            // Over the preferences window when it was asked from there.
+            await new SnippetsWindow { DataContext = snippets }.ShowDialog(PreferencesDialog ?? (Window)this);
+        }
+    }
 
     private async void OnPreferencesRequestedAsync(object? sender, EventArgs e)
     {

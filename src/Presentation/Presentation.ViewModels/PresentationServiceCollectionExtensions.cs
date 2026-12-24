@@ -17,6 +17,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton(appInfo);
         services.AddSingleton<IUseCaseRunner, ScopedUseCaseRunner>();
         services.AddSingleton<WorkspaceHost>();
+        services.AddSingleton<Snippets.SnippetLibrary>();
         services.AddSingleton<ConnectionsViewModel>();
         services.AddSingleton<ConnectViewModel>();
         services.AddSingleton<Infrastructure.ShortcutMap>();
