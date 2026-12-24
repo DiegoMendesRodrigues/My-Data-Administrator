@@ -51,6 +51,7 @@ A interface está em português (Brasil) e em inglês. Nem todo recurso existe e
 - Modelos de código: abreviação + Tab escreve o comando (`sel`, `selw`, `cnt`, `grp`, `jn`, `lj`, `ins`, `upd`, `del`, `ct`); você cria os seus, desativa os prontos, importa e exporta.
 - Formatar, maiúsculas e minúsculas, comentar, remover espaços, localizar (Ctrl+F) e gerar UUID.
 - Histórico de SQL com filtro, retenção configurável e opção de não guardar o texto; o texto de comandos com senha nunca é gravado.
+- Vários cursores e seleção em coluna: próxima ocorrência (Ctrl+Shift+D), todas (Ctrl+Shift+L), Ctrl+Alt+clique e Alt+arrastar.
 
 ### Resultados e dados
 
