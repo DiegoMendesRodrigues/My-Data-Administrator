@@ -3706,4 +3706,16 @@ Restaurar substitui os dados atuais.</value>
   <data name="GridEdit" xml:space="preserve">
     <value>Editar</value>
   </data>
+  <data name="VacuumTable" xml:space="preserve">
+    <value>Vacuum de tabela</value>
+  </data>
+  <data name="VacuumDatabase" xml:space="preserve">
+    <value>Vacuum do banco de dados</value>
+  </data>
+  <data name="VacuumStatisticsOnly" xml:space="preserve">
+    <value>No DuckDB o VACUUM só atualiza as estatísticas; ele não libera espaço em disco.</value>
+  </data>
+  <data name="ConfirmVacuum" xml:space="preserve">
+    <value>O Vacuum pode demorar e bloquear o acesso enquanto roda.</value>
+  </data>
 </root>

@@ -13,8 +13,11 @@ public sealed class ConfirmationPromptViewModel : ViewModelBase
 
     private readonly string? _confirmText;
 
-    internal ConfirmationPromptViewModel(ConfirmationRequestDto request, string? confirmText = null)
+    private readonly string? _question;
+
+    internal ConfirmationPromptViewModel(ConfirmationRequestDto request, string? confirmText = null, string? question = null)
     {
+        _question = question;
         _request = request;
         _confirmText = confirmText;
     }
@@ -27,7 +30,7 @@ public sealed class ConfirmationPromptViewModel : ViewModelBase
     {
         get
         {
-            var what = _request.Destructive
+            var what = _question ?? (_request.Destructive
                 ? Strings.ConfirmDestructive
                 : _request.Intent switch
                 {
@@ -35,7 +38,7 @@ public sealed class ConfirmationPromptViewModel : ViewModelBase
                     "SchemaChange" => Strings.ConfirmSchema,
                     "Administrative" => Strings.ConfirmAdministrative,
                     _ => Strings.ConfirmUnknown,
-                };
+                });
             var parts = new List<string> { what };
             if (_request.Target is { Length: > 0 } target)
             {

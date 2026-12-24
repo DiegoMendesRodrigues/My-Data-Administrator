@@ -352,6 +352,9 @@
           <MenuItem Name="CellFilter" Header="{x:Static res:Strings.GridFilter}" Click="OnCellFilter">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconFilter}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem Name="CellClearFilters" Header="{x:Static res:Strings.MenuClearFilter}" Click="OnCellClearFilters">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconClose}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+          </MenuItem>
           <Separator />
           <MenuItem Name="CellSort" Header="{x:Static res:Strings.GridSort}">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconText}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
@@ -360,6 +363,9 @@
           </MenuItem>
           <MenuItem Name="CellEdit" Header="{x:Static res:Strings.GridEdit}" Click="OnCellEdit">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Name="CellExport" Header="{x:Static res:Strings.MenuExportData}" Click="OnCellExport">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconExport}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
           </MenuItem>
           <Separator />
           <MenuItem Name="CellRefresh" Header="{x:Static res:Strings.GridRefresh}" Click="OnCellRefresh" InputGesture="F5">

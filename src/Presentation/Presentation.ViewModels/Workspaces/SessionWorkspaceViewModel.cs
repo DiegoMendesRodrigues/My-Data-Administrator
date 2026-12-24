@@ -386,6 +386,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [NotifyCanExecuteChangedFor(nameof(CreateTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(RenameTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(TruncateTableCommand))]
+    [NotifyCanExecuteChangedFor(nameof(VacuumTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(DropTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(CreateIndexCommand))]
     [NotifyCanExecuteChangedFor(nameof(DropIndexCommand))]
@@ -571,6 +572,20 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     /// <summary>Removes every row of the selected table.</summary>
     [RelayCommand(CanExecute = nameof(CanAdminTable))]
     private Task TruncateTableAsync() => StartAdminAsync(AdminActionKind.TruncateTable);
+
+    /// <summary>Vacuums the selected table.</summary>
+    [RelayCommand(CanExecute = nameof(CanAdminTable))]
+    private Task VacuumTableAsync() => StartAdminAsync(AdminActionKind.VacuumTable);
+
+    private bool CanVacuumDatabase() => !Profile.ReadOnly;
+
+    /// <summary>Vacuums the whole database.</summary>
+    [RelayCommand(CanExecute = nameof(CanVacuumDatabase))]
+    private Task VacuumDatabaseAsync()
+    {
+        Admin = new AdminActionViewModel(this, null, AdminActionKind.VacuumDatabase);
+        return Admin.StartAsync();
+    }
 
     /// <summary>Drops the selected table.</summary>
     [RelayCommand(CanExecute = nameof(CanAdminTable))]

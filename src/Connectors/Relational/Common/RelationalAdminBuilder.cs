@@ -63,10 +63,31 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
     /// <summary>The type has no time zone offset in this dialect.</summary>
     public const string NoteNoOffset = "no_offset";
 
+    /// <summary>DuckDB's vacuum only refreshes the statistics.</summary>
+    public const string NoteVacuumStatisticsOnly = "vacuum_statistics_only";
+
+    /// <summary>Whether a PostgreSQL dialect has <c>VACUUM</c>; a service without it turns this off.</summary>
+    public bool Vacuum { get; init; } = true;
+
+    /// <inheritdoc />
+    public bool SupportsVacuumTable => Vacuum && flavor is AdminFlavor.PostgreSql or AdminFlavor.DuckDb;
+
+    /// <inheritdoc />
+    public bool SupportsVacuumDatabase => Vacuum && flavor is AdminFlavor.PostgreSql or AdminFlavor.DuckDb or AdminFlavor.Sqlite;
+
     /// <inheritdoc />
     public Result<AdminScript> Build(AdminActionRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
+        var vacuum = flavor == AdminFlavor.DuckDb ? "VACUUM ANALYZE" : "VACUUM";
+        if (request.Kind == AdminActionKind.VacuumDatabase)
+        {
+            // There is no target object: the name only says which connection is being asked about.
+            return SupportsVacuumDatabase
+                ? new AdminScript(vacuum, false, request.Name ?? string.Empty, flavor == AdminFlavor.DuckDb ? [NoteVacuumStatisticsOnly] : [])
+                : Error.Unsupported("admin.vacuum_unsupported", "This database has no vacuum.");
+        }
+
         if (!RelationalObjectId.TryParse(request.TargetObjectId, out var target))
         {
             return Error.Validation("admin.target_invalid", "The target object is not valid.");
@@ -82,6 +103,9 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
             AdminActionKind.DropTable => OnTable(target, notes, t => "DROP TABLE " + t, destructive: true, note: flavor is AdminFlavor.MySql or AdminFlavor.Oracle ? NoteImplicitCommit : null),
             AdminActionKind.CreateIndex => CreateIndex(request, target, notes),
             AdminActionKind.DropIndex => DropIndex(request, target, notes),
+            AdminActionKind.VacuumTable when SupportsVacuumTable => OnTable(target, notes, t => vacuum + " " + t, destructive: false,
+                note: flavor == AdminFlavor.DuckDb ? NoteVacuumStatisticsOnly : null),
+            AdminActionKind.VacuumTable => Error.Unsupported("admin.vacuum_unsupported", "This database has no vacuum of a table."),
             _ => Error.Validation("admin.action_invalid", "The action is not valid."),
         };
     }

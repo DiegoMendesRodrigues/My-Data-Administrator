@@ -3679,4 +3679,16 @@ public static class Strings
 
     /// <summary>Edit</summary>
     public static string GridEdit => Get(nameof(GridEdit));
+
+    /// <summary>Vacuum table</summary>
+    public static string VacuumTable => Get(nameof(VacuumTable));
+
+    /// <summary>Vacuum database</summary>
+    public static string VacuumDatabase => Get(nameof(VacuumDatabase));
+
+    /// <summary>In DuckDB, VACUUM only refreshes the statistics; it does not free disk space.</summary>
+    public static string VacuumStatisticsOnly => Get(nameof(VacuumStatisticsOnly));
+
+    /// <summary>Vacuum can take a while and block access while it runs.</summary>
+    public static string ConfirmVacuum => Get(nameof(ConfirmVacuum));
 }

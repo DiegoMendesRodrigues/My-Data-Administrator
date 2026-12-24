@@ -3706,4 +3706,16 @@ A restore replaces the current data.</value>
   <data name="GridEdit" xml:space="preserve">
     <value>Edit</value>
   </data>
+  <data name="VacuumTable" xml:space="preserve">
+    <value>Vacuum table</value>
+  </data>
+  <data name="VacuumDatabase" xml:space="preserve">
+    <value>Vacuum database</value>
+  </data>
+  <data name="VacuumStatisticsOnly" xml:space="preserve">
+    <value>In DuckDB, VACUUM only refreshes the statistics; it does not free disk space.</value>
+  </data>
+  <data name="ConfirmVacuum" xml:space="preserve">
+    <value>Vacuum can take a while and block access while it runs.</value>
+  </data>
 </root>

@@ -182,6 +182,15 @@
       <Setter Property="MinHeight" Value="28" />
       <Setter Property="Padding" Value="8,0" />
     </Style>
+    <!-- The strip of script tabs is kept low. -->
+    <Style Selector="ListBox#EditorTabs ListBoxItem">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="12,6" />
+    </Style>
+    <Style Selector="Button#NewTabButton">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="10,4" />
+    </Style>
     <Style Selector="Button.side">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="Padding" Value="6" />

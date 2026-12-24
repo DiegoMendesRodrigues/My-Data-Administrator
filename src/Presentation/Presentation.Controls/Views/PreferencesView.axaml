@@ -27,7 +27,16 @@
         <StackPanel Spacing="6">
           <TextBlock Text="{Binding LanguageText}" />
           <ComboBox Name="LanguageBox" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" HorizontalAlignment="Stretch"
-                    AutomationProperties.Name="{Binding LanguageText}" />
+                    AutomationProperties.Name="{Binding LanguageText}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="pages:ChoiceItem">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Image Source="{Binding Value, Converter={x:Static services:LanguageFlagConverter.Instance}}" Width="21" Height="14" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
         </StackPanel>
         <TextBlock Text="{Binding VisibleText}" FontWeight="SemiBold" Opacity="0.85" Margin="0,8,0,0" />
         <CheckBox Name="NavigatorCheck" Content="{Binding NavigatorText}" IsChecked="{Binding DraftShowNavigator}" />

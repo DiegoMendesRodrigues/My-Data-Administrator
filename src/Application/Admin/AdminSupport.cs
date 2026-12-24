@@ -38,8 +38,18 @@ internal static class AdminSupport
         IRiskEvaluator evaluator,
         CancellationToken cancellationToken)
     {
-        var capability = handle.Capabilities.GetState(CapabilityOf(request.Kind));
-        if (!capability.IsUsable())
+        // Vacuum has no capability key: the provider of the connector says whether it has one.
+        if (request.Kind is AdminActionKind.VacuumTable or AdminActionKind.VacuumDatabase)
+        {
+            var supported = request.Kind == AdminActionKind.VacuumTable
+                ? handle.Connector.AdminActions.SupportsVacuumTable
+                : handle.Connector.AdminActions.SupportsVacuumDatabase;
+            if (!supported)
+            {
+                return ApplicationErrors.CapabilityUnsupported("admin.vacuum");
+            }
+        }
+        else if (!handle.Capabilities.GetState(CapabilityOf(request.Kind)).IsUsable())
         {
             return ApplicationErrors.CapabilityUnsupported(CapabilityOf(request.Kind));
         }

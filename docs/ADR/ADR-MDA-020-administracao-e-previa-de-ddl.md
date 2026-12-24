@@ -32,3 +32,12 @@ A Sprint 21 entrega as ações administrativas básicas: criar, renomear, esvazi
 ## Consequências
 
 Cada conector novo precisa de um `RelationalAdminBuilder` com seu dialeto e das seis chaves no manifesto. A prévia mostra sempre o texto exato, o que torna o roteiro do CA-MDA-007 verificável.
+
+## Complemento (24/12/2026): Vacuum
+
+A pedido do responsável pelo produto, o conjunto fechado ganhou `VacuumTable` e `VacuumDatabase`, no mesmo fluxo de prévia, confirmação e auditoria (`admin.vacuum.table`, `admin.vacuum.database`).
+
+- Existe só onde o banco tem o comando: PostgreSQL (`VACUUM`), DuckDB (`VACUUM ANALYZE`, que só atualiza estatísticas) e SQLite (apenas o banco). O Aurora DSQL, SQL Server, MySQL/MariaDB, Oracle, Firebird e Db2 ficam sem o item.
+- Sem chave em `CapabilityKeys`: quem responde é o `IAdminActionProvider` (`SupportsVacuumTable`, `SupportsVacuumDatabase`), como nas portas `Monitoring` e `Backup`.
+- Conexão somente leitura não oferece o item e o caso de uso o bloqueia.
+- Não foi executado contra um PostgreSQL real nesta máquina; o contrato o roda no CI (Ubuntu), em SQLite e em DuckDB.

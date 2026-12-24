@@ -26,6 +26,8 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     private HashSet<string> _hiddenGroups = new(StringComparer.CurrentCultureIgnoreCase);
     private string? _filterNote;
     private HashSet<string> _relational = new(StringComparer.Ordinal);
+    private HashSet<string> _vacuumTable = new(StringComparer.Ordinal);
+    private HashSet<string> _vacuumDatabase = new(StringComparer.Ordinal);
 
     /// <summary>Creates the panel.</summary>
     public ConnectionTreeViewModel(ConnectionsViewModel connections, WorkspaceHost workspaces)
@@ -106,7 +108,10 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     {
         _hidden = [.. await _connections.LoadHiddenAsync()];
         _groups = [.. await _connections.LoadGroupsAsync()];
-        _relational = (await _connections.ListConnectorsAsync()).Where(c => c.Family == "Relational").Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        var connectors = await _connections.ListConnectorsAsync();
+        _relational = connectors.Where(c => c.Family == "Relational").Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        _vacuumTable = connectors.Where(c => c.VacuumTable).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        _vacuumDatabase = connectors.Where(c => c.VacuumDatabase).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _hiddenGroups = new(await _connections.LoadHiddenGroupsAsync(), StringComparer.CurrentCultureIgnoreCase);
         if (_hidden.Count > 0 || _groups.Count > 0 || _hiddenGroups.Count > 0)
         {
@@ -116,6 +121,12 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
 
     /// <summary>Whether the connector has structures to model, compare and import into.</summary>
     public bool IsRelational(string connectorId) => _relational.Contains(connectorId);
+
+    /// <summary>Whether a table of this connector can be vacuumed.</summary>
+    public bool CanVacuumTable(string connectorId) => _vacuumTable.Contains(connectorId);
+
+    /// <summary>Whether a database of this connector can be vacuumed.</summary>
+    public bool CanVacuumDatabase(string connectorId) => _vacuumDatabase.Contains(connectorId);
 
     /// <summary>Changes the name of a connection.</summary>
     public async Task RenameConnectionAsync(ConnectionNodeViewModel node, string name)

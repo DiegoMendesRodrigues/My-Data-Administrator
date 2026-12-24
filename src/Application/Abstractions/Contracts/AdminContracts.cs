@@ -23,6 +23,12 @@ public enum AdminActionKind
 
     /// <summary>Drops an index of a table.</summary>
     DropIndex,
+
+    /// <summary>Reclaims space or refreshes statistics of one table.</summary>
+    VacuumTable,
+
+    /// <summary>Reclaims space or refreshes statistics of the whole database; it has no target object.</summary>
+    VacuumDatabase,
 }
 
 /// <summary>Portable column types of "create table"; each dialect maps them to its own type.</summary>

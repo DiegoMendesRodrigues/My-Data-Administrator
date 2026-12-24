@@ -45,10 +45,10 @@ public sealed partial class AdminActionViewModel : ViewModelBase
         [.. Enum.GetValues<AdminColumnType>().Select(t => new ChoiceItem(t.ToString(), t.ToString()))];
 
     private readonly SessionWorkspaceViewModel _owner;
-    private readonly MetadataNodeViewModel _node;
+    private readonly MetadataNodeViewModel? _node;
     private AdminPreviewDto? _preview;
 
-    internal AdminActionViewModel(SessionWorkspaceViewModel owner, MetadataNodeViewModel node, AdminActionKind kind)
+    internal AdminActionViewModel(SessionWorkspaceViewModel owner, MetadataNodeViewModel? node, AdminActionKind kind)
     {
         _owner = owner;
         _node = node;
@@ -60,6 +60,8 @@ public sealed partial class AdminActionViewModel : ViewModelBase
             AdminActionKind.TruncateTable => Strings.AdminTruncateTable,
             AdminActionKind.DropTable => Strings.AdminDropTable,
             AdminActionKind.CreateIndex => Strings.AdminCreateIndex,
+            AdminActionKind.VacuumTable => Strings.VacuumTable,
+            AdminActionKind.VacuumDatabase => Strings.VacuumDatabase,
             _ => Strings.AdminDropIndex,
         };
         if (kind == AdminActionKind.CreateTable)
@@ -68,7 +70,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
         }
         else if (kind == AdminActionKind.RenameTable)
         {
-            _name = node.Object.Name;
+            _name = node!.Object.Name;
         }
     }
 
@@ -203,7 +205,8 @@ public sealed partial class AdminActionViewModel : ViewModelBase
             int.TryParse(c.Length, out var length) ? length : null, null, null, !c.NotNull && !c.PrimaryKey, c.PrimaryKey)).ToArray();
         var indexColumns = IndexColumns.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return new AdminActionRequest(
-            _owner.Session.SessionId.Value, Kind, _node.Object.Id, NeedsName ? Name : null,
+            _owner.Session.SessionId.Value, Kind, _node?.Object.Id ?? string.Empty,
+            Kind == AdminActionKind.VacuumDatabase ? _owner.Profile.Name : NeedsName ? Name : null,
             NeedsColumns ? columns : null, NeedsIndexColumns ? indexColumns : null, Unique, token);
     }
 
@@ -246,7 +249,9 @@ public sealed partial class AdminActionViewModel : ViewModelBase
                 return;
             }
 
-            Confirmation = new ConfirmationPromptViewModel(_preview.Confirmation!);
+            // A vacuum is confirmed like the other actions, but it changes neither structure nor rows.
+            Confirmation = new ConfirmationPromptViewModel(_preview.Confirmation!,
+                question: Kind is AdminActionKind.VacuumTable or AdminActionKind.VacuumDatabase ? Strings.ConfirmVacuum : null);
         }
         finally
         {
@@ -256,7 +261,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
 
     // Renaming needs a name, and another one than the table has.
     private bool CanAct() => !IsBusy && !IsDone
-        && (Kind != AdminActionKind.RenameTable || (!string.IsNullOrWhiteSpace(Name) && Name.Trim() != _node.Object.Name));
+        && (Kind != AdminActionKind.RenameTable || (!string.IsNullOrWhiteSpace(Name) && Name.Trim() != _node!.Object.Name));
 
     partial void OnIsBusyChanged(bool value) => NotifyCanAct();
 
@@ -343,7 +348,12 @@ public sealed partial class AdminActionViewModel : ViewModelBase
             StatusIsError = false;
             Status = Strings.AdminDone;
             UserNotices.Post(false, Status);
-            await _owner.AfterAdminActionAsync(_node, Kind);
+            // Vacuum changes no name and no structure: the explorer stays as it is.
+            if (Kind is not (AdminActionKind.VacuumTable or AdminActionKind.VacuumDatabase))
+            {
+                await _owner.AfterAdminActionAsync(_node!, Kind);
+            }
+
             _owner.CloseAdmin();
         }
         finally
@@ -389,6 +399,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
         "rename_dependents" => Strings.AdminNoteRenameDependents,
         "case_sensitive" => Strings.AdminNoteCaseSensitive,
         "no_offset" => Strings.AdminNoteNoOffset,
+        "vacuum_statistics_only" => Strings.VacuumStatisticsOnly,
         _ => code,
     };
 }

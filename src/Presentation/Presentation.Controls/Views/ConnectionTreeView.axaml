@@ -20,7 +20,7 @@
              AutomationProperties.Name="{x:Static res:Strings.ExplorerFilter}" Margin="4,0,4,4" MinHeight="28" />
     <!-- The tree is not virtualized: recycled containers would keep closed sessions in memory. -->
     <TreeView Name="ObjectTree" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" DoubleTapped="OnDoubleTapped"
-              Background="Transparent" AutomationProperties.Name="{Binding Title}">
+              Background="Transparent" Padding="0,0,0,10" AutomationProperties.Name="{Binding Title}">
       <TreeView.ContextMenu>
         <ContextMenu Opening="OnPanelMenuOpening">
                 <MenuItem Header="{x:Static res:Strings.GroupCreate}" Click="OnCreateGroupAsync">
@@ -103,6 +103,9 @@
                 </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.MenuRenameConnection}" Click="OnRenameConnectionAsync">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconSaveAs}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.VacuumDatabase}" Click="OnVacuumDatabaseAsync" Name="VacuumDatabaseItem">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconBolt}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.MenuConnectionFilter}" Click="OnFilterAsync">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconFilter}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
@@ -297,6 +300,9 @@
                 </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.TableRename}" Tag="renameTable" Click="OnRenameTable" IsVisible="{Binding IsTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconSaveAs}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.VacuumTable}" Click="OnVacuumTable" Name="VacuumTableItem" IsVisible="{Binding IsTable}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconBolt}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.TableTruncate}" Click="OnTruncateTable" IsVisible="{Binding IsTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconEraser}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>

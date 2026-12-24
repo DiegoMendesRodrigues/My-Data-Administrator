@@ -59,6 +59,14 @@ public partial class ConnectionTreeView : UserControl
                     && !(p.ReadOnly && item.Name.StartsWith("Import", StringComparison.Ordinal));
             }
 
+            if (item.Name is "VacuumTableItem" or "VacuumDatabaseItem")
+            {
+                var profile = ProfileOf(menu.DataContext);
+                var tree = DataContext as ConnectionTreeViewModel;
+                item.IsEnabled = profile is { ReadOnly: false } p && tree is not null
+                    && (item.Name == "VacuumTableItem" ? tree.CanVacuumTable(p.ConnectorId) : tree.CanVacuumDatabase(p.ConnectorId));
+            }
+
             if (item.Name == "PasteTableItem")
             {
                 item.IsEnabled = menu.DataContext is MetadataNodeViewModel node && (DataContext as ConnectionTreeViewModel)?.CanPasteOn(node) == true;

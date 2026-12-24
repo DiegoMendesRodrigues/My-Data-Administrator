@@ -40,6 +40,10 @@ public sealed class AuroraDsqlConnector(TimeProvider timeProvider)
     /// <summary>The service does not support <c>pg_dump</c>.</summary>
     public override IToolBackupProvider? ToolBackup => null;
 
+    /// <summary>The service has no <c>VACUUM</c>.</summary>
+    public override IAdminActionProvider AdminActions { get; } =
+        new RelationalAdminBuilder(BrowseDialect.PostgreSql, AdminFlavor.PostgreSql) { Vacuum = false };
+
     private const string Limits = "Aurora DSQL has no foreign keys, one DDL statement per transaction and at most 3,000 rows changed per transaction.";
 
     /// <summary>Connector ID stored in connection profiles.</summary>

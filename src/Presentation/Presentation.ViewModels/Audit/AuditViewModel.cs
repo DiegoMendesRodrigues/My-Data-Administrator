@@ -43,6 +43,8 @@ public sealed class AuditEntryViewModel(AuditEventDto entry, string connectionNa
         "admin.table.create" => Strings.OpTableCreate,
         "admin.table.rename" => Strings.OpTableRename,
         "admin.table.truncate" => Strings.OpTableTruncate,
+        "admin.vacuum.table" => Strings.VacuumTable,
+        "admin.vacuum.database" => Strings.VacuumDatabase,
         "admin.table.drop" => Strings.OpTableDrop,
         "admin.index.create" => Strings.OpIndexCreate,
         "admin.index.drop" => Strings.OpIndexDrop,

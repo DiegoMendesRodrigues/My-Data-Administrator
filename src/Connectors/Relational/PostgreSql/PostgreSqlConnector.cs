@@ -70,7 +70,7 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
     public string? SnapshotIsolationLevel => "REPEATABLE READ";
 
     /// <inheritdoc />
-    public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.PostgreSql, AdminFlavor.PostgreSql);
+    public virtual IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.PostgreSql, AdminFlavor.PostgreSql);
 
     /// <inheritdoc />
     public ISchemaReader SchemaReader { get; }
