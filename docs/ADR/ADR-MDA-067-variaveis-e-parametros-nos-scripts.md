@@ -1,6 +1,6 @@
 # ADR-MDA-067: variáveis e parâmetros nos scripts
 
-**Status:** Proposto (24/12/2026); implementado.
+**Status:** Aprovado pelo responsável pelo produto (24/12/2026); implementado.
 **Requisitos:** EFT §5.1 (variáveis de conexão e parâmetros reutilizáveis).
 
 ## Decisão

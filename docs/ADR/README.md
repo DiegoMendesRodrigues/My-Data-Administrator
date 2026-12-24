@@ -75,6 +75,6 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-057](ADR-MDA-057-edicao-no-resultado-e-filtros-da-grade.md) | Edição no resultado, rodapé de ações e filtros da grade | Proposto |
 | [ADR-MDA-058](ADR-MDA-058-mais-provedores-de-ia.md) | Mais provedores de IA remotos | Proposto |
 | [ADR-MDA-059](ADR-MDA-059-backup-por-programas-do-banco.md) | Backup pelos programas do próprio banco | Proposto (23/12/2026); implementado, sem execução contra banco real |
-| [ADR-MDA-066](ADR-MDA-066-arvore-do-plano-estimado.md) | Árvore do plano estimado | Proposto (24/12/2026); implementado |
-| [ADR-MDA-067](ADR-MDA-067-variaveis-e-parametros-nos-scripts.md) | Variáveis e parâmetros nos scripts | Proposto (24/12/2026); implementado |
+| [ADR-MDA-066](ADR-MDA-066-arvore-do-plano-estimado.md) | Árvore do plano estimado | Aprovado (24/12/2026); implementado |
+| [ADR-MDA-067](ADR-MDA-067-variaveis-e-parametros-nos-scripts.md) | Variáveis e parâmetros nos scripts | Aprovado (24/12/2026); implementado |
 | [ADR-MDA-068](ADR-MDA-068-execucao-real-do-plano.md) | Execução real para medir o plano | Aprovado (24/12/2026); implementado |

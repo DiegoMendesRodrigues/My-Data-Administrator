@@ -1,6 +1,6 @@
 # ADR-MDA-066: árvore do plano estimado
 
-**Status:** Proposto (24/12/2026); implementado.
+**Status:** Aprovado pelo responsável pelo produto (24/12/2026); implementado.
 **Requisitos:** RF-MDA-052. Complementa o ADR-MDA-044.
 
 ## Contexto
