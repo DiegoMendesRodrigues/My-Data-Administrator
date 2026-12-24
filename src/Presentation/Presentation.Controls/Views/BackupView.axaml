@@ -7,7 +7,7 @@
              x:Class="MyDataAdministrator.Presentation.Controls.Views.BackupView"
              x:DataType="pages:BackupViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="8" Margin="14,0,14,8">
+    <StackPanel Spacing="8" Margin="14,0,14,0">
       <services:NoticeBox Title="{Binding Title}" Icon="Backup" Text="{Binding Intro}" />
       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
         <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />

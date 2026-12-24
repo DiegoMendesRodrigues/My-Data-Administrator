@@ -35,6 +35,18 @@ internal sealed class QueryHistoryRepository(MdaDbContext db) : IQueryHistoryRep
         return records.Select(ToDomain).ToArray();
     }
 
+    public async Task<Result<int>> CountAsync(ConnectionId? connectionId, CancellationToken cancellationToken)
+    {
+        var query = db.QueryHistory.AsNoTracking();
+        if (connectionId is { } id)
+        {
+            var key = id.Value.ToString("D");
+            query = query.Where(x => x.ConnectionId == key);
+        }
+
+        return await query.CountAsync(cancellationToken);
+    }
+
     public async Task<Result<Unit>> DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
         var key = id.ToString("D");

@@ -84,11 +84,7 @@
         </StackPanel>
       </Border>
 
-      <StackPanel Name="Pager" Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasPaging}">
-        <Button services:ButtonIcon.Name="Back" Name="PreviousPageButton" Content="{Binding PreviousText}" Command="{Binding PreviousPageCommand}" />
-        <TextBlock Text="{Binding PageText}" VerticalAlignment="Center" />
-        <Button services:ButtonIcon.Name="Forward" Name="NextPageButton" Content="{Binding NextText}" Command="{Binding NextPageCommand}" />
-      </StackPanel>
+      <services:Pager x:Name="Pager" Page="{Binding PageNumber}" PageCount="{Binding PageCount}" GoCommand="{Binding GoToPageCommand}" IsVisible="{Binding HasPaging}" />
     </StackPanel>
   </ScrollViewer>
 

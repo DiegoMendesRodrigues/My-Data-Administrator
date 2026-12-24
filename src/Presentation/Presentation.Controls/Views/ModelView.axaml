@@ -5,13 +5,12 @@
              xmlns:pg="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              xmlns:diagram="using:MyDataAdministrator.Presentation.Controls.Diagram"
              xmlns:res="using:MyDataAdministrator.Presentation.Resources"
-             xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ModelView"
              x:DataType="vm:ModelViewModel">
-  <views:PageScrollViewer>
-    <DockPanel Margin="14,0,14,0">
-      <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
+  <ScrollViewer>
+    <StackPanel Margin="14,0,14,0">
+      <StackPanel Spacing="8" Margin="0,0,0,8">
         <services:NoticeBox Title="{Binding Title}" Icon="Diagram" Text="{Binding Intro}" />
         <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,Auto,Auto" ColumnSpacing="12">
           <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
@@ -55,46 +54,8 @@
         </Grid>
       </StackPanel>
 
-      <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasScript}" Margin="0,8,0,0" Padding="8" CornerRadius="4" MaxHeight="260"
-              BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
-        <DockPanel>
-          <Border Classes="section" DockPanel.Dock="Top">
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="{Binding ScriptTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
-              <Button Grid.Column="1" Name="ModelScriptFullScreenButton" Click="OnScriptFullScreenAsync" Padding="8,4"
-                      ToolTip.Tip="{x:Static res:Strings.DiagramFullScreen}" AutomationProperties.Name="{x:Static res:Strings.DiagramFullScreen}">
-                <PathIcon Data="{StaticResource IconFullscreen}" Width="12" Height="12" />
-              </Button>
-            </Grid>
-          </Border>
-          <ListBox DockPanel.Dock="Bottom" Name="ModelScriptNotesList" IsVisible="{Binding HasScriptNotes}" ItemsSource="{Binding ScriptNotes}" MaxHeight="90"
-                   AutomationProperties.Name="{Binding ScriptNotesText}" />
-          <TextBox Name="ModelScriptBox" Text="{Binding ScriptText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
-                   FontFamily="Consolas,Menlo,monospace" AutomationProperties.Name="{Binding ScriptTitle}" />
-        </DockPanel>
-      </Border>
-
-      <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasWarnings}" Margin="0,8,0,0" Padding="8" CornerRadius="4" MaxHeight="140"
-              BorderBrush="{DynamicResource SystemFillColorCautionBrush}" BorderThickness="1">
-        <DockPanel>
-          <Border Classes="section" DockPanel.Dock="Top">
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="{Binding WarningsText}" FontWeight="SemiBold" VerticalAlignment="Center" />
-              <Button Grid.Column="1" Name="ModelWarningsToggle" Command="{Binding ToggleWarningsCommand}" Padding="8,4"
-                      ToolTip.Tip="{Binding WarningsToggleText}" AutomationProperties.Name="{Binding WarningsToggleText}">
-                <Panel Width="12" Height="12">
-                  <PathIcon Data="{StaticResource IconMinimize}" Width="12" Height="12" IsVisible="{Binding IsWarningsExpanded}" />
-                  <PathIcon Data="{StaticResource IconRestore}" Width="12" Height="12" IsVisible="{Binding !IsWarningsExpanded}" />
-                </Panel>
-              </Button>
-            </Grid>
-          </Border>
-          <ListBox Name="ModelWarningsList" ItemsSource="{Binding Warnings}" IsVisible="{Binding IsWarningsExpanded}" AutomationProperties.Name="{Binding WarningsText}" />
-        </DockPanel>
-      </Border>
-
       <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" Opacity="0.7" TextWrapping="Wrap" />
-      <Grid IsVisible="{Binding HasModel}" ColumnDefinitions="260,6,*">
+      <Grid Height="560" IsVisible="{Binding HasModel}" ColumnDefinitions="260,6,*">
       <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4">
         <TreeView Name="ModelTree" ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedNode}" FontSize="12" AutomationProperties.Name="{Binding TreeText}">
           <!-- A structure has many lines: they are tighter than the ones of the other trees. -->
@@ -146,6 +107,43 @@
         </Panel>
       </DockPanel>
       </Grid>
-    </DockPanel>
-  </views:PageScrollViewer>
+      <Border IsVisible="{Binding HasWarnings}" Margin="0,8,0,0" Padding="8" CornerRadius="4"
+              BorderBrush="{DynamicResource SystemFillColorCautionBrush}" BorderThickness="1">
+        <DockPanel>
+          <Border Classes="section" DockPanel.Dock="Top">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding WarningsText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Name="ModelWarningsToggle" Command="{Binding ToggleWarningsCommand}" Padding="8,4"
+                      ToolTip.Tip="{Binding WarningsToggleText}" AutomationProperties.Name="{Binding WarningsToggleText}">
+                <Panel Width="12" Height="12">
+                  <PathIcon Data="{StaticResource IconMinimize}" Width="12" Height="12" IsVisible="{Binding IsWarningsExpanded}" />
+                  <PathIcon Data="{StaticResource IconRestore}" Width="12" Height="12" IsVisible="{Binding !IsWarningsExpanded}" />
+                </Panel>
+              </Button>
+            </Grid>
+          </Border>
+          <ListBox Name="ModelWarningsList" MaxHeight="280" ItemsSource="{Binding Warnings}" IsVisible="{Binding IsWarningsExpanded}" AutomationProperties.Name="{Binding WarningsText}" />
+        </DockPanel>
+      </Border>
+
+      <Border IsVisible="{Binding HasScript}" Margin="0,8,0,0" Padding="8" CornerRadius="4"
+              BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+        <DockPanel>
+          <Border Classes="section" DockPanel.Dock="Top">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding ScriptTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Name="ModelScriptFullScreenButton" Click="OnScriptFullScreenAsync" Padding="8,4"
+                      ToolTip.Tip="{x:Static res:Strings.DiagramFullScreen}" AutomationProperties.Name="{x:Static res:Strings.DiagramFullScreen}">
+                <PathIcon Data="{StaticResource IconFullscreen}" Width="12" Height="12" />
+              </Button>
+            </Grid>
+          </Border>
+          <ListBox DockPanel.Dock="Bottom" Name="ModelScriptNotesList" IsVisible="{Binding HasScriptNotes}" ItemsSource="{Binding ScriptNotes}" MaxHeight="90"
+                   AutomationProperties.Name="{Binding ScriptNotesText}" />
+          <TextBox Name="ModelScriptBox" Height="360" Text="{Binding ScriptText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                   FontFamily="Consolas,Menlo,monospace" AutomationProperties.Name="{Binding ScriptTitle}" />
+        </DockPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
 </UserControl>

@@ -21,17 +21,13 @@ internal sealed class AuditUseCases(AuditSettingsStore settingsStore, AuditRecor
     public async Task<Result<IReadOnlyList<AuditEventDto>>> ListAsync(AuditFilter filter, int skip, int take, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(filter);
-        AuditOutcome? outcome = null;
-        if (!string.IsNullOrEmpty(filter.Outcome))
+        var parsedOutcome = ParseOutcome(filter);
+        if (parsedOutcome.IsFailure)
         {
-            if (!Enum.TryParse<AuditOutcome>(filter.Outcome, ignoreCase: false, out var parsed))
-            {
-                return Error.Validation("audit.outcome_invalid", "The outcome filter is not valid.");
-            }
-
-            outcome = parsed;
+            return parsedOutcome.Error;
         }
 
+        var outcome = parsedOutcome.Value;
         var connection = filter.ConnectionId is { } id ? new ConnectionId(id) : (ConnectionId?)null;
         var listed = await repository.ListAsync(
             connection, outcome, filter.OperationPrefix, Math.Max(0, skip), Math.Clamp(take, 1, MaxPage), cancellationToken);
@@ -41,6 +37,31 @@ internal sealed class AuditUseCases(AuditSettingsStore settingsStore, AuditRecor
         }
 
         return listed.Value.Select(ToDto).ToArray();
+    }
+
+    public async Task<Result<int>> CountAsync(AuditFilter filter, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        var outcome = ParseOutcome(filter);
+        if (outcome.IsFailure)
+        {
+            return outcome.Error;
+        }
+
+        var connection = filter.ConnectionId is { } id ? new ConnectionId(id) : (ConnectionId?)null;
+        return await repository.CountAsync(connection, outcome.Value, filter.OperationPrefix, cancellationToken);
+    }
+
+    private static Result<AuditOutcome?> ParseOutcome(AuditFilter filter)
+    {
+        if (string.IsNullOrEmpty(filter.Outcome))
+        {
+            return Result<AuditOutcome?>.Success(null);
+        }
+
+        return Enum.TryParse<AuditOutcome>(filter.Outcome, ignoreCase: false, out var parsed)
+            ? Result<AuditOutcome?>.Success(parsed)
+            : Error.Validation("audit.outcome_invalid", "The outcome filter is not valid.");
     }
 
     public async Task<Result<int>> ClearAsync(Guid? connectionId, CancellationToken cancellationToken) =>

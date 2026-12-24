@@ -7,7 +7,7 @@
              x:Class="MyDataAdministrator.Presentation.Controls.Views.AiView"
              x:DataType="pages:AiViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="8" Margin="14,0,14,8">
+    <StackPanel Spacing="8" Margin="14,0,14,0">
       <services:NoticeBox Title="{x:Static res:Strings.NavAi}" Icon="Sparkle" Text="{x:Static res:Strings.AiIntro}" />
       <CheckBox Name="AiEnabledBox" Content="{x:Static res:Strings.AiEnabled}" IsChecked="{Binding Enabled}" />
       <CheckBox Name="AiMaskNamesBox" Content="{x:Static res:Strings.AiMaskNames}" IsChecked="{Binding MaskNames}" />

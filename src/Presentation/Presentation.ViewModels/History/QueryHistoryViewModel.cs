@@ -66,27 +66,21 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
 
     /// <summary>The page being shown, from 1.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PageText), nameof(HasPaging))]
     [NotifyCanExecuteChangedFor(nameof(PreviousPageCommand))]
     private int _pageNumber = 1;
 
     /// <summary>Whether there is a page after this one.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasPaging))]
     [NotifyCanExecuteChangedFor(nameof(NextPageCommand))]
     private bool _hasNextPage;
 
+    /// <summary>How many pages the list has, at least one.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPaging))]
+    private int _pageCount = 1;
+
     /// <summary>Whether the list spans more than one page.</summary>
-    public bool HasPaging => HasNextPage || PageNumber > 1;
-
-    /// <summary>Which page this is.</summary>
-    public string PageText => Strings.Format(Strings.PagerPage, PageNumber);
-
-    /// <summary>Previous page button.</summary>
-    public string PreviousText => Strings.PagerPrevious;
-
-    /// <summary>Next page button.</summary>
-    public string NextText => Strings.PagerNext;
+    public bool HasPaging => PageCount > 1;
 
     /// <summary>Whether the clear confirmation is showing.</summary>
     [ObservableProperty]
@@ -172,6 +166,9 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
 
     private bool HasPreviousPage() => PageNumber > 1;
 
+    [RelayCommand]
+    private Task GoToPageAsync(int page) => page == PageNumber ? Task.CompletedTask : LoadPageAsync(page);
+
     [RelayCommand(CanExecute = nameof(HasNextPage))]
     private Task NextPageAsync() => LoadPageAsync(PageNumber + 1);
 
@@ -179,24 +176,23 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
     {
         var reload = ++_reload;
         var connection = SelectedConnectionId;
-        // One row more than the page shows says whether there is a next one.
-        var result = await useCases.RunAsync<IQueryHistoryUseCases, Result<IReadOnlyList<QueryHistoryEntryDto>>>(
-            uc => uc.ListAsync(connection, (page - 1) * PageSize, PageSize + 1, CancellationToken.None));
+        var counted = await useCases.RunAsync<IQueryHistoryUseCases, Result<int>>(uc => uc.CountAsync(connection, CancellationToken.None));
+        var pages = counted.IsSuccess ? Math.Max(1, (counted.Value + PageSize - 1) / PageSize) : 1;
+        page = Math.Clamp(page, 1, pages); // The last row of the last page may be gone.
+        var result = counted.IsFailure
+            ? Result<IReadOnlyList<QueryHistoryEntryDto>>.Failure(counted.Error)
+            : await useCases.RunAsync<IQueryHistoryUseCases, Result<IReadOnlyList<QueryHistoryEntryDto>>>(
+                uc => uc.ListAsync(connection, (page - 1) * PageSize, PageSize, CancellationToken.None));
         if (reload != _reload)
         {
             return; // The filter changed meanwhile: a newer list is on the way.
-        }
-
-        if (result.IsSuccess && result.Value.Count == 0 && page > 1)
-        {
-            await LoadPageAsync(page - 1); // The last row of this page is gone.
-            return;
         }
 
         Entries.Clear();
         if (result.IsFailure)
         {
             PageNumber = 1;
+            PageCount = 1;
             HasNextPage = false;
             Show(Strings.Format(Strings.HistoryLoadFailed, result.Error.Message), error: true);
             OnPropertyChanged(nameof(IsEmpty));
@@ -204,8 +200,9 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
         }
 
         PageNumber = page;
-        HasNextPage = result.Value.Count > PageSize;
-        foreach (var entry in result.Value.Take(PageSize))
+        PageCount = pages;
+        HasNextPage = page < pages;
+        foreach (var entry in result.Value)
         {
             Entries.Add(new HistoryEntryViewModel(entry, _choices.NameOf(entry.ConnectionId), this));
         }

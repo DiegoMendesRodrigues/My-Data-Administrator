@@ -667,6 +667,10 @@ internal sealed class FakeBackend :
 
     Task<Result<int>> MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases.PurgeAsync(CancellationToken cancellationToken) => Task.FromResult(Result<int>.Success(0));
 
+    Task<Result<int>> MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases.CountAsync(
+        MyDataAdministrator.Application.Contracts.Audit.AuditFilter filter, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<int>.Success(AuditEvents.Count));
+
     Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Audit.AuditEventDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases.ListAsync(
         MyDataAdministrator.Application.Contracts.Audit.AuditFilter filter, int skip, int take, CancellationToken cancellationToken) =>
         Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Audit.AuditEventDto>>.Success(AuditEvents.Skip(skip).Take(take).ToArray()));
@@ -800,6 +804,9 @@ internal sealed class FakeBackend :
     public QueryHistorySettingsDto HistorySettings { get; set; } = new("Full", 90, 10_000);
 
     public QueryHistorySettingsDto? SavedHistorySettings { get; private set; }
+
+    Task<Result<int>> IQueryHistoryUseCases.CountAsync(Guid? connectionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<int>.Success(History.Count(e => connectionId is null || e.ConnectionId == connectionId)));
 
     Task<Result<IReadOnlyList<QueryHistoryEntryDto>>> IQueryHistoryUseCases.ListAsync(Guid? connectionId, int skip, int take, CancellationToken cancellationToken) =>
         Task.FromResult(Result<IReadOnlyList<QueryHistoryEntryDto>>.Success(

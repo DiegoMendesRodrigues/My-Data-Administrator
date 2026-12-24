@@ -29,6 +29,9 @@ internal sealed class QueryHistoryUseCases(
         return listed.Map<IReadOnlyList<QueryHistoryEntryDto>>(entries => entries.Select(ToDto).ToArray());
     }
 
+    public Task<Result<int>> CountAsync(Guid? connectionId, CancellationToken cancellationToken) =>
+        history.CountAsync(connectionId is { } id ? new ConnectionId(id) : null, cancellationToken);
+
     public Task<Result<Unit>> DeleteEntryAsync(Guid entryId, CancellationToken cancellationToken) =>
         entryId == Guid.Empty
             ? Task.FromResult<Result<Unit>>(ApplicationErrors.InvalidIdentifier("history entry"))

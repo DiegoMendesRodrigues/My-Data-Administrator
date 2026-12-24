@@ -14,6 +14,9 @@ public interface IAuditRepository
     Task<Result<IReadOnlyList<AuditEvent>>> ListAsync(
         ConnectionId? connectionId, AuditOutcome? outcome, string? operationPrefix, int skip, int take, CancellationToken cancellationToken);
 
+    /// <summary>Counts the events that match the filter.</summary>
+    Task<Result<int>> CountAsync(ConnectionId? connectionId, AuditOutcome? outcome, string? operationPrefix, CancellationToken cancellationToken);
+
     /// <summary>Deletes every event, or only those of one connection. Returns how many were removed.</summary>
     Task<Result<int>> ClearAsync(ConnectionId? connectionId, CancellationToken cancellationToken);
 
