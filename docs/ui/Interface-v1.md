@@ -160,4 +160,4 @@ e Triggers, e Esvaziar tabela.
 - Na aba do plano de uma leitura (menos no SQLite): "Executar e medir" pergunta antes (aviso forte em produção), pode ser cancelado e mostra linhas e tempo reais.
 - A barra lateral do editor também tem o botão "Explicar plano".
 - Página Consultas: sem permissão para as estatísticas do servidor, explica na própria página, sem janela de erro.
-- Pasta "Segurança" em cada conexão aberta de PostgreSQL, SQL Server, MySQL e MariaDB (ADR-MDA-069): Usuários e Papéis; o duplo clique abre a aba com atributos, papéis e privilégios. O menu da pasta cria usuário ou papel. As alterações ficam pendentes até "Ver SQL" (senhas mascaradas) e "Aplicar".
+- Pasta "Segurança" em cada conexão aberta de PostgreSQL, SQL Server, MySQL e MariaDB (ADR-MDA-069): Usuários e Papéis; o duplo clique abre a aba com atributos, papéis e privilégios. O menu da pasta cria usuário ou papel. Cada campo tem título e explicação, e só aparece o que vale para o banco e o tipo de conta (PUBLIC é somente leitura). "Salvar" mostra o SQL (senhas mascaradas) e "Aplicar" grava; "Cancelar" descarta.

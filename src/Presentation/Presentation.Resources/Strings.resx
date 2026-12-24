@@ -3989,9 +3989,6 @@ Restaurar substitui os dados atuais.</value>
   <data name="SecurityRoles" xml:space="preserve">
     <value>Papéis</value>
   </data>
-  <data name="SecurityIntro" xml:space="preserve">
-    <value>Os privilégios mostram o que foi concedido ao usuário ou papel, aos papéis dele e a PUBLIC; o privilégio efetivo não é calculado. As alterações ficam pendentes até você ver o SQL e aplicar.</value>
-  </data>
   <data name="SecurityGeneral" xml:space="preserve">
     <value>Geral</value>
   </data>
@@ -4097,9 +4094,6 @@ Restaurar substitui os dados atuais.</value>
   <data name="SecurityCancel" xml:space="preserve">
     <value>Cancelar</value>
   </data>
-  <data name="SecurityName" xml:space="preserve">
-    <value>Nome (no MySQL e MariaDB: usuario@host)</value>
-  </data>
   <data name="SecurityServerLevel" xml:space="preserve">
     <value>No servidor (login ou papel do servidor)</value>
   </data>
@@ -4114,12 +4108,6 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="SecurityPasswordAgain" xml:space="preserve">
     <value>Repita a senha</value>
-  </data>
-  <data name="SecurityAddPassword" xml:space="preserve">
-    <value>Trocar a senha</value>
-  </data>
-  <data name="SecurityAddChange" xml:space="preserve">
-    <value>Adicionar às alterações</value>
   </data>
   <data name="SecurityAddRole" xml:space="preserve">
     <value>Adicionar ao papel</value>
@@ -4219,5 +4207,119 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="SecurityAtDatabase" xml:space="preserve">
     <value>banco</value>
+  </data>
+  <data name="SecurityIntroUser" xml:space="preserve">
+    <value>Um usuário é uma conta que acessa o banco. Preencha os campos e clique em Salvar: o SQL aparece para você conferir, e nada muda no servidor antes de Aplicar.</value>
+  </data>
+  <data name="SecurityIntroRole" xml:space="preserve">
+    <value>Um papel é um conjunto de permissões: conceda os privilégios a ele e adicione os usuários que devem recebê-los. Nada muda no servidor antes de Aplicar.</value>
+  </data>
+  <data name="SecurityIntroPublic" xml:space="preserve">
+    <value>PUBLIC é o grupo embutido do servidor que representa todos os usuários: o que ele recebe vale para todos. Ele não conecta, não pode ser excluído e aqui é somente leitura.</value>
+  </data>
+  <data name="SecurityUserName" xml:space="preserve">
+    <value>Nome do usuário</value>
+  </data>
+  <data name="SecurityRoleName" xml:space="preserve">
+    <value>Nome do papel</value>
+  </data>
+  <data name="SecurityUserNameHelp" xml:space="preserve">
+    <value>Nome com que a conta vai entrar no banco.</value>
+  </data>
+  <data name="SecurityHostNameHelp" xml:space="preserve">
+    <value>Escreva usuario@host. O host diz de onde a conta pode conectar: % permite qualquer computador; localhost, só o próprio servidor.</value>
+  </data>
+  <data name="SecurityRoleNameHelp" xml:space="preserve">
+    <value>Um nome que descreva o que o grupo pode fazer, por exemplo "leitura" ou "financeiro".</value>
+  </data>
+  <data name="SecurityServerLevelHelp" xml:space="preserve">
+    <value>Marcado: cria no servidor inteiro. Desmarcado: cria apenas no banco desta conexão.</value>
+  </data>
+  <data name="SecurityLoginHelp" xml:space="preserve">
+    <value>Login do servidor que entra como este usuário neste banco.</value>
+  </data>
+  <data name="SecurityConnection" xml:space="preserve">
+    <value>Conexão</value>
+  </data>
+  <data name="SecurityCanLoginHelp" xml:space="preserve">
+    <value>Desmarque para bloquear a entrada da conta no banco.</value>
+  </data>
+  <data name="SecurityConnectionLimitHelp" xml:space="preserve">
+    <value>Quantas conexões a conta pode ter abertas ao mesmo tempo. Vazio: sem limite.</value>
+  </data>
+  <data name="SecurityValidUntilHelp" xml:space="preserve">
+    <value>Depois desta data a senha deixa de ser aceita. Vazio: não expira.</value>
+  </data>
+  <data name="SecurityPasswordGroup" xml:space="preserve">
+    <value>Senha</value>
+  </data>
+  <data name="SecurityPasswordHelp" xml:space="preserve">
+    <value>Senha que a conta usará para entrar. Na conta que já existe, deixe vazio para não mudar.</value>
+  </data>
+  <data name="SecurityPasswordAgainHelp" xml:space="preserve">
+    <value>Digite a mesma senha, para evitar erro de digitação.</value>
+  </data>
+  <data name="SecurityAccountPermissions" xml:space="preserve">
+    <value>Permissões da conta no servidor</value>
+  </data>
+  <data name="SecuritySuperuserHelp" xml:space="preserve">
+    <value>Acesso total ao servidor, sem checagem de privilégios. Conceda só a administradores.</value>
+  </data>
+  <data name="SecurityCreateDatabaseHelp" xml:space="preserve">
+    <value>Pode criar novos bancos de dados.</value>
+  </data>
+  <data name="SecurityCreateRoleHelp" xml:space="preserve">
+    <value>Pode criar, alterar e excluir usuários e papéis.</value>
+  </data>
+  <data name="SecurityReplicationHelp" xml:space="preserve">
+    <value>Pode copiar os dados do servidor para réplicas e backups.</value>
+  </data>
+  <data name="SecurityInheritHelp" xml:space="preserve">
+    <value>Usa automaticamente as permissões dos papéis a que pertence.</value>
+  </data>
+  <data name="SecuritySave" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="SecuritySaveHelp" xml:space="preserve">
+    <value>Salvar mostra o SQL no alto da tela; a alteração só é feita depois de Aplicar.</value>
+  </data>
+  <data name="SecurityMemberOfHelp" xml:space="preserve">
+    <value>Papéis de que esta conta faz parte e cujas permissões ela recebe. Para retirar, selecione o papel na lista.</value>
+  </data>
+  <data name="SecurityRoleToAdd" xml:space="preserve">
+    <value>Papel a adicionar</value>
+  </data>
+  <data name="SecurityAdminOption" xml:space="preserve">
+    <value>Pode incluir outras contas neste papel (ADMIN)</value>
+  </data>
+  <data name="SecurityMembersHelp" xml:space="preserve">
+    <value>Contas que fazem parte deste papel.</value>
+  </data>
+  <data name="SecurityPrivilegesHelp" xml:space="preserve">
+    <value>O que pode ser feito e em quais objetos. "Origem" diz se a permissão foi dada direto ou veio de um papel ou de PUBLIC.</value>
+  </data>
+  <data name="SecurityRevokeHelp" xml:space="preserve">
+    <value>Para retirar uma permissão direta, selecione a linha e clique em Revogar.</value>
+  </data>
+  <data name="SecurityGrantGroup" xml:space="preserve">
+    <value>Conceder uma permissão</value>
+  </data>
+  <data name="SecurityGrantHelp" xml:space="preserve">
+    <value>Escolha o que pode ser feito e onde. A concessão entra em "Alterações pendentes", no alto da tela.</value>
+  </data>
+  <data name="SecurityTypeHelp" xml:space="preserve">
+    <value>Em que tipo de objeto vale a permissão.</value>
+  </data>
+  <data name="SecurityPrivilegeHelp" xml:space="preserve">
+    <value>A ação permitida, por exemplo SELECT (ler) ou INSERT (incluir).</value>
+  </data>
+  <data name="SecuritySchemaHelp" xml:space="preserve">
+    <value>Esquema (no MySQL e MariaDB, o banco) em que está o objeto. Não se usa para banco, esquema ou global.</value>
+  </data>
+  <data name="SecurityObjectHelp" xml:space="preserve">
+    <value>Nome do objeto. Para tabelas, deixe vazio para conceder em todas as tabelas do esquema.</value>
+  </data>
+  <data name="SecurityGrantOption" xml:space="preserve">
+    <value>Quem recebe pode repassar esta permissão</value>
   </data>
 </root>

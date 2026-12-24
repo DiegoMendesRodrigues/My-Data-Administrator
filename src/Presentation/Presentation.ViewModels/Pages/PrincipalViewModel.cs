@@ -120,6 +120,18 @@ public sealed partial class PrincipalViewModel : PageViewModel
     [ObservableProperty]
     private bool _attributeCanLogin = true;
 
+    /// <summary>Whether "can connect" means something for this principal.</summary>
+    [ObservableProperty]
+    private bool _showCanLogin;
+
+    /// <summary>Whether any of the server-wide permissions is offered.</summary>
+    [ObservableProperty]
+    private bool _showAccountPermissions;
+
+    /// <summary>Whether there is anything to fill in and save.</summary>
+    [ObservableProperty]
+    private bool _showForm;
+
     [ObservableProperty]
     private bool _attributeSuperuser;
 
@@ -236,9 +248,40 @@ public sealed partial class PrincipalViewModel : PageViewModel
     public bool HasPreview => PreviewScript is not null;
 
 #pragma warning disable CA1822 // Bound from XAML.
-    /// <summary>What the screen shows and what it does not.</summary>
-    public string Intro => Strings.SecurityIntro;
+    /// <summary>What a user, a role or PUBLIC is, and how the changes are saved.</summary>
+    public string Intro => IsPublic ? Strings.SecurityIntroPublic : IsRole ? Strings.SecurityIntroRole : Strings.SecurityIntroUser;
+
+    /// <summary>Title of the name field.</summary>
+    public string NameTitle => NewIsRole ? Strings.SecurityRoleName : Strings.SecurityUserName;
+
+    /// <summary>What to type in the name field.</summary>
+    public string NameHelp => NewIsRole ? Strings.SecurityRoleNameHelp : IsHostBased ? Strings.SecurityHostNameHelp : Strings.SecurityUserNameHelp;
+
+    /// <summary>Example of a name.</summary>
+    public string NameExample => NewIsRole ? "leitura" : IsHostBased ? "maria@%" : "maria";
 #pragma warning restore CA1822
+
+    /// <summary>The built-in group that stands for every user: it has nothing to edit here.</summary>
+    public bool IsPublic => !IsNew && Name.Equals("public", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Whether the attributes of an existing principal are summarised.</summary>
+    public bool ShowGeneral => !IsNew && !IsPublic;
+
+    /// <summary>Whether it can be dropped from this screen.</summary>
+    public bool ShowDrop => !IsNew && !IsPublic;
+
+    /// <summary>Whether the level of a new principal is chosen (SQL Server).</summary>
+    public bool ShowServerLevel => IsNew && HasScopes;
+
+    /// <summary>Whether this is not <see cref="IsPublic"/>.</summary>
+    public bool IsNotPublic => !IsPublic;
+
+    private bool IsRole { get; set; }
+
+    // Only the MySQL family commits each grant on its own, and it is also the one that writes users as user@host.
+    private bool IsHostBased => _features is { TransactionalChanges: false };
+
+    private PrincipalOptions? _loadedOptions;
 
     private Guid Session => Workspace.Session.SessionId.Value;
 
@@ -290,7 +333,9 @@ public sealed partial class PrincipalViewModel : PageViewModel
 
         if (IsNew)
         {
+            Status = null;
             AttributeCanLogin = !NewIsRole;
+            ShowAttributes(NewIsRole);
             AvailableRoles = [];
             return;
         }
@@ -305,7 +350,6 @@ public sealed partial class PrincipalViewModel : PageViewModel
 
         var details = read.Value;
         var principal = details.Principal;
-        ShowAttributes(principal.IsRole);
         General = Describe(principal);
         AttributeCanLogin = principal.CanLogin;
         AttributeSuperuser = principal.Superuser;
@@ -315,6 +359,8 @@ public sealed partial class PrincipalViewModel : PageViewModel
         AttributeInherit = principal.Inherit;
         ConnectionLimit = principal.ConnectionLimit is > 0 and var limit ? limit.ToString(CultureInfo.InvariantCulture) : string.Empty;
         ValidUntil = principal.ValidUntil is null or "infinity" ? string.Empty : principal.ValidUntil;
+        ShowAttributes(principal.IsRole);
+        _loadedOptions = Options();
         MemberOf = [.. details.MemberOf.Select(m => m.Name)];
         Members = details.Members.Count == 0
             ? Strings.SecurityNone
@@ -345,19 +391,34 @@ public sealed partial class PrincipalViewModel : PageViewModel
 
     private void ShowAttributes(bool isRole)
     {
+        IsRole = isRole;
         bool Has(string name) => _features?.Attributes.Contains(name) == true;
+        var isLogin = !HasScopes || (IsNew ? NewInServer : Scope == PrincipalScopes.Login);
         ShowSuperuser = Has(nameof(PrincipalOptions.Superuser));
         ShowCreateDatabase = Has(nameof(PrincipalOptions.CreateDatabase));
         ShowCreateRole = Has(nameof(PrincipalOptions.CreateRole));
         ShowReplication = Has(nameof(PrincipalOptions.Replication));
         ShowInherit = Has(nameof(PrincipalOptions.Inherit));
-        ShowConnectionLimit = Has(nameof(PrincipalOptions.ConnectionLimit));
-        ShowValidUntil = Has(nameof(PrincipalOptions.ValidUntil));
+        ShowAccountPermissions = ShowSuperuser || ShowCreateDatabase || ShowCreateRole || ShowReplication || ShowInherit;
+
+        // A MySQL role never connects; on SQL Server only a login does.
+        ShowCanLogin = Has(nameof(PrincipalOptions.CanLogin)) && !(IsHostBased && isRole) && (!HasScopes || (!isRole && isLogin));
+        ShowConnectionLimit = Has(nameof(PrincipalOptions.ConnectionLimit)) && ShowCanLogin && AttributeCanLogin;
+        ShowValidUntil = Has(nameof(PrincipalOptions.ValidUntil)) && ShowCanLogin && AttributeCanLogin;
         ShowLogin = Has(nameof(PrincipalOptions.Login)) && IsNew && !isRole && !NewInServer;
-        ShowPassword = !isRole && (!HasScopes || (IsNew ? NewInServer : Scope == PrincipalScopes.Login));
+        ShowPassword = !isRole && isLogin;
+        ShowForm = !IsPublic && (IsNew || ShowCanLogin || ShowAccountPermissions || ShowPassword);
+        OnPropertyChanged(nameof(Intro));
+        OnPropertyChanged(nameof(NameHelp));
+        OnPropertyChanged(nameof(NameExample));
+        OnPropertyChanged(nameof(ShowGeneral));
+        OnPropertyChanged(nameof(ShowDrop));
+        OnPropertyChanged(nameof(ShowServerLevel));
     }
 
     partial void OnNewInServerChanged(bool value) => ShowAttributes(NewIsRole);
+
+    partial void OnAttributeCanLoginChanged(bool value) => ShowAttributes(IsRole);
 
     private PrincipalOptions? Options()
     {
@@ -406,58 +467,102 @@ public sealed partial class PrincipalViewModel : PageViewModel
         Status = Strings.Format(Strings.SecurityPendingCount, Pending.Count);
     }
 
+    /// <summary>Collects what was filled in and shows the SQL; nothing reaches the server before "Apply".</summary>
     [RelayCommand]
-    private void AddCreate()
+    private async Task SaveAsync()
+    {
+        if (IsNew ? !QueueCreate() : !QueueForm())
+        {
+            return;
+        }
+
+        await PreviewAsync();
+    }
+
+    /// <summary>Throws away what was filled in and the changes not applied.</summary>
+    [RelayCommand]
+    private async Task CancelEditAsync()
+    {
+        DropPreview();
+        Pending.Clear();
+        Password = PasswordAgain = string.Empty;
+        if (IsNew)
+        {
+            NewName = ConnectionLimit = ValidUntil = Login = string.Empty;
+            NewInServer = AttributeSuperuser = AttributeCreateDatabase = AttributeCreateRole = AttributeReplication = false;
+            AttributeInherit = true;
+            AttributeCanLogin = !NewIsRole;
+            Status = null;
+            return;
+        }
+
+        await LoadAsync();
+    }
+
+    private void Unqueue(AccessChangeKind kind)
+    {
+        foreach (var earlier in Pending.Where(p => p.Change.Kind == kind).ToList())
+        {
+            Pending.Remove(earlier);
+        }
+    }
+
+    private bool QueueCreate()
     {
         var name = NewName.Trim();
         if (name.Length == 0)
         {
             Fail(Strings.SecurityNameRequired);
-            return;
+            return false;
         }
 
         if (Options() is not { } options || !PasswordOk(out var password))
         {
-            return;
+            return false;
+        }
+
+        // Without a password the MySQL script would create a role instead of the user that was asked for.
+        if (IsHostBased && !NewIsRole && password is null)
+        {
+            Fail(Strings.SecurityPasswordRequired);
+            return false;
         }
 
         string? scope = !HasScopes ? null
             : NewInServer ? (NewIsRole ? PrincipalScopes.ServerRole : PrincipalScopes.Login)
             : (NewIsRole ? PrincipalScopes.DatabaseRole : PrincipalScopes.User);
-        foreach (var earlier in Pending.Where(p => p.Change.Kind == AccessChangeKind.CreatePrincipal).ToList())
-        {
-            Pending.Remove(earlier);
-        }
-
+        Unqueue(AccessChangeKind.CreatePrincipal);
         Queue(new AccessChange(AccessChangeKind.CreatePrincipal, name, scope, Options: options, Password: ShowPassword ? password : null),
             Strings.Format(Strings.SecurityPendingCreate, name));
+        return true;
     }
 
-    [RelayCommand]
-    private void AddAttributes()
+    private bool QueueForm()
     {
-        if (Options() is { } options)
+        if (Options() is not { } options || !PasswordOk(out var password))
         {
+            return false;
+        }
+
+        if (options != _loadedOptions)
+        {
+            Unqueue(AccessChangeKind.AlterPrincipal);
             Queue(new AccessChange(AccessChangeKind.AlterPrincipal, Name, Scope, Options: options), Strings.SecurityPendingAttributes);
         }
-    }
 
-    [RelayCommand]
-    private void AddPassword()
-    {
-        if (!PasswordOk(out var password))
+        if (ShowPassword && password is not null)
         {
-            return;
+            Unqueue(AccessChangeKind.SetPassword);
+            Queue(new AccessChange(AccessChangeKind.SetPassword, Name, Scope, Password: password), Strings.SecurityPendingPassword);
         }
 
-        if (password is null)
+        if (Pending.Count == 0)
         {
-            Fail(Strings.SecurityPasswordRequired);
-            return;
+            Fail(Strings.SecurityNothingPending);
+            return false;
         }
 
-        Queue(new AccessChange(AccessChangeKind.SetPassword, Name, Scope, Password: password), Strings.SecurityPendingPassword);
-        Password = PasswordAgain = string.Empty;
+        return true;
     }
 
     [RelayCommand]

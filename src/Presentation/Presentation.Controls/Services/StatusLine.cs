@@ -17,7 +17,7 @@ public sealed class StatusLine : Grid
     /// <summary>Whether the message is a failure, when the page knows it.</summary>
     public static readonly StyledProperty<bool> IsErrorProperty = AvaloniaProperty.Register<StatusLine, bool>(nameof(IsError));
 
-    private readonly PathIcon _icon = new() { Width = 16, Height = 16, VerticalAlignment = VerticalAlignment.Top };
+    private readonly PathIcon _icon = new() { Width = 16, Height = 16, VerticalAlignment = VerticalAlignment.Center };
     private readonly SelectableTextBlock _text = new() { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
 
     /// <summary>Creates the line.</summary>
