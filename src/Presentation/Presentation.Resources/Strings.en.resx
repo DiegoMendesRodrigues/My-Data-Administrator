@@ -3418,4 +3418,7 @@ A restore replaces the current data.</value>
   <data name="AiMarkRemote" xml:space="preserve">
     <value>Remote service</value>
   </data>
+  <data name="AiOllamaStopped" xml:space="preserve">
+    <value>Ollama is installed but not running. Open the Ollama app and use "Test and list models".</value>
+  </data>
 </root>

@@ -498,6 +498,9 @@ internal sealed class FakeBackend :
         return Task.FromResult(Result.Success());
     }
 
+    Task<Result<IReadOnlyList<string>>> MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases.ListLocalModelsAsync(string kind, string endpoint, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<string>>.Success([]));
+
     Task<Result<IReadOnlyList<string>>> MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases.ListModelsAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(Result<IReadOnlyList<string>>.Success(["model-a", "model-b"]));
 

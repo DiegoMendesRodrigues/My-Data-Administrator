@@ -156,6 +156,24 @@ internal sealed class AiProviderUseCases(
         return deleted;
     }
 
+    public async Task<Result<IReadOnlyList<string>>> ListLocalModelsAsync(string kind, string endpoint, CancellationToken cancellationToken)
+    {
+        if (!(await settings.LoadAsync(cancellationToken)).Enabled)
+        {
+            return AiErrors.Disabled;
+        }
+
+        if (AiProviderKinds.IsRemote(kind) || registry.Find(kind) is not { } provider)
+        {
+            return Error.Validation("ai.kind_unknown", "The kind of provider is not a local one.");
+        }
+
+        var address = AiEndpointRules.Resolve(kind, endpoint);
+        return address.IsFailure
+            ? address.Error!
+            : await provider.ListModelsAsync(new AiEndpoint(address.Value, null), cancellationToken);
+    }
+
     public async Task<Result<IReadOnlyList<string>>> ListModelsAsync(Guid id, CancellationToken cancellationToken)
     {
         if (!(await settings.LoadAsync(cancellationToken)).Enabled)

@@ -3391,4 +3391,7 @@ public static class Strings
 
     /// <summary>Remote service</summary>
     public static string AiMarkRemote => Get(nameof(AiMarkRemote));
+
+    /// <summary>Ollama is installed but not running. Open the Ollama app and use "Test and list models".</summary>
+    public static string AiOllamaStopped => Get(nameof(AiOllamaStopped));
 }

@@ -42,6 +42,22 @@ public sealed class AiProviderUseCasesTests
         Assert.Equal(0, _adapter.Calls);
     }
 
+    [Fact]
+    public async Task LocalModelsAreListedBeforeSavingButNeverForARemoteKind()
+    {
+        var useCases = Create();
+        await useCases.SaveSettingsAsync(AiSettingsDto.Default with { Enabled = true }, Token);
+
+        var local = await useCases.ListLocalModelsAsync(AiProviderKinds.Ollama, string.Empty, Token);
+        var remote = await useCases.ListLocalModelsAsync(AiProviderKinds.Anthropic, string.Empty, Token);
+        var elsewhere = await useCases.ListLocalModelsAsync(AiProviderKinds.Ollama, "http://example.com:11434", Token);
+
+        Assert.True(local.IsSuccess);
+        Assert.True(remote.IsFailure);
+        Assert.True(elsewhere.IsFailure);
+        Assert.Equal(1, _adapter.Calls);
+    }
+
     [Theory]
     [InlineData("http://192.168.0.10:11434")]
     [InlineData("https://api.example.com")]

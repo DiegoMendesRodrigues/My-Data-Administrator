@@ -3418,4 +3418,7 @@ Restaurar substitui os dados atuais.</value>
   <data name="AiMarkRemote" xml:space="preserve">
     <value>Serviço remoto</value>
   </data>
+  <data name="AiOllamaStopped" xml:space="preserve">
+    <value>O Ollama está instalado, mas não está em execução. Abra o aplicativo Ollama e use "Testar e listar modelos".</value>
+  </data>
 </root>
