@@ -3853,4 +3853,16 @@ public static class Strings
 
     /// <summary>This database has no execution plan view.</summary>
     public static string PlanUnsupported => Get(nameof(PlanUnsupported));
+
+    /// <summary>Select the next occurrence</summary>
+    public static string EditorAddNextOccurrence => Get(nameof(EditorAddNextOccurrence));
+
+    /// <summary>Select all occurrences</summary>
+    public static string EditorSelectOccurrences => Get(nameof(EditorSelectOccurrences));
+
+    /// <summary>Add a cursor (Esc goes back to one)</summary>
+    public static string EditorAddCursorClick => Get(nameof(EditorAddCursorClick));
+
+    /// <summary>Column selection (or Alt+drag)</summary>
+    public static string EditorColumnSelection => Get(nameof(EditorColumnSelection));
 }

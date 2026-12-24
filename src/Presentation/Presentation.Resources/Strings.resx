@@ -3880,4 +3880,16 @@ Restaurar substitui os dados atuais.</value>
   <data name="PlanUnsupported" xml:space="preserve">
     <value>Este banco não oferece o plano de execução.</value>
   </data>
+  <data name="EditorAddNextOccurrence" xml:space="preserve">
+    <value>Selecionar a próxima ocorrência</value>
+  </data>
+  <data name="EditorSelectOccurrences" xml:space="preserve">
+    <value>Selecionar todas as ocorrências</value>
+  </data>
+  <data name="EditorAddCursorClick" xml:space="preserve">
+    <value>Acrescentar um cursor (Esc volta a um)</value>
+  </data>
+  <data name="EditorColumnSelection" xml:space="preserve">
+    <value>Seleção em coluna (ou Alt+arrastar)</value>
+  </data>
 </root>

@@ -82,3 +82,15 @@ O responsável pelo produto decidiu **manter o AvaloniaEdit** como editor, sem a
 - Os demais critérios da seção acima (IME, teclas mortas, escalas, temas, matriz Linux, documentos grandes) seguem como aceite manual da Fase 3; múltiplos cursores são limitação conhecida.
 
 **Aprovação:** aprovado em 2026-12-20 pelo merge do PR #14, que registra a EFT 1.2 e este ADR. A validação no Linux e os testes de acessibilidade seguem como critérios de aceite da Fase 3.
+
+## Complemento (24/12/2026): vários cursores
+
+A limitação de um só cursor deixou de valer. O AvaloniaEdit continua com um cursor; os outros são do aplicativo (`Editor/MultiCaret.cs`):
+
+- `Ctrl+Shift+D` seleciona a palavra e acrescenta a próxima ocorrência; `Ctrl+Shift+L` marca todas; `Ctrl+Alt+clique` acrescenta um cursor; `Esc` volta a um. `Ctrl+D` segue apagando a linha.
+- A seleção em coluna é a do próprio editor (`Alt+arrastar`, `Alt+Shift+setas`).
+- Digitar, apagar, Enter, Tab, setas, Home, End, copiar, recortar e colar valem para todos, num só passo de desfazer. Ao colar, se houver uma linha por cursor, cada um recebe a sua.
+- Até 500 cursores. Autocomplete e modelos de código ficam desligados com mais de um.
+- Qualquer outra alteração do texto ou movimento do cursor principal volta a um cursor, para nenhuma posição apontar para texto que mudou.
+
+Pendente no aceite manual: teclas mortas e IME com vários cursores, e `Alt+arrastar` no Linux (há gerenciadores de janela que movem a janela com Alt).

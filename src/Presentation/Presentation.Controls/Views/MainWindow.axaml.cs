@@ -299,6 +299,12 @@ public partial class MainWindow : Window
             case "complete":
                 _ = editor!.ShowCompletionAsync();
                 break;
+            case "addNextOccurrence":
+                editor!.AddNextOccurrence();
+                break;
+            case "selectAllOccurrences":
+                editor!.SelectAllOccurrences();
+                break;
             case "editorSelectAll" or "formatSql" or "upperCase" or "lowerCase" or "removeSpaces" or "trimStart" or "trimEnd"
                 or "commentLines" or "uncommentLines" or "renameScript" or "revertScript":
                 _ = this.GetVisualDescendants().OfType<SessionWorkspaceView>().FirstOrDefault()?.RunAsync(command.Id);

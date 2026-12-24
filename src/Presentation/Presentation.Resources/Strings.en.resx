@@ -3880,4 +3880,16 @@ A restore replaces the current data.</value>
   <data name="PlanUnsupported" xml:space="preserve">
     <value>This database has no execution plan view.</value>
   </data>
+  <data name="EditorAddNextOccurrence" xml:space="preserve">
+    <value>Select the next occurrence</value>
+  </data>
+  <data name="EditorSelectOccurrences" xml:space="preserve">
+    <value>Select all occurrences</value>
+  </data>
+  <data name="EditorAddCursorClick" xml:space="preserve">
+    <value>Add a cursor (Esc goes back to one)</value>
+  </data>
+  <data name="EditorColumnSelection" xml:space="preserve">
+    <value>Column selection (or Alt+drag)</value>
+  </data>
 </root>

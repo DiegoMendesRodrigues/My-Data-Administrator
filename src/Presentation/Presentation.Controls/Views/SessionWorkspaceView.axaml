@@ -135,6 +135,8 @@
                         <MenuItem Header="{x:Static res:Strings.EditorUncomment}" Tag="uncommentLines" Click="OnEditorMenu" />
                       </MenuItem>
                 <Separator />
+                <MenuItem Header="{x:Static res:Strings.EditorAddNextOccurrence}" Tag="addNextOccurrence" Click="OnEditorMenu" />
+                <MenuItem Header="{x:Static res:Strings.EditorSelectOccurrences}" Tag="selectAllOccurrences" Click="OnEditorMenu" />
                 <MenuItem Header="{x:Static res:Strings.EditorAssist}" Tag="complete" Click="OnEditorMenu"><MenuItem.Icon><PathIcon Data="{StaticResource IconSparkle}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon></MenuItem>
                 <MenuItem Header="{x:Static res:Strings.MenuCut}" Tag="cut" Click="OnEditorMenu"><MenuItem.Icon><PathIcon Data="{StaticResource IconCut}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon></MenuItem>
                 <MenuItem Header="{x:Static res:Strings.MenuCopy}" Tag="copy" Click="OnEditorMenu"><MenuItem.Icon><PathIcon Data="{StaticResource IconCopy}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon></MenuItem>
