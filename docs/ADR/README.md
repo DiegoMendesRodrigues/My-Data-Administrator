@@ -78,3 +78,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-066](ADR-MDA-066-arvore-do-plano-estimado.md) | Árvore do plano estimado | Aprovado (24/12/2026); implementado |
 | [ADR-MDA-067](ADR-MDA-067-variaveis-e-parametros-nos-scripts.md) | Variáveis e parâmetros nos scripts | Aprovado (24/12/2026); implementado |
 | [ADR-MDA-068](ADR-MDA-068-execucao-real-do-plano.md) | Execução real para medir o plano | Aprovado (24/12/2026); implementado |
+| [ADR-MDA-069](ADR-MDA-069-gestao-de-usuarios-papeis-e-permissoes.md) | Gestão de usuários, papéis e permissões | Aprovado (24/12/2026); não implementado |
