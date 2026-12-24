@@ -327,10 +327,10 @@
           <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent">
             <StackPanel.ContextMenu>
               <ContextMenu>
-                <MenuItem Header="{Binding NewText}" Click="OnNewPrincipal">
+                <MenuItem Header="{Binding NewText}" Click="OnNewPrincipalAsync">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="{x:Static res:Strings.MenuRefresh}" Click="OnRefreshPrincipals">
+                <MenuItem Header="{x:Static res:Strings.MenuRefresh}" Click="OnRefreshPrincipalsAsync">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconRefresh}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
               </ContextMenu>

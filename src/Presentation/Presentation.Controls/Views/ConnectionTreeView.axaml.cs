@@ -184,7 +184,7 @@ public partial class ConnectionTreeView : UserControl
         }
     }
 
-    private async void OnNewPrincipal(object? sender, RoutedEventArgs e)
+    private async void OnNewPrincipalAsync(object? sender, RoutedEventArgs e)
     {
         if ((sender as Control)?.DataContext is PrincipalFolderViewModel folder && Shell is { } shell)
         {
@@ -192,7 +192,7 @@ public partial class ConnectionTreeView : UserControl
         }
     }
 
-    private async void OnRefreshPrincipals(object? sender, RoutedEventArgs e)
+    private async void OnRefreshPrincipalsAsync(object? sender, RoutedEventArgs e)
     {
         if ((sender as Control)?.DataContext is PrincipalFolderViewModel folder)
         {
