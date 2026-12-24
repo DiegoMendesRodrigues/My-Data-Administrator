@@ -3955,4 +3955,91 @@ public static class Strings
 
     /// <summary>The user of this connection is not allowed to read these server statistics. The plan of a statement is still available. On MySQL and MariaDB an administrator grants SELECT on performance_schema and sys; shared hosting usually does not offer it.</summary>
     public static string QueriesNoPermission => Get(nameof(QueriesNoPermission));
+
+    /// <summary>Security</summary>
+    public static string SecurityFolder => Get(nameof(SecurityFolder));
+
+    /// <summary>Users</summary>
+    public static string SecurityUsers => Get(nameof(SecurityUsers));
+
+    /// <summary>Roles</summary>
+    public static string SecurityRoles => Get(nameof(SecurityRoles));
+
+    /// <summary>Read only. The privileges show what was granted to the user or role, to its roles and to PUBLIC, in the database of this connection; the effective privilege is not computed. Roles apply to the whole server. Functions and types are not listed.</summary>
+    public static string SecurityIntro => Get(nameof(SecurityIntro));
+
+    /// <summary>General</summary>
+    public static string SecurityGeneral => Get(nameof(SecurityGeneral));
+
+    /// <summary>Member of</summary>
+    public static string SecurityMemberOf => Get(nameof(SecurityMemberOf));
+
+    /// <summary>Members</summary>
+    public static string SecurityMembers => Get(nameof(SecurityMembers));
+
+    /// <summary>Privileges</summary>
+    public static string SecurityPrivileges => Get(nameof(SecurityPrivileges));
+
+    /// <summary>Type</summary>
+    public static string SecurityColType => Get(nameof(SecurityColType));
+
+    /// <summary>Object</summary>
+    public static string SecurityColObject => Get(nameof(SecurityColObject));
+
+    /// <summary>Privilege</summary>
+    public static string SecurityColPrivilege => Get(nameof(SecurityColPrivilege));
+
+    /// <summary>Can grant</summary>
+    public static string SecurityColGrantable => Get(nameof(SecurityColGrantable));
+
+    /// <summary>Origin</summary>
+    public static string SecurityColOrigin => Get(nameof(SecurityColOrigin));
+
+    /// <summary>Direct</summary>
+    public static string SecurityDirect => Get(nameof(SecurityDirect));
+
+    /// <summary>Through {0}</summary>
+    public static string SecurityThrough => Get(nameof(SecurityThrough));
+
+    /// <summary>Yes</summary>
+    public static string SecurityYes => Get(nameof(SecurityYes));
+
+    /// <summary>No</summary>
+    public static string SecurityNo => Get(nameof(SecurityNo));
+
+    /// <summary>None</summary>
+    public static string SecurityNone => Get(nameof(SecurityNone));
+
+    /// <summary>No limit</summary>
+    public static string SecurityNoLimit => Get(nameof(SecurityNoLimit));
+
+    /// <summary>Can log in</summary>
+    public static string SecurityCanLogin => Get(nameof(SecurityCanLogin));
+
+    /// <summary>Superuser</summary>
+    public static string SecuritySuperuser => Get(nameof(SecuritySuperuser));
+
+    /// <summary>Creates databases</summary>
+    public static string SecurityCreateDatabase => Get(nameof(SecurityCreateDatabase));
+
+    /// <summary>Creates roles</summary>
+    public static string SecurityCreateRole => Get(nameof(SecurityCreateRole));
+
+    /// <summary>Replication</summary>
+    public static string SecurityReplication => Get(nameof(SecurityReplication));
+
+    /// <summary>Inherits the privileges of its roles</summary>
+    public static string SecurityInherit => Get(nameof(SecurityInherit));
+
+    /// <summary>Connection limit</summary>
+    public static string SecurityConnectionLimit => Get(nameof(SecurityConnectionLimit));
+
+    /// <summary>Password valid until</summary>
+    public static string SecurityValidUntil => Get(nameof(SecurityValidUntil));
+
+    /// <summary>Read at {0}.</summary>
+    public static string SecurityReadAt => Get(nameof(SecurityReadAt));
+
+    /// <summary>Showing the first {0} privileges.</summary>
+    public static string SecurityTruncated => Get(nameof(SecurityTruncated));
 }

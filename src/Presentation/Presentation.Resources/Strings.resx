@@ -3980,4 +3980,91 @@ Restaurar substitui os dados atuais.</value>
   <data name="QueriesNoPermission" xml:space="preserve">
     <value>O usuário desta conexão não tem permissão para ler estas estatísticas do servidor. O plano de uma instrução continua disponível. No MySQL e no MariaDB, o administrador libera com SELECT em performance_schema e sys; em hospedagem compartilhada isso costuma não ser oferecido.</value>
   </data>
+  <data name="SecurityFolder" xml:space="preserve">
+    <value>Segurança</value>
+  </data>
+  <data name="SecurityUsers" xml:space="preserve">
+    <value>Usuários</value>
+  </data>
+  <data name="SecurityRoles" xml:space="preserve">
+    <value>Papéis</value>
+  </data>
+  <data name="SecurityIntro" xml:space="preserve">
+    <value>Somente leitura. Os privilégios mostram o que foi concedido ao usuário ou papel, aos papéis dele e a PUBLIC, no banco desta conexão; o privilégio efetivo não é calculado. Papéis valem para o servidor inteiro. Funções e tipos não são listados.</value>
+  </data>
+  <data name="SecurityGeneral" xml:space="preserve">
+    <value>Geral</value>
+  </data>
+  <data name="SecurityMemberOf" xml:space="preserve">
+    <value>Membro de</value>
+  </data>
+  <data name="SecurityMembers" xml:space="preserve">
+    <value>Membros</value>
+  </data>
+  <data name="SecurityPrivileges" xml:space="preserve">
+    <value>Privilégios</value>
+  </data>
+  <data name="SecurityColType" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="SecurityColObject" xml:space="preserve">
+    <value>Objeto</value>
+  </data>
+  <data name="SecurityColPrivilege" xml:space="preserve">
+    <value>Privilégio</value>
+  </data>
+  <data name="SecurityColGrantable" xml:space="preserve">
+    <value>Pode conceder</value>
+  </data>
+  <data name="SecurityColOrigin" xml:space="preserve">
+    <value>Origem</value>
+  </data>
+  <data name="SecurityDirect" xml:space="preserve">
+    <value>Direto</value>
+  </data>
+  <data name="SecurityThrough" xml:space="preserve">
+    <value>Por {0}</value>
+  </data>
+  <data name="SecurityYes" xml:space="preserve">
+    <value>Sim</value>
+  </data>
+  <data name="SecurityNo" xml:space="preserve">
+    <value>Não</value>
+  </data>
+  <data name="SecurityNone" xml:space="preserve">
+    <value>Nenhum</value>
+  </data>
+  <data name="SecurityNoLimit" xml:space="preserve">
+    <value>Sem limite</value>
+  </data>
+  <data name="SecurityCanLogin" xml:space="preserve">
+    <value>Pode conectar</value>
+  </data>
+  <data name="SecuritySuperuser" xml:space="preserve">
+    <value>Superusuário</value>
+  </data>
+  <data name="SecurityCreateDatabase" xml:space="preserve">
+    <value>Cria bancos</value>
+  </data>
+  <data name="SecurityCreateRole" xml:space="preserve">
+    <value>Cria papéis</value>
+  </data>
+  <data name="SecurityReplication" xml:space="preserve">
+    <value>Replicação</value>
+  </data>
+  <data name="SecurityInherit" xml:space="preserve">
+    <value>Herda privilégios dos papéis</value>
+  </data>
+  <data name="SecurityConnectionLimit" xml:space="preserve">
+    <value>Limite de conexões</value>
+  </data>
+  <data name="SecurityValidUntil" xml:space="preserve">
+    <value>Senha válida até</value>
+  </data>
+  <data name="SecurityReadAt" xml:space="preserve">
+    <value>Lido em {0}.</value>
+  </data>
+  <data name="SecurityTruncated" xml:space="preserve">
+    <value>Mostrando os primeiros {0} privilégios.</value>
+  </data>
 </root>

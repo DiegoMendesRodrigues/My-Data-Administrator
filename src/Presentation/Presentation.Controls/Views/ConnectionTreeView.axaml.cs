@@ -175,6 +175,9 @@ public partial class ConnectionTreeView : UserControl
             case ConnectionNodeViewModel { IsConnected: true } connection:
                 (DataContext as ConnectionTreeViewModel)?.OpenEditorCommand.Execute(connection);
                 break;
+            case PrincipalNodeViewModel principal:
+                _ = Shell?.ShowPrincipalAsync(principal);
+                break;
             case MetadataNodeViewModel node when IsData(node):
                 Show(node);
                 break;

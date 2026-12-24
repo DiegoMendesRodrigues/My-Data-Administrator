@@ -145,6 +145,7 @@ public sealed record ConnectionTestDto(
 /// <param name="ProviderOptionKeys">Keys of the connector-specific options the profile may carry.</param>
 /// <param name="VacuumTable">Whether a table can be vacuumed.</param>
 /// <param name="VacuumDatabase">Whether the database can be vacuumed.</param>
+/// <param name="AccessRead">Whether users and roles can be seen.</param>
 public sealed record ConnectorDto(
     string Id,
     string DisplayName,
@@ -153,4 +154,5 @@ public sealed record ConnectorDto(
     IReadOnlyList<string>? ProviderOptionKeys = null,
     MyDataAdministrator.Application.Abstractions.Connectors.TlsSupport? Tls = null,
     bool VacuumTable = false,
-    bool VacuumDatabase = false);
+    bool VacuumDatabase = false,
+    bool AccessRead = false);

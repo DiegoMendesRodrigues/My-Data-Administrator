@@ -317,6 +317,24 @@
             <TextBlock Text="{Binding TypeText}" Opacity="0.55" FontSize="11" VerticalAlignment="Center" />
           </StackPanel>
         </TreeDataTemplate>
+        <TreeDataTemplate DataType="vm:SecurityFolderViewModel" ItemsSource="{Binding Items}">
+          <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent">
+            <PathIcon Data="{StaticResource IconKey}" Foreground="{DynamicResource IconOrangeBrush}" Width="15" Height="15" />
+            <TextBlock Text="{Binding Name}" />
+          </StackPanel>
+        </TreeDataTemplate>
+        <TreeDataTemplate DataType="vm:PrincipalFolderViewModel" ItemsSource="{Binding Items}">
+          <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent">
+            <PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconGrayBrush}" Width="15" Height="15" />
+            <TextBlock Text="{Binding Name}" />
+          </StackPanel>
+        </TreeDataTemplate>
+        <DataTemplate DataType="vm:PrincipalNodeViewModel">
+          <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent">
+            <PathIcon Data="{StaticResource IconKey}" Foreground="{DynamicResource IconBlueBrush}" Width="13" Height="13" />
+            <TextBlock Text="{Binding Name}" />
+          </StackPanel>
+        </DataTemplate>
         <DataTemplate DataType="vm:ExplorerLeafViewModel">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <PathIcon Data="{Binding Icon, Converter={x:Static services:IconConverter.Instance}}" Foreground="{DynamicResource IconBlueBrush}" Width="15" Height="15" />

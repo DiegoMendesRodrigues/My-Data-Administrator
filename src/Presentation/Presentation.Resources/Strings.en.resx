@@ -3980,4 +3980,91 @@ A restore replaces the current data.</value>
   <data name="QueriesNoPermission" xml:space="preserve">
     <value>The user of this connection is not allowed to read these server statistics. The plan of a statement is still available. On MySQL and MariaDB an administrator grants SELECT on performance_schema and sys; shared hosting usually does not offer it.</value>
   </data>
+  <data name="SecurityFolder" xml:space="preserve">
+    <value>Security</value>
+  </data>
+  <data name="SecurityUsers" xml:space="preserve">
+    <value>Users</value>
+  </data>
+  <data name="SecurityRoles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="SecurityIntro" xml:space="preserve">
+    <value>Read only. The privileges show what was granted to the user or role, to its roles and to PUBLIC, in the database of this connection; the effective privilege is not computed. Roles apply to the whole server. Functions and types are not listed.</value>
+  </data>
+  <data name="SecurityGeneral" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="SecurityMemberOf" xml:space="preserve">
+    <value>Member of</value>
+  </data>
+  <data name="SecurityMembers" xml:space="preserve">
+    <value>Members</value>
+  </data>
+  <data name="SecurityPrivileges" xml:space="preserve">
+    <value>Privileges</value>
+  </data>
+  <data name="SecurityColType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="SecurityColObject" xml:space="preserve">
+    <value>Object</value>
+  </data>
+  <data name="SecurityColPrivilege" xml:space="preserve">
+    <value>Privilege</value>
+  </data>
+  <data name="SecurityColGrantable" xml:space="preserve">
+    <value>Can grant</value>
+  </data>
+  <data name="SecurityColOrigin" xml:space="preserve">
+    <value>Origin</value>
+  </data>
+  <data name="SecurityDirect" xml:space="preserve">
+    <value>Direct</value>
+  </data>
+  <data name="SecurityThrough" xml:space="preserve">
+    <value>Through {0}</value>
+  </data>
+  <data name="SecurityYes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="SecurityNo" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="SecurityNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="SecurityNoLimit" xml:space="preserve">
+    <value>No limit</value>
+  </data>
+  <data name="SecurityCanLogin" xml:space="preserve">
+    <value>Can log in</value>
+  </data>
+  <data name="SecuritySuperuser" xml:space="preserve">
+    <value>Superuser</value>
+  </data>
+  <data name="SecurityCreateDatabase" xml:space="preserve">
+    <value>Creates databases</value>
+  </data>
+  <data name="SecurityCreateRole" xml:space="preserve">
+    <value>Creates roles</value>
+  </data>
+  <data name="SecurityReplication" xml:space="preserve">
+    <value>Replication</value>
+  </data>
+  <data name="SecurityInherit" xml:space="preserve">
+    <value>Inherits the privileges of its roles</value>
+  </data>
+  <data name="SecurityConnectionLimit" xml:space="preserve">
+    <value>Connection limit</value>
+  </data>
+  <data name="SecurityValidUntil" xml:space="preserve">
+    <value>Password valid until</value>
+  </data>
+  <data name="SecurityReadAt" xml:space="preserve">
+    <value>Read at {0}.</value>
+  </data>
+  <data name="SecurityTruncated" xml:space="preserve">
+    <value>Showing the first {0} privileges.</value>
+  </data>
 </root>

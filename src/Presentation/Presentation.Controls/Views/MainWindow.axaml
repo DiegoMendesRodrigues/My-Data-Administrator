@@ -99,6 +99,9 @@
     <DataTemplate DataType="pages:MonitorViewModel">
       <views:MonitorView />
     </DataTemplate>
+    <DataTemplate DataType="pages:PrincipalViewModel">
+      <views:PrincipalView />
+    </DataTemplate>
     <DataTemplate DataType="pages:ConnectViewModel">
       <views:ConnectView Margin="14,4,4,0" />
     </DataTemplate>

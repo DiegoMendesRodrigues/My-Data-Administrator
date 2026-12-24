@@ -104,6 +104,12 @@ public sealed partial class ShellViewModel : ViewModelBase
                 ForgetInHistory(designer);
             }
 
+            foreach (var principal in OpenTabs.OfType<PrincipalViewModel>().Where(p => p.Workspace == workspace).ToList())
+            {
+                CloseTabCommand.Execute(principal);
+                ForgetInHistory(principal);
+            }
+
             foreach (var page in Pages)
             {
                 page.OnWorkspaceClosed(workspace);
@@ -430,6 +436,15 @@ public sealed partial class ShellViewModel : ViewModelBase
 
         var page = new TableDesignerViewModel(_connections.UseCases, _workspaces, workspace, schema);
         CurrentPage = page;
+        await LastNavigation;
+    }
+
+    /// <summary>Shows the tab of a user or role, opening it when needed (ADR-MDA-069).</summary>
+    public async Task ShowPrincipalAsync(PrincipalNodeViewModel node)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        CurrentPage = OpenTabs.OfType<PrincipalViewModel>().FirstOrDefault(p => p.Workspace == node.Workspace && p.Name == node.Name)
+            ?? new PrincipalViewModel(_connections.UseCases, node.Workspace, node.Name);
         await LastNavigation;
     }
 

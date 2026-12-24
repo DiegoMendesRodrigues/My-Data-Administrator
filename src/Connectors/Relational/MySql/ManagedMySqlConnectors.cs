@@ -51,7 +51,10 @@ public sealed class SingleStoreConnector(TimeProvider timeProvider) : MySqlFamil
             new(CapabilityKeys.AdminTableTruncate, CapabilityState.Partial, NotVerified),
             new(CapabilityKeys.AdminTableDrop, CapabilityState.Partial, NotVerified),
             new(CapabilityKeys.AdminIndexCreate, CapabilityState.Partial, NotVerified),
-            new(CapabilityKeys.AdminIndexDrop, CapabilityState.Partial, NotVerified));
+            new(CapabilityKeys.AdminIndexDrop, CapabilityState.Partial, NotVerified),
+            new(CapabilityKeys.AccessRead, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."),
+            new(CapabilityKeys.AccessPrincipalsWrite, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."),
+            new(CapabilityKeys.AccessPrivilegesWrite, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."));
 }
 
 /// <summary>Registration of the managed MySQL services.</summary>

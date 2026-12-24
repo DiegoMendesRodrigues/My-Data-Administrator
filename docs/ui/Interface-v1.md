@@ -160,3 +160,4 @@ e Triggers, e Esvaziar tabela.
 - Na aba do plano de uma leitura (menos no SQLite): "Executar e medir" pergunta antes (aviso forte em produção), pode ser cancelado e mostra linhas e tempo reais.
 - A barra lateral do editor também tem o botão "Explicar plano".
 - Página Consultas: sem permissão para as estatísticas do servidor, explica na própria página, sem janela de erro.
+- Pasta "Segurança" em cada conexão PostgreSQL aberta (ADR-MDA-069): Usuários e Papéis; o duplo clique abre a aba com atributos, papéis e privilégios, somente leitura.

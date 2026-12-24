@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Connectors.Relational.Access;
 using MyDataAdministrator.Connectors.Relational.Plans;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
@@ -65,6 +66,9 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
     public virtual IMonitoringProvider? Monitoring { get; } = new RelationalMonitoringProvider(MonitorFlavor.PostgreSql);
 
     /// <inheritdoc />
+    public virtual IAccessControlProvider? AccessControl { get; } = new PostgreSqlAccessControl();
+
+    /// <inheritdoc />
     public virtual IPlanProvider? Plans { get; } = new RelationalPlanProvider(PlanFlavor.PostgreSql);
 
     /// <summary>Backup by <c>pg_dump</c> and restore by <c>pg_restore</c> (ADR-MDA-059).</summary>
@@ -116,6 +120,9 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.AdminTableDrop, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
+                new(CapabilityKeys.AccessRead, CapabilityState.Complete),
+                new(CapabilityKeys.AccessPrincipalsWrite, CapabilityState.Unsupported, "Managing users and privileges arrives in the next phases of ADR-MDA-069."),
+                new(CapabilityKeys.AccessPrivilegesWrite, CapabilityState.Unsupported, "Managing users and privileges arrives in the next phases of ADR-MDA-069."),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Partial,
                     "Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes."),
             ]));
