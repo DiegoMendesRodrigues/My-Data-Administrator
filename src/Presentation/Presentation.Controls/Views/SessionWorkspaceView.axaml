@@ -22,6 +22,9 @@
           <Button Classes="side" Command="{Binding ActiveTab.ExecuteCancelCommand}" ToolTip.Tip="{Binding CancelText}" AutomationProperties.Name="{Binding CancelText}" IsEnabled="{Binding ActiveTab.IsRunning}">
             <PathIcon Data="{StaticResource IconStop}" Foreground="{DynamicResource IconRedBrush}" />
           </Button>
+          <Button Name="ExplainButton" Classes="side" IsEnabled="{Binding HasTabs}" Command="{Binding ActiveTab.ExplainCommand}" ToolTip.Tip="{Binding ExplainPlanTip}" AutomationProperties.Name="{Binding ExplainPlanTip}">
+            <PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" />
+          </Button>
           <Button Name="OpenFileButton" Classes="side" Command="{Binding OpenFileCommand}" ToolTip.Tip="{Binding OpenFileText}" AutomationProperties.Name="{Binding OpenFileText}">
             <PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconBlueBrush}" />
           </Button>

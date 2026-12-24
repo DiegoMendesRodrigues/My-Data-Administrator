@@ -3976,4 +3976,5 @@ A restore replaces the current data.</value>
   <data name="PlanMeasuredTabTitle" xml:space="preserve">
     <value>Plan {0} (measured)</value>
   </data>
+  <data name="ExplainPlanTip" xml:space="preserve"><value>Explain plan (Ctrl+Shift+P). Does not run the query.</value></data>
 </root>

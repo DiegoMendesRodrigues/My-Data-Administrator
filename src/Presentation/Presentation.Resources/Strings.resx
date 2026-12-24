@@ -3976,4 +3976,5 @@ Restaurar substitui os dados atuais.</value>
   <data name="PlanMeasuredTabTitle" xml:space="preserve">
     <value>Plano {0} (medido)</value>
   </data>
+  <data name="ExplainPlanTip" xml:space="preserve"><value>Explicar plano (Ctrl+Shift+P). Não executa a consulta.</value></data>
 </root>

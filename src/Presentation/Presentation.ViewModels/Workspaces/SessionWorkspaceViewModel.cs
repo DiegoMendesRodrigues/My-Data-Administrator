@@ -431,6 +431,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     /// <summary>Label.</summary>
     public string ExecuteText => Strings.WorkspaceExecute;
 
+    /// <summary>Tooltip of the explain button.</summary>
+    public string ExplainPlanTip => Strings.ExplainPlanTip;
+
     /// <summary>Label.</summary>
     public string OpenFileText => Strings.TabOpenFile;
 

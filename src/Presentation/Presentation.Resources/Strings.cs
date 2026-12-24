@@ -3848,6 +3848,9 @@ public static class Strings
     /// <summary>Explain plan</summary>
     public static string MenuExplainPlan => Get(nameof(MenuExplainPlan));
 
+    /// <summary>Tooltip of the explain button of the editor side bar.</summary>
+    public static string ExplainPlanTip => Get(nameof(ExplainPlanTip));
+
     /// <summary>Explain the statement plan</summary>
     public static string ShortcutExplainPlan => Get(nameof(ShortcutExplainPlan));
 
