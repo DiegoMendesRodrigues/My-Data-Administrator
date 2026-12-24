@@ -158,6 +158,21 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ReadOnly_DoesNotProtectSequences_WhichIsWhyTheClassifierBlocksThem()
+    {
+        // The rollback of the read-only mode does not give sequence numbers back (ADR-MDA-011).
+        const string current = "SELECT CAST(current_value AS int) FROM sys.sequences WHERE object_id = OBJECT_ID('sales.invoice_no')";
+        var check = await OpenAsync();
+        var before = (int)(await ReadAsync((await ExecuteAsync(check, current)).Value.ResultSets.Single())).Single()[0]!;
+        var session = await OpenAsync(readOnly: true);
+
+        await ExecuteAsync(session, "SELECT NEXT VALUE FOR sales.invoice_no");
+        await ExecuteAsync(session, "SELECT NEXT VALUE FOR sales.invoice_no");
+
+        Assert.NotEqual(before, (int)(await ReadAsync((await ExecuteAsync(check, current)).Value.ResultSets.Single())).Single()[0]!);
+    }
+
+    [Fact]
     public async Task ReadOnly_InsideUserTransaction_UsesASavepoint()
     {
         var session = await OpenAsync(readOnly: true);

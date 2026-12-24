@@ -195,6 +195,12 @@ internal sealed class ConservativeStatementClassifier(ISqlDialectRegistry dialec
                 continue;
             }
 
+            // NEXT VALUE FOR moves a sequence, and no rollback brings the number back (ADR-MDA-011).
+            if (token.Text == "NEXT" && i + 2 < tokens.Count && tokens[i + 1] is { IsWord: true, Text: "VALUE" } && tokens[i + 2] is { IsWord: true, Text: "FOR" })
+            {
+                intent = (StatementIntent)Math.Max((int)intent, (int)StatementIntent.Write);
+            }
+
             if (SchemaStarts.Contains(token.Text))
             {
                 intent = (StatementIntent)Math.Max((int)intent, (int)StatementIntent.SchemaChange);

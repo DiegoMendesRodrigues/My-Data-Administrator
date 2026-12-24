@@ -68,6 +68,14 @@ public sealed class DialectClassifierTests
     private static readonly ConservativeStatementClassifier Classifier = new(new SqlDialectRegistry());
 
     [Theory]
+    [InlineData("SELECT NEXT VALUE FOR dbo.seq", StatementIntent.Write)]
+    [InlineData("SELECT next /* c */ value for dbo.seq AS n FROM t", StatementIntent.Write)]
+    [InlineData("WITH x AS (SELECT NEXT VALUE FOR s AS n) SELECT n FROM x", StatementIntent.Write)]
+    [InlineData("SELECT 'NEXT VALUE FOR s' AS t -- NEXT VALUE FOR s", StatementIntent.Read)]
+    [InlineData("SELECT next, value FROM t", StatementIntent.Read)]
+    public void ASequenceValueIsAWriteInTSql(string sql, StatementIntent expected) => Assert.Equal(expected, Classifier.Classify("sqlserver", sql));
+
+    [Theory]
     [InlineData("postgresql", "SELECT $$ DELETE FROM t $$")]
     [InlineData("postgresql", "SELECT $q$ it's ; DELETE FROM t $q$")]
     [InlineData("postgresql", "/* outer /* nested */ DELETE FROM t */ SELECT 1")]
