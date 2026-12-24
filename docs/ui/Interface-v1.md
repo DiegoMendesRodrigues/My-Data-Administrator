@@ -158,3 +158,5 @@ e Triggers, e Esvaziar tabela.
 - Script com :nome ou ${nome}: ao executar, a janela "Valores do script" pede cada campo e mostra o SQL resultante das variáveis (ADR-MDA-067).
 - Na aba do plano: "Gráfico" (caixas), "Guardar para comparar" e "Comparar com o guardado".
 - Na aba do plano de uma leitura (menos no SQLite): "Executar e medir" pergunta antes (aviso forte em produção), pode ser cancelado e mostra linhas e tempo reais.
+- A barra lateral do editor também tem o botão "Explicar plano".
+- Página Consultas: sem permissão para as estatísticas do servidor, explica na própria página, sem janela de erro.

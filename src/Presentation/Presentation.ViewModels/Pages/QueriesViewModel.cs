@@ -120,6 +120,9 @@ public sealed partial class QueriesViewModel(IUseCaseRunner useCases, WorkspaceH
         PlanStatus = null;
     }
 
+    internal static string Describe(Error error) =>
+        error.Category == ErrorCategory.Authorization ? Strings.QueriesNoPermission : error.Message;
+
     private bool CanRun() => Connection is not null && !IsBusy;
 
     [RelayCommand(CanExecute = nameof(CanRun))]
@@ -150,8 +153,12 @@ public sealed partial class QueriesViewModel(IUseCaseRunner useCases, WorkspaceH
             }
             else
             {
-                Status = top.Error!.Message;
-                UserNotices.Post(true, Status);
+                // A user without the permission is expected on hosted servers: said on the page, without a window.
+                Status = Describe(top.Error!);
+                if (top.Error!.Category != ErrorCategory.Authorization)
+                {
+                    UserNotices.Post(true, Status);
+                }
             }
 
             var indexes = await useCases.RunAsync<IQueryAnalysisUseCases, Result<IndexFindingsDto>>(uc => uc.ListIndexFindingsAsync(id, CancellationToken.None));
@@ -170,7 +177,7 @@ public sealed partial class QueriesViewModel(IUseCaseRunner useCases, WorkspaceH
             }
             else
             {
-                IndexStatus = indexes.Error!.Message;
+                IndexStatus = Describe(indexes.Error!);
             }
         }
         finally

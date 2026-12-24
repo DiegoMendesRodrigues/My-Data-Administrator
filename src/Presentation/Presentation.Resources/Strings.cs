@@ -3952,4 +3952,7 @@ public static class Strings
 
     /// <summary>Plan {0} (measured)</summary>
     public static string PlanMeasuredTabTitle => Get(nameof(PlanMeasuredTabTitle));
+
+    /// <summary>The user of this connection is not allowed to read these server statistics. The plan of a statement is still available. On MySQL and MariaDB an administrator grants SELECT on performance_schema and sys; shared hosting usually does not offer it.</summary>
+    public static string QueriesNoPermission => Get(nameof(QueriesNoPermission));
 }

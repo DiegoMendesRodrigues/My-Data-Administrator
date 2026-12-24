@@ -3977,4 +3977,7 @@ Restaurar substitui os dados atuais.</value>
     <value>Plano {0} (medido)</value>
   </data>
   <data name="ExplainPlanTip" xml:space="preserve"><value>Explicar plano (Ctrl+Shift+P). Não executa a consulta.</value></data>
+  <data name="QueriesNoPermission" xml:space="preserve">
+    <value>O usuário desta conexão não tem permissão para ler estas estatísticas do servidor. O plano de uma instrução continua disponível. No MySQL e no MariaDB, o administrador libera com SELECT em performance_schema e sys; em hospedagem compartilhada isso costuma não ser oferecido.</value>
+  </data>
 </root>

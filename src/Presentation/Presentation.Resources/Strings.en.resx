@@ -3977,4 +3977,7 @@ A restore replaces the current data.</value>
     <value>Plan {0} (measured)</value>
   </data>
   <data name="ExplainPlanTip" xml:space="preserve"><value>Explain plan (Ctrl+Shift+P). Does not run the query.</value></data>
+  <data name="QueriesNoPermission" xml:space="preserve">
+    <value>The user of this connection is not allowed to read these server statistics. The plan of a statement is still available. On MySQL and MariaDB an administrator grants SELECT on performance_schema and sys; shared hosting usually does not offer it.</value>
+  </data>
 </root>

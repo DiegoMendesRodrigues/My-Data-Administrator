@@ -37,6 +37,33 @@ public sealed class SessionManagerTests : IAsyncDisposable
 
     public ValueTask DisposeAsync() => _provider.DisposeAsync();
 
+    // The window has closed when the host is disposed: whatever is posted to its thread never runs again.
+    [Fact]
+    public async Task Dispose_WithOpenSessions_DoesNotWaitForAThreadThatNoLongerRuns()
+    {
+        var profile = _repository.Add();
+        Assert.True((await Manager.OpenAsync(profile.Id, Ct)).IsSuccess);
+        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            SynchronizationContext.SetSynchronizationContext(new StoppedContext());
+            _provider.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            finished.SetResult();
+        })
+        { IsBackground = true };
+
+        thread.Start();
+
+        await finished.Task.WaitAsync(TimeSpan.FromSeconds(10), Ct);
+    }
+
+    private sealed class StoppedContext : SynchronizationContext
+    {
+        public override void Post(SendOrPostCallback d, object? state)
+        {
+        }
+    }
+
     [Fact]
     public async Task Open_RegistersSessionWithContextCapabilitiesAndLifetime()
     {
