@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using MyDataAdministrator.Presentation.Controls.Editor;
+using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.Controls.Views;
 
@@ -23,6 +24,17 @@ public partial class SessionWorkspaceView : UserControl
                 ShowResultArea();
             }
         };
+    }
+
+    /// <inheritdoc />
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (DataContext is SessionWorkspaceViewModel workspace)
+        {
+            workspace.AskValues = async values =>
+                TopLevel.GetTopLevel(this) is Window owner && await new ScriptValuesWindow { DataContext = values }.ShowDialog<bool>(owner);
+        }
     }
 
     // Without results the editor takes the whole height; the height the user dragged comes back with the next result.

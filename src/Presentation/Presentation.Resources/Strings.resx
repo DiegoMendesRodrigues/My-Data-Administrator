@@ -3892,4 +3892,34 @@ Restaurar substitui os dados atuais.</value>
   <data name="EditorColumnSelection" xml:space="preserve">
     <value>Seleção em coluna (ou Alt+arrastar)</value>
   </data>
+  <data name="ValueTypeText" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="ValueTypeNumber" xml:space="preserve">
+    <value>Número</value>
+  </data>
+  <data name="ValueTypeDate" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="ValueTypeBoolean" xml:space="preserve">
+    <value>Sim/não</value>
+  </data>
+  <data name="ValueTypeNull" xml:space="preserve">
+    <value>Nulo</value>
+  </data>
+  <data name="ValuesTitle" xml:space="preserve">
+    <value>Valores do script</value>
+  </data>
+  <data name="ValuesHelp" xml:space="preserve">
+    <value>:nome é um parâmetro, enviado à parte do SQL. ${nome} é um trecho de texto escrito no SQL antes de executar, sem proteção contra injeção. Os valores ficam só na memória.</value>
+  </data>
+  <data name="ValuesPreview" xml:space="preserve">
+    <value>SQL que será executado</value>
+  </data>
+  <data name="ValuesWrong" xml:space="preserve">
+    <value>{0}: o texto não é do tipo {1}.</value>
+  </data>
+  <data name="ValuesCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
 </root>

@@ -3892,4 +3892,34 @@ A restore replaces the current data.</value>
   <data name="EditorColumnSelection" xml:space="preserve">
     <value>Column selection (or Alt+drag)</value>
   </data>
+  <data name="ValueTypeText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="ValueTypeNumber" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="ValueTypeDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="ValueTypeBoolean" xml:space="preserve">
+    <value>Yes/no</value>
+  </data>
+  <data name="ValueTypeNull" xml:space="preserve">
+    <value>Null</value>
+  </data>
+  <data name="ValuesTitle" xml:space="preserve">
+    <value>Script values</value>
+  </data>
+  <data name="ValuesHelp" xml:space="preserve">
+    <value>:name is a parameter, sent apart from the SQL. ${name} is a piece of text written into the SQL before it runs, with no protection against injection. Values are kept in memory only.</value>
+  </data>
+  <data name="ValuesPreview" xml:space="preserve">
+    <value>SQL that will run</value>
+  </data>
+  <data name="ValuesWrong" xml:space="preserve">
+    <value>{0}: the text is not of type {1}.</value>
+  </data>
+  <data name="ValuesCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
 </root>

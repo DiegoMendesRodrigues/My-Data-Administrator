@@ -76,3 +76,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-058](ADR-MDA-058-mais-provedores-de-ia.md) | Mais provedores de IA remotos | Proposto |
 | [ADR-MDA-059](ADR-MDA-059-backup-por-programas-do-banco.md) | Backup pelos programas do próprio banco | Proposto (23/12/2026); implementado, sem execução contra banco real |
 | [ADR-MDA-066](ADR-MDA-066-arvore-do-plano-estimado.md) | Árvore do plano estimado | Proposto (24/12/2026); implementado |
+| [ADR-MDA-067](ADR-MDA-067-variaveis-e-parametros-nos-scripts.md) | Variáveis e parâmetros nos scripts | Proposto (24/12/2026); implementado |

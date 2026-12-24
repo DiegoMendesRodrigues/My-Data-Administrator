@@ -21,6 +21,7 @@ public static class SqlServiceCollectionExtensions
         services.TryAddSingleton<ISimpleSelectAnalyzer, SimpleSelectAnalyzer>();
         services.TryAddSingleton<ISqlLineBreaker, SqlLineBreaker>();
         services.TryAddSingleton<ISqlFormatter, SqlFormatter>();
+        services.TryAddSingleton<ISqlParameterService, SqlParameterService>();
         services.TryAddSingleton<ISqlSnippetCatalog, SqlSnippetCatalog>();
         services.TryAddSingleton<ISqlLiteralMasker, SqlLiteralMasker>();
         return services;

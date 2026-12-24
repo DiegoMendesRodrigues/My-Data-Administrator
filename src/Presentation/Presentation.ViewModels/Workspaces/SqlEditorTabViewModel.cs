@@ -370,6 +370,18 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
             return;
         }
 
+        // A script with :name or ${name} asks for them first; a confirmed command already carries what was typed.
+        ScriptValuesViewModel? values = null;
+        if (_confirmedRequest is null && _owner.Parameters?.Find(_owner.DialectId, sql) is { Count: > 0 } fields)
+        {
+            var script = sql;
+            values = new ScriptValuesViewModel(fields, _owner.RememberedValues, v => _owner.Parameters.Substitute(_owner.DialectId, script, v));
+            if (_owner.AskValues is null || !await _owner.AskValues(values))
+            {
+                return;
+            }
+        }
+
         IsRunning = true;
         _owner.OnTabRunningChanged();
         StatusIsError = false;
@@ -387,7 +399,8 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         try
         {
             var request = _confirmedRequest ?? new QueryExecutionRequest(
-                _owner.Session.SessionId.Value, sql, mode, null, new Dictionary<string, object?>(), MaxRows: TableBrowserViewModel.DefaultResultSize);
+                _owner.Session.SessionId.Value, sql, mode, null, values?.Parameters() ?? new Dictionary<string, object?>(),
+                MaxRows: TableBrowserViewModel.DefaultResultSize, Variables: values?.Variables());
             _confirmedRequest = null;
             var result = await _owner.UseCases.RunAsync<IExecuteQueryUseCase, Result<QueryExecutionSummaryDto>>(
                 uc => uc.ExecuteAsync(request, null, cancellationToken));
@@ -430,8 +443,10 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
             }
 
             var summary = result.Value;
-            AddResults(summary, sql);
-            if (sql is not null)
+            // A result of a script with fields cannot be run again, exported or edited: the text alone is not what ran.
+            var filled = request.Parameters.Count > 0 || request.Variables is { Count: > 0 };
+            AddResults(summary, filled ? null : sql);
+            if (sql is not null && !filled)
             {
                 await AttachEditorAsync(sql);
             }

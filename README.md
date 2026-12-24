@@ -52,6 +52,7 @@ A interface está em português (Brasil) e em inglês. Nem todo recurso existe e
 - Formatar, maiúsculas e minúsculas, comentar, remover espaços, localizar (Ctrl+F) e gerar UUID.
 - Histórico de SQL com filtro, retenção configurável e opção de não guardar o texto; o texto de comandos com senha nunca é gravado.
 - Vários cursores e seleção em coluna: próxima ocorrência (Ctrl+Shift+D), todas (Ctrl+Shift+L), Ctrl+Alt+clique e Alt+arrastar.
+- Parâmetros `:nome` (valor enviado à parte) e variáveis `${nome}` (trecho de texto) nos scripts, pedidos numa janela antes de executar; nenhum valor é gravado.
 
 ### Resultados e dados
 

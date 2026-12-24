@@ -3865,4 +3865,34 @@ public static class Strings
 
     /// <summary>Column selection (or Alt+drag)</summary>
     public static string EditorColumnSelection => Get(nameof(EditorColumnSelection));
+
+    /// <summary>Text</summary>
+    public static string ValueTypeText => Get(nameof(ValueTypeText));
+
+    /// <summary>Number</summary>
+    public static string ValueTypeNumber => Get(nameof(ValueTypeNumber));
+
+    /// <summary>Date</summary>
+    public static string ValueTypeDate => Get(nameof(ValueTypeDate));
+
+    /// <summary>Yes/no</summary>
+    public static string ValueTypeBoolean => Get(nameof(ValueTypeBoolean));
+
+    /// <summary>Null</summary>
+    public static string ValueTypeNull => Get(nameof(ValueTypeNull));
+
+    /// <summary>Script values</summary>
+    public static string ValuesTitle => Get(nameof(ValuesTitle));
+
+    /// <summary>:name is a parameter, sent apart from the SQL. ${{name}} is a piece of text written into the SQL before it runs, with no protection against injection. Values are kept in memory only.</summary>
+    public static string ValuesHelp => Get(nameof(ValuesHelp));
+
+    /// <summary>SQL that will run</summary>
+    public static string ValuesPreview => Get(nameof(ValuesPreview));
+
+    /// <summary>{0}: the text is not of type {1}.</summary>
+    public static string ValuesWrong => Get(nameof(ValuesWrong));
+
+    /// <summary>Cancel</summary>
+    public static string ValuesCancel => Get(nameof(ValuesCancel));
 }

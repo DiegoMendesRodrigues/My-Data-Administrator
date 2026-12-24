@@ -21,7 +21,7 @@ namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 /// </summary>
 public sealed partial class ConnectionsViewModel(
     IUseCaseRunner useCases, WorkspaceHost workspaces, IFileDialogService files, IEditorDocumentFactory documents,
-    IScriptFileService scripts, IStatementSplitter splitter, ISqlDialectRegistry dialects, ISqlCompletionService completion, ISimpleSelectAnalyzer simpleSelect, ISqlLineBreaker lineBreaker, ISqlFormatter formatter, Snippets.SnippetLibrary? snippets = null)
+    IScriptFileService scripts, IStatementSplitter splitter, ISqlDialectRegistry dialects, ISqlCompletionService completion, ISimpleSelectAnalyzer simpleSelect, ISqlLineBreaker lineBreaker, ISqlFormatter formatter, Snippets.SnippetLibrary? snippets = null, ISqlParameterService? parameters = null)
     : PageViewModel
 {
     /// <summary>Runner of the use cases, for the pages the shell creates on demand.</summary>
@@ -288,7 +288,7 @@ public sealed partial class ConnectionsViewModel(
             return result.Error;
         }
 
-        var workspace = new SessionWorkspaceViewModel(useCases, workspaces, result.Value, profile, documents, scripts, splitter, dialects, completion, simpleSelect, lineBreaker, formatter, snippets);
+        var workspace = new SessionWorkspaceViewModel(useCases, workspaces, result.Value, profile, documents, scripts, splitter, dialects, completion, simpleSelect, lineBreaker, formatter, snippets, parameters);
         if (snippets is not null)
         {
             await snippets.EnsureLoadedAsync();

@@ -59,9 +59,11 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         ISimpleSelectAnalyzer simpleSelect,
         ISqlLineBreaker lineBreaker,
         ISqlFormatter formatter,
-        Snippets.SnippetLibrary? snippets = null)
+        Snippets.SnippetLibrary? snippets = null,
+        ISqlParameterService? parameters = null)
     {
         _snippets = snippets;
+        Parameters = parameters;
         _lineBreaker = lineBreaker;
         _formatter = formatter;
         _simpleSelect = simpleSelect;
@@ -193,6 +195,13 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     internal IStatementSplitter Splitter => _splitter;
 
     internal string DialectId => _dialects.Resolve(Profile.ConnectorId).Id;
+
+    internal ISqlParameterService? Parameters { get; }
+
+    /// <summary>Asks the user for the values of a script; the view sets it. False means do not run.</summary>
+    public Func<ScriptValuesViewModel, Task<bool>>? AskValues { get; set; }
+
+    internal Dictionary<string, ScriptValue> RememberedValues => _host.ScriptValues(Profile.Id);
 
     /// <summary>Longest line the "break lines" action aims for.</summary>
     internal const int LineBreakTarget = 2000;

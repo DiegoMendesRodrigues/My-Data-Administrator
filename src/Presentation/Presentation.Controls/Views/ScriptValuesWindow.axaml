@@ -1,0 +1,37 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+        xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.ScriptValuesWindow"
+        x:DataType="ws:ScriptValuesViewModel"
+        Title="{Binding TitleText}" Width="560" SizeToContent="Height" MaxHeight="640" CanResize="True"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="14">
+    <TextBlock DockPanel.Dock="Top" Text="{Binding HelpText}" TextWrapping="Wrap" FontSize="12" Opacity="0.8" Margin="0,0,0,10" />
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,10,0,0">
+      <Button Name="ValuesRunButton" services:ButtonIcon.Name="Play" Content="{Binding RunText}" Command="{Binding RunCommand}" Classes="accent" IsDefault="True" />
+      <Button services:ButtonIcon.Name="Close" Content="{Binding CancelText}" Command="{Binding CancelCommand}" IsCancel="True" />
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Problem}" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+    <ScrollViewer>
+      <StackPanel Spacing="8">
+        <ItemsControl ItemsSource="{Binding Fields}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="ws:ScriptFieldViewModel">
+              <Grid ColumnDefinitions="140,*,130" ColumnSpacing="8" Margin="0,0,0,6">
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontFamily="Consolas,Menlo,monospace" />
+                <TextBox Grid.Column="1" Text="{Binding Text}" IsEnabled="{Binding HasText}" AutomationProperties.Name="{Binding Label}" />
+                <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" IsVisible="{Binding IsParameter}" ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" AutomationProperties.Name="{Binding Label}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel IsVisible="{Binding HasVariables}" Spacing="4">
+          <TextBlock Text="{Binding PreviewText}" FontWeight="SemiBold" />
+          <TextBox Name="ValuesPreviewBox" Text="{Binding Preview, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" MaxHeight="180" FontSize="12"
+                   FontFamily="Consolas,Menlo,monospace" AutomationProperties.Name="{Binding PreviewText}" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

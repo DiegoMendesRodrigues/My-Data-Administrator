@@ -444,6 +444,18 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
         Assert.Equal("sqlserver.read_only", (await ExecuteAsync(session, "UPDATE sales.customers SET score = 0")).Error!.Code);
     }
 
+    // What the script parameters send: a named marker with the value apart (ADR-MDA-067).
+    [Fact]
+    public async Task NamedParameter_IsBoundByTheDriver()
+    {
+        var session = await OpenAsync(readOnly: true);
+        var command = new DatabaseCommand("SELECT email FROM sales.customers WHERE email = @e", new Dictionary<string, object?> { ["e"] = "ana@x" }, 30, true);
+
+        var result = await _connector.QueryExecutor.ExecuteAsync(session, command, null, Ct);
+
+        Assert.True(result.IsSuccess, result.Error?.Message);
+    }
+
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)
     {
         var session = (await _connector.ConnectionFactory.OpenAsync(_server.Options(readOnly), Ct)).Value;

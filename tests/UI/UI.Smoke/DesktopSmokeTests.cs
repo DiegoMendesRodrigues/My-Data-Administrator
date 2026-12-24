@@ -712,6 +712,34 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Snapshot(window, "05-snippet");
 
+            // Parameters and variables are asked before the script runs, and SQLite receives them (ADR-MDA-067).
+            var withFields = workspace.Document.GetText();
+            workspace.Document.SetText("SELECT :qtd + 1 AS v FROM ${tabela} LIMIT 1");
+            workspace.AskValues = values =>
+            {
+                values.Fields[0].Type = values.Fields[0].Types.Single(t => t.Value == ScriptValueType.Number);
+                values.Fields[0].Text = "41";
+                values.Fields[1].Text = "clientes";
+                var dialog = new ScriptValuesWindow { DataContext = values };
+                dialog.Show();
+                Pump();
+                Assert.Contains("FROM clientes", values.Preview, StringComparison.Ordinal);
+                Snapshot(dialog, "05-script-values");
+                var accepted = false;
+                values.Closed += (_, run) => accepted = run;
+                values.RunCommand.Execute(null);
+                return Task.FromResult(accepted);
+            };
+            await workspace.ExecuteCommand.ExecuteAsync(false);
+            Pump();
+            Assert.Equal("42", Assert.Single(workspace.SelectedResult!.Rows).Cells[0]);
+            Assert.False(workspace.SelectedResult.CanExport);
+            workspace.Document.SetText(withFields);
+            // The dialog of the test took the focus; a real modal window gives it back by itself.
+            window.Activate();
+            Find<SqlEditorHost>(window, "SqlEditorHost").FocusTarget!.Focus();
+            Pump();
+
             // The estimated plan of the statement under the caret, in a result tab of its own (RF-MDA-052).
             var scriptText = workspace.Document.GetText();
             workspace.Document.SetText("SELECT * FROM clientes a JOIN clientes b ON a.rowid = b.rowid ORDER BY a.nome");

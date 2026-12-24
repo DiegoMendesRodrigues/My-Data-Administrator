@@ -11,6 +11,12 @@ public sealed class WorkspaceHost
     /// <summary>Open workspaces, in opening order.</summary>
     public ObservableCollection<SessionWorkspaceViewModel> Workspaces { get; } = [];
 
+    // What was last typed in the fields of scripts, per connection; it dies with the application (ADR-MDA-067).
+    private readonly Dictionary<Guid, Dictionary<string, ScriptValue>> _scriptValues = [];
+
+    internal Dictionary<string, ScriptValue> ScriptValues(Guid connectionId) =>
+        _scriptValues.TryGetValue(connectionId, out var values) ? values : _scriptValues[connectionId] = new(StringComparer.Ordinal);
+
     /// <summary>Raised when a workspace opens; the shell shows it.</summary>
     public event EventHandler<SessionWorkspaceViewModel>? Opened;
 

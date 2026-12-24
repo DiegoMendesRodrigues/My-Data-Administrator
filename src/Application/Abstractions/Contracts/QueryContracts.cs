@@ -18,10 +18,11 @@ public enum QueryExecutionMode
 /// <param name="Sql">Command text.</param>
 /// <param name="Mode">Which part of the editor text this is.</param>
 /// <param name="CommandTimeoutSeconds">Command timeout, or the default.</param>
-/// <param name="Parameters">Named parameters.</param>
+/// <param name="Parameters">Values of the <c>:name</c> parameters of the text, sent apart from it (ADR-MDA-067).</param>
 /// <param name="ConfirmationToken">Token received with <c>query.confirmation_required</c>, when the user confirmed (ADR-MDA-015).</param>
 /// <param name="MaxRows">Rows read per result set, up to the limit of the application; the limit when absent (ADR-MDA-057).</param>
 /// <param name="RequireRead">Refuses the command unless it is classified as a read; used to run a shown result again (ADR-MDA-057).</param>
+/// <param name="Variables">Text of each <c>${name}</c> of the script; the history keeps the text as typed, without them.</param>
 public sealed record QueryExecutionRequest(
     Guid SessionId,
     string Sql,
@@ -30,7 +31,8 @@ public sealed record QueryExecutionRequest(
     IReadOnlyDictionary<string, object?> Parameters,
     string? ConfirmationToken = null,
     int? MaxRows = null,
-    bool RequireRead = false);
+    bool RequireRead = false,
+    IReadOnlyDictionary<string, string>? Variables = null);
 
 /// <summary>What the user must confirm before a command runs (ADR-MDA-015).</summary>
 /// <param name="Token">Single-use token to send back with the same request.</param>
