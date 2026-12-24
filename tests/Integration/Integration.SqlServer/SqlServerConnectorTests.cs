@@ -158,6 +158,21 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ReadOnly_DoesNotProtectSequences_WhichIsWhyTheClassifierBlocksThem()
+    {
+        // The rollback of the read-only mode does not give sequence numbers back (ADR-MDA-011).
+        const string current = "SELECT CAST(current_value AS int) FROM sys.sequences WHERE object_id = OBJECT_ID('sales.invoice_no')";
+        var check = await OpenAsync();
+        var before = (int)(await ReadAsync((await ExecuteAsync(check, current)).Value.ResultSets.Single())).Single()[0]!;
+        var session = await OpenAsync(readOnly: true);
+
+        await ExecuteAsync(session, "SELECT NEXT VALUE FOR sales.invoice_no");
+        await ExecuteAsync(session, "SELECT NEXT VALUE FOR sales.invoice_no");
+
+        Assert.NotEqual(before, (int)(await ReadAsync((await ExecuteAsync(check, current)).Value.ResultSets.Single())).Single()[0]!);
+    }
+
+    [Fact]
     public async Task ReadOnly_InsideUserTransaction_UsesASavepoint()
     {
         var session = await OpenAsync(readOnly: true);
@@ -334,7 +349,7 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
     {
         var session = await OpenAsync();
         var monitoring = _connector.Monitoring!;
-        var script = monitoring.BuildPlanScript("SELECT 1").Value;
+        var script = monitoring.BuildPlanScript("SELECT name FROM sys.objects WHERE object_id = 1").Value;
 
         foreach (var before in script.Before)
         {
@@ -348,7 +363,9 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
         }
 
         Assert.True(plan.IsSuccess, plan.Error?.Message);
-        Assert.NotEmpty(await ReadAsync(plan.Value.ResultSets.Single()));
+        // With a table the server answers twice: the statement, then the tree of the plan.
+        Assert.Equal(2, plan.Value.ResultSets.Count);
+        Assert.Contains(await ReadAsync(plan.Value.ResultSets[^1]), r => Convert.ToString(r[0], System.Globalization.CultureInfo.InvariantCulture)!.Contains("|--", StringComparison.Ordinal));
 
         var findings = _connector.Monitoring!.BuildIndexFindingsCommand();
         if (findings is not null)
@@ -407,6 +424,60 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
 
     private async Task<int> CountAsync(IDatabaseSession session) =>
         Convert.ToInt32((await ReadAsync((await ExecuteAsync(session, "SELECT count(*) FROM sales.customers")).Value.ResultSets.Single()))[0][0], System.Globalization.CultureInfo.InvariantCulture);
+
+    [Fact]
+    public async Task Plans_AreReadAsATree()
+    {
+        var session = await OpenAsync(readOnly: true);
+
+        var plan = await PlanProbe.ExplainAsync(_connector, session, "SELECT c.email FROM sales.customers c JOIN sales.regions r ON r.code = c.region WHERE c.score > 1", Ct);
+
+        Assert.Contains(PlanProbe.All(plan), n => n.ObjectName?.Contains("customers", StringComparison.OrdinalIgnoreCase) == true && n.EstimatedRows is not null);
+    }
+
+    [Fact]
+    public async Task ReadOnly_AfterAPlan_StillRollsWritesBack()
+    {
+        var session = await OpenAsync(readOnly: true);
+        await PlanProbe.ExplainAsync(_connector, session, "SELECT email FROM sales.customers", Ct);
+
+        Assert.Equal("sqlserver.read_only", (await ExecuteAsync(session, "UPDATE sales.customers SET score = 0")).Error!.Code);
+    }
+
+    // What the script parameters send: a named marker with the value apart (ADR-MDA-067).
+    [Fact]
+    public async Task NamedParameter_IsBoundByTheDriver()
+    {
+        var session = await OpenAsync(readOnly: true);
+        var command = new DatabaseCommand("SELECT email FROM sales.customers WHERE email = @e", new Dictionary<string, object?> { ["e"] = "ana@x" }, 30, true);
+
+        var result = await _connector.QueryExecutor.ExecuteAsync(session, command, null, Ct);
+
+        Assert.True(result.IsSuccess, result.Error?.Message);
+    }
+
+    // The statement really runs, and the steps say how many rows came out (ADR-MDA-068).
+    [Fact]
+    public async Task Measured_PlanCarriesWhatEachStepReallyDid()
+    {
+        var session = await OpenAsync(readOnly: true);
+
+        var plan = await PlanProbe.MeasureAsync(_connector, session, "SELECT c.email FROM sales.customers c JOIN sales.regions r ON r.code = c.region WHERE c.score > 1", Ct);
+
+        Assert.Contains(PlanProbe.All(plan), n => n.ActualRows is > 0);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Measured_PlanSurvivesAResultOverTheRowLimit(bool readOnly)
+    {
+        var session = await OpenAsync(readOnly: readOnly);
+
+        var plan = await PlanProbe.MeasureAsync(_connector, session, "SELECT TOP (20000) a.object_id FROM sys.all_columns a CROSS JOIN sys.all_columns b", Ct);
+
+        Assert.Contains(PlanProbe.All(plan), n => n.ActualRows is > 0);
+    }
 
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)
     {

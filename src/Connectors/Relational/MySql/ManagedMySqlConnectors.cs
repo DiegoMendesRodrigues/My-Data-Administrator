@@ -29,6 +29,9 @@ public sealed class SingleStoreConnector(TimeProvider timeProvider) : MySqlFamil
     /// <inheritdoc />
     public override IMonitoringProvider? Monitoring => null;
 
+    /// <inheritdoc />
+    public override IPlanProvider? Plans => null;
+
     private const string NotVerified = "Not verified against a SingleStore server (paid service, outside the CI).";
 
     /// <summary>Connector ID stored in connection profiles.</summary>

@@ -4,12 +4,12 @@ using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Browsing;
 using MyDataAdministrator.Application.Contracts.Export;
+using MyDataAdministrator.Application.Contracts.Monitoring;
 using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Editor;
 using MyDataAdministrator.Presentation.ViewModels.Files;
-
 using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
@@ -154,7 +154,11 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         }
     }
 
-    internal void RefreshCanExecute() => ExecuteCommand.NotifyCanExecuteChanged();
+    internal void RefreshCanExecute()
+    {
+        ExecuteCommand.NotifyCanExecuteChanged();
+        ExplainCommand.NotifyCanExecuteChanged();
+    }
 
     // Only a change between empty and not empty matters for Run, and dirtiness for the tab title: never each key stroke.
     private void OnDocumentChanged(object? sender, EditorDocumentChangedEventArgs e)
@@ -172,6 +176,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         {
             _documentHasText = hasText;
             ExecuteCommand.NotifyCanExecuteChanged();
+            ExplainCommand.NotifyCanExecuteChanged();
         }
     }
 
@@ -270,6 +275,75 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         return null;
     }
 
+    private void AddPlan(PlanViewModel plan, string sql)
+    {
+        var grid = new ResultGridViewModel(Strings.Format(plan.Measured ? Strings.PlanMeasuredTabTitle : Strings.PlanTabTitle, Results.Count + 1), plan, sql.ReplaceLineEndings(" ").Trim());
+        grid.CloseTab = new RelayCommand(() => Results.Remove(grid));
+        Results.Add(grid);
+        SelectedResult = grid;
+    }
+
+    // The plan of the selection, or of the statement under the caret, in a result tab of its own (ADR-MDA-066). Nothing runs.
+    [RelayCommand(CanExecute = nameof(CanExecute), AllowConcurrentExecutions = false)]
+    private async Task ExplainAsync(CancellationToken cancellationToken)
+    {
+        var selection = Document.Selection;
+        string sql;
+        if (!selection.IsEmpty)
+        {
+            sql = Document.GetText(selection.Start, selection.Length);
+        }
+        else
+        {
+            var text = Document.GetText();
+            var split = _owner.Splitter.Split(_owner.DialectId, text);
+            sql = CurrentStatementLocator.Find(split.Statements, Document.CaretOffset) is { } span ? text.Substring(span.Start, span.Length) : text;
+        }
+
+        if (string.IsNullOrWhiteSpace(sql))
+        {
+            return;
+        }
+
+        IsRunning = true;
+        _owner.OnTabRunningChanged();
+        StatusIsError = false;
+        Status = Strings.WorkspaceRunning;
+        try
+        {
+            var request = new ExplainRequest(_owner.Session.SessionId.Value, sql);
+            var result = await _owner.UseCases.RunAsync<IQueryAnalysisUseCases, Result<PlanTreeDto>>(uc => uc.ExplainTreeAsync(request, cancellationToken));
+            if (result.IsCancelled)
+            {
+                Status = Strings.WorkspaceCancelled;
+                return;
+            }
+
+            if (result.IsFailure)
+            {
+                StatusIsError = true;
+                Status = result.Error!.Code == "monitor.unsupported"
+                    ? Strings.PlanUnsupported
+                    : Strings.Format(Strings.WorkspaceFailed, ErrorTexts.Describe(result.Error.Code, result.Error.Message));
+                return;
+            }
+
+            var session = _owner.Session.SessionId.Value;
+            var measurement = new PlanMeasurement(
+                sql.Trim(),
+                (token, cancel) => _owner.UseCases.RunAsync<IQueryAnalysisUseCases, Result<MeasuredPlanDto>>(
+                    uc => uc.MeasureAsync(new MeasurePlanRequest(session, sql, token), cancel)),
+                measured => AddPlan(new PlanViewModel(measured, _owner.PlanShelf), sql));
+            AddPlan(new PlanViewModel(result.Value, _owner.PlanShelf, measurement), sql);
+            Status = string.Empty;
+        }
+        finally
+        {
+            IsRunning = false;
+            _owner.OnTabRunningChanged();
+        }
+    }
+
     [RelayCommand(CanExecute = nameof(CanExecute), IncludeCancelCommand = true, AllowConcurrentExecutions = false)]
     private async Task ExecuteAsync(bool? currentStatement, CancellationToken cancellationToken)
     {
@@ -307,6 +381,18 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
             return;
         }
 
+        // A script with :name or ${name} asks for them first; a confirmed command already carries what was typed.
+        ScriptValuesViewModel? values = null;
+        if (_confirmedRequest is null && _owner.Parameters?.Find(_owner.DialectId, sql) is { Count: > 0 } fields)
+        {
+            var script = sql;
+            values = new ScriptValuesViewModel(fields, _owner.RememberedValues, v => _owner.Parameters.Substitute(_owner.DialectId, script, v));
+            if (_owner.AskValues is null || !await _owner.AskValues(values))
+            {
+                return;
+            }
+        }
+
         IsRunning = true;
         _owner.OnTabRunningChanged();
         StatusIsError = false;
@@ -324,7 +410,8 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         try
         {
             var request = _confirmedRequest ?? new QueryExecutionRequest(
-                _owner.Session.SessionId.Value, sql, mode, null, new Dictionary<string, object?>(), MaxRows: TableBrowserViewModel.DefaultResultSize);
+                _owner.Session.SessionId.Value, sql, mode, null, values?.Parameters() ?? new Dictionary<string, object?>(),
+                MaxRows: TableBrowserViewModel.DefaultResultSize, Variables: values?.Variables());
             _confirmedRequest = null;
             var result = await _owner.UseCases.RunAsync<IExecuteQueryUseCase, Result<QueryExecutionSummaryDto>>(
                 uc => uc.ExecuteAsync(request, null, cancellationToken));
@@ -367,8 +454,10 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
             }
 
             var summary = result.Value;
-            AddResults(summary, sql);
-            if (sql is not null)
+            // A result of a script with fields cannot be run again, exported or edited: the text alone is not what ran.
+            var filled = request.Parameters.Count > 0 || request.Variables is { Count: > 0 };
+            AddResults(summary, filled ? null : sql);
+            if (sql is not null && !filled)
             {
                 await AttachEditorAsync(sql);
             }

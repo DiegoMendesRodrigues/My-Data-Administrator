@@ -3679,4 +3679,280 @@ public static class Strings
 
     /// <summary>Edit</summary>
     public static string GridEdit => Get(nameof(GridEdit));
+
+    /// <summary>Vacuum table</summary>
+    public static string VacuumTable => Get(nameof(VacuumTable));
+
+    /// <summary>Vacuum database</summary>
+    public static string VacuumDatabase => Get(nameof(VacuumDatabase));
+
+    /// <summary>In DuckDB, VACUUM only refreshes the statistics; it does not free disk space.</summary>
+    public static string VacuumStatisticsOnly => Get(nameof(VacuumStatisticsOnly));
+
+    /// <summary>Vacuum can take a while and block access while it runs.</summary>
+    public static string ConfirmVacuum => Get(nameof(ConfirmVacuum));
+
+    /// <summary>template</summary>
+    public static string SnippetKind => Get(nameof(SnippetKind));
+
+    /// <summary>First 100 rows of a table</summary>
+    public static string SnippetSel => Get(nameof(SnippetSel));
+
+    /// <summary>Query with a condition</summary>
+    public static string SnippetSelw => Get(nameof(SnippetSelw));
+
+    /// <summary>Row count</summary>
+    public static string SnippetCnt => Get(nameof(SnippetCnt));
+
+    /// <summary>Grouping with count</summary>
+    public static string SnippetGrp => Get(nameof(SnippetGrp));
+
+    /// <summary>Join of two tables</summary>
+    public static string SnippetJn => Get(nameof(SnippetJn));
+
+    /// <summary>Left join</summary>
+    public static string SnippetLj => Get(nameof(SnippetLj));
+
+    /// <summary>Insert a row</summary>
+    public static string SnippetIns => Get(nameof(SnippetIns));
+
+    /// <summary>Update rows</summary>
+    public static string SnippetUpd => Get(nameof(SnippetUpd));
+
+    /// <summary>Delete rows</summary>
+    public static string SnippetDel => Get(nameof(SnippetDel));
+
+    /// <summary>Create a table</summary>
+    public static string SnippetCt => Get(nameof(SnippetCt));
+
+    /// <summary>Code templates</summary>
+    public static string SnippetTitle => Get(nameof(SnippetTitle));
+
+    /// <summary>Code templates...</summary>
+    public static string SnippetMenu => Get(nameof(SnippetMenu));
+
+    /// <summary>All databases</summary>
+    public static string SnippetAllDialects => Get(nameof(SnippetAllDialects));
+
+    /// <summary>Built-in templates of</summary>
+    public static string SnippetViewDialect => Get(nameof(SnippetViewDialect));
+
+    /// <summary>Built-in</summary>
+    public static string SnippetBuiltIn => Get(nameof(SnippetBuiltIn));
+
+    /// <summary>Abbreviation</summary>
+    public static string SnippetAbbreviation => Get(nameof(SnippetAbbreviation));
+
+    /// <summary>Description</summary>
+    public static string SnippetDescription => Get(nameof(SnippetDescription));
+
+    /// <summary>Database</summary>
+    public static string SnippetDialect => Get(nameof(SnippetDialect));
+
+    /// <summary>Command</summary>
+    public static string SnippetBody => Get(nameof(SnippetBody));
+
+    /// <summary>Offer in the editor</summary>
+    public static string SnippetEnabled => Get(nameof(SnippetEnabled));
+
+    /// <summary>Use ${name} for a field and ${cursor} for where the caret stays. A template only writes text, it never runs. Do not keep passwords or keys: the text is stored unencrypted on this computer.</summary>
+    public static string SnippetHint => Get(nameof(SnippetHint));
+
+    /// <summary>New</summary>
+    public static string SnippetNew => Get(nameof(SnippetNew));
+
+    /// <summary>Duplicate</summary>
+    public static string SnippetDuplicateAction => Get(nameof(SnippetDuplicateAction));
+
+    /// <summary>Save</summary>
+    public static string SnippetSave => Get(nameof(SnippetSave));
+
+    /// <summary>Delete</summary>
+    public static string SnippetDelete => Get(nameof(SnippetDelete));
+
+    /// <summary>Import...</summary>
+    public static string SnippetImport => Get(nameof(SnippetImport));
+
+    /// <summary>Export...</summary>
+    public static string SnippetExport => Get(nameof(SnippetExport));
+
+    /// <summary>Close</summary>
+    public static string SnippetClose => Get(nameof(SnippetClose));
+
+    /// <summary>Delete the template {0}?</summary>
+    public static string SnippetDeleteConfirm => Get(nameof(SnippetDeleteConfirm));
+
+    /// <summary>Template saved.</summary>
+    public static string SnippetSaved => Get(nameof(SnippetSaved));
+
+    /// <summary>Template deleted.</summary>
+    public static string SnippetDeleted => Get(nameof(SnippetDeleted));
+
+    /// <summary>Templates exported.</summary>
+    public static string SnippetExported => Get(nameof(SnippetExported));
+
+    /// <summary>Imported: {0}. Already there: {1}. Refused: {2}.</summary>
+    public static string SnippetImported => Get(nameof(SnippetImported));
+
+    /// <summary>There is already a template with this abbreviation for this database.</summary>
+    public static string SnippetDuplicate => Get(nameof(SnippetDuplicate));
+
+    /// <summary>The abbreviation has up to 30 letters, digits or underscores.</summary>
+    public static string SnippetBadAbbreviation => Get(nameof(SnippetBadAbbreviation));
+
+    /// <summary>The command is empty or too long.</summary>
+    public static string SnippetBadBody => Get(nameof(SnippetBadBody));
+
+    /// <summary>A template cannot carry passwords or keys.</summary>
+    public static string SnippetCredentials => Get(nameof(SnippetCredentials));
+
+    /// <summary>The file is not a valid file of templates.</summary>
+    public static string SnippetBadFile => Get(nameof(SnippetBadFile));
+
+    /// <summary>The file could not be read or written.</summary>
+    public static string SnippetFileFailed => Get(nameof(SnippetFileFailed));
+
+    /// <summary>Code templates (JSON)</summary>
+    public static string SnippetFiles => Get(nameof(SnippetFiles));
+
+    /// <summary>The plan was cut: only the first {0} lines are shown.</summary>
+    public static string QueriesPlanTruncated => Get(nameof(QueriesPlanTruncated));
+
+    /// <summary>estimated rows: {0}</summary>
+    public static string PlanRows => Get(nameof(PlanRows));
+
+    /// <summary>cost: {0}</summary>
+    public static string PlanCost => Get(nameof(PlanCost));
+
+    /// <summary>costliest step</summary>
+    public static string PlanCostliest => Get(nameof(PlanCostliest));
+
+    /// <summary>Estimated plan ({0}). The statement was not run.</summary>
+    public static string PlanOrigin => Get(nameof(PlanOrigin));
+
+    /// <summary>The plan could not be read as a tree; this is the original text ({0}).</summary>
+    public static string PlanNoTree => Get(nameof(PlanNoTree));
+
+    /// <summary>Original text</summary>
+    public static string PlanOriginal => Get(nameof(PlanOriginal));
+
+    /// <summary>Copy original plan</summary>
+    public static string PlanCopy => Get(nameof(PlanCopy));
+
+    /// <summary>Step details</summary>
+    public static string PlanDetails => Get(nameof(PlanDetails));
+
+    /// <summary>Plan {0}</summary>
+    public static string PlanTabTitle => Get(nameof(PlanTabTitle));
+
+    /// <summary>Explain plan</summary>
+    public static string MenuExplainPlan => Get(nameof(MenuExplainPlan));
+
+    /// <summary>Tooltip of the explain button of the editor side bar.</summary>
+    public static string ExplainPlanTip => Get(nameof(ExplainPlanTip));
+
+    /// <summary>Explain the statement plan</summary>
+    public static string ShortcutExplainPlan => Get(nameof(ShortcutExplainPlan));
+
+    /// <summary>This database has no execution plan view.</summary>
+    public static string PlanUnsupported => Get(nameof(PlanUnsupported));
+
+    /// <summary>Select the next occurrence</summary>
+    public static string EditorAddNextOccurrence => Get(nameof(EditorAddNextOccurrence));
+
+    /// <summary>Select all occurrences</summary>
+    public static string EditorSelectOccurrences => Get(nameof(EditorSelectOccurrences));
+
+    /// <summary>Add a cursor (Esc goes back to one)</summary>
+    public static string EditorAddCursorClick => Get(nameof(EditorAddCursorClick));
+
+    /// <summary>Column selection (or Alt+drag)</summary>
+    public static string EditorColumnSelection => Get(nameof(EditorColumnSelection));
+
+    /// <summary>Text</summary>
+    public static string ValueTypeText => Get(nameof(ValueTypeText));
+
+    /// <summary>Number</summary>
+    public static string ValueTypeNumber => Get(nameof(ValueTypeNumber));
+
+    /// <summary>Date</summary>
+    public static string ValueTypeDate => Get(nameof(ValueTypeDate));
+
+    /// <summary>Yes/no</summary>
+    public static string ValueTypeBoolean => Get(nameof(ValueTypeBoolean));
+
+    /// <summary>Null</summary>
+    public static string ValueTypeNull => Get(nameof(ValueTypeNull));
+
+    /// <summary>Script values</summary>
+    public static string ValuesTitle => Get(nameof(ValuesTitle));
+
+    /// <summary>:name is a parameter, sent apart from the SQL. ${{name}} is a piece of text written into the SQL before it runs, with no protection against injection. Values are kept in memory only.</summary>
+    public static string ValuesHelp => Get(nameof(ValuesHelp));
+
+    /// <summary>SQL that will run</summary>
+    public static string ValuesPreview => Get(nameof(ValuesPreview));
+
+    /// <summary>{0}: the text is not of type {1}.</summary>
+    public static string ValuesWrong => Get(nameof(ValuesWrong));
+
+    /// <summary>Cancel</summary>
+    public static string ValuesCancel => Get(nameof(ValuesCancel));
+
+    /// <summary>Graph</summary>
+    public static string PlanGraph => Get(nameof(PlanGraph));
+
+    /// <summary>Keep for comparison</summary>
+    public static string PlanKeep => Get(nameof(PlanKeep));
+
+    /// <summary>Compare with the kept one</summary>
+    public static string PlanCompare => Get(nameof(PlanCompare));
+
+    /// <summary>Plan kept. Explain another statement on this connection and compare.</summary>
+    public static string PlanKept => Get(nameof(PlanKept));
+
+    /// <summary>Kept → current. + new step, − step gone, ~ other numbers or index. Rows (≈) and cost ($) are the server’s estimates.</summary>
+    public static string PlanCompareHelp => Get(nameof(PlanCompareHelp));
+
+    /// <summary>Run and measure</summary>
+    public static string MeasureButton => Get(nameof(MeasureButton));
+
+    /// <summary>The statement below will really run to measure the plan. The transaction is rolled back at the end; effects outside it (sequences, external functions) are not. Continue?</summary>
+    public static string MeasureQuestion => Get(nameof(MeasureQuestion));
+
+    /// <summary>WARNING: this is a PRODUCTION connection. The query will use server resources and may hold locks.</summary>
+    public static string MeasureProduction => Get(nameof(MeasureProduction));
+
+    /// <summary>Run</summary>
+    public static string MeasureConfirm => Get(nameof(MeasureConfirm));
+
+    /// <summary>Do not run</summary>
+    public static string MeasureDismiss => Get(nameof(MeasureDismiss));
+
+    /// <summary>Running to measure…</summary>
+    public static string MeasureRunning => Get(nameof(MeasureRunning));
+
+    /// <summary>Cancel the run</summary>
+    public static string MeasureStop => Get(nameof(MeasureStop));
+
+    /// <summary>Measured plan ({0}). The statement ran and the transaction was rolled back.</summary>
+    public static string PlanMeasured => Get(nameof(PlanMeasured));
+
+    /// <summary>actual rows {0}</summary>
+    public static string PlanActualRows => Get(nameof(PlanActualRows));
+
+    /// <summary>{0} ms</summary>
+    public static string PlanActualTime => Get(nameof(PlanActualTime));
+
+    /// <summary>{0} times</summary>
+    public static string PlanActualLoops => Get(nameof(PlanActualLoops));
+
+    /// <summary>estimate far from actual</summary>
+    public static string PlanMisestimated => Get(nameof(PlanMisestimated));
+
+    /// <summary>Plan {0} (measured)</summary>
+    public static string PlanMeasuredTabTitle => Get(nameof(PlanMeasuredTabTitle));
+
+    /// <summary>The user of this connection is not allowed to read these server statistics. The plan of a statement is still available. On MySQL and MariaDB an administrator grants SELECT on performance_schema and sys; shared hosting usually does not offer it.</summary>
+    public static string QueriesNoPermission => Get(nameof(QueriesNoPermission));
 }

@@ -535,6 +535,17 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.RenameTable, created.Value, "adm_items2"));
         var renamed = TableOf("adm_items2");
         Assert.Equal(1, await CountAsync(renamed));
+        if (Connector.AdminActions.SupportsVacuumTable)
+        {
+            await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.VacuumTable, renamed.Value));
+        }
+
+        if (Connector.AdminActions.SupportsVacuumDatabase)
+        {
+            await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.VacuumDatabase, string.Empty));
+        }
+
+        Assert.Equal(1, await CountAsync(renamed));
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.TruncateTable, renamed.Value));
         Assert.Equal(0, await CountAsync(renamed));
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.DropTable, renamed.Value));

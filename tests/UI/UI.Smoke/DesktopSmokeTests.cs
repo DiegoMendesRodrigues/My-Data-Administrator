@@ -17,6 +17,7 @@ using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.TableDesign;
 using MyDataAdministrator.Desktop;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
+using MyDataAdministrator.Presentation.Controls.Diagram;
 using MyDataAdministrator.Presentation.Controls.Editor;
 using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.Controls.Views;
@@ -108,8 +109,8 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
         }, Ct);
 
     [Fact]
-    public Task MainWindow_OpensEmptyBesideTheExplorerAndShowsEveryPage() => HeadlessSession.Current.Dispatch(
-        () =>
+    public Task MainWindow_OpensEmptyBesideTheExplorerAndShowsEveryPage() => HeadlessSession.Current.Dispatch<object?>(
+        async () =>
         {
             var window = Show();
             Snapshot(window, "01-home");
@@ -170,6 +171,18 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Assert.Contains(preferences.GetVisualDescendants().OfType<PreferencesView>(), _ => true);
             Assert.DoesNotContain(shell.Appearance, shell.OpenTabs);
             Snapshot(preferences, "01g-preferences");
+
+            var snippets = new SnippetsWindow { DataContext = shell.Appearance.CreateSnippets() };
+            snippets.Show();
+            var model = (MyDataAdministrator.Presentation.ViewModels.Snippets.SnippetsViewModel)snippets.DataContext!;
+            await WaitUntilAsync(() => model.Rows.Count > 0);
+            (model.Abbreviation, model.Description, model.Body) = ("vendas", "Vendas do dia", "SELECT *\nFROM vendas\nWHERE dia = ${dia};");
+            await model.SaveCommand.ExecuteAsync(null);
+            Assert.False(model.StatusIsError, model.Status);
+            Pump();
+            Assert.Equal("vendas", model.Selected?.Abbreviation);
+            Snapshot(snippets, "01g2-snippets");
+            snippets.Close();
             preferences.Close();
             window.Close();
 
@@ -183,6 +196,7 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Snapshot(shortcuts, "01i-shortcuts");
             shortcuts.Close();
+            return null;
         },
         Ct);
 
@@ -419,6 +433,8 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
         var completed = await HeadlessSession.Current.Dispatch(RunFirstVerticalFlowAsync, Ct);
         Assert.True(completed);
     }
+
+    private static int PlanNodes(IEnumerable<PlanNodeViewModel> steps) => steps.Sum(s => 1 + PlanNodes(s.Children));
 
     private async Task<bool> RunFirstVerticalFlowAsync()
     {
@@ -686,6 +702,91 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Assert.True(sql.IsKeyboardFocusWithin);
             Snapshot(window, "05-query-results");
+
+            // A template: the abbreviation and Tab write the command, Tab goes on from the field (RF-MDA-021).
+            var script = workspace.Document.GetText();
+            window.KeyPress(Key.End, RawInputModifiers.Control, PhysicalKey.End, null);
+            window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            window.KeyTextInput("sel");
+            window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+            Pump();
+            Assert.Contains("FROM tabela", workspace.Document.GetText(), StringComparison.Ordinal);
+            window.KeyTextInput("cliente");
+            Pump();
+            Snapshot(window, "05-snippet");
+
+            // Parameters and variables are asked before the script runs, and SQLite receives them (ADR-MDA-067).
+            var withFields = workspace.Document.GetText();
+            workspace.Document.SetText("SELECT :qtd + 1 AS v FROM ${tabela} LIMIT 1");
+            workspace.AskValues = values =>
+            {
+                values.Fields[0].Type = values.Fields[0].Types.Single(t => t.Value == ScriptValueType.Number);
+                values.Fields[0].Text = "41";
+                values.Fields[1].Text = "clientes";
+                var dialog = new ScriptValuesWindow { DataContext = values };
+                dialog.Show();
+                Pump();
+                Assert.Contains("FROM clientes", values.Preview, StringComparison.Ordinal);
+                Snapshot(dialog, "05-script-values");
+                var accepted = false;
+                values.Closed += (_, run) => accepted = run;
+                values.RunCommand.Execute(null);
+                return Task.FromResult(accepted);
+            };
+            await workspace.ExecuteCommand.ExecuteAsync(false);
+            Pump();
+            Assert.Equal("42", Assert.Single(workspace.SelectedResult!.Rows).Cells[0]);
+            Assert.False(workspace.SelectedResult.CanExport);
+            workspace.Document.SetText(withFields);
+            // The dialog of the test took the focus; a real modal window gives it back by itself.
+            window.Activate();
+            Find<SqlEditorHost>(window, "SqlEditorHost").FocusTarget!.Focus();
+            Pump();
+
+            // The estimated plan of the statement under the caret, in a result tab of its own (RF-MDA-052).
+            var scriptText = workspace.Document.GetText();
+            workspace.Document.SetText("SELECT * FROM clientes a JOIN clientes b ON a.rowid = b.rowid ORDER BY a.nome");
+            await workspace.ExplainCommand.ExecuteAsync(null);
+            Pump();
+            var planTab = workspace.SelectedResult!;
+            Assert.True(planTab.IsPlan, workspace.ActiveTab.Status);
+            Assert.True(planTab.Plan!.HasTree, planTab.Plan.Raw);
+            Assert.NotEmpty(Find<TreeView>(window, "PlanTree").GetVisualDescendants().OfType<TreeViewItem>());
+            Snapshot(window, "05-plan");
+
+            // The boxes, then another plan compared with this one (stages 5 and 6).
+            var first = planTab.Plan!;
+            first.ShowGraph = true;
+            Pump();
+            Assert.Equal(PlanNodes(first.Roots), Find<PlanGraphControl>(window, "PlanGraph").Boxes.Count);
+            Snapshot(window, "05-plan-graph");
+            first.KeepCommand.Execute(null);
+            workspace.Document.SetText("SELECT * FROM clientes a ORDER BY a.nome");
+            await workspace.ExplainCommand.ExecuteAsync(null);
+            Pump();
+            var second = workspace.SelectedResult!.Plan!;
+            second.CompareCommand.Execute(null);
+            Pump();
+            Assert.Contains(second.Differences, d => d.Change == PlanChange.Removed);
+            Snapshot(window, "05-plan-compare");
+            workspace.SelectedResult.CloseTab!.Execute(null);
+            planTab.CloseTab!.Execute(null);
+            workspace.Document.SetText(scriptText);
+            Pump();
+            window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+            Pump();
+            Assert.Contains("FROM cliente\nLIMIT 100;", workspace.Document.GetText().ReplaceLineEndings("\n"), StringComparison.Ordinal);
+            workspace.Document.Replace(0, workspace.Document.GetText().Length, script);
+            Pump();
+
+            // Ctrl+Space offers the same template, first when the abbreviation is complete.
+            window.KeyPress(Key.End, RawInputModifiers.Control, PhysicalKey.End, null);
+            window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            window.KeyTextInput("sel");
+            var suggestions = (await workspace.GetCompletionAsync(Ct))!.Items;
+            Assert.Equal("sel", suggestions[0].Snippet?.Abbreviation);
+            workspace.Document.Replace(0, workspace.Document.GetText().Length, script);
+            Pump();
 
             var tablesLine = window.GetVisualDescendants().OfType<StackPanel>().First(s => s.ContextMenu is not null && s.DataContext is TablesFolderViewModel);
             tablesLine.RaiseEvent(new ContextRequestedEventArgs());

@@ -1,0 +1,73 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels.Snippets"
+        xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+        xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+        xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.SnippetsWindow"
+        x:DataType="vm:SnippetsViewModel"
+        Title="{x:Static res:Strings.SnippetTitle}"
+        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/app-icon.png"
+        Width="860" Height="580" MinWidth="680" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="14">
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
+      <services:StatusLine Name="SnippetStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button services:ButtonIcon.Name="Folder" Name="SnippetImportButton" Content="{x:Static res:Strings.SnippetImport}" Command="{Binding ImportCommand}" />
+          <Button services:ButtonIcon.Name="Export" Name="SnippetExportButton" Content="{x:Static res:Strings.SnippetExport}" Command="{Binding ExportCommand}" />
+        </StackPanel>
+        <Button Grid.Column="2" services:ButtonIcon.Name="Close" Content="{x:Static res:Strings.SnippetClose}" Click="OnCloseClick" />
+      </Grid>
+    </StackPanel>
+    <Grid ColumnDefinitions="300,*" ColumnSpacing="14">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,6">
+          <TextBlock Text="{x:Static res:Strings.SnippetViewDialect}" FontSize="12" />
+          <ComboBox Name="SnippetViewDialectBox" ItemsSource="{Binding ViewDialects}" SelectedItem="{Binding ViewDialect}" HorizontalAlignment="Stretch"
+                    DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" AutomationProperties.Name="{x:Static res:Strings.SnippetViewDialect}" />
+        </StackPanel>
+        <Button DockPanel.Dock="Bottom" Name="SnippetNewButton" services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.SnippetNew}" Command="{Binding NewCommand}" Margin="0,6,0,0" />
+        <ListBox Name="SnippetList" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{x:Static res:Strings.SnippetTitle}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SnippetRow">
+              <Grid ColumnDefinitions="60,*" Opacity="{Binding Opacity}">
+                <TextBlock Text="{Binding Abbreviation}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="{Binding Description}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Origin}" FontSize="11" Opacity="0.65" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+      <DockPanel Grid.Column="1">
+        <StackPanel DockPanel.Dock="Top" Spacing="6">
+          <Grid ColumnDefinitions="130,*,180" ColumnSpacing="8" RowDefinitions="Auto,Auto">
+            <TextBlock Text="{x:Static res:Strings.SnippetAbbreviation}" FontSize="12" />
+            <TextBlock Grid.Column="1" Text="{x:Static res:Strings.SnippetDescription}" FontSize="12" />
+            <TextBlock Grid.Column="2" Text="{x:Static res:Strings.SnippetDialect}" FontSize="12" />
+            <TextBox Grid.Row="1" Name="SnippetAbbreviationBox" Text="{Binding Abbreviation}" IsReadOnly="{Binding !CanEdit}" AutomationProperties.Name="{x:Static res:Strings.SnippetAbbreviation}" />
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Description}" IsReadOnly="{Binding !CanEdit}" AutomationProperties.Name="{x:Static res:Strings.SnippetDescription}" />
+            <ComboBox Grid.Row="1" Grid.Column="2" ItemsSource="{Binding Dialects}" SelectedItem="{Binding Dialect}" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch"
+                      DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" AutomationProperties.Name="{x:Static res:Strings.SnippetDialect}" />
+          </Grid>
+          <CheckBox Name="SnippetEnabledCheck" Content="{x:Static res:Strings.SnippetEnabled}" IsChecked="{Binding Enabled}" />
+          <TextBlock Text="{x:Static res:Strings.SnippetBody}" FontSize="12" />
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,6,0,0">
+          <TextBlock Text="{x:Static res:Strings.SnippetHint}" TextWrapping="Wrap" FontSize="12" Opacity="0.75" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button services:ButtonIcon.Name="Save" Name="SnippetSaveButton" Classes="accent" Content="{x:Static res:Strings.SnippetSave}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanEdit}" />
+            <Button services:ButtonIcon.Name="Copy" Name="SnippetDuplicateButton" Content="{x:Static res:Strings.SnippetDuplicateAction}" Command="{Binding DuplicateCommand}" IsEnabled="{Binding CanDuplicate}" />
+            <Button services:ButtonIcon.Name="Delete" Name="SnippetDeleteButton" Content="{x:Static res:Strings.SnippetDelete}" Click="OnDeleteClickAsync" IsEnabled="{Binding CanDelete}" />
+          </StackPanel>
+        </StackPanel>
+        <TextBox Name="SnippetBodyBox" Text="{Binding Body}" IsReadOnly="{Binding !CanEdit}" AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap" Margin="0,4,0,0"
+                 FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace" FontSize="12" AutomationProperties.Name="{x:Static res:Strings.SnippetBody}" />
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>

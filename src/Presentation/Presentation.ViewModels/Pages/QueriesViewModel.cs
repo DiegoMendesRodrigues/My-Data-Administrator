@@ -35,8 +35,13 @@ public sealed partial class QueriesViewModel(IUseCaseRunner useCases, WorkspaceH
     /// <summary>The index findings.</summary>
     public ObservableCollection<QueryRow> IndexFindings { get; } = [];
 
-    /// <summary>The plan, one line per item.</summary>
-    public ObservableCollection<string> PlanLines { get; } = [];
+    /// <summary>The plan of the explained statement.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPlan))]
+    private PlanViewModel? _plan;
+
+    /// <summary>Whether there is a plan to show.</summary>
+    public bool HasPlan => Plan is not null;
 
     /// <summary>The connection that is looked at.</summary>
     [ObservableProperty]
@@ -109,6 +114,15 @@ public sealed partial class QueriesViewModel(IUseCaseRunner useCases, WorkspaceH
         }
     }
 
+    partial void OnConnectionChanged(SessionWorkspaceViewModel? value)
+    {
+        Plan = null;
+        PlanStatus = null;
+    }
+
+    internal static string Describe(Error error) =>
+        error.Category == ErrorCategory.Authorization ? Strings.QueriesNoPermission : error.Message;
+
     private bool CanRun() => Connection is not null && !IsBusy;
 
     [RelayCommand(CanExecute = nameof(CanRun))]
@@ -139,8 +153,12 @@ public sealed partial class QueriesViewModel(IUseCaseRunner useCases, WorkspaceH
             }
             else
             {
-                Status = top.Error!.Message;
-                UserNotices.Post(true, Status);
+                // A user without the permission is expected on hosted servers: said on the page, without a window.
+                Status = Describe(top.Error!);
+                if (top.Error!.Category != ErrorCategory.Authorization)
+                {
+                    UserNotices.Post(true, Status);
+                }
             }
 
             var indexes = await useCases.RunAsync<IQueryAnalysisUseCases, Result<IndexFindingsDto>>(uc => uc.ListIndexFindingsAsync(id, CancellationToken.None));
@@ -159,7 +177,7 @@ public sealed partial class QueriesViewModel(IUseCaseRunner useCases, WorkspaceH
             }
             else
             {
-                IndexStatus = indexes.Error!.Message;
+                IndexStatus = Describe(indexes.Error!);
             }
         }
         finally
@@ -180,21 +198,23 @@ public sealed partial class QueriesViewModel(IUseCaseRunner useCases, WorkspaceH
         try
         {
             var request = new ExplainRequest(connection.Session.SessionId.Value, Statement);
-            var plan = await useCases.RunAsync<IQueryAnalysisUseCases, Result<PlanDto>>(uc => uc.ExplainAsync(request, CancellationToken.None));
-            PlanLines.Clear();
-            if (plan.IsSuccess)
+            var plan = await useCases.RunAsync<IQueryAnalysisUseCases, Result<PlanTreeDto>>(uc => uc.ExplainTreeAsync(request, CancellationToken.None));
+            if (Connection != connection)
             {
-                foreach (var line in plan.Value.Lines)
-                {
-                    PlanLines.Add(line);
-                }
+                return;
+            }
 
-                PlanStatus = plan.Value.Lines.Count == 0 ? Strings.QueriesNoItems : null;
-            }
-            else
-            {
-                PlanStatus = plan.Error!.Message;
-            }
+            var statement = Statement;
+            var session = connection.Session.SessionId.Value;
+            var measurement = new PlanMeasurement(
+                statement.Trim(),
+                (token, cancel) => useCases.RunAsync<IQueryAnalysisUseCases, Result<MeasuredPlanDto>>(
+                    uc => uc.MeasureAsync(new MeasurePlanRequest(session, statement, token), cancel)),
+                measured => Plan = new PlanViewModel(measured, connection.PlanShelf));
+            Plan = plan.IsSuccess ? new PlanViewModel(plan.Value, connection.PlanShelf, measurement) : null;
+            PlanStatus = plan.IsSuccess ? null
+                : plan.Error!.Code == "monitor.unsupported" ? Strings.PlanUnsupported
+                : ErrorTexts.Describe(plan.Error.Code, plan.Error.Message);
         }
         finally
         {

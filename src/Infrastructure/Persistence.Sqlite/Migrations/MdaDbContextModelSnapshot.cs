@@ -648,6 +648,43 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.SqlSnippetRecord", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Abbreviation")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("abbreviation");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("body");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Dialect")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("dialect");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("enabled");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("sql_snippets", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sql_snippets_enabled", "enabled IN (0,1)");
+                        });
+                });
+
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AiConsentRecord", b =>
                 {
                     b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AiProviderRecord", null)

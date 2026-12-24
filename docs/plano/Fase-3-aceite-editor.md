@@ -80,3 +80,5 @@ A latência por tecla cresce de forma linear com o tamanho da linha (cerca de 0,
 ## 6. Multicursor
 
 **Limitação conhecida (decisão do responsável pelo produto, 2026-12-21).** A investigação de múltiplos cursores tinha prazo fixo e não bloqueava a saída da fase; como não coube, fica registrada como limitação conhecida: o editor funciona com um cursor e uma seleção. Não há critério de aceite nem trabalho planejado para o multicursor; pode ser reavaliado depois, se houver demanda.
+
+**Atualização (2026-12-24):** vários cursores foram implementados (complemento do ADR-MDA-001). Conferir no aceite manual: teclas mortas e IME com vários cursores, e Alt+arrastar no Linux.

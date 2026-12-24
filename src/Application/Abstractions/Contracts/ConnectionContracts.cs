@@ -143,10 +143,14 @@ public sealed record ConnectionTestDto(
 /// <param name="AuthenticationKinds">Names of the supported <c>AuthenticationKind</c> values.</param>
 /// <param name="Tls">TLS settings the connector accepts; none when it has no such settings.</param>
 /// <param name="ProviderOptionKeys">Keys of the connector-specific options the profile may carry.</param>
+/// <param name="VacuumTable">Whether a table can be vacuumed.</param>
+/// <param name="VacuumDatabase">Whether the database can be vacuumed.</param>
 public sealed record ConnectorDto(
     string Id,
     string DisplayName,
     string Family,
     IReadOnlyList<string> AuthenticationKinds,
     IReadOnlyList<string>? ProviderOptionKeys = null,
-    MyDataAdministrator.Application.Abstractions.Connectors.TlsSupport? Tls = null);
+    MyDataAdministrator.Application.Abstractions.Connectors.TlsSupport? Tls = null,
+    bool VacuumTable = false,
+    bool VacuumDatabase = false);

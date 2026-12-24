@@ -5,6 +5,7 @@ using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.Editor;
 using MyDataAdministrator.Application.Contracts.History;
+using MyDataAdministrator.Application.Contracts.Monitoring;
 using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.BuildingBlocks;
@@ -592,6 +593,16 @@ internal sealed class FakeBackend :
         return Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.PlanDto>.Success(new(["Seq Scan on t"], "server")));
     }
 
+    /// <summary>The tree the plan view receives.</summary>
+    public MyDataAdministrator.Application.Abstractions.Connectors.PlanNode? PlanRoot { get; set; } =
+        new("Seq Scan", "t", null, 3, 1.5, [new("Filter", "(a = 1)")], []);
+
+    Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.PlanTreeDto>> MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases.ExplainTreeAsync(MyDataAdministrator.Application.Contracts.Monitoring.ExplainRequest request, CancellationToken cancellationToken)
+    {
+        Explained.Add(request.Statement);
+        return Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.PlanTreeDto>.Success(new(PlanRoot, "raw plan", "server")));
+    }
+
     Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.IndexFindingsDto>> MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases.ListIndexFindingsAsync(Guid sessionId, CancellationToken cancellationToken) =>
         Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Monitoring.IndexFindingsDto>.Success(new([new("unused", "public.ix_a", "on t", 0)], "server", DateTimeOffset.UtcNow)));
 
@@ -1018,6 +1029,7 @@ internal sealed class FakeBackend :
 
     Task<Result<string>> IGetCreateScriptUseCase.ExecuteAsync(Guid sessionId, string objectId, CancellationToken cancellationToken) =>
         Task.FromResult(CreateScript(objectId));
+    public Task<Result<MeasuredPlanDto>> MeasureAsync(MeasurePlanRequest request, CancellationToken cancellationToken) => throw new NotImplementedException();
 }
 
 /// <summary>Recognizes only "select * from customers" as a simple select.</summary>

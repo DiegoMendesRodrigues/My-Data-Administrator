@@ -10,6 +10,7 @@ using Avalonia.Styling;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Document;
+using AvaloniaEdit.Editing;
 using AvaloniaEdit.Search;
 using AvaloniaEdit.TextMate;
 using MyDataAdministrator.Presentation.Resources;
@@ -64,6 +65,7 @@ public sealed class SqlEditorHost : UserControl
     private readonly TextBlock _hint = new() { IsHitTestVisible = false, Opacity = 0.5, Margin = new Thickness(6, 3), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly Grid _surface = new();
     private TextEditor? _editor;
+    private MultiCaret? _carets;
     private TextBox? _box;
     private TextMate.Installation? _installation;
     private bool _largeDocument;
@@ -261,6 +263,8 @@ public sealed class SqlEditorHost : UserControl
         };
         AutomationProperties.SetName(editor.TextArea, "SQL");
         document.Attach(editor.TextArea);
+        _carets = new MultiCaret(editor.TextArea);
+        editor.TextArea.AddHandler(KeyDownEvent, OnSnippetKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         _search = SearchPanel.Install(editor);
         _editor = editor;
         _surface.Children.Clear();
@@ -469,6 +473,7 @@ public sealed class SqlEditorHost : UserControl
             (_document as AvaloniaEditDocument)?.Detach(_editor.TextArea);
             _editor.Document = new AvaloniaEdit.Document.TextDocument();
             _editor = null;
+            _carets = null;
         }
 
         if (_box is not null)
@@ -576,12 +581,35 @@ public sealed class SqlEditorHost : UserControl
         _box?.SelectAll();
     }
 
+    /// <summary>The loose cursors of the editor (<c>null</c> in the text box fallback).</summary>
+    internal MultiCaret? Carets => _carets;
+
+    /// <summary>Selects the word at the caret, then each next occurrence of it, one more cursor at a time.</summary>
+    public void AddNextOccurrence()
+    {
+        _completionWindow?.Close();
+        _carets?.AddNextOccurrence();
+    }
+
+    /// <summary>A cursor on every occurrence of the selection or of the word at the caret.</summary>
+    public void SelectAllOccurrences()
+    {
+        _completionWindow?.Close();
+        _carets?.SelectAllOccurrences();
+    }
+
     /// <summary>Asks the source for suggestions and shows them under the caret (the TextBox fallback has none).</summary>
     public async Task ShowCompletionAsync()
     {
-        if (_editor is not { } editor || CompletionSource is not { } source)
+        if (_editor is not { } editor || CompletionSource is not { } source || _carets is { Count: > 1 })
         {
             return;
+        }
+
+        // In a field of a template the selected placeholder goes first, or it would filter the list away.
+        if (InSnippet(editor.TextArea) && !editor.TextArea.Selection.IsEmpty)
+        {
+            editor.TextArea.Selection.ReplaceSelectionWithText(string.Empty);
         }
 
         try
@@ -617,6 +645,30 @@ public sealed class SqlEditorHost : UserControl
         {
             // Completion is a convenience: a failure here must never take the editor or the text with it.
             _completionWindow = null;
+        }
+    }
+
+    // While the fields of a template are being filled, Tab belongs to them. The handler that does it is internal to the editor.
+    private static bool InSnippet(TextArea area) => area.StackedInputHandlers.Any(h => h.GetType().Name == "SnippetInputHandler");
+
+    /// <summary>Expands the template whose abbreviation is before the caret; <c>false</c> when there is none.</summary>
+    public bool ExpandSnippet()
+    {
+        if (_editor is not { IsReadOnly: false } editor || _completionWindow is not null || !editor.TextArea.Selection.IsEmpty
+            || _carets is { Count: > 1 } || InSnippet(editor.TextArea) || CompletionSource?.MatchSnippet() is not { } match)
+        {
+            return false;
+        }
+
+        SqlSnippetWriter.Write(editor.TextArea, match.Start, match.Length, match.Snippet);
+        return true;
+    }
+
+    private void OnSnippetKey(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Tab && e.KeyModifiers == KeyModifiers.None && ExpandSnippet())
+        {
+            e.Handled = true;
         }
     }
 

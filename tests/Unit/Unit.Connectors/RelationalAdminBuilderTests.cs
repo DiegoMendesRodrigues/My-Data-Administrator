@@ -165,4 +165,32 @@ public sealed class RelationalAdminBuilderTests
 
         Assert.Contains(RelationalAdminBuilder.NoteCaseSensitive, result.Value.Notes);
     }
+
+    [Theory]
+    [InlineData(AdminFlavor.PostgreSql, "VACUUM \"main\".\"t\"", "VACUUM")]
+    [InlineData(AdminFlavor.DuckDb, "VACUUM ANALYZE \"main\".\"t\"", "VACUUM ANALYZE")]
+    [InlineData(AdminFlavor.Sqlite, null, "VACUUM")]
+    [InlineData(AdminFlavor.SqlServer, null, null)]
+    [InlineData(AdminFlavor.MySql, null, null)]
+    public void Vacuum_ExistsOnlyWhereTheDatabaseHasIt(AdminFlavor flavor, string? table, string? database)
+    {
+        var builder = For(flavor);
+
+        var ofTable = builder.Build(Request(AdminActionKind.VacuumTable, TableId("main", "t")));
+        var ofDatabase = builder.Build(Request(AdminActionKind.VacuumDatabase, string.Empty, "local"));
+
+        Assert.Equal(table is not null, builder.SupportsVacuumTable);
+        Assert.Equal(database is not null, builder.SupportsVacuumDatabase);
+        Assert.Equal(table, ofTable.IsSuccess ? ofTable.Value.Text : null);
+        Assert.Equal(database, ofDatabase.IsSuccess ? ofDatabase.Value.Text : null);
+    }
+
+    [Fact]
+    public void Vacuum_CanBeTurnedOffForAServiceWithoutIt()
+    {
+        var builder = new RelationalAdminBuilder(BrowseDialect.PostgreSql, AdminFlavor.PostgreSql) { Vacuum = false };
+
+        Assert.False(builder.SupportsVacuumTable);
+        Assert.True(builder.Build(Request(AdminActionKind.VacuumDatabase, string.Empty)).IsFailure);
+    }
 }

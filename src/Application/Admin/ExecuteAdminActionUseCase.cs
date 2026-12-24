@@ -106,6 +106,8 @@ internal sealed class ExecuteAdminActionUseCase(
         AdminActionKind.TruncateTable => "admin.table.truncate",
         AdminActionKind.DropTable => "admin.table.drop",
         AdminActionKind.CreateIndex => "admin.index.create",
+        AdminActionKind.VacuumTable => "admin.vacuum.table",
+        AdminActionKind.VacuumDatabase => "admin.vacuum.database",
         _ => "admin.index.drop",
     };
 }

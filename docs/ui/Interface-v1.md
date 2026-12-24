@@ -144,3 +144,19 @@ A tabela oferece Gerar SQL, Copiar (Ctrl+C), Colar (Ctrl+V), Renomear (F2) e Exc
 SQL, criar, visualizar, filtros, limpar filtros, abrir dados e atualizar. "Limpar Filtros" também está na conexão e em Tabelas.
 O painel Propriedades foi removido. A tabela também oferece Editar Colunas, Chaves, Chaves Estrangeiras, Referências, Índices
 e Triggers, e Esvaziar tabela.
+
+## Menus, vacuum e modelos de código (24/12/2026)
+
+- Menu de contexto da célula do resultado: inclui "Limpar Filtros" e "Exportar dados...".
+- Preferências: o idioma mostra a bandeira (ou o globo, para "do sistema"); o botão "Modelos de código..." abre a janela dos modelos.
+- Painel Conexões: 10 px de folga depois do último item; "Vacuum de tabela" no menu da tabela e "Vacuum do banco de dados" no da conexão.
+- Editor SQL: as abas dos scripts e o botão "+" têm 30 px de altura. Abreviação + Tab, ou Ctrl+Espaço, escreve um modelo; Tab passa de um campo ao outro.
+- Menu Editor SQL, "Modelos de código...": lista os seus modelos e os prontos, com Novo, Duplicar, Salvar, Excluir, Importar e Exportar. Os prontos só podem ser desativados ou copiados.
+- Página Consultas: avisa quando o plano é cortado nas primeiras 5.000 linhas.
+- Plano em árvore (ADR-MDA-066): "Explicar plano" (menu Editor SQL, menu do editor e Ctrl+Shift+P) abre a aba "Plano" com a árvore das etapas, os detalhes da selecionada e o texto original; a página Consultas usa a mesma visão. A instrução nunca é executada.
+- Vários cursores no editor: Ctrl+Shift+D (próxima ocorrência), Ctrl+Shift+L (todas), Ctrl+Alt+clique (acrescentar), Esc (voltar a um) e Alt+Shift+setas ou Alt+arrastar (coluna).
+- Script com :nome ou ${nome}: ao executar, a janela "Valores do script" pede cada campo e mostra o SQL resultante das variáveis (ADR-MDA-067).
+- Na aba do plano: "Gráfico" (caixas), "Guardar para comparar" e "Comparar com o guardado".
+- Na aba do plano de uma leitura (menos no SQLite): "Executar e medir" pergunta antes (aviso forte em produção), pode ser cancelado e mostra linhas e tempo reais.
+- A barra lateral do editor também tem o botão "Explicar plano".
+- Página Consultas: sem permissão para as estatísticas do servidor, explica na própria página, sem janela de erro.

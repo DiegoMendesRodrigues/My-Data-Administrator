@@ -22,6 +22,9 @@
           <Button Classes="side" Command="{Binding ActiveTab.ExecuteCancelCommand}" ToolTip.Tip="{Binding CancelText}" AutomationProperties.Name="{Binding CancelText}" IsEnabled="{Binding ActiveTab.IsRunning}">
             <PathIcon Data="{StaticResource IconStop}" Foreground="{DynamicResource IconRedBrush}" />
           </Button>
+          <Button Name="ExplainButton" Classes="side" IsEnabled="{Binding HasTabs}" Command="{Binding ActiveTab.ExplainCommand}" ToolTip.Tip="{Binding ExplainPlanTip}" AutomationProperties.Name="{Binding ExplainPlanTip}">
+            <PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" />
+          </Button>
           <Button Name="OpenFileButton" Classes="side" Command="{Binding OpenFileCommand}" ToolTip.Tip="{Binding OpenFileText}" AutomationProperties.Name="{Binding OpenFileText}">
             <PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconBlueBrush}" />
           </Button>
@@ -114,6 +117,7 @@
                         <MenuItem Header="{x:Static res:Strings.EditorRunQuery}" Tag="execute" Click="OnEditorMenu"><MenuItem.Icon><PathIcon Data="{StaticResource IconPlay}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{x:Static res:Strings.EditorRunScript}" Tag="executeScript" Click="OnEditorMenu"><MenuItem.Icon><PathIcon Data="{StaticResource IconScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{x:Static res:Strings.EditorRunNewResult}" Tag="executeNewResult" Click="OnEditorMenu"><MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Name="EditorExplainItem" Header="{x:Static res:Strings.MenuExplainPlan}" Command="{Binding ActiveTab.ExplainCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon></MenuItem>
                       </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.EditorMenuFile}">
                         <MenuItem.Icon><PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
@@ -134,6 +138,8 @@
                         <MenuItem Header="{x:Static res:Strings.EditorUncomment}" Tag="uncommentLines" Click="OnEditorMenu" />
                       </MenuItem>
                 <Separator />
+                <MenuItem Header="{x:Static res:Strings.EditorAddNextOccurrence}" Tag="addNextOccurrence" Click="OnEditorMenu" />
+                <MenuItem Header="{x:Static res:Strings.EditorSelectOccurrences}" Tag="selectAllOccurrences" Click="OnEditorMenu" />
                 <MenuItem Header="{x:Static res:Strings.EditorAssist}" Tag="complete" Click="OnEditorMenu"><MenuItem.Icon><PathIcon Data="{StaticResource IconSparkle}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon></MenuItem>
                 <MenuItem Header="{x:Static res:Strings.MenuCut}" Tag="cut" Click="OnEditorMenu"><MenuItem.Icon><PathIcon Data="{StaticResource IconCut}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon></MenuItem>
                 <MenuItem Header="{x:Static res:Strings.MenuCopy}" Tag="copy" Click="OnEditorMenu"><MenuItem.Icon><PathIcon Data="{StaticResource IconCopy}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon></MenuItem>
@@ -157,7 +163,16 @@
           </TabControl.ItemTemplate>
           <TabControl.ContentTemplate>
             <DataTemplate DataType="ws:ResultGridViewModel">
-              <views:ResultGridView />
+              <Panel>
+                <views:ResultGridView IsVisible="{Binding IsGrid}" />
+                <ContentControl Content="{Binding Plan}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate DataType="ws:PlanViewModel">
+                      <views:PlanView />
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
+              </Panel>
             </DataTemplate>
           </TabControl.ContentTemplate>
         </TabControl>
@@ -181,6 +196,19 @@
     <Style Selector="TabControl#ResultTabs > TabItem">
       <Setter Property="MinHeight" Value="28" />
       <Setter Property="Padding" Value="8,0" />
+    </Style>
+    <!-- The strip of script tabs is kept low. -->
+    <Style Selector="ListBox#EditorTabs ListBoxItem">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button#NewTabButton">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="Padding" Value="10,0" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.side">
       <Setter Property="Background" Value="Transparent" />

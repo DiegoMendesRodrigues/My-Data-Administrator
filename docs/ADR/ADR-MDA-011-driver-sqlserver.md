@@ -39,3 +39,7 @@ Opção 1, versão 7.1.x. Regras do conector:
 `ConnectorContractTests` e `Integration.SqlServer` rodam no CI (Ubuntu) contra um container `mcr.microsoft.com/mssql/server:2022-latest` (edição Developer, só para testes); sem a variável `MDA_TEST_SQLSERVER` os testes são pulados.
 
 **Aprovação:** aprovado em 2026-12-19 pelo merge do PR #6.
+
+## Complemento (2026-12-24): sequências escapam da transação
+
+O SQL Server não devolve um número de sequência quando a transação é desfeita. `SELECT NEXT VALUE FOR` numa sessão somente leitura consumia valores, e a mensagem "a alteração foi desfeita" não valia para eles (além de só aparecer na primeira execução). O classificador do T-SQL passa a tratar `NEXT VALUE FOR` como escrita, o que bloqueia o comando antes de executar em perfil somente leitura e pede confirmação em produção. A proteção de somente leitura do conector continua não cobrindo sequências chamadas de dentro de procedimentos ou funções: para isso, use um login sem permissão de `UPDATE` na sequência.

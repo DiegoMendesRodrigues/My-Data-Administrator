@@ -32,6 +32,7 @@ public static class ApplicationServiceCollectionExtensions
         services.TryAddSingleton<AuditInsertCounter>();
         services.AddScoped<AuditSettingsStore>();
         services.AddScoped<AuditRecorder>();
+        services.AddScoped<ISqlSnippetUseCases, Snippets.SqlSnippetUseCases>();
         services.AddScoped<IAuditUseCases, AuditUseCases>();
         services.AddScoped<Ai.AiSettingsStore>();
         services.AddScoped<IAiProviderUseCases, Ai.AiProviderUseCases>();

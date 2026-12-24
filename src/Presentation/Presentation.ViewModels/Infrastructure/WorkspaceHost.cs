@@ -11,6 +11,18 @@ public sealed class WorkspaceHost
     /// <summary>Open workspaces, in opening order.</summary>
     public ObservableCollection<SessionWorkspaceViewModel> Workspaces { get; } = [];
 
+    // What was last typed in the fields of scripts, per connection; it dies with the application (ADR-MDA-067).
+    private readonly Dictionary<Guid, Dictionary<string, ScriptValue>> _scriptValues = [];
+
+    internal Dictionary<string, ScriptValue> ScriptValues(Guid connectionId) =>
+        _scriptValues.TryGetValue(connectionId, out var values) ? values : _scriptValues[connectionId] = new(StringComparer.Ordinal);
+
+    // The plan each connection keeps to compare with the next one (ADR-MDA-066).
+    private readonly Dictionary<Guid, PlanShelf> _planShelves = [];
+
+    internal PlanShelf PlanShelf(Guid connectionId) =>
+        _planShelves.TryGetValue(connectionId, out var shelf) ? shelf : _planShelves[connectionId] = new PlanShelf();
+
     /// <summary>Raised when a workspace opens; the shell shows it.</summary>
     public event EventHandler<SessionWorkspaceViewModel>? Opened;
 

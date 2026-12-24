@@ -49,6 +49,26 @@ public sealed class SecurityConfirmationTests
         new(session, sql, QueryExecutionMode.Script, null, new Dictionary<string, object?>(), token);
 
     [Fact]
+    public async Task Fields_TravelApart_AnotherValueAsksAgain_AndHistoryKeepsOnlyTheNames()
+    {
+        const string Typed = "update ${tabela} set a = 1 where id = :id";
+        _sessions.Environment = EnvironmentKind.Production;
+        var session = _sessions.Add(new FakeConnector("sqlite"), readOnly: false, CanExecute).Session.Descriptor.SessionId.Value;
+        QueryExecutionRequest With(long id, string? token = null) => new(
+            session, Typed, QueryExecutionMode.Script, null, new Dictionary<string, object?> { ["id"] = id }, token,
+            Variables: new Dictionary<string, string> { ["tabela"] = "clientes_secretos" });
+
+        var asked = await UseCase().ExecuteAsync(With(4242), null, Ct);
+        var token = asked.Value.Confirmation!.Token;
+        var other = await UseCase().ExecuteAsync(With(9999, token), null, Ct);
+
+        Assert.Equal("query.confirmation_required", other.Value.ErrorCode);
+        var confirmed = await UseCase().ExecuteAsync(With(9999, other.Value.Confirmation!.Token), null, Ct);
+        Assert.True(confirmed.Value.Succeeded, confirmed.Value.ErrorMessage);
+        Assert.Equal(Typed, Assert.Single(_history.Items).SqlText);
+    }
+
+    [Fact]
     public async Task ProductionWrite_AsksFirst_AndNothingRunsOrIsRecorded()
     {
         var session = Open(EnvironmentKind.Production);

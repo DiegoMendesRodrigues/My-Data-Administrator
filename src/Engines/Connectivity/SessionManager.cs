@@ -223,8 +223,9 @@ internal sealed partial class SessionManager(
 
     private async Task<Result<Unit>> CloseEntryAsync(SessionId sessionId, Entry entry)
     {
-        // Leave the lock taken by CloseAsync before doing any work.
-        await Task.Yield();
+        // Leave the lock taken by CloseAsync before doing any work. Never back on the caller's thread: at exit that is the
+        // window's, which no longer runs anything, and the process would stay alive for good.
+        await Task.CompletedTask.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
 
         var connectionId = entry.Handle.Context.ConnectionId;
         try

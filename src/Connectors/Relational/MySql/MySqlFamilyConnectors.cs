@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Connectors.Relational.Plans;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
 
@@ -29,6 +30,7 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
         MetadataProvider = new MySqlFamilyMetadataProvider(provider);
         SchemaReader = new MySqlFamilySchemaReader(provider);
         AdminActions = new RelationalAdminBuilder(BrowseDialect.MySql, AdminFlavor.MySql, provider.DialectId);
+        Plans = new RelationalPlanProvider(provider.DialectId == "mariadb" ? PlanFlavor.MariaDb : PlanFlavor.MySql);
         Monitoring = new RelationalMonitoringProvider(provider.DialectId == "mariadb" ? MonitorFlavor.MariaDb : MonitorFlavor.MySql);
         QueryExecutor = new AdoNetQueryExecutor(provider);
     }
@@ -59,6 +61,9 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
 
     /// <inheritdoc />
     public virtual IMonitoringProvider? Monitoring { get; protected set; }
+
+    /// <inheritdoc />
+    public virtual IPlanProvider? Plans { get; }
 
     /// <inheritdoc />
     public IAdminActionProvider AdminActions { get; }

@@ -39,7 +39,14 @@ public sealed record DatabaseCommand(
     string Text,
     IReadOnlyDictionary<string, object?> Parameters,
     int? TimeoutSeconds,
-    bool IsReadOnlyIntent);
+    bool IsReadOnlyIntent)
+{
+    /// <summary>
+    /// Reads the answer to its end even after a result set is cut at the row limit, because something that matters comes
+    /// after it (the plan of a measured statement).
+    /// </summary>
+    public bool ReadAllResultSets { get; init; }
+}
 
 /// <summary>Progress of a long operation.</summary>
 /// <param name="Stage">Current stage.</param>

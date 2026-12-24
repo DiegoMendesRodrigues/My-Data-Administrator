@@ -47,6 +47,62 @@ public sealed class AvaloniaFileDialogService : IFileDialogService
         return files.Count == 0 ? null : files[0].TryGetLocalPath();
     }
 
+    // Larger than any file of templates the application writes.
+    private const int MaxSnippetFileBytes = 2 * 1024 * 1024;
+
+    private static FilePickerFileType SnippetFiles => new(Strings.SnippetFiles) { Patterns = ["*.json"] };
+
+    /// <inheritdoc />
+    public async Task<string?> ReadSnippetFileAsync()
+    {
+        if (ActiveWindow() is not { } window)
+        {
+            return null;
+        }
+
+        var files = await window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { AllowMultiple = false, FileTypeFilter = [SnippetFiles] });
+        if (files.Count == 0 || files[0].TryGetLocalPath() is not { } path)
+        {
+            return null;
+        }
+
+        if (new FileInfo(path).Length > MaxSnippetFileBytes)
+        {
+            throw new IOException("The file is too large.");
+        }
+
+        return await File.ReadAllTextAsync(path);
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> SaveSnippetFileAsync(string content)
+    {
+        if (ActiveWindow() is not { } window)
+        {
+            return false;
+        }
+
+        var file = await window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            SuggestedFileName = "modelos.json",
+            DefaultExtension = "json",
+            FileTypeChoices = [SnippetFiles],
+        });
+        if (file?.TryGetLocalPath() is not { } path)
+        {
+            return false;
+        }
+
+        await File.WriteAllTextAsync(path, content);
+        return true;
+    }
+
+    // The window on top: the templates window is a dialog over the main one.
+    private static Window? ActiveWindow() =>
+        Avalonia.Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop
+            ? desktop.Windows.LastOrDefault(w => w.IsActive) ?? desktop.MainWindow
+            : null;
+
     /// <inheritdoc />
     public async Task<string?> PickFolderAsync()
     {

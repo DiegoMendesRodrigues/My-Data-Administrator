@@ -19,6 +19,14 @@ internal sealed class SqlCompletionData(EditorCompletionItem item) : ICompletion
 
     public double Priority => 0;
 
-    public void Complete(TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs) =>
+    public void Complete(TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs)
+    {
+        if (item.Snippet is { } snippet)
+        {
+            SqlSnippetWriter.Write(textArea, completionSegment.Offset, completionSegment.Length, snippet);
+            return;
+        }
+
         textArea.Document.Replace(completionSegment, item.InsertText);
+    }
 }

@@ -8,6 +8,7 @@
     <ProjectReference Include="..\..\..\src\Connectors\Relational\Sqlite\Connector.Sqlite.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/PlanProbe.cs" Link="Shared/PlanProbe.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Shared/SchemaRoundTrip.cs" Link="Shared/SchemaRoundTrip.cs" />
   </ItemGroup>
 </Project>

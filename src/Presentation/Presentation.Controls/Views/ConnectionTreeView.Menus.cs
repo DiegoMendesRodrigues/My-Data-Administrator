@@ -53,6 +53,24 @@ public partial class ConnectionTreeView
         }
     }
 
+    private void OnVacuumTable(object? sender, RoutedEventArgs e)
+    {
+        if (NodeOf(sender) is { } node)
+        {
+            RunTableActionAsync("vacuumTable", node);
+        }
+    }
+
+    private async void OnVacuumDatabaseAsync(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ConnectionTreeViewModel tree && ConnectionOf(sender) is { } node && await tree.EnsureSessionAsync(node) is { } workspace
+            && workspace.VacuumDatabaseCommand.CanExecute(null) && TopLevel.GetTopLevel(this) is Window parent)
+        {
+            workspace.VacuumDatabaseCommand.Execute(null);
+            await AdminActionWindow.ShowAsync(parent, workspace);
+        }
+    }
+
     private void OnDropTable(object? sender, RoutedEventArgs e)
     {
         if (NodeOf(sender) is { } node)
@@ -97,6 +115,7 @@ public partial class ConnectionTreeView
         {
             "renameTable" => workspace.RenameTableCommand,
             "truncateTable" => workspace.TruncateTableCommand,
+            "vacuumTable" => workspace.VacuumTableCommand,
             _ => workspace.DropTableCommand,
         };
         if (command.CanExecute(null) && TopLevel.GetTopLevel(this) is Window parent)

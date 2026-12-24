@@ -41,7 +41,8 @@ public sealed class QueriesViewModelTests
         await page.ExplainCommand.ExecuteAsync(null);
 
         Assert.Equal(["select * from t"], backend.Explained);
-        Assert.Equal(["Seq Scan on t"], page.PlanLines);
+        Assert.Equal("Seq Scan · t", Assert.Single(page.Plan!.Roots).Title);
+        Assert.Equal("raw plan", page.Plan.Raw);
     }
 
     [Fact]

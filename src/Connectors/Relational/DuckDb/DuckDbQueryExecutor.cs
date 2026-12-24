@@ -38,7 +38,7 @@ internal sealed class DuckDbQueryExecutor(DuckDbProvider provider) : AdoNetQuery
         var registration = cancellationToken.Register(static state => ((DbCommand)state!).Cancel(), dbCommand);
         await using (registration.ConfigureAwait(false))
         {
-            return await ReadResultsAsync(dbCommand, stopEarly: transaction is null, cancellationToken).ConfigureAwait(false);
+            return await ReadResultsAsync(dbCommand, stopEarly: !command.ReadAllResultSets && transaction is null, cancellationToken).ConfigureAwait(false);
         }
     }
 }

@@ -368,6 +368,8 @@ internal sealed class FakeSchema : IReadSchemaUseCase
 
 internal sealed class FakeAnalysis : IQueryAnalysisUseCases
 {
+    public Task<Result<PlanTreeDto>> ExplainTreeAsync(ExplainRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
+
     public string[] Lines { get; set; } = [];
 
     public IReadOnlyList<TopQueryDto> Top { get; set; } = [];
@@ -382,6 +384,7 @@ internal sealed class FakeAnalysis : IQueryAnalysisUseCases
 
     public Task<Result<IndexFindingsDto>> ListIndexFindingsAsync(Guid sessionId, CancellationToken cancellationToken) =>
         Task.FromResult(Result<IndexFindingsDto>.Success(new IndexFindingsDto(Findings, "test", DateTimeOffset.UnixEpoch)));
+    public Task<Result<MeasuredPlanDto>> MeasureAsync(MeasurePlanRequest request, CancellationToken cancellationToken) => throw new NotImplementedException();
 }
 
 internal sealed class FakeMonitoring : IMonitoringUseCases

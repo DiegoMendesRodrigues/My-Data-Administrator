@@ -40,6 +40,7 @@ internal sealed partial class ExecuteQueryUseCase(
     IRiskEvaluator riskEvaluator,
     IConfirmationTokens confirmationTokens,
     AuditRecorder auditRecorder,
+    ISqlParameterService parameterService,
     ILogger<ExecuteQueryUseCase> logger) : IExecuteQueryUseCase
 {
     public async Task<Result<QueryExecutionSummaryDto>> ExecuteAsync(
@@ -65,8 +66,21 @@ internal sealed partial class ExecuteQueryUseCase(
             return ApplicationErrors.CapabilityUnsupported(CapabilityKeys.QueryExecute);
         }
 
+        // The variables are written in first, so what is split, classified and judged is what the server receives. The
+        // history and the audit keep the text as typed, which has their names and no values (ADR-MDA-067).
+        var dialectId = dialects.Resolve(handle.Context.ConnectorId.Value).Id;
+        var typed = request.Sql;
+        if (request.Variables is { Count: > 0 } variables)
+        {
+            request = request with { Sql = parameterService.Substitute(dialectId, typed, variables) };
+            if (Validate(request) is { } tooLong)
+            {
+                return tooLong;
+            }
+        }
+
         // Classifying the whole text first means a read-only profile never runs part of a script.
-        var split = splitter.Split(dialects.Resolve(handle.Context.ConnectorId.Value).Id, request.Sql);
+        var split = splitter.Split(dialectId, request.Sql);
         var statementCount = split.Statements.Count;
         if (split.HasBatchRepeat)
         {
@@ -83,13 +97,14 @@ internal sealed partial class ExecuteQueryUseCase(
 
         var facts = riskAnalyzer.Analyze(connectorId, request.Sql);
         var assessment = riskEvaluator.Evaluate(new RiskRequest(intent, facts, handle.Context.Environment, handle.Context.ReadOnly));
-        var sqlHash = TextHash.Sha256(request.Sql);
+        var sqlHash = TextHash.Sha256(typed);
+        var confirmationHash = TextHash.Sha256(request.Sql + Canonical(request.Parameters));
 
         if (assessment.Decision == RiskDecision.Block)
         {
             LogReadOnlyBlocked(logger, handle.Context.ConnectionId, intent);
             await historyRecorder.RecordAsync(
-                handle.Context.ConnectionId, connectorId, request.Sql, statementCount,
+                handle.Context.ConnectionId, connectorId, typed, statementCount,
                 QueryOutcome.Blocked, 0, null, ApplicationErrors.ReadOnlyViolation.Code);
             await auditRecorder.RecordAsync(new AuditEntry(
                 handle.Context, Guid.NewGuid(), intent, assessment, false, sqlHash, statementCount,
@@ -101,9 +116,9 @@ internal sealed partial class ExecuteQueryUseCase(
         if (assessment.Decision == RiskDecision.Confirm)
         {
             if (request.ConfirmationToken is null
-                || !confirmationTokens.TryConsume(request.ConfirmationToken, request.SessionId, sqlHash))
+                || !confirmationTokens.TryConsume(request.ConfirmationToken, request.SessionId, confirmationHash))
             {
-                return ConfirmationRequired(request, handle, intent, facts, assessment, sqlHash);
+                return ConfirmationRequired(request, handle, intent, facts, assessment, confirmationHash);
             }
 
             confirmed = true;
@@ -139,7 +154,7 @@ internal sealed partial class ExecuteQueryUseCase(
             outcome = outcome.Value with { Reconnected = true };
         }
 
-        await RecordHistoryAsync(handle, request.Sql, statementCount, outcome);
+        await RecordHistoryAsync(handle, typed, statementCount, outcome);
         if (AuditRecorder.ShouldAudit(intent, assessment))
         {
             var (auditOutcome, errorCode) = outcome.IsFailure
@@ -199,7 +214,10 @@ internal sealed partial class ExecuteQueryUseCase(
             userToken.ThrowIfCancellationRequested();
             var span = spans[i];
             var statementStarted = timeProvider.GetTimestamp();
-            var command = new DatabaseCommand(request.Sql.Substring(span.Start, span.Length), request.Parameters, timeoutSeconds, readOnly);
+            var bound = parameterService.Bind(
+                dialects.Resolve(handle.Context.ConnectorId.Value).Id, request.Sql.Substring(span.Start, span.Length), request.Parameters);
+            var used = bound.Names.ToDictionary(n => n, n => request.Parameters[n], StringComparer.Ordinal);
+            var command = new DatabaseCommand(bound.Text, used, timeoutSeconds, readOnly);
 
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds), timeProvider);
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(userToken, timeout.Token);
@@ -277,6 +295,11 @@ internal sealed partial class ExecuteQueryUseCase(
             summary?.RowsAffected,
             summary?.ErrorCode);
     }
+
+    // The values are part of what the user confirmed: another value asks again.
+    private static string Canonical(IReadOnlyDictionary<string, object?> parameters) =>
+        string.Concat(parameters.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p =>
+            "\0" + p.Key + "\0" + (p.Value?.GetType().Name ?? "null") + "\0" + Convert.ToString(p.Value, System.Globalization.CultureInfo.InvariantCulture)));
 
     private Error? Validate(QueryExecutionRequest request)
     {

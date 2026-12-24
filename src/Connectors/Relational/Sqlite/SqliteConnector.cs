@@ -1,5 +1,6 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Connectors.Relational.Plans;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
 
@@ -50,6 +51,9 @@ public sealed class SqliteConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IAdminActionProvider AdminActions { get; } = new RelationalAdminBuilder(BrowseDialect.Sqlite, AdminFlavor.Sqlite);
+
+    /// <inheritdoc />
+    public IPlanProvider? Plans { get; } = new RelationalPlanProvider(PlanFlavor.Sqlite);
 
     /// <inheritdoc />
     public IBackupProvider? Backup { get; } = new RelationalBackupProvider(BackupFlavor.Sqlite);

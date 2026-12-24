@@ -1,6 +1,6 @@
 # Inteligência artificial
 
-A IA vem **desligada**. Ela só devolve texto: não executa comandos (ADR-MDA-048 a 052).
+A IA vem **desligada**. Ela só devolve texto: não executa comandos (ADR-MDA-048 a 052 e 058).
 
 ## Provedores
 
@@ -10,8 +10,11 @@ A IA vem **desligada**. Ela só devolve texto: não executa comandos (ADR-MDA-04
 | Compatível com OpenAI (local) | neste computador | loopback, editável (padrão `http://localhost:1234`) | opcional | não | não |
 | Anthropic | nuvem | `https://api.anthropic.com/`, fixo | obrigatória | sim, para os modelos do catálogo | sim |
 | OpenAI | nuvem | `https://api.openai.com/`, fixo | obrigatória | não (preços não catalogados) | sim |
+| DeepSeek | nuvem | `https://api.deepseek.com/`, fixo | obrigatória | não | sim |
+| Gemini | nuvem | `https://generativelanguage.googleapis.com/v1beta/openai/`, fixo | obrigatória | não | sim |
+| Mistral | nuvem | `https://api.mistral.ai/`, fixo | obrigatória | não | sim |
 
-Modelos com preço no catálogo (coletado em 22/12/2026): `claude-fable-5-2`, `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5`. O nome do modelo é campo livre; "Testar" lista os que o servidor oferece. Google não é suportado nesta fase.
+Modelos com preço no catálogo (coletado em 22/12/2026): `claude-fable-5-2`, `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5`. O nome do modelo é campo livre; "Testar" lista os que o servidor oferece. DeepSeek, Gemini e Mistral vêm do ADR-MDA-058 (proposto) e nunca foram chamados de verdade.
 
 Limites: 20 requisições por minuto por provedor, tempo limite de 5 minutos, resposta de até 2 milhões de caracteres.
 

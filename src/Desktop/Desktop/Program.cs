@@ -58,6 +58,8 @@ internal static class Program
             var exitCode = BuildAvaloniaApp(() => new App(host.Services, startupError))
                 .StartWithClassicDesktopLifetime(args);
 
+            // The window is gone: nothing that stops or disposes the services may wait for its thread.
+            SynchronizationContext.SetSynchronizationContext(null);
             collectorStop.Cancel();
             host.StopAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
             Log.Information("My Data Administrator stopped with code {ExitCode}", exitCode);

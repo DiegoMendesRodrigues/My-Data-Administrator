@@ -42,6 +42,9 @@ public interface IDatabaseConnector
     /// <summary>Sessions, locks and ending a session (RF-MDA-050); <c>null</c> when the connector has no such view.</summary>
     IMonitoringProvider? Monitoring => null;
 
+    /// <summary>Plans as a tree (RF-MDA-052); <c>null</c> when the connector only has the text plan, or none.</summary>
+    IPlanProvider? Plans => null;
+
     /// <summary>Backup and restore with the server's own commands (RF-MDA-054); <c>null</c> when the connector has none.</summary>
     IBackupProvider? Backup => null;
 

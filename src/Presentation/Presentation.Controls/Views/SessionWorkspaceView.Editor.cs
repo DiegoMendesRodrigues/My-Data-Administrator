@@ -118,6 +118,12 @@ public partial class SessionWorkspaceView
             case "complete":
                 await SqlEditorHost.ShowCompletionAsync();
                 break;
+            case "addNextOccurrence":
+                SqlEditorHost.AddNextOccurrence();
+                break;
+            case "selectAllOccurrences":
+                SqlEditorHost.SelectAllOccurrences();
+                break;
             case "cut":
                 SqlEditorHost.Cut();
                 break;

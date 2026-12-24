@@ -12,6 +12,7 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/PlanProbe.cs" Link="Shared/PlanProbe.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Shared/SchemaRoundTrip.cs" Link="Shared/SchemaRoundTrip.cs" />
   </ItemGroup>
 </Project>

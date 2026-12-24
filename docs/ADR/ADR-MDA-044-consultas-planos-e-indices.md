@@ -18,3 +18,7 @@
 
 - O plano de SQL Server em texto (`SHOWPLAN_TEXT`) é menos rico que o XML; suficiente para a primeira versão.
 - MySQL: `sys.schema_unused_indexes` depende do esquema `sys` e do `performance_schema` ligado; o teste de integração exige só o plano.
+
+## Complemento (2026-12-24)
+
+O SQL Server, com `SHOWPLAN_TEXT`, responde a uma consulta a tabelas com dois conjuntos de resultados: o texto da instrução e, depois, a árvore do plano. O plano mostrado passa a ser o **último** conjunto. Acima de 5.000 linhas o plano é cortado, e a tela avisa.

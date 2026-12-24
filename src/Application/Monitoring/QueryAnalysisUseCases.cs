@@ -1,27 +1,40 @@
 using System.Globalization;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Abstractions.Sessions;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Audit;
 using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Application.Contracts.Monitoring;
+using MyDataAdministrator.Application.Contracts.Queries;
+using MyDataAdministrator.Application.History;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Audit;
 using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.Domain.Queries;
 
 namespace MyDataAdministrator.Application.Monitoring;
 
 /// <summary>
 /// Costly statements, plans and index findings (RF-MDA-052, ADR-MDA-044). The plan is built by the connector without
 /// <c>ANALYZE</c>, so the statement is never run; exactly one statement is accepted, and the plan-mode cleanup is always sent.
+/// <see cref="MeasureAsync"/> is the one exception (ADR-MDA-068): a confirmed read, run inside a transaction that is rolled back.
 /// Texts that come from the server are shown, never logged, audited or put in the SQL history.
 /// </summary>
 internal sealed class QueryAnalysisUseCases(
     ISessionManager sessions,
     IStatementSplitter splitter,
     ISqlDialectRegistry dialects,
-    TimeProvider timeProvider) : IQueryAnalysisUseCases
+    TimeProvider timeProvider,
+    IStatementClassifier classifier,
+    IConfirmationTokens confirmations,
+    AuditRecorder auditRecorder,
+    QueryHistoryRecorder historyRecorder) : IQueryAnalysisUseCases
 {
     private const int MaxStatementLength = 20_000;
+    private const int MaxPlanLines = 5_000;
 
     public Task<Result<TopQueriesDto>> ListTopQueriesAsync(Guid sessionId, CancellationToken cancellationToken) =>
         ReadAsync(
@@ -53,14 +66,128 @@ internal sealed class QueryAnalysisUseCases(
     public async Task<Result<PlanDto>> ExplainAsync(ExplainRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        var prepared = Prepare(request, connector => connector.Monitoring, provider => provider.BuildPlanScript);
+        if (prepared.IsFailure)
+        {
+            return prepared.Error!;
+        }
+
+        var (handle, provider, script) = prepared.Value;
+        var answer = await RunPlanAsync(handle, script, cancellationToken);
+        if (answer.IsFailure)
+        {
+            return answer.IsCancelled ? Result<PlanDto>.Cancelled() : answer.Error!;
+        }
+
+        var lines = AsLines(answer.Value);
+        return lines.Count > MaxPlanLines
+            ? new PlanDto([.. lines.Take(MaxPlanLines)], provider.Origin, Truncated: true)
+            : new PlanDto(lines, provider.Origin);
+    }
+
+    public async Task<Result<PlanTreeDto>> ExplainTreeAsync(ExplainRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var prepared = Prepare(request, connector => connector.Plans, provider => provider.BuildEstimatedPlan);
+        if (prepared.IsFailure)
+        {
+            return prepared.Error!;
+        }
+
+        var (handle, provider, script) = prepared.Value;
+        var answer = await RunPlanAsync(handle, script, cancellationToken);
+        if (answer.IsFailure)
+        {
+            return answer.IsCancelled ? Result<PlanTreeDto>.Cancelled() : answer.Error!;
+        }
+
+        return new PlanTreeDto(provider.Parse(answer.Value.Columns, answer.Value.Rows), string.Join('\n', AsLines(answer.Value)), provider.Origin)
+        {
+            CanMeasure = provider.MeasuredOrigin is not null
+                && classifier.Classify(handle.Context.ConnectorId.Value, request.Statement) == StatementIntent.Read,
+        };
+    }
+
+    public async Task<Result<MeasuredPlanDto>> MeasureAsync(MeasurePlanRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var prepared = Prepare(
+            new ExplainRequest(request.SessionId, request.Statement), connector => connector.Plans, provider => provider.BuildMeasuredPlan);
+        if (prepared.IsFailure)
+        {
+            return prepared.Error!;
+        }
+
+        var (handle, provider, script) = prepared.Value;
+        var connectorId = handle.Context.ConnectorId.Value;
+        var text = request.Statement.Trim();
+        var intent = classifier.Classify(connectorId, text);
+        var hash = TextHash.Sha256("measure\0" + text);
+        var production = handle.Context.Environment == EnvironmentKind.Production;
+
+        Task Audit(RiskDecision decision, bool confirmed, AuditOutcome outcome, string? errorCode) =>
+            auditRecorder.RecordAsync(new AuditEntry(
+                handle.Context, Guid.NewGuid(), intent, new RiskAssessment(decision, "measure", null), confirmed, hash, 1, outcome,
+                errorCode, "query.measure"));
+
+        if (intent != StatementIntent.Read)
+        {
+            var refused = Error.Validation("monitor.measure_not_a_read", "Only a statement that reads can be run to be measured.");
+            await Audit(RiskDecision.Block, false, AuditOutcome.Blocked, refused.Code);
+            return refused;
+        }
+
+        if (request.ConfirmationToken is not { } token || !confirmations.TryConsume(token, request.SessionId, hash))
+        {
+            var ticket = confirmations.Issue(request.SessionId, hash);
+            return new MeasuredPlanDto(
+                new ConfirmationRequestDto(ticket.Token, null, intent.ToString(), false, production, ticket.ExpiresAtUtc), null);
+        }
+
+        var started = timeProvider.GetTimestamp();
+        var answer = await RunPlanAsync(handle, script, cancellationToken, rollBack: true);
+        var milliseconds = (long)timeProvider.GetElapsedTime(started).TotalMilliseconds;
+        var errorCode = answer.IsSuccess ? null : answer.IsCancelled ? Error.Cancelled.Code : answer.Error!.Code;
+        await historyRecorder.RecordAsync(
+            handle.Context.ConnectionId, connectorId, text, 1,
+            answer.IsSuccess ? QueryOutcome.Succeeded : answer.IsCancelled ? QueryOutcome.Cancelled : QueryOutcome.Failed,
+            milliseconds, null, errorCode);
+        await Audit(
+            RiskDecision.Confirm, true,
+            answer.IsSuccess ? AuditOutcome.Succeeded : answer.IsCancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed, errorCode);
+        if (answer.IsFailure)
+        {
+            return answer.IsCancelled ? Result<MeasuredPlanDto>.Cancelled() : answer.Error!;
+        }
+
+        var plan = new PlanTreeDto(
+            provider.Parse(answer.Value.Columns, answer.Value.Rows), string.Join('\n', AsLines(answer.Value)), provider.MeasuredOrigin!)
+        {
+            Measured = true,
+        };
+        return new MeasuredPlanDto(null, plan);
+    }
+
+    /// <summary>The last result set of the answer, as text (SQL Server answers with the statement first and the plan after it).</summary>
+    private sealed record PlanAnswer(IReadOnlyList<string> Columns, IReadOnlyList<IReadOnlyList<string?>> Rows);
+
+    private Result<(SessionHandle Handle, T Provider, PlanScript Script)> Prepare<T>(
+        ExplainRequest request, Func<IDatabaseConnector, T?> port, Func<T, Func<string, Result<PlanScript>>> build)
+        where T : class
+    {
         if (!sessions.TryGet(new SessionId(request.SessionId), out var handle))
         {
             return ApplicationErrors.SessionNotFound;
         }
 
-        if (handle.Connector.Monitoring is not { } provider)
+        if (port(handle.Connector) is not { } provider)
         {
             return Error.Unsupported("monitor.unsupported", "This connector has no plan view.");
+        }
+
+        if (provider is IPlanProvider plans)
+        {
+            provider = (T)plans.ForServer(handle.Session.Descriptor.ServerVersion);
         }
 
         var text = request.Statement ?? string.Empty;
@@ -77,12 +204,13 @@ internal sealed class QueryAnalysisUseCases(
         }
 
         var span = split.Statements[0];
-        var script = provider.BuildPlanScript(text.Substring(span.Start, span.Length));
-        if (script.IsFailure)
-        {
-            return script.Error!;
-        }
+        var script = build(provider)(text.Substring(span.Start, span.Length));
+        return script.IsFailure ? script.Error! : (handle, provider, script.Value);
+    }
 
+    private static async Task<Result<PlanAnswer>> RunPlanAsync(
+        SessionHandle handle, PlanScript script, CancellationToken cancellationToken, bool rollBack = false)
+    {
         if (!handle.Lifetime.TryBeginOperation(out var lifetime))
         {
             return ApplicationErrors.SessionNotFound;
@@ -92,35 +220,42 @@ internal sealed class QueryAnalysisUseCases(
         {
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, handle.Lifetime.Closing);
             var started = false;
+            var inTransaction = false;
             try
             {
-                foreach (var before in script.Value.Before)
+                // Whatever the statement does (a function that writes), it is undone.
+                if (rollBack)
+                {
+                    var begun = await handle.Session.BeginTransactionAsync(new TransactionOptions(null, true), linked.Token);
+                    if (begun.IsFailure)
+                    {
+                        return begun.IsCancelled ? Result<PlanAnswer>.Cancelled() : begun.Error!;
+                    }
+
+                    inTransaction = true;
+                }
+
+                foreach (var before in script.Before)
                 {
                     started = true;
                     var prepared = await handle.Connector.QueryExecutor.ExecuteAsync(handle.Session, before, null, linked.Token);
                     if (prepared.IsFailure)
                     {
-                        return prepared.IsCancelled ? Result<PlanDto>.Cancelled() : prepared.Error!;
+                        return prepared.IsCancelled ? Result<PlanAnswer>.Cancelled() : prepared.Error!;
                     }
                 }
 
-                var rows = await ReadSetAsync(handle, script.Value.Plan, linked.Token);
-                if (rows.IsFailure)
-                {
-                    return rows.IsCancelled ? Result<PlanDto>.Cancelled() : rows.Error!;
-                }
-
-                return new PlanDto(rows.Value, provider.Origin);
+                return await ReadSetAsync(handle, script.Plan, linked.Token);
             }
             catch (OperationCanceledException) when (linked.IsCancellationRequested)
             {
-                return Result<PlanDto>.Cancelled();
+                return Result<PlanAnswer>.Cancelled();
             }
             finally
             {
                 if (started)
                 {
-                    foreach (var after in script.Value.After)
+                    foreach (var after in script.After)
                     {
                         using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(10));
                         try
@@ -131,6 +266,19 @@ internal sealed class QueryAnalysisUseCases(
                         {
                             // The session is closing; the server drops the plan mode with it.
                         }
+                    }
+                }
+
+                if (inTransaction)
+                {
+                    using var undo = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                    try
+                    {
+                        await handle.Session.RollbackAsync(undo.Token);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        // The session is closing; the server undoes an open transaction with it.
                     }
                 }
             }
@@ -178,33 +326,45 @@ internal sealed class QueryAnalysisUseCases(
         }
     }
 
-    /// <summary>The first result set as text lines: the only column as is, several columns as a header and rows joined by <c> | </c>.</summary>
-    private static async Task<Result<IReadOnlyList<string>>> ReadSetAsync(SessionHandle handle, DatabaseCommand command, CancellationToken cancellationToken)
+    private static async Task<Result<PlanAnswer>> ReadSetAsync(SessionHandle handle, DatabaseCommand command, CancellationToken cancellationToken)
     {
         var run = await handle.Connector.QueryExecutor.ExecuteAsync(handle.Session, command, null, cancellationToken);
         if (run.IsFailure)
         {
-            return run.IsCancelled ? Result<IReadOnlyList<string>>.Cancelled() : run.Error!;
+            return run.IsCancelled ? Result<PlanAnswer>.Cancelled() : run.Error!;
         }
 
-        var lines = new List<string>();
-        if (run.Value.ResultSets.Count > 0)
+        if (run.Value.ResultSets.Count == 0)
         {
-            var set = run.Value.ResultSets[0];
-            var single = set.Columns.Count == 1;
-            if (!single)
-            {
-                lines.Add(string.Join(" | ", set.Columns.Select(c => c.Name)));
-            }
+            return new PlanAnswer([], []);
+        }
 
-            await foreach (var row in set.Rows.WithCancellation(cancellationToken))
+        var set = run.Value.ResultSets[^1];
+        var rows = new List<IReadOnlyList<string?>>();
+        await foreach (var row in set.Rows.WithCancellation(cancellationToken))
+        {
+            rows.Add([.. row.Select(v => v is null or DBNull ? null : Convert.ToString(v, CultureInfo.InvariantCulture))]);
+            if (rows.Count > MaxPlanLines)
             {
-                lines.AddRange(string.Join(" | ", row.Select(v => v is null or DBNull ? string.Empty : Convert.ToString(v, CultureInfo.InvariantCulture))).Split('\n').Select(l => l.TrimEnd('\r')));
-                if (lines.Count >= 5_000)
-                {
-                    break;
-                }
+                break;
             }
+        }
+
+        return new PlanAnswer([.. set.Columns.Select(c => c.Name)], rows);
+    }
+
+    /// <summary>Text lines: the only column as is, several columns as a header and rows joined by <c> | </c>.</summary>
+    private static List<string> AsLines(PlanAnswer answer)
+    {
+        var lines = new List<string>();
+        if (answer.Columns.Count > 1)
+        {
+            lines.Add(string.Join(" | ", answer.Columns));
+        }
+
+        foreach (var row in answer.Rows)
+        {
+            lines.AddRange(string.Join(" | ", row.Select(v => v ?? string.Empty)).Split('\n').Select(l => l.TrimEnd('\r')));
         }
 
         return lines;

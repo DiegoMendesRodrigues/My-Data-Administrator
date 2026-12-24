@@ -242,6 +242,10 @@
         </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuSql}">
+        <MenuItem Header="{x:Static res:Strings.SnippetMenu}" Name="SnippetsMenuItem" Command="{Binding Appearance.OpenSnippetsCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuNewScript}" InputGesture="{Binding Shortcuts.Keys[newScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NewEditorCommand}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
@@ -254,6 +258,9 @@
         </MenuItem>
         <MenuItem Header="{x:Static res:Strings.MenuExecuteScript}" InputGesture="{Binding Shortcuts.Keys[executeScript], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCommand}" CommandParameter="{x:False}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconScript}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="ExplainPlanMenuItem" Header="{x:Static res:Strings.MenuExplainPlan}" InputGesture="{Binding Shortcuts.Keys[explainPlan], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExplainCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>
         </MenuItem>
         <MenuItem Header="{x:Static res:Strings.MenuCancelExecution}" InputGesture="{Binding Shortcuts.Keys[cancelExecution], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ExecuteCancelCommand}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconStop}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>

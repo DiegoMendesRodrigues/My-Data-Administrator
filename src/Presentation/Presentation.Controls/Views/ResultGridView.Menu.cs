@@ -68,7 +68,9 @@ public partial class ResultGridView
                 "CellPaste" => model.CanEditRows,
                 "CellSort" => !model.HasPendingChanges,
                 "CellFilter" => !model.HasPendingChanges,
+                "CellClearFilters" => model.HasFilters && !model.HasPendingChanges,
                 "CellEdit" => model.CanEditValue,
+                "CellExport" => model.Export is { IsExporting: false },
                 "CellRefresh" => model.CanRefresh && !model.HasPendingChanges,
                 _ => true,
             };
@@ -86,6 +88,10 @@ public partial class ResultGridView
     }
 
     private void OnCellFilter(object? sender, RoutedEventArgs e) => _ = ShowFiltersAsync(onCurrentColumn: true);
+
+    private void OnCellClearFilters(object? sender, RoutedEventArgs e) => _model?.RemoveFiltersCommand.Execute(null);
+
+    private void OnCellExport(object? sender, RoutedEventArgs e) => _model?.Export?.ExportCommand.Execute(null);
 
     private void OnCellSortAscending(object? sender, RoutedEventArgs e) => _ = _model?.SortByCurrentColumnAsync(descending: false);
 

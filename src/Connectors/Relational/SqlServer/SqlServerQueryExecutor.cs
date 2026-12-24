@@ -23,6 +23,9 @@ internal sealed class SqlServerQueryExecutor(SqlServerProvider provider) : AdoNe
           AND request_mode IN ('X', 'IX', 'SIX', 'Sch-M', 'BU')
         """;
 
+    // The connections that are in plan mode: the server only compiles what they receive, until the mode is turned off.
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<DbConnection, object> _planning = [];
+
     private SqlServerProvider SqlProvider => (SqlServerProvider)Provider;
 
     protected override async Task<Result<QueryExecutionResult>> ExecuteCoreAsync(
@@ -39,6 +42,24 @@ internal sealed class SqlServerQueryExecutor(SqlServerProvider provider) : AdoNe
         }
 
         ArgumentNullException.ThrowIfNull(connection);
+
+        // In plan mode the checks below would be planned instead of run, and nothing the server receives is executed.
+        var turnsOn = command.Text is "SET SHOWPLAN_TEXT ON" or "SET SHOWPLAN_XML ON";
+        if (turnsOn || _planning.TryGetValue(connection, out _))
+        {
+            var planned = await base.ExecuteCoreAsync(session, connection, transaction, command, cancellationToken).ConfigureAwait(false);
+            if (turnsOn && planned.IsSuccess)
+            {
+                _planning.AddOrUpdate(connection, connection);
+            }
+            else if (command.Text is "SET SHOWPLAN_TEXT OFF" or "SET SHOWPLAN_XML OFF" && planned.IsSuccess)
+            {
+                _planning.Remove(connection);
+            }
+
+            return planned;
+        }
+
         var guard = transaction ?? await connection.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted, cancellationToken).ConfigureAwait(false);
         var ownsGuard = transaction is null;
         var finished = false;
@@ -53,7 +74,7 @@ internal sealed class SqlServerQueryExecutor(SqlServerProvider provider) : AdoNe
             Result<QueryExecutionResult> result;
             await using (var dbCommand = CreateCommand(connection, guard, command))
             {
-                result = await ReadResultsAsync(dbCommand, stopEarly: true, cancellationToken).ConfigureAwait(false);
+                result = await ReadResultsAsync(dbCommand, stopEarly: !command.ReadAllResultSets, cancellationToken).ConfigureAwait(false);
             }
 
             if (await TransactionCountAsync(connection, guard, cancellationToken).ConfigureAwait(false) == 0)

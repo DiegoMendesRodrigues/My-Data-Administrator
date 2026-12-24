@@ -14,6 +14,12 @@ public interface IAdminActionProvider
     /// <summary>Builds the script; fails with a validation error for a bad name or type, or an unsupported action.</summary>
     Result<AdminScript> Build(AdminActionRequest request);
 
+    /// <summary>Whether a single table can be vacuumed.</summary>
+    bool SupportsVacuumTable => false;
+
+    /// <summary>Whether the whole database can be vacuumed.</summary>
+    bool SupportsVacuumDatabase => false;
+
     /// <summary>What the table designer offers, or <c>null</c> when this database has no designer (ADR-MDA-060).</summary>
     TableDesignerProfile? DesignerProfile => null;
 

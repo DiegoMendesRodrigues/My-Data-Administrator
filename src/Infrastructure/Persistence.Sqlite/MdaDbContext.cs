@@ -29,6 +29,8 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
 
     internal DbSet<PreferenceRecord> Preferences => Set<PreferenceRecord>();
 
+    internal DbSet<SqlSnippetRecord> SqlSnippets => Set<SqlSnippetRecord>();
+
     internal DbSet<AiProviderRecord> AiProviders => Set<AiProviderRecord>();
 
     internal DbSet<AiConsentRecord> AiConsents => Set<AiConsentRecord>();
@@ -212,6 +214,18 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
             e.HasOne<AlertRuleRecord>().WithMany().HasForeignKey(x => x.RuleId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => x.AtUtc).HasDatabaseName("ix_alert_events_at_utc");
             e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_alert_events_connection_id");
+        });
+
+        modelBuilder.Entity<SqlSnippetRecord>(e =>
+        {
+            e.ToTable("sql_snippets", t => t.HasCheckConstraint("ck_sql_snippets_enabled", "enabled IN (0,1)"));
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.Abbreviation).HasColumnName("abbreviation");
+            e.Property(x => x.Description).HasColumnName("description");
+            e.Property(x => x.Body).HasColumnName("body");
+            e.Property(x => x.Dialect).HasColumnName("dialect");
+            e.Property(x => x.Enabled).HasColumnName("enabled");
         });
 
         modelBuilder.Entity<MigrationRunRecord>(e =>

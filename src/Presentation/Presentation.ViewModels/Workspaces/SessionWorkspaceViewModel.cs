@@ -36,6 +36,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     private readonly ISimpleSelectAnalyzer _simpleSelect;
     private readonly ISqlLineBreaker _lineBreaker;
     private readonly ISqlFormatter _formatter;
+    private readonly Snippets.SnippetLibrary? _snippets;
     private Task? _metadataLoad;
     private readonly IEditorDocumentFactory _documents;
     private readonly IScriptFileService _files;
@@ -57,8 +58,12 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         ISqlCompletionService completion,
         ISimpleSelectAnalyzer simpleSelect,
         ISqlLineBreaker lineBreaker,
-        ISqlFormatter formatter)
+        ISqlFormatter formatter,
+        Snippets.SnippetLibrary? snippets = null,
+        ISqlParameterService? parameters = null)
     {
+        _snippets = snippets;
+        Parameters = parameters;
         _lineBreaker = lineBreaker;
         _formatter = formatter;
         _simpleSelect = simpleSelect;
@@ -170,6 +175,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     /// <summary>Run (or cancel) in the active tab.</summary>
     public IAsyncRelayCommand<bool?> ExecuteCommand => ActiveTab.ExecuteCommand;
 
+    /// <summary>Shows the estimated plan of the statement of the active tab.</summary>
+    public IAsyncRelayCommand ExplainCommand => ActiveTab.ExplainCommand;
+
     /// <summary>Cancels the run of the active tab.</summary>
     public ICommand ExecuteCancelCommand => ActiveTab.ExecuteCancelCommand;
 
@@ -188,6 +196,15 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     internal string DialectId => _dialects.Resolve(Profile.ConnectorId).Id;
 
+    internal ISqlParameterService? Parameters { get; }
+
+    /// <summary>Asks the user for the values of a script; the view sets it. False means do not run.</summary>
+    public Func<ScriptValuesViewModel, Task<bool>>? AskValues { get; set; }
+
+    internal PlanShelf PlanShelf => _host.PlanShelf(Profile.Id);
+
+    internal Dictionary<string, ScriptValue> RememberedValues => _host.ScriptValues(Profile.Id);
+
     /// <summary>Longest line the "break lines" action aims for.</summary>
     internal const int LineBreakTarget = 2000;
 
@@ -195,7 +212,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     private void OnActiveTabReplaced()
     {
-        foreach (var name in new[] { nameof(Document), nameof(Results), nameof(SelectedResult), nameof(Status), nameof(StatusIsError), nameof(IsRunning), nameof(ExecuteCommand), nameof(ExecuteCancelCommand) })
+        foreach (var name in new[] { nameof(Document), nameof(Results), nameof(SelectedResult), nameof(Status), nameof(StatusIsError), nameof(IsRunning), nameof(ExecuteCommand), nameof(ExecuteCancelCommand), nameof(ExplainCommand) })
         {
             OnPropertyChanged(name);
         }
@@ -386,6 +403,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [NotifyCanExecuteChangedFor(nameof(CreateTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(RenameTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(TruncateTableCommand))]
+    [NotifyCanExecuteChangedFor(nameof(VacuumTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(DropTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(CreateIndexCommand))]
     [NotifyCanExecuteChangedFor(nameof(DropIndexCommand))]
@@ -412,6 +430,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     /// <summary>Label.</summary>
     public string ExecuteText => Strings.WorkspaceExecute;
+
+    /// <summary>Tooltip of the explain button.</summary>
+    public string ExplainPlanTip => Strings.ExplainPlanTip;
 
     /// <summary>Label.</summary>
     public string OpenFileText => Strings.TabOpenFile;
@@ -572,6 +593,20 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [RelayCommand(CanExecute = nameof(CanAdminTable))]
     private Task TruncateTableAsync() => StartAdminAsync(AdminActionKind.TruncateTable);
 
+    /// <summary>Vacuums the selected table.</summary>
+    [RelayCommand(CanExecute = nameof(CanAdminTable))]
+    private Task VacuumTableAsync() => StartAdminAsync(AdminActionKind.VacuumTable);
+
+    private bool CanVacuumDatabase() => !Profile.ReadOnly;
+
+    /// <summary>Vacuums the whole database.</summary>
+    [RelayCommand(CanExecute = nameof(CanVacuumDatabase))]
+    private Task VacuumDatabaseAsync()
+    {
+        Admin = new AdminActionViewModel(this, null, AdminActionKind.VacuumDatabase);
+        return Admin.StartAsync();
+    }
+
     /// <summary>Drops the selected table.</summary>
     [RelayCommand(CanExecute = nameof(CanAdminTable))]
     private Task DropTableAsync() => StartAdminAsync(AdminActionKind.DropTable);
@@ -686,10 +721,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         CollectKnown(Objects, null, known);
         cancellationToken.ThrowIfCancellationRequested();
         var items = await Task.Run(() => _completion.Complete(dialect, text, context, known), cancellationToken);
-        return new EditorCompletion(
-            context.ReplaceStart,
-            context.ReplaceLength,
-            [.. items.Select(i => new EditorCompletionItem(i.Label, i.InsertText, i.Kind.ToString().ToLowerInvariant(), i.Detail))]);
+        var suggestions = items.Select(i => new EditorCompletionItem(i.Label, i.InsertText, i.Kind.ToString().ToLowerInvariant(), i.Detail)).ToList();
+        AddSnippetSuggestions(suggestions, dialect, text, context);
+        return new EditorCompletion(context.ReplaceStart, context.ReplaceLength, suggestions);
     }
 
     private static bool IsQualifier(DatabaseObjectKind kind) =>
