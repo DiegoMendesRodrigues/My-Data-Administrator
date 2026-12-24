@@ -80,6 +80,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IGetCreateScriptUseCase, GetCreateScriptUseCase>();
         services.AddScoped<IUpdateConnectionUseCase, UpdateConnectionUseCase>();
         services.AddScoped<ISetConnectionGroupUseCase, SetConnectionGroupUseCase>();
+        services.AddScoped<IRenameConnectionUseCase, RenameConnectionUseCase>();
         services.AddScoped<IDuplicateConnectionUseCase, DuplicateConnectionUseCase>();
         services.AddScoped<IDeleteConnectionUseCase, DeleteConnectionUseCase>();
         return services;

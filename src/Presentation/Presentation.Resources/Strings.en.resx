@@ -3430,4 +3430,94 @@ A restore replaces the current data.</value>
   <data name="AlertsDismiss" xml:space="preserve">
     <value>Dismiss: remove this alert from the status bar</value>
   </data>
+  <data name="WizardTitle" xml:space="preserve">
+    <value>Data transfer</value>
+  </data>
+  <data name="WizardSource" xml:space="preserve">
+    <value>Import source</value>
+  </data>
+  <data name="WizardFile" xml:space="preserve">
+    <value>Input file</value>
+  </data>
+  <data name="WizardMapping" xml:space="preserve">
+    <value>Table mapping</value>
+  </data>
+  <data name="WizardLoad" xml:space="preserve">
+    <value>Data load settings</value>
+  </data>
+  <data name="WizardConfirm" xml:space="preserve">
+    <value>Confirmation</value>
+  </data>
+  <data name="WizardClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="WizardDestination" xml:space="preserve">
+    <value>Destination</value>
+  </data>
+  <data name="WizardFormat" xml:space="preserve">
+    <value>Source format</value>
+  </data>
+  <data name="WizardBrowse" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="WizardNoFile" xml:space="preserve">
+    <value>No file chosen.</value>
+  </data>
+  <data name="WizardReading" xml:space="preserve">
+    <value>Importer settings</value>
+  </data>
+  <data name="WizardDelimiter" xml:space="preserve">
+    <value>Column delimiter (empty uses the format default)</value>
+  </data>
+  <data name="WizardTable" xml:space="preserve">
+    <value>Destination table</value>
+  </data>
+  <data name="MenuImportData" xml:space="preserve">
+    <value>Import data...</value>
+  </data>
+  <data name="MenuExportData" xml:space="preserve">
+    <value>Export data...</value>
+  </data>
+  <data name="MenuCompareMigrate" xml:space="preserve">
+    <value>Compare/Migrate</value>
+  </data>
+  <data name="MenuRenameConnection" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="MenuViewModel" xml:space="preserve">
+    <value>View model</value>
+  </data>
+  <data name="MenuViewColumn" xml:space="preserve">
+    <value>View column</value>
+  </data>
+  <data name="MenuEditSubmenu" xml:space="preserve">
+    <value>Edit...</value>
+  </data>
+  <data name="SubColumns" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="SubKeys" xml:space="preserve">
+    <value>Keys</value>
+  </data>
+  <data name="SubForeignKeys" xml:space="preserve">
+    <value>Foreign keys</value>
+  </data>
+  <data name="SubReferences" xml:space="preserve">
+    <value>References</value>
+  </data>
+  <data name="SubIndexes" xml:space="preserve">
+    <value>Indexes</value>
+  </data>
+  <data name="SubTriggers" xml:space="preserve">
+    <value>Triggers</value>
+  </data>
+  <data name="RenameConnectionTitle" xml:space="preserve">
+    <value>Rename connection</value>
+  </data>
+  <data name="RenameConnectionLabel" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="CompareBothChosen" xml:space="preserve">
+    <value>The desired and the current structure are already chosen.</value>
+  </data>
 </root>

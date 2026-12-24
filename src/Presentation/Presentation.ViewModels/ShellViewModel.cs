@@ -443,12 +443,12 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// Shows the screen that edits a table, on the tab given (the positions of <see cref="TableDesignerViewModel"/>);
     /// with <paramref name="create"/>, a new line is started there.
     /// </summary>
-    public async Task ShowTableEditorAsync(MetadataNodeViewModel table, int tab, bool create = false)
+    public async Task<TableDesignerViewModel?> ShowTableEditorAsync(MetadataNodeViewModel table, int tab, bool create = false)
     {
         ArgumentNullException.ThrowIfNull(table);
         if (table.Owner is not { } workspace || workspace.DesignTable(table) is not { } page)
         {
-            return;
+            return null;
         }
 
         page.SelectedTab = tab;
@@ -466,6 +466,41 @@ public sealed partial class ShellViewModel : ViewModelBase
                 page.AddItem();
             }
         }
+
+        return page;
+    }
+
+    /// <summary>Opens the table screen on a column and selects it; <c>null</c> when the table is not found.</summary>
+    public async Task<TableDesignerViewModel?> ShowColumnAsync(MetadataNodeViewModel column)
+    {
+        ArgumentNullException.ThrowIfNull(column);
+        if (column.Owner?.SchemaOf(column) is not { } table
+            || await ShowTableEditorAsync(table, TableDesignerViewModel.ColumnsTab) is not { } page)
+        {
+            return null;
+        }
+
+        page.SelectedColumn = page.Columns.FirstOrDefault(c => c.Name == column.Object.Name);
+        return page.SelectedColumn is null ? null : page;
+    }
+
+    /// <summary>Shows the model of a session for one schema (all when <c>null</c>), with a table selected when given.</summary>
+    public async Task ShowModelAsync(SessionWorkspaceViewModel workspace, string? schema, string? table = null)
+    {
+        var page = (ModelViewModel)ModelPage;
+        CurrentPage = page;
+        await LastNavigation;
+        await page.ShowAsync(workspace, schema, table);
+    }
+
+    /// <summary>Opens the comparison and puts the session in its first empty side.</summary>
+    public async Task ShowCompareAsync(SessionWorkspaceViewModel workspace)
+    {
+        var page = (CompareViewModel)ComparePage;
+        CurrentPage = page;
+        await LastNavigation;
+        await page.OnNavigatedToAsync();
+        page.Choose(workspace);
     }
 
     /// <summary>

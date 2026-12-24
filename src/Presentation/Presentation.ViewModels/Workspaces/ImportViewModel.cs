@@ -62,6 +62,12 @@ public sealed partial class ImportViewModel : ViewModelBase
         _reloadGrid = reloadGrid;
     }
 
+    /// <summary>Format chosen in the wizard; without it the extension of the file decides.</summary>
+    internal ImportFormat? Format { get; init; }
+
+    /// <summary>Column separator of a delimited file, when it is not the usual one of the format.</summary>
+    internal char? Delimiter { get; init; }
+
     /// <summary>Path of the chosen file.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasFile))]
@@ -187,6 +193,12 @@ public sealed partial class ImportViewModel : ViewModelBase
             return;
         }
 
+        await LoadFileAsync(path, cancellationToken);
+    }
+
+    /// <summary>Reads the first rows of a file and suggests the mapping.</summary>
+    internal async Task LoadFileAsync(string path, CancellationToken cancellationToken)
+    {
         IsOpen = true;
         FilePath = path;
         Sheets.Clear();
@@ -204,7 +216,7 @@ public sealed partial class ImportViewModel : ViewModelBase
         Status = null;
     }
 
-    private static ImportFormat? FormatOf(string path) => Path.GetExtension(path).ToLowerInvariant() switch
+    internal static ImportFormat? FormatOf(string path) => Path.GetExtension(path).ToLowerInvariant() switch
     {
         ".csv" or ".txt" => ImportFormat.Csv,
         ".tsv" => ImportFormat.Tsv,
@@ -215,9 +227,9 @@ public sealed partial class ImportViewModel : ViewModelBase
     };
 
     private ImportFileOptions? Options() =>
-        FilePath is null || FormatOf(FilePath) is not { } format
+        FilePath is null || (Format ?? FormatOf(FilePath)) is not { } format
             ? null
-            : new ImportFileOptions(format, HasHeader, null, Latin1 ? ImportEncoding.Latin1 : ImportEncoding.Utf8, SelectedSheet, EmptyTextIsNull);
+            : new ImportFileOptions(format, HasHeader, Delimiter, Latin1 ? ImportEncoding.Latin1 : ImportEncoding.Utf8, SelectedSheet, EmptyTextIsNull);
 
     private void ResetAnalysis()
     {
@@ -326,7 +338,7 @@ public sealed partial class ImportViewModel : ViewModelBase
     }
 
     /// <summary>Applies the file the user just confirmed.</summary>
-    [RelayCommand]
+    [RelayCommand(IncludeCancelCommand = true)]
     private async Task ConfirmImportAsync(CancellationToken cancellationToken)
     {
         if (Confirmation is not { } prompt || _awaiting is not { } request)

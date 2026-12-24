@@ -120,6 +120,19 @@ public sealed class WorkspaceLifetimeTests
     }
 
     [Fact]
+    public async Task ComparingFromTheMenu_FillsTheDesiredSide_ThenTheCurrentOne()
+    {
+        var (shell, host) = await OpenTwoAsync(new FakeBackend());
+        var compare = shell.Pages.OfType<CompareViewModel>().Single();
+
+        await shell.ShowCompareAsync(host.Workspaces[0]);
+        await shell.ShowCompareAsync(host.Workspaces[1]);
+
+        Assert.Same(host.Workspaces[0], compare.Desired!.Workspace);
+        Assert.Same(host.Workspaces[1], compare.Current!.Workspace);
+    }
+
+    [Fact]
     public async Task ClosingASession_ForgetsTheTableCopiedFromIt_AndOnlyThatOne()
     {
         var backend = new FakeBackend();

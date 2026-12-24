@@ -246,6 +246,16 @@ public sealed partial class ConnectionsViewModel(
         return failure;
     }
 
+    internal async Task<string?> RenameAsync(Guid id, string name)
+    {
+        var renamed = await useCases.RunAsync<IRenameConnectionUseCase, Result<Unit>>(uc => uc.ExecuteAsync(id, name, CancellationToken.None));
+        await RefreshCommand.ExecuteAsync(null);
+        return renamed.IsFailure ? renamed.Error.Message : null;
+    }
+
+    internal Task<IReadOnlyList<ConnectorDto>> ListConnectorsAsync() =>
+        useCases.RunAsync<IListConnectorsUseCase, IReadOnlyList<ConnectorDto>>(uc => Task.FromResult(uc.Execute()));
+
     internal async Task OpenAsync(ConnectionItemViewModel item, bool forceNew, bool activate = true)
     {
         item.Status = null;

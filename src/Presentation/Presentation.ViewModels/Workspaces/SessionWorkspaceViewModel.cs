@@ -529,7 +529,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     }
 
     /// <summary>Opens a table or view as a paged, editable grid in the active tab.</summary>
-    internal async Task OpenTableAsync(MetadataNodeViewModel node)
+    internal async Task<TableBrowserViewModel> OpenTableAsync(MetadataNodeViewModel node)
     {
         var browser = new TableBrowserViewModel(this, node.Object.Id, node.Object.Name, node.Object.Kind == DatabaseObjectKind.Table);
         EnsureTab();
@@ -537,6 +537,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         tab.Results.Add(browser.Grid);
         tab.SelectedResult = browser.Grid;
         await browser.OpenAsync();
+        return browser;
     }
 
     /// <summary>The administrative action in progress on the selected object, if any.</summary>

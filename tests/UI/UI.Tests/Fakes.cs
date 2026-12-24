@@ -292,7 +292,7 @@ internal sealed class FakeDataLocation : IDataLocationService
 internal sealed class FakeBackend :
     IListConnectionsUseCase, IListConnectorsUseCase, ICreateConnectionUseCase, ITestConnectionUseCase,
     IOpenSessionUseCase, ICloseSessionUseCase, IExecuteQueryUseCase, IListMetadataUseCase,
-    IUpdateConnectionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ISetConnectionGroupUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase,
+    IUpdateConnectionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ISetConnectionGroupUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IRenameConnectionUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase,
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewImportUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IImportDataUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
@@ -951,6 +951,14 @@ internal sealed class FakeBackend :
         MetadataRequests.Add(query.ParentId);
         return Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success(
             Metadata.TryGetValue(query.ParentId ?? string.Empty, out var children) ? children : []));
+    }
+
+    public List<(Guid Id, string Name)> Renamed { get; } = [];
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IRenameConnectionUseCase.ExecuteAsync(Guid id, string name, CancellationToken cancellationToken)
+    {
+        Renamed.Add((id, name));
+        return Task.FromResult(Result.Success());
     }
 
     Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.ISetConnectionGroupUseCase.ExecuteAsync(Guid id, string? group, CancellationToken cancellationToken)

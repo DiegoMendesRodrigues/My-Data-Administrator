@@ -34,6 +34,12 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
     /// <summary>Whether it is a table, which has a menu of its own.</summary>
     public bool IsTable => Object.Kind == DatabaseObjectKind.Table;
 
+    /// <summary>The session that loaded the object.</summary>
+    public SessionWorkspaceViewModel? Session => Owner;
+
+    /// <summary>Whether the object is a column of a table.</summary>
+    public bool IsColumn => Object.Kind == DatabaseObjectKind.Column;
+
     /// <summary>The database object.</summary>
     public DatabaseObject Object { get; }
 

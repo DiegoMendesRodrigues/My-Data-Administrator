@@ -3403,4 +3403,94 @@ public static class Strings
 
     /// <summary>Dismiss: remove this alert from the status bar</summary>
     public static string AlertsDismiss => Get(nameof(AlertsDismiss));
+
+    /// <summary>Data transfer</summary>
+    public static string WizardTitle => Get(nameof(WizardTitle));
+
+    /// <summary>Import source</summary>
+    public static string WizardSource => Get(nameof(WizardSource));
+
+    /// <summary>Input file</summary>
+    public static string WizardFile => Get(nameof(WizardFile));
+
+    /// <summary>Table mapping</summary>
+    public static string WizardMapping => Get(nameof(WizardMapping));
+
+    /// <summary>Data load settings</summary>
+    public static string WizardLoad => Get(nameof(WizardLoad));
+
+    /// <summary>Confirmation</summary>
+    public static string WizardConfirm => Get(nameof(WizardConfirm));
+
+    /// <summary>Close</summary>
+    public static string WizardClose => Get(nameof(WizardClose));
+
+    /// <summary>Destination</summary>
+    public static string WizardDestination => Get(nameof(WizardDestination));
+
+    /// <summary>Source format</summary>
+    public static string WizardFormat => Get(nameof(WizardFormat));
+
+    /// <summary>Browse...</summary>
+    public static string WizardBrowse => Get(nameof(WizardBrowse));
+
+    /// <summary>No file chosen.</summary>
+    public static string WizardNoFile => Get(nameof(WizardNoFile));
+
+    /// <summary>Importer settings</summary>
+    public static string WizardReading => Get(nameof(WizardReading));
+
+    /// <summary>Column delimiter (empty uses the format default)</summary>
+    public static string WizardDelimiter => Get(nameof(WizardDelimiter));
+
+    /// <summary>Destination table</summary>
+    public static string WizardTable => Get(nameof(WizardTable));
+
+    /// <summary>Import data...</summary>
+    public static string MenuImportData => Get(nameof(MenuImportData));
+
+    /// <summary>Export data...</summary>
+    public static string MenuExportData => Get(nameof(MenuExportData));
+
+    /// <summary>Compare/Migrate</summary>
+    public static string MenuCompareMigrate => Get(nameof(MenuCompareMigrate));
+
+    /// <summary>Rename</summary>
+    public static string MenuRenameConnection => Get(nameof(MenuRenameConnection));
+
+    /// <summary>View model</summary>
+    public static string MenuViewModel => Get(nameof(MenuViewModel));
+
+    /// <summary>View column</summary>
+    public static string MenuViewColumn => Get(nameof(MenuViewColumn));
+
+    /// <summary>Edit...</summary>
+    public static string MenuEditSubmenu => Get(nameof(MenuEditSubmenu));
+
+    /// <summary>Columns</summary>
+    public static string SubColumns => Get(nameof(SubColumns));
+
+    /// <summary>Keys</summary>
+    public static string SubKeys => Get(nameof(SubKeys));
+
+    /// <summary>Foreign keys</summary>
+    public static string SubForeignKeys => Get(nameof(SubForeignKeys));
+
+    /// <summary>References</summary>
+    public static string SubReferences => Get(nameof(SubReferences));
+
+    /// <summary>Indexes</summary>
+    public static string SubIndexes => Get(nameof(SubIndexes));
+
+    /// <summary>Triggers</summary>
+    public static string SubTriggers => Get(nameof(SubTriggers));
+
+    /// <summary>Rename connection</summary>
+    public static string RenameConnectionTitle => Get(nameof(RenameConnectionTitle));
+
+    /// <summary>Name</summary>
+    public static string RenameConnectionLabel => Get(nameof(RenameConnectionLabel));
+
+    /// <summary>The desired and the current structure are already chosen.</summary>
+    public static string CompareBothChosen => Get(nameof(CompareBothChosen));
 }

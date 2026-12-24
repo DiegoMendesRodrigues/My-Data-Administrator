@@ -806,6 +806,28 @@ public sealed partial class CompareViewModel(
         return LoadHistoryAsync();
     }
 
+    /// <summary>Puts a connection in the first empty side: the desired structure, then the current one.</summary>
+    public void Choose(SessionWorkspaceViewModel workspace)
+    {
+        if (Sources.FirstOrDefault(s => s.Workspace == workspace) is not { } source)
+        {
+            return;
+        }
+
+        if (Desired is null)
+        {
+            Desired = source;
+        }
+        else if (Current is null)
+        {
+            Current = source;
+        }
+        else
+        {
+            UserNotices.Post(false, Strings.CompareBothChosen);
+        }
+    }
+
     /// <inheritdoc />
     public override void OnWorkspaceClosed(SessionWorkspaceViewModel workspace)
     {

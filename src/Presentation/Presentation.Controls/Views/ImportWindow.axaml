@@ -1,0 +1,153 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+        xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+        xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+        xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.ImportWindow"
+        x:DataType="ws:ImportWizardViewModel"
+        Title="{x:Static res:Strings.WizardTitle}" Width="860" Height="620" MinWidth="640" MinHeight="460"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,6,0,0" />
+    </Style>
+  </Window.Styles>
+  <DockPanel Margin="12">
+    <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="0,0,0,10">
+      <Border Classes="section" Padding="0,0,0,6">
+        <TextBlock Name="WizardHeading" Text="{Binding StepTitle}" FontSize="16" FontWeight="Bold" />
+      </Border>
+    </StackPanel>
+
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,10,0,0">
+      <Button Name="WizardBack" Content="{x:Static res:Strings.WizardBack}" Command="{Binding BackCommand}" />
+      <Button Name="WizardNext" Classes="accent" Content="{x:Static res:Strings.WizardNext}" Command="{Binding NextCommand}" IsVisible="{Binding IsNotLast}" />
+      <Button Name="WizardClose" Content="{x:Static res:Strings.WizardClose}" IsCancel="True" Click="OnClose" />
+    </StackPanel>
+
+    <ItemsControl DockPanel.Dock="Left" Width="220" Margin="0,0,12,0" ItemsSource="{Binding Steps}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="ws:WizardStep">
+          <Grid ColumnDefinitions="24,*" Margin="0,3">
+            <TextBlock Text="{Binding Mark}" Foreground="{DynamicResource IconBlueBrush}" />
+            <TextBlock Grid.Column="1" Text="{Binding Name}" Classes.current="{Binding IsCurrent}" TextWrapping="Wrap">
+              <TextBlock.Styles>
+                <Style Selector="TextBlock.current">
+                  <Setter Property="FontWeight" Value="Bold" />
+                </Style>
+              </TextBlock.Styles>
+            </TextBlock>
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <ScrollViewer>
+      <StackPanel Spacing="6" Margin="0,0,12,0">
+        <services:StatusLine Text="{Binding Status}" />
+
+        <StackPanel IsVisible="{Binding IsSource}" Spacing="6">
+          <TextBlock Classes="label" Text="{x:Static res:Strings.WizardDestination}" />
+          <TextBlock Name="WizardDestination" Text="{Binding Destination}" />
+          <TextBlock Classes="label" Text="{x:Static res:Strings.WizardFormat}" />
+          <ListBox Name="WizardFormats" ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}" AutomationProperties.Name="{x:Static res:Strings.WizardFormat}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="pages:ChoiceItem">
+                <TextBlock Text="{Binding Label}" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding IsFile}" Spacing="8">
+          <Button Name="WizardBrowse" services:ButtonIcon.Name="Folder" Content="{x:Static res:Strings.WizardBrowse}" Command="{Binding BrowseCommand}" />
+          <TextBlock Name="WizardFileText" Text="{Binding FileText}" TextWrapping="Wrap" />
+          <TextBlock Classes="label" Text="{x:Static res:Strings.WizardReading}" />
+          <CheckBox Content="{x:Static res:Strings.ImportHasHeader}" IsChecked="{Binding HasHeader}" />
+          <CheckBox Content="{x:Static res:Strings.ImportLatin1}" IsChecked="{Binding Latin1}" IsVisible="{Binding IsText}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsDelimited}">
+            <TextBlock Text="{x:Static res:Strings.WizardDelimiter}" VerticalAlignment="Center" />
+            <TextBox Text="{Binding Delimiter}" MaxLength="1" Width="60" AutomationProperties.Name="{x:Static res:Strings.WizardDelimiter}" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding IsMapping}" Spacing="6">
+          <TextBlock Classes="label" Text="{x:Static res:Strings.WizardTable}" />
+          <ComboBox Name="WizardTables" ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedTable}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.WizardTable}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="pages:ChoiceItem">
+                <TextBlock Text="{Binding Label}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <StackPanel Spacing="6" DataContext="{Binding Import}" x:DataType="ws:ImportViewModel" IsVisible="{Binding IsOpen, FallbackValue=False}">
+            <services:StatusLine Text="{Binding Status}" />
+            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasSheets}">
+              <TextBlock Text="{Binding SheetText}" VerticalAlignment="Center" />
+              <ComboBox ItemsSource="{Binding Sheets}" SelectedItem="{Binding SelectedSheet}" MinWidth="160" AutomationProperties.Name="{Binding SheetText}" />
+            </StackPanel>
+            <TextBlock Classes="label" Text="{Binding PreviewTitle}" />
+            <ItemsControl ItemsSource="{Binding PreviewLines}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding}" FontFamily="Consolas,Menlo,monospace" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="label" Text="{Binding MappingTitle}" />
+            <ItemsControl ItemsSource="{Binding Mapping}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="ws:ImportMappingRowViewModel">
+                  <Grid ColumnDefinitions="220,*" Margin="0,2">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}" />
+                      <TextBlock Text="{Binding TypeText}" FontSize="11" Opacity="0.65" />
+                    </StackPanel>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Sources}" SelectedItem="{Binding Selected}" IsEnabled="{Binding Mappable}"
+                              AutomationProperties.Name="{Binding Name}" HorizontalAlignment="Stretch">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="pages:ChoiceItem">
+                          <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+
+        <Panel IsVisible="{Binding IsLoad}">
+        <StackPanel Spacing="6" DataContext="{Binding Import}" x:DataType="ws:ImportViewModel">
+          <CheckBox Content="{x:Static res:Strings.ImportEmptyNull}" IsChecked="{Binding EmptyTextIsNull}" />
+          <CheckBox Content="{x:Static res:Strings.ImportSkip}" IsChecked="{Binding SkipErrors}" />
+        </StackPanel>
+        </Panel>
+
+        <Panel IsVisible="{Binding IsConfirmation}">
+        <StackPanel Spacing="6" DataContext="{Binding Import}" x:DataType="ws:ImportViewModel">
+          <TextBlock Name="WizardSummary" Text="{Binding Summary}" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding ErrorLines}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Border IsVisible="{Binding Confirmation, Converter={x:Static ObjectConverters.IsNotNull}}" Padding="8" BorderThickness="1"
+                  BorderBrush="{DynamicResource SystemFillColorCautionBrush}">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding Confirmation.Message}" TextWrapping="Wrap" />
+              <Button Name="WizardApply" services:ButtonIcon.Name="Play" Classes="accent" Content="{Binding Confirmation.ConfirmText}" Command="{Binding ConfirmImportCommand}" />
+            </StackPanel>
+          </Border>
+          <services:StatusLine Text="{Binding Status}" />
+        </StackPanel>
+        </Panel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>
