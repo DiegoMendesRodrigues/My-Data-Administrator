@@ -53,7 +53,10 @@
         <ProgressBar Name="AiProgress" IsIndeterminate="True" IsVisible="{Binding SendCommand.IsRunning}" Height="4" AutomationProperties.Name="{Binding Status}" />
         <StackPanel IsVisible="{Binding HasAnswer}" Spacing="6">
           <TextBlock Text="{x:Static res:Strings.AiReviewNote}" TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
-          <SelectableTextBlock Name="AiAnswerText" Text="{Binding Answer}" TextWrapping="Wrap" />
+          <Border BorderBrush="{DynamicResource IconBlueBrush}" BorderThickness="3,0,0,0" CornerRadius="4" Padding="10,8"
+                  Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+            <services:AnswerView x:Name="AiAnswerText" Text="{Binding Answer}" />
+          </Border>
           <ItemsControl ItemsSource="{Binding Blocks}">
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="ai:AiBlockItem">
