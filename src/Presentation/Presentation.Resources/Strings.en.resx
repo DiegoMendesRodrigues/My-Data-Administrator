@@ -3841,4 +3841,7 @@ A restore replaces the current data.</value>
   <data name="SnippetFiles" xml:space="preserve">
     <value>Code templates (JSON)</value>
   </data>
+  <data name="QueriesPlanTruncated" xml:space="preserve">
+    <value>The plan was cut: only the first {0} lines are shown.</value>
+  </data>
 </root>

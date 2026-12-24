@@ -3841,4 +3841,7 @@ Restaurar substitui os dados atuais.</value>
   <data name="SnippetFiles" xml:space="preserve">
     <value>Modelos de código (JSON)</value>
   </data>
+  <data name="QueriesPlanTruncated" xml:space="preserve">
+    <value>O plano foi cortado: só as primeiras {0} linhas aparecem.</value>
+  </data>
 </root>

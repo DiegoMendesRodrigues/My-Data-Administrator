@@ -42,3 +42,7 @@ Todas as ações geram DDL do dialeto. **Renomear tabela** é Parcial: falha se 
 ## Servidor (ADR-MDA-065)
 
 Com autenticação "Usuário e senha", o perfil é o host e a porta (5432) de um servidor DuckDB que fala o protocolo do PostgreSQL. O SQL continua o do DuckDB. Somente leitura é garantido só pelo aplicativo (não há `ACCESS_MODE`), e extensões e arquivos são os do servidor. **Não verificado contra um servidor real.**
+
+## Vacuum
+
+Vacuum de tabela e do banco de dados: `VACUUM ANALYZE`, que só atualiza as estatísticas e não libera espaço em disco. Passa pela mesma prévia, confirmação e auditoria das outras ações de administração.

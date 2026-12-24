@@ -25,3 +25,7 @@ Todas as ações geram DDL do dialeto (`TRUNCATE`, `ALTER TABLE ... RENAME`, `DR
 ## Monitoramento (Fase 7, ADR-MDA-042 a 044)
 
 Sessões, bloqueios (`pg_stat_activity`, `pg_blocking_pids`), métricas (conexões, transações, cache, tamanho dos bancos), consultas custosas (`pg_stat_statements`: **só quando a extensão existe**, senão a página diz por quê) e plano por `EXPLAIN` (nunca `ANALYZE`). Encerrar sessão usa `pg_terminate_backend`, com confirmação, e não aceita a própria sessão. O papel `pg_monitor` dá acesso às visões de outros usuários. **Backup:** `pg_dump`/`pg_restore` ficaram adiados; o conector não tem a porta `Backup`. Aurora PostgreSQL, AlloyDB e Cloud SQL herdam o código sem teste próprio; o Aurora DSQL não tem a porta.
+
+## Vacuum
+
+Vacuum de tabela e do banco de dados: `VACUUM`. Passa pela mesma prévia, confirmação e auditoria das outras ações de administração.

@@ -23,7 +23,8 @@ public sealed record ExplainRequest(Guid SessionId, string Statement);
 /// <summary>The plan as the server prints it, one line per row; indentation shows the tree.</summary>
 /// <param name="Lines">The lines (a header line comes first when the server answers in columns).</param>
 /// <param name="Origin">Where the plan comes from.</param>
-public sealed record PlanDto(IReadOnlyList<string> Lines, string Origin);
+/// <param name="Truncated">The plan was longer than what is shown.</param>
+public sealed record PlanDto(IReadOnlyList<string> Lines, string Origin, bool Truncated = false);
 
 /// <summary>An index the server's own statistics point at.</summary>
 /// <param name="Kind"><c>unused</c> or <c>missing</c>.</param>

@@ -80,6 +80,21 @@ public sealed class QueryAnalysisUseCasesTests
     }
 
     [Fact]
+    public async Task Explain_ShowsTheLastSet_AndSaysWhenThePlanWasCut()
+    {
+        // SQL Server answers with the statement first and the plan after it.
+        var plan = Set(["StmtText"], [.. Enumerable.Range(0, 5_001).Select(i => new object?[] { $"line {i}" })]);
+        _connector.OnExecute = (command, _) => Task.FromResult(Result<QueryExecutionResult>.Success(
+            command.Text.StartsWith("plan:", StringComparison.Ordinal)
+                ? new QueryExecutionResult([.. Set(["StmtText"], ["select 1"]).ResultSets, .. plan.ResultSets], 0, TimeSpan.Zero, null)
+                : Answer(command)));
+
+        var result = (await UseCases().ExplainAsync(new ExplainRequest(Open(), "select 1"), Ct)).Value;
+
+        Assert.Equal(("line 0", 5_000, true), (result.Lines[0], result.Lines.Count, result.Truncated));
+    }
+
+    [Fact]
     public async Task Explain_SendsTheCleanupEvenWhenThePlanFails()
     {
         _connector.OnExecute = (command, _) => Task.FromResult(command.Text.StartsWith("plan:", StringComparison.Ordinal)

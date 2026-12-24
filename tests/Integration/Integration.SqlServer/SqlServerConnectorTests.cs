@@ -334,7 +334,7 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
     {
         var session = await OpenAsync();
         var monitoring = _connector.Monitoring!;
-        var script = monitoring.BuildPlanScript("SELECT 1").Value;
+        var script = monitoring.BuildPlanScript("SELECT name FROM sys.objects WHERE object_id = 1").Value;
 
         foreach (var before in script.Before)
         {
@@ -348,7 +348,9 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
         }
 
         Assert.True(plan.IsSuccess, plan.Error?.Message);
-        Assert.NotEmpty(await ReadAsync(plan.Value.ResultSets.Single()));
+        // With a table the server answers twice: the statement, then the tree of the plan.
+        Assert.Equal(2, plan.Value.ResultSets.Count);
+        Assert.Contains(await ReadAsync(plan.Value.ResultSets[^1]), r => Convert.ToString(r[0], System.Globalization.CultureInfo.InvariantCulture)!.Contains("|--", StringComparison.Ordinal));
 
         var findings = _connector.Monitoring!.BuildIndexFindingsCommand();
         if (findings is not null)

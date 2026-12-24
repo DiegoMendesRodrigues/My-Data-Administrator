@@ -24,3 +24,7 @@ Criar, renomear, excluir tabela e criar/excluir índice geram DDL do dialeto. **
 ## Backup (Fase 7, ADR-MDA-046)
 
 `VACUUM INTO 'arquivo'` gera uma cópia consistente e compactada; o destino não pode existir. Restaurar é a cópia de volta e é de risco alto (prévia, confirmação, auditoria). Sem monitoramento: o SQLite não tem sessões nem visões de desempenho.
+
+## Vacuum
+
+Vacuum do banco de dados: `VACUUM` (não há vacuum de uma tabela só). Passa pela mesma prévia, confirmação e auditoria das outras ações de administração.

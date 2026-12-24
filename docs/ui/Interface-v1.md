@@ -144,3 +144,12 @@ A tabela oferece Gerar SQL, Copiar (Ctrl+C), Colar (Ctrl+V), Renomear (F2) e Exc
 SQL, criar, visualizar, filtros, limpar filtros, abrir dados e atualizar. "Limpar Filtros" também está na conexão e em Tabelas.
 O painel Propriedades foi removido. A tabela também oferece Editar Colunas, Chaves, Chaves Estrangeiras, Referências, Índices
 e Triggers, e Esvaziar tabela.
+
+## Menus, vacuum e modelos de código (24/12/2026)
+
+- Menu de contexto da célula do resultado: inclui "Limpar Filtros" e "Exportar dados...".
+- Preferências: o idioma mostra a bandeira (ou o globo, para "do sistema"); o botão "Modelos de código..." abre a janela dos modelos.
+- Painel Conexões: 10 px de folga depois do último item; "Vacuum de tabela" no menu da tabela e "Vacuum do banco de dados" no da conexão.
+- Editor SQL: as abas dos scripts e o botão "+" têm 30 px de altura. Abreviação + Tab, ou Ctrl+Espaço, escreve um modelo; Tab passa de um campo ao outro.
+- Menu Editor SQL, "Modelos de código...": lista os seus modelos e os prontos, com Novo, Duplicar, Salvar, Excluir, Importar e Exportar. Os prontos só podem ser desativados ou copiados.
+- Página Consultas: avisa quando o plano é cortado nas primeiras 5.000 linhas.

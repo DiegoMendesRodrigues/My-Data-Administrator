@@ -22,6 +22,7 @@ internal sealed class QueryAnalysisUseCases(
     TimeProvider timeProvider) : IQueryAnalysisUseCases
 {
     private const int MaxStatementLength = 20_000;
+    private const int MaxPlanLines = 5_000;
 
     public Task<Result<TopQueriesDto>> ListTopQueriesAsync(Guid sessionId, CancellationToken cancellationToken) =>
         ReadAsync(
@@ -110,7 +111,9 @@ internal sealed class QueryAnalysisUseCases(
                     return rows.IsCancelled ? Result<PlanDto>.Cancelled() : rows.Error!;
                 }
 
-                return new PlanDto(rows.Value, provider.Origin);
+                return rows.Value.Count > MaxPlanLines
+                    ? new PlanDto([.. rows.Value.Take(MaxPlanLines)], provider.Origin, Truncated: true)
+                    : new PlanDto(rows.Value, provider.Origin);
             }
             catch (OperationCanceledException) when (linked.IsCancellationRequested)
             {
@@ -178,7 +181,10 @@ internal sealed class QueryAnalysisUseCases(
         }
     }
 
-    /// <summary>The first result set as text lines: the only column as is, several columns as a header and rows joined by <c> | </c>.</summary>
+    /// <summary>
+    /// The last result set as text lines (SQL Server answers with the statement first and the plan after it): the only column as is,
+    /// several columns as a header and rows joined by <c> | </c>. Reads one line past the limit so the cut can be told.
+    /// </summary>
     private static async Task<Result<IReadOnlyList<string>>> ReadSetAsync(SessionHandle handle, DatabaseCommand command, CancellationToken cancellationToken)
     {
         var run = await handle.Connector.QueryExecutor.ExecuteAsync(handle.Session, command, null, cancellationToken);
@@ -190,7 +196,7 @@ internal sealed class QueryAnalysisUseCases(
         var lines = new List<string>();
         if (run.Value.ResultSets.Count > 0)
         {
-            var set = run.Value.ResultSets[0];
+            var set = run.Value.ResultSets[^1];
             var single = set.Columns.Count == 1;
             if (!single)
             {
@@ -200,7 +206,7 @@ internal sealed class QueryAnalysisUseCases(
             await foreach (var row in set.Rows.WithCancellation(cancellationToken))
             {
                 lines.AddRange(string.Join(" | ", row.Select(v => v is null or DBNull ? string.Empty : Convert.ToString(v, CultureInfo.InvariantCulture))).Split('\n').Select(l => l.TrimEnd('\r')));
-                if (lines.Count >= 5_000)
+                if (lines.Count > MaxPlanLines)
                 {
                     break;
                 }

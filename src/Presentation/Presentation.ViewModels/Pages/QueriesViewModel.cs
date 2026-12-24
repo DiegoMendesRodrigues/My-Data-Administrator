@@ -189,7 +189,8 @@ public sealed partial class QueriesViewModel(IUseCaseRunner useCases, WorkspaceH
                     PlanLines.Add(line);
                 }
 
-                PlanStatus = plan.Value.Lines.Count == 0 ? Strings.QueriesNoItems : null;
+                PlanStatus = plan.Value.Lines.Count == 0 ? Strings.QueriesNoItems
+                    : plan.Value.Truncated ? Strings.Format(Strings.QueriesPlanTruncated, plan.Value.Lines.Count) : null;
             }
             else
             {

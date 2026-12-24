@@ -3814,4 +3814,7 @@ public static class Strings
 
     /// <summary>Code templates (JSON)</summary>
     public static string SnippetFiles => Get(nameof(SnippetFiles));
+
+    /// <summary>The plan was cut: only the first {0} lines are shown.</summary>
+    public static string QueriesPlanTruncated => Get(nameof(QueriesPlanTruncated));
 }
