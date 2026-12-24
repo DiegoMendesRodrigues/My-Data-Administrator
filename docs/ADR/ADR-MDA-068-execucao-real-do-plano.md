@@ -24,7 +24,10 @@ O plano estimado (ADR-MDA-066) não diz quantas linhas cada etapa realmente leu 
 - Efeitos fora da transação (sequências, `dblink`, funções externas) não são desfeitos.
 - No SQL Server o plano real muda o que volta da execução; os resultados são descartados.
 
+## Decidido
+
+- Em produção, **permitir com aviso forte** (responsável pelo produto, 24/12/2026).
+
 ## A decidir
 
-1. Em produção: **permitir com aviso forte** (proposto) ou **bloquear**.
-2. Perfil somente leitura: permitir (é leitura, desfeita) ou bloquear.
+- Perfil somente leitura: proposto **permitir**, pois é leitura e a transação é desfeita.
