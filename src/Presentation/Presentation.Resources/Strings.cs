@@ -3400,4 +3400,7 @@ public static class Strings
 
     /// <summary>Fired at {0}, with the value {1}.</summary>
     public static string AlertsFiringSince => Get(nameof(AlertsFiringSince));
+
+    /// <summary>Dismiss: remove this alert from the status bar</summary>
+    public static string AlertsDismiss => Get(nameof(AlertsDismiss));
 }

@@ -34,12 +34,23 @@ public sealed record AlertRuleRow(Guid Id, string Text, string StateText, bool E
 /// <param name="State">What happened to the alert.</param>
 /// <param name="Value">The measured value.</param>
 /// <param name="Fired">Whether the limit was passed (otherwise it went back to normal).</param>
-public sealed record AlertEventRow(string When, string Metric, string State, string Value, bool Fired);
+/// <param name="RuleId">The rule that changed.</param>
+/// <param name="CanDismiss">Whether this is the firing the status bar is showing for the rule.</param>
+public sealed record AlertEventRow(string When, string Metric, string State, string Value, bool Fired, Guid RuleId, bool CanDismiss)
+{
+    /// <summary>Tooltip of the dismiss button.</summary>
+    public string DismissText => Strings.AlertsDismiss;
+}
 
 /// <summary>A rule that is firing now, whatever its connection.</summary>
 /// <param name="Text">Connection and what the rule says.</param>
 /// <param name="Detail">Since when and with which value.</param>
-public sealed record FiringAlertRow(string Text, string Detail);
+/// <param name="RuleId">The rule.</param>
+public sealed record FiringAlertRow(string Text, string Detail, Guid RuleId)
+{
+    /// <summary>Tooltip of the dismiss button.</summary>
+    public string DismissText => Strings.AlertsDismiss;
+}
 
 /// <summary>The Alerts page (RF-MDA-053, ADR-MDA-045): local rules on the metric history, their state and history.</summary>
 public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces) : PageViewModel
@@ -179,19 +190,11 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
         }
 
         OnPropertyChanged(nameof(HasFiring));
-        if (Connection is not { } connection)
-        {
-            Rules.Clear();
-            Events.Clear();
-            OnPropertyChanged(nameof(HasEvents));
-            OnPropertyChanged(nameof(HasNoEvents));
-            Status = Strings.AlertsNeedConnection;
-            return;
-        }
-
-        var id = connection.Session.ConnectionId.Value;
-        var rules = await useCases.RunAsync<IAlertUseCases, Result<IReadOnlyList<AlertRuleDto>>>(uc => uc.ListRulesAsync(id, CancellationToken.None));
+        var connection = Connection;
+        Guid? id = connection?.Session.ConnectionId.Value;
+        var rules = id is null ? null : await useCases.RunAsync<IAlertUseCases, Result<IReadOnlyList<AlertRuleDto>>>(uc => uc.ListRulesAsync(id, CancellationToken.None));
         var events = await useCases.RunAsync<IAlertUseCases, Result<IReadOnlyList<AlertEventDto>>>(uc => uc.ListEventsAsync(id, CancellationToken.None));
+        var names = id is null ? await LoadNamesAsync() : [];
         if (refresh != _refresh)
         {
             return; // A newer refresh answers: two of them must not fill the lists twice.
@@ -199,7 +202,7 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
 
         Rules.Clear();
         Events.Clear();
-        if (rules.IsSuccess)
+        if (rules is { IsSuccess: true })
         {
             foreach (var rule in rules.Value)
             {
@@ -209,31 +212,57 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
 
         if (events.IsSuccess)
         {
+            // Only the newest firing of a rule that is still in the status bar can be dismissed.
+            var pending = Firing.Select(f => f.RuleId).ToHashSet();
             foreach (var e in events.Value)
             {
                 var fired = e.State == "fired";
+                var metric = names.TryGetValue(e.ConnectionId, out var name) ? name + ": " + MetricName(e.Metric) : MetricName(e.Metric);
                 Events.Add(new AlertEventRow(
-                    e.AtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), MetricName(e.Metric),
-                    fired ? Strings.AlertsEventFired : Strings.AlertsEventResolved, e.Value.ToString("0.##", CultureInfo.CurrentCulture), fired));
+                    e.AtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), metric,
+                    fired ? Strings.AlertsEventFired : Strings.AlertsEventResolved, e.Value.ToString("0.##", CultureInfo.CurrentCulture), fired,
+                    e.RuleId, fired && pending.Remove(e.RuleId)));
             }
         }
 
         OnPropertyChanged(nameof(HasEvents));
         OnPropertyChanged(nameof(HasNoEvents));
-        Status = rules.IsFailure ? rules.Error!.Message : (Rules.Count == 0 ? Strings.AlertsNone : null);
+        Status = connection is null
+            ? Strings.AlertsNeedConnection
+            : rules!.IsFailure ? rules.Error!.Message : (Rules.Count == 0 ? Strings.AlertsNone : null);
+    }
+
+    private static bool IsShown(AlertRuleDto rule) => rule.Enabled && rule.Firing && !rule.Dismissed;
+
+    private async Task<Dictionary<Guid, string>> LoadNamesAsync()
+    {
+        var profiles = await useCases.RunAsync<IListConnectionsUseCase, Result<IReadOnlyList<ConnectionProfileDto>>>(uc => uc.ExecuteAsync(CancellationToken.None));
+        return profiles.IsSuccess ? profiles.Value.ToDictionary(p => p.Id, p => p.Name) : [];
+    }
+
+    [RelayCommand]
+    private async Task DismissAsync(Guid ruleId)
+    {
+        var dismissed = await useCases.RunAsync<IAlertUseCases, Result<Unit>>(uc => uc.DismissAsync(ruleId, CancellationToken.None));
+        await RefreshAsync();
+        if (dismissed.IsFailure)
+        {
+            Status = dismissed.Error!.Message;
+            UserNotices.Post(true, Status);
+        }
     }
 
     private async Task<IReadOnlyList<FiringAlertRow>> LoadFiringAsync()
     {
         var rules = await useCases.RunAsync<IAlertUseCases, Result<IReadOnlyList<AlertRuleDto>>>(uc => uc.ListRulesAsync(null, CancellationToken.None));
-        if (rules.IsFailure || !rules.Value.Any(r => r.Firing))
+        if (rules.IsFailure || !rules.Value.Any(IsShown))
         {
             return [];
         }
 
         var events = await useCases.RunAsync<IAlertUseCases, Result<IReadOnlyList<AlertEventDto>>>(uc => uc.ListEventsAsync(null, CancellationToken.None));
         var profiles = await useCases.RunAsync<IListConnectionsUseCase, Result<IReadOnlyList<ConnectionProfileDto>>>(uc => uc.ExecuteAsync(CancellationToken.None));
-        return rules.Value.Where(r => r.Firing).Select(rule =>
+        return rules.Value.Where(IsShown).Select(rule =>
         {
             var name = profiles.IsSuccess ? profiles.Value.FirstOrDefault(p => p.Id == rule.ConnectionId)?.Name : null;
             var fired = events.IsSuccess ? events.Value.FirstOrDefault(e => e.RuleId == rule.Id && e.State == "fired") : null;
@@ -241,7 +270,7 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
                 ? string.Empty
                 : Strings.Format(Strings.AlertsFiringSince, fired.AtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), fired.Value.ToString("0.##", CultureInfo.CurrentCulture));
             var text = ToRow(rule).Text;
-            return new FiringAlertRow(name is null ? text : name + ": " + text, detail);
+            return new FiringAlertRow(name is null ? text : name + ": " + text, detail, rule.Id);
         }).ToArray();
     }
 

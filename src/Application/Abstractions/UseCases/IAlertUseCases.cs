@@ -15,6 +15,9 @@ public interface IAlertUseCases
     /// <summary>Turns a rule on or off; turning it off resolves it when it was firing.</summary>
     Task<Result<Unit>> SetEnabledAsync(Guid ruleId, bool enabled, CancellationToken cancellationToken);
 
+    /// <summary>Takes the current firing of a rule out of the status bar; the rule stays on and the history is kept.</summary>
+    Task<Result<Unit>> DismissAsync(Guid ruleId, CancellationToken cancellationToken);
+
     /// <summary>Silences a rule for a time (it does not fire anew meanwhile); <c>null</c> removes the silence.</summary>
     Task<Result<Unit>> SilenceAsync(Guid ruleId, TimeSpan? duration, CancellationToken cancellationToken);
 

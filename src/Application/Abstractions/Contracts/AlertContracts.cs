@@ -10,7 +10,8 @@ namespace MyDataAdministrator.Application.Contracts.Monitoring;
 /// <param name="Enabled">Whether it is evaluated.</param>
 /// <param name="Firing">Whether it is firing.</param>
 /// <param name="SilencedUntilUtc">Silenced until, when in the future.</param>
-public sealed record AlertRuleDto(Guid Id, Guid ConnectionId, string Metric, string Comparator, double Threshold, int WindowSeconds, bool Enabled, bool Firing, DateTimeOffset? SilencedUntilUtc);
+/// <param name="Dismissed">Whether the user dismissed the current firing.</param>
+public sealed record AlertRuleDto(Guid Id, Guid ConnectionId, string Metric, string Comparator, double Threshold, int WindowSeconds, bool Enabled, bool Firing, DateTimeOffset? SilencedUntilUtc, bool Dismissed = false);
 
 /// <summary>A change of state of a rule.</summary>
 /// <param name="RuleId">The rule.</param>

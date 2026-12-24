@@ -3427,4 +3427,7 @@ A restore replaces the current data.</value>
   <data name="AlertsFiringSince" xml:space="preserve">
     <value>Fired at {0}, with the value {1}.</value>
   </data>
+  <data name="AlertsDismiss" xml:space="preserve">
+    <value>Dismiss: remove this alert from the status bar</value>
+  </data>
 </root>

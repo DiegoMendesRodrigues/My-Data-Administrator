@@ -542,6 +542,14 @@ internal sealed class FakeBackend :
 
     public bool RulesAreFiring { get; set; }
 
+    public List<Guid> DismissedRules { get; } = [];
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.DismissAsync(Guid ruleId, CancellationToken cancellationToken)
+    {
+        DismissedRules.Add(ruleId);
+        return Task.FromResult(Result.Success());
+    }
+
     Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Monitoring.AlertRuleDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.ListRulesAsync(Guid? connectionId, CancellationToken cancellationToken) =>
         Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Monitoring.AlertRuleDto>>.Success(CreatedRules.Select(r => new MyDataAdministrator.Application.Contracts.Monitoring.AlertRuleDto(Guid.NewGuid(), r.ConnectionId, r.Metric, r.Comparator, r.Threshold, r.WindowSeconds, true, RulesAreFiring, null)).ToArray()));
 

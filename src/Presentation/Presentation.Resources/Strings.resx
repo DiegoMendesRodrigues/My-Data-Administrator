@@ -3427,4 +3427,7 @@ Restaurar substitui os dados atuais.</value>
   <data name="AlertsFiringSince" xml:space="preserve">
     <value>Disparado em {0}, com o valor {1}.</value>
   </data>
+  <data name="AlertsDismiss" xml:space="preserve">
+    <value>Dispensar: tirar este alerta da barra de status</value>
+  </data>
 </root>

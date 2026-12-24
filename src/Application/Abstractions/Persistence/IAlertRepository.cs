@@ -14,6 +14,7 @@ namespace MyDataAdministrator.Application.Abstractions.Persistence;
 /// <param name="Firing">Whether the rule is firing now.</param>
 /// <param name="SilencedUntilUtc">While in the future, the rule does not fire anew.</param>
 /// <param name="CreatedAtUtc">When it was created.</param>
+/// <param name="Dismissed">The user dismissed this firing: it no longer counts in the status bar until the rule changes state.</param>
 public sealed record AlertRule(
     Guid Id,
     ConnectionId ConnectionId,
@@ -24,7 +25,8 @@ public sealed record AlertRule(
     bool Enabled,
     bool Firing,
     DateTimeOffset? SilencedUntilUtc,
-    DateTimeOffset CreatedAtUtc);
+    DateTimeOffset CreatedAtUtc,
+    bool Dismissed = false);
 
 /// <summary>A change of state of a rule.</summary>
 /// <param name="Id">Event id.</param>

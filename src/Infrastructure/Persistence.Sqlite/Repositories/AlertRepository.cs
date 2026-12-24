@@ -21,7 +21,7 @@ internal sealed class AlertRepository(MdaDbContext db) : IAlertRepository
         var records = await query.OrderBy(x => x.CreatedAtUtc).ToListAsync(cancellationToken);
         return records.Select(r => new AlertRule(
             Guid.Parse(r.Id), new ConnectionId(Guid.Parse(r.ConnectionId)), r.Metric, r.Comparator, r.Threshold, r.WindowSeconds,
-            r.Enabled, r.Firing, r.SilencedUntilUtc is null ? null : UtcText.Parse(r.SilencedUntilUtc), UtcText.Parse(r.CreatedAtUtc))).ToArray();
+            r.Enabled, r.Firing, r.SilencedUntilUtc is null ? null : UtcText.Parse(r.SilencedUntilUtc), UtcText.Parse(r.CreatedAtUtc), r.Dismissed)).ToArray();
     }
 
     public async Task<Result<Unit>> AddRuleAsync(AlertRule rule, CancellationToken cancellationToken)
@@ -37,6 +37,7 @@ internal sealed class AlertRepository(MdaDbContext db) : IAlertRepository
             WindowSeconds = rule.WindowSeconds,
             Enabled = rule.Enabled,
             Firing = rule.Firing,
+            Dismissed = rule.Dismissed,
             SilencedUntilUtc = rule.SilencedUntilUtc is { } until ? UtcText.Format(until) : null,
             CreatedAtUtc = UtcText.Format(rule.CreatedAtUtc),
         });
@@ -55,6 +56,7 @@ internal sealed class AlertRepository(MdaDbContext db) : IAlertRepository
 
         record.Enabled = rule.Enabled;
         record.Firing = rule.Firing;
+        record.Dismissed = rule.Dismissed;
         record.SilencedUntilUtc = rule.SilencedUntilUtc is { } until ? UtcText.Format(until) : null;
         return await SaveAsync(cancellationToken);
     }
@@ -96,7 +98,7 @@ internal sealed class AlertRepository(MdaDbContext db) : IAlertRepository
     }
 
     public async Task<Result<int>> CountFiringAsync(CancellationToken cancellationToken) =>
-        await db.AlertRules.CountAsync(x => x.Enabled && x.Firing, cancellationToken);
+        await db.AlertRules.CountAsync(x => x.Enabled && x.Firing && !x.Dismissed, cancellationToken);
 
     public async Task<Result<int>> PurgeEventsAsync(DateTimeOffset olderThanUtc, int maxEntries, CancellationToken cancellationToken)
     {

@@ -139,6 +139,26 @@ public sealed class AlertUseCasesTests
     }
 
     [Fact]
+    public async Task DismissedFiring_LeavesTheStatusBar_UntilTheRuleFiresAgain()
+    {
+        var (session, connection) = Open();
+        var uc = UseCases();
+        var rule = (await uc.CreateRuleAsync(Rule(connection), Ct)).Value;
+        Series(150, 160, 170);
+        await uc.EvaluateAsync(session, Ct);
+
+        await uc.DismissAsync(rule.Id, Ct);
+
+        Assert.Equal(0, _signal.Firing);
+        Assert.True((await uc.ListRulesAsync(connection, Ct)).Value[0].Dismissed);
+        Series(1, 1, 1);
+        await uc.EvaluateAsync(session, Ct);
+        Series(150, 160, 170);
+        await uc.EvaluateAsync(session, Ct);
+        Assert.Equal(1, _signal.Firing);
+    }
+
+    [Fact]
     public async Task Create_StopsAtTheLimitPerConnection()
     {
         var (_, connection) = Open();
@@ -212,7 +232,7 @@ internal sealed class MemoryAlerts : IAlertRepository
         Task.FromResult(Result<IReadOnlyList<AlertEvent>>.Success(Events.AsEnumerable().Reverse().Take(max).ToArray()));
 
     public Task<Result<int>> CountFiringAsync(CancellationToken cancellationToken) =>
-        Task.FromResult(Result<int>.Success(Rules.Count(r => r.Enabled && r.Firing)));
+        Task.FromResult(Result<int>.Success(Rules.Count(r => r.Enabled && r.Firing && !r.Dismissed)));
 
     public Task<Result<int>> PurgeEventsAsync(DateTimeOffset olderThanUtc, int maxEntries, CancellationToken cancellationToken) =>
         Task.FromResult(Result<int>.Success(0));

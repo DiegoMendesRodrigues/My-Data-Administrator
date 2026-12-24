@@ -96,7 +96,11 @@ public sealed class WorkspaceLifetimeTests
         await page.OnNavigatedToAsync();
 
         Assert.True(page.HasFiring);
-        Assert.Single(page.Firing);
+        var row = Assert.Single(page.Firing);
+
+        await page.DismissCommand.ExecuteAsync(row.RuleId);
+
+        Assert.Equal([row.RuleId], backend.DismissedRules);
     }
 
     [Fact]
