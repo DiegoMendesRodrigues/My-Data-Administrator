@@ -5,7 +5,7 @@
              x:Class="MyDataAdministrator.Presentation.Controls.Views.AuditView"
              x:DataType="aud:AuditViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="12" Margin="0,0,14,0">
+    <StackPanel Spacing="12" Margin="14,0,14,0">
       <services:NoticeBox Title="{Binding Title}" Icon="Shield" Text="{Binding Explanation}" />
 
       <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4" Padding="12">

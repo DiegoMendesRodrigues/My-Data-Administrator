@@ -108,11 +108,12 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Snapshot(window, "01d-compare");
             var notice = window.GetVisualDescendants().OfType<NoticeBox>().Single(n => n.IsEffectivelyVisible);
-            Assert.True(notice.IsMinimized);
-            notice.IsMinimized = false;
+            Assert.Equal(NoticeBox.BandHeight, notice.Bounds.Height);
+            var help = notice.GetVisualDescendants().OfType<Avalonia.Controls.Button>().Single(b => b.Name == "NoticeHelp");
+            help.Flyout!.ShowAt(help);
             Pump();
             Snapshot(window, "01d2-compare-explained");
-            notice.IsMinimized = true;
+            help.Flyout.Hide();
             ((CompareViewModel)shell.ComparePage).Groups.Add(new CompareGroupViewModel("Resultados",
             [
                 new CompareLineViewModel("tipo sem equivalente", CompareSeverity.Severe),

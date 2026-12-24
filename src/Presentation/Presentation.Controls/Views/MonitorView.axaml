@@ -9,9 +9,9 @@
              x:Class="MyDataAdministrator.Presentation.Controls.Views.MonitorView"
              x:DataType="pages:MonitorViewModel">
   <views:PageScrollViewer>
-    <DockPanel Margin="0,0,14,0">
+    <DockPanel Margin="14,0,14,0">
       <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
-        <services:NoticeBox Title="{Binding Title}" Icon="Tasks" IconBrush="{DynamicResource IconGreenBrush}" Text="{Binding Intro}" />
+        <services:NoticeBox Title="{Binding Title}" Icon="Tasks" Text="{Binding Intro}" />
         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
           <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
           <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="MonitorConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}"

@@ -68,7 +68,7 @@
       <views:CompareView />
     </DataTemplate>
     <DataTemplate DataType="designer:TableDesignerViewModel">
-      <views:TableDesignerView />
+      <views:TableDesignerView Margin="14,4,4,4" />
     </DataTemplate>
     <DataTemplate DataType="transfer:TransferViewModel">
       <views:TransferView />
@@ -77,7 +77,7 @@
       <views:AuditView />
     </DataTemplate>
     <DataTemplate DataType="hist:QueryHistoryViewModel">
-      <views:QueryHistoryView />
+      <views:QueryHistoryView Margin="14,4,4,4" />
     </DataTemplate>
     <DataTemplate DataType="pages:AiViewModel">
       <views:AiView />
@@ -98,10 +98,10 @@
       <views:MonitorView />
     </DataTemplate>
     <DataTemplate DataType="pages:ConnectViewModel">
-      <views:ConnectView />
+      <views:ConnectView Margin="14,4,4,4" />
     </DataTemplate>
     <DataTemplate DataType="ws:SessionWorkspaceViewModel">
-      <views:SessionWorkspaceView />
+      <views:SessionWorkspaceView Margin="14,4,4,4" />
     </DataTemplate>
   </Window.DataTemplates>
 
@@ -537,7 +537,7 @@
             </TabStrip.ItemTemplate>
           </TabStrip>
         </Border>
-        <ContentControl Name="PageContent" Content="{Binding CurrentPage}" Margin="14,4,4,4" FontSize="12" />
+        <ContentControl Name="PageContent" Content="{Binding CurrentPage}" FontSize="12" />
       </DockPanel>
       </Border>
     </Grid>
