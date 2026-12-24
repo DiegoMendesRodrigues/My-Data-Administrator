@@ -175,9 +175,28 @@ public partial class ConnectionTreeView : UserControl
             case ConnectionNodeViewModel { IsConnected: true } connection:
                 (DataContext as ConnectionTreeViewModel)?.OpenEditorCommand.Execute(connection);
                 break;
+            case PrincipalNodeViewModel principal:
+                _ = Shell?.ShowPrincipalAsync(principal);
+                break;
             case MetadataNodeViewModel node when IsData(node):
                 Show(node);
                 break;
+        }
+    }
+
+    private async void OnNewPrincipalAsync(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is PrincipalFolderViewModel folder && Shell is { } shell)
+        {
+            await shell.ShowNewPrincipalAsync(folder);
+        }
+    }
+
+    private async void OnRefreshPrincipalsAsync(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is PrincipalFolderViewModel folder)
+        {
+            await folder.Security.RefreshAsync();
         }
     }
 

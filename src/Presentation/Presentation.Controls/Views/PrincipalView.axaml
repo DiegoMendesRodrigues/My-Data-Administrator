@@ -1,0 +1,226 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.PrincipalView"
+             x:DataType="pages:PrincipalViewModel">
+  <UserControl.Styles>
+    <Style Selector="StackPanel.field">
+      <Setter Property="Spacing" Value="3" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Width" Value="460" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.group">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+    <Style Selector="TextBlock.help">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Opacity" Value="0.75" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="MaxWidth" Value="640" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="StackPanel.field > TextBox">
+      <Setter Property="Width" Value="460" />
+    </Style>
+    <Style Selector="StackPanel.field > ComboBox">
+      <Setter Property="Width" Value="460" />
+    </Style>
+  </UserControl.Styles>
+  <ScrollViewer>
+    <StackPanel Margin="14,0,14,10" Spacing="8">
+      <services:NoticeBox Title="{Binding Title}" Icon="Key" />
+      <TextBlock Name="PrincipalIntro" Text="{Binding Intro}" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button services:ButtonIcon.Name="Refresh" Name="PrincipalRefreshButton" Content="{x:Static res:Strings.MenuRefresh}" Command="{Binding LoadCommand}" IsVisible="{Binding !IsNew}" />
+        <Button services:ButtonIcon.Name="Delete" Name="PrincipalDropButton" Content="{x:Static res:Strings.SecurityDrop}" Command="{Binding AddDropCommand}" IsVisible="{Binding ShowDrop}" IsEnabled="{Binding CanEdit}" />
+        <services:StatusLine Name="PrincipalStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
+      </StackPanel>
+
+      <!-- Pending changes and the preview stay at the top, where the answer is. -->
+      <Border Classes="section" IsVisible="{Binding Pending.Count}">
+        <TextBlock Text="{x:Static res:Strings.SecurityPending}" FontWeight="SemiBold" />
+      </Border>
+      <StackPanel Spacing="6" IsVisible="{Binding Pending.Count}">
+        <ListBox Name="PrincipalPending" MaxHeight="160" ItemsSource="{Binding Pending}" SelectedItem="{Binding SelectedPending}">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="pages:PendingAccessChange">
+              <TextBlock Text="{Binding Text}" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button services:ButtonIcon.Name="NewScript" Name="PrincipalPreviewButton" Content="{x:Static res:Strings.SecurityPreview}" Command="{Binding PreviewCommand}" />
+          <Button services:ButtonIcon.Name="Close" Content="{x:Static res:Strings.SecurityDiscard}" Command="{Binding DiscardCommand}" />
+        </StackPanel>
+      </StackPanel>
+      <Border Name="PrincipalPreview" IsVisible="{Binding HasPreview}" Padding="10" CornerRadius="4" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}">
+        <StackPanel Spacing="8">
+          <TextBlock Name="PrincipalWarnings" Text="{Binding PreviewWarnings}" TextWrapping="Wrap" FontWeight="SemiBold" IsVisible="{Binding PreviewWarnings, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <SelectableTextBlock Name="PrincipalScript" Text="{Binding PreviewScript}" FontFamily="Consolas,monospace" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button services:ButtonIcon.Name="Play" Name="PrincipalApplyButton" Content="{x:Static res:Strings.SecurityApply}" Command="{Binding ApplyCommand}" Classes="accent" />
+            <Button services:ButtonIcon.Name="Close" Content="{x:Static res:Strings.SecurityCancel}" Command="{Binding CancelCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="section" IsVisible="{Binding IsNotPublic}">
+        <TextBlock Text="{x:Static res:Strings.SecurityGeneral}" FontWeight="SemiBold" />
+      </Border>
+      <SelectableTextBlock Name="PrincipalGeneral" Text="{Binding General}" IsVisible="{Binding ShowGeneral}" />
+      <StackPanel Spacing="8" IsEnabled="{Binding CanEdit}" IsVisible="{Binding ShowForm}">
+        <StackPanel Classes="field" IsVisible="{Binding IsNew}">
+          <TextBlock Classes="label" Text="{Binding NameTitle}" />
+          <TextBlock Classes="help" Text="{Binding NameHelp}" />
+          <TextBox Name="PrincipalNewName" Text="{Binding NewName}" PlaceholderText="{Binding NameExample}" AutomationProperties.Name="{Binding NameTitle}" />
+        </StackPanel>
+        <StackPanel IsVisible="{Binding ShowServerLevel}">
+          <CheckBox Content="{x:Static res:Strings.SecurityServerLevel}" IsChecked="{Binding NewInServer}" />
+          <TextBlock Classes="help" Margin="28,0,0,0" Text="{x:Static res:Strings.SecurityServerLevelHelp}" />
+        </StackPanel>
+        <StackPanel Classes="field" IsVisible="{Binding ShowLogin}">
+          <TextBlock Classes="label" Text="{x:Static res:Strings.SecurityLogin}" />
+          <TextBlock Classes="help" Text="{x:Static res:Strings.SecurityLoginHelp}" />
+          <TextBox Text="{Binding Login}" AutomationProperties.Name="{x:Static res:Strings.SecurityLogin}" />
+        </StackPanel>
+
+        <StackPanel Spacing="8" IsVisible="{Binding ShowCanLogin}">
+          <TextBlock Classes="group" Text="{x:Static res:Strings.SecurityConnection}" />
+          <StackPanel>
+            <CheckBox Content="{x:Static res:Strings.SecurityCanLogin}" IsChecked="{Binding AttributeCanLogin}" />
+            <TextBlock Classes="help" Margin="28,0,0,0" Text="{x:Static res:Strings.SecurityCanLoginHelp}" />
+          </StackPanel>
+          <StackPanel Classes="field" IsVisible="{Binding ShowConnectionLimit}">
+            <TextBlock Classes="label" Text="{x:Static res:Strings.SecurityConnectionLimit}" />
+            <TextBlock Classes="help" Text="{x:Static res:Strings.SecurityConnectionLimitHelp}" />
+            <TextBox Text="{Binding ConnectionLimit}" PlaceholderText="{x:Static res:Strings.SecurityNoLimit}" AutomationProperties.Name="{x:Static res:Strings.SecurityConnectionLimit}" />
+          </StackPanel>
+          <StackPanel Classes="field" IsVisible="{Binding ShowValidUntil}">
+            <TextBlock Classes="label" Text="{x:Static res:Strings.SecurityValidUntil}" />
+            <TextBlock Classes="help" Text="{x:Static res:Strings.SecurityValidUntilHelp}" />
+            <TextBox Text="{Binding ValidUntil}" PlaceholderText="{x:Static res:Strings.SecurityValidUntilHint}" AutomationProperties.Name="{x:Static res:Strings.SecurityValidUntil}" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Spacing="8" IsVisible="{Binding ShowPassword}">
+          <TextBlock Classes="group" Text="{x:Static res:Strings.SecurityPasswordGroup}" />
+          <StackPanel Classes="field">
+            <TextBlock Classes="label" Text="{x:Static res:Strings.SecurityPassword}" />
+            <TextBlock Classes="help" Text="{x:Static res:Strings.SecurityPasswordHelp}" />
+            <TextBox Name="PrincipalPassword" PasswordChar="●" Text="{Binding Password}" AutomationProperties.Name="{x:Static res:Strings.SecurityPassword}" />
+          </StackPanel>
+          <StackPanel Classes="field">
+            <TextBlock Classes="label" Text="{x:Static res:Strings.SecurityPasswordAgain}" />
+            <TextBlock Classes="help" Text="{x:Static res:Strings.SecurityPasswordAgainHelp}" />
+            <TextBox Name="PrincipalPasswordAgain" PasswordChar="●" Text="{Binding PasswordAgain}" AutomationProperties.Name="{x:Static res:Strings.SecurityPasswordAgain}" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Spacing="8" IsVisible="{Binding ShowAccountPermissions}">
+          <TextBlock Classes="group" Text="{x:Static res:Strings.SecurityAccountPermissions}" />
+          <StackPanel IsVisible="{Binding ShowSuperuser}">
+            <CheckBox Content="{x:Static res:Strings.SecuritySuperuser}" IsChecked="{Binding AttributeSuperuser}" />
+            <TextBlock Classes="help" Margin="28,0,0,0" Text="{x:Static res:Strings.SecuritySuperuserHelp}" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding ShowCreateDatabase}">
+            <CheckBox Content="{x:Static res:Strings.SecurityCreateDatabase}" IsChecked="{Binding AttributeCreateDatabase}" />
+            <TextBlock Classes="help" Margin="28,0,0,0" Text="{x:Static res:Strings.SecurityCreateDatabaseHelp}" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding ShowCreateRole}">
+            <CheckBox Content="{x:Static res:Strings.SecurityCreateRole}" IsChecked="{Binding AttributeCreateRole}" />
+            <TextBlock Classes="help" Margin="28,0,0,0" Text="{x:Static res:Strings.SecurityCreateRoleHelp}" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding ShowReplication}">
+            <CheckBox Content="{x:Static res:Strings.SecurityReplication}" IsChecked="{Binding AttributeReplication}" />
+            <TextBlock Classes="help" Margin="28,0,0,0" Text="{x:Static res:Strings.SecurityReplicationHelp}" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding ShowInherit}">
+            <CheckBox Content="{x:Static res:Strings.SecurityInherit}" IsChecked="{Binding AttributeInherit}" />
+            <TextBlock Classes="help" Margin="28,0,0,0" Text="{x:Static res:Strings.SecurityInheritHelp}" />
+          </StackPanel>
+        </StackPanel>
+
+        <TextBlock Classes="help" Text="{x:Static res:Strings.SecuritySaveHelp}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button services:ButtonIcon.Name="Play" Name="PrincipalSaveButton" Classes="accent" Content="{x:Static res:Strings.SecuritySave}" Command="{Binding SaveCommand}" />
+          <Button services:ButtonIcon.Name="Close" Name="PrincipalCancelButton" Content="{x:Static res:Strings.SecurityCancel}" Command="{Binding CancelEditCommand}" />
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel Spacing="8" IsVisible="{Binding !IsNew}">
+        <StackPanel Spacing="8" IsVisible="{Binding IsNotPublic}">
+          <Border Classes="section">
+            <TextBlock Text="{x:Static res:Strings.SecurityMemberOf}" FontWeight="SemiBold" />
+          </Border>
+          <TextBlock Classes="help" Text="{x:Static res:Strings.SecurityMemberOfHelp}" />
+          <ListBox Name="PrincipalMemberOf" MaxHeight="140" ItemsSource="{Binding MemberOf}" SelectedItem="{Binding SelectedRole}" />
+          <StackPanel Spacing="6" IsEnabled="{Binding CanEdit}">
+            <StackPanel Classes="field">
+              <TextBlock Classes="label" Text="{x:Static res:Strings.SecurityRoleToAdd}" />
+              <ComboBox ItemsSource="{Binding AvailableRoles}" SelectedItem="{Binding RoleToAdd}" AutomationProperties.Name="{x:Static res:Strings.SecurityRoleToAdd}" />
+            </StackPanel>
+            <CheckBox Content="{x:Static res:Strings.SecurityAdminOption}" IsChecked="{Binding RoleWithAdmin}" IsVisible="{Binding !HasScopes}" />
+            <WrapPanel>
+              <Button Margin="0,0,8,0" services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.SecurityAddRole}" Command="{Binding AddRoleCommand}" />
+              <Button services:ButtonIcon.Name="Delete" Content="{x:Static res:Strings.SecurityRemoveRole}" Command="{Binding RemoveRoleCommand}" />
+            </WrapPanel>
+          </StackPanel>
+          <Border Classes="section">
+            <TextBlock Text="{x:Static res:Strings.SecurityMembers}" FontWeight="SemiBold" />
+          </Border>
+          <TextBlock Classes="help" Text="{x:Static res:Strings.SecurityMembersHelp}" />
+          <SelectableTextBlock Text="{Binding Members}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Border Classes="section">
+          <TextBlock Text="{x:Static res:Strings.SecurityPrivileges}" FontWeight="SemiBold" />
+        </Border>
+        <TextBlock Classes="help" Text="{x:Static res:Strings.SecurityPrivilegesHelp}" />
+        <DataGrid Name="PrincipalPrivileges" MinHeight="64" MaxHeight="420" ItemsSource="{Binding Privileges}" SelectedItem="{Binding SelectedPrivilege}" AutoGenerateColumns="False"
+                  IsReadOnly="True" GridLinesVisibility="Horizontal" AutomationProperties.Name="{x:Static res:Strings.SecurityPrivileges}">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="{x:Static res:Strings.SecurityColType}" Binding="{Binding Type, DataType=pages:PrivilegeRow}" />
+            <DataGridTextColumn Header="{x:Static res:Strings.SecurityColObject}" Binding="{Binding Object, DataType=pages:PrivilegeRow}" Width="*" />
+            <DataGridTextColumn Header="{x:Static res:Strings.SecurityColPrivilege}" Binding="{Binding Privilege, DataType=pages:PrivilegeRow}" />
+            <DataGridTextColumn Header="{x:Static res:Strings.SecurityColGrantable}" Binding="{Binding Grantable, DataType=pages:PrivilegeRow}" />
+            <DataGridTextColumn Header="{x:Static res:Strings.SecurityColOrigin}" Binding="{Binding Origin, DataType=pages:PrivilegeRow}" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <StackPanel Spacing="8" IsEnabled="{Binding CanEdit}" IsVisible="{Binding IsNotPublic}">
+          <TextBlock Classes="help" Text="{x:Static res:Strings.SecurityRevokeHelp}" />
+          <Button services:ButtonIcon.Name="Delete" Name="PrincipalRevokeButton" Content="{x:Static res:Strings.SecurityRevoke}" Command="{Binding AddRevokeCommand}" />
+          <TextBlock Classes="group" Text="{x:Static res:Strings.SecurityGrantGroup}" />
+          <TextBlock Classes="help" Text="{x:Static res:Strings.SecurityGrantHelp}" />
+          <StackPanel Classes="field">
+            <TextBlock Classes="label" Text="{x:Static res:Strings.SecurityColType}" />
+            <TextBlock Classes="help" Text="{x:Static res:Strings.SecurityTypeHelp}" />
+            <ComboBox ItemsSource="{Binding ObjectTypes}" SelectedItem="{Binding GrantType}" AutomationProperties.Name="{x:Static res:Strings.SecurityColType}" />
+          </StackPanel>
+          <StackPanel Classes="field">
+            <TextBlock Classes="label" Text="{x:Static res:Strings.SecurityColPrivilege}" />
+            <TextBlock Classes="help" Text="{x:Static res:Strings.SecurityPrivilegeHelp}" />
+            <ComboBox ItemsSource="{Binding GrantPrivileges}" SelectedItem="{Binding GrantPrivilege}" AutomationProperties.Name="{x:Static res:Strings.SecurityColPrivilege}" />
+          </StackPanel>
+          <StackPanel Classes="field">
+            <TextBlock Classes="label" Text="{x:Static res:Strings.SecuritySchema}" />
+            <TextBlock Classes="help" Text="{x:Static res:Strings.SecuritySchemaHelp}" />
+            <TextBox Text="{Binding GrantSchema}" AutomationProperties.Name="{x:Static res:Strings.SecuritySchema}" />
+          </StackPanel>
+          <StackPanel Classes="field">
+            <TextBlock Classes="label" Text="{x:Static res:Strings.SecurityColObject}" />
+            <TextBlock Classes="help" Text="{x:Static res:Strings.SecurityObjectHelp}" />
+            <TextBox Text="{Binding GrantObject}" AutomationProperties.Name="{x:Static res:Strings.SecurityColObject}" />
+          </StackPanel>
+          <CheckBox Content="{x:Static res:Strings.SecurityGrantOption}" IsChecked="{Binding GrantWithOption}" />
+          <Button services:ButtonIcon.Name="Add" Name="PrincipalGrantButton" Content="{x:Static res:Strings.SecurityGrant}" Command="{Binding AddGrantCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

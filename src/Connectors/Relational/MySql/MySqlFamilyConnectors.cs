@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Connectors.Relational.Access;
 using MyDataAdministrator.Connectors.Relational.Plans;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
@@ -32,6 +33,7 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
         AdminActions = new RelationalAdminBuilder(BrowseDialect.MySql, AdminFlavor.MySql, provider.DialectId);
         Plans = new RelationalPlanProvider(provider.DialectId == "mariadb" ? PlanFlavor.MariaDb : PlanFlavor.MySql);
         Monitoring = new RelationalMonitoringProvider(provider.DialectId == "mariadb" ? MonitorFlavor.MariaDb : MonitorFlavor.MySql);
+        AccessControl = new MySqlAccessControl(provider.DialectId == "mariadb");
         QueryExecutor = new AdoNetQueryExecutor(provider);
     }
 
@@ -61,6 +63,9 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
 
     /// <inheritdoc />
     public virtual IMonitoringProvider? Monitoring { get; protected set; }
+
+    /// <inheritdoc />
+    public virtual IAccessControlProvider? AccessControl { get; protected set; }
 
     /// <inheritdoc />
     public virtual IPlanProvider? Plans { get; }
@@ -108,6 +113,9 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
                 new(CapabilityKeys.AdminTableDrop, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
+                new(CapabilityKeys.AccessRead, CapabilityState.Complete),
+                new(CapabilityKeys.AccessPrincipalsWrite, CapabilityState.Complete),
+                new(CapabilityKeys.AccessPrivilegesWrite, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Complete),
             ]));
     }

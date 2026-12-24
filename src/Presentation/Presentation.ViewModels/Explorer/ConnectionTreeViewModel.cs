@@ -2,6 +2,9 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Access;
+using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
@@ -28,6 +31,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     private HashSet<string> _relational = new(StringComparer.Ordinal);
     private HashSet<string> _vacuumTable = new(StringComparer.Ordinal);
     private HashSet<string> _vacuumDatabase = new(StringComparer.Ordinal);
+    private HashSet<string> _accessRead = new(StringComparer.Ordinal);
 
     /// <summary>Creates the panel.</summary>
     public ConnectionTreeViewModel(ConnectionsViewModel connections, WorkspaceHost workspaces)
@@ -112,6 +116,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         _relational = connectors.Where(c => c.Family == "Relational").Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _vacuumTable = connectors.Where(c => c.VacuumTable).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _vacuumDatabase = connectors.Where(c => c.VacuumDatabase).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        _accessRead = connectors.Where(c => c.AccessRead).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _hiddenGroups = new(await _connections.LoadHiddenGroupsAsync(), StringComparer.CurrentCultureIgnoreCase);
         if (_hidden.Count > 0 || _groups.Count > 0 || _hiddenGroups.Count > 0)
         {
@@ -127,6 +132,16 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
 
     /// <summary>Whether a database of this connector can be vacuumed.</summary>
     public bool CanVacuumDatabase(string connectorId) => _vacuumDatabase.Contains(connectorId);
+
+    /// <summary>Whether users and roles of this connector can be seen.</summary>
+    public bool CanReadAccess(string connectorId) => _accessRead.Contains(connectorId);
+
+    /// <summary>The "Segurança" folder of an open session: users and roles, read when expanded.</summary>
+    internal SecurityFolderViewModel SecurityFolder(SessionWorkspaceViewModel workspace)
+    {
+        return new SecurityFolderViewModel(workspace, () => _connections.UseCases.RunAsync<IAccessControlUseCases, Result<IReadOnlyList<PrincipalDto>>>(
+            uc => uc.ListPrincipalsAsync(workspace.Session.SessionId.Value, CancellationToken.None)));
+    }
 
     /// <summary>Changes the name of a connection.</summary>
     public async Task RenameConnectionAsync(ConnectionNodeViewModel node, string name)
@@ -584,6 +599,7 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
         }
 
         ForgetSchema();
+        _security = null;
         Workspace = workspace;
         Children.Clear();
         if (workspace is null)
@@ -609,7 +625,23 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
         }
     }
 
+    private SecurityFolderViewModel? _security;
+
     private void OnObjectsChanged(object? sender, NotifyCollectionChangedEventArgs e) => ShowObjects();
+
+    // After the objects of the database, for the connectors that show users and roles.
+    private void AddSecurity()
+    {
+        if (Workspace is { } workspace && _tree.CanReadAccess(workspace.Profile.ConnectorId))
+        {
+            if (_security?.Workspace != workspace)
+            {
+                _security = _tree.SecurityFolder(workspace);
+            }
+
+            Children.Add(_security);
+        }
+    }
 
     private void ShowObjects()
     {
@@ -639,6 +671,8 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
         {
             Children.Add(node);
         }
+
+        AddSecurity();
     }
 
     private void ShowSchema()
@@ -648,6 +682,8 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
         {
             Children.Add(child);
         }
+
+        AddSecurity();
     }
 
     private void OnSchemaChanged(object? sender, NotifyCollectionChangedEventArgs e) => ShowSchema();

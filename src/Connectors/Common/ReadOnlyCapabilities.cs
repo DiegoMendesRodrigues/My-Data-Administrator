@@ -23,5 +23,8 @@ public static class ReadOnlyCapabilities
         new(CapabilityKeys.AdminTableDrop, CapabilityState.Unsupported, note),
         new(CapabilityKeys.AdminIndexCreate, CapabilityState.Unsupported, note),
         new(CapabilityKeys.AdminIndexDrop, CapabilityState.Unsupported, note),
+        new(CapabilityKeys.AccessRead, CapabilityState.Unsupported, note),
+        new(CapabilityKeys.AccessPrincipalsWrite, CapabilityState.Unsupported, note),
+        new(CapabilityKeys.AccessPrivilegesWrite, CapabilityState.Unsupported, note),
     ];
 }

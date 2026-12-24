@@ -40,6 +40,9 @@ public sealed class AuroraDsqlConnector(TimeProvider timeProvider)
     /// <inheritdoc />
     public override IPlanProvider? Plans => null;
 
+    /// <summary>Access is managed by IAM in the service.</summary>
+    public override IAccessControlProvider? AccessControl => null;
+
     /// <summary>The service does not support <c>pg_dump</c>.</summary>
     public override IToolBackupProvider? ToolBackup => null;
 
@@ -55,6 +58,9 @@ public sealed class AuroraDsqlConnector(TimeProvider timeProvider)
     private protected override CapabilityDescriptor[] Adjust(CapabilityDescriptor[] capabilities) =>
         CapabilityAdjustments.Replace(
             capabilities,
+            new CapabilityDescriptor(CapabilityKeys.AccessRead, CapabilityState.Unsupported, "Access is managed by IAM in Aurora DSQL."),
+            new CapabilityDescriptor(CapabilityKeys.AccessPrincipalsWrite, CapabilityState.Unsupported, "Access is managed by IAM in Aurora DSQL."),
+            new CapabilityDescriptor(CapabilityKeys.AccessPrivilegesWrite, CapabilityState.Unsupported, "Access is managed by IAM in Aurora DSQL."),
             new CapabilityDescriptor(CapabilityKeys.Transactions, CapabilityState.Partial, "Optimistic concurrency: a conflicting transaction fails and must be retried. " + Limits),
             new CapabilityDescriptor(CapabilityKeys.SchemaSync, CapabilityState.Unsupported, Limits),
             new CapabilityDescriptor(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Unsupported, Limits),

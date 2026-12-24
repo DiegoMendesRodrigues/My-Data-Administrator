@@ -14,8 +14,10 @@ internal sealed class ListConnectorsUseCase(IConnectorRegistry connectors) : ILi
 
     private ConnectorDto ToDto(ConnectorDescriptor descriptor)
     {
-        var actions = connectors.TryGet(new ConnectorId(descriptor.Id), out var connector) ? connector.AdminActions : null;
+        var found = connectors.TryGet(new ConnectorId(descriptor.Id), out var connector);
+        var actions = found ? connector!.AdminActions : null;
         return new ConnectorDto(descriptor.Id, descriptor.DisplayName, descriptor.Family, descriptor.SupportedAuthenticationKinds,
-            descriptor.ProviderOptionKeys, descriptor.Tls, actions?.SupportsVacuumTable == true, actions?.SupportsVacuumDatabase == true);
+            descriptor.ProviderOptionKeys, descriptor.Tls, actions?.SupportsVacuumTable == true, actions?.SupportsVacuumDatabase == true,
+            found && connector!.AccessControl is not null);
     }
 }

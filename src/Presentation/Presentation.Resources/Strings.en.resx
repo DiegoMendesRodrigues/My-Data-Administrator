@@ -3980,4 +3980,346 @@ A restore replaces the current data.</value>
   <data name="QueriesNoPermission" xml:space="preserve">
     <value>The user of this connection is not allowed to read these server statistics. The plan of a statement is still available. On MySQL and MariaDB an administrator grants SELECT on performance_schema and sys; shared hosting usually does not offer it.</value>
   </data>
+  <data name="SecurityFolder" xml:space="preserve">
+    <value>Security</value>
+  </data>
+  <data name="SecurityUsers" xml:space="preserve">
+    <value>Users</value>
+  </data>
+  <data name="SecurityRoles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="SecurityGeneral" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="SecurityMemberOf" xml:space="preserve">
+    <value>Member of</value>
+  </data>
+  <data name="SecurityMembers" xml:space="preserve">
+    <value>Members</value>
+  </data>
+  <data name="SecurityPrivileges" xml:space="preserve">
+    <value>Privileges</value>
+  </data>
+  <data name="SecurityColType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="SecurityColObject" xml:space="preserve">
+    <value>Object</value>
+  </data>
+  <data name="SecurityColPrivilege" xml:space="preserve">
+    <value>Privilege</value>
+  </data>
+  <data name="SecurityColGrantable" xml:space="preserve">
+    <value>Can grant</value>
+  </data>
+  <data name="SecurityColOrigin" xml:space="preserve">
+    <value>Origin</value>
+  </data>
+  <data name="SecurityDirect" xml:space="preserve">
+    <value>Direct</value>
+  </data>
+  <data name="SecurityThrough" xml:space="preserve">
+    <value>Through {0}</value>
+  </data>
+  <data name="SecurityYes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="SecurityNo" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="SecurityNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="SecurityNoLimit" xml:space="preserve">
+    <value>No limit</value>
+  </data>
+  <data name="SecurityCanLogin" xml:space="preserve">
+    <value>Can log in</value>
+  </data>
+  <data name="SecuritySuperuser" xml:space="preserve">
+    <value>Superuser</value>
+  </data>
+  <data name="SecurityCreateDatabase" xml:space="preserve">
+    <value>Creates databases</value>
+  </data>
+  <data name="SecurityCreateRole" xml:space="preserve">
+    <value>Creates roles</value>
+  </data>
+  <data name="SecurityReplication" xml:space="preserve">
+    <value>Replication</value>
+  </data>
+  <data name="SecurityInherit" xml:space="preserve">
+    <value>Inherits the privileges of its roles</value>
+  </data>
+  <data name="SecurityConnectionLimit" xml:space="preserve">
+    <value>Connection limit</value>
+  </data>
+  <data name="SecurityValidUntil" xml:space="preserve">
+    <value>Password valid until</value>
+  </data>
+  <data name="SecurityReadAt" xml:space="preserve">
+    <value>Read at {0}.</value>
+  </data>
+  <data name="SecurityTruncated" xml:space="preserve">
+    <value>Showing the first {0} privileges.</value>
+  </data>
+  <data name="SecurityNewUser" xml:space="preserve">
+    <value>New user</value>
+  </data>
+  <data name="SecurityNewRole" xml:space="preserve">
+    <value>New role</value>
+  </data>
+  <data name="SecurityNewUserMenu" xml:space="preserve">
+    <value>New user...</value>
+  </data>
+  <data name="SecurityNewRoleMenu" xml:space="preserve">
+    <value>New role...</value>
+  </data>
+  <data name="SecurityDrop" xml:space="preserve">
+    <value>Drop</value>
+  </data>
+  <data name="SecurityPending" xml:space="preserve">
+    <value>Pending changes</value>
+  </data>
+  <data name="SecurityPreview" xml:space="preserve">
+    <value>Show SQL</value>
+  </data>
+  <data name="SecurityDiscard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="SecurityApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="SecurityCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="SecurityServerLevel" xml:space="preserve">
+    <value>On the server (login or server role)</value>
+  </data>
+  <data name="SecurityValidUntilHint" xml:space="preserve">
+    <value>Password valid until (yyyy-mm-dd)</value>
+  </data>
+  <data name="SecurityLogin" xml:space="preserve">
+    <value>Login of the user</value>
+  </data>
+  <data name="SecurityPassword" xml:space="preserve">
+    <value>New password</value>
+  </data>
+  <data name="SecurityPasswordAgain" xml:space="preserve">
+    <value>Repeat the password</value>
+  </data>
+  <data name="SecurityAddRole" xml:space="preserve">
+    <value>Add to the role</value>
+  </data>
+  <data name="SecurityRemoveRole" xml:space="preserve">
+    <value>Remove from the role</value>
+  </data>
+  <data name="SecurityRevoke" xml:space="preserve">
+    <value>Revoke the selected one</value>
+  </data>
+  <data name="SecurityGrant" xml:space="preserve">
+    <value>Grant</value>
+  </data>
+  <data name="SecuritySchema" xml:space="preserve">
+    <value>Schema or database</value>
+  </data>
+  <data name="SecurityObjectHint" xml:space="preserve">
+    <value>Object (empty: every table)</value>
+  </data>
+  <data name="SecurityBadLimit" xml:space="preserve">
+    <value>The connection limit is a whole number.</value>
+  </data>
+  <data name="SecurityPasswordMismatch" xml:space="preserve">
+    <value>The two passwords differ.</value>
+  </data>
+  <data name="SecurityPasswordRequired" xml:space="preserve">
+    <value>Type the new password.</value>
+  </data>
+  <data name="SecurityNameRequired" xml:space="preserve">
+    <value>Type the name.</value>
+  </data>
+  <data name="SecurityObjectRequired" xml:space="preserve">
+    <value>Type the object (or the schema, for all of its tables).</value>
+  </data>
+  <data name="SecurityNotRevocable" xml:space="preserve">
+    <value>Only direct grants that can be edited are revoked here.</value>
+  </data>
+  <data name="SecurityNothingPending" xml:space="preserve">
+    <value>There is no pending change.</value>
+  </data>
+  <data name="SecurityPendingCount" xml:space="preserve">
+    <value>{0} pending change(s).</value>
+  </data>
+  <data name="SecurityPendingCreate" xml:space="preserve">
+    <value>Create {0}</value>
+  </data>
+  <data name="SecurityPendingAttributes" xml:space="preserve">
+    <value>Change the attributes</value>
+  </data>
+  <data name="SecurityPendingPassword" xml:space="preserve">
+    <value>Change the password</value>
+  </data>
+  <data name="SecurityPendingGrantRole" xml:space="preserve">
+    <value>Add to the role {0}</value>
+  </data>
+  <data name="SecurityPendingRevokeRole" xml:space="preserve">
+    <value>Remove from the role {0}</value>
+  </data>
+  <data name="SecurityPendingGrant" xml:space="preserve">
+    <value>Grant {0} on {1}</value>
+  </data>
+  <data name="SecurityPendingRevoke" xml:space="preserve">
+    <value>Revoke {0} on {1}</value>
+  </data>
+  <data name="SecurityPendingDrop" xml:space="preserve">
+    <value>Drop {0}</value>
+  </data>
+  <data name="SecurityApplied" xml:space="preserve">
+    <value>Changes applied.</value>
+  </data>
+  <data name="SecurityPartial" xml:space="preserve">
+    <value>Partially applied: {0} of {1} commands stayed. {2}</value>
+  </data>
+  <data name="SecurityProduction" xml:space="preserve">
+    <value>WARNING: PRODUCTION connection.</value>
+  </data>
+  <data name="SecurityWarnOwn" xml:space="preserve">
+    <value>WARNING: this changes your own access; you may lose the connection or permissions.</value>
+  </data>
+  <data name="SecurityWarnLogin" xml:space="preserve">
+    <value>A user can no longer log in.</value>
+  </data>
+  <data name="SecurityWarnDrop" xml:space="preserve">
+    <value>A user or role will be dropped.</value>
+  </data>
+  <data name="SecurityWarnPublic" xml:space="preserve">
+    <value>Changes PUBLIC: it applies to everyone.</value>
+  </data>
+  <data name="SecurityWarnSuperuser" xml:space="preserve">
+    <value>The server would be left without a superuser.</value>
+  </data>
+  <data name="SecurityWarnPartial" xml:space="preserve">
+    <value>The commands are not undone together: a failure leaves the change partial.</value>
+  </data>
+  <data name="SecurityAtServer" xml:space="preserve">
+    <value>server</value>
+  </data>
+  <data name="SecurityAtDatabase" xml:space="preserve">
+    <value>database</value>
+  </data>
+  <data name="SecurityIntroUser" xml:space="preserve">
+    <value>A user is an account that accesses the database. Fill in the fields and click Save: the SQL is shown for you to check, and nothing changes on the server before Apply.</value>
+  </data>
+  <data name="SecurityIntroRole" xml:space="preserve">
+    <value>A role is a set of permissions: grant privileges to it and add the users who should receive them. Nothing changes on the server before Apply.</value>
+  </data>
+  <data name="SecurityIntroPublic" xml:space="preserve">
+    <value>PUBLIC is the built-in group that stands for every user: what it receives applies to everyone. It does not connect, cannot be dropped and is read-only here.</value>
+  </data>
+  <data name="SecurityUserName" xml:space="preserve">
+    <value>User name</value>
+  </data>
+  <data name="SecurityRoleName" xml:space="preserve">
+    <value>Role name</value>
+  </data>
+  <data name="SecurityUserNameHelp" xml:space="preserve">
+    <value>The name the account signs in with.</value>
+  </data>
+  <data name="SecurityHostNameHelp" xml:space="preserve">
+    <value>Write user@host. The host says where the account may connect from: % allows any computer; localhost only the server itself.</value>
+  </data>
+  <data name="SecurityRoleNameHelp" xml:space="preserve">
+    <value>A name that says what the group may do, for example "reading" or "finance".</value>
+  </data>
+  <data name="SecurityServerLevelHelp" xml:space="preserve">
+    <value>Checked: created for the whole server. Unchecked: created only in this connection's database.</value>
+  </data>
+  <data name="SecurityLoginHelp" xml:space="preserve">
+    <value>The server login that enters this database as this user.</value>
+  </data>
+  <data name="SecurityConnection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="SecurityCanLoginHelp" xml:space="preserve">
+    <value>Uncheck to stop the account from signing in.</value>
+  </data>
+  <data name="SecurityConnectionLimitHelp" xml:space="preserve">
+    <value>How many connections the account may have open at once. Empty: no limit.</value>
+  </data>
+  <data name="SecurityValidUntilHelp" xml:space="preserve">
+    <value>After this date the password is no longer accepted. Empty: never expires.</value>
+  </data>
+  <data name="SecurityPasswordGroup" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="SecurityPasswordHelp" xml:space="preserve">
+    <value>The password the account will sign in with. For an existing account, leave empty to keep it.</value>
+  </data>
+  <data name="SecurityPasswordAgainHelp" xml:space="preserve">
+    <value>Type the same password, to avoid a typing mistake.</value>
+  </data>
+  <data name="SecurityAccountPermissions" xml:space="preserve">
+    <value>Server-wide permissions of the account</value>
+  </data>
+  <data name="SecuritySuperuserHelp" xml:space="preserve">
+    <value>Full access to the server, without privilege checks. Give it to administrators only.</value>
+  </data>
+  <data name="SecurityCreateDatabaseHelp" xml:space="preserve">
+    <value>May create new databases.</value>
+  </data>
+  <data name="SecurityCreateRoleHelp" xml:space="preserve">
+    <value>May create, change and drop users and roles.</value>
+  </data>
+  <data name="SecurityReplicationHelp" xml:space="preserve">
+    <value>May copy the server's data to replicas and backups.</value>
+  </data>
+  <data name="SecurityInheritHelp" xml:space="preserve">
+    <value>Automatically uses the permissions of the roles it belongs to.</value>
+  </data>
+  <data name="SecuritySave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SecuritySaveHelp" xml:space="preserve">
+    <value>Save shows the SQL at the top of the screen; the change is made only after Apply.</value>
+  </data>
+  <data name="SecurityMemberOfHelp" xml:space="preserve">
+    <value>Roles this account belongs to and receives permissions from. To remove one, select it in the list.</value>
+  </data>
+  <data name="SecurityRoleToAdd" xml:space="preserve">
+    <value>Role to add</value>
+  </data>
+  <data name="SecurityAdminOption" xml:space="preserve">
+    <value>May add other accounts to this role (ADMIN)</value>
+  </data>
+  <data name="SecurityMembersHelp" xml:space="preserve">
+    <value>Accounts that belong to this role.</value>
+  </data>
+  <data name="SecurityPrivilegesHelp" xml:space="preserve">
+    <value>What can be done and on which objects. "Origin" says whether the permission was given directly or came from a role or PUBLIC.</value>
+  </data>
+  <data name="SecurityRevokeHelp" xml:space="preserve">
+    <value>To take a direct permission away, select the line and click Revoke.</value>
+  </data>
+  <data name="SecurityGrantGroup" xml:space="preserve">
+    <value>Grant a permission</value>
+  </data>
+  <data name="SecurityGrantHelp" xml:space="preserve">
+    <value>Choose what can be done and where. The grant goes to "Pending changes", at the top of the screen.</value>
+  </data>
+  <data name="SecurityTypeHelp" xml:space="preserve">
+    <value>The kind of object the permission applies to.</value>
+  </data>
+  <data name="SecurityPrivilegeHelp" xml:space="preserve">
+    <value>The allowed action, for example SELECT (read) or INSERT (add).</value>
+  </data>
+  <data name="SecuritySchemaHelp" xml:space="preserve">
+    <value>Schema (on MySQL and MariaDB, the database) that holds the object. Not used for database, schema or global.</value>
+  </data>
+  <data name="SecurityObjectHelp" xml:space="preserve">
+    <value>Object name. For tables, leave empty to grant on every table of the schema.</value>
+  </data>
+  <data name="SecurityGrantOption" xml:space="preserve">
+    <value>Whoever receives it may pass this permission on</value>
+  </data>
 </root>

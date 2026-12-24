@@ -59,4 +59,13 @@ public static class CapabilityKeys
 
     /// <summary>Open a table or view as a paged, sorted and filtered grid.</summary>
     public const string DataBrowse = "data.browse";
+
+    /// <summary>See users, roles and their privileges (ADR-MDA-069).</summary>
+    public const string AccessRead = "access.read";
+
+    /// <summary>Create, change and drop users and roles.</summary>
+    public const string AccessPrincipalsWrite = "access.principals.write";
+
+    /// <summary>Grant and revoke roles and privileges.</summary>
+    public const string AccessPrivilegesWrite = "access.privileges.write";
 }

@@ -18,9 +18,15 @@ public sealed class AzureSqlConnector(TimeProvider timeProvider) : SqlServerConn
     /// <summary>None: Azure SQL Database has no <c>BACKUP</c> or <c>RESTORE</c>; the service keeps its own backups.</summary>
     public override IBackupProvider? Backup => null;
 
+    /// <summary>None: Azure SQL Database has no server catalog of logins to read from a database.</summary>
+    public override IAccessControlProvider? AccessControl => null;
+
     private protected override CapabilityDescriptor[] Adjust(CapabilityDescriptor[] capabilities) =>
         CapabilityAdjustments.Replace(
             capabilities,
+            new CapabilityDescriptor(CapabilityKeys.AccessRead, CapabilityState.Unsupported, "Logins and users of Azure SQL Database are not managed (ADR-MDA-069)."),
+            new CapabilityDescriptor(CapabilityKeys.AccessPrincipalsWrite, CapabilityState.Unsupported, "Logins and users of Azure SQL Database are not managed (ADR-MDA-069)."),
+            new CapabilityDescriptor(CapabilityKeys.AccessPrivilegesWrite, CapabilityState.Unsupported, "Logins and users of Azure SQL Database are not managed (ADR-MDA-069)."),
             new CapabilityDescriptor(CapabilityKeys.MetadataBrowse, CapabilityState.Partial,
                 "Azure SQL Database exposes only the database of the connection: the explorer lists that database, never the others of the server."));
 }

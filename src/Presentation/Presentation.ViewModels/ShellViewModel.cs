@@ -104,6 +104,12 @@ public sealed partial class ShellViewModel : ViewModelBase
                 ForgetInHistory(designer);
             }
 
+            foreach (var principal in OpenTabs.OfType<PrincipalViewModel>().Where(p => p.Workspace == workspace).ToList())
+            {
+                CloseTabCommand.Execute(principal);
+                ForgetInHistory(principal);
+            }
+
             foreach (var page in Pages)
             {
                 page.OnWorkspaceClosed(workspace);
@@ -429,6 +435,32 @@ public sealed partial class ShellViewModel : ViewModelBase
         }
 
         var page = new TableDesignerViewModel(_connections.UseCases, _workspaces, workspace, schema);
+        CurrentPage = page;
+        await LastNavigation;
+    }
+
+    /// <summary>Shows the tab of a user or role, opening it when needed (ADR-MDA-069).</summary>
+    public async Task ShowPrincipalAsync(PrincipalNodeViewModel node)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        var page = OpenTabs.OfType<PrincipalViewModel>()
+            .FirstOrDefault(p => p.Workspace == node.Workspace && p.Name == node.Name && p.Scope == node.Principal.Scope);
+        if (page is null)
+        {
+            page = new PrincipalViewModel(_connections.UseCases, node.Workspace, node.Name, node.Principal.Scope);
+            page.Applied += (_, _) => _ = node.Folder.RefreshAsync();
+        }
+
+        CurrentPage = page;
+        await LastNavigation;
+    }
+
+    /// <summary>Shows the tab that creates a user or a role.</summary>
+    public async Task ShowNewPrincipalAsync(PrincipalFolderViewModel folder)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        var page = PrincipalViewModel.New(_connections.UseCases, folder.Security.Workspace, folder.IsRoles);
+        page.Applied += (_, _) => _ = folder.Security.RefreshAsync();
         CurrentPage = page;
         await LastNavigation;
     }

@@ -60,12 +60,18 @@ A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTest
 | `schema.transactional_ddl` | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.transfer` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Parcial | Parcial | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial | Parcial | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Parcial | Parcial | Parcial | Parcial |
+| `access.read` | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `access.principals.write` | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `access.privileges.write` | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `query.execute` (perfil somente leitura) | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura |
 
 Observações declaradas pelos conectores (texto do manifesto):
 
 - **SQLite**, `schema.sync`: SQLite cannot alter or drop a column's type, nullability or default, nor add or drop a constraint on an existing table; those steps appear as incompatibilities and block the script.
 - **SQLite**, `admin.table.truncate`: SQLite has no TRUNCATE: the rows are removed with DELETE, so triggers fire and AUTOINCREMENT counters do not restart.
+- **SQLite**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
+- **SQLite**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
+- **SQLite**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **SQLite**, `query.execute` (somente leitura): The database file is opened read-only.
 - **PostgreSQL**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes.
 - **PostgreSQL**, `query.execute` (somente leitura): Sessions run with default_transaction_read_only=on.
@@ -79,6 +85,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **DuckDB**, `transactions`: Snapshot isolation only.
 - **DuckDB**, `schema.sync`: DuckDB cannot add or drop constraints on an existing table; those steps appear as incompatibilities and block the script.
 - **DuckDB**, `admin.table.rename`: DuckDB refuses to rename a table that an index or another catalog entry depends on.
+- **DuckDB**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
+- **DuckDB**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
+- **DuckDB**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **DuckDB**, `metadata.create_script`: Constraints have no separate script; they are part of the table.
 - **DuckDB**, `query.execute` (somente leitura): A database file is opened with ACCESS_MODE=READ_ONLY; on a DuckDB server the application refuses what is not a read.
 - **MongoDB**, `query.execute`: Only find and countDocuments, written as a JSON command; no SQL.
@@ -99,6 +108,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **MongoDB**, `admin.table.drop`: The MongoDB connector is read-only (ADR-MDA-023).
 - **MongoDB**, `admin.index.create`: The MongoDB connector is read-only (ADR-MDA-023).
 - **MongoDB**, `admin.index.drop`: The MongoDB connector is read-only (ADR-MDA-023).
+- **MongoDB**, `access.read`: The MongoDB connector is read-only (ADR-MDA-023).
+- **MongoDB**, `access.principals.write`: The MongoDB connector is read-only (ADR-MDA-023).
+- **MongoDB**, `access.privileges.write`: The MongoDB connector is read-only (ADR-MDA-023).
 - **MongoDB**, `query.execute` (somente leitura): Only find and countDocuments, written as a JSON command; no SQL.
 - **Redis**, `query.execute`: Only scan, read and info, written as a JSON command; no SQL.
 - **Redis**, `query.cancel`: The call stops waiting at once; the server finishes the command.
@@ -119,6 +131,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Redis**, `admin.table.drop`: The Redis connector is read-only (ADR-MDA-024).
 - **Redis**, `admin.index.create`: The Redis connector is read-only (ADR-MDA-024).
 - **Redis**, `admin.index.drop`: The Redis connector is read-only (ADR-MDA-024).
+- **Redis**, `access.read`: The Redis connector is read-only (ADR-MDA-024).
+- **Redis**, `access.principals.write`: The Redis connector is read-only (ADR-MDA-024).
+- **Redis**, `access.privileges.write`: The Redis connector is read-only (ADR-MDA-024).
 - **Redis**, `query.execute` (somente leitura): Only scan, read and info, written as a JSON command; no SQL.
 - **Valkey**, `query.execute`: Only scan, read and info, written as a JSON command; no SQL.
 - **Valkey**, `query.cancel`: The call stops waiting at once; the server finishes the command.
@@ -139,6 +154,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Valkey**, `admin.table.drop`: The Redis connector is read-only (ADR-MDA-024).
 - **Valkey**, `admin.index.create`: The Redis connector is read-only (ADR-MDA-024).
 - **Valkey**, `admin.index.drop`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `access.read`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `access.principals.write`: The Redis connector is read-only (ADR-MDA-024).
+- **Valkey**, `access.privileges.write`: The Redis connector is read-only (ADR-MDA-024).
 - **Valkey**, `query.execute` (somente leitura): Only scan, read and info, written as a JSON command; no SQL.
 - **Amazon Aurora PostgreSQL**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes.
 - **Amazon Aurora PostgreSQL**, `query.execute` (somente leitura): Sessions run with default_transaction_read_only=on.
@@ -150,6 +168,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Amazon Aurora DSQL**, `schema.sync`: Aurora DSQL has no foreign keys, one DDL statement per transaction and at most 3,000 rows changed per transaction.
 - **Amazon Aurora DSQL**, `schema.transactional_ddl`: Aurora DSQL has no foreign keys, one DDL statement per transaction and at most 3,000 rows changed per transaction.
 - **Amazon Aurora DSQL**, `data.import`: Aurora DSQL has no foreign keys, one DDL statement per transaction and at most 3,000 rows changed per transaction.
+- **Amazon Aurora DSQL**, `access.read`: Access is managed by IAM in Aurora DSQL.
+- **Amazon Aurora DSQL**, `access.principals.write`: Access is managed by IAM in Aurora DSQL.
+- **Amazon Aurora DSQL**, `access.privileges.write`: Access is managed by IAM in Aurora DSQL.
 - **Amazon Aurora DSQL**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes.
 - **Amazon Aurora DSQL**, `query.execute` (somente leitura): Sessions run with default_transaction_read_only=on.
 - **Google Cloud SQL for PostgreSQL**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, defaults, constraints and indexes.
@@ -171,9 +192,15 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **SingleStore**, `admin.table.drop`: Not verified against a SingleStore server (paid service, outside the CI).
 - **SingleStore**, `admin.index.create`: Not verified against a SingleStore server (paid service, outside the CI).
 - **SingleStore**, `admin.index.drop`: Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
+- **SingleStore**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
+- **SingleStore**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **SingleStore**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
 - **Azure SQL Database**, `metadata.browse`: Azure SQL Database exposes only the database of the connection: the explorer lists that database, never the others of the server.
 - **Azure SQL Database**, `schema.sync`: SQL Server keeps a default as a named constraint, so a change of default is not scripted.
+- **Azure SQL Database**, `access.read`: Logins and users of Azure SQL Database are not managed (ADR-MDA-069).
+- **Azure SQL Database**, `access.principals.write`: Logins and users of Azure SQL Database are not managed (ADR-MDA-069).
+- **Azure SQL Database**, `access.privileges.write`: Logins and users of Azure SQL Database are not managed (ADR-MDA-069).
 - **Azure SQL Database**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, keys, foreign keys, checks, defaults and indexes.
 - **Azure SQL Database**, `query.execute` (somente leitura): Each command runs in a transaction that is rolled back if it changed data.
 - **Azure SQL Managed Instance**, `schema.sync`: SQL Server keeps a default as a named constraint, so a change of default is not scripted.
@@ -200,10 +227,16 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **FerretDB**, `admin.table.drop`: The MongoDB connector is read-only (ADR-MDA-023).
 - **FerretDB**, `admin.index.create`: The MongoDB connector is read-only (ADR-MDA-023).
 - **FerretDB**, `admin.index.drop`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `access.read`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `access.principals.write`: The MongoDB connector is read-only (ADR-MDA-023).
+- **FerretDB**, `access.privileges.write`: The MongoDB connector is read-only (ADR-MDA-023).
 - **FerretDB**, `query.execute` (somente leitura): Only find and countDocuments, written as a JSON command; no SQL.
 - **Oracle Database**, `data.transfer`: Oracle has no multi-row VALUES before 23ai; rows go one INSERT each.
 - **Oracle Database**, `schema.transactional_ddl`: Oracle commits each DDL statement on its own; a failure in the middle leaves the earlier steps applied.
 - **Oracle Database**, `data.import`: Rows go one INSERT each, so large imports are slower than in the other relational connectors.
+- **Oracle Database**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
+- **Oracle Database**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
+- **Oracle Database**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **Oracle Database**, `metadata.create_script`: Scripts come from DBMS_METADATA and need access to the object; packages are not listed.
 - **Oracle Database**, `query.execute` (somente leitura): Each command runs in a SET TRANSACTION READ ONLY transaction that is rolled back; DDL commits on its own, so the statement classifier is the guard for it.
 - **Firebird**, `data.transfer`: Firebird has no multi-row VALUES; rows go one INSERT each.
@@ -211,6 +244,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Firebird**, `admin.table.create`: A Firebird database has no schema node to create a table in; use the schema comparison or a script.
 - **Firebird**, `admin.table.rename`: Firebird has no statement to rename a table.
 - **Firebird**, `admin.table.truncate`: Firebird has no TRUNCATE: the rows are removed with DELETE and triggers fire.
+- **Firebird**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
+- **Firebird**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
+- **Firebird**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **Firebird**, `metadata.create_script`: Tables, views, sequences and indexes are rebuilt from the catalog; routines and triggers come as the stored body without their header.
 - **Firebird**, `query.execute` (somente leitura): Each command runs in a READ ONLY transaction that is rolled back; the server refuses any write.
 - **IBM Db2**, `query.cancel`: Cancelling depends on the driver obeying the interrupt; otherwise the helper is ended after a grace period.
@@ -218,6 +254,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **IBM Db2**, `admin.table.create`: Not validated against a real Db2 server yet.
 - **IBM Db2**, `admin.table.rename`: Not validated against a real Db2 server yet.
 - **IBM Db2**, `admin.table.truncate`: TRUNCATE ... IMMEDIATE cannot run in a transaction that already changed the table.
+- **IBM Db2**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
+- **IBM Db2**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
+- **IBM Db2**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **IBM Db2**, `metadata.create_script`: Tables are rebuilt from columns and the primary key; views, routines and triggers come as the stored text.
 - **IBM Db2**, `query.execute` (somente leitura): Db2 has no read-only session: each command runs in a transaction that is rolled back.
 - **CouchDB**, `query.execute`: Only find and countDocuments, written as a JSON command (Mango); no SQL.
@@ -238,6 +277,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **CouchDB**, `admin.table.drop`: The CouchDB connector is read-only (ADR-MDA-034).
 - **CouchDB**, `admin.index.create`: The CouchDB connector is read-only (ADR-MDA-034).
 - **CouchDB**, `admin.index.drop`: The CouchDB connector is read-only (ADR-MDA-034).
+- **CouchDB**, `access.read`: The CouchDB connector is read-only (ADR-MDA-034).
+- **CouchDB**, `access.principals.write`: The CouchDB connector is read-only (ADR-MDA-034).
+- **CouchDB**, `access.privileges.write`: The CouchDB connector is read-only (ADR-MDA-034).
 - **CouchDB**, `query.execute` (somente leitura): Only find and countDocuments, written as a JSON command (Mango); no SQL.
 - **Couchbase**, `query.execute`: Only SELECT statements, refused before they leave the process and sent with readonly:true so the query service refuses writes too.
 - **Couchbase**, `metadata.browse`: Buckets, scopes and collections; fields are inferred from a sample of 100 documents and need a usable index on the collection. Indexes are not listed.
@@ -257,6 +299,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Couchbase**, `admin.table.drop`: The Couchbase connector is read-only (ADR-MDA-036).
 - **Couchbase**, `admin.index.create`: The Couchbase connector is read-only (ADR-MDA-036).
 - **Couchbase**, `admin.index.drop`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `access.read`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `access.principals.write`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `access.privileges.write`: The Couchbase connector is read-only (ADR-MDA-036).
 - **Couchbase**, `query.execute` (somente leitura): Only SELECT statements, refused before they leave the process and sent with readonly:true so the query service refuses writes too.
 - **Azure Cosmos DB (NoSQL API)**, `query.execute`: Only SELECT statements of the NoSQL API, which cannot write; anything else is refused before it leaves the process. The container is the identifier after FROM.
 - **Azure Cosmos DB (NoSQL API)**, `metadata.browse`: Databases, containers (with the partition key), fields inferred from a sample of 100 items, and the included and composite index paths.
@@ -276,6 +321,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Azure Cosmos DB (NoSQL API)**, `admin.table.drop`: The Cosmos DB connector is read-only (ADR-MDA-038).
 - **Azure Cosmos DB (NoSQL API)**, `admin.index.create`: The Cosmos DB connector is read-only (ADR-MDA-038).
 - **Azure Cosmos DB (NoSQL API)**, `admin.index.drop`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `access.read`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `access.principals.write`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `access.privileges.write`: The Cosmos DB connector is read-only (ADR-MDA-038).
 - **Azure Cosmos DB (NoSQL API)**, `query.execute` (somente leitura): Only SELECT statements of the NoSQL API, which cannot write; anything else is refused before it leaves the process. The container is the identifier after FROM.
 - **Amazon DynamoDB**, `query.execute`: Only PartiQL SELECT statements; the connector refuses anything else before it reaches the SDK. A SELECT without the key reads (and bills) the whole table.
 - **Amazon DynamoDB**, `metadata.browse`: Tables, key attributes, attributes inferred from a sample of 100 items, and secondary indexes.
@@ -295,6 +343,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Amazon DynamoDB**, `admin.table.drop`: The DynamoDB connector is read-only (ADR-MDA-037).
 - **Amazon DynamoDB**, `admin.index.create`: The DynamoDB connector is read-only (ADR-MDA-037).
 - **Amazon DynamoDB**, `admin.index.drop`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `access.read`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `access.principals.write`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `access.privileges.write`: The DynamoDB connector is read-only (ADR-MDA-037).
 - **Amazon DynamoDB**, `query.execute` (somente leitura): Only PartiQL SELECT statements; the connector refuses anything else before it reaches the SDK. A SELECT without the key reads (and bills) the whole table.
 - **Cassandra**, `query.execute`: Only SELECT statements; the connector refuses anything else before it reaches the driver.
 - **Cassandra**, `query.cancel`: The call stops waiting at once; the server finishes the query.
@@ -315,6 +366,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Cassandra**, `admin.table.drop`: The Cassandra connector is read-only (ADR-MDA-035).
 - **Cassandra**, `admin.index.create`: The Cassandra connector is read-only (ADR-MDA-035).
 - **Cassandra**, `admin.index.drop`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `access.read`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `access.principals.write`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `access.privileges.write`: The Cassandra connector is read-only (ADR-MDA-035).
 - **Cassandra**, `query.execute` (somente leitura): Only SELECT statements; the connector refuses anything else before it reaches the driver.
 <!-- capability-matrix:end -->
 

@@ -3955,4 +3955,350 @@ public static class Strings
 
     /// <summary>The user of this connection is not allowed to read these server statistics. The plan of a statement is still available. On MySQL and MariaDB an administrator grants SELECT on performance_schema and sys; shared hosting usually does not offer it.</summary>
     public static string QueriesNoPermission => Get(nameof(QueriesNoPermission));
+
+    /// <summary>Security</summary>
+    public static string SecurityFolder => Get(nameof(SecurityFolder));
+
+    /// <summary>Users</summary>
+    public static string SecurityUsers => Get(nameof(SecurityUsers));
+
+    /// <summary>Roles</summary>
+    public static string SecurityRoles => Get(nameof(SecurityRoles));
+
+
+    /// <summary>General</summary>
+    public static string SecurityGeneral => Get(nameof(SecurityGeneral));
+
+    /// <summary>Member of</summary>
+    public static string SecurityMemberOf => Get(nameof(SecurityMemberOf));
+
+    /// <summary>Members</summary>
+    public static string SecurityMembers => Get(nameof(SecurityMembers));
+
+    /// <summary>Privileges</summary>
+    public static string SecurityPrivileges => Get(nameof(SecurityPrivileges));
+
+    /// <summary>Type</summary>
+    public static string SecurityColType => Get(nameof(SecurityColType));
+
+    /// <summary>Object</summary>
+    public static string SecurityColObject => Get(nameof(SecurityColObject));
+
+    /// <summary>Privilege</summary>
+    public static string SecurityColPrivilege => Get(nameof(SecurityColPrivilege));
+
+    /// <summary>Can grant</summary>
+    public static string SecurityColGrantable => Get(nameof(SecurityColGrantable));
+
+    /// <summary>Origin</summary>
+    public static string SecurityColOrigin => Get(nameof(SecurityColOrigin));
+
+    /// <summary>Direct</summary>
+    public static string SecurityDirect => Get(nameof(SecurityDirect));
+
+    /// <summary>Through {0}</summary>
+    public static string SecurityThrough => Get(nameof(SecurityThrough));
+
+    /// <summary>Yes</summary>
+    public static string SecurityYes => Get(nameof(SecurityYes));
+
+    /// <summary>No</summary>
+    public static string SecurityNo => Get(nameof(SecurityNo));
+
+    /// <summary>None</summary>
+    public static string SecurityNone => Get(nameof(SecurityNone));
+
+    /// <summary>No limit</summary>
+    public static string SecurityNoLimit => Get(nameof(SecurityNoLimit));
+
+    /// <summary>Can log in</summary>
+    public static string SecurityCanLogin => Get(nameof(SecurityCanLogin));
+
+    /// <summary>Superuser</summary>
+    public static string SecuritySuperuser => Get(nameof(SecuritySuperuser));
+
+    /// <summary>Creates databases</summary>
+    public static string SecurityCreateDatabase => Get(nameof(SecurityCreateDatabase));
+
+    /// <summary>Creates roles</summary>
+    public static string SecurityCreateRole => Get(nameof(SecurityCreateRole));
+
+    /// <summary>Replication</summary>
+    public static string SecurityReplication => Get(nameof(SecurityReplication));
+
+    /// <summary>Inherits the privileges of its roles</summary>
+    public static string SecurityInherit => Get(nameof(SecurityInherit));
+
+    /// <summary>Connection limit</summary>
+    public static string SecurityConnectionLimit => Get(nameof(SecurityConnectionLimit));
+
+    /// <summary>Password valid until</summary>
+    public static string SecurityValidUntil => Get(nameof(SecurityValidUntil));
+
+    /// <summary>Read at {0}.</summary>
+    public static string SecurityReadAt => Get(nameof(SecurityReadAt));
+
+    /// <summary>Showing the first {0} privileges.</summary>
+    public static string SecurityTruncated => Get(nameof(SecurityTruncated));
+
+    /// <summary>New user</summary>
+    public static string SecurityNewUser => Get(nameof(SecurityNewUser));
+
+    /// <summary>New role</summary>
+    public static string SecurityNewRole => Get(nameof(SecurityNewRole));
+
+    /// <summary>New user...</summary>
+    public static string SecurityNewUserMenu => Get(nameof(SecurityNewUserMenu));
+
+    /// <summary>New role...</summary>
+    public static string SecurityNewRoleMenu => Get(nameof(SecurityNewRoleMenu));
+
+    /// <summary>Drop</summary>
+    public static string SecurityDrop => Get(nameof(SecurityDrop));
+
+    /// <summary>Pending changes</summary>
+    public static string SecurityPending => Get(nameof(SecurityPending));
+
+    /// <summary>Show SQL</summary>
+    public static string SecurityPreview => Get(nameof(SecurityPreview));
+
+    /// <summary>Discard</summary>
+    public static string SecurityDiscard => Get(nameof(SecurityDiscard));
+
+    /// <summary>Apply</summary>
+    public static string SecurityApply => Get(nameof(SecurityApply));
+
+    /// <summary>Cancel</summary>
+    public static string SecurityCancel => Get(nameof(SecurityCancel));
+
+
+    /// <summary>On the server (login or server role)</summary>
+    public static string SecurityServerLevel => Get(nameof(SecurityServerLevel));
+
+    /// <summary>Password valid until (yyyy-mm-dd)</summary>
+    public static string SecurityValidUntilHint => Get(nameof(SecurityValidUntilHint));
+
+    /// <summary>Login of the user</summary>
+    public static string SecurityLogin => Get(nameof(SecurityLogin));
+
+    /// <summary>New password</summary>
+    public static string SecurityPassword => Get(nameof(SecurityPassword));
+
+    /// <summary>Repeat the password</summary>
+    public static string SecurityPasswordAgain => Get(nameof(SecurityPasswordAgain));
+
+
+
+    /// <summary>Add to the role</summary>
+    public static string SecurityAddRole => Get(nameof(SecurityAddRole));
+
+    /// <summary>Remove from the role</summary>
+    public static string SecurityRemoveRole => Get(nameof(SecurityRemoveRole));
+
+    /// <summary>Revoke the selected one</summary>
+    public static string SecurityRevoke => Get(nameof(SecurityRevoke));
+
+    /// <summary>Grant</summary>
+    public static string SecurityGrant => Get(nameof(SecurityGrant));
+
+    /// <summary>Schema or database</summary>
+    public static string SecuritySchema => Get(nameof(SecuritySchema));
+
+    /// <summary>Object (empty: every table)</summary>
+    public static string SecurityObjectHint => Get(nameof(SecurityObjectHint));
+
+    /// <summary>The connection limit is a whole number.</summary>
+    public static string SecurityBadLimit => Get(nameof(SecurityBadLimit));
+
+    /// <summary>The two passwords differ.</summary>
+    public static string SecurityPasswordMismatch => Get(nameof(SecurityPasswordMismatch));
+
+    /// <summary>Type the new password.</summary>
+    public static string SecurityPasswordRequired => Get(nameof(SecurityPasswordRequired));
+
+    /// <summary>Type the name.</summary>
+    public static string SecurityNameRequired => Get(nameof(SecurityNameRequired));
+
+    /// <summary>Type the object (or the schema, for all of its tables).</summary>
+    public static string SecurityObjectRequired => Get(nameof(SecurityObjectRequired));
+
+    /// <summary>Only direct grants that can be edited are revoked here.</summary>
+    public static string SecurityNotRevocable => Get(nameof(SecurityNotRevocable));
+
+    /// <summary>There is no pending change.</summary>
+    public static string SecurityNothingPending => Get(nameof(SecurityNothingPending));
+
+    /// <summary>{0} pending change(s).</summary>
+    public static string SecurityPendingCount => Get(nameof(SecurityPendingCount));
+
+    /// <summary>Create {0}</summary>
+    public static string SecurityPendingCreate => Get(nameof(SecurityPendingCreate));
+
+    /// <summary>Change the attributes</summary>
+    public static string SecurityPendingAttributes => Get(nameof(SecurityPendingAttributes));
+
+    /// <summary>Change the password</summary>
+    public static string SecurityPendingPassword => Get(nameof(SecurityPendingPassword));
+
+    /// <summary>Add to the role {0}</summary>
+    public static string SecurityPendingGrantRole => Get(nameof(SecurityPendingGrantRole));
+
+    /// <summary>Remove from the role {0}</summary>
+    public static string SecurityPendingRevokeRole => Get(nameof(SecurityPendingRevokeRole));
+
+    /// <summary>Grant {0} on {1}</summary>
+    public static string SecurityPendingGrant => Get(nameof(SecurityPendingGrant));
+
+    /// <summary>Revoke {0} on {1}</summary>
+    public static string SecurityPendingRevoke => Get(nameof(SecurityPendingRevoke));
+
+    /// <summary>Drop {0}</summary>
+    public static string SecurityPendingDrop => Get(nameof(SecurityPendingDrop));
+
+    /// <summary>Changes applied.</summary>
+    public static string SecurityApplied => Get(nameof(SecurityApplied));
+
+    /// <summary>Partially applied: {0} of {1} commands stayed. {2}</summary>
+    public static string SecurityPartial => Get(nameof(SecurityPartial));
+
+    /// <summary>WARNING: PRODUCTION connection.</summary>
+    public static string SecurityProduction => Get(nameof(SecurityProduction));
+
+    /// <summary>WARNING: this changes your own access; you may lose the connection or permissions.</summary>
+    public static string SecurityWarnOwn => Get(nameof(SecurityWarnOwn));
+
+    /// <summary>A user can no longer log in.</summary>
+    public static string SecurityWarnLogin => Get(nameof(SecurityWarnLogin));
+
+    /// <summary>A user or role will be dropped.</summary>
+    public static string SecurityWarnDrop => Get(nameof(SecurityWarnDrop));
+
+    /// <summary>Changes PUBLIC: it applies to everyone.</summary>
+    public static string SecurityWarnPublic => Get(nameof(SecurityWarnPublic));
+
+    /// <summary>The server would be left without a superuser.</summary>
+    public static string SecurityWarnSuperuser => Get(nameof(SecurityWarnSuperuser));
+
+    /// <summary>The commands are not undone together: a failure leaves the change partial.</summary>
+    public static string SecurityWarnPartial => Get(nameof(SecurityWarnPartial));
+
+    /// <summary>server</summary>
+    public static string SecurityAtServer => Get(nameof(SecurityAtServer));
+
+    /// <summary>database</summary>
+    public static string SecurityAtDatabase => Get(nameof(SecurityAtDatabase));
+
+    /// <summary>A user is an account that accesses the database. Fill in the fields and click Save: the SQL is shown for you to check, and nothing changes on the server before Apply.</summary>
+    public static string SecurityIntroUser => Get(nameof(SecurityIntroUser));
+
+    /// <summary>A role is a set of permissions: grant privileges to it and add the users who should receive them. Nothing changes on the server before Apply.</summary>
+    public static string SecurityIntroRole => Get(nameof(SecurityIntroRole));
+
+    /// <summary>PUBLIC is the built-in group that stands for every user: what it receives applies to everyone. It does not connect, cannot be dropped and is read-only here.</summary>
+    public static string SecurityIntroPublic => Get(nameof(SecurityIntroPublic));
+
+    /// <summary>User name</summary>
+    public static string SecurityUserName => Get(nameof(SecurityUserName));
+
+    /// <summary>Role name</summary>
+    public static string SecurityRoleName => Get(nameof(SecurityRoleName));
+
+    /// <summary>The name the account signs in with.</summary>
+    public static string SecurityUserNameHelp => Get(nameof(SecurityUserNameHelp));
+
+    /// <summary>Write user@host. The host says where the account may connect from: % allows any computer; localhost only the server itself.</summary>
+    public static string SecurityHostNameHelp => Get(nameof(SecurityHostNameHelp));
+
+    /// <summary>A name that says what the group may do, for example "reading" or "finance".</summary>
+    public static string SecurityRoleNameHelp => Get(nameof(SecurityRoleNameHelp));
+
+    /// <summary>Checked: created for the whole server. Unchecked: created only in this connection's database.</summary>
+    public static string SecurityServerLevelHelp => Get(nameof(SecurityServerLevelHelp));
+
+    /// <summary>The server login that enters this database as this user.</summary>
+    public static string SecurityLoginHelp => Get(nameof(SecurityLoginHelp));
+
+    /// <summary>Connection</summary>
+    public static string SecurityConnection => Get(nameof(SecurityConnection));
+
+    /// <summary>Uncheck to stop the account from signing in.</summary>
+    public static string SecurityCanLoginHelp => Get(nameof(SecurityCanLoginHelp));
+
+    /// <summary>How many connections the account may have open at once. Empty: no limit.</summary>
+    public static string SecurityConnectionLimitHelp => Get(nameof(SecurityConnectionLimitHelp));
+
+    /// <summary>After this date the password is no longer accepted. Empty: never expires.</summary>
+    public static string SecurityValidUntilHelp => Get(nameof(SecurityValidUntilHelp));
+
+    /// <summary>Password</summary>
+    public static string SecurityPasswordGroup => Get(nameof(SecurityPasswordGroup));
+
+    /// <summary>The password the account will sign in with. For an existing account, leave empty to keep it.</summary>
+    public static string SecurityPasswordHelp => Get(nameof(SecurityPasswordHelp));
+
+    /// <summary>Type the same password, to avoid a typing mistake.</summary>
+    public static string SecurityPasswordAgainHelp => Get(nameof(SecurityPasswordAgainHelp));
+
+    /// <summary>Server-wide permissions of the account</summary>
+    public static string SecurityAccountPermissions => Get(nameof(SecurityAccountPermissions));
+
+    /// <summary>Full access to the server, without privilege checks. Give it to administrators only.</summary>
+    public static string SecuritySuperuserHelp => Get(nameof(SecuritySuperuserHelp));
+
+    /// <summary>May create new databases.</summary>
+    public static string SecurityCreateDatabaseHelp => Get(nameof(SecurityCreateDatabaseHelp));
+
+    /// <summary>May create, change and drop users and roles.</summary>
+    public static string SecurityCreateRoleHelp => Get(nameof(SecurityCreateRoleHelp));
+
+    /// <summary>May copy the server's data to replicas and backups.</summary>
+    public static string SecurityReplicationHelp => Get(nameof(SecurityReplicationHelp));
+
+    /// <summary>Automatically uses the permissions of the roles it belongs to.</summary>
+    public static string SecurityInheritHelp => Get(nameof(SecurityInheritHelp));
+
+    /// <summary>Save</summary>
+    public static string SecuritySave => Get(nameof(SecuritySave));
+
+    /// <summary>Save shows the SQL at the top of the screen; the change is made only after Apply.</summary>
+    public static string SecuritySaveHelp => Get(nameof(SecuritySaveHelp));
+
+    /// <summary>Roles this account belongs to and receives permissions from. To remove one, select it in the list.</summary>
+    public static string SecurityMemberOfHelp => Get(nameof(SecurityMemberOfHelp));
+
+    /// <summary>Role to add</summary>
+    public static string SecurityRoleToAdd => Get(nameof(SecurityRoleToAdd));
+
+    /// <summary>May add other accounts to this role (ADMIN)</summary>
+    public static string SecurityAdminOption => Get(nameof(SecurityAdminOption));
+
+    /// <summary>Accounts that belong to this role.</summary>
+    public static string SecurityMembersHelp => Get(nameof(SecurityMembersHelp));
+
+    /// <summary>What can be done and on which objects. "Origin" says whether the permission was given directly or came from a role or PUBLIC.</summary>
+    public static string SecurityPrivilegesHelp => Get(nameof(SecurityPrivilegesHelp));
+
+    /// <summary>To take a direct permission away, select the line and click Revoke.</summary>
+    public static string SecurityRevokeHelp => Get(nameof(SecurityRevokeHelp));
+
+    /// <summary>Grant a permission</summary>
+    public static string SecurityGrantGroup => Get(nameof(SecurityGrantGroup));
+
+    /// <summary>Choose what can be done and where. The grant goes to "Pending changes", at the top of the screen.</summary>
+    public static string SecurityGrantHelp => Get(nameof(SecurityGrantHelp));
+
+    /// <summary>The kind of object the permission applies to.</summary>
+    public static string SecurityTypeHelp => Get(nameof(SecurityTypeHelp));
+
+    /// <summary>The allowed action, for example SELECT (read) or INSERT (add).</summary>
+    public static string SecurityPrivilegeHelp => Get(nameof(SecurityPrivilegeHelp));
+
+    /// <summary>Schema (on MySQL and MariaDB, the database) that holds the object. Not used for database, schema or global.</summary>
+    public static string SecuritySchemaHelp => Get(nameof(SecuritySchemaHelp));
+
+    /// <summary>Object name. For tables, leave empty to grant on every table of the schema.</summary>
+    public static string SecurityObjectHelp => Get(nameof(SecurityObjectHelp));
+
+    /// <summary>Whoever receives it may pass this permission on</summary>
+    public static string SecurityGrantOption => Get(nameof(SecurityGrantOption));
 }
