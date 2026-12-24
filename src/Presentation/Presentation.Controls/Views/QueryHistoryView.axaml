@@ -1,11 +1,13 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:hist="using:MyDataAdministrator.Presentation.ViewModels.History"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.QueryHistoryView"
              x:DataType="hist:QueryHistoryViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="12" Margin="0,10,14,0">
+    <StackPanel Spacing="12" Margin="14,0,14,0">
+      <services:NoticeBox Title="{Binding Title}" Icon="History" Text="{x:Static res:Strings.HistoryIntro}" />
 
       <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
         <StackPanel Spacing="8">

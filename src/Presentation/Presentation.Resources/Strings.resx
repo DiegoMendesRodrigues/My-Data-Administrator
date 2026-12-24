@@ -3406,4 +3406,7 @@ Restaurar substitui os dados atuais.</value>
   <data name="CompareSummaryUnknown" xml:space="preserve">
     <value>Não confirmada</value>
   </data>
+  <data name="HistoryIntro" xml:space="preserve">
+    <value>Histórico mostra os comandos que você executou em cada conexão. Abra um comando no editor para revisar ou executar de novo, nada roda sozinho. Na configuração você escolhe o que é guardado e por quanto tempo. Tudo fica apenas neste computador.</value>
+  </data>
 </root>

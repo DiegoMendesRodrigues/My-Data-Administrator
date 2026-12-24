@@ -3406,4 +3406,7 @@ A restore replaces the current data.</value>
   <data name="CompareSummaryUnknown" xml:space="preserve">
     <value>Not confirmed</value>
   </data>
+  <data name="HistoryIntro" xml:space="preserve">
+    <value>History shows the commands you ran on each connection. Open a command in the editor to review it or run it again, nothing runs by itself. In the settings you choose what is kept and for how long. Everything stays on this computer only.</value>
+  </data>
 </root>
