@@ -289,9 +289,15 @@
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconImport}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator IsVisible="{Binding IsTable}" />
-                <MenuItem Header="{x:Static res:Strings.TableCopy}" Tag="copyTable" Click="OnCopyTable" IsVisible="{Binding IsTable}" />
-                <MenuItem Header="{x:Static res:Strings.TablePaste}" Name="PasteTableItem" Tag="pasteTable" Click="OnPasteTable" IsVisible="{Binding IsTable}" />
-                <MenuItem Header="{x:Static res:Strings.TableRename}" Tag="renameTable" Click="OnRenameTable" IsVisible="{Binding IsTable}" />
+                <MenuItem Header="{x:Static res:Strings.TableCopy}" Tag="copyTable" Click="OnCopyTable" IsVisible="{Binding IsTable}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconCopy}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.TablePaste}" Name="PasteTableItem" Tag="pasteTable" Click="OnPasteTable" IsVisible="{Binding IsTable}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconPaste}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.TableRename}" Tag="renameTable" Click="OnRenameTable" IsVisible="{Binding IsTable}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconSaveAs}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.TableTruncate}" Click="OnTruncateTable" IsVisible="{Binding IsTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconEraser}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>
                 </MenuItem>

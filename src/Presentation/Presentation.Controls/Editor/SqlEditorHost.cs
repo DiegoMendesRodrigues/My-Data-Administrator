@@ -548,6 +548,34 @@ public sealed class SqlEditorHost : UserControl
         }
     }
 
+    /// <summary>Cuts the selection to the clipboard.</summary>
+    public void Cut()
+    {
+        _editor?.Cut();
+        _box?.Cut();
+    }
+
+    /// <summary>Copies the selection to the clipboard.</summary>
+    public void Copy()
+    {
+        _editor?.Copy();
+        _box?.Copy();
+    }
+
+    /// <summary>Pastes the clipboard.</summary>
+    public void Paste()
+    {
+        _editor?.Paste();
+        _box?.Paste();
+    }
+
+    /// <summary>Selects the whole text.</summary>
+    public void SelectAll()
+    {
+        _editor?.SelectAll();
+        _box?.SelectAll();
+    }
+
     /// <summary>Asks the source for suggestions and shows them under the caret (the TextBox fallback has none).</summary>
     public async Task ShowCompletionAsync()
     {

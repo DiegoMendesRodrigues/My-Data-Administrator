@@ -59,8 +59,9 @@ Decisão do responsável pelo produto (2026-12-20): **Sylvan.Data.Excel 0.5.8 (M
 
 ### Execução
 
-- **Um `INSERT` por linha** (`IDataEditProvider.BuildInsert`, ADR-MDA-018: todo valor é parâmetro), todos numa **única transação** quando a capacidade `transactions` existe. Erro do banco, cancelamento ou falha no commit desfazem tudo. Sem transação o relatório é parcial e avisa que o que já entrou permanece (RN-MDA-010).
-- **Política de erro:** `Stop` (padrão) não aplica nada se houver linha que não converte (a análise já mostra); `Skip` ignora **só** linhas que não puderem ser convertidas ou estruturadas (contadas até `MaxErrors`, depois falha). **Erro do banco sempre para e desfaz**, nas duas políticas: o `IDatabaseSession` não tem savepoint e no PostgreSQL um erro aborta a transação.
+- **Importação parcial (decisão do responsável pelo produto, 2026-12-24; substitui o "tudo ou nada" de 2026-12-20).** A interface usa a política `Partial`: cada lote de `INSERT` multilinha (ADR-MDA-022) é uma transação própria; um lote recusado é desfeito e reenviado linha a linha, e cada linha que o banco ou a conversão não aceita entra na lista de falhas (linha, coluna quando conhecida, motivo), sem parar as demais. O que foi confirmado **permanece no banco**, e a confirmação avisa isso e que importar de novo pode duplicar linhas. Sem a capacidade `transactions` as linhas vão uma a uma. Param a importação: conexão ou sessão perdida, tempo esgotado e confirmação de resultado desconhecido (nunca repetida); o relatório traz o que já entrou. Cancelar também mantém o que entrou.
+- **Relatório:** a tela mostra destino, arquivo, linhas lidas, inseridas e não inseridas e as falhas. O usuário pode salvá-lo em TXT, CSV ou XLSX (`IExportImportReportUseCase`), com todas as linhas do arquivo, a situação, o motivo e os valores; o arquivo é lido de novo e recusado se o SHA-256 mudou. A mensagem de erro do banco pode conter valores: aparece só na tela e no relatório pedido pelo usuário, nunca em log nem na auditoria.
+- As políticas `Stop` (não aplica nada se houver linha que não converte) e `Skip` (ignora só essas; erro do banco desfaz tudo), numa única transação, continuam no caso de uso, mas a interface não as usa.
 - Conversão como na edição (`EditValueParser`, cultura invariante); campo vazio vira NULL em coluna que não é texto, e em coluna de texto só se `EmptyTextIsNull`; colunas binárias e de tipo desconhecido não são mapeáveis (o parser não lê Base64). Colunas sem mapeamento ficam de fora do `INSERT` e assumem o padrão.
 - `BatchSize` (1 a 10.000, padrão 500, RF-MDA-035) é a granularidade do progresso e do cancelamento, **não** a de commit. `MaxRows` padrão 1.000.000 (`Truncated` no resumo).
 
@@ -77,7 +78,7 @@ Leitura sempre em fluxo, com limites (`ImportLimits`): arquivo até 2 GiB, 1.024
 
 ### Fica para depois
 
-`INSERT` multilinha e APIs nativas de carga (`COPY`, `SqlBulkCopy`, appender do DuckDB) se a medição pedir (um `INSERT` por linha é lento em servidor remoto: ordem de 2 mil linhas/s com 0,5 ms de ida e volta); savepoint para "ignorar erros do banco"; nulabilidade e identity nos metadados para validar antes de aplicar; Base64 para colunas binárias.
+`INSERT` multilinha e APIs nativas de carga (`COPY`, `SqlBulkCopy`, appender do DuckDB) se a medição pedir (um `INSERT` por linha é lento em servidor remoto: ordem de 2 mil linhas/s com 0,5 ms de ida e volta); nulabilidade e identity nos metadados para validar antes de aplicar; Base64 para colunas binárias.
 
 ## Consequências
 

@@ -35,6 +35,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     private readonly ISqlCompletionService _completion;
     private readonly ISimpleSelectAnalyzer _simpleSelect;
     private readonly ISqlLineBreaker _lineBreaker;
+    private readonly ISqlFormatter _formatter;
     private Task? _metadataLoad;
     private readonly IEditorDocumentFactory _documents;
     private readonly IScriptFileService _files;
@@ -55,9 +56,11 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         ISqlDialectRegistry dialects,
         ISqlCompletionService completion,
         ISimpleSelectAnalyzer simpleSelect,
-        ISqlLineBreaker lineBreaker)
+        ISqlLineBreaker lineBreaker,
+        ISqlFormatter formatter)
     {
         _lineBreaker = lineBreaker;
+        _formatter = formatter;
         _simpleSelect = simpleSelect;
         _completion = completion;
         _splitter = splitter;

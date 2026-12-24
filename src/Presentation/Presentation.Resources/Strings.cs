@@ -3523,4 +3523,145 @@ public static class Strings
 
     /// <summary>The table was created but is not in the list. Close and import from the table in the explorer.</summary>
     public static string WizardCreatedNotFound => Get(nameof(WizardCreatedNotFound));
+
+    /// <summary>Schema *</summary>
+    public static string WizardSchemaRequired => Get(nameof(WizardSchemaRequired));
+
+    /// <summary>Name of the new table *</summary>
+    public static string WizardNewNameRequired => Get(nameof(WizardNewNameRequired));
+
+    /// <summary>Destination table *</summary>
+    public static string WizardTableRequired => Get(nameof(WizardTableRequired));
+
+    /// <summary>Sheet *</summary>
+    public static string WizardSheetRequired => Get(nameof(WizardSheetRequired));
+
+    /// <summary>Map at least one column.</summary>
+    public static string WizardMapOne => Get(nameof(WizardMapOne));
+
+    /// <summary>The file has empty values in this column: those rows will not be inserted.</summary>
+    public static string WizardNotNullEmpty => Get(nameof(WizardNotNullEmpty));
+
+    /// <summary>Valid rows are inserted and stay in the database even if others fail; importing the same file again may duplicate rows.</summary>
+    public static string ImportPartialNotice => Get(nameof(ImportPartialNotice));
+
+    /// <summary>Table: {0} · File: {1}</summary>
+    public static string ImportResultTarget => Get(nameof(ImportResultTarget));
+
+    /// <summary>Rows read: {0} · Inserted: {1} · Not inserted: {2}</summary>
+    public static string ImportResultCounts => Get(nameof(ImportResultCounts));
+
+    /// <summary>Line {0}: {1}{2}</summary>
+    public static string ImportResultRow => Get(nameof(ImportResultRow));
+
+    /// <summary>… and {0} more; save the report to see all.</summary>
+    public static string ImportResultMore => Get(nameof(ImportResultMore));
+
+    /// <summary>The import stopped: {0} Rows already inserted: {1}.</summary>
+    public static string ImportStopped => Get(nameof(ImportStopped));
+
+    /// <summary>Save report:</summary>
+    public static string ImportReportSave => Get(nameof(ImportReportSave));
+
+    /// <summary>Line</summary>
+    public static string ImportReportLine => Get(nameof(ImportReportLine));
+
+    /// <summary>Status</summary>
+    public static string ImportReportStatus => Get(nameof(ImportReportStatus));
+
+    /// <summary>Reason</summary>
+    public static string ImportReportReason => Get(nameof(ImportReportReason));
+
+    /// <summary>Inserted</summary>
+    public static string ImportReportInserted => Get(nameof(ImportReportInserted));
+
+    /// <summary>Not inserted</summary>
+    public static string ImportReportNotInserted => Get(nameof(ImportReportNotInserted));
+
+    /// <summary>Not processed</summary>
+    public static string ImportReportNotProcessed => Get(nameof(ImportReportNotProcessed));
+
+    /// <summary>Report saved to {0}.</summary>
+    public static string ImportReportSaved => Get(nameof(ImportReportSaved));
+
+    /// <summary>The report could not be saved: {0}</summary>
+    public static string ImportReportFailed => Get(nameof(ImportReportFailed));
+
+    /// <summary>Run</summary>
+    public static string EditorMenuRun => Get(nameof(EditorMenuRun));
+
+    /// <summary>File</summary>
+    public static string EditorMenuFile => Get(nameof(EditorMenuFile));
+
+    /// <summary>Format</summary>
+    public static string EditorMenuFormat => Get(nameof(EditorMenuFormat));
+
+    /// <summary>SQL query</summary>
+    public static string EditorRunQuery => Get(nameof(EditorRunQuery));
+
+    /// <summary>SQL script</summary>
+    public static string EditorRunScript => Get(nameof(EditorRunScript));
+
+    /// <summary>SQL query in a new tab</summary>
+    public static string EditorRunNewResult => Get(nameof(EditorRunNewResult));
+
+    /// <summary>Rename the SQL script</summary>
+    public static string EditorRenameScript => Get(nameof(EditorRenameScript));
+
+    /// <summary>Revert</summary>
+    public static string EditorRevert => Get(nameof(EditorRevert));
+
+    /// <summary>Import a SQL script</summary>
+    public static string EditorImportScript => Get(nameof(EditorImportScript));
+
+    /// <summary>Export the SQL script</summary>
+    public static string EditorExportScript => Get(nameof(EditorExportScript));
+
+    /// <summary>Format SQL</summary>
+    public static string EditorFormatSql => Get(nameof(EditorFormatSql));
+
+    /// <summary>To upper case</summary>
+    public static string EditorUpper => Get(nameof(EditorUpper));
+
+    /// <summary>To lower case</summary>
+    public static string EditorLower => Get(nameof(EditorLower));
+
+    /// <summary>Remove spaces</summary>
+    public static string EditorRemoveSpaces => Get(nameof(EditorRemoveSpaces));
+
+    /// <summary>Remove leading spaces</summary>
+    public static string EditorTrimStart => Get(nameof(EditorTrimStart));
+
+    /// <summary>Remove trailing spaces</summary>
+    public static string EditorTrimEnd => Get(nameof(EditorTrimEnd));
+
+    /// <summary>Comment the line</summary>
+    public static string EditorComment => Get(nameof(EditorComment));
+
+    /// <summary>Uncomment into SQL</summary>
+    public static string EditorUncomment => Get(nameof(EditorUncomment));
+
+    /// <summary>SQL assistant</summary>
+    public static string EditorAssist => Get(nameof(EditorAssist));
+
+    /// <summary>Select All</summary>
+    public static string EditorSelectAll => Get(nameof(EditorSelectAll));
+
+    /// <summary>Discard the changes to {0} and go back to the saved text?</summary>
+    public static string EditorRevertQuestion => Get(nameof(EditorRevertQuestion));
+
+    /// <summary>The name has characters a file cannot have.</summary>
+    public static string ScriptNameInvalid => Get(nameof(ScriptNameInvalid));
+
+    /// <summary>Could not rename: {0}</summary>
+    public static string ScriptRenameFailed => Get(nameof(ScriptRenameFailed));
+
+    /// <summary>Script exported to {0}.</summary>
+    public static string ScriptExported => Get(nameof(ScriptExported));
+
+    /// <summary>Warning: only the first {0} rows of the file were read.</summary>
+    public static string ImportResultTruncated => Get(nameof(ImportResultTruncated));
+
+    /// <summary>Import</summary>
+    public static string ImportConfirmRun => Get(nameof(ImportConfirmRun));
 }

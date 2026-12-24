@@ -62,8 +62,10 @@
         </StackPanel>
 
         <StackPanel IsVisible="{Binding IsFile}" Spacing="8">
-          <Button Name="WizardBrowse" services:ButtonIcon.Name="Folder" Content="{x:Static res:Strings.WizardBrowse}" Command="{Binding BrowseCommand}" />
-          <TextBlock Name="WizardFileText" Text="{Binding FileText}" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <Button Name="WizardBrowse" services:ButtonIcon.Name="Folder" Content="{x:Static res:Strings.WizardBrowse}" Command="{Binding BrowseCommand}" />
+            <TextBlock Name="WizardFileText" Grid.Column="1" Text="{Binding FileText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+          </Grid>
           <TextBlock Classes="label" Text="{x:Static res:Strings.WizardReading}" />
           <CheckBox Content="{x:Static res:Strings.ImportHasHeader}" IsChecked="{Binding HasHeader}" />
           <CheckBox Content="{x:Static res:Strings.ImportLatin1}" IsChecked="{Binding Latin1}" IsVisible="{Binding IsText}" />
@@ -80,21 +82,21 @@
           </StackPanel>
 
           <StackPanel Spacing="6" IsVisible="{Binding IsNewTable}">
-            <TextBlock Classes="label" Text="{x:Static res:Strings.WizardSchema}" />
-            <ComboBox Name="WizardSchemas" ItemsSource="{Binding Schemas}" SelectedItem="{Binding SelectedSchema}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.WizardSchema}">
+            <TextBlock Classes="label" Text="{x:Static res:Strings.WizardSchemaRequired}" />
+            <ComboBox Name="WizardSchemas" PlaceholderText="{x:Static res:Strings.SelectPlaceholder}" ItemsSource="{Binding Schemas}" SelectedItem="{Binding SelectedSchema}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.WizardSchema}">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="pages:ChoiceItem">
                   <TextBlock Text="{Binding Label}" />
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-            <TextBlock Classes="label" Text="{x:Static res:Strings.WizardNewName}" />
+            <TextBlock Classes="label" Text="{x:Static res:Strings.WizardNewNameRequired}" />
             <TextBox Name="WizardNewName" Text="{Binding NewTableName}" AutomationProperties.Name="{x:Static res:Strings.WizardNewName}" />
             <TextBlock Classes="label" Text="{x:Static res:Strings.WizardColumns}" TextWrapping="Wrap" />
             <ItemsControl ItemsSource="{Binding NewColumns}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="ws:NewColumnRowViewModel">
-                  <Grid ColumnDefinitions="Auto,*,170,Auto" ColumnSpacing="8" Margin="0,2">
+                  <Grid ColumnDefinitions="Auto,*,150,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" Margin="0,2">
                     <CheckBox IsChecked="{Binding Include}" MinWidth="0" AutomationProperties.Name="{Binding Name}" />
                     <TextBox Grid.Column="1" Text="{Binding Name}" IsEnabled="{Binding Include}" />
                     <ComboBox Grid.Column="2" ItemsSource="{Binding $parent[Window].((ws:ImportWizardViewModel)DataContext).ColumnTypes}" SelectedItem="{Binding Type}"
@@ -105,26 +107,29 @@
                         </DataTemplate>
                       </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <CheckBox Grid.Column="3" Content="{x:Static res:Strings.AdminColumnPk}" IsChecked="{Binding PrimaryKey}" IsEnabled="{Binding Include}" />
+                    <CheckBox Grid.Column="3" Content="{x:Static res:Strings.AdminColumnPk}" IsChecked="{Binding PrimaryKey}" IsEnabled="{Binding Include}" MinWidth="0" />
+                    <CheckBox Grid.Column="4" Content="NOT NULL" IsChecked="{Binding NotNull}" IsEnabled="{Binding CanChooseNotNull}" MinWidth="0" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Text="{x:Static res:Strings.WizardNotNullEmpty}" IsVisible="{Binding WarnsEmpty}"
+                               Foreground="{DynamicResource SystemFillColorCautionBrush}" FontSize="11" TextWrapping="Wrap" />
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
 
-          <TextBlock Classes="label" Text="{x:Static res:Strings.WizardTable}" IsVisible="{Binding IsExistingTable}" />
-          <ComboBox Name="WizardTables" IsVisible="{Binding IsExistingTable}" ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedTable}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.WizardTable}">
+          <TextBlock Classes="label" Text="{x:Static res:Strings.WizardTableRequired}" IsVisible="{Binding IsExistingTable}" />
+          <ComboBox Name="WizardTables" PlaceholderText="{x:Static res:Strings.SelectPlaceholder}" IsVisible="{Binding IsExistingTable}" ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedTable}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.WizardTable}">
             <ComboBox.ItemTemplate>
               <DataTemplate x:DataType="pages:ChoiceItem">
                 <TextBlock Text="{Binding Label}" />
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
-          <StackPanel Spacing="6" DataContext="{Binding Import}" x:DataType="ws:ImportViewModel" IsVisible="{Binding $parent[Window].((ws:ImportWizardViewModel)DataContext).IsExistingTable}">
+          <StackPanel Spacing="6" DataContext="{Binding Import}" x:DataType="ws:ImportViewModel" IsVisible="{Binding $parent[Window].((ws:ImportWizardViewModel)DataContext).ShowFileMapping}">
             <services:StatusLine Text="{Binding Status}" />
-            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasSheets}">
-              <TextBlock Text="{Binding SheetText}" VerticalAlignment="Center" />
-              <ComboBox ItemsSource="{Binding Sheets}" SelectedItem="{Binding SelectedSheet}" MinWidth="160" AutomationProperties.Name="{Binding SheetText}" />
+            <StackPanel Spacing="4" IsVisible="{Binding HasSheets, FallbackValue=False}">
+              <TextBlock Classes="label" Text="{x:Static res:Strings.WizardSheetRequired}" />
+              <ComboBox ItemsSource="{Binding Sheets}" SelectedItem="{Binding SelectedSheet}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding SheetText}" />
             </StackPanel>
             <TextBlock Classes="label" Text="{Binding PreviewTitle}" />
             <ItemsControl ItemsSource="{Binding PreviewLines}">
@@ -135,6 +140,7 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <TextBlock Classes="label" Text="{Binding MappingTitle}" />
+            <TextBlock Text="{x:Static res:Strings.WizardMapOne}" Opacity="0.7" TextWrapping="Wrap" />
             <ItemsControl ItemsSource="{Binding Mapping}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="ws:ImportMappingRowViewModel">
@@ -161,7 +167,6 @@
         <Panel IsVisible="{Binding IsLoad}">
         <StackPanel Spacing="6" DataContext="{Binding Import}" x:DataType="ws:ImportViewModel">
           <CheckBox Content="{x:Static res:Strings.ImportEmptyNull}" IsChecked="{Binding EmptyTextIsNull}" />
-          <CheckBox Content="{x:Static res:Strings.ImportSkip}" IsChecked="{Binding SkipErrors}" />
         </StackPanel>
         </Panel>
 
@@ -174,6 +179,21 @@
         </StackPanel>
         <Panel IsVisible="{Binding IsImportConfirmation}">
         <StackPanel Spacing="6" DataContext="{Binding Import}" x:DataType="ws:ImportViewModel">
+          <StackPanel Spacing="4" IsVisible="{Binding HasResult, FallbackValue=False}">
+            <ItemsControl ItemsSource="{Binding ResultLines}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding SaveReportText}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Name="WizardReportTxt" services:ButtonIcon.Name="Export" Content="TXT" Command="{Binding SaveReportCommand}" CommandParameter="txt" />
+              <Button Name="WizardReportCsv" services:ButtonIcon.Name="Export" Content="CSV" Command="{Binding SaveReportCommand}" CommandParameter="csv" />
+              <Button Name="WizardReportXlsx" services:ButtonIcon.Name="Export" Content="Excel" Command="{Binding SaveReportCommand}" CommandParameter="xlsx" />
+            </StackPanel>
+          </StackPanel>
           <TextBlock Name="WizardSummary" Text="{Binding Summary}" TextWrapping="Wrap" />
           <ItemsControl ItemsSource="{Binding ErrorLines}">
             <ItemsControl.ItemTemplate>

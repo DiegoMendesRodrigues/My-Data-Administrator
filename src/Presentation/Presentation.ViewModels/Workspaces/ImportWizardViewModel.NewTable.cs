@@ -35,6 +35,7 @@ public sealed partial class NewColumnRowViewModel : ViewModelBase
 
     /// <summary>Whether the column is created and filled.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanChooseNotNull), nameof(WarnsEmpty))]
     private bool _include = true;
 
     /// <summary>Name in the table.</summary>
@@ -47,7 +48,24 @@ public sealed partial class NewColumnRowViewModel : ViewModelBase
 
     /// <summary>Whether it is part of the primary key.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanChooseNotNull), nameof(WarnsEmpty))]
     private bool _primaryKey;
+
+    /// <summary>Whether the column refuses NULL; a primary key always does.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WarnsEmpty))]
+    private bool _notNull;
+
+    /// <summary>Whether the sample of the file has empty values in this column.</summary>
+    public bool HasEmpty { get; internal init; }
+
+    /// <summary>Whether NOT NULL can still be chosen.</summary>
+    public bool CanChooseNotNull => Include && !PrimaryKey;
+
+    /// <summary>Whether to warn that rows with no value will not go in.</summary>
+    public bool WarnsEmpty => Include && NotNull && HasEmpty;
+
+    partial void OnPrimaryKeyChanged(bool value) => NotNull = value;
 }
 
 /// <summary>Importing into a table that does not exist yet: it is created first, through the administration actions (ADR-MDA-020).</summary>
@@ -59,7 +77,7 @@ public sealed partial class ImportWizardViewModel
 
     /// <summary>Whether the rows go into a table still to be created.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsExistingTable), nameof(IsImportConfirmation))]
+    [NotifyPropertyChangedFor(nameof(IsExistingTable), nameof(IsImportConfirmation), nameof(ShowFileMapping))]
     [NotifyCanExecuteChangedFor(nameof(NextCommand))]
     private bool _isNewTable;
 
@@ -164,7 +182,8 @@ public sealed partial class ImportWizardViewModel
                 name = preview.SourceColumns[i].Trim() + "_" + n.ToString(CultureInfo.InvariantCulture);
             }
 
-            var row = new NewColumnRowViewModel(i, name, ColumnTypeGuess.Of(preview.Rows.Select(r => index < r.Count ? r[index] : null)));
+            var values = preview.Rows.Select(r => index < r.Count ? r[index] : null).ToArray();
+            var row = new NewColumnRowViewModel(i, name, ColumnTypeGuess.Of(values)) { HasEmpty = values.Any(string.IsNullOrEmpty) };
             row.PropertyChanged += (_, _) => NextCommand.NotifyCanExecuteChanged();
             NewColumns.Add(row);
         }
@@ -183,7 +202,7 @@ public sealed partial class ImportWizardViewModel
             c.Name.Trim(), Enum.Parse<AdminColumnType>(c.Type.Value), null,
             c.Type.Value == nameof(AdminColumnType.Decimal) ? c.Precision ?? 18 : null,
             c.Type.Value == nameof(AdminColumnType.Decimal) ? c.Scale ?? 4 : null,
-            !c.PrimaryKey, c.PrimaryKey))],
+            !(c.NotNull || c.PrimaryKey), c.PrimaryKey))],
         ConfirmationToken: token);
 
     private async Task PreviewCreateAsync()

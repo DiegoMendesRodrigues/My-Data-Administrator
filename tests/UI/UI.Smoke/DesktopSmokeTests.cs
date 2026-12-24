@@ -669,20 +669,20 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
             Pump();
             Assert.Equal(before, workspace.Document.GetText());
 
-            // F6 cycles explorer -> editor -> results and back (Shift+F6 goes the other way).
-            window.KeyPress(Key.F6, RawInputModifiers.None, PhysicalKey.F6, null);
+            // Ctrl+F6 cycles explorer -> editor -> results and back (Ctrl+Shift+F6 goes the other way).
+            window.KeyPress(Key.F6, RawInputModifiers.Control, PhysicalKey.F6, null);
             Pump();
             Assert.True(Find<TabControl>(window, "ResultTabs").IsKeyboardFocusWithin);
-            window.KeyPress(Key.F6, RawInputModifiers.None, PhysicalKey.F6, null);
+            window.KeyPress(Key.F6, RawInputModifiers.Control, PhysicalKey.F6, null);
             Pump();
             Assert.True(Find<TreeView>(window, "ObjectTree").IsKeyboardFocusWithin);
-            window.KeyPress(Key.F6, RawInputModifiers.None, PhysicalKey.F6, null);
+            window.KeyPress(Key.F6, RawInputModifiers.Control, PhysicalKey.F6, null);
             Pump();
             Assert.True(sql.IsKeyboardFocusWithin);
-            window.KeyPress(Key.F6, RawInputModifiers.Shift, PhysicalKey.F6, null);
+            window.KeyPress(Key.F6, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.F6, null);
             Pump();
             Assert.True(Find<TreeView>(window, "ObjectTree").IsKeyboardFocusWithin);
-            window.KeyPress(Key.F6, RawInputModifiers.None, PhysicalKey.F6, null);
+            window.KeyPress(Key.F6, RawInputModifiers.Control, PhysicalKey.F6, null);
             Pump();
             Assert.True(sql.IsKeyboardFocusWithin);
             Snapshot(window, "05-query-results");

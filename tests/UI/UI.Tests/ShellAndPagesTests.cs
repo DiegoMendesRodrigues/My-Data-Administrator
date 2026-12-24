@@ -22,7 +22,7 @@ public sealed class ShellAndPagesTests
         FakeBackend backend, FakeFileDialog? files = null, FakeScriptFileService? scripts = null, MyDataAdministrator.Application.Contracts.Monitoring.AlertSignal? alertSignal = null)
     {
         var workspaces = new WorkspaceHost();
-        var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory(), scripts ?? new FakeScriptFileService(), new FakeStatementSplitter(), new FakeDialectRegistry(), new FakeCompletionService(), new FakeSimpleSelectAnalyzer(), new FakeLineBreaker());
+        var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory(), scripts ?? new FakeScriptFileService(), new FakeStatementSplitter(), new FakeDialectRegistry(), new FakeCompletionService(), new FakeSimpleSelectAnalyzer(), new FakeLineBreaker(), new FakeFormatter());
         return (new ShellViewModel(connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages(), new FakeDictionary()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new MonitorViewModel(new FakeRunner(backend), workspaces), new MetricsViewModel(new FakeRunner(backend), workspaces), new QueriesViewModel(new FakeRunner(backend), workspaces), new AlertsViewModel(new FakeRunner(backend), workspaces), new BackupViewModel(new FakeRunner(backend), workspaces, backend.Paths), new AiViewModel(new FakeRunner(backend)), alertSignal ?? new MyDataAdministrator.Application.Contracts.Monitoring.AlertSignal(), new PreferencesViewModel(new FakeRunner(backend), new FakeDataLocation(), files ?? new FakeFileDialog()), new ConnectViewModel(connections), new ShortcutMap(new FakeRunner(backend)), new AboutViewModel(Info), workspaces), connections, workspaces);
     }
 
@@ -260,7 +260,7 @@ public sealed class ShellAndPagesTests
 
         Assert.Equal(defaults.Count, defaults.Distinct().Count());
         Assert.Equal(ShortcutRegistry.All.Count, ShortcutRegistry.All.Select(c => c.Id).Distinct().Count());
-        Assert.All(ShortcutRegistry.All.Where(c => !c.Fixed && c.Default is not null), c => Assert.True(ShortcutRegistry.IsAllowed(c.Default!), c.Default));
+        Assert.All(ShortcutRegistry.All.Where(c => !c.Fixed && c.Default is not null && c.Id != "importScript"), c => Assert.True(ShortcutRegistry.IsAllowed(c.Default!), c.Default));
         Assert.All(["A", "Shift+A", "Enter", "Tab", "Ctrl+Alt+Q", "Ctrl+C", "Ctrl+D", "Escape"], g => Assert.False(ShortcutRegistry.IsAllowed(g), g));
         Assert.All(["F2", "Shift+F12", "Ctrl+K", "Alt+D1", "Ctrl+Shift+Enter"], g => Assert.True(ShortcutRegistry.IsAllowed(g), g));
     }

@@ -13,6 +13,9 @@ using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
+/// <summary>An import that ran: what was asked and what happened.</summary>
+public sealed record ImportResult(MyDataAdministrator.Application.Contracts.Import.ImportRequest Request, ImportReportDto Report);
+
 /// <summary>A column of the table and the file column that fills it.</summary>
 public sealed partial class ImportMappingRowViewModel : ViewModelBase
 {
@@ -85,10 +88,6 @@ public sealed partial class ImportViewModel : ViewModelBase
     [ObservableProperty]
     private bool _emptyTextIsNull;
 
-    /// <summary>Whether rows that cannot be converted are skipped instead of stopping the import.</summary>
-    [ObservableProperty]
-    private bool _skipErrors;
-
     /// <summary>Sheets of an XLSX.</summary>
     public ObservableCollection<string> Sheets { get; } = [];
 
@@ -112,6 +111,22 @@ public sealed partial class ImportViewModel : ViewModelBase
     /// <summary>The question shown before the file is applied.</summary>
     [ObservableProperty]
     private ConfirmationPromptViewModel? _confirmation;
+
+    private const int MaxShownFailures = 200;
+
+    /// <summary>The finished import, whose report can be saved.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasResult))]
+    private ImportResult? _result;
+
+    /// <summary>Whether an import finished.</summary>
+    public bool HasResult => Result is not null;
+
+    /// <summary>Target, file and totals of the finished import.</summary>
+    public ObservableCollection<string> ResultLines { get; } = [];
+
+    /// <summary>Label.</summary>
+    public string SaveReportText => Strings.ImportReportSave;
 
     /// <summary>Whether the import panel is open.</summary>
     [ObservableProperty]
@@ -150,9 +165,6 @@ public sealed partial class ImportViewModel : ViewModelBase
 
     /// <summary>Label.</summary>
     public string EmptyNullText => Strings.ImportEmptyNull;
-
-    /// <summary>Label.</summary>
-    public string SkipText => Strings.ImportSkip;
 
     /// <summary>Label.</summary>
     public string SheetText => Strings.ImportSheet;
@@ -234,6 +246,7 @@ public sealed partial class ImportViewModel : ViewModelBase
     private void ResetAnalysis()
     {
         Summary = null;
+        Result = null;
         ErrorLines.Clear();
         Confirmation = null;
         _awaiting = null;
@@ -321,7 +334,7 @@ public sealed partial class ImportViewModel : ViewModelBase
             .Select(m => new ImportColumnMapping(int.Parse(m.Selected.Value, CultureInfo.InvariantCulture), m.Name)).ToArray();
         return new ImportRequest(
             _owner.Session.SessionId.Value, _objectId, FilePath!, options, mapping,
-            SkipErrors ? ImportErrorPolicy.Skip : ImportErrorPolicy.Stop);
+            ImportErrorPolicy.Partial);
     }
 
     /// <summary>Reads the whole file and shows the impact summary and the confirmation.</summary>
@@ -386,6 +399,11 @@ public sealed partial class ImportViewModel : ViewModelBase
 
             var report = result.Value;
             Status = null;
+            if (report.InsertedLines is not null)
+            {
+                await ShowResultAsync(request, report);
+                return;
+            }
             if (report.Analysis is { } analysis)
             {
                 ShowAnalysis(analysis);
@@ -394,7 +412,7 @@ public sealed partial class ImportViewModel : ViewModelBase
             if (report.Confirmation is { } needed)
             {
                 _awaiting = request;
-                Confirmation = new ConfirmationPromptViewModel(needed);
+                Confirmation = new ConfirmationPromptViewModel(needed, Strings.ImportConfirmRun);
                 return;
             }
 
@@ -424,6 +442,73 @@ public sealed partial class ImportViewModel : ViewModelBase
         }
     }
 
+    // What went in, what did not and why; the whole report can be saved.
+    private async Task ShowResultAsync(ImportRequest request, ImportReportDto report)
+    {
+        ResetAnalysis();
+        var failures = report.Failures ?? [];
+        Result = new ImportResult(request, report);
+        ResultLines.Clear();
+        ResultLines.Add(Strings.Format(Strings.ImportResultTarget, TargetName, Path.GetFileName(request.FilePath)));
+        ResultLines.Add(Strings.Format(Strings.ImportResultCounts, report.RowsRead, report.RowsInserted, failures.Count));
+        if (report.Analysis is { Truncated: true })
+        {
+            ResultLines.Add(Strings.Format(Strings.ImportResultTruncated, report.RowsRead));
+        }
+        foreach (var failure in failures.Take(MaxShownFailures))
+        {
+            ErrorLines.Add(Strings.Format(Strings.ImportResultRow, failure.Line, failure.Column.Length == 0 ? string.Empty : failure.Column + ": ", failure.Reason));
+        }
+
+        if (failures.Count > MaxShownFailures)
+        {
+            ErrorLines.Add(Strings.Format(Strings.ImportResultMore, failures.Count - MaxShownFailures));
+        }
+
+        StatusIsError = !report.Applied || failures.Count > 0;
+        Status = !report.Applied
+            ? Strings.Format(Strings.ImportStopped, report.Message, report.RowsInserted)
+            : Strings.Format(Strings.ImportDone, report.RowsInserted, failures.Count);
+        UserNotices.Post(StatusIsError, Status);
+        if (report.RowsInserted > 0)
+        {
+            await _reloadGrid();
+        }
+    }
+
+    private string TargetName => _objectId.Split('/') is { Length: > 1 } parts ? string.Join('.', parts[1..]) : _objectId;
+
+    /// <summary>Saves the report of the last import as <c>txt</c>, <c>csv</c> or <c>xlsx</c>.</summary>
+    [RelayCommand]
+    private async Task SaveReportAsync(string extension)
+    {
+        if (Result is not { } last)
+        {
+            return;
+        }
+
+        var name = Path.GetFileNameWithoutExtension(last.Request.FilePath) + "-relatorio." + extension;
+        if (await _owner.Files.PickReportFileAsync(name, extension, CancellationToken.None) is not { } path)
+        {
+            return;
+        }
+
+        var labels = new ImportReportLabels(
+            [.. ResultLines], Strings.ImportReportLine, Strings.ImportReportStatus, Strings.ImportReportReason,
+            Strings.ImportReportInserted, Strings.ImportReportNotInserted, Strings.ImportReportNotProcessed);
+        var format = Enum.Parse<ImportReportFormat>(extension, ignoreCase: true);
+        var request = new ImportReportExportRequest(_owner.Session.SessionId.Value, last.Request, last.Report, format, path, labels);
+        var saved = await _owner.RunAsync<IExportImportReportUseCase, Result<Unit>>(uc => uc.ExecuteAsync(request, CancellationToken.None));
+        if (saved.IsFailure)
+        {
+            Fail(Strings.Format(Strings.ImportReportFailed, saved.Error?.Message));
+            return;
+        }
+
+        StatusIsError = false;
+        Status = Strings.Format(Strings.ImportReportSaved, path);
+    }
+
     private void ShowAnalysis(ImportAnalysisDto analysis)
     {
         var text = Strings.Format(
@@ -433,7 +518,7 @@ public sealed partial class ImportViewModel : ViewModelBase
             text += " " + Strings.Format(Strings.ImportDefaults, string.Join(", ", analysis.DefaultColumns));
         }
 
-        text += " " + (analysis.Transactional ? Strings.ImportAllOrNothing : Strings.ImportNoTransaction);
+        text += " " + Strings.ImportPartialNotice;
         Summary = text;
         ErrorLines.Clear();
         foreach (var error in analysis.Errors)

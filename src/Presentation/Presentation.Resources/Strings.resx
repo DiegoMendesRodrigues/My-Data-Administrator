@@ -763,7 +763,7 @@
     <value>{0}: {1} em {2} linha(s) (a partir da linha {3})</value>
   </data>
   <data name="ImportDone" xml:space="preserve">
-    <value>{0} linha(s) inserida(s), {1} ignorada(s).</value>
+    <value>{0} linha(s) inserida(s), {1} não inserida(s).</value>
   </data>
   <data name="ImportFailed" xml:space="preserve">
     <value>Falha na importação: {0}</value>
@@ -3549,5 +3549,146 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="WizardCreatedNotFound" xml:space="preserve">
     <value>A tabela foi criada, mas não apareceu na lista. Feche e importe pela tabela no explorador.</value>
+  </data>
+  <data name="WizardSchemaRequired" xml:space="preserve">
+    <value>Schema *</value>
+  </data>
+  <data name="WizardNewNameRequired" xml:space="preserve">
+    <value>Nome da nova tabela *</value>
+  </data>
+  <data name="WizardTableRequired" xml:space="preserve">
+    <value>Tabela de destino *</value>
+  </data>
+  <data name="WizardSheetRequired" xml:space="preserve">
+    <value>Planilha *</value>
+  </data>
+  <data name="WizardMapOne" xml:space="preserve">
+    <value>Mapeie pelo menos uma coluna.</value>
+  </data>
+  <data name="WizardNotNullEmpty" xml:space="preserve">
+    <value>O arquivo tem valores vazios nesta coluna: essas linhas não serão inseridas.</value>
+  </data>
+  <data name="ImportPartialNotice" xml:space="preserve">
+    <value>As linhas válidas serão inseridas e continuam no banco mesmo que outras falhem; importar o mesmo arquivo de novo pode duplicar linhas.</value>
+  </data>
+  <data name="ImportResultTarget" xml:space="preserve">
+    <value>Tabela: {0} · Arquivo: {1}</value>
+  </data>
+  <data name="ImportResultCounts" xml:space="preserve">
+    <value>Linhas lidas: {0} · Inseridas: {1} · Não inseridas: {2}</value>
+  </data>
+  <data name="ImportResultRow" xml:space="preserve">
+    <value>Linha {0}: {1}{2}</value>
+  </data>
+  <data name="ImportResultMore" xml:space="preserve">
+    <value>… e mais {0}; salve o relatório para ver todas.</value>
+  </data>
+  <data name="ImportStopped" xml:space="preserve">
+    <value>A importação parou: {0} Linhas já inseridas: {1}.</value>
+  </data>
+  <data name="ImportReportSave" xml:space="preserve">
+    <value>Salvar relatório:</value>
+  </data>
+  <data name="ImportReportLine" xml:space="preserve">
+    <value>Linha</value>
+  </data>
+  <data name="ImportReportStatus" xml:space="preserve">
+    <value>Situação</value>
+  </data>
+  <data name="ImportReportReason" xml:space="preserve">
+    <value>Motivo</value>
+  </data>
+  <data name="ImportReportInserted" xml:space="preserve">
+    <value>Inserida</value>
+  </data>
+  <data name="ImportReportNotInserted" xml:space="preserve">
+    <value>Não inserida</value>
+  </data>
+  <data name="ImportReportNotProcessed" xml:space="preserve">
+    <value>Não processada</value>
+  </data>
+  <data name="ImportReportSaved" xml:space="preserve">
+    <value>Relatório salvo em {0}.</value>
+  </data>
+  <data name="ImportReportFailed" xml:space="preserve">
+    <value>Não foi possível salvar o relatório: {0}</value>
+  </data>
+  <data name="EditorMenuRun" xml:space="preserve">
+    <value>Executar</value>
+  </data>
+  <data name="EditorMenuFile" xml:space="preserve">
+    <value>Arquivo</value>
+  </data>
+  <data name="EditorMenuFormat" xml:space="preserve">
+    <value>Formatar</value>
+  </data>
+  <data name="EditorRunQuery" xml:space="preserve">
+    <value>Consulta SQL</value>
+  </data>
+  <data name="EditorRunScript" xml:space="preserve">
+    <value>Script SQL</value>
+  </data>
+  <data name="EditorRunNewResult" xml:space="preserve">
+    <value>Consulta SQL em uma nova aba</value>
+  </data>
+  <data name="EditorRenameScript" xml:space="preserve">
+    <value>Renomear o script SQL</value>
+  </data>
+  <data name="EditorRevert" xml:space="preserve">
+    <value>Reverter</value>
+  </data>
+  <data name="EditorImportScript" xml:space="preserve">
+    <value>Importar um script SQL</value>
+  </data>
+  <data name="EditorExportScript" xml:space="preserve">
+    <value>Exportar o script SQL</value>
+  </data>
+  <data name="EditorFormatSql" xml:space="preserve">
+    <value>Formatar SQL</value>
+  </data>
+  <data name="EditorUpper" xml:space="preserve">
+    <value>Para Maiúscula</value>
+  </data>
+  <data name="EditorLower" xml:space="preserve">
+    <value>Para Minúscula</value>
+  </data>
+  <data name="EditorRemoveSpaces" xml:space="preserve">
+    <value>Remover espaços</value>
+  </data>
+  <data name="EditorTrimStart" xml:space="preserve">
+    <value>Remover espaços iniciais</value>
+  </data>
+  <data name="EditorTrimEnd" xml:space="preserve">
+    <value>Remover espaços finais</value>
+  </data>
+  <data name="EditorComment" xml:space="preserve">
+    <value>Transformar linha em comentário</value>
+  </data>
+  <data name="EditorUncomment" xml:space="preserve">
+    <value>Transformar comentário em código SQL</value>
+  </data>
+  <data name="EditorAssist" xml:space="preserve">
+    <value>Assistente SQL</value>
+  </data>
+  <data name="EditorSelectAll" xml:space="preserve">
+    <value>Selecionar Tudo</value>
+  </data>
+  <data name="EditorRevertQuestion" xml:space="preserve">
+    <value>Descartar as alterações de {0} e voltar ao texto salvo?</value>
+  </data>
+  <data name="ScriptNameInvalid" xml:space="preserve">
+    <value>O nome tem caracteres que um arquivo não aceita.</value>
+  </data>
+  <data name="ScriptRenameFailed" xml:space="preserve">
+    <value>Não foi possível renomear: {0}</value>
+  </data>
+  <data name="ScriptExported" xml:space="preserve">
+    <value>Script exportado para {0}.</value>
+  </data>
+  <data name="ImportResultTruncated" xml:space="preserve">
+    <value>Atenção: só as primeiras {0} linhas do arquivo foram lidas.</value>
+  </data>
+  <data name="ImportConfirmRun" xml:space="preserve">
+    <value>Importar</value>
   </data>
 </root>

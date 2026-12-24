@@ -22,8 +22,9 @@ namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 public sealed partial class SqlEditorTabViewModel : ViewModelBase
 {
     private readonly SessionWorkspaceViewModel _owner;
-    private readonly string _untitledName;
+    private string _untitledName;
     private bool _documentHasText;
+    private bool _stillKeeping;
     private int _savedVersion;
 
     internal SqlEditorTabViewModel(SessionWorkspaceViewModel owner, IEditorDocument document, string untitledName)
@@ -93,6 +94,16 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
     public bool HasStatus => Status is not null;
 
     /// <summary>Whether the tab is empty, unnamed and unchanged, so opening a file may reuse it.</summary>
+    internal void Rename(string name)
+    {
+        _untitledName = name;
+        OnPropertyChanged(nameof(Name));
+        OnPropertyChanged(nameof(DisplayName));
+    }
+
+    /// <summary>Whether the next run keeps the results already shown.</summary>
+    internal bool KeepResults { get; set; }
+
     internal bool IsPristine => FilePath is null && !IsDirty && Document.Length == 0;
 
     /// <summary>Marks the current text as saved.</summary>
@@ -173,6 +184,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
             return;
         }
 
+        KeepResults = _stillKeeping;
         _confirmedRequest = request with { ConfirmationToken = prompt.Token };
         _awaitingRequest = null;
         Confirmation = null;
@@ -199,10 +211,11 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
 
     private void AddResults(QueryExecutionSummaryDto summary, string? sql)
     {
+        var shown = Results.Count;
         for (var i = 0; i < summary.ResultPages.Count; i++)
         {
             var table = summary.ResultPages.Count == 1 && sql is not null ? _owner.TableReadBy(sql) : null;
-            var grid = new ResultGridViewModel(i + 1, summary.ResultPages[i], table) { Export = CreateExport(sql), Statement = sql?.ReplaceLineEndings(" ").Trim() ?? string.Empty };
+            var grid = new ResultGridViewModel(shown + i + 1, summary.ResultPages[i], table) { Export = CreateExport(sql), Statement = sql?.ReplaceLineEndings(" ").Trim() ?? string.Empty };
             grid.CloseTab = new RelayCommand(() =>
             {
                 if (!grid.HasPendingChanges)
@@ -218,7 +231,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
             Results.Add(grid);
         }
 
-        SelectedResult = Results.FirstOrDefault();
+        SelectedResult = Results.Count > shown ? Results[shown] : Results.FirstOrDefault();
     }
 
     // Lets the rows of a result that reads one table be edited where they are (ADR-MDA-057).
@@ -299,9 +312,12 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         StatusIsError = false;
         Status = Strings.WorkspaceRunning;
         // Opened tables stay; only the results of the previous run go.
-        foreach (var old in Results.Where(r => r.Browser is null).ToList())
+        if (!KeepResults)
         {
-            Results.Remove(old);
+            foreach (var old in Results.Where(r => r.Browser is null).ToList())
+            {
+                Results.Remove(old);
+            }
         }
 
         Confirmation = null;
@@ -331,6 +347,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
             {
                 // Nothing ran: the Security Engine wants the user to confirm first (ADR-MDA-015).
                 _awaitingRequest = request;
+                _stillKeeping = KeepResults;
                 Confirmation = new ConfirmationPromptViewModel(needed);
                 Status = Strings.ConfirmNeeded;
                 return;
@@ -368,6 +385,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         }
         finally
         {
+            KeepResults = false;
             IsRunning = false;
             _owner.OnTabRunningChanged();
         }

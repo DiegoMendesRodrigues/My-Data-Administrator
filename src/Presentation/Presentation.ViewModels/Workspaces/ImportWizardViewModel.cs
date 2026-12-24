@@ -85,6 +85,7 @@ public sealed partial class ImportWizardViewModel : ViewModelBase
     /// <summary>The import of the chosen file into the chosen table.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(NextCommand))]
+    [NotifyPropertyChangedFor(nameof(ShowFileMapping))]
     private ImportViewModel? _import;
 
     /// <summary>Why the tables could not be listed.</summary>
@@ -105,6 +106,9 @@ public sealed partial class ImportWizardViewModel : ViewModelBase
 
     /// <summary>Whether the confirmation shows.</summary>
     public bool IsConfirmation => Step == LastStep;
+
+    /// <summary>Whether the preview and the mapping of the chosen table show.</summary>
+    public bool ShowFileMapping => IsExistingTable && Import is not null;
 
     /// <summary>Whether the confirmation of the import shows; a new table has to be created first.</summary>
     public bool IsImportConfirmation => IsConfirmation && !IsNewTable;

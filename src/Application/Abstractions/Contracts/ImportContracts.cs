@@ -11,6 +11,9 @@ public enum ImportErrorPolicy
 
     /// <summary>The row is skipped and counted; errors from the database still stop everything.</summary>
     Skip,
+
+    /// <summary>Every row that can go in does: rows refused by the conversion or by the database are listed, not fatal.</summary>
+    Partial,
 }
 
 /// <summary>Maps one column of the file to one column of the table.</summary>
@@ -109,6 +112,9 @@ public sealed record ImportAnalysisDto(
 /// <param name="DurationMs">Time spent.</param>
 /// <param name="Analysis">The impact summary.</param>
 /// <param name="Confirmation">Set when nothing ran because the user must confirm first.</param>
+/// <param name="Failures">Rows that did not go in (partial mode).</param>
+/// <param name="InsertedLines">Lines of the file that went in (partial mode).</param>
+/// <param name="FileHash">SHA-256 of the file that was read.</param>
 public sealed record ImportReportDto(
     bool Applied,
     long RowsRead,
@@ -120,4 +126,34 @@ public sealed record ImportReportDto(
     long? FailedLine,
     long DurationMs,
     ImportAnalysisDto? Analysis,
-    ConfirmationRequestDto? Confirmation);
+    ConfirmationRequestDto? Confirmation,
+    IReadOnlyList<ImportRowFailureDto>? Failures = null,
+    IReadOnlyList<long>? InsertedLines = null,
+    string? FileHash = null);
+
+/// <summary>A row of the file that did not go in.</summary>
+/// <param name="Line">Line of the file.</param>
+/// <param name="Column">Column, when known.</param>
+/// <param name="Reason">Error code or message of the database; shown and saved by the user, never logged.</param>
+public sealed record ImportRowFailureDto(long Line, string Column, string Reason);
+
+/// <summary>Format of the import report.</summary>
+public enum ImportReportFormat
+{
+    /// <summary>Readable text, with the totals.</summary>
+    Txt,
+
+    /// <summary>Comma separated values.</summary>
+    Csv,
+
+    /// <summary>Excel workbook.</summary>
+    Xlsx,
+}
+
+/// <summary>Texts of the report, in the language of the interface.</summary>
+public sealed record ImportReportLabels(
+    IReadOnlyList<string> Summary, string Line, string Status, string Reason, string Inserted, string NotInserted, string NotProcessed);
+
+/// <summary>Writes the report of an import: every row of the file, with what happened to it.</summary>
+public sealed record ImportReportExportRequest(
+    Guid SessionId, ImportRequest Source, ImportReportDto Report, ImportReportFormat Format, string OutputPath, ImportReportLabels Labels);
