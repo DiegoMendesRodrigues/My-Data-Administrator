@@ -3,6 +3,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.Monitoring;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
@@ -35,6 +36,11 @@ public sealed record AlertRuleRow(Guid Id, string Text, string StateText, bool E
 /// <param name="Fired">Whether the limit was passed (otherwise it went back to normal).</param>
 public sealed record AlertEventRow(string When, string Metric, string State, string Value, bool Fired);
 
+/// <summary>A rule that is firing now, whatever its connection.</summary>
+/// <param name="Text">Connection and what the rule says.</param>
+/// <param name="Detail">Since when and with which value.</param>
+public sealed record FiringAlertRow(string Text, string Detail);
+
 /// <summary>The Alerts page (RF-MDA-053, ADR-MDA-045): local rules on the metric history, their state and history.</summary>
 public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces) : PageViewModel
 {
@@ -61,6 +67,15 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
 
     /// <summary>The rules of the connection.</summary>
     public ObservableCollection<AlertRuleRow> Rules { get; } = [];
+
+    /// <summary>The rules firing now, of every saved connection: shown even with no session open.</summary>
+    public ObservableCollection<FiringAlertRow> Firing { get; } = [];
+
+    /// <summary>Whether something is firing.</summary>
+    public bool HasFiring => Firing.Count > 0;
+
+    /// <summary>Heading of the firing rules.</summary>
+    public string FiringText => Strings.AlertsFiringNow;
 
     /// <summary>The history.</summary>
     public ObservableCollection<AlertEventRow> Events { get; } = [];
@@ -151,6 +166,19 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
     private async Task RefreshAsync()
     {
         var refresh = ++_refresh;
+        var firing = await LoadFiringAsync();
+        if (refresh != _refresh)
+        {
+            return; // A newer refresh answers.
+        }
+
+        Firing.Clear();
+        foreach (var row in firing)
+        {
+            Firing.Add(row);
+        }
+
+        OnPropertyChanged(nameof(HasFiring));
         if (Connection is not { } connection)
         {
             Rules.Clear();
@@ -193,6 +221,28 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
         OnPropertyChanged(nameof(HasEvents));
         OnPropertyChanged(nameof(HasNoEvents));
         Status = rules.IsFailure ? rules.Error!.Message : (Rules.Count == 0 ? Strings.AlertsNone : null);
+    }
+
+    private async Task<IReadOnlyList<FiringAlertRow>> LoadFiringAsync()
+    {
+        var rules = await useCases.RunAsync<IAlertUseCases, Result<IReadOnlyList<AlertRuleDto>>>(uc => uc.ListRulesAsync(null, CancellationToken.None));
+        if (rules.IsFailure || !rules.Value.Any(r => r.Firing))
+        {
+            return [];
+        }
+
+        var events = await useCases.RunAsync<IAlertUseCases, Result<IReadOnlyList<AlertEventDto>>>(uc => uc.ListEventsAsync(null, CancellationToken.None));
+        var profiles = await useCases.RunAsync<IListConnectionsUseCase, Result<IReadOnlyList<ConnectionProfileDto>>>(uc => uc.ExecuteAsync(CancellationToken.None));
+        return rules.Value.Where(r => r.Firing).Select(rule =>
+        {
+            var name = profiles.IsSuccess ? profiles.Value.FirstOrDefault(p => p.Id == rule.ConnectionId)?.Name : null;
+            var fired = events.IsSuccess ? events.Value.FirstOrDefault(e => e.RuleId == rule.Id && e.State == "fired") : null;
+            var detail = fired is null
+                ? string.Empty
+                : Strings.Format(Strings.AlertsFiringSince, fired.AtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), fired.Value.ToString("0.##", CultureInfo.CurrentCulture));
+            var text = ToRow(rule).Text;
+            return new FiringAlertRow(name is null ? text : name + ": " + text, detail);
+        }).ToArray();
     }
 
     private bool CanAdd() => Connection is not null;

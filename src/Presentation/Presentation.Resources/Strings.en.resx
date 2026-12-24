@@ -3421,4 +3421,10 @@ A restore replaces the current data.</value>
   <data name="AiOllamaStopped" xml:space="preserve">
     <value>Ollama is installed but not running. Open the Ollama app and use "Test and list models".</value>
   </data>
+  <data name="AlertsFiringNow" xml:space="preserve">
+    <value>Alerts firing now</value>
+  </data>
+  <data name="AlertsFiringSince" xml:space="preserve">
+    <value>Fired at {0}, with the value {1}.</value>
+  </data>
 </root>

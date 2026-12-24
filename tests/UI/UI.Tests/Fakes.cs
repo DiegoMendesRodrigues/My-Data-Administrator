@@ -540,8 +540,10 @@ internal sealed class FakeBackend :
 
     public List<MyDataAdministrator.Application.Contracts.Monitoring.CreateAlertRuleRequest> CreatedRules { get; } = [];
 
+    public bool RulesAreFiring { get; set; }
+
     Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Monitoring.AlertRuleDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.ListRulesAsync(Guid? connectionId, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Monitoring.AlertRuleDto>>.Success(CreatedRules.Select(r => new MyDataAdministrator.Application.Contracts.Monitoring.AlertRuleDto(Guid.NewGuid(), r.ConnectionId, r.Metric, r.Comparator, r.Threshold, r.WindowSeconds, true, false, null)).ToArray()));
+        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Monitoring.AlertRuleDto>>.Success(CreatedRules.Select(r => new MyDataAdministrator.Application.Contracts.Monitoring.AlertRuleDto(Guid.NewGuid(), r.ConnectionId, r.Metric, r.Comparator, r.Threshold, r.WindowSeconds, true, RulesAreFiring, null)).ToArray()));
 
     Task<Result<MyDataAdministrator.Application.Contracts.Monitoring.AlertRuleDto>> MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases.CreateRuleAsync(MyDataAdministrator.Application.Contracts.Monitoring.CreateAlertRuleRequest request, CancellationToken cancellationToken)
     {

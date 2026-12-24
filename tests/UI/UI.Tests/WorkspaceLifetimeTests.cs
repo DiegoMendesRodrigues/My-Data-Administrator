@@ -87,6 +87,19 @@ public sealed class WorkspaceLifetimeTests
     }
 
     [Fact]
+    public async Task AFiringAlert_IsShownOnTheAlertsPage_EvenWithoutASession()
+    {
+        var backend = new FakeBackend { RulesAreFiring = true };
+        backend.CreatedRules.Add(new(Guid.NewGuid(), "connections", "gt", 1, 0));
+        var page = new AlertsViewModel(new FakeRunner(backend), new WorkspaceHost());
+
+        await page.OnNavigatedToAsync();
+
+        Assert.True(page.HasFiring);
+        Assert.Single(page.Firing);
+    }
+
+    [Fact]
     public async Task ClosingASession_ForgetsTheTableCopiedFromIt_AndOnlyThatOne()
     {
         var backend = new FakeBackend();

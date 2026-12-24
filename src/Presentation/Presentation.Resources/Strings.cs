@@ -3394,4 +3394,10 @@ public static class Strings
 
     /// <summary>Ollama is installed but not running. Open the Ollama app and use "Test and list models".</summary>
     public static string AiOllamaStopped => Get(nameof(AiOllamaStopped));
+
+    /// <summary>Alerts firing now</summary>
+    public static string AlertsFiringNow => Get(nameof(AlertsFiringNow));
+
+    /// <summary>Fired at {0}, with the value {1}.</summary>
+    public static string AlertsFiringSince => Get(nameof(AlertsFiringSince));
 }

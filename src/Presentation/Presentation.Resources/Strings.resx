@@ -3421,4 +3421,10 @@ Restaurar substitui os dados atuais.</value>
   <data name="AiOllamaStopped" xml:space="preserve">
     <value>O Ollama está instalado, mas não está em execução. Abra o aplicativo Ollama e use "Testar e listar modelos".</value>
   </data>
+  <data name="AlertsFiringNow" xml:space="preserve">
+    <value>Alertas disparados agora</value>
+  </data>
+  <data name="AlertsFiringSince" xml:space="preserve">
+    <value>Disparado em {0}, com o valor {1}.</value>
+  </data>
 </root>
