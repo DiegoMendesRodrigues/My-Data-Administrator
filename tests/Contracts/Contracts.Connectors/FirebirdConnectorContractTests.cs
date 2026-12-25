@@ -24,6 +24,15 @@ public sealed class FirebirdConnectorContractTests : ConnectorContractTests
 
     protected override string LiteralSelectSuffix => " FROM RDB$DATABASE";
 
+    protected override PackageSample? Packages => new(
+        [
+            "CREATE PACKAGE mda_pkg AS BEGIN FUNCTION answer RETURNS INTEGER; END",
+            "CREATE PACKAGE BODY mda_pkg AS BEGIN FUNCTION answer RETURNS INTEGER AS BEGIN RETURN 42; END END",
+            "CREATE PACKAGE mda_spec AS BEGIN PROCEDURE nothing; END",
+        ],
+        ["DROP PACKAGE mda_pkg", "DROP PACKAGE mda_spec"],
+        "MDA_PKG", "MDA_SPEC", "FUNCTION answer RETURNS INTEGER;", "RETURN 42;", "firebird");
+
     protected override async Task<IDatabaseConnector> CreateConnectorAsync()
     {
         _admin = new FbConnectionStringBuilder(TestServers.ConnectionString(Variable, "contract tests")) { Pooling = false };

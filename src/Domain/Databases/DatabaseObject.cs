@@ -51,6 +51,9 @@ public enum DatabaseObjectKind
     /// <summary>Aggregate function.</summary>
     Aggregate,
 
+    /// <summary>Package of procedures and functions (Oracle, Firebird).</summary>
+    Package,
+
     /// <summary>Object the connector could not classify.</summary>
     Unknown,
 }

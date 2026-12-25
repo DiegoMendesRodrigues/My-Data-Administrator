@@ -1,4 +1,6 @@
+using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Catalog;
 using MyDataAdministrator.BuildingBlocks;
@@ -7,6 +9,7 @@ using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Domain.Databases;
+using MyDataAdministrator.Engines.Sql;
 using MyDataAdministrator.Security;
 
 namespace MyDataAdministrator.ContractTests.Connectors;
@@ -591,9 +594,9 @@ public abstract class ConnectorContractTests : IAsyncLifetime
     [Fact]
     public async Task Metadata_EveryFolderReadOnItsOwnAnswers_AndOnlyWhenAsked()
     {
-        var folders = new[] { (SchemaFolder.DataTypes, DatabaseObjectKind.DataType), (SchemaFolder.Aggregates, DatabaseObjectKind.Aggregate) }
+        var folders = new[] { (SchemaFolder.DataTypes, DatabaseObjectKind.DataType), (SchemaFolder.Aggregates, DatabaseObjectKind.Aggregate), (SchemaFolder.Packages, DatabaseObjectKind.Package) }
             .Where(f => Connector.SchemaFolders.Contains(f.Item1)).ToArray();
-        Assert.SkipWhen(folders.Length == 0, "The connector has neither data types nor aggregates.");
+        Assert.SkipWhen(folders.Length == 0, "The connector has no folder read on its own.");
         var session = await OpenAsync(readOnly: false);
         var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
 
@@ -609,7 +612,7 @@ public abstract class ConnectorContractTests : IAsyncLifetime
             Assert.All(await ReadAsync(kind), o => Assert.Equal(kind, o.Kind));
         }
 
-        Assert.DoesNotContain(await ReadAsync(null), o => o.Kind is DatabaseObjectKind.DataType or DatabaseObjectKind.Aggregate);
+        Assert.DoesNotContain(await ReadAsync(null), o => o.Kind is DatabaseObjectKind.DataType or DatabaseObjectKind.Aggregate or DatabaseObjectKind.Package);
     }
 
     [Fact]
@@ -639,6 +642,77 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         finally
         {
             await RunAsync(sample.Drop);
+        }
+    }
+
+    /// <summary>
+    /// Two packages the connector reads back and scripts: one with a specification and a body, one with only the
+    /// specification. <c>null</c> when the connector has no packages.
+    /// </summary>
+    protected virtual PackageSample? Packages => null;
+
+    /// <summary>The statements of <see cref="Packages"/> and the splitter dialect their scripts run with.</summary>
+    protected sealed record PackageSample(
+        string[] Create, string[] Drop, string WithBody, string SpecificationOnly, string SpecificationText, string BodyText, string Dialect);
+
+    [Fact]
+    public async Task Metadata_APackageShowsInItsFolderAndItsScriptRunsAgain()
+    {
+        Assert.SkipWhen(Packages is null, "No package sample for this connector.");
+        var sample = Packages!;
+        var session = await OpenAsync(readOnly: false);
+        var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+
+        async Task RunAsync(string sql)
+        {
+            var run = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(sql, new Dictionary<string, object?>(), 60, false), null, Ct);
+            Assert.True(run.IsSuccess, sql + " -> " + run.Error?.Message);
+        }
+
+        async Task<string> ScriptAsync(string name)
+        {
+            var read = await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(table.ParentId, DatabaseObjectKind.Package, null, 1000, null), Ct);
+            Assert.True(read.IsSuccess, read.Error?.Message);
+            var package = read.Value.Single(p => p.Name == name);
+            var script = await Connector.MetadataProvider.GetCreateScriptAsync(session, package.Id, Ct);
+            Assert.True(script.IsSuccess, script.Error?.Message);
+            return script.Value;
+        }
+
+        foreach (var sql in sample.Create)
+        {
+            await RunAsync(sql);
+        }
+
+        try
+        {
+            var both = await ScriptAsync(sample.WithBody);
+            Assert.Contains(sample.SpecificationText, both, StringComparison.Ordinal);
+            Assert.Contains(sample.BodyText, both, StringComparison.Ordinal);
+            Assert.DoesNotContain("PACKAGE BODY", await ScriptAsync(sample.SpecificationOnly), StringComparison.Ordinal);
+
+            // The script, split the way the editor splits it, creates the package again.
+            using var sqlServices = new ServiceCollection().AddMdaSql().BuildServiceProvider();
+            var statements = sqlServices.GetRequiredService<IStatementSplitter>().Split(sample.Dialect, both).Statements;
+            Assert.Equal(2, statements.Count);
+            foreach (var sql in sample.Drop)
+            {
+                await RunAsync(sql);
+            }
+
+            foreach (var statement in statements)
+            {
+                await RunAsync(both.Substring(statement.Start, statement.Length));
+            }
+
+            Assert.Contains(sample.BodyText, await ScriptAsync(sample.WithBody), StringComparison.Ordinal);
+        }
+        finally
+        {
+            foreach (var sql in sample.Drop)
+            {
+                await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(sql, new Dictionary<string, object?>(), 60, false), null, Ct);
+            }
         }
     }
 

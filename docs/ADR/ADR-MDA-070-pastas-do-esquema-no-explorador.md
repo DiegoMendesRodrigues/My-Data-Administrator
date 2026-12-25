@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto (25/12/2026); etapas 1 a 4 implementadas |
+| Status | Proposto (25/12/2026); etapas 1 a 4 e os pacotes da etapa 5 implementados |
 | Data | 2026-12-25 |
 | Requisitos | RF-MDA-010, RF-MDA-015 |
 | Substitui | — |
@@ -48,6 +48,13 @@ Opção 1.
 | DuckDB | não | sim | não |
 | Cassandra | não | sim | sim |
 | Aurora DSQL, MySQL, MariaDB, SingleStore, SQLite | não | não | não |
+
+### Etapa 5: pacotes (Oracle e Firebird)
+
+- `DatabaseObjectKind.Package` e `SchemaFolder.Packages`, declarada só por `oracle` e `firebird`. A pasta é lida só quando aberta, como `DataType` e `Aggregate`.
+- O pacote não tem filhos: um membro não tem script próprio e, no Oracle, há sobrecargas. No Firebird, as rotinas de pacote continuam fora das pastas "Funções" e "Procedimentos".
+- Script no Oracle: `DBMS_METADATA` com `PACKAGE_SPEC` e, se houver corpo visível, `PACKAGE_BODY`, cada bloco terminado por `/`. No Firebird: o texto de `RDB$PACKAGES` entre `SET TERM`; sem cabeçalho guardado, "script não suportado". Firebird 3 ou superior.
+- Testado contra Firebird 5.0.4 e Oracle Free 23 (pacote com e sem corpo; o script é dividido pelo dialeto e recria o pacote). Não testados: usuário sem acesso ao corpo ou ao `DBMS_METADATA`, e Firebird 3 e 4. Não verificado na tela.
 
 ## Consequências
 

@@ -89,7 +89,7 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         DatabaseObjectKind.Index => "Index",
         DatabaseObjectKind.Trigger => "Bolt",
         DatabaseObjectKind.Sequence => "Number",
-        DatabaseObjectKind.Procedure or DatabaseObjectKind.Function or DatabaseObjectKind.Aggregate => "Script",
+        DatabaseObjectKind.Procedure or DatabaseObjectKind.Function or DatabaseObjectKind.Aggregate or DatabaseObjectKind.Package => "Script",
         DatabaseObjectKind.DataType => "Text",
         _ => "Database",
     };
@@ -250,6 +250,7 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
 
         Folder(Strings.FolderFunctions, FolderKind.Other, SchemaFolder.Functions, o => o.Kind == DatabaseObjectKind.Function);
         Folder(Strings.FolderProcedures, FolderKind.Other, SchemaFolder.Procedures, o => o.Kind == DatabaseObjectKind.Procedure);
+        Lazy(SchemaFolder.Packages);
         Folder(Strings.FolderSequences, FolderKind.Other, SchemaFolder.Sequences, o => o.Kind == DatabaseObjectKind.Sequence);
         Lazy(SchemaFolder.DataTypes);
         Lazy(SchemaFolder.Aggregates);

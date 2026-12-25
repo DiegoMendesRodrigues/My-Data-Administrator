@@ -10,7 +10,7 @@ namespace MyDataAdministrator.Connectors.Firebird;
 
 /// <summary>
 /// Metadata from the <c>RDB$</c> system tables. A Firebird database has no schemas, so the roots are the objects
-/// themselves: tables, views, sequences, procedures and functions, then columns, indexes, constraints and triggers.
+/// themselves: tables, views, sequences, procedures, functions and packages (with no children), then columns, indexes, constraints and triggers.
 /// Object IDs: <c>kind/name</c> and <c>kind/table/name</c>.
 /// </summary>
 internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : RelationalMetadataProvider(provider)
@@ -24,6 +24,9 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
     private const string Procedures = "SELECT TRIM(RDB$PROCEDURE_NAME) FROM RDB$PROCEDURES WHERE COALESCE(RDB$SYSTEM_FLAG, 0) = 0 AND RDB$PACKAGE_NAME IS NULL ORDER BY 1";
 
     private const string Functions = "SELECT TRIM(RDB$FUNCTION_NAME) FROM RDB$FUNCTIONS WHERE COALESCE(RDB$SYSTEM_FLAG, 0) = 0 AND RDB$PACKAGE_NAME IS NULL ORDER BY 1";
+
+    // System packages (RDB$TIME_ZONE_UTIL, RDB$PROFILER...) are left out. Needs Firebird 3 or later.
+    private const string PackagesSql = "SELECT TRIM(RDB$PACKAGE_NAME) FROM RDB$PACKAGES WHERE COALESCE(RDB$SYSTEM_FLAG, 0) = 0 ORDER BY 1";
 
     private const string ExternalTablesSql = "SELECT TRIM(RDB$RELATION_NAME) FROM RDB$RELATIONS WHERE COALESCE(RDB$SYSTEM_FLAG, 0) = 0 AND RDB$EXTERNAL_FILE IS NOT NULL";
 
@@ -127,7 +130,7 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
 
     // No schemas: the tables are at the root.
     protected override bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
-        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType && container is null;
+        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Package && container is null;
 
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
         DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, DatabaseObjectKind kind, CancellationToken cancellationToken)
@@ -137,7 +140,7 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
             return await LoadIndexesAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
         }
 
-        var names = await QueryAsync(connection, transaction, DomainsSql, r => r.GetString(0), cancellationToken).ConfigureAwait(false);
+        var names = await QueryAsync(connection, transaction, kind == DatabaseObjectKind.Package ? PackagesSql : DomainsSql, r => r.GetString(0), cancellationToken).ConfigureAwait(false);
         return names.Select(n => Node(RelationalObjectId.Create(kind, n), n, null, null)).ToArray();
     }
 
@@ -164,6 +167,11 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
             return Provider.ScriptUnsupported("external table");
         }
 
+        if (id.Kind == DatabaseObjectKind.Package && parts.Count == 1)
+        {
+            return await PackageScriptAsync(connection, transaction, parts[0], cancellationToken).ConfigureAwait(false);
+        }
+
         string? script = (id.Kind, parts.Count) switch
         {
             (DatabaseObjectKind.DataType, 1) => await DomainScriptAsync(connection, transaction, parts[0], cancellationToken).ConfigureAwait(false),
@@ -187,6 +195,35 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
         };
 
         return script is null ? Provider.ObjectNotFound : script;
+    }
+
+    /// <summary>The header and, when there is one, the body of a package, from the stored source.</summary>
+    private async Task<Result<string>> PackageScriptAsync(
+        DbConnection connection, DbTransaction? transaction, string name, CancellationToken cancellationToken)
+    {
+        var rows = await QueryAsync(
+            connection, transaction,
+            "SELECT RDB$PACKAGE_HEADER_SOURCE, RDB$PACKAGE_BODY_SOURCE FROM RDB$PACKAGES WHERE RDB$PACKAGE_NAME = @name",
+            r => (Header: Provider.ReadValue(r, 0)?.ToString(), Body: Provider.ReadValue(r, 1)?.ToString()),
+            cancellationToken, ("name", name)).ConfigureAwait(false);
+        if (rows.Count == 0)
+        {
+            return Provider.ObjectNotFound;
+        }
+
+        var (header, body) = rows[0];
+        if (string.IsNullOrWhiteSpace(header))
+        {
+            return Provider.ScriptUnsupported("package without stored source");
+        }
+
+        var script = $"SET TERM ^ ;\nCREATE PACKAGE {DoubleQuoted(name)}\nAS\n{header.Trim()}\n^";
+        if (!string.IsNullOrWhiteSpace(body))
+        {
+            script += $"\n\nCREATE PACKAGE BODY {DoubleQuoted(name)}\nAS\n{body.Trim()}\n^";
+        }
+
+        return script + "\nSET TERM ; ^";
     }
 
     private async Task<Result<IReadOnlyList<DatabaseObject>>> LoadRelationAsync(

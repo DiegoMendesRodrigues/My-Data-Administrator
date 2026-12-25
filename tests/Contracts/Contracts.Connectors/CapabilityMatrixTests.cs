@@ -102,6 +102,7 @@ public sealed class CapabilityMatrixTests
         Assert.Equal(
             postgres.Contains(id) || (sqlServer.Contains(id) && id != "azure-sql") || id is "oracle" or "cassandra",
             connector.SchemaFolders.Contains(SchemaFolder.Aggregates));
+        Assert.Equal(id is "oracle" or "firebird", connector.SchemaFolders.Contains(SchemaFolder.Packages));
     }
 
     [Theory]
