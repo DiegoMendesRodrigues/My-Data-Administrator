@@ -7,6 +7,8 @@ using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Access;
 using MyDataAdministrator.Application.Contracts.Transfer;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Services;
@@ -46,6 +48,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
         Workspace = workspace;
         Name = name;
         Scope = scope;
+        Pending.CollectionChanged += (_, _) => RefreshTree();
     }
 
     /// <summary>The tab that creates a user or a role.</summary>
@@ -278,6 +281,256 @@ public sealed partial class PrincipalViewModel : PageViewModel
 
     private bool IsRole { get; set; }
 
+    // Whether the server says this is the user of the connection, whose password the vault keeps.
+    private bool _isOwnUser;
+
+    // The password just set, kept only while the question about the vault is on screen.
+    private NewPassword? _forVault;
+
+    /// <summary>The question about the saved password, or <c>null</c> when there is none.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasVaultQuestion))]
+    private string? _vaultQuestion;
+
+    /// <summary>Whether the application is offering to update the saved password.</summary>
+    public bool HasVaultQuestion => VaultQuestion is not null;
+
+    private void DropVaultQuestion()
+    {
+        _forVault = null;
+        VaultQuestion = null;
+    }
+
+    [RelayCommand]
+    private void KeepVault() => DropVaultQuestion();
+
+    [RelayCommand]
+    private async Task UpdateVaultAsync()
+    {
+        if (_forVault is not { } password)
+        {
+            return;
+        }
+
+        DropVaultQuestion();
+        var updated = await _useCases.RunAsync<IUpdateConnectionPasswordUseCase, Result<Unit>>(
+            uc => uc.ExecuteAsync(Workspace.Profile.Id, Workspace.Profile.UserName, password.Value, CancellationToken.None));
+        if (!updated.IsSuccess)
+        {
+            Fail(Strings.Format(Strings.SecurityVaultFailed, updated.Error?.Message ?? string.Empty));
+            return;
+        }
+
+        StatusIsError = false;
+        Status = Strings.SecurityVaultUpdated;
+        UserNotices.Post(false, Strings.SecurityVaultUpdated);
+    }
+
+    // The privilege tree (ADR-MDA-069): schemas or databases, and the objects of the chosen kind.
+    private IReadOnlyList<PrivilegeNodeViewModel> _roots = [];
+    private readonly Dictionary<string, IReadOnlyList<DatabaseObject>> _objects = new(StringComparer.Ordinal);
+    private IReadOnlyList<DatabaseObject>? _schemas;
+    private bool _refreshingTree;
+
+    /// <summary>The lines of the tree.</summary>
+    public ObservableCollection<PrivilegeNodeViewModel> PrivilegeTree { get; } = [];
+
+    /// <summary>Whether the chosen kind of object is marked in the tree rather than typed.</summary>
+    public bool ShowTree => IsObjectKind || IsContainerKind;
+
+    /// <summary>Whether the object is typed: privileges of a database or of the server.</summary>
+    public bool ShowObjectFields => !ShowTree;
+
+    private bool IsObjectKind => GrantType is "table" or "view" or "sequence";
+
+    // MySQL names a schema "database".
+    private bool IsContainerKind => GrantType == "schema" || (GrantType == "database" && IsHostBased);
+
+    partial void OnGrantPrivilegeChanged(string? value) => RefreshTree();
+
+    private async Task ReadSchemasAsync()
+    {
+        _objects.Clear();
+        _schemas = null;
+        var read = await _useCases.RunAsync<IListMetadataUseCase, Result<IReadOnlyList<DatabaseObject>>>(
+            uc => uc.ExecuteAsync(Session, new MetadataQuery(null, null, null, SessionWorkspaceViewModel.MetadataLimit, null), CancellationToken.None));
+        if (!read.IsSuccess)
+        {
+            Fail(read.Error?.Message);
+        }
+        else
+        {
+            _schemas = [.. read.Value.Where(o => o.Kind == DatabaseObjectKind.Schema)];
+        }
+
+        BuildTree();
+    }
+
+    private void BuildTree()
+    {
+        _roots = !ShowTree || _schemas is null ? [] : [.. _schemas.Select(s => IsObjectKind
+            ? new PrivilegeNodeViewModel(this, s.Name, metadataId: s.Id)
+            : new PrivilegeNodeViewModel(this, s.Name))];
+        PrivilegeTree.Clear();
+        foreach (var root in _roots)
+        {
+            if (root.IsGroup)
+            {
+                root.Children.Add(new PrivilegeNodeViewModel(null, Strings.WorkspaceLoading));
+            }
+
+            PrivilegeTree.Add(root);
+        }
+
+        OnPropertyChanged(nameof(ShowTree));
+        OnPropertyChanged(nameof(ShowObjectFields));
+        RefreshTree();
+    }
+
+    internal async Task LoadObjectsAsync(PrivilegeNodeViewModel group)
+    {
+        if (group.IsLoaded || group.MetadataId is not { } id)
+        {
+            return;
+        }
+
+        if (!_objects.TryGetValue(id, out var objects))
+        {
+            var read = await _useCases.RunAsync<IListMetadataUseCase, Result<IReadOnlyList<DatabaseObject>>>(
+                uc => uc.ExecuteAsync(Session, new MetadataQuery(id, null, null, SessionWorkspaceViewModel.MetadataLimit, null), CancellationToken.None));
+            if (!read.IsSuccess)
+            {
+                Fail(read.Error?.Message);
+                return;
+            }
+
+            _objects[id] = objects = read.Value;
+        }
+
+        // The kind may have changed while the server answered.
+        if (group.IsLoaded || !_roots.Contains(group))
+        {
+            return;
+        }
+
+        group.Children.Clear();
+        foreach (var item in objects.Where(IsOfChosenKind))
+        {
+            group.Children.Add(new PrivilegeNodeViewModel(this, item.Name, group.Name));
+        }
+
+        group.IsLoaded = true;
+        RefreshTree();
+    }
+
+    private bool IsOfChosenKind(DatabaseObject item) => GrantType switch
+    {
+        "table" => item.Kind == DatabaseObjectKind.Table,
+        "view" => item.Kind is DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView,
+        _ => item.Kind == DatabaseObjectKind.Sequence,
+    };
+
+    // A box was marked or cleared: on a schema of objects, every object of it.
+    internal async Task MarkAsync(PrivilegeNodeViewModel node, bool wanted)
+    {
+        if (node.IsGroup)
+        {
+            await LoadObjectsAsync(node);
+            if (!node.IsLoaded)
+            {
+                RefreshTree();
+                return;
+            }
+        }
+
+        _refreshingTree = true;
+        foreach (var target in node.IsGroup ? [.. node.Children] : new[] { node })
+        {
+            Mark(target, wanted);
+        }
+
+        _refreshingTree = false;
+        RefreshTree();
+    }
+
+    private void Mark(PrivilegeNodeViewModel node, bool wanted)
+    {
+        if (GrantType is not { } type || GrantPrivilege is not { } privilege)
+        {
+            return;
+        }
+
+        var earlier = Pending.Where(p => Concerns(p.Change, node)).ToList();
+        foreach (var change in earlier)
+        {
+            DropPreview();
+            Pending.Remove(change);
+        }
+
+        if (wanted == Direct(node))
+        {
+            return;
+        }
+
+        var label = node.Schema is null ? node.Name : $"{node.Schema}.{node.Name}";
+        Queue(
+            new AccessChange(wanted ? AccessChangeKind.GrantPrivilege : AccessChangeKind.RevokePrivilege, Name, Scope,
+                ObjectType: type, Schema: node.Schema, Object: node.Name, Privilege: privilege, WithOption: wanted && GrantWithOption),
+            Strings.Format(wanted ? Strings.SecurityPendingGrant : Strings.SecurityPendingRevoke, privilege, label));
+    }
+
+    private bool Concerns(AccessChange change, PrivilegeNodeViewModel node) =>
+        change.Kind is AccessChangeKind.GrantPrivilege or AccessChangeKind.RevokePrivilege
+        && change.ObjectType == GrantType && change.Privilege == GrantPrivilege && change.Schema == node.Schema && change.Object == node.Name;
+
+    private IEnumerable<PrivilegeDto> Granted(PrivilegeNodeViewModel node) => Privileges.Select(p => p.Source).Where(p =>
+        p.ObjectType == GrantType && p.Privilege == GrantPrivilege
+        && (node.Schema is null ? (p.Object ?? p.Schema) == node.Name : p.Schema == node.Schema && p.Object == node.Name));
+
+    private bool Direct(PrivilegeNodeViewModel node) => Granted(node).Any(p => p.Direct);
+
+    private void RefreshTree()
+    {
+        if (_refreshingTree)
+        {
+            return;
+        }
+
+        foreach (var root in _roots)
+        {
+            if (!root.IsGroup)
+            {
+                Refresh(root);
+            }
+            else if (!root.IsLoaded)
+            {
+                // Before the objects are read, only whether something of the schema is granted is known.
+                var some = Privileges.Any(p => p.Source.Direct && p.Source.ObjectType == GrantType && p.Source.Privilege == GrantPrivilege
+                    && p.Source.Schema == root.Name);
+                root.Show(some ? null : false);
+            }
+            else
+            {
+                foreach (var child in root.Children)
+                {
+                    Refresh(child);
+                }
+
+                var marked = root.Children.Count(c => c.IsChecked == true);
+                root.Show(marked == 0 ? false : marked == root.Children.Count ? true : null);
+            }
+        }
+    }
+
+    private void Refresh(PrivilegeNodeViewModel node)
+    {
+        var pending = Pending.LastOrDefault(p => Concerns(p.Change, node));
+        var through = Granted(node).Where(p => !p.Direct).Select(p => p.Grantee).Distinct(StringComparer.Ordinal).ToList();
+        node.Show(
+            pending is null ? Direct(node) : pending.Change.Kind == AccessChangeKind.GrantPrivilege,
+            through.Count == 0 ? string.Empty : Strings.Format(Strings.SecurityThrough, string.Join(", ", through)));
+    }
+
     // Only the MySQL family commits each grant on its own, and it is also the one that writes users as user@host.
     private bool IsHostBased => _features is { TransactionalChanges: false };
 
@@ -294,6 +547,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
     {
         GrantPrivileges = value is not null && _features?.Privileges.TryGetValue(value, out var names) == true ? names : [];
         GrantPrivilege = GrantPrivileges.Count > 0 ? GrantPrivileges[0] : null;
+        BuildTree();
     }
 
     // A preview shows what was in the list: any change to it, or to the password, asks for another.
@@ -308,6 +562,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
     private async Task LoadAsync()
     {
         _loaded = true;
+        StatusIsError = false;
         var features = await _useCases.RunAsync<IAccessControlUseCases, Result<AccessFeatures>>(
             uc => uc.GetFeaturesAsync(Session, CancellationToken.None));
         if (!features.IsSuccess)
@@ -350,6 +605,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
 
         var details = read.Value;
         var principal = details.Principal;
+        _isOwnUser = principal.IsCurrent;
         General = Describe(principal);
         AttributeCanLogin = principal.CanLogin;
         AttributeSuperuser = principal.Superuser;
@@ -375,6 +631,15 @@ public sealed partial class PrincipalViewModel : PageViewModel
             p.Grantable ? Strings.SecurityYes : string.Empty,
             p.Direct ? Strings.SecurityDirect : Strings.Format(Strings.SecurityThrough, p.Grantee),
             p))];
+        if (!IsPublic)
+        {
+            await ReadSchemasAsync();
+            if (StatusIsError)
+            {
+                return;
+            }
+        }
+
         var when = details.CollectedAtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
         StatusIsError = false;
         Status = details.Truncated
@@ -484,6 +749,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
     private async Task CancelEditAsync()
     {
         DropPreview();
+        DropVaultQuestion();
         Pending.Clear();
         Password = PasswordAgain = string.Empty;
         if (IsNew)
@@ -673,6 +939,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
     private async Task PreviewAsync()
     {
         DropPreview();
+        DropVaultQuestion();
         if (Pending.Count == 0)
         {
             Fail(Strings.SecurityNothingPending);
@@ -730,6 +997,11 @@ public sealed partial class PrincipalViewModel : PageViewModel
             return;
         }
 
+        // Only the user of the connection has its password in the vault, and it changes there only with consent.
+        var own = _isOwnUser && Workspace.Profile.Authentication == nameof(AuthenticationKind.UsernamePassword)
+            ? changes.LastOrDefault(c => c.Kind == AccessChangeKind.SetPassword)?.Password
+            : null;
+
         var created = changes.FirstOrDefault(c => c.Kind == AccessChangeKind.CreatePrincipal);
         var dropped = changes.Any(c => c.Kind == AccessChangeKind.DropPrincipal);
         Pending.Clear();
@@ -755,6 +1027,11 @@ public sealed partial class PrincipalViewModel : PageViewModel
         StatusIsError = false;
         Status = Strings.SecurityApplied;
         UserNotices.Post(false, Strings.SecurityApplied);
+        if (own is not null)
+        {
+            _forVault = own;
+            VaultQuestion = Strings.Format(Strings.SecurityVaultQuestion, Workspace.Profile.Name);
+        }
     }
 
     private static string Text(AccessWarningKind warning) => warning switch

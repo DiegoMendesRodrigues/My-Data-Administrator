@@ -2,6 +2,7 @@ using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Access;
 using MyDataAdministrator.Application.Contracts.Catalog;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.Editor;
@@ -294,7 +295,7 @@ internal sealed class FakeDataLocation : IDataLocationService
 
 /// <summary>Scriptable implementation of every use case the view models call.</summary>
 internal sealed class FakeBackend :
-    IListConnectionsUseCase, ICatalogUseCases, IListConnectorsUseCase, ICreateConnectionUseCase, ITestConnectionUseCase,
+    IListConnectionsUseCase, ICatalogUseCases, IAccessControlUseCases, IUpdateConnectionPasswordUseCase, IListConnectorsUseCase, ICreateConnectionUseCase, ITestConnectionUseCase,
     IOpenSessionUseCase, ICloseSessionUseCase, IExecuteQueryUseCase, IListMetadataUseCase,
     IUpdateConnectionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ISetConnectionGroupUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IRenameConnectionUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase,
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
@@ -966,6 +967,44 @@ internal sealed class FakeBackend :
 
     // What every catalog folder lists, by name.
     public List<string> CatalogNames { get; } = [];
+
+    // The user or role the security tab reads, and what it was granted.
+    public PrincipalDetailsDto? Principal { get; set; }
+
+    // Each password saved in the vault for the connection.
+    public List<(string? UserName, string Password)> VaultUpdates { get; } = [];
+
+    public List<IReadOnlyList<AccessChange>> AppliedChanges { get; } = [];
+
+    Task<Result<AccessFeatures>> IAccessControlUseCases.GetFeaturesAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<AccessFeatures>.Success(new AccessFeatures(
+            [],
+            new Dictionary<string, IReadOnlyList<string>> { ["schema"] = ["USAGE", "CREATE"], ["table"] = ["SELECT", "INSERT"], ["database"] = ["CONNECT"] },
+            true,
+            [])));
+
+    Task<Result<IReadOnlyList<PrincipalDto>>> IAccessControlUseCases.ListPrincipalsAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<PrincipalDto>>.Success([Principal!.Principal]));
+
+    Task<Result<PrincipalDetailsDto>> IAccessControlUseCases.GetPrincipalAsync(Guid sessionId, string name, string? scope, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<PrincipalDetailsDto>.Success(Principal!));
+
+    Task<Result<AccessPreviewDto>> IAccessControlUseCases.PreviewAsync(Guid sessionId, IReadOnlyList<AccessChange> changes, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<AccessPreviewDto>.Success(new AccessPreviewDto(
+            ["..."], false, true, [], new ConfirmationRequestDto("token", "t", "Administrative", false, false, DateTimeOffset.UtcNow.AddMinutes(1)))));
+
+    Task<Result<AccessApplyResultDto>> IAccessControlUseCases.ApplyAsync(
+        Guid sessionId, IReadOnlyList<AccessChange> changes, string confirmationToken, CancellationToken cancellationToken)
+    {
+        AppliedChanges.Add(changes);
+        return Task.FromResult(Result<AccessApplyResultDto>.Success(new AccessApplyResultDto(true, changes.Count, changes.Count, null, null)));
+    }
+
+    Task<Result<Unit>> IUpdateConnectionPasswordUseCase.ExecuteAsync(Guid connectionId, string? userName, string password, CancellationToken cancellationToken)
+    {
+        VaultUpdates.Add((userName, password));
+        return Task.FromResult(Result.Success());
+    }
 
     IReadOnlyList<CatalogFolder> ICatalogUseCases.Folders(Guid sessionId) => [];
 

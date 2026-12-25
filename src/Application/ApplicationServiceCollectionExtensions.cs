@@ -84,6 +84,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IApplyDataChangesUseCase, DataEditing.ApplyDataChangesUseCase>();
         services.AddScoped<IGetCreateScriptUseCase, GetCreateScriptUseCase>();
         services.AddScoped<IUpdateConnectionUseCase, UpdateConnectionUseCase>();
+        services.AddScoped<IUpdateConnectionPasswordUseCase, UpdateConnectionPasswordUseCase>();
         services.AddScoped<ISetConnectionGroupUseCase, SetConnectionGroupUseCase>();
         services.AddScoped<IRenameConnectionUseCase, RenameConnectionUseCase>();
         services.AddScoped<IDuplicateConnectionUseCase, DuplicateConnectionUseCase>();
