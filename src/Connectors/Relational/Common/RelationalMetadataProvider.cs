@@ -106,10 +106,10 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
 
     /// <summary>
     /// Whether <paramref name="container"/> (<c>null</c> is the root) has a folder of <paramref name="kind"/> read on its own.
-    /// By default only the indexes of the tables of a schema.
+    /// By default the indexes and the triggers of the tables of a schema.
     /// </summary>
     protected virtual bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
-        kind == DatabaseObjectKind.Index && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
+        kind is DatabaseObjectKind.Index or DatabaseObjectKind.Trigger && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
 
     /// <summary>The objects of a folder of <paramref name="kind"/>. Called only when <see cref="HasFolder"/> is true.</summary>
     protected virtual Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
@@ -118,9 +118,23 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
         RelationalObjectId? container,
         DatabaseObjectKind kind,
         CancellationToken cancellationToken) =>
-        kind == DatabaseObjectKind.Index
-            ? LoadIndexesAsync(connection, transaction, container, cancellationToken)
-            : Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success([]));
+        kind switch
+        {
+            DatabaseObjectKind.Index => LoadIndexesAsync(connection, transaction, container, cancellationToken),
+            DatabaseObjectKind.Trigger => LoadTriggersAsync(connection, transaction, container, cancellationToken),
+            _ => Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success([])),
+        };
+
+    /// <summary>
+    /// The triggers of every table of <paramref name="container"/>, the same ones listed under each table, built with
+    /// <see cref="TriggerNode"/>. A connector that declares no folder of triggers keeps the empty list.
+    /// </summary>
+    protected virtual Task<Result<IReadOnlyList<DatabaseObject>>> LoadTriggersAsync(
+        DbConnection connection,
+        DbTransaction? transaction,
+        RelationalObjectId? container,
+        CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success([]));
 
     /// <summary>
     /// The indexes of every table of <paramref name="container"/>, the same ones <see cref="LoadChildrenAsync"/> lists under each
@@ -158,6 +172,14 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
     {
         ArgumentNullException.ThrowIfNull(relation);
         var node = Node(RelationalObjectId.Create(DatabaseObjectKind.Index, [.. relation.Parts, name]), name, relation, schema);
+        return node with { Properties = new Dictionary<string, string?>(node.Properties) { [DatabaseObject.TableProperty] = relation.Parts[^1] } };
+    }
+
+    /// <summary>Creates the object of a trigger of <paramref name="relation"/>: the same under the table and in the folder of triggers.</summary>
+    protected static DatabaseObject TriggerNode(RelationalObjectId relation, string name, string? schema)
+    {
+        ArgumentNullException.ThrowIfNull(relation);
+        var node = Node(RelationalObjectId.Create(DatabaseObjectKind.Trigger, [.. relation.Parts, name]), name, relation, schema);
         return node with { Properties = new Dictionary<string, string?>(node.Properties) { [DatabaseObject.TableProperty] = relation.Parts[^1] } };
     }
 

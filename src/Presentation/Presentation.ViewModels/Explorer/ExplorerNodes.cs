@@ -146,7 +146,7 @@ public sealed class TablesFolderViewModel : MetadataFolderViewModel
 
 /// <summary>
 /// A folder of a schema, or of a database without schemas, read only when it is opened: the indexes of all its tables, the
-/// data types, the aggregate functions or the packages (ADR-MDA-070).
+/// data types, the aggregate functions, the packages, the synonyms or the triggers of all its tables (ADR-MDA-070).
 /// </summary>
 public sealed class LazyObjectsFolderViewModel : MetadataFolderViewModel
 {
@@ -157,6 +157,8 @@ public sealed class LazyObjectsFolderViewModel : MetadataFolderViewModel
         (SchemaFolder.DataTypes, DatabaseObjectKind.DataType),
         (SchemaFolder.Aggregates, DatabaseObjectKind.Aggregate),
         (SchemaFolder.Packages, DatabaseObjectKind.Package),
+        (SchemaFolder.Synonyms, DatabaseObjectKind.Synonym),
+        (SchemaFolder.Triggers, DatabaseObjectKind.Trigger),
     ];
 
     private readonly ObservableCollection<ViewModelBase> _items;
@@ -179,7 +181,12 @@ public sealed class LazyObjectsFolderViewModel : MetadataFolderViewModel
         Session = session;
         Parent = container;
         ObjectKind = objectKind;
-        Kind = objectKind == DatabaseObjectKind.Index ? FolderKind.Indexes : FolderKind.Other;
+        Kind = objectKind switch
+        {
+            DatabaseObjectKind.Index => FolderKind.Indexes,
+            DatabaseObjectKind.Trigger => FolderKind.Triggers,
+            _ => FolderKind.Other,
+        };
     }
 
     /// <summary>The kind of object the folder lists.</summary>
@@ -249,6 +256,8 @@ public sealed class LazyObjectsFolderViewModel : MetadataFolderViewModel
         DatabaseObjectKind.DataType => Strings.FolderDataTypes,
         DatabaseObjectKind.Aggregate => Strings.FolderAggregates,
         DatabaseObjectKind.Package => Strings.FolderPackages,
+        DatabaseObjectKind.Synonym => Strings.FolderSynonyms,
+        DatabaseObjectKind.Trigger => Strings.FolderTriggers,
         _ => Strings.FolderIndexes,
     };
 
@@ -256,6 +265,8 @@ public sealed class LazyObjectsFolderViewModel : MetadataFolderViewModel
     {
         DatabaseObjectKind.DataType => "Text",
         DatabaseObjectKind.Aggregate or DatabaseObjectKind.Package => "Script",
+        DatabaseObjectKind.Synonym => "Link",
+        DatabaseObjectKind.Trigger => "Bolt",
         _ => "Index",
     });
 
@@ -283,7 +294,7 @@ public sealed class LazyObjectsFolderViewModel : MetadataFolderViewModel
         {
             foreach (var node in read.Nodes)
             {
-                node.ShowTable = ObjectKind == DatabaseObjectKind.Index;
+                node.ShowTable = ObjectKind is DatabaseObjectKind.Index or DatabaseObjectKind.Trigger;
                 _items.Add(node);
             }
 

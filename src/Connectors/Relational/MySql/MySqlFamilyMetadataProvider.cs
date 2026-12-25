@@ -77,6 +77,20 @@ internal sealed class MySqlFamilyMetadataProvider(MySqlFamilyProvider provider) 
         WHERE EVENT_OBJECT_SCHEMA = @schema AND EVENT_OBJECT_TABLE = @name ORDER BY TRIGGER_NAME
         """;
 
+    private const string SchemaTriggersSql = """
+        SELECT TRIGGER_NAME, EVENT_OBJECT_TABLE FROM information_schema.TRIGGERS
+        WHERE EVENT_OBJECT_SCHEMA = @schema ORDER BY TRIGGER_NAME, EVENT_OBJECT_TABLE
+        """;
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadTriggersAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
+    {
+        var schema = container!.Parts[0];
+        var triggers = await QueryAsync(
+            connection, transaction, SchemaTriggersSql, r => (Name: Text(r, 0)!, Table: Text(r, 1)!), cancellationToken, ("schema", schema)).ConfigureAwait(false);
+        return triggers.Select(t => TriggerNode(RelationalObjectId.Create(DatabaseObjectKind.Table, schema, t.Table), t.Name, schema)).ToArray();
+    }
+
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadChildrenAsync(
         DbConnection connection,
         DbTransaction? transaction,
@@ -133,11 +147,10 @@ internal sealed class MySqlFamilyMetadataProvider(MySqlFamilyProvider provider) 
 
         var indexes = await QueryAsync(connection, transaction, IndexesSql, r => Text(r, 0)!, cancellationToken, args).ConfigureAwait(false);
         items.AddRange(indexes.Select(n => IndexNode(parent, n, s)));
-        foreach (var (sql, kind) in new[] { (ConstraintsSql, DatabaseObjectKind.Constraint), (TriggersSql, DatabaseObjectKind.Trigger) })
-        {
-            var names = await QueryAsync(connection, transaction, sql, r => Text(r, 0)!, cancellationToken, args).ConfigureAwait(false);
-            items.AddRange(names.Select(n => Node(RelationalObjectId.Create(kind, s, t, n), n, parent, s)));
-        }
+        var constraints = await QueryAsync(connection, transaction, ConstraintsSql, r => Text(r, 0)!, cancellationToken, args).ConfigureAwait(false);
+        items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, s, t, n), n, parent, s)));
+        var triggers = await QueryAsync(connection, transaction, TriggersSql, r => Text(r, 0)!, cancellationToken, args).ConfigureAwait(false);
+        items.AddRange(triggers.Select(n => TriggerNode(parent, n, s)));
 
         MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => Text(r, 0)!, cancellationToken, args).ConfigureAwait(false));
         return items;

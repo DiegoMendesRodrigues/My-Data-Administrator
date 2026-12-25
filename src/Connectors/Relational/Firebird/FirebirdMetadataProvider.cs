@@ -81,6 +81,13 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
         ORDER BY 1, 2
         """;
 
+    private const string DatabaseTriggersSql = """
+        SELECT TRIM(t.RDB$TRIGGER_NAME), TRIM(t.RDB$RELATION_NAME) FROM RDB$TRIGGERS t
+        JOIN RDB$RELATIONS r ON r.RDB$RELATION_NAME = t.RDB$RELATION_NAME
+        WHERE COALESCE(t.RDB$SYSTEM_FLAG, 0) = 0 AND COALESCE(r.RDB$SYSTEM_FLAG, 0) = 0 AND r.RDB$VIEW_BLR IS NULL
+        ORDER BY 1, 2
+        """;
+
     private const string ForeignKeysSql = "SELECT TRIM(RDB$CONSTRAINT_NAME) FROM RDB$RELATION_CONSTRAINTS WHERE RDB$RELATION_NAME = @name AND RDB$CONSTRAINT_TYPE = 'FOREIGN KEY'";
 
     private const string ConstraintsSql = """
@@ -130,7 +137,7 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
 
     // No schemas: the tables are at the root.
     protected override bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
-        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Package && container is null;
+        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Package or DatabaseObjectKind.Trigger && container is null;
 
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
         DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, DatabaseObjectKind kind, CancellationToken cancellationToken)
@@ -138,6 +145,11 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
         if (kind == DatabaseObjectKind.Index)
         {
             return await LoadIndexesAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (kind == DatabaseObjectKind.Trigger)
+        {
+            return await LoadTriggersAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
         }
 
         var names = await QueryAsync(connection, transaction, kind == DatabaseObjectKind.Package ? PackagesSql : DomainsSql, r => r.GetString(0), cancellationToken).ConfigureAwait(false);
@@ -150,6 +162,14 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
         var indexes = await QueryAsync(
             connection, transaction, DatabaseIndexesSql, r => (Name: r.GetString(0), Table: r.GetString(1)), cancellationToken).ConfigureAwait(false);
         return indexes.Select(i => IndexNode(RelationalObjectId.Create(DatabaseObjectKind.Table, i.Table), i.Name, null)).ToArray();
+    }
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadTriggersAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
+    {
+        var triggers = await QueryAsync(
+            connection, transaction, DatabaseTriggersSql, r => (Name: r.GetString(0), Table: r.GetString(1)), cancellationToken).ConfigureAwait(false);
+        return triggers.Select(t => TriggerNode(RelationalObjectId.Create(DatabaseObjectKind.Table, t.Table), t.Name, null)).ToArray();
     }
 
     protected override async Task<Result<string>> GetCreateScriptCoreAsync(
@@ -249,11 +269,10 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
 
         var indexes = await QueryAsync(connection, transaction, IndexesSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
         items.AddRange(indexes.Select(n => IndexNode(parent, n, null)));
-        foreach (var (sql, kind) in new[] { (ConstraintsSql, DatabaseObjectKind.Constraint), (TriggersSql, DatabaseObjectKind.Trigger) })
-        {
-            var names = await QueryAsync(connection, transaction, sql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
-            items.AddRange(names.Select(n => Node(RelationalObjectId.Create(kind, table, n), n, parent, null)));
-        }
+        var constraints = await QueryAsync(connection, transaction, ConstraintsSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
+        items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, table, n), n, parent, null)));
+        var triggers = await QueryAsync(connection, transaction, TriggersSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
+        items.AddRange(triggers.Select(n => TriggerNode(parent, n, null)));
 
         MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false));
 

@@ -35,4 +35,10 @@ public enum SchemaFolder
 
     /// <summary>Packages of procedures and functions, read only when the folder is opened.</summary>
     Packages,
+
+    /// <summary>Synonyms, read only when the folder is opened.</summary>
+    Synonyms,
+
+    /// <summary>Triggers of every table of the schema or database, read only when the folder is opened.</summary>
+    Triggers,
 }

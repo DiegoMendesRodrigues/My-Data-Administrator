@@ -709,11 +709,24 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         }
     }
 
-    /// <summary>The indexes of <paramref name="table"/> changed: the folder that lists them forgets what it read.</summary>
-    internal Task InvalidateIndexesOfAsync(MetadataNodeViewModel table) =>
-        FindParent(table) is { } container ? container.InvalidateIndexesAsync()
-        : Objects.Contains(table) ? _rootLazy.GetValueOrDefault(Application.Abstractions.Connectors.SchemaFolder.Indexes)?.InvalidateAsync() ?? Task.CompletedTask
-        : Task.CompletedTask;
+    /// <summary>The indexes or triggers of <paramref name="table"/> may have changed: the folders that list them forget what they read.</summary>
+    internal async Task InvalidateTableFoldersOfAsync(MetadataNodeViewModel table)
+    {
+        if (FindParent(table) is { } container)
+        {
+            await container.InvalidateTableFoldersAsync();
+        }
+        else if (Objects.Contains(table))
+        {
+            foreach (var folder in new[] { Application.Abstractions.Connectors.SchemaFolder.Indexes, Application.Abstractions.Connectors.SchemaFolder.Triggers })
+            {
+                if (_rootLazy.TryGetValue(folder, out var line))
+                {
+                    await line.InvalidateAsync();
+                }
+            }
+        }
+    }
 
     private MetadataNodeViewModel? FindParent(MetadataNodeViewModel node)
     {

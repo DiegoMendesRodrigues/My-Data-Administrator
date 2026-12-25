@@ -42,7 +42,7 @@ public sealed class FirebirdConnector : IDatabaseConnector, ICapabilityProvider
         [
             SchemaFolder.Tables, SchemaFolder.ForeignTables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.Functions,
             SchemaFolder.Procedures, SchemaFolder.Sequences, SchemaFolder.DataTypes,
-            SchemaFolder.Packages,
+            SchemaFolder.Packages, SchemaFolder.Triggers,
         ];
 
     /// <inheritdoc />

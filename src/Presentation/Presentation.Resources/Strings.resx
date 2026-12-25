@@ -2227,6 +2227,9 @@ Restaurar substitui os dados atuais.</value>
   <data name="FolderPackages" xml:space="preserve">
     <value>Pacotes</value>
   </data>
+  <data name="FolderSynonyms" xml:space="preserve">
+    <value>Sinônimos</value>
+  </data>
   <data name="FolderIndexes" xml:space="preserve">
     <value>Índices</value>
   </data>

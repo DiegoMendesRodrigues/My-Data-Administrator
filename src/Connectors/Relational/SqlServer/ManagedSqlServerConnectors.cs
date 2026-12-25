@@ -31,6 +31,7 @@ public sealed class AzureSqlConnector(TimeProvider timeProvider) : SqlServerConn
         [
             SchemaFolder.Tables, SchemaFolder.ForeignTables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.Functions,
             SchemaFolder.Procedures, SchemaFolder.Sequences, SchemaFolder.DataTypes,
+            SchemaFolder.Synonyms, SchemaFolder.Triggers,
         ];
 
     private protected override CapabilityDescriptor[] Adjust(CapabilityDescriptor[] capabilities) =>

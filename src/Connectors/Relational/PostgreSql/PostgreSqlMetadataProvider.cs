@@ -164,6 +164,25 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
         ORDER BY t.tgname
         """;
 
+    // The same relations whose triggers are listed under them: tables, partitioned and foreign tables.
+    private const string SchemaTriggersSql = """
+        SELECT t.tgname, c.relname
+        FROM pg_catalog.pg_trigger t
+        JOIN pg_catalog.pg_class c ON c.oid = t.tgrelid
+        JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = @schema AND c.relkind IN ('r', 'p', 'f') AND NOT t.tgisinternal
+        ORDER BY t.tgname, c.relname
+        """;
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadTriggersAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
+    {
+        var schema = container!.Parts[0];
+        var triggers = await QueryAsync(
+            connection, transaction, SchemaTriggersSql, r => (Name: r.GetString(0), Table: r.GetString(1)), cancellationToken, ("schema", schema)).ConfigureAwait(false);
+        return triggers.Select(t => TriggerNode(RelationalObjectId.Create(DatabaseObjectKind.Table, schema, t.Table), t.Name, schema)).ToArray();
+    }
+
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadChildrenAsync(
         DbConnection connection,
         DbTransaction? transaction,
@@ -188,7 +207,7 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
     }
 
     protected override bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
-        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Aggregate
+        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Aggregate or DatabaseObjectKind.Trigger
         && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
 
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
@@ -197,6 +216,11 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
         if (kind == DatabaseObjectKind.Index)
         {
             return await LoadIndexesAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (kind == DatabaseObjectKind.Trigger)
+        {
+            return await LoadTriggersAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
         }
 
         var schema = container!.Parts[0];
@@ -330,7 +354,7 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
         items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, schema, table, n), n, parent, schema)));
         MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false));
         var triggers = await QueryAsync(connection, transaction, TriggersSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
-        items.AddRange(triggers.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Trigger, schema, table, n), n, parent, schema)));
+        items.AddRange(triggers.Select(n => TriggerNode(parent, n, schema)));
         return items;
     }
 

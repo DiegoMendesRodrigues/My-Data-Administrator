@@ -57,6 +57,7 @@ public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
         [
             SchemaFolder.Tables, SchemaFolder.ForeignTables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.Functions,
             SchemaFolder.Procedures, SchemaFolder.Sequences, SchemaFolder.DataTypes, SchemaFolder.Aggregates,
+            SchemaFolder.Synonyms, SchemaFolder.Triggers,
         ];
 
     /// <inheritdoc />

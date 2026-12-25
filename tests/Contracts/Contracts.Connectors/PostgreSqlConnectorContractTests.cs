@@ -18,6 +18,9 @@ public class PostgreSqlConnectorContractTests : ConnectorContractTests
 
     protected override string LongRunningSql => "SELECT pg_sleep(30)";
 
+    protected override (string Create, string Drop, string Name, string Script)? TriggerSample =>
+        ("CREATE TRIGGER mda_trg BEFORE UPDATE ON contract_items FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger()", "DROP TRIGGER mda_trg ON contract_items", "mda_trg", "suppress_redundant_updates_trigger");
+
     protected override async Task<IDatabaseConnector> CreateConnectorAsync()
     {
         var connectionString = TestServers.ConnectionString(Variable, "contract tests");

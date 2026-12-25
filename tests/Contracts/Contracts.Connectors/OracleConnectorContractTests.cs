@@ -29,6 +29,13 @@ public sealed class OracleConnectorContractTests : ConnectorContractTests
 
     protected override string InsertItemSql => "INSERT INTO contract_items (name) VALUES (:name)";
 
+    protected override (string Create, string Drop, string Name, string Script)? TriggerSample =>
+        ("CREATE TRIGGER mda_trg BEFORE INSERT ON contract_items FOR EACH ROW BEGIN :new.name := TRIM(:new.name); END;",
+         "DROP TRIGGER mda_trg", "MDA_TRG", "TRIM(:new.name)");
+
+    protected override (string Create, string Drop, string Name, string Script)? SynonymSample =>
+        ("CREATE SYNONYM mda_syn FOR contract_items", "DROP SYNONYM mda_syn", "MDA_SYN", "SYNONYM");
+
     protected override PackageSample? Packages => new(
         [
             "CREATE PACKAGE mda_pkg AS FUNCTION answer RETURN NUMBER; END mda_pkg;",
@@ -43,7 +50,7 @@ public sealed class OracleConnectorContractTests : ConnectorContractTests
         var connectionString = TestServers.OptionalConnectionString(Variable, "contract tests");
         _admin = new OracleConnectionStringBuilder(connectionString) { Pooling = false };
         await ExecuteAsync(_admin.ConnectionString, $"CREATE USER {_user} IDENTIFIED BY \"{_password}\"");
-        await ExecuteAsync(_admin.ConnectionString, $"GRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, CREATE VIEW, CREATE PROCEDURE, UNLIMITED TABLESPACE TO {_user}");
+        await ExecuteAsync(_admin.ConnectionString, $"GRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, CREATE VIEW, CREATE PROCEDURE, CREATE TRIGGER, CREATE SYNONYM, UNLIMITED TABLESPACE TO {_user}");
         var seeded = new OracleConnectionStringBuilder(_admin.ConnectionString) { UserID = _user, Password = _password };
         await ExecuteAsync(
             seeded.ConnectionString,
