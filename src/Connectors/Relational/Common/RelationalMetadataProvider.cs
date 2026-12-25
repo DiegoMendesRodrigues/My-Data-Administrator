@@ -14,7 +14,7 @@ namespace MyDataAdministrator.Connectors.Relational;
 public abstract class RelationalMetadataProvider : IMetadataProvider
 {
     /// <summary>Largest page returned in one call.</summary>
-    public const int MaxPageSize = 1000;
+    public const int MaxPageSize = 10_001;
 
     /// <summary>Creates the provider for the sessions of <paramref name="provider"/>.</summary>
     protected RelationalMetadataProvider(AdoNetProvider provider)

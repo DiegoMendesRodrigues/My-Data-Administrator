@@ -29,7 +29,8 @@ public sealed class Db2Connector : IDatabaseConnector, ICapabilityProvider
         ArgumentNullException.ThrowIfNull(timeProvider);
         Descriptor = new ConnectorDescriptor(
             Id, "IBM Db2", "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.UsernamePassword)], [Db2ConnectionFactory.ClientPathOption],
-            Tls: new TlsSupport([TlsModes.Disable, TlsModes.VerifyFull], ClientCertificate: false));
+            Tls: new TlsSupport([TlsModes.Disable, TlsModes.VerifyFull], ClientCertificate: false),
+            HasSchemas: true);
         var provider = new Db2Provider(Id, "Db2");
         ConnectionFactory = new Db2ConnectionFactory(
             provider, timeProvider, "db2", "SELECT CURRENT USER, CURRENT SERVER FROM SYSIBM.SYSDUMMY1", launchOverride);
@@ -43,6 +44,10 @@ public sealed class Db2Connector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IConnectionFactory ConnectionFactory { get; }
+
+    /// <inheritdoc />
+    public IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
+        [SchemaFolder.Tables, SchemaFolder.Views, SchemaFolder.MaterializedViews, SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences];
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }

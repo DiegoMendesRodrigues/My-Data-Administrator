@@ -2412,8 +2412,23 @@ public static class Strings
     public static string FolderTriggers => Get(nameof(FolderTriggers));
     /// <summary>FolderSequences</summary>
     public static string FolderSequences => Get(nameof(FolderSequences));
-    /// <summary>FolderRoutines</summary>
-    public static string FolderRoutines => Get(nameof(FolderRoutines));
+    /// <summary>FolderSchemas</summary>
+    public static string FolderSchemas => Get(nameof(FolderSchemas));
+
+    /// <summary>FolderMaterializedViews</summary>
+    public static string FolderMaterializedViews => Get(nameof(FolderMaterializedViews));
+
+    /// <summary>FolderFunctions</summary>
+    public static string FolderFunctions => Get(nameof(FolderFunctions));
+
+    /// <summary>FolderProcedures</summary>
+    public static string FolderProcedures => Get(nameof(FolderProcedures));
+
+    /// <summary>FolderEmptyTip</summary>
+    public static string FolderEmptyTip => Get(nameof(FolderEmptyTip));
+
+    /// <summary>ExplorerTruncated</summary>
+    public static string ExplorerTruncated => Get(nameof(ExplorerTruncated));
     /// <summary>ExplorerFilter</summary>
     public static string ExplorerFilter => Get(nameof(ExplorerFilter));
     /// <summary>ExplorerOpenEditor</summary>

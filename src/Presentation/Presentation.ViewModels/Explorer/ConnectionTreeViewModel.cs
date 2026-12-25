@@ -339,7 +339,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     {
         ArgumentNullException.ThrowIfNull(folder);
         ArgumentNullException.ThrowIfNull(choices);
-        if (folder.Parent?.Owner is not { } owner)
+        if (folder.Owner is not { } owner)
         {
             return;
         }
@@ -370,7 +370,8 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     }
 
     /// <summary>Reads the tables of a schema again.</summary>
-    public Task RefreshTablesAsync(MetadataFolderViewModel folder) => folder?.Parent?.ReloadChildrenAsync() ?? Task.CompletedTask;
+    public Task RefreshTablesAsync(MetadataFolderViewModel folder) =>
+        folder?.Parent?.ReloadChildrenAsync() ?? folder?.Owner?.RefreshObjectsAsync() ?? Task.CompletedTask;
 
     /// <summary>The table copied from the menu, to paste in the same session.</summary>
     public MetadataNodeViewModel? CopiedTable { get; set; }
@@ -386,10 +387,17 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     /// <summary>Shows the SQL editor of the session that loaded the folder.</summary>
     public void OpenEditorOf(MetadataFolderViewModel folder)
     {
-        if (folder?.Parent is { } schema)
+        if (folder?.Owner is { } owner)
         {
-            ActivateOwner(schema);
+            _workspaces.Activate(owner);
         }
+    }
+
+    /// <summary>Shows the SQL editor of the session of the schemas.</summary>
+    public void OpenEditorOf(SchemasFolderViewModel folder)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        _workspaces.Activate(folder.Session);
     }
 
     /// <summary>The open session of the selected connection or object, if any.</summary>
@@ -397,6 +405,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     {
         ConnectionNodeViewModel node => node.Workspace,
         MetadataNodeViewModel node => node.Owner,
+        SchemasFolderViewModel folder => folder.Session,
         _ => null,
     };
 
@@ -543,6 +552,10 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
     private readonly ConnectionTreeViewModel _tree;
     private readonly ExplorerLeafViewModel _waiting = new(Strings.WorkspaceLoading, "Database");
     private MetadataNodeViewModel? _onlySchema;
+    private SchemasFolderViewModel? _schemas;
+
+    // Which folders of the root are open: a refresh builds them again.
+    private readonly Dictionary<string, bool> _rootFolders = [];
 
     internal ConnectionNodeViewModel(ConnectionTreeViewModel tree, ConnectionItemViewModel item)
     {
@@ -584,6 +597,10 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
         {
             Loading = _onlySchema.EnsureLoadedAsync();
         }
+        else if (expanded)
+        {
+            ExpandSingleSchema();
+        }
     }
 
     internal void Attach(SessionWorkspaceViewModel? workspace)
@@ -596,9 +613,13 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
         if (Workspace is { } old)
         {
             old.Objects.CollectionChanged -= OnObjectsChanged;
+            old.RootsChanged -= OnRootsChanged;
+            old.FilterApplied -= OnFilterApplied;
         }
 
         ForgetSchema();
+        _schemas = null;
+        _rootFolders.Clear();
         _security = null;
         Workspace = workspace;
         Children.Clear();
@@ -610,6 +631,8 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
         }
 
         workspace.Objects.CollectionChanged += OnObjectsChanged;
+        workspace.RootsChanged += OnRootsChanged;
+        workspace.FilterApplied += OnFilterApplied;
         ShowObjects();
         Loading = workspace.OnNavigatedToAsync();
     }
@@ -629,6 +652,37 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
 
     private void OnObjectsChanged(object? sender, NotifyCollectionChangedEventArgs e) => ShowObjects();
 
+    private void OnRootsChanged(object? sender, EventArgs e)
+    {
+        ShowObjects();
+        if (IsExpanded)
+        {
+            ExpandSingleSchema();
+        }
+    }
+
+    private void OnFilterApplied(object? sender, EventArgs e)
+    {
+        var filtering = Workspace?.ObjectFilter.Trim().Length > 0;
+        foreach (var folder in Children.OfType<MetadataFolderViewModel>())
+        {
+            folder.ApplyVisibility(filtering);
+        }
+
+        _schemas?.ApplyVisibility(filtering);
+    }
+
+    // A database with one schema opens it together with the connection, the first time it shows.
+    private void ExpandSingleSchema()
+    {
+        if (Workspace is { RootsLoaded: true, Layout.HasSchemas: true } workspace
+            && workspace.Objects is [{ Object.Kind: Domain.Databases.DatabaseObjectKind.Schema, HasLoaded: false } only])
+        {
+            only.IsExpanded = true;
+            Loading = only.Loading;
+        }
+    }
+
     // After the objects of the database, for the connectors that show users and roles.
     private void AddSecurity()
     {
@@ -646,14 +700,30 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
     private void ShowObjects()
     {
         ForgetSchema();
+        foreach (var folder in Children.OfType<MetadataFolderViewModel>().Where(f => f.Parent is null))
+        {
+            _rootFolders[folder.Name] = folder.IsExpanded;
+        }
+
         Children.Clear();
         if (Workspace is not { } workspace)
         {
             return;
         }
 
-        // A database with one schema shows its folders directly.
-        if (workspace.Objects is [{ Object.Kind: Domain.Databases.DatabaseObjectKind.Schema } only])
+        var layout = workspace.Layout;
+        if (layout.HasSchemas && workspace.Objects.Count > 0 && workspace.Objects.All(n => n.Object.Kind == Domain.Databases.DatabaseObjectKind.Schema))
+        {
+            // Kept between refreshes, so it stays open or closed.
+            _schemas ??= new SchemasFolderViewModel(workspace, null);
+            _schemas.Show(workspace.Objects);
+            Children.Add(_schemas);
+            AddSecurity();
+            return;
+        }
+
+        // Without schemas, a database with a single one (SQLite) shows its folders directly.
+        if (!layout.HasSchemas && workspace.Objects is [{ Object.Kind: Domain.Databases.DatabaseObjectKind.Schema } only])
         {
             _onlySchema = only;
             only.DisplayChildren.CollectionChanged += OnSchemaChanged;
@@ -667,9 +737,20 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
             return;
         }
 
-        foreach (var node in workspace.Objects)
+        // Objects at the root (Firebird) go in the same folders a schema would have.
+        var atRoot = layout.Folders.Count > 0 && workspace.RootsLoaded && !workspace.Objects.Any(n =>
+            n.Object.Kind is Domain.Databases.DatabaseObjectKind.Schema or Domain.Databases.DatabaseObjectKind.Catalog);
+        IEnumerable<ViewModelBase> lines = atRoot
+            ? MetadataNodeViewModel.GroupObjects(workspace.Objects, layout.Folders, null, workspace, _rootFolders)
+            : workspace.Objects;
+        foreach (var line in lines)
         {
-            Children.Add(node);
+            Children.Add(line);
+        }
+
+        if (workspace.RootsTruncated)
+        {
+            Children.Add(new ExplorerLeafViewModel(Strings.Format(Strings.ExplorerTruncated, SessionWorkspaceViewModel.MetadataLimit), "Filter"));
         }
 
         AddSecurity();

@@ -32,10 +32,14 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
     }
 
     /// <inheritdoc />
-    public ConnectorDescriptor Descriptor { get; } = new(Id, "DuckDB", "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)]);
+    public ConnectorDescriptor Descriptor { get; } = new(Id, "DuckDB", "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)], HasSchemas: true);
 
     /// <inheritdoc />
     public IConnectionFactory ConnectionFactory { get; }
+
+    /// <inheritdoc />
+    public IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
+        [SchemaFolder.Tables, SchemaFolder.Views, SchemaFolder.Functions, SchemaFolder.Sequences];
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }

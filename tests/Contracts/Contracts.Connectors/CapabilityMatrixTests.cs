@@ -78,6 +78,23 @@ public sealed class CapabilityMatrixTests
 
     [Theory]
     [MemberData(nameof(ConnectorIds))]
+    public void Connector_DeclaresSchemasAndFolders(string id)
+    {
+        var connector = Connectors.Single(c => c.Descriptor.Id == id);
+        string[] withSchemas =
+        [
+            "postgresql", "aurora-postgresql", "aurora-dsql", "alloydb", "cloudsql-postgresql",
+            "sqlserver", "azure-sql", "azure-sql-mi", "cloudsql-sqlserver", "oracle", "db2", "duckdb",
+        ];
+
+        Assert.Equal(withSchemas.Contains(id), connector.Descriptor.HasSchemas);
+        Assert.Equal(connector.Descriptor.Family == "Relational" || id == "cassandra", connector.SchemaFolders.Contains(SchemaFolder.Tables));
+        Assert.Equal(id == "cassandra" || id is "oracle" or "db2" || (withSchemas.Contains(id) && id is not ("aurora-dsql" or "duckdb") && !id.Contains("sql-mi") && !id.Contains("sqlserver") && id != "azure-sql"),
+            connector.SchemaFolders.Contains(SchemaFolder.MaterializedViews));
+    }
+
+    [Theory]
+    [MemberData(nameof(ConnectorIds))]
     public void Connector_DeclaresEveryCapabilityOnceAndExplainsWhatIsNotComplete(string id)
     {
         var connector = Connectors.Single(c => c.Descriptor.Id == id);

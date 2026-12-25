@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
 
@@ -96,68 +97,125 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
             : "Text";
     }
 
-    // Folders follow the order of the explorer; a folder without objects does not show.
+    /// <summary>Whether the children were read, or are being read.</summary>
+    internal bool HasLoaded => _loaded;
+
+    // Folders follow the order of the explorer. A folder without objects shows only when the connector declares it.
     private void Group()
     {
         var expanded = DisplayChildren.OfType<MetadataFolderViewModel>().ToDictionary(f => f.Name, f => f.IsExpanded);
+        var schemas = DisplayChildren.OfType<SchemasFolderViewModel>().FirstOrDefault();
         DisplayChildren.Clear();
-        var rest = Children.ToList();
         var table = Object.Kind is DatabaseObjectKind.Table or DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView;
+        if (!table && Object.Kind == DatabaseObjectKind.Catalog && _owner!.Layout.HasSchemas && Children.Any(c => c.Object.Kind == DatabaseObjectKind.Schema))
+        {
+            schemas ??= new SchemasFolderViewModel(_owner, this);
+            schemas.Show(Children.Where(c => c.Object.Kind == DatabaseObjectKind.Schema));
+            DisplayChildren.Add(schemas);
+            foreach (var other in Children.Where(c => c.Object.Kind != DatabaseObjectKind.Schema))
+            {
+                DisplayChildren.Add(other);
+            }
 
-        void Folder(string name, FolderKind kind, Func<DatabaseObject, bool> belongs, bool open = false, MetadataNodeViewModel? tablesOf = null)
+            return;
+        }
+
+        if (!table)
+        {
+            // A schema, or a database that holds the objects itself (a Cassandra keyspace).
+            var container = Object.Kind == DatabaseObjectKind.Schema
+                || (Object.Kind == DatabaseObjectKind.Catalog && !Children.Any(c => c.Object.Kind == DatabaseObjectKind.Schema));
+            foreach (var line in GroupObjects(Children, container ? _owner!.Layout.Folders : [], this, _owner!, expanded))
+            {
+                DisplayChildren.Add(line);
+            }
+
+            return;
+        }
+
+        var rest = Children.ToList();
+        void Folder(string name, FolderKind kind, Func<DatabaseObject, bool> belongs, bool open = false)
         {
             var items = rest.Where(c => belongs(c.Object)).ToList();
-
-            // The folder of tables of a schema shows even when empty: a table is created from its menu.
-            if (items.Count == 0 && tablesOf is null)
+            if (items.Count == 0)
             {
                 return;
             }
 
             rest.RemoveAll(items.Contains);
-            var folder = tablesOf is null
-                ? new MetadataFolderViewModel(name, items) { Parent = this, Kind = kind }
-                : new TablesFolderViewModel(name, items, tablesOf) { Parent = this };
-            folder.IsExpanded = expanded.GetValueOrDefault(name, open);
-            DisplayChildren.Add(folder);
+            DisplayChildren.Add(new MetadataFolderViewModel(name, items) { Parent = this, Kind = kind, IsExpanded = expanded.GetValueOrDefault(name, open) });
         }
 
-        if (table)
-        {
-            Folder(Strings.FolderColumns, FolderKind.Columns, o => o.Kind == DatabaseObjectKind.Column, open: true);
-            Folder(Strings.FolderForeignKeys, FolderKind.ForeignKeys, o => o.Kind == DatabaseObjectKind.Constraint && IsForeignKey(o));
-            Folder(Strings.FolderKeys, FolderKind.Keys, o => o.Kind == DatabaseObjectKind.Constraint);
-            Folder(Strings.FolderIndexes, FolderKind.Indexes, o => o.Kind == DatabaseObjectKind.Index);
-            Folder(Strings.FolderTriggers, FolderKind.Triggers, o => o.Kind == DatabaseObjectKind.Trigger);
+        Folder(Strings.FolderColumns, FolderKind.Columns, o => o.Kind == DatabaseObjectKind.Column, open: true);
+        Folder(Strings.FolderForeignKeys, FolderKind.ForeignKeys, o => o.Kind == DatabaseObjectKind.Constraint && IsForeignKey(o));
+        Folder(Strings.FolderKeys, FolderKind.Keys, o => o.Kind == DatabaseObjectKind.Constraint);
+        Folder(Strings.FolderIndexes, FolderKind.Indexes, o => o.Kind == DatabaseObjectKind.Index);
+        Folder(Strings.FolderTriggers, FolderKind.Triggers, o => o.Kind == DatabaseObjectKind.Trigger);
 
-            // A primary key the connector does not report as a constraint still shows, from its columns.
-            var primary = Children.Where(c => c.Object.IsPrimaryKey == true && c.Object.Kind == DatabaseObjectKind.Column).Select(c => c.Name).ToList();
-            if (primary.Count > 0 && !DisplayChildren.OfType<MetadataFolderViewModel>().Any(f => f.Name == Strings.FolderKeys))
+        // A primary key the connector does not report as a constraint still shows, from its columns.
+        var primary = Children.Where(c => c.Object.IsPrimaryKey == true && c.Object.Kind == DatabaseObjectKind.Column).Select(c => c.Name).ToList();
+        if (primary.Count > 0 && !DisplayChildren.OfType<MetadataFolderViewModel>().Any(f => f.Name == Strings.FolderKeys))
+        {
+            var key = new MetadataFolderViewModel(Strings.FolderKeys, [new ExplorerLeafViewModel($"PK ({string.Join(", ", primary)})", "Key")])
             {
-                var key = new MetadataFolderViewModel(Strings.FolderKeys, [new ExplorerLeafViewModel($"PK ({string.Join(", ", primary)})", "Key")])
-                {
-                    Parent = this,
-                    Kind = FolderKind.Keys,
-                    IsExpanded = expanded.GetValueOrDefault(Strings.FolderKeys),
-                };
-                DisplayChildren.Insert(Math.Min(1, DisplayChildren.Count), key);
-            }
-        }
-        else
-        {
-            Folder(Strings.FolderTables, FolderKind.Other, o => o.Kind == DatabaseObjectKind.Table, tablesOf: Object.Kind == DatabaseObjectKind.Schema ? this : null);
-            Folder(Strings.FolderViews, FolderKind.Views, o => o.Kind is DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView);
-            Folder(Strings.FolderCollections, FolderKind.Other, o => o.Kind == DatabaseObjectKind.Collection);
-            Folder(Strings.FolderIndexes, FolderKind.Indexes, o => o.Kind == DatabaseObjectKind.Index);
-            Folder(Strings.FolderSequences, FolderKind.Other, o => o.Kind == DatabaseObjectKind.Sequence);
-            Folder(Strings.FolderRoutines, FolderKind.Other, o => o.Kind is DatabaseObjectKind.Procedure or DatabaseObjectKind.Function);
-            Folder(Strings.FolderTriggers, FolderKind.Triggers, o => o.Kind == DatabaseObjectKind.Trigger);
+                Parent = this,
+                Kind = FolderKind.Keys,
+                IsExpanded = expanded.GetValueOrDefault(Strings.FolderKeys),
+            };
+            DisplayChildren.Insert(Math.Min(1, DisplayChildren.Count), key);
         }
 
         foreach (var other in rest)
         {
             DisplayChildren.Add(other);
         }
+    }
+
+    /// <summary>
+    /// The objects of a schema or database in folders, followed by the objects no folder takes. <paramref name="parent"/> is
+    /// <c>null</c> for a connector whose objects are at the root.
+    /// </summary>
+    internal static List<ViewModelBase> GroupObjects(
+        IEnumerable<MetadataNodeViewModel> objects,
+        IReadOnlyList<SchemaFolder> declared,
+        MetadataNodeViewModel? parent,
+        SessionWorkspaceViewModel owner,
+        IReadOnlyDictionary<string, bool> expanded)
+    {
+        var rest = objects.ToList();
+        var lines = new List<ViewModelBase>();
+
+        void Folder(string name, FolderKind kind, SchemaFolder? folderKind, Func<DatabaseObjectKind, bool> belongs)
+        {
+            var items = rest.Where(c => belongs(c.Object.Kind)).ToList();
+
+            // The folder of tables of a schema shows even when empty: a table is created from its menu.
+            var tablesOf = folderKind == SchemaFolder.Tables && parent?.Object.Kind == DatabaseObjectKind.Schema ? parent : null;
+            if (items.Count == 0 && tablesOf is null && !(folderKind is { } f && declared.Contains(f)))
+            {
+                return;
+            }
+
+            rest.RemoveAll(items.Contains);
+            var folder = tablesOf is null
+                ? new MetadataFolderViewModel(name, items) { Parent = parent, Session = owner, Kind = kind }
+                : new TablesFolderViewModel(name, items, tablesOf) { Parent = parent, Session = owner };
+            folder.IsExpanded = expanded.GetValueOrDefault(name);
+            lines.Add(folder);
+        }
+
+        Folder(Strings.FolderTables, FolderKind.Other, SchemaFolder.Tables, k => k == DatabaseObjectKind.Table);
+        Folder(Strings.FolderViews, FolderKind.Views, SchemaFolder.Views, k => k == DatabaseObjectKind.View);
+        Folder(Strings.FolderMaterializedViews, FolderKind.Other, SchemaFolder.MaterializedViews, k => k == DatabaseObjectKind.MaterializedView);
+        Folder(Strings.FolderCollections, FolderKind.Other, null, k => k == DatabaseObjectKind.Collection);
+        Folder(Strings.FolderIndexes, FolderKind.Indexes, null, k => k == DatabaseObjectKind.Index);
+        Folder(Strings.FolderFunctions, FolderKind.Other, SchemaFolder.Functions, k => k == DatabaseObjectKind.Function);
+        Folder(Strings.FolderProcedures, FolderKind.Other, SchemaFolder.Procedures, k => k == DatabaseObjectKind.Procedure);
+        Folder(Strings.FolderSequences, FolderKind.Other, SchemaFolder.Sequences, k => k == DatabaseObjectKind.Sequence);
+        Folder(Strings.FolderTriggers, FolderKind.Triggers, null, k => k == DatabaseObjectKind.Trigger);
+
+        lines.AddRange(rest);
+        return lines;
     }
 
     /// <summary>Task of the last child load, observable by tests.</summary>
@@ -223,6 +281,11 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
             folder.ApplyVisibility(filter.Length > 0 && !matches);
         }
 
+        foreach (var schemas in DisplayChildren.OfType<SchemasFolderViewModel>())
+        {
+            schemas.ApplyVisibility(filter.Length > 0 && !matches);
+        }
+
         IsVisible = matches || childMatches;
         return IsVisible;
     }
@@ -235,12 +298,33 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
     {
         var children = await _owner!.LoadChildrenAsync(this);
         Children.Clear();
-        foreach (var child in children)
+        foreach (var child in children.Nodes)
         {
             Children.Add(child);
         }
 
-        Group();
+        if (children.Error is { } error)
+        {
+            // Never shown as empty folders; expanding again reads again.
+            DisplayChildren.Clear();
+            DisplayChildren.Add(new ExplorerLeafViewModel(error, "Close"));
+            _loaded = false;
+        }
+        else
+        {
+            Group();
+            if (children.Truncated)
+            {
+                DisplayChildren.Add(new ExplorerLeafViewModel(Strings.Format(Strings.ExplorerTruncated, SessionWorkspaceViewModel.MetadataLimit), "Filter"));
+            }
+        }
+
         _owner.ReapplyFilter();
     }
 }
+
+/// <summary>What was read under a node, or at the root.</summary>
+/// <param name="Nodes">The objects.</param>
+/// <param name="Error">Why they could not be read, or <c>null</c>.</param>
+/// <param name="Truncated">Whether there are more objects than these.</param>
+internal sealed record LoadedObjects(IReadOnlyList<MetadataNodeViewModel> Nodes, string? Error, bool Truncated);

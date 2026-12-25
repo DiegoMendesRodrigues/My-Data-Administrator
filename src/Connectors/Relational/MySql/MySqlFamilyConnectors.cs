@@ -44,6 +44,10 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
     public IConnectionFactory ConnectionFactory { get; }
 
     /// <inheritdoc />
+    public virtual IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
+        [SchemaFolder.Tables, SchemaFolder.Views, SchemaFolder.Functions, SchemaFolder.Procedures];
+
+    /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }
 
     /// <summary>Backup by the client programs (ADR-MDA-059); SingleStore has its own backup command and is left out.</summary>
@@ -134,6 +138,10 @@ public sealed class MySqlServerConnector(TimeProvider timeProvider) : MySqlFamil
 /// <summary>Official MariaDB connector.</summary>
 public sealed class MariaDbConnector(TimeProvider timeProvider) : MySqlFamilyConnector(Id, "MariaDB", timeProvider)
 {
+    /// <summary>MariaDB also has sequences.</summary>
+    public override IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
+        [SchemaFolder.Tables, SchemaFolder.Views, SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences];
+
     /// <summary>Connector ID stored in connection profiles.</summary>
     public const string Id = "mariadb";
 }

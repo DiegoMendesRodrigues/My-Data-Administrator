@@ -1,0 +1,40 @@
+# ADR-MDA-070 — Pastas do esquema no explorador
+
+| Campo | Valor |
+|---|---|
+| Status | Proposto (25/12/2026); etapas 1 e 2 implementadas |
+| Data | 2026-12-25 |
+| Requisitos | RF-MDA-010, RF-MDA-015 |
+| Substitui | — |
+
+## Contexto
+
+O explorador mostrava os esquemas direto sob a conexão, escondia o nível quando havia um só e só mostrava pastas com objetos. O responsável pelo produto pediu a pasta "Esquemas" e as pastas do esquema visíveis, mesmo vazias. Mostrar uma pasta vazia que o conector não lê afirmaria, sem saber, que não há objetos. O plano está em `docs/plano/Esquemas-no-explorador.md`.
+
+## Opções consideradas
+
+1. **Declaração no conector e pastas só na apresentação** — não muda identificadores nem `IMetadataProvider`; a tela sabe o que foi lido.
+2. **Nós de pasta vindos do conector** — mudaria identificadores, completion, modelo e contratos.
+3. **Lista de conectores na interface** — espalharia identificadores de conector pela apresentação.
+
+## Decisão
+
+Opção 1.
+
+- `ConnectorDescriptor.HasSchemas` diz se há esquemas dentro de um banco; `IDatabaseConnector.SchemaFolders` diz quais pastas o conector lê.
+- Pasta declarada aparece mesmo vazia; pasta não declarada só aparece com objetos. As subpastas de uma tabela continuam ocultas quando vazias.
+- Falha de leitura mostra o erro, nunca pastas vazias.
+- O workspace pede até 10.001 objetos por contêiner numa só chamada e mostra 10.000, com aviso. O teto de `IListMetadataUseCase` e do `RelationalMetadataProvider` passa de 1.000 para 10.001; antes, o que passasse de 1.000 sumia sem aviso.
+- Objetos na raiz (Firebird) vão nas mesmas pastas.
+
+Ficam para as próximas etapas, neste ADR: índices do esquema, tabelas estrangeiras (propriedade `foreign`), os tipos `DataType` e `Aggregate` e a leitura sob demanda por pasta.
+
+## Consequências
+
+- Conector novo precisa declarar as pastas que lê.
+- Um esquema com milhares de objetos cria milhares de nós ao ser expandido.
+- Sem permissão no catálogo, o servidor costuma omitir objetos sem erro: a dica da pasta vazia diz "nenhum objeto visível para este usuário".
+
+## Validação
+
+Testes de interface (`ExplorerSchemaTests`) e o teste de declaração em `CapabilityMatrixTests`. Não verificado na tela nem contra servidores.

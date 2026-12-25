@@ -26,7 +26,8 @@ namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 /// </summary>
 public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCompletionSource, IAiEditorContext
 {
-    private const int MetadataPageSize = 1000;
+    /// <summary>Most objects of one container the explorer shows; one more is asked for, to know there are others.</summary>
+    internal const int MetadataLimit = 10_000;
 
     private readonly IUseCaseRunner _useCases;
     private readonly WorkspaceHost _host;
@@ -468,30 +469,38 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     /// <inheritdoc />
     public override Task OnNavigatedToAsync() => _metadataLoad ??= LoadRootsAsync();
 
-    private async Task LoadRootsAsync()
-    {
-        var roots = await LoadChildrenAsync(null);
-        foreach (var node in roots)
-        {
-            Objects.Add(node);
-        }
-    }
+    /// <summary>How the explorer lays out the objects; set from the connector when the session opens.</summary>
+    public ExplorerLayout Layout { get; set; } = ExplorerLayout.Default;
+
+    /// <summary>Whether the objects of the root were read; <c>false</c> while they load or when they could not be read.</summary>
+    public bool RootsLoaded { get; private set; }
+
+    /// <summary>Whether the root has more objects than the explorer shows.</summary>
+    public bool RootsTruncated { get; private set; }
+
+    /// <summary>The roots finished loading, successfully or not.</summary>
+    public event EventHandler? RootsChanged;
+
+    /// <summary>The object filter was applied to the nodes.</summary>
+    public event EventHandler? FilterApplied;
+
+    private Task LoadRootsAsync() => RefreshObjectsAsync();
 
     /// <summary>Loads the children of <paramref name="parent"/> (or the roots).</summary>
-    internal async Task<IReadOnlyList<MetadataNodeViewModel>> LoadChildrenAsync(MetadataNodeViewModel? parent)
+    internal async Task<LoadedObjects> LoadChildrenAsync(MetadataNodeViewModel? parent)
     {
-        var query = new MetadataQuery(parent?.Object.Id, null, null, MetadataPageSize, null);
+        var query = new MetadataQuery(parent?.Object.Id, null, null, MetadataLimit + 1, null);
         var result = await _useCases.RunAsync<IListMetadataUseCase, Result<IReadOnlyList<DatabaseObject>>>(
             uc => uc.ExecuteAsync(Session.SessionId.Value, query, CancellationToken.None));
 
         if (result.IsFailure)
         {
             MetadataError = Strings.Format(Strings.WorkspaceMetadataFailed, result.Error.Message);
-            return [];
+            return new LoadedObjects([], MetadataError, false);
         }
 
         MetadataError = null;
-        return [.. result.Value.Select(o => new MetadataNodeViewModel(this, o))];
+        return new LoadedObjects([.. result.Value.Take(MetadataLimit).Select(o => new MetadataNodeViewModel(this, o))], null, result.Value.Count > MetadataLimit);
     }
 
     /// <summary>Applies <see cref="ObjectFilter"/> again, e.g. after children load.</summary>
@@ -502,6 +511,8 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         {
             node.ApplyFilter(filter);
         }
+
+        FilterApplied?.Invoke(this, EventArgs.Empty);
     }
 
     partial void OnObjectFilterChanged(string value) => ReapplyFilter();
@@ -652,11 +663,17 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     public async Task RefreshObjectsAsync()
     {
         var roots = await LoadChildrenAsync(null);
+        RootsLoaded = false;
         Objects.Clear();
-        foreach (var root in roots)
+        foreach (var root in roots.Nodes)
         {
             Objects.Add(root);
         }
+
+        RootsLoaded = roots.Error is null;
+        RootsTruncated = roots.Truncated;
+        RootsChanged?.Invoke(this, EventArgs.Empty);
+        ReapplyFilter();
     }
 
     private MetadataNodeViewModel? FindParent(MetadataNodeViewModel node)

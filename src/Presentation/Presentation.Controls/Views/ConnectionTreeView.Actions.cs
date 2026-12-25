@@ -15,7 +15,7 @@ public partial class ConnectionTreeView
     {
         ConnectionNodeViewModel connection => connection.Item.Profile,
         MetadataNodeViewModel node => node.Session?.Profile,
-        MetadataFolderViewModel folder => folder.Parent?.Session?.Profile,
+        MetadataFolderViewModel folder => folder.Session?.Profile ?? folder.Parent?.Session?.Profile,
         _ => null,
     };
 

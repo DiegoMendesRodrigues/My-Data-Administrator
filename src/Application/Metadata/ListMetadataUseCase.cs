@@ -13,7 +13,7 @@ namespace MyDataAdministrator.Application.Metadata;
 internal sealed class ListMetadataUseCase(ISessionManager sessions) : IListMetadataUseCase
 {
     /// <summary>Largest page a caller may request.</summary>
-    public const int MaxPageSize = 1000;
+    public const int MaxPageSize = 10_001;
 
     public async Task<Result<IReadOnlyList<DatabaseObject>>> ExecuteAsync(
         Guid sessionId,

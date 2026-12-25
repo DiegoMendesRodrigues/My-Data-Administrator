@@ -36,7 +36,8 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
             id, displayName, "Relational", Version, ["windows", "linux"],
             authenticationKinds ?? [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.Integrated)],
             providerOptionKeys,
-            Tls: new TlsSupport([TlsModes.Disable, TlsModes.Allow, TlsModes.Prefer, TlsModes.Require, TlsModes.VerifyCa, TlsModes.VerifyFull]));
+            Tls: new TlsSupport([TlsModes.Disable, TlsModes.Allow, TlsModes.Prefer, TlsModes.Require, TlsModes.VerifyCa, TlsModes.VerifyFull]),
+            HasSchemas: true);
         var provider = new PostgreSqlProvider(id, displayName);
         ConnectionFactory = new PostgreSqlConnectionFactory(provider, timeProvider);
         MetadataProvider = new PostgreSqlMetadataProvider(provider);
@@ -49,6 +50,10 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IConnectionFactory ConnectionFactory { get; }
+
+    /// <inheritdoc />
+    public virtual IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
+        [SchemaFolder.Tables, SchemaFolder.Views, SchemaFolder.MaterializedViews, SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences];
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }

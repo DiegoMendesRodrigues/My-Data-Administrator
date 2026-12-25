@@ -2224,8 +2224,23 @@ Restaurar substitui os dados atuais.</value>
   <data name="FolderSequences" xml:space="preserve">
     <value>Sequências</value>
   </data>
-  <data name="FolderRoutines" xml:space="preserve">
-    <value>Funções e procedimentos</value>
+  <data name="FolderSchemas" xml:space="preserve">
+    <value>Esquemas</value>
+  </data>
+  <data name="FolderMaterializedViews" xml:space="preserve">
+    <value>Views materializadas</value>
+  </data>
+  <data name="FolderFunctions" xml:space="preserve">
+    <value>Funções</value>
+  </data>
+  <data name="FolderProcedures" xml:space="preserve">
+    <value>Procedimentos</value>
+  </data>
+  <data name="FolderEmptyTip" xml:space="preserve">
+    <value>Nenhum objeto visível para este usuário</value>
+  </data>
+  <data name="ExplorerTruncated" xml:space="preserve">
+    <value>Mostrando só os primeiros {0} objetos</value>
   </data>
   <data name="ExplorerFilter" xml:space="preserve">
     <value>Filtra conexões por nome</value>

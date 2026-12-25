@@ -289,6 +289,8 @@ public sealed partial class ConnectionsViewModel(
         }
 
         var workspace = new SessionWorkspaceViewModel(useCases, workspaces, result.Value, profile, documents, scripts, splitter, dialects, completion, simpleSelect, lineBreaker, formatter, snippets, parameters);
+        var connector = (await ListConnectorsAsync()).FirstOrDefault(c => c.Id == profile.ConnectorId);
+        workspace.Layout = new ExplorerLayout(connector?.HasSchemas == true, connector?.SchemaFolders ?? []);
         if (snippets is not null)
         {
             await snippets.EnsureLoadedAsync();

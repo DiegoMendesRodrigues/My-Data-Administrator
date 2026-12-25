@@ -19,7 +19,7 @@ public sealed class OracleConnector : IDatabaseConnector, ICapabilityProvider
     public OracleConnector(TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
-        Descriptor = new ConnectorDescriptor(Id, "Oracle Database", "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.UsernamePassword)]);
+        Descriptor = new ConnectorDescriptor(Id, "Oracle Database", "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.UsernamePassword)], HasSchemas: true);
         var provider = new OracleProvider(Id, "Oracle");
         ConnectionFactory = new OracleConnectionFactory(provider, timeProvider);
         MetadataProvider = new OracleMetadataProvider(provider);
@@ -32,6 +32,10 @@ public sealed class OracleConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IConnectionFactory ConnectionFactory { get; }
+
+    /// <inheritdoc />
+    public IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
+        [SchemaFolder.Tables, SchemaFolder.Views, SchemaFolder.MaterializedViews, SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences];
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }

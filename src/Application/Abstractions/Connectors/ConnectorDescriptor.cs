@@ -8,6 +8,7 @@ namespace MyDataAdministrator.Application.Abstractions.Connectors;
 /// <param name="SupportedPlatforms">Platforms the connector runs on.</param>
 /// <param name="SupportedAuthenticationKinds">Authentication methods the connector accepts.</param>
 /// <param name="Tls">TLS settings the connector accepts (ADR-MDA-063); none when it has no such settings.</param>
+/// <param name="HasSchemas">Whether objects are organized in schemas inside a database, shown in an "Esquemas" folder (ADR-MDA-070).</param>
 /// <param name="ProviderOptionKeys">Keys of the connector-specific options a profile may carry (ADR-MDA-028); none when the connector has no options.</param>
 public sealed record ConnectorDescriptor(
     string Id,
@@ -17,4 +18,5 @@ public sealed record ConnectorDescriptor(
     IReadOnlyList<string> SupportedPlatforms,
     IReadOnlyList<string> SupportedAuthenticationKinds,
     IReadOnlyList<string>? ProviderOptionKeys = null,
-    TlsSupport? Tls = null);
+    TlsSupport? Tls = null,
+    bool HasSchemas = false);

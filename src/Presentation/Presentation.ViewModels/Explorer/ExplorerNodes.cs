@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
@@ -71,6 +72,15 @@ public partial class MetadataFolderViewModel : ExplorerItemViewModel
     /// <summary>What it holds.</summary>
     public FolderKind Kind { get; internal init; }
 
+    /// <summary>The session of the folder; a folder at the root has no parent object.</summary>
+    public SessionWorkspaceViewModel? Session { get; internal init; }
+
+    /// <summary>The workspace of the folder.</summary>
+    internal SessionWorkspaceViewModel? Owner => Session ?? Parent?.Owner;
+
+    /// <summary>Explains an empty folder; <c>null</c> when it has objects.</summary>
+    public string? EmptyTip => Items.Count == 0 ? Strings.FolderEmptyTip : null;
+
     /// <summary>Text of "create" in the menu of the folder.</summary>
     public string CreateText => Kind switch
     {
@@ -111,8 +121,10 @@ public partial class MetadataFolderViewModel : ExplorerItemViewModel
         FilterNote = shown < Items.Count ? Strings.Format(Strings.FilteredCount, shown, Items.Count) : null;
 
         // A folder of tables hidden by its own filter stays, so the filter can be seen and undone.
-        var keep = Parent?.Owner is { } owner && Items.OfType<MetadataNodeViewModel>().Any(n => owner.HiddenTables.Contains(n.Object.Id));
-        IsVisible = Items.Count == 0 || shown > 0 || keep;
+        var keep = Owner is { } owner && Items.OfType<MetadataNodeViewModel>().Any(n => owner.HiddenTables.Contains(n.Object.Id));
+
+        // An empty folder is noise among the matches of a filter.
+        IsVisible = Items.Count == 0 ? !expandMatches : shown > 0 || keep;
         if (expandMatches && IsVisible)
         {
             IsExpanded = true;
@@ -125,6 +137,56 @@ public sealed class TablesFolderViewModel : MetadataFolderViewModel
 {
     internal TablesFolderViewModel(string name, IReadOnlyList<ViewModelBase> items, MetadataNodeViewModel schema)
         : base(name, items) => TablesOf = schema;
+}
+
+/// <summary>The "Esquemas" folder of a database (ADR-MDA-070). It is only how the tree shows them: ids do not change.</summary>
+public sealed class SchemasFolderViewModel : ExplorerItemViewModel
+{
+    internal SchemasFolderViewModel(SessionWorkspaceViewModel session, MetadataNodeViewModel? parent)
+    {
+        Session = session;
+        Parent = parent;
+        IsExpanded = true;
+    }
+
+#pragma warning disable CA1822 // Bound from XAML.
+    /// <summary>Folder name.</summary>
+    public string Name => Strings.FolderSchemas;
+#pragma warning restore CA1822
+
+    /// <summary>The session of the schemas.</summary>
+    public SessionWorkspaceViewModel Session { get; }
+
+    /// <summary>The database of the schemas, or <c>null</c> when they are the root.</summary>
+    public MetadataNodeViewModel? Parent { get; }
+
+    /// <summary>The schemas.</summary>
+    public ObservableCollection<MetadataNodeViewModel> Items { get; } = [];
+
+    /// <summary>Reads the schemas again.</summary>
+    public Task RefreshAsync() => Parent?.ReloadChildrenAsync() ?? Session.RefreshObjectsAsync();
+
+    internal void Show(IEnumerable<MetadataNodeViewModel> schemas)
+    {
+        var wanted = schemas.ToList();
+        if (!Items.SequenceEqual(wanted))
+        {
+            Items.Clear();
+            foreach (var schema in wanted)
+            {
+                Items.Add(schema);
+            }
+        }
+    }
+
+    internal void ApplyVisibility(bool expandMatches)
+    {
+        IsVisible = Items.Count == 0 ? !expandMatches : Items.Any(i => i.IsVisible);
+        if (expandMatches && IsVisible && Items.Count > 0)
+        {
+            IsExpanded = true;
+        }
+    }
 }
 
 /// <summary>A line of the explorer that is not an object of its own.</summary>

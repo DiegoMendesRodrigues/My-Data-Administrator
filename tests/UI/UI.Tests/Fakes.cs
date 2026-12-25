@@ -912,6 +912,9 @@ internal sealed class FakeBackend :
 
     public Dictionary<string, IReadOnlyList<DatabaseObject>> Metadata { get; } = [];
 
+    /// <summary>Replaces the listed connectors, to choose how the explorer lays the objects out.</summary>
+    public IReadOnlyList<ConnectorDto>? Connectors { get; set; }
+
     public List<string?> MetadataRequests { get; } = [];
 
     public static QueryExecutionSummaryDto Summary(params QueryResultPageDto[] pages) =>
@@ -925,7 +928,7 @@ internal sealed class FakeBackend :
             ? Result<IReadOnlyList<ConnectionProfileDto>>.Success([.. Connections])
             : Result<IReadOnlyList<ConnectionProfileDto>>.Failure(ListError));
 
-    IReadOnlyList<ConnectorDto> IListConnectorsUseCase.Execute() =>
+    IReadOnlyList<ConnectorDto> IListConnectorsUseCase.Execute() => Connectors ??
         [new ConnectorDto("sqlite", "SQLite", "Relational", ["None"]), new ConnectorDto("pg", "PostgreSQL", "Relational", ["UsernamePassword", "Integrated"])];
 
     Task<Result<ConnectionProfileDto>> ICreateConnectionUseCase.ExecuteAsync(CreateConnectionRequest request, CancellationToken cancellationToken)

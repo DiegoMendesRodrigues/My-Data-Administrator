@@ -1,0 +1,23 @@
+namespace MyDataAdministrator.Application.Abstractions.Connectors;
+
+/// <summary>A folder of objects the explorer shows even when empty, because the connector reads that kind (ADR-MDA-070).</summary>
+public enum SchemaFolder
+{
+    /// <summary>Tables.</summary>
+    Tables,
+
+    /// <summary>Views.</summary>
+    Views,
+
+    /// <summary>Materialized views.</summary>
+    MaterializedViews,
+
+    /// <summary>Functions.</summary>
+    Functions,
+
+    /// <summary>Stored procedures.</summary>
+    Procedures,
+
+    /// <summary>Sequences.</summary>
+    Sequences,
+}

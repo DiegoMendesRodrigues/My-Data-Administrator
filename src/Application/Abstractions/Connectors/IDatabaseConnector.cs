@@ -39,6 +39,9 @@ public interface IDatabaseConnector
     /// <summary>Declares capabilities.</summary>
     ICapabilityProvider CapabilityProvider { get; }
 
+    /// <summary>The kinds of object the connector reads in a schema or database, shown even when empty (ADR-MDA-070).</summary>
+    IReadOnlyList<SchemaFolder> SchemaFolders => [];
+
     /// <summary>Sessions, locks and ending a session (RF-MDA-050); <c>null</c> when the connector has no such view.</summary>
     IMonitoringProvider? Monitoring => null;
 

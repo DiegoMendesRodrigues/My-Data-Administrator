@@ -36,7 +36,8 @@ public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
             id, displayName, "Relational", Version, ["windows", "linux"],
             authenticationKinds ?? [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.Integrated)],
             providerOptionKeys,
-            Tls: new TlsSupport([TlsModes.Require, TlsModes.VerifyFull, TlsModes.Strict], ClientCertificate: false, CaPinsServer: true));
+            Tls: new TlsSupport([TlsModes.Require, TlsModes.VerifyFull, TlsModes.Strict], ClientCertificate: false, CaPinsServer: true),
+            HasSchemas: true);
         var provider = new SqlServerProvider(id, displayName);
         ConnectionFactory = new SqlServerConnectionFactory(provider, timeProvider);
         MetadataProvider = new SqlServerMetadataProvider(provider);
@@ -49,6 +50,10 @@ public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IConnectionFactory ConnectionFactory { get; }
+
+    /// <inheritdoc />
+    public IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
+        [SchemaFolder.Tables, SchemaFolder.Views, SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences];
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }
