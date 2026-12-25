@@ -29,6 +29,7 @@ Cada comando roda em `SET TRANSACTION READ ONLY` e é desfeito; escrita falha co
 - DDL não é transacional: a sincronização de esquemas para na primeira falha, com os passos anteriores já aplicados.
 - Todo identificador sai entre aspas, então os nomes diferenciam maiúsculas de minúsculas (o catálogo guarda `EMP`, não `emp`).
 - O script de criação vem de `DBMS_METADATA` e exige acesso ao objeto.
+- Pastas "Sinônimos" (os públicos não aparecem) e "Triggers" do esquema, lidas ao abrir.
 - Pacotes: pasta "Pacotes" do esquema, lida ao abrir. O pacote não tem filhos; o script traz a especificação e, quando visível ao usuário, o corpo, cada um terminado por `/`.
 - Índices baseados em função e bitmap são avisos na leitura de esquema, não entram no modelo.
 - Não verificado em Oracle real nesta fase: a suíte de contrato roda no workflow `oracle.yml` (Oracle Free em container).

@@ -50,6 +50,17 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
 
     private const string PackageBodySql = "SELECT object_name FROM all_objects WHERE owner = :owner AND object_type = 'PACKAGE BODY' AND object_name = :name";
 
+    private const string SynonymsSql = "SELECT synonym_name FROM all_synonyms WHERE owner = :owner ORDER BY synonym_name";
+
+    private const string SchemaTriggersSql = """
+        SELECT t.trigger_name, t.table_name, CASE WHEN m.mview_name IS NULL THEN 0 ELSE 1 END
+        FROM all_triggers t LEFT JOIN all_mviews m ON m.owner = t.table_owner AND m.mview_name = t.table_name
+        WHERE t.table_owner = :owner AND t.table_name NOT LIKE 'BIN$%'
+          AND (m.mview_name IS NOT NULL OR t.table_name IN (
+              SELECT table_name FROM all_tables WHERE owner = :owner AND nested = 'NO' AND (iot_type IS NULL OR iot_type = 'IOT')))
+        ORDER BY t.trigger_name, t.table_name
+        """;
+
     private const string ColumnsSql = """
         SELECT c.column_name, c.data_type, c.data_length, c.data_precision, c.data_scale, c.char_length, c.char_used, c.nullable,
                CASE WHEN EXISTS (
@@ -104,6 +115,18 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
 
     private const string TriggersSql = "SELECT trigger_name FROM all_triggers WHERE table_owner = :owner AND table_name = :name ORDER BY trigger_name";
 
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadTriggersAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
+    {
+        var owner = container!.Parts[0];
+        var triggers = await QueryAsync(
+            connection, transaction, SchemaTriggersSql,
+            r => (Name: r.GetString(0), Table: r.GetString(1), Materialized: Convert.ToInt32(r.GetValue(2), System.Globalization.CultureInfo.InvariantCulture) == 1),
+            cancellationToken, ("owner", owner)).ConfigureAwait(false);
+        return triggers.Select(t => TriggerNode(
+            RelationalObjectId.Create(t.Materialized ? DatabaseObjectKind.MaterializedView : DatabaseObjectKind.Table, owner, t.Table), t.Name, owner)).ToArray();
+    }
+
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadChildrenAsync(
         DbConnection connection,
         DbTransaction? transaction,
@@ -129,6 +152,7 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
 
     protected override bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
         kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Aggregate or DatabaseObjectKind.Package
+            or DatabaseObjectKind.Synonym or DatabaseObjectKind.Trigger
         && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
 
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
@@ -139,10 +163,21 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
             return await LoadIndexesAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
         }
 
+        if (kind == DatabaseObjectKind.Trigger)
+        {
+            return await LoadTriggersAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
+        }
+
         var owner = container!.Parts[0];
         var names = await QueryAsync(
             connection, transaction,
-            kind switch { DatabaseObjectKind.DataType => TypesSql, DatabaseObjectKind.Package => PackagesSql, _ => AggregatesSql },
+            kind switch
+            {
+                DatabaseObjectKind.DataType => TypesSql,
+                DatabaseObjectKind.Package => PackagesSql,
+                DatabaseObjectKind.Synonym => SynonymsSql,
+                _ => AggregatesSql,
+            },
             r => r.GetString(0),
             cancellationToken, ("owner", owner)).ConfigureAwait(false);
         return names.Select(n => Node(RelationalObjectId.Create(kind, owner, n), n, container, owner)).ToArray();
@@ -191,6 +226,9 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
                 break;
             case (DatabaseObjectKind.Procedure, 2):
                 (type, name) = ("PROCEDURE", parts[1]);
+                break;
+            case (DatabaseObjectKind.Synonym, 2):
+                (type, name) = ("SYNONYM", parts[1]);
                 break;
             case (DatabaseObjectKind.DataType, 2):
                 (type, name) = ("TYPE", parts[1]);
@@ -318,7 +356,7 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
         items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, owner, table, n), n, parent, owner)));
         MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false));
         var triggers = await QueryAsync(connection, transaction, TriggersSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
-        items.AddRange(triggers.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Trigger, owner, table, n), n, parent, owner)));
+        items.AddRange(triggers.Select(n => TriggerNode(parent, n, owner)));
         return items;
     }
 

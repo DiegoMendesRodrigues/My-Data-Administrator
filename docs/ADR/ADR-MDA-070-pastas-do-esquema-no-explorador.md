@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto (25/12/2026); etapas 1 a 4 e os pacotes da etapa 5 implementados |
+| Status | Proposto (25/12/2026); etapas 1 a 5 implementadas |
 | Data | 2026-12-25 |
 | Requisitos | RF-MDA-010, RF-MDA-015 |
 | Substitui | — |
@@ -55,6 +55,14 @@ Opção 1.
 - O pacote não tem filhos: um membro não tem script próprio e, no Oracle, há sobrecargas. No Firebird, as rotinas de pacote continuam fora das pastas "Funções" e "Procedimentos".
 - Script no Oracle: `DBMS_METADATA` com `PACKAGE_SPEC` e, se houver corpo visível, `PACKAGE_BODY`, cada bloco terminado por `/`. No Firebird: o texto de `RDB$PACKAGES` entre `SET TERM`; sem cabeçalho guardado, "script não suportado". Firebird 3 ou superior.
 - Testado contra Firebird 5.0.4 e Oracle Free 23 (pacote com e sem corpo; o script é dividido pelo dialeto e recria o pacote). Não testados: usuário sem acesso ao corpo ou ao `DBMS_METADATA`, e Firebird 3 e 4. Não verificado na tela.
+
+### Etapa 5: sinônimos e triggers do esquema
+
+- `DatabaseObjectKind.Synonym` e `SchemaFolder.Synonyms`: Oracle e SQL Server (e derivados), lida só quando aberta. Script por `DBMS_METADATA` no Oracle e `CREATE SYNONYM` a partir de `sys.synonyms` no SQL Server. Sinônimos públicos do Oracle não aparecem. Apelidos do Db2 continuam em "Tabelas estrangeiras".
+- `SchemaFolder.Triggers`: triggers de todas as tabelas do esquema (ou do banco; raiz no Firebird), lida só quando aberta, com o mesmo identificador de sob a tabela e mostrada como "trigger (tabela)". No SQL Server inclui os de views, que também aparecem sob elas. Triggers de banco continuam na pasta do catálogo (ADR-MDA-071).
+- Declaram a pasta "Triggers" os conectores relacionais, menos DuckDB, Aurora DSQL e SingleStore.
+- Eventos do MySQL e do MariaDB já são listados pelo catálogo do banco (ADR-MDA-071) e não ganham pasta no esquema.
+- Testados: triggers em PostgreSQL, SQL Server, MySQL, MariaDB, SQLite, Firebird e Oracle; sinônimos em SQL Server e Oracle, em containers. Db2 não foi executado contra um servidor real. Não verificado na tela.
 
 ## Consequências
 

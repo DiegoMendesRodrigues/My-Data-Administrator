@@ -12,6 +12,9 @@ namespace MyDataAdministrator.ContractTests.Connectors;
 /// </summary>
 public abstract class MySqlFamilyConnectorContractTests : ConnectorContractTests
 {
+    protected override (string Create, string Drop, string Name, string Script)? TriggerSample =>
+        ("CREATE TRIGGER mda_trg BEFORE INSERT ON contract_items FOR EACH ROW SET NEW.name = TRIM(NEW.name)", "DROP TRIGGER mda_trg", "mda_trg", "TRIM(NEW.name)");
+
     private readonly string _database = "mda_contract_" + Guid.NewGuid().ToString("N")[..12];
     private MySqlConnectionStringBuilder? _admin;
 

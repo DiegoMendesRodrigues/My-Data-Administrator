@@ -91,6 +91,7 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         DatabaseObjectKind.Sequence => "Number",
         DatabaseObjectKind.Procedure or DatabaseObjectKind.Function or DatabaseObjectKind.Aggregate or DatabaseObjectKind.Package => "Script",
         DatabaseObjectKind.DataType => "Text",
+        DatabaseObjectKind.Synonym => "Link",
         _ => "Database",
     };
 
@@ -254,7 +255,12 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         Folder(Strings.FolderSequences, FolderKind.Other, SchemaFolder.Sequences, o => o.Kind == DatabaseObjectKind.Sequence);
         Lazy(SchemaFolder.DataTypes);
         Lazy(SchemaFolder.Aggregates);
-        Folder(Strings.FolderTriggers, FolderKind.Triggers, null, o => o.Kind == DatabaseObjectKind.Trigger);
+        Lazy(SchemaFolder.Synonyms);
+        if (!Lazy(SchemaFolder.Triggers))
+        {
+            Folder(Strings.FolderTriggers, FolderKind.Triggers, null, o => o.Kind == DatabaseObjectKind.Trigger);
+        }
+
 
         lines.AddRange(rest);
         return lines;
@@ -289,7 +295,7 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         await LoadAsync();
         if (Object.Kind is DatabaseObjectKind.Table or DatabaseObjectKind.MaterializedView or DatabaseObjectKind.View)
         {
-            await _owner!.InvalidateIndexesOfAsync(this);
+            await _owner!.InvalidateTableFoldersOfAsync(this);
         }
         else
         {
@@ -300,8 +306,17 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         }
     }
 
-    /// <summary>Forgets the folder of indexes of the schema or database, when it has one.</summary>
-    internal Task InvalidateIndexesAsync() => _lazy.GetValueOrDefault(SchemaFolder.Indexes)?.InvalidateAsync() ?? Task.CompletedTask;
+    /// <summary>Forgets the folders of indexes and triggers of the schema or database, when it has them: one read at a time.</summary>
+    internal async Task InvalidateTableFoldersAsync()
+    {
+        foreach (var folder in new[] { SchemaFolder.Indexes, SchemaFolder.Triggers })
+        {
+            if (_lazy.TryGetValue(folder, out var line))
+            {
+                await line.InvalidateAsync();
+            }
+        }
+    }
 
     private protected override void OnExpandedChanged(bool expanded)
     {

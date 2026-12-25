@@ -29,6 +29,19 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
         ORDER BY o.name
         """;
 
+    private const string SynonymsSql = "SELECT name FROM sys.synonyms WHERE schema_id = SCHEMA_ID(@schema) ORDER BY name";
+
+    private const string SynonymSql = "SELECT base_object_name FROM sys.synonyms WHERE schema_id = SCHEMA_ID(@schema) AND name = @name";
+
+    // Under a view its triggers are listed too, so the folder has them.
+    private const string SchemaTriggersSql = """
+        SELECT t.name, o.name, RTRIM(o.type) FROM sys.triggers t
+        JOIN sys.objects o ON o.object_id = t.parent_id
+        JOIN sys.schemas s ON s.schema_id = o.schema_id
+        WHERE s.name = @schema AND o.type IN ('U', 'V') AND o.is_ms_shipped = 0
+        ORDER BY t.name, o.name
+        """;
+
     private const string TypesSql = "SELECT name FROM sys.types WHERE is_user_defined = 1 AND schema_id = SCHEMA_ID(@schema) ORDER BY name";
 
     private const string AggregatesSql = """
@@ -140,6 +153,7 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
 
     protected override bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
         kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Aggregate
+            or DatabaseObjectKind.Synonym or DatabaseObjectKind.Trigger
         && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
 
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
@@ -150,9 +164,16 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
             return await LoadIndexesAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
         }
 
+        if (kind == DatabaseObjectKind.Trigger)
+        {
+            return await LoadTriggersAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
+        }
+
         var schema = container!.Parts[0];
         var names = await QueryAsync(
-            connection, transaction, kind == DatabaseObjectKind.DataType ? TypesSql : AggregatesSql, r => r.GetString(0),
+            connection, transaction,
+            kind switch { DatabaseObjectKind.DataType => TypesSql, DatabaseObjectKind.Synonym => SynonymsSql, _ => AggregatesSql },
+            r => r.GetString(0),
             cancellationToken, ("schema", schema)).ConfigureAwait(false);
         return names.Select(n => Node(RelationalObjectId.Create(kind, schema, n), n, container, schema)).ToArray();
     }
@@ -166,6 +187,17 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
             cancellationToken, ("schema", schema)).ConfigureAwait(false);
         return indexes.Select(i => IndexNode(
             RelationalObjectId.Create(i.Type == "V" ? DatabaseObjectKind.View : DatabaseObjectKind.Table, schema, i.Table), i.Name, schema)).ToArray();
+    }
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadTriggersAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
+    {
+        var schema = container!.Parts[0];
+        var triggers = await QueryAsync(
+            connection, transaction, SchemaTriggersSql, r => (Name: r.GetString(0), Table: r.GetString(1), Type: r.GetString(2)),
+            cancellationToken, ("schema", schema)).ConfigureAwait(false);
+        return triggers.Select(t => TriggerNode(
+            RelationalObjectId.Create(t.Type == "V" ? DatabaseObjectKind.View : DatabaseObjectKind.Table, schema, t.Table), t.Name, schema)).ToArray();
     }
 
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadChildrenAsync(
@@ -222,7 +254,7 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
         items.AddRange(definition.Indexes.Select(i => IndexNode(parent, i.Name, s)));
         items.AddRange(definition.ConstraintNames().Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, s, t, n), n, parent, s)));
         MarkForeignKeys(items, definition.ForeignKeys.Select(f => f.Name));
-        items.AddRange(definition.Triggers.Select(tr => Node(RelationalObjectId.Create(DatabaseObjectKind.Trigger, s, t, tr.Name), tr.Name, parent, s)));
+        items.AddRange(definition.Triggers.Select(tr => TriggerNode(parent, tr.Name, s)));
         return items;
     }
 
@@ -276,6 +308,13 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
                         CultureInfo.InvariantCulture,
                         $"CREATE SEQUENCE {Bracketed(parts[0])}.{Bracketed(parts[1])} AS {r.GetString(0)} START WITH {r.GetString(1)} INCREMENT BY {r.GetString(2)} MINVALUE {r.GetString(3)} MAXVALUE {r.GetString(4)}{(r.GetBoolean(6) ? (r.IsDBNull(7) ? " CACHE" : $" CACHE {r.GetInt32(7)}") : " NO CACHE")}{(r.GetBoolean(5) ? " CYCLE" : " NO CYCLE")};"),
                     cancellationToken, ("schema", parts[0]), ("name", parts[1])).ConfigureAwait(false)).FirstOrDefault();
+                break;
+            case (DatabaseObjectKind.Synonym, 2):
+                // base_object_name is stored already quoted.
+                script = (await QueryAsync(connection, transaction, SynonymSql, r => r.GetString(0), cancellationToken, ("schema", parts[0]), ("name", parts[1]))
+                    .ConfigureAwait(false)).FirstOrDefault() is { } target
+                    ? $"CREATE SYNONYM {Bracketed(parts[0])}.{Bracketed(parts[1])} FOR {target};"
+                    : null;
                 break;
             case (DatabaseObjectKind.Table, 2):
                 var table = await LoadTableAsync(connection, transaction, parts[0], parts[1], cancellationToken).ConfigureAwait(false);

@@ -27,6 +27,10 @@ public sealed class CloudSqlMySqlConnector(TimeProvider timeProvider) : MySqlFam
 public sealed class SingleStoreConnector(TimeProvider timeProvider) : MySqlFamilyConnector(Id, "SingleStore", timeProvider)
 {
     /// <inheritdoc />
+    public override IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
+        [SchemaFolder.Tables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.Functions, SchemaFolder.Procedures];
+
+    /// <inheritdoc />
     public override IMonitoringProvider? Monitoring => null;
 
     /// <inheritdoc />

@@ -21,6 +21,12 @@ public class SqlServerConnectorContractTests : ConnectorContractTests
 
     protected override string LongRunningSql => "WAITFOR DELAY '00:00:30'";
 
+    protected override (string Create, string Drop, string Name, string Script)? TriggerSample =>
+        ("CREATE TRIGGER mda_trg ON contract_items AFTER INSERT AS SET NOCOUNT ON", "DROP TRIGGER mda_trg", "mda_trg", "SET NOCOUNT ON");
+
+    protected override (string Create, string Drop, string Name, string Script)? SynonymSample =>
+        ("CREATE SYNONYM mda_syn FOR contract_items", "DROP SYNONYM mda_syn", "mda_syn", "CREATE SYNONYM [dbo].[mda_syn] FOR [contract_items]");
+
     protected override async Task<IDatabaseConnector> CreateConnectorAsync()
     {
         var connectionString = TestServers.ConnectionString(Variable, "contract tests");

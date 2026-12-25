@@ -280,6 +280,35 @@ public sealed class ExplorerSchemaTests
     }
 
     [Fact]
+    public async Task SynonymsAndTriggers_HaveTheirFolders_AndATriggerShowsItsTable()
+    {
+        var backend = new FakeBackend();
+        backend.Metadata[string.Empty] = [Object("schema/public", DatabaseObjectKind.Schema)];
+        var trigger = Object("trigger/public/a/audit", DatabaseObjectKind.Trigger) with
+        {
+            Properties = new Dictionary<string, string?> { [DatabaseObject.TableProperty] = "a" },
+        };
+        backend.Indexes["schema/public"] = [Object("synonym/public/staff", DatabaseObjectKind.Synonym), trigger];
+        var (_, node) = await OpenAsync(backend, hasSchemas: true, [SchemaFolder.Tables, SchemaFolder.Synonyms, SchemaFolder.Triggers]);
+        var schema = Assert.Single(Assert.IsType<SchemasFolderViewModel>(Assert.Single(node.Children)).Items);
+        schema.IsExpanded = true;
+        await schema.Loading;
+
+        Assert.Equal([Strings.FolderTables, Strings.FolderSynonyms, Strings.FolderTriggers], Names(schema.DisplayChildren));
+        Assert.Empty(backend.IndexRequests);
+
+        var folders = schema.DisplayChildren.OfType<LazyObjectsFolderViewModel>().ToList();
+        foreach (var folder in folders)
+        {
+            folder.IsExpanded = true;
+            await folder.Loading;
+        }
+
+        Assert.Equal(["staff"], Names(folders[0].Items));
+        Assert.Equal(["audit (a)"], Names(folders[1].Items));
+    }
+
+    [Fact]
     public async Task ForeignTables_HaveTheirFolder_AndAreNotChanged()
     {
         var backend = new FakeBackend();

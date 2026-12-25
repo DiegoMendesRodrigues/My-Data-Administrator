@@ -78,6 +78,24 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
 
     private const string TriggersSql = "SELECT TRIGNAME FROM SYSCAT.TRIGGERS WHERE TABSCHEMA = @owner AND TABNAME = @name ORDER BY TRIGNAME";
 
+    private const string SchemaTriggersSql = """
+        SELECT g.TRIGNAME, g.TABNAME, t.TYPE FROM SYSCAT.TRIGGERS g
+        JOIN SYSCAT.TABLES t ON t.TABSCHEMA = g.TABSCHEMA AND t.TABNAME = g.TABNAME
+        WHERE g.TABSCHEMA = @owner AND t.TYPE <> 'V'
+        ORDER BY g.TRIGNAME, g.TABNAME
+        """;
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadTriggersAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
+    {
+        var owner = container!.Parts[0];
+        var triggers = await QueryAsync(
+            connection, transaction, SchemaTriggersSql, r => (Name: r.GetString(0).Trim(), Table: r.GetString(1).Trim(), Type: r.GetString(2).Trim()),
+            cancellationToken, ("owner", owner)).ConfigureAwait(false);
+        return triggers.Select(t => TriggerNode(
+            RelationalObjectId.Create(t.Type == "S" ? DatabaseObjectKind.MaterializedView : DatabaseObjectKind.Table, owner, t.Table), t.Name, owner)).ToArray();
+    }
+
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadChildrenAsync(
         DbConnection connection,
         DbTransaction? transaction,
@@ -102,7 +120,7 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
     }
 
     protected override bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
-        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
+        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Trigger && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
 
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
         DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, DatabaseObjectKind kind, CancellationToken cancellationToken)
@@ -110,6 +128,11 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
         if (kind == DatabaseObjectKind.Index)
         {
             return await LoadIndexesAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (kind == DatabaseObjectKind.Trigger)
+        {
+            return await LoadTriggersAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
         }
 
         var owner = container!.Parts[0];
@@ -259,7 +282,7 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
         items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, owner, table, n), n, parent, owner)));
         MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => r.GetString(0).Trim(), cancellationToken, args).ConfigureAwait(false));
         var triggers = await QueryAsync(connection, transaction, TriggersSql, r => r.GetString(0).Trim(), cancellationToken, args).ConfigureAwait(false);
-        items.AddRange(triggers.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Trigger, owner, table, n), n, parent, owner)));
+        items.AddRange(triggers.Select(n => TriggerNode(parent, n, owner)));
         return items;
     }
 }

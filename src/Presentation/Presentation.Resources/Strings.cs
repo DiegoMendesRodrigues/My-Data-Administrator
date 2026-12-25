@@ -2508,6 +2508,9 @@ public static class Strings
     /// <summary>FolderPackages</summary>
     public static string FolderPackages => Get(nameof(FolderPackages));
 
+    /// <summary>FolderSynonyms</summary>
+    public static string FolderSynonyms => Get(nameof(FolderSynonyms));
+
     /// <summary>FolderIndexes</summary>
     public static string FolderIndexes => Get(nameof(FolderIndexes));
     /// <summary>FolderTriggers</summary>

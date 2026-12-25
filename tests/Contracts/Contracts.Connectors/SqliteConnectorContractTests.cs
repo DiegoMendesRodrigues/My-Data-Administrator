@@ -15,6 +15,9 @@ public sealed class SqliteConnectorContractTests : ConnectorContractTests
     protected override string LongRunningSql =>
         "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c) SELECT count(*) FROM c";
 
+    protected override (string Create, string Drop, string Name, string Script)? TriggerSample =>
+        ("CREATE TRIGGER mda_trg AFTER INSERT ON contract_items BEGIN SELECT 1; END", "DROP TRIGGER mda_trg", "mda_trg", "BEGIN SELECT 1; END");
+
     protected override async Task<IDatabaseConnector> CreateConnectorAsync()
     {
         Directory.CreateDirectory(_directory);

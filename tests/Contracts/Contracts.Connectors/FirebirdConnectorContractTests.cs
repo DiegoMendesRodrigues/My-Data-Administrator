@@ -24,6 +24,10 @@ public sealed class FirebirdConnectorContractTests : ConnectorContractTests
 
     protected override string LiteralSelectSuffix => " FROM RDB$DATABASE";
 
+    protected override (string Create, string Drop, string Name, string Script)? TriggerSample =>
+        ("CREATE TRIGGER mda_trg FOR contract_items BEFORE INSERT AS BEGIN NEW.name = TRIM(NEW.name); END",
+         "DROP TRIGGER mda_trg", "MDA_TRG", "NEW.name = TRIM(NEW.name);");
+
     protected override PackageSample? Packages => new(
         [
             "CREATE PACKAGE mda_pkg AS BEGIN FUNCTION answer RETURNS INTEGER; END",

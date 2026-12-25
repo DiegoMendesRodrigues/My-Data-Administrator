@@ -594,7 +594,7 @@ public abstract class ConnectorContractTests : IAsyncLifetime
     [Fact]
     public async Task Metadata_EveryFolderReadOnItsOwnAnswers_AndOnlyWhenAsked()
     {
-        var folders = new[] { (SchemaFolder.DataTypes, DatabaseObjectKind.DataType), (SchemaFolder.Aggregates, DatabaseObjectKind.Aggregate), (SchemaFolder.Packages, DatabaseObjectKind.Package) }
+        var folders = new[] { (SchemaFolder.DataTypes, DatabaseObjectKind.DataType), (SchemaFolder.Aggregates, DatabaseObjectKind.Aggregate), (SchemaFolder.Packages, DatabaseObjectKind.Package), (SchemaFolder.Synonyms, DatabaseObjectKind.Synonym) }
             .Where(f => Connector.SchemaFolders.Contains(f.Item1)).ToArray();
         Assert.SkipWhen(folders.Length == 0, "The connector has no folder read on its own.");
         var session = await OpenAsync(readOnly: false);
@@ -612,7 +612,7 @@ public abstract class ConnectorContractTests : IAsyncLifetime
             Assert.All(await ReadAsync(kind), o => Assert.Equal(kind, o.Kind));
         }
 
-        Assert.DoesNotContain(await ReadAsync(null), o => o.Kind is DatabaseObjectKind.DataType or DatabaseObjectKind.Aggregate or DatabaseObjectKind.Package);
+        Assert.DoesNotContain(await ReadAsync(null), o => o.Kind is DatabaseObjectKind.DataType or DatabaseObjectKind.Aggregate or DatabaseObjectKind.Package or DatabaseObjectKind.Synonym);
     }
 
     [Fact]
@@ -636,6 +636,57 @@ public abstract class ConnectorContractTests : IAsyncLifetime
             Assert.True(read.IsSuccess, read.Error?.Message);
             var type = read.Value.Single(t => t.Name == sample.Name);
             var script = await Connector.MetadataProvider.GetCreateScriptAsync(session, type.Id, Ct);
+            Assert.True(script.IsSuccess, script.Error?.Message);
+            Assert.Contains(sample.Script, script.Value, StringComparison.Ordinal);
+        }
+        finally
+        {
+            await RunAsync(sample.Drop);
+        }
+    }
+
+    /// <summary>
+    /// A trigger on <c>contract_items</c>, or a synonym of it, that the connector reads back and scripts; <c>null</c> when
+    /// the test has none.
+    /// </summary>
+    protected virtual (string Create, string Drop, string Name, string Script)? TriggerSample => null;
+
+    /// <inheritdoc cref="TriggerSample"/>
+    protected virtual (string Create, string Drop, string Name, string Script)? SynonymSample => null;
+
+    [Fact]
+    public Task Metadata_ATriggerShowsInTheFolderOfTriggersAndUnderItsTable() => ShowsInItsFolderAsync(TriggerSample, DatabaseObjectKind.Trigger);
+
+    [Fact]
+    public Task Metadata_ASynonymShowsInItsFolderAndHasAScript() => ShowsInItsFolderAsync(SynonymSample, DatabaseObjectKind.Synonym);
+
+    private async Task ShowsInItsFolderAsync((string Create, string Drop, string Name, string Script)? optional, DatabaseObjectKind kind)
+    {
+        Assert.SkipWhen(optional is null, $"No {kind} sample for this connector.");
+        var sample = optional!.Value;
+        var session = await OpenAsync(readOnly: false);
+        var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+
+        async Task RunAsync(string sql)
+        {
+            var run = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(sql, new Dictionary<string, object?>(), 60, false), null, Ct);
+            Assert.True(run.IsSuccess, sql + " -> " + run.Error?.Message);
+        }
+
+        await RunAsync(sample.Create);
+        try
+        {
+            var read = await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(table.ParentId, kind, null, 1000, null), Ct);
+            Assert.True(read.IsSuccess, read.Error?.Message);
+            var found = read.Value.Single(o => o.Name == sample.Name);
+            if (kind == DatabaseObjectKind.Trigger)
+            {
+                Assert.Equal(table.Name, found.Properties[DatabaseObject.TableProperty]);
+                var under = await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(table.Id, kind, null, 1000, null), Ct);
+                Assert.Equal(found.Id, under.Value.Single(o => o.Name == sample.Name).Id);
+            }
+
+            var script = await Connector.MetadataProvider.GetCreateScriptAsync(session, found.Id, Ct);
             Assert.True(script.IsSuccess, script.Error?.Message);
             Assert.Contains(sample.Script, script.Value, StringComparison.Ordinal);
         }

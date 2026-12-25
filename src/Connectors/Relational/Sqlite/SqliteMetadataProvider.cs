@@ -52,6 +52,7 @@ internal sealed class SqliteMetadataProvider : IMetadataProvider
                     null => Schemas(connection, transaction),
                     // Indexes asked of a database are the ones of all its tables.
                     DatabaseObjectKind.Schema when query.Kind == DatabaseObjectKind.Index => SchemaIndexes(connection, transaction, parent.Schema),
+                    DatabaseObjectKind.Schema when query.Kind == DatabaseObjectKind.Trigger => SchemaTriggers(connection, transaction, parent.Schema),
                     DatabaseObjectKind.Schema => TablesAndViews(connection, transaction, parent.Schema),
                     DatabaseObjectKind.Table => [
                         .. Columns(connection, transaction, parent),
@@ -305,18 +306,40 @@ internal sealed class SqliteMetadataProvider : IMetadataProvider
         using var command = Command(
             connection,
             transaction,
-            $"SELECT name FROM {SqliteObjectId.Quote(table.Schema)}.sqlite_schema WHERE type = 'trigger' AND tbl_name = $table ORDER BY name");
+            $"SELECT name FROM {SqliteObjectId.Quote(table.Schema)}.sqlite_schema WHERE type = 'trigger' AND tbl_name = $table COLLATE NOCASE ORDER BY name");
         command.Parameters.AddWithValue("$table", table.Name);
         using var reader = command.ExecuteReader();
         var result = new List<DatabaseObject>();
         while (reader.Read())
         {
-            var name = reader.GetString(0);
-            var id = new SqliteObjectId(DatabaseObjectKind.Trigger, table.Schema, null, name);
-            result.Add(new DatabaseObject(id.Value, name, DatabaseObjectKind.Trigger, table.Value, table.Schema, null, null, null, null, NoProperties));
+            result.Add(Trigger(table, reader.GetString(0)));
         }
 
         return result;
+    }
+
+    private static List<DatabaseObject> SchemaTriggers(SqliteConnection connection, SqliteTransaction? transaction, string schema)
+    {
+        using var command = Command(
+            connection,
+            transaction,
+            $"SELECT g.name, t.name FROM {SqliteObjectId.Quote(schema)}.sqlite_schema AS g JOIN {SqliteObjectId.Quote(schema)}.sqlite_schema AS t " +
+            "ON t.type = 'table' AND t.name = g.tbl_name COLLATE NOCASE WHERE g.type = 'trigger' ORDER BY g.name, t.name");
+        using var reader = command.ExecuteReader();
+        var result = new List<DatabaseObject>();
+        while (reader.Read())
+        {
+            result.Add(Trigger(new SqliteObjectId(DatabaseObjectKind.Table, schema, null, reader.GetString(1)), reader.GetString(0)));
+        }
+
+        return result;
+    }
+
+    private static DatabaseObject Trigger(SqliteObjectId table, string name)
+    {
+        var id = new SqliteObjectId(DatabaseObjectKind.Trigger, table.Schema, null, name);
+        var properties = new Dictionary<string, string?> { [DatabaseObject.TableProperty] = table.Name };
+        return new DatabaseObject(id.Value, name, DatabaseObjectKind.Trigger, table.Value, table.Schema, null, null, null, null, properties);
     }
 
     private static List<DatabaseObject> ForeignKeys(SqliteConnection connection, SqliteTransaction? transaction, SqliteObjectId table)

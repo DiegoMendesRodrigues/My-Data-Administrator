@@ -103,6 +103,10 @@ public sealed class CapabilityMatrixTests
             postgres.Contains(id) || (sqlServer.Contains(id) && id != "azure-sql") || id is "oracle" or "cassandra",
             connector.SchemaFolders.Contains(SchemaFolder.Aggregates));
         Assert.Equal(id is "oracle" or "firebird", connector.SchemaFolders.Contains(SchemaFolder.Packages));
+        Assert.Equal(id == "oracle" || sqlServer.Contains(id), connector.SchemaFolders.Contains(SchemaFolder.Synonyms));
+        Assert.Equal(
+            connector.Descriptor.Family == "Relational" && id is not ("duckdb" or "aurora-dsql" or "singlestore"),
+            connector.SchemaFolders.Contains(SchemaFolder.Triggers));
     }
 
     [Theory]
