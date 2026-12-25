@@ -13,8 +13,13 @@ public sealed class CatalogFolderViewModel : ExplorerItemViewModel
     private bool _requested;
     private int _version;
 
-    internal CatalogFolderViewModel(SessionWorkspaceViewModel workspace, CatalogFolder folder, Func<Task<Result<CatalogListing>>> read)
+    private readonly Func<CatalogFolderViewModel, CatalogItem, ExplorerItemViewModel?>? _node;
+
+    internal CatalogFolderViewModel(
+        SessionWorkspaceViewModel workspace, CatalogFolder folder, Func<Task<Result<CatalogListing>>> read,
+        Func<CatalogFolderViewModel, CatalogItem, ExplorerItemViewModel?>? node = null)
     {
+        _node = node;
         Workspace = workspace;
         Folder = folder;
         _read = read;
@@ -59,6 +64,15 @@ public sealed class CatalogFolderViewModel : ExplorerItemViewModel
         return Loading = LoadAsync();
     }
 
+    // A line that goes away stops following its session.
+    internal void ReleaseDatabases()
+    {
+        foreach (var node in Items.OfType<DatabaseNodeViewModel>())
+        {
+            node.Attach(null);
+        }
+    }
+
     private async Task LoadAsync()
     {
         var version = ++_version;
@@ -68,6 +82,7 @@ public sealed class CatalogFolderViewModel : ExplorerItemViewModel
             return;
         }
 
+        ReleaseDatabases();
         Items.Clear();
         if (listing.IsFailure)
         {
@@ -80,7 +95,7 @@ public sealed class CatalogFolderViewModel : ExplorerItemViewModel
         {
             foreach (var item in listing.Value.Items)
             {
-                Items.Add(new CatalogItemViewModel(this, item));
+                Items.Add(_node?.Invoke(this, item) ?? new CatalogItemViewModel(this, item));
             }
 
             if (listing.Value.Truncated)

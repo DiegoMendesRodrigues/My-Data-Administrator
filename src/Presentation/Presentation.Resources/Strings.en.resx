@@ -2266,6 +2266,9 @@ A restore replaces the current data.</value>
   <data name="ExplorerOpenEditor" xml:space="preserve">
     <value>SQL editor</value>
   </data>
+  <data name="ExplorerConnectionGone" xml:space="preserve">
+    <value>The connection of this database no longer exists.</value>
+  </data>
   <data name="ExplorerConnected" xml:space="preserve">
     <value>Connected</value>
   </data>

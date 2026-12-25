@@ -19,4 +19,11 @@ public sealed record ConnectorDescriptor(
     IReadOnlyList<string> SupportedAuthenticationKinds,
     IReadOnlyList<string>? ProviderOptionKeys = null,
     TlsSupport? Tls = null,
-    bool HasSchemas = false);
+    bool HasSchemas = false)
+{
+    /// <summary>
+    /// For connectors that reach one database per session and can open others of the same server (ADR-MDA-072): the
+    /// database used when the connection names none. Null when there is nothing else to open.
+    /// </summary>
+    public string? DefaultDatabase { get; init; }
+}

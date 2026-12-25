@@ -10,23 +10,25 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Repositories;
 /// <summary>EF Core implementation of <see cref="IEditorDraftRepository"/>.</summary>
 internal sealed class EditorDraftRepository(MdaDbContext db) : IEditorDraftRepository
 {
-    public async Task<Result<IReadOnlyList<EditorDraft>>> ListAsync(ConnectionId connectionId, CancellationToken cancellationToken)
+    public async Task<Result<IReadOnlyList<EditorDraft>>> ListAsync(ConnectionId connectionId, string? database, CancellationToken cancellationToken)
     {
         var key = connectionId.Value.ToString("D");
+        var scope = database ?? string.Empty;
         var records = await db.EditorDrafts.AsNoTracking()
-            .Where(x => x.ConnectionId == key)
+            .Where(x => x.ConnectionId == key && x.DatabaseName == scope)
             .OrderBy(x => x.SortOrder)
             .ToListAsync(cancellationToken);
         return records.Select(ToDomain).ToArray();
     }
 
     public async Task<Result<Unit>> ReplaceAsync(
-        ConnectionId connectionId, IReadOnlyList<EditorDraft> drafts, CancellationToken cancellationToken)
+        ConnectionId connectionId, string? database, IReadOnlyList<EditorDraft> drafts, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(drafts);
         var key = connectionId.Value.ToString("D");
+        var scope = database ?? string.Empty;
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        var existing = await db.EditorDrafts.Where(x => x.ConnectionId == key).ToListAsync(cancellationToken);
+        var existing = await db.EditorDrafts.Where(x => x.ConnectionId == key && x.DatabaseName == scope).ToListAsync(cancellationToken);
         var wanted = drafts.ToDictionary(d => d.Id.ToString("D"));
 
         db.EditorDrafts.RemoveRange(existing.Where(r => !wanted.ContainsKey(r.Id)));
@@ -36,7 +38,9 @@ internal sealed class EditorDraftRepository(MdaDbContext db) : IEditorDraftRepos
             var record = existing.FirstOrDefault(r => r.Id == id);
             if (record is null)
             {
-                db.EditorDrafts.Add(ToRecord(draft));
+                var added = ToRecord(draft);
+                added.DatabaseName = scope;
+                db.EditorDrafts.Add(added);
             }
             else
             {

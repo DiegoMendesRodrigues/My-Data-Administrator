@@ -197,6 +197,24 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         Assert.True((await ExecuteAsync(session, CountItemsSql)).IsSuccess);
     }
 
+    // ADR-MDA-072: another database of the same server is the same options pointed elsewhere.
+    [Fact]
+    public async Task Open_OtherDatabaseOfTheServer_SeesThatDatabase()
+    {
+        if (Connector.Descriptor.DefaultDatabase is not { } other)
+        {
+            return;
+        }
+
+        var opened = await Connector.ConnectionFactory.OpenAsync(ValidOptions(false) with { DatabaseOrCatalog = other }, Ct);
+        Assert.True(opened.IsSuccess, opened.IsFailure ? opened.Error.Message : null);
+        await using var session = opened.Value;
+
+        var roots = await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(null, null, null, 1000, null), Ct);
+        Assert.NotEmpty(roots.Value);
+        Assert.True((await ExecuteAsync(session, CountItemsSql)).IsFailure, "The seeded table belongs to the first database only.");
+    }
+
     [Fact]
     public async Task Execute_ReadOnlySession_RejectsWrites()
     {

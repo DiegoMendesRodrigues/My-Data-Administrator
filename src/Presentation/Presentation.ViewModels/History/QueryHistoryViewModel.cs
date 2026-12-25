@@ -229,7 +229,10 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
     /// </summary>
     internal void OpenInEditor(HistoryEntryViewModel item)
     {
-        var workspace = workspaces.Workspaces.FirstOrDefault(w => w.Profile.Id == item.Entry.ConnectionId);
+        var workspace = workspaces.Workspaces
+            .Where(w => w.Profile.Id == item.Entry.ConnectionId)
+            .OrderBy(w => w.OpenedDatabase is not null)
+            .FirstOrDefault();
         if (workspace is null || item.Entry.SqlText is not { } text)
         {
             Show(Strings.Format(Strings.HistoryNoSession, item.ConnectionName), error: true);

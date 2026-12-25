@@ -10,6 +10,7 @@ Conector P1. Decisão do driver: [ADR-MDA-010](../ADR/ADR-MDA-010-driver-postgre
 | TLS | `Exigir TLS` → `SslMode=VerifyFull`; sem ele, `Prefer` |
 | Somente leitura | `default_transaction_read_only=on` na sessão; o servidor recusa escrita (SQLSTATE 25006) |
 | Cancelamento | Cancel request do protocolo; a transação em andamento é abortada pelo servidor |
+| Outros bancos | Pasta "Bancos de dados": cada banco diferente do da conexão abre a própria sessão, com a mesma credencial e o mesmo limite de sessões ([ADR-MDA-072](../ADR/ADR-MDA-072-nivel-bancos-de-dados.md)) |
 | Explorador | Servidor → bancos → schemas → tabelas, views, views materializadas, sequences, funções, procedures → colunas, constraints, índices, triggers |
 | DDL | Tabelas montadas a partir do catálogo (colunas, defaults, constraints, índices); views, funções e índices por `pg_get_*def` |
 

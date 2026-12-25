@@ -81,3 +81,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-069](ADR-MDA-069-gestao-de-usuarios-papeis-e-permissoes.md) | Gestão de usuários, papéis e permissões | Aprovado (24/12/2026); não implementado |
 | [ADR-MDA-070](ADR-MDA-070-pastas-do-esquema-no-explorador.md) | Pastas do esquema no explorador | Proposto (25/12/2026); implementado, etapas 1 a 4 |
 | [ADR-MDA-071](ADR-MDA-071-catalogos-do-servidor.md) | Catálogos do servidor, administração e tarefas salvas | Proposto (25/12/2026); implementado |
+| [ADR-MDA-072](ADR-MDA-072-nivel-bancos-de-dados.md) | Nível "Bancos de dados": várias bases por conexão | Proposto (25/12/2026); implementado |

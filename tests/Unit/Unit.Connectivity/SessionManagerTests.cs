@@ -133,6 +133,46 @@ public sealed class SessionManagerTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task OpenOtherDatabase_PointsSessionContextAndDescriptorAtIt()
+    {
+        _connector.Descriptor = _connector.Descriptor with { DefaultDatabase = "main" };
+        var profile = _repository.Add();
+
+        var handle = (await Manager.OpenAsync(profile.Id, "sales", Ct)).Value;
+
+        Assert.Equal("sales", _connector.OpenedWith.Single().DatabaseOrCatalog);
+        Assert.Equal("sales", handle.Context.DatabaseOrCatalog);
+        Assert.Equal("sales", Assert.Single(Manager.GetActiveSessions()).Database);
+        Assert.NotEqual("sales", profile.DatabaseOrCatalog);
+    }
+
+    [Fact]
+    public async Task OpenOtherDatabase_SharesTheLimitOfTheConnection()
+    {
+        _connector.Descriptor = _connector.Descriptor with { DefaultDatabase = "main" };
+        var profile = _repository.Add();
+        await Manager.OpenAsync(profile.Id, Ct);
+        await Manager.OpenAsync(profile.Id, "sales", Ct);
+
+        Assert.Equal("session.limit_reached", (await Manager.OpenAsync(profile.Id, "stock", Ct)).Error!.Code);
+    }
+
+    [Theory]
+    [InlineData(null, "sales")]
+    [InlineData("main", " ")]
+    public async Task OpenOtherDatabase_IsRefusedWhereItCannotBeChosen(string? defaultDatabase, string database)
+    {
+        _connector.Descriptor = _connector.Descriptor with { DefaultDatabase = defaultDatabase };
+        var profile = _repository.Add();
+
+        var result = await Manager.OpenAsync(profile.Id, database, Ct);
+
+        Assert.Equal("session.database_not_selectable", result.Error!.Code);
+        Assert.Empty(_connector.OpenedWith);
+        Assert.Empty(Manager.GetActiveSessions());
+    }
+
+    [Fact]
     public async Task Open_DriverFailure_FreesTheSlot()
     {
         var profile = _repository.Add();

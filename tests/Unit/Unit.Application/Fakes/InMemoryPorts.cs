@@ -166,14 +166,23 @@ internal sealed class InMemoryEditorDraftRepository : IEditorDraftRepository
 {
     public List<EditorDraft> Items { get; } = [];
 
-    public Task<Result<IReadOnlyList<EditorDraft>>> ListAsync(ConnectionId connectionId, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<IReadOnlyList<EditorDraft>>.Success(
-            Items.Where(d => d.ConnectionId == connectionId).OrderBy(d => d.Order).ToArray()));
+    // The database each draft was saved in; the connection's own when absent.
+    private readonly Dictionary<Guid, string> _databases = [];
 
-    public Task<Result<Unit>> ReplaceAsync(ConnectionId connectionId, IReadOnlyList<EditorDraft> drafts, CancellationToken cancellationToken)
+    public Task<Result<IReadOnlyList<EditorDraft>>> ListAsync(ConnectionId connectionId, string? database, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<EditorDraft>>.Success(
+            Items.Where(d => d.ConnectionId == connectionId && _databases.GetValueOrDefault(d.Id) == database).OrderBy(d => d.Order).ToArray()));
+
+    public Task<Result<Unit>> ReplaceAsync(
+        ConnectionId connectionId, string? database, IReadOnlyList<EditorDraft> drafts, CancellationToken cancellationToken)
     {
-        Items.RemoveAll(d => d.ConnectionId == connectionId);
+        Items.RemoveAll(d => d.ConnectionId == connectionId && _databases.GetValueOrDefault(d.Id) == database);
         Items.AddRange(drafts);
+        foreach (var draft in drafts.Where(_ => database is not null))
+        {
+            _databases[draft.Id] = database!;
+        }
+
         return Task.FromResult(Result.Success());
     }
 }

@@ -428,6 +428,13 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("connector_id");
 
+                    b.Property<string>("DatabaseName")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("")
+                        .HasColumnName("database_name");
+
                     b.Property<string>("FilePath")
                         .HasColumnType("TEXT")
                         .HasColumnName("file_path");

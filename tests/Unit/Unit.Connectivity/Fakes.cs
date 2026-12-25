@@ -33,7 +33,7 @@ internal sealed class StubConnector(string id) : IDatabaseConnector, IConnection
     /// <summary>What a slow or broken driver does before the session exists.</summary>
     public Func<CancellationToken, Task>? BeforeOpen { get; set; }
 
-    public ConnectorDescriptor Descriptor { get; } = new(id, id.ToUpperInvariant(), "Test", "1.0", ["windows", "linux"], ["None"]);
+    public ConnectorDescriptor Descriptor { get; set; } = new(id, id.ToUpperInvariant(), "Test", "1.0", ["windows", "linux"], ["None"]);
 
     public IConnectionFactory ConnectionFactory => this;
 

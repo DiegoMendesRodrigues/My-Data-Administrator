@@ -9,6 +9,9 @@ internal static class ConnectivityErrors
     public static Error ConnectorUnknown(string connectorId) =>
         Error.Validation("connection.connector_unknown", $"Connector '{connectorId}' is not available.");
 
+    public static Error DatabaseNotSelectable =>
+        Error.Validation("session.database_not_selectable", "This connection cannot open another database.");
+
     public static Error SessionLimitReached(int max) =>
         Error.Conflict("session.limit_reached", $"This connection already has {max} open sessions.");
 }

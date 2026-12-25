@@ -50,6 +50,9 @@ public sealed class CompareSource
     /// <summary>Whether the source is a connection, even with its session closed.</summary>
     public bool IsConnection => Profile is not null;
 
+    /// <summary>The database opened besides the connection's own, to open it again (ADR-MDA-072).</summary>
+    internal string? OpenedDatabase { get; private set; }
+
     /// <summary>Which database the last session reached.</summary>
     internal string Database { get; private set; } = string.Empty;
 
@@ -60,6 +63,7 @@ public sealed class CompareSource
     {
         Workspace = workspace;
         Profile = workspace.Profile;
+        OpenedDatabase = workspace.OpenedDatabase;
         Database = string.Join('|', Profile.ConnectorId, Profile.Endpoint, Profile.DatabaseOrCatalog, workspace.Session.ServerIdentity);
     }
 
@@ -470,7 +474,7 @@ public sealed partial class CompareViewModel(
             }
 
             var spare = workspaces.Workspaces.FirstOrDefault(
-                w => w.Profile.Id == side.Profile!.Id && w != side.Workspace && workspaces.IsUsable(w) && sides.All(s => s.Workspace != w));
+                w => w.Profile.Id == side.Profile!.Id && w.OpenedDatabase == side.OpenedDatabase && w != side.Workspace && workspaces.IsUsable(w) && sides.All(s => s.Workspace != w));
             if (spare is not null)
             {
                 side.Attach(spare);
@@ -483,7 +487,7 @@ public sealed partial class CompareViewModel(
             }
 
             ShowStatus(Strings.Format(Strings.CompareReopening, side.Label), error: false);
-            var opened = await open(side.Profile!);
+            var opened = await open(side.Profile!, side.OpenedDatabase);
             if (opened.IsFailure)
             {
                 return opened.Error! with { Message = Strings.Format(Strings.CompareReopenFailed, side.Label, opened.Error.Message) };
@@ -788,7 +792,7 @@ public sealed partial class CompareViewModel(
 
         foreach (var workspace in workspaces.Workspaces.Where(w => Sources.All(s => s.Workspace != w)).ToList())
         {
-            if (Sources.FirstOrDefault(s => s.Workspace is null && s.Profile?.Id == workspace.Profile.Id) is { } waiting)
+            if (Sources.FirstOrDefault(s => s.Workspace is null && s.Profile?.Id == workspace.Profile.Id && s.OpenedDatabase == workspace.OpenedDatabase) is { } waiting)
             {
                 waiting.Attach(workspace);
             }

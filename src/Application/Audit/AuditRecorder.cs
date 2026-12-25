@@ -72,6 +72,7 @@ internal sealed partial class AuditRecorder(
             {
                 ["connector"] = entry.Context.ConnectorId.Value,
                 ["environment"] = entry.Context.Environment.ToString(),
+                ["database"] = entry.Context.DatabaseOrCatalog,
                 ["intent"] = entry.Intent.ToString(),
                 ["decision"] = entry.Assessment.Decision.ToString(),
                 ["reason"] = entry.Assessment.Reason,

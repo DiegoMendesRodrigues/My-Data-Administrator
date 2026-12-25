@@ -10,14 +10,14 @@ namespace MyDataAdministrator.Application.Sessions;
 /// <summary>Opens a session through the session manager.</summary>
 internal sealed class OpenSessionUseCase(ISessionManager sessions) : IOpenSessionUseCase
 {
-    public async Task<Result<SessionDescriptor>> ExecuteAsync(Guid connectionId, CancellationToken cancellationToken)
+    public async Task<Result<SessionDescriptor>> ExecuteAsync(Guid connectionId, string? database, CancellationToken cancellationToken)
     {
         if (connectionId == Guid.Empty)
         {
             return ApplicationErrors.InvalidIdentifier("connection");
         }
 
-        var opened = await sessions.OpenAsync(new ConnectionId(connectionId), cancellationToken);
+        var opened = await sessions.OpenAsync(new ConnectionId(connectionId), database, cancellationToken);
         return opened.Map(handle => handle.Session.Descriptor);
     }
 }

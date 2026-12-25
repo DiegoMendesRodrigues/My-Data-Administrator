@@ -267,28 +267,49 @@ public sealed partial class ConnectionsViewModel(
             return;
         }
 
-        var opened = await OpenWorkspaceAsync(item.Profile, activate);
+        var opened = await OpenWorkspaceAsync(item.Profile, null, activate);
         if (opened.IsFailure)
         {
             item.ShowError(Strings.Format(Strings.ConnectionsOpenFailed, opened.Error.Message));
         }
     }
 
+    /// <summary>
+    /// Opens, without leaving the page, the session of another database of a connection's server (ADR-MDA-072), or
+    /// gives the one already open.
+    /// </summary>
+    internal async Task<Result<SessionWorkspaceViewModel>> OpenDatabaseAsync(Guid connectionId, string database)
+    {
+        if (workspaces.FirstOf(connectionId, database) is { } existing)
+        {
+            return existing;
+        }
+
+        return Connections.FirstOrDefault(c => c.Id == connectionId) is { } item
+            ? await OpenWorkspaceAsync(item.Profile, database, activate: false)
+            : Error.NotFound("connection.not_found", Strings.ExplorerConnectionGone);
+    }
+
     /// <summary>Opens a session of a connection for a page that needs it; the page on screen stays.</summary>
     /// <param name="profile">The connection, as it was when the page got it.</param>
-    internal Task<Result<SessionWorkspaceViewModel>> OpenInBackgroundAsync(ConnectionProfileDto profile) =>
-        OpenWorkspaceAsync(Connections.FirstOrDefault(c => c.Id == profile.Id)?.Profile ?? profile, activate: false);
+    /// <param name="database">The database besides the connection's own, or null (ADR-MDA-072).</param>
+    internal Task<Result<SessionWorkspaceViewModel>> OpenInBackgroundAsync(ConnectionProfileDto profile, string? database) =>
+        OpenWorkspaceAsync(Connections.FirstOrDefault(c => c.Id == profile.Id)?.Profile ?? profile, database, activate: false);
 
-    private async Task<Result<SessionWorkspaceViewModel>> OpenWorkspaceAsync(ConnectionProfileDto profile, bool activate)
+    private async Task<Result<SessionWorkspaceViewModel>> OpenWorkspaceAsync(ConnectionProfileDto profile, string? database, bool activate)
     {
         var result = await useCases.RunAsync<IOpenSessionUseCase, Result<SessionDescriptor>>(
-            uc => uc.ExecuteAsync(profile.Id, CancellationToken.None));
+            uc => uc.ExecuteAsync(profile.Id, database, CancellationToken.None));
         if (result.IsFailure)
         {
             return result.Error;
         }
 
-        var workspace = new SessionWorkspaceViewModel(useCases, workspaces, result.Value, profile, documents, scripts, splitter, dialects, completion, simpleSelect, lineBreaker, formatter, snippets, parameters);
+        var opened = database is null ? profile : profile with { DatabaseOrCatalog = database };
+        var workspace = new SessionWorkspaceViewModel(useCases, workspaces, result.Value, opened, documents, scripts, splitter, dialects, completion, simpleSelect, lineBreaker, formatter, snippets, parameters)
+        {
+            OpenedDatabase = database,
+        };
         var connector = (await ListConnectorsAsync()).FirstOrDefault(c => c.Id == profile.ConnectorId);
         workspace.Layout = new ExplorerLayout(connector?.HasSchemas == true, connector?.SchemaFolders ?? []);
         if (snippets is not null)

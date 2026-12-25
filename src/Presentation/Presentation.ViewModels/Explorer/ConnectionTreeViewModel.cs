@@ -34,6 +34,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     private HashSet<string> _vacuumDatabase = new(StringComparer.Ordinal);
     private HashSet<string> _accessRead = new(StringComparer.Ordinal);
     private HashSet<string> _monitoring = new(StringComparer.Ordinal);
+    private Dictionary<string, string> _defaultDatabases = new(StringComparer.Ordinal);
     private Dictionary<string, IReadOnlyList<CatalogFolder>> _catalog = new(StringComparer.Ordinal);
 
     /// <summary>Creates the panel.</summary>
@@ -44,7 +45,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         _connections = connections;
         _workspaces = workspaces;
         connections.Connections.CollectionChanged += OnConnectionsChanged;
-        workspaces.Opened += (_, workspace) => Node(workspace.Profile.Id)?.Attach(workspaces.FirstOf(workspace.Profile.Id));
+        workspaces.Opened += (_, workspace) => Follow(workspace);
         workspaces.Closed += (_, workspace) =>
         {
             SelectedItem = null;
@@ -54,7 +55,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
                 CopiedTable = null;
             }
 
-            Node(workspace.Profile.Id)?.Attach(workspaces.FirstOf(workspace.Profile.Id));
+            Follow(workspace);
         };
         Rebuild();
     }
@@ -121,6 +122,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         _vacuumDatabase = connectors.Where(c => c.VacuumDatabase).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _accessRead = connectors.Where(c => c.AccessRead).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _monitoring = connectors.Where(c => c.Monitoring).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        _defaultDatabases = connectors.Where(c => c.DefaultDatabase is not null).ToDictionary(c => c.Id, c => c.DefaultDatabase!, StringComparer.Ordinal);
         _catalog = connectors.Where(c => c.CatalogFolders is { Count: > 0 }).ToDictionary(c => c.Id, c => c.CatalogFolders!, StringComparer.Ordinal);
         _hiddenGroups = new(await _connections.LoadHiddenGroupsAsync(), StringComparer.CurrentCultureIgnoreCase);
         if (_hidden.Count > 0 || _groups.Count > 0 || _hiddenGroups.Count > 0)
@@ -155,12 +157,8 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     internal (CatalogFolderViewModel? Databases, IReadOnlyList<ExplorerItemViewModel> After) CatalogNodes(SessionWorkspaceViewModel workspace)
     {
         var folders = _catalog.GetValueOrDefault(workspace.Profile.ConnectorId) ?? [];
-        CatalogFolderViewModel Node(CatalogFolder folder) => new(workspace, folder, () =>
-        {
-            var id = workspace.Session.SessionId.Value;
-            var kind = folder.Kind;
-            return _connections.UseCases.RunAsync<ICatalogUseCases, Result<CatalogListing>>(uc => uc.ListAsync(id, kind, CancellationToken.None));
-        });
+        CatalogFolderViewModel Node(CatalogFolder folder) => CatalogNode(
+            workspace, folder, folder.Kind == CatalogFolderKind.Databases ? OtherDatabases(workspace) : null);
 
         var database = folders.Where(f => f.Group == CatalogGroup.Database).ToList();
         var first = database.FirstOrDefault(f => f.Kind == CatalogFolderKind.Databases);
@@ -190,6 +188,37 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         }
 
         return (first is null ? null : Node(first), after);
+    }
+
+    /// <summary>The folders of the catalog that belong to one database: what a line of another database shows.</summary>
+    internal IReadOnlyList<ExplorerItemViewModel> DatabaseCatalogNodes(SessionWorkspaceViewModel workspace) =>
+        [.. (_catalog.GetValueOrDefault(workspace.Profile.ConnectorId) ?? [])
+            .Where(f => f.Group == CatalogGroup.Database && f.Kind != CatalogFolderKind.Databases)
+            .Select(f => CatalogNode(workspace, f, null))];
+
+    private CatalogFolderViewModel CatalogNode(
+        SessionWorkspaceViewModel workspace, CatalogFolder folder, Func<CatalogFolderViewModel, CatalogItem, ExplorerItemViewModel?>? node) =>
+        new(
+            workspace,
+            folder,
+            () =>
+            {
+                var id = workspace.Session.SessionId.Value;
+                var kind = folder.Kind;
+                return _connections.UseCases.RunAsync<ICatalogUseCases, Result<CatalogListing>>(uc => uc.ListAsync(id, kind, CancellationToken.None));
+            },
+            node);
+
+    // Where the connector opens other databases, each one but the session's own can be browsed (ADR-MDA-072).
+    private Func<CatalogFolderViewModel, CatalogItem, ExplorerItemViewModel?>? OtherDatabases(SessionWorkspaceViewModel workspace)
+    {
+        if (!_defaultDatabases.TryGetValue(workspace.Profile.ConnectorId, out var fallback))
+        {
+            return null;
+        }
+
+        var own = workspace.Profile.DatabaseOrCatalog is { Length: > 0 } named ? named : fallback;
+        return (folder, item) => item.Name == own ? null : new DatabaseNodeViewModel(this, folder, item);
     }
 
     /// <summary>The saved tasks of a connection.</summary>
@@ -363,7 +392,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
 
     /// <summary>Shows the SQL editor of a connection, connecting first when needed.</summary>
     [RelayCommand]
-    private async Task OpenEditorAsync(ConnectionNodeViewModel? node)
+    private async Task OpenEditorAsync(SessionNodeViewModel? node)
     {
         if (node is null)
         {
@@ -372,7 +401,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
 
         if (node.Workspace is null)
         {
-            await ConnectAsync(node);
+            await node.ConnectAsync();
         }
 
         if (node.Workspace is { } workspace)
@@ -463,7 +492,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     /// <summary>The open session of the selected connection or object, if any.</summary>
     public SessionWorkspaceViewModel? SelectedSession => SelectedItem switch
     {
-        ConnectionNodeViewModel node => node.Workspace,
+        SessionNodeViewModel node => node.Workspace,
         MetadataNodeViewModel node => node.Owner,
         SchemasFolderViewModel folder => folder.Session,
         _ => null,
@@ -490,6 +519,30 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     }
 
     partial void OnFilterChanged(string value) => Rebuild();
+
+    // The line of the session that opened or closed: the connection's, or that of one of its other databases.
+    private void Follow(SessionWorkspaceViewModel workspace)
+    {
+        var id = workspace.Profile.Id;
+        if (workspace.OpenedDatabase is { } database)
+        {
+            Node(id)?.FollowDatabase(database, _workspaces.FirstOf(id, database));
+        }
+        else
+        {
+            Node(id)?.Attach(_workspaces.FirstOf(id));
+        }
+    }
+
+    /// <summary>Opens the session of another database of the server (ADR-MDA-072); the text of the failure, if it failed.</summary>
+    internal async Task<string?> OpenDatabaseAsync(SessionWorkspaceViewModel connection, string database)
+    {
+        var opened = await _connections.OpenDatabaseAsync(connection.Profile.Id, database);
+        return opened.IsFailure ? opened.Error!.Message : null;
+    }
+
+    /// <summary>The open session of a database, if any.</summary>
+    internal SessionWorkspaceViewModel? SessionOf(Guid connectionId, string database) => _workspaces.FirstOf(connectionId, database);
 
     private ConnectionNodeViewModel? Node(Guid id) => _nodes.GetValueOrDefault(id);
 
@@ -606,10 +659,9 @@ public sealed partial class ConnectionFolderViewModel : ExplorerItemViewModel
     private bool _isDropTarget;
 }
 
-/// <summary>A connection in the tree.</summary>
-public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
+/// <summary>A line of the panel with a session of its own: its objects show under it.</summary>
+public abstract partial class SessionNodeViewModel : ExplorerItemViewModel
 {
-    private readonly ConnectionTreeViewModel _tree;
     private readonly ExplorerLeafViewModel _waiting = new(Strings.WorkspaceLoading, "Database");
     private MetadataNodeViewModel? _onlySchema;
     private SchemasFolderViewModel? _schemas;
@@ -617,25 +669,21 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
     // Which folders of the root are open: a refresh builds them again.
     private readonly Dictionary<string, bool> _rootFolders = [];
 
-    internal ConnectionNodeViewModel(ConnectionTreeViewModel tree, ConnectionItemViewModel item)
+    private protected SessionNodeViewModel(ConnectionTreeViewModel tree)
     {
-        _tree = tree;
-        _item = item;
+        Tree = tree;
         Children.Add(_waiting);
     }
 
-    /// <summary>The saved connection.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Name))]
-    private ConnectionItemViewModel _item;
+    private protected ConnectionTreeViewModel Tree { get; }
+
+    /// <summary>Name shown on the line.</summary>
+    public abstract string Name { get; }
 
     /// <summary>The open session, if any.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsConnected))]
     private SessionWorkspaceViewModel? _workspace;
-
-    /// <summary>Connection name.</summary>
-    public string Name => Item.Name;
 
     /// <summary>Whether there is an open session.</summary>
     public bool IsConnected => Workspace is not null;
@@ -685,8 +733,7 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
         ForgetSchema();
         _schemas = null;
         _rootFolders.Clear();
-        _security = null;
-        _catalogNodes = null;
+        ForgetExtras();
         Workspace = workspace;
         Children.Clear();
         if (workspace is null)
@@ -703,21 +750,24 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
         Loading = workspace.OnNavigatedToAsync();
     }
 
-    private async Task ConnectAsync()
+    /// <summary>Opens the session of this line; the text of the failure, if it could not.</summary>
+    internal abstract Task<string?> OpenSessionAsync();
+
+    /// <summary>Opens the session of this line; when it fails, a line under it says why.</summary>
+    public async Task ConnectAsync()
     {
-        await _tree.ConnectAsync(this);
+        var failure = await OpenSessionAsync();
         if (Workspace is null)
         {
-            // It failed: the line under the connection says why.
+            // It failed: the line under this one says why.
             Children.Clear();
-            Children.Add(new ExplorerLeafViewModel(Item.Status ?? string.Empty, "Close"));
+            Children.Add(new ExplorerLeafViewModel(failure ?? string.Empty, "Close"));
         }
     }
 
-    private SecurityFolderViewModel? _security;
+    private protected abstract void ForgetExtras();
 
-    // Kept between refreshes, so the folders stay open and are not read again.
-    private (SessionWorkspaceViewModel Workspace, CatalogFolderViewModel? Databases, IReadOnlyList<ExplorerItemViewModel> After)? _catalogNodes;
+    private protected abstract void AddExtras();
 
     private void OnObjectsChanged(object? sender, NotifyCollectionChangedEventArgs e) => ShowObjects();
 
@@ -749,39 +799,6 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
         {
             only.IsExpanded = true;
             Loading = only.Loading;
-        }
-    }
-
-    // After the objects of the database, for the connectors that show users and roles.
-    private void AddExtras()
-    {
-        if (Workspace is { } workspace && _tree.CanReadAccess(workspace.Profile.ConnectorId))
-        {
-            if (_security?.Workspace != workspace)
-            {
-                _security = _tree.SecurityFolder(workspace);
-            }
-
-            Children.Add(_security);
-        }
-
-        if (Workspace is { } open)
-        {
-            if (_catalogNodes?.Workspace != open)
-            {
-                var (databases, after) = _tree.CatalogNodes(open);
-                _catalogNodes = (open, databases, after);
-            }
-
-            if (_catalogNodes.Value.Databases is { } folder)
-            {
-                Children.Insert(0, folder);
-            }
-
-            foreach (var line in _catalogNodes.Value.After)
-            {
-                Children.Add(line);
-            }
         }
     }
 
@@ -872,6 +889,122 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
         {
             _onlySchema.DisplayChildren.CollectionChanged -= OnSchemaChanged;
             _onlySchema = null;
+        }
+    }
+}
+
+/// <summary>A connection in the tree.</summary>
+public sealed partial class ConnectionNodeViewModel : SessionNodeViewModel
+{
+    internal ConnectionNodeViewModel(ConnectionTreeViewModel tree, ConnectionItemViewModel item)
+        : base(tree) => _item = item;
+
+    /// <summary>The saved connection.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Name))]
+    private ConnectionItemViewModel _item;
+
+    /// <summary>Connection name.</summary>
+    public override string Name => Item.Name;
+
+    // It opens through the list of connections; the line under it says why it failed.
+    internal override async Task<string?> OpenSessionAsync()
+    {
+        await Tree.ConnectAsync(this);
+        return Item.Status ?? string.Empty;
+    }
+
+    internal void FollowDatabase(string database, SessionWorkspaceViewModel? workspace)
+    {
+        foreach (var node in _catalogNodes?.Databases?.Items.OfType<DatabaseNodeViewModel>().Where(n => n.Name == database) ?? [])
+        {
+            node.Attach(workspace);
+        }
+    }
+
+    private SecurityFolderViewModel? _security;
+
+    // Kept between refreshes, so the folders stay open and are not read again.
+    private (SessionWorkspaceViewModel Workspace, CatalogFolderViewModel? Databases, IReadOnlyList<ExplorerItemViewModel> After)? _catalogNodes;
+
+    private protected override void ForgetExtras()
+    {
+        _security = null;
+        _catalogNodes?.Databases?.ReleaseDatabases();
+        _catalogNodes = null;
+    }
+
+    // After the objects of the database, for the connectors that show users and roles.
+    private protected override void AddExtras()
+    {
+        if (Workspace is { } workspace && Tree.CanReadAccess(workspace.Profile.ConnectorId))
+        {
+            if (_security?.Workspace != workspace)
+            {
+                _security = Tree.SecurityFolder(workspace);
+            }
+
+            Children.Add(_security);
+        }
+
+        if (Workspace is { } open)
+        {
+            if (_catalogNodes?.Workspace != open)
+            {
+                var (databases, after) = Tree.CatalogNodes(open);
+                _catalogNodes = (open, databases, after);
+            }
+
+            if (_catalogNodes.Value.Databases is { } folder)
+            {
+                Children.Insert(0, folder);
+            }
+
+            foreach (var line in _catalogNodes.Value.After)
+            {
+                Children.Add(line);
+            }
+        }
+    }
+}
+
+/// <summary>Another database of the server of an open connection (ADR-MDA-072): expanding it opens its own session.</summary>
+public sealed class DatabaseNodeViewModel : SessionNodeViewModel
+{
+    private IReadOnlyList<ExplorerItemViewModel>? _folders;
+
+    internal DatabaseNodeViewModel(ConnectionTreeViewModel tree, CatalogFolderViewModel folder, CatalogItem item)
+        : base(tree)
+    {
+        Folder = folder;
+        Properties = new CatalogItemViewModel(folder, item);
+        Attach(tree.SessionOf(folder.Workspace.Profile.Id, item.Name));
+    }
+
+    /// <summary>The folder of the databases, in the session of the connection.</summary>
+    public CatalogFolderViewModel Folder { get; }
+
+    /// <summary>The entry of the catalog, for its properties window.</summary>
+    public CatalogItemViewModel Properties { get; }
+
+    /// <summary>Database name.</summary>
+    public override string Name => Properties.Name;
+
+    /// <summary>"disabled" for one that is off.</summary>
+    public string StateText => Properties.StateText;
+
+    internal override Task<string?> OpenSessionAsync() => Tree.OpenDatabaseAsync(Folder.Workspace, Name);
+
+    private protected override void ForgetExtras() => _folders = null;
+
+    private protected override void AddExtras()
+    {
+        if (Workspace is { } workspace)
+        {
+            foreach (var folder in _folders ??= Tree.DatabaseCatalogNodes(workspace))
+            {
+                Children.Add(folder);
+            }
         }
     }
 }

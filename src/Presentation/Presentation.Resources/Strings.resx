@@ -2266,6 +2266,9 @@ Restaurar substitui os dados atuais.</value>
   <data name="ExplorerOpenEditor" xml:space="preserve">
     <value>Editor SQL</value>
   </data>
+  <data name="ExplorerConnectionGone" xml:space="preserve">
+    <value>A conexão deste banco não existe mais.</value>
+  </data>
   <data name="ExplorerConnected" xml:space="preserve">
     <value>Conectada</value>
   </data>

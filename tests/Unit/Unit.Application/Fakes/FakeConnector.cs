@@ -354,7 +354,7 @@ internal sealed class FakeSessionManager : ISessionManager
         return handle;
     }
 
-    public Task<Result<SessionHandle>> OpenAsync(ConnectionId connectionId, CancellationToken cancellationToken)
+    public Task<Result<SessionHandle>> OpenAsync(ConnectionId connectionId, string? database, CancellationToken cancellationToken)
     {
         Opened.Add(connectionId);
         var handle = Add(new FakeConnector());
