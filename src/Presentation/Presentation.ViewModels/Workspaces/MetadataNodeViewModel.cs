@@ -13,6 +13,7 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
 
     private readonly SessionWorkspaceViewModel? _owner;
     private bool _loaded;
+    private bool _failed;
     private IndexesFolderViewModel? _indexes;
 
     internal MetadataNodeViewModel(SessionWorkspaceViewModel owner, DatabaseObject databaseObject)
@@ -332,7 +333,8 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
             schemas.ApplyVisibility(filter.Length > 0 && !matches);
         }
 
-        IsVisible = matches || childMatches;
+        // A filter never hides a failed read: what it would have found is unknown.
+        IsVisible = matches || childMatches || _failed || _indexes?.Failed == true;
         return IsVisible;
     }
 
@@ -343,6 +345,7 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
     private async Task LoadAsync()
     {
         var children = await _owner!.LoadChildrenAsync(this);
+        _failed = children.Error is not null;
         Children.Clear();
         foreach (var child in children.Nodes)
         {

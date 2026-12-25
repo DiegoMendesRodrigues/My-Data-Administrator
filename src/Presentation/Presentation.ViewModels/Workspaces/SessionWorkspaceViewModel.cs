@@ -475,6 +475,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     /// <summary>Whether the objects of the root were read; <c>false</c> while they load or when they could not be read.</summary>
     public bool RootsLoaded { get; private set; }
 
+    /// <summary>Why the objects of the root could not be read, or <c>null</c>.</summary>
+    public string? RootsError { get; private set; }
+
     /// <summary>Whether the root has more objects than the explorer shows.</summary>
     public bool RootsTruncated { get; private set; }
 
@@ -684,6 +687,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         }
 
         RootsLoaded = roots.Error is null;
+        RootsError = roots.Error;
         RootsTruncated = roots.Truncated;
         RootsChanged?.Invoke(this, EventArgs.Empty);
         ReapplyFilter();

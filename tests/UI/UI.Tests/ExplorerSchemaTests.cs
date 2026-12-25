@@ -229,4 +229,56 @@ public sealed class ExplorerSchemaTests
         Assert.Equal(["ix (a)"], Names(folder.Items));
         Assert.Equal(2, backend.IndexRequests.Count);
     }
+
+    [Fact]
+    public async Task RootThatFails_ShowsTheErrorUnderTheConnection_AndReadsAgain()
+    {
+        var backend = new FakeBackend { MetadataFailure = Error.Validation("x.denied", "sem permissão") };
+        backend.Metadata[string.Empty] = [Object("schema/public", DatabaseObjectKind.Schema)];
+        var (_, node) = await OpenAsync(backend, hasSchemas: true);
+        node.IsExpanded = true;
+
+        var line = Assert.IsType<ExplorerLeafViewModel>(Assert.Single(node.Children));
+        Assert.Contains("sem permissão", line.Name, StringComparison.Ordinal);
+
+        backend.MetadataFailure = null;
+        node.IsExpanded = false;
+        node.IsExpanded = true;
+        await node.Loading;
+
+        Assert.IsType<SchemasFolderViewModel>(Assert.Single(node.Children));
+    }
+
+    [Fact]
+    public async Task Filter_DoesNotHideAFailedSchema()
+    {
+        var backend = new FakeBackend();
+        backend.Metadata[string.Empty] = [Object("schema/public", DatabaseObjectKind.Schema)];
+        var (_, node) = await OpenAsync(backend, hasSchemas: true, WithIndexes);
+        var folder = Assert.IsType<SchemasFolderViewModel>(Assert.Single(node.Children));
+        var schema = Assert.Single(folder.Items);
+        backend.MetadataFailure = Error.Validation("x.denied", "sem permissão");
+        schema.IsExpanded = true;
+        await schema.Loading;
+
+        node.Workspace!.ObjectFilter = "nada";
+
+        Assert.True(schema.IsVisible);
+        Assert.True(folder.IsVisible);
+    }
+
+    [Fact]
+    public async Task Filter_DoesNotHideAFailedIndexesFolder()
+    {
+        var backend = new FakeBackend { IndexFailure = Error.Validation("x.denied", "sem permissão") };
+        var (node, schema, folder) = await OpenSchemaAsync(backend);
+        folder.IsExpanded = true;
+        await folder.Loading;
+
+        node.Workspace!.ObjectFilter = "nada";
+
+        Assert.True(folder.IsVisible);
+        Assert.True(schema.IsVisible);
+        Assert.IsType<ExplorerLeafViewModel>(Assert.Single(folder.Items));
+    }
 }

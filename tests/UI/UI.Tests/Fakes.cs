@@ -924,6 +924,9 @@ internal sealed class FakeBackend :
 
     public Error? IndexFailure { get; set; }
 
+    // Fails the reading of the objects themselves.
+    public Error? MetadataFailure { get; set; }
+
     public static QueryExecutionSummaryDto Summary(params QueryResultPageDto[] pages) =>
         new(Guid.NewGuid(), true, 12, pages.Length == 0 ? 3 : null, null, null, pages);
 
@@ -989,6 +992,11 @@ internal sealed class FakeBackend :
         }
 
         MetadataRequests.Add(query.ParentId);
+        if (MetadataFailure is { } unreadable)
+        {
+            return Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Failure(unreadable));
+        }
+
         return Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success(
             Metadata.TryGetValue(query.ParentId ?? string.Empty, out var children) ? children : []));
     }

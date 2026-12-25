@@ -23,7 +23,7 @@ Opção 1.
 
 - `ConnectorDescriptor.HasSchemas` diz se há esquemas dentro de um banco; `IDatabaseConnector.SchemaFolders` diz quais pastas o conector lê.
 - Pasta declarada aparece mesmo vazia; pasta não declarada só aparece com objetos. As subpastas de uma tabela continuam ocultas quando vazias.
-- Falha de leitura mostra o erro, nunca pastas vazias.
+- Falha de leitura aparece como uma linha de erro, com o motivo, no lugar onde os objetos estariam (conexão, esquema, tabela ou pasta). Nunca como contêiner vazio, e o filtro não a esconde. Abrir de novo ou atualizar repete a leitura. Exceção conhecida: no DynamoDB, a falha da amostragem de atributos ainda é ignorada, e a tabela mostra menos colunas sem avisar.
 - O workspace pede até 10.001 objetos por contêiner numa só chamada e mostra 10.000, com aviso. O teto de `IListMetadataUseCase` e do `RelationalMetadataProvider` passa de 1.000 para 10.001; antes, o que passasse de 1.000 sumia sem aviso.
 - Objetos na raiz (Firebird) vão nas mesmas pastas.
 

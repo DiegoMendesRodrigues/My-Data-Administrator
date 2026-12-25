@@ -172,6 +172,9 @@ public sealed class IndexesFolderViewModel : MetadataFolderViewModel
     /// <summary>Empty only after it was read.</summary>
     public override string? EmptyTip => _loaded && _items.Count == 0 ? Strings.FolderEmptyTip : null;
 
+    /// <summary>Whether the last read failed.</summary>
+    internal bool Failed { get; private set; }
+
     /// <summary>The indexes read.</summary>
     internal IEnumerable<MetadataNodeViewModel> Indexes => _items.OfType<MetadataNodeViewModel>();
 
@@ -193,6 +196,7 @@ public sealed class IndexesFolderViewModel : MetadataFolderViewModel
         _version++;
         _requested = false;
         _loaded = false;
+        Failed = false;
         _items.Clear();
         _items.Add(Waiting());
         FilterNote = null;
@@ -208,13 +212,13 @@ public sealed class IndexesFolderViewModel : MetadataFolderViewModel
         }
     }
 
-    // A folder not read yet, or that failed, has nothing to match: it stays only when it is not being searched.
+    // A folder not read yet has nothing to match: it stays only when it is not being searched. A failed one always stays.
     internal override void ApplyVisibility(bool expandMatches)
     {
         if (!_loaded)
         {
             FilterNote = null;
-            IsVisible = !expandMatches;
+            IsVisible = Failed || !expandMatches;
             return;
         }
 
@@ -235,6 +239,7 @@ public sealed class IndexesFolderViewModel : MetadataFolderViewModel
         }
 
         _items.Clear();
+        Failed = read.Error is not null;
         if (read.Error is { } error)
         {
             // Never shown as an empty folder; opening it again reads again.

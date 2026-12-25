@@ -594,6 +594,11 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
         {
             Loading = ConnectAsync();
         }
+        else if (expanded && Workspace?.RootsError is not null)
+        {
+            // Opening it again reads again.
+            Loading = Workspace.RefreshObjectsAsync();
+        }
         else if (expanded && _onlySchema is not null)
         {
             Loading = _onlySchema.EnsureLoadedAsync();
@@ -709,6 +714,14 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
         Children.Clear();
         if (Workspace is not { } workspace)
         {
+            return;
+        }
+
+        // A failed read is a line that says why, never a connection that looks empty.
+        if (workspace.RootsError is { } error)
+        {
+            Children.Add(new ExplorerLeafViewModel(error, "Close"));
+            AddSecurity();
             return;
         }
 
