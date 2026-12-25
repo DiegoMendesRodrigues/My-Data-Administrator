@@ -500,10 +500,14 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         var session = await OpenAsync(readOnly: false);
         var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
 
+        // Oracle and Db2 store unquoted names in upper case: index the column as the server spells it.
+        var column = (await ReadAsync(table.Id, DatabaseObjectKind.Column))
+            .Single(c => c.Name.Equals("name", StringComparison.OrdinalIgnoreCase)).Name;
+
         async Task RunAsync(AdminActionKind kind)
         {
             var script = Connector.AdminActions.Build(new AdminActionRequest(
-                Guid.Empty, kind, table.Id, "contract_folder_ix", IndexColumns: kind == AdminActionKind.CreateIndex ? ["name"] : null));
+                Guid.Empty, kind, table.Id, "contract_folder_ix", IndexColumns: kind == AdminActionKind.CreateIndex ? [column] : null));
             Assert.True(script.IsSuccess, script.Error?.Message);
             var run = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(script.Value.Text, new Dictionary<string, object?>(), 60, false), null, Ct);
             Assert.True(run.IsSuccess, script.Value.Text + " -> " + run.Error?.Message);
