@@ -25,6 +25,7 @@ public sealed class OracleConnector : IDatabaseConnector, ICapabilityProvider
         MetadataProvider = new OracleMetadataProvider(provider);
         SchemaReader = new OracleSchemaReader(provider);
         QueryExecutor = new OracleQueryExecutor(provider);
+        Catalog = OracleCatalog.Build(QueryExecutor);
     }
 
     /// <inheritdoc />
@@ -42,6 +43,9 @@ public sealed class OracleConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }
+
+    /// <inheritdoc />
+    public ICatalogProvider? Catalog { get; }
 
     /// <inheritdoc />
     public IQueryExecutor QueryExecutor { get; }

@@ -42,6 +42,7 @@ public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
         ConnectionFactory = new SqlServerConnectionFactory(provider, timeProvider);
         MetadataProvider = new SqlServerMetadataProvider(provider);
         QueryExecutor = new SqlServerQueryExecutor(provider);
+        Catalog = SqlServerCatalog.Build(QueryExecutor);
         SchemaReader = new SqlServerSchemaReader(provider);
     }
 
@@ -60,6 +61,9 @@ public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }
+
+    /// <inheritdoc />
+    public virtual ICatalogProvider? Catalog { get; protected set; }
 
     /// <inheritdoc />
     public IQueryExecutor QueryExecutor { get; }

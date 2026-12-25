@@ -47,6 +47,9 @@ public sealed class AuroraDsqlConnector(TimeProvider timeProvider)
     /// <summary>Access is managed by IAM in the service.</summary>
     public override IAccessControlProvider? AccessControl => null;
 
+    /// <summary>The service lacks most of the catalog (no extensions, tablespaces or publications).</summary>
+    public override ICatalogProvider? Catalog => null;
+
     /// <summary>The service does not support <c>pg_dump</c>.</summary>
     public override IToolBackupProvider? ToolBackup => null;
 

@@ -28,6 +28,7 @@ public sealed class FirebirdConnector : IDatabaseConnector, ICapabilityProvider
         MetadataProvider = new FirebirdMetadataProvider(provider);
         SchemaReader = new FirebirdSchemaReader(provider);
         QueryExecutor = new FirebirdQueryExecutor(provider);
+        Catalog = FirebirdCatalog.Build(QueryExecutor);
     }
 
     /// <inheritdoc />
@@ -45,6 +46,9 @@ public sealed class FirebirdConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }
+
+    /// <inheritdoc />
+    public ICatalogProvider? Catalog { get; }
 
     /// <inheritdoc />
     public IQueryExecutor QueryExecutor { get; }

@@ -35,6 +35,9 @@ public sealed class SingleStoreConnector(TimeProvider timeProvider) : MySqlFamil
     /// <summary>The service has its own model of users and roles.</summary>
     public override IAccessControlProvider? AccessControl => null;
 
+    /// <summary>Its catalog differs from MySQL's and is not read.</summary>
+    public override ICatalogProvider? Catalog => null;
+
     private const string NotVerified = "Not verified against a SingleStore server (paid service, outside the CI).";
 
     /// <summary>Connector ID stored in connection profiles.</summary>

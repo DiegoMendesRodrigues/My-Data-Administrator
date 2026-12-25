@@ -28,6 +28,7 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
         ConnectionFactory = new DuckDbConnectionFactory(provider, timeProvider);
         MetadataProvider = new DuckDbMetadataProvider(provider);
         QueryExecutor = new DuckDbQueryExecutor(provider);
+        Catalog = DuckDbCatalog.Build(QueryExecutor);
         SchemaReader = new DuckDbSchemaReader(provider);
     }
 
@@ -43,6 +44,9 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }
+
+    /// <inheritdoc />
+    public ICatalogProvider? Catalog { get; }
 
     /// <inheritdoc />
     public IQueryExecutor QueryExecutor { get; }
