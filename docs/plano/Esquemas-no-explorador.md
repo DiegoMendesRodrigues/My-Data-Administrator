@@ -1,6 +1,6 @@
 # Pasta "Esquemas" e pastas do esquema no explorador (RF-MDA-010, 011 e 015)
 
-Plano proposto em 25/12/2026. Etapas 1 a 3 implementadas em 25/12/2026 ([ADR-MDA-070](../ADR/ADR-MDA-070-pastas-do-esquema-no-explorador.md)), sem verificação na tela; a consulta de índices da etapa 3 foi testada em SQLite, DuckDB e SQL Server, não nos demais servidores. As etapas seguintes não foram feitas.
+Plano proposto em 25/12/2026. Etapas 1 a 4 implementadas em 25/12/2026 ([ADR-MDA-070](../ADR/ADR-MDA-070-pastas-do-esquema-no-explorador.md)), sem verificação na tela; a consulta de índices da etapa 3 foi testada em SQLite, DuckDB e SQL Server, não nos demais servidores. Na etapa 4, a matriz que vale é a do ADR (diferenças do plano: tabela externa do SQL Server não aparecia antes; Aurora DSQL e agregadas do Db2 ficaram de fora). A etapa 5 e o nível "Bancos de dados" não foram feitos.
 
 ## Objetivo
 

@@ -51,12 +51,12 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
             return Provider.InvalidContinuation;
         }
 
-        // Indexes asked of a schema or database are the ones of all its tables: only on request, never among its children.
-        var indexFolder = query.Kind == DatabaseObjectKind.Index && HasIndexFolder(parent);
+        // A kind asked of a schema or database may be a folder of its own, read only on request, never among its children.
+        var folder = query.Kind is { } asked && HasFolder(parent, asked) ? query.Kind : null;
         var loaded = await ReadAsync(
             adoNet,
-            (connection, transaction, token) => indexFolder
-                ? LoadIndexesAsync(connection, transaction, parent, token)
+            (connection, transaction, token) => folder is { } own
+                ? LoadFolderAsync(connection, transaction, parent, own, token)
                 : LoadChildrenAsync(connection, transaction, parent, token),
             cancellationToken).ConfigureAwait(false);
         if (loaded.IsFailure)
@@ -104,12 +104,27 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
         RelationalObjectId? parent,
         CancellationToken cancellationToken);
 
-    /// <summary>Whether <paramref name="container"/> (<c>null</c> is the root) holds tables, so it has a folder of their indexes.</summary>
-    protected virtual bool HasIndexFolder(RelationalObjectId? container) => container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
+    /// <summary>
+    /// Whether <paramref name="container"/> (<c>null</c> is the root) has a folder of <paramref name="kind"/> read on its own.
+    /// By default only the indexes of the tables of a schema.
+    /// </summary>
+    protected virtual bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
+        kind == DatabaseObjectKind.Index && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
+
+    /// <summary>The objects of a folder of <paramref name="kind"/>. Called only when <see cref="HasFolder"/> is true.</summary>
+    protected virtual Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
+        DbConnection connection,
+        DbTransaction? transaction,
+        RelationalObjectId? container,
+        DatabaseObjectKind kind,
+        CancellationToken cancellationToken) =>
+        kind == DatabaseObjectKind.Index
+            ? LoadIndexesAsync(connection, transaction, container, cancellationToken)
+            : Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success([]));
 
     /// <summary>
     /// The indexes of every table of <paramref name="container"/>, the same ones <see cref="LoadChildrenAsync"/> lists under each
-    /// table, built with <see cref="IndexNode"/>. Called only when <see cref="HasIndexFolder"/> is true.
+    /// table, built with <see cref="IndexNode"/>. Called only when <see cref="HasFolder"/> is true for indexes.
     /// </summary>
     protected abstract Task<Result<IReadOnlyList<DatabaseObject>>> LoadIndexesAsync(
         DbConnection connection,
@@ -144,6 +159,13 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
         ArgumentNullException.ThrowIfNull(relation);
         var node = Node(RelationalObjectId.Create(DatabaseObjectKind.Index, [.. relation.Parts, name]), name, relation, schema);
         return node with { Properties = new Dictionary<string, string?>(node.Properties) { [DatabaseObject.TableProperty] = relation.Parts[^1] } };
+    }
+
+    /// <summary>The same object marked as a foreign table (<see cref="DatabaseObject.ForeignProperty"/>).</summary>
+    protected static DatabaseObject Foreign(DatabaseObject table)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        return table with { Properties = new Dictionary<string, string?>(table.Properties) { [DatabaseObject.ForeignProperty] = "true" } };
     }
 
     /// <summary>Creates a metadata object.</summary>

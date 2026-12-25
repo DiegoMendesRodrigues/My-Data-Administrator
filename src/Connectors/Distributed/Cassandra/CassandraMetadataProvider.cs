@@ -47,7 +47,9 @@ internal sealed class CassandraMetadataProvider : IMetadataProvider
                     return Task.FromResult<Result<IReadOnlyList<DatabaseObject>>>(CassandraErrors.ObjectNotFound);
                 }
 
-                objects = query.Kind == DatabaseObjectKind.Index ? ListIndexes(cassandra, keyspace) :
+                objects = query.Kind == DatabaseObjectKind.Index ? ListIndexes(cassandra, keyspace)
+                    : query.Kind == DatabaseObjectKind.DataType ? ListTypes(cassandra, keyspace, query.ParentId)
+                    : query.Kind == DatabaseObjectKind.Aggregate ? ListAggregates(cassandra, keyspace, query.ParentId) :
                 [
                     .. meta.GetTablesNames().Order(StringComparer.OrdinalIgnoreCase).Select(t => new DatabaseObject(
                         CassandraObjectId.Table(keyspace, t), t, DatabaseObjectKind.Table, query.ParentId, keyspace, null, null, null, null, NoProperties)),
@@ -95,6 +97,27 @@ internal sealed class CassandraMetadataProvider : IMetadataProvider
     {
         var statement = new SimpleStatement("SELECT view_name FROM system_schema.views WHERE keyspace_name = ?", keyspace);
         return [.. session.Driver.Execute(statement).Select(r => r.GetValue<string>("view_name"))];
+    }
+
+    private static List<DatabaseObject> ListTypes(CassandraSession session, string keyspace, string parentId)
+    {
+        var statement = new SimpleStatement("SELECT type_name FROM system_schema.types WHERE keyspace_name = ?", keyspace);
+        return [.. session.Driver.Execute(statement)
+            .Select(r => r.GetValue<string>("type_name"))
+            .Order(StringComparer.OrdinalIgnoreCase)
+            .Select(n => new DatabaseObject(
+                parentId + "/datatype/" + Uri.EscapeDataString(n), n, DatabaseObjectKind.DataType, parentId, keyspace, null, null, null, null, NoProperties))];
+    }
+
+    // Aggregates can be overloaded, so the argument types are part of the name.
+    private static List<DatabaseObject> ListAggregates(CassandraSession session, string keyspace, string parentId)
+    {
+        var statement = new SimpleStatement("SELECT aggregate_name, argument_types FROM system_schema.aggregates WHERE keyspace_name = ?", keyspace);
+        return [.. session.Driver.Execute(statement)
+            .Select(r => $"{r.GetValue<string>("aggregate_name")}({string.Join(", ", r.GetValue<IEnumerable<string>>("argument_types"))})")
+            .Order(StringComparer.OrdinalIgnoreCase)
+            .Select(n => new DatabaseObject(
+                parentId + "/aggregate/" + Uri.EscapeDataString(n), n, DatabaseObjectKind.Aggregate, parentId, keyspace, null, null, null, null, NoProperties))];
     }
 
     // The indexes of every table of the keyspace, in one query: the driver keeps them per table.

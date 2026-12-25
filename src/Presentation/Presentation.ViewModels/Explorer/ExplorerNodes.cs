@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -101,10 +103,13 @@ public partial class MetadataFolderViewModel : ExplorerItemViewModel
 
     /// <summary>Whether something can be created here: a part of a table, or the model of a view or trigger.</summary>
     public bool CanCreate => Kind != FolderKind.Other && Parent?.Owner is { IsReadOnly: false }
-        && (IsOfTable || Kind is FolderKind.Views or FolderKind.Triggers);
+        && (CanEdit || Kind is FolderKind.Views or FolderKind.Triggers);
+
+    /// <summary>Whether the folder is of a table that can be changed: a foreign one cannot.</summary>
+    public bool CanEdit => IsOfTable && Parent?.Object.IsForeign != true;
 
     /// <summary>Whether the folder is of one table, whose data can be opened.</summary>
-    public bool IsOfTable => Parent?.Object.Kind == Domain.Databases.DatabaseObjectKind.Table;
+    public bool IsOfTable => Parent?.Object.Kind == DatabaseObjectKind.Table;
 
     /// <summary>The schema node, when this is its folder of tables; it has the menu of tables.</summary>
     public MetadataNodeViewModel? TablesOf { get; internal init; }
@@ -140,31 +145,44 @@ public sealed class TablesFolderViewModel : MetadataFolderViewModel
 }
 
 /// <summary>
-/// The "Índices" folder of a schema, or of a database without schemas: the indexes of all its tables, read only when it is
-/// opened (ADR-MDA-070).
+/// A folder of a schema, or of a database without schemas, read only when it is opened: the indexes of all its tables, the
+/// data types or the aggregate functions (ADR-MDA-070).
 /// </summary>
-public sealed class IndexesFolderViewModel : MetadataFolderViewModel
+public sealed class LazyObjectsFolderViewModel : MetadataFolderViewModel
 {
+    /// <summary>The folders read on their own, and the kind each one asks for.</summary>
+    internal static readonly (SchemaFolder Folder, DatabaseObjectKind Kind)[] LazyFolders =
+    [
+        (SchemaFolder.Indexes, DatabaseObjectKind.Index),
+        (SchemaFolder.DataTypes, DatabaseObjectKind.DataType),
+        (SchemaFolder.Aggregates, DatabaseObjectKind.Aggregate),
+    ];
+
     private readonly ObservableCollection<ViewModelBase> _items;
     private readonly SessionWorkspaceViewModel _session;
     private bool _requested;
     private bool _loaded;
     private int _version;
 
-    internal IndexesFolderViewModel(SessionWorkspaceViewModel session, MetadataNodeViewModel? container)
-        : this(session, container, [Waiting()])
+    internal LazyObjectsFolderViewModel(SessionWorkspaceViewModel session, MetadataNodeViewModel? container, DatabaseObjectKind objectKind)
+        : this(session, container, objectKind, [Waiting(objectKind)])
     {
     }
 
-    private IndexesFolderViewModel(SessionWorkspaceViewModel session, MetadataNodeViewModel? container, ObservableCollection<ViewModelBase> items)
-        : base(Strings.FolderIndexes, items)
+    private LazyObjectsFolderViewModel(
+        SessionWorkspaceViewModel session, MetadataNodeViewModel? container, DatabaseObjectKind objectKind, ObservableCollection<ViewModelBase> items)
+        : base(NameOf(objectKind), items)
     {
         _items = items;
         _session = session;
         Session = session;
         Parent = container;
-        Kind = FolderKind.Indexes;
+        ObjectKind = objectKind;
+        Kind = objectKind == DatabaseObjectKind.Index ? FolderKind.Indexes : FolderKind.Other;
     }
+
+    /// <summary>The kind of object the folder lists.</summary>
+    public DatabaseObjectKind ObjectKind { get; }
 
     /// <summary>Task of the last read, observable by tests.</summary>
     public Task Loading { get; private set; } = Task.CompletedTask;
@@ -175,17 +193,17 @@ public sealed class IndexesFolderViewModel : MetadataFolderViewModel
     /// <summary>Whether the last read failed.</summary>
     internal bool Failed { get; private set; }
 
-    /// <summary>The indexes read.</summary>
-    internal IEnumerable<MetadataNodeViewModel> Indexes => _items.OfType<MetadataNodeViewModel>();
+    /// <summary>The objects read.</summary>
+    internal IEnumerable<MetadataNodeViewModel> Objects => _items.OfType<MetadataNodeViewModel>();
 
-    /// <summary>Reads the indexes again.</summary>
+    /// <summary>Reads the folder again.</summary>
     public Task ReloadAsync()
     {
         _requested = true;
         return Loading = LoadAsync();
     }
 
-    /// <summary>The indexes may have changed: an open folder reads them again, a closed one forgets them.</summary>
+    /// <summary>The objects may have changed: an open folder reads them again, a closed one forgets them.</summary>
     internal Task InvalidateAsync()
     {
         if (IsExpanded)
@@ -198,7 +216,7 @@ public sealed class IndexesFolderViewModel : MetadataFolderViewModel
         _loaded = false;
         Failed = false;
         _items.Clear();
-        _items.Add(Waiting());
+        _items.Add(Waiting(ObjectKind));
         FilterNote = null;
         OnPropertyChanged(nameof(EmptyTip));
         return Task.CompletedTask;
@@ -225,12 +243,24 @@ public sealed class IndexesFolderViewModel : MetadataFolderViewModel
         base.ApplyVisibility(expandMatches);
     }
 
-    private static ExplorerLeafViewModel Waiting() => new(Strings.WorkspaceLoading, "Index");
+    private static string NameOf(DatabaseObjectKind kind) => kind switch
+    {
+        DatabaseObjectKind.DataType => Strings.FolderDataTypes,
+        DatabaseObjectKind.Aggregate => Strings.FolderAggregates,
+        _ => Strings.FolderIndexes,
+    };
+
+    private static ExplorerLeafViewModel Waiting(DatabaseObjectKind kind) => new(Strings.WorkspaceLoading, kind switch
+    {
+        DatabaseObjectKind.DataType => "Text",
+        DatabaseObjectKind.Aggregate => "Script",
+        _ => "Index",
+    });
 
     private async Task LoadAsync()
     {
         var version = ++_version;
-        var read = await _session.LoadObjectsAsync(Parent?.Object.Id, Domain.Databases.DatabaseObjectKind.Index);
+        var read = await _session.LoadObjectsAsync(Parent?.Object.Id, ObjectKind);
 
         // A newer read, or an invalidation, replaced this one.
         if (version != _version)
@@ -249,10 +279,10 @@ public sealed class IndexesFolderViewModel : MetadataFolderViewModel
         }
         else
         {
-            foreach (var index in read.Nodes)
+            foreach (var node in read.Nodes)
             {
-                index.ShowTable = true;
-                _items.Add(index);
+                node.ShowTable = ObjectKind == DatabaseObjectKind.Index;
+                _items.Add(node);
             }
 
             if (read.Truncated)

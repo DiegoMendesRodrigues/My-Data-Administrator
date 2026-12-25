@@ -16,7 +16,7 @@ internal sealed class SqlServerSchemaReader(SqlServerProvider provider) : AdoNet
 
     private const string TablesSql = $"""
         SELECT s.name, t.name FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id
-        WHERE {TableFilter} ORDER BY s.name, t.name
+        WHERE t.is_external = 0 AND {TableFilter} ORDER BY s.name, t.name
         """;
 
     private const string ColumnsSql = $"""

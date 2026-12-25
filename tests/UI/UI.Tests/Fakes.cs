@@ -983,12 +983,14 @@ internal sealed class FakeBackend :
 
     Task<Result<IReadOnlyList<DatabaseObject>>> IListMetadataUseCase.ExecuteAsync(Guid sessionId, MetadataQuery query, CancellationToken cancellationToken)
     {
-        if (query.Kind == DatabaseObjectKind.Index)
+        // The folders read on their own: indexes, data types and aggregates.
+        if (query.Kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Aggregate)
         {
             IndexRequests.Add(query.ParentId);
             return Task.FromResult(IndexFailure is { } failure
                 ? Result<IReadOnlyList<DatabaseObject>>.Failure(failure)
-                : Result<IReadOnlyList<DatabaseObject>>.Success(Indexes.TryGetValue(query.ParentId ?? string.Empty, out var indexes) ? [.. indexes] : []));
+                : Result<IReadOnlyList<DatabaseObject>>.Success(
+                    Indexes.TryGetValue(query.ParentId ?? string.Empty, out var indexes) ? [.. indexes.Where(i => i.Kind == query.Kind)] : []));
         }
 
         MetadataRequests.Add(query.ParentId);

@@ -14,7 +14,7 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
     private readonly SessionWorkspaceViewModel? _owner;
     private bool _loaded;
     private bool _failed;
-    private IndexesFolderViewModel? _indexes;
+    private readonly Dictionary<SchemaFolder, LazyObjectsFolderViewModel> _lazy = [];
 
     internal MetadataNodeViewModel(SessionWorkspaceViewModel owner, DatabaseObject databaseObject)
     {
@@ -36,6 +36,9 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
 
     /// <summary>Whether it is a table, which has a menu of its own.</summary>
     public bool IsTable => Object.Kind == DatabaseObjectKind.Table;
+
+    /// <summary>Whether it is a table whose data is in the database: only these can be changed or receive data.</summary>
+    public bool IsLocalTable => IsTable && !Object.IsForeign;
 
     /// <summary>The session that loaded the object.</summary>
     public SessionWorkspaceViewModel? Session => Owner;
@@ -86,7 +89,8 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         DatabaseObjectKind.Index => "Index",
         DatabaseObjectKind.Trigger => "Bolt",
         DatabaseObjectKind.Sequence => "Number",
-        DatabaseObjectKind.Procedure or DatabaseObjectKind.Function => "Script",
+        DatabaseObjectKind.Procedure or DatabaseObjectKind.Function or DatabaseObjectKind.Aggregate => "Script",
+        DatabaseObjectKind.DataType => "Text",
         _ => "Database",
     };
 
@@ -135,12 +139,15 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
             var container = Object.Kind == DatabaseObjectKind.Schema
                 || (Object.Kind == DatabaseObjectKind.Catalog && !Children.Any(c => c.Object.Kind == DatabaseObjectKind.Schema));
             var declared = container ? _owner!.Layout.Folders : [];
-            if (declared.Contains(SchemaFolder.Indexes))
+            foreach (var (folder, kind) in LazyObjectsFolderViewModel.LazyFolders)
             {
-                _indexes ??= new IndexesFolderViewModel(_owner!, this);
+                if (declared.Contains(folder) && !_lazy.ContainsKey(folder))
+                {
+                    _lazy[folder] = new LazyObjectsFolderViewModel(_owner!, this, kind);
+                }
             }
 
-            foreach (var line in GroupObjects(Children, declared, this, _owner!, expanded, _indexes))
+            foreach (var line in GroupObjects(Children, declared, this, _owner!, expanded, _lazy))
             {
                 DisplayChildren.Add(line);
             }
@@ -196,14 +203,14 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         MetadataNodeViewModel? parent,
         SessionWorkspaceViewModel owner,
         IReadOnlyDictionary<string, bool> expanded,
-        IndexesFolderViewModel? indexes)
+        IReadOnlyDictionary<SchemaFolder, LazyObjectsFolderViewModel> lazy)
     {
         var rest = objects.ToList();
         var lines = new List<ViewModelBase>();
 
-        void Folder(string name, FolderKind kind, SchemaFolder? folderKind, Func<DatabaseObjectKind, bool> belongs)
+        void Folder(string name, FolderKind kind, SchemaFolder? folderKind, Func<DatabaseObject, bool> belongs)
         {
-            var items = rest.Where(c => belongs(c.Object.Kind)).ToList();
+            var items = rest.Where(c => belongs(c.Object)).ToList();
 
             // The folder of tables of a schema shows even when empty: a table is created from its menu.
             var tablesOf = folderKind == SchemaFolder.Tables && parent?.Object.Kind == DatabaseObjectKind.Schema ? parent : null;
@@ -220,23 +227,33 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
             lines.Add(folder);
         }
 
-        Folder(Strings.FolderTables, FolderKind.Other, SchemaFolder.Tables, k => k == DatabaseObjectKind.Table);
-        Folder(Strings.FolderViews, FolderKind.Views, SchemaFolder.Views, k => k == DatabaseObjectKind.View);
-        Folder(Strings.FolderMaterializedViews, FolderKind.Other, SchemaFolder.MaterializedViews, k => k == DatabaseObjectKind.MaterializedView);
-        Folder(Strings.FolderCollections, FolderKind.Other, null, k => k == DatabaseObjectKind.Collection);
-        if (indexes is not null && declared.Contains(SchemaFolder.Indexes))
+        bool Lazy(SchemaFolder folder)
         {
-            lines.Add(indexes);
-        }
-        else
-        {
-            Folder(Strings.FolderIndexes, FolderKind.Indexes, null, k => k == DatabaseObjectKind.Index);
+            if (!declared.Contains(folder) || !lazy.TryGetValue(folder, out var line))
+            {
+                return false;
+            }
+
+            lines.Add(line);
+            return true;
         }
 
-        Folder(Strings.FolderFunctions, FolderKind.Other, SchemaFolder.Functions, k => k == DatabaseObjectKind.Function);
-        Folder(Strings.FolderProcedures, FolderKind.Other, SchemaFolder.Procedures, k => k == DatabaseObjectKind.Procedure);
-        Folder(Strings.FolderSequences, FolderKind.Other, SchemaFolder.Sequences, k => k == DatabaseObjectKind.Sequence);
-        Folder(Strings.FolderTriggers, FolderKind.Triggers, null, k => k == DatabaseObjectKind.Trigger);
+        Folder(Strings.FolderTables, FolderKind.Other, SchemaFolder.Tables, o => o.Kind == DatabaseObjectKind.Table && !o.IsForeign);
+        Folder(Strings.FolderForeignTables, FolderKind.Other, SchemaFolder.ForeignTables, o => o.Kind == DatabaseObjectKind.Table);
+        Folder(Strings.FolderViews, FolderKind.Views, SchemaFolder.Views, o => o.Kind == DatabaseObjectKind.View);
+        Folder(Strings.FolderMaterializedViews, FolderKind.Other, SchemaFolder.MaterializedViews, o => o.Kind == DatabaseObjectKind.MaterializedView);
+        Folder(Strings.FolderCollections, FolderKind.Other, null, o => o.Kind == DatabaseObjectKind.Collection);
+        if (!Lazy(SchemaFolder.Indexes))
+        {
+            Folder(Strings.FolderIndexes, FolderKind.Indexes, null, o => o.Kind == DatabaseObjectKind.Index);
+        }
+
+        Folder(Strings.FolderFunctions, FolderKind.Other, SchemaFolder.Functions, o => o.Kind == DatabaseObjectKind.Function);
+        Folder(Strings.FolderProcedures, FolderKind.Other, SchemaFolder.Procedures, o => o.Kind == DatabaseObjectKind.Procedure);
+        Folder(Strings.FolderSequences, FolderKind.Other, SchemaFolder.Sequences, o => o.Kind == DatabaseObjectKind.Sequence);
+        Lazy(SchemaFolder.DataTypes);
+        Lazy(SchemaFolder.Aggregates);
+        Folder(Strings.FolderTriggers, FolderKind.Triggers, null, o => o.Kind == DatabaseObjectKind.Trigger);
 
         lines.AddRange(rest);
         return lines;
@@ -265,7 +282,7 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         return Loading;
     }
 
-    // The folder of indexes is read after the objects: one catalog read at a time.
+    // The folders read on their own are read after the objects: one catalog read at a time.
     private async Task ReloadAsync()
     {
         await LoadAsync();
@@ -273,14 +290,17 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         {
             await _owner!.InvalidateIndexesOfAsync(this);
         }
-        else if (_indexes is { } indexes)
+        else
         {
-            await indexes.InvalidateAsync();
+            foreach (var folder in _lazy.Values)
+            {
+                await folder.InvalidateAsync();
+            }
         }
     }
 
     /// <summary>Forgets the folder of indexes of the schema or database, when it has one.</summary>
-    internal Task InvalidateIndexesAsync() => _indexes?.InvalidateAsync() ?? Task.CompletedTask;
+    internal Task InvalidateIndexesAsync() => _lazy.GetValueOrDefault(SchemaFolder.Indexes)?.InvalidateAsync() ?? Task.CompletedTask;
 
     private protected override void OnExpandedChanged(bool expanded)
     {
@@ -313,9 +333,9 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
             childMatches |= child.ApplyFilter(filter, matches) && !child.IsPlaceholder;
         }
 
-        foreach (var index in _indexes?.Indexes ?? [])
+        foreach (var lazy in _lazy.Values.SelectMany(f => f.Objects))
         {
-            childMatches |= index.ApplyFilter(filter, matches);
+            childMatches |= lazy.ApplyFilter(filter, matches);
         }
 
         if (filter.Length > 0 && !matches && childMatches && _loaded)
@@ -334,7 +354,7 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         }
 
         // A filter never hides a failed read: what it would have found is unknown.
-        IsVisible = matches || childMatches || _failed || _indexes?.Failed == true;
+        IsVisible = matches || childMatches || _failed || _lazy.Values.Any(f => f.Failed);
         return IsVisible;
     }
 

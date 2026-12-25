@@ -23,4 +23,13 @@ public enum SchemaFolder
 
     /// <summary>Sequences.</summary>
     Sequences,
+
+    /// <summary>Foreign (external) tables: tables with <c>DatabaseObject.ForeignProperty</c>.</summary>
+    ForeignTables,
+
+    /// <summary>User-defined data types and domains, read only when the folder is opened.</summary>
+    DataTypes,
+
+    /// <summary>Aggregate functions, read only when the folder is opened.</summary>
+    Aggregates,
 }

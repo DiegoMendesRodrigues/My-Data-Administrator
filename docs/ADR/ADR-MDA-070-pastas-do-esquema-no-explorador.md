@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto (25/12/2026); etapas 1 a 3 implementadas |
+| Status | Proposto (25/12/2026); etapas 1 a 4 implementadas |
 | Data | 2026-12-25 |
 | Requisitos | RF-MDA-010, RF-MDA-015 |
 | Substitui | — |
@@ -31,7 +31,23 @@ Opção 1.
 - O índice tem o mesmo identificador sob a tabela e na pasta, e a propriedade `table` (`DatabaseObject.TableProperty`) diz a tabela, mostrada como "índice (tabela)". A pasta lista o mesmo conjunto que aparece sob as tabelas, inclusive os índices de chave primária onde o conector já os mostrava.
 - Recarregar o esquema ou uma tabela dele faz a pasta aberta ler de novo e a fechada esquecer o que leu.
 
-Ficam para as próximas etapas, neste ADR: tabelas estrangeiras (propriedade `foreign`) e os tipos `DataType` e `Aggregate`.
+### Etapa 4: tabelas estrangeiras, tipos de dados e funções agregadas
+
+- Tabela estrangeira (foreign, externa, apelido do Db2) continua `Table`, com `DatabaseObject.ForeignProperty = "foreign"`, e vai para a pasta "Tabelas estrangeiras". Renomear, esvaziar, vacuum, excluir, editar a estrutura, importar, colar e ser destino de transferência ficam ocultos ou recusados; abrir dados, exportar, gerar SQL e copiar continuam. É uma prevenção de acidente na apresentação: quem autoriza é o SGBD. Os leitores de esquema (modelo e comparação) deixam essas tabelas de fora.
+- `DataType` e `Aggregate` são lidos só quando a pasta é aberta, como os índices (`RelationalMetadataProvider.HasFolder` e `LoadFolderAsync`); nunca aparecem com `Kind` nulo.
+- Script: PostgreSQL (domínio, enum e composto), SQL Server (tipo alias), Oracle (`DBMS_METADATA`), DuckDB (enum) e Firebird (domínio). Agregadas do PostgreSQL e do SQL Server, tipos de tabela e CLR, tipos base e de intervalo, tabelas estrangeiras (exceto no Oracle), Cassandra e Db2 devolvem "script não suportado".
+
+| Conector | Estrangeiras | Tipos | Agregadas |
+|---|---|---|---|
+| PostgreSQL, Aurora PostgreSQL, AlloyDB, Cloud SQL | sim | sim | sim |
+| SQL Server, Managed Instance, Cloud SQL | sim | sim | sim |
+| Azure SQL Database | sim | sim | não (sem CLR) |
+| Oracle | sim | sim | sim |
+| Db2 | sim (apelidos) | sim | não (o catálogo mistura funções de coluna; não confirmado) |
+| Firebird | sim | sim (domínios) | não |
+| DuckDB | não | sim | não |
+| Cassandra | não | sim | sim |
+| Aurora DSQL, MySQL, MariaDB, SingleStore, SQLite | não | não | não |
 
 ## Consequências
 
@@ -41,4 +57,4 @@ Ficam para as próximas etapas, neste ADR: tabelas estrangeiras (propriedade `fo
 
 ## Validação
 
-Testes de interface (`ExplorerSchemaTests`), o teste de declaração em `CapabilityMatrixTests` e o contrato da pasta de índices em `ConnectorContractTests`, executado em SQLite, DuckDB e SQL Server (LocalDB). Não verificado na tela, nem contra PostgreSQL, MySQL, MariaDB, Oracle, Db2, Firebird e Cassandra.
+Testes de interface (`ExplorerSchemaTests`), o teste de declaração em `CapabilityMatrixTests` e o contrato da pasta de índices em `ConnectorContractTests`, executado em SQLite, DuckDB e SQL Server (LocalDB); os tipos de dados também são criados, lidos e têm o script conferido em DuckDB e SQL Server. Não verificado na tela. As consultas de MySQL, MariaDB, Oracle, Db2, Firebird e Cassandra não foram executadas aqui contra um servidor; tabela externa e função agregada do SQL Server não foram criadas em teste.

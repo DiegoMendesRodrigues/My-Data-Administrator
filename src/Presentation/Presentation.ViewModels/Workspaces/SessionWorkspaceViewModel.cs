@@ -481,10 +481,21 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     /// <summary>Whether the root has more objects than the explorer shows.</summary>
     public bool RootsTruncated { get; private set; }
 
-    private IndexesFolderViewModel? _rootIndexes;
+    private readonly Dictionary<Application.Abstractions.Connectors.SchemaFolder, LazyObjectsFolderViewModel> _rootLazy = [];
 
-    /// <summary>The folder of indexes of a database that holds its tables at the root (Firebird).</summary>
-    internal IndexesFolderViewModel RootIndexes => _rootIndexes ??= new IndexesFolderViewModel(this, null);
+    /// <summary>The folders read on their own of a database that holds its objects at the root (Firebird).</summary>
+    internal IReadOnlyDictionary<Application.Abstractions.Connectors.SchemaFolder, LazyObjectsFolderViewModel> RootLazyFolders()
+    {
+        foreach (var (folder, kind) in LazyObjectsFolderViewModel.LazyFolders)
+        {
+            if (Layout.Folders.Contains(folder) && !_rootLazy.ContainsKey(folder))
+            {
+                _rootLazy[folder] = new LazyObjectsFolderViewModel(this, null, kind);
+            }
+        }
+
+        return _rootLazy;
+    }
 
     /// <summary>The roots finished loading, successfully or not.</summary>
     public event EventHandler? RootsChanged;
@@ -523,9 +534,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
             node.ApplyFilter(filter);
         }
 
-        foreach (var index in _rootIndexes?.Indexes ?? [])
+        foreach (var lazy in _rootLazy.Values.SelectMany(f => f.Objects))
         {
-            index.ApplyFilter(filter);
+            lazy.ApplyFilter(filter);
         }
 
         FilterApplied?.Invoke(this, EventArgs.Empty);
@@ -600,7 +611,8 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     private bool CanCreateTable() => CanAdmin(DatabaseObjectKind.Schema);
 
-    private bool CanAdminTable() => CanAdmin(DatabaseObjectKind.Table);
+    // A foreign table is not changed from here: its data is not in the database (ADR-MDA-070).
+    private bool CanAdminTable() => CanAdmin(DatabaseObjectKind.Table) && !SelectedNode!.Object.IsForeign;
 
     private Task StartAdminAsync(AdminActionKind kind)
     {
@@ -691,16 +703,16 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         RootsTruncated = roots.Truncated;
         RootsChanged?.Invoke(this, EventArgs.Empty);
         ReapplyFilter();
-        if (_rootIndexes is { } indexes)
+        foreach (var folder in _rootLazy.Values)
         {
-            await indexes.InvalidateAsync();
+            await folder.InvalidateAsync();
         }
     }
 
     /// <summary>The indexes of <paramref name="table"/> changed: the folder that lists them forgets what it read.</summary>
     internal Task InvalidateIndexesOfAsync(MetadataNodeViewModel table) =>
         FindParent(table) is { } container ? container.InvalidateIndexesAsync()
-        : Objects.Contains(table) ? _rootIndexes?.InvalidateAsync() ?? Task.CompletedTask
+        : Objects.Contains(table) ? _rootLazy.GetValueOrDefault(Application.Abstractions.Connectors.SchemaFolder.Indexes)?.InvalidateAsync() ?? Task.CompletedTask
         : Task.CompletedTask;
 
     private MetadataNodeViewModel? FindParent(MetadataNodeViewModel node)

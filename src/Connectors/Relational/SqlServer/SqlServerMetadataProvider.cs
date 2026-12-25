@@ -22,9 +22,30 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
         """;
 
     private const string ObjectsSql = """
-        SELECT o.name, RTRIM(o.type) FROM sys.objects o JOIN sys.schemas s ON s.schema_id = o.schema_id
-        WHERE s.name = @schema AND o.type IN ('U', 'V', 'P', 'FN', 'IF', 'TF', 'SO') AND o.is_ms_shipped = 0
+        SELECT o.name, RTRIM(o.type), CAST(CASE WHEN x.object_id IS NULL THEN 0 ELSE 1 END AS bit)
+        FROM sys.objects o JOIN sys.schemas s ON s.schema_id = o.schema_id
+        LEFT JOIN sys.external_tables x ON x.object_id = o.object_id
+        WHERE s.name = @schema AND o.type IN ('U', 'ET', 'V', 'P', 'FN', 'IF', 'TF', 'SO') AND o.is_ms_shipped = 0
         ORDER BY o.name
+        """;
+
+    private const string TypesSql = "SELECT name FROM sys.types WHERE is_user_defined = 1 AND schema_id = SCHEMA_ID(@schema) ORDER BY name";
+
+    private const string AggregatesSql = """
+        SELECT o.name FROM sys.objects o JOIN sys.schemas s ON s.schema_id = o.schema_id
+        WHERE s.name = @schema AND o.type = 'AF' AND o.is_ms_shipped = 0
+        ORDER BY o.name
+        """;
+
+    private const string TypeSql = """
+        SELECT TYPE_NAME(t.system_type_id), CAST(t.max_length AS int), CAST(t.precision AS int), CAST(t.scale AS int),
+               t.is_nullable, CAST(CASE WHEN t.is_table_type = 1 OR t.is_assembly_type = 1 THEN 1 ELSE 0 END AS bit)
+        FROM sys.types t WHERE t.is_user_defined = 1 AND t.schema_id = SCHEMA_ID(@schema) AND t.name = @name
+        """;
+
+    private const string ExternalTableSql = """
+        SELECT 1 FROM sys.external_tables x JOIN sys.schemas s ON s.schema_id = x.schema_id
+        WHERE s.name = @schema AND x.name = @name
         """;
 
     private const string SchemaIndexesSql = """
@@ -117,6 +138,25 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
     private static readonly string TriggersSql = "SELECT t.name, OBJECT_DEFINITION(t.object_id) FROM sys.triggers t "
         + string.Format(CultureInfo.InvariantCulture, TableFilter, "t.parent_id") + " ORDER BY t.name";
 
+    protected override bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
+        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Aggregate
+        && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, DatabaseObjectKind kind, CancellationToken cancellationToken)
+    {
+        if (kind == DatabaseObjectKind.Index)
+        {
+            return await LoadIndexesAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
+        }
+
+        var schema = container!.Parts[0];
+        var names = await QueryAsync(
+            connection, transaction, kind == DatabaseObjectKind.DataType ? TypesSql : AggregatesSql, r => r.GetString(0),
+            cancellationToken, ("schema", schema)).ConfigureAwait(false);
+        return names.Select(n => Node(RelationalObjectId.Create(kind, schema, n), n, container, schema)).ToArray();
+    }
+
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadIndexesAsync(
         DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
     {
@@ -144,18 +184,23 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
         {
             var schema = parent.Parts[0];
             var objects = await QueryAsync(
-                connection, transaction, ObjectsSql, r => (Name: r.GetString(0), Type: r.GetString(1)), cancellationToken, ("schema", schema)).ConfigureAwait(false);
+                connection, transaction, ObjectsSql, r => (Name: r.GetString(0), Type: r.GetString(1), External: r.GetBoolean(2)),
+                cancellationToken, ("schema", schema)).ConfigureAwait(false);
             return objects
-                .Select(o => (o.Name, Kind: o.Type switch
+                .Select(o => (o.Name, External: o.External || o.Type == "ET", Kind: o.Type switch
                 {
-                    "U" => DatabaseObjectKind.Table,
+                    "U" or "ET" => DatabaseObjectKind.Table,
                     "V" => DatabaseObjectKind.View,
                     "P" => DatabaseObjectKind.Procedure,
                     "SO" => DatabaseObjectKind.Sequence,
                     _ => DatabaseObjectKind.Function,
                 }))
                 .OrderBy(o => KindOrder(o.Kind)).ThenBy(o => o.Name, StringComparer.Ordinal)
-                .Select(o => Node(RelationalObjectId.Create(o.Kind, schema, o.Name), o.Name, parent, schema))
+                .Select(o =>
+                {
+                    var node = Node(RelationalObjectId.Create(o.Kind, schema, o.Name), o.Name, parent, schema);
+                    return o.External ? Foreign(node) : node;
+                })
                 .ToArray();
         }
 
@@ -193,6 +238,23 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
             return Provider.ScriptUnsupported(id.Kind.ToString());
         }
 
+        // An aggregate lives in an assembly; a CREATE TABLE would not recreate an external table.
+        if (id.Kind == DatabaseObjectKind.Aggregate)
+        {
+            return Provider.ScriptUnsupported("aggregate function");
+        }
+
+        if (id.Kind == DatabaseObjectKind.Table && parts.Count == 2
+            && (await QueryAsync(connection, transaction, ExternalTableSql, r => r.GetInt32(0), cancellationToken, ("schema", parts[0]), ("name", parts[1])).ConfigureAwait(false)).Count > 0)
+        {
+            return Provider.ScriptUnsupported("external table");
+        }
+
+        if (id.Kind == DatabaseObjectKind.DataType && parts.Count == 2)
+        {
+            return await TypeScriptAsync(connection, transaction, parts[0], parts[1], cancellationToken).ConfigureAwait(false);
+        }
+
         string? script = null;
         switch (id.Kind, parts.Count)
         {
@@ -226,6 +288,36 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
         }
 
         return script is null ? Provider.ObjectNotFound : script;
+    }
+
+    /// <summary>The script of an alias type; table types and CLR types have none.</summary>
+    private async Task<Result<string>> TypeScriptAsync(
+        DbConnection connection, DbTransaction? transaction, string schema, string name, CancellationToken cancellationToken)
+    {
+        var types = await QueryAsync(
+            connection, transaction, TypeSql,
+            r => (Base: NullableString(r, 0), Length: r.GetInt32(1), Precision: r.GetInt32(2), Scale: r.GetInt32(3), Nullable: r.GetBoolean(4), Other: r.GetBoolean(5)),
+            cancellationToken, ("schema", schema), ("name", name)).ConfigureAwait(false);
+        if (types.Count == 0)
+        {
+            return Provider.ObjectNotFound;
+        }
+
+        var type = types[0];
+        if (type.Other || type.Base is null)
+        {
+            return Provider.ScriptUnsupported("table or CLR type");
+        }
+
+        var size = type.Base switch
+        {
+            "varchar" or "char" or "varbinary" or "binary" => type.Length == -1 ? "(max)" : string.Create(CultureInfo.InvariantCulture, $"({type.Length})"),
+            "nvarchar" or "nchar" => type.Length == -1 ? "(max)" : string.Create(CultureInfo.InvariantCulture, $"({type.Length / 2})"),
+            "decimal" or "numeric" => string.Create(CultureInfo.InvariantCulture, $"({type.Precision},{type.Scale})"),
+            "datetime2" or "time" or "datetimeoffset" => string.Create(CultureInfo.InvariantCulture, $"({type.Scale})"),
+            _ => string.Empty,
+        };
+        return $"CREATE TYPE {Bracketed(schema)}.{Bracketed(name)} FROM {type.Base}{size}{(type.Nullable ? " NULL" : " NOT NULL")};";
     }
 
     private async Task<TableDefinition> LoadTableAsync(

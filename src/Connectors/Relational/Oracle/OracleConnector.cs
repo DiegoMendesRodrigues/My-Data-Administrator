@@ -35,7 +35,10 @@ public sealed class OracleConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
-        [SchemaFolder.Tables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.MaterializedViews, SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences];
+        [
+            SchemaFolder.Tables, SchemaFolder.ForeignTables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.MaterializedViews,
+            SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences, SchemaFolder.DataTypes, SchemaFolder.Aggregates,
+        ];
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }

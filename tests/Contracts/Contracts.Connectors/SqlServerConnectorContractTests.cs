@@ -16,6 +16,9 @@ public class SqlServerConnectorContractTests : ConnectorContractTests
     private readonly string _database = "mda_contract_" + Guid.NewGuid().ToString("N")[..12];
     private SqlConnectionStringBuilder? _admin;
 
+    protected override (string Create, string Drop, string Name, string Script)? DataTypeSample =>
+        ("CREATE TYPE contract_code FROM nvarchar(20) NOT NULL", "DROP TYPE contract_code", "contract_code", "FROM nvarchar(20) NOT NULL");
+
     protected override string LongRunningSql => "WAITFOR DELAY '00:00:30'";
 
     protected override async Task<IDatabaseConnector> CreateConnectorAsync()

@@ -534,6 +534,63 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         }
     }
 
+    /// <summary>A user data type the connector can create, read back and script; <c>null</c> when the test has none.</summary>
+    protected virtual (string Create, string Drop, string Name, string Script)? DataTypeSample => null;
+
+    [Fact]
+    public async Task Metadata_EveryFolderReadOnItsOwnAnswers_AndOnlyWhenAsked()
+    {
+        var folders = new[] { (SchemaFolder.DataTypes, DatabaseObjectKind.DataType), (SchemaFolder.Aggregates, DatabaseObjectKind.Aggregate) }
+            .Where(f => Connector.SchemaFolders.Contains(f.Item1)).ToArray();
+        Assert.SkipWhen(folders.Length == 0, "The connector has neither data types nor aggregates.");
+        var session = await OpenAsync(readOnly: false);
+        var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+
+        async Task<IReadOnlyList<DatabaseObject>> ReadAsync(DatabaseObjectKind? kind)
+        {
+            var read = await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(table.ParentId, kind, null, 1000, null), Ct);
+            Assert.True(read.IsSuccess, read.Error?.Message);
+            return read.Value;
+        }
+
+        foreach (var (_, kind) in folders)
+        {
+            Assert.All(await ReadAsync(kind), o => Assert.Equal(kind, o.Kind));
+        }
+
+        Assert.DoesNotContain(await ReadAsync(null), o => o.Kind is DatabaseObjectKind.DataType or DatabaseObjectKind.Aggregate);
+    }
+
+    [Fact]
+    public async Task Metadata_AUserDataTypeShowsInItsFolderAndHasAScript()
+    {
+        Assert.SkipWhen(DataTypeSample is null, "No data type sample for this connector.");
+        var sample = DataTypeSample!.Value;
+        var session = await OpenAsync(readOnly: false);
+        var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+
+        async Task RunAsync(string sql)
+        {
+            var run = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(sql, new Dictionary<string, object?>(), 60, false), null, Ct);
+            Assert.True(run.IsSuccess, sql + " -> " + run.Error?.Message);
+        }
+
+        await RunAsync(sample.Create);
+        try
+        {
+            var read = await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(table.ParentId, DatabaseObjectKind.DataType, null, 1000, null), Ct);
+            Assert.True(read.IsSuccess, read.Error?.Message);
+            var type = read.Value.Single(t => t.Name == sample.Name);
+            var script = await Connector.MetadataProvider.GetCreateScriptAsync(session, type.Id, Ct);
+            Assert.True(script.IsSuccess, script.Error?.Message);
+            Assert.Contains(sample.Script, script.Value, StringComparison.Ordinal);
+        }
+        finally
+        {
+            await RunAsync(sample.Drop);
+        }
+    }
+
     [Fact]
     public async Task Admin_CreateIndexRenameTruncateAndDrop_RunInOrder()
     {

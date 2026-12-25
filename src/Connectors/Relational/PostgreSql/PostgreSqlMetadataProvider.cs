@@ -40,6 +40,55 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
         ORDER BY 1
         """;
 
+    // Row types of tables, arrays and the multiranges that come with a range are not types someone created.
+    private const string TypesSql = """
+        SELECT t.typname FROM pg_catalog.pg_type t
+        JOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace
+        LEFT JOIN pg_catalog.pg_class c ON c.oid = t.typrelid
+        WHERE n.nspname = @schema AND t.typtype IN ('b', 'c', 'd', 'e', 'r') AND t.typcategory <> 'A'
+          AND (t.typtype <> 'c' OR c.relkind = 'c')
+        ORDER BY t.typname
+        """;
+
+    private const string AggregatesSql = """
+        SELECT p.proname || '(' || pg_catalog.pg_get_function_identity_arguments(p.oid) || ')'
+        FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = @schema AND p.prokind = 'a'
+        ORDER BY 1
+        """;
+
+    private const string TypeSql = """
+        SELECT t.typtype::text, pg_catalog.format_type(t.typbasetype, t.typtypmod), t.typnotnull, t.typdefault
+        FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace
+        WHERE n.nspname = @schema AND t.typname = @name
+        """;
+
+    private const string DomainChecksSql = """
+        SELECT co.conname, pg_catalog.pg_get_constraintdef(co.oid, true)
+        FROM pg_catalog.pg_constraint co
+        JOIN pg_catalog.pg_type t ON t.oid = co.contypid
+        JOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace
+        WHERE n.nspname = @schema AND t.typname = @name AND co.contype = 'c'
+        ORDER BY co.conname
+        """;
+
+    private const string EnumLabelsSql = """
+        SELECT e.enumlabel FROM pg_catalog.pg_enum e
+        JOIN pg_catalog.pg_type t ON t.oid = e.enumtypid
+        JOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace
+        WHERE n.nspname = @schema AND t.typname = @name
+        ORDER BY e.enumsortorder
+        """;
+
+    private const string CompositeFieldsSql = """
+        SELECT a.attname, pg_catalog.format_type(a.atttypid, a.atttypmod)
+        FROM pg_catalog.pg_type t
+        JOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace
+        JOIN pg_catalog.pg_attribute a ON a.attrelid = t.typrelid AND a.attnum > 0 AND NOT a.attisdropped
+        WHERE n.nspname = @schema AND t.typname = @name
+        ORDER BY a.attnum
+        """;
+
     private const string RelationFilter = """
         FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
         WHERE n.nspname = @schema AND c.relname = @name
@@ -138,6 +187,25 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
         }
     }
 
+    protected override bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
+        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Aggregate
+        && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, DatabaseObjectKind kind, CancellationToken cancellationToken)
+    {
+        if (kind == DatabaseObjectKind.Index)
+        {
+            return await LoadIndexesAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
+        }
+
+        var schema = container!.Parts[0];
+        var names = await QueryAsync(
+            connection, transaction, kind == DatabaseObjectKind.DataType ? TypesSql : AggregatesSql, r => r.GetString(0),
+            cancellationToken, ("schema", schema)).ConfigureAwait(false);
+        return names.Select(n => Node(RelationalObjectId.Create(kind, schema, n), n, container, schema)).ToArray();
+    }
+
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadIndexesAsync(
         DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
     {
@@ -162,6 +230,20 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
         }
 
         var schema = parts[0];
+
+        // No pg_get_aggregatedef, and a CREATE TABLE would not recreate a foreign table.
+        if (id.Kind == DatabaseObjectKind.Aggregate
+            || (id.Kind == DatabaseObjectKind.Table && parts.Count == 2
+                && await ScalarAsync(connection, transaction, "SELECT c.relkind::text " + RelationFilter, schema, parts[1], cancellationToken).ConfigureAwait(false) == "f"))
+        {
+            return Provider.ScriptUnsupported(id.Kind == DatabaseObjectKind.Aggregate ? "aggregate function" : "foreign table");
+        }
+
+        if (id.Kind == DatabaseObjectKind.DataType && parts.Count == 2)
+        {
+            return await TypeScriptAsync(connection, transaction, schema, parts[1], cancellationToken).ConfigureAwait(false);
+        }
+
         string? script = (id.Kind, parts.Count) switch
         {
             (DatabaseObjectKind.Schema, 1) => $"CREATE SCHEMA {DoubleQuoted(schema)};",
@@ -209,7 +291,8 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
                 "S" => DatabaseObjectKind.Sequence,
                 _ => DatabaseObjectKind.Table,
             };
-            items.Add(Node(RelationalObjectId.Create(kind, schema, name), name, parent, schema));
+            var node = Node(RelationalObjectId.Create(kind, schema, name), name, parent, schema);
+            items.Add(relkind == "f" ? Foreign(node) : node);
         }
 
         foreach (var (signature, prokind) in routines)
@@ -282,6 +365,43 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
         }
 
         return script.ToString();
+    }
+
+    private async Task<Result<string>> TypeScriptAsync(
+        DbConnection connection, DbTransaction? transaction, string schema, string name, CancellationToken cancellationToken)
+    {
+        (string, object?)[] args = [("schema", schema), ("name", name)];
+        var types = await QueryAsync(
+            connection, transaction, TypeSql,
+            r => (Type: r.GetString(0), Base: NullableString(r, 1), NotNull: r.GetBoolean(2), Default: NullableString(r, 3)),
+            cancellationToken, args).ConfigureAwait(false);
+        if (types.Count == 0)
+        {
+            return Provider.ObjectNotFound;
+        }
+
+        var type = types[0];
+        var qualified = $"{DoubleQuoted(schema)}.{DoubleQuoted(name)}";
+        switch (type.Type)
+        {
+            case "d":
+                var checks = await QueryAsync(
+                    connection, transaction, DomainChecksSql, r => $" CONSTRAINT {DoubleQuoted(r.GetString(0))} {r.GetString(1)}",
+                    cancellationToken, args).ConfigureAwait(false);
+                return $"CREATE DOMAIN {qualified} AS {type.Base}{(type.Default is null ? string.Empty : " DEFAULT " + type.Default)}{(type.NotNull ? " NOT NULL" : string.Empty)}{string.Concat(checks)};";
+            case "e":
+                var labels = await QueryAsync(
+                    connection, transaction, EnumLabelsSql, r => "'" + r.GetString(0).Replace("'", "''", StringComparison.Ordinal) + "'",
+                    cancellationToken, args).ConfigureAwait(false);
+                return $"CREATE TYPE {qualified} AS ENUM ({string.Join(", ", labels)});";
+            case "c":
+                var fields = await QueryAsync(
+                    connection, transaction, CompositeFieldsSql, r => $"    {DoubleQuoted(r.GetString(0))} {r.GetString(1)}",
+                    cancellationToken, args).ConfigureAwait(false);
+                return $"CREATE TYPE {qualified} AS (\n{string.Join(",\n", fields)}\n);";
+            default:
+                return Provider.ScriptUnsupported("base or range type");
+        }
     }
 
     private async Task<string?> ViewScriptAsync(

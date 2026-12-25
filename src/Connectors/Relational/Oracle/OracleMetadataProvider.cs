@@ -29,7 +29,21 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
 
     private const string RoutinesSql = """
         SELECT object_name, object_type FROM all_objects
-        WHERE owner = :owner AND object_type IN ('PROCEDURE', 'FUNCTION') ORDER BY object_name
+        WHERE owner = :owner AND object_type IN ('PROCEDURE', 'FUNCTION')
+          AND NOT (object_type = 'FUNCTION' AND object_name IN (
+              SELECT object_name FROM all_procedures
+              WHERE owner = :owner AND object_type = 'FUNCTION' AND aggregate = 'YES' AND procedure_name IS NULL))
+        ORDER BY object_name
+        """;
+
+    private const string ExternalTablesSql = "SELECT table_name FROM all_external_tables WHERE owner = :owner";
+
+    private const string TypesSql = @"SELECT type_name FROM all_types WHERE owner = :owner AND type_name NOT LIKE 'SYS\_PLSQL\_%' ESCAPE '\' ORDER BY type_name";
+
+    private const string AggregatesSql = """
+        SELECT object_name FROM all_procedures
+        WHERE owner = :owner AND object_type = 'FUNCTION' AND aggregate = 'YES' AND procedure_name IS NULL
+        ORDER BY object_name
         """;
 
     private const string ColumnsSql = """
@@ -109,6 +123,25 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
         }
     }
 
+    protected override bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
+        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Aggregate
+        && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, DatabaseObjectKind kind, CancellationToken cancellationToken)
+    {
+        if (kind == DatabaseObjectKind.Index)
+        {
+            return await LoadIndexesAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
+        }
+
+        var owner = container!.Parts[0];
+        var names = await QueryAsync(
+            connection, transaction, kind == DatabaseObjectKind.DataType ? TypesSql : AggregatesSql, r => r.GetString(0),
+            cancellationToken, ("owner", owner)).ConfigureAwait(false);
+        return names.Select(n => Node(RelationalObjectId.Create(kind, owner, n), n, container, owner)).ToArray();
+    }
+
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadIndexesAsync(
         DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
     {
@@ -151,6 +184,12 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
             case (DatabaseObjectKind.Procedure, 2):
                 (type, name) = ("PROCEDURE", parts[1]);
                 break;
+            case (DatabaseObjectKind.DataType, 2):
+                (type, name) = ("TYPE", parts[1]);
+                break;
+            case (DatabaseObjectKind.Aggregate, 2):
+                (type, name) = ("FUNCTION", parts[1]);
+                break;
             case (DatabaseObjectKind.Index, 3):
                 (type, name) = ("INDEX", parts[2]);
                 break;
@@ -191,6 +230,16 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
         }
 
         await AddAsync(TablesSql, DatabaseObjectKind.Table).ConfigureAwait(false);
+        var external = (await QueryAsync(connection, transaction, ExternalTablesSql, r => r.GetString(0), cancellationToken, ("owner", owner)).ConfigureAwait(false))
+            .ToHashSet(StringComparer.Ordinal);
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (external.Contains(items[i].Name))
+            {
+                items[i] = Foreign(items[i]);
+            }
+        }
+
         await AddAsync(ViewsSql, DatabaseObjectKind.View).ConfigureAwait(false);
         await AddAsync(MaterializedViewsSql, DatabaseObjectKind.MaterializedView).ConfigureAwait(false);
         await AddAsync(SequencesSql, DatabaseObjectKind.Sequence).ConfigureAwait(false);

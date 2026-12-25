@@ -109,7 +109,7 @@ public sealed class ExplorerSchemaTests
         $"index/public/{table}/{name}", name, DatabaseObjectKind.Index, "table/public/" + table, "public", null, null, null, null,
         new Dictionary<string, string?> { [DatabaseObject.TableProperty] = table });
 
-    private static async Task<(ConnectionNodeViewModel Node, MetadataNodeViewModel Schema, IndexesFolderViewModel Folder)> OpenSchemaAsync(FakeBackend backend)
+    private static async Task<(ConnectionNodeViewModel Node, MetadataNodeViewModel Schema, LazyObjectsFolderViewModel Folder)> OpenSchemaAsync(FakeBackend backend)
     {
         backend.Metadata[string.Empty] = [Object("schema/public", DatabaseObjectKind.Schema)];
         backend.Metadata["schema/public"] = [Object("table/public/clientes", DatabaseObjectKind.Table)];
@@ -117,7 +117,7 @@ public sealed class ExplorerSchemaTests
         var schema = Assert.Single(Assert.IsType<SchemasFolderViewModel>(Assert.Single(node.Children)).Items);
         schema.IsExpanded = true;
         await schema.Loading;
-        return (node, schema, schema.DisplayChildren.OfType<IndexesFolderViewModel>().Single());
+        return (node, schema, schema.DisplayChildren.OfType<LazyObjectsFolderViewModel>().Single());
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public sealed class ExplorerSchemaTests
         backend.Indexes["schema/public"] = [Index("clientes", "a"), Index("clientes", "b")];
         await schema.ReloadChildrenAsync();
 
-        Assert.Same(folder, schema.DisplayChildren.OfType<IndexesFolderViewModel>().Single());
+        Assert.Same(folder, schema.DisplayChildren.OfType<LazyObjectsFolderViewModel>().Single());
         Assert.True(folder.IsExpanded);
         Assert.Equal(["a (clientes)", "b (clientes)"], Names(folder.Items));
 
@@ -218,16 +218,76 @@ public sealed class ExplorerSchemaTests
         backend.Metadata[string.Empty] = [Object("table/a", DatabaseObjectKind.Table)];
         backend.Indexes[string.Empty] = [Index("a", "ix")];
         var (_, node) = await OpenAsync(backend, hasSchemas: false, WithIndexes);
-        var folder = node.Children.OfType<IndexesFolderViewModel>().Single();
+        var folder = node.Children.OfType<LazyObjectsFolderViewModel>().Single();
 
         folder.IsExpanded = true;
         await folder.Loading;
         await node.Workspace!.RefreshObjectsAsync();
         await folder.Loading;
 
-        Assert.Same(folder, node.Children.OfType<IndexesFolderViewModel>().Single());
+        Assert.Same(folder, node.Children.OfType<LazyObjectsFolderViewModel>().Single());
         Assert.Equal(["ix (a)"], Names(folder.Items));
         Assert.Equal(2, backend.IndexRequests.Count);
+    }
+
+    [Fact]
+    public async Task DataTypesAndAggregates_AreReadOnlyWhenTheirFolderOpens_AndForgottenWithTheSchema()
+    {
+        var backend = new FakeBackend();
+        backend.Metadata[string.Empty] = [Object("schema/public", DatabaseObjectKind.Schema)];
+        backend.Indexes["schema/public"] = [Object("datatype/public/mood", DatabaseObjectKind.DataType), Object("aggregate/public/total(integer)", DatabaseObjectKind.Aggregate)];
+        var (_, node) = await OpenAsync(backend, hasSchemas: true, [SchemaFolder.Tables, SchemaFolder.Sequences, SchemaFolder.DataTypes, SchemaFolder.Aggregates]);
+        var schema = Assert.Single(Assert.IsType<SchemasFolderViewModel>(Assert.Single(node.Children)).Items);
+        schema.IsExpanded = true;
+        await schema.Loading;
+
+        Assert.Equal([Strings.FolderTables, Strings.FolderSequences, Strings.FolderDataTypes, Strings.FolderAggregates], Names(schema.DisplayChildren));
+        Assert.Empty(backend.IndexRequests);
+
+        var types = schema.DisplayChildren.OfType<LazyObjectsFolderViewModel>().First();
+        types.IsExpanded = true;
+        await types.Loading;
+
+        Assert.Equal(["mood"], Names(types.Items));
+        Assert.Single(backend.IndexRequests);
+
+        types.IsExpanded = false;
+        await schema.ReloadChildrenAsync();
+
+        Assert.IsType<ExplorerLeafViewModel>(Assert.Single(types.Items));
+        Assert.Null(types.EmptyTip);
+    }
+
+    [Fact]
+    public async Task ForeignTables_HaveTheirFolder_AndAreNotChanged()
+    {
+        var backend = new FakeBackend();
+        backend.Metadata[string.Empty] = [Object("schema/public", DatabaseObjectKind.Schema)];
+        var foreign = Object("table/public/remota", DatabaseObjectKind.Table) with
+        {
+            Properties = new Dictionary<string, string?> { [DatabaseObject.ForeignProperty] = "true" },
+        };
+        backend.Metadata["schema/public"] = [Object("table/public/local", DatabaseObjectKind.Table), foreign];
+        var (_, node) = await OpenAsync(backend, hasSchemas: true, [SchemaFolder.Tables, SchemaFolder.ForeignTables]);
+        var schema = Assert.Single(Assert.IsType<SchemasFolderViewModel>(Assert.Single(node.Children)).Items);
+        schema.IsExpanded = true;
+        await schema.Loading;
+
+        var folders = schema.DisplayChildren.OfType<MetadataFolderViewModel>().ToList();
+        Assert.Equal([Strings.FolderTables, Strings.FolderForeignTables], folders.Select(f => f.Name));
+        var local = Assert.IsType<MetadataNodeViewModel>(Assert.Single(folders[0].Items));
+        var remote = Assert.IsType<MetadataNodeViewModel>(Assert.Single(folders[1].Items));
+        Assert.True(local.IsLocalTable);
+        Assert.True(remote.IsTable);
+        Assert.False(remote.IsLocalTable);
+
+        var workspace = node.Workspace!;
+        workspace.SelectedNode = local;
+        Assert.True(workspace.DropTableCommand.CanExecute(null));
+        workspace.SelectedNode = remote;
+        Assert.False(workspace.DropTableCommand.CanExecute(null));
+        Assert.False(workspace.RenameTableCommand.CanExecute(null));
+        Assert.True(workspace.OpenDataCommand.CanExecute(null));
     }
 
     [Fact]

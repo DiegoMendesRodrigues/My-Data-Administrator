@@ -216,7 +216,8 @@ public partial class MainWindow : Window
         {
             foreach (var id in new[] { "copyTable", "pasteTable", "renameTable", "dropTable" })
             {
-                if (gesture == shell.Shortcuts.Keys[id])
+                // A foreign table can only be copied.
+                if (gesture == shell.Shortcuts.Keys[id] && (table.IsLocalTable || id == "copyTable"))
                 {
                     tree.RunTableActionAsync(id, table);
                     return true;

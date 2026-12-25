@@ -39,7 +39,7 @@ public sealed class CassandraConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
-        [SchemaFolder.Tables, SchemaFolder.Indexes, SchemaFolder.MaterializedViews];
+        [SchemaFolder.Tables, SchemaFolder.Indexes, SchemaFolder.MaterializedViews, SchemaFolder.DataTypes, SchemaFolder.Aggregates];
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; } = new CassandraMetadataProvider();

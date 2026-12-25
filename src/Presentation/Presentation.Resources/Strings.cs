@@ -2406,6 +2406,15 @@ public static class Strings
     public static string FolderKeys => Get(nameof(FolderKeys));
     /// <summary>FolderForeignKeys</summary>
     public static string FolderForeignKeys => Get(nameof(FolderForeignKeys));
+    /// <summary>FolderForeignTables</summary>
+    public static string FolderForeignTables => Get(nameof(FolderForeignTables));
+
+    /// <summary>FolderDataTypes</summary>
+    public static string FolderDataTypes => Get(nameof(FolderDataTypes));
+
+    /// <summary>FolderAggregates</summary>
+    public static string FolderAggregates => Get(nameof(FolderAggregates));
+
     /// <summary>FolderIndexes</summary>
     public static string FolderIndexes => Get(nameof(FolderIndexes));
     /// <summary>FolderTriggers</summary>

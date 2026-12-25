@@ -21,6 +21,13 @@ public sealed class AzureSqlConnector(TimeProvider timeProvider) : SqlServerConn
     /// <summary>None: Azure SQL Database has no server catalog of logins to read from a database.</summary>
     public override IAccessControlProvider? AccessControl => null;
 
+    /// <summary>No aggregate functions: Azure SQL Database has no CLR.</summary>
+    public override IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
+        [
+            SchemaFolder.Tables, SchemaFolder.ForeignTables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.Functions,
+            SchemaFolder.Procedures, SchemaFolder.Sequences, SchemaFolder.DataTypes,
+        ];
+
     private protected override CapabilityDescriptor[] Adjust(CapabilityDescriptor[] capabilities) =>
         CapabilityAdjustments.Replace(
             capabilities,

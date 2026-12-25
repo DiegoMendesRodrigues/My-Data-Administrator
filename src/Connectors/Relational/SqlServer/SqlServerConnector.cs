@@ -52,8 +52,11 @@ public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
     public IConnectionFactory ConnectionFactory { get; }
 
     /// <inheritdoc />
-    public IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
-        [SchemaFolder.Tables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences];
+    public virtual IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
+        [
+            SchemaFolder.Tables, SchemaFolder.ForeignTables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.Functions,
+            SchemaFolder.Procedures, SchemaFolder.Sequences, SchemaFolder.DataTypes, SchemaFolder.Aggregates,
+        ];
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }
