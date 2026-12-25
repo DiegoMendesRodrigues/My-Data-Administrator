@@ -395,6 +395,30 @@ Regras comuns:
 - **Segundo plano só com o aplicativo aberto.** A coleta de métricas (30 s) e os alertas rodam enquanto o aplicativo e a conexão com sessão estão abertos; não há serviço do sistema. O agendamento de tarefas foi removido (ADR-MDA-047).
 - **Sem e-mail nem webhook** nos alertas; sem métrica do sistema operacional do servidor (CPU e disco) fora do que o SGBD informa.
 
+## Pastas do servidor e administração (ADR-MDA-071)
+
+Pastas que o conector declara em cada conexão aberta. "(a)" tem ações (criar, excluir, habilitar etc.), sempre com prévia, confirmação e auditoria; o perfil somente leitura as bloqueia. A porta não tem chave de capacidade.
+
+| Conector | No banco e em Administrar | Informações do sistema |
+|---|---|---|
+| PostgreSQL, Aurora PostgreSQL, AlloyDB, Cloud SQL | Bancos de dados (a), Triggers de evento (a), Publicações (a), Assinaturas (a), Extensões (a), Tablespaces (a), Jobs do pg_cron (a) | Métodos de acesso, Codificações, Ordenações, Linguagens, Extensões disponíveis (a), Parâmetros |
+| SQL Server, Azure SQL Managed Instance, Cloud SQL | Bancos de dados (a), Triggers de banco (a), Publicações, Assinaturas, Assemblies (a), Grupos de arquivos, Jobs (a), Servidores vinculados | Ordenações, Linguagens, Configurações, Propriedades |
+| Azure SQL Database | O do SQL Server sem Publicações, Assinaturas, Jobs e Servidores vinculados | O do SQL Server |
+| MySQL, MariaDB, Aurora e Cloud SQL MySQL | Bancos de dados (a), Eventos (a), Tablespaces | Engines, Conjuntos de caracteres, Ordenações, Plugins, Variáveis, Status |
+| Oracle | Tablespaces, Links de banco, Diretórios, Jobs (a), Triggers de banco (a) | NLS, Opções, Conjuntos de caracteres |
+| Db2 (não executado contra servidor real) | Tablespaces, Buffer pools, Papéis, Monitores de eventos | Configuração |
+| Firebird | Triggers de banco (a), Papéis | Ordenações, Conjuntos de caracteres, Banco |
+| SQLite | Bancos anexados | Ordenações, Opções, Funções, Módulos, Pragmas |
+| DuckDB | Bancos anexados, Extensões | Ordenações, Configurações |
+| MongoDB, FerretDB | Bancos de dados, Usuários | Servidor |
+| Redis, Valkey | Clientes | Servidor, Configuração, Módulos |
+| Cassandra | Papéis | Nós |
+| CouchDB | Bancos de dados, Tarefas ativas | Servidor |
+| Couchbase, DynamoDB, Cosmos DB | Buckets, tabelas ou containers com detalhes | — |
+| Aurora DSQL, SingleStore | — | — |
+
+Os relacionais ganham também **Administrar > Tarefas** (tarefas salvas) e, onde há monitoramento, atalhos para sessões e bloqueios.
+
 ## O que vale para todos
 
 - **Segredos:** a senha vem do cofre do sistema (`ISecretStore`) só durante a abertura e nunca vai para o SQLite local nem para os logs. Nenhum conector usa pool de conexões, para que a senha não fique em cache e fechar a sessão encerre a conexão.

@@ -32,7 +32,7 @@ public sealed class CapabilityMatrixTests
     private const string Start = "<!-- capability-matrix:start -->";
     private const string End = "<!-- capability-matrix:end -->";
 
-    private static readonly IReadOnlyList<IDatabaseConnector> Connectors =
+    internal static readonly IReadOnlyList<IDatabaseConnector> Connectors =
     [
         new SqliteConnector(TimeProvider.System),
         new PostgreSqlConnector(TimeProvider.System),

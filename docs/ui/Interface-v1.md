@@ -75,6 +75,8 @@ Não há tela inicial. À esquerda fica o painel **Conexões** (filtro por nome 
 
 As funções ficam no `ShortcutRegistry`; as escolhas do usuário, na tabela `preferences` (`shortcuts.overrides`), e só as teclas diferentes do padrão. Aceitam-se F1 a F24 (sozinhas ou com Shift) e Ctrl ou Alt com letra, número ou tecla nomeada; recusam-se as que o editor usa e Ctrl+Alt com tecla imprimível (AltGr). Teclas já usadas pedem confirmação. São **fixas**: Alt+F4, Desfazer/Refazer/Recortar/Copiar/Colar/Selecionar tudo, localizar (Ctrl+F, F3, Shift+F3) e as do diagrama ER. A `MainWindow` trata todos os atalhos antes do controle com foco; executar e sugerir só valem com o foco no editor SQL.
 
+**Pastas do servidor (ADR-MDA-071).** Abaixo da conexão aberta: **Bancos de dados**, os demais objetos do banco, **Informações do sistema** e **Administrar** (Tarefas, Gerenciador de sessões, Gerenciador de bloqueios e jobs do servidor). Duplo clique num objeto, ou "Propriedades", abre a janela com propriedades, definição e ações; "Novo..." no menu da pasta cria. A ação mostra o script e só roda depois de "Executar". Tarefas salvas guardam um script ou um caminho de backup e nunca rodam sozinhas.
+
 ## 6. Temas e preferências
 
 Preferências guardadas só neste computador (tabela `preferences`): **Tema**, **Idioma** (sistema, pt-BR, en; vale ao reabrir), painel de navegação, barras de ferramentas, barra de status e **Pasta de dados** (ADR-MDA-055; vale ao reabrir). A página só aplica em **Salvar**; **Cancelar** descarta. Os itens do menu Janela valem e são gravados na hora. Sugeridas para as próximas versões: fonte e tamanho do editor, realce, limite de linhas por página, confirmação ao fechar, caminho de clientes nativos (Db2).

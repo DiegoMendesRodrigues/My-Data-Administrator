@@ -44,6 +44,9 @@ public sealed class DynamoDbConnector : IDatabaseConnector, ICapabilityProvider
     public IQueryExecutor QueryExecutor => _executor;
 
     /// <inheritdoc />
+    public ICatalogProvider? Catalog { get; } = DynamoDbCatalog.Build();
+
+    /// <inheritdoc />
     public IDataBrowseProvider DataBrowser { get; } = new DynamoDbBrowseProvider();
 
     /// <inheritdoc />

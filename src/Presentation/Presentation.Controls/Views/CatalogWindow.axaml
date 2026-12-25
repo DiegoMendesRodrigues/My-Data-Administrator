@@ -1,0 +1,66 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels"
+        xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.CatalogWindow"
+        x:DataType="vm:CatalogDialogViewModel"
+        Title="{Binding Title}" Width="720" Height="620" WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="12">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+      <Button Content="{x:Static res:Strings.CatalogPreview}" Command="{Binding PreviewCommand}" IsVisible="{Binding HasForm}" />
+      <Button Content="{x:Static res:Strings.CatalogRun}" Command="{Binding RunCommand}" IsVisible="{Binding HasForm}" />
+      <Button Content="{x:Static res:Strings.CatalogClose}" IsCancel="True" Click="OnClose" />
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,0" />
+    <ScrollViewer>
+      <StackPanel Spacing="10">
+        <StackPanel Spacing="4" IsVisible="{Binding HasItem}">
+          <TextBlock Text="{x:Static res:Strings.CatalogProperties}" FontWeight="SemiBold" />
+          <ItemsControl ItemsSource="{Binding Properties}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:CatalogPropertyLine">
+                <Grid ColumnDefinitions="180,*" Margin="0,1">
+                  <TextBlock Text="{Binding Label}" Opacity="0.65" TextWrapping="Wrap" />
+                  <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{x:Static res:Strings.CatalogDefinition}" FontWeight="SemiBold" Margin="0,8,0,0" />
+          <TextBox Text="{Binding Definition, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" MaxHeight="180" TextWrapping="Wrap"
+                   FontFamily="Cascadia Mono,Consolas,monospace" AutomationProperties.Name="{x:Static res:Strings.CatalogDefinition}" />
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Actions}" IsVisible="{Binding HasItem}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:CatalogActionChoice">
+              <Button Content="{Binding Label}" Margin="0,0,8,4"
+                      Command="{Binding $parent[Window].((vm:CatalogDialogViewModel)DataContext).ChooseCommand}" CommandParameter="{Binding}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ItemsControl ItemsSource="{Binding Fields}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:CatalogFieldViewModel">
+              <Grid ColumnDefinitions="240,*" Margin="0,3">
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <Panel Grid.Column="1">
+                  <TextBox Text="{Binding Text}" IsVisible="{Binding IsText}" AutomationProperties.Name="{Binding Label}" />
+                  <TextBox Text="{Binding Text}" PasswordChar="●" IsVisible="{Binding IsSecret}" AutomationProperties.Name="{Binding Label}" />
+                  <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Text}" IsVisible="{Binding IsChoice}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Label}" />
+                  <CheckBox IsChecked="{Binding IsChecked}" IsVisible="{Binding IsBoolean}" AutomationProperties.Name="{Binding Label}" />
+                </Panel>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBox Text="{Binding Script, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" IsVisible="{Binding HasForm}"
+                 FontFamily="Cascadia Mono,Consolas,monospace" MinHeight="70" AutomationProperties.Name="Script" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

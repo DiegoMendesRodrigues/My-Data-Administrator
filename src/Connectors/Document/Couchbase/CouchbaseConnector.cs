@@ -44,6 +44,9 @@ public sealed class CouchbaseConnector : IDatabaseConnector, ICapabilityProvider
     public IQueryExecutor QueryExecutor => _executor;
 
     /// <inheritdoc />
+    public ICatalogProvider? Catalog { get; } = CouchbaseCatalog.Build();
+
+    /// <inheritdoc />
     public IDataBrowseProvider DataBrowser { get; } = new CouchbaseBrowseProvider();
 
     /// <inheritdoc />

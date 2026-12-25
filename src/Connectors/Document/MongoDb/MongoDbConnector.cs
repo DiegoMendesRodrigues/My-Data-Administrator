@@ -53,6 +53,9 @@ public class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
     public IQueryExecutor QueryExecutor => _executor;
 
     /// <inheritdoc />
+    public ICatalogProvider? Catalog { get; } = MongoDbCatalog.Build();
+
+    /// <inheritdoc />
     public IDataBrowseProvider DataBrowser { get; } = new MongoDbBrowseProvider();
 
     /// <inheritdoc />

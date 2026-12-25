@@ -44,6 +44,9 @@ public sealed class CosmosDbConnector : IDatabaseConnector, ICapabilityProvider
     public IQueryExecutor QueryExecutor => _executor;
 
     /// <inheritdoc />
+    public ICatalogProvider? Catalog { get; } = CosmosDbCatalog.Build();
+
+    /// <inheritdoc />
     public IDataBrowseProvider DataBrowser { get; } = new CosmosDbBrowseProvider();
 
     /// <inheritdoc />

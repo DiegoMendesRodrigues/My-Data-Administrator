@@ -1,0 +1,38 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels"
+        xmlns:tasks="using:MyDataAdministrator.Application.Contracts.Tasks"
+        xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.SavedTasksWindow"
+        x:DataType="vm:SavedTasksViewModel"
+        Title="{x:Static res:Strings.CatalogTasks}" Width="760" Height="520" WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="12">
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.CatalogTaskHint}" Opacity="0.65" TextWrapping="Wrap" Margin="0,0,0,8" />
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+      <Button Content="{x:Static res:Strings.CatalogTaskNew}" Command="{Binding NewCommand}" />
+      <Button Content="{x:Static res:Strings.CatalogTaskSave}" Command="{Binding SaveCommand}" />
+      <Button Content="{x:Static res:Strings.CatalogTaskDelete}" Command="{Binding DeleteCommand}" />
+      <Button Content="{x:Static res:Strings.CatalogTaskOpen}" Click="OnOpen" />
+      <Button Content="{x:Static res:Strings.CatalogClose}" IsCancel="True" Click="OnClose" />
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,0" />
+    <ListBox DockPanel.Dock="Left" Width="220" ItemsSource="{Binding Tasks}" SelectedItem="{Binding Selected}" Margin="0,0,12,0"
+             AutomationProperties.Name="{x:Static res:Strings.CatalogTasks}">
+      <ListBox.ItemTemplate>
+        <DataTemplate DataType="tasks:SavedTaskDto">
+          <TextBlock Text="{Binding Name}" />
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <Grid RowDefinitions="Auto,Auto,Auto,*" ColumnDefinitions="120,*">
+      <TextBlock Text="{x:Static res:Strings.CatalogTaskName}" VerticalAlignment="Center" />
+      <TextBox Grid.Column="1" Text="{Binding Name}" Margin="0,0,0,6" AutomationProperties.Name="{x:Static res:Strings.CatalogTaskName}" />
+      <TextBlock Grid.Row="1" Text="{x:Static res:Strings.CatalogTaskKind}" VerticalAlignment="Center" />
+      <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch"
+                Margin="0,0,0,6" DisplayMemberBinding="{Binding Label, DataType=vm:SavedTaskKindChoice}" AutomationProperties.Name="{x:Static res:Strings.CatalogTaskKind}" />
+      <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding ContentLabel}" Margin="0,0,0,4" />
+      <TextBox Grid.Row="3" Grid.ColumnSpan="2" Text="{Binding Content}" AcceptsReturn="True" TextWrapping="Wrap"
+               FontFamily="Cascadia Mono,Consolas,monospace" AutomationProperties.Name="{Binding ContentLabel}" />
+    </Grid>
+  </DockPanel>
+</Window>

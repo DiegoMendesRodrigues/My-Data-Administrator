@@ -1795,6 +1795,96 @@ public static class Strings
     /// <summary>agora {0}</summary>
     public static string MetricsLatest => Get(nameof(MetricsLatest));
 
+    /// <summary>System information</summary>
+    public static string CatalogSystemInfo => Get(nameof(CatalogSystemInfo));
+
+    /// <summary>Administer</summary>
+    public static string CatalogAdminister => Get(nameof(CatalogAdminister));
+
+    /// <summary>Tasks</summary>
+    public static string CatalogTasks => Get(nameof(CatalogTasks));
+
+    /// <summary>Session manager</summary>
+    public static string CatalogSessions => Get(nameof(CatalogSessions));
+
+    /// <summary>Lock manager</summary>
+    public static string CatalogLocks => Get(nameof(CatalogLocks));
+
+    /// <summary>Properties</summary>
+    public static string CatalogProperties => Get(nameof(CatalogProperties));
+
+    /// <summary>Definition</summary>
+    public static string CatalogDefinition => Get(nameof(CatalogDefinition));
+
+    /// <summary>The server gives no definition for this object.</summary>
+    public static string CatalogNoDefinition => Get(nameof(CatalogNoDefinition));
+
+    /// <summary>Preview script</summary>
+    public static string CatalogPreview => Get(nameof(CatalogPreview));
+
+    /// <summary>Confirm and run</summary>
+    public static string CatalogRun => Get(nameof(CatalogRun));
+
+    /// <summary>Close</summary>
+    public static string CatalogClose => Get(nameof(CatalogClose));
+
+    /// <summary>Action done.</summary>
+    public static string CatalogDone => Get(nameof(CatalogDone));
+
+    /// <summary>The connection is read-only: the action cannot run.</summary>
+    public static string CatalogBlocked => Get(nameof(CatalogBlocked));
+
+    /// <summary>Warning: production connection.</summary>
+    public static string CatalogProduction => Get(nameof(CatalogProduction));
+
+    /// <summary>This action destroys data or structure.</summary>
+    public static string CatalogDestructive => Get(nameof(CatalogDestructive));
+
+    /// <summary>Refresh</summary>
+    public static string CatalogRefresh => Get(nameof(CatalogRefresh));
+
+    /// <summary>disabled</summary>
+    public static string CatalogDisabled => Get(nameof(CatalogDisabled));
+
+    /// <summary>New task...</summary>
+    public static string CatalogTaskNew => Get(nameof(CatalogTaskNew));
+
+    /// <summary>Task name</summary>
+    public static string CatalogTaskName => Get(nameof(CatalogTaskName));
+
+    /// <summary>Kind</summary>
+    public static string CatalogTaskKind => Get(nameof(CatalogTaskKind));
+
+    /// <summary>SQL script</summary>
+    public static string CatalogTaskScript => Get(nameof(CatalogTaskScript));
+
+    /// <summary>Backup</summary>
+    public static string CatalogTaskBackup => Get(nameof(CatalogTaskBackup));
+
+    /// <summary>Script</summary>
+    public static string CatalogTaskText => Get(nameof(CatalogTaskText));
+
+    /// <summary>Backup path</summary>
+    public static string CatalogTaskPath => Get(nameof(CatalogTaskPath));
+
+    /// <summary>Open</summary>
+    public static string CatalogTaskOpen => Get(nameof(CatalogTaskOpen));
+
+    /// <summary>Delete task</summary>
+    public static string CatalogTaskDelete => Get(nameof(CatalogTaskDelete));
+
+    /// <summary>Save task</summary>
+    public static string CatalogTaskSave => Get(nameof(CatalogTaskSave));
+
+    /// <summary>Tasks run when you open them. There is no schedule.</summary>
+    public static string CatalogTaskHint => Get(nameof(CatalogTaskHint));
+
+    /// <summary>A text of the catalog looked up by name (folder, action, field or column), or the fallback.</summary>
+    public static string Catalog(string key, string fallback) => Manager.GetString("Catalog_" + key, Culture) ?? fallback;
+
+    /// <summary>New...</summary>
+    public static string CatalogNewMenu => Get(nameof(CatalogNewMenu));
+
     private static string Get(string key) =>
         Manager.GetString(key, Culture) ?? throw new MissingManifestResourceException($"Missing UI string '{key}'.");
 

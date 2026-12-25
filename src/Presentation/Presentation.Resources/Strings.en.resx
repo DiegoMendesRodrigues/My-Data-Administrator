@@ -4391,4 +4391,337 @@ A restore replaces the current data.</value>
   <data name="MonitorLocksTruncated" xml:space="preserve">
     <value>There are 500 waits or more; the list was cut.</value>
   </data>
+  <data name="Catalog_Folder_Databases" xml:space="preserve">
+    <value>Databases</value>
+  </data>
+  <data name="Catalog_Folder_EventTriggers" xml:space="preserve">
+    <value>Event triggers</value>
+  </data>
+  <data name="Catalog_Folder_Publications" xml:space="preserve">
+    <value>Publications</value>
+  </data>
+  <data name="Catalog_Folder_Subscriptions" xml:space="preserve">
+    <value>Subscriptions</value>
+  </data>
+  <data name="Catalog_Folder_Extensions" xml:space="preserve">
+    <value>Extensions</value>
+  </data>
+  <data name="Catalog_Folder_Tablespaces" xml:space="preserve">
+    <value>Storage (tablespaces)</value>
+  </data>
+  <data name="Catalog_Folder_FileGroups" xml:space="preserve">
+    <value>Storage (files)</value>
+  </data>
+  <data name="Catalog_Folder_Assemblies" xml:space="preserve">
+    <value>Assemblies</value>
+  </data>
+  <data name="Catalog_Folder_LinkedServers" xml:space="preserve">
+    <value>Linked servers and database links</value>
+  </data>
+  <data name="Catalog_Folder_Directories" xml:space="preserve">
+    <value>Directories</value>
+  </data>
+  <data name="Catalog_Folder_BufferPools" xml:space="preserve">
+    <value>Buffer pools</value>
+  </data>
+  <data name="Catalog_Folder_Roles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="Catalog_Folder_EventMonitors" xml:space="preserve">
+    <value>Event monitors</value>
+  </data>
+  <data name="Catalog_Folder_AttachedDatabases" xml:space="preserve">
+    <value>Attached databases</value>
+  </data>
+  <data name="Catalog_Folder_Users" xml:space="preserve">
+    <value>Users</value>
+  </data>
+  <data name="Catalog_Folder_Containers" xml:space="preserve">
+    <value>Container details</value>
+  </data>
+  <data name="Catalog_Folder_ServerJobs" xml:space="preserve">
+    <value>Server jobs</value>
+  </data>
+  <data name="Catalog_Folder_ActiveTasks" xml:space="preserve">
+    <value>Active tasks</value>
+  </data>
+  <data name="Catalog_Folder_AccessMethods" xml:space="preserve">
+    <value>Access methods</value>
+  </data>
+  <data name="Catalog_Folder_Encodings" xml:space="preserve">
+    <value>Encodings</value>
+  </data>
+  <data name="Catalog_Folder_CharacterSets" xml:space="preserve">
+    <value>Character sets</value>
+  </data>
+  <data name="Catalog_Folder_Collations" xml:space="preserve">
+    <value>Collations</value>
+  </data>
+  <data name="Catalog_Folder_Languages" xml:space="preserve">
+    <value>Languages</value>
+  </data>
+  <data name="Catalog_Folder_AvailableExtensions" xml:space="preserve">
+    <value>Available extensions</value>
+  </data>
+  <data name="Catalog_Folder_Settings" xml:space="preserve">
+    <value>Parameters</value>
+  </data>
+  <data name="Catalog_Folder_Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Catalog_Folder_Engines" xml:space="preserve">
+    <value>Storage engines</value>
+  </data>
+  <data name="Catalog_Folder_Plugins" xml:space="preserve">
+    <value>Plugins and modules</value>
+  </data>
+  <data name="Catalog_Folder_ServerProperties" xml:space="preserve">
+    <value>Server properties</value>
+  </data>
+  <data name="Catalog_Folder_Options" xml:space="preserve">
+    <value>Build options</value>
+  </data>
+  <data name="Catalog_Folder_Functions" xml:space="preserve">
+    <value>Built-in functions</value>
+  </data>
+  <data name="Catalog_Folder_Clients" xml:space="preserve">
+    <value>Connected clients</value>
+  </data>
+  <data name="Catalog_Folder_Nodes" xml:space="preserve">
+    <value>Cluster nodes</value>
+  </data>
+  <data name="Catalog_Action_Create" xml:space="preserve">
+    <value>Create...</value>
+  </data>
+  <data name="Catalog_Action_Drop" xml:space="preserve">
+    <value>Drop</value>
+  </data>
+  <data name="Catalog_Action_Enable" xml:space="preserve">
+    <value>Enable</value>
+  </data>
+  <data name="Catalog_Action_Disable" xml:space="preserve">
+    <value>Disable</value>
+  </data>
+  <data name="Catalog_Action_Update" xml:space="preserve">
+    <value>Update version</value>
+  </data>
+  <data name="Catalog_Action_Refresh" xml:space="preserve">
+    <value>Refresh publication</value>
+  </data>
+  <data name="Catalog_Action_Install" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="Catalog_Field_name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Catalog_Field_owner" xml:space="preserve">
+    <value>Owner (optional)</value>
+  </data>
+  <data name="Catalog_Field_encoding" xml:space="preserve">
+    <value>Encoding</value>
+  </data>
+  <data name="Catalog_Field_template" xml:space="preserve">
+    <value>Template (optional)</value>
+  </data>
+  <data name="Catalog_Field_event" xml:space="preserve">
+    <value>Event</value>
+  </data>
+  <data name="Catalog_Field_function" xml:space="preserve">
+    <value>Function (schema.name)</value>
+  </data>
+  <data name="Catalog_Field_all_tables" xml:space="preserve">
+    <value>All tables</value>
+  </data>
+  <data name="Catalog_Field_tables" xml:space="preserve">
+    <value>Tables (comma separated)</value>
+  </data>
+  <data name="Catalog_Field_host" xml:space="preserve">
+    <value>Source host</value>
+  </data>
+  <data name="Catalog_Field_port" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="Catalog_Field_database" xml:space="preserve">
+    <value>Source database</value>
+  </data>
+  <data name="Catalog_Field_user" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="Catalog_Field_password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Catalog_Field_publications" xml:space="preserve">
+    <value>Publications (comma separated)</value>
+  </data>
+  <data name="Catalog_Field_location" xml:space="preserve">
+    <value>Path on the server</value>
+  </data>
+  <data name="Catalog_Field_schema" xml:space="preserve">
+    <value>Schema (optional)</value>
+  </data>
+  <data name="Catalog_Field_charset" xml:space="preserve">
+    <value>Character set</value>
+  </data>
+  <data name="Catalog_Col_name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Catalog_Col_owner" xml:space="preserve">
+    <value>Owner</value>
+  </data>
+  <data name="Catalog_Col_encoding" xml:space="preserve">
+    <value>Encoding</value>
+  </data>
+  <data name="Catalog_Col_collation" xml:space="preserve">
+    <value>Collation</value>
+  </data>
+  <data name="Catalog_Col_size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Catalog_Col_comment" xml:space="preserve">
+    <value>Comment</value>
+  </data>
+  <data name="Catalog_Col_location" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="Catalog_Col_version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Catalog_Col_available_version" xml:space="preserve">
+    <value>Available version</value>
+  </data>
+  <data name="Catalog_Col_schema" xml:space="preserve">
+    <value>Schema</value>
+  </data>
+  <data name="Catalog_Col_type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Catalog_Col_value" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="Catalog_Col_description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Catalog_Col_state" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="Catalog_Col_status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Catalog_Col_created" xml:space="preserve">
+    <value>Created</value>
+  </data>
+  <data name="Catalog_Col_publications" xml:space="preserve">
+    <value>Publications</value>
+  </data>
+  <data name="Catalog_Col_tables" xml:space="preserve">
+    <value>Tables</value>
+  </data>
+  <data name="Catalog_Col_event" xml:space="preserve">
+    <value>Event</value>
+  </data>
+  <data name="Catalog_Col_function" xml:space="preserve">
+    <value>Function</value>
+  </data>
+  <data name="Catalog_Col_command" xml:space="preserve">
+    <value>Command</value>
+  </data>
+  <data name="Catalog_Col_schedule" xml:space="preserve">
+    <value>Schedule</value>
+  </data>
+  <data name="Catalog_Col_database" xml:space="preserve">
+    <value>Database</value>
+  </data>
+  <data name="Catalog_Col_unit" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="Catalog_Col_category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="CatalogSystemInfo" xml:space="preserve">
+    <value>System information</value>
+  </data>
+  <data name="CatalogAdminister" xml:space="preserve">
+    <value>Administer</value>
+  </data>
+  <data name="CatalogTasks" xml:space="preserve">
+    <value>Tasks</value>
+  </data>
+  <data name="CatalogSessions" xml:space="preserve">
+    <value>Session manager</value>
+  </data>
+  <data name="CatalogLocks" xml:space="preserve">
+    <value>Lock manager</value>
+  </data>
+  <data name="CatalogProperties" xml:space="preserve">
+    <value>Properties</value>
+  </data>
+  <data name="CatalogDefinition" xml:space="preserve">
+    <value>Definition</value>
+  </data>
+  <data name="CatalogNoDefinition" xml:space="preserve">
+    <value>The server gives no definition for this object.</value>
+  </data>
+  <data name="CatalogPreview" xml:space="preserve">
+    <value>Preview script</value>
+  </data>
+  <data name="CatalogRun" xml:space="preserve">
+    <value>Confirm and run</value>
+  </data>
+  <data name="CatalogClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="CatalogDone" xml:space="preserve">
+    <value>Action done.</value>
+  </data>
+  <data name="CatalogBlocked" xml:space="preserve">
+    <value>The connection is read-only: the action cannot run.</value>
+  </data>
+  <data name="CatalogProduction" xml:space="preserve">
+    <value>Warning: production connection.</value>
+  </data>
+  <data name="CatalogDestructive" xml:space="preserve">
+    <value>This action destroys data or structure.</value>
+  </data>
+  <data name="CatalogRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="CatalogDisabled" xml:space="preserve">
+    <value>disabled</value>
+  </data>
+  <data name="CatalogTaskNew" xml:space="preserve">
+    <value>New task...</value>
+  </data>
+  <data name="CatalogTaskName" xml:space="preserve">
+    <value>Task name</value>
+  </data>
+  <data name="CatalogTaskKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="CatalogTaskScript" xml:space="preserve">
+    <value>SQL script</value>
+  </data>
+  <data name="CatalogTaskBackup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="CatalogTaskText" xml:space="preserve">
+    <value>Script</value>
+  </data>
+  <data name="CatalogTaskPath" xml:space="preserve">
+    <value>Backup path</value>
+  </data>
+  <data name="CatalogTaskOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="CatalogTaskDelete" xml:space="preserve">
+    <value>Delete task</value>
+  </data>
+  <data name="CatalogTaskSave" xml:space="preserve">
+    <value>Save task</value>
+  </data>
+  <data name="CatalogTaskHint" xml:space="preserve">
+    <value>Tasks run when you open them. There is no schedule.</value>
+  </data>
+  <data name="CatalogNewMenu" xml:space="preserve">
+    <value>New...</value>
+  </data>
 </root>

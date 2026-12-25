@@ -23,7 +23,7 @@ Cada pasta lê só quando é aberta. Sobre um objeto: propriedades, definição 
 | A | Contratos (`ICatalogProvider`), motor relacional, casos de uso com prévia e confirmação, pastas na árvore, janela de propriedades, formulário de ação |
 | B | Família PostgreSQL |
 | C | Família SQL Server |
-| D | MySQL, MariaDB e SingleStore |
+| D | MySQL e MariaDB (SingleStore e Aurora DSQL ficam sem as pastas) |
 | E | Oracle, Db2 e Firebird |
 | F | SQLite e DuckDB |
 | G | Bancos não relacionais (somente leitura) |
