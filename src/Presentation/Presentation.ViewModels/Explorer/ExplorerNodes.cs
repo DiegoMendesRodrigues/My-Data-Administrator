@@ -146,7 +146,7 @@ public sealed class TablesFolderViewModel : MetadataFolderViewModel
 
 /// <summary>
 /// A folder of a schema, or of a database without schemas, read only when it is opened: the indexes of all its tables, the
-/// data types or the aggregate functions (ADR-MDA-070).
+/// data types, the aggregate functions or the packages (ADR-MDA-070).
 /// </summary>
 public sealed class LazyObjectsFolderViewModel : MetadataFolderViewModel
 {
@@ -156,6 +156,7 @@ public sealed class LazyObjectsFolderViewModel : MetadataFolderViewModel
         (SchemaFolder.Indexes, DatabaseObjectKind.Index),
         (SchemaFolder.DataTypes, DatabaseObjectKind.DataType),
         (SchemaFolder.Aggregates, DatabaseObjectKind.Aggregate),
+        (SchemaFolder.Packages, DatabaseObjectKind.Package),
     ];
 
     private readonly ObservableCollection<ViewModelBase> _items;
@@ -247,13 +248,14 @@ public sealed class LazyObjectsFolderViewModel : MetadataFolderViewModel
     {
         DatabaseObjectKind.DataType => Strings.FolderDataTypes,
         DatabaseObjectKind.Aggregate => Strings.FolderAggregates,
+        DatabaseObjectKind.Package => Strings.FolderPackages,
         _ => Strings.FolderIndexes,
     };
 
     private static ExplorerLeafViewModel Waiting(DatabaseObjectKind kind) => new(Strings.WorkspaceLoading, kind switch
     {
         DatabaseObjectKind.DataType => "Text",
-        DatabaseObjectKind.Aggregate => "Script",
+        DatabaseObjectKind.Aggregate or DatabaseObjectKind.Package => "Script",
         _ => "Index",
     });
 

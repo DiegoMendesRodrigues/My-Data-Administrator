@@ -2505,6 +2505,9 @@ public static class Strings
     /// <summary>FolderAggregates</summary>
     public static string FolderAggregates => Get(nameof(FolderAggregates));
 
+    /// <summary>FolderPackages</summary>
+    public static string FolderPackages => Get(nameof(FolderPackages));
+
     /// <summary>FolderIndexes</summary>
     public static string FolderIndexes => Get(nameof(FolderIndexes));
     /// <summary>FolderTriggers</summary>

@@ -39,6 +39,7 @@ public sealed class OracleConnector : IDatabaseConnector, ICapabilityProvider
         [
             SchemaFolder.Tables, SchemaFolder.ForeignTables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.MaterializedViews,
             SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences, SchemaFolder.DataTypes, SchemaFolder.Aggregates,
+            SchemaFolder.Packages,
         ];
 
     /// <inheritdoc />

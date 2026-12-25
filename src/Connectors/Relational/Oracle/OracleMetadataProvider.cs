@@ -7,7 +7,7 @@ namespace MyDataAdministrator.Connectors.Oracle;
 
 /// <summary>
 /// Metadata from the <c>ALL_*</c> views: schemas (users that Oracle does not maintain), then tables, views, materialized
-/// views, sequences, functions and procedures, then columns, indexes, constraints and triggers. The create script comes
+/// views, sequences, functions, procedures and packages (with no children), then columns, indexes, constraints and triggers. The create script comes
 /// from <c>DBMS_METADATA</c>, which needs access to the object. Object IDs: <c>kind/owner[/table]/name</c>.
 /// </summary>
 internal sealed class OracleMetadataProvider(OracleProvider provider) : RelationalMetadataProvider(provider)
@@ -45,6 +45,10 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
         WHERE owner = :owner AND object_type = 'FUNCTION' AND aggregate = 'YES' AND procedure_name IS NULL
         ORDER BY object_name
         """;
+
+    private const string PackagesSql = "SELECT object_name FROM all_objects WHERE owner = :owner AND object_type = 'PACKAGE' ORDER BY object_name";
+
+    private const string PackageBodySql = "SELECT object_name FROM all_objects WHERE owner = :owner AND object_type = 'PACKAGE BODY' AND object_name = :name";
 
     private const string ColumnsSql = """
         SELECT c.column_name, c.data_type, c.data_length, c.data_precision, c.data_scale, c.char_length, c.char_used, c.nullable,
@@ -124,7 +128,7 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
     }
 
     protected override bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
-        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Aggregate
+        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Aggregate or DatabaseObjectKind.Package
         && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
 
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
@@ -137,7 +141,9 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
 
         var owner = container!.Parts[0];
         var names = await QueryAsync(
-            connection, transaction, kind == DatabaseObjectKind.DataType ? TypesSql : AggregatesSql, r => r.GetString(0),
+            connection, transaction,
+            kind switch { DatabaseObjectKind.DataType => TypesSql, DatabaseObjectKind.Package => PackagesSql, _ => AggregatesSql },
+            r => r.GetString(0),
             cancellationToken, ("owner", owner)).ConfigureAwait(false);
         return names.Select(n => Node(RelationalObjectId.Create(kind, owner, n), n, container, owner)).ToArray();
     }
@@ -166,6 +172,8 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
         string name;
         switch ((id.Kind, parts.Count))
         {
+            case (DatabaseObjectKind.Package, 2):
+                return await PackageScriptAsync(connection, transaction, owner, parts[1], cancellationToken).ConfigureAwait(false);
             case (DatabaseObjectKind.Table, 2):
                 (type, name) = ("TABLE", parts[1]);
                 break;
@@ -211,10 +219,37 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
                 return Provider.ScriptUnsupported(id.Kind.ToString());
         }
 
+        return await DdlAsync(connection, transaction, type, name, owner, cancellationToken).ConfigureAwait(false) is { } ddl ? ddl : Provider.ObjectNotFound;
+    }
+
+    private async Task<string?> DdlAsync(
+        DbConnection connection, DbTransaction? transaction, string type, string name, string owner, CancellationToken cancellationToken)
+    {
         var rows = await QueryAsync(
             connection, transaction, "SELECT DBMS_METADATA.GET_DDL(:type, :name, :owner) FROM DUAL",
             r => Provider.ReadValue(r, 0)?.ToString(), cancellationToken, ("type", type), ("name", name), ("owner", owner)).ConfigureAwait(false);
-        return rows.FirstOrDefault()?.Trim() is { Length: > 0 } ddl ? ddl : Provider.ObjectNotFound;
+        return rows.FirstOrDefault()?.Trim() is { Length: > 0 } ddl ? ddl : null;
+    }
+
+    /// <summary>The specification and, when it is visible, the body: each PL/SQL block ends with its own <c>/</c>.</summary>
+    private async Task<Result<string>> PackageScriptAsync(
+        DbConnection connection, DbTransaction? transaction, string owner, string name, CancellationToken cancellationToken)
+    {
+        if (await DdlAsync(connection, transaction, "PACKAGE_SPEC", name, owner, cancellationToken).ConfigureAwait(false) is not { } specification)
+        {
+            return Provider.ObjectNotFound;
+        }
+
+        var script = specification + "\n/";
+        var bodies = await QueryAsync(
+            connection, transaction, PackageBodySql, r => r.GetString(0), cancellationToken, ("owner", owner), ("name", name)).ConfigureAwait(false);
+        if (bodies.Count > 0
+            && await DdlAsync(connection, transaction, "PACKAGE_BODY", name, owner, cancellationToken).ConfigureAwait(false) is { } body)
+        {
+            script += "\n\n" + body + "\n/";
+        }
+
+        return script;
     }
 
     private async Task<Result<IReadOnlyList<DatabaseObject>>> LoadSchemaAsync(

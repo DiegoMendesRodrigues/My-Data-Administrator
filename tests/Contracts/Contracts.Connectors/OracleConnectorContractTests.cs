@@ -29,12 +29,21 @@ public sealed class OracleConnectorContractTests : ConnectorContractTests
 
     protected override string InsertItemSql => "INSERT INTO contract_items (name) VALUES (:name)";
 
+    protected override PackageSample? Packages => new(
+        [
+            "CREATE PACKAGE mda_pkg AS FUNCTION answer RETURN NUMBER; END mda_pkg;",
+            "CREATE PACKAGE BODY mda_pkg AS FUNCTION answer RETURN NUMBER IS BEGIN RETURN 42; END; END mda_pkg;",
+            "CREATE PACKAGE mda_spec AS PROCEDURE nothing; END mda_spec;",
+        ],
+        ["DROP PACKAGE mda_pkg", "DROP PACKAGE mda_spec"],
+        "MDA_PKG", "MDA_SPEC", "FUNCTION answer RETURN NUMBER;", "RETURN 42;", "oracle");
+
     protected override async Task<IDatabaseConnector> CreateConnectorAsync()
     {
         var connectionString = TestServers.OptionalConnectionString(Variable, "contract tests");
         _admin = new OracleConnectionStringBuilder(connectionString) { Pooling = false };
         await ExecuteAsync(_admin.ConnectionString, $"CREATE USER {_user} IDENTIFIED BY \"{_password}\"");
-        await ExecuteAsync(_admin.ConnectionString, $"GRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, CREATE VIEW, UNLIMITED TABLESPACE TO {_user}");
+        await ExecuteAsync(_admin.ConnectionString, $"GRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, CREATE VIEW, CREATE PROCEDURE, UNLIMITED TABLESPACE TO {_user}");
         var seeded = new OracleConnectionStringBuilder(_admin.ConnectionString) { UserID = _user, Password = _password };
         await ExecuteAsync(
             seeded.ConnectionString,

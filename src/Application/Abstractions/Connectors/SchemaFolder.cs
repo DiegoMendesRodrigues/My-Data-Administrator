@@ -32,4 +32,7 @@ public enum SchemaFolder
 
     /// <summary>Aggregate functions, read only when the folder is opened.</summary>
     Aggregates,
+
+    /// <summary>Packages of procedures and functions, read only when the folder is opened.</summary>
+    Packages,
 }

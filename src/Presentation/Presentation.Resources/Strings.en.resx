@@ -2224,6 +2224,9 @@ A restore replaces the current data.</value>
   <data name="FolderAggregates" xml:space="preserve">
     <value>Aggregate functions</value>
   </data>
+  <data name="FolderPackages" xml:space="preserve">
+    <value>Packages</value>
+  </data>
   <data name="FolderIndexes" xml:space="preserve">
     <value>Indexes</value>
   </data>

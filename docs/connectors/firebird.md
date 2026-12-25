@@ -26,6 +26,7 @@ Cada comando roda numa transação `READ ONLY` que é desfeita; o servidor recus
 ## Limitações
 
 - Sem `TRUNCATE`: esvaziar usa `DELETE` e dispara gatilhos.
+- Pacotes (Firebird 3 ou superior): pasta "Pacotes", lida ao abrir. O pacote não tem filhos, e as rotinas dele só aparecem no script (cabeçalho e corpo como o banco os guarda); pacotes de sistema ficam de fora.
 - Sem renomear tabela e sem criar tabela pelo explorador (não há nó de esquema); use comparar/sincronizar ou um script.
 - Uma linha por `INSERT` em transferência e importação.
 - O script de criação de gatilhos, procedimentos e funções é o corpo guardado, sem o cabeçalho.

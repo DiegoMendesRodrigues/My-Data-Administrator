@@ -259,6 +259,27 @@ public sealed class ExplorerSchemaTests
     }
 
     [Fact]
+    public async Task Packages_ComeAfterProcedures_AndAreReadOnlyWhenTheirFolderOpens()
+    {
+        var backend = new FakeBackend();
+        backend.Metadata[string.Empty] = [Object("schema/public", DatabaseObjectKind.Schema)];
+        backend.Indexes["schema/public"] = [Object("package/public/payroll", DatabaseObjectKind.Package)];
+        var (_, node) = await OpenAsync(backend, hasSchemas: true, [SchemaFolder.Procedures, SchemaFolder.Sequences, SchemaFolder.Packages]);
+        var schema = Assert.Single(Assert.IsType<SchemasFolderViewModel>(Assert.Single(node.Children)).Items);
+        schema.IsExpanded = true;
+        await schema.Loading;
+
+        Assert.Equal([Strings.FolderTables, Strings.FolderProcedures, Strings.FolderPackages, Strings.FolderSequences], Names(schema.DisplayChildren));
+        Assert.Empty(backend.IndexRequests);
+
+        var packages = schema.DisplayChildren.OfType<LazyObjectsFolderViewModel>().Single();
+        packages.IsExpanded = true;
+        await packages.Loading;
+
+        Assert.Equal(["payroll"], Names(packages.Items));
+    }
+
+    [Fact]
     public async Task ForeignTables_HaveTheirFolder_AndAreNotChanged()
     {
         var backend = new FakeBackend();
