@@ -16,9 +16,13 @@ Uma sprint por fase do ADR. EFT §5.3; a forma das ações segue os RF-MDA-012 a
 - O aplicativo não calcula o privilégio efetivo.
 - Ler no MySQL e no MariaDB exige `SELECT` no banco `mysql`.
 
+## Feito depois das sprints (25/12/2026)
+
+- Privilégios marcados numa árvore de esquema e objeto com caixas (tabelas, views, sequências e esquemas; no MySQL e no MariaDB, também bancos). A caixa de um esquema com objetos marca todos, um comando por objeto. Privilégios de banco (PostgreSQL e SQL Server) e de servidor continuam no formulário.
+- Ao trocar a senha do usuário da própria conexão, o aplicativo oferece atualizar o cofre e só grava com consentimento. Uma sessão aberta que precise reconectar passa a ler a senha nova.
+
 ## Pendente
 
 - Aceite manual da tela nos três bancos.
-- Árvore de esquema e objeto com caixas (hoje é um formulário).
-- Oferecer atualizar o cofre quando a senha trocada é a da própria conexão.
+- Aceite manual da árvore de privilégios e da oferta de atualizar o cofre.
 - Confirmar como os servidores mascaram a senha nos logs.

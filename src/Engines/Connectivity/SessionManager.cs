@@ -222,7 +222,8 @@ internal sealed partial class SessionManager(
         Func<ConnectionOptions, Task<Result<Unit>>> use,
         CancellationToken cancellationToken)
     {
-        var acquired = await credentials.AcquireAsync(profile, cancellationToken).ConfigureAwait(false);
+        var acquired = await credentials.AcquireAsync(await SavedCredentialAsync(profile, cancellationToken).ConfigureAwait(false), cancellationToken)
+            .ConfigureAwait(false);
         if (acquired.IsFailure)
         {
             return acquired.Error;
@@ -230,6 +231,19 @@ internal sealed partial class SessionManager(
 
         using var lease = acquired.Value;
         return await use(ConnectionOptions.FromProfile(profile, lease)).ConfigureAwait(false);
+    }
+
+    // The password of the same user at the same address may have been replaced since the session opened (ADR-MDA-069):
+    // the session keeps its settings, and reads the secret the connection has now.
+    private async Task<ConnectionProfile> SavedCredentialAsync(ConnectionProfile opened, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var found = await scope.ServiceProvider.GetRequiredService<IConnectionProfileRepository>()
+            .GetAsync(opened.Id, cancellationToken).ConfigureAwait(false);
+        return found.IsSuccess && found.Value is var saved && saved.Endpoint == opened.Endpoint
+            && saved.UserName == opened.UserName && saved.Authentication == opened.Authentication
+            ? saved
+            : opened;
     }
 
     private async Task<Result<Unit>> CloseEntryAsync(SessionId sessionId, Entry entry)

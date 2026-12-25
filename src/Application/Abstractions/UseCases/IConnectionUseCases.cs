@@ -55,6 +55,15 @@ public interface IRenameConnectionUseCase
     Task<Result<Unit>> ExecuteAsync(Guid id, string name, CancellationToken cancellationToken);
 }
 
+/// <summary>Replaces only the saved password of a connection.</summary>
+public interface IUpdateConnectionPasswordUseCase
+{
+    /// <summary>
+    /// Replaces the saved password of a connection that still signs in as <paramref name="userName"/> (ADR-MDA-069).
+    /// </summary>
+    Task<Result<Unit>> ExecuteAsync(Guid connectionId, string? userName, string password, CancellationToken cancellationToken);
+}
+
 /// <summary>Updates a saved connection profile and its secret.</summary>
 public interface IUpdateConnectionUseCase
 {

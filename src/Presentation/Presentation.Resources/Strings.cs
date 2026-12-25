@@ -2546,6 +2546,24 @@ public static class Strings
 
     /// <summary>ExplorerConnected</summary>
     public static string ExplorerConnected => Get(nameof(ExplorerConnected));
+
+    /// <summary>SecurityTreeHelp</summary>
+    public static string SecurityTreeHelp => Get(nameof(SecurityTreeHelp));
+
+    /// <summary>SecurityVaultQuestion</summary>
+    public static string SecurityVaultQuestion => Get(nameof(SecurityVaultQuestion));
+
+    /// <summary>SecurityVaultUpdate</summary>
+    public static string SecurityVaultUpdate => Get(nameof(SecurityVaultUpdate));
+
+    /// <summary>SecurityVaultKeep</summary>
+    public static string SecurityVaultKeep => Get(nameof(SecurityVaultKeep));
+
+    /// <summary>SecurityVaultUpdated</summary>
+    public static string SecurityVaultUpdated => Get(nameof(SecurityVaultUpdated));
+
+    /// <summary>SecurityVaultFailed</summary>
+    public static string SecurityVaultFailed => Get(nameof(SecurityVaultFailed));
     /// <summary>ExplorerOpenData</summary>
     public static string ExplorerOpenData => Get(nameof(ExplorerOpenData));
     /// <summary>StatusWritable</summary>

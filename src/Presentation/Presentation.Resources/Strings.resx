@@ -4733,4 +4733,22 @@ Restaurar substitui os dados atuais.</value>
   <data name="CatalogNewMenu" xml:space="preserve">
     <value>Novo...</value>
   </data>
+  <data name="SecurityTreeHelp" xml:space="preserve">
+    <value>Marque para conceder e desmarque para revogar o privilégio escolhido. A caixa de um esquema com objetos marca todos eles. Nada muda no servidor antes de &quot;Aplicar&quot;.</value>
+  </data>
+  <data name="SecurityVaultQuestion" xml:space="preserve">
+    <value>A senha trocada é a desta conexão. Atualizar a senha salva de &quot;{0}&quot; no cofre?</value>
+  </data>
+  <data name="SecurityVaultUpdate" xml:space="preserve">
+    <value>Atualizar senha salva</value>
+  </data>
+  <data name="SecurityVaultKeep" xml:space="preserve">
+    <value>Agora não</value>
+  </data>
+  <data name="SecurityVaultUpdated" xml:space="preserve">
+    <value>A senha salva da conexão foi atualizada.</value>
+  </data>
+  <data name="SecurityVaultFailed" xml:space="preserve">
+    <value>A senha salva não foi atualizada: {0}</value>
+  </data>
 </root>
