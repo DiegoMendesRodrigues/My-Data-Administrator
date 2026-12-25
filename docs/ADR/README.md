@@ -74,7 +74,7 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-056](ADR-MDA-056-reconexao-de-sessoes.md) | Reconexão e manutenção de sessões | Aprovado (25/12/2026, com ressalva) |
 | [ADR-MDA-057](ADR-MDA-057-edicao-no-resultado-e-filtros-da-grade.md) | Edição no resultado, rodapé de ações e filtros da grade | Aprovado (25/12/2026, com ressalva) |
 | [ADR-MDA-058](ADR-MDA-058-mais-provedores-de-ia.md) | Mais provedores de IA remotos | Aprovado (25/12/2026, com ressalva) |
-| [ADR-MDA-059](ADR-MDA-059-backup-por-programas-do-banco.md) | Backup pelos programas do próprio banco | Proposto (23/12/2026); implementado, sem execução contra banco real |
+| [ADR-MDA-059](ADR-MDA-059-backup-por-programas-do-banco.md) | Backup pelos programas do próprio banco | Aprovado (25/12/2026, com ressalva); implementado |
 | [ADR-MDA-060](ADR-MDA-060-tela-de-nova-tabela.md) | Tela de nova tabela | Aprovado (25/12/2026, com ressalva) |
 | [ADR-MDA-061](ADR-MDA-061-download-das-ferramentas-de-backup.md) | Download das ferramentas de backup | Aprovado (25/12/2026, com ressalva) |
 | [ADR-MDA-062](ADR-MDA-062-menus-de-tabela-e-pastas.md) | Menus da tabela e das pastas do explorador | Aprovado (25/12/2026, com ressalva) |
