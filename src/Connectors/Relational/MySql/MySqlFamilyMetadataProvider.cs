@@ -60,6 +60,11 @@ internal sealed class MySqlFamilyMetadataProvider(MySqlFamilyProvider provider) 
         WHERE TABLE_SCHEMA = @schema AND TABLE_NAME = @name ORDER BY INDEX_NAME
         """;
 
+    private const string SchemaIndexesSql = """
+        SELECT DISTINCT INDEX_NAME, TABLE_NAME FROM information_schema.STATISTICS
+        WHERE TABLE_SCHEMA = @schema ORDER BY INDEX_NAME, TABLE_NAME
+        """;
+
     private const string ForeignKeysSql = "SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = @schema AND TABLE_NAME = @name AND CONSTRAINT_TYPE = 'FOREIGN KEY'";
 
     private const string ConstraintsSql = """
@@ -126,7 +131,9 @@ internal sealed class MySqlFamilyMetadataProvider(MySqlFamilyProvider provider) 
             return items;
         }
 
-        foreach (var (sql, kind) in new[] { (IndexesSql, DatabaseObjectKind.Index), (ConstraintsSql, DatabaseObjectKind.Constraint), (TriggersSql, DatabaseObjectKind.Trigger) })
+        var indexes = await QueryAsync(connection, transaction, IndexesSql, r => Text(r, 0)!, cancellationToken, args).ConfigureAwait(false);
+        items.AddRange(indexes.Select(n => IndexNode(parent, n, s)));
+        foreach (var (sql, kind) in new[] { (ConstraintsSql, DatabaseObjectKind.Constraint), (TriggersSql, DatabaseObjectKind.Trigger) })
         {
             var names = await QueryAsync(connection, transaction, sql, r => Text(r, 0)!, cancellationToken, args).ConfigureAwait(false);
             items.AddRange(names.Select(n => Node(RelationalObjectId.Create(kind, s, t, n), n, parent, s)));
@@ -134,6 +141,15 @@ internal sealed class MySqlFamilyMetadataProvider(MySqlFamilyProvider provider) 
 
         MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => Text(r, 0)!, cancellationToken, args).ConfigureAwait(false));
         return items;
+    }
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadIndexesAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
+    {
+        var schema = container!.Parts[0];
+        var indexes = await QueryAsync(
+            connection, transaction, SchemaIndexesSql, r => (Name: Text(r, 0)!, Table: Text(r, 1)!), cancellationToken, ("schema", schema)).ConfigureAwait(false);
+        return indexes.Select(i => IndexNode(RelationalObjectId.Create(DatabaseObjectKind.Table, schema, i.Table), i.Name, schema)).ToArray();
     }
 
     protected override async Task<Result<string>> GetCreateScriptCoreAsync(

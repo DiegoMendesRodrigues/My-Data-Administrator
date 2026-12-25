@@ -2406,14 +2406,41 @@ public static class Strings
     public static string FolderKeys => Get(nameof(FolderKeys));
     /// <summary>FolderForeignKeys</summary>
     public static string FolderForeignKeys => Get(nameof(FolderForeignKeys));
+    /// <summary>FolderForeignTables</summary>
+    public static string FolderForeignTables => Get(nameof(FolderForeignTables));
+
+    /// <summary>FolderDataTypes</summary>
+    public static string FolderDataTypes => Get(nameof(FolderDataTypes));
+
+    /// <summary>FolderAggregates</summary>
+    public static string FolderAggregates => Get(nameof(FolderAggregates));
+
     /// <summary>FolderIndexes</summary>
     public static string FolderIndexes => Get(nameof(FolderIndexes));
     /// <summary>FolderTriggers</summary>
     public static string FolderTriggers => Get(nameof(FolderTriggers));
     /// <summary>FolderSequences</summary>
     public static string FolderSequences => Get(nameof(FolderSequences));
-    /// <summary>FolderRoutines</summary>
-    public static string FolderRoutines => Get(nameof(FolderRoutines));
+    /// <summary>FolderSchemas</summary>
+    public static string FolderSchemas => Get(nameof(FolderSchemas));
+
+    /// <summary>FolderMaterializedViews</summary>
+    public static string FolderMaterializedViews => Get(nameof(FolderMaterializedViews));
+
+    /// <summary>FolderFunctions</summary>
+    public static string FolderFunctions => Get(nameof(FolderFunctions));
+
+    /// <summary>FolderProcedures</summary>
+    public static string FolderProcedures => Get(nameof(FolderProcedures));
+
+    /// <summary>IndexOfTable</summary>
+    public static string IndexOfTable => Get(nameof(IndexOfTable));
+
+    /// <summary>FolderEmptyTip</summary>
+    public static string FolderEmptyTip => Get(nameof(FolderEmptyTip));
+
+    /// <summary>ExplorerTruncated</summary>
+    public static string ExplorerTruncated => Get(nameof(ExplorerTruncated));
     /// <summary>ExplorerFilter</summary>
     public static string ExplorerFilter => Get(nameof(ExplorerFilter));
     /// <summary>ExplorerOpenEditor</summary>

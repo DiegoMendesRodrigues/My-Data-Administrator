@@ -17,6 +17,7 @@ internal sealed class OracleSchemaReader(OracleProvider provider) : AdoNetSchema
         SELECT table_name FROM all_tables
         WHERE owner = :schema AND nested = 'NO' AND (iot_type IS NULL OR iot_type = 'IOT') AND table_name NOT LIKE 'BIN$%'
           AND table_name NOT IN (SELECT mview_name FROM all_mviews WHERE owner = :schema)
+          AND table_name NOT IN (SELECT table_name FROM all_external_tables WHERE owner = :schema)
         ORDER BY table_name
         """;
 

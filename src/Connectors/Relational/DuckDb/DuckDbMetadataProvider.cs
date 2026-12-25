@@ -58,6 +58,16 @@ internal sealed class DuckDbMetadataProvider(DuckDbProvider provider) : Relation
         SELECT index_name FROM duckdb_indexes() WHERE database_name = $db AND schema_name = $schema AND table_name = $name ORDER BY index_name
         """;
 
+    private const string SchemaIndexesSql = """
+        SELECT index_name, table_name FROM duckdb_indexes() WHERE database_name = $db AND schema_name = $schema ORDER BY index_name, table_name
+        """;
+
+    private const string TypesSql = """
+        SELECT DISTINCT type_name FROM duckdb_types()
+        WHERE database_name = $db AND schema_name = $schema AND NOT internal
+        ORDER BY type_name
+        """;
+
     private const string ForeignKeysSql = "SELECT DISTINCT constraint_name FROM duckdb_constraints() WHERE database_name = $db AND schema_name = $schema AND table_name = $name AND constraint_type = 'FOREIGN KEY'";
 
     private const string ConstraintsSql = """
@@ -131,11 +141,10 @@ internal sealed class DuckDbMetadataProvider(DuckDbProvider provider) : Relation
                     RelationalObjectId.Create(DatabaseObjectKind.Column, parts[0], parts[1], parts[2], c.Name), c.Name, parent, parts[1], c.Type, c.Nullable, c.Pk, rowKey.Contains(c.Name))));
                 if (parent.Kind == DatabaseObjectKind.Table)
                 {
-                    foreach (var (sql, kind) in new[] { (IndexesSql, DatabaseObjectKind.Index), (ConstraintsSql, DatabaseObjectKind.Constraint) })
-                    {
-                        var names = await QueryAsync(connection, transaction, sql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
-                        items.AddRange(names.Select(n => Node(RelationalObjectId.Create(kind, parts[0], parts[1], parts[2], n), n, parent, parts[1])));
-                    }
+                    var tableIndexes = await QueryAsync(connection, transaction, IndexesSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
+                    items.AddRange(tableIndexes.Select(n => IndexNode(parent, n, parts[1])));
+                    var constraints = await QueryAsync(connection, transaction, ConstraintsSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
+                    items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, parts[0], parts[1], parts[2], n), n, parent, parts[1])));
 
                     MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false));
                 }
@@ -145,6 +154,34 @@ internal sealed class DuckDbMetadataProvider(DuckDbProvider provider) : Relation
             default:
                 return Array.Empty<DatabaseObject>();
         }
+    }
+
+    // A schema of DuckDB is inside a database: kind/database/schema.
+    protected override bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
+        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 2 };
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, DatabaseObjectKind kind, CancellationToken cancellationToken)
+    {
+        if (kind == DatabaseObjectKind.Index)
+        {
+            return await LoadIndexesAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
+        }
+
+        var (database, schema) = (container!.Parts[0], container.Parts[1]);
+        var names = await QueryAsync(
+            connection, transaction, TypesSql, r => r.GetString(0), cancellationToken, ("db", database), ("schema", schema)).ConfigureAwait(false);
+        return names.Select(n => Node(RelationalObjectId.Create(kind, database, schema, n), n, container, schema)).ToArray();
+    }
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadIndexesAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
+    {
+        var (database, schema) = (container!.Parts[0], container.Parts[1]);
+        var indexes = await QueryAsync(
+            connection, transaction, SchemaIndexesSql, r => (Name: r.GetString(0), Table: r.GetString(1)),
+            cancellationToken, ("db", database), ("schema", schema)).ConfigureAwait(false);
+        return indexes.Select(i => IndexNode(RelationalObjectId.Create(DatabaseObjectKind.Table, database, schema, i.Table), i.Name, schema)).ToArray();
     }
 
     protected override async Task<Result<string>> GetCreateScriptCoreAsync(
@@ -157,6 +194,22 @@ internal sealed class DuckDbMetadataProvider(DuckDbProvider provider) : Relation
         if (id.Kind is DatabaseObjectKind.Column or DatabaseObjectKind.Constraint or DatabaseObjectKind.Server)
         {
             return Provider.ScriptUnsupported(id.Kind.ToString());
+        }
+
+        // Only enums can be written back from the catalog.
+        if (id.Kind == DatabaseObjectKind.DataType && parts.Count == 3)
+        {
+            var labels = await ScalarAsync(
+                connection, transaction,
+                """
+                SELECT array_to_string(list_transform(labels, lambda x : '''' || replace(x, '''', '''''') || ''''), ', ')
+                FROM duckdb_types() WHERE database_name = $db AND schema_name = $schema AND type_name = $name AND NOT internal
+                  AND logical_type = 'ENUM' AND labels IS NOT NULL
+                """,
+                cancellationToken, ("db", parts[0]), ("schema", parts[1]), ("name", parts[2])).ConfigureAwait(false);
+            return labels is null
+                ? Provider.ScriptUnsupported("data type")
+                : $"CREATE TYPE {DoubleQuoted(parts[1])}.{DoubleQuoted(parts[2])} AS ENUM ({labels});";
         }
 
         string? script = (id.Kind, parts.Count) switch

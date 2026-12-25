@@ -38,6 +38,10 @@ public sealed class SqliteConnector : IDatabaseConnector, ICapabilityProvider
     public IConnectionFactory ConnectionFactory { get; }
 
     /// <inheritdoc />
+    public IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
+        [SchemaFolder.Tables, SchemaFolder.Indexes, SchemaFolder.Views];
+
+    /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; } = new SqliteMetadataProvider();
 
     /// <inheritdoc />

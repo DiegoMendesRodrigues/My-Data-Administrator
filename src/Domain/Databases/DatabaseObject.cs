@@ -45,6 +45,12 @@ public enum DatabaseObjectKind
     /// <summary>Document collection.</summary>
     Collection,
 
+    /// <summary>User-defined data type or domain.</summary>
+    DataType,
+
+    /// <summary>Aggregate function.</summary>
+    Aggregate,
+
     /// <summary>Object the connector could not classify.</summary>
     Unknown,
 }
@@ -77,6 +83,15 @@ public sealed record DatabaseObject(
 
     /// <summary>Property that marks a column of the unique, non-null index that identifies the rows of a table without primary key.</summary>
     public const string RowKeyProperty = "row_key";
+
+    /// <summary>On an index, the name of its table, so a list of indexes can say which one each belongs to.</summary>
+    public const string TableProperty = "table";
+
+    /// <summary>On a table, <c>true</c> when its data lives outside the database: foreign, external or nickname (ADR-MDA-070).</summary>
+    public const string ForeignProperty = "foreign";
+
+    /// <summary>Whether it is a foreign table.</summary>
+    public bool IsForeign => Properties.TryGetValue(ForeignProperty, out var foreign) && foreign == "true";
 
     /// <summary>Whether the column identifies the rows: part of the primary key or of the row-key index.</summary>
     public bool IsRowKey => IsPrimaryKey == true || (Properties.TryGetValue(RowKeyProperty, out var value) && value == "true");

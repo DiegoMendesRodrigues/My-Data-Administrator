@@ -76,7 +76,8 @@ internal sealed class ListTablesUseCase(ISessionManager sessions) : IListTablesU
             previousFirst = first;
             foreach (var item in page.Value)
             {
-                if (item.Kind == DatabaseObjectKind.Table && tables.Count < MaxTables)
+                // A foreign table is not a destination: its data is not in the database.
+                if (item.Kind == DatabaseObjectKind.Table && !item.IsForeign && tables.Count < MaxTables)
                 {
                     tables.Add(new TableRefDto(item.Id, item.Schema, item.Name));
                 }

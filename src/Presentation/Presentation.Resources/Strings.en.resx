@@ -2215,6 +2215,15 @@ A restore replaces the current data.</value>
   <data name="FolderForeignKeys" xml:space="preserve">
     <value>Foreign keys</value>
   </data>
+  <data name="FolderForeignTables" xml:space="preserve">
+    <value>Foreign tables</value>
+  </data>
+  <data name="FolderDataTypes" xml:space="preserve">
+    <value>Data types</value>
+  </data>
+  <data name="FolderAggregates" xml:space="preserve">
+    <value>Aggregate functions</value>
+  </data>
   <data name="FolderIndexes" xml:space="preserve">
     <value>Indexes</value>
   </data>
@@ -2224,8 +2233,26 @@ A restore replaces the current data.</value>
   <data name="FolderSequences" xml:space="preserve">
     <value>Sequences</value>
   </data>
-  <data name="FolderRoutines" xml:space="preserve">
-    <value>Functions and procedures</value>
+  <data name="FolderSchemas" xml:space="preserve">
+    <value>Schemas</value>
+  </data>
+  <data name="FolderMaterializedViews" xml:space="preserve">
+    <value>Materialized views</value>
+  </data>
+  <data name="FolderFunctions" xml:space="preserve">
+    <value>Functions</value>
+  </data>
+  <data name="FolderProcedures" xml:space="preserve">
+    <value>Procedures</value>
+  </data>
+  <data name="IndexOfTable" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="FolderEmptyTip" xml:space="preserve">
+    <value>No object visible to this user</value>
+  </data>
+  <data name="ExplorerTruncated" xml:space="preserve">
+    <value>Showing only the first {0} objects</value>
   </data>
   <data name="ExplorerFilter" xml:space="preserve">
     <value>Filter connections by name</value>

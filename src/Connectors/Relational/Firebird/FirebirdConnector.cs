@@ -37,6 +37,13 @@ public sealed class FirebirdConnector : IDatabaseConnector, ICapabilityProvider
     public IConnectionFactory ConnectionFactory { get; }
 
     /// <inheritdoc />
+    public IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
+        [
+            SchemaFolder.Tables, SchemaFolder.ForeignTables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.Functions,
+            SchemaFolder.Procedures, SchemaFolder.Sequences, SchemaFolder.DataTypes,
+        ];
+
+    /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }
 
     /// <inheritdoc />

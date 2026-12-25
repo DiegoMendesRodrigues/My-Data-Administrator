@@ -78,6 +78,34 @@ public sealed class CapabilityMatrixTests
 
     [Theory]
     [MemberData(nameof(ConnectorIds))]
+    public void Connector_DeclaresSchemasAndFolders(string id)
+    {
+        var connector = Connectors.Single(c => c.Descriptor.Id == id);
+        string[] withSchemas =
+        [
+            "postgresql", "aurora-postgresql", "aurora-dsql", "alloydb", "cloudsql-postgresql",
+            "sqlserver", "azure-sql", "azure-sql-mi", "cloudsql-sqlserver", "oracle", "db2", "duckdb",
+        ];
+
+        Assert.Equal(withSchemas.Contains(id), connector.Descriptor.HasSchemas);
+        Assert.Equal(connector.Descriptor.Family == "Relational" || id == "cassandra", connector.SchemaFolders.Contains(SchemaFolder.Tables));
+        Assert.Equal(connector.SchemaFolders.Contains(SchemaFolder.Tables), connector.SchemaFolders.Contains(SchemaFolder.Indexes));
+        Assert.Equal(id == "cassandra" || id is "oracle" or "db2" || (withSchemas.Contains(id) && id is not ("aurora-dsql" or "duckdb") && !id.Contains("sql-mi") && !id.Contains("sqlserver") && id != "azure-sql"),
+            connector.SchemaFolders.Contains(SchemaFolder.MaterializedViews));
+
+        // Foreign tables, data types and aggregates, per the matrix of ADR-MDA-070.
+        string[] postgres = ["postgresql", "aurora-postgresql", "alloydb", "cloudsql-postgresql"];
+        string[] sqlServer = ["sqlserver", "azure-sql", "azure-sql-mi", "cloudsql-sqlserver"];
+        string[] foreign = [.. postgres, .. sqlServer, "oracle", "db2", "firebird"];
+        Assert.Equal(foreign.Contains(id), connector.SchemaFolders.Contains(SchemaFolder.ForeignTables));
+        Assert.Equal(foreign.Contains(id) || id is "duckdb" or "cassandra", connector.SchemaFolders.Contains(SchemaFolder.DataTypes));
+        Assert.Equal(
+            postgres.Contains(id) || (sqlServer.Contains(id) && id != "azure-sql") || id is "oracle" or "cassandra",
+            connector.SchemaFolders.Contains(SchemaFolder.Aggregates));
+    }
+
+    [Theory]
+    [MemberData(nameof(ConnectorIds))]
     public void Connector_DeclaresEveryCapabilityOnceAndExplainsWhatIsNotComplete(string id)
     {
         var connector = Connectors.Single(c => c.Descriptor.Id == id);

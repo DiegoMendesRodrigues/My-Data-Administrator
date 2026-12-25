@@ -87,6 +87,23 @@
             </StackPanel>
           </Border>
         </TreeDataTemplate>
+        <TreeDataTemplate DataType="vm:SchemasFolderViewModel" ItemsSource="{Binding Items}">
+          <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent">
+            <StackPanel.ContextMenu>
+              <ContextMenu Opening="OnConnectionMenuOpening">
+                <MenuItem Header="{x:Static res:Strings.ExplorerOpenEditor}" Tag="newScript" Click="OnSchemasEditor">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="{x:Static res:Strings.MenuRefresh}" Tag="refreshConnection" Click="OnRefreshSchemasAsync">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconRefresh}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+              </ContextMenu>
+            </StackPanel.ContextMenu>
+            <PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconGrayBrush}" Width="15" Height="15" />
+            <TextBlock Text="{Binding Name}" />
+          </StackPanel>
+        </TreeDataTemplate>
         <TreeDataTemplate DataType="vm:ConnectionNodeViewModel" ItemsSource="{Binding Children}">
           <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent">
             <StackPanel.ContextMenu>
@@ -193,14 +210,35 @@
             </StackPanel>
           </StackPanel>
         </TreeDataTemplate>
-        <TreeDataTemplate DataType="vm:MetadataFolderViewModel" ItemsSource="{Binding Items}">
-          <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent">
+        <TreeDataTemplate DataType="vm:LazyObjectsFolderViewModel" ItemsSource="{Binding Items}">
+          <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent" ToolTip.Tip="{Binding EmptyTip}">
             <StackPanel.ContextMenu>
               <ContextMenu Opening="OnConnectionMenuOpening">
                 <MenuItem Header="{x:Static res:Strings.ExplorerOpenEditor}" Tag="newScript" Click="OnFolderEditor">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="{Binding EditText}" Click="OnFolderEditAsync" IsVisible="{Binding IsOfTable}">
+                <Separator />
+                <MenuItem Header="{x:Static res:Strings.MenuRefresh}" Tag="refreshTables" Click="OnRefreshTablesAsync">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconRefresh}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+              </ContextMenu>
+            </StackPanel.ContextMenu>
+            <PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconGrayBrush}" Width="15" Height="15" />
+            <TextBlock Text="{Binding Name}" />
+            <StackPanel Orientation="Horizontal" Spacing="3" IsVisible="{Binding IsFiltered}" Background="Transparent" ToolTip.Tip="{x:Static res:Strings.FilteredTip}">
+              <PathIcon Data="{StaticResource IconFilter}" Foreground="{DynamicResource IconBlueBrush}" Width="12" Height="12" />
+              <TextBlock Text="{Binding FilterNote}" FontSize="11" Opacity="0.75" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </TreeDataTemplate>
+        <TreeDataTemplate DataType="vm:MetadataFolderViewModel" ItemsSource="{Binding Items}">
+          <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent" ToolTip.Tip="{Binding EmptyTip}">
+            <StackPanel.ContextMenu>
+              <ContextMenu Opening="OnConnectionMenuOpening">
+                <MenuItem Header="{x:Static res:Strings.ExplorerOpenEditor}" Tag="newScript" Click="OnFolderEditor">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{Binding EditText}" Click="OnFolderEditAsync" IsVisible="{Binding CanEdit}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="{Binding CreateText}" Click="OnFolderCreateAsync" IsEnabled="{Binding CanCreate}">
@@ -254,7 +292,7 @@
                   <MenuItem Header="DDL" Click="OnGenerateSqlAsync" />
                 </MenuItem>
                 <Separator IsVisible="{Binding IsTable}" />
-                <MenuItem Header="{x:Static res:Strings.MenuEditSubmenu}" Name="EditSubmenu" IsVisible="{Binding IsTable}">
+                <MenuItem Header="{x:Static res:Strings.MenuEditSubmenu}" Name="EditSubmenu" IsVisible="{Binding IsLocalTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                   <MenuItem Header="{x:Static res:Strings.SubColumns}" Click="OnEditTableAsync">
                     <MenuItem.Icon><PathIcon Data="{StaticResource IconTable}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
@@ -288,26 +326,26 @@
                 <MenuItem Header="{x:Static res:Strings.MenuExportData}" Click="OnExportTableAsync" IsVisible="{Binding IsTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconExport}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="{x:Static res:Strings.MenuImportData}" Click="OnImportTableAsync" Name="ImportTableItem" IsVisible="{Binding IsTable}">
+                <MenuItem Header="{x:Static res:Strings.MenuImportData}" Click="OnImportTableAsync" Name="ImportTableItem" IsVisible="{Binding IsLocalTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconImport}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator IsVisible="{Binding IsTable}" />
                 <MenuItem Header="{x:Static res:Strings.TableCopy}" Tag="copyTable" Click="OnCopyTable" IsVisible="{Binding IsTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconCopy}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="{x:Static res:Strings.TablePaste}" Name="PasteTableItem" Tag="pasteTable" Click="OnPasteTable" IsVisible="{Binding IsTable}">
+                <MenuItem Header="{x:Static res:Strings.TablePaste}" Name="PasteTableItem" Tag="pasteTable" Click="OnPasteTable" IsVisible="{Binding IsLocalTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconPaste}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="{x:Static res:Strings.TableRename}" Tag="renameTable" Click="OnRenameTable" IsVisible="{Binding IsTable}">
+                <MenuItem Header="{x:Static res:Strings.TableRename}" Tag="renameTable" Click="OnRenameTable" IsVisible="{Binding IsLocalTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconSaveAs}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="{x:Static res:Strings.VacuumTable}" Click="OnVacuumTable" Name="VacuumTableItem" IsVisible="{Binding IsTable}">
+                <MenuItem Header="{x:Static res:Strings.VacuumTable}" Click="OnVacuumTable" Name="VacuumTableItem" IsVisible="{Binding IsLocalTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconBolt}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="{x:Static res:Strings.TableTruncate}" Click="OnTruncateTable" IsVisible="{Binding IsTable}">
+                <MenuItem Header="{x:Static res:Strings.TableTruncate}" Click="OnTruncateTable" IsVisible="{Binding IsLocalTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconEraser}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="{x:Static res:Strings.TableDrop}" Tag="dropTable" Click="OnDropTable" IsVisible="{Binding IsTable}">
+                <MenuItem Header="{x:Static res:Strings.TableDrop}" Tag="dropTable" Click="OnDropTable" IsVisible="{Binding IsLocalTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconDelete}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
                 </MenuItem>
               </ContextMenu>

@@ -89,6 +89,22 @@ public partial class ConnectionTreeView : UserControl
         }
     }
 
+    private void OnSchemasEditor(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is SchemasFolderViewModel folder)
+        {
+            (DataContext as ConnectionTreeViewModel)?.OpenEditorOf(folder);
+        }
+    }
+
+    private async void OnRefreshSchemasAsync(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is SchemasFolderViewModel folder)
+        {
+            await folder.RefreshAsync();
+        }
+    }
+
     private void OnNewTable(object? sender, RoutedEventArgs e)
     {
         if (Folder(sender) is { } folder && Shell is { } shell)

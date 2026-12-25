@@ -912,7 +912,20 @@ internal sealed class FakeBackend :
 
     public Dictionary<string, IReadOnlyList<DatabaseObject>> Metadata { get; } = [];
 
+    /// <summary>Replaces the listed connectors, to choose how the explorer lays the objects out.</summary>
+    public IReadOnlyList<ConnectorDto>? Connectors { get; set; }
+
     public List<string?> MetadataRequests { get; } = [];
+
+    // What the folder of indexes of a schema or of the root lists; a request of it fails with IndexFailure when set.
+    public Dictionary<string, List<DatabaseObject>> Indexes { get; } = [];
+
+    public List<string?> IndexRequests { get; } = [];
+
+    public Error? IndexFailure { get; set; }
+
+    // Fails the reading of the objects themselves.
+    public Error? MetadataFailure { get; set; }
 
     public static QueryExecutionSummaryDto Summary(params QueryResultPageDto[] pages) =>
         new(Guid.NewGuid(), true, 12, pages.Length == 0 ? 3 : null, null, null, pages);
@@ -925,7 +938,7 @@ internal sealed class FakeBackend :
             ? Result<IReadOnlyList<ConnectionProfileDto>>.Success([.. Connections])
             : Result<IReadOnlyList<ConnectionProfileDto>>.Failure(ListError));
 
-    IReadOnlyList<ConnectorDto> IListConnectorsUseCase.Execute() =>
+    IReadOnlyList<ConnectorDto> IListConnectorsUseCase.Execute() => Connectors ??
         [new ConnectorDto("sqlite", "SQLite", "Relational", ["None"]), new ConnectorDto("pg", "PostgreSQL", "Relational", ["UsernamePassword", "Integrated"])];
 
     Task<Result<ConnectionProfileDto>> ICreateConnectionUseCase.ExecuteAsync(CreateConnectionRequest request, CancellationToken cancellationToken)
@@ -970,7 +983,22 @@ internal sealed class FakeBackend :
 
     Task<Result<IReadOnlyList<DatabaseObject>>> IListMetadataUseCase.ExecuteAsync(Guid sessionId, MetadataQuery query, CancellationToken cancellationToken)
     {
+        // The folders read on their own: indexes, data types and aggregates.
+        if (query.Kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Aggregate)
+        {
+            IndexRequests.Add(query.ParentId);
+            return Task.FromResult(IndexFailure is { } failure
+                ? Result<IReadOnlyList<DatabaseObject>>.Failure(failure)
+                : Result<IReadOnlyList<DatabaseObject>>.Success(
+                    Indexes.TryGetValue(query.ParentId ?? string.Empty, out var indexes) ? [.. indexes.Where(i => i.Kind == query.Kind)] : []));
+        }
+
         MetadataRequests.Add(query.ParentId);
+        if (MetadataFailure is { } unreadable)
+        {
+            return Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Failure(unreadable));
+        }
+
         return Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success(
             Metadata.TryGetValue(query.ParentId ?? string.Empty, out var children) ? children : []));
     }

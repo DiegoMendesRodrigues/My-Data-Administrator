@@ -25,6 +25,17 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
 
     private const string Functions = "SELECT TRIM(RDB$FUNCTION_NAME) FROM RDB$FUNCTIONS WHERE COALESCE(RDB$SYSTEM_FLAG, 0) = 0 AND RDB$PACKAGE_NAME IS NULL ORDER BY 1";
 
+    private const string ExternalTablesSql = "SELECT TRIM(RDB$RELATION_NAME) FROM RDB$RELATIONS WHERE COALESCE(RDB$SYSTEM_FLAG, 0) = 0 AND RDB$EXTERNAL_FILE IS NOT NULL";
+
+    // Domains someone created: the ones made for columns are named RDB$n and are not flagged as system.
+    private const string DomainsSql = "SELECT TRIM(RDB$FIELD_NAME) FROM RDB$FIELDS WHERE COALESCE(RDB$SYSTEM_FLAG, 0) = 0 AND RDB$FIELD_NAME NOT STARTING WITH 'RDB$' ORDER BY 1";
+
+    private const string DomainSql = """
+        SELECT RDB$FIELD_TYPE, RDB$FIELD_SUB_TYPE, RDB$FIELD_PRECISION, RDB$FIELD_SCALE, RDB$FIELD_LENGTH, RDB$CHARACTER_LENGTH,
+               COALESCE(RDB$NULL_FLAG, 0), RDB$DEFAULT_SOURCE, RDB$VALIDATION_SOURCE
+        FROM RDB$FIELDS WHERE RDB$FIELD_NAME = @name
+        """;
+
     internal const string ColumnsSql = """
         SELECT TRIM(rf.RDB$FIELD_NAME), f.RDB$FIELD_TYPE, f.RDB$FIELD_SUB_TYPE, f.RDB$FIELD_PRECISION, f.RDB$FIELD_SCALE,
                f.RDB$FIELD_LENGTH, f.RDB$CHARACTER_LENGTH,
@@ -59,6 +70,14 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
         ORDER BY 1
         """;
 
+    private const string DatabaseIndexesSql = """
+        SELECT TRIM(i.RDB$INDEX_NAME), TRIM(i.RDB$RELATION_NAME) FROM RDB$INDICES i
+        JOIN RDB$RELATIONS r ON r.RDB$RELATION_NAME = i.RDB$RELATION_NAME
+        WHERE COALESCE(i.RDB$SYSTEM_FLAG, 0) = 0 AND COALESCE(r.RDB$SYSTEM_FLAG, 0) = 0 AND r.RDB$VIEW_BLR IS NULL
+          AND NOT EXISTS (SELECT 1 FROM RDB$RELATION_CONSTRAINTS c WHERE c.RDB$INDEX_NAME = i.RDB$INDEX_NAME)
+        ORDER BY 1, 2
+        """;
+
     private const string ForeignKeysSql = "SELECT TRIM(RDB$CONSTRAINT_NAME) FROM RDB$RELATION_CONSTRAINTS WHERE RDB$RELATION_NAME = @name AND RDB$CONSTRAINT_TYPE = 'FOREIGN KEY'";
 
     private const string ConstraintsSql = """
@@ -88,12 +107,46 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
                 items.AddRange(names.Select(n => Node(RelationalObjectId.Create(kind, n), n, null, null)));
             }
 
+            var external = (await QueryAsync(connection, transaction, ExternalTablesSql, r => r.GetString(0), cancellationToken).ConfigureAwait(false))
+                .ToHashSet(StringComparer.Ordinal);
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (items[i].Kind == DatabaseObjectKind.Table && external.Contains(items[i].Name))
+                {
+                    items[i] = Foreign(items[i]);
+                }
+            }
+
             return items;
         }
 
         return parent.Kind is DatabaseObjectKind.Table or DatabaseObjectKind.View && parent.Parts.Count == 1
             ? await LoadRelationAsync(connection, transaction, parent, cancellationToken).ConfigureAwait(false)
             : Array.Empty<DatabaseObject>();
+    }
+
+    // No schemas: the tables are at the root.
+    protected override bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
+        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType && container is null;
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, DatabaseObjectKind kind, CancellationToken cancellationToken)
+    {
+        if (kind == DatabaseObjectKind.Index)
+        {
+            return await LoadIndexesAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
+        }
+
+        var names = await QueryAsync(connection, transaction, DomainsSql, r => r.GetString(0), cancellationToken).ConfigureAwait(false);
+        return names.Select(n => Node(RelationalObjectId.Create(kind, n), n, null, null)).ToArray();
+    }
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadIndexesAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
+    {
+        var indexes = await QueryAsync(
+            connection, transaction, DatabaseIndexesSql, r => (Name: r.GetString(0), Table: r.GetString(1)), cancellationToken).ConfigureAwait(false);
+        return indexes.Select(i => IndexNode(RelationalObjectId.Create(DatabaseObjectKind.Table, i.Table), i.Name, null)).ToArray();
     }
 
     protected override async Task<Result<string>> GetCreateScriptCoreAsync(
@@ -103,8 +156,17 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
         CancellationToken cancellationToken)
     {
         var parts = id.Parts;
+
+        // A CREATE TABLE without its EXTERNAL FILE would make another kind of table.
+        if (id.Kind == DatabaseObjectKind.Table && parts.Count == 1
+            && (await QueryAsync(connection, transaction, ExternalTablesSql, r => r.GetString(0), cancellationToken).ConfigureAwait(false)).Contains(parts[0]))
+        {
+            return Provider.ScriptUnsupported("external table");
+        }
+
         string? script = (id.Kind, parts.Count) switch
         {
+            (DatabaseObjectKind.DataType, 1) => await DomainScriptAsync(connection, transaction, parts[0], cancellationToken).ConfigureAwait(false),
             (DatabaseObjectKind.Table, 1) => await TableScriptAsync(connection, transaction, parts[0], cancellationToken).ConfigureAwait(false),
             (DatabaseObjectKind.View, 1) => await SourceAsync(
                 connection, transaction, "SELECT RDB$VIEW_SOURCE FROM RDB$RELATIONS WHERE RDB$RELATION_NAME = @name", parts[0], cancellationToken).ConfigureAwait(false) is { } view
@@ -148,10 +210,9 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
             return items;
         }
 
-        foreach (var (sql, kind) in new[]
-        {
-            (IndexesSql, DatabaseObjectKind.Index), (ConstraintsSql, DatabaseObjectKind.Constraint), (TriggersSql, DatabaseObjectKind.Trigger),
-        })
+        var indexes = await QueryAsync(connection, transaction, IndexesSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
+        items.AddRange(indexes.Select(n => IndexNode(parent, n, null)));
+        foreach (var (sql, kind) in new[] { (ConstraintsSql, DatabaseObjectKind.Constraint), (TriggersSql, DatabaseObjectKind.Trigger) })
         {
             var names = await QueryAsync(connection, transaction, sql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
             items.AddRange(names.Select(n => Node(RelationalObjectId.Create(kind, table, n), n, parent, null)));
@@ -192,6 +253,23 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
             .AppendJoin(",\n", lines)
             .Append("\n);")
             .ToString();
+    }
+
+    private async Task<string?> DomainScriptAsync(DbConnection connection, DbTransaction? transaction, string name, CancellationToken cancellationToken)
+    {
+        var rows = await QueryAsync(
+            connection, transaction, DomainSql,
+            r => (Type: FirebirdTypes.Format(Convert.ToInt32(r.GetValue(0), CultureInfo.InvariantCulture), Number(r, 1), Number(r, 2), Number(r, 3), Number(r, 4), Number(r, 5)),
+                Nullable: Convert.ToInt32(r.GetValue(6), CultureInfo.InvariantCulture) != 1,
+                Default: FirebirdTypes.CleanDefault(NullableString(r, 7)), Check: NullableString(r, 8)),
+            cancellationToken, ("name", name)).ConfigureAwait(false);
+        if (rows.Count == 0)
+        {
+            return null;
+        }
+
+        var domain = rows[0];
+        return $"CREATE DOMAIN {DoubleQuoted(name)} AS {domain.Type}{(domain.Default is null ? string.Empty : " DEFAULT " + domain.Default)}{(domain.Nullable ? string.Empty : " NOT NULL")}{(domain.Check is null ? string.Empty : " " + domain.Check.Trim())};";
     }
 
     private async Task<string?> IndexScriptAsync(

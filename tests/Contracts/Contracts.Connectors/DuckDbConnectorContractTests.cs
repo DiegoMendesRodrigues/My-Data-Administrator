@@ -12,6 +12,9 @@ public sealed class DuckDbConnectorContractTests : ConnectorContractTests
 
     private string DatabasePath => Path.Combine(_directory, "contract.duckdb");
 
+    protected override (string Create, string Drop, string Name, string Script)? DataTypeSample =>
+        ("CREATE TYPE contract_mood AS ENUM ('sad', 'happy')", "DROP TYPE contract_mood", "contract_mood", "ENUM ('sad', 'happy')");
+
     protected override string LongRunningSql => "SELECT count(*) FROM range(100000000000)";
 
     protected override string InsertItemSql => "INSERT INTO contract_items (name) VALUES ($name)";

@@ -38,6 +38,10 @@ public sealed class CassandraConnector : IDatabaseConnector, ICapabilityProvider
     public IConnectionFactory ConnectionFactory { get; }
 
     /// <inheritdoc />
+    public IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
+        [SchemaFolder.Tables, SchemaFolder.Indexes, SchemaFolder.MaterializedViews, SchemaFolder.DataTypes, SchemaFolder.Aggregates];
+
+    /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; } = new CassandraMetadataProvider();
 
     /// <inheritdoc />

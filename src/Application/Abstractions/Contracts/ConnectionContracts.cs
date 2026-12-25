@@ -146,6 +146,8 @@ public sealed record ConnectionTestDto(
 /// <param name="VacuumTable">Whether a table can be vacuumed.</param>
 /// <param name="VacuumDatabase">Whether the database can be vacuumed.</param>
 /// <param name="AccessRead">Whether users and roles can be seen.</param>
+/// <param name="HasSchemas">Whether objects are organized in schemas.</param>
+/// <param name="SchemaFolders">Folders shown even when empty.</param>
 public sealed record ConnectorDto(
     string Id,
     string DisplayName,
@@ -155,4 +157,6 @@ public sealed record ConnectorDto(
     MyDataAdministrator.Application.Abstractions.Connectors.TlsSupport? Tls = null,
     bool VacuumTable = false,
     bool VacuumDatabase = false,
-    bool AccessRead = false);
+    bool AccessRead = false,
+    bool HasSchemas = false,
+    IReadOnlyList<MyDataAdministrator.Application.Abstractions.Connectors.SchemaFolder>? SchemaFolders = null);

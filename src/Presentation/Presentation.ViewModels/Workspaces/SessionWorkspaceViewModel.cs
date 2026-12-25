@@ -26,7 +26,8 @@ namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 /// </summary>
 public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCompletionSource, IAiEditorContext
 {
-    private const int MetadataPageSize = 1000;
+    /// <summary>Most objects of one container the explorer shows; one more is asked for, to know there are others.</summary>
+    internal const int MetadataLimit = 10_000;
 
     private readonly IUseCaseRunner _useCases;
     private readonly WorkspaceHost _host;
@@ -468,30 +469,60 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     /// <inheritdoc />
     public override Task OnNavigatedToAsync() => _metadataLoad ??= LoadRootsAsync();
 
-    private async Task LoadRootsAsync()
+    /// <summary>How the explorer lays out the objects; set from the connector when the session opens.</summary>
+    public ExplorerLayout Layout { get; set; } = ExplorerLayout.Default;
+
+    /// <summary>Whether the objects of the root were read; <c>false</c> while they load or when they could not be read.</summary>
+    public bool RootsLoaded { get; private set; }
+
+    /// <summary>Why the objects of the root could not be read, or <c>null</c>.</summary>
+    public string? RootsError { get; private set; }
+
+    /// <summary>Whether the root has more objects than the explorer shows.</summary>
+    public bool RootsTruncated { get; private set; }
+
+    private readonly Dictionary<Application.Abstractions.Connectors.SchemaFolder, LazyObjectsFolderViewModel> _rootLazy = [];
+
+    /// <summary>The folders read on their own of a database that holds its objects at the root (Firebird).</summary>
+    internal IReadOnlyDictionary<Application.Abstractions.Connectors.SchemaFolder, LazyObjectsFolderViewModel> RootLazyFolders()
     {
-        var roots = await LoadChildrenAsync(null);
-        foreach (var node in roots)
+        foreach (var (folder, kind) in LazyObjectsFolderViewModel.LazyFolders)
         {
-            Objects.Add(node);
+            if (Layout.Folders.Contains(folder) && !_rootLazy.ContainsKey(folder))
+            {
+                _rootLazy[folder] = new LazyObjectsFolderViewModel(this, null, kind);
+            }
         }
+
+        return _rootLazy;
     }
 
+    /// <summary>The roots finished loading, successfully or not.</summary>
+    public event EventHandler? RootsChanged;
+
+    /// <summary>The object filter was applied to the nodes.</summary>
+    public event EventHandler? FilterApplied;
+
+    private Task LoadRootsAsync() => RefreshObjectsAsync();
+
     /// <summary>Loads the children of <paramref name="parent"/> (or the roots).</summary>
-    internal async Task<IReadOnlyList<MetadataNodeViewModel>> LoadChildrenAsync(MetadataNodeViewModel? parent)
+    internal Task<LoadedObjects> LoadChildrenAsync(MetadataNodeViewModel? parent) => LoadObjectsAsync(parent?.Object.Id, null);
+
+    /// <summary>Loads the children of an object; with a <paramref name="kind"/>, what one of its folders lists.</summary>
+    internal async Task<LoadedObjects> LoadObjectsAsync(string? parentId, DatabaseObjectKind? kind)
     {
-        var query = new MetadataQuery(parent?.Object.Id, null, null, MetadataPageSize, null);
+        var query = new MetadataQuery(parentId, kind, null, MetadataLimit + 1, null);
         var result = await _useCases.RunAsync<IListMetadataUseCase, Result<IReadOnlyList<DatabaseObject>>>(
             uc => uc.ExecuteAsync(Session.SessionId.Value, query, CancellationToken.None));
 
         if (result.IsFailure)
         {
             MetadataError = Strings.Format(Strings.WorkspaceMetadataFailed, result.Error.Message);
-            return [];
+            return new LoadedObjects([], MetadataError, false);
         }
 
         MetadataError = null;
-        return [.. result.Value.Select(o => new MetadataNodeViewModel(this, o))];
+        return new LoadedObjects([.. result.Value.Take(MetadataLimit).Select(o => new MetadataNodeViewModel(this, o))], null, result.Value.Count > MetadataLimit);
     }
 
     /// <summary>Applies <see cref="ObjectFilter"/> again, e.g. after children load.</summary>
@@ -502,6 +533,13 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         {
             node.ApplyFilter(filter);
         }
+
+        foreach (var lazy in _rootLazy.Values.SelectMany(f => f.Objects))
+        {
+            lazy.ApplyFilter(filter);
+        }
+
+        FilterApplied?.Invoke(this, EventArgs.Empty);
     }
 
     partial void OnObjectFilterChanged(string value) => ReapplyFilter();
@@ -573,7 +611,8 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     private bool CanCreateTable() => CanAdmin(DatabaseObjectKind.Schema);
 
-    private bool CanAdminTable() => CanAdmin(DatabaseObjectKind.Table);
+    // A foreign table is not changed from here: its data is not in the database (ADR-MDA-070).
+    private bool CanAdminTable() => CanAdmin(DatabaseObjectKind.Table) && !SelectedNode!.Object.IsForeign;
 
     private Task StartAdminAsync(AdminActionKind kind)
     {
@@ -652,12 +691,29 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     public async Task RefreshObjectsAsync()
     {
         var roots = await LoadChildrenAsync(null);
+        RootsLoaded = false;
         Objects.Clear();
-        foreach (var root in roots)
+        foreach (var root in roots.Nodes)
         {
             Objects.Add(root);
         }
+
+        RootsLoaded = roots.Error is null;
+        RootsError = roots.Error;
+        RootsTruncated = roots.Truncated;
+        RootsChanged?.Invoke(this, EventArgs.Empty);
+        ReapplyFilter();
+        foreach (var folder in _rootLazy.Values)
+        {
+            await folder.InvalidateAsync();
+        }
     }
+
+    /// <summary>The indexes of <paramref name="table"/> changed: the folder that lists them forgets what it read.</summary>
+    internal Task InvalidateIndexesOfAsync(MetadataNodeViewModel table) =>
+        FindParent(table) is { } container ? container.InvalidateIndexesAsync()
+        : Objects.Contains(table) ? _rootLazy.GetValueOrDefault(Application.Abstractions.Connectors.SchemaFolder.Indexes)?.InvalidateAsync() ?? Task.CompletedTask
+        : Task.CompletedTask;
 
     private MetadataNodeViewModel? FindParent(MetadataNodeViewModel node)
     {

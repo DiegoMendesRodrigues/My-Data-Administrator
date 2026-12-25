@@ -26,6 +26,13 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
 
     private const string MaterializedViewsSql = "SELECT TABNAME FROM SYSCAT.TABLES WHERE TABSCHEMA = @owner AND TYPE = 'S' ORDER BY TABNAME";
 
+    // Nicknames are the foreign tables of a federated database.
+    private const string NicknamesSql = "SELECT TABNAME FROM SYSCAT.TABLES WHERE TABSCHEMA = @owner AND TYPE = 'N' ORDER BY TABNAME";
+
+    private const string TypesSql = "SELECT TYPENAME FROM SYSCAT.DATATYPES WHERE TYPESCHEMA = @owner AND METATYPE <> 'S' ORDER BY TYPENAME";
+
+    private const string TableTypeSql = "SELECT TYPE FROM SYSCAT.TABLES WHERE TABSCHEMA = @owner AND TABNAME = @name";
+
     private const string SequencesSql = "SELECT SEQNAME FROM SYSCAT.SEQUENCES WHERE SEQSCHEMA = @owner AND SEQTYPE = 'S' ORDER BY SEQNAME";
 
     private const string RoutinesSql = """
@@ -54,6 +61,13 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
         """;
 
     private const string IndexesSql = "SELECT INDNAME FROM SYSCAT.INDEXES WHERE TABSCHEMA = @owner AND TABNAME = @name ORDER BY INDNAME";
+
+    private const string SchemaIndexesSql = """
+        SELECT i.INDNAME, i.TABNAME, t.TYPE FROM SYSCAT.INDEXES i
+        JOIN SYSCAT.TABLES t ON t.TABSCHEMA = i.TABSCHEMA AND t.TABNAME = i.TABNAME
+        WHERE i.TABSCHEMA = @owner AND t.TYPE IN ('T', 'S')
+        ORDER BY i.INDNAME, i.TABNAME
+        """;
 
     private const string ForeignKeysSql = "SELECT CONSTNAME FROM SYSCAT.TABCONST WHERE TABSCHEMA = @owner AND TABNAME = @name AND TYPE = 'F'";
 
@@ -87,6 +101,33 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
         }
     }
 
+    protected override bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
+        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, DatabaseObjectKind kind, CancellationToken cancellationToken)
+    {
+        if (kind == DatabaseObjectKind.Index)
+        {
+            return await LoadIndexesAsync(connection, transaction, container, cancellationToken).ConfigureAwait(false);
+        }
+
+        var owner = container!.Parts[0];
+        var names = await QueryAsync(connection, transaction, TypesSql, r => r.GetString(0).Trim(), cancellationToken, ("owner", owner)).ConfigureAwait(false);
+        return names.Select(n => Node(RelationalObjectId.Create(kind, owner, n), n, container, owner)).ToArray();
+    }
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadIndexesAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
+    {
+        var owner = container!.Parts[0];
+        var indexes = await QueryAsync(
+            connection, transaction, SchemaIndexesSql, r => (Name: r.GetString(0).Trim(), Table: r.GetString(1).Trim(), Type: r.GetString(2).Trim()),
+            cancellationToken, ("owner", owner)).ConfigureAwait(false);
+        return indexes.Select(i => IndexNode(
+            RelationalObjectId.Create(i.Type == "S" ? DatabaseObjectKind.MaterializedView : DatabaseObjectKind.Table, owner, i.Table), i.Name, owner)).ToArray();
+    }
+
     protected override async Task<Result<string>> GetCreateScriptCoreAsync(
         DbConnection connection,
         DbTransaction? transaction,
@@ -106,6 +147,13 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
                 return await TextOfAsync(
                     connection, transaction, "SELECT TEXT FROM SYSCAT.TRIGGERS WHERE TRIGSCHEMA = @owner AND TRIGNAME = @name", parts[0], parts[2], cancellationToken).ConfigureAwait(false);
             case (DatabaseObjectKind.Table, 2):
+                var type = (await QueryAsync(
+                    connection, transaction, TableTypeSql, r => r.GetString(0).Trim(), cancellationToken, ("owner", parts[0]), ("name", parts[1])).ConfigureAwait(false)).FirstOrDefault();
+                if (type == "N")
+                {
+                    return Provider.ScriptUnsupported("nickname");
+                }
+
                 return await TableScriptAsync(connection, transaction, parts[0], parts[1], cancellationToken).ConfigureAwait(false);
             default:
                 return Provider.ScriptUnsupported(id.Kind.ToString());
@@ -162,6 +210,8 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
         }
 
         await AddAsync(TablesSql, DatabaseObjectKind.Table).ConfigureAwait(false);
+        var nicknames = await QueryAsync(connection, transaction, NicknamesSql, r => r.GetString(0).Trim(), cancellationToken, ("owner", owner)).ConfigureAwait(false);
+        items.AddRange(nicknames.Select(n => Foreign(Node(RelationalObjectId.Create(DatabaseObjectKind.Table, owner, n), n, parent, owner))));
         await AddAsync(ViewsSql, DatabaseObjectKind.View).ConfigureAwait(false);
         await AddAsync(MaterializedViewsSql, DatabaseObjectKind.MaterializedView).ConfigureAwait(false);
         await AddAsync(SequencesSql, DatabaseObjectKind.Sequence).ConfigureAwait(false);
@@ -204,7 +254,7 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
         }
 
         var indexes = await QueryAsync(connection, transaction, IndexesSql, r => r.GetString(0).Trim(), cancellationToken, args).ConfigureAwait(false);
-        items.AddRange(indexes.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Index, owner, table, n), n, parent, owner)));
+        items.AddRange(indexes.Select(n => IndexNode(parent, n, owner)));
         var constraints = await QueryAsync(connection, transaction, ConstraintsSql, r => r.GetString(0).Trim(), cancellationToken, args).ConfigureAwait(false);
         items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, owner, table, n), n, parent, owner)));
         MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => r.GetString(0).Trim(), cancellationToken, args).ConfigureAwait(false));

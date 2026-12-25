@@ -1,4 +1,7 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -71,6 +74,15 @@ public partial class MetadataFolderViewModel : ExplorerItemViewModel
     /// <summary>What it holds.</summary>
     public FolderKind Kind { get; internal init; }
 
+    /// <summary>The session of the folder; a folder at the root has no parent object.</summary>
+    public SessionWorkspaceViewModel? Session { get; internal init; }
+
+    /// <summary>The workspace of the folder.</summary>
+    internal SessionWorkspaceViewModel? Owner => Session ?? Parent?.Owner;
+
+    /// <summary>Explains an empty folder; <c>null</c> when it has objects.</summary>
+    public virtual string? EmptyTip => Items.Count == 0 ? Strings.FolderEmptyTip : null;
+
     /// <summary>Text of "create" in the menu of the folder.</summary>
     public string CreateText => Kind switch
     {
@@ -91,10 +103,13 @@ public partial class MetadataFolderViewModel : ExplorerItemViewModel
 
     /// <summary>Whether something can be created here: a part of a table, or the model of a view or trigger.</summary>
     public bool CanCreate => Kind != FolderKind.Other && Parent?.Owner is { IsReadOnly: false }
-        && (IsOfTable || Kind is FolderKind.Views or FolderKind.Triggers);
+        && (CanEdit || Kind is FolderKind.Views or FolderKind.Triggers);
+
+    /// <summary>Whether the folder is of a table that can be changed: a foreign one cannot.</summary>
+    public bool CanEdit => IsOfTable && Parent?.Object.IsForeign != true;
 
     /// <summary>Whether the folder is of one table, whose data can be opened.</summary>
-    public bool IsOfTable => Parent?.Object.Kind == Domain.Databases.DatabaseObjectKind.Table;
+    public bool IsOfTable => Parent?.Object.Kind == DatabaseObjectKind.Table;
 
     /// <summary>The schema node, when this is its folder of tables; it has the menu of tables.</summary>
     public MetadataNodeViewModel? TablesOf { get; internal init; }
@@ -105,14 +120,16 @@ public partial class MetadataFolderViewModel : ExplorerItemViewModel
     /// <summary>Whether a filter hides part of the folder.</summary>
     public bool IsFiltered => FilterNote is not null;
 
-    internal void ApplyVisibility(bool expandMatches)
+    internal virtual void ApplyVisibility(bool expandMatches)
     {
         var shown = Items.Count(i => i is not MetadataNodeViewModel node || node.IsVisible);
         FilterNote = shown < Items.Count ? Strings.Format(Strings.FilteredCount, shown, Items.Count) : null;
 
         // A folder of tables hidden by its own filter stays, so the filter can be seen and undone.
-        var keep = Parent?.Owner is { } owner && Items.OfType<MetadataNodeViewModel>().Any(n => owner.HiddenTables.Contains(n.Object.Id));
-        IsVisible = Items.Count == 0 || shown > 0 || keep;
+        var keep = Owner is { } owner && Items.OfType<MetadataNodeViewModel>().Any(n => owner.HiddenTables.Contains(n.Object.Id));
+
+        // An empty folder is noise among the matches of a filter.
+        IsVisible = Items.Count == 0 ? !expandMatches : shown > 0 || keep;
         if (expandMatches && IsVisible)
         {
             IsExpanded = true;
@@ -125,6 +142,210 @@ public sealed class TablesFolderViewModel : MetadataFolderViewModel
 {
     internal TablesFolderViewModel(string name, IReadOnlyList<ViewModelBase> items, MetadataNodeViewModel schema)
         : base(name, items) => TablesOf = schema;
+}
+
+/// <summary>
+/// A folder of a schema, or of a database without schemas, read only when it is opened: the indexes of all its tables, the
+/// data types or the aggregate functions (ADR-MDA-070).
+/// </summary>
+public sealed class LazyObjectsFolderViewModel : MetadataFolderViewModel
+{
+    /// <summary>The folders read on their own, and the kind each one asks for.</summary>
+    internal static readonly (SchemaFolder Folder, DatabaseObjectKind Kind)[] LazyFolders =
+    [
+        (SchemaFolder.Indexes, DatabaseObjectKind.Index),
+        (SchemaFolder.DataTypes, DatabaseObjectKind.DataType),
+        (SchemaFolder.Aggregates, DatabaseObjectKind.Aggregate),
+    ];
+
+    private readonly ObservableCollection<ViewModelBase> _items;
+    private readonly SessionWorkspaceViewModel _session;
+    private bool _requested;
+    private bool _loaded;
+    private int _version;
+
+    internal LazyObjectsFolderViewModel(SessionWorkspaceViewModel session, MetadataNodeViewModel? container, DatabaseObjectKind objectKind)
+        : this(session, container, objectKind, [Waiting(objectKind)])
+    {
+    }
+
+    private LazyObjectsFolderViewModel(
+        SessionWorkspaceViewModel session, MetadataNodeViewModel? container, DatabaseObjectKind objectKind, ObservableCollection<ViewModelBase> items)
+        : base(NameOf(objectKind), items)
+    {
+        _items = items;
+        _session = session;
+        Session = session;
+        Parent = container;
+        ObjectKind = objectKind;
+        Kind = objectKind == DatabaseObjectKind.Index ? FolderKind.Indexes : FolderKind.Other;
+    }
+
+    /// <summary>The kind of object the folder lists.</summary>
+    public DatabaseObjectKind ObjectKind { get; }
+
+    /// <summary>Task of the last read, observable by tests.</summary>
+    public Task Loading { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Empty only after it was read.</summary>
+    public override string? EmptyTip => _loaded && _items.Count == 0 ? Strings.FolderEmptyTip : null;
+
+    /// <summary>Whether the last read failed.</summary>
+    internal bool Failed { get; private set; }
+
+    /// <summary>The objects read.</summary>
+    internal IEnumerable<MetadataNodeViewModel> Objects => _items.OfType<MetadataNodeViewModel>();
+
+    /// <summary>Reads the folder again.</summary>
+    public Task ReloadAsync()
+    {
+        _requested = true;
+        return Loading = LoadAsync();
+    }
+
+    /// <summary>The objects may have changed: an open folder reads them again, a closed one forgets them.</summary>
+    internal Task InvalidateAsync()
+    {
+        if (IsExpanded)
+        {
+            return ReloadAsync();
+        }
+
+        _version++;
+        _requested = false;
+        _loaded = false;
+        Failed = false;
+        _items.Clear();
+        _items.Add(Waiting(ObjectKind));
+        FilterNote = null;
+        OnPropertyChanged(nameof(EmptyTip));
+        return Task.CompletedTask;
+    }
+
+    private protected override void OnExpandedChanged(bool expanded)
+    {
+        if (expanded && !_requested)
+        {
+            _ = ReloadAsync();
+        }
+    }
+
+    // A folder not read yet has nothing to match: it stays only when it is not being searched. A failed one always stays.
+    internal override void ApplyVisibility(bool expandMatches)
+    {
+        if (!_loaded)
+        {
+            FilterNote = null;
+            IsVisible = Failed || !expandMatches;
+            return;
+        }
+
+        base.ApplyVisibility(expandMatches);
+    }
+
+    private static string NameOf(DatabaseObjectKind kind) => kind switch
+    {
+        DatabaseObjectKind.DataType => Strings.FolderDataTypes,
+        DatabaseObjectKind.Aggregate => Strings.FolderAggregates,
+        _ => Strings.FolderIndexes,
+    };
+
+    private static ExplorerLeafViewModel Waiting(DatabaseObjectKind kind) => new(Strings.WorkspaceLoading, kind switch
+    {
+        DatabaseObjectKind.DataType => "Text",
+        DatabaseObjectKind.Aggregate => "Script",
+        _ => "Index",
+    });
+
+    private async Task LoadAsync()
+    {
+        var version = ++_version;
+        var read = await _session.LoadObjectsAsync(Parent?.Object.Id, ObjectKind);
+
+        // A newer read, or an invalidation, replaced this one.
+        if (version != _version)
+        {
+            return;
+        }
+
+        _items.Clear();
+        Failed = read.Error is not null;
+        if (read.Error is { } error)
+        {
+            // Never shown as an empty folder; opening it again reads again.
+            _items.Add(new ExplorerLeafViewModel(error, "Close"));
+            _requested = false;
+            _loaded = false;
+        }
+        else
+        {
+            foreach (var node in read.Nodes)
+            {
+                node.ShowTable = ObjectKind == DatabaseObjectKind.Index;
+                _items.Add(node);
+            }
+
+            if (read.Truncated)
+            {
+                _items.Add(new ExplorerLeafViewModel(Strings.Format(Strings.ExplorerTruncated, SessionWorkspaceViewModel.MetadataLimit), "Filter"));
+            }
+
+            _loaded = true;
+        }
+
+        OnPropertyChanged(nameof(EmptyTip));
+        _session.ReapplyFilter();
+    }
+}
+
+/// <summary>The "Esquemas" folder of a database (ADR-MDA-070). It is only how the tree shows them: ids do not change.</summary>
+public sealed class SchemasFolderViewModel : ExplorerItemViewModel
+{
+    internal SchemasFolderViewModel(SessionWorkspaceViewModel session, MetadataNodeViewModel? parent)
+    {
+        Session = session;
+        Parent = parent;
+        IsExpanded = true;
+    }
+
+#pragma warning disable CA1822 // Bound from XAML.
+    /// <summary>Folder name.</summary>
+    public string Name => Strings.FolderSchemas;
+#pragma warning restore CA1822
+
+    /// <summary>The session of the schemas.</summary>
+    public SessionWorkspaceViewModel Session { get; }
+
+    /// <summary>The database of the schemas, or <c>null</c> when they are the root.</summary>
+    public MetadataNodeViewModel? Parent { get; }
+
+    /// <summary>The schemas.</summary>
+    public ObservableCollection<MetadataNodeViewModel> Items { get; } = [];
+
+    /// <summary>Reads the schemas again.</summary>
+    public Task RefreshAsync() => Parent?.ReloadChildrenAsync() ?? Session.RefreshObjectsAsync();
+
+    internal void Show(IEnumerable<MetadataNodeViewModel> schemas)
+    {
+        var wanted = schemas.ToList();
+        if (!Items.SequenceEqual(wanted))
+        {
+            Items.Clear();
+            foreach (var schema in wanted)
+            {
+                Items.Add(schema);
+            }
+        }
+    }
+
+    internal void ApplyVisibility(bool expandMatches)
+    {
+        IsVisible = Items.Count == 0 ? !expandMatches : Items.Any(i => i.IsVisible);
+        if (expandMatches && IsVisible && Items.Count > 0)
+        {
+            IsExpanded = true;
+        }
+    }
 }
 
 /// <summary>A line of the explorer that is not an object of its own.</summary>

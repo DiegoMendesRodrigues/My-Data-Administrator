@@ -34,6 +34,10 @@ public sealed class CloudSqlPostgreSqlConnector(TimeProvider timeProvider) : Pos
 public sealed class AuroraDsqlConnector(TimeProvider timeProvider)
     : PostgreSqlConnector(Id, "Amazon Aurora DSQL", timeProvider, [nameof(AuthenticationKind.ExternalIdentity)], ["region", "aws_profile"])
 {
+    /// <summary>The service has no materialized views.</summary>
+    public override IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
+        [SchemaFolder.Tables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences];
+
     /// <inheritdoc />
     public override IMonitoringProvider? Monitoring => null;
 

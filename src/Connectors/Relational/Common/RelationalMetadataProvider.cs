@@ -14,7 +14,7 @@ namespace MyDataAdministrator.Connectors.Relational;
 public abstract class RelationalMetadataProvider : IMetadataProvider
 {
     /// <summary>Largest page returned in one call.</summary>
-    public const int MaxPageSize = 1000;
+    public const int MaxPageSize = 10_001;
 
     /// <summary>Creates the provider for the sessions of <paramref name="provider"/>.</summary>
     protected RelationalMetadataProvider(AdoNetProvider provider)
@@ -51,8 +51,14 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
             return Provider.InvalidContinuation;
         }
 
+        // A kind asked of a schema or database may be a folder of its own, read only on request, never among its children.
+        var folder = query.Kind is { } asked && HasFolder(parent, asked) ? query.Kind : null;
         var loaded = await ReadAsync(
-            adoNet, (connection, transaction, token) => LoadChildrenAsync(connection, transaction, parent, token), cancellationToken).ConfigureAwait(false);
+            adoNet,
+            (connection, transaction, token) => folder is { } own
+                ? LoadFolderAsync(connection, transaction, parent, own, token)
+                : LoadChildrenAsync(connection, transaction, parent, token),
+            cancellationToken).ConfigureAwait(false);
         if (loaded.IsFailure)
         {
             return loaded;
@@ -98,6 +104,34 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
         RelationalObjectId? parent,
         CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Whether <paramref name="container"/> (<c>null</c> is the root) has a folder of <paramref name="kind"/> read on its own.
+    /// By default only the indexes of the tables of a schema.
+    /// </summary>
+    protected virtual bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
+        kind == DatabaseObjectKind.Index && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
+
+    /// <summary>The objects of a folder of <paramref name="kind"/>. Called only when <see cref="HasFolder"/> is true.</summary>
+    protected virtual Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
+        DbConnection connection,
+        DbTransaction? transaction,
+        RelationalObjectId? container,
+        DatabaseObjectKind kind,
+        CancellationToken cancellationToken) =>
+        kind == DatabaseObjectKind.Index
+            ? LoadIndexesAsync(connection, transaction, container, cancellationToken)
+            : Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success([]));
+
+    /// <summary>
+    /// The indexes of every table of <paramref name="container"/>, the same ones <see cref="LoadChildrenAsync"/> lists under each
+    /// table, built with <see cref="IndexNode"/>. Called only when <see cref="HasFolder"/> is true for indexes.
+    /// </summary>
+    protected abstract Task<Result<IReadOnlyList<DatabaseObject>>> LoadIndexesAsync(
+        DbConnection connection,
+        DbTransaction? transaction,
+        RelationalObjectId? container,
+        CancellationToken cancellationToken);
+
     /// <summary>Builds the create script of an object.</summary>
     protected abstract Task<Result<string>> GetCreateScriptCoreAsync(
         DbConnection connection,
@@ -117,6 +151,21 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
                 items[i] = items[i] with { Properties = new Dictionary<string, string?>(items[i].Properties) { [DatabaseObject.ConstraintTypeProperty] = "FK" } };
             }
         }
+    }
+
+    /// <summary>Creates the object of an index of <paramref name="relation"/>: the same under the table and in the folder of indexes.</summary>
+    protected static DatabaseObject IndexNode(RelationalObjectId relation, string name, string? schema)
+    {
+        ArgumentNullException.ThrowIfNull(relation);
+        var node = Node(RelationalObjectId.Create(DatabaseObjectKind.Index, [.. relation.Parts, name]), name, relation, schema);
+        return node with { Properties = new Dictionary<string, string?>(node.Properties) { [DatabaseObject.TableProperty] = relation.Parts[^1] } };
+    }
+
+    /// <summary>The same object marked as a foreign table (<see cref="DatabaseObject.ForeignProperty"/>).</summary>
+    protected static DatabaseObject Foreign(DatabaseObject table)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        return table with { Properties = new Dictionary<string, string?>(table.Properties) { [DatabaseObject.ForeignProperty] = "true" } };
     }
 
     /// <summary>Creates a metadata object.</summary>

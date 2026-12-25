@@ -79,3 +79,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-067](ADR-MDA-067-variaveis-e-parametros-nos-scripts.md) | Variáveis e parâmetros nos scripts | Aprovado (24/12/2026); implementado |
 | [ADR-MDA-068](ADR-MDA-068-execucao-real-do-plano.md) | Execução real para medir o plano | Aprovado (24/12/2026); implementado |
 | [ADR-MDA-069](ADR-MDA-069-gestao-de-usuarios-papeis-e-permissoes.md) | Gestão de usuários, papéis e permissões | Aprovado (24/12/2026); não implementado |
+| [ADR-MDA-070](ADR-MDA-070-pastas-do-esquema-no-explorador.md) | Pastas do esquema no explorador | Proposto (25/12/2026); etapas 1 e 2 implementadas |
