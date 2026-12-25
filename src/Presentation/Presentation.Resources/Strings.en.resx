@@ -4322,4 +4322,46 @@ A restore replaces the current data.</value>
   <data name="SecurityGrantOption" xml:space="preserve">
     <value>Whoever receives it may pass this permission on</value>
   </data>
+  <data name="MonitorLockSession" xml:space="preserve">
+    <value>Session {0}</value>
+  </data>
+  <data name="MonitorLockPrepared" xml:space="preserve">
+    <value>Prepared transaction</value>
+  </data>
+  <data name="MonitorLockOrphan" xml:space="preserve">
+    <value>Orphaned distributed transaction</value>
+  </data>
+  <data name="MonitorLockRecovery" xml:space="preserve">
+    <value>Transaction in recovery</value>
+  </data>
+  <data name="MonitorLockOpenTransaction" xml:space="preserve">
+    <value>open transaction</value>
+  </data>
+  <data name="MonitorLockWaiting" xml:space="preserve">
+    <value>waiting for {0} s</value>
+  </data>
+  <data name="MonitorLockWaitingAbout" xml:space="preserve">
+    <value>waiting for about {0} s</value>
+  </data>
+  <data name="MonitorLockHolds" xml:space="preserve">
+    <value>blocks {0}</value>
+  </data>
+  <data name="MonitorLockCycle" xml:space="preserve">
+    <value>circular wait</value>
+  </data>
+  <data name="MonitorLockAsList" xml:space="preserve">
+    <value>Show as a list</value>
+  </data>
+  <data name="MonitorAutoRefresh" xml:space="preserve">
+    <value>Refresh every 5 s</value>
+  </data>
+  <data name="MonitorLocksNoMetadata" xml:space="preserve">
+    <value>Metadata locks do not show: performance_schema is off on the server.</value>
+  </data>
+  <data name="MonitorLocksExtraFailed" xml:space="preserve">
+    <value>Part of the lock information could not be read (permission or server version).</value>
+  </data>
+  <data name="MonitorLocksTruncated" xml:space="preserve">
+    <value>There are 500 waits or more; the list was cut.</value>
+  </data>
 </root>

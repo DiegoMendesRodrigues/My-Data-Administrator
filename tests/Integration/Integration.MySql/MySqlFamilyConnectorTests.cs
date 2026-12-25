@@ -363,6 +363,8 @@ public abstract class MySqlFamilyConnectorTests : IAsyncLifetime
 
         var locks = await Connector.QueryExecutor.ExecuteAsync(session, monitoring.BuildLocksCommand(), null, Ct);
         Assert.True(locks.IsSuccess, locks.Error?.Message);
+        var metadata = await Connector.QueryExecutor.ExecuteAsync(session, monitoring.BuildExtraLocksCommand()!, null, Ct);
+        Assert.True(metadata.IsSuccess, metadata.Error?.Message);
     }
 
     [Fact]

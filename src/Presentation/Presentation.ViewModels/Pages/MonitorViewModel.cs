@@ -32,6 +32,87 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
     /// <summary>The lock waits of the server.</summary>
     public ObservableCollection<LockInfoDto> Locks { get; } = [];
 
+    /// <summary>Who blocks whom, from the same waits.</summary>
+    public ObservableCollection<LockNodeViewModel> LockRoots { get; } = [];
+
+    /// <summary>The session picked in the tree.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedNodeQuery))]
+    [NotifyCanExecuteChangedFor(nameof(EndCommand))]
+    private LockNodeViewModel? _selectedNode;
+
+    /// <summary>Whether the waits show as a flat list instead of the tree.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowTree), nameof(ShowList))]
+    private bool _asList;
+
+    /// <summary>Whether the page reads again every few seconds.</summary>
+    [ObservableProperty]
+    private bool _autoRefresh;
+
+    /// <summary>Whether the tree shows.</summary>
+    public bool ShowTree => !AsList && Locks.Count > 0;
+
+    /// <summary>Whether the flat list shows.</summary>
+    public bool ShowList => AsList && Locks.Count > 0;
+
+    /// <summary>Label of the list option.</summary>
+    public string AsListText => Strings.MonitorLockAsList;
+
+    /// <summary>Label of the automatic reading.</summary>
+    public string AutoRefreshText => Strings.MonitorAutoRefresh;
+
+    /// <summary>The statement of the picked node, when the server gave one.</summary>
+    public string? SelectedNodeQuery => SelectedNode?.Query;
+
+    partial void OnSelectedNodeChanged(LockNodeViewModel? value)
+    {
+        if (value is not null)
+        {
+            SelectedSession = null;
+        }
+    }
+
+    partial void OnSelectedSessionChanged(SessionInfoDto? value)
+    {
+        if (value is not null)
+        {
+            SelectedNode = null;
+        }
+    }
+
+    /// <summary>One tick of the automatic reading; does nothing while a read or a confirmation is pending.</summary>
+    public async Task AutoRefreshTickAsync()
+    {
+        if (AutoRefresh && CanRefresh() && !HasPendingEnd)
+        {
+            await RefreshAsync();
+        }
+    }
+
+    private void ShowLocks(IReadOnlyList<LockInfoDto> locks)
+    {
+        var picked = SelectedNode?.Id;
+        Replace(Locks, locks);
+        Replace(LockRoots, LockTree.Build(locks));
+        SelectedNode = picked is null ? null : Find(LockRoots, picked);
+        OnPropertyChanged(nameof(ShowTree));
+        OnPropertyChanged(nameof(ShowList));
+        OnPropertyChanged(nameof(NoLocks));
+
+        static LockNodeViewModel? Find(IEnumerable<LockNodeViewModel> nodes, string id) =>
+            nodes.Select(n => n.Id == id ? n : Find(n.Children, id)).FirstOrDefault(n => n is not null);
+    }
+
+    private static string? NoticeText(string notice) => notice switch
+    {
+        "permission" => Strings.MonitorLocksDenied,
+        "performance_schema" => Strings.MonitorLocksNoMetadata,
+        "extra_failed" => Strings.MonitorLocksExtraFailed,
+        "truncated" => Strings.MonitorLocksTruncated,
+        _ => null,
+    };
+
     /// <summary>The connection that is looked at.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RefreshCommand), nameof(EndCommand))]
@@ -117,7 +198,7 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
         if (Connection is null)
         {
             Sessions.Clear();
-            Locks.Clear();
+            ShowLocks([]);
             LocksNote = null;
             SourceText = null;
             ShowStatus(Strings.MonitorNeedConnection, error: false);
@@ -143,7 +224,7 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
 
         // The rows are of the previous server: ending one of them would hit another session here.
         Sessions.Clear();
-        Locks.Clear();
+        ShowLocks([]);
         LocksNote = null;
         SourceText = null;
         if (value is not null)
@@ -173,7 +254,7 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
             if (sessions.IsFailure)
             {
                 Sessions.Clear();
-                Locks.Clear();
+                ShowLocks([]);
                 SourceText = null;
                 ShowStatus(sessions.Error!.Code == "monitor.unsupported" ? Strings.MonitorUnsupported : sessions.Error.Message, error: true);
                 return;
@@ -187,13 +268,14 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
 
             // The session of the application is listed, marked: without it a user who only sees their own would get an empty list.
             Replace(Sessions, sessions.Value.Sessions.Select(s => s.IsCurrent ? s with { State = Strings.Format(Strings.MonitorOwnSession, s.State) } : s));
-            Replace(Locks, locks.IsSuccess ? locks.Value.Locks : []);
+            ShowLocks(locks.IsSuccess ? locks.Value.Locks : []);
             SourceText = Strings.Format(
                 Strings.MonitorSource,
                 sessions.Value.Origin,
                 sessions.Value.Granularity == MonitorGranularity.Instantaneous ? Strings.MonitorGranularityInstantaneous : sessions.Value.Granularity,
                 sessions.Value.CollectedAtUtc.ToLocalTime().ToString("T", System.Globalization.CultureInfo.CurrentCulture));
-            LocksNote = locks.IsSuccess ? null
+            var notices = locks.IsSuccess ? string.Join(" ", locks.Value.Notices.Select(NoticeText).OfType<string>()) : string.Empty;
+            LocksNote = locks.IsSuccess ? (notices.Length == 0 ? null : notices)
                 : locks.Error!.Category == ErrorCategory.Authorization ? Strings.MonitorLocksDenied
                 : Strings.Format(Strings.MonitorLocksFailed, locks.Error.Message);
             OnPropertyChanged(nameof(NoLocks));
@@ -213,15 +295,16 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
     [RelayCommand(CanExecute = nameof(CanEnd))]
     private async Task EndAsync()
     {
-        if (Connection is null || SelectedSession is not { } target)
+        if (Connection is null || (SelectedNode?.Id ?? SelectedSession?.Id) is not { } target)
         {
             return;
         }
 
-        await SendEndAsync(new KillSessionRequest(Connection.Session.SessionId.Value, target.Id, null));
+        await SendEndAsync(new KillSessionRequest(Connection.Session.SessionId.Value, target, null));
     }
 
-    private bool CanEnd() => Connection is not null && SelectedSession is { IsCurrent: false } && !IsBusy;
+    private bool CanEnd() => Connection is not null && !IsBusy
+        && (SelectedNode is { CanEnd: true } || SelectedSession is { IsCurrent: false });
 
     /// <summary>Confirms the end the use case asked about.</summary>
     [RelayCommand]

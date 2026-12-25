@@ -32,6 +32,7 @@ internal sealed class MonitoringUseCases(
     TimeProvider timeProvider) : IMonitoringUseCases
 {
     private const string KillOperation = "monitor.kill_session";
+    private const int MaxLockRows = 500;
 
     public Task<Result<SessionsSnapshotDto>> ListSessionsAsync(Guid sessionId, CancellationToken cancellationToken) =>
         ReadAsync(
@@ -41,13 +42,51 @@ internal sealed class MonitoringUseCases(
             ["session_id"],
             cancellationToken);
 
-    public Task<Result<LocksSnapshotDto>> ListLocksAsync(Guid sessionId, CancellationToken cancellationToken) =>
-        ReadAsync(
+    public async Task<Result<LocksSnapshotDto>> ListLocksAsync(Guid sessionId, CancellationToken cancellationToken)
+    {
+        var main = await ReadAsync(
             sessionId,
             provider => provider.BuildLocksCommand(),
             (rows, origin) => new LocksSnapshotDto(rows.Select(MapLock).ToArray(), origin, MonitorGranularity.Instantaneous, timeProvider.GetUtcNow()),
             ["blocked_id", "blocking_id"],
             cancellationToken);
+        if (main.IsFailure || !sessions.TryGet(new SessionId(sessionId), out var handle)
+            || handle.Connector.Monitoring?.BuildExtraLocksCommand() is null)
+        {
+            return main;
+        }
+
+        var extra = await ReadAsync(
+            sessionId,
+            provider => provider.BuildExtraLocksCommand()!,
+            (rows, _) => rows,
+            ["blocked_id", "blocking_id"],
+            cancellationToken);
+        if (extra.IsCancelled)
+        {
+            return Result<LocksSnapshotDto>.Cancelled();
+        }
+
+        var notices = new List<string>();
+        var locks = main.Value.Locks.ToList();
+        if (locks.Count >= MaxLockRows)
+        {
+            notices.Add("truncated");
+        }
+
+        if (extra.IsFailure)
+        {
+            notices.Add("extra_failed");
+        }
+        else
+        {
+            notices.AddRange(extra.Value.Select(r => Text(r, "notice")).OfType<string>());
+            locks.AddRange(extra.Value.Select(MapLock).Where(
+                l => l.BlockedId.Length > 0 && !locks.Any(k => k.BlockedId == l.BlockedId && k.BlockingId == l.BlockingId)).ToArray());
+        }
+
+        return main.Value with { Locks = locks, Notices = notices };
+    }
 
     public async Task<Result<KillSessionResultDto>> KillSessionAsync(KillSessionRequest request, CancellationToken cancellationToken)
     {
@@ -228,7 +267,15 @@ internal sealed class MonitoringUseCases(
         Number(row, "wait_seconds"),
         Text(row, "lock_mode"),
         Text(row, "object_name"),
-        Text(row, "blocked_query"));
+        Text(row, "blocked_query"))
+    {
+        WaitEstimated = Number(row, "wait_estimated") == 1,
+        BlockedUser = Text(row, "blocked_user"),
+        BlockerUser = Text(row, "blocker_user"),
+        BlockerState = Text(row, "blocker_state"),
+        BlockerOpenTransaction = Number(row, "blocker_open_tx") > 0,
+        BlockerQuery = Text(row, "blocker_query"),
+    };
 
     internal static string? Text(Dictionary<string, object?> row, string name) =>
         row.TryGetValue(name, out var value) && value is not null and not DBNull ? Convert.ToString(value, CultureInfo.InvariantCulture) : null;

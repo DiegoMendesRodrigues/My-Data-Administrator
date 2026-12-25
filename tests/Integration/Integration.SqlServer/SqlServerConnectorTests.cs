@@ -479,6 +479,36 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
         Assert.Contains(PlanProbe.All(plan), n => n.ActualRows is > 0);
     }
 
+    [Fact]
+    public async Task Monitoring_ShowsWhoBlocksWhom_WithTheCommandOfTheIdleBlocker()
+    {
+        var holder = await OpenAsync();
+        var waiter = await OpenAsync();
+        var observer = await OpenAsync();
+        var monitoring = _connector.Monitoring!;
+        Assert.True((await ExecuteAsync(holder, "BEGIN TRANSACTION; UPDATE sales.regions SET code = code;")).IsSuccess);
+
+        var blocked = ExecuteAsync(waiter, "UPDATE sales.regions SET code = code;");
+        List<IReadOnlyList<object?>> rows = [];
+        string[] names = [];
+        for (var i = 0; i < 50 && rows.Count == 0; i++)
+        {
+            await Task.Delay(100, Ct);
+            var set = (await _connector.QueryExecutor.ExecuteAsync(observer, monitoring.BuildLocksCommand(), null, Ct)).Value.ResultSets.Single();
+            names = [.. set.Columns.Select(c => c.Name)];
+            rows = await ReadAsync(set);
+        }
+
+        Assert.True((await ExecuteAsync(holder, "ROLLBACK;")).IsSuccess);
+        Assert.True((await blocked).IsSuccess);
+
+        var row = Assert.Single(rows);
+        Assert.Contains("sales.regions", (string)row[Array.IndexOf(names, "blocker_query")]!, StringComparison.Ordinal);
+        Assert.Equal("sleeping", row[Array.IndexOf(names, "blocker_state")]);
+        var notices = await _connector.QueryExecutor.ExecuteAsync(observer, monitoring.BuildExtraLocksCommand()!, null, Ct);
+        Assert.True(notices.IsSuccess, notices.Error?.Message);
+    }
+
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)
     {
         var session = (await _connector.ConnectionFactory.OpenAsync(_server.Options(readOnly), Ct)).Value;
