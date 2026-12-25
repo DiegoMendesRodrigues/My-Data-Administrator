@@ -1648,6 +1648,48 @@ public static class Strings
     /// <summary>instantâneo</summary>
     public static string MonitorGranularityInstantaneous => Get(nameof(MonitorGranularityInstantaneous));
 
+    /// <summary>Sessão {0}</summary>
+    public static string MonitorLockSession => Get(nameof(MonitorLockSession));
+
+    /// <summary>Transação preparada</summary>
+    public static string MonitorLockPrepared => Get(nameof(MonitorLockPrepared));
+
+    /// <summary>Transação distribuída órfã</summary>
+    public static string MonitorLockOrphan => Get(nameof(MonitorLockOrphan));
+
+    /// <summary>Transação em recuperação</summary>
+    public static string MonitorLockRecovery => Get(nameof(MonitorLockRecovery));
+
+    /// <summary>transação aberta</summary>
+    public static string MonitorLockOpenTransaction => Get(nameof(MonitorLockOpenTransaction));
+
+    /// <summary>esperando há {0} s</summary>
+    public static string MonitorLockWaiting => Get(nameof(MonitorLockWaiting));
+
+    /// <summary>esperando há cerca de {0} s</summary>
+    public static string MonitorLockWaitingAbout => Get(nameof(MonitorLockWaitingAbout));
+
+    /// <summary>bloqueia {0}</summary>
+    public static string MonitorLockHolds => Get(nameof(MonitorLockHolds));
+
+    /// <summary>espera circular</summary>
+    public static string MonitorLockCycle => Get(nameof(MonitorLockCycle));
+
+    /// <summary>Mostrar como lista</summary>
+    public static string MonitorLockAsList => Get(nameof(MonitorLockAsList));
+
+    /// <summary>Atualizar a cada 5 s</summary>
+    public static string MonitorAutoRefresh => Get(nameof(MonitorAutoRefresh));
+
+    /// <summary>As travas de metadados não aparecem: o performance_schema está desligado no servidor.</summary>
+    public static string MonitorLocksNoMetadata => Get(nameof(MonitorLocksNoMetadata));
+
+    /// <summary>Parte das informações de bloqueio não pôde ser lida (permissão ou versão do servidor).</summary>
+    public static string MonitorLocksExtraFailed => Get(nameof(MonitorLocksExtraFailed));
+
+    /// <summary>Há 500 esperas ou mais; a lista foi cortada.</summary>
+    public static string MonitorLocksTruncated => Get(nameof(MonitorLocksTruncated));
+
     /// <summary>Nenhuma sessão está esperando por outra.</summary>
     public static string MonitorNoLocks => Get(nameof(MonitorNoLocks));
 

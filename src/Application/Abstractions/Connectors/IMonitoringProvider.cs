@@ -32,6 +32,12 @@ public interface IMonitoringProvider
     DatabaseCommand BuildLocksCommand();
 
     /// <summary>
+    /// A second read for the waits, which may fail without losing the first one (another view, another permission): the same
+    /// columns plus <c>notice</c>; a row with no ids only says why the waits may be incomplete. <c>null</c> when there is none.
+    /// </summary>
+    DatabaseCommand? BuildExtraLocksCommand() => null;
+
+    /// <summary>
     /// A read of the server's counters, one row per metric with the columns <c>metric</c> (<c>connections</c>, <c>active_sessions</c>,
     /// <c>transactions_total</c>, <c>cache_hit_ratio</c>, <c>database_size_bytes</c>), <c>value</c> (a number) and <c>granularity</c>
     /// (<c>instantaneous</c> or <c>cumulative</c>, see ADR-MDA-042). A metric the server cannot give is left out.

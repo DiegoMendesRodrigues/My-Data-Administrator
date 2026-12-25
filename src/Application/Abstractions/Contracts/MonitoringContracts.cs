@@ -41,7 +41,26 @@ public sealed record SessionInfoDto(
 /// <param name="LockMode">Lock mode or wait type.</param>
 /// <param name="ObjectName">What is locked, if known.</param>
 /// <param name="BlockedQuery">Statement of the waiting session (never logged).</param>
-public sealed record LockInfoDto(string BlockedId, string BlockingId, long? WaitSeconds, string? LockMode, string? ObjectName, string? BlockedQuery);
+public sealed record LockInfoDto(string BlockedId, string BlockingId, long? WaitSeconds, string? LockMode, string? ObjectName, string? BlockedQuery)
+{
+    /// <summary>Whether <see cref="WaitSeconds"/> counts the statement, not the wait itself.</summary>
+    public bool WaitEstimated { get; init; }
+
+    /// <summary>User of the waiting session, if known.</summary>
+    public string? BlockedUser { get; init; }
+
+    /// <summary>User of the blocking session, if known.</summary>
+    public string? BlockerUser { get; init; }
+
+    /// <summary>State of the blocking session, as the server names it.</summary>
+    public string? BlockerState { get; init; }
+
+    /// <summary>Whether the blocking session holds an open transaction.</summary>
+    public bool BlockerOpenTransaction { get; init; }
+
+    /// <summary>Current or last statement of the blocking session (never logged).</summary>
+    public string? BlockerQuery { get; init; }
+}
 
 /// <summary>The sessions at a moment.</summary>
 /// <param name="Sessions">The sessions, longest first.</param>
@@ -55,7 +74,11 @@ public sealed record SessionsSnapshotDto(IReadOnlyList<SessionInfoDto> Sessions,
 /// <param name="Origin">Where the data comes from.</param>
 /// <param name="Granularity">See <see cref="MonitorGranularity"/>.</param>
 /// <param name="CollectedAtUtc">When it was read.</param>
-public sealed record LocksSnapshotDto(IReadOnlyList<LockInfoDto> Locks, string Origin, string Granularity, DateTimeOffset CollectedAtUtc);
+public sealed record LocksSnapshotDto(IReadOnlyList<LockInfoDto> Locks, string Origin, string Granularity, DateTimeOffset CollectedAtUtc)
+{
+    /// <summary>Why the waits may be incomplete: <c>permission</c>, <c>performance_schema</c>, <c>extra_failed</c> or <c>truncated</c>.</summary>
+    public IReadOnlyList<string> Notices { get; init; } = [];
+}
 
 /// <summary>Asks to end a session of the server; the first call returns the confirmation to show (RF-MDA-050).</summary>
 /// <param name="SessionId">The application session used to reach the server.</param>

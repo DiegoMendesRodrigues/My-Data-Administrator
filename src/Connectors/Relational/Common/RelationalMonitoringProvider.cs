@@ -58,38 +58,106 @@ public sealed class RelationalMonitoringProvider(MonitorFlavor flavor, bool sing
     });
 
     /// <inheritdoc />
+    /// <remarks>Each row carries what it knows about the blocker, so the tree does not depend on the list of sessions.</remarks>
     public DatabaseCommand BuildLocksCommand() => Read(flavor switch
     {
+        // waitstart is read through jsonb: before PostgreSQL 14 the column does not exist and this gives NULL instead of an error.
         MonitorFlavor.PostgreSql => $"""
             SELECT blocked.pid::text AS blocked_id, bp.pid::text AS blocking_id,
-                   EXTRACT(EPOCH FROM (now() - blocked.query_start))::bigint AS wait_seconds,
-                   concat_ws(':', blocked.wait_event_type, blocked.wait_event) AS lock_mode, NULL::text AS object_name,
-                   left(blocked.query, 1000) AS blocked_query
+                   EXTRACT(EPOCH FROM (now() - COALESCE(w.waitstart, blocked.query_start)))::bigint AS wait_seconds,
+                   (w.waitstart IS NULL)::int AS wait_estimated,
+                   COALESCE(w.mode, concat_ws(':', blocked.wait_event_type, blocked.wait_event)) AS lock_mode,
+                   w.relation::regclass::text AS object_name, left(blocked.query, 1000) AS blocked_query, blocked.usename AS blocked_user,
+                   b.usename AS blocker_user, b.state AS blocker_state, (b.xact_start IS NOT NULL)::int AS blocker_open_tx,
+                   left(b.query, 1000) AS blocker_query
             FROM pg_stat_activity blocked
             CROSS JOIN LATERAL unnest(pg_blocking_pids(blocked.pid)) AS bp(pid)
+            LEFT JOIN LATERAL (
+                SELECT min((to_jsonb(l)->>'waitstart')::timestamptz) AS waitstart, min(l.mode) AS mode, min(l.relation::text)::oid AS relation
+                FROM pg_locks l WHERE l.pid = blocked.pid AND NOT l.granted) w ON true
+            LEFT JOIN pg_stat_activity b ON b.pid = bp.pid
+            WHERE bp.pid <> blocked.pid
             ORDER BY wait_seconds DESC NULLS LAST LIMIT {MaxRows}
             """,
+
+        // -4 and -5 are latches, not locks. An idle blocker has no request: its last command comes from the connection.
         MonitorFlavor.SqlServer => $"""
             SELECT TOP {MaxRows} CAST(r.session_id AS varchar(20)) AS blocked_id, CAST(r.blocking_session_id AS varchar(20)) AS blocking_id,
-                   r.wait_time / 1000 AS wait_seconds, r.wait_type AS lock_mode, r.wait_resource AS object_name, LEFT(t.text, 1000) AS blocked_query
-            FROM sys.dm_exec_requests r OUTER APPLY sys.dm_exec_sql_text(r.sql_handle) t
-            WHERE r.blocking_session_id <> 0 ORDER BY r.wait_time DESC
+                   r.wait_time / 1000 AS wait_seconds, r.wait_type AS lock_mode, r.wait_resource AS object_name,
+                   LEFT(t.text, 1000) AS blocked_query, ws.login_name AS blocked_user,
+                   bs.login_name AS blocker_user, bs.status AS blocker_state, bs.open_transaction_count AS blocker_open_tx,
+                   LEFT(COALESCE(bt.text, lt.text), 1000) AS blocker_query
+            FROM sys.dm_exec_requests r
+            OUTER APPLY sys.dm_exec_sql_text(r.sql_handle) t
+            LEFT JOIN sys.dm_exec_sessions ws ON ws.session_id = r.session_id
+            LEFT JOIN sys.dm_exec_sessions bs ON bs.session_id = r.blocking_session_id
+            LEFT JOIN sys.dm_exec_requests br ON br.session_id = r.blocking_session_id
+            OUTER APPLY sys.dm_exec_sql_text(br.sql_handle) bt
+            LEFT JOIN sys.dm_exec_connections bc ON bc.session_id = r.blocking_session_id AND bc.net_transport <> 'Session'
+            OUTER APPLY sys.dm_exec_sql_text(bc.most_recent_sql_handle) lt
+            WHERE r.blocking_session_id IN (-2, -3) OR (r.blocking_session_id > 0 AND r.blocking_session_id <> r.session_id)
+            ORDER BY r.wait_time DESC
             """,
         MonitorFlavor.MySql => $"""
-            SELECT CAST(waiting_pid AS CHAR) AS blocked_id, CAST(blocking_pid AS CHAR) AS blocking_id, wait_age_secs AS wait_seconds,
-                   waiting_lock_mode AS lock_mode, locked_table AS object_name, LEFT(waiting_query, 1000) AS blocked_query
-            FROM sys.innodb_lock_waits ORDER BY wait_age_secs DESC LIMIT {MaxRows}
+            SELECT CAST(w.waiting_pid AS CHAR) AS blocked_id, CAST(w.blocking_pid AS CHAR) AS blocking_id, w.wait_age_secs AS wait_seconds,
+                   w.waiting_lock_mode AS lock_mode, w.locked_table AS object_name, LEFT(w.waiting_query, 1000) AS blocked_query,
+                   wp.USER AS blocked_user, bp.USER AS blocker_user, bp.COMMAND AS blocker_state, 1 AS blocker_open_tx,
+                   LEFT(bp.INFO, 1000) AS blocker_query
+            FROM sys.innodb_lock_waits w
+            LEFT JOIN information_schema.PROCESSLIST wp ON wp.ID = w.waiting_pid
+            LEFT JOIN information_schema.PROCESSLIST bp ON bp.ID = w.blocking_pid
+            ORDER BY w.wait_age_secs DESC LIMIT {MaxRows}
             """,
         _ => $"""
             SELECT CAST(rt.trx_mysql_thread_id AS CHAR) AS blocked_id, CAST(bt.trx_mysql_thread_id AS CHAR) AS blocking_id,
-                   TIMESTAMPDIFF(SECOND, rt.trx_wait_started, NOW()) AS wait_seconds, w.requested_lock_id AS lock_mode,
-                   NULL AS object_name, LEFT(rt.trx_query, 1000) AS blocked_query
+                   TIMESTAMPDIFF(SECOND, rt.trx_wait_started, NOW()) AS wait_seconds, rl.lock_mode AS lock_mode,
+                   rl.lock_table AS object_name, LEFT(rt.trx_query, 1000) AS blocked_query, wp.USER AS blocked_user,
+                   bp.USER AS blocker_user, bp.COMMAND AS blocker_state, 1 AS blocker_open_tx, LEFT(bp.INFO, 1000) AS blocker_query
             FROM information_schema.INNODB_LOCK_WAITS w
             JOIN information_schema.INNODB_TRX rt ON rt.trx_id = w.requesting_trx_id
             JOIN information_schema.INNODB_TRX bt ON bt.trx_id = w.blocking_trx_id
+            JOIN information_schema.INNODB_LOCKS rl ON rl.lock_id = w.requested_lock_id
+            LEFT JOIN information_schema.PROCESSLIST wp ON wp.ID = rt.trx_mysql_thread_id
+            LEFT JOIN information_schema.PROCESSLIST bp ON bp.ID = bt.trx_mysql_thread_id
             ORDER BY wait_seconds DESC LIMIT {MaxRows}
             """,
     });
+
+    /// <inheritdoc />
+    public DatabaseCommand? BuildExtraLocksCommand() => flavor switch
+    {
+        // Without the permission the views show only the own session and the tree would be empty with no explanation.
+        MonitorFlavor.SqlServer => Read($"""
+            SELECT 'permission' AS notice, CAST(NULL AS varchar(20)) AS blocked_id, CAST(NULL AS varchar(20)) AS blocking_id
+            WHERE {(singleDatabase
+                ? "ISNULL(HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'VIEW DATABASE STATE'), 0) = 0"
+                : "ISNULL(HAS_PERMS_BY_NAME(NULL, NULL, 'VIEW SERVER STATE'), 0) = 0 AND ISNULL(HAS_PERMS_BY_NAME(NULL, NULL, 'VIEW SERVER PERFORMANCE STATE'), 0) = 0")}
+            """),
+
+        // Metadata locks (an ALTER TABLE that waits); the views are empty when performance_schema is off, so that is said.
+        MonitorFlavor.MySql => Read($"""
+            SELECT DISTINCT NULL AS notice, CAST(waiting_pid AS CHAR) AS blocked_id, CAST(blocking_pid AS CHAR) AS blocking_id,
+                   waiting_query_secs AS wait_seconds, 1 AS wait_estimated, waiting_lock_type AS lock_mode,
+                   CONCAT(object_schema, '.', object_name) AS object_name, LEFT(waiting_query, 1000) AS blocked_query
+            FROM sys.schema_table_lock_waits WHERE waiting_pid <> blocking_pid
+            UNION ALL SELECT 'performance_schema', NULL, NULL, NULL, NULL, NULL, NULL, NULL FROM DUAL WHERE @@performance_schema = 0
+            LIMIT {MaxRows}
+            """),
+        MonitorFlavor.MariaDb => Read($"""
+            SELECT DISTINCT NULL AS notice, CAST(wt.PROCESSLIST_ID AS CHAR) AS blocked_id, CAST(bt.PROCESSLIST_ID AS CHAR) AS blocking_id,
+                   wt.PROCESSLIST_TIME AS wait_seconds, 1 AS wait_estimated, w.LOCK_TYPE AS lock_mode,
+                   CONCAT(w.OBJECT_SCHEMA, '.', w.OBJECT_NAME) AS object_name, LEFT(wt.PROCESSLIST_INFO, 1000) AS blocked_query
+            FROM performance_schema.metadata_locks w
+            JOIN performance_schema.metadata_locks g ON g.OBJECT_TYPE = w.OBJECT_TYPE AND g.OBJECT_SCHEMA = w.OBJECT_SCHEMA
+                AND g.OBJECT_NAME = w.OBJECT_NAME AND g.LOCK_STATUS = 'GRANTED' AND g.OWNER_THREAD_ID <> w.OWNER_THREAD_ID
+            JOIN performance_schema.threads wt ON wt.THREAD_ID = w.OWNER_THREAD_ID
+            JOIN performance_schema.threads bt ON bt.THREAD_ID = g.OWNER_THREAD_ID
+            WHERE w.OBJECT_TYPE = 'TABLE' AND w.LOCK_STATUS = 'PENDING'
+            UNION ALL SELECT 'performance_schema', NULL, NULL, NULL, NULL, NULL, NULL, NULL FROM DUAL WHERE @@performance_schema = 0
+            LIMIT {MaxRows}
+            """),
+        _ => null,
+    };
 
     /// <inheritdoc />
     public DatabaseCommand BuildMetricsCommand() => Read(flavor switch

@@ -4322,4 +4322,46 @@ Restaurar substitui os dados atuais.</value>
   <data name="SecurityGrantOption" xml:space="preserve">
     <value>Quem recebe pode repassar esta permissão</value>
   </data>
+  <data name="MonitorLockSession" xml:space="preserve">
+    <value>Sessão {0}</value>
+  </data>
+  <data name="MonitorLockPrepared" xml:space="preserve">
+    <value>Transação preparada</value>
+  </data>
+  <data name="MonitorLockOrphan" xml:space="preserve">
+    <value>Transação distribuída órfã</value>
+  </data>
+  <data name="MonitorLockRecovery" xml:space="preserve">
+    <value>Transação em recuperação</value>
+  </data>
+  <data name="MonitorLockOpenTransaction" xml:space="preserve">
+    <value>transação aberta</value>
+  </data>
+  <data name="MonitorLockWaiting" xml:space="preserve">
+    <value>esperando há {0} s</value>
+  </data>
+  <data name="MonitorLockWaitingAbout" xml:space="preserve">
+    <value>esperando há cerca de {0} s</value>
+  </data>
+  <data name="MonitorLockHolds" xml:space="preserve">
+    <value>bloqueia {0}</value>
+  </data>
+  <data name="MonitorLockCycle" xml:space="preserve">
+    <value>espera circular</value>
+  </data>
+  <data name="MonitorLockAsList" xml:space="preserve">
+    <value>Mostrar como lista</value>
+  </data>
+  <data name="MonitorAutoRefresh" xml:space="preserve">
+    <value>Atualizar a cada 5 s</value>
+  </data>
+  <data name="MonitorLocksNoMetadata" xml:space="preserve">
+    <value>As travas de metadados não aparecem: o performance_schema está desligado no servidor.</value>
+  </data>
+  <data name="MonitorLocksExtraFailed" xml:space="preserve">
+    <value>Parte das informações de bloqueio não pôde ser lida (permissão ou versão do servidor).</value>
+  </data>
+  <data name="MonitorLocksTruncated" xml:space="preserve">
+    <value>Há 500 esperas ou mais; a lista foi cortada.</value>
+  </data>
 </root>

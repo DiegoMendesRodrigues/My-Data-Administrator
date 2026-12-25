@@ -19,6 +19,14 @@ A Fase 7 mostra o que acontece no servidor: sessões, esperas por bloqueio e, ad
 5. **Encerrar sessão** (`KILL n`, `pg_terminate_backend(n)`; o id só pode ser um número positivo): passa pelo Security Engine como intenção administrativa e destrutiva, **sempre confirma** (token ligado ao SHA-256 do comando, uso único, 2 min), é recusado e auditado em perfil somente leitura e audita `monitor.kill_session` com hash, ambiente e alvo, **sem o texto**. Fora do histórico de SQL.
 6. **O texto do comando alheio** (`query_text`) pode ter literais: aparece na tela, mas nunca vai para log, auditoria ou histórico; é cortado em 1000 caracteres no servidor.
 
+## Complemento (25/12/2026): árvore de quem bloqueia quem
+
+- A consulta de bloqueios traz também os dados do bloqueador (usuário, estado, transação aberta e comando), para a árvore não depender da lista de sessões, cortada em 500.
+- `BuildExtraLocksCommand` é uma segunda leitura que pode falhar sem perder a primeira: travas de metadados (MySQL: `sys.schema_table_lock_waits`; MariaDB: `performance_schema.metadata_locks`) e o aviso de falta de permissão no SQL Server. O aplicativo não liga o `performance_schema`.
+- PostgreSQL: tempo de espera por `pg_locks.waitstart` (14+); antes disso, o tempo do comando, marcado como estimado.
+- Os ids `0` (transação preparada, PostgreSQL), `-2` e `-3` (SQL Server) aparecem com rótulo e sem encerrar; `-4` e `-5` (latches) ficam fora.
+- Executado só no SQL Server (LocalDB), com duas sessões disputando uma linha. PostgreSQL, MySQL, MariaDB e as travas de metadados não foram executados localmente.
+
 ## Consequências
 
 - A sessão do usuário faz as leituras; um servidor sem permissão devolve o erro do SGBD (`VIEW SERVER STATE`, `pg_monitor`, `PROCESS`) e a tela o mostra.

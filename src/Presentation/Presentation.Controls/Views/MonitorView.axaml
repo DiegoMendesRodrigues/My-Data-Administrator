@@ -57,11 +57,33 @@
         <Border Classes="section" Margin="0,8,0,4">
           <TextBlock Text="{Binding LocksTitle}" FontWeight="SemiBold" />
         </Border>
+        <StackPanel Orientation="Horizontal" Spacing="16">
+          <CheckBox Name="MonitorAsList" Content="{Binding AsListText}" IsChecked="{Binding AsList}" />
+          <CheckBox Name="MonitorAutoRefresh" Content="{Binding AutoRefreshText}" IsChecked="{Binding AutoRefresh}" />
+        </StackPanel>
+        <TextBlock Name="MonitorLocksNote" Text="{Binding LocksNote}" IsVisible="{Binding HasLocksNote}" TextWrapping="Wrap" />
+        <TreeView Name="MonitorLockTree" ItemsSource="{Binding LockRoots}" SelectedItem="{Binding SelectedNode}" MaxHeight="320"
+                  IsVisible="{Binding ShowTree}" AutomationProperties.Name="{Binding LocksTitle}">
+          <TreeView.Styles>
+            <Style Selector="TreeViewItem">
+              <Setter Property="IsExpanded" Value="True" />
+            </Style>
+          </TreeView.Styles>
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate DataType="pages:LockNodeViewModel" ItemsSource="{Binding Children}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Detail}" FontSize="12" Opacity="0.7" VerticalAlignment="Center" />
+              </StackPanel>
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+        <SelectableTextBlock Name="MonitorLockQuery" Text="{Binding SelectedNodeQuery}" TextWrapping="Wrap" MaxHeight="120"
+                             IsVisible="{Binding SelectedNodeQuery, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <Grid>
           <TextBlock Text="{Binding NoLocksText}" IsVisible="{Binding NoLocks}" Opacity="0.7" />
-          <TextBlock Name="MonitorLocksNote" Text="{Binding LocksNote}" IsVisible="{Binding HasLocksNote}" TextWrapping="Wrap" />
           <DataGrid Name="MonitorLocks" ItemsSource="{Binding Locks}" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="220"
-                    IsVisible="{Binding Locks.Count}" GridLinesVisibility="Horizontal" AutomationProperties.Name="{Binding LocksTitle}">
+                    IsVisible="{Binding ShowList}" GridLinesVisibility="Horizontal" AutomationProperties.Name="{Binding LocksTitle}">
             <DataGrid.Columns>
               <DataGridTextColumn Header="{x:Static res:Strings.MonitorColBlocked}" Binding="{Binding BlockedId, DataType=mon:LockInfoDto}" />
               <DataGridTextColumn Header="{x:Static res:Strings.MonitorColBlocking}" Binding="{Binding BlockingId, DataType=mon:LockInfoDto}" />
