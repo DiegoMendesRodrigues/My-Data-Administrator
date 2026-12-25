@@ -11,7 +11,10 @@ internal static class MySqlCatalog
     public static RelationalCatalogProvider Build(IQueryExecutor executor, bool mariaDb)
     {
         var variables = mariaDb ? "information_schema" : "performance_schema";
-        var tablespaces = mariaDb ? "information_schema.innodb_sys_tablespaces" : "information_schema.innodb_tablespaces";
+        // MariaDB renamed the view and, in newer versions, dropped space_type.
+        var tablespaces = mariaDb
+            ? "SELECT name, page_size, file_size FROM information_schema.innodb_sys_tablespaces ORDER BY name"
+            : "SELECT name, space_type, file_size FROM information_schema.innodb_tablespaces ORDER BY name";
         return new RelationalCatalogProvider(executor, BrowseDialect.MySql,
         [
             Database(
@@ -39,7 +42,7 @@ internal static class MySqlCatalog
                 DefinitionSql = c => ("SHOW CREATE EVENT " + Event(c), 3),
             },
 
-            Database(CatalogFolderKind.Tablespaces, $"SELECT name, space_type, file_size FROM {tablespaces} ORDER BY name"),
+            Database(CatalogFolderKind.Tablespaces, tablespaces),
 
             Info(CatalogFolderKind.Engines, "SELECT engine AS name, support, transactions, comment FROM information_schema.engines ORDER BY engine"),
             Info(CatalogFolderKind.CharacterSets,
@@ -47,7 +50,7 @@ internal static class MySqlCatalog
             Info(CatalogFolderKind.Collations,
                 "SELECT collation_name AS name, character_set_name AS charset, is_default FROM information_schema.collations WHERE collation_name IS NOT NULL ORDER BY 1"),
             Info(CatalogFolderKind.Plugins,
-                "SELECT plugin_name AS name, plugin_version AS version, plugin_status AS status, plugin_type AS type, plugin_description AS description FROM information_schema.plugins ORDER BY 1"),
+                "SELECT CONCAT(plugin_type, '/', plugin_name) AS item_key, plugin_name AS name, plugin_version AS version, plugin_status AS status, plugin_type AS type, plugin_description AS description FROM information_schema.plugins ORDER BY 1"),
             Info(CatalogFolderKind.Settings,
                 $"SELECT variable_name AS name, variable_value AS value FROM {variables}.global_variables ORDER BY variable_name"),
             Info(CatalogFolderKind.Status,
