@@ -1,6 +1,6 @@
 # ADR-MDA-056: Reconexão e manutenção de sessões
 
-- Status: Proposto
+- Status: Aprovado pelo responsável pelo produto (25/12/2026). Ressalva na aprovação: a reconexão não foi exercitada contra um servidor real.
 - Data: 2026-12-22
 - Requisitos: RNF-MDA-005
 
@@ -37,5 +37,5 @@ Só o ping periódico não cobre queda de rede, hibernação nem reinício do se
 ## Consequências
 
 - Com o aplicativo aberto, a conexão ocupa uma vaga no servidor o tempo todo.
-- O reconectar usa o perfil lido na abertura da sessão; se a senha foi trocada depois, o usuário precisa abrir a sessão de novo.
+- O reconectar mantém as configurações lidas na abertura da sessão, mas relê a senha que a conexão tem agora se o endereço, o usuário e a autenticação não mudaram (ADR-MDA-069).
 - Reconexão verificada com conexões simuladas; não foi exercitada contra um servidor real.

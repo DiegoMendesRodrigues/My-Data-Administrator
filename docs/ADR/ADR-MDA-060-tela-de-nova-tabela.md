@@ -1,6 +1,6 @@
 # ADR-MDA-060: tela de nova tabela
 
-- **Status:** Proposto
+- **Status:** Aprovado pelo responsável pelo produto (25/12/2026). Ressalva na aprovação: o DDL só foi executado contra SQLite.
 - **Data:** 23/12/2026
 - **Requisitos:** RF-MDA-012 a 015
 - **Estende:** ADR-MDA-020 (ações administrativas) e ADR-MDA-026 (DDL e execução de scripts)

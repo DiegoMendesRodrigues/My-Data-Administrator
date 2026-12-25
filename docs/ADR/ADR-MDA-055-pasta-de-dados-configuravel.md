@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Proposto** (22/12/2026). A funcionalidade foi pedida pelo responsável pelo produto e está implementada no mesmo conjunto de mudanças; as escolhas abaixo aguardam a aprovação. |
+| Status | Aprovado pelo responsável pelo produto (25/12/2026). Ressalva na aprovação: os bancos antigo e copiado usam os mesmos segredos do cofre; falta a conferência no Linux. |
 | Data | 2026-12-22 |
 | Requisitos | DADS §14; ADR-MDA-003 e 053 |
 | Substitui | — |

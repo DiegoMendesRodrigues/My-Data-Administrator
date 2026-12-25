@@ -1,6 +1,6 @@
 # ADR-MDA-062: Menus da tabela e das pastas do explorador
 
-- Status: Proposto
+- Status: Aprovado pelo responsável pelo produto (25/12/2026). Ressalva na aprovação: validado só contra SQLite.
 - Data: 23/12/2026
 - Altera em parte: ADR-MDA-060 (item "alterar tabela existente" fora da entrega)
 - Requisitos: RF-MDA-012 a RF-MDA-015, CA-MDA-007

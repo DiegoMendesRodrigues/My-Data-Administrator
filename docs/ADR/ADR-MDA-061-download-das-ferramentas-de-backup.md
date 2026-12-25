@@ -1,6 +1,6 @@
 # ADR-MDA-061: Download das ferramentas de backup
 
-- Status: Proposto
+- Status: Aprovado pelo responsável pelo produto (25/12/2026). Ressalva na aprovação: o pacote do MySQL é conferido só por MD5 e nenhum pacote real foi baixado.
 - Data: 23/12/2026
 - Altera em parte: ADR-MDA-059 (item "sem programa embutido nem download")
 - Requisitos: RF-MDA-054, RNF-MDA-004, RNF-MDA-014

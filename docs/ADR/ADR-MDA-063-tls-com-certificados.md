@@ -1,6 +1,6 @@
 # ADR-MDA-063: Modo SSL e certificados por conexão
 
-- Status: Proposto
+- Status: Aprovado pelo responsável pelo produto (25/12/2026). Ressalva na aprovação: nada foi executado contra um servidor com TLS e certificados.
 - Data: 23/12/2026
 - Detalha: ADR-MDA-028 (opções no perfil) e ADR-MDA-031 (identidade exige TLS)
 - Requisitos: RF-MDA-003; EFT, segurança (validação de certificado por padrão e aviso ao desligá-la)

@@ -1,6 +1,6 @@
 # ADR-MDA-058 — Mais provedores de IA remotos: DeepSeek, Gemini e Mistral
 
-- **Status:** Proposto
+- **Status:** Aprovado pelo responsável pelo produto (25/12/2026). Ressalva na aprovação: nenhum provedor foi chamado; a conferência da retenção de dados e do uso em treinamento por fornecedor continua pendente.
 - **Data:** 22/12/2026
 - **Amplia:** [ADR-MDA-051](ADR-MDA-051-provedores-em-nuvem.md)
 

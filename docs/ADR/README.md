@@ -70,15 +70,21 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-051](ADR-MDA-051-provedores-em-nuvem.md) | Provedores de IA em nuvem por HTTP | Aprovado (Sprint 54) |
 | [ADR-MDA-052](ADR-MDA-052-assistentes-e-documentacao.md) | Assistentes e documentação | Aprovado (Sprints 55 e 56) |
 | [ADR-MDA-053](ADR-MDA-053-banco-local-cifrado.md) | Banco local cifrado | Aprovado (22/12/2026); não implementado |
-| [ADR-MDA-055](ADR-MDA-055-pasta-de-dados-configuravel.md) | Pasta de dados escolhida pelo usuário | Proposto (22/12/2026); implementado |
-| [ADR-MDA-056](ADR-MDA-056-reconexao-de-sessoes.md) | Reconexão e manutenção de sessões | Proposto |
-| [ADR-MDA-057](ADR-MDA-057-edicao-no-resultado-e-filtros-da-grade.md) | Edição no resultado, rodapé de ações e filtros da grade | Proposto |
-| [ADR-MDA-058](ADR-MDA-058-mais-provedores-de-ia.md) | Mais provedores de IA remotos | Proposto |
+| [ADR-MDA-055](ADR-MDA-055-pasta-de-dados-configuravel.md) | Pasta de dados escolhida pelo usuário | Aprovado (25/12/2026, com ressalva); implementado |
+| [ADR-MDA-056](ADR-MDA-056-reconexao-de-sessoes.md) | Reconexão e manutenção de sessões | Aprovado (25/12/2026, com ressalva) |
+| [ADR-MDA-057](ADR-MDA-057-edicao-no-resultado-e-filtros-da-grade.md) | Edição no resultado, rodapé de ações e filtros da grade | Aprovado (25/12/2026, com ressalva) |
+| [ADR-MDA-058](ADR-MDA-058-mais-provedores-de-ia.md) | Mais provedores de IA remotos | Aprovado (25/12/2026, com ressalva) |
 | [ADR-MDA-059](ADR-MDA-059-backup-por-programas-do-banco.md) | Backup pelos programas do próprio banco | Proposto (23/12/2026); implementado, sem execução contra banco real |
+| [ADR-MDA-060](ADR-MDA-060-tela-de-nova-tabela.md) | Tela de nova tabela | Aprovado (25/12/2026, com ressalva) |
+| [ADR-MDA-061](ADR-MDA-061-download-das-ferramentas-de-backup.md) | Download das ferramentas de backup | Aprovado (25/12/2026, com ressalva) |
+| [ADR-MDA-062](ADR-MDA-062-menus-de-tabela-e-pastas.md) | Menus da tabela e das pastas do explorador | Aprovado (25/12/2026, com ressalva) |
+| [ADR-MDA-063](ADR-MDA-063-tls-com-certificados.md) | Modo SSL e certificados por conexão | Aprovado (25/12/2026, com ressalva) |
+| [ADR-MDA-064](ADR-MDA-064-copia-de-banco.md) | Cópia dos dados de um banco inteiro | Aprovado (25/12/2026, com ressalva) |
+| [ADR-MDA-065](ADR-MDA-065-duckdb-em-servidor.md) | DuckDB em servidor pelo protocolo do PostgreSQL | Aprovado (25/12/2026, com ressalva) |
 | [ADR-MDA-066](ADR-MDA-066-arvore-do-plano-estimado.md) | Árvore do plano estimado | Aprovado (24/12/2026); implementado |
 | [ADR-MDA-067](ADR-MDA-067-variaveis-e-parametros-nos-scripts.md) | Variáveis e parâmetros nos scripts | Aprovado (24/12/2026); implementado |
 | [ADR-MDA-068](ADR-MDA-068-execucao-real-do-plano.md) | Execução real para medir o plano | Aprovado (24/12/2026); implementado |
-| [ADR-MDA-069](ADR-MDA-069-gestao-de-usuarios-papeis-e-permissoes.md) | Gestão de usuários, papéis e permissões | Aprovado (24/12/2026); não implementado |
+| [ADR-MDA-069](ADR-MDA-069-gestao-de-usuarios-papeis-e-permissoes.md) | Gestão de usuários, papéis e permissões | Aprovado (24/12/2026); implementado (Sprints 58 a 62 da Fase 10; aceite manual parcial) |
 | [ADR-MDA-070](ADR-MDA-070-pastas-do-esquema-no-explorador.md) | Pastas do esquema no explorador | Aprovado |
 | [ADR-MDA-071](ADR-MDA-071-catalogos-do-servidor.md) | Catálogos do servidor, administração e tarefas salvas | Aprovado |
 | [ADR-MDA-072](ADR-MDA-072-nivel-bancos-de-dados.md) | Nível "Bancos de dados": várias bases por conexão | Aprovado |

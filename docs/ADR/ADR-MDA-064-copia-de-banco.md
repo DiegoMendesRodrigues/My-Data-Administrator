@@ -1,6 +1,6 @@
 # ADR-MDA-064: Cópia dos dados de um banco inteiro
 
-- Status: Proposto
+- Status: Aprovado pelo responsável pelo produto (25/12/2026). Ressalva na aprovação: "Substituir os dados do destino" vem marcada e apaga linhas após a confirmação; não foi executado contra MariaDB nem PostgreSQL.
 - Data: 23/12/2026
 - Requisitos: RF-MDA-043, RF-MDA-044
 - Complementa: ADR-MDA-026 e ADR-MDA-027

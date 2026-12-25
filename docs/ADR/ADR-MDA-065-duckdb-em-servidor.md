@@ -1,6 +1,6 @@
 # ADR-MDA-065: DuckDB em servidor pelo protocolo do PostgreSQL
 
-- Status: Proposto
+- Status: Aprovado pelo responsável pelo produto (25/12/2026). Ressalva na aprovação: somente leitura depende só do aplicativo; não verificado contra um servidor real.
 - Data: 23/12/2026
 - Substitui em parte: ADR-MDA-013 (só arquivo local)
 
