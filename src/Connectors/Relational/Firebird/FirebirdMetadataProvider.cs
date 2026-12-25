@@ -59,6 +59,14 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
         ORDER BY 1
         """;
 
+    private const string DatabaseIndexesSql = """
+        SELECT TRIM(i.RDB$INDEX_NAME), TRIM(i.RDB$RELATION_NAME) FROM RDB$INDICES i
+        JOIN RDB$RELATIONS r ON r.RDB$RELATION_NAME = i.RDB$RELATION_NAME
+        WHERE COALESCE(i.RDB$SYSTEM_FLAG, 0) = 0 AND COALESCE(r.RDB$SYSTEM_FLAG, 0) = 0 AND r.RDB$VIEW_BLR IS NULL
+          AND NOT EXISTS (SELECT 1 FROM RDB$RELATION_CONSTRAINTS c WHERE c.RDB$INDEX_NAME = i.RDB$INDEX_NAME)
+        ORDER BY 1, 2
+        """;
+
     private const string ForeignKeysSql = "SELECT TRIM(RDB$CONSTRAINT_NAME) FROM RDB$RELATION_CONSTRAINTS WHERE RDB$RELATION_NAME = @name AND RDB$CONSTRAINT_TYPE = 'FOREIGN KEY'";
 
     private const string ConstraintsSql = """
@@ -94,6 +102,17 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
         return parent.Kind is DatabaseObjectKind.Table or DatabaseObjectKind.View && parent.Parts.Count == 1
             ? await LoadRelationAsync(connection, transaction, parent, cancellationToken).ConfigureAwait(false)
             : Array.Empty<DatabaseObject>();
+    }
+
+    // No schemas: the tables are at the root.
+    protected override bool HasIndexFolder(RelationalObjectId? container) => container is null;
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadIndexesAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
+    {
+        var indexes = await QueryAsync(
+            connection, transaction, DatabaseIndexesSql, r => (Name: r.GetString(0), Table: r.GetString(1)), cancellationToken).ConfigureAwait(false);
+        return indexes.Select(i => IndexNode(RelationalObjectId.Create(DatabaseObjectKind.Table, i.Table), i.Name, null)).ToArray();
     }
 
     protected override async Task<Result<string>> GetCreateScriptCoreAsync(
@@ -148,10 +167,9 @@ internal sealed class FirebirdMetadataProvider(FirebirdProvider provider) : Rela
             return items;
         }
 
-        foreach (var (sql, kind) in new[]
-        {
-            (IndexesSql, DatabaseObjectKind.Index), (ConstraintsSql, DatabaseObjectKind.Constraint), (TriggersSql, DatabaseObjectKind.Trigger),
-        })
+        var indexes = await QueryAsync(connection, transaction, IndexesSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
+        items.AddRange(indexes.Select(n => IndexNode(parent, n, null)));
+        foreach (var (sql, kind) in new[] { (ConstraintsSql, DatabaseObjectKind.Constraint), (TriggersSql, DatabaseObjectKind.Trigger) })
         {
             var names = await QueryAsync(connection, transaction, sql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
             items.AddRange(names.Select(n => Node(RelationalObjectId.Create(kind, table, n), n, parent, null)));

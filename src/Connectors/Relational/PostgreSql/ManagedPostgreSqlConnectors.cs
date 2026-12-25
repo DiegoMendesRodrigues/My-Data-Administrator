@@ -36,7 +36,7 @@ public sealed class AuroraDsqlConnector(TimeProvider timeProvider)
 {
     /// <summary>The service has no materialized views.</summary>
     public override IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
-        [SchemaFolder.Tables, SchemaFolder.Views, SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences];
+        [SchemaFolder.Tables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences];
 
     /// <inheritdoc />
     public override IMonitoringProvider? Monitoring => null;

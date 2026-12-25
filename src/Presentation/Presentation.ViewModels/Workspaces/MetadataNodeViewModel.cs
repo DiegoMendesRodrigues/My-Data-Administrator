@@ -13,6 +13,7 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
 
     private readonly SessionWorkspaceViewModel? _owner;
     private bool _loaded;
+    private IndexesFolderViewModel? _indexes;
 
     internal MetadataNodeViewModel(SessionWorkspaceViewModel owner, DatabaseObject databaseObject)
     {
@@ -48,7 +49,14 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
     public bool IsPlaceholder { get; }
 
     /// <summary>Text shown in the tree.</summary>
-    public string Name => IsPlaceholder ? Strings.WorkspaceLoading : Object.Name;
+    public string Name => IsPlaceholder
+        ? Strings.WorkspaceLoading
+        : ShowTable && Object.Properties.TryGetValue(DatabaseObject.TableProperty, out var table) && table is not null
+            ? Strings.Format(Strings.IndexOfTable, Object.Name, table)
+            : Object.Name;
+
+    /// <summary>Whether the name says which table the index is of: in the folder of indexes of a schema.</summary>
+    internal bool ShowTable { get; set; }
 
     /// <summary>Type and key information of columns; kind of other objects.</summary>
     public string Detail => IsPlaceholder
@@ -125,7 +133,13 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
             // A schema, or a database that holds the objects itself (a Cassandra keyspace).
             var container = Object.Kind == DatabaseObjectKind.Schema
                 || (Object.Kind == DatabaseObjectKind.Catalog && !Children.Any(c => c.Object.Kind == DatabaseObjectKind.Schema));
-            foreach (var line in GroupObjects(Children, container ? _owner!.Layout.Folders : [], this, _owner!, expanded))
+            var declared = container ? _owner!.Layout.Folders : [];
+            if (declared.Contains(SchemaFolder.Indexes))
+            {
+                _indexes ??= new IndexesFolderViewModel(_owner!, this);
+            }
+
+            foreach (var line in GroupObjects(Children, declared, this, _owner!, expanded, _indexes))
             {
                 DisplayChildren.Add(line);
             }
@@ -180,7 +194,8 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         IReadOnlyList<SchemaFolder> declared,
         MetadataNodeViewModel? parent,
         SessionWorkspaceViewModel owner,
-        IReadOnlyDictionary<string, bool> expanded)
+        IReadOnlyDictionary<string, bool> expanded,
+        IndexesFolderViewModel? indexes)
     {
         var rest = objects.ToList();
         var lines = new List<ViewModelBase>();
@@ -208,7 +223,15 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
         Folder(Strings.FolderViews, FolderKind.Views, SchemaFolder.Views, k => k == DatabaseObjectKind.View);
         Folder(Strings.FolderMaterializedViews, FolderKind.Other, SchemaFolder.MaterializedViews, k => k == DatabaseObjectKind.MaterializedView);
         Folder(Strings.FolderCollections, FolderKind.Other, null, k => k == DatabaseObjectKind.Collection);
-        Folder(Strings.FolderIndexes, FolderKind.Indexes, null, k => k == DatabaseObjectKind.Index);
+        if (indexes is not null && declared.Contains(SchemaFolder.Indexes))
+        {
+            lines.Add(indexes);
+        }
+        else
+        {
+            Folder(Strings.FolderIndexes, FolderKind.Indexes, null, k => k == DatabaseObjectKind.Index);
+        }
+
         Folder(Strings.FolderFunctions, FolderKind.Other, SchemaFolder.Functions, k => k == DatabaseObjectKind.Function);
         Folder(Strings.FolderProcedures, FolderKind.Other, SchemaFolder.Procedures, k => k == DatabaseObjectKind.Procedure);
         Folder(Strings.FolderSequences, FolderKind.Other, SchemaFolder.Sequences, k => k == DatabaseObjectKind.Sequence);
@@ -237,9 +260,26 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
     internal Task ReloadChildrenAsync()
     {
         _loaded = true;
-        Loading = LoadAsync();
+        Loading = ReloadAsync();
         return Loading;
     }
+
+    // The folder of indexes is read after the objects: one catalog read at a time.
+    private async Task ReloadAsync()
+    {
+        await LoadAsync();
+        if (Object.Kind is DatabaseObjectKind.Table or DatabaseObjectKind.MaterializedView or DatabaseObjectKind.View)
+        {
+            await _owner!.InvalidateIndexesOfAsync(this);
+        }
+        else if (_indexes is { } indexes)
+        {
+            await indexes.InvalidateAsync();
+        }
+    }
+
+    /// <summary>Forgets the folder of indexes of the schema or database, when it has one.</summary>
+    internal Task InvalidateIndexesAsync() => _indexes?.InvalidateAsync() ?? Task.CompletedTask;
 
     private protected override void OnExpandedChanged(bool expanded)
     {
@@ -257,18 +297,24 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
     /// </summary>
     internal bool ApplyFilter(string filter, bool ancestorMatches = false)
     {
-        if (_owner?.HiddenTables.Contains(Object.Id) == true)
+        // The index of a table the panel does not show is hidden with it.
+        if (_owner?.HiddenTables.Contains(Object.Id) == true || (ShowTable && Object.ParentId is { } of && _owner?.HiddenTables.Contains(of) == true))
         {
             IsVisible = false;
             return false;
         }
 
         var matches = filter.Length == 0 || ancestorMatches
-            || (!IsPlaceholder && Object.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase));
+            || (!IsPlaceholder && Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase));
         var childMatches = false;
         foreach (var child in Children)
         {
             childMatches |= child.ApplyFilter(filter, matches) && !child.IsPlaceholder;
+        }
+
+        foreach (var index in _indexes?.Indexes ?? [])
+        {
+            childMatches |= index.ApplyFilter(filter, matches);
         }
 
         if (filter.Length > 0 && !matches && childMatches && _loaded)

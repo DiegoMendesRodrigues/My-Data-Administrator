@@ -55,6 +55,13 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
 
     private const string IndexesSql = "SELECT INDNAME FROM SYSCAT.INDEXES WHERE TABSCHEMA = @owner AND TABNAME = @name ORDER BY INDNAME";
 
+    private const string SchemaIndexesSql = """
+        SELECT i.INDNAME, i.TABNAME, t.TYPE FROM SYSCAT.INDEXES i
+        JOIN SYSCAT.TABLES t ON t.TABSCHEMA = i.TABSCHEMA AND t.TABNAME = i.TABNAME
+        WHERE i.TABSCHEMA = @owner AND t.TYPE IN ('T', 'S')
+        ORDER BY i.INDNAME, i.TABNAME
+        """;
+
     private const string ForeignKeysSql = "SELECT CONSTNAME FROM SYSCAT.TABCONST WHERE TABSCHEMA = @owner AND TABNAME = @name AND TYPE = 'F'";
 
     private const string ConstraintsSql = """
@@ -85,6 +92,17 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
             default:
                 return Array.Empty<DatabaseObject>();
         }
+    }
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadIndexesAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
+    {
+        var owner = container!.Parts[0];
+        var indexes = await QueryAsync(
+            connection, transaction, SchemaIndexesSql, r => (Name: r.GetString(0).Trim(), Table: r.GetString(1).Trim(), Type: r.GetString(2).Trim()),
+            cancellationToken, ("owner", owner)).ConfigureAwait(false);
+        return indexes.Select(i => IndexNode(
+            RelationalObjectId.Create(i.Type == "S" ? DatabaseObjectKind.MaterializedView : DatabaseObjectKind.Table, owner, i.Table), i.Name, owner)).ToArray();
     }
 
     protected override async Task<Result<string>> GetCreateScriptCoreAsync(
@@ -204,7 +222,7 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
         }
 
         var indexes = await QueryAsync(connection, transaction, IndexesSql, r => r.GetString(0).Trim(), cancellationToken, args).ConfigureAwait(false);
-        items.AddRange(indexes.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Index, owner, table, n), n, parent, owner)));
+        items.AddRange(indexes.Select(n => IndexNode(parent, n, owner)));
         var constraints = await QueryAsync(connection, transaction, ConstraintsSql, r => r.GetString(0).Trim(), cancellationToken, args).ConfigureAwait(false);
         items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, owner, table, n), n, parent, owner)));
         MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => r.GetString(0).Trim(), cancellationToken, args).ConfigureAwait(false));

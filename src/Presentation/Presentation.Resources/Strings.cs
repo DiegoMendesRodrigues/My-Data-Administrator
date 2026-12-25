@@ -2424,6 +2424,9 @@ public static class Strings
     /// <summary>FolderProcedures</summary>
     public static string FolderProcedures => Get(nameof(FolderProcedures));
 
+    /// <summary>IndexOfTable</summary>
+    public static string IndexOfTable => Get(nameof(IndexOfTable));
+
     /// <summary>FolderEmptyTip</summary>
     public static string FolderEmptyTip => Get(nameof(FolderEmptyTip));
 

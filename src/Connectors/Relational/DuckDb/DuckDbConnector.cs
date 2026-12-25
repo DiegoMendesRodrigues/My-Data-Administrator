@@ -39,7 +39,7 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
-        [SchemaFolder.Tables, SchemaFolder.Views, SchemaFolder.Functions, SchemaFolder.Sequences];
+        [SchemaFolder.Tables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.Functions, SchemaFolder.Sequences];
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }

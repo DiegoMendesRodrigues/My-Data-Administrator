@@ -50,6 +50,8 @@ internal sealed class SqliteMetadataProvider : IMetadataProvider
                 var children = parent?.Kind switch
                 {
                     null => Schemas(connection, transaction),
+                    // Indexes asked of a database are the ones of all its tables.
+                    DatabaseObjectKind.Schema when query.Kind == DatabaseObjectKind.Index => SchemaIndexes(connection, transaction, parent.Schema),
                     DatabaseObjectKind.Schema => TablesAndViews(connection, transaction, parent.Schema),
                     DatabaseObjectKind.Table => [
                         .. Columns(connection, transaction, parent),
@@ -261,17 +263,41 @@ internal sealed class SqliteMetadataProvider : IMetadataProvider
         var result = new List<DatabaseObject>();
         while (reader.Read())
         {
-            var name = reader.GetString(0);
-            var id = new SqliteObjectId(DatabaseObjectKind.Index, table.Schema, null, name);
-            var properties = new Dictionary<string, string?>
-            {
-                ["unique"] = reader.GetInt64(1) == 1 ? "true" : "false",
-                ["origin"] = reader.GetString(2),
-            };
-            result.Add(new DatabaseObject(id.Value, name, DatabaseObjectKind.Index, table.Value, table.Schema, null, null, null, null, properties));
+            result.Add(Index(table, reader.GetString(0), reader.GetInt64(1) == 1, reader.GetString(2)));
         }
 
         return result;
+    }
+
+    private static List<DatabaseObject> SchemaIndexes(SqliteConnection connection, SqliteTransaction? transaction, string schema)
+    {
+        using var command = Command(
+            connection,
+            transaction,
+            $"SELECT i.name, t.name, i.\"unique\", i.origin FROM {SqliteObjectId.Quote(schema)}.sqlite_schema AS t, pragma_index_list(t.name, $schema) AS i " +
+            "WHERE t.type = 'table' AND t.name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY i.name, t.name");
+        command.Parameters.AddWithValue("$schema", schema);
+        using var reader = command.ExecuteReader();
+        var result = new List<DatabaseObject>();
+        while (reader.Read())
+        {
+            var table = new SqliteObjectId(DatabaseObjectKind.Table, schema, null, reader.GetString(1));
+            result.Add(Index(table, reader.GetString(0), reader.GetInt64(2) == 1, reader.GetString(3)));
+        }
+
+        return result;
+    }
+
+    private static DatabaseObject Index(SqliteObjectId table, string name, bool unique, string origin)
+    {
+        var id = new SqliteObjectId(DatabaseObjectKind.Index, table.Schema, null, name);
+        var properties = new Dictionary<string, string?>
+        {
+            ["unique"] = unique ? "true" : "false",
+            ["origin"] = origin,
+            [DatabaseObject.TableProperty] = table.Name,
+        };
+        return new DatabaseObject(id.Value, name, DatabaseObjectKind.Index, table.Value, table.Schema, null, null, null, null, properties);
     }
 
     private static List<DatabaseObject> Triggers(SqliteConnection connection, SqliteTransaction? transaction, SqliteObjectId table)

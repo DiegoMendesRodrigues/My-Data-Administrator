@@ -47,7 +47,7 @@ internal sealed class CassandraMetadataProvider : IMetadataProvider
                     return Task.FromResult<Result<IReadOnlyList<DatabaseObject>>>(CassandraErrors.ObjectNotFound);
                 }
 
-                objects =
+                objects = query.Kind == DatabaseObjectKind.Index ? ListIndexes(cassandra, keyspace) :
                 [
                     .. meta.GetTablesNames().Order(StringComparer.OrdinalIgnoreCase).Select(t => new DatabaseObject(
                         CassandraObjectId.Table(keyspace, t), t, DatabaseObjectKind.Table, query.ParentId, keyspace, null, null, null, null, NoProperties)),
@@ -75,9 +75,7 @@ internal sealed class CassandraMetadataProvider : IMetadataProvider
                     keys.Contains(c.Name) ? new Dictionary<string, string?> { ["key"] = "true" } : NoProperties))];
                 if (table is not null)
                 {
-                    objects.AddRange(table.Indexes.Values.Select(i => new DatabaseObject(
-                        query.ParentId + "/index/" + Uri.EscapeDataString(i.Name), i.Name, DatabaseObjectKind.Index, query.ParentId, keyspace, null, null, null, null,
-                        new Dictionary<string, string?> { ["target"] = i.Target, ["kind"] = i.Kind.ToString() })));
+                    objects.AddRange(table.Indexes.Values.Select(i => Index(keyspace, name, i.Name, i.Target, i.Kind.ToString())));
                 }
             }
             else
@@ -97,6 +95,33 @@ internal sealed class CassandraMetadataProvider : IMetadataProvider
     {
         var statement = new SimpleStatement("SELECT view_name FROM system_schema.views WHERE keyspace_name = ?", keyspace);
         return [.. session.Driver.Execute(statement).Select(r => r.GetValue<string>("view_name"))];
+    }
+
+    // The indexes of every table of the keyspace, in one query: the driver keeps them per table.
+    private static List<DatabaseObject> ListIndexes(CassandraSession session, string keyspace)
+    {
+        var statement = new SimpleStatement("SELECT table_name, index_name, kind, options FROM system_schema.indexes WHERE keyspace_name = ?", keyspace);
+        return [.. session.Driver.Execute(statement)
+            .Select(r =>
+            {
+                var options = r.GetValue<IDictionary<string, string>>("options");
+
+                // The catalog says COMPOSITES where the driver says Composites.
+                var kind = r.GetValue<string>("kind");
+                return Index(
+                    keyspace, r.GetValue<string>("table_name"), r.GetValue<string>("index_name"),
+                    options is not null && options.TryGetValue("target", out var target) ? target : null,
+                    kind.Length == 0 ? kind : kind[..1] + kind[1..].ToLowerInvariant());
+            })
+            .OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase)];
+    }
+
+    private static DatabaseObject Index(string keyspace, string table, string name, string? target, string kind)
+    {
+        var parent = CassandraObjectId.Table(keyspace, table);
+        return new DatabaseObject(
+            parent + "/index/" + Uri.EscapeDataString(name), name, DatabaseObjectKind.Index, parent, keyspace, null, null, null, null,
+            new Dictionary<string, string?> { ["target"] = target, ["kind"] = kind, [DatabaseObject.TableProperty] = table });
     }
 
     public Task<Result<string>> GetCreateScriptAsync(IDatabaseSession session, string objectId, CancellationToken cancellationToken) =>

@@ -12,6 +12,9 @@ public enum SchemaFolder
     /// <summary>Materialized views.</summary>
     MaterializedViews,
 
+    /// <summary>Indexes of every table of the schema or database.</summary>
+    Indexes,
+
     /// <summary>Functions.</summary>
     Functions,
 

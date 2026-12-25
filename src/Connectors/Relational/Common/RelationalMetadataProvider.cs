@@ -51,8 +51,14 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
             return Provider.InvalidContinuation;
         }
 
+        // Indexes asked of a schema or database are the ones of all its tables: only on request, never among its children.
+        var indexFolder = query.Kind == DatabaseObjectKind.Index && HasIndexFolder(parent);
         var loaded = await ReadAsync(
-            adoNet, (connection, transaction, token) => LoadChildrenAsync(connection, transaction, parent, token), cancellationToken).ConfigureAwait(false);
+            adoNet,
+            (connection, transaction, token) => indexFolder
+                ? LoadIndexesAsync(connection, transaction, parent, token)
+                : LoadChildrenAsync(connection, transaction, parent, token),
+            cancellationToken).ConfigureAwait(false);
         if (loaded.IsFailure)
         {
             return loaded;
@@ -98,6 +104,19 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
         RelationalObjectId? parent,
         CancellationToken cancellationToken);
 
+    /// <summary>Whether <paramref name="container"/> (<c>null</c> is the root) holds tables, so it has a folder of their indexes.</summary>
+    protected virtual bool HasIndexFolder(RelationalObjectId? container) => container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
+
+    /// <summary>
+    /// The indexes of every table of <paramref name="container"/>, the same ones <see cref="LoadChildrenAsync"/> lists under each
+    /// table, built with <see cref="IndexNode"/>. Called only when <see cref="HasIndexFolder"/> is true.
+    /// </summary>
+    protected abstract Task<Result<IReadOnlyList<DatabaseObject>>> LoadIndexesAsync(
+        DbConnection connection,
+        DbTransaction? transaction,
+        RelationalObjectId? container,
+        CancellationToken cancellationToken);
+
     /// <summary>Builds the create script of an object.</summary>
     protected abstract Task<Result<string>> GetCreateScriptCoreAsync(
         DbConnection connection,
@@ -117,6 +136,14 @@ public abstract class RelationalMetadataProvider : IMetadataProvider
                 items[i] = items[i] with { Properties = new Dictionary<string, string?>(items[i].Properties) { [DatabaseObject.ConstraintTypeProperty] = "FK" } };
             }
         }
+    }
+
+    /// <summary>Creates the object of an index of <paramref name="relation"/>: the same under the table and in the folder of indexes.</summary>
+    protected static DatabaseObject IndexNode(RelationalObjectId relation, string name, string? schema)
+    {
+        ArgumentNullException.ThrowIfNull(relation);
+        var node = Node(RelationalObjectId.Create(DatabaseObjectKind.Index, [.. relation.Parts, name]), name, relation, schema);
+        return node with { Properties = new Dictionary<string, string?>(node.Properties) { [DatabaseObject.TableProperty] = relation.Parts[^1] } };
     }
 
     /// <summary>Creates a metadata object.</summary>

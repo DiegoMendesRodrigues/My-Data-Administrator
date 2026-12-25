@@ -66,6 +66,15 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
         WHERE table_owner = :owner AND table_name = :name AND index_type NOT LIKE 'LOB%' ORDER BY index_name
         """;
 
+    private const string SchemaIndexesSql = """
+        SELECT i.index_name, i.table_name, CASE WHEN m.mview_name IS NULL THEN 0 ELSE 1 END
+        FROM all_indexes i LEFT JOIN all_mviews m ON m.owner = i.table_owner AND m.mview_name = i.table_name
+        WHERE i.table_owner = :owner AND i.index_type NOT LIKE 'LOB%' AND i.table_name NOT LIKE 'BIN$%'
+          AND (m.mview_name IS NOT NULL OR i.table_name IN (
+              SELECT table_name FROM all_tables WHERE owner = :owner AND nested = 'NO' AND (iot_type IS NULL OR iot_type = 'IOT')))
+        ORDER BY i.index_name, i.table_name
+        """;
+
     private const string ForeignKeysSql = "SELECT constraint_name FROM all_constraints WHERE owner = :owner AND table_name = :name AND constraint_type = 'R'";
 
     private const string ConstraintsSql = """
@@ -98,6 +107,18 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
             default:
                 return Array.Empty<DatabaseObject>();
         }
+    }
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadIndexesAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
+    {
+        var owner = container!.Parts[0];
+        var indexes = await QueryAsync(
+            connection, transaction, SchemaIndexesSql,
+            r => (Name: r.GetString(0), Table: r.GetString(1), Materialized: Convert.ToInt32(r.GetValue(2), System.Globalization.CultureInfo.InvariantCulture) == 1),
+            cancellationToken, ("owner", owner)).ConfigureAwait(false);
+        return indexes.Select(i => IndexNode(
+            RelationalObjectId.Create(i.Materialized ? DatabaseObjectKind.MaterializedView : DatabaseObjectKind.Table, owner, i.Table), i.Name, owner)).ToArray();
     }
 
     protected override async Task<Result<string>> GetCreateScriptCoreAsync(
@@ -208,7 +229,7 @@ internal sealed class OracleMetadataProvider(OracleProvider provider) : Relation
         }
 
         var indexes = await QueryAsync(connection, transaction, IndexesSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
-        items.AddRange(indexes.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Index, owner, table, n), n, parent, owner)));
+        items.AddRange(indexes.Select(n => IndexNode(parent, n, owner)));
         var constraints = await QueryAsync(connection, transaction, ConstraintsSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
         items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, owner, table, n), n, parent, owner)));
         MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false));

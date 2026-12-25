@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto (25/12/2026); etapas 1 e 2 implementadas |
+| Status | Proposto (25/12/2026); etapas 1 a 3 implementadas |
 | Data | 2026-12-25 |
 | Requisitos | RF-MDA-010, RF-MDA-015 |
 | Substitui | — |
@@ -27,7 +27,11 @@ Opção 1.
 - O workspace pede até 10.001 objetos por contêiner numa só chamada e mostra 10.000, com aviso. O teto de `IListMetadataUseCase` e do `RelationalMetadataProvider` passa de 1.000 para 10.001; antes, o que passasse de 1.000 sumia sem aviso.
 - Objetos na raiz (Firebird) vão nas mesmas pastas.
 
-Ficam para as próximas etapas, neste ADR: índices do esquema, tabelas estrangeiras (propriedade `foreign`), os tipos `DataType` e `Aggregate` e a leitura sob demanda por pasta.
+- Índices do esquema (etapa 3): a pasta lê só quando é aberta, por `MetadataQuery` com o identificador do esquema (ou do banco; raiz no Firebird) e `Kind = Index`. Com isso, `Kind` pedido num contêiner passa a significar "objetos daquele tipo listados numa pasta do contêiner"; com `Kind` nulo, o índice nunca aparece entre os filhos do esquema. Na tabela, `Kind` continua filtrando os filhos.
+- O índice tem o mesmo identificador sob a tabela e na pasta, e a propriedade `table` (`DatabaseObject.TableProperty`) diz a tabela, mostrada como "índice (tabela)". A pasta lista o mesmo conjunto que aparece sob as tabelas, inclusive os índices de chave primária onde o conector já os mostrava.
+- Recarregar o esquema ou uma tabela dele faz a pasta aberta ler de novo e a fechada esquecer o que leu.
+
+Ficam para as próximas etapas, neste ADR: tabelas estrangeiras (propriedade `foreign`) e os tipos `DataType` e `Aggregate`.
 
 ## Consequências
 
@@ -37,4 +41,4 @@ Ficam para as próximas etapas, neste ADR: índices do esquema, tabelas estrange
 
 ## Validação
 
-Testes de interface (`ExplorerSchemaTests`) e o teste de declaração em `CapabilityMatrixTests`. Não verificado na tela nem contra servidores.
+Testes de interface (`ExplorerSchemaTests`), o teste de declaração em `CapabilityMatrixTests` e o contrato da pasta de índices em `ConnectorContractTests`, executado em SQLite, DuckDB e SQL Server (LocalDB). Não verificado na tela, nem contra PostgreSQL, MySQL, MariaDB, Oracle, Db2, Firebird e Cassandra.

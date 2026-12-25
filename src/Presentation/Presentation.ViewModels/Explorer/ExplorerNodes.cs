@@ -79,7 +79,7 @@ public partial class MetadataFolderViewModel : ExplorerItemViewModel
     internal SessionWorkspaceViewModel? Owner => Session ?? Parent?.Owner;
 
     /// <summary>Explains an empty folder; <c>null</c> when it has objects.</summary>
-    public string? EmptyTip => Items.Count == 0 ? Strings.FolderEmptyTip : null;
+    public virtual string? EmptyTip => Items.Count == 0 ? Strings.FolderEmptyTip : null;
 
     /// <summary>Text of "create" in the menu of the folder.</summary>
     public string CreateText => Kind switch
@@ -115,7 +115,7 @@ public partial class MetadataFolderViewModel : ExplorerItemViewModel
     /// <summary>Whether a filter hides part of the folder.</summary>
     public bool IsFiltered => FilterNote is not null;
 
-    internal void ApplyVisibility(bool expandMatches)
+    internal virtual void ApplyVisibility(bool expandMatches)
     {
         var shown = Items.Count(i => i is not MetadataNodeViewModel node || node.IsVisible);
         FilterNote = shown < Items.Count ? Strings.Format(Strings.FilteredCount, shown, Items.Count) : null;
@@ -137,6 +137,130 @@ public sealed class TablesFolderViewModel : MetadataFolderViewModel
 {
     internal TablesFolderViewModel(string name, IReadOnlyList<ViewModelBase> items, MetadataNodeViewModel schema)
         : base(name, items) => TablesOf = schema;
+}
+
+/// <summary>
+/// The "Índices" folder of a schema, or of a database without schemas: the indexes of all its tables, read only when it is
+/// opened (ADR-MDA-070).
+/// </summary>
+public sealed class IndexesFolderViewModel : MetadataFolderViewModel
+{
+    private readonly ObservableCollection<ViewModelBase> _items;
+    private readonly SessionWorkspaceViewModel _session;
+    private bool _requested;
+    private bool _loaded;
+    private int _version;
+
+    internal IndexesFolderViewModel(SessionWorkspaceViewModel session, MetadataNodeViewModel? container)
+        : this(session, container, [Waiting()])
+    {
+    }
+
+    private IndexesFolderViewModel(SessionWorkspaceViewModel session, MetadataNodeViewModel? container, ObservableCollection<ViewModelBase> items)
+        : base(Strings.FolderIndexes, items)
+    {
+        _items = items;
+        _session = session;
+        Session = session;
+        Parent = container;
+        Kind = FolderKind.Indexes;
+    }
+
+    /// <summary>Task of the last read, observable by tests.</summary>
+    public Task Loading { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Empty only after it was read.</summary>
+    public override string? EmptyTip => _loaded && _items.Count == 0 ? Strings.FolderEmptyTip : null;
+
+    /// <summary>The indexes read.</summary>
+    internal IEnumerable<MetadataNodeViewModel> Indexes => _items.OfType<MetadataNodeViewModel>();
+
+    /// <summary>Reads the indexes again.</summary>
+    public Task ReloadAsync()
+    {
+        _requested = true;
+        return Loading = LoadAsync();
+    }
+
+    /// <summary>The indexes may have changed: an open folder reads them again, a closed one forgets them.</summary>
+    internal Task InvalidateAsync()
+    {
+        if (IsExpanded)
+        {
+            return ReloadAsync();
+        }
+
+        _version++;
+        _requested = false;
+        _loaded = false;
+        _items.Clear();
+        _items.Add(Waiting());
+        FilterNote = null;
+        OnPropertyChanged(nameof(EmptyTip));
+        return Task.CompletedTask;
+    }
+
+    private protected override void OnExpandedChanged(bool expanded)
+    {
+        if (expanded && !_requested)
+        {
+            _ = ReloadAsync();
+        }
+    }
+
+    // A folder not read yet, or that failed, has nothing to match: it stays only when it is not being searched.
+    internal override void ApplyVisibility(bool expandMatches)
+    {
+        if (!_loaded)
+        {
+            FilterNote = null;
+            IsVisible = !expandMatches;
+            return;
+        }
+
+        base.ApplyVisibility(expandMatches);
+    }
+
+    private static ExplorerLeafViewModel Waiting() => new(Strings.WorkspaceLoading, "Index");
+
+    private async Task LoadAsync()
+    {
+        var version = ++_version;
+        var read = await _session.LoadObjectsAsync(Parent?.Object.Id, Domain.Databases.DatabaseObjectKind.Index);
+
+        // A newer read, or an invalidation, replaced this one.
+        if (version != _version)
+        {
+            return;
+        }
+
+        _items.Clear();
+        if (read.Error is { } error)
+        {
+            // Never shown as an empty folder; opening it again reads again.
+            _items.Add(new ExplorerLeafViewModel(error, "Close"));
+            _requested = false;
+            _loaded = false;
+        }
+        else
+        {
+            foreach (var index in read.Nodes)
+            {
+                index.ShowTable = true;
+                _items.Add(index);
+            }
+
+            if (read.Truncated)
+            {
+                _items.Add(new ExplorerLeafViewModel(Strings.Format(Strings.ExplorerTruncated, SessionWorkspaceViewModel.MetadataLimit), "Filter"));
+            }
+
+            _loaded = true;
+        }
+
+        OnPropertyChanged(nameof(EmptyTip));
+        _session.ReapplyFilter();
+    }
 }
 
 /// <summary>The "Esquemas" folder of a database (ADR-MDA-070). It is only how the tree shows them: ids do not change.</summary>

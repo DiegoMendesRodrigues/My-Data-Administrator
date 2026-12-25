@@ -84,6 +84,17 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
         ORDER BY ic.relname
         """;
 
+    // Only columns that exist in every supported version: a failing catalog query would abort an open transaction.
+    private const string SchemaIndexesSql = """
+        SELECT ic.relname, c.relname, c.relkind::text
+        FROM pg_catalog.pg_index i
+        JOIN pg_catalog.pg_class ic ON ic.oid = i.indexrelid
+        JOIN pg_catalog.pg_class c ON c.oid = i.indrelid
+        JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = @schema AND c.relkind IN ('r', 'p', 'm')
+        ORDER BY ic.relname, c.relname
+        """;
+
     private const string ForeignKeysSql = "SELECT co.conname FROM pg_catalog.pg_constraint co JOIN pg_catalog.pg_class c ON c.oid = co.conrelid JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = @schema AND c.relname = @name AND co.contype = 'f'";
 
     private const string ConstraintsSql = """
@@ -125,6 +136,17 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
             default:
                 return Array.Empty<DatabaseObject>();
         }
+    }
+
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadIndexesAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
+    {
+        var schema = container!.Parts[0];
+        var indexes = await QueryAsync(
+            connection, transaction, SchemaIndexesSql, r => (Name: r.GetString(0), Table: r.GetString(1), Kind: r.GetString(2)),
+            cancellationToken, ("schema", schema)).ConfigureAwait(false);
+        return indexes.Select(i => IndexNode(
+            RelationalObjectId.Create(i.Kind == "m" ? DatabaseObjectKind.MaterializedView : DatabaseObjectKind.Table, schema, i.Table), i.Name, schema)).ToArray();
     }
 
     protected override async Task<Result<string>> GetCreateScriptCoreAsync(
@@ -220,7 +242,7 @@ internal sealed class PostgreSqlMetadataProvider(PostgreSqlProvider provider) : 
         }
 
         var indexes = await QueryAsync(connection, transaction, IndexesSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
-        items.AddRange(indexes.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Index, schema, table, n), n, parent, schema)));
+        items.AddRange(indexes.Select(n => IndexNode(parent, n, schema)));
         var constraints = await QueryAsync(connection, transaction, ConstraintsSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false);
         items.AddRange(constraints.Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, schema, table, n), n, parent, schema)));
         MarkForeignKeys(items, await QueryAsync(connection, transaction, ForeignKeysSql, r => r.GetString(0), cancellationToken, args).ConfigureAwait(false));

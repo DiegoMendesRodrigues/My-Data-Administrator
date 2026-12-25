@@ -2236,6 +2236,9 @@ Restaurar substitui os dados atuais.</value>
   <data name="FolderProcedures" xml:space="preserve">
     <value>Procedimentos</value>
   </data>
+  <data name="IndexOfTable" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
   <data name="FolderEmptyTip" xml:space="preserve">
     <value>Nenhum objeto visível para este usuário</value>
   </data>

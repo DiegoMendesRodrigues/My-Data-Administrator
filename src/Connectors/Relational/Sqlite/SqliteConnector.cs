@@ -39,7 +39,7 @@ public sealed class SqliteConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
-        [SchemaFolder.Tables, SchemaFolder.Views];
+        [SchemaFolder.Tables, SchemaFolder.Indexes, SchemaFolder.Views];
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; } = new SqliteMetadataProvider();

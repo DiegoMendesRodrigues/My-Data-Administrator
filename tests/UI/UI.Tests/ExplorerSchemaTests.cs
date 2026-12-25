@@ -1,5 +1,6 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.Connections;
+using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
@@ -15,10 +16,10 @@ public sealed class ExplorerSchemaTests
     private static DatabaseObject Object(string id, DatabaseObjectKind kind) =>
         new(id, id[(id.LastIndexOf('/') + 1)..], kind, null, null, null, null, null, null, new Dictionary<string, string?>());
 
-    private static async Task<(ConnectionTreeViewModel Tree, ConnectionNodeViewModel Node)> OpenAsync(FakeBackend backend, bool hasSchemas)
+    private static async Task<(ConnectionTreeViewModel Tree, ConnectionNodeViewModel Node)> OpenAsync(FakeBackend backend, bool hasSchemas, SchemaFolder[]? folders = null)
     {
         backend.Connections.Add(ShellAndPagesTests.Dto("Banco"));
-        backend.Connectors = [new ConnectorDto("sqlite", "SQLite", "Relational", ["None"], HasSchemas: hasSchemas, SchemaFolders: Folders)];
+        backend.Connectors = [new ConnectorDto("sqlite", "SQLite", "Relational", ["None"], HasSchemas: hasSchemas, SchemaFolders: folders ?? Folders)];
         var (shell, connections, _) = ShellAndPagesTests.Build(backend);
         shell.CurrentPage = connections;
         await shell.LastNavigation;
@@ -100,5 +101,132 @@ public sealed class ExplorerSchemaTests
 
         Assert.Equal(10_000, schema.Children.Count);
         Assert.IsType<ExplorerLeafViewModel>(schema.DisplayChildren[^1]);
+    }
+
+    private static readonly SchemaFolder[] WithIndexes = [SchemaFolder.Tables, SchemaFolder.Indexes];
+
+    private static DatabaseObject Index(string table, string name) => new(
+        $"index/public/{table}/{name}", name, DatabaseObjectKind.Index, "table/public/" + table, "public", null, null, null, null,
+        new Dictionary<string, string?> { [DatabaseObject.TableProperty] = table });
+
+    private static async Task<(ConnectionNodeViewModel Node, MetadataNodeViewModel Schema, IndexesFolderViewModel Folder)> OpenSchemaAsync(FakeBackend backend)
+    {
+        backend.Metadata[string.Empty] = [Object("schema/public", DatabaseObjectKind.Schema)];
+        backend.Metadata["schema/public"] = [Object("table/public/clientes", DatabaseObjectKind.Table)];
+        var (_, node) = await OpenAsync(backend, hasSchemas: true, WithIndexes);
+        var schema = Assert.Single(Assert.IsType<SchemasFolderViewModel>(Assert.Single(node.Children)).Items);
+        schema.IsExpanded = true;
+        await schema.Loading;
+        return (node, schema, schema.DisplayChildren.OfType<IndexesFolderViewModel>().Single());
+    }
+
+    [Fact]
+    public async Task IndexesFolder_ReadsOnlyWhenOpened_AndSaysTheTableOfEachIndex()
+    {
+        var backend = new FakeBackend();
+        backend.Indexes["schema/public"] = [Index("clientes", "ix_cidade")];
+        var (_, schema, folder) = await OpenSchemaAsync(backend);
+
+        Assert.Empty(backend.IndexRequests);
+        Assert.Null(folder.EmptyTip);
+        Assert.Single(folder.Items);
+
+        folder.IsExpanded = true;
+        await folder.Loading;
+
+        Assert.Equal(["schema/public"], backend.IndexRequests);
+        Assert.Equal(["ix_cidade (clientes)"], Names(folder.Items));
+        Assert.DoesNotContain(schema.Children, c => c.Object.Kind == DatabaseObjectKind.Index);
+    }
+
+    [Fact]
+    public async Task IndexesFolder_WithoutIndexes_SaysSoOnlyAfterReading()
+    {
+        var (_, _, folder) = await OpenSchemaAsync(new FakeBackend());
+
+        folder.IsExpanded = true;
+        await folder.Loading;
+
+        Assert.Empty(folder.Items);
+        Assert.Equal(Strings.FolderEmptyTip, folder.EmptyTip);
+    }
+
+    [Fact]
+    public async Task IndexesFolder_ThatFails_ShowsTheErrorAndReadsAgain()
+    {
+        var backend = new FakeBackend { IndexFailure = Error.Validation("x.denied", "sem permissão") };
+        var (_, _, folder) = await OpenSchemaAsync(backend);
+
+        folder.IsExpanded = true;
+        await folder.Loading;
+
+        Assert.IsType<ExplorerLeafViewModel>(Assert.Single(folder.Items));
+        Assert.Null(folder.EmptyTip);
+
+        backend.IndexFailure = null;
+        backend.Indexes["schema/public"] = [Index("clientes", "ix")];
+        folder.IsExpanded = false;
+        folder.IsExpanded = true;
+        await folder.Loading;
+
+        Assert.Equal(["ix (clientes)"], Names(folder.Items));
+    }
+
+    [Fact]
+    public async Task ReloadingTheSchema_ReadsAnOpenIndexesFolderAgain_AndForgetsAClosedOne()
+    {
+        var backend = new FakeBackend();
+        backend.Indexes["schema/public"] = [Index("clientes", "a")];
+        var (_, schema, folder) = await OpenSchemaAsync(backend);
+        folder.IsExpanded = true;
+        await folder.Loading;
+
+        backend.Indexes["schema/public"] = [Index("clientes", "a"), Index("clientes", "b")];
+        await schema.ReloadChildrenAsync();
+
+        Assert.Same(folder, schema.DisplayChildren.OfType<IndexesFolderViewModel>().Single());
+        Assert.True(folder.IsExpanded);
+        Assert.Equal(["a (clientes)", "b (clientes)"], Names(folder.Items));
+
+        folder.IsExpanded = false;
+        var requests = backend.IndexRequests.Count;
+        await schema.Children[0].ReloadChildrenAsync();
+
+        Assert.Equal(requests, backend.IndexRequests.Count);
+        Assert.IsType<ExplorerLeafViewModel>(Assert.Single(folder.Items));
+    }
+
+    [Fact]
+    public async Task Filter_FindsALoadedIndex()
+    {
+        var backend = new FakeBackend();
+        backend.Indexes["schema/public"] = [Index("clientes", "ix_cidade"), Index("clientes", "ix_nome")];
+        var (node, _, folder) = await OpenSchemaAsync(backend);
+        folder.IsExpanded = true;
+        await folder.Loading;
+
+        node.Workspace!.ObjectFilter = "cidade";
+
+        Assert.True(folder.IsVisible);
+        Assert.Equal([true, false], folder.Items.OfType<MetadataNodeViewModel>().Select(i => i.IsVisible));
+    }
+
+    [Fact]
+    public async Task IndexesAtTheRoot_HaveTheirFolder()
+    {
+        var backend = new FakeBackend();
+        backend.Metadata[string.Empty] = [Object("table/a", DatabaseObjectKind.Table)];
+        backend.Indexes[string.Empty] = [Index("a", "ix")];
+        var (_, node) = await OpenAsync(backend, hasSchemas: false, WithIndexes);
+        var folder = node.Children.OfType<IndexesFolderViewModel>().Single();
+
+        folder.IsExpanded = true;
+        await folder.Loading;
+        await node.Workspace!.RefreshObjectsAsync();
+        await folder.Loading;
+
+        Assert.Same(folder, node.Children.OfType<IndexesFolderViewModel>().Single());
+        Assert.Equal(["ix (a)"], Names(folder.Items));
+        Assert.Equal(2, backend.IndexRequests.Count);
     }
 }

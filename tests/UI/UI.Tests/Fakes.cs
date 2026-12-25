@@ -917,6 +917,13 @@ internal sealed class FakeBackend :
 
     public List<string?> MetadataRequests { get; } = [];
 
+    // What the folder of indexes of a schema or of the root lists; a request of it fails with IndexFailure when set.
+    public Dictionary<string, List<DatabaseObject>> Indexes { get; } = [];
+
+    public List<string?> IndexRequests { get; } = [];
+
+    public Error? IndexFailure { get; set; }
+
     public static QueryExecutionSummaryDto Summary(params QueryResultPageDto[] pages) =>
         new(Guid.NewGuid(), true, 12, pages.Length == 0 ? 3 : null, null, null, pages);
 
@@ -973,6 +980,14 @@ internal sealed class FakeBackend :
 
     Task<Result<IReadOnlyList<DatabaseObject>>> IListMetadataUseCase.ExecuteAsync(Guid sessionId, MetadataQuery query, CancellationToken cancellationToken)
     {
+        if (query.Kind == DatabaseObjectKind.Index)
+        {
+            IndexRequests.Add(query.ParentId);
+            return Task.FromResult(IndexFailure is { } failure
+                ? Result<IReadOnlyList<DatabaseObject>>.Failure(failure)
+                : Result<IReadOnlyList<DatabaseObject>>.Success(Indexes.TryGetValue(query.ParentId ?? string.Empty, out var indexes) ? [.. indexes] : []));
+        }
+
         MetadataRequests.Add(query.ParentId);
         return Task.FromResult(Result<IReadOnlyList<DatabaseObject>>.Success(
             Metadata.TryGetValue(query.ParentId ?? string.Empty, out var children) ? children : []));

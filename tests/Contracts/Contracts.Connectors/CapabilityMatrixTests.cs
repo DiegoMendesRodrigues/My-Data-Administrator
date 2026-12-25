@@ -89,6 +89,7 @@ public sealed class CapabilityMatrixTests
 
         Assert.Equal(withSchemas.Contains(id), connector.Descriptor.HasSchemas);
         Assert.Equal(connector.Descriptor.Family == "Relational" || id == "cassandra", connector.SchemaFolders.Contains(SchemaFolder.Tables));
+        Assert.Equal(connector.SchemaFolders.Contains(SchemaFolder.Tables), connector.SchemaFolders.Contains(SchemaFolder.Indexes));
         Assert.Equal(id == "cassandra" || id is "oracle" or "db2" || (withSchemas.Contains(id) && id is not ("aurora-dsql" or "duckdb") && !id.Contains("sql-mi") && !id.Contains("sqlserver") && id != "azure-sql"),
             connector.SchemaFolders.Contains(SchemaFolder.MaterializedViews));
     }

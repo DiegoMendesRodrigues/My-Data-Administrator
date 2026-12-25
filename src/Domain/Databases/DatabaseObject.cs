@@ -78,6 +78,9 @@ public sealed record DatabaseObject(
     /// <summary>Property that marks a column of the unique, non-null index that identifies the rows of a table without primary key.</summary>
     public const string RowKeyProperty = "row_key";
 
+    /// <summary>On an index, the name of its table, so a list of indexes can say which one each belongs to.</summary>
+    public const string TableProperty = "table";
+
     /// <summary>Whether the column identifies the rows: part of the primary key or of the row-key index.</summary>
     public bool IsRowKey => IsPrimaryKey == true || (Properties.TryGetValue(RowKeyProperty, out var value) && value == "true");
 }

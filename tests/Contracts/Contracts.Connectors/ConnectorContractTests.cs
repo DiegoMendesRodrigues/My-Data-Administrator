@@ -494,6 +494,47 @@ public abstract class ConnectorContractTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Metadata_TheIndexFolderListsTheSameIndexesAsTheTables_AndOnlyWhenAsked()
+    {
+        Assert.SkipUnless(Connector.Descriptor.Family == "Relational", "The index is created with the administrative actions.");
+        var session = await OpenAsync(readOnly: false);
+        var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+
+        async Task RunAsync(AdminActionKind kind)
+        {
+            var script = Connector.AdminActions.Build(new AdminActionRequest(
+                Guid.Empty, kind, table.Id, "contract_folder_ix", IndexColumns: kind == AdminActionKind.CreateIndex ? ["name"] : null));
+            Assert.True(script.IsSuccess, script.Error?.Message);
+            var run = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(script.Value.Text, new Dictionary<string, object?>(), 60, false), null, Ct);
+            Assert.True(run.IsSuccess, script.Value.Text + " -> " + run.Error?.Message);
+        }
+
+        async Task<IReadOnlyList<DatabaseObject>> ReadAsync(string? parent, DatabaseObjectKind? kind)
+        {
+            var read = await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(parent, kind, null, 1000, null), Ct);
+            Assert.True(read.IsSuccess, read.Error?.Message);
+            return read.Value;
+        }
+
+        await RunAsync(AdminActionKind.CreateIndex);
+        try
+        {
+            var underTable = (await ReadAsync(table.Id, DatabaseObjectKind.Index))
+                .Single(i => i.Name.Equals("contract_folder_ix", StringComparison.OrdinalIgnoreCase));
+            var inFolder = (await ReadAsync(table.ParentId, DatabaseObjectKind.Index)).Single(i => i.Id == underTable.Id);
+
+            Assert.Equal(underTable.ParentId, inFolder.ParentId);
+            Assert.Equal(table.Name, inFolder.Properties[DatabaseObject.TableProperty]);
+            Assert.Equal(table.Name, underTable.Properties[DatabaseObject.TableProperty]);
+            Assert.DoesNotContain(await ReadAsync(table.ParentId, null), o => o.Kind == DatabaseObjectKind.Index);
+        }
+        finally
+        {
+            await RunAsync(AdminActionKind.DropIndex);
+        }
+    }
+
+    [Fact]
     public async Task Admin_CreateIndexRenameTruncateAndDrop_RunInOrder()
     {
         var session = await OpenAsync(readOnly: false);

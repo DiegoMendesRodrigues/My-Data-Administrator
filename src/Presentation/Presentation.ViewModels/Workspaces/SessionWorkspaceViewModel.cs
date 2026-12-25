@@ -478,6 +478,11 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     /// <summary>Whether the root has more objects than the explorer shows.</summary>
     public bool RootsTruncated { get; private set; }
 
+    private IndexesFolderViewModel? _rootIndexes;
+
+    /// <summary>The folder of indexes of a database that holds its tables at the root (Firebird).</summary>
+    internal IndexesFolderViewModel RootIndexes => _rootIndexes ??= new IndexesFolderViewModel(this, null);
+
     /// <summary>The roots finished loading, successfully or not.</summary>
     public event EventHandler? RootsChanged;
 
@@ -487,9 +492,12 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     private Task LoadRootsAsync() => RefreshObjectsAsync();
 
     /// <summary>Loads the children of <paramref name="parent"/> (or the roots).</summary>
-    internal async Task<LoadedObjects> LoadChildrenAsync(MetadataNodeViewModel? parent)
+    internal Task<LoadedObjects> LoadChildrenAsync(MetadataNodeViewModel? parent) => LoadObjectsAsync(parent?.Object.Id, null);
+
+    /// <summary>Loads the children of an object; with a <paramref name="kind"/>, what one of its folders lists.</summary>
+    internal async Task<LoadedObjects> LoadObjectsAsync(string? parentId, DatabaseObjectKind? kind)
     {
-        var query = new MetadataQuery(parent?.Object.Id, null, null, MetadataLimit + 1, null);
+        var query = new MetadataQuery(parentId, kind, null, MetadataLimit + 1, null);
         var result = await _useCases.RunAsync<IListMetadataUseCase, Result<IReadOnlyList<DatabaseObject>>>(
             uc => uc.ExecuteAsync(Session.SessionId.Value, query, CancellationToken.None));
 
@@ -510,6 +518,11 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         foreach (var node in Objects)
         {
             node.ApplyFilter(filter);
+        }
+
+        foreach (var index in _rootIndexes?.Indexes ?? [])
+        {
+            index.ApplyFilter(filter);
         }
 
         FilterApplied?.Invoke(this, EventArgs.Empty);
@@ -674,7 +687,17 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         RootsTruncated = roots.Truncated;
         RootsChanged?.Invoke(this, EventArgs.Empty);
         ReapplyFilter();
+        if (_rootIndexes is { } indexes)
+        {
+            await indexes.InvalidateAsync();
+        }
     }
+
+    /// <summary>The indexes of <paramref name="table"/> changed: the folder that lists them forgets what it read.</summary>
+    internal Task InvalidateIndexesOfAsync(MetadataNodeViewModel table) =>
+        FindParent(table) is { } container ? container.InvalidateIndexesAsync()
+        : Objects.Contains(table) ? _rootIndexes?.InvalidateAsync() ?? Task.CompletedTask
+        : Task.CompletedTask;
 
     private MetadataNodeViewModel? FindParent(MetadataNodeViewModel node)
     {

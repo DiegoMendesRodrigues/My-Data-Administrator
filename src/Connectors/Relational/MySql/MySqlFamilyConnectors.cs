@@ -45,7 +45,7 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
 
     /// <inheritdoc />
     public virtual IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
-        [SchemaFolder.Tables, SchemaFolder.Views, SchemaFolder.Functions, SchemaFolder.Procedures];
+        [SchemaFolder.Tables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.Functions, SchemaFolder.Procedures];
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }
@@ -140,7 +140,7 @@ public sealed class MariaDbConnector(TimeProvider timeProvider) : MySqlFamilyCon
 {
     /// <summary>MariaDB also has sequences.</summary>
     public override IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
-        [SchemaFolder.Tables, SchemaFolder.Views, SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences];
+        [SchemaFolder.Tables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences];
 
     /// <summary>Connector ID stored in connection profiles.</summary>
     public const string Id = "mariadb";

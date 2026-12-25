@@ -371,7 +371,8 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
 
     /// <summary>Reads the tables of a schema again.</summary>
     public Task RefreshTablesAsync(MetadataFolderViewModel folder) =>
-        folder?.Parent?.ReloadChildrenAsync() ?? folder?.Owner?.RefreshObjectsAsync() ?? Task.CompletedTask;
+        folder is IndexesFolderViewModel indexes ? indexes.ReloadAsync()
+        : folder?.Parent?.ReloadChildrenAsync() ?? folder?.Owner?.RefreshObjectsAsync() ?? Task.CompletedTask;
 
     /// <summary>The table copied from the menu, to paste in the same session.</summary>
     public MetadataNodeViewModel? CopiedTable { get; set; }
@@ -741,7 +742,9 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
         var atRoot = layout.Folders.Count > 0 && workspace.RootsLoaded && !workspace.Objects.Any(n =>
             n.Object.Kind is Domain.Databases.DatabaseObjectKind.Schema or Domain.Databases.DatabaseObjectKind.Catalog);
         IEnumerable<ViewModelBase> lines = atRoot
-            ? MetadataNodeViewModel.GroupObjects(workspace.Objects, layout.Folders, null, workspace, _rootFolders)
+            ? MetadataNodeViewModel.GroupObjects(
+                workspace.Objects, layout.Folders, null, workspace, _rootFolders,
+                layout.Folders.Contains(Application.Abstractions.Connectors.SchemaFolder.Indexes) ? workspace.RootIndexes : null)
             : workspace.Objects;
         foreach (var line in lines)
         {

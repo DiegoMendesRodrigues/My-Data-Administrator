@@ -27,6 +27,14 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
         ORDER BY o.name
         """;
 
+    private const string SchemaIndexesSql = """
+        SELECT i.name, o.name, RTRIM(o.type) FROM sys.indexes i
+        JOIN sys.objects o ON o.object_id = i.object_id
+        JOIN sys.schemas s ON s.schema_id = o.schema_id
+        WHERE s.name = @schema AND o.type IN ('U', 'V') AND o.is_ms_shipped = 0 AND i.name IS NOT NULL
+        ORDER BY i.name, o.name
+        """;
+
     private const string TableFilter = """
 
         JOIN sys.objects o ON o.object_id = {0} JOIN sys.schemas s ON s.schema_id = o.schema_id
@@ -109,6 +117,17 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
     private static readonly string TriggersSql = "SELECT t.name, OBJECT_DEFINITION(t.object_id) FROM sys.triggers t "
         + string.Format(CultureInfo.InvariantCulture, TableFilter, "t.parent_id") + " ORDER BY t.name";
 
+    protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadIndexesAsync(
+        DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, CancellationToken cancellationToken)
+    {
+        var schema = container!.Parts[0];
+        var indexes = await QueryAsync(
+            connection, transaction, SchemaIndexesSql, r => (Name: r.GetString(0), Table: r.GetString(1), Type: r.GetString(2)),
+            cancellationToken, ("schema", schema)).ConfigureAwait(false);
+        return indexes.Select(i => IndexNode(
+            RelationalObjectId.Create(i.Type == "V" ? DatabaseObjectKind.View : DatabaseObjectKind.Table, schema, i.Table), i.Name, schema)).ToArray();
+    }
+
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadChildrenAsync(
         DbConnection connection,
         DbTransaction? transaction,
@@ -155,7 +174,7 @@ internal sealed class SqlServerMetadataProvider(SqlServerProvider provider) : Re
             : [];
         items.AddRange(definition.Columns.Select(c =>
             Node(RelationalObjectId.Create(DatabaseObjectKind.Column, s, t, c.Name), c.Name, parent, s, c.Type, c.Nullable, c.PrimaryKey, rowKey.Contains(c.Name))));
-        items.AddRange(definition.Indexes.Select(i => Node(RelationalObjectId.Create(DatabaseObjectKind.Index, s, t, i.Name), i.Name, parent, s)));
+        items.AddRange(definition.Indexes.Select(i => IndexNode(parent, i.Name, s)));
         items.AddRange(definition.ConstraintNames().Select(n => Node(RelationalObjectId.Create(DatabaseObjectKind.Constraint, s, t, n), n, parent, s)));
         MarkForeignKeys(items, definition.ForeignKeys.Select(f => f.Name));
         items.AddRange(definition.Triggers.Select(tr => Node(RelationalObjectId.Create(DatabaseObjectKind.Trigger, s, t, tr.Name), tr.Name, parent, s)));

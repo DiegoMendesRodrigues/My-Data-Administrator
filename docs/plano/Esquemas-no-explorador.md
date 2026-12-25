@@ -1,6 +1,6 @@
 # Pasta "Esquemas" e pastas do esquema no explorador (RF-MDA-010, 011 e 015)
 
-Plano proposto em 25/12/2026. Etapas 1 e 2 implementadas em 25/12/2026 ([ADR-MDA-070](../ADR/ADR-MDA-070-pastas-do-esquema-no-explorador.md)), sem verificação na tela nem contra servidores; as demais não.
+Plano proposto em 25/12/2026. Etapas 1 a 3 implementadas em 25/12/2026 ([ADR-MDA-070](../ADR/ADR-MDA-070-pastas-do-esquema-no-explorador.md)), sem verificação na tela; a consulta de índices da etapa 3 foi testada em SQLite, DuckDB e SQL Server, não nos demais servidores. As etapas seguintes não foram feitas.
 
 ## Objetivo
 
