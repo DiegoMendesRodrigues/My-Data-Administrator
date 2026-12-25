@@ -325,10 +325,10 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         var b = Draft(profile.Id, 1, text: null, path: "/tmp/b.sql");
         var c = Draft(profile.Id, 2);
 
-        Assert.True((await repo.ReplaceAsync(profile.Id, [a, b, c], Ct)).IsSuccess);
-        Assert.True((await repo.ReplaceAsync(profile.Id, [c with { Order = 0, SqlText = "select 3" }, a with { Order = 1 }], Ct)).IsSuccess);
+        Assert.True((await repo.ReplaceAsync(profile.Id, null, [a, b, c], Ct)).IsSuccess);
+        Assert.True((await repo.ReplaceAsync(profile.Id, null, [c with { Order = 0, SqlText = "select 3" }, a with { Order = 1 }], Ct)).IsSuccess);
 
-        var listed = (await repo.ListAsync(profile.Id, Ct)).Value;
+        var listed = (await repo.ListAsync(profile.Id, null, Ct)).Value;
         Assert.Equal([c.Id, a.Id], listed.Select(d => d.Id));
         Assert.Equal("select 3", listed[0].SqlText);
         Assert.Equal(2, listed[0].CaretOffset);
@@ -346,13 +346,34 @@ public sealed class QueryHistoryPersistenceTests : IDisposable
         Assert.True((await profiles.AddAsync(one, Ct)).IsSuccess);
         Assert.True((await profiles.AddAsync(two, Ct)).IsSuccess);
         var repo = scope.ServiceProvider.GetRequiredService<IEditorDraftRepository>();
-        await repo.ReplaceAsync(one.Id, [Draft(one.Id, 0)], Ct);
-        await repo.ReplaceAsync(two.Id, [Draft(two.Id, 0)], Ct);
+        await repo.ReplaceAsync(one.Id, null, [Draft(one.Id, 0)], Ct);
+        await repo.ReplaceAsync(two.Id, null, [Draft(two.Id, 0)], Ct);
 
         Assert.True((await profiles.DeleteAsync(one.Id, Ct)).IsSuccess);
 
-        Assert.Empty((await repo.ListAsync(one.Id, Ct)).Value);
-        Assert.Single((await repo.ListAsync(two.Id, Ct)).Value);
+        Assert.Empty((await repo.ListAsync(one.Id, null, Ct)).Value);
+        Assert.Single((await repo.ListAsync(two.Id, null, Ct)).Value);
+    }
+
+    [Fact]
+    public async Task EditorDrafts_OfAnotherDatabaseAreKeptApart()
+    {
+        using var services = await CreateAsync();
+        await using var scope = services.CreateAsyncScope();
+        var profiles = scope.ServiceProvider.GetRequiredService<IConnectionProfileRepository>();
+        var profile = NewProfile();
+        Assert.True((await profiles.AddAsync(profile, Ct)).IsSuccess);
+        var repo = scope.ServiceProvider.GetRequiredService<IEditorDraftRepository>();
+        var own = Draft(profile.Id, 0, "select 'own'");
+        var other = Draft(profile.Id, 0, "select 'other'");
+
+        Assert.True((await repo.ReplaceAsync(profile.Id, null, [own], Ct)).IsSuccess);
+        Assert.True((await repo.ReplaceAsync(profile.Id, "sales", [other], Ct)).IsSuccess);
+
+        Assert.Equal([own.Id], (await repo.ListAsync(profile.Id, null, Ct)).Value.Select(d => d.Id));
+        Assert.Equal([other.Id], (await repo.ListAsync(profile.Id, "sales", Ct)).Value.Select(d => d.Id));
+        Assert.True((await repo.ReplaceAsync(profile.Id, "sales", [], Ct)).IsSuccess);
+        Assert.Single((await repo.ListAsync(profile.Id, null, Ct)).Value);
     }
 
     private AuditEvent Audit(ConnectionId? connection, DateTimeOffset at, string? details = "{\"intent\":\"Write\"}") =>

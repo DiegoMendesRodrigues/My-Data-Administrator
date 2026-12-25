@@ -10,7 +10,11 @@ namespace MyDataAdministrator.Application.Abstractions.UseCases;
 public interface IOpenSessionUseCase
 {
     /// <summary>Executes the use case.</summary>
-    Task<Result<SessionDescriptor>> ExecuteAsync(Guid connectionId, CancellationToken cancellationToken);
+    Task<Result<SessionDescriptor>> ExecuteAsync(Guid connectionId, CancellationToken cancellationToken) =>
+        ExecuteAsync(connectionId, null, cancellationToken);
+
+    /// <summary>Opens the session in another database of the same server (ADR-MDA-072); null is the connection's own.</summary>
+    Task<Result<SessionDescriptor>> ExecuteAsync(Guid connectionId, string? database, CancellationToken cancellationToken);
 }
 
 /// <summary>Closes an open session.</summary>

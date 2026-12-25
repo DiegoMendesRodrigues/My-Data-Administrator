@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto (25/12/2026); etapas 1 a 5 implementadas |
+| Status | Aprovado pelo responsável pelo produto em 25/12/2026; etapas 1 a 5 implementadas |
 | Data | 2026-12-25 |
 | Requisitos | RF-MDA-010, RF-MDA-015 |
 | Substitui | — |

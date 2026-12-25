@@ -154,7 +154,7 @@ public partial class ConnectionTreeView : UserControl
 
     private async void OnRefreshConnectionAsync(object? sender, RoutedEventArgs e)
     {
-        if ((sender as Control)?.DataContext is ConnectionNodeViewModel { Workspace: { } workspace })
+        if ((sender as Control)?.DataContext is SessionNodeViewModel { Workspace: { } workspace })
         {
             await workspace.RefreshObjectsAsync();
         }
@@ -188,7 +188,7 @@ public partial class ConnectionTreeView : UserControl
     {
         switch ((e.Source as Control)?.DataContext)
         {
-            case ConnectionNodeViewModel { IsConnected: true } connection:
+            case SessionNodeViewModel { IsConnected: true } connection:
                 (DataContext as ConnectionTreeViewModel)?.OpenEditorCommand.Execute(connection);
                 break;
             case PrincipalNodeViewModel principal:
@@ -247,6 +247,23 @@ public partial class ConnectionTreeView : UserControl
         }
     }
 
+    private async void OnOpenDatabaseAsync(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is DatabaseNodeViewModel node)
+        {
+            node.IsExpanded = true;
+            await node.Loading;
+        }
+    }
+
+    private void OnDatabaseProperties(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is DatabaseNodeViewModel node)
+        {
+            _ = ShowCatalogAsync(node.Folder, node.Properties);
+        }
+    }
+
     private void OnCatalogProperties(object? sender, RoutedEventArgs e)
     {
         if ((sender as Control)?.DataContext is CatalogItemViewModel item)
@@ -273,7 +290,7 @@ public partial class ConnectionTreeView : UserControl
 
     private async void OnOpenEditorAsync(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is ConnectionTreeViewModel tree && (sender as Control)?.DataContext is ConnectionNodeViewModel node)
+        if (DataContext is ConnectionTreeViewModel tree && (sender as Control)?.DataContext is SessionNodeViewModel node)
         {
             await tree.OpenEditorCommand.ExecuteAsync(node);
         }
@@ -281,7 +298,7 @@ public partial class ConnectionTreeView : UserControl
 
     private void OnDisconnect(object? sender, RoutedEventArgs e)
     {
-        if ((sender as Control)?.DataContext is ConnectionNodeViewModel { Workspace: { } workspace })
+        if ((sender as Control)?.DataContext is SessionNodeViewModel { Workspace: { } workspace })
         {
             // A session with unsaved scripts asks first, in its own page.
             Shell?.NavigateCommand.Execute(workspace);

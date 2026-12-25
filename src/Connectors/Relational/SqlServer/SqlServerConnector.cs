@@ -37,7 +37,10 @@ public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
             authenticationKinds ?? [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.Integrated)],
             providerOptionKeys,
             Tls: new TlsSupport([TlsModes.Require, TlsModes.VerifyFull, TlsModes.Strict], ClientCertificate: false, CaPinsServer: true),
-            HasSchemas: true);
+            HasSchemas: true)
+        {
+            DefaultDatabase = "master",
+        };
         var provider = new SqlServerProvider(id, displayName);
         ConnectionFactory = new SqlServerConnectionFactory(provider, timeProvider);
         MetadataProvider = new SqlServerMetadataProvider(provider);

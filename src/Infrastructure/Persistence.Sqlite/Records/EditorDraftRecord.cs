@@ -7,6 +7,9 @@ internal sealed class EditorDraftRecord
 
     public required string ConnectionId { get; set; }
 
+    /// <summary>Database opened besides the connection's own (ADR-MDA-072); empty for the connection's own.</summary>
+    public string DatabaseName { get; set; } = string.Empty;
+
     public required string ConnectorId { get; set; }
 
     public required string Title { get; set; }

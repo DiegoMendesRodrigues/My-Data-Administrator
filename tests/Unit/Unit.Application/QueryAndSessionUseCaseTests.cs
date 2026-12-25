@@ -242,7 +242,7 @@ public sealed class QueryAndSessionUseCaseTests
     {
         var connectionId = Guid.NewGuid();
 
-        var opened = await new OpenSessionUseCase(_sessions).ExecuteAsync(connectionId, Ct);
+        var opened = await new OpenSessionUseCase(_sessions).ExecuteAsync(connectionId, null, Ct);
         var closed = await new CloseSessionUseCase(_sessions).ExecuteAsync(opened.Value.SessionId.Value, Ct);
 
         Assert.Equal(connectionId, Assert.Single(_sessions.Opened).Value);
@@ -253,7 +253,7 @@ public sealed class QueryAndSessionUseCaseTests
     [Fact]
     public async Task OpenAndCloseSession_RejectEmptyIdentifiers()
     {
-        Assert.True((await new OpenSessionUseCase(_sessions).ExecuteAsync(Guid.Empty, Ct)).IsFailure);
+        Assert.True((await new OpenSessionUseCase(_sessions).ExecuteAsync(Guid.Empty, null, Ct)).IsFailure);
         Assert.True((await new CloseSessionUseCase(_sessions).ExecuteAsync(Guid.Empty, Ct)).IsFailure);
     }
 

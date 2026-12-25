@@ -1,6 +1,6 @@
 # Pasta "Esquemas" e pastas do esquema no explorador (RF-MDA-010, 011 e 015)
 
-Plano proposto em 25/12/2026. Etapas 1 a 4 implementadas em 25/12/2026 ([ADR-MDA-070](../ADR/ADR-MDA-070-pastas-do-esquema-no-explorador.md)), sem verificação na tela; a consulta de índices da etapa 3 foi testada em SQLite, DuckDB e SQL Server, não nos demais servidores. Na etapa 4, a matriz que vale é a do ADR (diferenças do plano: tabela externa do SQL Server não aparecia antes; Aurora DSQL e agregadas do Db2 ficaram de fora). A etapa 5 também foi implementada (pacotes, sinônimos e triggers do esquema; os eventos do MySQL e do MariaDB ficam no catálogo do banco, ADR-MDA-071). O nível "Bancos de dados" não foi feito.
+Plano proposto em 25/12/2026. Etapas 1 a 4 implementadas em 25/12/2026 ([ADR-MDA-070](../ADR/ADR-MDA-070-pastas-do-esquema-no-explorador.md)), sem verificação na tela; a consulta de índices da etapa 3 foi testada em SQLite, DuckDB e SQL Server, não nos demais servidores. Na etapa 4, a matriz que vale é a do ADR (diferenças do plano: tabela externa do SQL Server não aparecia antes; Aurora DSQL e agregadas do Db2 ficaram de fora). A etapa 5 também foi implementada (pacotes, sinônimos e triggers do esquema; os eventos do MySQL e do MariaDB ficam no catálogo do banco, ADR-MDA-071). O nível "Bancos de dados" foi implementado em 25/12/2026 ([ADR-MDA-072](../ADR/ADR-MDA-072-nivel-bancos-de-dados.md)).
 
 ## Objetivo
 
@@ -127,7 +127,7 @@ As subpastas de uma tabela continuam ocultas quando vazias.
 | 3 | Índices do esquema em todos os conectores da matriz | ADR-MDA-070 |
 | 4 | Tabelas estrangeiras, Tipos e Agregadas: PostgreSQL e SQL Server; depois Oracle, DuckDB, Firebird e Cassandra; Db2 por último | ADR-MDA-070 |
 | 5 (opcional) | Triggers do esquema, Sinônimos, Pacotes (Oracle, Firebird), Eventos (MySQL, MariaDB) | ADR-MDA-070 |
-| Separada | Nível "Bancos de dados" (várias bases por conexão): sessão por banco, limites, credencial, banco ativo do editor, confirmação e auditoria | ADR-MDA-071 |
+| Separada | Nível "Bancos de dados" (várias bases por conexão): sessão por banco, limites, credencial, banco ativo do editor, confirmação e auditoria | ADR-MDA-072 |
 
 O **ADR-MDA-070 "Pastas do esquema no explorador"** decide a declaração no conector, a carga por pasta, o teto, os novos tipos, a tabela estrangeira por propriedade e a regra de pasta vazia. É necessário porque muda o contrato de todos os conectores. A etapa 1 não depende dele.
 

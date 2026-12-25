@@ -186,7 +186,7 @@ public partial class MainWindow : Window
     // In the panel, "new editor" and "connect" mean the connection under the selection.
     private bool OnSelectedConnection(ShellViewModel shell, string id)
     {
-        if (id is not ("newScript" or "connect") || shell.Explorer.SelectedItem is not ConnectionNodeViewModel node
+        if (id is not ("newScript" or "connect") || shell.Explorer.SelectedItem is not SessionNodeViewModel node
             || (FocusManager?.GetFocusedElement() as Visual)?.FindAncestorOfType<ConnectionTreeView>(includeSelf: true) is null)
         {
             return false;
@@ -198,7 +198,7 @@ public partial class MainWindow : Window
         }
         else if (!node.IsConnected)
         {
-            _ = shell.Explorer.ConnectAsync(node);
+            _ = node.ConnectAsync();
         }
 
         return true;

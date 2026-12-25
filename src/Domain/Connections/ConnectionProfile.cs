@@ -291,6 +291,18 @@ public sealed class ConnectionProfile
         UpdatedAtUtc = nowUtc.ToUniversalTime();
     }
 
+    /// <summary>
+    /// The same connection pointed at another database of its server (ADR-MDA-072). The copy only opens a session and is
+    /// never saved.
+    /// </summary>
+    public ConnectionProfile ForDatabase(string database)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(database);
+        var copy = (ConnectionProfile)MemberwiseClone();
+        copy.DatabaseOrCatalog = database;
+        return copy;
+    }
+
     /// <summary>Builds the immutable context used by connectors and safety checks.</summary>
     public ConnectionContext ToContext() =>
         new(Id, ConnectorId, Environment, ReadOnly, DatabaseOrCatalog);

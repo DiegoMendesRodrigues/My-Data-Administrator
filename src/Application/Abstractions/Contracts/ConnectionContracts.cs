@@ -163,4 +163,8 @@ public sealed record ConnectorDto(
     bool HasSchemas = false,
     IReadOnlyList<MyDataAdministrator.Application.Abstractions.Connectors.SchemaFolder>? SchemaFolders = null,
     IReadOnlyList<MyDataAdministrator.Application.Contracts.Catalog.CatalogFolder>? CatalogFolders = null,
-    bool Monitoring = false);
+    bool Monitoring = false)
+{
+    /// <summary>Set when the connector can open other databases of the server (ADR-MDA-072): the one used by default.</summary>
+    public string? DefaultDatabase { get; init; }
+}

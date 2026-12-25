@@ -21,7 +21,7 @@ internal sealed class EditorDraftUseCases(
     ISqlCredentialDetector credentialDetector,
     TimeProvider timeProvider) : IEditorDraftUseCases
 {
-    public async Task<Result<IReadOnlyList<EditorDraftDto>>> ListAsync(Guid connectionId, CancellationToken cancellationToken)
+    public async Task<Result<IReadOnlyList<EditorDraftDto>>> ListAsync(Guid connectionId, string? database, CancellationToken cancellationToken)
     {
         if (connectionId == Guid.Empty)
         {
@@ -34,14 +34,14 @@ internal sealed class EditorDraftUseCases(
             return Array.Empty<EditorDraftDto>();
         }
 
-        var listed = await drafts.ListAsync(new ConnectionId(connectionId), cancellationToken);
+        var listed = await drafts.ListAsync(new ConnectionId(connectionId), database, cancellationToken);
         return listed.IsFailure
             ? listed.Error
             : listed.Value.Select(d => new EditorDraftDto(d.Id, d.Title, d.FilePath, d.SqlText, d.CaretOffset)).ToArray();
     }
 
     public async Task<Result<Unit>> SaveAsync(
-        Guid connectionId, string connectorId, IReadOnlyList<EditorDraftDto> tabs, CancellationToken cancellationToken)
+        Guid connectionId, string? database, string connectorId, IReadOnlyList<EditorDraftDto> tabs, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(tabs);
         if (connectionId == Guid.Empty)
@@ -53,7 +53,7 @@ internal sealed class EditorDraftUseCases(
         var settings = await settingsStore.LoadAsync(cancellationToken);
         if (settings.Mode != QueryHistoryMode.Full)
         {
-            return await drafts.ReplaceAsync(id, [], cancellationToken);
+            return await drafts.ReplaceAsync(id, database, [], cancellationToken);
         }
 
         var now = timeProvider.GetUtcNow();
@@ -73,6 +73,6 @@ internal sealed class EditorDraftUseCases(
             }
         }
 
-        return await drafts.ReplaceAsync(id, kept, cancellationToken);
+        return await drafts.ReplaceAsync(id, database, kept, cancellationToken);
     }
 }

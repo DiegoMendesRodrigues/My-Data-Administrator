@@ -30,7 +30,7 @@ public sealed class EditorDraftTests
         var untitled = Tab("select 1");
         var file = Tab("ignored", path: @"C:\scripts\a.sql", title: "a.sql");
 
-        var saved = await UseCases().SaveAsync(_connection, "sqlite", [untitled, file], Ct);
+        var saved = await UseCases().SaveAsync(_connection, null, "sqlite", [untitled, file], Ct);
 
         Assert.True(saved.IsSuccess);
         Assert.Equal(2, _drafts.Items.Count);
@@ -38,7 +38,7 @@ public sealed class EditorDraftTests
         Assert.Null(_drafts.Items[1].SqlText);
         Assert.Equal(@"C:\scripts\a.sql", _drafts.Items[1].FilePath);
         Assert.Equal([0, 1], _drafts.Items.Select(d => d.Order));
-        var listed = await UseCases().ListAsync(_connection, Ct);
+        var listed = await UseCases().ListAsync(_connection, null, Ct);
         Assert.Equal(untitled.Id, listed.Value[0].Id);
     }
 
@@ -48,7 +48,7 @@ public sealed class EditorDraftTests
         var huge = new string('x', EditorDraftDto.MaxTextLength + 1);
 
         await UseCases().SaveAsync(
-            _connection, "postgresql", [Tab(""), Tab(huge), Tab("CREATE USER bob PASSWORD 'secret'"), Tab("select 2")], Ct);
+            _connection, null, "postgresql", [Tab(""), Tab(huge), Tab("CREATE USER bob PASSWORD 'secret'"), Tab("select 2")], Ct);
 
         var kept = Assert.Single(_drafts.Items);
         Assert.Equal("select 2", kept.SqlText);
@@ -58,9 +58,9 @@ public sealed class EditorDraftTests
     public async Task Save_ReplacesWhatWasSaved()
     {
         var first = Tab("select 1");
-        await UseCases().SaveAsync(_connection, "sqlite", [first, Tab("select 2")], Ct);
+        await UseCases().SaveAsync(_connection, null, "sqlite", [first, Tab("select 2")], Ct);
 
-        await UseCases().SaveAsync(_connection, "sqlite", [first with { SqlText = "select 1 -- edited" }], Ct);
+        await UseCases().SaveAsync(_connection, null, "sqlite", [first with { SqlText = "select 1 -- edited" }], Ct);
 
         var kept = Assert.Single(_drafts.Items);
         Assert.Equal(first.Id, kept.Id);
@@ -72,20 +72,20 @@ public sealed class EditorDraftTests
     [InlineData(QueryHistoryMode.Off)]
     public async Task OutsideFullMode_NothingIsKeptAndWhatExistedIsRemoved(QueryHistoryMode mode)
     {
-        await UseCases().SaveAsync(_connection, "sqlite", [Tab("select 1")], Ct);
+        await UseCases().SaveAsync(_connection, null, "sqlite", [Tab("select 1")], Ct);
         _preferences.Values[QueryHistorySettingsStore.ModeKey] = mode.ToString();
 
-        await UseCases().SaveAsync(_connection, "sqlite", [Tab("select 1")], Ct);
+        await UseCases().SaveAsync(_connection, null, "sqlite", [Tab("select 1")], Ct);
 
         Assert.Empty(_drafts.Items);
-        Assert.Empty((await UseCases().ListAsync(_connection, Ct)).Value);
+        Assert.Empty((await UseCases().ListAsync(_connection, null, Ct)).Value);
     }
 
     [Fact]
     public async Task EmptyConnectionId_IsRejected()
     {
-        Assert.True((await UseCases().ListAsync(Guid.Empty, Ct)).IsFailure);
-        Assert.True((await UseCases().SaveAsync(Guid.Empty, "sqlite", [], Ct)).IsFailure);
+        Assert.True((await UseCases().ListAsync(Guid.Empty, null, Ct)).IsFailure);
+        Assert.True((await UseCases().SaveAsync(Guid.Empty, null, "sqlite", [], Ct)).IsFailure);
         _ = new ConnectionId(_connection);
     }
 }

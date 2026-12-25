@@ -247,7 +247,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     public async Task RestoreDraftsAsync()
     {
         var listed = await _useCases.RunAsync<IEditorDraftUseCases, Result<IReadOnlyList<EditorDraftDto>>>(
-            uc => uc.ListAsync(Profile.Id, CancellationToken.None));
+            uc => uc.ListAsync(Profile.Id, OpenedDatabase, CancellationToken.None));
         if (listed.IsSuccess && listed.Value.Count > 0)
         {
             var initial = ActiveTab;
@@ -354,7 +354,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
             .ToArray();
         // A failure to keep a draft never interrupts the user: the text is still in the editor.
         _ = await _useCases.RunAsync<IEditorDraftUseCases, Result<Unit>>(
-            uc => uc.SaveAsync(Profile.Id, Profile.ConnectorId, tabs, CancellationToken.None));
+            uc => uc.SaveAsync(Profile.Id, OpenedDatabase, Profile.ConnectorId, tabs, CancellationToken.None));
     }
 
     /// <summary>Tells the tabs that a run started or ended, so Run is enabled only where it can run.</summary>
@@ -374,7 +374,13 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     public ConnectionProfileDto Profile { get; }
 
     /// <inheritdoc />
-    public override string Title => _ordinal is { } n ? $"{Profile.Name} ({n})" : Profile.Name;
+    public override string Title => _ordinal is { } n ? $"{BaseTitle} ({n})" : BaseTitle;
+
+    /// <summary>The database opened besides the connection's own; null for the connection's own (ADR-MDA-072).</summary>
+    public string? OpenedDatabase { get; init; }
+
+    // Never a doubt about which database a command reaches.
+    private string BaseTitle => OpenedDatabase is { } database ? $"{Profile.Name} · {database}" : Profile.Name;
 
     private int? _ordinal;
 

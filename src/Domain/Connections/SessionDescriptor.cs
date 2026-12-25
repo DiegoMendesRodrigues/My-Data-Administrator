@@ -36,4 +36,8 @@ public sealed record SessionDescriptor(
     string ServerIdentity,
     string? ServerVersion,
     DateTimeOffset OpenedAtUtc,
-    SessionState State);
+    SessionState State)
+{
+    /// <summary>The database opened instead of the connection's own; null for the connection's own (ADR-MDA-072).</summary>
+    public string? Database { get; init; }
+}

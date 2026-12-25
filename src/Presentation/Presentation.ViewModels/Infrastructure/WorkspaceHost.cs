@@ -47,7 +47,7 @@ public sealed class WorkspaceHost
     {
         ArgumentNullException.ThrowIfNull(workspace);
         Workspaces.Add(workspace);
-        Renumber(workspace.Profile.Id);
+        Renumber(workspace.Profile.Id, workspace.OpenedDatabase);
         Opened?.Invoke(this, workspace);
         if (activate)
         {
@@ -61,13 +61,13 @@ public sealed class WorkspaceHost
         ArgumentNullException.ThrowIfNull(workspace);
         if (Workspaces.Remove(workspace))
         {
-            Renumber(workspace.Profile.Id);
+            Renumber(workspace.Profile.Id, workspace.OpenedDatabase);
             Closed?.Invoke(this, workspace);
         }
     }
 
     /// <summary>Opens a session of a saved connection without showing it; the shell sets it.</summary>
-    public Func<ConnectionProfileDto, Task<Result<SessionWorkspaceViewModel>>>? Opener { get; set; }
+    public Func<ConnectionProfileDto, string?, Task<Result<SessionWorkspaceViewModel>>>? Opener { get; set; }
 
     /// <summary>Whether the workspace is still here and nobody asked to close its session.</summary>
     public bool IsUsable(SessionWorkspaceViewModel? workspace) => workspace is { IsClosing: false } && Workspaces.Contains(workspace);
@@ -75,13 +75,17 @@ public sealed class WorkspaceHost
     /// <summary>Whether the connection has an open session.</summary>
     public bool IsOpen(Guid connectionId) => Workspaces.Any(w => w.Profile.Id == connectionId);
 
-    /// <summary>The oldest open session of a connection, if any.</summary>
-    public SessionWorkspaceViewModel? FirstOf(Guid connectionId) => Workspaces.FirstOrDefault(w => w.Profile.Id == connectionId);
+    /// <summary>
+    /// The oldest open session of a connection in a database, if any; a null <paramref name="database"/> is the
+    /// connection's own (ADR-MDA-072).
+    /// </summary>
+    public SessionWorkspaceViewModel? FirstOf(Guid connectionId, string? database = null) =>
+        Workspaces.FirstOrDefault(w => w.Profile.Id == connectionId && w.OpenedDatabase == database);
 
     // Sessions of one connection read "Name (1)", "Name (2)"...; a lone session keeps the plain name.
-    private void Renumber(Guid connectionId)
+    private void Renumber(Guid connectionId, string? database)
     {
-        var same = Workspaces.Where(w => w.Profile.Id == connectionId).ToList();
+        var same = Workspaces.Where(w => w.Profile.Id == connectionId && w.OpenedDatabase == database).ToList();
         for (var i = 0; i < same.Count; i++)
         {
             same[i].SetOrdinal(same.Count > 1 ? i + 1 : null);

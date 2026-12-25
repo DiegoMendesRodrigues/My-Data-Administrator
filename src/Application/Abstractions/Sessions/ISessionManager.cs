@@ -14,7 +14,14 @@ namespace MyDataAdministrator.Application.Abstractions.Sessions;
 public interface ISessionManager
 {
     /// <summary>Opens a new session for a saved profile.</summary>
-    Task<Result<SessionHandle>> OpenAsync(ConnectionId connectionId, CancellationToken cancellationToken);
+    Task<Result<SessionHandle>> OpenAsync(ConnectionId connectionId, CancellationToken cancellationToken) =>
+        OpenAsync(connectionId, null, cancellationToken);
+
+    /// <summary>
+    /// Opens a session for a saved profile in another database of its server (ADR-MDA-072); a null
+    /// <paramref name="database"/> is the connection's own.
+    /// </summary>
+    Task<Result<SessionHandle>> OpenAsync(ConnectionId connectionId, string? database, CancellationToken cancellationToken);
 
     /// <summary>Cancels the session's operations and closes it.</summary>
     Task<Result<Unit>> CloseAsync(SessionId sessionId, CancellationToken cancellationToken);

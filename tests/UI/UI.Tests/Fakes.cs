@@ -2,6 +2,7 @@ using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Catalog;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.Editor;
 using MyDataAdministrator.Application.Contracts.History;
@@ -293,7 +294,7 @@ internal sealed class FakeDataLocation : IDataLocationService
 
 /// <summary>Scriptable implementation of every use case the view models call.</summary>
 internal sealed class FakeBackend :
-    IListConnectionsUseCase, IListConnectorsUseCase, ICreateConnectionUseCase, ITestConnectionUseCase,
+    IListConnectionsUseCase, ICatalogUseCases, IListConnectorsUseCase, ICreateConnectionUseCase, ITestConnectionUseCase,
     IOpenSessionUseCase, ICloseSessionUseCase, IExecuteQueryUseCase, IListMetadataUseCase,
     IUpdateConnectionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ISetConnectionGroupUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IRenameConnectionUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase,
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
@@ -831,10 +832,10 @@ internal sealed class FakeBackend :
         }
     }
 
-    Task<Result<IReadOnlyList<EditorDraftDto>>> IEditorDraftUseCases.ListAsync(Guid connectionId, CancellationToken cancellationToken) =>
+    Task<Result<IReadOnlyList<EditorDraftDto>>> IEditorDraftUseCases.ListAsync(Guid connectionId, string? database, CancellationToken cancellationToken) =>
         Task.FromResult(Result<IReadOnlyList<EditorDraftDto>>.Success(Drafts.ToArray()));
 
-    Task<Result<Unit>> IEditorDraftUseCases.SaveAsync(Guid connectionId, string connectorId, IReadOnlyList<EditorDraftDto> tabs, CancellationToken cancellationToken)
+    Task<Result<Unit>> IEditorDraftUseCases.SaveAsync(Guid connectionId, string? database, string connectorId, IReadOnlyList<EditorDraftDto> tabs, CancellationToken cancellationToken)
     {
         lock (_savedDraftsLock)
         {
@@ -960,11 +961,34 @@ internal sealed class FakeBackend :
     Task<Result<ConnectionTestDto>> ITestConnectionUseCase.ExecuteAsync(Guid connectionId, CancellationToken cancellationToken) =>
         Task.FromResult(TestResult);
 
-    Task<Result<SessionDescriptor>> IOpenSessionUseCase.ExecuteAsync(Guid connectionId, CancellationToken cancellationToken) =>
-        Task.FromResult(OpenError is null
+    // The database asked for by each session opened; null is the connection's own.
+    public List<string?> OpenedDatabases { get; } = [];
+
+    // What every catalog folder lists, by name.
+    public List<string> CatalogNames { get; } = [];
+
+    IReadOnlyList<CatalogFolder> ICatalogUseCases.Folders(Guid sessionId) => [];
+
+    Task<Result<CatalogListing>> ICatalogUseCases.ListAsync(Guid sessionId, CatalogFolderKind folder, CancellationToken cancellationToken) =>
+        Task.FromResult(Result<CatalogListing>.Success(new CatalogListing([.. CatalogNames.Select(n => new CatalogItem(n, n, null, []))], false)));
+
+    Task<Result<string?>> ICatalogUseCases.GetDefinitionAsync(Guid sessionId, CatalogFolderKind folder, string itemKey, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    Task<Result<CatalogPreviewDto>> ICatalogUseCases.PreviewAsync(CatalogActionRequest request, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    Task<Result<CatalogResultDto>> ICatalogUseCases.ExecuteAsync(CatalogActionRequest request, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    Task<Result<SessionDescriptor>> IOpenSessionUseCase.ExecuteAsync(Guid connectionId, string? database, CancellationToken cancellationToken)
+    {
+        OpenedDatabases.Add(database);
+        return Task.FromResult(OpenError is null
             ? Result<SessionDescriptor>.Success(new SessionDescriptor(
                 SessionId.New(), new ConnectionId(connectionId), new ConnectorId("sqlite"), "app.db", "3.46.1", DateTimeOffset.UnixEpoch, SessionState.Open))
             : Result<SessionDescriptor>.Failure(OpenError));
+    }
 
     Task<Result<Unit>> ICloseSessionUseCase.ExecuteAsync(Guid sessionId, CancellationToken cancellationToken)
     {

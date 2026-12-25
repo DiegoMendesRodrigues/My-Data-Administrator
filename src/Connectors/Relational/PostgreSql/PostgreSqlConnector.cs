@@ -37,7 +37,10 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
             authenticationKinds ?? [nameof(AuthenticationKind.UsernamePassword), nameof(AuthenticationKind.Integrated)],
             providerOptionKeys,
             Tls: new TlsSupport([TlsModes.Disable, TlsModes.Allow, TlsModes.Prefer, TlsModes.Require, TlsModes.VerifyCa, TlsModes.VerifyFull]),
-            HasSchemas: true);
+            HasSchemas: true)
+        {
+            DefaultDatabase = "postgres",
+        };
         var provider = new PostgreSqlProvider(id, displayName);
         ConnectionFactory = new PostgreSqlConnectionFactory(provider, timeProvider);
         MetadataProvider = new PostgreSqlMetadataProvider(provider);

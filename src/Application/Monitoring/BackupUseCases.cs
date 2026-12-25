@@ -117,9 +117,13 @@ internal sealed class BackupUseCases(
             return profile.Error!;
         }
 
+        // The program works on the database of the session, which may not be the connection's own (ADR-MDA-072).
+        var target = handle.Context.DatabaseOrCatalog is { Length: > 0 } database && database != profile.Value.DatabaseOrCatalog
+            ? profile.Value.ForDatabase(database)
+            : profile.Value;
         var folder = await preferences.GetAsync(FolderKey(provider), cancellationToken);
-        var plan = ToolBackups.Plan(provider, tools, profile.Value, kind, path, folder.IsSuccess ? folder.Value : null);
-        return plan.IsFailure ? plan.Error! : (plan.Value, profile.Value);
+        var plan = ToolBackups.Plan(provider, tools, target, kind, path, folder.IsSuccess ? folder.Value : null);
+        return plan.IsFailure ? plan.Error! : (plan.Value, target);
     }
 
     public async Task<Result<BackupPreviewDto>> PreviewAsync(BackupPreviewRequest request, CancellationToken cancellationToken)

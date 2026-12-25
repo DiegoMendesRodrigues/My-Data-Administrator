@@ -30,7 +30,7 @@ internal sealed partial class SessionManager(
     private readonly Dictionary<ConnectionId, int> _countByConnection = [];
     private bool _disposed;
 
-    public async Task<Result<SessionHandle>> OpenAsync(ConnectionId connectionId, CancellationToken cancellationToken)
+    public async Task<Result<SessionHandle>> OpenAsync(ConnectionId connectionId, string? database, CancellationToken cancellationToken)
     {
         ConnectionProfile profile;
         await using (var scope = scopes.CreateAsyncScope())
@@ -48,6 +48,17 @@ internal sealed partial class SessionManager(
         if (!connectors.TryGet(profile.ConnectorId, out var connector))
         {
             return ConnectivityErrors.ConnectorUnknown(profile.ConnectorId.Value);
+        }
+
+        // Another database of the server is the same profile, credential and limit, pointed elsewhere (ADR-MDA-072).
+        if (database is not null)
+        {
+            if (connector.Descriptor.DefaultDatabase is null || string.IsNullOrWhiteSpace(database))
+            {
+                return ConnectivityErrors.DatabaseNotSelectable;
+            }
+
+            profile = profile.ForDatabase(database);
         }
 
         if (!TryReserve(connectionId))
@@ -85,7 +96,7 @@ internal sealed partial class SessionManager(
             {
                 if (!_disposed)
                 {
-                    _sessions.Add(session.Descriptor.SessionId, new Entry(handle, lifetime));
+                    _sessions.Add(session.Descriptor.SessionId, new Entry(handle, lifetime, database));
                     registered = true;
                 }
             }
@@ -151,7 +162,7 @@ internal sealed partial class SessionManager(
     {
         lock (_gate)
         {
-            return [.. _sessions.Values.Where(e => e.Closing is null).Select(e => e.Handle.Session.Descriptor)];
+            return [.. _sessions.Values.Where(e => e.Closing is null).Select(e => e.Handle.Session.Descriptor with { Database = e.Database })];
         }
     }
 
@@ -312,8 +323,10 @@ internal sealed partial class SessionManager(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Disposing session {SessionId} failed")]
     private static partial void LogCloseFailed(ILogger logger, Exception exception, SessionId sessionId);
 
-    private sealed class Entry(SessionHandle handle, SessionLifetime lifetime)
+    private sealed class Entry(SessionHandle handle, SessionLifetime lifetime, string? database)
     {
+        public string? Database { get; } = database;
+
         public SessionHandle Handle { get; } = handle;
 
         public SessionLifetime Lifetime { get; } = lifetime;

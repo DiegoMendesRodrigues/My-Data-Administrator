@@ -207,7 +207,8 @@ internal sealed class MetricsCollectionLoop(
     internal async Task TickAsync(CancellationToken cancellationToken)
     {
         var collected = new HashSet<ConnectionId>();
-        foreach (var descriptor in sessions.GetActiveSessions())
+        // The samples are the connection's: a session in its own database is read before one in another (ADR-MDA-072).
+        foreach (var descriptor in sessions.GetActiveSessions().OrderBy(d => d.Database is not null))
         {
             if (descriptor.State != Domain.Connections.SessionState.Open || collected.Contains(descriptor.ConnectionId))
             {

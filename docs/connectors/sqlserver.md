@@ -10,6 +10,7 @@ Conector P1. Decisão do driver: [ADR-MDA-011](../ADR/ADR-MDA-011-driver-sqlserv
 | TLS | Sempre cifrado (`Encrypt=Mandatory`); `Exigir TLS` também valida certificado e nome do host |
 | Somente leitura | Sem modo de sessão no servidor: cada comando roda numa transação (ou savepoint) que é desfeita, com erro `Forbidden` se o comando gravou algo (detalhes abaixo) |
 | Cancelamento | Sinal de atenção do TDS; a transação continua aberta (`XACT_ABORT` desligado) |
+| Outros bancos | Pasta "Bancos de dados": cada banco diferente do da conexão abre a própria sessão, com a mesma credencial e o mesmo limite de sessões ([ADR-MDA-072](../ADR/ADR-MDA-072-nivel-bancos-de-dados.md)) |
 | Explorador | Servidor → bancos → schemas → tabelas, views, sequences, funções, procedures → colunas, constraints, índices, triggers; no schema, pastas "Sinônimos" e "Triggers" (de todas as tabelas) |
 | DDL | Tabelas montadas a partir do catálogo (colunas, chaves, FKs, checks, defaults, índices); views, funções, procedures e triggers pela definição guardada no servidor (`sys.sql_modules`) |
 

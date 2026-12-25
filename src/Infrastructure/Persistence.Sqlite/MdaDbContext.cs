@@ -270,6 +270,7 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
             e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.Property(x => x.DatabaseName).HasColumnName("database_name").HasDefaultValue(string.Empty);
             e.Property(x => x.ConnectorId).HasColumnName("connector_id");
             e.Property(x => x.Title).HasColumnName("title");
             e.Property(x => x.FilePath).HasColumnName("file_path");

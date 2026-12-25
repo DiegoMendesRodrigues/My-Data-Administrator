@@ -2541,6 +2541,9 @@ public static class Strings
     public static string ExplorerFilter => Get(nameof(ExplorerFilter));
     /// <summary>ExplorerOpenEditor</summary>
     public static string ExplorerOpenEditor => Get(nameof(ExplorerOpenEditor));
+    /// <summary>The connection of a database line was deleted.</summary>
+    public static string ExplorerConnectionGone => Get(nameof(ExplorerConnectionGone));
+
     /// <summary>ExplorerConnected</summary>
     public static string ExplorerConnected => Get(nameof(ExplorerConnected));
     /// <summary>ExplorerOpenData</summary>
