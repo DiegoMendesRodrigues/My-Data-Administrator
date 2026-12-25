@@ -1,6 +1,6 @@
 # ADR-MDA-057 — Edição no resultado da consulta, rodapé de ações e filtros da grade
 
-- **Status:** Proposto
+- **Status:** Aprovado pelo responsável pelo produto (25/12/2026). Ressalva na aprovação: falta o aceite manual de acessibilidade.
 - **Data:** 22/12/2026
 - **Substitui:** o item 4 do [ADR-MDA-021](ADR-MDA-021-edicao-de-dados-v2.md) (ação "Editar a tabela de origem")
 - **Requisitos:** RF-MDA-030, RF-MDA-031
