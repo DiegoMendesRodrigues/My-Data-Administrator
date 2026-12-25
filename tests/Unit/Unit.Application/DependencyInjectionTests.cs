@@ -47,6 +47,7 @@ public sealed class DependencyInjectionTests
             .AddScoped<IAuditRepository, InMemoryAuditRepository>()
             .AddScoped<IPreferenceRepository, InMemoryPreferenceRepository>()
             .AddScoped<ISqlSnippetRepository, NoSnippets>()
+            .AddScoped<ISavedTaskRepository, NoTasks>()
             .AddMdaSql()
             .AddMdaSecurity()
             .AddMdaImportExport()
@@ -75,6 +76,15 @@ public sealed class DependencyInjectionTests
         using var provider = services.BuildServiceProvider();
 
         Assert.Same(custom, provider.GetRequiredService<TimeProvider>());
+    }
+
+    private sealed class NoTasks : ISavedTaskRepository
+    {
+        public Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Tasks.SavedTaskDto>>> ListAsync(Guid connectionId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> SaveAsync(MyDataAdministrator.Application.Contracts.Tasks.SavedTaskDto task, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> DeleteAsync(Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 
     private sealed class NoSnippets : ISqlSnippetRepository

@@ -1,5 +1,6 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.Admin;
+using MyDataAdministrator.Application.Contracts.Catalog;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Domain.Capabilities;
@@ -491,6 +492,52 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         Assert.Equal(["b"], await KeyColumnsAsync());
 
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.DropTable, created.Value));
+    }
+
+    /// <summary>Catalog folders that need a privilege the test user may not have.</summary>
+    protected virtual IReadOnlyList<CatalogFolderKind> CatalogFoldersThatNeedPrivilege => [];
+
+    [Fact]
+    public async Task Catalog_EveryFolderAnswers_AndItsObjectsHaveNamesAndDistinctKeys()
+    {
+        Assert.SkipWhen(Connector.Catalog is null, "The connector has no catalog folders.");
+        var session = await OpenAsync(readOnly: true);
+        var failures = new List<string>();
+        foreach (var folder in Connector.Catalog.Folders)
+        {
+            var read = await Connector.Catalog.ListAsync(session, folder.Kind, Ct);
+            if (read.IsFailure)
+            {
+                if (!CatalogFoldersThatNeedPrivilege.Contains(folder.Kind))
+                {
+                    failures.Add($"{folder.Kind}: {read.Error!.Message}");
+                }
+
+                continue;
+            }
+
+            var items = read.Value.Items;
+            if (items.Any(i => i.Name.Length == 0))
+            {
+                failures.Add($"{folder.Kind}: an object without a name");
+            }
+
+            if (items.Select(i => i.Key).Distinct(StringComparer.Ordinal).Count() != items.Count)
+            {
+                failures.Add($"{folder.Kind}: repeated keys");
+            }
+
+            if (items.Count > 0)
+            {
+                var definition = await Connector.Catalog.GetDefinitionAsync(session, folder.Kind, items[0], Ct);
+                if (definition.IsFailure && !CatalogFoldersThatNeedPrivilege.Contains(folder.Kind))
+                {
+                    failures.Add($"{folder.Kind} definition: {definition.Error!.Message}");
+                }
+            }
+        }
+
+        Assert.Empty(failures);
     }
 
     [Fact]

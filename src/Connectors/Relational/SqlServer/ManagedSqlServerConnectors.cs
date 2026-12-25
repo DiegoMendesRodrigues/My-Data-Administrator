@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Contracts.Catalog;
 using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
@@ -17,6 +18,10 @@ public sealed class AzureSqlConnector(TimeProvider timeProvider) : SqlServerConn
 
     /// <summary>None: Azure SQL Database has no <c>BACKUP</c> or <c>RESTORE</c>; the service keeps its own backups.</summary>
     public override IBackupProvider? Backup => null;
+
+    /// <summary>Without the folders that need the other databases of a server.</summary>
+    public override ICatalogProvider? Catalog => (base.Catalog as RelationalCatalogProvider)?.Without(
+        CatalogFolderKind.ServerJobs, CatalogFolderKind.LinkedServers, CatalogFolderKind.Publications, CatalogFolderKind.Subscriptions);
 
     /// <summary>None: Azure SQL Database has no server catalog of logins to read from a database.</summary>
     public override IAccessControlProvider? AccessControl => null;

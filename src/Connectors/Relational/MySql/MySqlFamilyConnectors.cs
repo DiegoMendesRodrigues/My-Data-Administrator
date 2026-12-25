@@ -35,6 +35,7 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
         Monitoring = new RelationalMonitoringProvider(provider.DialectId == "mariadb" ? MonitorFlavor.MariaDb : MonitorFlavor.MySql);
         AccessControl = new MySqlAccessControl(provider.DialectId == "mariadb");
         QueryExecutor = new AdoNetQueryExecutor(provider);
+        Catalog = MySqlCatalog.Build(QueryExecutor, provider.DialectId == "mariadb");
     }
 
     /// <inheritdoc />
@@ -55,6 +56,9 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
 
     /// <summary>InnoDB reads from one snapshot; SingleStore only has READ COMMITTED.</summary>
     public string? SnapshotIsolationLevel => Descriptor.Id == "singlestore" ? null : "REPEATABLE READ";
+
+    /// <inheritdoc />
+    public virtual ICatalogProvider? Catalog { get; protected set; }
 
     /// <inheritdoc />
     public IQueryExecutor QueryExecutor { get; }

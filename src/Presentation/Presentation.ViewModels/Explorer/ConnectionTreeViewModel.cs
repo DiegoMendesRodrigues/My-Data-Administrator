@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Access;
+using MyDataAdministrator.Application.Contracts.Catalog;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Presentation.Resources;
@@ -32,6 +33,8 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     private HashSet<string> _vacuumTable = new(StringComparer.Ordinal);
     private HashSet<string> _vacuumDatabase = new(StringComparer.Ordinal);
     private HashSet<string> _accessRead = new(StringComparer.Ordinal);
+    private HashSet<string> _monitoring = new(StringComparer.Ordinal);
+    private Dictionary<string, IReadOnlyList<CatalogFolder>> _catalog = new(StringComparer.Ordinal);
 
     /// <summary>Creates the panel.</summary>
     public ConnectionTreeViewModel(ConnectionsViewModel connections, WorkspaceHost workspaces)
@@ -117,6 +120,8 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         _vacuumTable = connectors.Where(c => c.VacuumTable).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _vacuumDatabase = connectors.Where(c => c.VacuumDatabase).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _accessRead = connectors.Where(c => c.AccessRead).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        _monitoring = connectors.Where(c => c.Monitoring).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        _catalog = connectors.Where(c => c.CatalogFolders is { Count: > 0 }).ToDictionary(c => c.Id, c => c.CatalogFolders!, StringComparer.Ordinal);
         _hiddenGroups = new(await _connections.LoadHiddenGroupsAsync(), StringComparer.CurrentCultureIgnoreCase);
         if (_hidden.Count > 0 || _groups.Count > 0 || _hiddenGroups.Count > 0)
         {
@@ -141,6 +146,60 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     {
         return new SecurityFolderViewModel(workspace, () => _connections.UseCases.RunAsync<IAccessControlUseCases, Result<IReadOnlyList<PrincipalDto>>>(
             uc => uc.ListPrincipalsAsync(workspace.Session.SessionId.Value, CancellationToken.None)));
+    }
+
+    /// <summary>
+    /// The catalog nodes of an open session (ADR-MDA-071): the databases folder, the other folders of the database, system
+    /// information and administration.
+    /// </summary>
+    internal (CatalogFolderViewModel? Databases, IReadOnlyList<ExplorerItemViewModel> After) CatalogNodes(SessionWorkspaceViewModel workspace)
+    {
+        var folders = _catalog.GetValueOrDefault(workspace.Profile.ConnectorId) ?? [];
+        CatalogFolderViewModel Node(CatalogFolder folder) => new(workspace, folder, () =>
+        {
+            var id = workspace.Session.SessionId.Value;
+            var kind = folder.Kind;
+            return _connections.UseCases.RunAsync<ICatalogUseCases, Result<CatalogListing>>(uc => uc.ListAsync(id, kind, CancellationToken.None));
+        });
+
+        var database = folders.Where(f => f.Group == CatalogGroup.Database).ToList();
+        var first = database.FirstOrDefault(f => f.Kind == CatalogFolderKind.Databases);
+        var after = new List<ExplorerItemViewModel>(database.Where(f => f != first).Select(Node));
+        var information = folders.Where(f => f.Group == CatalogGroup.SystemInfo).Select(Node).ToList<ExplorerItemViewModel>();
+        if (information.Count > 0)
+        {
+            after.Add(new CatalogGroupViewModel(Strings.CatalogSystemInfo, "Filter", information));
+        }
+
+        if (IsRelational(workspace.Profile.ConnectorId) || folders.Any(f => f.Group == CatalogGroup.Administer))
+        {
+            var administer = new List<ExplorerItemViewModel>();
+            if (IsRelational(workspace.Profile.ConnectorId))
+            {
+                administer.Add(new CatalogLinkViewModel(workspace, CatalogLinkTarget.Tasks));
+            }
+
+            if (_monitoring.Contains(workspace.Profile.ConnectorId))
+            {
+                administer.Add(new CatalogLinkViewModel(workspace, CatalogLinkTarget.Sessions));
+                administer.Add(new CatalogLinkViewModel(workspace, CatalogLinkTarget.Locks));
+            }
+
+            administer.AddRange(folders.Where(f => f.Group == CatalogGroup.Administer).Select(Node));
+            after.Add(new CatalogGroupViewModel(Strings.CatalogAdminister, "Database", administer));
+        }
+
+        return (first is null ? null : Node(first), after);
+    }
+
+    /// <summary>The saved tasks of a connection.</summary>
+    public SavedTasksViewModel Tasks(SessionWorkspaceViewModel workspace) => new(_connections.UseCases, workspace);
+
+    /// <summary>The window of an object of the catalog, or the form that creates one.</summary>
+    public CatalogDialogViewModel Dialog(CatalogFolderViewModel folder, CatalogItemViewModel? item)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        return new CatalogDialogViewModel(_connections.UseCases, folder, item?.Item);
     }
 
     /// <summary>Changes the name of a connection.</summary>
@@ -627,6 +686,7 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
         _schemas = null;
         _rootFolders.Clear();
         _security = null;
+        _catalogNodes = null;
         Workspace = workspace;
         Children.Clear();
         if (workspace is null)
@@ -655,6 +715,9 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
     }
 
     private SecurityFolderViewModel? _security;
+
+    // Kept between refreshes, so the folders stay open and are not read again.
+    private (SessionWorkspaceViewModel Workspace, CatalogFolderViewModel? Databases, IReadOnlyList<ExplorerItemViewModel> After)? _catalogNodes;
 
     private void OnObjectsChanged(object? sender, NotifyCollectionChangedEventArgs e) => ShowObjects();
 
@@ -690,7 +753,7 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
     }
 
     // After the objects of the database, for the connectors that show users and roles.
-    private void AddSecurity()
+    private void AddExtras()
     {
         if (Workspace is { } workspace && _tree.CanReadAccess(workspace.Profile.ConnectorId))
         {
@@ -700,6 +763,25 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
             }
 
             Children.Add(_security);
+        }
+
+        if (Workspace is { } open)
+        {
+            if (_catalogNodes?.Workspace != open)
+            {
+                var (databases, after) = _tree.CatalogNodes(open);
+                _catalogNodes = (open, databases, after);
+            }
+
+            if (_catalogNodes.Value.Databases is { } folder)
+            {
+                Children.Insert(0, folder);
+            }
+
+            foreach (var line in _catalogNodes.Value.After)
+            {
+                Children.Add(line);
+            }
         }
     }
 
@@ -721,7 +803,7 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
         if (workspace.RootsError is { } error)
         {
             Children.Add(new ExplorerLeafViewModel(error, "Close"));
-            AddSecurity();
+            AddExtras();
             return;
         }
 
@@ -732,7 +814,7 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
             _schemas ??= new SchemasFolderViewModel(workspace, null);
             _schemas.Show(workspace.Objects);
             Children.Add(_schemas);
-            AddSecurity();
+            AddExtras();
             return;
         }
 
@@ -768,7 +850,7 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
             Children.Add(new ExplorerLeafViewModel(Strings.Format(Strings.ExplorerTruncated, SessionWorkspaceViewModel.MetadataLimit), "Filter"));
         }
 
-        AddSecurity();
+        AddExtras();
     }
 
     private void ShowSchema()
@@ -779,7 +861,7 @@ public sealed partial class ConnectionNodeViewModel : ExplorerItemViewModel
             Children.Add(child);
         }
 
-        AddSecurity();
+        AddExtras();
     }
 
     private void OnSchemaChanged(object? sender, NotifyCollectionChangedEventArgs e) => ShowSchema();

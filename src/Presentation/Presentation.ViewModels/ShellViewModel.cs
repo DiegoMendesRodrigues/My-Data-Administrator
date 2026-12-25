@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Contracts.Monitoring;
+using MyDataAdministrator.Application.Contracts.Tasks;
 using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Audit;
@@ -436,6 +437,37 @@ public sealed partial class ShellViewModel : ViewModelBase
 
         var page = new TableDesignerViewModel(_connections.UseCases, _workspaces, workspace, schema);
         CurrentPage = page;
+        await LastNavigation;
+    }
+
+    /// <summary>Shows the sessions and locks of a connection.</summary>
+    public async Task ShowSessionsAsync(SessionWorkspaceViewModel workspace)
+    {
+        ArgumentNullException.ThrowIfNull(workspace);
+        var page = (MonitorViewModel)MonitorPage;
+        page.Connection = workspace;
+        CurrentPage = page;
+        await LastNavigation;
+    }
+
+    /// <summary>Opens a saved task: a script goes to a new tab of the editor, a backup path to the backup page. Nothing runs.</summary>
+    public async Task OpenTaskAsync(SessionWorkspaceViewModel workspace, SavedTaskDto task)
+    {
+        ArgumentNullException.ThrowIfNull(workspace);
+        ArgumentNullException.ThrowIfNull(task);
+        if (task.Kind == SavedTaskKind.Script)
+        {
+            workspace.OpenInNewTab(task.Content);
+            CurrentPage = workspace;
+        }
+        else
+        {
+            var page = (BackupViewModel)BackupPage;
+            page.Connection = workspace;
+            page.Path = task.Content;
+            CurrentPage = page;
+        }
+
         await LastNavigation;
     }
 

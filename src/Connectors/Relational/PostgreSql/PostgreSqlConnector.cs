@@ -43,6 +43,7 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
         MetadataProvider = new PostgreSqlMetadataProvider(provider);
         SchemaReader = new PostgreSqlSchemaReader(provider);
         QueryExecutor = new AdoNetQueryExecutor(provider);
+        Catalog = PostgreSqlCatalog.Build(QueryExecutor);
     }
 
     /// <inheritdoc />
@@ -60,6 +61,9 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }
+
+    /// <inheritdoc />
+    public virtual ICatalogProvider? Catalog { get; protected set; }
 
     /// <inheritdoc />
     public IQueryExecutor QueryExecutor { get; }

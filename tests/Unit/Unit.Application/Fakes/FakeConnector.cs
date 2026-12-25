@@ -35,6 +35,8 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
 
     public IMonitoringProvider? Monitoring { get; set; }
 
+    public ICatalogProvider? Catalog { get; set; }
+
     public IAccessControlProvider? AccessControl { get; set; }
 
     public IPlanProvider? Plans { get; set; }

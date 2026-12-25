@@ -37,6 +37,7 @@ public sealed class Db2Connector : IDatabaseConnector, ICapabilityProvider
         MetadataProvider = new Db2MetadataProvider(provider);
         SchemaReader = new Db2SchemaReader(provider);
         QueryExecutor = new Db2QueryExecutor(provider);
+        Catalog = Db2Catalog.Build(QueryExecutor);
     }
 
     /// <inheritdoc />
@@ -54,6 +55,9 @@ public sealed class Db2Connector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IMetadataProvider MetadataProvider { get; }
+
+    /// <inheritdoc />
+    public ICatalogProvider? Catalog { get; }
 
     /// <inheritdoc />
     public IQueryExecutor QueryExecutor { get; }

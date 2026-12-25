@@ -31,6 +31,8 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
 
     internal DbSet<SqlSnippetRecord> SqlSnippets => Set<SqlSnippetRecord>();
 
+    internal DbSet<SavedTaskRecord> SavedTasks => Set<SavedTaskRecord>();
+
     internal DbSet<AiProviderRecord> AiProviders => Set<AiProviderRecord>();
 
     internal DbSet<AiConsentRecord> AiConsents => Set<AiConsentRecord>();
@@ -214,6 +216,19 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
             e.HasOne<AlertRuleRecord>().WithMany().HasForeignKey(x => x.RuleId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => x.AtUtc).HasDatabaseName("ix_alert_events_at_utc");
             e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_alert_events_connection_id");
+        });
+
+        modelBuilder.Entity<SavedTaskRecord>(e =>
+        {
+            e.ToTable("saved_tasks");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.Property(x => x.Name).HasColumnName("name");
+            e.Property(x => x.Kind).HasColumnName("kind");
+            e.Property(x => x.Content).HasColumnName("content");
+            e.HasOne<ConnectionProfileRecord>().WithMany().HasForeignKey(x => x.ConnectionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_saved_tasks_connection_id");
         });
 
         modelBuilder.Entity<SqlSnippetRecord>(e =>

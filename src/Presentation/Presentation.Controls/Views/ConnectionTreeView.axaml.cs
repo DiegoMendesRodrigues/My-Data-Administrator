@@ -197,6 +197,61 @@ public partial class ConnectionTreeView : UserControl
             case MetadataNodeViewModel node when IsData(node):
                 Show(node);
                 break;
+            case CatalogItemViewModel item:
+                _ = ShowCatalogAsync(item.Folder, item);
+                break;
+            case CatalogLinkViewModel link:
+                _ = ShowLinkAsync(link);
+                break;
+        }
+    }
+
+    private async Task ShowCatalogAsync(CatalogFolderViewModel folder, CatalogItemViewModel? item)
+    {
+        if (DataContext is ConnectionTreeViewModel tree && TopLevel.GetTopLevel(this) is Window owner)
+        {
+            await CatalogWindow.ShowAsync(owner, tree.Dialog(folder, item));
+        }
+    }
+
+    private async Task ShowLinkAsync(CatalogLinkViewModel link)
+    {
+        if (DataContext is not ConnectionTreeViewModel tree || Shell is not { } shell || TopLevel.GetTopLevel(this) is not Window owner)
+        {
+            return;
+        }
+
+        if (link.Target == CatalogLinkTarget.Tasks)
+        {
+            await SavedTasksWindow.ShowAsync(owner, tree.Tasks(link.Workspace), shell);
+        }
+        else
+        {
+            await shell.ShowSessionsAsync(link.Workspace);
+        }
+    }
+
+    private void OnCatalogNew(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is CatalogFolderViewModel folder)
+        {
+            _ = ShowCatalogAsync(folder, null);
+        }
+    }
+
+    private void OnCatalogRefresh(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is CatalogFolderViewModel folder)
+        {
+            _ = folder.ReloadAsync();
+        }
+    }
+
+    private void OnCatalogProperties(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is CatalogItemViewModel item)
+        {
+            _ = ShowCatalogAsync(item.Folder, item);
         }
     }
 

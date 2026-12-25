@@ -13,6 +13,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Catalog;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.TableDesign;
 using MyDataAdministrator.Desktop;
@@ -999,6 +1000,64 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
         window.Show();
         Pump();
         return window;
+    }
+
+    [Fact]
+    public async Task CatalogFolders_ShowAnObject_AndASavedTaskOpensInTheEditor()
+    {
+        await using (var scope = _host.Services.CreateAsyncScope())
+        {
+            Assert.True((await scope.ServiceProvider.GetRequiredService<ICreateConnectionUseCase>().ExecuteAsync(
+                new CreateConnectionRequest("loja", "sqlite", "Local", "None", TargetPath, null, null, null, false, false, 15), Ct)).IsSuccess);
+        }
+
+        await HeadlessSession.Current.Dispatch(
+            async Task<bool> () =>
+            {
+                var window = Show();
+                var shell = (ShellViewModel)window.DataContext!;
+                await shell.ConnectPage.OnNavigatedToAsync();
+                await shell.ConnectionsPage.Connections[0].OpenCommand.ExecuteAsync(null);
+                var workspace = Assert.IsType<SessionWorkspaceViewModel>(shell.CurrentPage);
+                await shell.LastNavigation;
+                var tree = (ConnectionTreeViewModel)window.GetVisualDescendants().OfType<ConnectionTreeView>().Single().DataContext!;
+                await tree.LoadHiddenAsync();
+
+                var (_, after) = tree.CatalogNodes(workspace);
+                var information = Assert.Single(after.OfType<CatalogGroupViewModel>(), g => g.Name == Strings.CatalogSystemInfo);
+                var settings = Assert.Single(information.Items.OfType<CatalogFolderViewModel>(), f => f.Folder.Kind == CatalogFolderKind.Settings);
+                await settings.ReloadAsync();
+                var item = settings.Items.OfType<CatalogItemViewModel>().First();
+
+                var dialog = tree.Dialog(settings, item);
+                var catalog = new CatalogWindow { DataContext = dialog };
+                catalog.Show();
+                await dialog.LoadAsync();
+                Pump();
+                Assert.NotEmpty(dialog.Properties);
+                Snapshot(catalog, "20-catalog");
+                catalog.Close();
+
+                var tasks = tree.Tasks(workspace);
+                var saved = new SavedTasksWindow { DataContext = tasks };
+                saved.Show();
+                await tasks.LoadAsync();
+                tasks.Name = "Contar";
+                tasks.Content = "SELECT count(*) FROM clientes";
+                await tasks.SaveCommand.ExecuteAsync(null);
+                Pump();
+                var task = Assert.Single(tasks.Tasks);
+                Snapshot(saved, "21-tasks");
+                saved.Close();
+
+                await shell.OpenTaskAsync(workspace, task);
+                Assert.Contains("count(*)", workspace.Document.GetText(), StringComparison.Ordinal);
+
+                await workspace.ConfirmCloseSessionCommand.ExecuteAsync(null);
+                window.Close();
+                return true;
+            },
+            Ct);
     }
 
     [Fact]

@@ -48,6 +48,11 @@ public sealed class CassandraConnector : IDatabaseConnector, ICapabilityProvider
     public IQueryExecutor QueryExecutor => _executor;
 
     /// <inheritdoc />
+    public ICatalogProvider? Catalog => _catalog ??= CassandraCatalog.Build(QueryExecutor);
+
+    private ICatalogProvider? _catalog;
+
+    /// <inheritdoc />
     public IDataBrowseProvider DataBrowser { get; } = new CassandraBrowseProvider();
 
     /// <inheritdoc />

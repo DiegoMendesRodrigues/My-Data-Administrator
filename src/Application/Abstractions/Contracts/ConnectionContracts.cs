@@ -148,6 +148,8 @@ public sealed record ConnectionTestDto(
 /// <param name="AccessRead">Whether users and roles can be seen.</param>
 /// <param name="HasSchemas">Whether objects are organized in schemas.</param>
 /// <param name="SchemaFolders">Folders shown even when empty.</param>
+/// <param name="CatalogFolders">Folders of the server catalog (ADR-MDA-071).</param>
+/// <param name="Monitoring">Whether sessions and locks can be seen.</param>
 public sealed record ConnectorDto(
     string Id,
     string DisplayName,
@@ -159,4 +161,6 @@ public sealed record ConnectorDto(
     bool VacuumDatabase = false,
     bool AccessRead = false,
     bool HasSchemas = false,
-    IReadOnlyList<MyDataAdministrator.Application.Abstractions.Connectors.SchemaFolder>? SchemaFolders = null);
+    IReadOnlyList<MyDataAdministrator.Application.Abstractions.Connectors.SchemaFolder>? SchemaFolders = null,
+    IReadOnlyList<MyDataAdministrator.Application.Contracts.Catalog.CatalogFolder>? CatalogFolders = null,
+    bool Monitoring = false);
