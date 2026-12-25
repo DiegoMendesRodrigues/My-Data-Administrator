@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto (25/12/2026); implementado. O responsável pelo produto pediu a implementação em 25/12/2026 |
+| Status | Aprovado pelo responsável pelo produto em 25/12/2026; implementado |
 | Data | 2026-12-25 |
 | Requisitos | RF-MDA-010, RF-MDA-011, RF-MDA-015, RF-MDA-025, RNF-MDA-005 |
 | Substitui | — |

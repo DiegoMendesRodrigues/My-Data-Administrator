@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto (25/12/2026); implementado. O responsável pelo produto autorizou a execução do plano em 25/12/2026 |
+| Status | Aprovado pelo responsável pelo produto em 25/12/2026; implementado |
 | Data | 2026-12-25 |
 | Requisitos | RF-MDA-010, RF-MDA-012 a 015, RF-MDA-050, CA-MDA-007 |
 | Substitui | — |
