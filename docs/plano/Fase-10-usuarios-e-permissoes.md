@@ -21,8 +21,10 @@ Uma sprint por fase do ADR. EFT §5.3; a forma das ações segue os RF-MDA-012 a
 - Privilégios marcados numa árvore de esquema e objeto com caixas (tabelas, views, sequências e esquemas; no MySQL e no MariaDB, também bancos). A caixa de um esquema com objetos marca todos, um comando por objeto. Privilégios de banco (PostgreSQL e SQL Server) e de servidor continuam no formulário.
 - Ao trocar a senha do usuário da própria conexão, o aplicativo oferece atualizar o cofre e só grava com consentimento. Uma sessão aberta que precise reconectar passa a ler a senha nova.
 
+Em 25/12/2026 o responsável pelo produto testou no Windows a árvore de privilégios e a oferta de atualizar o cofre, com um roteiro, e informou que funcionou. O servidor usado no teste não foi registrado.
+
 ## Pendente
 
 - Aceite manual da tela nos três bancos.
-- Aceite manual da árvore de privilégios e da oferta de atualizar o cofre.
+- Aceite manual da árvore de privilégios e da oferta de atualizar o cofre nos demais servidores e no Linux.
 - Confirmar como os servidores mascaram a senha nos logs.
