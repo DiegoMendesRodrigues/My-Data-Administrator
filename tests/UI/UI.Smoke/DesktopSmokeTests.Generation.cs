@@ -41,7 +41,9 @@ public sealed partial class DesktopSmokeTests
                 var window = Show();
                 var shell = (ShellViewModel)window.DataContext!;
                 await shell.ConnectPage.OnNavigatedToAsync();
+                await shell.Explorer.LoadHiddenAsync();
                 await shell.ConnectionsPage.Connections.Single(c => c.Name == "loja").OpenCommand.ExecuteAsync(null);
+                await shell.LastNavigation;
                 Pump();
                 Assert.True(shell.CanGenerateData);
 

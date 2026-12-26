@@ -1154,6 +1154,7 @@ public sealed partial class DesktopSmokeTests : IAsyncLifetime
                 var window = Show();
                 var shell = (ShellViewModel)window.DataContext!;
                 await shell.ConnectPage.OnNavigatedToAsync();
+                await shell.Explorer.LoadHiddenAsync();
                 await shell.ConnectionsPage.Connections.Single().OpenCommand.ExecuteAsync(null);
                 var page = (MyDataAdministrator.Presentation.ViewModels.Search.SearchViewModel)shell.SearchPage;
                 shell.NavigateCommand.Execute(page);
@@ -1170,8 +1171,15 @@ public sealed partial class DesktopSmokeTests : IAsyncLifetime
                 Snapshot(window, "32-search-objects");
 
                 page.SelectedObject = page.Objects.Single(o => o.Name == "cliente_id");
-                await page.OpenObjectCommand.ExecuteAsync(null);
-                Pump();
+                // The list of connections is read in the background when the window opens; a rebuild of the tree
+                // that arrives after the object was located clears the selection, so it is located again.
+                for (var attempt = 0; attempt < 10 && shell.Explorer.SelectedItem is not MetadataNodeViewModel; attempt++)
+                {
+                    await page.OpenObjectCommand.ExecuteAsync(null);
+                    await Task.Delay(100, Ct);
+                    Pump();
+                }
+
                 var located = Assert.IsType<MetadataNodeViewModel>(shell.Explorer.SelectedItem);
                 Assert.Equal("cliente_id", located.Object.Name);
                 Snapshot(window, "33-search-located");
