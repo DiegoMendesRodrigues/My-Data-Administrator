@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aprovado** pelo responsável pelo produto em 25/12/2026. **Não implementado.** |
+| Status | **Aprovado** pelo responsável pelo produto em 25/12/2026. Implementado nas Sprints 73 e 74 (25/12/2026); o que foi conferido está em `docs/connectors/README.md`. |
 | Data | 2026-12-25 |
 | Requisitos | RF-MDA-016, RF-MDA-010, RF-MDA-030, RN-MDA-009 |
 | Substitui | — |

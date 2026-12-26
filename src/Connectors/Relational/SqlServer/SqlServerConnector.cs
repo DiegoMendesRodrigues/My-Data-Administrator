@@ -73,6 +73,9 @@ public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
     public IQueryExecutor QueryExecutor { get; }
 
     /// <inheritdoc />
+    public IObjectSearchProvider? ObjectSearch { get; } = new RelationalObjectSearchProvider(SearchFlavor.SqlServer);
+
+    /// <inheritdoc />
     public IDataBrowseProvider DataBrowser { get; } = new RelationalBrowseBuilder(BrowseDialect.SqlServer);
 
     /// <inheritdoc />

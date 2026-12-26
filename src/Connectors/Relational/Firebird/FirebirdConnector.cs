@@ -55,6 +55,9 @@ public sealed class FirebirdConnector : IDatabaseConnector, ICapabilityProvider
     public IQueryExecutor QueryExecutor { get; }
 
     /// <inheritdoc />
+    public IObjectSearchProvider? ObjectSearch { get; } = new RelationalObjectSearchProvider(SearchFlavor.Firebird);
+
+    /// <inheritdoc />
     public IDataBrowseProvider DataBrowser { get; } = new RelationalBrowseBuilder(BrowseDialect.Firebird);
 
     /// <inheritdoc />

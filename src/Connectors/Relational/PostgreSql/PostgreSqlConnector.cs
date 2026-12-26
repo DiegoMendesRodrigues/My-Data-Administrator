@@ -73,6 +73,9 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
     public IQueryExecutor QueryExecutor { get; }
 
     /// <inheritdoc />
+    public IObjectSearchProvider? ObjectSearch { get; } = new RelationalObjectSearchProvider(SearchFlavor.PostgreSql);
+
+    /// <inheritdoc />
     public IDataBrowseProvider DataBrowser { get; } = new RelationalBrowseBuilder(BrowseDialect.PostgreSql);
 
     /// <inheritdoc />

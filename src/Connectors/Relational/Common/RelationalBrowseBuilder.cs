@@ -222,6 +222,61 @@ public sealed class RelationalBrowseBuilder(BrowseDialect dialect) : IDataBrowse
         return new DatabaseCommand(text.ToString(), parameters, null, IsReadOnlyIntent: true);
     }
 
+    /// <inheritdoc />
+    public Result<DatabaseCommand> BuildSearchCommand(DataSearchQuery query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        if (!RelationalObjectId.TryParse(query.ObjectId, out var id) || id.Kind != DatabaseObjectKind.Table)
+        {
+            return Error.Validation("browse.object_invalid", "Only tables can be searched.");
+        }
+
+        var known = query.Columns.ToDictionary(c => c.Name, StringComparer.Ordinal);
+        if (query.SearchColumns.Count == 0 || query.Term.Length == 0 || query.Limit is < 1 or > MaxPageSize
+            || query.SearchColumns.Concat(query.KeyColumns).Any(c => !known.ContainsKey(c))
+            || query.SearchColumns.Any(c => known[c].Kind == BrowseValueKind.Binary))
+        {
+            return Error.Validation("browse.page_invalid", "The search request is not valid.");
+        }
+
+        var parameters = new Dictionary<string, object?>();
+        var pattern = "%" + EscapeLike(query.Term) + "%";
+
+        // Columns of another kind are compared as text, as in the filter of the grid.
+        string Match(string column)
+        {
+            var quoted = dialect.Quote(column);
+            var text = known[column].Kind == BrowseValueKind.Text ? quoted : TextOf(quoted);
+            return $"{text} LIKE {Parameter(parameters, pattern)} ESCAPE '{LikeEscape}'";
+        }
+
+        var selected = query.KeyColumns.Concat(query.SearchColumns).Distinct(StringComparer.Ordinal).Select(dialect.Quote);
+        var flags = query.SearchColumns.Select((c, i) =>
+            $"CASE WHEN {Match(c)} THEN 1 ELSE 0 END AS {dialect.Quote("mda_m" + i.ToString(CultureInfo.InvariantCulture))}").ToList();
+        var text = new StringBuilder("SELECT ")
+            .AppendJoin(", ", selected.Concat(flags))
+            .Append(" FROM ")
+            .AppendJoin(".", id.Parts.Select(dialect.Quote))
+            .Append(" WHERE ")
+            .AppendJoin(" OR ", query.SearchColumns.Select(Match));
+        var fetch = query.Limit + 1;
+        if (!dialect.OffsetFetch)
+        {
+            text.Append(CultureInfo.InvariantCulture, $" LIMIT {fetch}");
+        }
+        else if (dialect.UnorderedKey == "1")
+        {
+            // Ordering by the first column would cost a sort, and fails on a large object.
+            text.Append(CultureInfo.InvariantCulture, $" FETCH FIRST {fetch} ROWS ONLY");
+        }
+        else
+        {
+            text.Append(CultureInfo.InvariantCulture, $" ORDER BY {dialect.UnorderedKey} OFFSET 0 ROWS FETCH NEXT {fetch} ROWS ONLY");
+        }
+
+        return new DatabaseCommand(text.ToString(), parameters, null, IsReadOnlyIntent: true);
+    }
+
     private Result<string> FilterClause(BrowseColumn column, BrowseFilter filter, Dictionary<string, object?> parameters)
     {
         var quoted = dialect.Quote(column.Name);
@@ -289,7 +344,10 @@ public sealed class RelationalBrowseBuilder(BrowseDialect dialect) : IDataBrowse
         return dialect.ParameterPrefix + name;
     }
 
-    private string EscapeLike(string value)
+    private string EscapeLike(string value) => EscapeLike(value, dialect);
+
+    /// <summary>The text with the wildcards of <c>LIKE</c> escaped by <c>!</c>.</summary>
+    internal static string EscapeLike(string value, BrowseDialect dialect)
     {
         var builder = new StringBuilder(value.Length + 4);
         foreach (var ch in value)

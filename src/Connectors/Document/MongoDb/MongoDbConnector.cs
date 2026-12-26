@@ -56,6 +56,9 @@ public class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
     public ICatalogProvider? Catalog { get; } = MongoDbCatalog.Build();
 
     /// <inheritdoc />
+    public IObjectSearchProvider? ObjectSearch => new MongoDbObjectSearchProvider(MetadataProvider);
+
+    /// <inheritdoc />
     public IDataBrowseProvider DataBrowser { get; } = new MongoDbBrowseProvider();
 
     /// <inheritdoc />

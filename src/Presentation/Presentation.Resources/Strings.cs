@@ -4661,4 +4661,181 @@ public static class Strings
 
     /// <summary>Undo transfer</summary>
     public static string OpDataTransferUndo => Get(nameof(OpDataTransferUndo));
+
+    /// <summary>Search the database</summary>
+    public static string NavSearch => Get(nameof(NavSearch));
+
+    /// <summary>Search the database...</summary>
+    public static string MenuSearchDatabase => Get(nameof(MenuSearchDatabase));
+
+    /// <summary>Finds objects by name, or a text in the rows, across the whole database. The search opens a session of its own in the same database, only reads and does not hold the editor. The term and the snippets found stay in the memory of this page: they never go to history, logs, audit or AI. Case and accents in the data search follow the database.</summary>
+    public static string SearchIntro => Get(nameof(SearchIntro));
+
+    /// <summary>Connection</summary>
+    public static string SearchConnection => Get(nameof(SearchConnection));
+
+    /// <summary>Text to look for</summary>
+    public static string SearchTerm => Get(nameof(SearchTerm));
+
+    /// <summary>Objects</summary>
+    public static string SearchObjectsTab => Get(nameof(SearchObjectsTab));
+
+    /// <summary>Data</summary>
+    public static string SearchDataTab => Get(nameof(SearchDataTab));
+
+    /// <summary>Search</summary>
+    public static string SearchRun => Get(nameof(SearchRun));
+
+    /// <summary>Also search the text of definitions (views, routines and triggers)</summary>
+    public static string SearchDefinitions => Get(nameof(SearchDefinitions));
+
+    /// <summary>Table</summary>
+    public static string SearchKindTable => Get(nameof(SearchKindTable));
+
+    /// <summary>Column</summary>
+    public static string SearchKindColumn => Get(nameof(SearchKindColumn));
+
+    /// <summary>View</summary>
+    public static string SearchKindView => Get(nameof(SearchKindView));
+
+    /// <summary>Routine</summary>
+    public static string SearchKindRoutine => Get(nameof(SearchKindRoutine));
+
+    /// <summary>Index</summary>
+    public static string SearchKindIndex => Get(nameof(SearchKindIndex));
+
+    /// <summary>Trigger</summary>
+    public static string SearchKindTrigger => Get(nameof(SearchKindTrigger));
+
+    /// <summary>found in the definition</summary>
+    public static string SearchInDefinition => Get(nameof(SearchInDefinition));
+
+    /// <summary>Double-click, or Enter, locates the object in the explorer.</summary>
+    public static string SearchHintObjects => Get(nameof(SearchHintObjects));
+
+    /// <summary>Double-click, or Enter, opens the table filtered by the column found.</summary>
+    public static string SearchHintData => Get(nameof(SearchHintData));
+
+    /// <summary>In this document database, only the fields seen in a sample of each collection are searched; other fields may be left out.</summary>
+    public static string SearchSampleWarning => Get(nameof(SearchSampleWarning));
+
+    /// <summary>Include numbers (compared as text)</summary>
+    public static string SearchNumbers => Get(nameof(SearchNumbers));
+
+    /// <summary>Include dates and times (compared as text)</summary>
+    public static string SearchDates => Get(nameof(SearchDates));
+
+    /// <summary>Include UUIDs (compared as text)</summary>
+    public static string SearchIdentifiers => Get(nameof(SearchIdentifiers));
+
+    /// <summary>See what will be read</summary>
+    public static string SearchPrepare => Get(nameof(SearchPrepare));
+
+    /// <summary>Start search</summary>
+    public static string SearchStart => Get(nameof(SearchStart));
+
+    /// <summary>Schema</summary>
+    public static string SearchSchema => Get(nameof(SearchSchema));
+
+    /// <summary>All</summary>
+    public static string SearchAllSchemas => Get(nameof(SearchAllSchemas));
+
+    /// <summary>{0} table(s) will be read, one at a time.</summary>
+    public static string SearchPlan => Get(nameof(SearchPlan));
+
+    /// <summary>Estimate of the server catalog: about {0} row(s) in {1} table(s).</summary>
+    public static string SearchPlanRows => Get(nameof(SearchPlanRows));
+
+    /// <summary>The catalog has no estimate of rows.</summary>
+    public static string SearchPlanNoEstimate => Get(nameof(SearchPlanNoEstimate));
+
+    /// <summary>Production connection: the search reads whole tables and may load the server.</summary>
+    public static string SearchProduction => Get(nameof(SearchProduction));
+
+    /// <summary>Looking for objects</summary>
+    public static string SearchStageObjects => Get(nameof(SearchStageObjects));
+
+    /// <summary>Reading the list of tables</summary>
+    public static string SearchStagePlan => Get(nameof(SearchStagePlan));
+
+    /// <summary>Searching {0}</summary>
+    public static string SearchStageData => Get(nameof(SearchStageData));
+
+    /// <summary>Table {0} of {1}</summary>
+    public static string SearchProgress => Get(nameof(SearchProgress));
+
+    /// <summary>{0} finding(s).</summary>
+    public static string SearchFound => Get(nameof(SearchFound));
+
+    /// <summary>Nothing found.</summary>
+    public static string SearchNothing => Get(nameof(SearchNothing));
+
+    /// <summary>Search complete.</summary>
+    public static string SearchComplete => Get(nameof(SearchComplete));
+
+    /// <summary>Partial search: some items were not searched.</summary>
+    public static string SearchPartial => Get(nameof(SearchPartial));
+
+    /// <summary>Search cancelled: what is shown is partial.</summary>
+    public static string SearchCancelled => Get(nameof(SearchCancelled));
+
+    /// <summary>Not searched</summary>
+    public static string SearchNotSearched => Get(nameof(SearchNotSearched));
+
+    /// <summary>failed</summary>
+    public static string SearchReasonFailed => Get(nameof(SearchReasonFailed));
+
+    /// <summary>time limit</summary>
+    public static string SearchReasonTimeout => Get(nameof(SearchReasonTimeout));
+
+    /// <summary>total limit of findings reached</summary>
+    public static string SearchReasonTotalLimit => Get(nameof(SearchReasonTotalLimit));
+
+    /// <summary>result cut at the limit</summary>
+    public static string SearchReasonCut => Get(nameof(SearchReasonCut));
+
+    /// <summary>too many columns; only part was searched</summary>
+    public static string SearchReasonTooManyColumns => Get(nameof(SearchReasonTooManyColumns));
+
+    /// <summary>cancelled</summary>
+    public static string SearchReasonCancelled => Get(nameof(SearchReasonCancelled));
+
+    /// <summary>The list of tables was cut at {0}.</summary>
+    public static string SearchTableListCut => Get(nameof(SearchTableListCut));
+
+    /// <summary>Open a connection to search.</summary>
+    public static string SearchNeedConnection => Get(nameof(SearchNeedConnection));
+
+    /// <summary>Write the text to look for.</summary>
+    public static string SearchNeedTerm => Get(nameof(SearchNeedTerm));
+
+    /// <summary>This connector does not have this search.</summary>
+    public static string SearchUnsupported => Get(nameof(SearchUnsupported));
+
+    /// <summary>Table</summary>
+    public static string SearchColumnTable => Get(nameof(SearchColumnTable));
+
+    /// <summary>Column</summary>
+    public static string SearchColumnColumn => Get(nameof(SearchColumnColumn));
+
+    /// <summary>Key</summary>
+    public static string SearchColumnKey => Get(nameof(SearchColumnKey));
+
+    /// <summary>Snippet</summary>
+    public static string SearchColumnSnippet => Get(nameof(SearchColumnSnippet));
+
+    /// <summary>Name</summary>
+    public static string SearchColumnName => Get(nameof(SearchColumnName));
+
+    /// <summary>Kind</summary>
+    public static string SearchColumnKind => Get(nameof(SearchColumnKind));
+
+    /// <summary>Where</summary>
+    public static string SearchColumnWhere => Get(nameof(SearchColumnWhere));
+
+    /// <summary>Open</summary>
+    public static string SearchOpenItem => Get(nameof(SearchOpenItem));
+
+    /// <summary>The object was not found in the explorer.</summary>
+    public static string SearchNotLocated => Get(nameof(SearchNotLocated));
 }

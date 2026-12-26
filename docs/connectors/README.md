@@ -419,6 +419,24 @@ Pastas que o conector declara em cada conexão aberta. "(a)" tem ações (criar,
 
 Os relacionais ganham também **Administrar > Tarefas** (tarefas salvas) e, onde há monitoramento, atalhos para sessões e bloqueios.
 
+## Busca no banco inteiro (ADR-MDA-074, RF-MDA-016)
+
+Não há chave de capacidade: o conector que oferece a porta `ObjectSearch` busca objetos, e o que gera `BuildSearchCommand` busca dados. A busca só lê.
+
+| Conector | Objetos | Texto das definições | Dados | Estimativa de linhas antes da busca |
+|---|---|---|---|---|
+| PostgreSQL e derivados do mesmo conector | Sim | Views, rotinas, gatilhos | Sim | Sim |
+| SQL Server e derivados | Sim | Views, rotinas, gatilhos | Sim | Sim |
+| MySQL, MariaDB e derivados | Sim | Views, rotinas, gatilhos | Sim | Sim |
+| SQLite | Sim | Views e gatilhos | Sim | Não |
+| DuckDB | Sim | Views e macros | Sim | Sim |
+| Oracle | Sim | Views (começo do texto, `text_vc`), rotinas e gatilhos | Sim | Sim |
+| Firebird | Sim | Views, rotinas, gatilhos | Sim | Não |
+| MongoDB e FerretDB | Coleções, campos amostrados, views e índices | Não | Sim, só nos campos de uma amostra | Não |
+| Db2 e os demais não relacionais | Não | Não | Não | Não |
+
+Limites: 100 achados por tabela, 1.000 no total, 30 s por tabela, 400 colunas por tabela e 5.000 tabelas. O que fica de fora aparece em "Não pesquisados". Maiúsculas e acentos seguem o banco. O MySQL e o MariaDB ocultam do catálogo as tabelas sem permissão, então elas não aparecem na lista de não pesquisadas. Só SQLite, DuckDB e SQL Server LocalDB foram executados nos testes locais; PostgreSQL, MySQL e MariaDB rodam no CI; Oracle, Firebird e MongoDB não têm teste da busca contra servidor.
+
 ## O que vale para todos
 
 - **Segredos:** a senha vem do cofre do sistema (`ISecretStore`) só durante a abertura e nunca vai para o SQLite local nem para os logs. Nenhum conector usa pool de conexões, para que a senha não fique em cache e fechar a sessão encerre a conexão.

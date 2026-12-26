@@ -52,6 +52,9 @@ public sealed class OracleConnector : IDatabaseConnector, ICapabilityProvider
     public IQueryExecutor QueryExecutor { get; }
 
     /// <inheritdoc />
+    public IObjectSearchProvider? ObjectSearch { get; } = new RelationalObjectSearchProvider(SearchFlavor.Oracle);
+
+    /// <inheritdoc />
     public IDataBrowseProvider DataBrowser { get; } = new RelationalBrowseBuilder(BrowseDialect.Oracle);
 
     /// <inheritdoc />

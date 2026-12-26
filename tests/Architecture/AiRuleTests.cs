@@ -14,6 +14,7 @@ public sealed class AiRuleTests
 
     private static readonly string[] Forbidden =
     [
+        Ports + "Connectors.IObjectSearchProvider", Ports + "UseCases.ISearchDataUseCase", Ports + "UseCases.ISearchObjectsUseCase",
         Ports + "Connectors.IQueryExecutor", Ports + "Connectors.IStreamingQueryExecutor", Ports + "Connectors.IDataEditProvider",
         Ports + "Connectors.IAdminActionProvider", Ports + "Connectors.IBackupProvider", Ports + "Connectors.IMonitoringProvider",
         Ports + "Connectors.IDatabaseConnector", Ports + "Connectors.IDatabaseSession", Ports + "Sessions.ISessionManager",

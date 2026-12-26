@@ -53,6 +53,9 @@ public sealed class SqliteConnector : IDatabaseConnector, ICapabilityProvider
     private ICatalogProvider? _catalog;
 
     /// <inheritdoc />
+    public IObjectSearchProvider? ObjectSearch { get; } = new RelationalObjectSearchProvider(SearchFlavor.Sqlite);
+
+    /// <inheritdoc />
     public IDataBrowseProvider DataBrowser { get; } = new RelationalBrowseBuilder(BrowseDialect.Sqlite);
 
     /// <inheritdoc />

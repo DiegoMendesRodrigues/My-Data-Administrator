@@ -1124,6 +1124,83 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task SearchOfTheDatabase_FindsObjectsAndRows_LocatesAndOpensThem()
+    {
+        var path = Path.Combine(_directory, "busca.db");
+        await using (var connection = new SqliteConnection($"Data Source={path};Pooling=False"))
+        {
+            await connection.OpenAsync(Ct);
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT, observacao TEXT);
+                CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER, obs TEXT);
+                CREATE INDEX pedidos_cliente ON pedidos (cliente_id);
+                INSERT INTO clientes VALUES (1, 'Maria', 'cliente antiga'), (2, 'Ana', 'pede nota');
+                INSERT INTO pedidos VALUES (10, 1, 'entregar ao cliente'), (11, 2, NULL);
+                """;
+            await command.ExecuteNonQueryAsync(Ct);
+        }
+
+        await using (var scope = _host.Services.CreateAsyncScope())
+        {
+            var create = scope.ServiceProvider.GetRequiredService<ICreateConnectionUseCase>();
+            Assert.True((await create.ExecuteAsync(new CreateConnectionRequest("loja", "sqlite", "Local", "None", path, null, null, null, false, false, 15), Ct)).IsSuccess);
+        }
+
+        await HeadlessSession.Current.Dispatch(
+            async Task<bool> () =>
+            {
+                var window = Show();
+                var shell = (ShellViewModel)window.DataContext!;
+                await shell.ConnectPage.OnNavigatedToAsync();
+                await shell.ConnectionsPage.Connections.Single().OpenCommand.ExecuteAsync(null);
+                var page = (MyDataAdministrator.Presentation.ViewModels.Search.SearchViewModel)shell.SearchPage;
+                shell.NavigateCommand.Execute(page);
+                await shell.LastNavigation;
+                Pump();
+                var workspace = page.Connection!;
+
+                page.Term = "cliente";
+                await page.SearchObjectsCommand.ExecuteAsync(null);
+                Pump();
+                Assert.Equal("Success", page.ObjectsOutcome);
+                Assert.Contains(page.Objects, o => o.Name == "clientes");
+                Assert.Contains(page.Objects, o => o.Name == "cliente_id");
+                Snapshot(window, "32-search-objects");
+
+                page.SelectedObject = page.Objects.Single(o => o.Name == "cliente_id");
+                await page.OpenObjectCommand.ExecuteAsync(null);
+                Pump();
+                var located = Assert.IsType<MetadataNodeViewModel>(shell.Explorer.SelectedItem);
+                Assert.Equal("cliente_id", located.Object.Name);
+                Snapshot(window, "33-search-located");
+
+                Find<TabControl>(window, "SearchTabs").SelectedIndex = 1;
+                await page.PrepareCommand.ExecuteAsync(null);
+                Pump();
+                Assert.True(page.HasPlan, page.DataStatus);
+                await page.SearchDataCommand.ExecuteAsync(null);
+                Pump();
+                Assert.Equal("Success", page.DataOutcome);
+                Assert.Equal(2, page.Findings.Count);
+                Snapshot(window, "34-search-data");
+
+                page.SelectedFinding = page.Findings.Single(f => f.Table == "pedidos" || f.Table.EndsWith(".pedidos", StringComparison.Ordinal));
+                await page.OpenFindingCommand.ExecuteAsync(null);
+                Pump();
+                Assert.Same(workspace, shell.CurrentPage);
+                var browser = workspace.ActiveTab.SelectedResult!.Browser!;
+                Assert.Single(browser.Grid.Rows);
+                Snapshot(window, "35-search-opened-table");
+
+                await workspace.ConfirmCloseSessionCommand.ExecuteAsync(null);
+                window.Close();
+                return true;
+            },
+            Ct);
+    }
+
+    [Fact]
     public async Task ClosedSession_IsReleased_WithItsEditorsAndResults()
     {
         await using (var scope = _host.Services.CreateAsyncScope())

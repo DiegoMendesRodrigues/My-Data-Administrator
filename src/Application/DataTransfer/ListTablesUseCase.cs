@@ -13,12 +13,6 @@ namespace MyDataAdministrator.Application.DataTransfer;
 /// <summary>Walks the metadata tree of a session down to its tables (databases and schemas on the way), at most three levels deep.</summary>
 internal sealed class ListTablesUseCase(ISessionManager sessions) : IListTablesUseCase
 {
-    private const int MaxDepth = 3;
-    private const int MaxTables = 5_000;
-
-    // The largest page a connector gives: each page makes the server list the level again.
-    private const int PageSize = 1_000;
-
     public async Task<Result<IReadOnlyList<TableRefDto>>> ExecuteAsync(Guid sessionId, CancellationToken cancellationToken)
     {
         if (!sessions.TryGet(new SessionId(sessionId), out var handle))
@@ -34,22 +28,39 @@ internal sealed class ListTablesUseCase(ISessionManager sessions) : IListTablesU
         using (lifetime)
         {
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, handle.Lifetime.Closing);
-            var tables = new List<TableRefDto>();
-            try
-            {
-                var failure = await WalkAsync(handle, null, 0, tables, linked.Token);
-                if (failure is not null)
-                {
-                    return failure;
-                }
-            }
-            catch (OperationCanceledException) when (linked.IsCancellationRequested)
-            {
-                return Result<IReadOnlyList<TableRefDto>>.Cancelled();
-            }
-
-            return tables.OrderBy(t => t.Schema, StringComparer.OrdinalIgnoreCase).ThenBy(t => t.Name, StringComparer.OrdinalIgnoreCase).ToArray();
+            return await TableWalk.ListAsync(handle, linked.Token);
         }
+    }
+}
+
+/// <summary>The tables of the database of a session: also the scope of the search of data (ADR-MDA-074).</summary>
+internal static class TableWalk
+{
+    private const int MaxDepth = 3;
+
+    /// <summary>Most tables listed; a list of exactly this size may have been cut.</summary>
+    public const int MaxTables = Contracts.Search.DataSearchPlanDto.MaxTables;
+
+    // The largest page a connector gives: each page makes the server list the level again.
+    private const int PageSize = 1_000;
+
+    public static async Task<Result<IReadOnlyList<TableRefDto>>> ListAsync(SessionHandle handle, CancellationToken cancellationToken)
+    {
+        var tables = new List<TableRefDto>();
+        try
+        {
+            var failure = await WalkAsync(handle, null, 0, tables, cancellationToken);
+            if (failure is not null)
+            {
+                return failure;
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return Result<IReadOnlyList<TableRefDto>>.Cancelled();
+        }
+
+        return tables.OrderBy(t => t.Schema, StringComparer.OrdinalIgnoreCase).ThenBy(t => t.Name, StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
     private static async Task<Error?> WalkAsync(SessionHandle handle, string? parentId, int depth, List<TableRefDto> tables, CancellationToken cancellationToken)

@@ -4845,4 +4845,181 @@ Restaurar substitui os dados atuais.</value>
   <data name="Batch_batch_columns_missing" xml:space="preserve"><value>A tabela existente não tem todas as colunas.</value></data>
   <data name="Batch_batch_ddl_unsupported" xml:space="preserve"><value>O destino não aceita a estrutura desta tabela.</value></data>
   <data name="Batch_batch_existing_cycle" xml:space="preserve"><value>Tabelas existentes que se referenciam não podem ser preenchidas sem alterar a estrutura.</value></data>
+  <data name="NavSearch" xml:space="preserve">
+    <value>Buscar no banco</value>
+  </data>
+  <data name="MenuSearchDatabase" xml:space="preserve">
+    <value>Buscar no banco...</value>
+  </data>
+  <data name="SearchIntro" xml:space="preserve">
+    <value>Procura objetos pelo nome, ou um texto nas linhas, no banco inteiro. A busca abre uma sessão própria no mesmo banco, apenas lê e não prende o editor. O termo e os trechos encontrados ficam só na memória desta página: não vão para histórico, log, auditoria nem para a IA. Maiúsculas e acentos, na busca em dados, seguem o banco.</value>
+  </data>
+  <data name="SearchConnection" xml:space="preserve">
+    <value>Conexão</value>
+  </data>
+  <data name="SearchTerm" xml:space="preserve">
+    <value>Texto procurado</value>
+  </data>
+  <data name="SearchObjectsTab" xml:space="preserve">
+    <value>Objetos</value>
+  </data>
+  <data name="SearchDataTab" xml:space="preserve">
+    <value>Dados</value>
+  </data>
+  <data name="SearchRun" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="SearchDefinitions" xml:space="preserve">
+    <value>Procurar também no texto das definições (views, rotinas e gatilhos)</value>
+  </data>
+  <data name="SearchKindTable" xml:space="preserve">
+    <value>Tabela</value>
+  </data>
+  <data name="SearchKindColumn" xml:space="preserve">
+    <value>Coluna</value>
+  </data>
+  <data name="SearchKindView" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="SearchKindRoutine" xml:space="preserve">
+    <value>Rotina</value>
+  </data>
+  <data name="SearchKindIndex" xml:space="preserve">
+    <value>Índice</value>
+  </data>
+  <data name="SearchKindTrigger" xml:space="preserve">
+    <value>Gatilho</value>
+  </data>
+  <data name="SearchInDefinition" xml:space="preserve">
+    <value>achado na definição</value>
+  </data>
+  <data name="SearchHintObjects" xml:space="preserve">
+    <value>Duplo clique, ou Enter, localiza o objeto no explorador.</value>
+  </data>
+  <data name="SearchHintData" xml:space="preserve">
+    <value>Duplo clique, ou Enter, abre a tabela filtrada pela coluna achada.</value>
+  </data>
+  <data name="SearchSampleWarning" xml:space="preserve">
+    <value>Neste banco de documentos, só os campos vistos numa amostra de cada coleção são pesquisados; outros campos podem ter ficado de fora.</value>
+  </data>
+  <data name="SearchNumbers" xml:space="preserve">
+    <value>Incluir números (comparados como texto)</value>
+  </data>
+  <data name="SearchDates" xml:space="preserve">
+    <value>Incluir datas e horas (comparadas como texto)</value>
+  </data>
+  <data name="SearchIdentifiers" xml:space="preserve">
+    <value>Incluir UUID (comparados como texto)</value>
+  </data>
+  <data name="SearchPrepare" xml:space="preserve">
+    <value>Ver o que será lido</value>
+  </data>
+  <data name="SearchStart" xml:space="preserve">
+    <value>Iniciar busca</value>
+  </data>
+  <data name="SearchSchema" xml:space="preserve">
+    <value>Esquema</value>
+  </data>
+  <data name="SearchAllSchemas" xml:space="preserve">
+    <value>Todos</value>
+  </data>
+  <data name="SearchPlan" xml:space="preserve">
+    <value>Serão lidas {0} tabela(s), uma a uma.</value>
+  </data>
+  <data name="SearchPlanRows" xml:space="preserve">
+    <value>Estimativa do catálogo do servidor: cerca de {0} linha(s) em {1} tabela(s).</value>
+  </data>
+  <data name="SearchPlanNoEstimate" xml:space="preserve">
+    <value>O catálogo não tem estimativa de linhas.</value>
+  </data>
+  <data name="SearchProduction" xml:space="preserve">
+    <value>Conexão de Produção: a busca lê tabelas inteiras e pode pesar no servidor.</value>
+  </data>
+  <data name="SearchStageObjects" xml:space="preserve">
+    <value>Procurando objetos</value>
+  </data>
+  <data name="SearchStagePlan" xml:space="preserve">
+    <value>Lendo a lista de tabelas</value>
+  </data>
+  <data name="SearchStageData" xml:space="preserve">
+    <value>Pesquisando {0}</value>
+  </data>
+  <data name="SearchProgress" xml:space="preserve">
+    <value>Tabela {0} de {1}</value>
+  </data>
+  <data name="SearchFound" xml:space="preserve">
+    <value>{0} achado(s).</value>
+  </data>
+  <data name="SearchNothing" xml:space="preserve">
+    <value>Nada encontrado.</value>
+  </data>
+  <data name="SearchComplete" xml:space="preserve">
+    <value>Busca completa.</value>
+  </data>
+  <data name="SearchPartial" xml:space="preserve">
+    <value>Busca parcial: há itens não pesquisados.</value>
+  </data>
+  <data name="SearchCancelled" xml:space="preserve">
+    <value>Busca cancelada: o que aparece é parcial.</value>
+  </data>
+  <data name="SearchNotSearched" xml:space="preserve">
+    <value>Não pesquisados</value>
+  </data>
+  <data name="SearchReasonFailed" xml:space="preserve">
+    <value>falha</value>
+  </data>
+  <data name="SearchReasonTimeout" xml:space="preserve">
+    <value>tempo limite</value>
+  </data>
+  <data name="SearchReasonTotalLimit" xml:space="preserve">
+    <value>limite total de achados atingido</value>
+  </data>
+  <data name="SearchReasonCut" xml:space="preserve">
+    <value>resultado cortado no limite</value>
+  </data>
+  <data name="SearchReasonTooManyColumns" xml:space="preserve">
+    <value>colunas demais; só parte foi pesquisada</value>
+  </data>
+  <data name="SearchReasonCancelled" xml:space="preserve">
+    <value>cancelada</value>
+  </data>
+  <data name="SearchTableListCut" xml:space="preserve">
+    <value>A lista de tabelas foi cortada em {0}.</value>
+  </data>
+  <data name="SearchNeedConnection" xml:space="preserve">
+    <value>Abra uma conexão para buscar.</value>
+  </data>
+  <data name="SearchNeedTerm" xml:space="preserve">
+    <value>Escreva o texto a procurar.</value>
+  </data>
+  <data name="SearchUnsupported" xml:space="preserve">
+    <value>Este conector não tem essa busca.</value>
+  </data>
+  <data name="SearchColumnTable" xml:space="preserve">
+    <value>Tabela</value>
+  </data>
+  <data name="SearchColumnColumn" xml:space="preserve">
+    <value>Coluna</value>
+  </data>
+  <data name="SearchColumnKey" xml:space="preserve">
+    <value>Chave</value>
+  </data>
+  <data name="SearchColumnSnippet" xml:space="preserve">
+    <value>Trecho</value>
+  </data>
+  <data name="SearchColumnName" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="SearchColumnKind" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="SearchColumnWhere" xml:space="preserve">
+    <value>Onde</value>
+  </data>
+  <data name="SearchOpenItem" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="SearchNotLocated" xml:space="preserve">
+    <value>O objeto não foi encontrado no explorador.</value>
+  </data>
 </root>

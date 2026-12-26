@@ -54,6 +54,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         AlertSignal alertSignal,
         PreferencesViewModel preferences,
         ConnectViewModel connect,
+        Search.SearchViewModel search,
         ShortcutMap shortcuts,
         AboutViewModel about,
         WorkspaceHost workspaces)
@@ -62,7 +63,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(preferences);
         _workspaces = workspaces;
         _alertSignal = alertSignal;
-        Pages = new ReadOnlyCollection<PageViewModel>([connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, ai, preferences, connect]);
+        Pages = new ReadOnlyCollection<PageViewModel>([connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, ai, search, preferences, connect]);
         NavigationItems = [];
         About = about;
         Explorer = new ConnectionTreeViewModel(connections, workspaces);
@@ -79,12 +80,14 @@ public sealed partial class ShellViewModel : ViewModelBase
         AlertsPage = alerts;
         BackupPage = backup;
         AiPage = ai;
+        SearchPage = search;
 
         OpenTabs = [];
         Appearance = preferences;
         _currentPage = Empty;
         _connections = connections;
 
+        search.Locate = Explorer.RevealAsync;
         workspaces.Opener = connections.OpenInBackgroundAsync;
         workspaces.Opened += (_, workspace) => NavigationItems.Add(workspace);
         workspaces.Activated += (_, workspace) => CurrentPage = workspace;
@@ -162,6 +165,9 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     /// <summary>AI providers (Ferramentas).</summary>
     public PageViewModel AiPage { get; }
+
+    /// <summary>Search of the whole database (Ferramentas).</summary>
+    public PageViewModel SearchPage { get; }
 
     /// <summary>The selected item of the navigation panel; null when the current page is not listed there.</summary>
     public PageViewModel? NavigationSelection
@@ -326,6 +332,16 @@ public sealed partial class ShellViewModel : ViewModelBase
         CurrentPage = page;
         await LastNavigation;
         await page.ShowBatchAsync(workspace, schema, table);
+    }
+
+    /// <summary>Opens the search of the database with a session chosen.</summary>
+    public async Task ShowSearchAsync(SessionWorkspaceViewModel workspace)
+    {
+        ArgumentNullException.ThrowIfNull(workspace);
+        var page = (Search.SearchViewModel)SearchPage;
+        page.Connection = workspace;
+        CurrentPage = page;
+        await LastNavigation;
     }
 
     /// <summary>Shows a page, opening its tab when it is not open.</summary>

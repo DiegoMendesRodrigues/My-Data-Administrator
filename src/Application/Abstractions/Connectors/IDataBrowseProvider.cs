@@ -16,7 +16,31 @@ public interface IDataBrowseProvider
     /// paging: the page size, key and offset of <paramref name="query"/> are ignored. Used by exports.
     /// </summary>
     Result<DatabaseCommand> BuildReadAllCommand(DataPageQuery query);
+
+    /// <summary>
+    /// Builds the read of the rows of one table that contain a text in one of the columns (ADR-MDA-074): the term travels as a
+    /// parameter, with the wildcards of the dialect escaped. The result has the columns asked for and, when the server can say
+    /// it, one column <c>mda_m&lt;i&gt;</c> (1 or 0) for each searched column, in the order of
+    /// <see cref="DataSearchQuery.SearchColumns"/>.
+    /// </summary>
+    Result<DatabaseCommand> BuildSearchCommand(DataSearchQuery query) =>
+        Error.Unsupported("search.unsupported", "This connector cannot search the data of tables.");
 }
+
+/// <summary>A search in one table.</summary>
+/// <param name="ObjectId">Connector object ID of the table.</param>
+/// <param name="Columns">All the columns of the table.</param>
+/// <param name="KeyColumns">Columns that identify the row, returned with it.</param>
+/// <param name="SearchColumns">Columns searched; the term may be in any of them.</param>
+/// <param name="Term">Text to look for.</param>
+/// <param name="Limit">Most rows to return.</param>
+public sealed record DataSearchQuery(
+    string ObjectId,
+    IReadOnlyList<BrowseColumn> Columns,
+    IReadOnlyList<string> KeyColumns,
+    IReadOnlyList<string> SearchColumns,
+    string Term,
+    int Limit);
 
 /// <summary>Kind of value a column holds, as far as filtering is concerned.</summary>
 public enum BrowseValueKind

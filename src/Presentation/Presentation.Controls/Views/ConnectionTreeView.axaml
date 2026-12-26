@@ -144,6 +144,9 @@
                 <MenuItem Header="{x:Static res:Strings.MenuImportData}" Click="OnImportConnectionAsync" Name="ImportConnectionItem">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconImport}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.MenuSearchDatabase}" Click="OnSearchAsync" Tag="searchDatabase" Name="SearchConnectionItem">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.MenuCompareMigrate}" Click="OnCompareAsync" Name="CompareConnectionItem">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconSync}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
@@ -424,6 +427,9 @@
                 </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.MenuRefresh}" Click="OnRefreshConnectionAsync" IsEnabled="{Binding IsConnected}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconRefresh}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.MenuSearchDatabase}" Click="OnSearchAsync" Tag="searchDatabase" Name="SearchDatabaseItem">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
                 <MenuItem Header="{x:Static res:Strings.CatalogProperties}" Click="OnDatabaseProperties">

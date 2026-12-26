@@ -64,6 +64,9 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
     public IQueryExecutor QueryExecutor { get; }
 
     /// <inheritdoc />
+    public IObjectSearchProvider? ObjectSearch { get; } = new RelationalObjectSearchProvider(SearchFlavor.MySql);
+
+    /// <inheritdoc />
     public IDataBrowseProvider DataBrowser { get; } = new RelationalBrowseBuilder(BrowseDialect.MySql);
 
     /// <inheritdoc />

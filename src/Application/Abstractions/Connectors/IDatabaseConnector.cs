@@ -48,6 +48,9 @@ public interface IDatabaseConnector
     /// <summary>Databases, extensions, jobs, system information and other catalog folders (ADR-MDA-071); <c>null</c> when the connector has none.</summary>
     ICatalogProvider? Catalog => null;
 
+    /// <summary>Search of objects in the whole database (ADR-MDA-074); <c>null</c> when the connector has none.</summary>
+    IObjectSearchProvider? ObjectSearch => null;
+
     /// <summary>Plans as a tree (RF-MDA-052); <c>null</c> when the connector only has the text plan, or none.</summary>
     IPlanProvider? Plans => null;
 

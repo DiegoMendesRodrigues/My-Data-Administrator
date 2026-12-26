@@ -1,0 +1,158 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels.Search"
+             xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+             xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.SearchView"
+             x:DataType="vm:SearchViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="8" Margin="14,0,14,8">
+      <services:NoticeBox Title="{Binding Title}" Icon="Search" Text="{Binding Intro}" />
+      <Grid ColumnDefinitions="Auto,*,Auto,2*" ColumnSpacing="8">
+        <TextBlock Text="{Binding ConnectionLabel}" VerticalAlignment="Center" />
+        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="SearchConnectionBox" ItemsSource="{Binding Connections}" SelectedItem="{Binding Connection}"
+                  AutomationProperties.Name="{Binding ConnectionLabel}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate DataType="ws:SessionWorkspaceViewModel">
+              <TextBlock Text="{Binding Title}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Grid.Column="2" Text="{Binding TermLabel}" VerticalAlignment="Center" />
+        <TextBox Grid.Column="3" Name="SearchTermBox" Text="{Binding Term}" MaxLength="500" AutomationProperties.Name="{Binding TermLabel}" />
+      </Grid>
+      <views:OperationPanel Name="SearchOperation" DataContext="{Binding Operation}" />
+
+      <TabControl Name="SearchTabs">
+        <TabItem Header="{Binding ObjectsTab}">
+          <StackPanel Spacing="8">
+            <ItemsControl ItemsSource="{Binding Kinds}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:SearchKindChoice">
+                  <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,0,16,0" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <CheckBox Name="SearchDefinitionsBox" Content="{Binding DefinitionsText}" IsChecked="{Binding SearchDefinitions}" />
+            <Button services:ButtonIcon.Name="Search" Name="SearchObjectsButton" Classes="accent" Content="{Binding SearchText}" Command="{Binding SearchObjectsCommand}" />
+            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasObjectsOutcome}">
+              <services:KindIcon Kind="{Binding ObjectsOutcome}" />
+              <SelectableTextBlock Name="SearchObjectsStatus" Text="{Binding ObjectsStatus}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="{Binding ObjectsHint}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+            <Border Classes="table">
+              <StackPanel>
+                <Grid ColumnDefinitions="120,2*,2*,*" ColumnSpacing="8" Margin="12,2">
+                  <TextBlock Classes="th" Text="{Binding KindHeader}" />
+                  <TextBlock Grid.Column="1" Classes="th" Text="{Binding NameHeader}" />
+                  <TextBlock Grid.Column="2" Classes="th" Text="{Binding WhereHeader}" />
+                </Grid>
+                <ListBox Name="SearchObjectList" MaxHeight="320" ItemsSource="{Binding Objects}" SelectedItem="{Binding SelectedObject}"
+                         DoubleTapped="OnObjectOpened" KeyDown="OnObjectKey" AutomationProperties.Name="{Binding ObjectsTab}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="vm:FoundRow">
+                      <Grid ColumnDefinitions="120,2*,2*,*" ColumnSpacing="8">
+                        <TextBlock Text="{Binding Kind}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="2" Text="{Binding Where}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="3" Text="{Binding Note}" Opacity="0.7" FontSize="12" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+            </Border>
+            <Button services:ButtonIcon.Name="Search" Name="SearchOpenObjectButton" Content="{Binding OpenText}" Command="{Binding OpenObjectCommand}" />
+            <StackPanel Spacing="2" IsVisible="{Binding !!ObjectsLeftOut.Count}">
+              <TextBlock Classes="th" Text="{Binding NotSearchedText}" />
+              <ItemsControl ItemsSource="{Binding ObjectsLeftOut}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <services:KindIcon Kind="Warning" />
+                      <SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </TabItem>
+
+        <TabItem Header="{Binding DataTab}" Name="SearchDataTabItem">
+          <StackPanel Spacing="8">
+            <CheckBox Content="{Binding NumbersText}" IsChecked="{Binding IncludeNumbers}" />
+            <CheckBox Content="{Binding DatesText}" IsChecked="{Binding IncludeDates}" />
+            <CheckBox Content="{Binding IdentifiersText}" IsChecked="{Binding IncludeIdentifiers}" />
+            <Button services:ButtonIcon.Name="Refresh" Name="SearchPrepareButton" Content="{Binding PrepareText}" Command="{Binding PrepareCommand}" />
+            <StackPanel Spacing="8" IsVisible="{Binding HasPlan}">
+              <Grid ColumnDefinitions="Auto,300" ColumnSpacing="8" HorizontalAlignment="Left">
+                <TextBlock Text="{Binding SchemaLabel}" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Name="SearchSchemaBox" ItemsSource="{Binding Schemas}" SelectedItem="{Binding SelectedSchema}"
+                          AutomationProperties.Name="{Binding SchemaLabel}" />
+              </Grid>
+              <SelectableTextBlock Name="SearchPlanText" Text="{Binding PlanSummary}" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsProduction}">
+                <services:KindIcon Kind="Warning" />
+                <TextBlock Text="{Binding ProductionWarning}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsSampled}">
+                <services:KindIcon Kind="Warning" />
+                <TextBlock Text="{Binding SampleWarning}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              </StackPanel>
+              <Button services:ButtonIcon.Name="Search" Name="SearchDataButton" Classes="accent" Content="{Binding StartText}" Command="{Binding SearchDataCommand}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasDataOutcome}">
+              <services:KindIcon Kind="{Binding DataOutcome}" />
+              <SelectableTextBlock Name="SearchDataStatus" Text="{Binding DataStatus}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="{Binding DataHint}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+            <Border Classes="table">
+              <StackPanel>
+                <Grid ColumnDefinitions="*,*,*,2*" ColumnSpacing="8" Margin="12,2">
+                  <TextBlock Classes="th" Text="{Binding TableHeader}" />
+                  <TextBlock Grid.Column="1" Classes="th" Text="{Binding ColumnHeader}" />
+                  <TextBlock Grid.Column="2" Classes="th" Text="{Binding KeyHeader}" />
+                  <TextBlock Grid.Column="3" Classes="th" Text="{Binding SnippetHeader}" />
+                </Grid>
+                <ListBox Name="SearchFindingList" MaxHeight="320" ItemsSource="{Binding Findings}" SelectedItem="{Binding SelectedFinding}"
+                         DoubleTapped="OnFindingOpened" KeyDown="OnFindingKey" AutomationProperties.Name="{Binding DataTab}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="vm:FindingRow">
+                      <Grid ColumnDefinitions="*,*,*,2*" ColumnSpacing="8">
+                        <TextBlock Text="{Binding Table}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{Binding Column}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="2" Text="{Binding Key}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="3" Text="{Binding Snippet}" TextTrimming="CharacterEllipsis" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+            </Border>
+            <Button services:ButtonIcon.Name="Search" Name="SearchOpenFindingButton" Content="{Binding OpenText}" Command="{Binding OpenFindingCommand}" />
+            <StackPanel Spacing="2" IsVisible="{Binding !!DataLeftOut.Count}">
+              <TextBlock Classes="th" Text="{Binding NotSearchedText}" />
+              <ListBox Name="SearchDataLeftOut" MaxHeight="160" ItemsSource="{Binding DataLeftOut}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <services:KindIcon Kind="Warning" />
+                      <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </StackPanel>
+          </StackPanel>
+        </TabItem>
+      </TabControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

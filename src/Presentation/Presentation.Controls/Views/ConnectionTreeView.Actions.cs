@@ -37,6 +37,37 @@ public partial class ConnectionTreeView
         }
     }
 
+    private async void OnSearchAsync(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not ConnectionTreeViewModel tree || Shell is not { } shell)
+        {
+            return;
+        }
+
+        var line = (sender as Control)?.DataContext;
+        var workspace = line switch
+        {
+            ConnectionNodeViewModel connection => await tree.EnsureSessionAsync(connection),
+            DatabaseNodeViewModel database => await OpenedAsync(database),
+            _ => null,
+        };
+        if (workspace is not null)
+        {
+            await shell.ShowSearchAsync(workspace);
+        }
+    }
+
+    // The session of another database of the server, opened first when needed.
+    private static async Task<SessionWorkspaceViewModel?> OpenedAsync(DatabaseNodeViewModel node)
+    {
+        if (node.Workspace is null)
+        {
+            await node.ConnectAsync();
+        }
+
+        return node.Workspace;
+    }
+
     private async void OnCompareAsync(object? sender, RoutedEventArgs e)
     {
         if (DataContext is ConnectionTreeViewModel tree && ConnectionOf(sender) is { } node && Shell is { } shell

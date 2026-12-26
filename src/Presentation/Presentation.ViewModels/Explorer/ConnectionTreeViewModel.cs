@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Access;
 using MyDataAdministrator.Application.Contracts.Catalog;
@@ -510,6 +511,40 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         return node.Owner;
     }
 
+    /// <summary>Opens the tree down to an object found by the search and selects it; false when it is not there.</summary>
+    public async Task<bool> RevealAsync(SessionWorkspaceViewModel workspace, FoundObject found)
+    {
+        ArgumentNullException.ThrowIfNull(workspace);
+        ArgumentNullException.ThrowIfNull(found);
+        var line = Node(workspace.Profile.Id);
+        var session = line?.SessionLine(workspace);
+        if (line is null || session is null || await workspace.FindNodePathAsync(found) is not { } path)
+        {
+            return false;
+        }
+
+        line.IsExpanded = true;
+        session.IsExpanded = true;
+        var parents = session.Children;
+        for (var i = 0; i < path.Count; i++)
+        {
+            var next = path[i];
+            var siblings = i == 0 ? parents : path[i - 1].DisplayChildren;
+            foreach (var folder in siblings.OfType<MetadataFolderViewModel>().Where(f => f.Items.Contains(next)))
+            {
+                folder.IsExpanded = true;
+            }
+
+            if (i < path.Count - 1)
+            {
+                next.IsExpanded = true;
+            }
+        }
+
+        SelectedItem = path[^1];
+        return true;
+    }
+
     partial void OnSelectedItemChanged(ViewModelBase? value)
     {
         if (value is MetadataNodeViewModel { IsPlaceholder: false, Owner: { } owner } node)
@@ -913,6 +948,12 @@ public sealed partial class ConnectionNodeViewModel : SessionNodeViewModel
         await Tree.ConnectAsync(this);
         return Item.Status ?? string.Empty;
     }
+
+    /// <summary>The line of a session of this connection: its own, or that of one of its other databases.</summary>
+    internal SessionNodeViewModel? SessionLine(SessionWorkspaceViewModel workspace) =>
+        ReferenceEquals(Workspace, workspace)
+            ? this
+            : _catalogNodes?.Databases?.Items.OfType<DatabaseNodeViewModel>().FirstOrDefault(n => ReferenceEquals(n.Workspace, workspace));
 
     internal void FollowDatabase(string database, SessionWorkspaceViewModel? workspace)
     {
