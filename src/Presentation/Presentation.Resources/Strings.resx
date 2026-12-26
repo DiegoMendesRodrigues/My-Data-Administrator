@@ -5454,4 +5454,77 @@ Restaurar substitui os dados atuais.</value>
   <data name="MapSaveFailed" xml:space="preserve"><value>Não foi possível salvar o mapa: {0}</value></data>
   <data name="MapCredit" xml:space="preserve"><value>Contornos: Natural Earth (domínio público)</value></data>
   <data name="MapDrawingName" xml:space="preserve"><value>Mapa das formas do resultado</value></data>
+  <data name="ItemEditDocumentMenu" xml:space="preserve"><value>Editar documento...</value></data>
+  <data name="ItemNewDocumentMenu" xml:space="preserve"><value>Novo documento...</value></data>
+  <data name="ItemDuplicateDocumentMenu" xml:space="preserve"><value>Duplicar documento...</value></data>
+  <data name="ItemDeleteDocumentMenu" xml:space="preserve"><value>Excluir documento...</value></data>
+  <data name="ItemEditKeyMenu" xml:space="preserve"><value>Editar chave...</value></data>
+  <data name="ItemExpiryMenu" xml:space="preserve"><value>Definir expiração...</value></data>
+  <data name="ItemDeleteKeyMenu" xml:space="preserve"><value>Excluir chave...</value></data>
+  <data name="ItemNewKeyMenu" xml:space="preserve"><value>Nova chave...</value></data>
+  <data name="ItemTitleDocument" xml:space="preserve"><value>Documento de {0}</value></data>
+  <data name="ItemTitleNewDocument" xml:space="preserve"><value>Novo documento em {0}</value></data>
+  <data name="ItemTitleKey" xml:space="preserve"><value>Chave {0} (db{1})</value></data>
+  <data name="ItemTitleNewKey" xml:space="preserve"><value>Nova chave em db{0}</value></data>
+  <data name="ItemReading" xml:space="preserve"><value>Lendo o item...</value></data>
+  <data name="ItemReadCount" xml:space="preserve"><value>{0} de {1} itens</value></data>
+  <data name="ItemWaitingServer" xml:space="preserve"><value>Aguardando o servidor...</value></data>
+  <data name="ItemReview" xml:space="preserve"><value>Revisar mudanças</value></data>
+  <data name="ItemConfirm" xml:space="preserve"><value>Gravar</value></data>
+  <data name="ItemReload" xml:space="preserve"><value>Reler</value></data>
+  <data name="ItemClose" xml:space="preserve"><value>Fechar</value></data>
+  <data name="ItemFormat" xml:space="preserve"><value>Formatar</value></data>
+  <data name="ItemNoUndo" xml:space="preserve"><value>Não há como desfazer.</value></data>
+  <data name="ItemFieldChanged" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="ItemFieldAdded" xml:space="preserve"><value>{0}: novo = {1}</value></data>
+  <data name="ItemFieldRemoved" xml:space="preserve"><value>{0}: removido (era {1})</value></data>
+  <data name="ItemDeleteDocument" xml:space="preserve"><value>Excluir documento</value></data>
+  <data name="ItemSaved" xml:space="preserve"><value>Alteração gravada.</value></data>
+  <data name="ItemCancelled" xml:space="preserve"><value>Cancelado.</value></data>
+  <data name="ItemConflict" xml:space="preserve"><value>O item mudou desde a leitura; nada foi gravado. Releia e tente de novo.</value></data>
+  <data name="ItemResultUnknown" xml:space="preserve"><value>O servidor não respondeu: a alteração pode ou não ter sido gravada. Releia o item; nada é reenviado.</value></data>
+  <data name="ItemRejected" xml:space="preserve"><value>O servidor recusou a alteração: {0}</value></data>
+  <data name="ItemFailed" xml:space="preserve"><value>Não foi possível concluir: {0}</value></data>
+  <data name="ItemReadOnlyTooLarge" xml:space="preserve"><value>Documento acima de 1 MiB: não pode ser editado (só excluído).</value></data>
+  <data name="ItemReadOnlyView" xml:space="preserve"><value>Esta coleção é uma view: somente leitura.</value></data>
+  <data name="ItemReadOnlyTimeSeries" xml:space="preserve"><value>Coleção de série temporal: somente leitura.</value></data>
+  <data name="ItemValueReadOnly" xml:space="preserve"><value>Valor binário, acima de 1 MiB ou com expiração própria: somente leitura.</value></data>
+  <data name="ItemTypeReadOnly" xml:space="preserve"><value>Este tipo de chave é somente leitura.</value></data>
+  <data name="ItemTypeAndLength" xml:space="preserve"><value>Tipo: {0} · tamanho {1}</value></data>
+  <data name="ItemTtl" xml:space="preserve"><value>Expira em {0} s</value></data>
+  <data name="ItemNoTtl" xml:space="preserve"><value>Sem expiração</value></data>
+  <data name="ItemTypeString" xml:space="preserve"><value>Texto</value></data>
+  <data name="ItemTypeHash" xml:space="preserve"><value>Hash</value></data>
+  <data name="ItemTypeList" xml:space="preserve"><value>Lista</value></data>
+  <data name="ItemTypeSet" xml:space="preserve"><value>Conjunto</value></data>
+  <data name="ItemTypeSortedSet" xml:space="preserve"><value>Conjunto ordenado</value></data>
+  <data name="ItemValue" xml:space="preserve"><value>Valor</value></data>
+  <data name="ItemField" xml:space="preserve"><value>Campo</value></data>
+  <data name="ItemMember" xml:space="preserve"><value>Membro</value></data>
+  <data name="ItemScore" xml:space="preserve"><value>Pontuação</value></data>
+  <data name="ItemSeconds" xml:space="preserve"><value>Segundos</value></data>
+  <data name="ItemKeyName" xml:space="preserve"><value>Nome da chave</value></data>
+  <data name="ItemTypeLabel" xml:space="preserve"><value>Tipo</value></data>
+  <data name="ItemAdd" xml:space="preserve"><value>Incluir</value></data>
+  <data name="ItemChange" xml:space="preserve"><value>Alterar</value></data>
+  <data name="ItemRemove" xml:space="preserve"><value>Remover</value></data>
+  <data name="ItemPushHead" xml:space="preserve"><value>Incluir no início</value></data>
+  <data name="ItemPushTail" xml:space="preserve"><value>Incluir no fim</value></data>
+  <data name="ItemSetExpiry" xml:space="preserve"><value>Definir expiração</value></data>
+  <data name="ItemRemoveExpiry" xml:space="preserve"><value>Remover expiração</value></data>
+  <data name="ItemDeleteKey" xml:space="preserve"><value>Excluir chave</value></data>
+  <data name="ItemCreate" xml:space="preserve"><value>Criar chave</value></data>
+  <data name="ItemLoadedOf" xml:space="preserve"><value>Mostrando {0} de {1} itens.</value></data>
+  <data name="ItemLongList" xml:space="preserve"><value>Lista com mais de 100.000 itens: só o primeiro e o último podem ser alterados ou removidos.</value></data>
+  <data name="ItemSetMembersNotChanged" xml:space="preserve"><value>Um membro de conjunto não é alterado: remova e inclua outro.</value></data>
+  <data name="ItemSecondsInvalid" xml:space="preserve"><value>Informe um número inteiro de segundos maior que zero.</value></data>
+  <data name="ItemKeyNameRequired" xml:space="preserve"><value>Informe o nome da chave.</value></data>
+  <data name="ItemKeyOperation" xml:space="preserve"><value>{0} — banco db{1}, chave {2}</value></data>
+  <data name="ItemBefore" xml:space="preserve"><value>Antes: {0}</value></data>
+  <data name="ItemAfter" xml:space="preserve"><value>Depois: {0}</value></data>
+  <data name="ItemScoreLine" xml:space="preserve"><value>Pontuação: {0}</value></data>
+  <data name="ItemPositionLine" xml:space="preserve"><value>Posição: {0}</value></data>
+  <data name="ItemKeyWillDisappear" xml:space="preserve"><value>A chave deixará de existir (com a expiração).</value></data>
+  <data name="ItemExpiryWarning" xml:space="preserve"><value>Em {0} s a chave será apagada.</value></data>
+  <data name="ItemKeepsExpiry" xml:space="preserve"><value>A expiração atual ({0} s) é preservada.</value></data>
 </root>

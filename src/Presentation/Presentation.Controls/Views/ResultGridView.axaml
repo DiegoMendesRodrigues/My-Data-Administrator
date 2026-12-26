@@ -416,6 +416,27 @@
           <MenuItem Name="CellChart" Header="{x:Static res:Strings.ChartMenu}" Click="OnCellChart">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconChart}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem Name="CellEditDocument" Header="{x:Static res:Strings.ItemEditDocumentMenu}" Click="OnCellItemAsync" IsVisible="False">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Name="CellNewDocument" Header="{x:Static res:Strings.ItemNewDocumentMenu}" Click="OnCellItemAsync" IsVisible="False">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Name="CellDuplicateDocument" Header="{x:Static res:Strings.ItemDuplicateDocumentMenu}" Click="OnCellItemAsync" IsVisible="False">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconCopy}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Name="CellDeleteDocument" Header="{x:Static res:Strings.ItemDeleteDocumentMenu}" Click="OnCellItemAsync" IsVisible="False">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconDelete}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Name="CellEditKey" Header="{x:Static res:Strings.ItemEditKeyMenu}" Click="OnCellItemAsync" IsVisible="False">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconKey}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Name="CellKeyExpiry" Header="{x:Static res:Strings.ItemExpiryMenu}" Click="OnCellItemAsync" IsVisible="False">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconCalendar}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Name="CellDeleteKey" Header="{x:Static res:Strings.ItemDeleteKeyMenu}" Click="OnCellItemAsync" IsVisible="False">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconDelete}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+          </MenuItem>
           <Separator />
           <MenuItem Name="CellRefresh" Header="{x:Static res:Strings.GridRefresh}" Click="OnCellRefresh" InputGesture="F5">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconRefresh}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>

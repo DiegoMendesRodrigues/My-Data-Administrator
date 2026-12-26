@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aprovado** pelo responsável pelo produto em 25/12/2026. **Não implementado.** |
+| Status | **Aprovado** pelo responsável pelo produto em 25/12/2026. Implementado em 26/12/2026 (Sprints 85 e 86); testes de servidor só rodam no CI. |
 | Data | 2026-12-25 |
 | Requisitos | RF-MDA-031, RF-MDA-014, RN-MDA-009, RN-MDA-010, EFT §3 (MongoDB, P1) |
 | Substitui | — (estende o [ADR-MDA-023](ADR-MDA-023-conectores-de-documentos-mongodb.md): a escrita deixa de estar fora do escopo; os envelopes de leitura não mudam) |

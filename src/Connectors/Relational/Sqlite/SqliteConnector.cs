@@ -102,6 +102,8 @@ public sealed class SqliteConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.SchemaSync, CapabilityState.Partial, "SQLite cannot alter or drop a column's type, nullability or default, nor add or drop a constraint on an existing table; those steps appear as incompatibilities and block the script."),
                 new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Complete),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
+                new(CapabilityKeys.DocumentEdit, CapabilityState.Unsupported, "A relational database has no documents to edit."),
+                new(CapabilityKeys.KeyEdit, CapabilityState.Unsupported, "A relational database has no keys to edit."),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Complete),
                 new(CapabilityKeys.AdminTableCreate, CapabilityState.Complete),

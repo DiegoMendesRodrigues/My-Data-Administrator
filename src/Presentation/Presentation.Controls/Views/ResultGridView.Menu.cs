@@ -63,6 +63,14 @@ public partial class ResultGridView
 
         foreach (var item in menu.Items.OfType<MenuItem>())
         {
+            if (ItemActionOf(item.Name) is not null)
+            {
+                item.IsVisible = item.Name!.EndsWith("Document", StringComparison.Ordinal)
+                    ? model.Editor is { CanEditDocuments: true }
+                    : model.Editor is { CanEditKeys: true };
+                continue;
+            }
+
             item.IsEnabled = item.Name switch
             {
                 "CellPaste" => model.CanEditRows,
@@ -77,6 +85,19 @@ public partial class ResultGridView
                 "CellRefresh" => model.CanRefresh && !model.HasPendingChanges,
                 _ => true,
             };
+        }
+    }
+
+    // The editing of one document or key (ADR-MDA-080, ADR-MDA-081): the window reads the item again by its identity.
+    private static string? ItemActionOf(string? name) => name is "CellEditDocument" or "CellNewDocument" or "CellDuplicateDocument"
+        or "CellDeleteDocument" or "CellEditKey" or "CellKeyExpiry" or "CellDeleteKey" ? name : null;
+
+    private async void OnCellItemAsync(object? sender, RoutedEventArgs e)
+    {
+        if (_model is { Editor: { } editor } model && ItemActionOf((sender as MenuItem)?.Name) is { } action
+            && TopLevel.GetTopLevel(this) is Window owner && editor.Open(action, model.SelectedRow?.Raw) is { } item)
+        {
+            await ItemEditWindow.ShowAsync(owner, item);
         }
     }
 

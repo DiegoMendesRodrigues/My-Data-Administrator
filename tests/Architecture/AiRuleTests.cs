@@ -24,6 +24,9 @@ public sealed class AiRuleTests
         Ports + "UseCases.IPreviewGeneratedDataUseCase", Ports + "UseCases.IGenerateDataUseCase",
         Ports + "UseCases.IAggregateDataUseCase", Ports + "Aggregation.IRowAggregatorFactory",
         Ports + "UseCases.IExecuteSyncUseCase", Ports + "UseCases.IExecuteAdminActionUseCase", Ports + "UseCases.IBackupUseCases",
+        Ports + "Connectors.IDocumentEditProvider", Ports + "Connectors.IKeyValueEditProvider",
+        Ports + "UseCases.IOpenDocumentUseCase", Ports + "UseCases.IPreviewDocumentChangeUseCase", Ports + "UseCases.IApplyDocumentChangeUseCase",
+        Ports + "UseCases.IOpenKeyUseCase", Ports + "UseCases.IPreviewKeyChangeUseCase", Ports + "UseCases.IApplyKeyChangeUseCase",
         "MyDataAdministrator.Domain.Connections.ConnectionProfile",
 
         // Nothing in the AI code logs: prompts, answers and keys cannot reach a log file from there.

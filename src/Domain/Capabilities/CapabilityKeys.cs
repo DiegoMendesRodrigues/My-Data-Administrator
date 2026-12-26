@@ -21,6 +21,12 @@ public static class CapabilityKeys
     /// <summary>Edit rows of a table (update, insert, delete) with an explicit save.</summary>
     public const string DataEdit = "data.edit";
 
+    /// <summary>Edit one document at a time of a document database (ADR-MDA-080).</summary>
+    public const string DocumentEdit = "data.document_edit";
+
+    /// <summary>Change one key at a time of a key-value database (ADR-MDA-081).</summary>
+    public const string KeyEdit = "data.key_edit";
+
     /// <summary>Export a table or a result to a file.</summary>
     public const string DataExport = "data.export";
 

@@ -397,6 +397,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
             _nextKey = page.NextKey;
             _hasMore = page.Page.HasMoreRows;
             UpdateEditability();
+            RememberRows(page.Page.Rows, page.RowIds);
             Grid.Show(page.Page);
             OrderWarning = page.IsOrderDeterministic ? null : Strings.BrowseNoOrder;
             PageText = Strings.Format(Strings.BrowsePage, _pageIndex + 1);

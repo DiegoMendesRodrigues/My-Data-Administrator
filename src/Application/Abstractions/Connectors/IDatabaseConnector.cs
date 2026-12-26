@@ -24,6 +24,12 @@ public interface IDatabaseConnector
     /// <summary>Builds the commands that edit rows of a table.</summary>
     IDataEditProvider DataEditor { get; }
 
+    /// <summary>Writes one document at a time (ADR-MDA-080); <c>null</c> when the connector does not.</summary>
+    IDocumentEditProvider? DocumentEditor => null;
+
+    /// <summary>Writes one key at a time (ADR-MDA-081); <c>null</c> when the connector does not.</summary>
+    IKeyValueEditProvider? KeyValueEditor => null;
+
     /// <summary>Scripts of the administrative actions (create, rename, truncate and drop table; create and drop index).</summary>
     IAdminActionProvider AdminActions { get; }
 

@@ -128,6 +128,8 @@ public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.SchemaSync, CapabilityState.Partial, "SQL Server keeps a default as a named constraint, so a change of default is not scripted."),
                 new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Complete),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
+                new(CapabilityKeys.DocumentEdit, CapabilityState.Unsupported, "A relational database has no documents to edit."),
+                new(CapabilityKeys.KeyEdit, CapabilityState.Unsupported, "A relational database has no keys to edit."),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Complete),
                 new(CapabilityKeys.AdminTableCreate, CapabilityState.Complete),

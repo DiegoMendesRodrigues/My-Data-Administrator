@@ -1,4 +1,5 @@
 using MongoDB.Driver;
+using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 
 namespace MyDataAdministrator.Connectors.MongoDb;
@@ -24,11 +25,30 @@ internal static class MongoDbErrors
     public static Error SessionMismatch { get; } =
         new("mongodb.session_mismatch", "The session does not belong to the MongoDB connector.", ErrorCategory.Provider);
 
+    public static Error ReadOnly { get; } =
+        Error.Forbidden("mongodb.read_only", "The connection is read-only; nothing was written.");
+
+    public static Error Unacknowledged { get; } =
+        Error.Validation("mongodb.unacknowledged_writes", "The address asks for writes without acknowledgement (w=0); remove it to change documents.");
+
     public static Error Unsupported(string what) =>
-        Error.Unsupported("mongodb.unsupported", $"The MongoDB connector is read-only and does not support {what}.");
+        Error.Unsupported("mongodb.unsupported", $"The MongoDB connector does not support {what}.");
 
     public static Error ObjectNotFound { get; } =
         Error.NotFound("mongodb.object_not_found", "The object does not exist or is not a database or collection.");
+
+    /// <summary>
+    /// The error of a write that may have been sent: only a clear answer of the server says nothing was changed; anything else
+    /// leaves the result unknown (ADR-MDA-080). Messages of the server go to the user and never to a log.
+    /// </summary>
+    public static Error FromWrite(Exception exception) => exception switch
+    {
+        MongoWriteException { WriteError: { } error } => ItemEditErrors.Rejected(error.Message),
+        MongoAuthenticationException => new Error("mongodb.authentication_failed", "The server rejected the user or password.", ErrorCategory.Authentication),
+        MongoWriteConcernException => ItemEditErrors.ResultUnknown,
+        MongoCommandException command => ItemEditErrors.Rejected(command.CodeName ?? command.Code.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        _ => ItemEditErrors.ResultUnknown,
+    };
 
     public static Error From(Exception exception, bool cancelled)
     {

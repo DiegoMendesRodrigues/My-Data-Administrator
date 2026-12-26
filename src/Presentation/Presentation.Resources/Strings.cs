@@ -5430,6 +5430,225 @@ public static class Strings
     /// <summary>UI text MapDrawingName.</summary>
     public static string MapDrawingName => Get(nameof(MapDrawingName));
 
+    /// <summary>UI text ItemEditDocumentMenu.</summary>
+    public static string ItemEditDocumentMenu => Get(nameof(ItemEditDocumentMenu));
+
+    /// <summary>UI text ItemNewDocumentMenu.</summary>
+    public static string ItemNewDocumentMenu => Get(nameof(ItemNewDocumentMenu));
+
+    /// <summary>UI text ItemDuplicateDocumentMenu.</summary>
+    public static string ItemDuplicateDocumentMenu => Get(nameof(ItemDuplicateDocumentMenu));
+
+    /// <summary>UI text ItemDeleteDocumentMenu.</summary>
+    public static string ItemDeleteDocumentMenu => Get(nameof(ItemDeleteDocumentMenu));
+
+    /// <summary>UI text ItemEditKeyMenu.</summary>
+    public static string ItemEditKeyMenu => Get(nameof(ItemEditKeyMenu));
+
+    /// <summary>UI text ItemExpiryMenu.</summary>
+    public static string ItemExpiryMenu => Get(nameof(ItemExpiryMenu));
+
+    /// <summary>UI text ItemDeleteKeyMenu.</summary>
+    public static string ItemDeleteKeyMenu => Get(nameof(ItemDeleteKeyMenu));
+
+    /// <summary>UI text ItemNewKeyMenu.</summary>
+    public static string ItemNewKeyMenu => Get(nameof(ItemNewKeyMenu));
+
+    /// <summary>UI text ItemTitleDocument.</summary>
+    public static string ItemTitleDocument => Get(nameof(ItemTitleDocument));
+
+    /// <summary>UI text ItemTitleNewDocument.</summary>
+    public static string ItemTitleNewDocument => Get(nameof(ItemTitleNewDocument));
+
+    /// <summary>UI text ItemTitleKey.</summary>
+    public static string ItemTitleKey => Get(nameof(ItemTitleKey));
+
+    /// <summary>UI text ItemTitleNewKey.</summary>
+    public static string ItemTitleNewKey => Get(nameof(ItemTitleNewKey));
+
+    /// <summary>UI text ItemReading.</summary>
+    public static string ItemReading => Get(nameof(ItemReading));
+
+    /// <summary>UI text ItemReadCount.</summary>
+    public static string ItemReadCount => Get(nameof(ItemReadCount));
+
+    /// <summary>UI text ItemWaitingServer.</summary>
+    public static string ItemWaitingServer => Get(nameof(ItemWaitingServer));
+
+    /// <summary>UI text ItemReview.</summary>
+    public static string ItemReview => Get(nameof(ItemReview));
+
+    /// <summary>UI text ItemConfirm.</summary>
+    public static string ItemConfirm => Get(nameof(ItemConfirm));
+
+    /// <summary>UI text ItemReload.</summary>
+    public static string ItemReload => Get(nameof(ItemReload));
+
+    /// <summary>UI text ItemClose.</summary>
+    public static string ItemClose => Get(nameof(ItemClose));
+
+    /// <summary>UI text ItemFormat.</summary>
+    public static string ItemFormat => Get(nameof(ItemFormat));
+
+    /// <summary>UI text ItemNoUndo.</summary>
+    public static string ItemNoUndo => Get(nameof(ItemNoUndo));
+
+    /// <summary>UI text ItemFieldChanged.</summary>
+    public static string ItemFieldChanged => Get(nameof(ItemFieldChanged));
+
+    /// <summary>UI text ItemFieldAdded.</summary>
+    public static string ItemFieldAdded => Get(nameof(ItemFieldAdded));
+
+    /// <summary>UI text ItemFieldRemoved.</summary>
+    public static string ItemFieldRemoved => Get(nameof(ItemFieldRemoved));
+
+    /// <summary>UI text ItemDeleteDocument.</summary>
+    public static string ItemDeleteDocument => Get(nameof(ItemDeleteDocument));
+
+    /// <summary>UI text ItemSaved.</summary>
+    public static string ItemSaved => Get(nameof(ItemSaved));
+
+    /// <summary>UI text ItemCancelled.</summary>
+    public static string ItemCancelled => Get(nameof(ItemCancelled));
+
+    /// <summary>UI text ItemConflict.</summary>
+    public static string ItemConflict => Get(nameof(ItemConflict));
+
+    /// <summary>UI text ItemResultUnknown.</summary>
+    public static string ItemResultUnknown => Get(nameof(ItemResultUnknown));
+
+    /// <summary>UI text ItemRejected.</summary>
+    public static string ItemRejected => Get(nameof(ItemRejected));
+
+    /// <summary>UI text ItemFailed.</summary>
+    public static string ItemFailed => Get(nameof(ItemFailed));
+
+    /// <summary>UI text ItemReadOnlyTooLarge.</summary>
+    public static string ItemReadOnlyTooLarge => Get(nameof(ItemReadOnlyTooLarge));
+
+    /// <summary>UI text ItemReadOnlyView.</summary>
+    public static string ItemReadOnlyView => Get(nameof(ItemReadOnlyView));
+
+    /// <summary>UI text ItemReadOnlyTimeSeries.</summary>
+    public static string ItemReadOnlyTimeSeries => Get(nameof(ItemReadOnlyTimeSeries));
+
+    /// <summary>UI text ItemValueReadOnly.</summary>
+    public static string ItemValueReadOnly => Get(nameof(ItemValueReadOnly));
+
+    /// <summary>UI text ItemTypeReadOnly.</summary>
+    public static string ItemTypeReadOnly => Get(nameof(ItemTypeReadOnly));
+
+    /// <summary>UI text ItemTypeAndLength.</summary>
+    public static string ItemTypeAndLength => Get(nameof(ItemTypeAndLength));
+
+    /// <summary>UI text ItemTtl.</summary>
+    public static string ItemTtl => Get(nameof(ItemTtl));
+
+    /// <summary>UI text ItemNoTtl.</summary>
+    public static string ItemNoTtl => Get(nameof(ItemNoTtl));
+
+    /// <summary>UI text ItemTypeString.</summary>
+    public static string ItemTypeString => Get(nameof(ItemTypeString));
+
+    /// <summary>UI text ItemTypeHash.</summary>
+    public static string ItemTypeHash => Get(nameof(ItemTypeHash));
+
+    /// <summary>UI text ItemTypeList.</summary>
+    public static string ItemTypeList => Get(nameof(ItemTypeList));
+
+    /// <summary>UI text ItemTypeSet.</summary>
+    public static string ItemTypeSet => Get(nameof(ItemTypeSet));
+
+    /// <summary>UI text ItemTypeSortedSet.</summary>
+    public static string ItemTypeSortedSet => Get(nameof(ItemTypeSortedSet));
+
+    /// <summary>UI text ItemValue.</summary>
+    public static string ItemValue => Get(nameof(ItemValue));
+
+    /// <summary>UI text ItemField.</summary>
+    public static string ItemField => Get(nameof(ItemField));
+
+    /// <summary>UI text ItemMember.</summary>
+    public static string ItemMember => Get(nameof(ItemMember));
+
+    /// <summary>UI text ItemScore.</summary>
+    public static string ItemScore => Get(nameof(ItemScore));
+
+    /// <summary>UI text ItemSeconds.</summary>
+    public static string ItemSeconds => Get(nameof(ItemSeconds));
+
+    /// <summary>UI text ItemKeyName.</summary>
+    public static string ItemKeyName => Get(nameof(ItemKeyName));
+
+    /// <summary>UI text ItemTypeLabel.</summary>
+    public static string ItemTypeLabel => Get(nameof(ItemTypeLabel));
+
+    /// <summary>UI text ItemAdd.</summary>
+    public static string ItemAdd => Get(nameof(ItemAdd));
+
+    /// <summary>UI text ItemChange.</summary>
+    public static string ItemChange => Get(nameof(ItemChange));
+
+    /// <summary>UI text ItemRemove.</summary>
+    public static string ItemRemove => Get(nameof(ItemRemove));
+
+    /// <summary>UI text ItemPushHead.</summary>
+    public static string ItemPushHead => Get(nameof(ItemPushHead));
+
+    /// <summary>UI text ItemPushTail.</summary>
+    public static string ItemPushTail => Get(nameof(ItemPushTail));
+
+    /// <summary>UI text ItemSetExpiry.</summary>
+    public static string ItemSetExpiry => Get(nameof(ItemSetExpiry));
+
+    /// <summary>UI text ItemRemoveExpiry.</summary>
+    public static string ItemRemoveExpiry => Get(nameof(ItemRemoveExpiry));
+
+    /// <summary>UI text ItemDeleteKey.</summary>
+    public static string ItemDeleteKey => Get(nameof(ItemDeleteKey));
+
+    /// <summary>UI text ItemCreate.</summary>
+    public static string ItemCreate => Get(nameof(ItemCreate));
+
+    /// <summary>UI text ItemLoadedOf.</summary>
+    public static string ItemLoadedOf => Get(nameof(ItemLoadedOf));
+
+    /// <summary>UI text ItemLongList.</summary>
+    public static string ItemLongList => Get(nameof(ItemLongList));
+
+    /// <summary>UI text ItemSetMembersNotChanged.</summary>
+    public static string ItemSetMembersNotChanged => Get(nameof(ItemSetMembersNotChanged));
+
+    /// <summary>UI text ItemSecondsInvalid.</summary>
+    public static string ItemSecondsInvalid => Get(nameof(ItemSecondsInvalid));
+
+    /// <summary>UI text ItemKeyNameRequired.</summary>
+    public static string ItemKeyNameRequired => Get(nameof(ItemKeyNameRequired));
+
+    /// <summary>UI text ItemKeyOperation.</summary>
+    public static string ItemKeyOperation => Get(nameof(ItemKeyOperation));
+
+    /// <summary>UI text ItemBefore.</summary>
+    public static string ItemBefore => Get(nameof(ItemBefore));
+
+    /// <summary>UI text ItemAfter.</summary>
+    public static string ItemAfter => Get(nameof(ItemAfter));
+
+    /// <summary>UI text ItemScoreLine.</summary>
+    public static string ItemScoreLine => Get(nameof(ItemScoreLine));
+
+    /// <summary>UI text ItemPositionLine.</summary>
+    public static string ItemPositionLine => Get(nameof(ItemPositionLine));
+
+    /// <summary>UI text ItemKeyWillDisappear.</summary>
+    public static string ItemKeyWillDisappear => Get(nameof(ItemKeyWillDisappear));
+
+    /// <summary>UI text ItemExpiryWarning.</summary>
+    public static string ItemExpiryWarning => Get(nameof(ItemExpiryWarning));
+
+    /// <summary>UI text ItemKeepsExpiry.</summary>
+    public static string ItemKeepsExpiry => Get(nameof(ItemKeepsExpiry));
+
     /// <summary>Text of the generator of fictitious data by its code (dots become underscores).</summary>
     public static string GenerationText(string code) => Manager.GetString("Generate_" + code.Replace('.', '_'), Culture) ?? code;
 }

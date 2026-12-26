@@ -48,7 +48,7 @@ internal sealed class MongoDbConnectionFactory(string connectorId, TimeProvider 
             timeProvider.GetUtcNow(),
             SessionState.Open);
         var database = string.IsNullOrWhiteSpace(options.DatabaseOrCatalog) ? null : options.DatabaseOrCatalog.Trim();
-        return new MongoDbSession(opened.Value.Client, database, descriptor);
+        return new MongoDbSession(opened.Value.Client, database, options.ReadOnly, descriptor);
     }
 
     internal static Result<MongoClientSettings> BuildSettings(ConnectionOptions options)
@@ -137,6 +137,8 @@ internal sealed class MongoDbConnectionFactory(string connectorId, TimeProvider 
             settings.SslSettings = ssl;
         }
 
+        // A write is sent once: after a lost connection the result is unknown and the user reads again (ADR-MDA-080).
+        settings.RetryWrites = false;
         settings.ConnectTimeout = options.ConnectTimeout;
         settings.ServerSelectionTimeout = options.ConnectTimeout;
         settings.ApplicationName = "MyDataAdministrator";

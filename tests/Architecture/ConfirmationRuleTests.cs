@@ -10,6 +10,8 @@ public sealed class ConfirmationRuleTests
     [InlineData("MyDataAdministrator.Application.Schema.ExecuteSyncUseCase")]
     [InlineData("MyDataAdministrator.Application.Admin.ExecuteAdminActionUseCase")]
     [InlineData("MyDataAdministrator.Application.DataEditing.ApplyDataChangesUseCase")]
+    [InlineData("MyDataAdministrator.Application.ItemEditing.ApplyDocumentChangeUseCase")]
+    [InlineData("MyDataAdministrator.Application.ItemEditing.ApplyKeyChangeUseCase")]
     [InlineData("MyDataAdministrator.Application.DataImport.ImportDataUseCase")]
     [InlineData("MyDataAdministrator.Application.DataGeneration.GenerateDataUseCase")]
     [InlineData("MyDataAdministrator.Application.DataTransfer.TransferTableUseCase")]

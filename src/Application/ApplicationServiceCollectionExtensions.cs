@@ -91,6 +91,12 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IPreviewAdminActionUseCase, Admin.PreviewAdminActionUseCase>();
         services.AddScoped<IExecuteAdminActionUseCase, Admin.ExecuteAdminActionUseCase>();
         services.AddScoped<IApplyDataChangesUseCase, DataEditing.ApplyDataChangesUseCase>();
+        services.AddScoped<IOpenDocumentUseCase, ItemEditing.OpenDocumentUseCase>();
+        services.AddScoped<IPreviewDocumentChangeUseCase, ItemEditing.PreviewDocumentChangeUseCase>();
+        services.AddScoped<IApplyDocumentChangeUseCase, ItemEditing.ApplyDocumentChangeUseCase>();
+        services.AddScoped<IOpenKeyUseCase, ItemEditing.OpenKeyUseCase>();
+        services.AddScoped<IPreviewKeyChangeUseCase, ItemEditing.PreviewKeyChangeUseCase>();
+        services.AddScoped<IApplyKeyChangeUseCase, ItemEditing.ApplyKeyChangeUseCase>();
         services.AddScoped<IGetCreateScriptUseCase, GetCreateScriptUseCase>();
         services.AddScoped<ISearchObjectsUseCase, Search.SearchObjectsUseCase>();
         services.AddScoped<ISearchDataUseCase, Search.SearchDataUseCase>();

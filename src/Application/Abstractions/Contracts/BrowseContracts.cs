@@ -46,4 +46,8 @@ public sealed record DataPageDto(
     QueryResultPageDto Page,
     IReadOnlyList<object?>? NextKey,
     bool UsesKeyset,
-    bool IsOrderDeterministic);
+    bool IsOrderDeterministic)
+{
+    /// <summary>Identity of each row of the page, when the connector gives one (see <c>QueryResultSet.RowIds</c>).</summary>
+    public IReadOnlyList<string?>? RowIds { get; init; }
+}

@@ -7,8 +7,9 @@ using MyDataAdministrator.Domain.Connections;
 namespace MyDataAdministrator.Connectors.Redis;
 
 /// <summary>
-/// Official Redis connector over StackExchange.Redis (ADR-MDA-024). Read-only: databases with keys, the keys of a database
-/// (SCAN, never KEYS), the value of one key and sections of INFO, written as a JSON command.
+/// Official Redis connector over StackExchange.Redis (ADR-MDA-024): databases with keys, the keys of a database (SCAN, never
+/// KEYS), the value of one key and sections of INFO, written as a JSON command, which stays read-only; one key at a time is
+/// changed through the key editor (ADR-MDA-081).
 /// </summary>
 public class RedisConnector : IDatabaseConnector, ICapabilityProvider
 {
@@ -21,7 +22,9 @@ public class RedisConnector : IDatabaseConnector, ICapabilityProvider
     /// <summary>Connector version reported in capability manifests.</summary>
     public const string Version = "1.0.0";
 
-    private const string ReadOnlyNote = "The Redis connector is read-only (ADR-MDA-024).";
+    private const string ReadOnlyNote = "Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).";
+
+    private static readonly RedisKeyEditor Editor = new();
 
     private readonly RedisQueryExecutor _executor = new();
     private readonly UnsupportedWriteProviders _unsupported = new("Redis", RedisErrors.Unsupported);
@@ -61,6 +64,10 @@ public class RedisConnector : IDatabaseConnector, ICapabilityProvider
     /// <inheritdoc />
     public IDataEditProvider DataEditor => _unsupported;
 
+    // Valkey inherits the connector but was not tested for writes (ADR-MDA-081).
+    /// <inheritdoc />
+    public IKeyValueEditProvider? KeyValueEditor => Descriptor.Id == Id ? Editor : null;
+
     /// <inheritdoc />
     public IAdminActionProvider AdminActions => _unsupported;
 
@@ -90,7 +97,12 @@ public class RedisConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Partial, "Databases with keys and one table of keys per database; values are read with the read command."),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Unsupported, "Keys have no create script."),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Partial, "Keys in order over the first 100,000 matches; filter by key and type only; no sort."),
-                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote),
+                new(CapabilityKeys.KeyEdit,
+                    Descriptor.Id == Id ? CapabilityState.Partial : CapabilityState.Unsupported,
+                    Descriptor.Id == Id
+                        ? "One key at a time, confirmed; text, hash, list, set and sorted set; streams are read-only; binary values are read-only."
+                        : "Writing was not tested with Valkey (ADR-MDA-081)."),
+                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c => c.Key != CapabilityKeys.KeyEdit),
             ]);
     }
 }

@@ -291,7 +291,10 @@ internal sealed class BrowseTableDataUseCase(
             rows,
             ContinuationToken: null,
             hasMore);
-        return new DataPageDto(columns, page, nextKey, usesKeyset, primaryKey.Count > 0 || request.Sort.Count > 0);
+        return new DataPageDto(columns, page, nextKey, usesKeyset, primaryKey.Count > 0 || request.Sort.Count > 0)
+        {
+            RowIds = resultSet.RowIds is { } ids ? [.. ids.Take(rows.Count)] : null,
+        };
     }
 
     private static int IndexOf(IReadOnlyList<ColumnDefinition> columns, string name)

@@ -296,7 +296,7 @@ internal sealed class FakeDataLocation : IDataLocationService
 }
 
 /// <summary>Scriptable implementation of every use case the view models call.</summary>
-internal sealed class FakeBackend :
+internal sealed partial class FakeBackend :
     IListConnectionsUseCase, ICatalogUseCases, IAccessControlUseCases, IUpdateConnectionPasswordUseCase, IListConnectorsUseCase, ICreateConnectionUseCase, ITestConnectionUseCase,
     IOpenSessionUseCase, ICloseSessionUseCase, IExecuteQueryUseCase, IListMetadataUseCase,
     IUpdateConnectionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ISetConnectionGroupUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IRenameConnectionUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase,

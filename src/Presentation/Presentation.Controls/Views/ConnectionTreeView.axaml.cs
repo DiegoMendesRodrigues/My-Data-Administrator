@@ -63,6 +63,16 @@ public partial class ConnectionTreeView : UserControl
                 }
             }
 
+            if (item.Name is "NewDocumentItem" or "NewKeyItem")
+            {
+                // Only the connectors tested for writes, and never on a read-only profile (ADR-MDA-080, ADR-MDA-081).
+                var profile = ProfileOf(menu.DataContext);
+                var kind = (menu.DataContext as MetadataNodeViewModel)?.Object.Kind;
+                item.IsVisible = profile is { ReadOnly: false } && (item.Name == "NewDocumentItem"
+                    ? profile.ConnectorId == "mongodb" && kind is DatabaseObjectKind.Table or DatabaseObjectKind.Collection
+                    : profile.ConnectorId == "redis" && kind is DatabaseObjectKind.Catalog or DatabaseObjectKind.Table);
+            }
+
             if (item.Name is "VacuumTableItem" or "VacuumDatabaseItem")
             {
                 var profile = ProfileOf(menu.DataContext);
