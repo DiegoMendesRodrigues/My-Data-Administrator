@@ -502,7 +502,9 @@ public sealed partial class DesktopCompositionTests
                 var context = $"{step} {Table(table)}: {Failures(done)}";
                 Assert.True(faults.Hits > 0, "no statement matched; " + context);
                 Assert.False(done.Applied, context);
-                Assert.Single(done.Units, u => u.Status == BatchUnitStatus.Failed);
+                Assert.True(
+                    done.Units.Count(u => u.Status == BatchUnitStatus.Failed) == 1,
+                    context + " | " + string.Join("; ", done.Units.Where(u => u.Status != BatchUnitStatus.Completed).Select(u => $"{string.Join('+', u.Tables)}={u.Status} {u.ErrorCode} {u.Message}")));
                 Assert.All(done.Units, u => Assert.True(
                     u.Status is BatchUnitStatus.Completed or BatchUnitStatus.Failed or BatchUnitStatus.NotStarted, context));
 
