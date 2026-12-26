@@ -314,6 +314,18 @@ public sealed partial class ShellViewModel : ViewModelBase
         await _connections.OnNavigatedToAsync();
         LastNavigation = CurrentPage.OnNavigatedToAsync();
         await LastNavigation;
+
+        // A transfer the last run did not finish may have left tables behind (ADR-MDA-073).
+        await ((Transfer.TransferViewModel)TransferPage).Batch.LoadLeftoversAsync(notify: true);
+    }
+
+    /// <summary>Opens the transfer of several tables with a session as source.</summary>
+    public async Task ShowBatchTransferAsync(SessionWorkspaceViewModel workspace, string? schema, string? table = null)
+    {
+        var page = (Transfer.TransferViewModel)TransferPage;
+        CurrentPage = page;
+        await LastNavigation;
+        await page.ShowBatchAsync(workspace, schema, table);
     }
 
     /// <summary>Shows a page, opening its tab when it is not open.</summary>

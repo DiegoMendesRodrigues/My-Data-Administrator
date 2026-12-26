@@ -17,7 +17,7 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
 {
     private const int ClusteredLimit = 450;
     private const int NonClusteredLimit = 850;
-    private static readonly int[] TextSizes = [50, 100, 200, 255, 450, 850];
+    private static readonly int[] TextSizes = [50, 100, 200, 255];
     private static readonly string[] Spatial = ["geometry", "geography", "point", "linestring", "polygon", "multipoint", "multilinestring", "multipolygon", "geometrycollection", "hierarchyid"];
 
     // Types that have no portable equivalent but arrive as complete text.
@@ -71,6 +71,8 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
 
         public HashSet<string> CaseSensitive { get; } = new(StringComparer.Ordinal);
 
+        public HashSet<string> PrefixIndexes { get; } = new(StringComparer.Ordinal);
+
         public string Key => SchemaOrder.Key(Schema, Name);
     }
 
@@ -82,12 +84,25 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
         private readonly HashSet<string> _taken = new(StringComparer.OrdinalIgnoreCase);
         private readonly string _sourceDialect = input.Source.Dialect;
         private readonly string _targetDialect = input.Target.Dialect;
+        private readonly Dictionary<SchemaTable, SchemaTable> _transferred = new(ReferenceEqualityComparer.Instance);
 
         private bool SameDialect => _sourceDialect == _targetDialect;
 
         private bool SqlServer => _targetDialect == "sqlserver";
 
         private bool Inline => _targetDialect is "sqlite" or "duckdb";
+
+        private bool MySql => _targetDialect is "mysql" or "mariadb";
+
+        // Each DDL statement commits on its own: a failed unit is undone by dropping what it created.
+        private bool Compensates => MySql || _targetDialect is "oracle" or "firebird";
+
+        // Only these add a foreign key that holds for new rows and leaves the existing ones.
+        private bool CanSkipExisting => _targetDialect is "postgresql" or "sqlserver" or "oracle";
+
+        private int ClusteredLimit => _targetDialect switch { "mysql" or "mariadb" => 768, "oracle" => 1_000, "firebird" => 400, _ => 450 };
+
+        private int NonClusteredLimit => _targetDialect == "sqlserver" ? 850 : ClusteredLimit;
 
         public async Task<BatchPlan> BuildAsync()
         {
@@ -113,13 +128,17 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
                 CompareExisting(draft);
             }
 
-            if (SqlServer)
+            DropRules();
+
+            // The usual collations of SQL Server and MySQL take as one what other databases keep apart.
+            if (SqlServer || MySql)
             {
                 await CaseRulesAsync().ConfigureAwait(false);
-                if (!SameDialect)
-                {
-                    await TextInKeysAsync().ConfigureAwait(false);
-                }
+            }
+
+            if (!SameDialect && (SqlServer || Compensates))
+            {
+                await TextInKeysAsync().ConfigureAwait(false);
             }
 
             foreach (var draft in _drafts.Where(d => d.Blocked is null && d.Action == BatchTableAction.Create))
@@ -137,8 +156,24 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
             return new BatchPlan(units, blocked, _items);
         }
 
-        private void Add(Draft draft, string code, SolutionState state, string name, string message, string? definition = null) =>
-            _items.Add(new SolutionItem(draft.Key, code, state, name, message, definition));
+        private void Add(Draft draft, string code, SolutionState state, string name, string message, string? definition = null, long? number = null) =>
+            _items.Add(new SolutionItem(draft.Key, code, state, name, message, definition, number));
+
+        // Keys the user gave up after a failure; the foreign keys are handled where they are planned.
+        private void DropRules()
+        {
+            foreach (var rule in input.Request.DroppedRules ?? [])
+            {
+                if (rule.Kind == BatchRuleKind.Key
+                    && _drafts.FirstOrDefault(d => d.Blocked is null && d.Action == BatchTableAction.Create && Matches(rule.Schema, rule.Table, d.Source)) is { } draft)
+                {
+                    Demote(draft, rule.Columns, draft.PrimaryKey is { } p && SameSet(p.Columns, rule.Columns), "The rows of the source repeat its values.");
+                }
+            }
+        }
+
+        private bool Dropped(Draft draft, SchemaForeignKey key) => (input.Request.DroppedRules ?? []).Any(r =>
+            r.Kind == BatchRuleKind.ForeignKey && Matches(r.Schema, r.Table, draft.Source) && SameSet(r.Columns, key.Columns));
 
         private void CollectNames()
         {
@@ -178,6 +213,14 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
                 {
                     ignored.Add(table);
                 }
+                else if (choice.Action == BatchTableAction.AlreadyTransferred)
+                {
+                    ignored.Add(table);
+                    if (InTarget(TargetSchemaOf(table), choice.TargetName ?? table.Name) is { } done)
+                    {
+                        _transferred[table] = done;
+                    }
+                }
                 else if (_drafts.All(d => !ReferenceEquals(d.Source, table)))
                 {
                     _drafts.Add(new Draft { Source = table, Choice = choice });
@@ -213,7 +256,7 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
 
         private SchemaTable? ReferencedInTarget(SchemaTable parent, SchemaForeignKey key)
         {
-            var table = InTarget(TargetSchemaOf(parent), parent.Name);
+            var table = _transferred.GetValueOrDefault(parent) ?? InTarget(TargetSchemaOf(parent), parent.Name);
             return table is not null && HasKey(table, key.ReferencedColumns) ? table : null;
         }
 
@@ -265,7 +308,7 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
             _names.Add(free);
         }
 
-        private int MaxName => _targetDialect switch { "postgresql" => 63, "mysql" or "mariadb" => 64, _ => 128 };
+        private int MaxName => _targetDialect switch { "postgresql" or "firebird" => 63, "mysql" or "mariadb" => 64, _ => 128 };
 
         private static string Shorten(string name, int max)
         {
@@ -554,9 +597,16 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
             }
 
             var columns = draft.Columns.Select(c => c.Name).ToList();
+            var ignoredByServer = _targetDialect == "mysql" && IgnoresChecks(input.Target.ServerVersion);
             foreach (var check in draft.Source.Checks)
             {
                 var label = check.Name ?? "CHECK";
+                if (ignoredByServer)
+                {
+                    Add(draft, "check.no_equivalent", SolutionState.NoEquivalent, label, "This server accepts a check and ignores it.", check.Expression);
+                    continue;
+                }
+
                 if (SameDialect && draft.Columns.Count == draft.Source.Columns.Count)
                 {
                     draft.NativeChecks.Add(check with { Name = Unique(draft, check.Name, "check") });
@@ -572,6 +622,11 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
                 }
             }
         }
+
+        // MySQL takes CHECK since 8.0.16 only.
+        private static bool IgnoresChecks(string? version) =>
+            Version.TryParse(new string((version ?? string.Empty).TakeWhile(c => char.IsAsciiDigit(c) || c == '.').ToArray()), out var parsed)
+            && parsed < new Version(8, 0, 16);
 
         // An existing table keeps its structure; only say what it does not have.
         private void CompareExisting(Draft draft)
@@ -635,7 +690,7 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
                 var spaces = await probe(new SchemaProbe(SchemaProbeKind.DuplicateKeys, draft.Source, columns, TextColumns: text), cancellationToken).ConfigureAwait(false);
                 if (spaces is > 0)
                 {
-                    Demote(draft, columns, primary, $"{spaces} value(s) differ only in trailing spaces, which SQL Server ignores.");
+                    Demote(draft, columns, primary, $"{spaces} value(s) differ only in trailing spaces, which the target ignores.");
                     continue;
                 }
 
@@ -696,7 +751,7 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
             draft.Indexes.RemoveAll(i => i.Index.IsUnique && i.Index.Columns.SequenceEqual(columns));
         }
 
-        // SQL Server cannot key nvarchar(max): the longest value decides a length that fits, the same on both sides of a key.
+        // Unbounded text cannot be a key: the longest value decides a length that fits, the same on both sides of a key.
         private async Task TextInKeysAsync()
         {
             var lengths = new Dictionary<(Draft, string), int?>();
@@ -767,11 +822,11 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
                     continue;
                 }
 
-                var size = TextSizes.First(s => s >= measured || s >= limit);
+                var size = TextSizes.Append(ClusteredLimit).Append(NonClusteredLimit).Order().First(s => s >= measured || s >= limit);
                 var index = draft.Columns.FindIndex(c => c.Name == column);
                 draft.Columns[index] = draft.Columns[index] with { Length = size };
                 Add(draft, "type.text_sized", SolutionState.Adapted, column,
-                    $"{column} becomes text of up to {size} characters, so it can be a key or be indexed; longer values will be refused later.");
+                    $"{column} becomes text of up to {size} characters, so it can be a key or be indexed; longer values will be refused later.", number: size);
             }
 
             // What still does not fit goes without the key or index.
@@ -784,11 +839,20 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
                     continue;
                 }
 
-                const string Why = "The text is longer than a SQL Server key accepts, or could not be measured.";
+                const string Why = "The text is longer than a key of the target accepts, or could not be measured.";
                 var primary = draft.PrimaryKey is { } p && p.Columns.SequenceEqual(columns);
                 if (primary || draft.Uniques.Any(u => u.Columns.SequenceEqual(columns)) || draft.Indexes.Any(i => i.Index.IsUnique && i.Index.Columns.SequenceEqual(columns)))
                 {
                     Demote(draft, columns, primary, Why);
+                }
+                else if (MySql && draft.Indexes.Any(i => i.Index.Columns.SequenceEqual(columns)))
+                {
+                    // An ordinary index only needs the start of a long text.
+                    foreach (var (index, _, _) in draft.Indexes.Where(i => i.Index.Columns.SequenceEqual(columns)))
+                    {
+                        draft.PrefixIndexes.Add(index.Name);
+                        Add(draft, "index.prefix", SolutionState.Adapted, index.Name, "The index covers the first characters of the long text.");
+                    }
                 }
                 else if (draft.Indexes.RemoveAll(i => i.Index.Columns.SequenceEqual(columns)) > 0)
                 {
@@ -804,6 +868,12 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
                 var label = key.Name ?? $"FOREIGN KEY ({string.Join(", ", key.Columns)})";
                 var definition = $"({string.Join(", ", key.Columns)}) REFERENCES {SchemaOrder.Key(key.ReferencedSchema, key.ReferencedTable)} ({string.Join(", ", key.ReferencedColumns)}) ON DELETE {key.OnDelete} ON UPDATE {key.OnUpdate}";
                 void Without(string why) => Add(draft, "fk.no_equivalent", SolutionState.NoEquivalent, label, why + " The foreign key is not recreated.", definition);
+
+                if (Dropped(draft, key))
+                {
+                    Without("The rows of the source break it.");
+                    continue;
+                }
 
                 if (!Has(draft, key.Columns))
                 {
@@ -849,14 +919,14 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
                     {
                         Add(draft, "fk.not_verified", SolutionState.Adapted, label, "Rows without a parent could not be checked; if there are any, the table is undone.");
                     }
-                    else if (orphans > 0 && !Inline)
+                    else if (orphans > 0 && CanSkipExisting)
                     {
                         skip = true;
-                        Add(draft, "fk.not_validated", SolutionState.Adapted, label, $"{orphans} row(s) have no parent: the key holds for new writes only, and the rows stay as they are.");
+                        Add(draft, "fk.not_validated", SolutionState.Adapted, label, $"{orphans} row(s) have no parent: the key holds for new writes only, and the rows stay as they are.", number: orphans);
                     }
                     else if (orphans > 0)
                     {
-                        Without($"{orphans} row(s) have no parent.");
+                        Add(draft, "fk.orphans", SolutionState.NoEquivalent, label, $"{orphans} row(s) have no parent. The foreign key is not recreated.", definition, orphans);
                         continue;
                     }
                 }
@@ -985,6 +1055,17 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
             var units = new List<IReadOnlyList<BatchPlannedTable>>();
             foreach (var component in components)
             {
+                // Without changing their structure, existing tables that refer to each other cannot be filled here.
+                if (Compensates && component.Count(d => d.Existing is not null) > 1)
+                {
+                    foreach (var draft in component)
+                    {
+                        draft.Blocked = "batch.existing_cycle";
+                    }
+
+                    continue;
+                }
+
                 var shapes = component.ToDictionary(d => d.Key, d => (Draft: d, Shape: Shape(d) with { ForeignKeys = [.. needs[d].Where(component.Contains).Select(p => Edge(p))] }), StringComparer.OrdinalIgnoreCase);
                 var ordered = SchemaOrder.Order(shapes.Values.Select(v => v.Shape).ToList()).Select(o => shapes[SchemaOrder.Key(o.Table.Schema, o.Table.Name)].Draft).ToList();
                 if (_targetDialect == "duckdb")
@@ -1048,7 +1129,14 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
                 draft.Action,
                 columns,
                 create,
-                [.. draft.Indexes.Select(i => new CreateIndexChange(target, i.Index) { SkipNulls = i.SkipNulls, NullsNotDistinct = i.NullsNotDistinct })],
+                [.. draft.Indexes.Select(i => new CreateIndexChange(target, i.Index)
+                {
+                    SkipNulls = i.SkipNulls,
+                    NullsNotDistinct = i.NullsNotDistinct,
+                    PrefixColumns = draft.PrefixIndexes.Contains(i.Index.Name)
+                        ? [.. i.Index.Columns.Where(c => IsText(draft, c))]
+                        : [],
+                })],
                 [.. draft.ForeignKeys.Where(deferred.Contains).Select(f => new AddForeignKeyChange(target, f) { SkipExisting = draft.SkipExisting.Contains(f) })],
                 dependsOn,
                 draft.IncludedBy,

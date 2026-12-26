@@ -726,6 +726,39 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.TransferUnitRecord", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ConnectionId")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("connection_id");
+
+                    b.Property<string>("CreatedAtUtc")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("DatabaseName")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("database_name");
+
+                    b.Property<string>("Tables")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("tables");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConnectionId")
+                        .HasDatabaseName("ix_transfer_units_connection_id");
+
+                    b.ToTable("transfer_units", (string)null);
+                });
+
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AiConsentRecord", b =>
                 {
                     b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.AiProviderRecord", null)
@@ -805,6 +838,15 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                 });
 
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.SavedTaskRecord", b =>
+                {
+                    b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ConnectionProfileRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ConnectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.TransferUnitRecord", b =>
                 {
                     b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ConnectionProfileRecord", null)
                         .WithMany()

@@ -81,6 +81,23 @@ public partial class ConnectionTreeView
         }
     }
 
+    private async void OnNodeTransferAsync(object? sender, RoutedEventArgs e)
+    {
+        if (NodeOf(sender) is { Session: { } workspace } node && Shell is { } shell)
+        {
+            await shell.ShowBatchTransferAsync(workspace, node.Object.Schema, node.Object.Name);
+        }
+    }
+
+    private async void OnFolderTransferAsync(object? sender, RoutedEventArgs e)
+    {
+        var folder = Folder(sender);
+        if (folder is not null && (folder.Session ?? folder.Parent?.Session) is { } workspace && Shell is { } shell)
+        {
+            await shell.ShowBatchTransferAsync(workspace, folder.TablesOf?.Object.Name ?? folder.Parent?.Object.Schema);
+        }
+    }
+
     private async void OnExportTableAsync(object? sender, RoutedEventArgs e)
     {
         if (DataContext is ConnectionTreeViewModel tree && NodeOf(sender) is { } node)

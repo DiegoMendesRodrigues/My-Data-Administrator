@@ -1,4 +1,5 @@
 using System.Text.Json;
+using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 
@@ -73,9 +74,9 @@ internal sealed class DataLocation(string defaultDirectory, string currentDirect
     {
         CreateForThisUser(defaultDirectory);
         var file = Path.Combine(defaultDirectory, PointerName);
-        var temporary = file + ".tmp";
-        File.WriteAllText(temporary, JsonSerializer.Serialize(pointer));
-        File.Move(temporary, file, overwrite: true);
+        using var output = new AtomicFile(file);
+        File.WriteAllText(output.TemporaryPath, JsonSerializer.Serialize(pointer));
+        output.Commit();
     }
 
     /// <summary>Forgets the chosen folder. No data is moved or removed.</summary>

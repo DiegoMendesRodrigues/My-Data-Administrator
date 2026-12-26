@@ -79,7 +79,66 @@ public sealed class BatchTransferPlannerTests
         var sqlite = await PlanAsync(source, Model("sqlite"), ["child"], probe: p => p.Kind == SchemaProbeKind.OrphanRows ? 2 : 0);
 
         Assert.True(Assert.Single(postgres.Units.SelectMany(u => u).Single(t => t.Source.Name == "child").ForeignKeys).SkipExisting);
-        Assert.Contains(sqlite.Solutions, s => s.Code == "fk.no_equivalent" && s.State == SolutionState.NoEquivalent);
+        Assert.Contains(sqlite.Solutions, s => s.Code == "fk.orphans" && s.State == SolutionState.NoEquivalent && s.Number == 2);
+    }
+
+    [Theory]
+    [InlineData("oracle", true)]
+    [InlineData("mysql", false)]
+    [InlineData("firebird", false)]
+    public async Task OnlySomeTargets_KeepAKeyForNewRowsOnly(string dialect, bool skips)
+    {
+        var source = Model("postgresql", Table("child", Fk("parent_id", "parent")), Table("parent"));
+
+        var plan = await PlanAsync(source, Model(dialect), ["child"], probe: p => p.Kind == SchemaProbeKind.OrphanRows ? 2 : 0);
+
+        var child = plan.Units.SelectMany(u => u).Single(t => t.Source.Name == "child");
+        Assert.Equal(skips, child.ForeignKeys.Any(f => f.SkipExisting));
+    }
+
+    [Fact]
+    public async Task AMySqlTarget_SizesTextKeys_PrefixesLongIndexes_AndKeepsCase()
+    {
+        var table = new SchemaTable("public", "t", [Text("code"), Text("note", nullable: true)], new SchemaKey("pk_t", ["code"]), [], [],
+            [new SchemaIndex("ix_note", ["note"], false)], []);
+
+        var plan = await PlanAsync(Model("postgresql", table), Model("mysql"), ["t"],
+            probe: p => p.Kind == SchemaProbeKind.MaxTextLength ? (p.Columns[0] == "code" ? 40 : 5_000) : p.IgnoreCase ? 1 : 0);
+
+        var planned = plan.Units.Single().Single();
+        Assert.Equal(50, planned.Target.Columns.Single(c => c.Name == "code").Length);
+        Assert.Contains("code", planned.Create!.CaseSensitiveColumns);
+        Assert.Equal(["note"], planned.Indexes.Single().PrefixColumns);
+        Assert.Contains(plan.Solutions, s => s.Code == "index.prefix");
+    }
+
+    [Fact]
+    public async Task ADroppedRule_LeavesTheKeyOut_AndAnEarlierTableIsFoundByItsNewName()
+    {
+        var source = Model("postgresql", Table("child", Fk("parent_id", "parent")), Table("parent"));
+        var target = Model("postgresql", Table("parent_2"));
+        var request = new BatchTransferRequest(Guid.NewGuid(), Guid.NewGuid(),
+            [new BatchTableChoice("public", "child"), new BatchTableChoice("public", "parent", BatchTableAction.AlreadyTransferred, "parent_2")]);
+        async Task<BatchPlan> Plan(BatchTransferRequest r) =>
+            await new BatchTransferPlanner(new NoChecks()).PlanAsync(new BatchPlanInput(source, target, r, new Dictionary<string, long>(), false), (_, _) => Task.FromResult<long?>(0), Ct);
+
+        var kept = await Plan(request);
+        var dropped = await Plan(request with { DroppedRules = [new BatchDroppedRule("public", "child", BatchRuleKind.ForeignKey, ["parent_id"])] });
+
+        Assert.Equal("parent_2", Assert.Single(Assert.Single(Assert.Single(kept.Units)).ForeignKeys).ForeignKey.ReferencedTable);
+        Assert.Empty(Assert.Single(Assert.Single(dropped.Units)).ForeignKeys);
+    }
+
+    [Fact]
+    public async Task ExistingTablesThatReferToEachOther_AreLeftOut_WithoutTransactionalDdl()
+    {
+        var egg = Table("egg", Fk("hen_id", "hen"));
+        var hen = Table("hen", Fk("egg_id", "egg"));
+
+        var plan = await PlanAsync(Model("postgresql", egg, hen), Model("mysql", egg, hen), ["egg", "hen"]);
+
+        Assert.Empty(plan.Units);
+        Assert.All(plan.Blocked, t => Assert.Equal("batch.existing_cycle", t.Blocked));
     }
 
     [Fact]

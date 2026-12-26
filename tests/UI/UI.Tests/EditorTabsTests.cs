@@ -479,7 +479,7 @@ public sealed class ScriptFileCodecTests
             Assert.True(written.IsSuccess);
             Assert.Equal("select 1\r\nfrom t", read.Value.Text);
             Assert.Equal(ScriptEncodingKind.Utf8Bom, read.Value.Encoding.Kind);
-            Assert.Empty(Directory.GetFiles(directory, "*.mda-tmp"));
+            Assert.Empty(Directory.GetFiles(directory, "*.tmp"));
             Assert.True((await ScriptFileStore.ReadAsync(Path.Combine(directory, "none.sql"), ct)).IsFailure);
         }
         finally

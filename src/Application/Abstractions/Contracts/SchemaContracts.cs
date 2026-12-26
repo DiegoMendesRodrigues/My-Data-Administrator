@@ -182,6 +182,9 @@ public sealed record CreateIndexChange(SchemaTable Table, SchemaIndex Index) : I
 
     /// <summary>Whether NULL counts as one value (PostgreSQL 15 <c>NULLS NOT DISTINCT</c>).</summary>
     public bool NullsNotDistinct { get; init; }
+
+    /// <summary>Long text columns indexed only by their first characters (MySQL and MariaDB).</summary>
+    public IReadOnlyList<string> PrefixColumns { get; init; } = [];
 }
 
 /// <summary>Drops an index.</summary>

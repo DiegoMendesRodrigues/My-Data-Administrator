@@ -1061,6 +1061,69 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TransferOfSeveralTables_AnalysesConfirmsAndReports()
+    {
+        var other = Path.Combine(_directory, "copia.db");
+        await using (var connection = new SqliteConnection($"Data Source={other};Pooling=False"))
+        {
+            await connection.OpenAsync(Ct);
+            await using var command = connection.CreateCommand();
+            command.CommandText = "PRAGMA user_version = 1";
+            await command.ExecuteNonQueryAsync(Ct);
+        }
+
+        await using (var scope = _host.Services.CreateAsyncScope())
+        {
+            var create = scope.ServiceProvider.GetRequiredService<ICreateConnectionUseCase>();
+            foreach (var (name, path) in new[] { ("loja", TargetPath), ("copia", other) })
+            {
+                Assert.True((await create.ExecuteAsync(new CreateConnectionRequest(name, "sqlite", "Local", "None", path, null, null, null, false, false, 15), Ct)).IsSuccess);
+            }
+        }
+
+        await HeadlessSession.Current.Dispatch(
+            async Task<bool> () =>
+            {
+                var window = Show();
+                var shell = (ShellViewModel)window.DataContext!;
+                await shell.ConnectPage.OnNavigatedToAsync();
+                foreach (var connection in shell.ConnectionsPage.Connections.ToList())
+                {
+                    await connection.OpenCommand.ExecuteAsync(null);
+                }
+
+                var source = shell.ConnectionsPage.Connections.Single(c => c.Name == "loja");
+                var workspaces = shell.Pages.OfType<MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel>().Single();
+                var from = workspaces.Connections.Single(w => w.Profile.Name == source.Name);
+                await shell.ShowBatchTransferAsync(from, null);
+                var page = workspaces.Batch;
+                Pump();
+                Assert.NotEmpty(page.Tables);
+
+                await page.AnalyzeCommand.ExecuteAsync(null);
+                Pump();
+                Assert.True(page.HasPendingConfirmation, page.Status);
+                Assert.Contains("CREATE TABLE", page.Ddl, StringComparison.Ordinal);
+                Snapshot(window, "30-transfer-batch-confirm");
+
+                await page.ConfirmCommand.ExecuteAsync(null);
+                Pump();
+                Assert.True(page.HasOutcome, page.Status);
+                Assert.All(page.Outcome, row => Assert.Equal("Success", row.Kind));
+                Snapshot(window, "31-transfer-batch-done");
+
+                foreach (var workspace in workspaces.Connections.ToList())
+                {
+                    await workspace.ConfirmCloseSessionCommand.ExecuteAsync(null);
+                }
+
+                window.Close();
+                return true;
+            },
+            Ct);
+    }
+
+    [Fact]
     public async Task ClosedSession_IsReleased_WithItsEditorsAndResults()
     {
         await using (var scope = _host.Services.CreateAsyncScope())

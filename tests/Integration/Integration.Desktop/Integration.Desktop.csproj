@@ -4,6 +4,9 @@
     <RootNamespace>MyDataAdministrator.IntegrationTests.Desktop</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\..\Shared\TestServers.cs" Link="Shared\TestServers.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\..\src\Desktop\Desktop\Desktop.csproj" />
   </ItemGroup>
 </Project>

@@ -4748,4 +4748,101 @@ Restaurar substitui os dados atuais.</value>
   <data name="SecurityVaultFailed" xml:space="preserve">
     <value>A senha salva não foi atualizada: {0}</value>
   </data>
+  <data name="TransferModeSingle" xml:space="preserve"><value>Uma tabela</value></data>
+  <data name="TransferModeBatch" xml:space="preserve"><value>Várias tabelas</value></data>
+  <data name="MenuTransferTables" xml:space="preserve"><value>Transferir tabelas...</value></data>
+  <data name="BatchActionAuto" xml:space="preserve"><value>Automático</value></data>
+  <data name="BatchActionCreate" xml:space="preserve"><value>Criar</value></data>
+  <data name="BatchActionUse" xml:space="preserve"><value>Usar existente vazia</value></data>
+  <data name="BatchActionIgnore" xml:space="preserve"><value>Ignorar</value></data>
+  <data name="BatchTargetName" xml:space="preserve"><value>Nome no destino</value></data>
+  <data name="BatchAction" xml:space="preserve"><value>Ação</value></data>
+  <data name="BatchSelectAll" xml:space="preserve"><value>Marcar todas</value></data>
+  <data name="BatchTargetSchema" xml:space="preserve"><value>Esquema de destino (vazio = padrão)</value></data>
+  <data name="BatchTables" xml:space="preserve"><value>Tabelas da origem</value></data>
+  <data name="BatchPlanTitle" xml:space="preserve"><value>Análise</value></data>
+  <data name="BatchSolutionsTitle" xml:space="preserve"><value>Plano de soluções</value></data>
+  <data name="BatchDdlTitle" xml:space="preserve"><value>Comandos que serão executados</value></data>
+  <data name="BatchOutcomeTitle" xml:space="preserve"><value>Resultado</value></data>
+  <data name="BatchLeftoversTitle" xml:space="preserve"><value>Verificar no destino</value></data>
+  <data name="BatchLeftover" xml:space="preserve"><value>Uma transferência interrompida em {0} pode ter deixado estas tabelas: {1}. Nada é apagado sozinho.</value></data>
+  <data name="BatchLeftoverDismiss" xml:space="preserve"><value>Já verifiquei</value></data>
+  <data name="BatchLeftoversNotice" xml:space="preserve"><value>Há transferências interrompidas: veja a página Transferir.</value></data>
+  <data name="BatchContinue" xml:space="preserve"><value>Continuar</value></data>
+  <data name="BatchApplySuggestions" xml:space="preserve"><value>Aplicar soluções e continuar</value></data>
+  <data name="BatchSaveTxt" xml:space="preserve"><value>Salvar relatório TXT</value></data>
+  <data name="BatchSaveCsv" xml:space="preserve"><value>Salvar CSV</value></data>
+  <data name="BatchSaveXlsx" xml:space="preserve"><value>Salvar XLSX</value></data>
+  <data name="BatchColumnTable" xml:space="preserve"><value>Tabela</value></data>
+  <data name="BatchColumnDetail" xml:space="preserve"><value>Detalhe</value></data>
+  <data name="BatchColumnRows" xml:space="preserve"><value>Linhas</value></data>
+  <data name="BatchColumnState" xml:space="preserve"><value>Situação</value></data>
+  <data name="BatchNothing" xml:space="preserve"><value>Nenhuma tabela pode ser transferida. Veja os motivos na análise.</value></data>
+  <data name="BatchStageCreate" xml:space="preserve"><value>Criando a estrutura de</value></data>
+  <data name="BatchStageIndex" xml:space="preserve"><value>Criando índices e chaves de</value></data>
+  <data name="BatchStageUndo" xml:space="preserve"><value>Desfazendo</value></data>
+  <data name="BatchStateAdapted" xml:space="preserve"><value>Adaptado</value></data>
+  <data name="BatchStateNotRecreated" xml:space="preserve"><value>Não recriado</value></data>
+  <data name="BatchStateColumn" xml:space="preserve"><value>Coluna não copiada</value></data>
+  <data name="BatchStateReady" xml:space="preserve"><value>Pronta</value></data>
+  <data name="BatchStateRulesLeft" xml:space="preserve"><value>{0} regra(s) não recriada(s)</value></data>
+  <data name="BatchStateLeftOut" xml:space="preserve"><value>Fora do lote</value></data>
+  <data name="BatchIncludedBy" xml:space="preserve"><value>{0} (incluída por causa de {1})</value></data>
+  <data name="BatchConfirmTables" xml:space="preserve"><value>{0} tabela(s), {1} linha(s).</value></data>
+  <data name="BatchConfirmRules" xml:space="preserve"><value>{0} regra(s) não serão recriadas (veja o plano de soluções).</value></data>
+  <data name="BatchConfirmBlocked" xml:space="preserve"><value>Ficam fora: {0}.</value></data>
+  <data name="BatchConfirmDrop" xml:space="preserve"><value>Se houver falha, estas tabelas, criadas agora, serão apagadas: {0}.</value></data>
+  <data name="BatchConfirmFallback" xml:space="preserve"><value>Se houver linhas sem pai, a chave valerá só para linhas novas: {0}.</value></data>
+  <data name="BatchSnapshot" xml:space="preserve"><value>A origem é lida numa só fotografia.</value></data>
+  <data name="BatchNoSnapshot" xml:space="preserve"><value>A origem não oferece fotografia: não altere os dados durante a cópia.</value></data>
+  <data name="BatchUnitCompleted" xml:space="preserve"><value>Concluída</value></data>
+  <data name="BatchUnitFailed" xml:space="preserve"><value>Desfeita</value></data>
+  <data name="BatchUnitNotStarted" xml:space="preserve"><value>Não iniciada</value></data>
+  <data name="BatchUnitIncomplete" xml:space="preserve"><value>Incompleta: verificar</value></data>
+  <data name="BatchUnitUnknown" xml:space="preserve"><value>A verificar</value></data>
+  <data name="BatchDependsOn" xml:space="preserve"><value>Depende de {0}.</value></data>
+  <data name="BatchUsedFallback" xml:space="preserve"><value>Aplicado o plano B confirmado.</value></data>
+  <data name="BatchSuggestion" xml:space="preserve"><value>Solução pronta: transferir sem a regra de {0}.</value></data>
+  <data name="BatchExcludeColumn" xml:space="preserve"><value>Transferir sem a coluna</value></data>
+  <data name="BatchSummary" xml:space="preserve"><value>{0} unidade(s) concluída(s), {1} não concluída(s), {2} linha(s), {3} tabela(s) fora.</value></data>
+  <data name="OpDataTransferUndo" xml:space="preserve"><value>Desfazer transferência</value></data>
+  <data name="Batch_table_renamed" xml:space="preserve"><value>O nome {0} já existe no destino; a tabela recebe um nome livre.</value></data>
+  <data name="Batch_name_changed" xml:space="preserve"><value>O nome {0} é alterado: já usado ou longo demais no destino.</value></data>
+  <data name="Batch_column_not_copyable" xml:space="preserve"><value>Os valores de {0} não podem ser lidos; transfira sem a coluna.</value></data>
+  <data name="Batch_column_computed" xml:space="preserve"><value>{0}: coluna calculada vira coluna comum com os valores atuais.</value></data>
+  <data name="Batch_column_extra" xml:space="preserve"><value>{0}: comentário, colação ou geração da coluna não são recriados.</value></data>
+  <data name="Batch_default_no_equivalent" xml:space="preserve"><value>{0}: o padrão vindo de sequência não é recriado.</value></data>
+  <data name="Batch_type_as_text" xml:space="preserve"><value>{0}: o tipo vira texto com o mesmo valor.</value></data>
+  <data name="Batch_type_text_sized" xml:space="preserve"><value>{0} vira texto de até {1} caracteres, para poder ser chave ou índice; valores maiores serão recusados depois.</value></data>
+  <data name="Batch_key_no_equivalent" xml:space="preserve"><value>{0}: a chave não é recriada.</value></data>
+  <data name="Batch_unique_no_equivalent" xml:space="preserve"><value>{0}: a unicidade não é recriada.</value></data>
+  <data name="Batch_unique_filtered" xml:space="preserve"><value>{0}: índice único filtrado; linhas com NULL ficam livres, como na origem.</value></data>
+  <data name="Batch_unique_nulls_not_distinct" xml:space="preserve"><value>{0}: recriada com NULLS NOT DISTINCT.</value></data>
+  <data name="Batch_unique_weaker_nulls" xml:space="preserve"><value>{0}: o destino aceita vários NULL; a regra fica mais fraca.</value></data>
+  <data name="Batch_unique_case_sensitive" xml:space="preserve"><value>{0}: colação que diferencia maiúsculas e acentos, para a chave aceitar os mesmos valores.</value></data>
+  <data name="Batch_index_no_equivalent" xml:space="preserve"><value>{0}: o índice não é recriado.</value></data>
+  <data name="Batch_index_prefix" xml:space="preserve"><value>{0}: o índice cobre os primeiros caracteres do texto longo.</value></data>
+  <data name="Batch_check_translated" xml:space="preserve"><value>{0}: a verificação é reescrita para o destino.</value></data>
+  <data name="Batch_check_no_equivalent" xml:space="preserve"><value>{0}: a verificação não é recriada.</value></data>
+  <data name="Batch_existing_differs" xml:space="preserve"><value>{0}: a tabela existente não tem essa regra; a estrutura não é alterada.</value></data>
+  <data name="Batch_fk_no_equivalent" xml:space="preserve"><value>{0}: a chave estrangeira não é recriada.</value></data>
+  <data name="Batch_fk_orphans" xml:space="preserve"><value>{0}: {1} linha(s) sem pai; a chave estrangeira não é recriada.</value></data>
+  <data name="Batch_fk_not_verified" xml:space="preserve"><value>{0}: não foi possível conferir linhas sem pai; se houver, a unidade é desfeita.</value></data>
+  <data name="Batch_fk_not_validated" xml:space="preserve"><value>{0}: {1} linha(s) sem pai; a chave vale só para gravações novas.</value></data>
+  <data name="Batch_fk_no_action" xml:space="preserve"><value>{0}: a ação em cascata não é aceita; fica NO ACTION.</value></data>
+  <data name="Batch_ddl_action_unsupported" xml:space="preserve"><value>{0}: ação não aceita pelo destino; usado NO ACTION.</value></data>
+  <data name="Batch_ddl_action_unknown" xml:space="preserve"><value>{0}: ação desconhecida; usado NO ACTION.</value></data>
+  <data name="Batch_ddl_default_not_translated" xml:space="preserve"><value>{0}: o valor padrão não é traduzido entre bancos.</value></data>
+  <data name="Batch_ddl_identity_unsupported" xml:space="preserve"><value>{0}: o destino não tem identidade; coluna comum.</value></data>
+  <data name="Batch_ddl_schema_dropped" xml:space="preserve"><value>{0}: o destino não tem esse esquema; criada sem ele.</value></data>
+  <data name="Batch_ddl_unsigned_converted" xml:space="preserve"><value>{0}: tipo sem sinal convertido; negativos deixam de ser recusados.</value></data>
+  <data name="Batch_ddl_mysql_truncation" xml:space="preserve"><value>{0}: sem modo estrito o servidor pode cortar valores.</value></data>
+  <data name="Batch_batch_target_missing" xml:space="preserve"><value>A tabela existente escolhida não existe no destino.</value></data>
+  <data name="Batch_batch_same_table" xml:space="preserve"><value>Origem e destino são a mesma tabela.</value></data>
+  <data name="Batch_batch_target_not_empty" xml:space="preserve"><value>A tabela do destino tem linhas.</value></data>
+  <data name="Batch_batch_column_not_copyable" xml:space="preserve"><value>Há coluna que não pode ser lida; veja o plano de soluções.</value></data>
+  <data name="Batch_batch_no_columns" xml:space="preserve"><value>Não sobrou coluna para copiar.</value></data>
+  <data name="Batch_batch_columns_missing" xml:space="preserve"><value>A tabela existente não tem todas as colunas.</value></data>
+  <data name="Batch_batch_ddl_unsupported" xml:space="preserve"><value>O destino não aceita a estrutura desta tabela.</value></data>
+  <data name="Batch_batch_existing_cycle" xml:space="preserve"><value>Tabelas existentes que se referenciam não podem ser preenchidas sem alterar a estrutura.</value></data>
 </root>

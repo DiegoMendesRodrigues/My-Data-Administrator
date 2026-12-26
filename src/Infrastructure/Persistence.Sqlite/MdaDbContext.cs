@@ -25,6 +25,8 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
 
     internal DbSet<MigrationRunRecord> MigrationRuns => Set<MigrationRunRecord>();
 
+    internal DbSet<TransferUnitRecord> TransferUnits => Set<TransferUnitRecord>();
+
     internal DbSet<EditorDraftRecord> EditorDrafts => Set<EditorDraftRecord>();
 
     internal DbSet<PreferenceRecord> Preferences => Set<PreferenceRecord>();
@@ -262,6 +264,22 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
                 .OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(x => x.StartedAtUtc).HasDatabaseName("ix_migration_runs_started_at_utc");
             e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_migration_runs_connection_id");
+        });
+
+        modelBuilder.Entity<TransferUnitRecord>(e =>
+        {
+            e.ToTable("transfer_units");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.Property(x => x.DatabaseName).HasColumnName("database_name");
+            e.Property(x => x.Tables).HasColumnName("tables");
+            e.Property(x => x.CreatedAtUtc).HasColumnName("created_at_utc");
+            e.HasOne<ConnectionProfileRecord>()
+                .WithMany()
+                .HasForeignKey(x => x.ConnectionId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_transfer_units_connection_id");
         });
 
         modelBuilder.Entity<EditorDraftRecord>(e =>

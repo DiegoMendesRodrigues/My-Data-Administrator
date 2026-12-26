@@ -4748,4 +4748,101 @@ A restore replaces the current data.</value>
   <data name="SecurityVaultFailed" xml:space="preserve">
     <value>The saved password was not updated: {0}</value>
   </data>
+  <data name="TransferModeSingle" xml:space="preserve"><value>One table</value></data>
+  <data name="TransferModeBatch" xml:space="preserve"><value>Several tables</value></data>
+  <data name="MenuTransferTables" xml:space="preserve"><value>Transfer tables...</value></data>
+  <data name="BatchActionAuto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="BatchActionCreate" xml:space="preserve"><value>Create</value></data>
+  <data name="BatchActionUse" xml:space="preserve"><value>Use existing empty</value></data>
+  <data name="BatchActionIgnore" xml:space="preserve"><value>Ignore</value></data>
+  <data name="BatchTargetName" xml:space="preserve"><value>Name in the target</value></data>
+  <data name="BatchAction" xml:space="preserve"><value>Action</value></data>
+  <data name="BatchSelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="BatchTargetSchema" xml:space="preserve"><value>Target schema (empty = default)</value></data>
+  <data name="BatchTables" xml:space="preserve"><value>Tables of the source</value></data>
+  <data name="BatchPlanTitle" xml:space="preserve"><value>Analysis</value></data>
+  <data name="BatchSolutionsTitle" xml:space="preserve"><value>Plan of solutions</value></data>
+  <data name="BatchDdlTitle" xml:space="preserve"><value>Commands that will run</value></data>
+  <data name="BatchOutcomeTitle" xml:space="preserve"><value>Result</value></data>
+  <data name="BatchLeftoversTitle" xml:space="preserve"><value>Check in the target</value></data>
+  <data name="BatchLeftover" xml:space="preserve"><value>An interrupted transfer in {0} may have left these tables: {1}. Nothing is dropped on its own.</value></data>
+  <data name="BatchLeftoverDismiss" xml:space="preserve"><value>I checked it</value></data>
+  <data name="BatchLeftoversNotice" xml:space="preserve"><value>There are interrupted transfers: see the Transfer page.</value></data>
+  <data name="BatchContinue" xml:space="preserve"><value>Continue</value></data>
+  <data name="BatchApplySuggestions" xml:space="preserve"><value>Apply solutions and continue</value></data>
+  <data name="BatchSaveTxt" xml:space="preserve"><value>Save TXT report</value></data>
+  <data name="BatchSaveCsv" xml:space="preserve"><value>Save CSV</value></data>
+  <data name="BatchSaveXlsx" xml:space="preserve"><value>Save XLSX</value></data>
+  <data name="BatchColumnTable" xml:space="preserve"><value>Table</value></data>
+  <data name="BatchColumnDetail" xml:space="preserve"><value>Detail</value></data>
+  <data name="BatchColumnRows" xml:space="preserve"><value>Rows</value></data>
+  <data name="BatchColumnState" xml:space="preserve"><value>State</value></data>
+  <data name="BatchNothing" xml:space="preserve"><value>No table can be transferred. See the reasons in the analysis.</value></data>
+  <data name="BatchStageCreate" xml:space="preserve"><value>Creating the structure of</value></data>
+  <data name="BatchStageIndex" xml:space="preserve"><value>Creating indexes and keys of</value></data>
+  <data name="BatchStageUndo" xml:space="preserve"><value>Undoing</value></data>
+  <data name="BatchStateAdapted" xml:space="preserve"><value>Adapted</value></data>
+  <data name="BatchStateNotRecreated" xml:space="preserve"><value>Not recreated</value></data>
+  <data name="BatchStateColumn" xml:space="preserve"><value>Column not copied</value></data>
+  <data name="BatchStateReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="BatchStateRulesLeft" xml:space="preserve"><value>{0} rule(s) not recreated</value></data>
+  <data name="BatchStateLeftOut" xml:space="preserve"><value>Left out</value></data>
+  <data name="BatchIncludedBy" xml:space="preserve"><value>{0} (included because of {1})</value></data>
+  <data name="BatchConfirmTables" xml:space="preserve"><value>{0} table(s), {1} row(s).</value></data>
+  <data name="BatchConfirmRules" xml:space="preserve"><value>{0} rule(s) will not be recreated (see the plan of solutions).</value></data>
+  <data name="BatchConfirmBlocked" xml:space="preserve"><value>Left out: {0}.</value></data>
+  <data name="BatchConfirmDrop" xml:space="preserve"><value>If something fails, these tables, created now, will be dropped: {0}.</value></data>
+  <data name="BatchConfirmFallback" xml:space="preserve"><value>If there are rows without a parent, the key will hold for new rows only: {0}.</value></data>
+  <data name="BatchSnapshot" xml:space="preserve"><value>The source is read in one snapshot.</value></data>
+  <data name="BatchNoSnapshot" xml:space="preserve"><value>The source has no snapshot: do not change the data while copying.</value></data>
+  <data name="BatchUnitCompleted" xml:space="preserve"><value>Completed</value></data>
+  <data name="BatchUnitFailed" xml:space="preserve"><value>Undone</value></data>
+  <data name="BatchUnitNotStarted" xml:space="preserve"><value>Not started</value></data>
+  <data name="BatchUnitIncomplete" xml:space="preserve"><value>Incomplete: check</value></data>
+  <data name="BatchUnitUnknown" xml:space="preserve"><value>To be checked</value></data>
+  <data name="BatchDependsOn" xml:space="preserve"><value>Depends on {0}.</value></data>
+  <data name="BatchUsedFallback" xml:space="preserve"><value>The confirmed second plan was applied.</value></data>
+  <data name="BatchSuggestion" xml:space="preserve"><value>Solution ready: transfer without the rule of {0}.</value></data>
+  <data name="BatchExcludeColumn" xml:space="preserve"><value>Transfer without the column</value></data>
+  <data name="BatchSummary" xml:space="preserve"><value>{0} unit(s) completed, {1} not completed, {2} row(s), {3} table(s) left out.</value></data>
+  <data name="OpDataTransferUndo" xml:space="preserve"><value>Undo transfer</value></data>
+  <data name="Batch_table_renamed" xml:space="preserve"><value>The name {0} is taken in the target; the table gets a free name.</value></data>
+  <data name="Batch_name_changed" xml:space="preserve"><value>The name {0} is changed: taken or too long in the target.</value></data>
+  <data name="Batch_column_not_copyable" xml:space="preserve"><value>The values of {0} cannot be read; transfer without the column.</value></data>
+  <data name="Batch_column_computed" xml:space="preserve"><value>{0}: a computed column becomes an ordinary column with its current values.</value></data>
+  <data name="Batch_column_extra" xml:space="preserve"><value>{0}: comment, collation or generation of the column are not recreated.</value></data>
+  <data name="Batch_default_no_equivalent" xml:space="preserve"><value>{0}: a default taken from a sequence is not recreated.</value></data>
+  <data name="Batch_type_as_text" xml:space="preserve"><value>{0}: the type becomes text with the same value.</value></data>
+  <data name="Batch_type_text_sized" xml:space="preserve"><value>{0} becomes text of up to {1} characters, so it can be a key or be indexed; longer values will be refused later.</value></data>
+  <data name="Batch_key_no_equivalent" xml:space="preserve"><value>{0}: the key is not recreated.</value></data>
+  <data name="Batch_unique_no_equivalent" xml:space="preserve"><value>{0}: the uniqueness is not recreated.</value></data>
+  <data name="Batch_unique_filtered" xml:space="preserve"><value>{0}: filtered unique index; rows with NULL stay free, as in the source.</value></data>
+  <data name="Batch_unique_nulls_not_distinct" xml:space="preserve"><value>{0}: recreated with NULLS NOT DISTINCT.</value></data>
+  <data name="Batch_unique_weaker_nulls" xml:space="preserve"><value>{0}: the target accepts several NULLs; the rule is weaker.</value></data>
+  <data name="Batch_unique_case_sensitive" xml:space="preserve"><value>{0}: case and accent sensitive collation, so the key holds the same values.</value></data>
+  <data name="Batch_index_no_equivalent" xml:space="preserve"><value>{0}: the index is not recreated.</value></data>
+  <data name="Batch_index_prefix" xml:space="preserve"><value>{0}: the index covers the first characters of the long text.</value></data>
+  <data name="Batch_check_translated" xml:space="preserve"><value>{0}: the check is rewritten for the target.</value></data>
+  <data name="Batch_check_no_equivalent" xml:space="preserve"><value>{0}: the check is not recreated.</value></data>
+  <data name="Batch_existing_differs" xml:space="preserve"><value>{0}: the existing table does not have this rule; its structure is not changed.</value></data>
+  <data name="Batch_fk_no_equivalent" xml:space="preserve"><value>{0}: the foreign key is not recreated.</value></data>
+  <data name="Batch_fk_orphans" xml:space="preserve"><value>{0}: {1} row(s) without a parent; the foreign key is not recreated.</value></data>
+  <data name="Batch_fk_not_verified" xml:space="preserve"><value>{0}: rows without a parent could not be checked; if there are any, the unit is undone.</value></data>
+  <data name="Batch_fk_not_validated" xml:space="preserve"><value>{0}: {1} row(s) without a parent; the key holds for new writes only.</value></data>
+  <data name="Batch_fk_no_action" xml:space="preserve"><value>{0}: the cascade is not accepted; it stays NO ACTION.</value></data>
+  <data name="Batch_ddl_action_unsupported" xml:space="preserve"><value>{0}: action not supported by the target; NO ACTION used.</value></data>
+  <data name="Batch_ddl_action_unknown" xml:space="preserve"><value>{0}: unknown action; NO ACTION used.</value></data>
+  <data name="Batch_ddl_default_not_translated" xml:space="preserve"><value>{0}: the default is not translated between databases.</value></data>
+  <data name="Batch_ddl_identity_unsupported" xml:space="preserve"><value>{0}: the target has no identity; ordinary column.</value></data>
+  <data name="Batch_ddl_schema_dropped" xml:space="preserve"><value>{0}: the target has no such schema; created without it.</value></data>
+  <data name="Batch_ddl_unsigned_converted" xml:space="preserve"><value>{0}: unsigned type converted; negative values are no longer refused.</value></data>
+  <data name="Batch_ddl_mysql_truncation" xml:space="preserve"><value>{0}: without strict mode the server may cut values.</value></data>
+  <data name="Batch_batch_target_missing" xml:space="preserve"><value>The chosen existing table is not in the target.</value></data>
+  <data name="Batch_batch_same_table" xml:space="preserve"><value>Source and target are the same table.</value></data>
+  <data name="Batch_batch_target_not_empty" xml:space="preserve"><value>The target table has rows.</value></data>
+  <data name="Batch_batch_column_not_copyable" xml:space="preserve"><value>A column cannot be read; see the plan of solutions.</value></data>
+  <data name="Batch_batch_no_columns" xml:space="preserve"><value>No column is left to copy.</value></data>
+  <data name="Batch_batch_columns_missing" xml:space="preserve"><value>The existing table does not have all the columns.</value></data>
+  <data name="Batch_batch_ddl_unsupported" xml:space="preserve"><value>The target does not accept the structure of this table.</value></data>
+  <data name="Batch_batch_existing_cycle" xml:space="preserve"><value>Existing tables that refer to each other cannot be filled without changing their structure.</value></data>
 </root>

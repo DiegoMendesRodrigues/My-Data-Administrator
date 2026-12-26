@@ -303,7 +303,8 @@ internal sealed class FakeBackend :
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewAdminActionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteAdminActionUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IShortcutUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAiAssistantUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases,
-    MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase, ICopyDatabaseUseCase
+    MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase, ICopyDatabaseUseCase,
+    MyDataAdministrator.Application.Abstractions.UseCases.ITransferLeftoverUseCases
 {
     /// <summary>The tables the copy of a database finds.</summary>
     public IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.CopyTableSummary> CopyTables { get; set; } = [new("records", 13, 0, 0, false)];
@@ -386,6 +387,18 @@ internal sealed class FakeBackend :
 
     /// <summary>What a table transfer does; by default it is refused.</summary>
     public Func<CancellationToken, Task<Result<MyDataAdministrator.Application.Contracts.Transfer.TransferReportDto>>>? OnTransfer { get; set; }
+
+    /// <summary>Units the transfer page reports as possibly incomplete.</summary>
+    public List<MyDataAdministrator.Application.Contracts.Transfer.TransferLeftoverDto> Leftovers { get; } = [];
+
+    Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.TransferLeftoverDto>>> MyDataAdministrator.Application.Abstractions.UseCases.ITransferLeftoverUseCases.ListAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.TransferLeftoverDto>>.Success([.. Leftovers]));
+
+    Task<Result<Unit>> MyDataAdministrator.Application.Abstractions.UseCases.ITransferLeftoverUseCases.DismissAsync(Guid id, CancellationToken cancellationToken)
+    {
+        Leftovers.RemoveAll(l => l.Id == id);
+        return Task.FromResult(Result.Success());
+    }
 
     Task<Result<MyDataAdministrator.Application.Contracts.Transfer.TransferReportDto>> MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase.ExecuteAsync(MyDataAdministrator.Application.Contracts.Transfer.TransferRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken) =>
         OnTransfer?.Invoke(cancellationToken) ?? Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Transfer.TransferReportDto>.Failure(Error.Unsupported("fake", "fake")));

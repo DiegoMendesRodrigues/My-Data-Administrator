@@ -40,7 +40,7 @@ internal static class ToolBackups
             return Error.Validation("backup.file_missing", "The backup file does not exist.");
         }
 
-        var work = restore ? full : System.IO.Path.Combine(parent, $".{System.IO.Path.GetFileName(full)}.{Guid.NewGuid():N}.tmp");
+        var work = restore ? full : AtomicFile.TemporaryFor(full);
         var built = provider.Build(profile, restore, work);
         if (built.IsFailure)
         {

@@ -1,0 +1,135 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels.Transfer"
+             xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.BatchTransferView"
+             x:DataType="vm:BatchTransferViewModel">
+  <StackPanel Spacing="8">
+    <StackPanel Spacing="4" IsVisible="{Binding HasLeftovers}">
+      <TextBlock Classes="th" Text="{Binding LeftoversTitle}" />
+      <ItemsControl ItemsSource="{Binding Leftovers}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:BatchLeftoverRow">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,2">
+              <PathIcon Data="{StaticResource IconWarning}" Foreground="{DynamicResource IconOrangeBrush}" Width="16" Height="16" />
+              <SelectableTextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+              <Button Grid.Column="2" services:ButtonIcon.Name="Close" Content="{Binding DismissText}"
+                      Command="{Binding $parent[ItemsControl].((vm:BatchTransferViewModel)DataContext).DismissLeftoverCommand}" CommandParameter="{Binding}" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+      <TextBlock Text="{Binding TargetSchemaLabel}" VerticalAlignment="Center" />
+      <TextBox Grid.Column="1" Name="BatchTargetSchemaBox" Text="{Binding TargetSchema}" AutomationProperties.Name="{Binding TargetSchemaLabel}" />
+    </Grid>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <TextBlock Classes="th" Text="{Binding TablesTitle}" VerticalAlignment="Center" />
+      <Button services:ButtonIcon.Name="SelectAll" Name="BatchSelectAllButton" Content="{Binding SelectAllText}" Command="{Binding SelectAllCommand}" />
+    </StackPanel>
+    <Border Classes="table" MaxHeight="220">
+      <ScrollViewer>
+        <ItemsControl Name="BatchTableList" ItemsSource="{Binding Tables}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:BatchTableItem">
+              <Grid ColumnDefinitions="*,Auto,220" ColumnSpacing="8" Margin="6,2">
+                <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Label}" />
+                <ComboBox Grid.Column="1" Width="190" ItemsSource="{Binding Actions}" SelectedIndex="{Binding ActionIndex}"
+                          AutomationProperties.Name="{Binding ActionLabel}" />
+                <TextBox Grid.Column="2" Text="{Binding TargetName}" PlaceholderText="{Binding TargetNameLabel}" AutomationProperties.Name="{Binding TargetNameLabel}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Button services:ButtonIcon.Name="Search" Name="BatchAnalyzeButton" Classes="accent" Content="{Binding AnalyzeText}" Command="{Binding AnalyzeCommand}" />
+      <Button services:ButtonIcon.Name="Play" Name="BatchContinueButton" Content="{Binding ContinueText}" Command="{Binding ContinueCommand}" IsVisible="{Binding CanContinueNow}" />
+      <Button services:ButtonIcon.Name="Play" Name="BatchApplyButton" Content="{Binding ApplySuggestionsText}" Command="{Binding ApplySuggestionsCommand}" IsVisible="{Binding HasSuggestions}" />
+    </StackPanel>
+    <views:OperationPanel Name="BatchOperation" DataContext="{Binding Operation}" />
+    <services:StatusLine Name="BatchStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
+    <services:ConfirmationBox Name="BatchConfirmation" IsVisible="{Binding HasPendingConfirmation}" Lines="{Binding ConfirmLines}"
+                              ConfirmText="{Binding ConfirmText}" ConfirmCommand="{Binding ConfirmCommand}"
+                              DismissText="{Binding DismissText}" DismissCommand="{Binding DismissCommand}" />
+
+    <StackPanel Spacing="4" IsVisible="{Binding HasOutcome}">
+      <TextBlock Classes="th" Text="{Binding OutcomeTitle}" />
+      <ItemsControl Name="BatchOutcomeList" ItemsSource="{Binding Outcome}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:BatchRow">
+            <Border Classes="tr">
+              <Grid ColumnDefinitions="*,180,80,2*" ColumnSpacing="8" Margin="6,2">
+                <SelectableTextBlock Text="{Binding Table}" TextWrapping="Wrap" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                  <services:KindIcon Kind="{Binding Kind}" />
+                  <TextBlock Text="{Binding State}" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{Binding Rows}" />
+                <SelectableTextBlock Grid.Column="3" Text="{Binding Detail}" TextWrapping="Wrap" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button services:ButtonIcon.Name="Export" Name="BatchSaveTxtButton" Content="{Binding SaveTxtText}" Command="{Binding SaveReportCommand}" CommandParameter="txt" />
+        <Button services:ButtonIcon.Name="Export" Content="{Binding SaveCsvText}" Command="{Binding SaveReportCommand}" CommandParameter="csv" />
+        <Button services:ButtonIcon.Name="Export" Content="{Binding SaveXlsxText}" Command="{Binding SaveReportCommand}" CommandParameter="xlsx" />
+      </StackPanel>
+    </StackPanel>
+
+    <StackPanel Spacing="4" IsVisible="{Binding HasPlan}">
+      <TextBlock Classes="th" Text="{Binding PlanTitle}" />
+      <ItemsControl Name="BatchPlanList" ItemsSource="{Binding Plan}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:BatchRow">
+            <Border Classes="tr">
+              <Grid ColumnDefinitions="*,*,*,80,200" ColumnSpacing="8" Margin="6,2">
+                <TextBlock Text="{Binding Table}" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="1" Text="{Binding Target}" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="2" Text="{Binding Detail}" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="3" Text="{Binding Rows}" />
+                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6">
+                  <services:KindIcon Kind="{Binding Kind}" />
+                  <TextBlock Text="{Binding State}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <StackPanel Spacing="4" IsVisible="{Binding HasSolutions}">
+      <TextBlock Classes="th" Text="{Binding SolutionsTitle}" />
+      <ItemsControl Name="BatchSolutionList" ItemsSource="{Binding Solutions}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:BatchSolutionRow">
+            <Grid ColumnDefinitions="Auto,160,*,Auto" ColumnSpacing="8" Margin="6,2">
+              <services:KindIcon Kind="{Binding Kind}" />
+              <TextBlock Grid.Column="1" Text="{Binding Table}" TextWrapping="Wrap" />
+              <StackPanel Grid.Column="2">
+                <TextBlock Text="{Binding State}" FontWeight="SemiBold" />
+                <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding Definition}" TextWrapping="Wrap" IsVisible="{Binding Definition, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </StackPanel>
+              <Button Grid.Column="3" Content="{Binding ExcludeText}" IsVisible="{Binding CanExclude}" services:ButtonIcon.Name="Close"
+                      Command="{Binding $parent[ItemsControl].((vm:BatchTransferViewModel)DataContext).ExcludeColumnCommand}" CommandParameter="{Binding}" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <StackPanel Spacing="4" IsVisible="{Binding HasDdl}">
+      <TextBlock Classes="th" Text="{Binding DdlTitle}" />
+      <TextBox Name="BatchDdlBox" Text="{Binding Ddl, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" MaxHeight="260"
+               FontFamily="Cascadia Mono,Consolas,monospace" AutomationProperties.Name="{Binding DdlTitle}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

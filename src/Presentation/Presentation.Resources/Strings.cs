@@ -1050,6 +1050,9 @@ public static class Strings
     /// <summary>DDL notes</summary>
     public static string ModelScriptNotes => Get(nameof(ModelScriptNotes));
 
+    /// <summary>The text of a code of the batch transfer (ADR-MDA-073), or <paramref name="fallback"/> without one.</summary>
+    public static string Batch(string code, string fallback) => Manager.GetString("Batch_" + code.Replace('.', '_'), Culture) ?? fallback;
+
     /// <summary>Formats a localized string with the current culture.</summary>
     public static string Format(string format, params object?[] args) =>
         string.Format(Culture ?? CultureInfo.CurrentCulture, format, args);
@@ -4484,4 +4487,178 @@ public static class Strings
 
     /// <summary>Whoever receives it may pass this permission on</summary>
     public static string SecurityGrantOption => Get(nameof(SecurityGrantOption));
+
+    /// <summary>One table</summary>
+    public static string TransferModeSingle => Get(nameof(TransferModeSingle));
+
+    /// <summary>Several tables</summary>
+    public static string TransferModeBatch => Get(nameof(TransferModeBatch));
+
+    /// <summary>Transfer tables...</summary>
+    public static string MenuTransferTables => Get(nameof(MenuTransferTables));
+
+    /// <summary>Automatic</summary>
+    public static string BatchActionAuto => Get(nameof(BatchActionAuto));
+
+    /// <summary>Create</summary>
+    public static string BatchActionCreate => Get(nameof(BatchActionCreate));
+
+    /// <summary>Use existing empty</summary>
+    public static string BatchActionUse => Get(nameof(BatchActionUse));
+
+    /// <summary>Ignore</summary>
+    public static string BatchActionIgnore => Get(nameof(BatchActionIgnore));
+
+    /// <summary>Name in the target</summary>
+    public static string BatchTargetName => Get(nameof(BatchTargetName));
+
+    /// <summary>Action</summary>
+    public static string BatchAction => Get(nameof(BatchAction));
+
+    /// <summary>Select all</summary>
+    public static string BatchSelectAll => Get(nameof(BatchSelectAll));
+
+    /// <summary>Target schema (empty = default)</summary>
+    public static string BatchTargetSchema => Get(nameof(BatchTargetSchema));
+
+    /// <summary>Tables of the source</summary>
+    public static string BatchTables => Get(nameof(BatchTables));
+
+    /// <summary>Analysis</summary>
+    public static string BatchPlanTitle => Get(nameof(BatchPlanTitle));
+
+    /// <summary>Plan of solutions</summary>
+    public static string BatchSolutionsTitle => Get(nameof(BatchSolutionsTitle));
+
+    /// <summary>Commands that will run</summary>
+    public static string BatchDdlTitle => Get(nameof(BatchDdlTitle));
+
+    /// <summary>Result</summary>
+    public static string BatchOutcomeTitle => Get(nameof(BatchOutcomeTitle));
+
+    /// <summary>Check in the target</summary>
+    public static string BatchLeftoversTitle => Get(nameof(BatchLeftoversTitle));
+
+    /// <summary>An interrupted transfer in {0} may have left these tables: {1}. Nothing is dropped on its own.</summary>
+    public static string BatchLeftover => Get(nameof(BatchLeftover));
+
+    /// <summary>I checked it</summary>
+    public static string BatchLeftoverDismiss => Get(nameof(BatchLeftoverDismiss));
+
+    /// <summary>There are interrupted transfers: see the Transfer page.</summary>
+    public static string BatchLeftoversNotice => Get(nameof(BatchLeftoversNotice));
+
+    /// <summary>Continue</summary>
+    public static string BatchContinue => Get(nameof(BatchContinue));
+
+    /// <summary>Apply solutions and continue</summary>
+    public static string BatchApplySuggestions => Get(nameof(BatchApplySuggestions));
+
+    /// <summary>Save TXT report</summary>
+    public static string BatchSaveTxt => Get(nameof(BatchSaveTxt));
+
+    /// <summary>Save CSV</summary>
+    public static string BatchSaveCsv => Get(nameof(BatchSaveCsv));
+
+    /// <summary>Save XLSX</summary>
+    public static string BatchSaveXlsx => Get(nameof(BatchSaveXlsx));
+
+    /// <summary>Table</summary>
+    public static string BatchColumnTable => Get(nameof(BatchColumnTable));
+
+    /// <summary>Detail</summary>
+    public static string BatchColumnDetail => Get(nameof(BatchColumnDetail));
+
+    /// <summary>Rows</summary>
+    public static string BatchColumnRows => Get(nameof(BatchColumnRows));
+
+    /// <summary>State</summary>
+    public static string BatchColumnState => Get(nameof(BatchColumnState));
+
+    /// <summary>No table can be transferred. See the reasons in the analysis.</summary>
+    public static string BatchNothing => Get(nameof(BatchNothing));
+
+    /// <summary>Creating the structure of</summary>
+    public static string BatchStageCreate => Get(nameof(BatchStageCreate));
+
+    /// <summary>Creating indexes and keys of</summary>
+    public static string BatchStageIndex => Get(nameof(BatchStageIndex));
+
+    /// <summary>Undoing</summary>
+    public static string BatchStageUndo => Get(nameof(BatchStageUndo));
+
+    /// <summary>Adapted</summary>
+    public static string BatchStateAdapted => Get(nameof(BatchStateAdapted));
+
+    /// <summary>Not recreated</summary>
+    public static string BatchStateNotRecreated => Get(nameof(BatchStateNotRecreated));
+
+    /// <summary>Column not copied</summary>
+    public static string BatchStateColumn => Get(nameof(BatchStateColumn));
+
+    /// <summary>Ready</summary>
+    public static string BatchStateReady => Get(nameof(BatchStateReady));
+
+    /// <summary>{0} rule(s) not recreated</summary>
+    public static string BatchStateRulesLeft => Get(nameof(BatchStateRulesLeft));
+
+    /// <summary>Left out</summary>
+    public static string BatchStateLeftOut => Get(nameof(BatchStateLeftOut));
+
+    /// <summary>{0} (included because of {1})</summary>
+    public static string BatchIncludedBy => Get(nameof(BatchIncludedBy));
+
+    /// <summary>{0} table(s), {1} row(s).</summary>
+    public static string BatchConfirmTables => Get(nameof(BatchConfirmTables));
+
+    /// <summary>{0} rule(s) will not be recreated (see the plan of solutions).</summary>
+    public static string BatchConfirmRules => Get(nameof(BatchConfirmRules));
+
+    /// <summary>Left out: {0}.</summary>
+    public static string BatchConfirmBlocked => Get(nameof(BatchConfirmBlocked));
+
+    /// <summary>If something fails, these tables, created now, will be dropped: {0}.</summary>
+    public static string BatchConfirmDrop => Get(nameof(BatchConfirmDrop));
+
+    /// <summary>If there are rows without a parent, the key will hold for new rows only: {0}.</summary>
+    public static string BatchConfirmFallback => Get(nameof(BatchConfirmFallback));
+
+    /// <summary>The source is read in one snapshot.</summary>
+    public static string BatchSnapshot => Get(nameof(BatchSnapshot));
+
+    /// <summary>The source has no snapshot: do not change the data while copying.</summary>
+    public static string BatchNoSnapshot => Get(nameof(BatchNoSnapshot));
+
+    /// <summary>Completed</summary>
+    public static string BatchUnitCompleted => Get(nameof(BatchUnitCompleted));
+
+    /// <summary>Undone</summary>
+    public static string BatchUnitFailed => Get(nameof(BatchUnitFailed));
+
+    /// <summary>Not started</summary>
+    public static string BatchUnitNotStarted => Get(nameof(BatchUnitNotStarted));
+
+    /// <summary>Incomplete: check</summary>
+    public static string BatchUnitIncomplete => Get(nameof(BatchUnitIncomplete));
+
+    /// <summary>To be checked</summary>
+    public static string BatchUnitUnknown => Get(nameof(BatchUnitUnknown));
+
+    /// <summary>Depends on {0}.</summary>
+    public static string BatchDependsOn => Get(nameof(BatchDependsOn));
+
+    /// <summary>The confirmed second plan was applied.</summary>
+    public static string BatchUsedFallback => Get(nameof(BatchUsedFallback));
+
+    /// <summary>Solution ready: transfer without the rule of {0}.</summary>
+    public static string BatchSuggestion => Get(nameof(BatchSuggestion));
+
+    /// <summary>Transfer without the column</summary>
+    public static string BatchExcludeColumn => Get(nameof(BatchExcludeColumn));
+
+    /// <summary>{0} unit(s) completed, {1} not completed, {2} row(s), {3} table(s) left out.</summary>
+    public static string BatchSummary => Get(nameof(BatchSummary));
+
+    /// <summary>Undo transfer</summary>
+    public static string OpDataTransferUndo => Get(nameof(OpDataTransferUndo));
 }

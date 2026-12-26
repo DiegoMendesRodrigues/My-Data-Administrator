@@ -33,11 +33,13 @@ public sealed partial class TransferViewModel : PageViewModel
     private TransferRequest? _analysed;
 
     /// <summary>Creates the page.</summary>
-    public TransferViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces, OperationViewModel? operation = null)
+    public TransferViewModel(
+        IUseCaseRunner useCases, WorkspaceHost workspaces, OperationViewModel? operation = null, Files.IScriptFileService? files = null)
     {
         _useCases = useCases;
         _workspaces = workspaces;
         Operation = operation ?? new OperationViewModel();
+        Batch = new BatchTransferViewModel(this, useCases, files);
         Operation.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(OperationViewModel.IsRunning))
@@ -50,6 +52,44 @@ public sealed partial class TransferViewModel : PageViewModel
             }
         };
     }
+
+    /// <summary>The "several tables" mode (ADR-MDA-073).</summary>
+    public BatchTransferViewModel Batch { get; }
+
+    /// <summary>Whether the page shows the "several tables" mode.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSingleMode))]
+    private bool _isBatchMode;
+
+    /// <summary>Whether the page shows the "one table" mode.</summary>
+    public bool IsSingleMode
+    {
+        get => !IsBatchMode;
+        set => IsBatchMode = !value;
+    }
+
+    /// <summary>Label of the one table mode.</summary>
+    public string SingleModeText => Strings.TransferModeSingle;
+
+    /// <summary>Label of the several tables mode.</summary>
+    public string BatchModeText => Strings.TransferModeBatch;
+
+    /// <summary>Opens the several tables mode with a session as source and its tables picked.</summary>
+    public async Task ShowBatchAsync(SessionWorkspaceViewModel source, string? schema, string? table)
+    {
+        IsBatchMode = true;
+        SourceConnection = source;
+        if (TargetConnection == source)
+        {
+            TargetConnection = Connections.FirstOrDefault(c => c != source);
+        }
+
+        await Loading;
+        Batch.Preselect(schema, table);
+    }
+
+    // The reading of the tables of the source in flight.
+    internal Task Loading { get; private set; } = Task.CompletedTask;
 
     /// <summary>The analysis or copy that is running, with its Cancel.</summary>
     public OperationViewModel Operation { get; }
@@ -143,6 +183,7 @@ public sealed partial class TransferViewModel : PageViewModel
     /// <inheritdoc />
     public override Task OnNavigatedToAsync()
     {
+        _ = Batch.LoadLeftoversAsync();
         SourceConnection ??= Connections.FirstOrDefault();
         TargetConnection ??= Connections.FirstOrDefault(c => c != SourceConnection);
         if (Connections.Count < 2)
@@ -167,7 +208,7 @@ public sealed partial class TransferViewModel : PageViewModel
         }
     }
 
-    partial void OnSourceConnectionChanged(SessionWorkspaceViewModel? value) => _ = LoadTablesAsync(value, SourceTables, isSource: true);
+    partial void OnSourceConnectionChanged(SessionWorkspaceViewModel? value) => Loading = LoadTablesAsync(value, SourceTables, isSource: true);
 
     partial void OnTargetConnectionChanged(SessionWorkspaceViewModel? value) => _ = LoadTablesAsync(value, TargetTables, isSource: false);
 

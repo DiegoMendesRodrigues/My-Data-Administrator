@@ -23,6 +23,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IEditorDraftRepository, EditorDraftRepository>();
         services.AddScoped<IAuditRepository, AuditRepository>();
         services.AddScoped<IMigrationHistoryRepository, MigrationHistoryRepository>();
+        services.AddScoped<ITransferUnitRepository, TransferUnitRepository>();
         services.AddScoped<IMetricSampleRepository, MetricSampleRepository>();
         services.AddScoped<IAlertRepository, AlertRepository>();
         services.AddScoped<IBackupRunRepository, BackupRunRepository>();

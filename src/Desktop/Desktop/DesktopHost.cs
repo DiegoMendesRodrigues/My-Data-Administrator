@@ -49,7 +49,8 @@ namespace MyDataAdministrator.Desktop;
 internal static class DesktopHost
 {
     /// <summary>Builds the host. Serilog must already be configured in <see cref="Log.Logger"/>.</summary>
-    public static IHost Build(string[] args, AppPaths paths)
+    /// <remarks>Tests replace ports through <paramref name="configure"/>, which runs after every registration.</remarks>
+    public static IHost Build(string[] args, AppPaths paths, Action<IServiceCollection>? configure = null)
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
         {
@@ -112,6 +113,7 @@ internal static class DesktopHost
         builder.Services.AddSingleton<IDiagramImageRenderer, AvaloniaDiagramImageRenderer>();
         builder.Services.AddSingleton<IEditorDocumentFactory, AvaloniaEditDocumentFactory>();
 
+        configure?.Invoke(builder.Services);
         return builder.Build();
     }
 

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Abstractions.Sessions;
@@ -27,10 +28,11 @@ namespace MyDataAdministrator.Application.DataTransfer;
 /// <summary>
 /// Creates and fills several tables in another open session (RF-MDA-044, ADR-MDA-073). The first call only analyses: structure,
 /// plan of solutions, DDL and counts, with one confirmation tied to all of it. Each unit (a table, or a cycle of foreign keys),
-/// referenced first, runs in one transaction with its rows, keys, indexes and foreign keys: it ends complete or not at all, and a
-/// unit that needs a failed one is not started. Only targets with transactional DDL; nothing goes to the SQL history.
+/// referenced first, ends complete or not at all, and a unit that needs a failed one is not started. With transactional DDL a
+/// unit is one transaction; MySQL, MariaDB, Oracle and Firebird create the structure first, copy the rows in one transaction
+/// and, on failure, drop only the tables this run created. Nothing goes to the SQL history.
 /// </summary>
-internal sealed class BatchTransferUseCase(
+internal sealed partial class BatchTransferUseCase(
     ISessionManager sessions,
     IListTablesUseCase listTables,
     IBatchTransferPlanner planner,
@@ -42,12 +44,15 @@ internal sealed class BatchTransferUseCase(
     AuditRecorder auditRecorder,
     MigrationRecorder migrationRecorder,
     QueryExecutionLimits limits,
+    ITransferUnitRepository leftovers,
     TimeProvider timeProvider,
     ILogger<BatchTransferUseCase> logger) : IBatchTransferUseCase
 {
     private const string Operation = "data.transfer";
     private const int MaxTables = 500;
+    private const string UndoOperation = "data.transfer.undo";
     private static readonly string[] TransactionalDialects = ["sqlite", "postgresql", "sqlserver", "duckdb"];
+    private static readonly string[] CompensatingDialects = ["mysql", "mariadb", "oracle", "firebird"];
 
     private static readonly Action<ILogger, string, int, string, Exception?> UnitLog = LoggerMessage.Define<string, int, string>(
         LogLevel.Information, new EventId(1, "BatchUnit"), "Batch unit {Table} ({Tables} table(s)): {Outcome}");
@@ -55,14 +60,44 @@ internal sealed class BatchTransferUseCase(
     private static readonly Action<ILogger, string, Exception?> UnexpectedLog = LoggerMessage.Define<string>(
         LogLevel.Error, new EventId(2, "BatchUnexpected"), "Batch transfer failed with an unexpected {ExceptionType}");
 
-    private sealed record Item(BatchPlannedTable Table, string SourceId, long Rows, IReadOnlyList<SchemaScriptStatement> Creates, IReadOnlyList<SchemaScriptStatement> Indexes, IReadOnlyList<SchemaScriptStatement> ForeignKeys)
+    // A foreign key statement; Late ones run after the rows are committed (cycles, and keys that skip existing rows).
+    private sealed record KeyStatement(SchemaForeignKey Key, SchemaScriptStatement Statement, bool Late);
+
+    private sealed record Item(
+        BatchPlannedTable Table,
+        string SourceId,
+        long Rows,
+        IReadOnlyList<SchemaScriptStatement> Creates,
+        IReadOnlyList<SchemaScriptStatement> Indexes,
+        IReadOnlyList<KeyStatement> ForeignKeys,
+        IReadOnlyList<KeyStatement> Fallbacks,
+        SchemaScriptStatement? Drop)
     {
-        public IEnumerable<SchemaScriptStatement> Statements => Creates.Concat(Indexes).Concat(ForeignKeys);
+        public IEnumerable<SchemaScriptStatement> Statements => Creates.Concat(Indexes).Concat(ForeignKeys.Select(k => k.Statement));
     }
 
-    private sealed record Analysis(IReadOnlyList<IReadOnlyList<Item>> Units, IReadOnlyList<BatchPlannedTable> Blocked, IReadOnlyList<SolutionItem> Solutions)
+    private sealed record Analysis(
+        IReadOnlyList<IReadOnlyList<Item>> Units,
+        IReadOnlyList<BatchPlannedTable> Blocked,
+        IReadOnlyList<SolutionItem> Solutions,
+        bool Compensates,
+        SchemaSnapshot Source,
+        string TargetDialect)
     {
         public IReadOnlyList<BatchTableAnalysisDto> Tables => [.. Units.SelectMany(u => u).Select(i => new BatchTableAnalysisDto(i.Table, i.Rows, [.. i.Statements]))];
+
+        public IReadOnlyList<string> Drops => [.. Units.SelectMany(u => u).Where(i => i.Drop is not null).Select(i => i.Table.Key)];
+
+        public IReadOnlyList<string> FallbackNames => [.. Units.SelectMany(u => u).SelectMany(i => i.Fallbacks.Select(f => $"{i.Table.Key} ({string.Join(", ", f.Key.Columns)})"))];
+    }
+
+    // How the run of one unit ended, and what of it is in the target.
+    private sealed record UnitOutcome(BatchUnitStatus Status, long Rows, Error? Failure)
+    {
+        public static UnitOutcome Done(long rows) => new(BatchUnitStatus.Completed, rows, null);
+
+        public static UnitOutcome Failed(Error failure) =>
+            new(failure.Code == SessionTransactions.CommitUnknown ? BatchUnitStatus.Unknown : BatchUnitStatus.Failed, 0, failure);
     }
 
     public async Task<Result<BatchTransferReportDto>> ExecuteAsync(
@@ -98,12 +133,9 @@ internal sealed class BatchTransferUseCase(
             }
         }
 
-        foreach (var capability in new[] { CapabilityKeys.Transactions, CapabilityKeys.SchemaTransactionalDdl })
+        if (!target.Capabilities.GetState(CapabilityKeys.Transactions).IsUsable())
         {
-            if (!target.Capabilities.GetState(capability).IsUsable())
-            {
-                return ApplicationErrors.CapabilityUnsupported(capability);
-            }
+            return ApplicationErrors.CapabilityUnsupported(CapabilityKeys.Transactions);
         }
 
         var database = target.Context.DatabaseOrCatalog ?? target.Context.ConnectorId.Value;
@@ -142,7 +174,7 @@ internal sealed class BatchTransferUseCase(
                     var analysis = analysed.Value;
                     var snapshot = source.Connector.SnapshotIsolationLevel is not null;
                     BatchTransferReportDto Answer(bool applied, IReadOnlyList<BatchUnitReport> units, ConfirmationRequestDto? confirmation) =>
-                        new(applied, analysis.Tables, analysis.Blocked, analysis.Solutions, snapshot, units, confirmation);
+                        new(applied, analysis.Tables, analysis.Blocked, analysis.Solutions, snapshot, units, confirmation, analysis.Drops, analysis.FallbackNames);
 
                     if (analysis.Units.Count == 0)
                     {
@@ -150,7 +182,8 @@ internal sealed class BatchTransferUseCase(
                     }
 
                     var intent = analysis.Units.Any(u => u.Any(i => i.Creates.Count > 0)) ? StatementIntent.SchemaChange : StatementIntent.Write;
-                    assessment = Assess(target, intent, database);
+                    // A failure may drop what was just created: that is asked about as a destructive change.
+                    assessment = Assess(target, intent, database, analysis.Drops.Count > 0 ? StatementRisk.Destructive : StatementRisk.None);
                     var hash = HashOf(request, analysis);
                     if (request.ConfirmationToken is null || !confirmationTokens.TryConsume(request.ConfirmationToken, request.TargetSessionId, hash, presentedAt))
                     {
@@ -183,8 +216,8 @@ internal sealed class BatchTransferUseCase(
         return new Error("transfer.unexpected", exception.Message, ErrorCategory.Provider);
     }
 
-    private RiskAssessment Assess(SessionHandle target, StatementIntent intent, string database) => riskEvaluator.Evaluate(new RiskRequest(
-        intent, new SqlRiskFacts(StatementRisk.None, database), target.Context.Environment, target.Context.ReadOnly));
+    private RiskAssessment Assess(SessionHandle target, StatementIntent intent, string database, StatementRisk risk = StatementRisk.None) =>
+        riskEvaluator.Evaluate(new RiskRequest(intent, new SqlRiskFacts(risk, database), target.Context.Environment, target.Context.ReadOnly));
 
     private async Task<Result<Analysis>> AnalyseAsync(
         BatchTransferRequest request, SessionHandle source, SessionHandle target, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
@@ -202,8 +235,9 @@ internal sealed class BatchTransferUseCase(
             return to.IsCancelled ? Result<Analysis>.Cancelled() : to.Error!;
         }
 
-        // Other databases that declare transactional DDL (Firebird) need the compensation path, which this use case does not have.
-        if (!TransactionalDialects.Contains(to.Value.Dialect))
+        // Firebird declares transactional DDL but cannot safely fill a table created in the same transaction.
+        var compensates = CompensatingDialects.Contains(to.Value.Dialect);
+        if (!compensates && (!TransactionalDialects.Contains(to.Value.Dialect) || !target.Capabilities.GetState(CapabilityKeys.SchemaTransactionalDdl).IsUsable()))
         {
             return ApplicationErrors.CapabilityUnsupported(CapabilityKeys.SchemaTransactionalDdl);
         }
@@ -272,8 +306,45 @@ internal sealed class BatchTransferUseCase(
                 var notes = new List<SchemaScriptNote>();
                 var creates = Render(target, from.Value.Dialect, table.Create is null ? [] : [table.Create with { Table = table.Create.Table with { Indexes = [] } }], notes);
                 var indexes = Render(target, from.Value.Dialect, table.Indexes, notes);
-                var keys = Render(target, from.Value.Dialect, table.ForeignKeys, notes);
-                var failure = creates.Error ?? indexes.Error ?? keys.Error ?? notes.Where(n => n.Blocking).Select(n => Error.Validation(n.Code, n.Message)).FirstOrDefault();
+                var keys = new List<KeyStatement>();
+                var fallbacks = new List<KeyStatement>();
+                var failure = creates.Error ?? indexes.Error;
+                foreach (var change in table.ForeignKeys)
+                {
+                    var late = !compensates || change.SkipExisting || unit.Any(u => Refers(change.ForeignKey, u.Target));
+                    var rendered = Render(target, from.Value.Dialect, [change], notes);
+                    failure ??= rendered.Error;
+                    if (rendered.IsFailure)
+                    {
+                        continue;
+                    }
+
+                    keys.AddRange(rendered.Value.Select(s => new KeyStatement(change.ForeignKey, s, late)));
+
+                    // The second plan, confirmed with the first: the key holds for new rows only.
+                    if (!change.SkipExisting && to.Value.Dialect is "postgresql" or "sqlserver" or "oracle")
+                    {
+                        var second = Render(target, from.Value.Dialect, [change with { SkipExisting = true }], []);
+                        if (second.IsSuccess)
+                        {
+                            fallbacks.AddRange(second.Value.Select(s => new KeyStatement(change.ForeignKey, s, true)));
+                        }
+                    }
+                }
+
+                SchemaScriptStatement? drop = null;
+                if (compensates && table.Create is not null)
+                {
+                    var rendered = Render(target, to.Value.Dialect, [new DropTableChange(table.Target)], []);
+                    failure ??= rendered.Error;
+                    drop = rendered.IsSuccess ? rendered.Value.SingleOrDefault() : null;
+                    if (drop is null)
+                    {
+                        failure ??= Error.Validation("ddl.drop_not_rendered", "The table could not be undone if it failed; it is not created.");
+                    }
+                }
+
+                failure ??= notes.Where(n => n.Blocking).Select(n => Error.Validation(n.Code, n.Message)).FirstOrDefault();
                 if (failure is not null)
                 {
                     whole = false;
@@ -283,7 +354,7 @@ internal sealed class BatchTransferUseCase(
 
                 solutions.AddRange(notes.Select(n => new SolutionItem(
                     table.Key, n.Code, n.Code == "ddl.default_not_translated" ? SolutionState.NoEquivalent : SolutionState.Adapted, n.Target, n.Message)));
-                items.Add(new Item(table, id, rows.Value, creates.Value, indexes.Value, keys.Value));
+                items.Add(new Item(table, id, rows.Value, creates.Value, indexes.Value, keys, fallbacks, drop));
             }
 
             // A unit goes whole or not at all.
@@ -297,8 +368,12 @@ internal sealed class BatchTransferUseCase(
             }
         }
 
-        return new Analysis(units, blocked, solutions);
+        return new Analysis(units, blocked, solutions, compensates, from.Value, to.Value.Dialect);
     }
+
+    private static bool Refers(SchemaForeignKey key, SchemaTable table) =>
+        key.ReferencedTable.Equals(table.Name, StringComparison.OrdinalIgnoreCase)
+        && (key.ReferencedSchema is null || table.Schema is null || key.ReferencedSchema.Equals(table.Schema, StringComparison.OrdinalIgnoreCase));
 
     private Result<IReadOnlyList<SchemaScriptStatement>> Render(
         SessionHandle target, string sourceDialect, IEnumerable<ISchemaChange> changes, List<SchemaScriptNote> notes)
@@ -375,6 +450,13 @@ internal sealed class BatchTransferUseCase(
                 {
                     Add(statement.Text);
                 }
+
+                foreach (var fallback in item.Fallbacks)
+                {
+                    Add("fallback " + fallback.Statement.Text);
+                }
+
+                Add("drop " + item.Drop?.Text);
             }
         }
 
@@ -429,40 +511,43 @@ internal sealed class BatchTransferUseCase(
                 }
 
                 var started = timeProvider.GetUtcNow();
-                long rows = 0;
-                Error? failure;
-                try
+                var run = await TryUnitAsync(source, target, analysis, unit, position, total, assessment, progress, cancellationToken);
+                var used = unit;
+                var fallback = false;
+
+                // The confirmed second plan keeps the rule for new rows, so it is applied without asking again, once.
+                if (run is { Status: BatchUnitStatus.Failed } && !cancellationToken.IsCancellationRequested && !ConnectionLoss.Is(run.Failure!)
+                    && await SecondPlanAsync(source, unit, cancellationToken) is { } second)
                 {
-                    (rows, failure) = await RunUnitAsync(source, target, unit, position, total, progress, cancellationToken);
-                }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                {
-                    failure = Error.Cancelled;
-                }
-#pragma warning disable CA1031 // The unit is already undone; the others are still reported.
-                catch (Exception ex)
-#pragma warning restore CA1031
-                {
-                    failure = Unexpected(ex);
+                    await RecordAsync(target, unit, intent, assessment, started, run);
+                    used = second;
+                    fallback = true;
+                    started = timeProvider.GetUtcNow();
+                    run = await TryUnitAsync(source, target, analysis, used, position, total, assessment, progress, cancellationToken);
                 }
 
                 position += unit.Count;
-                var status = failure is null ? BatchUnitStatus.Completed
-                    : failure.Code == SessionTransactions.CommitUnknown ? BatchUnitStatus.Unknown : BatchUnitStatus.Failed;
+                var failure = run.Failure;
+                IReadOnlyList<BatchDroppedRule>? suggestions = null;
                 if (failure is not null)
                 {
                     missing.UnionWith(names);
 
                     // Without a connection nothing else can run.
-                    if (ConnectionLoss.Is(failure) || status == BatchUnitStatus.Unknown)
+                    if (ConnectionLoss.Is(failure) || run.Status == BatchUnitStatus.Unknown)
                     {
                         stop = failure;
                     }
+                    else if (run.Status == BatchUnitStatus.Failed && !cancellationToken.IsCancellationRequested)
+                    {
+                        suggestions = await SuggestAsync(source, analysis, used, cancellationToken);
+                    }
                 }
 
-                reports.Add(new BatchUnitReport(names, status, failure is null ? rows : 0, failure?.Code, failure?.Message));
+                reports.Add(new BatchUnitReport(
+                    names, run.Status, run.Status == BatchUnitStatus.Completed ? run.Rows : 0, failure?.Code, failure?.Message, null, suggestions, fallback));
                 UnitLog(logger, names[0], names.Count, failure?.Code ?? "completed", null);
-                await RecordAsync(target, unit, intent, assessment, started, rows, status, failure);
+                await RecordAsync(target, used, intent, assessment, started, run);
             }
         }
         finally
@@ -474,35 +559,62 @@ internal sealed class BatchTransferUseCase(
     }
 
     private async Task RecordAsync(
-        SessionHandle target,
-        IReadOnlyList<Item> unit,
-        StatementIntent intent,
-        RiskAssessment assessment,
-        DateTimeOffset started,
-        long rows,
-        BatchUnitStatus status,
-        Error? failure)
+        SessionHandle target, IReadOnlyList<Item> unit, StatementIntent intent, RiskAssessment assessment, DateTimeOffset started, UnitOutcome run)
     {
         var statements = unit.SelectMany(i => i.Statements).ToList();
         var hash = TextHash.Sha256(string.Join('|', unit.Select(i => i.Table.Key)) + "\n" + string.Join("\n;\n", statements.Select(s => s.Text)));
-        var cancelled = failure?.Code == Error.Cancelled.Code;
+        var cancelled = run.Failure?.Code == Error.Cancelled.Code;
+        var done = run.Status == BatchUnitStatus.Completed;
         if (statements.Count > 0)
         {
-            var run = status == BatchUnitStatus.Completed ? MigrationStatus.Applied
-                : cancelled ? MigrationStatus.Cancelled
-                : status == BatchUnitStatus.Unknown ? MigrationStatus.Failed : MigrationStatus.RolledBack;
+            var status = run.Status switch
+            {
+                BatchUnitStatus.Completed => MigrationStatus.Applied,
+                BatchUnitStatus.Incomplete => MigrationStatus.PartiallyApplied,
+                BatchUnitStatus.Unknown => MigrationStatus.Failed,
+                _ => cancelled ? MigrationStatus.Cancelled : MigrationStatus.RolledBack,
+            };
             await migrationRecorder.RecordAsync(new MigrationRun(
-                Guid.NewGuid(), target.Context.ConnectionId, started, run, statements.Count,
-                status == BatchUnitStatus.Completed ? statements.Count : 0, false, hash, failure?.Code));
+                Guid.NewGuid(), target.Context.ConnectionId, started, status, statements.Count, done ? statements.Count : 0, false, hash, run.Failure?.Code));
         }
 
         await auditRecorder.RecordAsync(new AuditEntry(
-            target.Context, Guid.NewGuid(), intent, assessment, true, hash, (int)Math.Min(status == BatchUnitStatus.Completed ? rows : 0, int.MaxValue),
-            status == BatchUnitStatus.Completed ? AuditOutcome.Succeeded : cancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed, failure?.Code, Operation));
+            target.Context, Guid.NewGuid(), intent, assessment, true, hash, (int)Math.Min(done ? run.Rows : 0, int.MaxValue),
+            done ? AuditOutcome.Succeeded : cancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed, run.Failure?.Code, Operation));
+    }
+
+    // Whatever happens, the unit has an outcome.
+    private async Task<UnitOutcome> TryUnitAsync(
+        SessionHandle source,
+        SessionHandle target,
+        Analysis analysis,
+        IReadOnlyList<Item> unit,
+        int position,
+        int total,
+        RiskAssessment assessment,
+        IProgress<OperationProgress>? progress,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return analysis.Compensates && unit.Any(i => i.Creates.Count > 0)
+                ? await RunCompensatedAsync(source, target, analysis, unit, position, total, assessment, progress, cancellationToken)
+                : await RunUnitAsync(source, target, unit, position, total, progress, cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return UnitOutcome.Failed(Error.Cancelled);
+        }
+#pragma warning disable CA1031 // The unit is already undone; the others are still reported.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            return UnitOutcome.Failed(Unexpected(ex));
+        }
     }
 
     // One transaction: tables, rows, indexes, foreign keys, commit. Anything else leaves the target as it was.
-    private async Task<(long Rows, Error? Failure)> RunUnitAsync(
+    private async Task<UnitOutcome> RunUnitAsync(
         SessionHandle source,
         SessionHandle target,
         IReadOnlyList<Item> unit,
@@ -514,100 +626,124 @@ internal sealed class BatchTransferUseCase(
         var begun = await target.Session.BeginTransactionAsync(new TransactionOptions(null, false), cancellationToken);
         if (begun.IsFailure)
         {
-            return (0, begun.IsCancelled ? Error.Cancelled : begun.Error);
+            return UnitOutcome.Failed(begun.IsCancelled ? Error.Cancelled : begun.Error!);
         }
 
         var ended = false;
-        long copied = 0;
         try
         {
             // SQLite checks the foreign keys at the commit, so a cycle can be filled.
             if (target.Context.ConnectorId.Value == "sqlite"
                 && await TableCopy.RunAsync(target, new DatabaseCommand("PRAGMA defer_foreign_keys = ON", new Dictionary<string, object?>(), null, false), limits, cancellationToken) is { } pragma)
             {
-                return (0, pragma);
+                return UnitOutcome.Failed(pragma);
             }
 
             var before = await listTables.ExecuteAsync(target.Session.Descriptor.SessionId.Value, cancellationToken);
             if (before.IsFailure)
             {
-                return (0, before.IsCancelled ? Error.Cancelled : before.Error);
+                return UnitOutcome.Failed(before.IsCancelled ? Error.Cancelled : before.Error!);
             }
 
             progress?.Report(new OperationProgress(unit[0].Table.Target.Name, null, null, "create"));
             if (await RunAllAsync(target, unit.SelectMany(i => i.Creates), cancellationToken) is { } notCreated)
             {
-                return (0, notCreated);
+                return UnitOutcome.Failed(notCreated);
             }
 
-            var after = await listTables.ExecuteAsync(target.Session.Descriptor.SessionId.Value, cancellationToken);
-            if (after.IsFailure)
+            var (rows, failure, _) = await CopyUnitAsync(source, target, unit, before.Value, position, total, progress, cancellationToken);
+            if (failure is not null)
             {
-                return (0, after.IsCancelled ? Error.Cancelled : after.Error);
-            }
-
-            var known = before.Value.Select(t => t.ObjectId).ToHashSet(StringComparer.Ordinal);
-            var created = after.Value.Where(t => !known.Contains(t.ObjectId)).ToList();
-            foreach (var item in unit)
-            {
-                var planned = item.Table;
-                var refs = planned.Create is null ? before.Value : created;
-                var id = TableCopy.IdOf(refs, planned.Target.Schema, planned.Target.Name, null)
-                    ?? (refs.Count(r => r.Name == planned.Target.Name) == 1 ? refs.First(r => r.Name == planned.Target.Name).ObjectId : null);
-                if (id is null)
-                {
-                    return (0, new Error("transfer.table_not_found", $"The table {planned.Target.Name} could not be located.", ErrorCategory.Provider));
-                }
-
-                var sourceColumns = await BrowseTableDataUseCase.LoadColumnsAsync(source, item.SourceId, null, cancellationToken);
-                if (sourceColumns.IsFailure)
-                {
-                    return (0, sourceColumns.IsCancelled ? Error.Cancelled : sourceColumns.Error);
-                }
-
-                var targetColumns = await BrowseTableDataUseCase.LoadColumnsAsync(target, id, null, cancellationToken);
-                if (targetColumns.IsFailure)
-                {
-                    return (0, targetColumns.IsCancelled ? Error.Cancelled : targetColumns.Error);
-                }
-
-                var picked = sourceColumns.Value.Where(c => planned.Columns.Contains(c.Name, StringComparer.Ordinal)).ToList();
-                var mapping = TableCopy.ResolveMapping(null, picked, targetColumns.Value);
-                if (mapping.IsFailure || mapping.Value.Count != planned.Columns.Count)
-                {
-                    return (0, new Error("transfer.columns_mismatch", $"The table {planned.Target.Name} does not have all the columns.", ErrorCategory.Validation));
-                }
-
-                var identity = planned.Target.Columns.FirstOrDefault(c => c.IsIdentity)?.Name;
-                var identityTarget = identity is null ? null : mapping.Value.FirstOrDefault(m => m.Target.Name.Equals(identity, StringComparison.OrdinalIgnoreCase))?.Target.Name;
-                position++;
-                var relay = progress is null ? null : new TableProgress(progress, $"{planned.Target.Name} ({position}/{total})");
-                relay?.Report(new OperationProgress("transfer", 0, item.Rows, null));
-                var job = new TableCopyJob(item.SourceId, id, mapping.Value, [.. targetColumns.Value.Select(c => c.Name)], identityTarget, item.Rows);
-                var written = await TableCopy.CopyAsync(source, target, job, classifier, limits, relay, cancellationToken);
-                if (written.Failure is { } failure)
-                {
-                    return (0, failure);
-                }
-
-                copied += written.Rows;
+                return UnitOutcome.Failed(failure);
             }
 
             progress?.Report(new OperationProgress(unit[0].Table.Target.Name, null, null, "index"));
-            if (await RunAllAsync(target, unit.SelectMany(i => i.Indexes).Concat(unit.SelectMany(i => i.ForeignKeys)), cancellationToken) is { } notIndexed)
+            if (await RunAllAsync(target, unit.SelectMany(i => i.Indexes).Concat(unit.SelectMany(i => i.ForeignKeys).Select(k => k.Statement)), cancellationToken) is { } notIndexed)
             {
-                return (0, notIndexed);
+                return UnitOutcome.Failed(notIndexed);
             }
 
             var refused = await SessionTransactions.CommitAsync(target.Session, cancellationToken);
             ended = true;
-            return refused is null ? (copied, null) : (0, refused);
+            return refused is null ? UnitOutcome.Done(rows) : UnitOutcome.Failed(refused);
         }
         finally
         {
             await TableCopy.RollbackAsync(target, !ended);
         }
     }
+
+    // The rows of every table of the unit, into the tables as they are in the target now.
+    private async Task<(long Rows, Error? Failure, IReadOnlyList<long> PerTable)> CopyUnitAsync(
+        SessionHandle source,
+        SessionHandle target,
+        IReadOnlyList<Item> unit,
+        IReadOnlyList<TableRefDto> before,
+        int position,
+        int total,
+        IProgress<OperationProgress>? progress,
+        CancellationToken cancellationToken)
+    {
+        var copied = new long[unit.Count];
+        (long, Error?, IReadOnlyList<long>) Fail(Error error) => (copied.Sum(), error, copied);
+
+        var after = await listTables.ExecuteAsync(target.Session.Descriptor.SessionId.Value, cancellationToken);
+        if (after.IsFailure)
+        {
+            return Fail(after.IsCancelled ? Error.Cancelled : after.Error!);
+        }
+
+        var known = before.Select(t => t.ObjectId).ToHashSet(StringComparer.Ordinal);
+        var created = after.Value.Where(t => !known.Contains(t.ObjectId)).ToList();
+        for (var i = 0; i < unit.Count; i++)
+        {
+            var item = unit[i];
+            var planned = item.Table;
+            var id = TargetId(planned, planned.Create is null ? before : created);
+            if (id is null)
+            {
+                return Fail(new Error("transfer.table_not_found", $"The table {planned.Target.Name} could not be located.", ErrorCategory.Provider));
+            }
+
+            var sourceColumns = await BrowseTableDataUseCase.LoadColumnsAsync(source, item.SourceId, null, cancellationToken);
+            if (sourceColumns.IsFailure)
+            {
+                return Fail(sourceColumns.IsCancelled ? Error.Cancelled : sourceColumns.Error!);
+            }
+
+            var targetColumns = await BrowseTableDataUseCase.LoadColumnsAsync(target, id, null, cancellationToken);
+            if (targetColumns.IsFailure)
+            {
+                return Fail(targetColumns.IsCancelled ? Error.Cancelled : targetColumns.Error!);
+            }
+
+            var picked = sourceColumns.Value.Where(c => planned.Columns.Contains(c.Name, StringComparer.Ordinal)).ToList();
+            var mapping = TableCopy.ResolveMapping(null, picked, targetColumns.Value);
+            if (mapping.IsFailure || mapping.Value.Count != planned.Columns.Count)
+            {
+                return Fail(new Error("transfer.columns_mismatch", $"The table {planned.Target.Name} does not have all the columns.", ErrorCategory.Validation));
+            }
+
+            var identity = planned.Target.Columns.FirstOrDefault(c => c.IsIdentity)?.Name;
+            var identityTarget = identity is null ? null : mapping.Value.FirstOrDefault(m => m.Target.Name.Equals(identity, StringComparison.OrdinalIgnoreCase))?.Target.Name;
+            var relay = progress is null ? null : new TableProgress(progress, $"{planned.Target.Name} ({position + i + 1}/{total})");
+            relay?.Report(new OperationProgress("transfer", 0, item.Rows, null));
+            var job = new TableCopyJob(item.SourceId, id, mapping.Value, [.. targetColumns.Value.Select(c => c.Name)], identityTarget, item.Rows);
+            var written = await TableCopy.CopyAsync(source, target, job, classifier, limits, relay, cancellationToken);
+            if (written.Failure is { } failure)
+            {
+                return Fail(failure);
+            }
+
+            copied[i] = written.Rows;
+        }
+
+        return (copied.Sum(), null, copied);
+    }
+
+    private static string? TargetId(BatchPlannedTable planned, IReadOnlyList<TableRefDto> refs) =>
+        TableCopy.IdOf(refs, planned.Target.Schema, planned.Target.Name, null)
+        ?? (refs.Count(r => r.Name == planned.Target.Name) == 1 ? refs.First(r => r.Name == planned.Target.Name).ObjectId : null);
 
     private async Task<Error?> RunAllAsync(SessionHandle target, IEnumerable<SchemaScriptStatement> statements, CancellationToken cancellationToken)
     {

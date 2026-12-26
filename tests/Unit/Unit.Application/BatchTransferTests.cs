@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Abstractions.UseCases;
@@ -40,6 +41,7 @@ public sealed class BatchTransferTests
     private readonly InMemoryAuditRepository _audit = new();
     private readonly IServiceProvider _security;
     private readonly Planner _planner = new();
+    private readonly Leftovers _leftovers = new();
 
     public BatchTransferTests()
     {
@@ -88,6 +90,28 @@ public sealed class BatchTransferTests
         }
     }
 
+    private sealed class Leftovers : ITransferUnitRepository
+    {
+        public List<TransferUnit> Added { get; } = [];
+
+        public List<Guid> Removed { get; } = [];
+
+        public Task<Result<Unit>> AddAsync(TransferUnit unit, CancellationToken cancellationToken)
+        {
+            Added.Add(unit);
+            return Task.FromResult(Result.Success());
+        }
+
+        public Task<Result<Unit>> RemoveAsync(Guid id, CancellationToken cancellationToken)
+        {
+            Removed.Add(id);
+            return Task.FromResult(Result.Success());
+        }
+
+        public Task<Result<IReadOnlyList<TransferUnit>>> ListAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(Result<IReadOnlyList<TransferUnit>>.Success(Added.Where(u => !Removed.Contains(u.Id)).ToList()));
+    }
+
     // The target lists what was created so far.
     private sealed class Tables(FakeConnector target, Func<Guid, bool> isTarget) : IListTablesUseCase
     {
@@ -110,7 +134,7 @@ public sealed class BatchTransferTests
             _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
             new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time, NullLogger<AuditRecorder>.Instance),
             new MigrationRecorder(new InMemoryMigrationHistory(), _time, NullLogger<MigrationRecorder>.Instance),
-            new QueryExecutionLimits(), _time, NullLogger<BatchTransferUseCase>.Instance);
+            new QueryExecutionLimits(), _leftovers, _time, NullLogger<BatchTransferUseCase>.Instance);
         var request = new BatchTransferRequest(source.Session.Descriptor.SessionId.Value, targetId, [new BatchTableChoice(null, "child")]);
         return (request, (FakeSession)target.Session, useCase);
     }
@@ -205,13 +229,101 @@ public sealed class BatchTransferTests
     public async Task ADialectWithoutTheTransactionalPath_IsNotSupported()
     {
         var (request, _, useCase) = Open();
-        _target.Schema = _target.Schema with { Dialect = "firebird" };
+        _target.Schema = _target.Schema with { Dialect = "db2" };
 
         var result = await useCase.ExecuteAsync(request, null, Ct);
 
         Assert.True(result.IsFailure);
         Assert.Empty(_target.Commands);
     }
+
+    // MySQL commits each DDL: the fake behaves like it, listing only what was created and not dropped.
+    private (BatchTransferRequest Request, FakeSession Target, BatchTransferUseCase UseCase) OpenMySql(Func<DatabaseCommand, bool> refuses)
+    {
+        var (request, target, useCase) = Open(capabilities: [.. All.Where(c => c.Key != CapabilityKeys.SchemaTransactionalDdl)]);
+        _target.Schema = _target.Schema with { Dialect = "mysql" };
+        _target.OnExecute = (command, _) =>
+        {
+            if (refuses(command))
+            {
+                return Task.FromResult(Result<QueryExecutionResult>.Failure(Error.Conflict("db.refused", "refused")));
+            }
+
+            if (command.Text.StartsWith("CREATE TABLE ", StringComparison.Ordinal))
+            {
+                var name = command.Text[13..];
+                _target.Schema = _target.Schema with { Tables = [.. _target.Schema.Tables, Table(name)] };
+            }
+
+            if (command.Text.StartsWith("DROP TABLE ", StringComparison.Ordinal))
+            {
+                _target.Schema = _target.Schema with { Tables = [.. _target.Schema.Tables.Where(t => t.Name != command.Text[11..])] };
+            }
+
+            // The rows of a table that is about to be dropped: none, the insert was rolled back.
+            return command.Text.StartsWith("SELECT COUNT", StringComparison.Ordinal) ? Count(0) : Done(command);
+        };
+        _target.OnSchemaScript = (change, _) => new SchemaScript(
+            [change is DropTableChange drop ? new SchemaScriptStatement("DROP TABLE " + drop.Table.Name, drop.Table.Name, true)
+                : new SchemaScriptStatement("CREATE TABLE " + ((CreateTableChange)change).Table.Name, ((CreateTableChange)change).Table.Name, false)],
+            []);
+        return (request, target, useCase);
+    }
+
+    [Fact]
+    public async Task WithoutTransactionalDdl_AFailedUnit_DropsOnlyWhatItCreated()
+    {
+        var (request, target, useCase) = OpenMySql(_target_Fails);
+        var asked = (await useCase.ExecuteAsync(request, null, Ct)).Value;
+
+        Assert.Equal(["parent", "child", "free"], asked.DroppedOnFailure);
+        Assert.True(asked.Confirmation is not null);
+
+        _failInsert = true;
+        var done = (await useCase.ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.Equal([BatchUnitStatus.Failed, BatchUnitStatus.NotStarted, BatchUnitStatus.Failed], done.Units.Select(u => u.Status));
+        Assert.Equal(["DROP TABLE parent", "DROP TABLE free"], _target.Commands.Select(c => c.Text).Where(t => t.StartsWith("DROP", StringComparison.Ordinal)));
+        Assert.Empty(_target.Schema.Tables);
+        Assert.Equal(2, _audit.Items.Count(a => a.Operation == "data.transfer.undo"));
+        Assert.Equal(2, _leftovers.Added.Count);
+        Assert.Equal(2, _leftovers.Removed.Count);
+        Assert.Equal(2, target.Rollbacks);
+    }
+
+    [Fact]
+    public async Task WithoutTransactionalDdl_ADropThatFails_LeavesTheUnitRecorded()
+    {
+        var (request, _, useCase) = OpenMySql(c => _target_Fails(c) || c.Text.StartsWith("DROP", StringComparison.Ordinal));
+        var asked = (await useCase.ExecuteAsync(request, null, Ct)).Value;
+
+        _failInsert = true;
+        var done = (await useCase.ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.Equal(BatchUnitStatus.Incomplete, done.Units[0].Status);
+        Assert.Contains("parent", done.Units[0].Message, StringComparison.Ordinal);
+        Assert.Empty(_leftovers.Removed);
+    }
+
+    [Fact]
+    public async Task WithoutTransactionalDdl_AnUnansweredCreate_IsNeverDropped()
+    {
+        var (request, _, useCase) = OpenMySql(_ => false);
+        var asked = (await useCase.ExecuteAsync(request, null, Ct)).Value;
+        _target.OnExecute = (command, _) => command.Text.StartsWith("CREATE", StringComparison.Ordinal)
+            ? Task.FromResult(Result<QueryExecutionResult>.Failure(new Error("db.connection_lost", "lost", ErrorCategory.Network)))
+            : Done(command);
+
+        var done = (await useCase.ExecuteAsync(request with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.Equal(BatchUnitStatus.Unknown, done.Units[0].Status);
+        Assert.DoesNotContain(_target.Commands, c => c.Text.StartsWith("DROP", StringComparison.Ordinal));
+        Assert.Empty(_leftovers.Removed);
+    }
+
+    private bool _failInsert;
+
+    private bool _target_Fails(DatabaseCommand command) => _failInsert && command.Text.StartsWith("insert", StringComparison.OrdinalIgnoreCase);
 
     [Theory]
     [InlineData("sales", "sales", true)]

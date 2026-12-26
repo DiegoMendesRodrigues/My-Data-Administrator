@@ -14,7 +14,28 @@ public enum BatchTableAction
 
     /// <summary>Leave the table out, even when another table refers to it.</summary>
     Ignore,
+
+    /// <summary>The table was transferred by an earlier run: foreign keys find it under its target name.</summary>
+    AlreadyTransferred,
 }
+
+/// <summary>A rule that is not recreated because the rows of the source would break it.</summary>
+public enum BatchRuleKind
+{
+    /// <summary>A primary key, unique constraint or unique index.</summary>
+    Key,
+
+    /// <summary>A foreign key.</summary>
+    ForeignKey,
+}
+
+/// <summary>A rule the user accepted to leave out, after a unit failed because of it.</summary>
+/// <param name="Schema">Schema of the source table.</param>
+/// <param name="Table">Source table.</param>
+/// <param name="Kind">Kind of rule.</param>
+/// <param name="Columns">Source columns of the rule.</param>
+/// <param name="Count">Rows, or groups of rows, that break it.</param>
+public sealed record BatchDroppedRule(string? Schema, string Table, BatchRuleKind Kind, IReadOnlyList<string> Columns, long Count = 0);
 
 /// <summary>A table the user picked, or left out.</summary>
 /// <param name="Schema">Schema of the source table; null when the dialect has none.</param>
@@ -35,12 +56,14 @@ public sealed record BatchTableChoice(
 /// <param name="Tables">Tables picked; referenced tables may be added.</param>
 /// <param name="TargetSchema">Schema of the target for every table; null takes the default.</param>
 /// <param name="ConfirmationToken">Token of the analysis, tied to the whole plan.</param>
+/// <param name="DroppedRules">Rules the user accepted to leave out.</param>
 public sealed record BatchTransferRequest(
     Guid SourceSessionId,
     Guid TargetSessionId,
     IReadOnlyList<BatchTableChoice> Tables,
     string? TargetSchema = null,
-    string? ConfirmationToken = null);
+    string? ConfirmationToken = null,
+    IReadOnlyList<BatchDroppedRule>? DroppedRules = null);
 
 /// <summary>How a rule of the source reaches the target.</summary>
 public enum SolutionState
@@ -62,7 +85,8 @@ public enum SolutionState
 /// <param name="Object">Column, key, index or constraint concerned.</param>
 /// <param name="Message">Text for the user.</param>
 /// <param name="Definition">Original definition of a rule that is not recreated.</param>
-public sealed record SolutionItem(string Table, string Code, SolutionState State, string Object, string Message, string? Definition = null);
+/// <param name="Number">Rows or size the decision is about.</param>
+public sealed record SolutionItem(string Table, string Code, SolutionState State, string Object, string Message, string? Definition = null, long? Number = null);
 
 /// <summary>A question about the rows of the source that the analysis needs answered. Only counts come back.</summary>
 public enum SchemaProbeKind
@@ -163,8 +187,11 @@ public enum BatchUnitStatus
     /// <summary>Not transferred, because a table it needs was not.</summary>
     NotStarted,
 
-    /// <summary>The answer of the commit was lost: only the server knows.</summary>
+    /// <summary>The answer of a command was lost: only the server knows.</summary>
     Unknown,
+
+    /// <summary>Failed, and a table created by this run could not be dropped: it has to be checked.</summary>
+    Incomplete,
 }
 
 /// <summary>Result of a unit.</summary>
@@ -174,13 +201,17 @@ public enum BatchUnitStatus
 /// <param name="ErrorCode">Why it failed.</param>
 /// <param name="Message">Message of the failure.</param>
 /// <param name="DependsOn">Table that was not transferred and that this one needs.</param>
+/// <param name="Suggestions">Rules the rows break: without them the unit can go.</param>
+/// <param name="UsedFallback">Whether the unit only went with the confirmed second plan.</param>
 public sealed record BatchUnitReport(
     IReadOnlyList<string> Tables,
     BatchUnitStatus Status,
     long RowsCopied,
     string? ErrorCode = null,
     string? Message = null,
-    string? DependsOn = null);
+    string? DependsOn = null,
+    IReadOnlyList<BatchDroppedRule>? Suggestions = null,
+    bool UsedFallback = false);
 
 /// <summary>What a batch would do, or did.</summary>
 /// <param name="Applied">Whether every unit completed.</param>
@@ -190,6 +221,8 @@ public sealed record BatchUnitReport(
 /// <param name="SnapshotSource">Whether the source is read in one consistent snapshot.</param>
 /// <param name="Units">Results; empty while only analysing.</param>
 /// <param name="Confirmation">Set when the user has to confirm.</param>
+/// <param name="DroppedOnFailure">Tables created by this run that are dropped if their unit fails (targets without transactional DDL).</param>
+/// <param name="Fallbacks">Foreign keys that are recreated for new rows only, when rows without a parent are found while running.</param>
 public sealed record BatchTransferReportDto(
     bool Applied,
     IReadOnlyList<BatchTableAnalysisDto> Tables,
@@ -197,4 +230,36 @@ public sealed record BatchTransferReportDto(
     IReadOnlyList<SolutionItem> Solutions,
     bool SnapshotSource,
     IReadOnlyList<BatchUnitReport> Units,
-    ConfirmationRequestDto? Confirmation);
+    ConfirmationRequestDto? Confirmation,
+    IReadOnlyList<string>? DroppedOnFailure = null,
+    IReadOnlyList<string>? Fallbacks = null);
+
+/// <summary>A unit that may have left tables behind.</summary>
+/// <param name="Id">Record.</param>
+/// <param name="Connection">Name of the connection.</param>
+/// <param name="Database">Database, when the connection has several.</param>
+/// <param name="Tables">Tables to check.</param>
+/// <param name="CreatedAtUtc">When the unit started.</param>
+public sealed record TransferLeftoverDto(Guid Id, string Connection, string? Database, IReadOnlyList<string> Tables, DateTimeOffset CreatedAtUtc);
+
+/// <summary>Format of an operation report.</summary>
+public enum OperationReportFormat
+{
+    /// <summary>Plain text, tab separated.</summary>
+    Txt,
+
+    /// <summary>CSV.</summary>
+    Csv,
+
+    /// <summary>Spreadsheet.</summary>
+    Xlsx,
+}
+
+/// <summary>A report to save. Texts are ready to show; they never hold values of rows.</summary>
+/// <param name="Path">Destination file.</param>
+/// <param name="Format">Format.</param>
+/// <param name="Summary">Lines before the table (text format only).</param>
+/// <param name="Header">Column names.</param>
+/// <param name="Rows">Rows.</param>
+public sealed record OperationReportRequest(
+    string Path, OperationReportFormat Format, IReadOnlyList<string> Summary, IReadOnlyList<string> Header, IReadOnlyList<IReadOnlyList<string>> Rows);

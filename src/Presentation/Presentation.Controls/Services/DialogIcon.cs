@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -29,5 +30,33 @@ internal static class DialogIcon
         }
 
         return icon;
+    }
+}
+
+/// <summary>The small icon of a row (<c>Success</c>, <c>Warning</c> or <c>Failure</c>); the row always says it in words too.</summary>
+public sealed class KindIcon : ContentControl
+{
+    /// <summary>Which icon.</summary>
+    public static readonly StyledProperty<string?> KindProperty = AvaloniaProperty.Register<KindIcon, string?>(nameof(Kind));
+
+    /// <summary>Which icon.</summary>
+    public string? Kind
+    {
+        get => GetValue(KindProperty);
+        set => SetValue(KindProperty, value);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        base.OnPropertyChanged(change);
+        if (change.Property == KindProperty && Kind is { } kind)
+        {
+            var icon = DialogIcon.Create(kind);
+            icon.Width = icon.Height = 16;
+            icon.VerticalAlignment = VerticalAlignment.Center;
+            Content = icon;
+        }
     }
 }
