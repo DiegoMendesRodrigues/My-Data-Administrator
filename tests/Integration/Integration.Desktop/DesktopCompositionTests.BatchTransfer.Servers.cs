@@ -53,10 +53,14 @@ public sealed partial class DesktopCompositionTests
         await _host.StartAsync(Ct);
     }
 
+    // SQL Server writes host,port; the profile takes host:port.
+    private static string ServerAddress(string connector, string endpoint) =>
+        connector == "sqlserver" ? endpoint.Replace(',', ':') : endpoint;
+
     private async Task<Guid> OpenServerAsync(string connector, string endpoint, string database, string user, string password)
     {
         var created = await RunAsync<ICreateConnectionUseCase, Result<ConnectionProfileDto>>(u => u.ExecuteAsync(
-            new CreateConnectionRequest(Guid.NewGuid().ToString("N"), connector, "Local", "UsernamePassword", endpoint, database, user, password, false, false, 30), Ct));
+            new CreateConnectionRequest(Guid.NewGuid().ToString("N"), connector, "Local", "UsernamePassword", ServerAddress(connector, endpoint), database, user, password, false, false, 30), Ct));
         Assert.True(created.IsSuccess, created.Error?.Message);
         var opened = await RunAsync<IOpenSessionUseCase, Result<SessionDescriptor>>(u => u.ExecuteAsync(created.Value.Id, Ct));
         Assert.True(opened.IsSuccess, opened.Error?.Message);
@@ -115,11 +119,11 @@ public sealed partial class DesktopCompositionTests
             Assert.Equal(9, copied.Units.Sum(u => u.RowsCopied));
             Assert.Equal(3, await ScalarAsync(connect(names[1]), "SELECT COUNT(*) FROM orders"));
 
-            // A row the target refuses: nothing of the unit stays (by transaction, or by dropping what was just created).
+            // A row the target refuses (SQLite does not enforce the length, the server does): nothing of the unit stays, by
+            // transaction or by dropping what was just created. A CHECK would not do: the checks of SQLite are not read.
             var broken = await SqliteAsync("broken-" + connector + ".db", """
-                PRAGMA ignore_check_constraints = ON;
-                CREATE TABLE refused (id INTEGER PRIMARY KEY, age INTEGER CHECK (age > 0));
-                INSERT INTO refused VALUES (1, 5), (2, -5);
+                CREATE TABLE refused (id INTEGER PRIMARY KEY, name VARCHAR(5));
+                INSERT INTO refused VALUES (1, 'ok'), (2, 'too long for it');
                 """);
             var (_, failed) = await BatchAsync(broken, second, "refused");
 

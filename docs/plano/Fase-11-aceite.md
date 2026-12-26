@@ -34,8 +34,10 @@ Marcar cada item com o resultado, o sistema e a versão do servidor.
 
 Transferência (ADR-MDA-073):
 
-- A compensação em MySQL e MariaDB (apagar o que a unidade criou) foi testada só com conectores falsos; Oracle e Firebird nunca foram executados contra servidor.
-- Não há teste com 20 tabelas. Os testes automatizados da transferência em lote usam SQLite e SQL Server LocalDB; não há teste entre PostgreSQL, SQL Server e MySQL no CI, ao contrário do que o "Pronto quando" do ADR pede.
+- A compensação em MySQL e MariaDB (apagar o que a unidade criou) não foi executada localmente contra um servidor; Oracle e Firebird nunca foram executados contra servidor.
+- O teste de aceite com 20 tabelas, ciclo, autorreferência e identidade (`DesktopCompositionTests.BatchTransfer.Matrix.cs`) cobre PostgreSQL, SQL Server e MySQL nos seis sentidos e injeta falha em passos de criar, copiar, índice e FK. **Localmente só rodaram as pernas SQL Server↔SQL Server e SQLite→SQL Server, e a falha injetada em SQL Server (LocalDB).** As pernas com PostgreSQL e MySQL ainda não rodaram: dependem do CI.
+- A falha é injetada no executor do conector (sem derrubar a conexão); falha no `COMMIT` e na sequência de identidade não é injetada.
+- A partir do PostgreSQL, um `CHECK` sobre coluna `numeric` vem do catálogo com conversão de tipo (`(0)::numeric`) e não é traduzido para outro banco: aparece como regra não recriada. O teste usa `CHECK` em coluna inteira.
 - As sequências do Oracle e do Firebird não avançam depois de copiar valores de identidade.
 
 Busca (ADR-MDA-074):

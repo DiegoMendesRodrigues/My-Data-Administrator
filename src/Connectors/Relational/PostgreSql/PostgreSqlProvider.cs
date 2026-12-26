@@ -1,4 +1,5 @@
 using System.Data.Common;
+using MyDataAdministrator.Application.Abstractions.Spatial;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
 using Npgsql;
@@ -27,6 +28,13 @@ internal sealed class PostgreSqlProvider(string connectorId, string displayName)
         {
             parameter.NpgsqlDbType = NpgsqlTypes.NpgsqlDbType.Unknown;
         }
+    }
+
+    /// <summary>Npgsql has no CLR type for PostGIS and throws when asked: it is not asked.</summary>
+    public override Type FieldType(DbDataReader reader, int ordinal)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return PostgreSqlSpatial.IsPostGis(reader.GetDataTypeName(ordinal)) ? typeof(SpatialValue) : base.FieldType(reader, ordinal);
     }
 
     /// <inheritdoc />

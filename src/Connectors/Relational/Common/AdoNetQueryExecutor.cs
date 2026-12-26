@@ -107,7 +107,7 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
             var columns = new ColumnDefinition[reader.FieldCount];
             for (var i = 0; i < columns.Length; i++)
             {
-                columns[i] = new ColumnDefinition(reader.GetName(i), reader.GetDataTypeName(i), reader.GetFieldType(i), null);
+                columns[i] = new ColumnDefinition(reader.GetName(i), reader.GetDataTypeName(i), Provider.FieldType(reader, i), null);
             }
 
             await sink.BeginAsync(columns, cancellationToken).ConfigureAwait(false);
@@ -228,7 +228,7 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
                 var columns = new ColumnDefinition[reader.FieldCount];
                 for (var i = 0; i < columns.Length; i++)
                 {
-                    columns[i] = new ColumnDefinition(reader.GetName(i), reader.GetDataTypeName(i), reader.GetFieldType(i), null);
+                    columns[i] = new ColumnDefinition(reader.GetName(i), reader.GetDataTypeName(i), Provider.FieldType(reader, i), null);
                 }
 
                 var rows = new List<IReadOnlyList<object?>>();

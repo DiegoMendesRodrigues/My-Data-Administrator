@@ -1275,7 +1275,7 @@ public sealed partial class DesktopSmokeTests : IAsyncLifetime
                 Pump();
                 var calculated = workspace.ActiveTab.SelectedResult!;
                 Assert.Equal(4, calculated.Rows.Count);
-                Assert.Contains("Consulta inteira", calculated.ScopeNote!, StringComparison.Ordinal);
+                Assert.Contains(Strings.AnalysisScopeQuery, calculated.ScopeNote!, StringComparison.Ordinal);
                 Snapshot(window, "41-aggregate-result");
 
                 // The chart of the calculated result, with the table that says the same.

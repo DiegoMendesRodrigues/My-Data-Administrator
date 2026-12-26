@@ -174,6 +174,8 @@ Pedidas pelo responsável pelo produto em 25/12/2026, valem para os ADRs 073 a 0
 
 **Pronto quando** 20 tabelas com FKs, ciclo e identidade passam entre PostgreSQL, SQL Server e MySQL no CI, e uma falha injetada em qualquer passo, sem perda de conexão, deixa no destino só tabelas completas; e cada solução do ADR-073 tem teste, com as linhas iguais às da origem. Sprint 71: componentes C1 a C3, análise com plano de soluções e unidades com DDL transacional. Sprint 72: compensação, planos B, registro local, retomada, relatório (C4) e tela. É a parte que mais cresceu: se não couber, dividir a 72 antes de começar.
 
+Situação do aceite automatizado: o teste das 20 tabelas e da falha injetada está em `tests/Integration/Integration.Desktop/DesktopCompositionTests.BatchTransfer.Matrix.cs`; localmente só as pernas com SQL Server (LocalDB) e a origem SQLite rodaram, e as de PostgreSQL e MySQL dependem do CI (ver [Fase-11-aceite.md](Fase-11-aceite.md)).
+
 ## Ordem
 
 | Ordem | Sprints | Entrega | Depende de |

@@ -159,6 +159,23 @@ public abstract class AdoNetProvider
         };
 
     /// <summary>
+    /// The CLR type of a column. A driver may have none for a type it does not convert (an extension type in Npgsql) and throws:
+    /// the column is then <see cref="object"/>, and <see cref="ReadValue"/> decides what a cell shows.
+    /// </summary>
+    public virtual Type FieldType(DbDataReader reader, int ordinal)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        try
+        {
+            return reader.GetFieldType(ordinal);
+        }
+        catch (Exception ex) when (ex is InvalidCastException or NotSupportedException)
+        {
+            return typeof(object);
+        }
+    }
+
+    /// <summary>
     /// Reads a cell. Values the driver cannot convert to a CLR type become a placeholder instead
     /// of failing the whole result.
     /// </summary>
