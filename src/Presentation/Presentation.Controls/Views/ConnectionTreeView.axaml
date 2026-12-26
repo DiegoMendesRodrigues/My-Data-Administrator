@@ -338,6 +338,9 @@
                 <MenuItem Header="{x:Static res:Strings.MenuImportData}" Click="OnImportTableAsync" Name="ImportTableItem" IsVisible="{Binding IsLocalTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconImport}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.GenerateMenu}" Name="GenerateTableItem" Click="OnGenerateTableAsync" IsVisible="{Binding IsLocalTable}" ToolTip.ShowOnDisabled="True">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconDataGenerator}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <Separator IsVisible="{Binding IsTable}" />
                 <MenuItem Header="{x:Static res:Strings.MenuCompareData}" Name="CompareDataItem" Click="OnNodeCompareDataAsync" IsVisible="{Binding IsTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconSync}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>

@@ -39,6 +39,7 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | Avalonia.Controls.DataGrid | 12.1.2 | MIT | Grade de dados e de resultados (ADR-MDA-017) | https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid |
 | SpreadCheetah | 1.29.0 | MIT | Gravação de XLSX em fluxo na exportação (ADR-MDA-019) | https://github.com/sveinungf/spreadcheetah |
 | Sylvan.Data.Excel | 0.5.8 | MIT | Leitura de XLSX em fluxo na importação (ADR-MDA-019) | https://github.com/MarkPflug/Sylvan.Data.Excel |
+| Bogus | 35.6.5 | MIT (com partes BSD-3-Clause) | Geração de dados fictícios (ADR-MDA-077) | https://github.com/bchavez/Bogus |
 | TextMateSharp, TextMateSharp.Grammars | 2.0.3 (transitivo) | MIT; gramáticas embutidas sob MIT, Apache 2.0, BSD e a TextMate Bundle License (permissiva), com os textos nos `cgmanifest.json` dentro do próprio assembly | Realce de sintaxe por gramáticas TextMate; o pacote embute gramáticas e temas do VS Code e de terceiros | https://github.com/danipen/TextMateSharp |
 | Onigwrap | 1.0.10 (transitivo) | MIT | Biblioteca nativa do realce (empacota o Oniguruma) | https://github.com/danipen/Onigwrap |
 | Oniguruma | embutido no Onigwrap | BSD-2-Clause | Motor de expressões regulares do TextMate; texto da licença em `licenses/` | https://github.com/kkos/oniguruma |
@@ -88,6 +89,7 @@ O build do Desktop copia este arquivo, `LICENSE` e `NOTICE` para a pasta do apli
 - Avalonia.AvaloniaEdit, AvaloniaEdit.TextMate: Copyright (c) 2017 Eli Arbel; Copyright 2017-2026 © The AvaloniaUI Project
 - .NET, EF Core, Microsoft.Data.SqlClient, SDK do Azure, MSAL, IdentityModel, Cosmos, SkiaSharp e HarfBuzzSharp: © Microsoft Corporation; Copyright (c) .NET Foundation and Contributors
 - CommunityToolkit.Mvvm: (c) .NET Foundation and Contributors
+- Bogus: Copyright (c) 2015 Brian Chavez; faker.js: Copyright (c) 2014-2015 Matthew Bergman & Marak Squires; partes sob BSD-3-Clause: Copyright (c) 2013-2017 Sascha Droste
 - DuckDB.NET: Copyright © 2020-2026 Giorgi Dalakishvili; DuckDB: Copyright 2018-2022 Stichting DuckDB Foundation
 - K4os.Compression.LZ4: Copyright (c) 2017 Milosz Krajewski
 - MicroCom.Runtime: Copyright 2021 © Nikita Tsukanov

@@ -29,6 +29,14 @@ public partial class ConnectionTreeView
         }
     }
 
+    private async void OnGenerateTableAsync(object? sender, RoutedEventArgs e)
+    {
+        if (NodeOf(sender) is { Session: { } workspace } node && TopLevel.GetTopLevel(this) is Window owner)
+        {
+            await GenerateDataWindow.ShowAsync(owner, workspace.GenerateData(node));
+        }
+    }
+
     private async void OnImportConnectionAsync(object? sender, RoutedEventArgs e)
     {
         if (DataContext is ConnectionTreeViewModel tree && ConnectionOf(sender) is { } node && await tree.EnsureSessionAsync(node) is { } workspace)

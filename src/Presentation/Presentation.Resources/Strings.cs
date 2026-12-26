@@ -5237,4 +5237,43 @@ public static class Strings
 
     /// <summary>UI text DataCompareReportKey.</summary>
     public static string DataCompareReportKey => Get(nameof(DataCompareReportKey));
+
+    /// <summary>UI text GenerateMenu.</summary>
+    public static string GenerateMenu => Get(nameof(GenerateMenu));
+
+    /// <summary>UI text GenerateReadOnly.</summary>
+    public static string GenerateReadOnly => Get(nameof(GenerateReadOnly));
+
+    /// <summary>UI text GenerateAdd.</summary>
+    public static string GenerateAdd => Get(nameof(GenerateAdd));
+
+    /// <summary>UI text GenerateAddLabel.</summary>
+    public static string GenerateAddLabel => Get(nameof(GenerateAddLabel));
+
+    /// <summary>UI text GenerateSeed.</summary>
+    public static string GenerateSeed => Get(nameof(GenerateSeed));
+
+    /// <summary>UI text GenerateRows.</summary>
+    public static string GenerateRows => Get(nameof(GenerateRows));
+
+    /// <summary>UI text GenerateTableLabel.</summary>
+    public static string GenerateTableLabel => Get(nameof(GenerateTableLabel));
+
+    /// <summary>UI text GenerateNullPercent.</summary>
+    public static string GenerateNullPercent => Get(nameof(GenerateNullPercent));
+
+    /// <summary>UI text GenerateConfirmButton.</summary>
+    public static string GenerateConfirmButton => Get(nameof(GenerateConfirmButton));
+
+    /// <summary>UI text GenerateDismissButton.</summary>
+    public static string GenerateDismissButton => Get(nameof(GenerateDismissButton));
+
+    /// <summary>UI text GenerateApplySuggestions.</summary>
+    public static string GenerateApplySuggestions => Get(nameof(GenerateApplySuggestions));
+
+    /// <summary>UI text GenerateSaveReport.</summary>
+    public static string GenerateSaveReport => Get(nameof(GenerateSaveReport));
+
+    /// <summary>Text of the generator of fictitious data by its code (dots become underscores).</summary>
+    public static string GenerationText(string code) => Manager.GetString("Generate_" + code.Replace('.', '_'), Culture) ?? code;
 }

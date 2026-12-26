@@ -1,0 +1,162 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+        xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+        xmlns:contracts="using:MyDataAdministrator.Application.Contracts.Generation"
+        xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+        xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+        xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.GenerateDataWindow"
+        x:DataType="ws:GenerateDataViewModel"
+        Title="{Binding Title}" Width="900" Height="660" MinWidth="680" MinHeight="460"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="12">
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
+      <Border Classes="section" Padding="0,0,0,6">
+        <Grid ColumnDefinitions="24,*" ColumnSpacing="8">
+          <PathIcon Data="{StaticResource IconDataGenerator}" Foreground="{DynamicResource IconGreenBrush}" />
+          <TextBlock Grid.Column="1" Name="GenerateStepTitle" Text="{Binding StepTitle}" FontSize="16" FontWeight="Bold" />
+        </Grid>
+      </Border>
+      <views:OperationPanel Name="GenerateOperation" DataContext="{Binding Operation}" />
+      <services:StatusLine Name="GenerateStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
+    </StackPanel>
+
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,10,0,0">
+      <Button Name="GenerateBack" services:ButtonIcon.Name="Back" Content="{x:Static res:Strings.WizardBack}" Command="{Binding BackCommand}" />
+      <Button Name="GenerateNext" services:ButtonIcon.Name="Forward" Classes="accent" Content="{x:Static res:Strings.WizardNext}" Command="{Binding NextCommand}" />
+      <Button Name="GenerateClose" services:ButtonIcon.Name="Close" Content="{x:Static res:Strings.WizardClose}" IsCancel="True" Click="OnClose" />
+    </StackPanel>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <Panel>
+        <StackPanel Spacing="8" IsVisible="{Binding IsTables}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ComboBox Name="GenerateTableList" Width="320" ItemsSource="{Binding AvailableTables}" SelectedItem="{Binding TableToAdd}"
+                      AutomationProperties.Name="{x:Static res:Strings.GenerateAddLabel}" PlaceholderText="{x:Static res:Strings.GenerateAddLabel}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="pages:ChoiceItem">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Name="GenerateAdd" services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.GenerateAdd}" Command="{Binding AddTableCommand}" />
+            <TextBlock Text="{x:Static res:Strings.GenerateSeed}" VerticalAlignment="Center" Margin="12,0,0,0" />
+            <TextBox Name="GenerateSeed" Width="100" Text="{Binding Seed}" AutomationProperties.Name="{x:Static res:Strings.GenerateSeed}" />
+          </StackPanel>
+          <TextBlock Text="{Binding ReferenceText}" TextWrapping="Wrap" Opacity="0.8" />
+          <ItemsControl Name="GenerateTables" ItemsSource="{Binding Tables}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="ws:GenerationTableItem">
+                <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                  <StackPanel Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Key}" FontWeight="Bold" />
+                        <TextBlock Text="{Binding OriginText}" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{x:Static res:Strings.GenerateRows}" VerticalAlignment="Center" />
+                      <TextBox Grid.Column="2" Width="100" Text="{Binding Rows}" IsEnabled="{Binding IsLive}" AutomationProperties.Name="{Binding RowsName}" />
+                      <Button Grid.Column="3" services:ButtonIcon.Name="Close" Content="{Binding RemoveText}" Command="{Binding RemoveCommand}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="18,*" ColumnSpacing="6" IsVisible="{Binding !IsLive}">
+                      <PathIcon Width="14" Height="14" Data="{StaticResource IconWarning}" />
+                      <TextBlock Grid.Column="1" Text="{Binding BlockedText}" TextWrapping="Wrap" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Notes}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <StackPanel Spacing="8" IsVisible="{Binding IsColumns}">
+          <ComboBox Name="GenerateColumnsTable" Width="320" ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedTable}"
+                    AutomationProperties.Name="{x:Static res:Strings.GenerateTableLabel}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="ws:GenerationTableItem">
+                <TextBlock Text="{Binding Key}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <ItemsControl Name="GenerateColumns" ItemsSource="{Binding SelectedTable.Columns}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="ws:GenerationColumnItem">
+                <Grid ColumnDefinitions="180,120,220,Auto,70,*" ColumnSpacing="8" Margin="0,2">
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="1" Text="{Binding Type}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding Generators}" SelectedItem="{Binding Selected}"
+                            IsVisible="{Binding HasGenerators}" AutomationProperties.Name="{Binding GeneratorName}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="pages:ChoiceItem">
+                        <TextBlock Text="{Binding Label}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <TextBlock Grid.Column="2" Text="{Binding FilledByText}" VerticalAlignment="Center" IsVisible="{Binding !HasGenerators}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="3" Text="{x:Static res:Strings.GenerateNullPercent}" VerticalAlignment="Center" IsVisible="{Binding CanBeNull}" />
+                  <TextBox Grid.Column="4" Text="{Binding NullPercent}" IsVisible="{Binding CanBeNull}" AutomationProperties.Name="{Binding NullName}" />
+                  <TextBox Grid.Column="5" Text="{Binding Argument}" IsVisible="{Binding IsList}" PlaceholderText="a;b;c" AutomationProperties.Name="{Binding ListName}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <StackPanel Spacing="8" IsVisible="{Binding IsPreview}">
+          <ComboBox Name="GeneratePreviewTable" Width="320" ItemsSource="{Binding Previews}" SelectedItem="{Binding SelectedPreview}"
+                    AutomationProperties.Name="{x:Static res:Strings.GenerateTableLabel}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="contracts:GenerationPreviewTable">
+                <TextBlock Text="{Binding Table}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <Grid Name="PreviewGrid" HorizontalAlignment="Left" />
+          </ScrollViewer>
+        </StackPanel>
+
+        <StackPanel Spacing="8" IsVisible="{Binding IsConfirm}">
+          <services:ConfirmationBox Name="GenerateConfirmation" IsVisible="{Binding HasPendingConfirmation}" Lines="{Binding ConfirmLines}"
+                                    ConfirmText="{x:Static res:Strings.GenerateConfirmButton}" ConfirmCommand="{Binding ConfirmCommand}"
+                                    DismissText="{x:Static res:Strings.GenerateDismissButton}" DismissCommand="{Binding DismissCommand}" />
+        </StackPanel>
+
+        <StackPanel Spacing="8" IsVisible="{Binding IsReport}">
+          <ItemsControl Name="GenerateResults" ItemsSource="{Binding Results}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="ws:GenerationResultLine">
+                <Grid ColumnDefinitions="18,*" ColumnSpacing="6" Margin="0,3">
+                  <PathIcon Width="16" Height="16" Data="{StaticResource IconSuccess}" Foreground="{DynamicResource IconGreenBrush}" IsVisible="{Binding IsSuccess}" />
+                  <PathIcon Width="16" Height="16" Data="{StaticResource IconFailure}" Foreground="{DynamicResource IconRedBrush}" IsVisible="{Binding IsFailure}" />
+                  <SelectableTextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Name="GenerateApplySuggestions" services:ButtonIcon.Name="Play" Content="{x:Static res:Strings.GenerateApplySuggestions}"
+                    Command="{Binding ApplySuggestionsCommand}" IsVisible="{Binding HasSuggestions}" />
+            <Button services:ButtonIcon.Name="Export" Name="GenerateReportButton" Content="{x:Static res:Strings.GenerateSaveReport}">
+              <Button.Flyout>
+                <MenuFlyout>
+                  <MenuItem Header="TXT" Command="{Binding SaveReportCommand}" CommandParameter="txt" />
+                  <MenuItem Header="CSV" Command="{Binding SaveReportCommand}" CommandParameter="csv" />
+                  <MenuItem Header="XLSX" Command="{Binding SaveReportCommand}" CommandParameter="xlsx" />
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+          </StackPanel>
+        </StackPanel>
+      </Panel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

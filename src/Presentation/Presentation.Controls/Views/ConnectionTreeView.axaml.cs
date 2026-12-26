@@ -51,12 +51,16 @@ public partial class ConnectionTreeView : UserControl
                 item.IsEnabled = (DataContext as ConnectionTreeViewModel)?.HasHidden == true;
             }
 
-            if (item.Name is "ImportConnectionItem" or "CompareConnectionItem" or "CompareDataItem" or "ImportFolderItem" or "ModelFolderItem" or "ImportTableItem" or "ModelTableItem")
+            if (item.Name is "ImportConnectionItem" or "CompareConnectionItem" or "CompareDataItem" or "ImportFolderItem" or "ModelFolderItem" or "ImportTableItem" or "ModelTableItem" or "GenerateTableItem")
             {
                 // Only relational databases have a structure to model, compare and import into; importing also writes.
                 var profile = ProfileOf(menu.DataContext);
                 item.IsEnabled = profile is { } p && (DataContext as ConnectionTreeViewModel)?.IsRelational(p.ConnectorId) == true
-                    && !(p.ReadOnly && item.Name.StartsWith("Import", StringComparison.Ordinal));
+                    && !(p.ReadOnly && (item.Name.StartsWith("Import", StringComparison.Ordinal) || item.Name == "GenerateTableItem"));
+                if (item.Name == "GenerateTableItem")
+                {
+                    ToolTip.SetTip(item, profile is { ReadOnly: true } ? Strings.GenerateReadOnly : null);
+                }
             }
 
             if (item.Name is "VacuumTableItem" or "VacuumDatabaseItem")

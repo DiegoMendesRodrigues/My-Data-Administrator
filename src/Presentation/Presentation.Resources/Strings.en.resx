@@ -5289,4 +5289,117 @@ A restore replaces the current data.</value>
   <data name="DataCompareReportSave" xml:space="preserve"><value>Save report</value></data>
   <data name="DataCompareReportKind" xml:space="preserve"><value>State</value></data>
   <data name="DataCompareReportKey" xml:space="preserve"><value>Key</value></data>
+  <data name="GenerateMenu" xml:space="preserve"><value>Generate fictitious data...</value></data>
+  <data name="GenerateReadOnly" xml:space="preserve"><value>The connection is read-only: the generator writes rows.</value></data>
+  <data name="GenerateAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="GenerateAddLabel" xml:space="preserve"><value>Add table</value></data>
+  <data name="GenerateSeed" xml:space="preserve"><value>Seed</value></data>
+  <data name="GenerateRows" xml:space="preserve"><value>Rows</value></data>
+  <data name="GenerateTableLabel" xml:space="preserve"><value>Table</value></data>
+  <data name="GenerateNullPercent" xml:space="preserve"><value>Nulls (%)</value></data>
+  <data name="GenerateConfirmButton" xml:space="preserve"><value>Write the rows</value></data>
+  <data name="GenerateDismissButton" xml:space="preserve"><value>Do not write</value></data>
+  <data name="GenerateApplySuggestions" xml:space="preserve"><value>Apply solutions and continue</value></data>
+  <data name="GenerateSaveReport" xml:space="preserve"><value>Save report</value></data>
+  <data name="Generate_title" xml:space="preserve"><value>Generate fictitious data — {0}</value></data>
+  <data name="Generate_step0" xml:space="preserve"><value>Tables and quantity</value></data>
+  <data name="Generate_step1" xml:space="preserve"><value>Generators</value></data>
+  <data name="Generate_step2" xml:space="preserve"><value>Preview (20 rows, nothing is written)</value></data>
+  <data name="Generate_step3" xml:space="preserve"><value>Confirmation</value></data>
+  <data name="Generate_step4" xml:space="preserve"><value>Report</value></data>
+  <data name="Generate_reference" xml:space="preserve"><value>The same seed, options and keys give the same rows. Dates go back from {0}, not from the clock. Columns computed by the database are not detected: use "Leave out".</value></data>
+  <data name="Generate_loading" xml:space="preserve"><value>Reading the structure of the database...</value></data>
+  <data name="Generate_analyzing" xml:space="preserve"><value>Analysing the tables...</value></data>
+  <data name="Generate_writing" xml:space="preserve"><value>Writing the rows...</value></data>
+  <data name="Generate_writingTable" xml:space="preserve"><value>Writing to {0}...</value></data>
+  <data name="Generate_tablesAnalyzed" xml:space="preserve"><value>{0} of {1} tables</value></data>
+  <data name="Generate_rowsWritten" xml:space="preserve"><value>{0:N0} of {1:N0} rows</value></data>
+  <data name="Generate_cancelled" xml:space="preserve"><value>Operation cancelled.</value></data>
+  <data name="Generate_dismissed" xml:space="preserve"><value>Nothing was written.</value></data>
+  <data name="Generate_nothing" xml:space="preserve"><value>No table can receive rows: see the reasons.</value></data>
+  <data name="Generate_seedInvalid" xml:space="preserve"><value>The seed is a whole number.</value></data>
+  <data name="Generate_noTables" xml:space="preserve"><value>Add at least one table.</value></data>
+  <data name="Generate_large" xml:space="preserve"><value>More than 100,000 rows in one transaction may fill the log of the server.</value></data>
+  <data name="Generate_chosen" xml:space="preserve"><value>Picked by you</value></data>
+  <data name="Generate_includedBy" xml:space="preserve"><value>Included by the application because {0} refers to it</value></data>
+  <data name="Generate_excluded" xml:space="preserve"><value>Taken out by you</value></data>
+  <data name="Generate_remove" xml:space="preserve"><value>Take out</value></data>
+  <data name="Generate_include" xml:space="preserve"><value>Put back</value></data>
+  <data name="Generate_rowsOf" xml:space="preserve"><value>Rows of {0}</value></data>
+  <data name="Generate_generatorOf" xml:space="preserve"><value>Generator of {0}</value></data>
+  <data name="Generate_nullOf" xml:space="preserve"><value>Share of nulls of {0}</value></data>
+  <data name="Generate_listOf" xml:space="preserve"><value>List of values of {0}, separated by semicolons</value></data>
+  <data name="Generate_identity" xml:space="preserve"><value>Filled by the database (identity)</value></data>
+  <data name="Generate_fromTable" xml:space="preserve"><value>Key of {0}</value></data>
+  <data name="Generate_noGenerator" xml:space="preserve"><value>No generator: left out</value></data>
+  <data name="Generate_gen_name" xml:space="preserve"><value>Full name</value></data>
+  <data name="Generate_gen_firstName" xml:space="preserve"><value>First name</value></data>
+  <data name="Generate_gen_lastName" xml:space="preserve"><value>Last name</value></data>
+  <data name="Generate_gen_email" xml:space="preserve"><value>E-mail (example.com)</value></data>
+  <data name="Generate_gen_phone" xml:space="preserve"><value>Telephone</value></data>
+  <data name="Generate_gen_cpf" xml:space="preserve"><value>CPF (invalid)</value></data>
+  <data name="Generate_gen_cnpj" xml:space="preserve"><value>CNPJ (invalid)</value></data>
+  <data name="Generate_gen_company" xml:space="preserve"><value>Company</value></data>
+  <data name="Generate_gen_city" xml:space="preserve"><value>City</value></data>
+  <data name="Generate_gen_state" xml:space="preserve"><value>State</value></data>
+  <data name="Generate_gen_country" xml:space="preserve"><value>Country</value></data>
+  <data name="Generate_gen_address" xml:space="preserve"><value>Address</value></data>
+  <data name="Generate_gen_zip" xml:space="preserve"><value>Postal code</value></data>
+  <data name="Generate_gen_text" xml:space="preserve"><value>Text</value></data>
+  <data name="Generate_gen_list" xml:space="preserve"><value>List of values</value></data>
+  <data name="Generate_gen_sequence" xml:space="preserve"><value>Sequence</value></data>
+  <data name="Generate_gen_uuid" xml:space="preserve"><value>UUID</value></data>
+  <data name="Generate_gen_integer" xml:space="preserve"><value>Whole number</value></data>
+  <data name="Generate_gen_decimal" xml:space="preserve"><value>Decimal number</value></data>
+  <data name="Generate_gen_boolean" xml:space="preserve"><value>True or false</value></data>
+  <data name="Generate_gen_date" xml:space="preserve"><value>Date</value></data>
+  <data name="Generate_gen_datetime" xml:space="preserve"><value>Date and time</value></data>
+  <data name="Generate_gen_time" xml:space="preserve"><value>Time</value></data>
+  <data name="Generate_gen_binary" xml:space="preserve"><value>Random bytes</value></data>
+  <data name="Generate_gen_json" xml:space="preserve"><value>JSON</value></data>
+  <data name="Generate_gen_skip" xml:space="preserve"><value>Leave out</value></data>
+  <data name="Generate_check_not_read" xml:space="preserve"><value>The table has CHECK constraints, which are not interpreted: the database may refuse the rows.</value></data>
+  <data name="Generate_phone_real" xml:space="preserve"><value>The telephone numbers generated may exist.</value></data>
+  <data name="Generate_rows_reduced" xml:space="preserve"><value>The quantity was reduced to what the unique keys allow.</value></data>
+  <data name="Generate_rounds" xml:space="preserve"><value>Written in rounds, because of a reference to itself or a cycle.</value></data>
+  <data name="Generate_self_first_row" xml:space="preserve"><value>The first row points at itself.</value></data>
+  <data name="Generate_fk_nulled" xml:space="preserve"><value>{0} is left NULL: the referenced table is empty. To fill it, add the table.</value></data>
+  <data name="Generate_blocked_table_missing" xml:space="preserve"><value>The table {0} was not found.</value></data>
+  <data name="Generate_blocked_reference_unreadable" xml:space="preserve"><value>The referenced table {0} cannot be read.</value></data>
+  <data name="Generate_blocked_reference_excluded" xml:space="preserve"><value>It needs {0}, which is empty and was taken out.</value></data>
+  <data name="Generate_blocked_depends_on" xml:space="preserve"><value>It needs {0}, which will not be filled.</value></data>
+  <data name="Generate_blocked_fk_overlap" xml:space="preserve"><value>Two foreign keys use the column {0}: not supported.</value></data>
+  <data name="Generate_blocked_column_no_generator" xml:space="preserve"><value>The required column {0} has no generator.</value></data>
+  <data name="Generate_blocked_list_empty" xml:space="preserve"><value>Give the list of values of {0}.</value></data>
+  <data name="Generate_blocked_self_identity" xml:space="preserve"><value>The reference to itself is required and the server gives the key: write the first row yourself.</value></data>
+  <data name="Generate_blocked_cycle_mandatory" xml:space="preserve"><value>Cycle with every key required (through {0}): fill one of the tables first.</value></data>
+  <data name="Generate_blocked_capacity" xml:space="preserve"><value>The unique keys of {0} take no more rows.</value></data>
+  <data name="Generate_blocked_excluded" xml:space="preserve"><value>It will not be filled.</value></data>
+  <data name="Generate_confirm" xml:space="preserve"><value>Write {0:N0} fictitious rows in {1} table(s) of {2}?</value></data>
+  <data name="Generate_confirmTable" xml:space="preserve"><value>• {0}: {1:N0} rows</value></data>
+  <data name="Generate_confirmIncluded" xml:space="preserve"><value>• INCLUDED BY THE APPLICATION — {0}: {1:N0} rows, because {2} refers to it</value></data>
+  <data name="Generate_confirmBlocked" xml:space="preserve"><value>Will not be filled: {0}</value></data>
+  <data name="Generate_production" xml:space="preserve"><value>PRODUCTION: the fictitious data will mix with the real data.</value></data>
+  <data name="Generate_transactional" xml:space="preserve"><value>Each group of linked tables ends whole or is undone; finished groups stay.</value></data>
+  <data name="Generate_notTransactional" xml:space="preserve"><value>No transactions: after a failure, the rows already written stay.</value></data>
+  <data name="Generate_noUndo" xml:space="preserve"><value>There is no undo after writing. Rows are only added.</value></data>
+  <data name="Generate_done" xml:space="preserve"><value>{0:N0} rows written in {1} of {2} tables.</value></data>
+  <data name="Generate_partial" xml:space="preserve"><value>The generation did not finish: {0:N0} rows written in {1} of {2} tables.</value></data>
+  <data name="Generate_resultDone" xml:space="preserve"><value>{0}: {1:N0} rows written.</value></data>
+  <data name="Generate_resultNotStarted" xml:space="preserve"><value>{0}: not started.</value></data>
+  <data name="Generate_resultUnknown" xml:space="preserve"><value>{0}: the answer of the commit was lost; check the database.</value></data>
+  <data name="Generate_resultFailed" xml:space="preserve"><value>{0}: failed and the group was undone.</value></data>
+  <data name="Generate_resultFailedKept" xml:space="preserve"><value>{0}: failed; {1:N0} rows stayed.</value></data>
+  <data name="Generate_keyRange" xml:space="preserve"><value>Keys {0}.</value></data>
+  <data name="Generate_suggestNull" xml:space="preserve"><value>Solution: leave {0} NULL.</value></data>
+  <data name="Generate_suggestSkip" xml:space="preserve"><value>Solution: leave {0} out.</value></data>
+  <data name="Generate_suggestSequence" xml:space="preserve"><value>Solution: fill {0} in sequence.</value></data>
+  <data name="Generate_reportTable" xml:space="preserve"><value>Table</value></data>
+  <data name="Generate_reportRows" xml:space="preserve"><value>Rows</value></data>
+  <data name="Generate_reportState" xml:space="preserve"><value>State</value></data>
+  <data name="Generate_reportCode" xml:space="preserve"><value>Error code</value></data>
+  <data name="Generate_statusCompleted" xml:space="preserve"><value>Written</value></data>
+  <data name="Generate_statusFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Generate_statusNotStarted" xml:space="preserve"><value>Not started</value></data>
+  <data name="Generate_statusUnknown" xml:space="preserve"><value>Unknown</value></data>
 </root>

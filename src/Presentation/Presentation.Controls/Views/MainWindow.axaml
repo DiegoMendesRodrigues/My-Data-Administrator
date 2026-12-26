@@ -314,6 +314,9 @@
         <MenuItem Name="MenuTransferPage" Header="{Binding TransferPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageTransfer], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
         </MenuItem>
+        <MenuItem Name="MenuGenerateData" Header="{x:Static res:Strings.GenerateMenu}" InputGesture="{Binding Shortcuts.Keys[generateData], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding CanGenerateData}" Click="OnGenerateDataAsync">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconDataGenerator}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <Separator />
         <MenuItem Name="MenuGenerateUuid" Header="{x:Static res:Strings.MenuGenerateUuid}" InputGesture="{Binding Shortcuts.Keys[generateUuid], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnGenerateUuid">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconKey}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>

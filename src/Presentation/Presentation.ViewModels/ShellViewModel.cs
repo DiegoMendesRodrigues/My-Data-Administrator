@@ -248,7 +248,7 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     /// <summary>The page shown in the content area.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CurrentWorkspace))]
+    [NotifyPropertyChangedFor(nameof(CurrentWorkspace), nameof(CanGenerateData))]
     [NotifyPropertyChangedFor(nameof(HasWorkspace))]
     [NotifyPropertyChangedFor(nameof(ContextConnection))]
     [NotifyPropertyChangedFor(nameof(ContextEnvironment))]
@@ -263,6 +263,9 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     /// <summary>Whether the current page is a session workspace (the SQL menu and the transaction buttons need one).</summary>
     public bool HasWorkspace => CurrentWorkspace is not null;
+
+    /// <summary>Whether fictitious data can be written in the current connection: a relational one that is not read-only.</summary>
+    public bool CanGenerateData => CurrentWorkspace is { IsReadOnly: false } w && Explorer.IsRelational(w.Profile.ConnectorId);
 
     /// <summary>Whether there is a page to go back to.</summary>
     public bool CanGoBack => _back.Count > 0;

@@ -75,6 +75,9 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IOperationReportUseCase, DataTransfer.OperationReportUseCase>();
         services.AddScoped<ICompareTableDataUseCase, DataComparison.CompareTableDataUseCase>();
         services.AddScoped<ISyncTableDataUseCase, DataComparison.SyncTableDataUseCase>();
+        services.AddScoped<DataGeneration.GenerationAnalysis>();
+        services.AddScoped<IPreviewGeneratedDataUseCase, DataGeneration.PreviewGeneratedDataUseCase>();
+        services.AddScoped<IGenerateDataUseCase, DataGeneration.GenerateDataUseCase>();
         services.AddScoped<IPreviewSyncUseCase, Schema.PreviewSyncUseCase>();
         services.AddScoped<IExecuteSyncUseCase, Schema.ExecuteSyncUseCase>();
         services.AddScoped<ITableDesignUseCases, Schema.TableDesignUseCases>();

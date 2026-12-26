@@ -1,3 +1,4 @@
+using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Contracts.Schema;
 
 namespace MyDataAdministrator.Engines.Migration;

@@ -10,6 +10,7 @@ using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Queries;
 using MyDataAdministrator.Engines.Data;
+using MyDataAdministrator.Engines.DataGeneration;
 using MyDataAdministrator.Engines.ImportExport;
 using MyDataAdministrator.Engines.Migration;
 using MyDataAdministrator.Engines.Security;
@@ -32,6 +33,7 @@ public sealed class DependencyInjectionTests
             .AddSingleton<IStatementClassifier, FixedStatementClassifier>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Schema.IBatchTransferPlanner, NoPlanner>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Schema.ISchemaPlanner, FakePlanner>()
+            .AddMdaDataGeneration()
             .AddMdaMigration()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.IMigrationHistoryRepository, InMemoryMigrationHistory>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.ITransferUnitRepository, NoTransferUnits>()

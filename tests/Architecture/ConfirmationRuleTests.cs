@@ -11,6 +11,7 @@ public sealed class ConfirmationRuleTests
     [InlineData("MyDataAdministrator.Application.Admin.ExecuteAdminActionUseCase")]
     [InlineData("MyDataAdministrator.Application.DataEditing.ApplyDataChangesUseCase")]
     [InlineData("MyDataAdministrator.Application.DataImport.ImportDataUseCase")]
+    [InlineData("MyDataAdministrator.Application.DataGeneration.GenerateDataUseCase")]
     [InlineData("MyDataAdministrator.Application.DataTransfer.TransferTableUseCase")]
     [InlineData("MyDataAdministrator.Application.DataTransfer.CopyDatabaseUseCase")]
     [InlineData("MyDataAdministrator.Application.DataTransfer.BatchTransferUseCase")]

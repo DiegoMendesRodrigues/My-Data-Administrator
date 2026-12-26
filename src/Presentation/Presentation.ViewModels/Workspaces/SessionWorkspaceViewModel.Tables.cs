@@ -28,6 +28,9 @@ public sealed partial class SessionWorkspaceViewModel
     /// <summary>The window that imports a file, with <paramref name="table"/> already chosen when given.</summary>
     public ImportWizardViewModel ImportWizard(MetadataNodeViewModel? table = null) => new(this, table?.Object.Id);
 
+    /// <summary>The window that writes fictitious rows, opened on a table or on none.</summary>
+    public GenerateDataViewModel GenerateData(MetadataNodeViewModel? table = null) => new(this, table?.Object.Schema, table?.Object.Name);
+
     /// <summary>The structure of a table of the explorer, or <c>null</c> with the reason in the status of the editor.</summary>
     internal async Task<SchemaTable?> ReadTableAsync(MetadataNodeViewModel node)
     {

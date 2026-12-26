@@ -5289,4 +5289,117 @@ Restaurar substitui os dados atuais.</value>
   <data name="DataCompareReportSave" xml:space="preserve"><value>Salvar relatório</value></data>
   <data name="DataCompareReportKind" xml:space="preserve"><value>Situação</value></data>
   <data name="DataCompareReportKey" xml:space="preserve"><value>Chave</value></data>
+  <data name="GenerateMenu" xml:space="preserve"><value>Gerar dados fictícios...</value></data>
+  <data name="GenerateReadOnly" xml:space="preserve"><value>A conexão é somente leitura: o gerador grava linhas.</value></data>
+  <data name="GenerateAdd" xml:space="preserve"><value>Adicionar</value></data>
+  <data name="GenerateAddLabel" xml:space="preserve"><value>Adicionar tabela</value></data>
+  <data name="GenerateSeed" xml:space="preserve"><value>Semente</value></data>
+  <data name="GenerateRows" xml:space="preserve"><value>Linhas</value></data>
+  <data name="GenerateTableLabel" xml:space="preserve"><value>Tabela</value></data>
+  <data name="GenerateNullPercent" xml:space="preserve"><value>Nulos (%)</value></data>
+  <data name="GenerateConfirmButton" xml:space="preserve"><value>Gravar as linhas</value></data>
+  <data name="GenerateDismissButton" xml:space="preserve"><value>Não gravar</value></data>
+  <data name="GenerateApplySuggestions" xml:space="preserve"><value>Aplicar soluções e continuar</value></data>
+  <data name="GenerateSaveReport" xml:space="preserve"><value>Salvar relatório</value></data>
+  <data name="Generate_title" xml:space="preserve"><value>Gerar dados fictícios — {0}</value></data>
+  <data name="Generate_step0" xml:space="preserve"><value>Tabelas e quantidade</value></data>
+  <data name="Generate_step1" xml:space="preserve"><value>Geradores</value></data>
+  <data name="Generate_step2" xml:space="preserve"><value>Prévia (20 linhas, nada é gravado)</value></data>
+  <data name="Generate_step3" xml:space="preserve"><value>Confirmação</value></data>
+  <data name="Generate_step4" xml:space="preserve"><value>Relatório</value></data>
+  <data name="Generate_reference" xml:space="preserve"><value>Mesma semente, mesmas opções e mesmas chaves geram as mesmas linhas. As datas partem de {0}, não do relógio. Colunas calculadas pelo banco não são detectadas: use "Não preencher".</value></data>
+  <data name="Generate_loading" xml:space="preserve"><value>Lendo a estrutura do banco...</value></data>
+  <data name="Generate_analyzing" xml:space="preserve"><value>Analisando as tabelas...</value></data>
+  <data name="Generate_writing" xml:space="preserve"><value>Gravando as linhas...</value></data>
+  <data name="Generate_writingTable" xml:space="preserve"><value>Gravando em {0}...</value></data>
+  <data name="Generate_tablesAnalyzed" xml:space="preserve"><value>{0} de {1} tabelas</value></data>
+  <data name="Generate_rowsWritten" xml:space="preserve"><value>{0:N0} de {1:N0} linhas</value></data>
+  <data name="Generate_cancelled" xml:space="preserve"><value>Operação cancelada.</value></data>
+  <data name="Generate_dismissed" xml:space="preserve"><value>Nada foi gravado.</value></data>
+  <data name="Generate_nothing" xml:space="preserve"><value>Nenhuma tabela pode receber linhas: veja os motivos.</value></data>
+  <data name="Generate_seedInvalid" xml:space="preserve"><value>A semente é um número inteiro.</value></data>
+  <data name="Generate_noTables" xml:space="preserve"><value>Adicione ao menos uma tabela.</value></data>
+  <data name="Generate_large" xml:space="preserve"><value>Mais de 100.000 linhas numa transação podem encher o log do servidor.</value></data>
+  <data name="Generate_chosen" xml:space="preserve"><value>Escolhida por você</value></data>
+  <data name="Generate_includedBy" xml:space="preserve"><value>Incluída pelo aplicativo porque {0} a referencia</value></data>
+  <data name="Generate_excluded" xml:space="preserve"><value>Retirada por você</value></data>
+  <data name="Generate_remove" xml:space="preserve"><value>Retirar</value></data>
+  <data name="Generate_include" xml:space="preserve"><value>Incluir de novo</value></data>
+  <data name="Generate_rowsOf" xml:space="preserve"><value>Linhas de {0}</value></data>
+  <data name="Generate_generatorOf" xml:space="preserve"><value>Gerador de {0}</value></data>
+  <data name="Generate_nullOf" xml:space="preserve"><value>Percentual de nulos de {0}</value></data>
+  <data name="Generate_listOf" xml:space="preserve"><value>Lista de valores de {0}, separados por ponto e vírgula</value></data>
+  <data name="Generate_identity" xml:space="preserve"><value>Preenchida pelo banco (identidade)</value></data>
+  <data name="Generate_fromTable" xml:space="preserve"><value>Chave de {0}</value></data>
+  <data name="Generate_noGenerator" xml:space="preserve"><value>Sem gerador: fica de fora</value></data>
+  <data name="Generate_gen_name" xml:space="preserve"><value>Nome completo</value></data>
+  <data name="Generate_gen_firstName" xml:space="preserve"><value>Primeiro nome</value></data>
+  <data name="Generate_gen_lastName" xml:space="preserve"><value>Sobrenome</value></data>
+  <data name="Generate_gen_email" xml:space="preserve"><value>E-mail (example.com)</value></data>
+  <data name="Generate_gen_phone" xml:space="preserve"><value>Telefone</value></data>
+  <data name="Generate_gen_cpf" xml:space="preserve"><value>CPF (inválido)</value></data>
+  <data name="Generate_gen_cnpj" xml:space="preserve"><value>CNPJ (inválido)</value></data>
+  <data name="Generate_gen_company" xml:space="preserve"><value>Empresa</value></data>
+  <data name="Generate_gen_city" xml:space="preserve"><value>Cidade</value></data>
+  <data name="Generate_gen_state" xml:space="preserve"><value>Estado (UF)</value></data>
+  <data name="Generate_gen_country" xml:space="preserve"><value>País</value></data>
+  <data name="Generate_gen_address" xml:space="preserve"><value>Endereço</value></data>
+  <data name="Generate_gen_zip" xml:space="preserve"><value>CEP</value></data>
+  <data name="Generate_gen_text" xml:space="preserve"><value>Texto</value></data>
+  <data name="Generate_gen_list" xml:space="preserve"><value>Lista de valores</value></data>
+  <data name="Generate_gen_sequence" xml:space="preserve"><value>Sequência</value></data>
+  <data name="Generate_gen_uuid" xml:space="preserve"><value>UUID</value></data>
+  <data name="Generate_gen_integer" xml:space="preserve"><value>Número inteiro</value></data>
+  <data name="Generate_gen_decimal" xml:space="preserve"><value>Número decimal</value></data>
+  <data name="Generate_gen_boolean" xml:space="preserve"><value>Verdadeiro ou falso</value></data>
+  <data name="Generate_gen_date" xml:space="preserve"><value>Data</value></data>
+  <data name="Generate_gen_datetime" xml:space="preserve"><value>Data e hora</value></data>
+  <data name="Generate_gen_time" xml:space="preserve"><value>Hora</value></data>
+  <data name="Generate_gen_binary" xml:space="preserve"><value>Bytes aleatórios</value></data>
+  <data name="Generate_gen_json" xml:space="preserve"><value>JSON</value></data>
+  <data name="Generate_gen_skip" xml:space="preserve"><value>Não preencher</value></data>
+  <data name="Generate_check_not_read" xml:space="preserve"><value>A tabela tem restrições CHECK, que não são interpretadas: o banco pode recusar as linhas.</value></data>
+  <data name="Generate_phone_real" xml:space="preserve"><value>Os telefones gerados podem existir de verdade.</value></data>
+  <data name="Generate_rows_reduced" xml:space="preserve"><value>A quantidade foi reduzida ao que as chaves únicas permitem.</value></data>
+  <data name="Generate_rounds" xml:space="preserve"><value>Gravada em rodadas, por causa de uma referência a si mesma ou de um ciclo.</value></data>
+  <data name="Generate_self_first_row" xml:space="preserve"><value>A primeira linha aponta para si mesma.</value></data>
+  <data name="Generate_fk_nulled" xml:space="preserve"><value>{0} fica nula: a tabela referenciada está vazia. Para preenchê-la, adicione a tabela.</value></data>
+  <data name="Generate_blocked_table_missing" xml:space="preserve"><value>A tabela {0} não foi encontrada.</value></data>
+  <data name="Generate_blocked_reference_unreadable" xml:space="preserve"><value>A tabela referenciada {0} não pode ser lida.</value></data>
+  <data name="Generate_blocked_reference_excluded" xml:space="preserve"><value>Depende de {0}, que está vazia e foi retirada.</value></data>
+  <data name="Generate_blocked_depends_on" xml:space="preserve"><value>Depende de {0}, que não será preenchida.</value></data>
+  <data name="Generate_blocked_fk_overlap" xml:space="preserve"><value>Duas chaves estrangeiras usam a coluna {0}: não é suportado.</value></data>
+  <data name="Generate_blocked_column_no_generator" xml:space="preserve"><value>A coluna obrigatória {0} não tem gerador.</value></data>
+  <data name="Generate_blocked_list_empty" xml:space="preserve"><value>Informe a lista de valores de {0}.</value></data>
+  <data name="Generate_blocked_self_identity" xml:space="preserve"><value>A referência a si mesma é obrigatória e a chave é gerada pelo servidor: preencha a primeira linha antes.</value></data>
+  <data name="Generate_blocked_cycle_mandatory" xml:space="preserve"><value>Ciclo com todas as chaves obrigatórias (via {0}): preencha uma das tabelas antes.</value></data>
+  <data name="Generate_blocked_capacity" xml:space="preserve"><value>As chaves únicas de {0} não comportam mais linhas.</value></data>
+  <data name="Generate_blocked_excluded" xml:space="preserve"><value>Não será preenchida.</value></data>
+  <data name="Generate_confirm" xml:space="preserve"><value>Gravar {0:N0} linhas fictícias em {1} tabela(s) de {2}?</value></data>
+  <data name="Generate_confirmTable" xml:space="preserve"><value>• {0}: {1:N0} linhas</value></data>
+  <data name="Generate_confirmIncluded" xml:space="preserve"><value>• INCLUÍDA PELO APLICATIVO — {0}: {1:N0} linhas, porque {2} a referencia</value></data>
+  <data name="Generate_confirmBlocked" xml:space="preserve"><value>Não será preenchida: {0}</value></data>
+  <data name="Generate_production" xml:space="preserve"><value>PRODUÇÃO: os dados fictícios vão se misturar aos reais.</value></data>
+  <data name="Generate_transactional" xml:space="preserve"><value>Cada grupo de tabelas ligadas termina inteiro ou é desfeito; grupos concluídos são mantidos.</value></data>
+  <data name="Generate_notTransactional" xml:space="preserve"><value>Sem transações: na primeira falha, as linhas já gravadas ficam.</value></data>
+  <data name="Generate_noUndo" xml:space="preserve"><value>Não há desfazer depois da gravação. Só se acrescentam linhas.</value></data>
+  <data name="Generate_done" xml:space="preserve"><value>{0:N0} linhas gravadas em {1} de {2} tabelas.</value></data>
+  <data name="Generate_partial" xml:space="preserve"><value>A geração não terminou: {0:N0} linhas gravadas em {1} de {2} tabelas.</value></data>
+  <data name="Generate_resultDone" xml:space="preserve"><value>{0}: {1:N0} linhas gravadas.</value></data>
+  <data name="Generate_resultNotStarted" xml:space="preserve"><value>{0}: não iniciada.</value></data>
+  <data name="Generate_resultUnknown" xml:space="preserve"><value>{0}: a resposta da confirmação foi perdida; confira no banco.</value></data>
+  <data name="Generate_resultFailed" xml:space="preserve"><value>{0}: falhou e o grupo foi desfeito.</value></data>
+  <data name="Generate_resultFailedKept" xml:space="preserve"><value>{0}: falhou; {1:N0} linhas ficaram gravadas.</value></data>
+  <data name="Generate_keyRange" xml:space="preserve"><value>Chaves {0}.</value></data>
+  <data name="Generate_suggestNull" xml:space="preserve"><value>Solução: deixar {0} nula.</value></data>
+  <data name="Generate_suggestSkip" xml:space="preserve"><value>Solução: não preencher {0}.</value></data>
+  <data name="Generate_suggestSequence" xml:space="preserve"><value>Solução: preencher {0} em sequência.</value></data>
+  <data name="Generate_reportTable" xml:space="preserve"><value>Tabela</value></data>
+  <data name="Generate_reportRows" xml:space="preserve"><value>Linhas</value></data>
+  <data name="Generate_reportState" xml:space="preserve"><value>Situação</value></data>
+  <data name="Generate_reportCode" xml:space="preserve"><value>Código do erro</value></data>
+  <data name="Generate_statusCompleted" xml:space="preserve"><value>Gravada</value></data>
+  <data name="Generate_statusFailed" xml:space="preserve"><value>Falhou</value></data>
+  <data name="Generate_statusNotStarted" xml:space="preserve"><value>Não iniciada</value></data>
+  <data name="Generate_statusUnknown" xml:space="preserve"><value>Desconhecida</value></data>
 </root>
