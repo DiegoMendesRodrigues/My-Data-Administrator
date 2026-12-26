@@ -197,14 +197,19 @@ internal sealed partial class BatchTransferUseCase
 
                     var same = found.Columns.Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(planned.Columns.Select(c => c.Name));
                     var id = TargetId(item.Table, refs.Value);
-                    var count = id is null ? null : await CountAsync(target, id);
+                    var counted = id is null ? null : await TableCopy.CountAsync(target, id, classifier, limits, CancellationToken.None);
+                    long? count = counted is { IsSuccess: true } ? counted.Value : null;
                     if (same && count is { } held && held <= copied[IndexOf(unit, item)])
                     {
                         drops.Add((item, found));
                     }
                     else
                     {
-                        left.Add(item.Table.Key);
+                        // Why it is kept: the person has to check it.
+                        var why = !same ? "its columns are not the ones created"
+                            : count is { } rows ? $"it holds {rows} rows"
+                            : $"its rows could not be counted: {counted?.Error?.Message ?? "the table is not listed"}";
+                        left.Add($"{item.Table.Key} ({why})");
                     }
                 }
 
@@ -227,7 +232,7 @@ internal sealed partial class BatchTransferUseCase
                     if (await RunAllAsync(target, [item.Drop!], CancellationToken.None) is { } refused)
                     {
                         failure = refused;
-                        left.Add(item.Table.Key);
+                        left.Add($"{item.Table.Key} (the drop was refused: {refused.Message})");
                     }
                     else
                     {
@@ -261,12 +266,6 @@ internal sealed partial class BatchTransferUseCase
         }
 
         return 0;
-    }
-
-    private async Task<long?> CountAsync(SessionHandle target, string id)
-    {
-        var counted = await TableCopy.CountAsync(target, id, classifier, limits, CancellationToken.None);
-        return counted.IsSuccess ? counted.Value : null;
     }
 
     private async Task<bool> HasOrphansAsync(SessionHandle source, Item item, SchemaForeignKey planned, SchemaSnapshot? model, CancellationToken cancellationToken)
