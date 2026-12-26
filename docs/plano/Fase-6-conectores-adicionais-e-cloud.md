@@ -1,5 +1,7 @@
 # Fase 6: Conectores adicionais e conectividade cloud (Sprints 34 a 43)
 
+**Atualização:** plano aprovado e executado; a fase está encerrada no código, com aceite manual pendente em [Fase-6-aceite.md](Fase-6-aceite.md). O texto abaixo é o do plano.
+
 **Situação (21/12/2026): plano proposto, aguardando a aprovação do responsável pelo produto** (decisões no fim do documento). Une as fases 6 (conectores adicionais) e 7 (conectividade cloud) do roadmap da EFT §13 em uma só, porque a maior parte dos serviços gerenciados reaproveita conectores que já existem e a parte nova de verdade (autenticação por identidade da nuvem) é pequena e transversal.
 
 **Condição de saída da fase (EFT §25):** os conectores do escopo abaixo funcionando com capacidades, limites e documentação por conector, autenticação em nuvem sem segredo persistido e sem servidor central. Nenhuma fase conta como concluída só pela interface (EFT §25): exige implementação funcional, testes, documentação e evidência de aceite.

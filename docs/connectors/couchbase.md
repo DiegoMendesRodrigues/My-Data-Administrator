@@ -21,3 +21,7 @@ Uma instrução SQL++ `SELECT` (ou `WITH … SELECT`) por execução. O que escr
 - Os campos de uma coleção vêm de uma amostra de 100 documentos e exigem um índice utilizável.
 - Abrir dados pagina por deslocamento, na ordem da chave do documento (coluna `_id`).
 - Não verificado em Couchbase real localmente: a integração roda no job Ubuntu do CI.
+
+## Ferramentas de dados (Fase 11)
+
+Sem busca no banco, sem comparação de dados, gerador, transferência ou edição. Agrupamento, gráficos, painel Valor e mapa por latitude e longitude valem sobre as linhas carregadas ([README.md](README.md#ferramentas-de-dados-fase-11)).

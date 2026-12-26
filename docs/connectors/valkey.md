@@ -7,6 +7,7 @@ Valkey fala o protocolo do Redis; o conector reaproveita o do Redis com ID, mani
 ## O que muda em relação ao redis
 
 - ID de conector `valkey` (perfis, matriz de capacidades e dialeto do editor próprios).
+- Não edita chaves (não testado, ADR-MDA-081).
 - Porta padrão 6379.
 - Sem driver novo e sem pacote novo.
 

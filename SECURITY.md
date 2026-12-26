@@ -2,7 +2,7 @@
 
 ## Versões suportadas
 
-O projeto está na fase de fundação e ainda não tem release pública. Depois da primeira release, só a versão mais recente recebe correções de segurança.
+O projeto está em desenvolvimento e ainda não tem release pública. Depois da primeira release, só a versão mais recente recebe correções de segurança.
 
 ## Como relatar uma vulnerabilidade
 
@@ -18,6 +18,6 @@ Confirmamos o recebimento em até 7 dias e combinamos com quem relatou a divulga
 
 ## Escopo
 
-Interessam especialmente: exposição de credenciais (cofre do sistema, logs, arquivos locais), execução de comandos não autorizada, validação de TLS, envio de dados a provedores de IA sem consentimento e vulnerabilidades em drivers redistribuídos.
+Interessam especialmente: exposição de credenciais (cofre do sistema, logs, arquivos locais), execução de comandos não autorizada, gravação sem a confirmação ou apesar do perfil somente leitura, vazamento de linhas de dados para logs, auditoria ou histórico, validação de TLS, envio de dados a provedores de IA sem consentimento e vulnerabilidades em drivers redistribuídos.
 
 A aplicação não substitui as permissões do SGBD: uma ação que o próprio banco autoriza ao usuário não é, por si só, vulnerabilidade do My Data Administrator.

@@ -6,7 +6,7 @@ Serviço gerenciado que fala o protocolo do SQL Server. Decisão: [ADR-MDA-030](
 |---|---|
 | Driver | O mesmo do SQL Server (Microsoft.Data.SqlClient); nenhum pacote novo |
 | Endereço | `host[:porta]` (porta padrão 1433) |
-| Autenticação | `UsernamePassword` (a senha só no cofre do sistema); identidade da nuvem (IAM, Entra ID) na Sprint 36 |
+| Autenticação | `UsernamePassword` (a senha só no cofre do sistema) ou integrada; sem identidade da nuvem |
 | Dialeto | O do SQL Server no editor e na sincronização de esquema |
 
 ## Diferenças em relação ao SQL Server

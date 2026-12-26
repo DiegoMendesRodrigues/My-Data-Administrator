@@ -4,7 +4,7 @@
 
 Plataforma desktop gratuita e de código aberto para administrar, desenvolver, explorar e analisar bancos de dados relacionais, de documentos, chave-valor, distribuídos, embutidos e serviços de dados em nuvem, numa interface única.
 
-**Situação:** Fases 1 a 8 concluídas no código (fundação, conectores, editor SQL, administração e dados, modelagem, conectores adicionais e nuvem, monitoramento e IA opcional). Parte do aceite manual continua pendente (leitores de tela, IME, servidores e provedores reais; veja os arquivos `Fase-*-aceite*.md` em [docs/plano](docs/plano/)). A Fase 9 (consolidação e lançamento) está planejada. Ainda não há versão publicada.
+**Situação:** Fases 1 a 8, 10 (usuários e permissões) e 11 (ferramentas de dados) concluídas no código (fundação, conectores, editor SQL, administração e dados, modelagem, conectores adicionais e nuvem, monitoramento, IA opcional e as ferramentas abaixo). O aceite manual foi concluído só para a modelagem (Fase 5); os demais estão pendentes ou parciais, inclusive o da [Fase 11](docs/plano/Fase-11-aceite.md). A Fase 9 (consolidação e lançamento) será executada depois da 11 e não começou. Ainda não há versão publicada.
 
 ## Princípios
 
@@ -24,8 +24,8 @@ A interface está em português (Brasil) e em inglês. Nem todo recurso existe e
 |---|---|---|
 | Relacionais e embutidos | SQLite, DuckDB (arquivo ou servidor), PostgreSQL, SQL Server, MySQL, MariaDB, Oracle, Firebird, IBM Db2 | Consultar, editar, importar, exportar, administrar e modelar |
 | Serviços gerenciados | Amazon Aurora (PostgreSQL, MySQL, DSQL), Google Cloud SQL (PostgreSQL, MySQL, SQL Server), AlloyDB, Azure SQL Database, Azure SQL Managed Instance, SingleStore | O mesmo dos relacionais, conforme o serviço |
-| Documentos | MongoDB, FerretDB, CouchDB, Couchbase, Azure Cosmos DB (NoSQL) | Somente leitura |
-| Chave-valor e distribuídos | Redis, Valkey, Amazon DynamoDB, Cassandra | Somente leitura |
+| Documentos | MongoDB, FerretDB, CouchDB, Couchbase, Azure Cosmos DB (NoSQL) | Somente leitura no editor e na grade; no MongoDB, um documento por vez pode ser editado |
+| Chave-valor e distribuídos | Redis, Valkey, Amazon DynamoDB, Cassandra | Somente leitura no editor e na grade; no Redis, uma chave por vez pode ser editada |
 
 ### Conexões
 
@@ -39,6 +39,8 @@ A interface está em português (Brasil) e em inglês. Nem todo recurso existe e
 ### Explorador de objetos
 
 - Árvore com tabelas, views, coleções, índices, sequências, funções, procedimentos e triggers; em cada tabela, colunas, chaves, chaves estrangeiras, índices e triggers.
+- Bancos de dados do servidor (PostgreSQL e SQL Server, cada banco com a própria sessão), pastas de administração e de informações do sistema (conforme o banco) e tarefas salvas, executadas só quando você pede.
+- Usuários, papéis e privilégios em PostgreSQL, SQL Server, MySQL, MariaDB e gerenciados compatíveis, com o SQL mostrado antes de aplicar.
 - Menus por item: abrir dados, abrir o editor SQL, gerar SQL (inclusive MERGE), copiar e colar tabela, renomear, esvaziar, excluir, atualizar e filtrar.
 - Tela de criação e edição de tabela (colunas, chaves, chaves estrangeiras, índices e `CHECK`), com o DDL atualizado enquanto você preenche.
 - Vacuum de tabela e do banco (PostgreSQL, DuckDB e, só o banco, SQLite).
@@ -62,7 +64,19 @@ A interface está em português (Brasil) e em inglês. Nem todo recurso existe e
 - Menu de contexto da célula: copiar, colar, filtrar, limpar filtros, ordenar, editar, atualizar e exportar.
 - Exportar para CSV, TSV, JSON, JSONL, XLSX e `INSERT`.
 - Importar CSV, TSV, JSON, JSONL e XLSX para uma tabela existente ou nova, com mapeamento, prévia e relatório do que foi recusado.
-- Transferir tabelas entre conexões.
+- Transferir uma tabela, ou várias de uma vez, criando no destino as que faltam, com plano de soluções, prévia do DDL e relatório.
+
+### Ferramentas de dados
+
+- **Buscar no banco:** objetos pelo nome (e, se pedido, pela definição) e texto nas linhas, no banco inteiro.
+- **Agrupar, calcular e desenhar:** contagem, soma, média, mínimo, máximo e agrupamento, com gráfico de barras, linhas, dispersão ou pizza e PNG.
+- **Comparar e sincronizar dados** entre duas tabelas, num só sentido, com confirmação.
+- **Gerar dados fictícios** com quantidade e semente, respeitando tipos e chaves estrangeiras.
+- **Painel Valor:** texto, JSON e XML formatados, hexadecimal, imagem e "Salvar como" (PDF e Office só podem ser salvos).
+- **Mapa** offline para colunas espaciais (ou latitude e longitude).
+- **Editar um documento do MongoDB ou uma chave do Redis**, com confirmação (FerretDB e Valkey não oferecem).
+
+O alcance por banco está em [Ferramentas de dados](docs/connectors/README.md#ferramentas-de-dados-fase-11).
 
 ### Modelagem
 
@@ -102,7 +116,7 @@ A interface está em português (Brasil) e em inglês. Nem todo recurso existe e
 
 ### O que ainda não foi verificado
 
-Boa parte dos bancos em servidor é testada em containers no CI ou só quando há um servidor configurado. Db2, os provedores de IA, o backup por programas do banco e o DuckDB em servidor nunca foram executados contra um serviço real. Leitores de tela e IME fazem parte do aceite manual pendente.
+Boa parte dos bancos em servidor é testada em containers no CI ou só quando há um servidor configurado. Db2, os provedores de IA e o DuckDB em servidor nunca foram executados contra um serviço real. O backup por programas do banco roda no CI do Ubuntu, mas não foi conferido no Windows nem com TLS. Nas ferramentas de dados, a busca, a compensação da transferência e o gerador não rodaram contra Oracle ou Firebird. Leitores de tela, IME, tema escuro e Linux nas telas novas fazem parte do aceite manual pendente.
 
 ## Plataformas
 
@@ -123,7 +137,7 @@ dotnet test --solution MyDataAdministrator.sln -c Release
 dotnet run --project src/Desktop/Desktop
 ```
 
-Os dados locais (banco SQLite e logs) ficam em `%LOCALAPPDATA%\MyDataAdministrator` no Windows e em `~/.local/share/MyDataAdministrator` no Linux; a variável `MDA_DATA_DIR` aponta outra pasta.
+Os dados locais (banco SQLite e logs) ficam em `%LOCALAPPDATA%\MyDataAdministrator` no Windows e em `~/.local/share/MyDataAdministrator` no Linux; a pasta pode ser trocada nas Preferências, e a variável `MDA_DATA_DIR` vence sobre a escolha.
 
 Os testes de contrato e integração de servidores usam um banco descartável e só rodam com a variável de ambiente correspondente (por exemplo `MDA_TEST_POSTGRES`, com uma string de conexão de administração); sem ela, são pulados. No CI, os servidores sobem em containers no job Ubuntu.
 
@@ -141,7 +155,8 @@ Senhas de conexão ficam no cofre do sistema: Windows Credential Manager ou, no 
 | [Plano da Fase 2](docs/plano/Fase-2-conectores-prioritarios.md) | Sprints 5 a 10: conectores prioritários |
 | [Plano da Fase 3](docs/plano/Fase-3-editor-sql.md) | Sprints 11 a 15: editor SQL profissional |
 | [Plano da Fase 4](docs/plano/Fase-4-administracao-e-dados.md) | Sprints 16 a 21: administração e dados (Security Engine, grade, edição, importação e exportação) |
-| [Planos das Fases 5 a 9 e aceites](docs/plano/) | Modelagem, conectores adicionais e nuvem, monitoramento, IA, consolidação e lançamento |
+| [Planos das Fases 5 a 11 e aceites](docs/plano/) | Modelagem, conectores adicionais e nuvem, monitoramento, IA, usuários e permissões, [ferramentas de dados](docs/plano/Fase-11-ferramentas-de-dados.md), consolidação e lançamento |
+| [Interface](docs/ui/Interface-v1.md) | Menus, telas e atalhos |
 | [Conectores](docs/connectors/) | Matriz de capacidades e comportamento de cada conector |
 
 ## Contribuir

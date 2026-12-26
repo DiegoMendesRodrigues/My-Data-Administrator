@@ -46,3 +46,9 @@ Com autenticação "Usuário e senha", o perfil é o host e a porta (5432) de um
 ## Vacuum
 
 Vacuum de tabela e do banco de dados: `VACUUM ANALYZE`, que só atualiza as estatísticas e não libera espaço em disco. Passa pela mesma prévia, confirmação e auditoria das outras ações de administração.
+
+## Ferramentas de dados (Fase 11)
+
+Busca de objetos e de dados, transferência em lote com criação de tabelas, comparação e sincronização de dados, gerador de dados fictícios, agrupamento e gráficos, painel Valor e mapa. Limites e o que não foi verificado: [README.md](README.md#ferramentas-de-dados-fase-11) e [Fase-11-aceite.md](../plano/Fase-11-aceite.md).
+
+A busca em definições cobre views e macros. `GEOMETRY` não é desenhado no mapa (o driver não o lê).

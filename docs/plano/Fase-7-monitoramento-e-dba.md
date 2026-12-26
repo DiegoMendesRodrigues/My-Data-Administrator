@@ -1,5 +1,7 @@
 # Fase 7: Monitoramento e DBA (Sprints 44 a 50)
 
+**Atualização:** Sprints 44 a 50 feitas e fase encerrada no código, com aceite manual pendente em [Fase-7-aceite.md](Fase-7-aceite.md). O agendamento de tarefas foi removido em 22/12/2026 (ADR-MDA-047). O texto abaixo é o do plano.
+
 **Situação (21/12/2026): plano estimado e aprovado para execução sequencial** pelo responsável pelo produto ("realizar todos os sprints da próxima fase, sem me perguntar; em decisão pendente, aprova a sugestão"). É o estágio 8 do roadmap da EFT §13 ("Monitoramento e DBA: métricas, sessões, locks, diagnósticos e backup/restauração conforme suporte"). Os estágios 6 e 7 foram feitos na Fase 6; a Fase 8 será a IA (estágio 9) e a Fase 9 a consolidação e o lançamento (estágio 10).
 
 **Requisitos:** EFT §5.9 (backup e restauração), §5.10 (monitoramento e desempenho), §5.11 (automação), RF-MDA-050 a 054, RNF-MDA-003 e 004 (segredos), CA de segurança (operação destrutiva só com confirmação e auditoria).

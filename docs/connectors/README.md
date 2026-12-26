@@ -9,8 +9,8 @@ Conectores das Fases 2 e 6 (EFT §3.5 e §25). Todos rodam no processo do aplica
 | SQL Server | [sqlserver.md](sqlserver.md) | Microsoft.Data.SqlClient 7.1 | [ADR-MDA-011](../ADR/ADR-MDA-011-driver-sqlserver.md) |
 | MySQL e MariaDB | [mysql-mariadb.md](mysql-mariadb.md) | MySqlConnector 2.6 | [ADR-MDA-012](../ADR/ADR-MDA-012-driver-mysql-mariadb.md) |
 | DuckDB | [duckdb.md](duckdb.md) | DuckDB.NET.Data.Full 2.0 | [ADR-MDA-013](../ADR/ADR-MDA-013-driver-duckdb.md) |
-| MongoDB, FerretDB | [mongodb.md](mongodb.md), [ferretdb.md](ferretdb.md) | MongoDB.Driver | [ADR-MDA-023](../ADR/ADR-MDA-023-conectores-de-documentos-mongodb.md), [029](../ADR/ADR-MDA-029-valkey-e-ferretdb.md) |
-| Redis, Valkey | [redis.md](redis.md), [valkey.md](valkey.md) | StackExchange.Redis | [ADR-MDA-024](../ADR/ADR-MDA-024-conectores-chave-valor-redis.md), [029](../ADR/ADR-MDA-029-valkey-e-ferretdb.md) |
+| MongoDB, FerretDB | [mongodb.md](mongodb.md), [ferretdb.md](ferretdb.md) | MongoDB.Driver | [ADR-MDA-023](../ADR/ADR-MDA-023-conectores-de-documentos-mongodb.md), [029](../ADR/ADR-MDA-029-valkey-e-ferretdb.md), [080](../ADR/ADR-MDA-080-edicao-mongodb.md) |
+| Redis, Valkey | [redis.md](redis.md), [valkey.md](valkey.md) | StackExchange.Redis | [ADR-MDA-024](../ADR/ADR-MDA-024-conectores-chave-valor-redis.md), [029](../ADR/ADR-MDA-029-valkey-e-ferretdb.md), [081](../ADR/ADR-MDA-081-edicao-redis.md) |
 | Aurora (PostgreSQL, MySQL, DSQL), Cloud SQL (3), AlloyDB, Azure SQL (2), SingleStore | [aurora-postgresql.md](aurora-postgresql.md), [aurora-mysql.md](aurora-mysql.md), [aurora-dsql.md](aurora-dsql.md), [cloudsql-postgresql.md](cloudsql-postgresql.md), [cloudsql-mysql.md](cloudsql-mysql.md), [cloudsql-sqlserver.md](cloudsql-sqlserver.md), [alloydb.md](alloydb.md), [azure-sql.md](azure-sql.md), [azure-sql-mi.md](azure-sql-mi.md), [singlestore.md](singlestore.md) | os do PostgreSQL, MySQL e SQL Server, mais AWSSDK.RDS/DSQL, Azure.Identity e Google.Apis.Auth | [ADR-MDA-030](../ADR/ADR-MDA-030-servicos-gerenciados-com-usuario-e-senha.md), [031](../ADR/ADR-MDA-031-autenticacao-por-identidade-da-nuvem.md) |
 | Oracle | [oracle.md](oracle.md) | Oracle.ManagedDataAccess.Core | [ADR-MDA-032](../ADR/ADR-MDA-032-driver-oracle.md) |
 | Firebird | [firebird.md](firebird.md) | FirebirdSql.Data.FirebirdClient 10.3 | [ADR-MDA-033](../ADR/ADR-MDA-033-driver-firebird.md) |
@@ -436,15 +436,17 @@ Observações declaradas pelos conectores (texto do manifesto):
 
 | Conector | Sessões, bloqueios, métricas, consultas e planos | Backup e restauração |
 |---|---|---|
-| PostgreSQL | Sim (`pg_stat_activity`, `pg_stat_statements` quando existe) | Sim (`pg_dump`/`pg_restore`, programas no computador; não testado contra servidor) |
+| PostgreSQL | Sim (`pg_stat_activity`, `pg_stat_statements` quando existe) | Sim (`pg_dump`/`pg_restore`, programas no computador) |
 | SQL Server | Sim (DMVs, `SHOWPLAN_TEXT`) | Sim (`BACKUP`/`RESTORE DATABASE`, caminho do servidor) |
-| MySQL e MariaDB | Sim (`performance_schema`) | Sim (`mysqldump`/`mariadb-dump`; não testado contra servidor) |
+| MySQL e MariaDB | Sim (`performance_schema`) | Sim (`mysqldump`/`mariadb-dump`) |
 | SQLite | Não | Sim (`VACUUM INTO`) |
 | DuckDB | Não | Sim (`EXPORT`/`IMPORT DATABASE`) |
-| Serviços gerenciados derivados (Aurora, AlloyDB, Cloud SQL, Azure SQL e SQL MI) | Herdam o código do motor, **sem teste próprio**; privilégios de monitoramento costumam ser restritos pelo provedor (capacidade parcial) | Não nos do Azure (o Azure SQL Database não tem `BACKUP`/`RESTORE`; o SQL MI só faz cópia para URL); o Cloud SQL para SQL Server herda os comandos, que o provedor pode não permitir; sem teste |
+| Serviços gerenciados derivados (Aurora, AlloyDB, Cloud SQL, Azure SQL e SQL MI) | Herdam o código do motor, **sem teste próprio**; privilégios de monitoramento costumam ser restritos pelo provedor (capacidade parcial) | Aurora PostgreSQL e MySQL, AlloyDB e Cloud SQL PostgreSQL/MySQL herdam os programas do motor. Não nos do Azure (o Azure SQL Database não tem `BACKUP`/`RESTORE`; o SQL MI só faz cópia para URL); o Cloud SQL para SQL Server herda os comandos, que o provedor pode não permitir; sem teste |
 | Firebird | Não | Só backup (`gbak`) |
-| MongoDB, Redis, Valkey | Não | Só backup (`mongodump`, `redis-cli --rdb`; não testado contra servidor) |
+| MongoDB, Redis, Valkey | Não | Só backup (`mongodump`, `redis-cli --rdb`) |
 | Aurora DSQL, SingleStore, FerretDB (sem a porta), Oracle, Db2, demais NoSQL | Não | Não |
+
+Os programas de backup (ADR-MDA-059) rodam contra servidores descartáveis no job Ubuntu do CI (`ToolBackupServerTests`); **não foram conferidos no Windows nem com TLS**.
 
 Regras comuns:
 
@@ -515,7 +517,11 @@ Em qualquer conector, duas colunas numéricas podem ser mostradas no mapa como l
 |---|---|---|
 | Transferência em lote com criação de tabelas (ADR-MDA-073) | Relacionais | Sem DDL transacional (MySQL, MariaDB, Oracle, Firebird) a falha é compensada apagando o que a unidade criou; Db2 só tabelas existentes |
 | Comparação e sincronização de dados (ADR-MDA-076) | Relacionais com edição de dados | Exige chave primária ou única não nula |
-| Gerador de dados fictícios (ADR-MDA-077) | Relacionais com `schema.read` e `data.import` | Só insere |
+| Gerador de dados fictícios (ADR-MDA-077) | Relacionais com `schema.read`, `data.edit` e `data.import` | Só insere; Oracle e Firebird gravam uma linha por `INSERT` |
+| Busca no banco inteiro (ADR-MDA-074) | Veja a tabela [acima](#busca-no-banco-inteiro-adr-mda-074-rf-mda-016) | Só lê |
+| Agrupamento, cálculos e gráficos (ADR-MDA-075) | Linhas carregadas: qualquer conector; tabela inteira (`GROUP BY` no servidor): relacionais | Só lê |
+| Painel Valor com imagem, JSON, XML e "Salvar como" (ADR-MDA-078) | Qualquer conector | Não há leitura de BLOB sob demanda |
+| Mapa (ADR-MDA-079) | Veja [Dados espaciais](#dados-espaciais-adr-mda-079-rf-mda-038) | Offline |
 | Edição de documento (ADR-MDA-080) | MongoDB | FerretDB não testado |
 | Edição de chave (ADR-MDA-081) | Redis | Valkey não testado |
 

@@ -28,3 +28,9 @@ Criar, renomear, excluir tabela e criar/excluir índice geram DDL do dialeto. **
 ## Vacuum
 
 Vacuum do banco de dados: `VACUUM` (não há vacuum de uma tabela só). Passa pela mesma prévia, confirmação e auditoria das outras ações de administração.
+
+## Ferramentas de dados (Fase 11)
+
+Busca de objetos e de dados, transferência em lote com criação de tabelas, comparação e sincronização de dados, gerador de dados fictícios, agrupamento e gráficos, painel Valor e mapa. Limites e o que não foi verificado: [README.md](README.md#ferramentas-de-dados-fase-11) e [Fase-11-aceite.md](../plano/Fase-11-aceite.md).
+
+A busca em definições cobre views e gatilhos. Mapa: GeoPackage em coluna declarada com tipo espacial; SpatiaLite não é lido.

@@ -20,3 +20,7 @@ JSON, o mesmo envelope do MongoDB: `{"find":"banco","filter":{"qty":{"$gte":7}},
 - Somente leitura; sem exportação, edição, importação, transferência ou administração.
 - Campos inferidos de uma amostra de 100 documentos; valores aninhados aparecem como JSON.
 - A contagem com filtro olha até 100.000 documentos.
+
+## Ferramentas de dados (Fase 11)
+
+Sem busca no banco, sem comparação de dados, gerador, transferência ou edição. Agrupamento, gráficos, painel Valor e mapa por latitude e longitude valem sobre as linhas carregadas ([README.md](README.md#ferramentas-de-dados-fase-11)).

@@ -8,7 +8,7 @@ O rascunho serve como base, com ajustes:
 
 - **Aplica sem mudança:** Arquivo (Novo, Salvar, Salvar como, Fechar, Atualizar, Importar, Exportar, Preferências, Sair), Editar (Desfazer… Selecionar tudo), Banco de Dados (Nova conexão, Conectar, Desconectar), Janela (aparência, conexões) e Ajuda.
 - **Adaptado:** "Nova conexão com URL JDBC" não existe aqui (os drivers são .NET, sem JDBC); vira o formulário de conexão. "Renomear" e "Propriedades" dependem de objetos selecionados no explorador e entram com o explorador na árvore lateral. "Imprimir" fica fora da v1.
-- **Fora de escopo declarado:** "Gerar UUID", "Copiar avançado", múltiplos cursores (limitação conhecida do editor) e "Somente leitura" no menu (já é opção do perfil de conexão; o Security Engine decide).
+- **Fora de escopo declarado:** "Copiar avançado" e "Somente leitura" no menu (já é opção do perfil de conexão; o Security Engine decide). "Gerar UUID" e os múltiplos cursores, fora na proposta, foram acrescentados depois.
 - **Acrescentado:** menu **Navegar → Ir para** (todas as páginas) e **Retroceder/Avançar** com histórico de páginas; menu **Editor SQL** com executar instrução, executar script, cancelar e trocar de aba.
 
 ## 2. Menu superior (v1)
@@ -26,7 +26,9 @@ A ordem é: **Arquivo, Banco de Dados, Editor SQL, Ferramentas, Editar, Navegar,
 | | Sessões | Página Sessões (sessões do servidor) | Ativo |
 | | Desconectar | Fecha a sessão atual | Ativo com sessão |
 | Editor SQL | Executar (Ctrl+Enter), Executar script (F5), Cancelar, próxima/anterior aba | Executam pela sessão ativa | Ativo com sessão |
-| Ferramentas | Alertas, Auditoria, Backup, Comparar, Consultas, Histórico, IA - Inteligência Artificial, Modelo, Monitoramento, Transferir | Abrem a página | Ativo |
+| Ferramentas | Alertas, Auditoria, Backup, Comparar, Consultas, Histórico, IA - Inteligência Artificial, Modelo, Monitoramento, Buscar no banco…, Transferir | Abrem a página | Ativo |
+| | Gerar dados fictícios… | Gera linhas para a tabela escolhida | Ativo quando há tabela e sessão que permita |
+| | Gerar UUID (Ctrl+Shift+U) | Escreve no campo, editor ou célula | Ativo |
 | Editar | Desfazer, Refazer, Recortar, Copiar, Colar, Selecionar tudo | Agem sobre o editor SQL ou caixa de texto com foco | Ativo |
 | Navegar | Retroceder / Avançar (Alt+←/→), Ir para | Histórico de páginas e qualquer página | Ativo |
 | Janela | Painel de navegação, Barras de ferramentas, Barra de status, Tela cheia (F11) | Mostra/oculta; vale entre execuções | Ativo |
@@ -67,7 +69,7 @@ Não há tela inicial. À esquerda fica o painel **Conexões** (filtro por nome 
 
 **Editor e resultados.** Botões verticais à esquerda (executar, cancelar, abrir, salvar, salvar como, propriedades, assistente, fechar sessão), editor em cima e resultados embaixo com divisor ajustável. Na grade: ícone do tipo por coluna, número da linha, visões **Grade, Texto e Registro** (somente leitura), painel **Valor** (sempre visível) e barra inferior (recarregar, edição, paginação, exportação). Propriedades, DDL e ações de tabela ficam num painel lateral.
 
-**Conexão.** Nova conexão e edição abrem uma janela própria: passo 1 escolhe o tipo de banco; passo 2 tem as abas Principal, Avançado e Propriedades do driver (só as opções que o conector declara) e os botões **Testar** (não grava nada), Voltar, Concluir e Cancelar. Os ícones são próprios, sem marcas dos fabricantes; túnel SSH não existe.
+**Conexão.** Nova conexão e edição abrem uma janela própria: passo 1 escolhe o tipo de banco; passo 2 tem as abas Principal, Avançado e Propriedades do driver (só as opções que o conector declara) e os botões **Testar** (não grava nada), Voltar, Concluir e Cancelar. Os conectores usam os logotipos oficiais dos fabricantes (ver [Logotipos-dos-bancos.md](Logotipos-dos-bancos.md)); túnel SSH não existe.
 
 **Barra de status.** À direita: fuso horário, idioma, gravável ou somente leitura, conector e codificação.
 
@@ -163,3 +165,16 @@ e Triggers, e Esvaziar tabela.
 - A barra lateral do editor também tem o botão "Explicar plano".
 - Página Consultas: sem permissão para as estatísticas do servidor, explica na própria página, sem janela de erro.
 - Pasta "Segurança" em cada conexão aberta de PostgreSQL, SQL Server, MySQL e MariaDB (ADR-MDA-069): Usuários e Papéis; o duplo clique abre a aba com atributos, papéis e privilégios. O menu da pasta cria usuário ou papel. Cada campo tem título e explicação, e só aparece o que vale para o banco e o tipo de conta (PUBLIC é somente leitura). "Salvar" mostra o SQL (senhas mascaradas) e "Aplicar" grava; "Cancelar" descarta.
+
+## Ferramentas de dados (26/12/2026, Fase 11)
+
+- **Buscar no banco** (menu Ferramentas e menu da conexão ou do banco): abas Objetos e Dados; a busca usa sessão própria e o duplo clique abre o objeto ou a tabela filtrada.
+- **Transferir:** modos "Uma tabela" e "Várias tabelas"; "Transferir tabelas..." no menu da tabela e das pastas de tabelas. Mostra o plano de soluções e o DDL, pede uma confirmação e salva o relatório em TXT, CSV ou XLSX.
+- **Comparar:** abas de estrutura e de dados; "Comparar dados com..." no menu da tabela. "Sincronizar destino" vai num só sentido, com excluir desmarcado.
+- **Gerar dados fictícios:** menu da tabela e menu Ferramentas; janela em etapas, com prévia, confirmação e relatório.
+- **Grade:** "Agrupar e calcular..." e "Gráfico..." no rodapé e no menu da célula; o menu da célula traz também "Salvar valor como..." e "Mapa".
+- **Painel Valor:** texto, JSON e XML formatados, hexadecimal, imagem (ajustar e zoom) e "Salvar como".
+- **Mapa:** visão do resultado com coluna espacial (ou latitude e longitude), com pan e zoom e seleção ligada à grade.
+- **MongoDB e Redis:** "Novo documento..." na coleção e "Nova chave..." no banco lógico; no menu da célula, editar, duplicar e excluir documento, editar chave, definir expiração e excluir chave. Aparecem só onde a edição é permitida, sempre com confirmação.
+- **Barra de progresso e mensagens:** operações longas mostram o painel de progresso com Cancelar; o resultado abre janela com ícone de sucesso, falha ou aviso.
+- **Atalhos:** "Buscar no banco", "Gerar dados fictícios", "Agrupar e calcular o resultado", "Gráfico do resultado", "Salvar valor como" e "Ver no mapa" estão na janela Teclas de atalho, sem tecla padrão.

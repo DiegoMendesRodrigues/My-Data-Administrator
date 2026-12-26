@@ -22,3 +22,7 @@ Uma instrução PartiQL `SELECT` por execução (`SELECT * FROM "tabela" WHERE "
 - Os atributos além da chave vêm de uma amostra de 100 itens; as colunas de um resultado são as da primeira página com itens.
 - Abrir dados pagina por deslocamento, lendo (e cobrando) os itens ignorados; sem ordenação por coluna.
 - Não verificado em conta AWS real: a integração roda contra o DynamoDB Local no job Ubuntu do CI.
+
+## Ferramentas de dados (Fase 11)
+
+Sem busca no banco, sem comparação de dados, gerador, transferência ou edição. Agrupamento, gráficos, painel Valor e mapa por latitude e longitude valem sobre as linhas carregadas ([README.md](README.md#ferramentas-de-dados-fase-11)).

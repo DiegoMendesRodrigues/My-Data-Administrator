@@ -33,3 +33,9 @@ Cada comando roda em `SET TRANSACTION READ ONLY` e é desfeito; escrita falha co
 - Pacotes: pasta "Pacotes" do esquema, lida ao abrir. O pacote não tem filhos; o script traz a especificação e, quando visível ao usuário, o corpo, cada um terminado por `/`.
 - Índices baseados em função e bitmap são avisos na leitura de esquema, não entram no modelo.
 - Não verificado em Oracle real nesta fase: a suíte de contrato roda no workflow `oracle.yml` (Oracle Free em container).
+
+## Ferramentas de dados (Fase 11)
+
+Busca de objetos e de dados, transferência em lote com criação de tabelas, comparação e sincronização de dados, gerador de dados fictícios, agrupamento e gráficos, painel Valor e mapa. Limites e o que não foi verificado: [README.md](README.md#ferramentas-de-dados-fase-11) e [Fase-11-aceite.md](../plano/Fase-11-aceite.md).
+
+**Não verificado contra um Oracle real:** a busca, a compensação da transferência e o gerador. Uma linha por `INSERT`; as sequências não avançam depois de copiar valores de identidade. Sem mapa.
