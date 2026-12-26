@@ -5527,4 +5527,7 @@ A restore replaces the current data.</value>
   <data name="ItemKeyWillDisappear" xml:space="preserve"><value>The key will cease to exist (with its expiry).</value></data>
   <data name="ItemExpiryWarning" xml:space="preserve"><value>In {0} s the key will be deleted.</value></data>
   <data name="ItemKeepsExpiry" xml:space="preserve"><value>The current expiry ({0} s) is kept.</value></data>
+  <data name="DataCompareKeyChoice" xml:space="preserve">
+    <value>Key that identifies the rows</value>
+  </data>
 </root>

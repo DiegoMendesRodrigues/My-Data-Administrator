@@ -43,7 +43,8 @@ internal static class ComparisonSides
         IRowComparer comparer,
         DataCompareRequest request,
         IReadOnlySet<string> excluded,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool listKeys = false)
     {
         if (string.IsNullOrWhiteSpace(request.SourceObjectId) || string.IsNullOrWhiteSpace(request.TargetObjectId))
         {
@@ -92,6 +93,45 @@ internal static class ComparisonSides
         var keyed = mapping.Value.Where(m => targetKey.Contains(m.Target.Name, StringComparer.Ordinal)).Select(m => m.Source.Name).ToList();
         var hasKey = targetKey.Count > 0 && keyed.Count == targetKey.Count && sourceKey.SetEquals(keyed);
 
+        // The catalog is only read to list the keys or to check one that is not the row key.
+        var asked = request.KeyColumns is { Count: > 0 } wanted && !(hasKey && SameColumns(wanted, targetKey)) ? request.KeyColumns : null;
+        var choices = new List<IReadOnlyList<string>>();
+        if (hasKey)
+        {
+            choices.Add(targetKey);
+        }
+
+        if (listKeys || asked is not null)
+        {
+            var sourceKeys = await DeclaredKeysAsync(source, request.SourceObjectId, cancellationToken);
+            sourceKeys.Add([.. sourceKey]);
+            foreach (var key in await DeclaredKeysAsync(target, request.TargetObjectId, cancellationToken))
+            {
+                var from = mapping.Value.Where(m => key.Contains(m.Target.Name, StringComparer.Ordinal)).Select(m => m.Source.Name).ToList();
+                if (from.Count == key.Count && sourceKeys.Any(s => SameColumns(s, from)) && !choices.Any(c => SameColumns(c, key)))
+                {
+                    choices.Add(key);
+                }
+            }
+        }
+
+        if (asked is not null)
+        {
+            var chosen = choices.FirstOrDefault(c => SameColumns(c, asked));
+            if (chosen is null)
+            {
+                return Error.Validation("compare.key_invalid", "The chosen columns are not a unique key without NULLs on both tables.");
+            }
+
+            targetKey = [.. chosen];
+            hasKey = true;
+        }
+        else if (!hasKey && choices.Count > 0)
+        {
+            targetKey = [.. choices[0]];
+            hasKey = true;
+        }
+
         var columns = mapping.Value.Select(m =>
         {
             var isKey = hasKey && targetKey.Contains(m.Target.Name, StringComparer.Ordinal);
@@ -105,7 +145,10 @@ internal static class ComparisonSides
             ? "The two tables need a primary key, or a unique key without NULLs, on columns that correspond."
             : null;
         var description = new DataCompareColumnsDto(
-            columns, [.. sourceColumns.Value.Select(c => c.Name)], [.. targetColumns.Value.Select(c => c.Name)], problem);
+            columns, [.. sourceColumns.Value.Select(c => c.Name)], [.. targetColumns.Value.Select(c => c.Name)], problem)
+        {
+            KeyChoices = choices,
+        };
         if (problem is not null)
         {
             return (default(Sides), description);
@@ -118,6 +161,43 @@ internal static class ComparisonSides
             [.. compared.Select(c => targetColumns.Value.Single(t => t.Name == c.Target))]);
         var keys = targetKey.Select(k => compared.FindIndex(c => c.Target == k)).ToList();
         return (new Sides(sourceSide, targetSide, columns, keys), description);
+    }
+
+    private static bool SameColumns(IReadOnlyCollection<string> a, IReadOnlyCollection<string> b) =>
+        a.Count == b.Count && a.ToHashSet(StringComparer.Ordinal).SetEquals(b);
+
+    // Primary and unique constraints whose columns refuse NULL. Unique indexes are left out: a partial one is not a key, and
+    // the catalog model does not say which are partial.
+    private static async Task<List<IReadOnlyList<string>>> DeclaredKeysAsync(
+        SessionHandle handle, string objectId, CancellationToken cancellationToken)
+    {
+        if (!handle.Capabilities.GetState(CapabilityKeys.SchemaRead).IsUsable()
+            || !handle.Lifetime.TryBeginOperation(out var operation))
+        {
+            return [];
+        }
+
+        using (operation)
+        {
+            var read = await handle.Connector.SchemaReader.ReadAsync(handle.Session, null, cancellationToken);
+            if (read.IsFailure)
+            {
+                return [];
+            }
+
+            var parts = objectId.Split('/').Select(Uri.UnescapeDataString).ToArray();
+            var schema = parts.Length > 2 ? parts[^2] : null;
+            var table = read.Value.Tables.FirstOrDefault(t => t.Name == parts[^1]
+                && (t.Schema is null || schema is null || string.Equals(t.Schema, schema, StringComparison.Ordinal)));
+            if (table is null)
+            {
+                return [];
+            }
+
+            var required = table.Columns.Where(c => !c.IsNullable).Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+            var declared = (table.PrimaryKey is { } primary ? new[] { primary } : []).Concat(table.UniqueKeys);
+            return [.. declared.Where(k => k.Columns.Count > 0 && k.Columns.All(required.Contains)).Select(k => k.Columns)];
+        }
     }
 
     /// <summary>Reads the rows of one side that have these keys (as that side returned them), one value per compared column.</summary>

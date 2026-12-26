@@ -14,6 +14,8 @@ public sealed class SqlCheckTranslatorTests
     [InlineData("sqlite", "sqlserver", "state IN ('a', 'b''c')", "[state] IN (N'a', N'b''c')")]
     [InlineData("sqlserver", "postgresql", "([age]>=(-1.5) OR [state] IS NOT NULL)", "(\"age\" >= (-1.5) OR \"state\" IS NOT NULL)")]
     [InlineData("postgresql", "duckdb", "\"age\" != 3", "\"age\" <> 3")]
+    [InlineData("postgresql", "mysql", "age > 0 AND \"state\" = 'a'", "`age` > 0 AND `state` = 'a'")]
+    [InlineData("sqlserver", "mariadb", "[age] > 0", "`age` > 0")]
     public void SimpleExpressions_AreRewritten(string source, string target, string expression, string expected) =>
         Assert.Equal(expected, Translator.Translate(source, target, expression, ["age", "state"]));
 

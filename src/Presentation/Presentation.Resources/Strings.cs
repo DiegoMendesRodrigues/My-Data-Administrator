@@ -5070,6 +5070,9 @@ public static class Strings
     /// <summary>UI text DataCompareKey.</summary>
     public static string DataCompareKey => Get(nameof(DataCompareKey));
 
+    /// <summary>UI text DataCompareKeyChoice.</summary>
+    public static string DataCompareKeyChoice => Get(nameof(DataCompareKeyChoice));
+
     /// <summary>UI text DataCompareNotComparable.</summary>
     public static string DataCompareNotComparable => Get(nameof(DataCompareNotComparable));
 

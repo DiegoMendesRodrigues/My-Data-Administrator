@@ -5527,4 +5527,7 @@ Restaurar substitui os dados atuais.</value>
   <data name="ItemKeyWillDisappear" xml:space="preserve"><value>A chave deixará de existir (com a expiração).</value></data>
   <data name="ItemExpiryWarning" xml:space="preserve"><value>Em {0} s a chave será apagada.</value></data>
   <data name="ItemKeepsExpiry" xml:space="preserve"><value>A expiração atual ({0} s) é preservada.</value></data>
+  <data name="DataCompareKeyChoice" xml:space="preserve">
+    <value>Chave que identifica as linhas</value>
+  </data>
 </root>

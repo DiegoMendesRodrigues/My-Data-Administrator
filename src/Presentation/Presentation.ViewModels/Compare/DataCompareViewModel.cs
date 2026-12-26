@@ -57,6 +57,14 @@ public sealed partial class CompareColumnRow : ViewModelBase
     internal TransferColumnMapping? Mapping => Target == Strings.DataCompareIgnore ? null : new TransferColumnMapping(Source, Target);
 }
 
+/// <summary>Columns that may identify the rows.</summary>
+/// <param name="Columns">Target column names.</param>
+public sealed record CompareKeyChoice(IReadOnlyList<string> Columns)
+{
+    /// <summary>The names, as shown.</summary>
+    public string Label => string.Join(", ", Columns);
+}
+
 /// <summary>One cell of a difference.</summary>
 /// <param name="Text">Column and value, or both values when they differ.</param>
 /// <param name="IsChanged">Whether the two sides differ.</param>
@@ -101,6 +109,7 @@ public sealed partial class DataCompareViewModel : ViewModelBase
     private List<DataDifference> _shown = [];
     private int _offset;
     private SyncDataRequest? _asked;
+    private bool _showingKeys;
     private (CompareSource? Source, CompareSource? Target) _loadedFor;
 
     internal DataCompareViewModel(CompareViewModel page, IUseCaseRunner useCases, IScriptFileService? files)
@@ -139,6 +148,19 @@ public sealed partial class DataCompareViewModel : ViewModelBase
 
     /// <summary>Columns of the source and what they are compared with.</summary>
     public ObservableCollection<CompareColumnRow> Columns { get; } = [];
+
+    /// <summary>Keys the two tables declare; a choice only when there is more than one.</summary>
+    public ObservableCollection<CompareKeyChoice> Keys { get; } = [];
+
+    /// <summary>The key that identifies the rows.</summary>
+    [ObservableProperty]
+    private CompareKeyChoice? _selectedKey;
+
+    /// <summary>Whether there is more than one key to choose from.</summary>
+    public bool HasKeyChoice => Keys.Count > 1;
+
+    /// <summary>Label of the key.</summary>
+    public string KeyChoiceText => Strings.DataCompareKeyChoice;
 
     /// <summary>The differences of the page shown.</summary>
     public ObservableCollection<DifferenceLine> Differences { get; } = [];
@@ -425,6 +447,7 @@ public sealed partial class DataCompareViewModel : ViewModelBase
     {
         Forget();
         Columns.Clear();
+        ShowKeys([]);
         ColumnsExpanded = true;
         CompareCommand.NotifyCanExecuteChanged();
         if (SourceTable is not null && TargetTable is not null && Connected)
@@ -433,17 +456,43 @@ public sealed partial class DataCompareViewModel : ViewModelBase
         }
     }
 
+    private void ShowKeys(IReadOnlyList<IReadOnlyList<string>> choices)
+    {
+        _showingKeys = true;
+        Keys.Clear();
+        foreach (var choice in choices)
+        {
+            Keys.Add(new CompareKeyChoice(choice));
+        }
+
+        SelectedKey = Keys.FirstOrDefault();
+        _showingKeys = false;
+        OnPropertyChanged(nameof(HasKeyChoice));
+    }
+
+    partial void OnSelectedKeyChanged(CompareKeyChoice? value)
+    {
+        // Another key changes which columns are fixed, and the result of the old one says nothing any more.
+        if (!_showingKeys && value is not null)
+        {
+            Forget();
+            Loading = LoadColumnsAsync(value);
+        }
+    }
+
     private DataCompareRequest? Request(IReadOnlyList<TransferColumnMapping>? mapping, DataCompareOptions? options = null) =>
         _page.Desired is { } source && _page.Current is { } target && SourceTable is { } from && TargetTable is { } to
-            ? new DataCompareRequest(source.SessionId, from.Table.ObjectId, target.SessionId, to.Table.ObjectId, mapping, options)
+            ? new DataCompareRequest(source.SessionId, from.Table.ObjectId, target.SessionId, to.Table.ObjectId, mapping, options, SelectedKey?.Columns)
             : null;
 
-    private async Task LoadColumnsAsync()
+    private async Task LoadColumnsAsync(CompareKeyChoice? key = null)
     {
-        if (Request(null) is not { } request)
+        if (Request(null) is not { } built)
         {
             return;
         }
+
+        var request = built with { KeyColumns = key?.Columns };
 
         var described = await _useCases.RunAsync<ICompareTableDataUseCase, Result<DataCompareColumnsDto>>(uc => uc.DescribeAsync(request, CancellationToken.None));
         if (SourceTable?.Table.ObjectId != request.SourceObjectId || TargetTable?.Table.ObjectId != request.TargetObjectId)
@@ -458,6 +507,11 @@ public sealed partial class DataCompareViewModel : ViewModelBase
         }
         else
         {
+            if (key is null)
+            {
+                ShowKeys(described.Value.KeyChoices);
+            }
+
             foreach (var column in described.Value.SourceColumns)
             {
                 Columns.Add(new CompareColumnRow(column, described.Value.TargetColumns, described.Value.Columns.FirstOrDefault(c => c.Source == column)));

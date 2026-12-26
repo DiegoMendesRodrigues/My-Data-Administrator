@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aprovado** pelo responsável pelo produto em 25/12/2026. **Não implementado.** |
+| Status | **Aprovado** pelo responsável pelo produto em 25/12/2026. Implementado nas Sprints 80 e 81; o que não foi verificado está em [Fase-11-aceite.md](../plano/Fase-11-aceite.md). |
 | Data | 2026-12-25 |
 | Requisitos | RF-MDA-036, RF-MDA-033, RF-MDA-034, RN-MDA-009, RNF-MDA-007, RNF-MDA-014 |
 | Substitui | — |

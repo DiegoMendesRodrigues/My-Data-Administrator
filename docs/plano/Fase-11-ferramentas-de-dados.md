@@ -1,6 +1,8 @@
 # Fase 11: ferramentas de dados (Sprints 71 a 87)
 
-**Estado:** plano proposto em 25/12/2026, a pedido do responsável pelo produto. As decisões de produto foram tomadas no mesmo dia (ver o fim) e a EFT 1.3 foi aprovada. Os ADRs 073 a 081 foram **aprovados** em 25/12/2026, inclusive a inclusão automática de tabelas pelo gerador em Produção e, na transferência, o envio com aviso da tabela cuja regra não tem equivalente. Nenhuma sprint começou. Foi feito por leitura do código, dos ADRs e da EFT, sem build nem testes; "PoC" marca o que só um experimento confirma.
+**Estado:** plano proposto em 25/12/2026, a pedido do responsável pelo produto. As decisões de produto foram tomadas no mesmo dia (ver o fim) e a EFT 1.3 foi aprovada. Os ADRs 073 a 081 foram **aprovados** em 25/12/2026, inclusive a inclusão automática de tabelas pelo gerador em Produção e, na transferência, o envio com aviso da tabela cuja regra não tem equivalente. O plano foi feito por leitura do código, dos ADRs e da EFT; "PoC" marca o que só um experimento confirma, e o texto das seções abaixo é o do plano.
+
+**Situação em 26/12/2026:** Sprints 71 a 87 feitas; a fase está **encerrada no código**. O aceite manual está **pendente** em [Fase-11-aceite.md](Fase-11-aceite.md), que também lista o que ficou de fora e o que não foi verificado. Ficaram abaixo do "Pronto quando": a transferência não tem teste de 20 tabelas entre PostgreSQL, SQL Server e MySQL; a compensação de MySQL e MariaDB só foi testada com conectores falsos; a leitura de BLOB sob demanda não foi feita.
 
 ## Antes de começar
 

@@ -41,7 +41,7 @@ internal sealed class CompareTableDataUseCase(
         ArgumentNullException.ThrowIfNull(request);
         return await GuardedAsync(request, cancellationToken, async token =>
         {
-            var resolved = await ComparisonSides.ResolveAsync(sessions, comparer, request, new HashSet<string>(), token);
+            var resolved = await ComparisonSides.ResolveAsync(sessions, comparer, request, new HashSet<string>(), token, listKeys: true);
             return resolved.IsFailure
                 ? (resolved.IsCancelled ? Result<DataCompareColumnsDto>.Cancelled() : resolved.Error!)
                 : resolved.Value.Description;

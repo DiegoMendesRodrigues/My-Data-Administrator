@@ -148,9 +148,15 @@
             <Button services:ButtonIcon.Name="Export" Name="GenerateReportButton" Content="{x:Static res:Strings.GenerateSaveReport}">
               <Button.Flyout>
                 <MenuFlyout>
-                  <MenuItem Header="TXT" Command="{Binding SaveReportCommand}" CommandParameter="txt" />
-                  <MenuItem Header="CSV" Command="{Binding SaveReportCommand}" CommandParameter="csv" />
-                  <MenuItem Header="XLSX" Command="{Binding SaveReportCommand}" CommandParameter="xlsx" />
+                  <MenuItem Header="TXT" Command="{Binding SaveReportCommand}" CommandParameter="txt">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource IconDocument}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="CSV" Command="{Binding SaveReportCommand}" CommandParameter="csv">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource IconDocument}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="XLSX" Command="{Binding SaveReportCommand}" CommandParameter="xlsx">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource IconDocument}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                  </MenuItem>
                 </MenuFlyout>
               </Button.Flyout>
             </Button>

@@ -193,6 +193,7 @@ internal sealed class SyncTableDataUseCase(
             Add(column.Source);
             Add(column.Target);
             Add(column.IsComparable ? "1" : "0");
+            Add(column.IsKey ? "1" : "0");
         }
 
         foreach (var list in operations)

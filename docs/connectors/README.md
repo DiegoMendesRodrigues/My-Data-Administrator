@@ -509,6 +509,18 @@ Limites: 100 achados por tabela, 1.000 no total, 30 s por tabela, 400 colunas po
 
 Em qualquer conector, duas colunas numéricas podem ser mostradas no mapa como latitude e longitude. Coluna espacial é somente leitura, não é transferida entre bancos e não é comparada.
 
+## Ferramentas de dados (Fase 11)
+
+| Função | Onde funciona | Observação |
+|---|---|---|
+| Transferência em lote com criação de tabelas (ADR-MDA-073) | Relacionais | Sem DDL transacional (MySQL, MariaDB, Oracle, Firebird) a falha é compensada apagando o que a unidade criou; Db2 só tabelas existentes |
+| Comparação e sincronização de dados (ADR-MDA-076) | Relacionais com edição de dados | Exige chave primária ou única não nula |
+| Gerador de dados fictícios (ADR-MDA-077) | Relacionais com `schema.read` e `data.import` | Só insere |
+| Edição de documento (ADR-MDA-080) | MongoDB | FerretDB não testado |
+| Edição de chave (ADR-MDA-081) | Redis | Valkey não testado |
+
+O que foi e o que não foi verificado está em [Fase-11-aceite.md](../plano/Fase-11-aceite.md).
+
 ## O que vale para todos
 
 - **Segredos:** a senha vem do cofre do sistema (`ISecretStore`) só durante a abertura e nunca vai para o SQLite local nem para os logs. Nenhum conector usa pool de conexões, para que a senha não fique em cache e fechar a sessão encerre a conexão.

@@ -117,6 +117,29 @@ public sealed partial class DesktopCompositionTests
         SqlAsync(new SqliteConnection($"Data Source={Path.Combine(_directory, file)};Pooling=False"), sql);
 
     [Fact]
+    public async Task DataCompare_ByAnotherDeclaredKey_PairsTheRowsWithIt()
+    {
+        const string Table = "CREATE TABLE people (id INTEGER NOT NULL PRIMARY KEY, email TEXT NOT NULL UNIQUE, nick TEXT UNIQUE, name TEXT);";
+        var source = await SqliteAsync("key-source.db", Table + "INSERT INTO people VALUES (1, 'a@example.com', 'a', 'Ann');");
+        var target = await SqliteAsync("key-target.db", Table + "INSERT INTO people VALUES (7, 'a@example.com', 'a', 'Anne');");
+        var request = new DataCompareRequest(source, await TableIdAsync(source, "people"), target, await TableIdAsync(target, "people"));
+
+        // The nullable unique column is not offered.
+        var described = await RunAsync<ICompareTableDataUseCase, Result<DataCompareColumnsDto>>(u => u.DescribeAsync(request, Ct));
+        Assert.True(described.IsSuccess, described.Error?.Message);
+        Assert.Equal(["id", "email"], described.Value.KeyChoices.Select(k => string.Join(",", k)));
+
+        var byEmail = await RunAsync<ICompareTableDataUseCase, Result<DataComparisonDto>>(
+            u => u.CompareAsync(request with { KeyColumns = ["email"] }, null, Ct));
+        Assert.True(byEmail.IsSuccess, byEmail.Error?.Message);
+        Assert.Equal((1L, 0L, 0L), (byEmail.Value.Different, byEmail.Value.OnlySource, byEmail.Value.OnlyTarget));
+
+        var refused = await RunAsync<ICompareTableDataUseCase, Result<DataComparisonDto>>(
+            u => u.CompareAsync(request with { KeyColumns = ["name"] }, null, Ct));
+        Assert.Equal("compare.key_invalid", refused.Error?.Code);
+    }
+
+    [Fact]
     public async Task DataCompare_BetweenSqliteFiles_FindsAndSynchronizes()
     {
         var source = await CompareSourceAsync();

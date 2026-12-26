@@ -241,9 +241,8 @@
     </StackPanel>
     </ScrollViewer>
 
-    <!-- Left: how to see the rows. -->
-    <ScrollViewer DockPanel.Dock="Left" IsVisible="{Binding !LoadFailed}" Margin="0,0,2,0" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
-      <StackPanel Spacing="2">
+    <!-- Left: how to see the rows. In a low window the buttons go to a second column instead of below the fold. -->
+    <WrapPanel Name="ViewBar" DockPanel.Dock="Left" Orientation="Vertical" ItemSpacing="2" LineSpacing="2" IsVisible="{Binding !LoadFailed}" Margin="0,0,2,0">
         <LayoutTransformControl>
           <LayoutTransformControl.LayoutTransform>
             <RotateTransform Angle="-90" />
@@ -304,8 +303,7 @@
             </StackPanel>
           </ToggleButton>
         </LayoutTransformControl>
-      </StackPanel>
-    </ScrollViewer>
+    </WrapPanel>
 
     <!-- Footer: the actions on the rows. -->
     <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,1,0,0" Padding="0,4,0,0" IsVisible="{Binding !LoadFailed}">
@@ -487,7 +485,7 @@
             </WrapPanel>
             <TextBlock Name="ChartNote" Text="{Binding Note}" TextWrapping="Wrap" FontSize="12" Opacity="0.85" />
             <services:StatusLine Name="ChartError" Text="{Binding Error}" IsError="True" />
-            <diagram:DataChart Name="Chart" Model="{Binding Model}" Height="260" IsVisible="{Binding Model, Converter={x:Static ObjectConverters.IsNotNull}}"
+            <diagram:DataChart Name="Chart" Model="{Binding Model}" Height="260" MinHeight="160" IsVisible="{Binding Model, Converter={x:Static ObjectConverters.IsNotNull}}"
                                AutomationProperties.Name="{x:Static res:Strings.ChartTableTitle}" />
             <StackPanel IsVisible="{Binding Model, Converter={x:Static ObjectConverters.IsNotNull}}" Spacing="4">
               <TextBlock Text="{x:Static res:Strings.ChartTableTitle}" FontWeight="SemiBold" />

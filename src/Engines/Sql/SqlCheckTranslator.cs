@@ -172,9 +172,13 @@ internal sealed class SqlCheckTranslator(ISqlDialectRegistry dialects) : ISqlChe
         return text[1..^1].Replace(closing + closing, closing, StringComparison.Ordinal);
     }
 
-    private static string Quote(string name, string targetDialect) => targetDialect == "sqlserver"
-        ? "[" + name.Replace("]", "]]", StringComparison.Ordinal) + "]"
-        : "\"" + name.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+    // MySQL and MariaDB read a double-quoted name as a string unless ANSI_QUOTES is on.
+    private static string Quote(string name, string targetDialect) => targetDialect switch
+    {
+        "sqlserver" => "[" + name.Replace("]", "]]", StringComparison.Ordinal) + "]",
+        "mysql" or "mariadb" => "`" + name.Replace("`", "``", StringComparison.Ordinal) + "`",
+        _ => "\"" + name.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"",
+    };
 
     // The content is already escaped by doubled quotes, which every target reads the same way; backslashes were refused.
     private static string Literal(string content, string targetDialect) => (targetDialect == "sqlserver" ? "N'" : "'") + content + "'";

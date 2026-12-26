@@ -20,7 +20,7 @@ public static class GeoJson
             var budget = Wkb.MaxVertices;
             return Read(document.RootElement, 0, ref budget);
         }
-        catch (JsonException)
+        catch (Exception ex) when (ex is JsonException or ArgumentException or InvalidOperationException)
         {
             return null;
         }

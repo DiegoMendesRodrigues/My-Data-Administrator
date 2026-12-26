@@ -108,7 +108,17 @@ internal static class SqlServerSpatial
                 position += 9;
             }
 
-            if (Build(0, shapes, figures, coordinates, 0) is not { } built)
+            // Indexed once: a crafted or very large collection must not be searched again for every member.
+            var children = Enumerable.Range(1, shapes.Length - 1).Where(i => shapes[i].Parent >= 0 && shapes[i].Parent < i)
+                .ToLookup(i => shapes[i].Parent);
+            var ends = new int[shapeCount];
+            for (int i = shapeCount - 1, next = figureCount; i >= 0; i--)
+            {
+                ends[i] = next;
+                next = shapes[i].Figure >= 0 ? shapes[i].Figure : next;
+            }
+
+            if (Build(0, shapes, figures, coordinates, children, ends, 0) is not { } built)
             {
                 return null;
             }
@@ -132,7 +142,9 @@ internal static class SqlServerSpatial
         return count >= 0 && count <= (data.Length - position) / smallest;
     }
 
-    private static Geometry? Build(int index, (int Parent, int Figure, byte Type)[] shapes, int[] figures, double[] coordinates, int depth)
+    private static Geometry? Build(
+        int index, (int Parent, int Figure, byte Type)[] shapes, int[] figures, double[] coordinates,
+        ILookup<int, int> children, int[] ends, int depth)
     {
         if (depth > MaxDepth)
         {
@@ -144,16 +156,7 @@ internal static class SqlServerSpatial
         if (type is 1 or 2 or 3)
         {
             // The figures of a leaf shape end where the next shape with figures starts.
-            var end = figureCount;
-            for (var i = index + 1; i < shapes.Length; i++)
-            {
-                if (shapes[i].Figure >= 0)
-                {
-                    end = shapes[i].Figure;
-                    break;
-                }
-            }
-
+            var end = ends[index];
             var rings = new List<double[]>();
             for (var i = Math.Max(0, figure); figure >= 0 && i < end && i < figureCount; i++)
             {
@@ -174,14 +177,9 @@ internal static class SqlServerSpatial
         }
 
         var parts = new List<Geometry>();
-        for (var i = index + 1; i < shapes.Length; i++)
+        foreach (var i in children[index])
         {
-            if (shapes[i].Parent != index)
-            {
-                continue;
-            }
-
-            if (Build(i, shapes, figures, coordinates, depth + 1) is not { } part)
+            if (Build(i, shapes, figures, coordinates, children, ends, depth + 1) is not { } part)
             {
                 return null;
             }

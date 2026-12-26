@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aprovado** pelo responsável pelo produto em 25/12/2026. **Não implementado.** |
+| Status | **Aprovado** pelo responsável pelo produto em 25/12/2026. Implementado nas Sprints 71 e 72; o que não foi verificado está em [Fase-11-aceite.md](../plano/Fase-11-aceite.md). |
 | Data | 2026-12-25 |
 | Requisitos | RF-MDA-044, RF-MDA-040, RF-MDA-033, RF-MDA-034, RF-MDA-043, RNF-MDA-007, RN-MDA-009, RN-MDA-010 |
 | Substitui | A decisão 1 do [ADR-MDA-027](ADR-MDA-027-transferencia-de-tabelas.md) (só tabela de destino existente); o resto dele continua valendo. Não altera o [ADR-MDA-064](ADR-MDA-064-copia-de-banco.md) |

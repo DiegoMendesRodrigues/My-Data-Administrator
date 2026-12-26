@@ -37,13 +37,15 @@ public sealed record DataCompareOptions(
 /// <param name="TargetObjectId">Target table.</param>
 /// <param name="Mapping">Columns compared; <c>null</c> pairs those with the same name. The key columns must be among them.</param>
 /// <param name="Options">What counts as equal.</param>
+/// <param name="KeyColumns">Target columns that identify the rows, one of the declared unique keys; <c>null</c> is the row key.</param>
 public sealed record DataCompareRequest(
     Guid SourceSessionId,
     string SourceObjectId,
     Guid TargetSessionId,
     string TargetObjectId,
     IReadOnlyList<TransferColumnMapping>? Mapping = null,
-    DataCompareOptions? Options = null);
+    DataCompareOptions? Options = null,
+    IReadOnlyList<string>? KeyColumns = null);
 
 /// <summary>A pair of columns.</summary>
 /// <param name="Source">Column of the source.</param>
@@ -63,7 +65,14 @@ public sealed record DataCompareColumnsDto(
     IReadOnlyList<ComparedColumn> Columns,
     IReadOnlyList<string> SourceColumns,
     IReadOnlyList<string> TargetColumns,
-    string? Problem);
+    string? Problem)
+{
+    /// <summary>
+    /// The keys that may identify the rows, as target column names: the row key and the other unique keys without NULLs that
+    /// the two tables declare. Filled only when the columns are described.
+    /// </summary>
+    public IReadOnlyList<IReadOnlyList<string>> KeyChoices { get; init; } = [];
+}
 
 /// <summary>Kind of difference.</summary>
 public enum DataDifferenceKind

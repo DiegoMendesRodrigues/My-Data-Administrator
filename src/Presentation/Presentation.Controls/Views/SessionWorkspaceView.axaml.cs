@@ -54,6 +54,25 @@ public partial class SessionWorkspaceView : UserControl
     }
 
     /// <summary>
+    /// A chart or a map needs more than half of the workspace. The split is only changed while it is still the default one:
+    /// a height the user dragged is kept, and the default comes back with the rows.
+    /// </summary>
+    public void MakeRoomForDrawing(bool drawing)
+    {
+        var row = EditorGrid.RowDefinitions[5];
+        var usual = new GridLength(1, GridUnitType.Star);
+        var wide = new GridLength(2, GridUnitType.Star);
+        if (drawing && row.Height == usual)
+        {
+            row.Height = wide;
+        }
+        else if (!drawing && row.Height == wide)
+        {
+            row.Height = usual;
+        }
+    }
+
+    /// <summary>
     /// Moves between the explorer, the editor and the results (F6 by default). It is the keyboard way out of the editor, where Tab
     /// inserts a tab character (RNF-MDA-009).
     /// </summary>

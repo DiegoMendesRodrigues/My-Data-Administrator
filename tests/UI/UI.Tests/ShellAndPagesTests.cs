@@ -251,6 +251,17 @@ public sealed class ShellAndPagesTests
 
         Assert.NotEmpty(shown);
         Assert.All(shown, id => Assert.Contains(id, listed));
+
+        // The context menus: a text Tag names the function whose keys the item shows, and a written gesture is a known one.
+        var menus = string.Concat(Directory
+            .EnumerateFiles(Path.Combine(root.FullName, "src", "Presentation", "Presentation.Controls", "Views"), "*.axaml")
+            .Select(File.ReadAllText));
+        var tags = System.Text.RegularExpressions.Regex.Matches(menus, "<MenuItem\\b[^>]*?\\bTag=\"(\\w+)\"").Select(m => m.Groups[1].Value).ToList();
+        var gestures = System.Text.RegularExpressions.Regex.Matches(menus, "\\bInputGesture=\"([^{\"]+)\"").Select(m => m.Groups[1].Value).ToList();
+
+        Assert.NotEmpty(tags);
+        Assert.All(tags, id => Assert.Contains(id, listed));
+        Assert.All(gestures, keys => Assert.Contains(ShortcutRegistry.All, c => c.Default == keys));
     }
 
     [Fact]

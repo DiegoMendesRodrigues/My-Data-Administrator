@@ -70,7 +70,7 @@ Sincronização nos dois sentidos, várias tabelas de uma vez, NoSQL, exportar o
 
 ## Resultado da implementação
 
-- A chave é a chave de linha do destino (primária ou única não nula), que precisa corresponder à da origem pelo mapeamento. Como os metadados marcam um só conjunto de chave por tabela, não há seleção de chave na tela.
+- Por padrão a chave é a chave de linha do destino (primária ou única não nula), que precisa corresponder à da origem pelo mapeamento. A tela deixa escolher outra entre as restrições primárias e únicas com colunas `NOT NULL` declaradas no destino e únicas também na origem (lidas pelo `ISchemaReader`); índice único sem restrição fica de fora, pois um índice parcial não se distingue. Chave não oferecida é recusada (`compare.key_invalid`), e a chave escolhida entra no token de confirmação.
 - Numa transação de sincronização, um `NULL` é escrito como `NULL` literal no SQL Server, que recusa um parâmetro sem tipo em coluna binária; isso vale também para a edição na grade e a transferência.
 - Conferido entre SQLite e SQLite, DuckDB e SQL Server LocalDB. PostgreSQL, MySQL e MariaDB têm teste que só roda no CI. Aceite manual de acessibilidade não feito.
 - Medições: ver abaixo.
