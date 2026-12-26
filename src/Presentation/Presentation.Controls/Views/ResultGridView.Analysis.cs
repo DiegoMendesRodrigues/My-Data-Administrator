@@ -25,6 +25,8 @@ public partial class ResultGridView
 
     private void OnCellGroup(object? sender, RoutedEventArgs e) => _model?.GroupCommand.Execute(null);
 
+    private void OnCellMap(object? sender, RoutedEventArgs e) => _model?.ShowMapCommand.Execute(null);
+
     private void OnCellChart(object? sender, RoutedEventArgs e) => _model?.ShowChartCommand.Execute(null);
 
     private async void OnSaveChartClickAsync(object? sender, RoutedEventArgs e)

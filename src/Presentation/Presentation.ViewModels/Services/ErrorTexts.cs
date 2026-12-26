@@ -8,6 +8,7 @@ internal static class ErrorTexts
     public static string Describe(string? code, string? message) => code switch
     {
         "session.not_found" => Strings.ErrorSessionNotOpen,
+        "transfer.spatial_unsupported" => Strings.ErrorTransferSpatial,
         "aggregate.overflow" => Strings.ErrorAggregateOverflow,
         "aggregate.not_numeric" => Strings.ErrorAggregateNotNumeric,
         "aggregate.not_comparable" => Strings.ErrorAggregateNotComparable,

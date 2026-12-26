@@ -23,6 +23,7 @@ public sealed partial class ResultGridViewModel
 
     /// <summary>Whether the rows show as a chart.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsValuePanel))]
     private bool _isChartView;
 
     /// <summary>The chart of the rows shown.</summary>
@@ -56,5 +57,7 @@ public sealed partial class ResultGridViewModel
         {
             Chart.Refresh();
         }
+
+        RefreshMapAvailability();
     }
 }

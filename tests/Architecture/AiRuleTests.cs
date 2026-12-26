@@ -18,7 +18,7 @@ public sealed class AiRuleTests
         Ports + "Connectors.IQueryExecutor", Ports + "Connectors.IStreamingQueryExecutor", Ports + "Connectors.IDataEditProvider",
         Ports + "Connectors.IAdminActionProvider", Ports + "Connectors.IBackupProvider", Ports + "Connectors.IMonitoringProvider",
         Ports + "Connectors.IDatabaseConnector", Ports + "Connectors.IDatabaseSession", Ports + "Sessions.ISessionManager",
-        Ports + "UseCases.IExecuteQueryUseCase", Ports + "UseCases.IBrowseTableDataUseCase", Ports + "UseCases.IExportDataUseCase",
+        Ports + "UseCases.IReprojectShapesUseCase", Ports + "UseCases.IExecuteQueryUseCase", Ports + "UseCases.IBrowseTableDataUseCase", Ports + "UseCases.IExportDataUseCase",
         Ports + "UseCases.IApplyDataChangesUseCase", Ports + "UseCases.IImportDataUseCase", Ports + "UseCases.ITransferTableUseCase", Ports + "UseCases.IBatchTransferUseCase", Ports + "UseCases.ICopyDatabaseUseCase",
         Ports + "UseCases.ICompareTableDataUseCase", Ports + "UseCases.ISyncTableDataUseCase",
         Ports + "UseCases.IPreviewGeneratedDataUseCase", Ports + "UseCases.IGenerateDataUseCase",

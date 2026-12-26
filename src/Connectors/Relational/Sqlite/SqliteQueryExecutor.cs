@@ -87,7 +87,7 @@ internal sealed class SqliteQueryExecutor : IQueryExecutor, IStreamingQueryExecu
             cancellationToken.ThrowIfCancellationRequested();
             for (var i = 0; i < row.Length; i++)
             {
-                row[i] = reader.IsDBNull(i) ? null : reader.GetValue(i);
+                row[i] = SqliteValues.Read(reader, i);
             }
 
             rows++;
@@ -140,7 +140,7 @@ internal sealed class SqliteQueryExecutor : IQueryExecutor, IStreamingQueryExecu
                     var row = new object?[columns.Length];
                     for (var i = 0; i < row.Length; i++)
                     {
-                        row[i] = reader.IsDBNull(i) ? null : reader.GetValue(i);
+                        row[i] = SqliteValues.Read(reader, i);
                     }
 
                     rows.Add(row);

@@ -46,6 +46,7 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | MVVM (ObservableObject, comandos) | https://github.com/CommunityToolkit/dotnet |
 | Serilog, Serilog.Extensions.Hosting, Serilog.Sinks.File | 4.4.2 / 10.0.0 / 8.0.0 | Apache-2.0 | Logs locais estruturados | https://github.com/serilog |
 | Material Design Icons (Google) | caminhos em `Assets/Icons.axaml` | Apache 2.0 | Ícones da interface | https://github.com/google/material-design-icons |
+| Natural Earth, países 1:110m (`ne_110m_admin_0_countries.geojson`, versão 5.1.2, SHA-256 `6866c877d39cba9c357620878839b336d569f8c662d3cfab4cb1dbe2d39c977f`; reduzido aos anéis com 2 casas em `Assets/Map/countries-110m.txt`) | 5.1.2 | Domínio público | Contorno de países do mapa, embutido (RF-MDA-038, ADR-MDA-079) | https://github.com/nvkelso/natural-earth-vector |
 
 ## Dependências transitivas
 

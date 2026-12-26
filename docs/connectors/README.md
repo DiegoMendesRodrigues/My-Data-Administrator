@@ -437,6 +437,20 @@ Não há chave de capacidade: o conector que oferece a porta `ObjectSearch` busc
 
 Limites: 100 achados por tabela, 1.000 no total, 30 s por tabela, 400 colunas por tabela e 5.000 tabelas. O que fica de fora aparece em "Não pesquisados". Maiúsculas e acentos seguem o banco. O MySQL e o MariaDB ocultam do catálogo as tabelas sem permissão, então elas não aparecem na lista de não pesquisadas. Só SQLite, DuckDB e SQL Server LocalDB foram executados nos testes locais; PostgreSQL, MySQL e MariaDB rodam no CI; Oracle, Firebird e MongoDB não têm teste da busca contra servidor.
 
+## Dados espaciais (ADR-MDA-079, RF-MDA-038)
+
+| Conector | Formas | Observação |
+|---|---|---|
+| PostgreSQL | `geometry` e `geography` do PostGIS e os tipos nativos | Reprojeção de outros SRIDs pelo servidor (`ST_Transform`); `line` só na grade |
+| SQL Server | `geometry` e `geography` | Curvas e `FullGlobe` continuam como o nome do tipo |
+| MySQL e MariaDB | tipos geométricos | Outros SRIDs ficam no plano |
+| SQLite | GeoPackage, em coluna declarada com tipo espacial | SpatiaLite não é lido |
+| MongoDB | documento GeoJSON | |
+| DuckDB | não suportado | O driver não lê `GEOMETRY` |
+| Oracle, Db2, Firebird | não suportado | |
+
+Em qualquer conector, duas colunas numéricas podem ser mostradas no mapa como latitude e longitude. Coluna espacial é somente leitura, não é transferida entre bancos e não é comparada.
+
 ## O que vale para todos
 
 - **Segredos:** a senha vem do cofre do sistema (`ISecretStore`) só durante a abertura e nunca vai para o SQLite local nem para os logs. Nenhum conector usa pool de conexões, para que a senha não fique em cache e fechar a sessão encerre a conexão.

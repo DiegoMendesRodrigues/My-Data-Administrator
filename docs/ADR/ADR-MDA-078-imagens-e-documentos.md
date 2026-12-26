@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aprovado** pelo responsável pelo produto em 25/12/2026. **Não implementado.** |
+| Status | **Aprovado** pelo responsável pelo produto em 25/12/2026. **Implementado** na Sprint 82 (26/12/2026). |
 | Data | 2026-12-25 |
 | Requisitos | RF-MDA-030, RNF-MDA-007 |
 | Substitui | — (estende a decisão 2 do [ADR-MDA-057](ADR-MDA-057-edicao-no-resultado-e-filtros-da-grade.md)) |
@@ -63,3 +63,8 @@ Exibir PDF ou Office (outro ADR), áudio, vídeo, SVG desenhado, trocar a imagem
 
 - **PoC:** ler as dimensões sem decodificar com as APIs disponíveis em `Presentation.Controls`, que hoje não referencia o Skia diretamente; memória de uma página com 200 BLOBs de 1 MiB.
 - **Pronto quando** arquivos cortados, bombas de imagem, XML com entidades e JSON muito aninhado não derrubam nem travam o aplicativo, e o arquivo salvo é idêntico, byte a byte, ao valor do banco.
+
+## Resultado da implementação (26/12/2026)
+
+- O tamanho da imagem é lido do cabeçalho (PNG, JPEG, GIF, BMP e WebP) por leitor próprio, antes de decodificar, sem pacote.
+- **Custo da página medido** (SQLite, 200 linhas com BLOB de 1 MiB, Windows): 200 MiB retidos e 187 ms de leitura, igual ao que a grade já fazia. A leitura sob demanda **não foi implementada**: muda a leitura da grade e pede emenda a este ADR, a decidir pelo responsável.

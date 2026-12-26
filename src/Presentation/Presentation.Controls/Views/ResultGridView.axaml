@@ -6,6 +6,8 @@
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
              xmlns:charts="using:MyDataAdministrator.Presentation.ViewModels.Charts"
              xmlns:diagram="using:MyDataAdministrator.Presentation.Controls.Diagram"
+             xmlns:pv="using:MyDataAdministrator.Presentation.ViewModels.Preview"
+             xmlns:map="using:MyDataAdministrator.Presentation.Controls.Map"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ResultGridView"
              x:DataType="ws:ResultGridViewModel">
   <UserControl.Styles>
@@ -290,6 +292,18 @@
             </StackPanel>
           </ToggleButton>
         </LayoutTransformControl>
+        <LayoutTransformControl IsVisible="{Binding HasMapData}">
+          <LayoutTransformControl.LayoutTransform>
+            <RotateTransform Angle="-90" />
+          </LayoutTransformControl.LayoutTransform>
+          <ToggleButton Name="MapViewButton" Classes="view" IsChecked="{Binding IsMapView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="map"
+                        AutomationProperties.Name="{x:Static res:Strings.MapViewTitle}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="{x:Static res:Strings.MapViewTitle}" />
+              <PathIcon Data="{StaticResource IconMap}" Foreground="{DynamicResource IconBlueBrush}" Width="12" Height="12" />
+            </StackPanel>
+          </ToggleButton>
+        </LayoutTransformControl>
       </StackPanel>
     </ScrollViewer>
 
@@ -387,11 +401,17 @@
           <MenuItem Name="CellEdit" Header="{x:Static res:Strings.GridEdit}" Click="OnCellEdit">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem Name="CellSaveValue" Header="{x:Static res:Strings.ValueSaveAs}" Click="OnCellSaveValue">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconSaveAs}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
           <MenuItem Name="CellExport" Header="{x:Static res:Strings.MenuExportData}" Click="OnCellExport">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconExport}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Name="CellGroup" Header="{x:Static res:Strings.AnalysisMenu}" Click="OnCellGroup">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconSum}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Name="CellMap" Header="{x:Static res:Strings.MapViewTitle}" Click="OnCellMap">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconMap}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Name="CellChart" Header="{x:Static res:Strings.ChartMenu}" Click="OnCellChart">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconChart}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
@@ -476,8 +496,11 @@
           </StackPanel>
         </Panel>
       </ScrollViewer>
-      <GridSplitter Grid.Column="1" IsVisible="{Binding !IsChartView}" ResizeDirection="Columns" Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
-      <DockPanel Grid.Column="2" Name="ValuePanel" ClipToBounds="True" IsVisible="{Binding !IsChartView}">
+      <Panel Name="MapResult" Grid.ColumnSpan="3" IsVisible="{Binding IsMapView}">
+        <map:MapView DataContext="{Binding Map}" />
+      </Panel>
+      <GridSplitter Grid.Column="1" IsVisible="{Binding ShowsValuePanel}" ResizeDirection="Columns" Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+      <DockPanel Grid.Column="2" Name="ValuePanel" ClipToBounds="True" IsVisible="{Binding ShowsValuePanel}">
         <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,0,1">
           <Border HorizontalAlignment="Left" BorderBrush="{DynamicResource IconBlueBrush}" BorderThickness="0,2,0,0" Padding="8,3">
             <StackPanel Orientation="Horizontal" Spacing="4">
@@ -486,18 +509,94 @@
             </StackPanel>
           </Border>
         </Border>
-        <WrapPanel DockPanel.Dock="Top" Margin="4,4,0,2">
-          <Button Name="ApplyValueButton" Classes="tool" services:ButtonIcon.Name="Save" Content="{x:Static res:Strings.GridSave}" Command="{Binding SaveValueCommand}" IsEnabled="{Binding CanEditValue}" />
-          <Button Name="NullValueButton" Classes="tool" services:ButtonIcon.Name="Delete" Content="{x:Static res:Strings.ValueSetNull}" Command="{Binding SetValueNullCommand}" IsEnabled="{Binding CanEditValue}" />
-          <Button Classes="tool" services:ButtonIcon.Name="Undo" Content="{x:Static res:Strings.ValueRevert}" Command="{Binding RevertValueCommand}" IsEnabled="{Binding CanEditValue}" />
+        <WrapPanel DockPanel.Dock="Top" Margin="4,2,0,0">
+          <Button Name="ApplyValueButton" Classes="tool" ToolTip.Tip="{x:Static res:Strings.GridSave}" AutomationProperties.Name="{x:Static res:Strings.GridSave}" Command="{Binding SaveValueCommand}" IsEnabled="{Binding CanEditValue}">
+            <PathIcon Data="{StaticResource IconSave}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+          </Button>
+          <Button Name="NullValueButton" Classes="tool" ToolTip.Tip="{x:Static res:Strings.ValueSetNull}" AutomationProperties.Name="{x:Static res:Strings.ValueSetNull}" Command="{Binding SetValueNullCommand}" IsEnabled="{Binding CanEditValue}">
+            <PathIcon Data="{StaticResource IconDelete}" Foreground="{DynamicResource IconRedBrush}" Width="14" Height="14" />
+          </Button>
+          <Button Name="RevertValueButton" Classes="tool" ToolTip.Tip="{x:Static res:Strings.ValueRevert}" AutomationProperties.Name="{x:Static res:Strings.ValueRevert}" Command="{Binding RevertValueCommand}" IsEnabled="{Binding CanEditValue}">
+            <PathIcon Data="{StaticResource IconUndo}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+          </Button>
+          <Button Name="SaveValueAsButton" Classes="tool" ToolTip.Tip="{x:Static res:Strings.ValueSaveAs}" AutomationProperties.Name="{x:Static res:Strings.ValueSaveAs}" Command="{Binding ExportValueCommand}">
+            <PathIcon Data="{StaticResource IconSaveAs}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+          </Button>
         </WrapPanel>
+        <StackPanel DockPanel.Dock="Top" DataContext="{Binding Preview}" x:DataType="pv:ValuePreviewViewModel" Margin="4,0,0,2" Spacing="2">
+          <WrapPanel Name="ValueModes" IsVisible="{Binding HasModes}">
+              <ToggleButton Name="ValueTextMode" Classes="view" IsVisible="{Binding HasText}" IsChecked="{Binding IsText, Mode=OneWay}" Command="{Binding SetModeCommand}" CommandParameter="{x:Static pv:ValueViewMode.Text}">
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                  <PathIcon Data="{StaticResource IconText}" Foreground="{DynamicResource IconBlueBrush}" Width="11" Height="11" />
+                  <TextBlock Text="{x:Static res:Strings.ValueModeText}" />
+                </StackPanel>
+              </ToggleButton>
+              <ToggleButton Name="ValueJsonMode" Classes="view" IsVisible="{Binding HasJson}" IsChecked="{Binding IsJson, Mode=OneWay}" Command="{Binding SetModeCommand}" CommandParameter="{x:Static pv:ValueViewMode.Json}">
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                  <PathIcon Data="{StaticResource IconCode}" Foreground="{DynamicResource IconBlueBrush}" Width="11" Height="11" />
+                  <TextBlock Text="{x:Static res:Strings.ValueModeJson}" />
+                </StackPanel>
+              </ToggleButton>
+              <ToggleButton Name="ValueXmlMode" Classes="view" IsVisible="{Binding HasXml}" IsChecked="{Binding IsXml, Mode=OneWay}" Command="{Binding SetModeCommand}" CommandParameter="{x:Static pv:ValueViewMode.Xml}">
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                  <PathIcon Data="{StaticResource IconCode}" Foreground="{DynamicResource IconBlueBrush}" Width="11" Height="11" />
+                  <TextBlock Text="{x:Static res:Strings.ValueModeXml}" />
+                </StackPanel>
+              </ToggleButton>
+              <ToggleButton Name="ValueHexMode" Classes="view" IsVisible="{Binding HasHex}" IsChecked="{Binding IsHex, Mode=OneWay}" Command="{Binding SetModeCommand}" CommandParameter="{x:Static pv:ValueViewMode.Hex}">
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                  <PathIcon Data="{StaticResource IconNumber}" Foreground="{DynamicResource IconBlueBrush}" Width="11" Height="11" />
+                  <TextBlock Text="{x:Static res:Strings.ValueModeHex}" />
+                </StackPanel>
+              </ToggleButton>
+              <ToggleButton Name="ValueImageMode" Classes="view" IsVisible="{Binding HasImage}" IsChecked="{Binding IsImage, Mode=OneWay}" Command="{Binding SetModeCommand}" CommandParameter="{x:Static pv:ValueViewMode.Image}">
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                  <PathIcon Data="{StaticResource IconImage}" Foreground="{DynamicResource IconBlueBrush}" Width="11" Height="11" />
+                  <TextBlock Text="{x:Static res:Strings.ValueModeImage}" />
+                </StackPanel>
+              </ToggleButton>
+              <ToggleButton Name="ValueDocumentMode" Classes="view" IsVisible="{Binding HasDocument}" IsChecked="{Binding IsDocument, Mode=OneWay}" Command="{Binding SetModeCommand}" CommandParameter="{x:Static pv:ValueViewMode.Document}">
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                  <PathIcon Data="{StaticResource IconDocument}" Foreground="{DynamicResource IconBlueBrush}" Width="11" Height="11" />
+                  <TextBlock Text="{x:Static res:Strings.ValueModeDocument}" />
+                </StackPanel>
+              </ToggleButton>
+          </WrapPanel>
+          <TextBlock Name="ValueInfo" Text="{Binding Info}" IsVisible="{Binding Info, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" FontSize="11" Opacity="0.85" TextWrapping="Wrap" />
+          <services:StatusLine Name="ValueNotice" Text="{Binding Notice}" IsError="True" />
+          <StackPanel IsVisible="{Binding IsBusy}" Spacing="2">
+            <TextBlock Text="{x:Static res:Strings.ValuePreparing}" FontSize="11" />
+            <ProgressBar IsIndeterminate="True" AutomationProperties.Name="{x:Static res:Strings.ValuePreparing}" />
+          </StackPanel>
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Top" Name="ValueSaving" Text="{Binding SavingValueText}" IsVisible="{Binding SavingValueText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" FontSize="11" Margin="4,0" />
         <Panel>
-          <DockPanel IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Panel IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <DockPanel IsVisible="{Binding Preview.ShowsBox}">
             <ComboBox DockPanel.Dock="Top" Name="ValueBoolean" ItemsSource="{Binding BooleanChoices}" SelectedItem="{Binding ValueEdit, Mode=TwoWay}" HorizontalAlignment="Stretch" Margin="4"
                       IsVisible="{Binding IsBooleanValue}" AutomationProperties.Name="{Binding ValuePanelText}" />
             <TextBox Name="ValueBox" Text="{Binding ValueEdit, Mode=TwoWay}" IsReadOnly="{Binding IsValueReadOnly}" AcceptsReturn="True" TextWrapping="Wrap" FontSize="12"
                      IsVisible="{Binding IsTextValue}" AutomationProperties.Name="{Binding ValuePanelText}" />
           </DockPanel>
+          <TextBox Name="ValuePreviewText" Text="{Binding Preview.PreviewText, Mode=OneWay}" IsVisible="{Binding Preview.ShowsPreviewText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                   FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace" FontSize="12"
+                   ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="{Binding ValuePanelText}" />
+          <Panel Name="ValueImagePanel" IsVisible="{Binding Preview.ShowsImage}">
+            <diagram:ImagePreview Name="ValueImage" Data="{Binding Preview.ImageData}" AutomationProperties.Name="{Binding Preview.Info}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="{DynamicResource SystemAltMediumHighColor}">
+          <Button Name="ImageZoomIn" Classes="tool" ToolTip.Tip="{x:Static res:Strings.ValueZoomIn}" AutomationProperties.Name="{x:Static res:Strings.ValueZoomIn}" Click="OnImageZoomIn">
+            <PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+          </Button>
+          <Button Name="ImageZoomOut" Classes="tool" ToolTip.Tip="{x:Static res:Strings.ValueZoomOut}" AutomationProperties.Name="{x:Static res:Strings.ValueZoomOut}" Click="OnImageZoomOut">
+            <PathIcon Data="{StaticResource IconZoomOut}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+          </Button>
+          <Button Name="ImageZoomFit" Classes="tool" ToolTip.Tip="{x:Static res:Strings.ValueZoomFit}" AutomationProperties.Name="{x:Static res:Strings.ValueZoomFit}" Click="OnImageZoomFit">
+            <PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+          </Button>
+            </StackPanel>
+          </Panel>
+          <TextBlock Name="ValueDocument" IsVisible="{Binding Preview.ShowsDocument}" Text="{x:Static res:Strings.ValueDocumentOnly}" TextWrapping="Wrap" FontSize="12" Margin="8" />
+          </Panel>
           <StackPanel Name="ValueHint" Spacing="12" VerticalAlignment="Center" Margin="8" IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNull}}">
             <TextBlock Text="{x:Static res:Strings.ValueHint}" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" />
           </StackPanel>

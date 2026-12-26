@@ -1,4 +1,6 @@
+using System.Buffers.Binary;
 using System.Data.Common;
+using MyDataAdministrator.Application.Abstractions.Spatial;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
 using MySqlConnector;
@@ -23,7 +25,15 @@ internal sealed class MySqlFamilyProvider(string connectorId, string displayName
     /// Zero dates are allowed (see the connection factory), so every date arrives as <see cref="MySqlDateTime"/>: the rest
     /// of the application expects a <see cref="DateTime"/>. A date that does not exist stays as the text of the server.
     /// </summary>
-    public override object? ReadValue(DbDataReader reader, int ordinal) => Normalize(base.ReadValue(reader, ordinal));
+    public override object? ReadValue(DbDataReader reader, int ordinal)
+    {
+        var value = Normalize(base.ReadValue(reader, ordinal));
+
+        // The stored form of a geometry is 4 bytes of SRID followed by WKB, with X the longitude (ADR-MDA-079).
+        return value is byte[] { Length: >= 9 } bytes && reader.GetDataTypeName(ordinal) == "GEOMETRY"
+            ? new SpatialValue(BinaryPrimitives.ReadInt32LittleEndian(bytes), bytes[4..])
+            : value;
+    }
 
     internal static object? Normalize(object? value) => value is MySqlDateTime date
         ? date.IsValidDateTime ? date.GetDateTime() : "0000-00-00"

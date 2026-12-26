@@ -1,4 +1,5 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Spatial;
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
@@ -200,7 +201,32 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
         Assert.Equal(new DateTimeOffset(2026, 12, 19, 10, 0, 0, TimeSpan.Zero), row[2]);
         Assert.Equal(new byte[] { 1, 2 }, row[3]);
         Assert.Equal("olá", row[4]);
-        Assert.Equal("<geography>", row[5]);
+        Assert.Equal("SRID=4326;POINT(-34.9 -8.05)", Assert.IsType<SpatialValue>(row[5]).ToString());
+        Assert.Null(row[6]);
+    }
+
+    [Fact]
+    public async Task SpatialValues_KeepTheirShapeAndSystem()
+    {
+        var session = await OpenAsync();
+
+        var result = (await ExecuteAsync(session, """
+            SELECT geometry::STGeomFromText('POLYGON((0 0,4 0,4 4,0 4,0 0),(1 1,2 1,2 2,1 1))', 3857),
+                   geometry::STGeomFromText('MULTIPOLYGON(((0 0,1 0,1 1,0 0)),((5 5,6 5,6 6,5 5)))', 0),
+                   geometry::STGeomFromText('GEOMETRYCOLLECTION(POINT(1 1),LINESTRING(0 0,1 1),GEOMETRYCOLLECTION(POINT(2 2)))', 0),
+                   geography::STGeomFromText('LINESTRING(-46.6 -23.5, -43.2 -22.9, -40 -20)', 4326),
+                   geometry::STGeomFromText('POINT EMPTY', 0),
+                   geometry::STGeomFromText('CIRCULARSTRING(0 0,1 1,2 0)', 0),
+                   CAST(NULL AS geometry)
+            """)).Value;
+
+        var row = Assert.Single(await ReadAsync(result.ResultSets.Single()));
+        Assert.Equal("SRID=3857;POLYGON((0 0,4 0,4 4,0 4,0 0),(1 1,2 1,2 2,1 1))", row[0]!.ToString());
+        Assert.Equal("MULTIPOLYGON(((0 0,1 0,1 1,0 0)),((5 5,6 5,6 6,5 5)))", row[1]!.ToString());
+        Assert.Equal("GEOMETRYCOLLECTION(POINT(1 1),LINESTRING(0 0,1 1),GEOMETRYCOLLECTION(POINT(2 2)))", row[2]!.ToString());
+        Assert.Equal("SRID=4326;LINESTRING(-46.6 -23.5,-43.2 -22.9,-40 -20)", row[3]!.ToString());
+        Assert.True(Assert.IsType<SpatialValue>(row[4]).Shape!.Geometry.IsEmpty);
+        Assert.Equal("<geometry>", row[5]);
         Assert.Null(row[6]);
     }
 

@@ -1,4 +1,5 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Spatial;
 using MyDataAdministrator.Application.Contracts.Access;
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.BuildingBlocks;
@@ -424,6 +425,21 @@ public abstract class MySqlFamilyConnectorTests : IAsyncLifetime
         var plan = await PlanProbe.MeasureAsync(Connector, session, "SELECT * FROM customers c JOIN regions r ON r.code = c.region", Ct);
 
         Assert.Contains(PlanProbe.All(plan), n => n.ActualRows is > 0);
+    }
+
+    // The stored form is SRID plus WKB with X the longitude; MySQL takes the axis order of 4326 as latitude first unless told.
+    [Fact]
+    public async Task Geometries_AreReadWithLongitudeAsX()
+    {
+        var session = await OpenAsync();
+        var axisOrder = Connector.Descriptor.Id == "mariadb" ? string.Empty : ", 'axis-order=long-lat'";
+
+        var result = await ExecuteAsync(session, $"SELECT ST_GeomFromText('POINT(-46.63 -23.55)', 4326{axisOrder}), ST_GeomFromText('LINESTRING(0 0,1 2)'), CAST(NULL AS BINARY)");
+
+        Assert.True(result.IsSuccess, result.Error?.Message);
+        var row = Assert.Single(await ReadAsync(result.Value.ResultSets.Single()));
+        Assert.Equal("SRID=4326;POINT(-46.63 -23.55)", Assert.IsType<SpatialValue>(row[0]).ToString());
+        Assert.Equal("LINESTRING(0 0,1 2)", Assert.IsType<SpatialValue>(row[1]).ToString());
     }
 
     private async Task<IDatabaseSession> OpenAsync(bool readOnly = false)

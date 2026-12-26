@@ -30,6 +30,18 @@ internal sealed class PostgreSqlProvider(string connectorId, string displayName)
     }
 
     /// <inheritdoc />
+    public override object? ReadValue(DbDataReader reader, int ordinal)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        if (PostgreSqlSpatial.IsPostGis(reader.GetDataTypeName(ordinal)))
+        {
+            return reader.IsDBNull(ordinal) ? null : PostgreSqlSpatial.Read(reader, ordinal);
+        }
+
+        return PostgreSqlSpatial.Convert(base.ReadValue(reader, ordinal));
+    }
+
+    /// <inheritdoc />
     public override Error MapException(DbException exception)
     {
         ArgumentNullException.ThrowIfNull(exception);

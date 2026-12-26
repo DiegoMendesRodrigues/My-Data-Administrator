@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aprovado** pelo responsável pelo produto em 25/12/2026. **Não implementado.** |
+| Status | **Aprovado** pelo responsável pelo produto em 25/12/2026. **Implementado** nas Sprints 83 e 84 (26/12/2026); PostGIS, MySQL e MariaDB ainda sem execução fora do CI. |
 | Data | 2026-12-25 |
 | Requisitos | RF-MDA-038, RF-MDA-030, RNF-MDA-014 |
 | Substitui | — |
@@ -104,3 +104,13 @@ Blocos de mapa pela rede, reprojeção fora do PostGIS, edição, medição, ras
 - **PoC, antes da tela:** primeiro o PostgreSQL, para escolher entre os caminhos de leitura; depois os bancos marcados na tabela. Usa um ponto conhecido fora da diagonal, para revelar eixos trocados.
 - **PostgreSQL:** `geometry` e `geography`; SRID 4326, 3857, 4674, uma zona UTM, 0 e um inexistente; tabela aberta e consulta livre; tipos nativos; extensão fora do `search_path`.
 - **Pronto quando** todos os casos do PostgreSQL acima passam no CI, o mesmo ponto cai no mesmo lugar em todos os bancos suportados, WKB malformado não derruba o aplicativo e o teste sem rede passa.
+
+## Resultado das PoCs e da implementação (26/12/2026)
+
+- **PostgreSQL: caminho 3, leitura binária direta.** Com o Npgsql 10.0.4, um tipo sem conversor recusa `GetValue`, `GetStream` e `GetFieldValue<byte[]>`, mas `GetBytes` entrega os bytes crus. No PostGIS eles são o EWKB com SRID, tanto em `geometry` quanto em `geography`, em tabela aberta ou consulta livre, sem mudar o SQL e sem pacote. A PoC foi feita contra um servidor simulado (não há PostgreSQL na máquina de desenvolvimento); a confirmação com PostGIS real é o teste `PostgreSqlSpatialTests` do CI, que passou a usar `postgis/postgis:17-3.5-alpine`.
+- **SQL Server: suportado** com leitor próprio de [MS-SSCLRT] (`SqlServerSpatial`), conferido no LocalDB; o NetTopologySuite não entrou. Curvas continuam como `<geometry>`/`<geography>`.
+- **MySQL e MariaDB:** SRID de 4 bytes + WKB, X = longitude; só o CI confere.
+- **DuckDB: não suportado.** O driver 2.0.1 não reconhece `GEOMETRY`; a consulta agora volta como capacidade não suportada em vez de exceção. Colunas de latitude e longitude funcionam.
+- **Teto de vértices:** 20.000 por forma (acima disso a forma é simplificada, com aviso) e 500.000 por valor na leitura.
+- O círculo nativo do PostgreSQL é desenhado como polígono de 64 lados; grade e exportação mantêm o texto do servidor.
+- Natural Earth 1:110m, versão 5.1.2, reduzido a anéis com 2 casas (128 KB).

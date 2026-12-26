@@ -1,4 +1,5 @@
 using System.Globalization;
+using MyDataAdministrator.Application.Abstractions.Spatial;
 
 namespace MyDataAdministrator.Engines.ImportExport;
 
@@ -40,6 +41,10 @@ internal static class ValueText
                 return Convert.ToBase64String(bytes);
             case char c:
                 return c.ToString();
+            case SpatialValue shape:
+                // Written as text with the SRID (ADR-MDA-079): the file does not keep the binary form.
+                warning = "spatial_as_text";
+                return shape.ToString();
             default:
                 warning = "unsupported_type";
                 return Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;

@@ -1,5 +1,6 @@
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
+using MyDataAdministrator.Application.Abstractions.Spatial;
 
 namespace MyDataAdministrator.Connectors.MongoDb;
 
@@ -37,9 +38,17 @@ internal static class MongoDbValues
         BsonType.ObjectId => value.AsObjectId.ToString(),
         BsonType.Binary when value.AsBsonBinaryData.SubType == BsonBinarySubType.Binary => value.AsBsonBinaryData.Bytes,
         BsonType.Decimal128 => Decimal128ToClr(value.AsDecimal128),
-        BsonType.Document or BsonType.Array => value.ToJson(Relaxed),
+        BsonType.Document => Document(value.AsBsonDocument),
+        BsonType.Array => value.ToJson(Relaxed),
         _ => value.ToJson(Relaxed),
     };
+
+    // A GeoJSON geometry is a spatial value (ADR-MDA-079); any other document is its JSON.
+    private static object Document(BsonDocument document)
+    {
+        var json = document.ToJson(Relaxed);
+        return document.Contains("type") && GeoJson.TryRead(json) is { } geometry ? new SpatialValue(4326, Wkb.Write(geometry)) : json;
+    }
 
     private static object Decimal128ToClr(Decimal128 value)
     {

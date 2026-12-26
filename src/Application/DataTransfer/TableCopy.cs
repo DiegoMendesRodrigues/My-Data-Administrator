@@ -269,7 +269,10 @@ internal sealed class TransferSink(
             var (value, code) = TransferValues.Convert(row[i], mapped[i].Target.Kind);
             if (code is not null)
             {
-                Fatal = new SinkFatal(code, "A value does not fit the type of its target column; nothing was kept.", Read);
+                var reason = code == TransferValues.SpatialCode
+                    ? "Spatial columns are not copied between databases; nothing was kept."
+                    : "A value does not fit the type of its target column; nothing was kept.";
+                Fatal = new SinkFatal(code, reason, Read);
                 return false;
             }
 

@@ -5274,6 +5274,162 @@ public static class Strings
     /// <summary>UI text GenerateSaveReport.</summary>
     public static string GenerateSaveReport => Get(nameof(GenerateSaveReport));
 
+    /// <summary>UI text ValueModeText.</summary>
+    public static string ValueModeText => Get(nameof(ValueModeText));
+
+    /// <summary>UI text ValueModeJson.</summary>
+    public static string ValueModeJson => Get(nameof(ValueModeJson));
+
+    /// <summary>UI text ValueModeXml.</summary>
+    public static string ValueModeXml => Get(nameof(ValueModeXml));
+
+    /// <summary>UI text ValueModeHex.</summary>
+    public static string ValueModeHex => Get(nameof(ValueModeHex));
+
+    /// <summary>UI text ValueModeImage.</summary>
+    public static string ValueModeImage => Get(nameof(ValueModeImage));
+
+    /// <summary>UI text ValueModeDocument.</summary>
+    public static string ValueModeDocument => Get(nameof(ValueModeDocument));
+
+    /// <summary>UI text ValueSaveAs.</summary>
+    public static string ValueSaveAs => Get(nameof(ValueSaveAs));
+
+    /// <summary>UI text ValueInfo.</summary>
+    public static string ValueInfo => Get(nameof(ValueInfo));
+
+    /// <summary>UI text ValueKindBinary.</summary>
+    public static string ValueKindBinary => Get(nameof(ValueKindBinary));
+
+    /// <summary>UI text ValueKindText.</summary>
+    public static string ValueKindText => Get(nameof(ValueKindText));
+
+    /// <summary>UI text ValueImageTooLarge.</summary>
+    public static string ValueImageTooLarge => Get(nameof(ValueImageTooLarge));
+
+    /// <summary>UI text ValueImageInvalid.</summary>
+    public static string ValueImageInvalid => Get(nameof(ValueImageInvalid));
+
+    /// <summary>UI text ValueDocumentOnly.</summary>
+    public static string ValueDocumentOnly => Get(nameof(ValueDocumentOnly));
+
+    /// <summary>UI text ValueSaving.</summary>
+    public static string ValueSaving => Get(nameof(ValueSaving));
+
+    /// <summary>UI text ValueSaved.</summary>
+    public static string ValueSaved => Get(nameof(ValueSaved));
+
+    /// <summary>UI text ValueSaveFailed.</summary>
+    public static string ValueSaveFailed => Get(nameof(ValueSaveFailed));
+
+    /// <summary>UI text ValuePreparing.</summary>
+    public static string ValuePreparing => Get(nameof(ValuePreparing));
+
+    /// <summary>UI text ValueZoomIn.</summary>
+    public static string ValueZoomIn => Get(nameof(ValueZoomIn));
+
+    /// <summary>UI text ValueZoomOut.</summary>
+    public static string ValueZoomOut => Get(nameof(ValueZoomOut));
+
+    /// <summary>UI text ValueZoomFit.</summary>
+    public static string ValueZoomFit => Get(nameof(ValueZoomFit));
+
+    /// <summary>UI text ShortcutSaveValue.</summary>
+    public static string ShortcutSaveValue => Get(nameof(ShortcutSaveValue));
+
+    /// <summary>UI text ShortcutMap.</summary>
+    public static string ShortcutMap => Get(nameof(ShortcutMap));
+
+    /// <summary>UI text ErrorTransferSpatial.</summary>
+    public static string ErrorTransferSpatial => Get(nameof(ErrorTransferSpatial));
+
+    /// <summary>UI text MapViewTitle.</summary>
+    public static string MapViewTitle => Get(nameof(MapViewTitle));
+
+    /// <summary>UI text MapLayerLabel.</summary>
+    public static string MapLayerLabel => Get(nameof(MapLayerLabel));
+
+    /// <summary>UI text MapLayerGeographic.</summary>
+    public static string MapLayerGeographic => Get(nameof(MapLayerGeographic));
+
+    /// <summary>UI text MapLayerPlane.</summary>
+    public static string MapLayerPlane => Get(nameof(MapLayerPlane));
+
+    /// <summary>UI text MapColumnLabel.</summary>
+    public static string MapColumnLabel => Get(nameof(MapColumnLabel));
+
+    /// <summary>UI text MapLatitude.</summary>
+    public static string MapLatitude => Get(nameof(MapLatitude));
+
+    /// <summary>UI text MapLongitude.</summary>
+    public static string MapLongitude => Get(nameof(MapLongitude));
+
+    /// <summary>UI text MapTreatAsGeographic.</summary>
+    public static string MapTreatAsGeographic => Get(nameof(MapTreatAsGeographic));
+
+    /// <summary>UI text MapSummary.</summary>
+    public static string MapSummary => Get(nameof(MapSummary));
+
+    /// <summary>UI text MapOmitted.</summary>
+    public static string MapOmitted => Get(nameof(MapOmitted));
+
+    /// <summary>UI text MapSimplified.</summary>
+    public static string MapSimplified => Get(nameof(MapSimplified));
+
+    /// <summary>UI text MapReprojected.</summary>
+    public static string MapReprojected => Get(nameof(MapReprojected));
+
+    /// <summary>UI text MapLimit.</summary>
+    public static string MapLimit => Get(nameof(MapLimit));
+
+    /// <summary>UI text MapLoadedRows.</summary>
+    public static string MapLoadedRows => Get(nameof(MapLoadedRows));
+
+    /// <summary>UI text MapExtraDimensions.</summary>
+    public static string MapExtraDimensions => Get(nameof(MapExtraDimensions));
+
+    /// <summary>UI text MapApproximate.</summary>
+    public static string MapApproximate => Get(nameof(MapApproximate));
+
+    /// <summary>UI text MapNoReprojection.</summary>
+    public static string MapNoReprojection => Get(nameof(MapNoReprojection));
+
+    /// <summary>UI text MapUnknownSystem.</summary>
+    public static string MapUnknownSystem => Get(nameof(MapUnknownSystem));
+
+    /// <summary>UI text MapPlaneNote.</summary>
+    public static string MapPlaneNote => Get(nameof(MapPlaneNote));
+
+    /// <summary>UI text MapNothing.</summary>
+    public static string MapNothing => Get(nameof(MapNothing));
+
+    /// <summary>UI text MapReading.</summary>
+    public static string MapReading => Get(nameof(MapReading));
+
+    /// <summary>UI text MapReprojecting.</summary>
+    public static string MapReprojecting => Get(nameof(MapReprojecting));
+
+    /// <summary>UI text MapCancelled.</summary>
+    public static string MapCancelled => Get(nameof(MapCancelled));
+
+    /// <summary>UI text MapCancel.</summary>
+    public static string MapCancel => Get(nameof(MapCancel));
+
+    /// <summary>UI text MapSavePng.</summary>
+    public static string MapSavePng => Get(nameof(MapSavePng));
+
+    /// <summary>UI text MapSaved.</summary>
+    public static string MapSaved => Get(nameof(MapSaved));
+
+    /// <summary>UI text MapSaveFailed.</summary>
+    public static string MapSaveFailed => Get(nameof(MapSaveFailed));
+
+    /// <summary>UI text MapCredit.</summary>
+    public static string MapCredit => Get(nameof(MapCredit));
+
+    /// <summary>UI text MapDrawingName.</summary>
+    public static string MapDrawingName => Get(nameof(MapDrawingName));
+
     /// <summary>Text of the generator of fictitious data by its code (dots become underscores).</summary>
     public static string GenerationText(string code) => Manager.GetString("Generate_" + code.Replace('.', '_'), Culture) ?? code;
 }

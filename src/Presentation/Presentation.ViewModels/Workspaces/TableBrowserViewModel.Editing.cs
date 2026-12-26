@@ -3,7 +3,9 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Spatial;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Browsing;
 using MyDataAdministrator.Application.Contracts.Editing;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
@@ -221,8 +223,10 @@ public sealed partial class TableBrowserViewModel
     private static bool IsEditableKind(BrowseValueKind kind) => kind != BrowseValueKind.Other;
 
     /// <summary>A binary value is edited as hexadecimal text, up to 8 KiB; bigger ones stay read-only.</summary>
-    private static bool IsEditableValue(BrowseValueKind kind, object? value) =>
-        IsEditableKind(kind) && (kind != BrowseValueKind.Binary || value is not byte[] { Length: > 8 * 1024 });
+    // A spatial value or column is read only (ADR-MDA-079).
+    private static bool IsEditableValue(BrowseColumnDto column, object? value) =>
+        IsEditableKind(column.Kind) && value is not SpatialValue && !SpatialTypes.IsSpatial(column.DataType)
+        && (column.Kind != BrowseValueKind.Binary || value is not byte[] { Length: > 8 * 1024 });
 
     private IReadOnlyList<object?>? KeyOf(IReadOnlyList<object?> raw)
     {
@@ -263,10 +267,10 @@ public sealed partial class TableBrowserViewModel
 
             var column = _columns[i];
             var value = raw?[i];
-            var editable = IsEditableValue(column.Kind, value) && (kind == RowChangeKind.Insert || !column.IsPrimaryKey);
+            var editable = IsEditableValue(column, value) && (kind == RowChangeKind.Insert || !column.IsPrimaryKey);
             var note = column.IsPrimaryKey && kind != RowChangeKind.Insert
                 ? Strings.EditKeyReadOnly
-                : IsEditableValue(column.Kind, value)
+                : IsEditableValue(column, value)
                     ? (column.Kind == BrowseValueKind.Binary ? (column.DataType ?? string.Empty) + " · " + Strings.EditBinaryHint : column.DataType ?? string.Empty)
                     : Strings.EditNotEditable;
             Fields.Add(new FieldEditViewModel(
@@ -340,7 +344,7 @@ public sealed partial class TableBrowserViewModel
     /// <summary>Whether the cell of <paramref name="column"/> in <paramref name="raw"/> can be changed.</summary>
     internal bool CanEditCell(IReadOnlyList<object?>? raw, int column) =>
         CanEdit && _columns is not null && raw is not null && column >= 0 && column < _columns.Count && !_unmapped.Contains(column)
-        && !_columns[column].IsPrimaryKey && IsEditableValue(_columns[column].Kind, raw[column]);
+        && !_columns[column].IsPrimaryKey && IsEditableValue(_columns[column], raw[column]);
 
     internal bool IsBooleanColumn(int column) => _columns is not null && column >= 0 && column < _columns.Count && _columns[column].Kind == BrowseValueKind.Boolean;
 
@@ -459,7 +463,7 @@ public sealed partial class TableBrowserViewModel
             {
                 var column = _columns[firstColumn + c];
                 var value = raw[firstColumn + c];
-                if (column.IsPrimaryKey || !IsEditableValue(column.Kind, value))
+                if (column.IsPrimaryKey || !IsEditableValue(column, value))
                 {
                     return RefusePaste(Strings.Format(Strings.EditPasteNotEditable, column.Name));
                 }

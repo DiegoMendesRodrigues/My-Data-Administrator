@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Schema;
+using MyDataAdministrator.Application.Abstractions.Spatial;
 using MyDataAdministrator.Application.Contracts.Comparison;
 
 namespace MyDataAdministrator.Engines.Migration;
@@ -100,16 +101,11 @@ internal sealed partial class RowComparer : IRowComparer
 
         private static bool IsFixedText(string type) => type is "CHAR" or "NCHAR" or "BPCHAR" or "CHARACTER";
 
-        private static bool IsSpatial(string type) =>
-            type is "POINT" or "LINESTRING" or "POLYGON" or "MULTIPOINT" or "MULTILINESTRING" or "MULTIPOLYGON" or "GEOMETRY"
-                or "GEOGRAPHY" or "GEOMETRYCOLLECTION" or "GEOMCOLLECTION" or "SDO_GEOMETRY" or "ST_GEOMETRY"
-                or "POINT_2D" or "LINESTRING_2D" or "POLYGON_2D" or "BOX_2D";
-
         private static Category CategoryOf(
             BrowseValueKind a, BrowseValueKind b, string source, string target, string sourceConnector, string targetConnector)
         {
             // SQL Server's "timestamp" is a row version: it means nothing in another table.
-            if (IsSpatial(source) || IsSpatial(target) || IsRowVersion(sourceConnector, source) || IsRowVersion(targetConnector, target))
+            if (SpatialTypes.IsSpatial(source) || SpatialTypes.IsSpatial(target) || IsRowVersion(sourceConnector, source) || IsRowVersion(targetConnector, target))
             {
                 return Category.None;
             }

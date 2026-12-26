@@ -84,6 +84,9 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
     /// <inheritdoc />
     public virtual IMonitoringProvider? Monitoring { get; } = new RelationalMonitoringProvider(MonitorFlavor.PostgreSql);
 
+    /// <summary>Reprojection with PostGIS (ADR-MDA-079); without the extension the use case says so.</summary>
+    public virtual ISpatialReprojector? SpatialReprojector { get; } = new PostGisReprojector();
+
     /// <inheritdoc />
     public virtual IAccessControlProvider? AccessControl { get; } = new PostgreSqlAccessControl();
 

@@ -5402,4 +5402,56 @@ A restore replaces the current data.</value>
   <data name="Generate_statusFailed" xml:space="preserve"><value>Failed</value></data>
   <data name="Generate_statusNotStarted" xml:space="preserve"><value>Not started</value></data>
   <data name="Generate_statusUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="ValueModeText" xml:space="preserve"><value>Text</value></data>
+  <data name="ValueModeJson" xml:space="preserve"><value>JSON</value></data>
+  <data name="ValueModeXml" xml:space="preserve"><value>XML</value></data>
+  <data name="ValueModeHex" xml:space="preserve"><value>Hexadecimal</value></data>
+  <data name="ValueModeImage" xml:space="preserve"><value>Image</value></data>
+  <data name="ValueModeDocument" xml:space="preserve"><value>Document</value></data>
+  <data name="ValueSaveAs" xml:space="preserve"><value>Save value as...</value></data>
+  <data name="ValueInfo" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="ValueKindBinary" xml:space="preserve"><value>Binary</value></data>
+  <data name="ValueKindText" xml:space="preserve"><value>Text</value></data>
+  <data name="ValueImageTooLarge" xml:space="preserve"><value>Image too large to show (limit of 20 MB and 50 megapixels). Use "Save value as".</value></data>
+  <data name="ValueImageInvalid" xml:space="preserve"><value>The image could not be shown: the content is incomplete or invalid. Use "Save value as".</value></data>
+  <data name="ValueDocumentOnly" xml:space="preserve"><value>This type is not shown in the application. Use "Save value as" to open it in another program.</value></data>
+  <data name="ValueSaving" xml:space="preserve"><value>Saving {0} of {1}</value></data>
+  <data name="ValueSaved" xml:space="preserve"><value>Value saved to {0}</value></data>
+  <data name="ValueSaveFailed" xml:space="preserve"><value>The value could not be saved: {0}</value></data>
+  <data name="ValuePreparing" xml:space="preserve"><value>Preparing the content...</value></data>
+  <data name="ValueZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="ValueZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="ValueZoomFit" xml:space="preserve"><value>Fit</value></data>
+  <data name="ShortcutSaveValue" xml:space="preserve"><value>Save value as</value></data>
+  <data name="ShortcutMap" xml:space="preserve"><value>Show on map</value></data>
+  <data name="ErrorTransferSpatial" xml:space="preserve"><value>Spatial columns are not copied between databases; nothing was kept.</value></data>
+  <data name="MapViewTitle" xml:space="preserve"><value>Map</value></data>
+  <data name="MapLayerLabel" xml:space="preserve"><value>Layer</value></data>
+  <data name="MapLayerGeographic" xml:space="preserve"><value>Longitude and latitude</value></data>
+  <data name="MapLayerPlane" xml:space="preserve"><value>Plane</value></data>
+  <data name="MapColumnLabel" xml:space="preserve"><value>Column</value></data>
+  <data name="MapLatitude" xml:space="preserve"><value>Latitude</value></data>
+  <data name="MapLongitude" xml:space="preserve"><value>Longitude</value></data>
+  <data name="MapTreatAsGeographic" xml:space="preserve"><value>Treat as longitude and latitude</value></data>
+  <data name="MapSummary" xml:space="preserve"><value>{0} shapes drawn</value></data>
+  <data name="MapOmitted" xml:space="preserve"><value>{0} omitted (empty, curved or unreadable)</value></data>
+  <data name="MapSimplified" xml:space="preserve"><value>{0} simplified for having too many vertices</value></data>
+  <data name="MapReprojected" xml:space="preserve"><value>{0} reprojected from SRID {1}</value></data>
+  <data name="MapLimit" xml:space="preserve"><value>only the first {0} shapes are drawn</value></data>
+  <data name="MapLoadedRows" xml:space="preserve"><value>the map shows only the loaded rows</value></data>
+  <data name="MapExtraDimensions" xml:space="preserve"><value>Z and M coordinates are ignored in the drawing</value></data>
+  <data name="MapApproximate" xml:space="preserve"><value>circles are drawn as approximate polygons</value></data>
+  <data name="MapNoReprojection" xml:space="preserve"><value>SRID {0}: drawn on the plane, without background ({1})</value></data>
+  <data name="MapUnknownSystem" xml:space="preserve"><value>the server does not know the reference system</value></data>
+  <data name="MapPlaneNote" xml:space="preserve"><value>the plane has no background: the coordinates are not longitude and latitude</value></data>
+  <data name="MapNothing" xml:space="preserve"><value>No shape to draw</value></data>
+  <data name="MapReading" xml:space="preserve"><value>{0} shapes read of {1}</value></data>
+  <data name="MapReprojecting" xml:space="preserve"><value>Reprojecting: {0} of {1}</value></data>
+  <data name="MapCancelled" xml:space="preserve"><value>stopped: what was drawn stays</value></data>
+  <data name="MapCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="MapSavePng" xml:space="preserve"><value>Save PNG</value></data>
+  <data name="MapSaved" xml:space="preserve"><value>Map saved to {0}</value></data>
+  <data name="MapSaveFailed" xml:space="preserve"><value>Could not save the map: {0}</value></data>
+  <data name="MapCredit" xml:space="preserve"><value>Outlines: Natural Earth (public domain)</value></data>
+  <data name="MapDrawingName" xml:space="preserve"><value>Map of the shapes of the result</value></data>
 </root>

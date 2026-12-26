@@ -217,7 +217,9 @@ internal sealed class FakeModelFileService : IModelFileService
 /// <summary>In-memory script files, with the paths the next dialogs will return.</summary>
 internal sealed class FakeScriptFileService : IScriptFileService
 {
-    public Task<string?> PickReportFileAsync(string suggestedName, string extension, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
+    public Task<string?> PickReportFileAsync(string suggestedName, string extension, CancellationToken cancellationToken) => Task.FromResult(NextReportPath);
+
+    public string? NextReportPath { get; set; }
 
     public string? NextOpenPath { get; set; }
 

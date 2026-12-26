@@ -101,7 +101,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
         Name = name;
         if (grid is null)
         {
-            Grid = new ResultGridViewModel(name, this) { CloseTab = CloseCommand };
+            Grid = new ResultGridViewModel(name, this) { CloseTab = CloseCommand, Files = owner.Files, Reprojector = Map.MapReprojection.For(owner) };
             Grid.Export = new ExportViewModel(owner, name, CreateExportRequest);
         }
         else

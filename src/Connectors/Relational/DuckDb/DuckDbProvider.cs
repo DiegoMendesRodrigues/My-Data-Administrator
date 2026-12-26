@@ -87,6 +87,13 @@ internal sealed class DuckDbProvider() : AdoNetProvider(DuckDbConnector.Id, "Duc
         };
     }
 
+    // The driver does not know some types (GEOMETRY, ADR-MDA-079) and throws while describing the column: that is an
+    // unsupported result, not a failure of the application.
+    public override Error? MapOtherException(Exception exception) =>
+        exception is ArgumentException && exception.Message.StartsWith("Unrecognised type", StringComparison.Ordinal)
+            ? Error.Unsupported($"{ErrorPrefix}.type_unsupported", "DuckDB returned a type that cannot be read. " + exception.Message)
+            : base.MapOtherException(exception);
+
     public override object? ReadValue(DbDataReader reader, int ordinal)
     {
         ArgumentNullException.ThrowIfNull(reader);

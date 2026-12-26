@@ -67,6 +67,21 @@ internal sealed class SqlServerProvider(string connectorId, string displayName) 
             || type.EndsWith("geometry", StringComparison.OrdinalIgnoreCase)
             || type.EndsWith("hierarchyid", StringComparison.OrdinalIgnoreCase))
         {
+            var geography = type.EndsWith("geography", StringComparison.OrdinalIgnoreCase);
+            if (geography || type.EndsWith("geometry", StringComparison.OrdinalIgnoreCase))
+            {
+                // The bytes of the type, not the object of Microsoft.SqlServer.Types (ADR-MDA-079); a curve stays as before.
+                if (reader.IsDBNull(ordinal))
+                {
+                    return null;
+                }
+
+                if (reader is SqlDataReader sql && SqlServerSpatial.Read(sql.GetSqlBytes(ordinal).Value, geography) is { } shape)
+                {
+                    return shape;
+                }
+            }
+
             // The driver reports the type qualified by database and schema (db.sys.geography).
             return reader.IsDBNull(ordinal) ? null : $"<{type[(type.LastIndexOf('.') + 1)..]}>";
         }

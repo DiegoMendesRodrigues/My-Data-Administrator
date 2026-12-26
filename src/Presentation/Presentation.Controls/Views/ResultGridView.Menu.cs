@@ -71,6 +71,8 @@ public partial class ResultGridView
                 "CellClearFilters" => model.HasFilters && !model.HasPendingChanges,
                 "CellEdit" => model.CanEditValue,
                 "CellGroup" => model.Analysis is not null,
+                "CellSaveValue" => model.CanSaveValue,
+                "CellMap" => model.HasMapData,
                 "CellExport" => model.Export is { IsExporting: false },
                 "CellRefresh" => model.CanRefresh && !model.HasPendingChanges,
                 _ => true,
@@ -91,6 +93,14 @@ public partial class ResultGridView
     private void OnCellFilter(object? sender, RoutedEventArgs e) => _ = ShowFiltersAsync(onCurrentColumn: true);
 
     private void OnCellClearFilters(object? sender, RoutedEventArgs e) => _model?.RemoveFiltersCommand.Execute(null);
+
+    private void OnCellSaveValue(object? sender, RoutedEventArgs e) => _model?.ExportValueCommand.Execute(null);
+
+    private void OnImageZoomIn(object? sender, RoutedEventArgs e) => ValueImage.Zoom(1.25);
+
+    private void OnImageZoomOut(object? sender, RoutedEventArgs e) => ValueImage.Zoom(1 / 1.25);
+
+    private void OnImageZoomFit(object? sender, RoutedEventArgs e) => ValueImage.FitToView();
 
     private void OnCellExport(object? sender, RoutedEventArgs e) => _model?.Export?.ExportCommand.Execute(null);
 

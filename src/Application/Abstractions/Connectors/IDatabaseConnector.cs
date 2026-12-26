@@ -51,6 +51,9 @@ public interface IDatabaseConnector
     /// <summary>Search of objects in the whole database (ADR-MDA-074); <c>null</c> when the connector has none.</summary>
     IObjectSearchProvider? ObjectSearch => null;
 
+    /// <summary>Reprojects shapes on the server (RF-MDA-038, ADR-MDA-079); <c>null</c> when the connector cannot.</summary>
+    ISpatialReprojector? SpatialReprojector => null;
+
     /// <summary>Plans as a tree (RF-MDA-052); <c>null</c> when the connector only has the text plan, or none.</summary>
     IPlanProvider? Plans => null;
 

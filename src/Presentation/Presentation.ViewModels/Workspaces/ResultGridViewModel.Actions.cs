@@ -105,7 +105,11 @@ public sealed partial class ResultGridViewModel
         RefreshValueEdit();
     }
 
-    partial void OnSelectedRowChanged(ResultRowViewModel? value) => RefreshValueEdit();
+    partial void OnSelectedRowChanged(ResultRowViewModel? value)
+    {
+        RefreshValueEdit();
+        _map?.RaiseSelection();
+    }
 
     partial void OnCurrentColumnChanged(int value) => RefreshValueEdit();
 
@@ -116,6 +120,7 @@ public sealed partial class ResultGridViewModel
         OnPropertyChanged(nameof(IsValueReadOnly));
         OnPropertyChanged(nameof(IsBooleanValue));
         OnPropertyChanged(nameof(IsTextValue));
+        RefreshPreview();
     }
 
     private async Task SetResultSizeAsync(string text)
@@ -164,6 +169,7 @@ public sealed partial class ResultGridViewModel
     [RelayCommand]
     private void EditCell()
     {
+        Preview.ShowForEditing();
         ValueFocusRequested?.Invoke(this, EventArgs.Empty);
     }
 
