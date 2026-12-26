@@ -120,6 +120,14 @@ public partial class ConnectionTreeView
         }
     }
 
+    private async void OnNodeCompareDataAsync(object? sender, RoutedEventArgs e)
+    {
+        if (NodeOf(sender) is { Session: { } workspace } node && Shell is { } shell)
+        {
+            await shell.ShowDataCompareAsync(workspace, node.Object.Schema, node.Object.Name);
+        }
+    }
+
     private async void OnFolderTransferAsync(object? sender, RoutedEventArgs e)
     {
         var folder = Folder(sender);

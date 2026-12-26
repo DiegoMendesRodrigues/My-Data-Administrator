@@ -5039,4 +5039,202 @@ public static class Strings
 
     /// <summary>The object was not found in the explorer.</summary>
     public static string SearchNotLocated => Get(nameof(SearchNotLocated));
+
+    /// <summary>UI text CompareTabStructure.</summary>
+    public static string CompareTabStructure => Get(nameof(CompareTabStructure));
+
+    /// <summary>UI text CompareTabData.</summary>
+    public static string CompareTabData => Get(nameof(CompareTabData));
+
+    /// <summary>UI text MenuCompareData.</summary>
+    public static string MenuCompareData => Get(nameof(MenuCompareData));
+
+    /// <summary>UI text DataCompareSource.</summary>
+    public static string DataCompareSource => Get(nameof(DataCompareSource));
+
+    /// <summary>UI text DataCompareTarget.</summary>
+    public static string DataCompareTarget => Get(nameof(DataCompareTarget));
+
+    /// <summary>UI text DataCompareSourceTable.</summary>
+    public static string DataCompareSourceTable => Get(nameof(DataCompareSourceTable));
+
+    /// <summary>UI text DataCompareTargetTable.</summary>
+    public static string DataCompareTargetTable => Get(nameof(DataCompareTargetTable));
+
+    /// <summary>UI text DataCompareRun.</summary>
+    public static string DataCompareRun => Get(nameof(DataCompareRun));
+
+    /// <summary>UI text DataCompareColumns.</summary>
+    public static string DataCompareColumns => Get(nameof(DataCompareColumns));
+
+    /// <summary>UI text DataCompareKey.</summary>
+    public static string DataCompareKey => Get(nameof(DataCompareKey));
+
+    /// <summary>UI text DataCompareNotComparable.</summary>
+    public static string DataCompareNotComparable => Get(nameof(DataCompareNotComparable));
+
+    /// <summary>UI text DataCompareIgnore.</summary>
+    public static string DataCompareIgnore => Get(nameof(DataCompareIgnore));
+
+    /// <summary>UI text DataCompareColumnName.</summary>
+    public static string DataCompareColumnName => Get(nameof(DataCompareColumnName));
+
+    /// <summary>UI text DataCompareTrim.</summary>
+    public static string DataCompareTrim => Get(nameof(DataCompareTrim));
+
+    /// <summary>UI text DataCompareEmptyIsNull.</summary>
+    public static string DataCompareEmptyIsNull => Get(nameof(DataCompareEmptyIsNull));
+
+    /// <summary>UI text DataComparePrecision.</summary>
+    public static string DataComparePrecision => Get(nameof(DataComparePrecision));
+
+    /// <summary>UI text DataComparePrecisionDays.</summary>
+    public static string DataComparePrecisionDays => Get(nameof(DataComparePrecisionDays));
+
+    /// <summary>UI text DataComparePrecisionSeconds.</summary>
+    public static string DataComparePrecisionSeconds => Get(nameof(DataComparePrecisionSeconds));
+
+    /// <summary>UI text DataComparePrecisionMilliseconds.</summary>
+    public static string DataComparePrecisionMilliseconds => Get(nameof(DataComparePrecisionMilliseconds));
+
+    /// <summary>UI text DataComparePrecisionMicroseconds.</summary>
+    public static string DataComparePrecisionMicroseconds => Get(nameof(DataComparePrecisionMicroseconds));
+
+    /// <summary>UI text DataCompareDecimals.</summary>
+    public static string DataCompareDecimals => Get(nameof(DataCompareDecimals));
+
+    /// <summary>UI text DataCompareDecimalsNote.</summary>
+    public static string DataCompareDecimalsNote => Get(nameof(DataCompareDecimalsNote));
+
+    /// <summary>UI text DataCompareDecimalsInvalid.</summary>
+    public static string DataCompareDecimalsInvalid => Get(nameof(DataCompareDecimalsInvalid));
+
+    /// <summary>UI text DataCompareSame.</summary>
+    public static string DataCompareSame => Get(nameof(DataCompareSame));
+
+    /// <summary>UI text DataCompareDifferent.</summary>
+    public static string DataCompareDifferent => Get(nameof(DataCompareDifferent));
+
+    /// <summary>UI text DataCompareOnlySource.</summary>
+    public static string DataCompareOnlySource => Get(nameof(DataCompareOnlySource));
+
+    /// <summary>UI text DataCompareOnlyTarget.</summary>
+    public static string DataCompareOnlyTarget => Get(nameof(DataCompareOnlyTarget));
+
+    /// <summary>UI text DataCompareKindDifferent.</summary>
+    public static string DataCompareKindDifferent => Get(nameof(DataCompareKindDifferent));
+
+    /// <summary>UI text DataCompareKindOnlySource.</summary>
+    public static string DataCompareKindOnlySource => Get(nameof(DataCompareKindOnlySource));
+
+    /// <summary>UI text DataCompareKindOnlyTarget.</summary>
+    public static string DataCompareKindOnlyTarget => Get(nameof(DataCompareKindOnlyTarget));
+
+    /// <summary>UI text DataCompareStageSource.</summary>
+    public static string DataCompareStageSource => Get(nameof(DataCompareStageSource));
+
+    /// <summary>UI text DataCompareStageTarget.</summary>
+    public static string DataCompareStageTarget => Get(nameof(DataCompareStageTarget));
+
+    /// <summary>UI text DataCompareStageKeys.</summary>
+    public static string DataCompareStageKeys => Get(nameof(DataCompareStageKeys));
+
+    /// <summary>UI text DataCompareStagePreparing.</summary>
+    public static string DataCompareStagePreparing => Get(nameof(DataCompareStagePreparing));
+
+    /// <summary>UI text DataCompareStageSync.</summary>
+    public static string DataCompareStageSync => Get(nameof(DataCompareStageSync));
+
+    /// <summary>UI text DataCompareRowsProgress.</summary>
+    public static string DataCompareRowsProgress => Get(nameof(DataCompareRowsProgress));
+
+    /// <summary>UI text DataCompareChangesProgress.</summary>
+    public static string DataCompareChangesProgress => Get(nameof(DataCompareChangesProgress));
+
+    /// <summary>UI text DataCompareDoneEqual.</summary>
+    public static string DataCompareDoneEqual => Get(nameof(DataCompareDoneEqual));
+
+    /// <summary>UI text DataCompareDone.</summary>
+    public static string DataCompareDone => Get(nameof(DataCompareDone));
+
+    /// <summary>UI text DataCompareNoSnapshot.</summary>
+    public static string DataCompareNoSnapshot => Get(nameof(DataCompareNoSnapshot));
+
+    /// <summary>UI text DataCompareSkipped.</summary>
+    public static string DataCompareSkipped => Get(nameof(DataCompareSkipped));
+
+    /// <summary>UI text DataCompareShown.</summary>
+    public static string DataCompareShown => Get(nameof(DataCompareShown));
+
+    /// <summary>UI text DataComparePrevious.</summary>
+    public static string DataComparePrevious => Get(nameof(DataComparePrevious));
+
+    /// <summary>UI text DataCompareNext.</summary>
+    public static string DataCompareNext => Get(nameof(DataCompareNext));
+
+    /// <summary>UI text DataCompareNull.</summary>
+    public static string DataCompareNull => Get(nameof(DataCompareNull));
+
+    /// <summary>UI text DataCompareCancelled.</summary>
+    public static string DataCompareCancelled => Get(nameof(DataCompareCancelled));
+
+    /// <summary>UI text DataCompareSyncTitle.</summary>
+    public static string DataCompareSyncTitle => Get(nameof(DataCompareSyncTitle));
+
+    /// <summary>UI text DataCompareInsert.</summary>
+    public static string DataCompareInsert => Get(nameof(DataCompareInsert));
+
+    /// <summary>UI text DataCompareUpdate.</summary>
+    public static string DataCompareUpdate => Get(nameof(DataCompareUpdate));
+
+    /// <summary>UI text DataCompareDelete.</summary>
+    public static string DataCompareDelete => Get(nameof(DataCompareDelete));
+
+    /// <summary>UI text DataCompareSync.</summary>
+    public static string DataCompareSync => Get(nameof(DataCompareSync));
+
+    /// <summary>UI text DataCompareConfirm.</summary>
+    public static string DataCompareConfirm => Get(nameof(DataCompareConfirm));
+
+    /// <summary>UI text DataCompareConfirmProduction.</summary>
+    public static string DataCompareConfirmProduction => Get(nameof(DataCompareConfirmProduction));
+
+    /// <summary>UI text DataCompareConfirmCascade.</summary>
+    public static string DataCompareConfirmCascade => Get(nameof(DataCompareConfirmCascade));
+
+    /// <summary>UI text DataCompareConfirmTriggers.</summary>
+    public static string DataCompareConfirmTriggers => Get(nameof(DataCompareConfirmTriggers));
+
+    /// <summary>UI text DataCompareConfirmButton.</summary>
+    public static string DataCompareConfirmButton => Get(nameof(DataCompareConfirmButton));
+
+    /// <summary>UI text DataCompareSyncCancelled.</summary>
+    public static string DataCompareSyncCancelled => Get(nameof(DataCompareSyncCancelled));
+
+    /// <summary>UI text DataCompareSyncDismissed.</summary>
+    public static string DataCompareSyncDismissed => Get(nameof(DataCompareSyncDismissed));
+
+    /// <summary>UI text DataCompareSyncDone.</summary>
+    public static string DataCompareSyncDone => Get(nameof(DataCompareSyncDone));
+
+    /// <summary>UI text DataCompareSyncConflict.</summary>
+    public static string DataCompareSyncConflict => Get(nameof(DataCompareSyncConflict));
+
+    /// <summary>UI text DataCompareSyncFailed.</summary>
+    public static string DataCompareSyncFailed => Get(nameof(DataCompareSyncFailed));
+
+    /// <summary>UI text DataCompareSyncUnknown.</summary>
+    public static string DataCompareSyncUnknown => Get(nameof(DataCompareSyncUnknown));
+
+    /// <summary>UI text DataCompareNeedSides.</summary>
+    public static string DataCompareNeedSides => Get(nameof(DataCompareNeedSides));
+
+    /// <summary>UI text DataCompareReportSave.</summary>
+    public static string DataCompareReportSave => Get(nameof(DataCompareReportSave));
+
+    /// <summary>UI text DataCompareReportKind.</summary>
+    public static string DataCompareReportKind => Get(nameof(DataCompareReportKind));
+
+    /// <summary>UI text DataCompareReportKey.</summary>
+    public static string DataCompareReportKey => Get(nameof(DataCompareReportKey));
 }

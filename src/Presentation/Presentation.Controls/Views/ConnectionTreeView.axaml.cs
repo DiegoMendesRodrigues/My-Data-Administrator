@@ -51,7 +51,7 @@ public partial class ConnectionTreeView : UserControl
                 item.IsEnabled = (DataContext as ConnectionTreeViewModel)?.HasHidden == true;
             }
 
-            if (item.Name is "ImportConnectionItem" or "CompareConnectionItem" or "ImportFolderItem" or "ModelFolderItem" or "ImportTableItem" or "ModelTableItem")
+            if (item.Name is "ImportConnectionItem" or "CompareConnectionItem" or "CompareDataItem" or "ImportFolderItem" or "ModelFolderItem" or "ImportTableItem" or "ModelTableItem")
             {
                 // Only relational databases have a structure to model, compare and import into; importing also writes.
                 var profile = ProfileOf(menu.DataContext);

@@ -27,6 +27,13 @@ public interface IDataBrowseProvider
     Result<DatabaseCommand> BuildSearchCommand(DataSearchQuery query) =>
         Error.Unsupported("search.unsupported", "This connector cannot search the data of tables.");
 
+    /// <summary>Most keys one <see cref="BuildRowsByKeyCommand"/> may carry for a key of <paramref name="keyColumns"/> columns.</summary>
+    int MaxKeysPerRead(int keyColumns) => 200;
+
+    /// <summary>Builds the read of the rows of a table that have one of the keys, in no particular order (ADR-MDA-076).</summary>
+    Result<DatabaseCommand> BuildRowsByKeyCommand(DataKeyQuery query) =>
+        Error.Unsupported("compare.unsupported", "This connector cannot read rows by their keys.");
+
     /// <summary>Whether this connector can calculate over a whole table (<see cref="BuildAggregateCommand"/>) or query.</summary>
     bool SupportsAggregation => false;
 
@@ -34,6 +41,17 @@ public interface IDataBrowseProvider
     Result<DatabaseCommand> BuildAggregateCommand(DataAggregateQuery query) =>
         Error.Unsupported("aggregate.unsupported", "This connector cannot calculate over a whole table.");
 }
+
+/// <summary>Rows of one table by their keys.</summary>
+/// <param name="ObjectId">Connector object ID of the table.</param>
+/// <param name="Columns">Columns to read.</param>
+/// <param name="KeyColumns">Columns of the key, in the order of the values of each key.</param>
+/// <param name="Keys">The keys; a key column is never NULL.</param>
+public sealed record DataKeyQuery(
+    string ObjectId,
+    IReadOnlyList<string> Columns,
+    IReadOnlyList<string> KeyColumns,
+    IReadOnlyList<IReadOnlyList<object?>> Keys);
 
 /// <summary>A search in one table.</summary>
 /// <param name="ObjectId">Connector object ID of the table.</param>

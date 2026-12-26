@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels.Compare"
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+             xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
              xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.CompareView"
              x:DataType="vm:CompareViewModel">
@@ -9,6 +10,10 @@
     <StackPanel Margin="14,0,14,0">
       <StackPanel Spacing="8" Margin="0,0,0,8">
         <services:NoticeBox Title="{Binding Title}" Icon="Sync" Text="{Binding Intro}" />
+        <TabStrip Name="CompareTabs" SelectedIndex="{Binding SelectedTab}">
+          <TabStripItem Name="CompareStructureTab" Content="{Binding StructureTabText}" />
+          <TabStripItem Name="CompareDataTab" Content="{Binding DataTabText}" />
+        </TabStrip>
         <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
           <TextBlock Text="{Binding DesiredLabel}" VerticalAlignment="Center" />
           <ComboBox Grid.Column="1" Name="CompareDesiredBox" ItemsSource="{Binding Sources}" SelectedItem="{Binding Desired}"
@@ -19,7 +24,7 @@
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
-          <Button services:ButtonIcon.Name="Folder" Grid.Column="2" Name="CompareOpenDesiredButton" Content="{Binding OpenModelText}" Command="{Binding OpenDesiredCommand}" />
+          <Button services:ButtonIcon.Name="Folder" Grid.Column="2" Name="CompareOpenDesiredButton" Content="{Binding OpenModelText}" Command="{Binding OpenDesiredCommand}" IsVisible="{Binding IsStructureTab}" />
           <TextBlock Grid.Row="1" Text="{Binding CurrentLabel}" VerticalAlignment="Center" />
           <ComboBox Grid.Row="1" Grid.Column="1" Name="CompareCurrentBox" ItemsSource="{Binding Sources}" SelectedItem="{Binding Current}"
                     HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding CurrentLabel}">
@@ -29,36 +34,22 @@
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
-          <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="8">
-            <Button services:ButtonIcon.Name="Folder" Name="CompareOpenCurrentButton" Content="{Binding OpenModelText}" Command="{Binding OpenCurrentCommand}" />
-            <Button services:ButtonIcon.Name="Search" Name="CompareRunButton" Content="{Binding CompareText}" Command="{Binding CompareCommand}" Classes="accent" />
-            <Button services:ButtonIcon.Name="Sync" Name="CompareApplyButton" Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" />
-            <Button services:ButtonIcon.Name="Export" Name="CompareCopyDataButton" Content="{Binding CopyDataText}" Command="{Binding CopyDataCommand}" />
-          </StackPanel>
+          <Button services:ButtonIcon.Name="Folder" Grid.Row="1" Grid.Column="2" Name="CompareOpenCurrentButton" Content="{Binding OpenModelText}" Command="{Binding OpenCurrentCommand}" IsVisible="{Binding IsStructureTab}" />
         </Grid>
-        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
-        <Border IsVisible="{Binding HasPendingConfirmation}" Padding="8" CornerRadius="4" BorderThickness="1"
-                BorderBrush="{DynamicResource SystemFillColorCautionBrush}">
-          <StackPanel Spacing="8">
-            <TextBlock Name="CompareConfirmText" Text="{Binding PendingText}" TextWrapping="Wrap" FontWeight="SemiBold" />
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button services:ButtonIcon.Name="Play" Name="CompareConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmApplyCommand}" Classes="accent" />
-              <Button services:ButtonIcon.Name="Close" Name="CompareCancelApplyButton" Content="{Binding CancelText}" Command="{Binding CancelApplyCommand}" />
-            </StackPanel>
-          </StackPanel>
-        </Border>
-        <Border IsVisible="{Binding HasPendingCopy}" Padding="8" CornerRadius="4" BorderThickness="1"
-                BorderBrush="{DynamicResource SystemFillColorCautionBrush}">
-          <StackPanel Spacing="8">
-            <TextBlock Name="CompareCopyText" Text="{Binding PendingCopyText}" TextWrapping="Wrap" FontWeight="SemiBold" />
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button services:ButtonIcon.Name="Play" Name="CompareConfirmCopyButton" Content="{Binding CopyDataText}" Command="{Binding ConfirmCopyCommand}" Classes="accent" />
-              <Button services:ButtonIcon.Name="Close" Name="CompareCancelCopyButton" Content="{Binding CancelText}" Command="{Binding CancelCopyCommand}" />
-            </StackPanel>
-          </StackPanel>
-        </Border>
-        <Button services:ButtonIcon.Name="Close" Name="CompareStopCopyButton" Content="{Binding StopCopyText}" Command="{Binding StopCopyCommand}"
-                IsVisible="{Binding IsCopying}" HorizontalAlignment="Left" />
+        <views:DataCompareView DataContext="{Binding Data}" IsVisible="{Binding $parent[views:CompareView].((vm:CompareViewModel)DataContext).IsDataTab}" />
+        <StackPanel Spacing="8" IsVisible="{Binding IsStructureTab}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button services:ButtonIcon.Name="Search" Name="CompareRunButton" Content="{Binding CompareText}" Command="{Binding CompareCommand}" Classes="accent" />
+          <Button services:ButtonIcon.Name="Sync" Name="CompareApplyButton" Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" />
+          <Button services:ButtonIcon.Name="Export" Name="CompareCopyDataButton" Content="{Binding CopyDataText}" Command="{Binding CopyDataCommand}" />
+        </StackPanel>
+        <views:OperationPanel Name="CompareOperation" DataContext="{Binding Operation}" />
+        <services:ConfirmationBox Name="CompareConfirmation" IsVisible="{Binding HasPendingConfirmation}" Lines="{Binding PendingLines}"
+                                  ConfirmText="{Binding ConfirmText}" ConfirmCommand="{Binding ConfirmApplyCommand}"
+                                  DismissText="{Binding CancelText}" DismissCommand="{Binding CancelApplyCommand}" />
+        <services:ConfirmationBox Name="CompareCopyConfirmation" IsVisible="{Binding HasPendingCopy}" Lines="{Binding PendingCopyLines}"
+                                  ConfirmText="{Binding CopyDataText}" ConfirmCommand="{Binding ConfirmCopyCommand}"
+                                  DismissText="{Binding CancelText}" DismissCommand="{Binding CancelCopyCommand}" />
         <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
           <services:StatusLine Name="CompareStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" VerticalAlignment="Center" />
           <CheckBox Grid.Column="1" Name="CompareKeepExtraBox" Content="{Binding KeepExtraText}" IsChecked="{Binding KeepExtraTables}" IsEnabled="{Binding !IsBusy}" />
@@ -95,8 +86,10 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
         </StackPanel>
+        </StackPanel>
       </StackPanel>
 
+      <StackPanel IsVisible="{Binding IsStructureTab}">
         <ItemsControl Name="CompareGroups" ItemsSource="{Binding Groups}" AutomationProperties.Name="{Binding ResultsText}">
           <ItemsControl.ItemTemplate>
             <DataTemplate DataType="vm:CompareGroupViewModel">
@@ -157,6 +150,7 @@
           <ListBox Name="CompareHistoryList" MaxHeight="320" IsVisible="{Binding IsHistoryExpanded}" ItemsSource="{Binding History}" AutomationProperties.Name="{Binding HistoryText}" />
         </DockPanel>
       </Border>
+      </StackPanel>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

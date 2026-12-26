@@ -59,7 +59,7 @@ public sealed class RelationalEditBuilder(BrowseDialect dialect) : IDataEditProv
                 return column.Error!;
             }
 
-            set.Add($"{column.Value} = {Parameter(parameters, value.Value)}");
+            set.Add($"{column.Value} = {Value(parameters, value.Value)}");
         }
 
         if (set.Count == 0)
@@ -99,7 +99,7 @@ public sealed class RelationalEditBuilder(BrowseDialect dialect) : IDataEditProv
             }
 
             names.Add(column.Value);
-            marks.Add(Parameter(parameters, value.Value));
+            marks.Add(Value(parameters, value.Value));
         }
 
         var text = $"INSERT INTO {table.Value} ({string.Join(", ", names)}) VALUES ({string.Join(", ", marks)})";
@@ -146,7 +146,7 @@ public sealed class RelationalEditBuilder(BrowseDialect dialect) : IDataEditProv
             text.Append(r == 0 ? "(" : ", (");
             for (var c = 0; c < columns.Count; c++)
             {
-                text.Append(c == 0 ? string.Empty : ", ").Append(Parameter(parameters, rows[r][c]));
+                text.Append(c == 0 ? string.Empty : ", ").Append(Value(parameters, rows[r][c]));
             }
 
             text.Append(')');
@@ -216,6 +216,10 @@ public sealed class RelationalEditBuilder(BrowseDialect dialect) : IDataEditProv
             text.Append(dialect.Quote(target.KeyColumns[i])).Append(" = ").Append(Parameter(parameters, key[i]));
         }
     }
+
+    // SQL Server types a NULL parameter as text and refuses it in a binary column: there it is written as NULL.
+    private string Value(Dictionary<string, object?> parameters, object? value) =>
+        value is null && ReferenceEquals(dialect, BrowseDialect.SqlServer) ? "NULL" : Parameter(parameters, value);
 
     private string Parameter(Dictionary<string, object?> parameters, object? value)
     {

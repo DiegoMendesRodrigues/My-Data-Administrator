@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aprovado** pelo responsável pelo produto em 25/12/2026. **Não implementado.** |
+| Status | **Aprovado** pelo responsável pelo produto em 25/12/2026. Implementado nas Sprints 78 e 79 (25/12/2026); o que foi conferido está em "Resultado da implementação". |
 | Data | 2026-12-25 |
 | Requisitos | RF-MDA-045, RF-MDA-014, RF-MDA-044, RN-MDA-009, RNF-MDA-007 |
 | Substitui | — (complementa o [ADR-MDA-026](ADR-MDA-026-ddl-comparacao-e-sincronizacao.md) e o [ADR-MDA-027](ADR-MDA-027-transferencia-de-tabelas.md)) |
@@ -67,3 +67,20 @@ Sincronização nos dois sentidos, várias tabelas de uma vez, NoSQL, exportar o
 
 - **PoC:** memória e tempo com 1 e 5 milhões de linhas; normalização entre os 6 relacionais prioritários.
 - **Pronto quando** tipos equivalentes não geram falsa diferença, chave de texto com colações distintas funciona, alteração concorrente é detectada e, após sincronizar com as três operações, a nova comparação dá zero.
+
+## Resultado da implementação
+
+- A chave é a chave de linha do destino (primária ou única não nula), que precisa corresponder à da origem pelo mapeamento. Como os metadados marcam um só conjunto de chave por tabela, não há seleção de chave na tela.
+- Numa transação de sincronização, um `NULL` é escrito como `NULL` literal no SQL Server, que recusa um parâmetro sem tipo em coluna binária; isso vale também para a edição na grade e a transferência.
+- Conferido entre SQLite e SQLite, DuckDB e SQL Server LocalDB. PostgreSQL, MySQL e MariaDB têm teste que só roda no CI. Aceite manual de acessibilidade não feito.
+- Medições: ver abaixo.
+
+PoC (25/12/2026, Windows 11, uma máquina, build Release, linhas estreitas de 5 colunas com chave inteira, 1% alteradas, 0,1% só em cada lado; memória amostrada a cada 50 ms, acréscimo sobre o início):
+
+| Cenário | Comparar | Heap gerenciado | Sincronizar (alterações) |
+|---|---|---|---|
+| 1 milhão, SQLite → SQLite | 7,8 s | +77 MB | 2,1 s (12.000) |
+| 1 milhão, SQLite → SQL Server LocalDB | 9,4 s | +78 MB | 2,5 s (12.000) |
+| 5 milhões, SQLite → SQLite | 52,2 s | +333 MB | 6,1 s (60.000) |
+
+Não medidos: tabelas largas, servidores em rede e PostgreSQL, MySQL e MariaDB.

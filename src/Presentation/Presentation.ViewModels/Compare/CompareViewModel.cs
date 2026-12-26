@@ -167,8 +167,41 @@ public sealed partial class CompareViewModel(
     IUseCaseRunner useCases,
     WorkspaceHost workspaces,
     ISchemaModelSerializer serializer,
-    IModelFileService files) : PageViewModel
+    IModelFileService files,
+    Files.IScriptFileService? reports = null) : PageViewModel
 {
+    private DataCompareViewModel? _data;
+
+    /// <summary>The "Data" tab (RF-MDA-045), which compares rows with the same two sides.</summary>
+    public DataCompareViewModel Data => _data ??= new DataCompareViewModel(this, useCases, reports);
+
+    /// <summary>Which tab shows: 0 is the structure, 1 the data.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDataTab), nameof(IsStructureTab), nameof(DesiredLabel), nameof(CurrentLabel))]
+    private int _selectedTab;
+
+    /// <summary>Whether the data tab shows.</summary>
+    public bool IsDataTab => SelectedTab == 1;
+
+    /// <summary>Whether the structure tab shows.</summary>
+    public bool IsStructureTab => SelectedTab == 0;
+
+    /// <summary>Title of the structure tab.</summary>
+    public string StructureTabText => Strings.CompareTabStructure;
+
+    /// <summary>Title of the data tab.</summary>
+    public string DataTabText => Strings.CompareTabData;
+
+    partial void OnSelectedTabChanged(int value)
+    {
+        if (value == 1)
+        {
+            Data.Refresh();
+        }
+    }
+
+    /// <summary>The structure comparison or copy that is running.</summary>
+    public OperationViewModel Operation { get; } = new();
     /// <inheritdoc />
     public override string Title => Strings.NavCompare;
 
@@ -199,9 +232,17 @@ public sealed partial class CompareViewModel(
         CancelApplyCommand.NotifyCanExecuteChanged();
     }
 
-    partial void OnDesiredChanged(CompareSource? value) => ForgetChoice();
+    partial void OnDesiredChanged(CompareSource? value)
+    {
+        ForgetChoice();
+        _data?.SidesChanged();
+    }
 
-    partial void OnCurrentChanged(CompareSource? value) => ForgetChoice();
+    partial void OnCurrentChanged(CompareSource? value)
+    {
+        ForgetChoice();
+        _data?.SidesChanged();
+    }
 
     // Every pair of connections starts with the default; deleting rows is still listed and confirmed.
     private void ForgetChoice()
@@ -212,18 +253,13 @@ public sealed partial class CompareViewModel(
 
     /// <summary>The copy of the data the user is asked to confirm; null when nothing waits for an answer.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasPendingCopy), nameof(PendingCopyText))]
+    [NotifyPropertyChangedFor(nameof(HasPendingCopy), nameof(PendingCopyText), nameof(PendingCopyLines))]
     [NotifyCanExecuteChangedFor(nameof(CopyDataCommand), nameof(ConfirmCopyCommand), nameof(CancelCopyCommand))]
     private CopyDatabaseReportDto? _pendingCopy;
 
-    /// <summary>Whether rows are being copied, which can be stopped.</summary>
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(StopCopyCommand))]
-    private bool _isCopying;
-
     /// <summary>Whether the copy empties the target tables that have rows, instead of leaving them as they are.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PendingText))]
+    [NotifyPropertyChangedFor(nameof(PendingText), nameof(PendingLines))]
     private bool _replaceTarget = true;
 
     partial void OnReplaceTargetChanged(bool value) => ForgetCopy();
@@ -300,11 +336,6 @@ public sealed partial class CompareViewModel(
 
     private static readonly TimeSpan AnalysisLimit = TimeSpan.FromMinutes(3);
 
-    private CancellationTokenSource? _copyCancellation;
-
-    // Tells the Stop button from the time limit of the analysis.
-    private bool _stopAsked;
-
     /// <summary>Whether the user is being asked to confirm the copy.</summary>
     public bool HasPendingCopy => PendingCopy is not null;
 
@@ -319,8 +350,11 @@ public sealed partial class CompareViewModel(
     /// <summary>Copy data button.</summary>
     public string CopyDataText => Strings.CompareCopyData;
 
-    /// <summary>Stop button of the copy.</summary>
-    public string StopCopyText => Strings.CompareCopyStop;
+    /// <summary>The confirmation of the copy, for its frame.</summary>
+    public IReadOnlyList<string> PendingCopyLines => HasPendingCopy ? [PendingCopyText] : [];
+
+    /// <summary>The confirmation of the synchronization, for its frame.</summary>
+    public IReadOnlyList<string> PendingLines => HasPendingConfirmation ? [PendingText] : [];
 
     private void ForgetCopy()
     {
@@ -371,10 +405,10 @@ public sealed partial class CompareViewModel(
     {
         // The analysis asks both servers about every table: it says where it is, can be stopped and never runs forever.
         IsBusy = true;
-        IsCopying = true;
-        using var cancellation = new CancellationTokenSource(AnalysisLimit);
-        _copyCancellation = cancellation;
-        _stopAsked = false;
+        using var run = Operation.Begin(Strings.CompareCopyAnalysing);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(run.Token);
+        cancellation.CancelAfter(AnalysisLimit);
+        var bar = run.Progress(Describe(Strings.CompareCopyAnalysing));
         var lead = LeadOf(applied);
         ShowStatus(Strings.CompareCopyAnalysing, error: false);
         // A report queued before the answer may only arrive after it: it must not write over the result.
@@ -384,6 +418,7 @@ public sealed partial class CompareViewModel(
             if (!finished)
             {
                 ShowAnalysis(p);
+                bar.Report(p);
             }
         });
         try
@@ -400,7 +435,7 @@ public sealed partial class CompareViewModel(
             if (analysis.IsCancelled)
             {
                 ShowStatus(
-                    lead + (_stopAsked ? Strings.CompareCopyAnalysisStopped : Strings.Format(Strings.CompareCopyAnalysisTimeout, (int)AnalysisLimit.TotalMinutes)),
+                    lead + (run.Token.IsCancellationRequested ? Strings.CompareCopyAnalysisStopped : Strings.Format(Strings.CompareCopyAnalysisTimeout, (int)AnalysisLimit.TotalMinutes)),
                     error: true);
                 return null;
             }
@@ -440,11 +475,12 @@ public sealed partial class CompareViewModel(
         finally
         {
             finished = true;
-            _copyCancellation = null;
-            IsCopying = false;
             IsBusy = false;
         }
     }
+
+    private static Func<OperationProgress, (string Stage, string? Detail)> Describe(string stage) =>
+        p => (stage, p.Total is > 0 ? $"{p.Completed} / {p.Total}" : null);
 
     // The databases the copy that waits for an answer was analysed on.
     private string _pendingCopyDatabases = string.Empty;
@@ -464,7 +500,7 @@ public sealed partial class CompareViewModel(
     /// Gives an open session to each side that lost its own: another one already open for the connection, or a new one.
     /// <paramref name="renew"/> replaces the session even when its workspace is still here.
     /// </summary>
-    private async Task<Error?> OpenSidesAsync(CompareSource[] sides, bool renew = false)
+    internal async Task<Error?> OpenSidesAsync(CompareSource[] sides, bool renew = false)
     {
         foreach (var side in sides.Where(s => s.Profile is not null).Distinct())
         {
@@ -557,14 +593,6 @@ public sealed partial class CompareViewModel(
         ShowStatus(Strings.CompareCopyCancelled, error: false);
     }
 
-    /// <summary>Stops a copy that is running; the target stays as it was.</summary>
-    [RelayCommand(CanExecute = nameof(IsCopying))]
-    private void StopCopy()
-    {
-        _stopAsked = true;
-        _copyCancellation?.Cancel();
-    }
-
     /// <summary>Copies the rows the user confirmed.</summary>
     [RelayCommand(CanExecute = nameof(CanAnswerCopy))]
     private Task ConfirmCopyAsync() =>
@@ -578,10 +606,9 @@ public sealed partial class CompareViewModel(
         var lead = LeadOf(applied);
         PendingCopy = null;
         IsBusy = true;
-        IsCopying = true;
-        _stopAsked = false;
-        using var cancellation = new CancellationTokenSource();
-        _copyCancellation = cancellation;
+        using var run = Operation.Begin(Strings.CompareCopying);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(run.Token);
+        var bar = run.Progress(Describe(Strings.CompareCopying));
         ShowStatus(Strings.CompareCopying, error: false);
         var finished = false;
         var progress = new Progress<OperationProgress>(p =>
@@ -593,6 +620,7 @@ public sealed partial class CompareViewModel(
 
             // The tables are counted again before anything is written, which takes as long as the analysis did.
             ShowAnalysis(p);
+            bar.Report(p);
             if (p.Message is null && p.Total is { } total && p.Stage != "transfer")
             {
                 ShowStatus(Strings.Format(Strings.CompareCopyProgress, p.Stage, p.Completed ?? 0, total), error: false);
@@ -676,8 +704,6 @@ public sealed partial class CompareViewModel(
         finally
         {
             finished = true;
-            _copyCancellation = null;
-            IsCopying = false;
             IsBusy = false;
         }
     }
@@ -709,7 +735,7 @@ public sealed partial class CompareViewModel(
 
     /// <summary>The preview the user is asked to confirm; null when nothing waits for an answer.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasPendingConfirmation), nameof(PendingText))]
+    [NotifyPropertyChangedFor(nameof(HasPendingConfirmation), nameof(PendingText), nameof(PendingLines))]
     [NotifyCanExecuteChangedFor(nameof(ConfirmApplyCommand), nameof(CancelApplyCommand))]
     private SyncPreviewDto? _pending;
 
@@ -761,10 +787,10 @@ public sealed partial class CompareViewModel(
     public string Intro => Strings.CompareIntro;
 
     /// <summary>Label of the desired side.</summary>
-    public string DesiredLabel => Strings.CompareDesired;
+    public string DesiredLabel => IsDataTab ? Strings.DataCompareSource : Strings.CompareDesired;
 
     /// <summary>Label of the current side.</summary>
-    public string CurrentLabel => Strings.CompareCurrent;
+    public string CurrentLabel => IsDataTab ? Strings.DataCompareTarget : Strings.CompareCurrent;
 
     /// <summary>Button that opens a model file.</summary>
     public string OpenModelText => Strings.CompareOpenModel;
@@ -805,6 +831,11 @@ public sealed partial class CompareViewModel(
         if (Sources.Count == 0 && Groups.Count == 0)
         {
             ShowStatus(Strings.CompareNoSource, error: false);
+        }
+
+        if (IsDataTab)
+        {
+            Data.Refresh();
         }
 
         return LoadHistoryAsync();
@@ -886,6 +917,7 @@ public sealed partial class CompareViewModel(
         }
 
         IsBusy = true;
+        using var run = Operation.Begin(Strings.CompareReading, cancellable: false);
         try
         {
             var preview = await PreviewAsync(side, desired);
@@ -960,6 +992,7 @@ public sealed partial class CompareViewModel(
 
         IsBusy = true;
         ShowStatus(Strings.CompareApplying, error: false);
+        OperationViewModel.Run? run = Operation.Begin(Strings.CompareApplying, cancellable: false);
         try
         {
             Task<Result<SyncResultDto>> CallAsync(string token)
@@ -1035,6 +1068,8 @@ public sealed partial class CompareViewModel(
             await LoadHistoryAsync();
             if (sync.Status is SyncStatus.Applied or SyncStatus.NothingToDo)
             {
+                run.Dispose();
+                run = null;
                 IsBusy = false;
                 if (CopiesAfterApply)
                 {
@@ -1051,6 +1086,7 @@ public sealed partial class CompareViewModel(
         }
         finally
         {
+            run?.Dispose();
             IsBusy = false;
             ApplyCommand.NotifyCanExecuteChanged();
         }
@@ -1099,6 +1135,7 @@ public sealed partial class CompareViewModel(
         }
 
         IsBusy = true;
+        using var run = Operation.Begin(Strings.CompareReading, cancellable: false);
         ShowStatus(Strings.CompareReading, error: false);
         try
         {

@@ -187,6 +187,13 @@
           "Sylvan.Data.Excel": "[0.5.8, )"
         }
       },
+      "MyDataAdministrator.Engines.Migration": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
       "MyDataAdministrator.Engines.Security": {
         "type": "Project",
         "dependencies": {

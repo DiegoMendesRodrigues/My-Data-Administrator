@@ -5223,4 +5223,70 @@ A restore replaces the current data.</value>
   <data name="ChartColumnValue" xml:space="preserve">
     <value>Value</value>
   </data>
+  <data name="CompareTabStructure" xml:space="preserve"><value>Structure</value></data>
+  <data name="CompareTabData" xml:space="preserve"><value>Data</value></data>
+  <data name="MenuCompareData" xml:space="preserve"><value>Compare data with...</value></data>
+  <data name="DataCompareSource" xml:space="preserve"><value>Source</value></data>
+  <data name="DataCompareTarget" xml:space="preserve"><value>Target</value></data>
+  <data name="DataCompareSourceTable" xml:space="preserve"><value>Source table</value></data>
+  <data name="DataCompareTargetTable" xml:space="preserve"><value>Target table</value></data>
+  <data name="DataCompareRun" xml:space="preserve"><value>Compare data</value></data>
+  <data name="DataCompareColumns" xml:space="preserve"><value>Compared columns</value></data>
+  <data name="DataCompareKey" xml:space="preserve"><value>Key</value></data>
+  <data name="DataCompareNotComparable" xml:space="preserve"><value>Not comparable</value></data>
+  <data name="DataCompareIgnore" xml:space="preserve"><value>(ignore)</value></data>
+  <data name="DataCompareColumnName" xml:space="preserve"><value>Target of column {0}</value></data>
+  <data name="DataCompareTrim" xml:space="preserve"><value>Ignore trailing spaces</value></data>
+  <data name="DataCompareEmptyIsNull" xml:space="preserve"><value>Empty text equals NULL</value></data>
+  <data name="DataComparePrecision" xml:space="preserve"><value>Date precision</value></data>
+  <data name="DataComparePrecisionDays" xml:space="preserve"><value>Day</value></data>
+  <data name="DataComparePrecisionSeconds" xml:space="preserve"><value>Seconds</value></data>
+  <data name="DataComparePrecisionMilliseconds" xml:space="preserve"><value>Milliseconds</value></data>
+  <data name="DataComparePrecisionMicroseconds" xml:space="preserve"><value>Microseconds</value></data>
+  <data name="DataCompareDecimals" xml:space="preserve"><value>Decimal places (empty = exact)</value></data>
+  <data name="DataCompareDecimalsNote" xml:space="preserve"><value>Numbers are rounded before comparing: two close values on opposite sides of the cut show as different.</value></data>
+  <data name="DataCompareDecimalsInvalid" xml:space="preserve"><value>Enter from 0 to 28 decimal places, or leave it empty.</value></data>
+  <data name="DataCompareSame" xml:space="preserve"><value>Equal: {0}</value></data>
+  <data name="DataCompareDifferent" xml:space="preserve"><value>Different: {0}</value></data>
+  <data name="DataCompareOnlySource" xml:space="preserve"><value>Only in the source: {0}</value></data>
+  <data name="DataCompareOnlyTarget" xml:space="preserve"><value>Only in the target: {0}</value></data>
+  <data name="DataCompareKindDifferent" xml:space="preserve"><value>Different</value></data>
+  <data name="DataCompareKindOnlySource" xml:space="preserve"><value>Only in the source</value></data>
+  <data name="DataCompareKindOnlyTarget" xml:space="preserve"><value>Only in the target</value></data>
+  <data name="DataCompareStageSource" xml:space="preserve"><value>Reading the source</value></data>
+  <data name="DataCompareStageTarget" xml:space="preserve"><value>Reading the target</value></data>
+  <data name="DataCompareStageKeys" xml:space="preserve"><value>Reading keys in the source again</value></data>
+  <data name="DataCompareStagePreparing" xml:space="preserve"><value>Preparing the comparison</value></data>
+  <data name="DataCompareStageSync" xml:space="preserve"><value>Applying the changes</value></data>
+  <data name="DataCompareRowsProgress" xml:space="preserve"><value>{0} of {1} rows</value></data>
+  <data name="DataCompareChangesProgress" xml:space="preserve"><value>{0} of {1} changes</value></data>
+  <data name="DataCompareDoneEqual" xml:space="preserve"><value>No difference in the compared columns.</value></data>
+  <data name="DataCompareDone" xml:space="preserve"><value>Comparison done: {0} rows differ.</value></data>
+  <data name="DataCompareNoSnapshot" xml:space="preserve"><value>Without a database snapshot, data changed while reading may show as a difference.</value></data>
+  <data name="DataCompareSkipped" xml:space="preserve"><value>Columns not compared because they have no equivalence: {0}.</value></data>
+  <data name="DataCompareShown" xml:space="preserve"><value>Showing {0} to {1} of {2} differences.</value></data>
+  <data name="DataComparePrevious" xml:space="preserve"><value>Previous</value></data>
+  <data name="DataCompareNext" xml:space="preserve"><value>Next</value></data>
+  <data name="DataCompareNull" xml:space="preserve"><value>(null)</value></data>
+  <data name="DataCompareCancelled" xml:space="preserve"><value>Comparison cancelled; the result was discarded.</value></data>
+  <data name="DataCompareSyncTitle" xml:space="preserve"><value>Synchronize target</value></data>
+  <data name="DataCompareInsert" xml:space="preserve"><value>Insert what is only in the source</value></data>
+  <data name="DataCompareUpdate" xml:space="preserve"><value>Update the different rows</value></data>
+  <data name="DataCompareDelete" xml:space="preserve"><value>Delete what is only in the target</value></data>
+  <data name="DataCompareSync" xml:space="preserve"><value>Synchronize target</value></data>
+  <data name="DataCompareConfirm" xml:space="preserve"><value>Change table {0} in one transaction. Inserts: {1}; updates: {2}; deletes: {3}.</value></data>
+  <data name="DataCompareConfirmProduction" xml:space="preserve"><value>Warning: the target connection is Production.</value></data>
+  <data name="DataCompareConfirmCascade" xml:space="preserve"><value>Foreign keys point at the table; deleting or updating may act on other tables: {0}.</value></data>
+  <data name="DataCompareConfirmTriggers" xml:space="preserve"><value>Deleting may fire triggers and cascading deletes.</value></data>
+  <data name="DataCompareConfirmButton" xml:space="preserve"><value>Synchronize</value></data>
+  <data name="DataCompareSyncCancelled" xml:space="preserve"><value>Synchronization cancelled: nothing was changed.</value></data>
+  <data name="DataCompareSyncDismissed" xml:space="preserve"><value>Synchronization not run.</value></data>
+  <data name="DataCompareSyncDone" xml:space="preserve"><value>Target synchronized. Inserted: {0}; updated: {1}; deleted: {2}.</value></data>
+  <data name="DataCompareSyncConflict" xml:space="preserve"><value>Conflict: {0}</value></data>
+  <data name="DataCompareSyncFailed" xml:space="preserve"><value>The synchronization failed and nothing was kept: {0}</value></data>
+  <data name="DataCompareSyncUnknown" xml:space="preserve"><value>The answer of the commit was lost: it is not known whether the changes stayed in the target. Compare again to check.</value></data>
+  <data name="DataCompareNeedSides" xml:space="preserve"><value>Choose open connections as source and target (model files hold no data).</value></data>
+  <data name="DataCompareReportSave" xml:space="preserve"><value>Save report</value></data>
+  <data name="DataCompareReportKind" xml:space="preserve"><value>State</value></data>
+  <data name="DataCompareReportKey" xml:space="preserve"><value>Key</value></data>
 </root>

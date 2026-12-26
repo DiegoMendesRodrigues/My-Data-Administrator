@@ -10,7 +10,7 @@
                  AutomationProperties.Name="{Binding Stage}" />
     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
       <TextBlock Name="OperationDetail" Text="{Binding Detail}" VerticalAlignment="Center" />
-      <Button Grid.Column="1" services:ButtonIcon.Name="Stop" Name="OperationCancelButton" Content="{Binding CancelText}" Command="{Binding CancelCommand}" />
+      <Button Grid.Column="1" services:ButtonIcon.Name="Stop" Name="OperationCancelButton" Content="{Binding CancelText}" Command="{Binding CancelCommand}" IsVisible="{Binding IsCancellable}" />
     </Grid>
   </StackPanel>
 </UserControl>

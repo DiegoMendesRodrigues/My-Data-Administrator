@@ -37,7 +37,7 @@ namespace MyDataAdministrator.UI.Smoke;
 /// first vertical flow through the actual views. Set MDA_SMOKE_SCREENSHOTS to a folder to keep
 /// a PNG of each step.
 /// </summary>
-public sealed class DesktopSmokeTests : IAsyncLifetime
+public sealed partial class DesktopSmokeTests : IAsyncLifetime
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "mda-smoke", Guid.NewGuid().ToString("N"));
     private IHost _host = null!;

@@ -41,12 +41,17 @@ public sealed partial class OperationViewModel(TimeProvider? time = null) : Obse
     [ObservableProperty]
     private double _percent;
 
+    /// <summary>Whether the running operation can be stopped.</summary>
+    [ObservableProperty]
+    private bool _isCancellable = true;
+
     /// <summary>Cancel button.</summary>
     public string CancelText => Strings.GridCancel;
 
     /// <summary>Starts an operation; dispose the result when it ends.</summary>
-    public Run Begin(string stage)
+    public Run Begin(string stage, bool cancellable = true)
     {
+        IsCancellable = cancellable;
         _run?.Dispose();
         var run = _run = new Run(this);
         Stage = stage;
@@ -62,7 +67,9 @@ public sealed partial class OperationViewModel(TimeProvider? time = null) : Obse
 
     private async Task ShowLaterAsync(Run run)
     {
-        await Task.Delay(Delay, _time);
+        // The wait ends with the operation, so that nothing is left to run on a thread that may be gone.
+        await Task.Delay(Delay, _time, run.Ended)
+            .ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
         if (_run == run)
         {
             IsShown = true;
@@ -97,6 +104,7 @@ public sealed partial class OperationViewModel(TimeProvider? time = null) : Obse
     {
         private readonly OperationViewModel _owner;
         private readonly CancellationTokenSource _cancellation = new();
+        private readonly CancellationTokenSource _ended = new();
 
         internal Run(OperationViewModel owner)
         {
@@ -106,6 +114,8 @@ public sealed partial class OperationViewModel(TimeProvider? time = null) : Obse
 
         /// <summary>Cancelled by the Cancel button.</summary>
         public CancellationToken Token { get; }
+
+        internal CancellationToken Ended => _ended.Token;
 
         internal bool IsCancellationRequested => Token.IsCancellationRequested;
 
@@ -138,6 +148,7 @@ public sealed partial class OperationViewModel(TimeProvider? time = null) : Obse
         public void Dispose()
         {
             _owner.End(this);
+            _ended.Cancel();
             _cancellation.Dispose();
         }
     }

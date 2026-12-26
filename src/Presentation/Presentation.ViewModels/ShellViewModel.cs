@@ -589,6 +589,16 @@ public sealed partial class ShellViewModel : ViewModelBase
         page.Choose(workspace);
     }
 
+    /// <summary>Opens the data tab of the comparison with a table as the source.</summary>
+    public async Task ShowDataCompareAsync(SessionWorkspaceViewModel workspace, string? schema, string table)
+    {
+        var page = (CompareViewModel)ComparePage;
+        CurrentPage = page;
+        await LastNavigation;
+        await page.OnNavigatedToAsync();
+        await page.Data.ShowAsync(workspace, schema, table);
+    }
+
     /// <summary>
     /// Recomputes what the status bar shows about the active editor: line and column of the caret, the size of the selection,
     /// encoding with line ending, and the dialect. Called by the window a few times a second.

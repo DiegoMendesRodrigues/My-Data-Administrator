@@ -228,6 +228,46 @@ public sealed class RelationalBrowseBuilder(BrowseDialect dialect) : IDataBrowse
     }
 
     /// <inheritdoc />
+    public int MaxKeysPerRead(int keyColumns) => Math.Clamp(dialect.MaxInsertParameters / Math.Max(1, keyColumns), 1, 500);
+
+    /// <inheritdoc />
+    public Result<DatabaseCommand> BuildRowsByKeyCommand(DataKeyQuery query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        if (!RelationalObjectId.TryParse(query.ObjectId, out var id) || id.Kind != DatabaseObjectKind.Table)
+        {
+            return Error.Validation("browse.object_invalid", "Only tables can be read by key.");
+        }
+
+        if (query.Columns.Count == 0 || query.KeyColumns.Count == 0 || query.Keys.Count == 0
+            || query.Keys.Count > MaxKeysPerRead(query.KeyColumns.Count) || query.Keys.Any(k => k.Count != query.KeyColumns.Count))
+        {
+            return Error.Validation("browse.page_invalid", "The request by key is not valid.");
+        }
+
+        var parameters = new Dictionary<string, object?>();
+        var text = new StringBuilder("SELECT ")
+            .AppendJoin(", ", query.Columns.Select(dialect.Quote))
+            .Append(" FROM ")
+            .AppendJoin(".", id.Parts.Select(dialect.Quote))
+            .Append(" WHERE ");
+        if (query.KeyColumns.Count == 1)
+        {
+            text.Append(dialect.Quote(query.KeyColumns[0])).Append(" IN (")
+                .AppendJoin(", ", query.Keys.Select(k => Parameter(parameters, k[0])).ToList())
+                .Append(')');
+        }
+        else
+        {
+            var alternatives = query.Keys.Select(key =>
+                "(" + string.Join(" AND ", query.KeyColumns.Select((c, i) => $"{dialect.Quote(c)} = {Parameter(parameters, key[i])}").ToList()) + ")").ToList();
+            text.AppendJoin(" OR ", alternatives);
+        }
+
+        return new DatabaseCommand(text.ToString(), parameters, null, IsReadOnlyIntent: true);
+    }
+
+    /// <inheritdoc />
     public Result<DatabaseCommand> BuildSearchCommand(DataSearchQuery query)
     {
         ArgumentNullException.ThrowIfNull(query);
