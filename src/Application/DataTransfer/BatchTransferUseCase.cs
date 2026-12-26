@@ -699,7 +699,7 @@ internal sealed partial class BatchTransferUseCase(
         {
             var item = unit[i];
             var planned = item.Table;
-            var id = TargetId(planned, planned.Create is null ? before : created);
+            var id = TargetId(planned, planned.Create is null ? before : created, target.Context.DatabaseOrCatalog);
             if (id is null)
             {
                 return Fail(new Error("transfer.table_not_found", $"The table {planned.Target.Name} could not be located.", ErrorCategory.Provider));
@@ -741,8 +741,9 @@ internal sealed partial class BatchTransferUseCase(
         return (copied.Sum(), null, copied);
     }
 
-    private static string? TargetId(BatchPlannedTable planned, IReadOnlyList<TableRefDto> refs) =>
-        TableCopy.IdOf(refs, planned.Target.Schema, planned.Target.Name, null)
+    // MySQL lists every database of the server, and its snapshot has no schema: the open database tells the tables apart.
+    internal static string? TargetId(BatchPlannedTable planned, IReadOnlyList<TableRefDto> refs, string? database) =>
+        TableCopy.IdOf(refs, planned.Target.Schema, planned.Target.Name, database)
         ?? (refs.Count(r => r.Name == planned.Target.Name) == 1 ? refs.First(r => r.Name == planned.Target.Name).ObjectId : null);
 
     private async Task<Error?> RunAllAsync(SessionHandle target, IEnumerable<SchemaScriptStatement> statements, CancellationToken cancellationToken)

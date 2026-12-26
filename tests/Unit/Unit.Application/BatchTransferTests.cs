@@ -321,6 +321,20 @@ public sealed class BatchTransferTests
         Assert.Empty(_leftovers.Removed);
     }
 
+    // MySQL lists every database of the server: another one with a table of the same name must not hide the new one.
+    [Theory]
+    [InlineData("shop", "table/shop/t07")]
+    [InlineData("backup", "table/backup/t07")]
+    [InlineData(null, null)]
+    public void ATableWithTheSameNameInAnotherDatabase_IsNotTaken(string? database, string? expected)
+    {
+        var table = Table("t07");
+        var planned = new BatchPlannedTable(table, table, BatchTableAction.Create, ["a"], null, [], [], [], null, null);
+        TableRefDto[] refs = [new("table/backup/t07", "backup", "t07"), new("table/shop/t07", "shop", "t07")];
+
+        Assert.Equal(expected, BatchTransferUseCase.TargetId(planned, refs, database));
+    }
+
     private bool _failInsert;
 
     private bool _target_Fails(DatabaseCommand command) => _failInsert && command.Text.StartsWith("insert", StringComparison.OrdinalIgnoreCase);

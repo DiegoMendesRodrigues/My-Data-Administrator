@@ -196,7 +196,7 @@ internal sealed partial class BatchTransferUseCase
                     }
 
                     var same = found.Columns.Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(planned.Columns.Select(c => c.Name));
-                    var id = TargetId(item.Table, refs.Value);
+                    var id = TargetId(item.Table, refs.Value, target.Context.DatabaseOrCatalog);
                     var counted = id is null ? null : await TableCopy.CountAsync(target, id, classifier, limits, CancellationToken.None);
                     long? count = counted is { IsSuccess: true } ? counted.Value : null;
                     if (same && count is { } held && held <= copied[IndexOf(unit, item)])
