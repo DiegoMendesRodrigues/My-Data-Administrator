@@ -312,6 +312,11 @@
           "System.Security.Cryptography.ProtectedData": "9.0.21"
         }
       },
+      "System.Diagnostics.DiagnosticSource": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "ZoXxzRlqESIeIQTa849ROokip2026g20rvyfA5ogrOmhrxXqn7Sqs8Y2iI2vlVVBxACbKlGmIdxGGeRYlauikA=="
+      },
       "System.Diagnostics.EventLog": {
         "type": "Transitive",
         "resolved": "9.0.21",
@@ -466,7 +471,7 @@
         "type": "Project",
         "dependencies": {
           "CassandraCSharpDriver": "[3.23.0, )",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.1, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Common": "[1.0.0, )"
         }
@@ -481,7 +486,7 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Azure.Cosmos": "[3.65.0, )",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.1, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Common": "[1.0.0, )",
           "Newtonsoft.Json": "[13.0.4, )"
@@ -490,7 +495,7 @@
       "MyDataAdministrator.Connectors.Couchbase": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.1, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Common": "[1.0.0, )"
         }
@@ -498,7 +503,7 @@
       "MyDataAdministrator.Connectors.CouchDb": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.1, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Common": "[1.0.0, )"
         }
@@ -506,7 +511,7 @@
       "MyDataAdministrator.Connectors.Db2": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.1, )",
           "MyDataAdministrator.Connectors.Isolation": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
         }
@@ -515,7 +520,7 @@
         "type": "Project",
         "dependencies": {
           "DuckDB.NET.Data.Full": "[2.0.1, )",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.1, )",
           "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )",
           "Npgsql": "[10.0.4, )"
         }
@@ -524,7 +529,7 @@
         "type": "Project",
         "dependencies": {
           "AWSSDK.DynamoDBv2": "[4.1.100.1, )",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.1, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Common": "[1.0.0, )"
         }
@@ -533,7 +538,7 @@
         "type": "Project",
         "dependencies": {
           "FirebirdSql.Data.FirebirdClient": "[10.3.4, )",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.1, )",
           "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
         }
       },
@@ -543,7 +548,7 @@
       "MyDataAdministrator.Connectors.MongoDb": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.1, )",
           "MongoDB.Driver": "[3.5.0, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Common": "[1.0.0, )",
@@ -554,7 +559,7 @@
       "MyDataAdministrator.Connectors.MySql": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.1, )",
           "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )",
           "MySqlConnector": "[2.6.2, )"
         }
@@ -562,7 +567,7 @@
       "MyDataAdministrator.Connectors.Oracle": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.1, )",
           "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )",
           "Oracle.ManagedDataAccess.Core": "[23.26.401, )"
         }
@@ -570,7 +575,7 @@
       "MyDataAdministrator.Connectors.PostgreSql": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.1, )",
           "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )",
           "Npgsql": "[10.0.4, )"
         }
@@ -578,7 +583,7 @@
       "MyDataAdministrator.Connectors.Redis": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.1, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Common": "[1.0.0, )",
           "StackExchange.Redis": "[3.6.0, )"
@@ -594,7 +599,7 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Data.Sqlite": "[10.0.16, )",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.1, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
         }
@@ -603,7 +608,7 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Data.SqlClient": "[7.1.2, )",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.1, )",
           "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
         }
       },
@@ -616,7 +621,7 @@
       "MyDataAdministrator.Engines.Sql": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.1, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
         }
       },
@@ -712,17 +717,18 @@
       },
       "Microsoft.Extensions.DependencyInjection.Abstractions": {
         "type": "CentralTransitive",
-        "requested": "[10.0.16, )",
-        "resolved": "10.0.16",
-        "contentHash": "kKh8j78Ec09QGH5Vp82pHxlPIa6U1svZPpGDdKSLK9/3sj02Ot93CDLGZQe8rX8T0ga8dGmD4cOJM302qwMzxw=="
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "mvuQFlzKlwR+g6igrL1So6G1IpOCDwbAHe46fMoynN1nE9G9QS8v6AZYiefkUYS0wq91kr69AgMufn0MuvvDig=="
       },
       "Microsoft.Extensions.Logging.Abstractions": {
         "type": "CentralTransitive",
-        "requested": "[10.0.16, )",
-        "resolved": "10.0.16",
-        "contentHash": "DBqfxE5p/mFWbrJECJHtSUL5PYVjcdFabCdhiolUiMAUNGAI56m2yxKKcpXvWczgNk0YECquO9lC5kh1T9nzig==",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "j+PCC0f+zoadnp5WKUi3nEXgKRzT9YngpHyxxcYeWyf9HnJIbnOYRKXfLnrUwtDhwuBvIiBcNMTNxs7tdeWo/A==",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16"
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "11.0.1",
+          "System.Diagnostics.DiagnosticSource": "11.0.1"
         }
       },
       "MongoDB.Driver": {
