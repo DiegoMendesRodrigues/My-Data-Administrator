@@ -5022,4 +5022,205 @@ A restore replaces the current data.</value>
   <data name="SearchNotLocated" xml:space="preserve">
     <value>The object was not found in the explorer.</value>
   </data>
+  <data name="AnalysisMenu" xml:space="preserve">
+    <value>Group and calculate...</value>
+  </data>
+  <data name="ChartMenu" xml:space="preserve">
+    <value>Chart...</value>
+  </data>
+  <data name="AnalysisShortcut" xml:space="preserve">
+    <value>Group and calculate the result</value>
+  </data>
+  <data name="ChartShortcut" xml:space="preserve">
+    <value>Chart of the result</value>
+  </data>
+  <data name="AnalysisTitle" xml:space="preserve">
+    <value>Group and calculate</value>
+  </data>
+  <data name="AnalysisScope" xml:space="preserve">
+    <value>Calculate over</value>
+  </data>
+  <data name="AnalysisScopeLoaded" xml:space="preserve">
+    <value>{0} loaded rows</value>
+  </data>
+  <data name="AnalysisScopeSelected" xml:space="preserve">
+    <value>{0} selected rows</value>
+  </data>
+  <data name="AnalysisScopeTable" xml:space="preserve">
+    <value>Whole table</value>
+  </data>
+  <data name="AnalysisScopeQuery" xml:space="preserve">
+    <value>Whole query (runs again)</value>
+  </data>
+  <data name="AnalysisGroupLabel" xml:space="preserve">
+    <value>Group by ({0})</value>
+  </data>
+  <data name="AnalysisColumn" xml:space="preserve">
+    <value>Calculated column</value>
+  </data>
+  <data name="AnalysisFunctions" xml:space="preserve">
+    <value>Calculations</value>
+  </data>
+  <data name="AggCount" xml:space="preserve">
+    <value>Count</value>
+  </data>
+  <data name="AggDistinct" xml:space="preserve">
+    <value>Distinct</value>
+  </data>
+  <data name="AggNulls" xml:space="preserve">
+    <value>Nulls</value>
+  </data>
+  <data name="AggSum" xml:space="preserve">
+    <value>Sum</value>
+  </data>
+  <data name="AggAverage" xml:space="preserve">
+    <value>Average</value>
+  </data>
+  <data name="AggMin" xml:space="preserve">
+    <value>Minimum</value>
+  </data>
+  <data name="AggMax" xml:space="preserve">
+    <value>Maximum</value>
+  </data>
+  <data name="AggRows" xml:space="preserve">
+    <value>Rows</value>
+  </data>
+  <data name="AggColumnTitle" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="AnalysisRun" xml:space="preserve">
+    <value>Calculate</value>
+  </data>
+  <data name="AnalysisNoteLoaded" xml:space="preserve">
+    <value>Only the rows the grid has. Text groups are case sensitive. The average has up to 6 decimals.</value>
+  </data>
+  <data name="AnalysisNoteServer" xml:space="preserve">
+    <value>The server calculates every row, with the filters of the grid. Text groups follow the collation of the database. The average has up to 6 decimals.</value>
+  </data>
+  <data name="AnalysisNoteQuery" xml:space="preserve">
+    <value>The query will run again and be read row by row; the data may have changed since the grid. Text groups are case sensitive. The average has up to 6 decimals.</value>
+  </data>
+  <data name="AnalysisRunning" xml:space="preserve">
+    <value>Calculating...</value>
+  </data>
+  <data name="AnalysisReading" xml:space="preserve">
+    <value>{0} rows read</value>
+  </data>
+  <data name="AnalysisDone" xml:space="preserve">
+    <value>Calculation done: {0} groups.</value>
+  </data>
+  <data name="AnalysisFailed" xml:space="preserve">
+    <value>Could not calculate: {0}</value>
+  </data>
+  <data name="AnalysisCancelled" xml:space="preserve">
+    <value>Calculation cancelled.</value>
+  </data>
+  <data name="AnalysisTabTitle" xml:space="preserve">
+    <value>Calculation {0}</value>
+  </data>
+  <data name="AnalysisTruncated" xml:space="preserve">
+    <value>Cut: only the first {0} groups are shown.</value>
+  </data>
+  <data name="AnalysisApproximate" xml:space="preserve">
+    <value>Sums and averages of floating point numbers are approximate.</value>
+  </data>
+  <data name="AnalysisDistinctSkipped" xml:space="preserve">
+    <value>Distinct not calculated: too many values for the memory.</value>
+  </data>
+  <data name="AnalysisNothingChosen" xml:space="preserve">
+    <value>Choose at least one grouping or one calculation.</value>
+  </data>
+  <data name="ErrorAggregateOverflow" xml:space="preserve">
+    <value>A total is too large to be shown exactly.</value>
+  </data>
+  <data name="ErrorAggregateNotNumeric" xml:space="preserve">
+    <value>Sum and average need a column of numbers.</value>
+  </data>
+  <data name="ErrorAggregateNotComparable" xml:space="preserve">
+    <value>The values of this column cannot be ordered among themselves.</value>
+  </data>
+  <data name="ErrorAggregateKind" xml:space="preserve">
+    <value>This calculation does not fit the type of the column.</value>
+  </data>
+  <data name="ErrorAggregateAmbiguous" xml:space="preserve">
+    <value>Two columns have the same name.</value>
+  </data>
+  <data name="ErrorAggregateSingleRead" xml:space="preserve">
+    <value>Only a single read statement can be calculated as a whole.</value>
+  </data>
+  <data name="ErrorAggregateUnsupported" xml:space="preserve">
+    <value>This connection can only calculate over the loaded rows.</value>
+  </data>
+  <data name="ResultViewChart" xml:space="preserve">
+    <value>Chart</value>
+  </data>
+  <data name="ChartKindLabel" xml:space="preserve">
+    <value>Chart type</value>
+  </data>
+  <data name="ChartBar" xml:space="preserve">
+    <value>Bars</value>
+  </data>
+  <data name="ChartLine" xml:space="preserve">
+    <value>Lines</value>
+  </data>
+  <data name="ChartScatter" xml:space="preserve">
+    <value>Scatter</value>
+  </data>
+  <data name="ChartPie" xml:space="preserve">
+    <value>Pie</value>
+  </data>
+  <data name="ChartCategory" xml:space="preserve">
+    <value>Categories (X axis)</value>
+  </data>
+  <data name="ChartValues" xml:space="preserve">
+    <value>Values (series)</value>
+  </data>
+  <data name="ChartSavePng" xml:space="preserve">
+    <value>Save PNG...</value>
+  </data>
+  <data name="ChartSaved" xml:space="preserve">
+    <value>Chart saved to {0}.</value>
+  </data>
+  <data name="ChartSaveFailed" xml:space="preserve">
+    <value>Could not save the chart: {0}</value>
+  </data>
+  <data name="ChartScopeRows" xml:space="preserve">
+    <value>Chart over {0} loaded rows.</value>
+  </data>
+  <data name="ChartCutPoints" xml:space="preserve">
+    <value>Cut: only the first {0} points are shown.</value>
+  </data>
+  <data name="ChartCutSeries" xml:space="preserve">
+    <value>Cut: only the first {0} series are shown.</value>
+  </data>
+  <data name="ChartNotNumeric" xml:space="preserve">
+    <value>Column {0} has a value that is not a number; the chart was not drawn.</value>
+  </data>
+  <data name="ChartNoValues" xml:space="preserve">
+    <value>Choose at least one value column.</value>
+  </data>
+  <data name="ChartNoRows" xml:space="preserve">
+    <value>There are no rows to draw.</value>
+  </data>
+  <data name="ChartPieOne" xml:space="preserve">
+    <value>A pie uses one series: the first one checked.</value>
+  </data>
+  <data name="ChartPieNegative" xml:space="preserve">
+    <value>A pie cannot show negative values.</value>
+  </data>
+  <data name="ChartScatterX" xml:space="preserve">
+    <value>A scatter chart needs numbers on the X axis.</value>
+  </data>
+  <data name="ChartTableTitle" xml:space="preserve">
+    <value>Table of the chart</value>
+  </data>
+  <data name="ChartColumnCategory" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="ChartColumnSeries" xml:space="preserve">
+    <value>Series</value>
+  </data>
+  <data name="ChartColumnValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
 </root>

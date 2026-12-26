@@ -88,6 +88,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IGetCreateScriptUseCase, GetCreateScriptUseCase>();
         services.AddScoped<ISearchObjectsUseCase, Search.SearchObjectsUseCase>();
         services.AddScoped<ISearchDataUseCase, Search.SearchDataUseCase>();
+        services.AddScoped<IAggregateDataUseCase, Aggregation.AggregateDataUseCase>();
         services.AddScoped<IUpdateConnectionUseCase, UpdateConnectionUseCase>();
         services.AddScoped<IUpdateConnectionPasswordUseCase, UpdateConnectionPasswordUseCase>();
         services.AddScoped<ISetConnectionGroupUseCase, SetConnectionGroupUseCase>();

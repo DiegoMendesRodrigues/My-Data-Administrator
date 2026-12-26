@@ -51,6 +51,13 @@ public partial class ResultGridView : UserControl
             }
         };
         ResultSizeBox.LostFocus += (_, _) => CommitResultSize();
+        Grid.SelectionChanged += (_, _) =>
+        {
+            if (_model is not null)
+            {
+                _model.SelectedRows = [.. Grid.SelectedItems.OfType<ResultRowViewModel>()];
+            }
+        };
         Grid.CurrentCellChanged += (_, _) =>
         {
             if (_model is not null && Grid.CurrentColumn is { } current)
@@ -176,6 +183,7 @@ public partial class ResultGridView : UserControl
             _model.PropertyChanged -= OnModelChanged;
             _model.ValueFocusRequested -= OnValueFocusRequested;
             _model.ColumnLayoutChanged -= OnColumnLayoutChanged;
+            _model.AnalysisRequested -= OnAnalysisRequested;
         }
 
         _model = DataContext as ResultGridViewModel;
@@ -184,6 +192,7 @@ public partial class ResultGridView : UserControl
             _model.PropertyChanged += OnModelChanged;
             _model.ValueFocusRequested += OnValueFocusRequested;
             _model.ColumnLayoutChanged += OnColumnLayoutChanged;
+            _model.AnalysisRequested += OnAnalysisRequested;
         }
 
         Grid.CanUserSortColumns = _model?.CanSort == true;

@@ -1,0 +1,52 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
+        xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+        xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
+        xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.AggregateWindow"
+        x:DataType="ws:AnalysisViewModel"
+        Title="{Binding Title}"
+        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/app-icon.png"
+        Width="520" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="16" Spacing="8">
+    <TextBlock Text="{Binding ScopeText}" FontWeight="SemiBold" />
+    <ComboBox Name="AggregateScope" ItemsSource="{Binding Scopes}" SelectedItem="{Binding Scope}" HorizontalAlignment="Stretch"
+              DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" AutomationProperties.Name="{Binding ScopeText}" />
+    <TextBlock Name="AggregateScopeNote" Text="{Binding ScopeNote}" TextWrapping="Wrap" FontSize="12" Opacity="0.8" />
+    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+      <TextBlock Text="{Binding Group1Text}" VerticalAlignment="Center" />
+      <ComboBox Grid.Column="1" Name="AggregateGroup1" ItemsSource="{Binding GroupColumns}" SelectedItem="{Binding Group1}" HorizontalAlignment="Stretch"
+                DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" AutomationProperties.Name="{Binding Group1Text}" />
+      <TextBlock Grid.Row="1" Text="{Binding Group2Text}" VerticalAlignment="Center" />
+      <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding GroupColumns}" SelectedItem="{Binding Group2}" HorizontalAlignment="Stretch"
+                DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" AutomationProperties.Name="{Binding Group2Text}" />
+      <TextBlock Grid.Row="2" Text="{Binding Group3Text}" VerticalAlignment="Center" />
+      <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding GroupColumns}" SelectedItem="{Binding Group3}" HorizontalAlignment="Stretch"
+                DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" AutomationProperties.Name="{Binding Group3Text}" />
+      <TextBlock Grid.Row="3" Text="{Binding ColumnText}" VerticalAlignment="Center" />
+      <ComboBox Grid.Row="3" Grid.Column="1" Name="AggregateColumn" ItemsSource="{Binding ValueColumns}" SelectedItem="{Binding ValueColumn}" HorizontalAlignment="Stretch"
+                DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" AutomationProperties.Name="{Binding ColumnText}" />
+    </Grid>
+    <TextBlock Text="{Binding FunctionsText}" FontWeight="SemiBold" />
+    <ItemsControl ItemsSource="{Binding Functions}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="ws:AggregateOptionViewModel">
+          <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,0,12,0" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <views:OperationPanel DataContext="{Binding Operation}" />
+    <services:StatusLine Name="AggregateStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button Name="AggregateRunButton" services:ButtonIcon.Name="Sum" Content="{Binding RunText}" Click="OnRunAsync" Classes="accent" IsDefault="True" />
+      <Button services:ButtonIcon.Name="Close" Content="{Binding CloseText}" Click="OnClose" IsCancel="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

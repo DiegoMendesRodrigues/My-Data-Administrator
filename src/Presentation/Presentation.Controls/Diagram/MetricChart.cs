@@ -106,11 +106,11 @@ public sealed class MetricChart : Control
         public Point Map(MetricPointDto point) => new(
             Left + (Seconds <= 0 ? Width / 2 : (point.AtUtc - First).TotalSeconds / Seconds * Width), Y(point.Value));
 
-        public double Y(double value) => Max - Min <= 0 ? Top + Height / 2 : Top + (1 - (value - Min) / (Max - Min)) * Height;
+        public double Y(double value) => ChartAxes.ValueY(value, Min, Max, Top, Height);
     }
 
-    private FormattedText Label(string text) => new(
-        text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 11,
+    private FormattedText Label(string text) => ChartAxes.Label(
+        text,
         this.TryFindResource("SystemControlForegroundBaseMediumBrush", ActualThemeVariant, out var brush) && brush is IBrush b ? b : Brushes.Gray);
 
     /// <inheritdoc />
@@ -122,8 +122,7 @@ public sealed class MetricChart : Control
         context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
         var axis = new Pen(Brushes.Gray, 1);
         var bottom = Bounds.Height - Bottom;
-        context.DrawLine(axis, new Point(Left, Top), new Point(Left, bottom));
-        context.DrawLine(axis, new Point(Left, bottom), new Point(Bounds.Width, bottom));
+        ChartAxes.Draw(context, axis, Left, Top, bottom, Bounds.Width);
         if (Points is not { Count: > 0 } points)
         {
             return;
@@ -188,12 +187,10 @@ public sealed class MetricChart : Control
             context.DrawLine(axis, new Point(at.X, Top), new Point(at.X, bottom));
             context.DrawEllipse(line, null, at, 4, 4);
             var label = Label(points[_hover].AtUtc.ToLocalTime().ToString("T", CultureInfo.CurrentCulture) + " · " + MetricsViewModel.Format(points[_hover].Value, unit));
-            var x = Math.Clamp(at.X + 8, Left, Math.Max(Bounds.Width - label.Width - 8, Left));
-            var box = new Rect(x - 4, Top, label.Width + 8, label.Height + 4);
-            context.DrawRectangle(
+            ChartAxes.Tip(
+                context, label, at.X, Left, Bounds.Width, Top,
                 this.TryFindResource("SystemControlBackgroundChromeMediumLowBrush", ActualThemeVariant, out var back) && back is IBrush fill ? fill : Brushes.White,
-                axis, box, 3, 3);
-            context.DrawText(label, new Point(x, Top + 2));
+                axis);
         }
     }
 }

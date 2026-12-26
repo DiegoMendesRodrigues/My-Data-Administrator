@@ -4,6 +4,8 @@
              xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
              xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+             xmlns:charts="using:MyDataAdministrator.Presentation.ViewModels.Charts"
+             xmlns:diagram="using:MyDataAdministrator.Presentation.Controls.Diagram"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.ResultGridView"
              x:DataType="ws:ResultGridViewModel">
   <UserControl.Styles>
@@ -68,6 +70,12 @@
     <StackPanel DockPanel.Dock="Top" Name="ExportProgress" IsVisible="{Binding Export.IsExporting, FallbackValue=False}" Spacing="2" Margin="0,0,0,4">
       <TextBlock Text="{Binding Export.Status}" FontSize="12" />
       <ProgressBar IsIndeterminate="True" AutomationProperties.Name="{x:Static res:Strings.ProgressExporting}" />
+    </StackPanel>
+
+    <!-- What a calculated result covers and what was left out (ADR-MDA-075). -->
+    <StackPanel DockPanel.Dock="Top" Name="ScopeBar" Orientation="Horizontal" Spacing="6" Margin="4,0,0,4" IsVisible="{Binding HasScopeNote}">
+      <PathIcon Data="{StaticResource IconSum}" Foreground="{DynamicResource IconBlueBrush}" Width="12" Height="12" />
+      <TextBlock Name="ScopeNote" Text="{Binding ScopeNote}" FontSize="12" TextWrapping="Wrap" />
     </StackPanel>
 
     <!-- Header: the command of these rows and the filter buttons. -->
@@ -270,6 +278,18 @@
             </StackPanel>
           </ToggleButton>
         </LayoutTransformControl>
+        <LayoutTransformControl>
+          <LayoutTransformControl.LayoutTransform>
+            <RotateTransform Angle="-90" />
+          </LayoutTransformControl.LayoutTransform>
+          <ToggleButton Name="ChartViewButton" Classes="view" IsChecked="{Binding IsChartView, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="chart"
+                        AutomationProperties.Name="{x:Static res:Strings.ResultViewChart}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="{x:Static res:Strings.ResultViewChart}" />
+              <PathIcon Data="{StaticResource IconChart}" Foreground="{DynamicResource IconBlueBrush}" Width="12" Height="12" />
+            </StackPanel>
+          </ToggleButton>
+        </LayoutTransformControl>
       </StackPanel>
     </ScrollViewer>
 
@@ -307,6 +327,9 @@
         <Button Name="LastRowButton" Classes="tool" Command="{Binding LastRowCommand}" ToolTip.Tip="{x:Static res:Strings.GridLastRow}" AutomationProperties.Name="{x:Static res:Strings.GridLastRow}">
           <PathIcon Data="{StaticResource IconLast}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
         </Button>
+        <Button Name="GroupButton" Classes="tool" services:ButtonIcon.Name="Sum" Content="{x:Static res:Strings.AnalysisMenu}" Command="{Binding GroupCommand}"
+                IsVisible="{Binding Analysis, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Button Name="ChartButton" Classes="tool" services:ButtonIcon.Name="Chart" Content="{x:Static res:Strings.ChartMenu}" Command="{Binding ShowChartCommand}" />
         <StackPanel Name="ExportBar" Orientation="Horizontal" IsVisible="{Binding CanExport}">
           <StackPanel Orientation="Horizontal" DataContext="{Binding Export}" x:DataType="ws:ExportViewModel">
             <Button Name="ExportButton" Classes="tool" services:ButtonIcon.Name="Export" Content="{x:Static res:Strings.GridExport}" Command="{Binding ExportCommand}" />
@@ -367,6 +390,12 @@
           <MenuItem Name="CellExport" Header="{x:Static res:Strings.MenuExportData}" Click="OnCellExport">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconExport}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem Name="CellGroup" Header="{x:Static res:Strings.AnalysisMenu}" Click="OnCellGroup">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconSum}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Name="CellChart" Header="{x:Static res:Strings.ChartMenu}" Click="OnCellChart">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconChart}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
           <Separator />
           <MenuItem Name="CellRefresh" Header="{x:Static res:Strings.GridRefresh}" Click="OnCellRefresh" InputGesture="F5">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconRefresh}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
@@ -389,8 +418,66 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </ScrollViewer>
-      <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
-      <DockPanel Grid.Column="2" Name="ValuePanel" ClipToBounds="True">
+      <!-- The chart and, below it, the same in words (ADR-MDA-075). -->
+      <ScrollViewer Name="ChartResult" Grid.ColumnSpan="3" IsVisible="{Binding IsChartView}">
+        <Panel>
+          <StackPanel Spacing="6" Margin="4,0,14,8" DataContext="{Binding Chart}" x:DataType="charts:ChartViewModel">
+            <WrapPanel>
+              <ComboBox Name="ChartKindBox" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" Margin="0,0,6,2" MinWidth="110" FontSize="12"
+                        DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" AutomationProperties.Name="{x:Static res:Strings.ChartKindLabel}" />
+              <TextBlock Text="{x:Static res:Strings.ChartCategory}" FontSize="12" VerticalAlignment="Center" Margin="0,0,4,2" />
+              <ComboBox Name="ChartCategoryBox" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" Margin="0,0,6,2" MinWidth="130" FontSize="12"
+                        DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" AutomationProperties.Name="{x:Static res:Strings.ChartCategory}" />
+              <TextBlock Text="{x:Static res:Strings.ChartValues}" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,2" />
+              <ItemsControl ItemsSource="{Binding Values}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="charts:ChartColumnViewModel">
+                    <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected}" Margin="0,0,10,0" FontSize="12" MinWidth="0" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Name="ChartSaveButton" Classes="tool" services:ButtonIcon.Name="Save" Content="{x:Static res:Strings.ChartSavePng}"
+                      Click="OnSaveChartClickAsync" IsEnabled="{Binding Model, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </WrapPanel>
+            <TextBlock Name="ChartNote" Text="{Binding Note}" TextWrapping="Wrap" FontSize="12" Opacity="0.85" />
+            <services:StatusLine Name="ChartError" Text="{Binding Error}" IsError="True" />
+            <diagram:DataChart Name="Chart" Model="{Binding Model}" Height="260" IsVisible="{Binding Model, Converter={x:Static ObjectConverters.IsNotNull}}"
+                               AutomationProperties.Name="{x:Static res:Strings.ChartTableTitle}" />
+            <StackPanel IsVisible="{Binding Model, Converter={x:Static ObjectConverters.IsNotNull}}" Spacing="4">
+              <TextBlock Text="{x:Static res:Strings.ChartTableTitle}" FontWeight="SemiBold" />
+              <Border Classes="table">
+                <DockPanel>
+                  <Border DockPanel.Dock="Top" Classes="th">
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                      <TextBlock Text="{x:Static res:Strings.ChartColumnCategory}" />
+                      <TextBlock Grid.Column="1" Text="{x:Static res:Strings.ChartColumnSeries}" />
+                      <TextBlock Grid.Column="2" Text="{x:Static res:Strings.ChartColumnValue}" />
+                    </Grid>
+                  </Border>
+                  <ListBox Name="ChartTable" ItemsSource="{Binding Table}" MaxHeight="240" AutomationProperties.Name="{x:Static res:Strings.ChartTableTitle}">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="charts:ChartRowViewModel">
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                          <TextBlock Text="{Binding Category}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="1" Text="{Binding Series}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="2" Text="{Binding Value}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </DockPanel>
+              </Border>
+            </StackPanel>
+          </StackPanel>
+        </Panel>
+      </ScrollViewer>
+      <GridSplitter Grid.Column="1" IsVisible="{Binding !IsChartView}" ResizeDirection="Columns" Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+      <DockPanel Grid.Column="2" Name="ValuePanel" ClipToBounds="True" IsVisible="{Binding !IsChartView}">
         <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,0,1">
           <Border HorizontalAlignment="Left" BorderBrush="{DynamicResource IconBlueBrush}" BorderThickness="0,2,0,0" Padding="8,3">
             <StackPanel Orientation="Horizontal" Spacing="4">

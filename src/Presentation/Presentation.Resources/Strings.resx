@@ -5022,4 +5022,205 @@ Restaurar substitui os dados atuais.</value>
   <data name="SearchNotLocated" xml:space="preserve">
     <value>O objeto não foi encontrado no explorador.</value>
   </data>
+  <data name="AnalysisMenu" xml:space="preserve">
+    <value>Agrupar e calcular...</value>
+  </data>
+  <data name="ChartMenu" xml:space="preserve">
+    <value>Gráfico...</value>
+  </data>
+  <data name="AnalysisShortcut" xml:space="preserve">
+    <value>Agrupar e calcular o resultado</value>
+  </data>
+  <data name="ChartShortcut" xml:space="preserve">
+    <value>Gráfico do resultado</value>
+  </data>
+  <data name="AnalysisTitle" xml:space="preserve">
+    <value>Agrupar e calcular</value>
+  </data>
+  <data name="AnalysisScope" xml:space="preserve">
+    <value>Calcular sobre</value>
+  </data>
+  <data name="AnalysisScopeLoaded" xml:space="preserve">
+    <value>{0} linhas carregadas</value>
+  </data>
+  <data name="AnalysisScopeSelected" xml:space="preserve">
+    <value>{0} linhas selecionadas</value>
+  </data>
+  <data name="AnalysisScopeTable" xml:space="preserve">
+    <value>Tabela inteira</value>
+  </data>
+  <data name="AnalysisScopeQuery" xml:space="preserve">
+    <value>Consulta inteira (executa de novo)</value>
+  </data>
+  <data name="AnalysisGroupLabel" xml:space="preserve">
+    <value>Agrupar por ({0})</value>
+  </data>
+  <data name="AnalysisColumn" xml:space="preserve">
+    <value>Coluna calculada</value>
+  </data>
+  <data name="AnalysisFunctions" xml:space="preserve">
+    <value>Cálculos</value>
+  </data>
+  <data name="AggCount" xml:space="preserve">
+    <value>Contagem</value>
+  </data>
+  <data name="AggDistinct" xml:space="preserve">
+    <value>Distintos</value>
+  </data>
+  <data name="AggNulls" xml:space="preserve">
+    <value>Nulos</value>
+  </data>
+  <data name="AggSum" xml:space="preserve">
+    <value>Soma</value>
+  </data>
+  <data name="AggAverage" xml:space="preserve">
+    <value>Média</value>
+  </data>
+  <data name="AggMin" xml:space="preserve">
+    <value>Mínimo</value>
+  </data>
+  <data name="AggMax" xml:space="preserve">
+    <value>Máximo</value>
+  </data>
+  <data name="AggRows" xml:space="preserve">
+    <value>Linhas</value>
+  </data>
+  <data name="AggColumnTitle" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="AnalysisRun" xml:space="preserve">
+    <value>Calcular</value>
+  </data>
+  <data name="AnalysisNoteLoaded" xml:space="preserve">
+    <value>Só as linhas que a grade tem. Os grupos de texto distinguem maiúsculas e minúsculas. A média tem até 6 casas decimais.</value>
+  </data>
+  <data name="AnalysisNoteServer" xml:space="preserve">
+    <value>O servidor calcula todas as linhas, com os filtros da grade. Os grupos de texto seguem a colação do banco. A média tem até 6 casas decimais.</value>
+  </data>
+  <data name="AnalysisNoteQuery" xml:space="preserve">
+    <value>A consulta será executada de novo e lida linha a linha; os dados podem ter mudado desde a grade. Os grupos de texto distinguem maiúsculas e minúsculas. A média tem até 6 casas decimais.</value>
+  </data>
+  <data name="AnalysisRunning" xml:space="preserve">
+    <value>Calculando...</value>
+  </data>
+  <data name="AnalysisReading" xml:space="preserve">
+    <value>{0} linhas lidas</value>
+  </data>
+  <data name="AnalysisDone" xml:space="preserve">
+    <value>Cálculo concluído: {0} grupos.</value>
+  </data>
+  <data name="AnalysisFailed" xml:space="preserve">
+    <value>Não foi possível calcular: {0}</value>
+  </data>
+  <data name="AnalysisCancelled" xml:space="preserve">
+    <value>Cálculo cancelado.</value>
+  </data>
+  <data name="AnalysisTabTitle" xml:space="preserve">
+    <value>Cálculo {0}</value>
+  </data>
+  <data name="AnalysisTruncated" xml:space="preserve">
+    <value>Cortado: só os primeiros {0} grupos aparecem.</value>
+  </data>
+  <data name="AnalysisApproximate" xml:space="preserve">
+    <value>Somas e médias de números de ponto flutuante são aproximadas.</value>
+  </data>
+  <data name="AnalysisDistinctSkipped" xml:space="preserve">
+    <value>Distintos não calculado: valores demais para a memória.</value>
+  </data>
+  <data name="AnalysisNothingChosen" xml:space="preserve">
+    <value>Escolha ao menos um agrupamento ou um cálculo.</value>
+  </data>
+  <data name="ErrorAggregateOverflow" xml:space="preserve">
+    <value>Um total ficou grande demais para ser mostrado com exatidão.</value>
+  </data>
+  <data name="ErrorAggregateNotNumeric" xml:space="preserve">
+    <value>Soma e média exigem uma coluna de números.</value>
+  </data>
+  <data name="ErrorAggregateNotComparable" xml:space="preserve">
+    <value>Os valores desta coluna não podem ser ordenados entre si.</value>
+  </data>
+  <data name="ErrorAggregateKind" xml:space="preserve">
+    <value>Este cálculo não combina com o tipo da coluna.</value>
+  </data>
+  <data name="ErrorAggregateAmbiguous" xml:space="preserve">
+    <value>Duas colunas têm o mesmo nome.</value>
+  </data>
+  <data name="ErrorAggregateSingleRead" xml:space="preserve">
+    <value>Só uma única instrução de leitura pode ser calculada por inteiro.</value>
+  </data>
+  <data name="ErrorAggregateUnsupported" xml:space="preserve">
+    <value>Esta conexão só calcula sobre as linhas carregadas.</value>
+  </data>
+  <data name="ResultViewChart" xml:space="preserve">
+    <value>Gráfico</value>
+  </data>
+  <data name="ChartKindLabel" xml:space="preserve">
+    <value>Tipo de gráfico</value>
+  </data>
+  <data name="ChartBar" xml:space="preserve">
+    <value>Barras</value>
+  </data>
+  <data name="ChartLine" xml:space="preserve">
+    <value>Linhas</value>
+  </data>
+  <data name="ChartScatter" xml:space="preserve">
+    <value>Dispersão</value>
+  </data>
+  <data name="ChartPie" xml:space="preserve">
+    <value>Pizza</value>
+  </data>
+  <data name="ChartCategory" xml:space="preserve">
+    <value>Categorias (eixo X)</value>
+  </data>
+  <data name="ChartValues" xml:space="preserve">
+    <value>Valores (séries)</value>
+  </data>
+  <data name="ChartSavePng" xml:space="preserve">
+    <value>Salvar PNG...</value>
+  </data>
+  <data name="ChartSaved" xml:space="preserve">
+    <value>Gráfico salvo em {0}.</value>
+  </data>
+  <data name="ChartSaveFailed" xml:space="preserve">
+    <value>Não foi possível salvar o gráfico: {0}</value>
+  </data>
+  <data name="ChartScopeRows" xml:space="preserve">
+    <value>Gráfico sobre {0} linhas carregadas.</value>
+  </data>
+  <data name="ChartCutPoints" xml:space="preserve">
+    <value>Cortado: só os primeiros {0} pontos aparecem.</value>
+  </data>
+  <data name="ChartCutSeries" xml:space="preserve">
+    <value>Cortado: só as primeiras {0} séries aparecem.</value>
+  </data>
+  <data name="ChartNotNumeric" xml:space="preserve">
+    <value>A coluna {0} tem um valor que não é número; o gráfico não foi desenhado.</value>
+  </data>
+  <data name="ChartNoValues" xml:space="preserve">
+    <value>Escolha ao menos uma coluna de valores.</value>
+  </data>
+  <data name="ChartNoRows" xml:space="preserve">
+    <value>Não há linhas para desenhar.</value>
+  </data>
+  <data name="ChartPieOne" xml:space="preserve">
+    <value>A pizza usa uma só série: a primeira marcada.</value>
+  </data>
+  <data name="ChartPieNegative" xml:space="preserve">
+    <value>A pizza não aceita valores negativos.</value>
+  </data>
+  <data name="ChartScatterX" xml:space="preserve">
+    <value>A dispersão exige números no eixo X.</value>
+  </data>
+  <data name="ChartTableTitle" xml:space="preserve">
+    <value>Tabela do gráfico</value>
+  </data>
+  <data name="ChartColumnCategory" xml:space="preserve">
+    <value>Categoria</value>
+  </data>
+  <data name="ChartColumnSeries" xml:space="preserve">
+    <value>Série</value>
+  </data>
+  <data name="ChartColumnValue" xml:space="preserve">
+    <value>Valor</value>
+  </data>
 </root>

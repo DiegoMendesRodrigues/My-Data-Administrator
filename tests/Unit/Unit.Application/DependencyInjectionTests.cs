@@ -9,6 +9,7 @@ using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Queries;
+using MyDataAdministrator.Engines.Data;
 using MyDataAdministrator.Engines.ImportExport;
 using MyDataAdministrator.Engines.Security;
 using MyDataAdministrator.Engines.Sql;
@@ -53,6 +54,7 @@ public sealed class DependencyInjectionTests
             .AddMdaSql()
             .AddMdaSecurity()
             .AddMdaImportExport()
+            .AddMdaData()
             .AddMdaApplication();
 
         using var provider = services.BuildServiceProvider(

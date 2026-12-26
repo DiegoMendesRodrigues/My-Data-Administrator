@@ -31,6 +31,9 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
     /// <summary>Object ID of the table or view shown.</summary>
     internal string ObjectId => _objectId;
     private readonly bool _isTable;
+
+    /// <summary>Filters applied to the rows shown.</summary>
+    internal IReadOnlyList<BrowseFilterDto> Filters => _filters;
     private readonly List<IReadOnlyList<object?>?> _keys = [null];
     private IReadOnlyList<BrowseColumnDto>? _columns;
     private IReadOnlyList<BrowseSort> _sort = [];

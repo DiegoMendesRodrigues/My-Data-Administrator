@@ -13,6 +13,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Aggregation;
 using MyDataAdministrator.Application.Contracts.Catalog;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.TableDesign;
@@ -1192,6 +1193,134 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
                 var browser = workspace.ActiveTab.SelectedResult!.Browser!;
                 Assert.Single(browser.Grid.Rows);
                 Snapshot(window, "35-search-opened-table");
+
+                // The opened table can be calculated as a whole, by the server, with the filter it was opened with.
+                var analysis = browser.Grid.Analysis!;
+                await analysis.PrepareAsync();
+                analysis.Scope = analysis.Scopes.Single(s => s.Value == "table");
+                Assert.True(await analysis.RunAsync(), analysis.Status);
+                Pump();
+                var whole = workspace.ActiveTab.SelectedResult!;
+                Assert.Equal("1", whole.Rows.Single().Cells[0]);
+
+                await workspace.ConfirmCloseSessionCommand.ExecuteAsync(null);
+                window.Close();
+                return true;
+            },
+            Ct);
+    }
+
+    [Fact]
+    public async Task ResultGrid_GroupsCalculatesAndDrawsCharts()
+    {
+        var path = Path.Combine(_directory, "vendas.db");
+        await using (var connection = new SqliteConnection($"Data Source={path};Pooling=False"))
+        {
+            await connection.OpenAsync(Ct);
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                CREATE TABLE vendas (id INTEGER PRIMARY KEY, regiao TEXT, mes INTEGER, valor DECIMAL(10,2), custo INTEGER);
+                INSERT INTO vendas VALUES (1,'Norte',1,120.5,80),(2,'Sul',1,300,150),(3,'Norte',2,200,90),(4,'Sul',2,50,20),(5,'Leste',2,410.25,200),(6,NULL,3,15,10);
+                """;
+            await command.ExecuteNonQueryAsync(Ct);
+        }
+
+        await using (var scope = _host.Services.CreateAsyncScope())
+        {
+            var create = scope.ServiceProvider.GetRequiredService<ICreateConnectionUseCase>();
+            Assert.True((await create.ExecuteAsync(new CreateConnectionRequest("vendas", "sqlite", "Local", "None", path, null, null, null, false, false, 15), Ct)).IsSuccess);
+        }
+
+        await HeadlessSession.Current.Dispatch(
+            async Task<bool> () =>
+            {
+                var window = Show();
+                var shell = (ShellViewModel)window.DataContext!;
+                await shell.ConnectPage.OnNavigatedToAsync();
+                await shell.ConnectionsPage.Connections.Single().OpenCommand.ExecuteAsync(null);
+                var workspace = Assert.IsType<SessionWorkspaceViewModel>(shell.CurrentPage);
+                await shell.LastNavigation;
+                workspace.Document.SetText("SELECT regiao, mes, valor, custo FROM vendas");
+                Pump();
+                await workspace.ExecuteCommand.ExecuteAsync(null);
+                Pump();
+                var grid = workspace.ActiveTab.SelectedResult!;
+
+                // The window: it says what it calculates over.
+                grid.GroupCommand.Execute(null);
+                await WaitUntilAsync(() => window.OwnedWindows.OfType<AggregateWindow>().Any());
+                var dialog = window.OwnedWindows.OfType<AggregateWindow>().Single();
+                var analysis = grid.Analysis!;
+                Assert.Equal(["loaded", "query"], analysis.Scopes.Select(s => s.Value));
+                analysis.Group1 = analysis.GroupColumns.Single(c => c.Value == "regiao");
+                analysis.ValueColumn = analysis.ValueColumns.Single(c => c.Value == "valor");
+                foreach (var option in analysis.Functions)
+                {
+                    option.IsSelected = option.Function is AggregateFunction.Count or AggregateFunction.Sum or AggregateFunction.Average;
+                }
+
+                Pump();
+                Snapshot(dialog, "40-aggregate-window");
+                analysis.Scope = analysis.Scopes.Single(s => s.Value == "query");
+                Assert.True(await analysis.RunAsync(), analysis.Status);
+                dialog.Close();
+                Pump();
+                var calculated = workspace.ActiveTab.SelectedResult!;
+                Assert.Equal(4, calculated.Rows.Count);
+                Assert.Contains("Consulta inteira", calculated.ScopeNote!, StringComparison.Ordinal);
+                Snapshot(window, "41-aggregate-result");
+
+                // The chart of the calculated result, with the table that says the same.
+                calculated.ShowChartCommand.Execute(null);
+                Pump();
+                var chart = calculated.Chart;
+                chart.Category = chart.Categories[0];
+                foreach (var column in chart.Values)
+                {
+                    column.IsSelected = column.Index is 2 or 3;
+                }
+
+                Pump();
+                Assert.Null(chart.Error);
+                Assert.Equal(2, chart.Model!.Series.Count);
+                Assert.Equal(8, chart.Table.Count);
+                Snapshot(window, "42-chart-bars");
+                var scroller = Find<ScrollViewer>(window, "ChartResult");
+                scroller.Offset = new Avalonia.Vector(0, 80);
+                Pump();
+                Snapshot(window, "42b-chart-scrolled");
+                scroller.Offset = default;
+                chart.Kind = chart.Kinds.Single(k => k.Value == "Line");
+                Pump();
+                Snapshot(window, "43-chart-lines");
+                chart.Kind = chart.Kinds.Single(k => k.Value == "Pie");
+                Pump();
+                Assert.Single(chart.Model!.Series);
+                scroller.Offset = new Avalonia.Vector(0, 170);
+                Pump();
+                Snapshot(window, "44b-chart-pie-scrolled");
+                scroller.Offset = default;
+                Pump();
+                Snapshot(window, "44-chart-pie");
+                chart.Kind = chart.Kinds.Single(k => k.Value == "Scatter");
+                chart.Category = chart.Categories.Single(c => c.Label == calculated.Columns[1]);
+                Pump();
+                Assert.Null(chart.Error);
+                Snapshot(window, "45-chart-scatter");
+                var png = MyDataAdministrator.Presentation.Controls.Diagram.DataChart.RenderPng(chart.Model!);
+                Assert.Equal(0x89, png[0]);
+                if (Environment.GetEnvironmentVariable("MDA_SMOKE_SCREENSHOTS") is { Length: > 0 } folder)
+                {
+                    await File.WriteAllBytesAsync(Path.Combine(folder, "46-chart-file.png"), png, Ct);
+                }
+
+                // A column of text cannot be drawn: it says so and draws nothing.
+                chart.Kind = chart.Kinds.Single(k => k.Value == "Bar");
+                chart.Category = chart.Categories[1];
+                chart.Values[0].IsSelected = true;
+                Pump();
+                Assert.Null(chart.Model);
+                Assert.NotNull(chart.Error);
 
                 await workspace.ConfirmCloseSessionCommand.ExecuteAsync(null);
                 window.Close();

@@ -602,6 +602,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         var browser = new TableBrowserViewModel(this, node.Object.Id, node.Object.Name, node.Object.Kind == DatabaseObjectKind.Table);
         EnsureTab();
         var tab = ActiveTab;
+        tab.AttachAnalysis(browser.Grid, null);
         tab.Results.Add(browser.Grid);
         tab.SelectedResult = browser.Grid;
         await browser.OpenAsync();

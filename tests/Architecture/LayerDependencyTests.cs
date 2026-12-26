@@ -79,6 +79,13 @@ public sealed class LayerDependencyTests
             ]
         },
         {
+            Name(DataEngineAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        {
             Name(AiEngineAssembly),
             [
                 Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),

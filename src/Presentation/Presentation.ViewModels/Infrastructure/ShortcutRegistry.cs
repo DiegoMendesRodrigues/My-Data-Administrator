@@ -118,6 +118,8 @@ public static class ShortcutRegistry
         new("nextRegion", ShortcutArea.Sql, _ => Strings.ShortcutRegions, "Ctrl+F6", Scope: ShortcutScope.Workspace),
         new("previousRegion", ShortcutArea.Sql, _ => Strings.ShortcutRegionsBack, "Ctrl+Shift+F6", Scope: ShortcutScope.Workspace),
         new("editCell", ShortcutArea.Sql, _ => Strings.ShortcutEditCell, "F2", Scope: ShortcutScope.Workspace, Run: s => (s.CurrentWorkspace?.ActiveTab?.SelectedResult?.EditCellCommand, null)),
+        new("gridGroup", ShortcutArea.Sql, _ => Strings.AnalysisShortcut, null, Scope: ShortcutScope.Workspace, Run: s => (s.CurrentWorkspace?.ActiveTab?.SelectedResult?.GroupCommand, null)),
+        new("gridChart", ShortcutArea.Sql, _ => Strings.ChartShortcut, null, Scope: ShortcutScope.Workspace, Run: s => (s.CurrentWorkspace?.ActiveTab?.SelectedResult?.ShowChartCommand, null)),
         new("find", ShortcutArea.Sql, _ => Strings.ShortcutFind, "Ctrl+F", Fixed: true),
         new("findNext", ShortcutArea.Sql, _ => Strings.ShortcutFindNext, "F3", Fixed: true),
         new("findPrevious", ShortcutArea.Sql, _ => Strings.ShortcutFindPrevious, "Shift+F3", Fixed: true),

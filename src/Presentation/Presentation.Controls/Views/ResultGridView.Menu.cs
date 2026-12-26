@@ -70,6 +70,7 @@ public partial class ResultGridView
                 "CellFilter" => !model.HasPendingChanges,
                 "CellClearFilters" => model.HasFilters && !model.HasPendingChanges,
                 "CellEdit" => model.CanEditValue,
+                "CellGroup" => model.Analysis is not null,
                 "CellExport" => model.Export is { IsExporting: false },
                 "CellRefresh" => model.CanRefresh && !model.HasPendingChanges,
                 _ => true,

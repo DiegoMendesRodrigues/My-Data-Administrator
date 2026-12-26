@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aprovado** pelo responsável pelo produto em 25/12/2026. **Não implementado.** |
+| Status | **Aprovado** pelo responsável pelo produto em 25/12/2026. Implementado nas Sprints 75 a 77 (25/12/2026): agregado do servidor conferido com o da consulta em SQLite, DuckDB e SQL Server LocalDB; PostgreSQL, MySQL e MariaDB só no CI; aceite manual de acessibilidade não feito. |
 | Data | 2026-12-25 |
 | Requisitos | RF-MDA-037, RF-MDA-030, RNF-MDA-007 |
 | Substitui | — |

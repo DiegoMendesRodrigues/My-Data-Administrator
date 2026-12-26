@@ -928,6 +928,7 @@
           "MyDataAdministrator.Connectors.Sqlite": "[1.0.0, )",
           "MyDataAdministrator.Engines.Ai": "[1.0.0, )",
           "MyDataAdministrator.Engines.Connectivity": "[1.0.0, )",
+          "MyDataAdministrator.Engines.Data": "[1.0.0, )",
           "MyDataAdministrator.Engines.ImportExport": "[1.0.0, )",
           "MyDataAdministrator.Engines.Migration": "[1.0.0, )",
           "MyDataAdministrator.Engines.Modeling": "[1.0.0, )",
@@ -1130,6 +1131,13 @@
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Engines.Data": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
         }
       },

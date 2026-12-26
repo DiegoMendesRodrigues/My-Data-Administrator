@@ -13,6 +13,7 @@ public sealed partial class SessionWorkspaceViewModel
         var browser = new TableBrowserViewModel(this, objectId, name, isTable: true);
         EnsureTab();
         var tab = ActiveTab;
+        tab.AttachAnalysis(browser.Grid, null);
         tab.Results.Add(browser.Grid);
         tab.SelectedResult = browser.Grid;
         await browser.ApplyCriteriaAsync([new BrowseFilterDto(column, BrowseOperator.Contains, term)], []);

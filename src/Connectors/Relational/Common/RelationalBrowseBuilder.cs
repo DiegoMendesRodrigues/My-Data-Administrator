@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Contracts.Aggregation;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Databases;
 
@@ -21,6 +22,8 @@ namespace MyDataAdministrator.Connectors.Relational;
 /// <param name="MaxInsertRows">Most rows one multi-row INSERT may carry (SQL Server allows 1,000; Oracle has no multi-row <c>VALUES</c>, so 1).</param>
 /// <param name="UnorderedKey">What to order by when there is no key and no sort, only to make paging legal.</param>
 /// <param name="TypedDateLiterals">Whether date and time literals carry their type (<c>DATE '...'</c>, <c>TIMESTAMP '...'</c>), as Oracle needs.</param>
+/// <param name="IntegerSumType">Type whole numbers are cast to before being summed, where the sum would keep the small type of the column.</param>
+/// <param name="CountFunction">Function that counts rows (<c>COUNT_BIG</c> in SQL Server).</param>
 public sealed record BrowseDialect(
     Func<string, string> Quote,
     string ParameterPrefix,
@@ -35,7 +38,9 @@ public sealed record BrowseDialect(
     int MaxInsertParameters = 30_000,
     int MaxInsertRows = 1_000,
     string UnorderedKey = "(SELECT NULL)",
-    bool TypedDateLiterals = false)
+    bool TypedDateLiterals = false,
+    string? IntegerSumType = null,
+    string CountFunction = "COUNT")
 {
     /// <summary>SQLite.</summary>
     public static BrowseDialect Sqlite { get; } = new(SqlIdentifier.DoubleQuoted, "@", "TEXT", false, false, BooleanAsInteger: true);
@@ -47,7 +52,7 @@ public sealed record BrowseDialect(
     public static BrowseDialect DuckDb { get; } = new(SqlIdentifier.DoubleQuoted, "$", "VARCHAR", false, false, Bytes: BytesLiteralStyle.DuckDbBlob);
 
     /// <summary>SQL Server.</summary>
-    public static BrowseDialect SqlServer { get; } = new(SqlIdentifier.Bracketed, "@", "nvarchar(max)", true, true, StringPrefix: "N", BooleanAsInteger: true, Bytes: BytesLiteralStyle.Hex0x, MaxInsertParameters: 2_000);
+    public static BrowseDialect SqlServer { get; } = new(SqlIdentifier.Bracketed, "@", "nvarchar(max)", true, true, StringPrefix: "N", BooleanAsInteger: true, Bytes: BytesLiteralStyle.Hex0x, MaxInsertParameters: 2_000, IntegerSumType: "decimal(38,0)", CountFunction: "COUNT_BIG");
 
     /// <summary>MySQL and MariaDB.</summary>
     public static BrowseDialect MySql { get; } = new(SqlIdentifier.Backticked, "@", "CHAR", false, false, BackslashEscapes: true, OffsetInDateTime: false);
@@ -65,7 +70,7 @@ public sealed record BrowseDialect(
     /// <summary>Db2 LUW 11.1 or later: <c>OFFSET ... FETCH</c>, <c>@name</c> parameters, multi-row <c>VALUES</c>; booleans are <c>SMALLINT</c>.</summary>
     public static BrowseDialect Db2 { get; } = new(
         SqlIdentifier.DoubleQuoted, "@", "VARCHAR(4000)", true, false, BooleanAsInteger: true, OffsetInDateTime: false,
-        MaxInsertParameters: 30_000, MaxInsertRows: 1_000, UnorderedKey: "1", TypedDateLiterals: true);
+        MaxInsertParameters: 30_000, MaxInsertRows: 1_000, UnorderedKey: "1", TypedDateLiterals: true, IntegerSumType: "DECIMAL(31,0)");
 }
 
 /// <summary>How binary values are written as SQL literals.</summary>
@@ -272,6 +277,99 @@ public sealed class RelationalBrowseBuilder(BrowseDialect dialect) : IDataBrowse
         else
         {
             text.Append(CultureInfo.InvariantCulture, $" ORDER BY {dialect.UnorderedKey} OFFSET 0 ROWS FETCH NEXT {fetch} ROWS ONLY");
+        }
+
+        return new DatabaseCommand(text.ToString(), parameters, null, IsReadOnlyIntent: true);
+    }
+
+    /// <inheritdoc />
+    public bool SupportsAggregation => true;
+
+    /// <inheritdoc />
+    public Result<DatabaseCommand> BuildAggregateCommand(DataAggregateQuery query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        if (!RelationalObjectId.TryParse(query.ObjectId, out var id)
+            || id.Kind is not (DatabaseObjectKind.Table or DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView))
+        {
+            return Error.Validation("browse.object_invalid", "Only tables and views can be calculated.");
+        }
+
+        var known = query.Columns.ToDictionary(c => c.Name, StringComparer.Ordinal);
+        if (query.MaxGroups < 1 || query.Spec.GroupBy.Count > AggregateLimits.MaxGroupColumns || query.Spec.Measures.Count > AggregateLimits.MaxMeasures
+            || query.Spec.GroupBy.Concat(query.Spec.Measures.Select(m => m.Column)).Any(c => !known.ContainsKey(c))
+            || query.Filters.Any(f => !known.ContainsKey(f.Column)))
+        {
+            return Error.Validation("browse.column_unknown", "The calculation names a column the object does not have.");
+        }
+
+        var parameters = new Dictionary<string, object?>();
+        var where = new List<string>();
+        foreach (var filter in query.Filters)
+        {
+            var clause = FilterClause(known[filter.Column], filter, parameters);
+            if (clause.IsFailure)
+            {
+                return clause.Error!;
+            }
+
+            where.Add(clause.Value);
+        }
+
+        var groups = query.Spec.GroupBy.Select(dialect.Quote).ToList();
+        var selected = new List<string>(groups);
+        string Add(string expression) =>
+            $"{expression} AS {dialect.Quote("mda_a" + selected.Count.ToString(CultureInfo.InvariantCulture))}";
+        selected.Add(Add($"{dialect.CountFunction}(*)"));
+        foreach (var measure in query.Spec.Measures)
+        {
+            var column = dialect.Quote(measure.Column);
+            var summed = known[measure.Column].Kind == BrowseValueKind.Integer && dialect.IntegerSumType is { } wide
+                ? $"CAST({column} AS {wide})"
+                : column;
+            switch (measure.Function)
+            {
+                case AggregateFunction.Count or AggregateFunction.Nulls:
+                    selected.Add(Add($"{dialect.CountFunction}({column})"));
+                    break;
+                case AggregateFunction.Distinct:
+                    selected.Add(Add($"{dialect.CountFunction}(DISTINCT {column})"));
+                    break;
+                case AggregateFunction.Sum:
+                    selected.Add(Add($"SUM({summed})"));
+                    break;
+                case AggregateFunction.Average:
+                    // The average is worked out from the sum and the count: AVG truncates whole numbers in some dialects.
+                    selected.Add(Add($"SUM({summed})"));
+                    selected.Add(Add($"{dialect.CountFunction}({column})"));
+                    break;
+                case AggregateFunction.Min:
+                    selected.Add(Add($"MIN({column})"));
+                    break;
+                case AggregateFunction.Max:
+                    selected.Add(Add($"MAX({column})"));
+                    break;
+                default:
+                    return Error.Validation("aggregate.request_invalid", "The calculation is not known.");
+            }
+        }
+
+        var text = new StringBuilder("SELECT ")
+            .AppendJoin(", ", selected)
+            .Append(" FROM ")
+            .AppendJoin(".", id.Parts.Select(dialect.Quote));
+        if (where.Count > 0)
+        {
+            text.Append(" WHERE ").AppendJoin(" AND ", where);
+        }
+
+        if (groups.Count > 0)
+        {
+            text.Append(" GROUP BY ").AppendJoin(", ", groups).Append(" ORDER BY ").AppendJoin(", ", groups);
+            var fetch = query.MaxGroups + 1;
+            text.Append(dialect.OffsetFetch
+                ? string.Create(CultureInfo.InvariantCulture, $" OFFSET 0 ROWS FETCH NEXT {fetch} ROWS ONLY")
+                : string.Create(CultureInfo.InvariantCulture, $" LIMIT {fetch}"));
         }
 
         return new DatabaseCommand(text.ToString(), parameters, null, IsReadOnlyIntent: true);

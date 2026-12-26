@@ -23,6 +23,7 @@
     <ProjectReference Include="..\..\Engines\Security\Engine.Security.csproj" />
     <ProjectReference Include="..\..\Engines\ImportExport\Engine.ImportExport.csproj" />
     <ProjectReference Include="..\..\Engines\Migration\Engine.Migration.csproj" />
+    <ProjectReference Include="..\..\Engines\Data\Engine.Data.csproj" />
     <ProjectReference Include="..\..\Engines\Ai\Engines.Ai.csproj" />
     <ProjectReference Include="..\..\Engines\Modeling\Engine.Modeling.csproj" />
     <ProjectReference Include="..\..\Connectors\Relational\Sqlite\Connector.Sqlite.csproj" />

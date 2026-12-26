@@ -42,7 +42,7 @@ public sealed partial class OperationViewModel(TimeProvider? time = null) : Obse
     private double _percent;
 
     /// <summary>Cancel button.</summary>
-    public string CancelText => Strings.EditCancel;
+    public string CancelText => Strings.GridCancel;
 
     /// <summary>Starts an operation; dispose the result when it ends.</summary>
     public Run Begin(string stage)

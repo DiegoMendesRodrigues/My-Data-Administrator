@@ -1,3 +1,4 @@
+using MyDataAdministrator.Application.Contracts.Aggregation;
 using MyDataAdministrator.BuildingBlocks;
 
 namespace MyDataAdministrator.Application.Abstractions.Connectors;
@@ -25,6 +26,13 @@ public interface IDataBrowseProvider
     /// </summary>
     Result<DatabaseCommand> BuildSearchCommand(DataSearchQuery query) =>
         Error.Unsupported("search.unsupported", "This connector cannot search the data of tables.");
+
+    /// <summary>Whether this connector can calculate over a whole table (<see cref="BuildAggregateCommand"/>) or query.</summary>
+    bool SupportsAggregation => false;
+
+    /// <summary>Builds the <c>GROUP BY</c> of a whole table or view with the filters (ADR-MDA-075).</summary>
+    Result<DatabaseCommand> BuildAggregateCommand(DataAggregateQuery query) =>
+        Error.Unsupported("aggregate.unsupported", "This connector cannot calculate over a whole table.");
 }
 
 /// <summary>A search in one table.</summary>
@@ -41,6 +49,24 @@ public sealed record DataSearchQuery(
     IReadOnlyList<string> SearchColumns,
     string Term,
     int Limit);
+
+/// <summary>
+/// A grouped calculation of one table or view. The result has, in order: the grouping columns; the number of rows of the
+/// group; then each calculation — one column for count, nulls (the count of the values, from which the nulls are worked out),
+/// distinct, sum, minimum and maximum, and two for the average (the sum and the count). At most <paramref name="MaxGroups"/>
+/// plus one groups are read, so that the cut can be told.
+/// </summary>
+/// <param name="ObjectId">Connector object ID of the table or view.</param>
+/// <param name="Columns">All the columns of the object.</param>
+/// <param name="Filters">Filters, already converted.</param>
+/// <param name="Spec">What to calculate.</param>
+/// <param name="MaxGroups">Most groups to show.</param>
+public sealed record DataAggregateQuery(
+    string ObjectId,
+    IReadOnlyList<BrowseColumn> Columns,
+    IReadOnlyList<BrowseFilter> Filters,
+    AggregateSpec Spec,
+    int MaxGroups);
 
 /// <summary>Kind of value a column holds, as far as filtering is concerned.</summary>
 public enum BrowseValueKind

@@ -1885,6 +1885,207 @@ public static class Strings
     /// <summary>New...</summary>
     public static string CatalogNewMenu => Get(nameof(CatalogNewMenu));
 
+    /// <summary>Group and calculate...</summary>
+    public static string AnalysisMenu => Get(nameof(AnalysisMenu));
+
+    /// <summary>Chart...</summary>
+    public static string ChartMenu => Get(nameof(ChartMenu));
+
+    /// <summary>Group and calculate the result</summary>
+    public static string AnalysisShortcut => Get(nameof(AnalysisShortcut));
+
+    /// <summary>Chart of the result</summary>
+    public static string ChartShortcut => Get(nameof(ChartShortcut));
+
+    /// <summary>Group and calculate</summary>
+    public static string AnalysisTitle => Get(nameof(AnalysisTitle));
+
+    /// <summary>Calculate over</summary>
+    public static string AnalysisScope => Get(nameof(AnalysisScope));
+
+    /// <summary>{0} loaded rows</summary>
+    public static string AnalysisScopeLoaded => Get(nameof(AnalysisScopeLoaded));
+
+    /// <summary>{0} selected rows</summary>
+    public static string AnalysisScopeSelected => Get(nameof(AnalysisScopeSelected));
+
+    /// <summary>Whole table</summary>
+    public static string AnalysisScopeTable => Get(nameof(AnalysisScopeTable));
+
+    /// <summary>Whole query (runs again)</summary>
+    public static string AnalysisScopeQuery => Get(nameof(AnalysisScopeQuery));
+
+    /// <summary>Group by ({0})</summary>
+    public static string AnalysisGroupLabel => Get(nameof(AnalysisGroupLabel));
+
+    /// <summary>Calculated column</summary>
+    public static string AnalysisColumn => Get(nameof(AnalysisColumn));
+
+    /// <summary>Calculations</summary>
+    public static string AnalysisFunctions => Get(nameof(AnalysisFunctions));
+
+    /// <summary>Count</summary>
+    public static string AggCount => Get(nameof(AggCount));
+
+    /// <summary>Distinct</summary>
+    public static string AggDistinct => Get(nameof(AggDistinct));
+
+    /// <summary>Nulls</summary>
+    public static string AggNulls => Get(nameof(AggNulls));
+
+    /// <summary>Sum</summary>
+    public static string AggSum => Get(nameof(AggSum));
+
+    /// <summary>Average</summary>
+    public static string AggAverage => Get(nameof(AggAverage));
+
+    /// <summary>Minimum</summary>
+    public static string AggMin => Get(nameof(AggMin));
+
+    /// <summary>Maximum</summary>
+    public static string AggMax => Get(nameof(AggMax));
+
+    /// <summary>Rows</summary>
+    public static string AggRows => Get(nameof(AggRows));
+
+    /// <summary>{0} of {1}</summary>
+    public static string AggColumnTitle => Get(nameof(AggColumnTitle));
+
+    /// <summary>Calculate</summary>
+    public static string AnalysisRun => Get(nameof(AnalysisRun));
+
+    /// <summary>Only the rows the grid has. Text groups are case sensitive. The average has up to 6 decimals.</summary>
+    public static string AnalysisNoteLoaded => Get(nameof(AnalysisNoteLoaded));
+
+    /// <summary>The server calculates every row, with the filters of the grid. Text groups follow the collation of the database. The average has up to 6 decimals.</summary>
+    public static string AnalysisNoteServer => Get(nameof(AnalysisNoteServer));
+
+    /// <summary>The query will run again and be read row by row; the data may have changed since the grid. Text groups are case sensitive. The average has up to 6 decimals.</summary>
+    public static string AnalysisNoteQuery => Get(nameof(AnalysisNoteQuery));
+
+    /// <summary>Calculating...</summary>
+    public static string AnalysisRunning => Get(nameof(AnalysisRunning));
+
+    /// <summary>{0} rows read</summary>
+    public static string AnalysisReading => Get(nameof(AnalysisReading));
+
+    /// <summary>Calculation done: {0} groups.</summary>
+    public static string AnalysisDone => Get(nameof(AnalysisDone));
+
+    /// <summary>Could not calculate: {0}</summary>
+    public static string AnalysisFailed => Get(nameof(AnalysisFailed));
+
+    /// <summary>Calculation cancelled.</summary>
+    public static string AnalysisCancelled => Get(nameof(AnalysisCancelled));
+
+    /// <summary>Calculation {0}</summary>
+    public static string AnalysisTabTitle => Get(nameof(AnalysisTabTitle));
+
+    /// <summary>Cut: only the first {0} groups are shown.</summary>
+    public static string AnalysisTruncated => Get(nameof(AnalysisTruncated));
+
+    /// <summary>Sums and averages of floating point numbers are approximate.</summary>
+    public static string AnalysisApproximate => Get(nameof(AnalysisApproximate));
+
+    /// <summary>Distinct not calculated: too many values for the memory.</summary>
+    public static string AnalysisDistinctSkipped => Get(nameof(AnalysisDistinctSkipped));
+
+    /// <summary>Choose at least one grouping or one calculation.</summary>
+    public static string AnalysisNothingChosen => Get(nameof(AnalysisNothingChosen));
+
+    /// <summary>A total is too large to be shown exactly.</summary>
+    public static string ErrorAggregateOverflow => Get(nameof(ErrorAggregateOverflow));
+
+    /// <summary>Sum and average need a column of numbers.</summary>
+    public static string ErrorAggregateNotNumeric => Get(nameof(ErrorAggregateNotNumeric));
+
+    /// <summary>The values of this column cannot be ordered among themselves.</summary>
+    public static string ErrorAggregateNotComparable => Get(nameof(ErrorAggregateNotComparable));
+
+    /// <summary>This calculation does not fit the type of the column.</summary>
+    public static string ErrorAggregateKind => Get(nameof(ErrorAggregateKind));
+
+    /// <summary>Two columns have the same name.</summary>
+    public static string ErrorAggregateAmbiguous => Get(nameof(ErrorAggregateAmbiguous));
+
+    /// <summary>Only a single read statement can be calculated as a whole.</summary>
+    public static string ErrorAggregateSingleRead => Get(nameof(ErrorAggregateSingleRead));
+
+    /// <summary>This connection can only calculate over the loaded rows.</summary>
+    public static string ErrorAggregateUnsupported => Get(nameof(ErrorAggregateUnsupported));
+
+    /// <summary>Chart</summary>
+    public static string ResultViewChart => Get(nameof(ResultViewChart));
+
+    /// <summary>Chart type</summary>
+    public static string ChartKindLabel => Get(nameof(ChartKindLabel));
+
+    /// <summary>Bars</summary>
+    public static string ChartBar => Get(nameof(ChartBar));
+
+    /// <summary>Lines</summary>
+    public static string ChartLine => Get(nameof(ChartLine));
+
+    /// <summary>Scatter</summary>
+    public static string ChartScatter => Get(nameof(ChartScatter));
+
+    /// <summary>Pie</summary>
+    public static string ChartPie => Get(nameof(ChartPie));
+
+    /// <summary>Categories (X axis)</summary>
+    public static string ChartCategory => Get(nameof(ChartCategory));
+
+    /// <summary>Values (series)</summary>
+    public static string ChartValues => Get(nameof(ChartValues));
+
+    /// <summary>Save PNG...</summary>
+    public static string ChartSavePng => Get(nameof(ChartSavePng));
+
+    /// <summary>Chart saved to {0}.</summary>
+    public static string ChartSaved => Get(nameof(ChartSaved));
+
+    /// <summary>Could not save the chart: {0}</summary>
+    public static string ChartSaveFailed => Get(nameof(ChartSaveFailed));
+
+    /// <summary>Chart over {0} loaded rows.</summary>
+    public static string ChartScopeRows => Get(nameof(ChartScopeRows));
+
+    /// <summary>Cut: only the first {0} points are shown.</summary>
+    public static string ChartCutPoints => Get(nameof(ChartCutPoints));
+
+    /// <summary>Cut: only the first {0} series are shown.</summary>
+    public static string ChartCutSeries => Get(nameof(ChartCutSeries));
+
+    /// <summary>Column {0} has a value that is not a number; the chart was not drawn.</summary>
+    public static string ChartNotNumeric => Get(nameof(ChartNotNumeric));
+
+    /// <summary>Choose at least one value column.</summary>
+    public static string ChartNoValues => Get(nameof(ChartNoValues));
+
+    /// <summary>There are no rows to draw.</summary>
+    public static string ChartNoRows => Get(nameof(ChartNoRows));
+
+    /// <summary>A pie uses one series: the first one checked.</summary>
+    public static string ChartPieOne => Get(nameof(ChartPieOne));
+
+    /// <summary>A pie cannot show negative values.</summary>
+    public static string ChartPieNegative => Get(nameof(ChartPieNegative));
+
+    /// <summary>A scatter chart needs numbers on the X axis.</summary>
+    public static string ChartScatterX => Get(nameof(ChartScatterX));
+
+    /// <summary>Table of the chart</summary>
+    public static string ChartTableTitle => Get(nameof(ChartTableTitle));
+
+    /// <summary>Category</summary>
+    public static string ChartColumnCategory => Get(nameof(ChartColumnCategory));
+
+    /// <summary>Series</summary>
+    public static string ChartColumnSeries => Get(nameof(ChartColumnSeries));
+
+    /// <summary>Value</summary>
+    public static string ChartColumnValue => Get(nameof(ChartColumnValue));
+
     private static string Get(string key) =>
         Manager.GetString(key, Culture) ?? throw new MissingManifestResourceException($"Missing UI string '{key}'.");
 

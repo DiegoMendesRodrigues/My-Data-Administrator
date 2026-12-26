@@ -233,11 +233,24 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
                 grid.Rerun = size => RerunAsync(sql, size);
             }
 
+            AttachAnalysis(grid, grid.Rerun is null ? null : sql);
             Results.Add(grid);
         }
 
         SelectedResult = Results.Count > shown ? Results[shown] : Results.FirstOrDefault();
     }
+
+    // Grouping and calculations of a grid; what it produces opens as another result of this tab (ADR-MDA-075).
+    internal void AttachAnalysis(ResultGridViewModel grid, string? sql) =>
+        grid.Analysis = new AnalysisViewModel(_owner, grid, sql, calculated =>
+        {
+            calculated.CloseTab = new RelayCommand(() => Results.Remove(calculated));
+            AttachAnalysis(calculated, null);
+            Results.Add(calculated);
+            SelectedResult = calculated;
+        });
+
+    internal int NextCalculationNumber => Results.Count(r => r.ScopeNote is not null) + 1;
 
     // Lets the rows of a result that reads one table be edited where they are (ADR-MDA-057).
     private async Task AttachEditorAsync(string sql)

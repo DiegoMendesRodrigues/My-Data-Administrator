@@ -145,6 +145,11 @@ public sealed partial class ResultGridViewModel : ViewModelBase
         IsGridView = view == "grid";
         IsTextView = view == "text";
         IsRecordView = view == "record";
+        IsChartView = view == "chart";
+        if (IsChartView)
+        {
+            Chart.Refresh();
+        }
     }
 
     private static string Full(object? value) => value switch
