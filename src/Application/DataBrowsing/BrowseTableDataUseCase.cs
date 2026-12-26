@@ -79,6 +79,12 @@ internal sealed class BrowseTableDataUseCase(
     internal static BrowseValueKind KindOf(DatabaseObject column)
     {
         var type = (column.NativeType ?? column.DataType ?? string.Empty).ToUpperInvariant();
+        // Before the other rules: POINT contains "INT" and LINESTRING contains "STRING".
+        if (IsSpatial(type))
+        {
+            return BrowseValueKind.Other;
+        }
+
         // MySQL and MariaDB keep BOOLEAN as TINYINT(1), and their driver reads it as true or false.
         if (type.Contains("BOOL", StringComparison.Ordinal) || type == "BIT" || type.StartsWith("TINYINT(1)", StringComparison.Ordinal))
         {
@@ -115,6 +121,20 @@ internal sealed class BrowseTableDataUseCase(
         }
 
         return BrowseValueKind.Other;
+    }
+
+    /// <summary>
+    /// Whether the upper case type name is a spatial one. The whole name is compared, without schema, modifiers or array
+    /// suffix, so that a user type that merely contains one of these words is not caught.
+    /// </summary>
+    private static bool IsSpatial(string type)
+    {
+        var modifiers = type.IndexOf('(', StringComparison.Ordinal);
+        var name = (modifiers < 0 ? type : type[..modifiers]).Replace("[]", string.Empty, StringComparison.Ordinal);
+        name = name[(name.LastIndexOf('.') + 1)..].Trim(' ', '"');
+        return name is "POINT" or "LINESTRING" or "POLYGON" or "MULTIPOINT" or "MULTILINESTRING" or "MULTIPOLYGON"
+            or "GEOMETRY" or "GEOGRAPHY" or "GEOMETRYCOLLECTION" or "GEOMCOLLECTION" or "SDO_GEOMETRY" or "ST_GEOMETRY"
+            or "POINT_2D" or "LINESTRING_2D" or "POLYGON_2D" or "BOX_2D";
     }
 
     private static Result<object?> Convert(BrowseValueKind kind, string text)
