@@ -1,8 +1,10 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MyDataAdministrator.Application.Abstractions.Spatial;
 using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Preview;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -145,11 +147,23 @@ public sealed partial class ResultGridViewModel : ViewModelBase
         IsGridView = view == "grid";
         IsTextView = view == "text";
         IsRecordView = view == "record";
+        IsChartView = view == "chart";
+        IsMapView = view == "map";
+        if (IsChartView)
+        {
+            Chart.Refresh();
+        }
+
+        if (IsMapView)
+        {
+            Map.Refresh();
+        }
     }
 
     private static string Full(object? value) => value switch
     {
         null => Strings.WorkspaceNull,
+        SpatialValue shape => shape.ToShortText(TextFormats.MaxTextLength),
         byte[] bytes => "0x" + Convert.ToHexString(bytes.AsSpan(0, Math.Min(bytes.Length, MaxValueBytes))) + (bytes.Length > MaxValueBytes ? "…" : string.Empty),
         IFormattable formattable => formattable.ToString(null, CultureInfo.CurrentCulture),
         _ => value.ToString() ?? string.Empty,
@@ -177,6 +191,7 @@ public sealed partial class ResultGridViewModel : ViewModelBase
         var text = value switch
         {
             null => Strings.WorkspaceNull,
+            SpatialValue shape => shape.ToShortText(MaxCellLength),
             byte[] bytes => "0x" + Convert.ToHexString(bytes.AsSpan(0, Math.Min(bytes.Length, MaxBinaryBytes)))
                 + (bytes.Length > MaxBinaryBytes ? "…" : string.Empty),
             IFormattable formattable => formattable.ToString(null, CultureInfo.CurrentCulture),

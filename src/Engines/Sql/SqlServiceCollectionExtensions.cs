@@ -24,6 +24,7 @@ public static class SqlServiceCollectionExtensions
         services.TryAddSingleton<ISqlParameterService, SqlParameterService>();
         services.TryAddSingleton<ISqlSnippetCatalog, SqlSnippetCatalog>();
         services.TryAddSingleton<ISqlLiteralMasker, SqlLiteralMasker>();
+        services.TryAddSingleton<ISqlCheckTranslator, SqlCheckTranslator>();
         return services;
     }
 }

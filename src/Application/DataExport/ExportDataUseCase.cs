@@ -90,9 +90,6 @@ internal sealed class ExportDataUseCase(
         }
     }
 
-    private static string TemporaryPath(string path) =>
-        Path.Combine(Path.GetDirectoryName(path)!, "." + Path.GetFileName(path) + "." + Guid.NewGuid().ToString("N") + ".tmp");
-
     private async Task<Result<DatabaseCommand>> BuildCommandAsync(SessionHandle handle, ExportRequest request, CancellationToken cancellationToken)
     {
         DatabaseCommand command;
@@ -175,14 +172,14 @@ internal sealed class ExportDataUseCase(
             return built.IsCancelled ? Result<ExportReportDto>.Cancelled() : built.Error!;
         }
 
-        var temporary = TemporaryPath(request.FilePath);
+        using var file = new AtomicFile(request.FilePath);
         var started = Stopwatch.GetTimestamp();
         try
         {
             long bytes;
             ExportSink sink;
             Result<StreamSummary> streamed;
-            var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 64 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
+            var stream = new FileStream(file.TemporaryPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 64 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
             await using (stream.ConfigureAwait(false))
             {
                 var created = writers.Create(stream, request.Format, options, literals);
@@ -218,7 +215,7 @@ internal sealed class ExportDataUseCase(
                 bytes = stream.Length;
             }
 
-            File.Move(temporary, request.FilePath, request.Overwrite);
+            file.Commit(request.Overwrite);
             progress?.Report(new OperationProgress("completed", sink.Rows, null, null));
             return new ExportReportDto(sink.Rows, sink.LimitReached, bytes, (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds, sink.Warnings);
         }
@@ -230,23 +227,8 @@ internal sealed class ExportDataUseCase(
         {
             return new Error("export.access_denied", "The export file cannot be written: access denied.", ErrorCategory.Dependency);
         }
-        finally
-        {
-            TryDelete(temporary);
-        }
     }
 
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            File.Delete(path);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // A leftover temporary file is harmless; the export outcome stands.
-        }
-    }
 
     private sealed class ExportSink(IExportWriter writer, long? maxRows, IProgress<OperationProgress>? progress) : IRowSink
     {

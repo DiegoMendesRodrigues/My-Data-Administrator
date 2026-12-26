@@ -39,6 +39,7 @@ public sealed class AuditEntryViewModel(AuditEventDto entry, string connectionNa
         "data.edit" => Strings.OpDataEdit,
         "data.import" => Strings.OpDataImport,
         "data.transfer" => Strings.OpDataTransfer,
+        "data.transfer.undo" => Strings.OpDataTransferUndo,
         "schema.sync" => Strings.OpSchemaSync,
         "admin.table.create" => Strings.OpTableCreate,
         "admin.table.rename" => Strings.OpTableRename,

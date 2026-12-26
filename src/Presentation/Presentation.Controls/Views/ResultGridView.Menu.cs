@@ -63,6 +63,14 @@ public partial class ResultGridView
 
         foreach (var item in menu.Items.OfType<MenuItem>())
         {
+            if (ItemActionOf(item.Name) is not null)
+            {
+                item.IsVisible = item.Name!.EndsWith("Document", StringComparison.Ordinal)
+                    ? model.Editor is { CanEditDocuments: true }
+                    : model.Editor is { CanEditKeys: true };
+                continue;
+            }
+
             item.IsEnabled = item.Name switch
             {
                 "CellPaste" => model.CanEditRows,
@@ -70,10 +78,26 @@ public partial class ResultGridView
                 "CellFilter" => !model.HasPendingChanges,
                 "CellClearFilters" => model.HasFilters && !model.HasPendingChanges,
                 "CellEdit" => model.CanEditValue,
+                "CellGroup" => model.Analysis is not null,
+                "CellSaveValue" => model.CanSaveValue,
+                "CellMap" => model.HasMapData,
                 "CellExport" => model.Export is { IsExporting: false },
                 "CellRefresh" => model.CanRefresh && !model.HasPendingChanges,
                 _ => true,
             };
+        }
+    }
+
+    // The editing of one document or key (ADR-MDA-080, ADR-MDA-081): the window reads the item again by its identity.
+    private static string? ItemActionOf(string? name) => name is "CellEditDocument" or "CellNewDocument" or "CellDuplicateDocument"
+        or "CellDeleteDocument" or "CellEditKey" or "CellKeyExpiry" or "CellDeleteKey" ? name : null;
+
+    private async void OnCellItemAsync(object? sender, RoutedEventArgs e)
+    {
+        if (_model is { Editor: { } editor } model && ItemActionOf((sender as MenuItem)?.Name) is { } action
+            && TopLevel.GetTopLevel(this) is Window owner && editor.Open(action, model.SelectedRow?.Raw) is { } item)
+        {
+            await ItemEditWindow.ShowAsync(owner, item);
         }
     }
 
@@ -90,6 +114,14 @@ public partial class ResultGridView
     private void OnCellFilter(object? sender, RoutedEventArgs e) => _ = ShowFiltersAsync(onCurrentColumn: true);
 
     private void OnCellClearFilters(object? sender, RoutedEventArgs e) => _model?.RemoveFiltersCommand.Execute(null);
+
+    private void OnCellSaveValue(object? sender, RoutedEventArgs e) => _model?.ExportValueCommand.Execute(null);
+
+    private void OnImageZoomIn(object? sender, RoutedEventArgs e) => ValueImage.Zoom(1.25);
+
+    private void OnImageZoomOut(object? sender, RoutedEventArgs e) => ValueImage.Zoom(1 / 1.25);
+
+    private void OnImageZoomFit(object? sender, RoutedEventArgs e) => ValueImage.FitToView();
 
     private void OnCellExport(object? sender, RoutedEventArgs e) => _model?.Export?.ExportCommand.Execute(null);
 

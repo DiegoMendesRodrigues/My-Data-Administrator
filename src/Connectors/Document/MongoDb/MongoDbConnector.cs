@@ -7,8 +7,9 @@ using MyDataAdministrator.Domain.Connections;
 namespace MyDataAdministrator.Connectors.MongoDb;
 
 /// <summary>
-/// Official MongoDB connector over the MongoDB .NET driver (ADR-MDA-023). Read-only: databases, collections, fields inferred
-/// from a sample, indexes, <c>find</c> and <c>countDocuments</c> as a JSON command, and paged reading of a collection.
+/// Official MongoDB connector over the MongoDB .NET driver (ADR-MDA-023): databases, collections, fields inferred from a
+/// sample, indexes, <c>find</c> and <c>countDocuments</c> as a JSON command, paged reading of a collection, and editing of
+/// one document at a time (ADR-MDA-080). The command editor stays read-only.
 /// </summary>
 public class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
 {
@@ -21,7 +22,9 @@ public class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
     /// <summary>Connector version reported in capability manifests.</summary>
     public const string Version = "1.0.0";
 
-    private const string ReadOnlyNote = "The MongoDB connector is read-only (ADR-MDA-023).";
+    private const string ReadOnlyNote = "Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).";
+
+    private static readonly MongoDbDocumentEditor Editor = new();
 
     private readonly MongoDbQueryExecutor _executor = new();
     private readonly UnsupportedWriteProviders _unsupported = new("MongoDB", MongoDbErrors.Unsupported);
@@ -56,10 +59,17 @@ public class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
     public ICatalogProvider? Catalog { get; } = MongoDbCatalog.Build();
 
     /// <inheritdoc />
+    public IObjectSearchProvider? ObjectSearch => new MongoDbObjectSearchProvider(MetadataProvider);
+
+    /// <inheritdoc />
     public IDataBrowseProvider DataBrowser { get; } = new MongoDbBrowseProvider();
 
     /// <inheritdoc />
     public IDataEditProvider DataEditor => _unsupported;
+
+    // FerretDB inherits the connector but was not tested for writes (ADR-MDA-080).
+    /// <inheritdoc />
+    public IDocumentEditProvider? DocumentEditor => Descriptor.Id == Id ? Editor : null;
 
     /// <inheritdoc />
     public IAdminActionProvider AdminActions => _unsupported;
@@ -90,7 +100,12 @@ public class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Partial, "Fields are inferred from a sample of 100 documents."),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Unsupported, "Collections have no create script."),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Partial, "Paged by offset, sorted by _id unless a sort is chosen; nested values appear as JSON."),
-                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote),
+                new(CapabilityKeys.DocumentEdit,
+                    Descriptor.Id == Id ? CapabilityState.Partial : CapabilityState.Unsupported,
+                    Descriptor.Id == Id
+                        ? "One document at a time, confirmed; top-level fields only; views and time series are read-only."
+                        : "Writing was not tested with FerretDB (ADR-MDA-080)."),
+                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c => c.Key != CapabilityKeys.DocumentEdit),
             ]);
     }
 }

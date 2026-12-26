@@ -90,6 +90,23 @@ internal static class SyncSupport
         return Gate(handle, script.Value, comparison.Differences, classifier, splitter, dialects, analyzer, evaluator);
     }
 
+    /// <summary>
+    /// Types, defaults and checks of a model of the same dialect go into a script as they are, and the model may come from a
+    /// file: each step has to stay one complete statement, and a change.
+    /// </summary>
+    public static Error? Check(string connectorId, string dialect, string text, IStatementClassifier classifier, IStatementSplitter splitter)
+    {
+        var split = splitter.Split(dialect, text);
+        if (!split.IsComplete || split.Statements.Count != 1)
+        {
+            return Error.Validation("sync.script_inconsistent", "A step of the generated script is not one complete statement; it was not run.");
+        }
+
+        return classifier.Classify(connectorId, text) == StatementIntent.Read
+            ? Error.Validation("sync.script_inconsistent", "The generated script is not a change; it was not run.")
+            : null;
+    }
+
     /// <summary>Everything after the script exists: each step is one change, its risk, what blocks it and its hash.</summary>
     public static Result<PreparedSync> Gate(
         SessionHandle handle,
@@ -110,17 +127,9 @@ internal static class SyncSupport
         var dialect = dialects.Resolve(connectorId).Id;
         foreach (var statement in plan.Script.Statements)
         {
-            // Types, defaults and checks of a model of the same dialect go into the script as they are, and the model may come from a
-            // file: each step has to stay one complete statement.
-            var split = splitter.Split(dialect, statement.Text);
-            if (!split.IsComplete || split.Statements.Count != 1)
+            if (Check(connectorId, dialect, statement.Text, classifier, splitter) is { } refused)
             {
-                return Error.Validation("sync.script_inconsistent", "A step of the generated script is not one complete statement; it was not run.");
-            }
-
-            if (classifier.Classify(connectorId, statement.Text) == StatementIntent.Read)
-            {
-                return Error.Validation("sync.script_inconsistent", "The generated script is not a change; it was not run.");
+                return refused;
             }
         }
 

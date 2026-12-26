@@ -31,7 +31,12 @@ public sealed class ConfirmWindow : Window
         buttons.Children.Add(yes);
         buttons.Children.Add(no);
         var panel = new StackPanel { Margin = new Thickness(18), Spacing = 16 };
-        panel.Children.Add(new TextBlock { Text = question, TextWrapping = TextWrapping.Wrap });
+        var message = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 14 };
+        var text = new TextBlock { Text = question, TextWrapping = TextWrapping.Wrap };
+        Grid.SetColumn(text, 1);
+        message.Children.Add(DialogIcon.Create(DialogIcon.Warning));
+        message.Children.Add(text);
+        panel.Children.Add(message);
         panel.Children.Add(buttons);
         Content = panel;
         Opened += (_, _) => no.Focus();

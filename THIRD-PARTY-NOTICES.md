@@ -39,12 +39,14 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | Avalonia.Controls.DataGrid | 12.1.2 | MIT | Grade de dados e de resultados (ADR-MDA-017) | https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid |
 | SpreadCheetah | 1.29.0 | MIT | Gravação de XLSX em fluxo na exportação (ADR-MDA-019) | https://github.com/sveinungf/spreadcheetah |
 | Sylvan.Data.Excel | 0.5.8 | MIT | Leitura de XLSX em fluxo na importação (ADR-MDA-019) | https://github.com/MarkPflug/Sylvan.Data.Excel |
+| Bogus | 35.6.5 | MIT (com partes BSD-3-Clause) | Geração de dados fictícios (ADR-MDA-077) | https://github.com/bchavez/Bogus |
 | TextMateSharp, TextMateSharp.Grammars | 2.0.3 (transitivo) | MIT; gramáticas embutidas sob MIT, Apache 2.0, BSD e a TextMate Bundle License (permissiva), com os textos nos `cgmanifest.json` dentro do próprio assembly | Realce de sintaxe por gramáticas TextMate; o pacote embute gramáticas e temas do VS Code e de terceiros | https://github.com/danipen/TextMateSharp |
 | Onigwrap | 1.0.10 (transitivo) | MIT | Biblioteca nativa do realce (empacota o Oniguruma) | https://github.com/danipen/Onigwrap |
 | Oniguruma | embutido no Onigwrap | BSD-2-Clause | Motor de expressões regulares do TextMate; texto da licença em `licenses/` | https://github.com/kkos/oniguruma |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | MVVM (ObservableObject, comandos) | https://github.com/CommunityToolkit/dotnet |
 | Serilog, Serilog.Extensions.Hosting, Serilog.Sinks.File | 4.4.2 / 10.0.0 / 8.0.0 | Apache-2.0 | Logs locais estruturados | https://github.com/serilog |
 | Material Design Icons (Google) | caminhos em `Assets/Icons.axaml` | Apache 2.0 | Ícones da interface | https://github.com/google/material-design-icons |
+| Natural Earth, países 1:110m (`ne_110m_admin_0_countries.geojson`, versão 5.1.2, SHA-256 `6866c877d39cba9c357620878839b336d569f8c662d3cfab4cb1dbe2d39c977f`; reduzido aos anéis com 2 casas em `Assets/Map/countries-110m.txt`) | 5.1.2 | Domínio público | Contorno de países do mapa, embutido (RF-MDA-038, ADR-MDA-079) | https://github.com/nvkelso/natural-earth-vector |
 
 ## Dependências transitivas
 
@@ -88,6 +90,7 @@ O build do Desktop copia este arquivo, `LICENSE` e `NOTICE` para a pasta do apli
 - Avalonia.AvaloniaEdit, AvaloniaEdit.TextMate: Copyright (c) 2017 Eli Arbel; Copyright 2017-2026 © The AvaloniaUI Project
 - .NET, EF Core, Microsoft.Data.SqlClient, SDK do Azure, MSAL, IdentityModel, Cosmos, SkiaSharp e HarfBuzzSharp: © Microsoft Corporation; Copyright (c) .NET Foundation and Contributors
 - CommunityToolkit.Mvvm: (c) .NET Foundation and Contributors
+- Bogus: Copyright (c) 2015 Brian Chavez; faker.js: Copyright (c) 2014-2015 Matthew Bergman & Marak Squires; partes sob BSD-3-Clause: Copyright (c) 2013-2017 Sascha Droste
 - DuckDB.NET: Copyright © 2020-2026 Giorgi Dalakishvili; DuckDB: Copyright 2018-2022 Stichting DuckDB Foundation
 - K4os.Compression.LZ4: Copyright (c) 2017 Milosz Krajewski
 - MicroCom.Runtime: Copyright 2021 © Nikita Tsukanov

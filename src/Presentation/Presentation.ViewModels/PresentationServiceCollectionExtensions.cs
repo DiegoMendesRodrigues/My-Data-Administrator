@@ -32,6 +32,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton<AlertsViewModel>();
         services.AddSingleton<BackupViewModel>();
         services.AddSingleton<AiViewModel>();
+        services.AddSingleton<Search.SearchViewModel>();
         services.AddSingleton<PreferencesViewModel>();
         services.AddSingleton<AboutViewModel>();
         services.AddSingleton<ShellViewModel>();

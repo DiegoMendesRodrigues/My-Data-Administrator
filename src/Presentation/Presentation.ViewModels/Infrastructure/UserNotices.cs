@@ -3,7 +3,8 @@ namespace MyDataAdministrator.Presentation.ViewModels.Services;
 /// <summary>A message for the user about the result of something they asked for.</summary>
 /// <param name="IsError">Whether it failed.</param>
 /// <param name="Text">What happened.</param>
-public sealed record UserNotice(bool IsError, string Text);
+/// <param name="IsWarning">Whether it asks for attention without being a failure.</param>
+public sealed record UserNotice(bool IsError, string Text, bool IsWarning = false);
 
 /// <summary>
 /// Where the view models announce the result of an action, which the main window shows in a dialog. Typing mistakes of a form,
@@ -51,12 +52,15 @@ public static class UserNotices
     public static event EventHandler? Changed;
 
     /// <summary>Announces a message.</summary>
-    public static void Post(bool isError, string? text)
+    /// <param name="isError">Whether it is a failure.</param>
+    /// <param name="text">The message.</param>
+    /// <param name="isWarning">Whether it asks for attention without being a failure.</param>
+    public static void Post(bool isError, string? text, bool isWarning = false)
     {
         if (!string.IsNullOrWhiteSpace(text))
         {
             Remember(isError, text);
-            Posted?.Invoke(null, new UserNotice(isError, text));
+            Posted?.Invoke(null, new UserNotice(isError, text, isWarning));
         }
     }
 }

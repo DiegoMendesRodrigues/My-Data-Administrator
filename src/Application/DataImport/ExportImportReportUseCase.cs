@@ -52,25 +52,21 @@ internal sealed class ExportImportReportUseCase(ISessionManager sessions, IImpor
         }
 
         await using var reader = reading.Value;
-        var temporary = Path.Combine(Path.GetDirectoryName(request.OutputPath)!, "." + Path.GetFileName(request.OutputPath) + "." + Guid.NewGuid().ToString("N") + ".tmp");
+        using var output = new AtomicFile(request.OutputPath);
         try
         {
-            var written = await WriteAsync(handle, request, reader, temporary, cancellationToken);
+            var written = await WriteAsync(handle, request, reader, output.TemporaryPath, cancellationToken);
             if (written.IsFailure)
             {
                 return written;
             }
 
-            File.Move(temporary, request.OutputPath, overwrite: true);
+            output.Commit();
             return Result.Success();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return Error.Validation("import.report_unwritable", "The report could not be saved.");
-        }
-        finally
-        {
-            File.Delete(temporary);
         }
     }
 

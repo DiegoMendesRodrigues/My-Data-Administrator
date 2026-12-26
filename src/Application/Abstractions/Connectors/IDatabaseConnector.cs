@@ -24,6 +24,12 @@ public interface IDatabaseConnector
     /// <summary>Builds the commands that edit rows of a table.</summary>
     IDataEditProvider DataEditor { get; }
 
+    /// <summary>Writes one document at a time (ADR-MDA-080); <c>null</c> when the connector does not.</summary>
+    IDocumentEditProvider? DocumentEditor => null;
+
+    /// <summary>Writes one key at a time (ADR-MDA-081); <c>null</c> when the connector does not.</summary>
+    IKeyValueEditProvider? KeyValueEditor => null;
+
     /// <summary>Scripts of the administrative actions (create, rename, truncate and drop table; create and drop index).</summary>
     IAdminActionProvider AdminActions { get; }
 
@@ -47,6 +53,12 @@ public interface IDatabaseConnector
 
     /// <summary>Databases, extensions, jobs, system information and other catalog folders (ADR-MDA-071); <c>null</c> when the connector has none.</summary>
     ICatalogProvider? Catalog => null;
+
+    /// <summary>Search of objects in the whole database (ADR-MDA-074); <c>null</c> when the connector has none.</summary>
+    IObjectSearchProvider? ObjectSearch => null;
+
+    /// <summary>Reprojects shapes on the server (RF-MDA-038, ADR-MDA-079); <c>null</c> when the connector cannot.</summary>
+    ISpatialReprojector? SpatialReprojector => null;
 
     /// <summary>Plans as a tree (RF-MDA-052); <c>null</c> when the connector only has the text plan, or none.</summary>
     IPlanProvider? Plans => null;

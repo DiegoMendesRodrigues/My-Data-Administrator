@@ -21,6 +21,24 @@ public partial class ConnectionTreeView
         }
     }
 
+    private async void OnNewDocumentAsync(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ConnectionTreeViewModel tree && NodeOf(sender) is { } node && tree.ActivateOwner(node) is { } workspace
+            && workspace.CreateDocumentIn(node) is { } item && TopLevel.GetTopLevel(this) is Window owner)
+        {
+            await ItemEditWindow.ShowAsync(owner, item);
+        }
+    }
+
+    private async void OnNewKeyAsync(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ConnectionTreeViewModel tree && NodeOf(sender) is { } node && tree.ActivateOwner(node) is { } workspace
+            && workspace.CreateKeyIn(node) is { } item && TopLevel.GetTopLevel(this) is Window owner)
+        {
+            await ItemEditWindow.ShowAsync(owner, item);
+        }
+    }
+
     private void OnCopyTable(object? sender, RoutedEventArgs e)
     {
         if (NodeOf(sender) is { } node)

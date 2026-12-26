@@ -13,6 +13,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Aggregation;
 using MyDataAdministrator.Application.Contracts.Catalog;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.TableDesign;
@@ -36,7 +37,7 @@ namespace MyDataAdministrator.UI.Smoke;
 /// first vertical flow through the actual views. Set MDA_SMOKE_SCREENSHOTS to a folder to keep
 /// a PNG of each step.
 /// </summary>
-public sealed class DesktopSmokeTests : IAsyncLifetime
+public sealed partial class DesktopSmokeTests : IAsyncLifetime
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "mda-smoke", Guid.NewGuid().ToString("N"));
     private IHost _host = null!;
@@ -1052,6 +1053,282 @@ public sealed class DesktopSmokeTests : IAsyncLifetime
 
                 await shell.OpenTaskAsync(workspace, task);
                 Assert.Contains("count(*)", workspace.Document.GetText(), StringComparison.Ordinal);
+
+                await workspace.ConfirmCloseSessionCommand.ExecuteAsync(null);
+                window.Close();
+                return true;
+            },
+            Ct);
+    }
+
+    [Fact]
+    public async Task TransferOfSeveralTables_AnalysesConfirmsAndReports()
+    {
+        var other = Path.Combine(_directory, "copia.db");
+        await using (var connection = new SqliteConnection($"Data Source={other};Pooling=False"))
+        {
+            await connection.OpenAsync(Ct);
+            await using var command = connection.CreateCommand();
+            command.CommandText = "PRAGMA user_version = 1";
+            await command.ExecuteNonQueryAsync(Ct);
+        }
+
+        await using (var scope = _host.Services.CreateAsyncScope())
+        {
+            var create = scope.ServiceProvider.GetRequiredService<ICreateConnectionUseCase>();
+            foreach (var (name, path) in new[] { ("loja", TargetPath), ("copia", other) })
+            {
+                Assert.True((await create.ExecuteAsync(new CreateConnectionRequest(name, "sqlite", "Local", "None", path, null, null, null, false, false, 15), Ct)).IsSuccess);
+            }
+        }
+
+        await HeadlessSession.Current.Dispatch(
+            async Task<bool> () =>
+            {
+                var window = Show();
+                var shell = (ShellViewModel)window.DataContext!;
+                await shell.ConnectPage.OnNavigatedToAsync();
+                foreach (var connection in shell.ConnectionsPage.Connections.ToList())
+                {
+                    await connection.OpenCommand.ExecuteAsync(null);
+                }
+
+                var source = shell.ConnectionsPage.Connections.Single(c => c.Name == "loja");
+                var workspaces = shell.Pages.OfType<MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel>().Single();
+                var from = workspaces.Connections.Single(w => w.Profile.Name == source.Name);
+                await shell.ShowBatchTransferAsync(from, null);
+                var page = workspaces.Batch;
+                Pump();
+                Assert.NotEmpty(page.Tables);
+
+                await page.AnalyzeCommand.ExecuteAsync(null);
+                Pump();
+                Assert.True(page.HasPendingConfirmation, page.Status);
+                Assert.Contains("CREATE TABLE", page.Ddl, StringComparison.Ordinal);
+                Snapshot(window, "30-transfer-batch-confirm");
+
+                await page.ConfirmCommand.ExecuteAsync(null);
+                Pump();
+                Assert.True(page.HasOutcome, page.Status);
+                Assert.All(page.Outcome, row => Assert.Equal("Success", row.Kind));
+                Snapshot(window, "31-transfer-batch-done");
+
+                foreach (var workspace in workspaces.Connections.ToList())
+                {
+                    await workspace.ConfirmCloseSessionCommand.ExecuteAsync(null);
+                }
+
+                window.Close();
+                return true;
+            },
+            Ct);
+    }
+
+    [Fact]
+    public async Task SearchOfTheDatabase_FindsObjectsAndRows_LocatesAndOpensThem()
+    {
+        var path = Path.Combine(_directory, "busca.db");
+        await using (var connection = new SqliteConnection($"Data Source={path};Pooling=False"))
+        {
+            await connection.OpenAsync(Ct);
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT, observacao TEXT);
+                CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER, obs TEXT);
+                CREATE INDEX pedidos_cliente ON pedidos (cliente_id);
+                INSERT INTO clientes VALUES (1, 'Maria', 'cliente antiga'), (2, 'Ana', 'pede nota');
+                INSERT INTO pedidos VALUES (10, 1, 'entregar ao cliente'), (11, 2, NULL);
+                """;
+            await command.ExecuteNonQueryAsync(Ct);
+        }
+
+        await using (var scope = _host.Services.CreateAsyncScope())
+        {
+            var create = scope.ServiceProvider.GetRequiredService<ICreateConnectionUseCase>();
+            Assert.True((await create.ExecuteAsync(new CreateConnectionRequest("loja", "sqlite", "Local", "None", path, null, null, null, false, false, 15), Ct)).IsSuccess);
+        }
+
+        await HeadlessSession.Current.Dispatch(
+            async Task<bool> () =>
+            {
+                var window = Show();
+                var shell = (ShellViewModel)window.DataContext!;
+                await shell.ConnectPage.OnNavigatedToAsync();
+                await shell.Explorer.LoadHiddenAsync();
+                await shell.ConnectionsPage.Connections.Single().OpenCommand.ExecuteAsync(null);
+                var page = (MyDataAdministrator.Presentation.ViewModels.Search.SearchViewModel)shell.SearchPage;
+                shell.NavigateCommand.Execute(page);
+                await shell.LastNavigation;
+                Pump();
+                var workspace = page.Connection!;
+
+                page.Term = "cliente";
+                await page.SearchObjectsCommand.ExecuteAsync(null);
+                Pump();
+                Assert.Equal("Success", page.ObjectsOutcome);
+                Assert.Contains(page.Objects, o => o.Name == "clientes");
+                Assert.Contains(page.Objects, o => o.Name == "cliente_id");
+                Snapshot(window, "32-search-objects");
+
+                page.SelectedObject = page.Objects.Single(o => o.Name == "cliente_id");
+                // The list of connections is read in the background when the window opens; a rebuild of the tree
+                // that arrives after the object was located clears the selection, so it is located again.
+                for (var attempt = 0; attempt < 10 && shell.Explorer.SelectedItem is not MetadataNodeViewModel; attempt++)
+                {
+                    await page.OpenObjectCommand.ExecuteAsync(null);
+                    await Task.Delay(100, Ct);
+                    Pump();
+                }
+
+                var located = Assert.IsType<MetadataNodeViewModel>(shell.Explorer.SelectedItem);
+                Assert.Equal("cliente_id", located.Object.Name);
+                Snapshot(window, "33-search-located");
+
+                Find<TabControl>(window, "SearchTabs").SelectedIndex = 1;
+                await page.PrepareCommand.ExecuteAsync(null);
+                Pump();
+                Assert.True(page.HasPlan, page.DataStatus);
+                await page.SearchDataCommand.ExecuteAsync(null);
+                Pump();
+                Assert.Equal("Success", page.DataOutcome);
+                Assert.Equal(2, page.Findings.Count);
+                Snapshot(window, "34-search-data");
+
+                page.SelectedFinding = page.Findings.Single(f => f.Table == "pedidos" || f.Table.EndsWith(".pedidos", StringComparison.Ordinal));
+                await page.OpenFindingCommand.ExecuteAsync(null);
+                Pump();
+                Assert.Same(workspace, shell.CurrentPage);
+                var browser = workspace.ActiveTab.SelectedResult!.Browser!;
+                Assert.Single(browser.Grid.Rows);
+                Snapshot(window, "35-search-opened-table");
+
+                // The opened table can be calculated as a whole, by the server, with the filter it was opened with.
+                var analysis = browser.Grid.Analysis!;
+                await analysis.PrepareAsync();
+                analysis.Scope = analysis.Scopes.Single(s => s.Value == "table");
+                Assert.True(await analysis.RunAsync(), analysis.Status);
+                Pump();
+                var whole = workspace.ActiveTab.SelectedResult!;
+                Assert.Equal("1", whole.Rows.Single().Cells[0]);
+
+                await workspace.ConfirmCloseSessionCommand.ExecuteAsync(null);
+                window.Close();
+                return true;
+            },
+            Ct);
+    }
+
+    [Fact]
+    public async Task ResultGrid_GroupsCalculatesAndDrawsCharts()
+    {
+        var path = Path.Combine(_directory, "vendas.db");
+        await using (var connection = new SqliteConnection($"Data Source={path};Pooling=False"))
+        {
+            await connection.OpenAsync(Ct);
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                CREATE TABLE vendas (id INTEGER PRIMARY KEY, regiao TEXT, mes INTEGER, valor DECIMAL(10,2), custo INTEGER);
+                INSERT INTO vendas VALUES (1,'Norte',1,120.5,80),(2,'Sul',1,300,150),(3,'Norte',2,200,90),(4,'Sul',2,50,20),(5,'Leste',2,410.25,200),(6,NULL,3,15,10);
+                """;
+            await command.ExecuteNonQueryAsync(Ct);
+        }
+
+        await using (var scope = _host.Services.CreateAsyncScope())
+        {
+            var create = scope.ServiceProvider.GetRequiredService<ICreateConnectionUseCase>();
+            Assert.True((await create.ExecuteAsync(new CreateConnectionRequest("vendas", "sqlite", "Local", "None", path, null, null, null, false, false, 15), Ct)).IsSuccess);
+        }
+
+        await HeadlessSession.Current.Dispatch(
+            async Task<bool> () =>
+            {
+                var window = Show();
+                var shell = (ShellViewModel)window.DataContext!;
+                await shell.ConnectPage.OnNavigatedToAsync();
+                await shell.ConnectionsPage.Connections.Single().OpenCommand.ExecuteAsync(null);
+                var workspace = Assert.IsType<SessionWorkspaceViewModel>(shell.CurrentPage);
+                await shell.LastNavigation;
+                workspace.Document.SetText("SELECT regiao, mes, valor, custo FROM vendas");
+                Pump();
+                await workspace.ExecuteCommand.ExecuteAsync(null);
+                Pump();
+                var grid = workspace.ActiveTab.SelectedResult!;
+
+                // The window: it says what it calculates over.
+                grid.GroupCommand.Execute(null);
+                await WaitUntilAsync(() => window.OwnedWindows.OfType<AggregateWindow>().Any());
+                var dialog = window.OwnedWindows.OfType<AggregateWindow>().Single();
+                var analysis = grid.Analysis!;
+                Assert.Equal(["loaded", "query"], analysis.Scopes.Select(s => s.Value));
+                analysis.Group1 = analysis.GroupColumns.Single(c => c.Value == "regiao");
+                analysis.ValueColumn = analysis.ValueColumns.Single(c => c.Value == "valor");
+                foreach (var option in analysis.Functions)
+                {
+                    option.IsSelected = option.Function is AggregateFunction.Count or AggregateFunction.Sum or AggregateFunction.Average;
+                }
+
+                Pump();
+                Snapshot(dialog, "40-aggregate-window");
+                analysis.Scope = analysis.Scopes.Single(s => s.Value == "query");
+                Assert.True(await analysis.RunAsync(), analysis.Status);
+                dialog.Close();
+                Pump();
+                var calculated = workspace.ActiveTab.SelectedResult!;
+                Assert.Equal(4, calculated.Rows.Count);
+                Assert.Contains(Strings.AnalysisScopeQuery, calculated.ScopeNote!, StringComparison.Ordinal);
+                Snapshot(window, "41-aggregate-result");
+
+                // The chart of the calculated result, with the table that says the same.
+                calculated.ShowChartCommand.Execute(null);
+                Pump();
+                var chart = calculated.Chart;
+                chart.Category = chart.Categories[0];
+                foreach (var column in chart.Values)
+                {
+                    column.IsSelected = column.Index is 2 or 3;
+                }
+
+                Pump();
+                Assert.Null(chart.Error);
+                Assert.Equal(2, chart.Model!.Series.Count);
+                Assert.Equal(8, chart.Table.Count);
+                Snapshot(window, "42-chart-bars");
+                var scroller = Find<ScrollViewer>(window, "ChartResult");
+                scroller.Offset = new Avalonia.Vector(0, 80);
+                Pump();
+                Snapshot(window, "42b-chart-scrolled");
+                scroller.Offset = default;
+                chart.Kind = chart.Kinds.Single(k => k.Value == "Line");
+                Pump();
+                Snapshot(window, "43-chart-lines");
+                chart.Kind = chart.Kinds.Single(k => k.Value == "Pie");
+                Pump();
+                Assert.Single(chart.Model!.Series);
+                scroller.Offset = new Avalonia.Vector(0, 170);
+                Pump();
+                Snapshot(window, "44b-chart-pie-scrolled");
+                scroller.Offset = default;
+                Pump();
+                Snapshot(window, "44-chart-pie");
+                chart.Kind = chart.Kinds.Single(k => k.Value == "Scatter");
+                chart.Category = chart.Categories.Single(c => c.Label == calculated.Columns[1]);
+                Pump();
+                Assert.Null(chart.Error);
+                Snapshot(window, "45-chart-scatter");
+                var png = MyDataAdministrator.Presentation.Controls.Diagram.DataChart.RenderPng(chart.Model!);
+                Assert.Equal(0x89, png[0]);
+                if (Environment.GetEnvironmentVariable("MDA_SMOKE_SCREENSHOTS") is { Length: > 0 } folder)
+                {
+                    await File.WriteAllBytesAsync(Path.Combine(folder, "46-chart-file.png"), png, Ct);
+                }
+
+                // A column of text cannot be drawn: it says so and draws nothing.
+                chart.Kind = chart.Kinds.Single(k => k.Value == "Bar");
+                chart.Category = chart.Categories[1];
+                chart.Values[0].IsSelected = true;
+                Pump();
+                Assert.Null(chart.Model);
+                Assert.NotNull(chart.Error);
 
                 await workspace.ConfirmCloseSessionCommand.ExecuteAsync(null);
                 window.Close();

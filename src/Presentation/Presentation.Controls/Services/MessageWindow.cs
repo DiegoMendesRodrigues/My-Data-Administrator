@@ -12,7 +12,8 @@ public sealed class MessageWindow : Window
     /// <summary>Creates the window.</summary>
     /// <param name="isError">Whether it reports a failure.</param>
     /// <param name="text">What happened.</param>
-    public MessageWindow(bool isError, string text)
+    /// <param name="isWarning">Whether it asks for attention without being a failure.</param>
+    public MessageWindow(bool isError, string text, bool isWarning = false)
     {
         Message = text;
         Title = isError ? Strings.MessageErrorTitle : Strings.MessageTitle;
@@ -23,19 +24,7 @@ public sealed class MessageWindow : Window
         ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-        var icon = new PathIcon { Width = 28, Height = 28, VerticalAlignment = VerticalAlignment.Top };
-        if (Avalonia.Application.Current is { } app)
-        {
-            if (app.TryGetResource(isError ? "IconClose" : "IconBell", app.ActualThemeVariant, out var data))
-            {
-                icon.Data = data as Geometry;
-            }
-
-            if (app.TryGetResource(isError ? "IconRedBrush" : "IconBlueBrush", app.ActualThemeVariant, out var brush) && brush is IBrush color)
-            {
-                icon.Foreground = color;
-            }
-        }
+        var icon = DialogIcon.Create(isError ? DialogIcon.Failure : isWarning ? DialogIcon.Warning : DialogIcon.Success);
 
         var body = new ScrollViewer
         {

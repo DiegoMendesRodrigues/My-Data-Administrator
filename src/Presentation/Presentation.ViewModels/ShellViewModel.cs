@@ -54,6 +54,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         AlertSignal alertSignal,
         PreferencesViewModel preferences,
         ConnectViewModel connect,
+        Search.SearchViewModel search,
         ShortcutMap shortcuts,
         AboutViewModel about,
         WorkspaceHost workspaces)
@@ -62,7 +63,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(preferences);
         _workspaces = workspaces;
         _alertSignal = alertSignal;
-        Pages = new ReadOnlyCollection<PageViewModel>([connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, ai, preferences, connect]);
+        Pages = new ReadOnlyCollection<PageViewModel>([connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, ai, search, preferences, connect]);
         NavigationItems = [];
         About = about;
         Explorer = new ConnectionTreeViewModel(connections, workspaces);
@@ -79,12 +80,14 @@ public sealed partial class ShellViewModel : ViewModelBase
         AlertsPage = alerts;
         BackupPage = backup;
         AiPage = ai;
+        SearchPage = search;
 
         OpenTabs = [];
         Appearance = preferences;
         _currentPage = Empty;
         _connections = connections;
 
+        search.Locate = Explorer.RevealAsync;
         workspaces.Opener = connections.OpenInBackgroundAsync;
         workspaces.Opened += (_, workspace) => NavigationItems.Add(workspace);
         workspaces.Activated += (_, workspace) => CurrentPage = workspace;
@@ -162,6 +165,9 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     /// <summary>AI providers (Ferramentas).</summary>
     public PageViewModel AiPage { get; }
+
+    /// <summary>Search of the whole database (Ferramentas).</summary>
+    public PageViewModel SearchPage { get; }
 
     /// <summary>The selected item of the navigation panel; null when the current page is not listed there.</summary>
     public PageViewModel? NavigationSelection
@@ -242,7 +248,7 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     /// <summary>The page shown in the content area.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CurrentWorkspace))]
+    [NotifyPropertyChangedFor(nameof(CurrentWorkspace), nameof(CanGenerateData))]
     [NotifyPropertyChangedFor(nameof(HasWorkspace))]
     [NotifyPropertyChangedFor(nameof(ContextConnection))]
     [NotifyPropertyChangedFor(nameof(ContextEnvironment))]
@@ -257,6 +263,9 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     /// <summary>Whether the current page is a session workspace (the SQL menu and the transaction buttons need one).</summary>
     public bool HasWorkspace => CurrentWorkspace is not null;
+
+    /// <summary>Whether fictitious data can be written in the current connection: a relational one that is not read-only.</summary>
+    public bool CanGenerateData => CurrentWorkspace is { IsReadOnly: false } w && Explorer.IsRelational(w.Profile.ConnectorId);
 
     /// <summary>Whether there is a page to go back to.</summary>
     public bool CanGoBack => _back.Count > 0;
@@ -313,6 +322,28 @@ public sealed partial class ShellViewModel : ViewModelBase
         await Shortcuts.LoadAsync();
         await _connections.OnNavigatedToAsync();
         LastNavigation = CurrentPage.OnNavigatedToAsync();
+        await LastNavigation;
+
+        // A transfer the last run did not finish may have left tables behind (ADR-MDA-073).
+        await ((Transfer.TransferViewModel)TransferPage).Batch.LoadLeftoversAsync(notify: true);
+    }
+
+    /// <summary>Opens the transfer of several tables with a session as source.</summary>
+    public async Task ShowBatchTransferAsync(SessionWorkspaceViewModel workspace, string? schema, string? table = null)
+    {
+        var page = (Transfer.TransferViewModel)TransferPage;
+        CurrentPage = page;
+        await LastNavigation;
+        await page.ShowBatchAsync(workspace, schema, table);
+    }
+
+    /// <summary>Opens the search of the database with a session chosen.</summary>
+    public async Task ShowSearchAsync(SessionWorkspaceViewModel workspace)
+    {
+        ArgumentNullException.ThrowIfNull(workspace);
+        var page = (Search.SearchViewModel)SearchPage;
+        page.Connection = workspace;
+        CurrentPage = page;
         await LastNavigation;
     }
 
@@ -559,6 +590,16 @@ public sealed partial class ShellViewModel : ViewModelBase
         await LastNavigation;
         await page.OnNavigatedToAsync();
         page.Choose(workspace);
+    }
+
+    /// <summary>Opens the data tab of the comparison with a table as the source.</summary>
+    public async Task ShowDataCompareAsync(SessionWorkspaceViewModel workspace, string? schema, string table)
+    {
+        var page = (CompareViewModel)ComparePage;
+        CurrentPage = page;
+        await LastNavigation;
+        await page.OnNavigatedToAsync();
+        await page.Data.ShowAsync(workspace, schema, table);
     }
 
     /// <summary>

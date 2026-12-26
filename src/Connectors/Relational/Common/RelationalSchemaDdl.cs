@@ -42,7 +42,9 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
             AddColumnChange add => AddColumn(add, context),
             DropColumnChange drop => One($"ALTER TABLE {TableOf(drop.Table, context)} {(flavor == AdminFlavor.Firebird ? "DROP" : "DROP COLUMN")} {dialect.Quote(drop.Column.Name)}", drop.Table, destructive: true, context),
             AlterColumnChange alter => AlterColumn(alter, context),
-            CreateIndexChange create => CreateIndex(create.Table, create.Index, context),
+            CreateIndexChange create => CreateIndex(create.Table, create.Index, context,
+                create.SkipNulls && flavor == AdminFlavor.SqlServer, create.NullsNotDistinct && flavor == AdminFlavor.PostgreSql,
+                flavor == AdminFlavor.MySql ? create.PrefixColumns : []),
             DropIndexChange drop => DropIndex(drop, context),
             AddPrimaryKeyChange add => AddKey(add.Table, add.Key, "PRIMARY KEY", context),
             DropPrimaryKeyChange drop => DropPrimaryKey(drop, context),
@@ -128,7 +130,8 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
                 return Error.Validation("ddl.name_invalid", $"A column of '{target}' has a name that is not valid or is repeated.");
             }
 
-            var line = Column(column, target, key.Contains(column.Name, StringComparer.OrdinalIgnoreCase), inlineKey, context);
+            var collation = flavor is AdminFlavor.SqlServer or AdminFlavor.MySql && change.CaseSensitiveColumns.Contains(column.Name, StringComparer.Ordinal);
+            var line = Column(column, target, key.Contains(column.Name, StringComparer.OrdinalIgnoreCase), inlineKey, context, collation);
             if (line.IsFailure)
             {
                 return line.Error!;
@@ -169,6 +172,8 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
             lines.Add(Inline(check.Name, context) + $"CHECK ({check.Expression})");
         }
 
+        lines.AddRange(change.TranslatedChecks.Select(c => $"CHECK ({c})"));
+
         var statements = new List<SchemaScriptStatement>
         {
             new($"CREATE TABLE {Table(table.Schema, table.Name, target, context)} (\n  {string.Join(",\n  ", lines)}\n)", target, false),
@@ -186,7 +191,8 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
         return new SchemaScript(statements, context.Notes);
     }
 
-    private Result<SchemaScript> CreateIndex(SchemaTable table, SchemaIndex index, Context context)
+    private Result<SchemaScript> CreateIndex(
+        SchemaTable table, SchemaIndex index, Context context, bool skipNulls, bool nullsNotDistinct, IReadOnlyList<string> prefix)
     {
         var target = Target(table);
         if (!ValidName(index.Name, MaxName) || index.Columns.Count is 0 or > 32 || index.Columns.Any(c => !ValidName(c, MaxName)))
@@ -194,16 +200,31 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
             return Error.Validation("ddl.name_invalid", $"An index of '{target}' has a name that is not valid.");
         }
 
-        return new SchemaScript([IndexStatement(table, index, target, context)], context.Notes);
+        var statement = IndexStatement(table, index, target, context, prefix);
+        if (skipNulls)
+        {
+            statement = statement with { Text = statement.Text + " WHERE " + string.Join(" AND ", index.Columns.Select(c => dialect.Quote(c) + " IS NOT NULL")) };
+        }
+
+        if (nullsNotDistinct)
+        {
+            statement = statement with { Text = statement.Text + " NULLS NOT DISTINCT" };
+        }
+
+        return new SchemaScript([statement], context.Notes);
     }
 
-    private SchemaScriptStatement IndexStatement(SchemaTable table, SchemaIndex index, string target, Context context)
+    private SchemaScriptStatement IndexStatement(SchemaTable table, SchemaIndex index, string target, Context context, IReadOnlyList<string>? prefix = null)
     {
         var unique = index.IsUnique ? "UNIQUE " : string.Empty;
         return flavor == AdminFlavor.Sqlite
             ? new($"CREATE {unique}INDEX {IndexName(table.Schema, IndexNameOf(table, index, context))} ON {dialect.Quote(table.Name)} ({Columns(index.Columns)})", target, false)
-            : new($"CREATE {unique}INDEX {dialect.Quote(IndexNameOf(table, index, context))} ON {Table(table.Schema, table.Name, target, context)} ({Columns(index.Columns)})", target, false);
+            : new($"CREATE {unique}INDEX {dialect.Quote(IndexNameOf(table, index, context))} ON {Table(table.Schema, table.Name, target, context)} ({IndexColumns(index.Columns, prefix)})", target, false);
     }
+
+    // MySQL indexes a long text only by its first characters.
+    private string IndexColumns(IReadOnlyList<string> columns, IReadOnlyList<string>? prefix) => string.Join(", ", columns.Select(c =>
+        prefix?.Contains(c, StringComparer.OrdinalIgnoreCase) == true ? dialect.Quote(c) + "(255)" : dialect.Quote(c)));
 
     private Result<SchemaScript> DropIndex(DropIndexChange drop, Context context)
     {
@@ -430,7 +451,14 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
             return clause.Error!;
         }
 
-        return new SchemaScript([new($"ALTER TABLE {Table(table.Schema, table.Name, target, context)} ADD {clause.Value}", target, false)], context.Notes);
+        var existing = change.SkipExisting && flavor == AdminFlavor.SqlServer ? "WITH NOCHECK " : string.Empty;
+        var later = !change.SkipExisting ? string.Empty : flavor switch
+        {
+            AdminFlavor.PostgreSql => " NOT VALID",
+            AdminFlavor.Oracle => " ENABLE NOVALIDATE",
+            _ => string.Empty,
+        };
+        return new SchemaScript([new($"ALTER TABLE {Table(table.Schema, table.Name, target, context)} {existing}ADD {clause.Value}{later}", target, false)], context.Notes);
     }
 
     private Result<string> ForeignKeyClause(SchemaForeignKey foreignKey, string target, Context context)
@@ -516,7 +544,7 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
 
     private string Columns(IEnumerable<string> columns) => string.Join(", ", columns.Select(dialect.Quote));
 
-    private Result<string> Column(SchemaColumn column, string target, bool inPrimaryKey, bool inlineKey, Context context)
+    private Result<string> Column(SchemaColumn column, string target, bool inPrimaryKey, bool inlineKey, Context context, bool caseSensitive = false)
     {
         var where = $"{target}.{column.Name}";
         string type;
@@ -546,7 +574,10 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
             }
             else
             {
-                type = rendered.Value;
+                // TEXT and BLOB of MySQL stop at 64 KiB, which would refuse values the source holds.
+                type = flavor == AdminFlavor.MySql && column.Length is null && portable is AdminColumnType.Text or AdminColumnType.Binary
+                    ? portable == AdminColumnType.Text ? "LONGTEXT" : "LONGBLOB"
+                    : rendered.Value;
             }
         }
         else
@@ -562,6 +593,11 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
         }
 
         text.Append(type);
+        if (caseSensitive)
+        {
+            text.Append(flavor == AdminFlavor.MySql ? " CHARACTER SET utf8mb4 COLLATE utf8mb4_bin" : " COLLATE Latin1_General_100_BIN2");
+        }
+
         if (column.IsIdentity)
         {
             var identity = flavor switch

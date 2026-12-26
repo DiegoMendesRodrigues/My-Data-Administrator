@@ -222,8 +222,8 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
 
             rest.RemoveAll(items.Contains);
             var folder = tablesOf is null
-                ? new MetadataFolderViewModel(name, items) { Parent = parent, Session = owner, Kind = kind }
-                : new TablesFolderViewModel(name, items, tablesOf) { Parent = parent, Session = owner };
+                ? new MetadataFolderViewModel(name, items) { Parent = parent, Session = owner, Kind = kind, IsTablesFolder = folderKind == SchemaFolder.Tables }
+                : new TablesFolderViewModel(name, items, tablesOf) { Parent = parent, Session = owner, IsTablesFolder = true };
             folder.IsExpanded = expanded.GetValueOrDefault(name);
             lines.Add(folder);
         }

@@ -21,8 +21,8 @@ wait_until() {
   return 1
 }
 
-# PostgreSQL (ADR-MDA-010). The TCP check skips the init-only server, which listens on the socket.
-docker run -d --name mda-postgres -e POSTGRES_PASSWORD="${password}" -p 5432:5432 postgres:17-alpine >/dev/null
+# PostgreSQL (ADR-MDA-010) with PostGIS for the spatial tests (ADR-MDA-079). The TCP check skips the init-only server, which listens on the socket.
+docker run -d --name mda-postgres -e POSTGRES_PASSWORD="${password}" -p 5432:5432 postgis/postgis:17-3.5-alpine >/dev/null
 wait_until mda-postgres docker exec mda-postgres pg_isready -h 127.0.0.1 -U postgres
 echo "MDA_TEST_POSTGRES=Host=localhost;Port=5432;Username=postgres;Password=${password}" >> "${GITHUB_ENV}"
 

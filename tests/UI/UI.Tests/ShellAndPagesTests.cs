@@ -23,7 +23,7 @@ public sealed class ShellAndPagesTests
     {
         var workspaces = new WorkspaceHost();
         var connections = new ConnectionsViewModel(new FakeRunner(backend), workspaces, files ?? new FakeFileDialog(), new FakeEditorDocumentFactory(), scripts ?? new FakeScriptFileService(), new FakeStatementSplitter(), new FakeDialectRegistry(), new FakeCompletionService(), new FakeSimpleSelectAnalyzer(), new FakeLineBreaker(), new FakeFormatter());
-        return (new ShellViewModel(connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages(), new FakeDictionary()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new MonitorViewModel(new FakeRunner(backend), workspaces), new MetricsViewModel(new FakeRunner(backend), workspaces), new QueriesViewModel(new FakeRunner(backend), workspaces), new AlertsViewModel(new FakeRunner(backend), workspaces), new BackupViewModel(new FakeRunner(backend), workspaces, backend.Paths), new AiViewModel(new FakeRunner(backend)), alertSignal ?? new MyDataAdministrator.Application.Contracts.Monitoring.AlertSignal(), new PreferencesViewModel(new FakeRunner(backend), new FakeDataLocation(), files ?? new FakeFileDialog()), new ConnectViewModel(connections), new ShortcutMap(new FakeRunner(backend)), new AboutViewModel(Info), workspaces), connections, workspaces);
+        return (new ShellViewModel(connections, new QueryHistoryViewModel(new FakeRunner(backend), workspaces), new MyDataAdministrator.Presentation.ViewModels.Audit.AuditViewModel(new FakeRunner(backend)), new MyDataAdministrator.Presentation.ViewModels.Model.ModelViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService(), new FakeDiagrams(), new FakeImages(), new FakeDictionary()), new MyDataAdministrator.Presentation.ViewModels.Compare.CompareViewModel(new FakeRunner(backend), workspaces, new FakeModelSerializer(), new FakeModelFileService()), new MyDataAdministrator.Presentation.ViewModels.Transfer.TransferViewModel(new FakeRunner(backend), workspaces), new MonitorViewModel(new FakeRunner(backend), workspaces), new MetricsViewModel(new FakeRunner(backend), workspaces), new QueriesViewModel(new FakeRunner(backend), workspaces), new AlertsViewModel(new FakeRunner(backend), workspaces), new BackupViewModel(new FakeRunner(backend), workspaces, backend.Paths), new AiViewModel(new FakeRunner(backend)), alertSignal ?? new MyDataAdministrator.Application.Contracts.Monitoring.AlertSignal(), new PreferencesViewModel(new FakeRunner(backend), new FakeDataLocation(), files ?? new FakeFileDialog()), new ConnectViewModel(connections), new MyDataAdministrator.Presentation.ViewModels.Search.SearchViewModel(new FakeRunner(backend), workspaces), new ShortcutMap(new FakeRunner(backend)), new AboutViewModel(Info), workspaces), connections, workspaces);
     }
 
     [Fact]
@@ -48,6 +48,7 @@ public sealed class ShellAndPagesTests
             p => Assert.IsType<AlertsViewModel>(p),
             p => Assert.IsType<BackupViewModel>(p),
             p => Assert.IsType<AiViewModel>(p),
+            p => Assert.IsType<MyDataAdministrator.Presentation.ViewModels.Search.SearchViewModel>(p),
             p => Assert.IsType<PreferencesViewModel>(p),
             p => Assert.IsType<ConnectViewModel>(p));
         Assert.Empty(shell.NavigationItems);
@@ -250,6 +251,17 @@ public sealed class ShellAndPagesTests
 
         Assert.NotEmpty(shown);
         Assert.All(shown, id => Assert.Contains(id, listed));
+
+        // The context menus: a text Tag names the function whose keys the item shows, and a written gesture is a known one.
+        var menus = string.Concat(Directory
+            .EnumerateFiles(Path.Combine(root.FullName, "src", "Presentation", "Presentation.Controls", "Views"), "*.axaml")
+            .Select(File.ReadAllText));
+        var tags = System.Text.RegularExpressions.Regex.Matches(menus, "<MenuItem\\b[^>]*?\\bTag=\"(\\w+)\"").Select(m => m.Groups[1].Value).ToList();
+        var gestures = System.Text.RegularExpressions.Regex.Matches(menus, "\\bInputGesture=\"([^{\"]+)\"").Select(m => m.Groups[1].Value).ToList();
+
+        Assert.NotEmpty(tags);
+        Assert.All(tags, id => Assert.Contains(id, listed));
+        Assert.All(gestures, keys => Assert.Contains(ShortcutRegistry.All, c => c.Default == keys));
     }
 
     [Fact]

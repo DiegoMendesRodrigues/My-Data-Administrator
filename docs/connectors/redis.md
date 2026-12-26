@@ -1,6 +1,6 @@
 # Redis (`redis`)
 
-Primeiro conector da família chave-valor, **somente leitura**. Decisão: [ADR-MDA-024](../ADR/ADR-MDA-024-conectores-chave-valor-redis.md).
+Primeiro conector da família chave-valor. O editor e a grade são **somente leitura**; uma chave por vez pode ser alterada pela janela própria ([ADR-MDA-081](../ADR/ADR-MDA-081-edicao-redis.md)). Decisão: [ADR-MDA-024](../ADR/ADR-MDA-024-conectores-chave-valor-redis.md).
 
 | Item | Comportamento |
 |---|---|
@@ -27,9 +27,17 @@ O editor aceita **um comando JSON de leitura** (não é SQL), com exatamente um 
 - `info` aceita as seções `server`, `clients`, `memory`, `stats`, `keyspace`, `replication` e `cpu`.
 - Qualquer outro texto (`SET`, `DEL`, `FLUSHALL`, `EVAL`...) é recusado: o Security Engine só reconhece o envelope válido como leitura.
 
+## Edição de uma chave (`data.key_edit`, parcial)
+
+- Menu da célula: editar, definir expiração e excluir; menu do banco lógico: nova chave. Só em perfil que não é somente leitura, sempre com confirmação.
+- Cada alteração é uma transação condicional (WATCH/MULTI/EXEC) sobre o que foi lido; a expiração é preservada (texto com expiração exige Redis 6). Item de lista é removido por posição (marcador `LSET` + `LREM`). Incluir no meio da lista não existe.
+- Somente leitura: streams, valores não UTF-8 ou acima de 1 MiB, campos de hash com expiração própria; até 10.000 itens lidos; listas acima de 100.000 só mudam nas pontas.
+- Sem resposta do servidor, o resultado é desconhecido e nada é reenviado.
+- Valkey não oferece edição (não testado).
+
 ## Limitações
 
-- Sem escrita, exportação, importação, administração nem transações (capacidades `Não suportado`).
+- Sem exportação, importação, administração nem transações (capacidades `Não suportado`).
 - Sem ordenação por coluna na grade; `ttl_seconds` e `type` só aparecem, o filtro de TTL não existe.
 - Cancelamento: a chamada deixa de esperar na hora, mas o servidor termina o comando (`Parcial`).
 - Um só servidor por sessão (o primeiro endereço); cluster e sentinela não são tratados.

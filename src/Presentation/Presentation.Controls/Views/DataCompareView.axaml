@@ -1,0 +1,175 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels.Compare"
+             xmlns:transfer="using:MyDataAdministrator.Presentation.ViewModels.Transfer"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+             xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.DataCompareView"
+             x:DataType="vm:DataCompareViewModel">
+  <StackPanel Spacing="8">
+    <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="12">
+      <TextBlock Text="{Binding SourceTableText}" VerticalAlignment="Center" />
+      <ComboBox Grid.Column="1" Name="DataCompareSourceTableBox" ItemsSource="{Binding SourceTables}" SelectedItem="{Binding SourceTable}"
+                HorizontalAlignment="Stretch" IsEnabled="{Binding IsIdle}" AutomationProperties.Name="{Binding SourceTableText}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate DataType="transfer:TransferTableItem">
+            <TextBlock Text="{Binding Label}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <TextBlock Grid.Column="2" Text="{Binding TargetTableText}" VerticalAlignment="Center" />
+      <ComboBox Grid.Column="3" Name="DataCompareTargetTableBox" ItemsSource="{Binding TargetTables}" SelectedItem="{Binding TargetTable}"
+                HorizontalAlignment="Stretch" IsEnabled="{Binding IsIdle}" AutomationProperties.Name="{Binding TargetTableText}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate DataType="transfer:TransferTableItem">
+            <TextBlock Text="{Binding Label}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </Grid>
+
+    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasKeyChoice}" IsEnabled="{Binding IsIdle}">
+      <TextBlock Text="{Binding KeyChoiceText}" VerticalAlignment="Center" />
+      <ComboBox Name="DataCompareKeyBox" ItemsSource="{Binding Keys}" SelectedItem="{Binding SelectedKey}" MinWidth="200"
+                AutomationProperties.Name="{Binding KeyChoiceText}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate DataType="vm:CompareKeyChoice">
+            <TextBlock Text="{Binding Label}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </StackPanel>
+
+    <Expander Name="DataCompareColumnsExpander" Header="{Binding ColumnsText}" IsExpanded="{Binding ColumnsExpanded}" HorizontalAlignment="Stretch">
+      <ScrollViewer MaxHeight="220">
+        <ItemsControl ItemsSource="{Binding Columns}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:CompareColumnRow">
+              <Grid ColumnDefinitions="2*,2*,Auto" ColumnSpacing="8" Margin="0,0,0,4">
+                <TextBlock Text="{Binding Source}" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Choices}" SelectedItem="{Binding Target}" IsEnabled="{Binding CanChange}"
+                          HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding ChoiceName}" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" MinWidth="130">
+                  <PathIcon Data="{StaticResource IconWarning}" Foreground="{DynamicResource IconOrangeBrush}" Width="14" Height="14" IsVisible="{Binding IsNotComparable}" />
+                  <TextBlock Text="{Binding NotComparableText}" IsVisible="{Binding IsNotComparable}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding KeyText}" IsVisible="{Binding IsKey}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Expander>
+
+    <WrapPanel IsEnabled="{Binding IsIdle}">
+      <CheckBox Name="DataCompareTrimBox" Margin="0,0,12,0" Content="{Binding TrimText}" IsChecked="{Binding TrimTrailingSpaces}" />
+      <CheckBox Name="DataCompareEmptyBox" Margin="0,0,12,0" Content="{Binding EmptyIsNullText}" IsChecked="{Binding EmptyIsNull}" />
+      <TextBlock Text="{Binding PrecisionText}" VerticalAlignment="Center" Margin="0,0,6,0" />
+      <ComboBox Name="DataComparePrecisionBox" ItemsSource="{Binding Precisions}" SelectedIndex="{Binding PrecisionIndex}" Margin="0,0,12,0"
+                AutomationProperties.Name="{Binding PrecisionText}" />
+      <TextBlock Text="{Binding DecimalsText}" VerticalAlignment="Center" Margin="0,0,6,0" />
+      <TextBox Name="DataCompareDecimalsBox" Width="70" Text="{Binding Decimals}" AutomationProperties.Name="{Binding DecimalsText}"
+               ToolTip.Tip="{Binding DecimalsNote}" />
+    </WrapPanel>
+
+    <Button services:ButtonIcon.Name="Search" Name="DataCompareRunButton" Content="{Binding CompareText}" Command="{Binding CompareCommand}" Classes="accent" />
+    <views:OperationPanel Name="DataCompareOperation" DataContext="{Binding Operation}" />
+    <services:StatusLine Name="DataCompareStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
+    <services:ConfirmationBox Name="DataCompareConfirmation" IsVisible="{Binding HasPendingConfirmation}" Lines="{Binding ConfirmLines}"
+                              ConfirmText="{Binding ConfirmText}" ConfirmCommand="{Binding ConfirmCommand}"
+                              DismissText="{Binding DismissText}" DismissCommand="{Binding DismissCommand}" />
+
+    <StackPanel Name="DataCompareResult" Spacing="8" IsVisible="{Binding HasResult}">
+      <WrapPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,20,0">
+          <PathIcon Data="{StaticResource IconSuccess}" Foreground="{DynamicResource IconGreenBrush}" Width="14" Height="14" />
+          <TextBlock Name="DataCompareSameText" Text="{Binding SameText}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,20,0">
+          <PathIcon Data="{StaticResource IconWarning}" Foreground="{DynamicResource IconOrangeBrush}" Width="14" Height="14" />
+          <TextBlock Name="DataCompareDifferentText" Text="{Binding DifferentText}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,20,0">
+          <PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+          <TextBlock Name="DataCompareOnlySourceText" Text="{Binding OnlySourceText}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <PathIcon Data="{StaticResource IconFailure}" Foreground="{DynamicResource IconRedBrush}" Width="14" Height="14" />
+          <TextBlock Name="DataCompareOnlyTargetText" Text="{Binding OnlyTargetText}" />
+        </StackPanel>
+      </WrapPanel>
+      <TextBlock Text="{Binding Notes}" TextWrapping="Wrap" />
+
+      <Border Classes="section">
+        <TextBlock Text="{Binding SyncTitle}" FontWeight="SemiBold" />
+      </Border>
+      <WrapPanel IsEnabled="{Binding IsIdle}">
+        <CheckBox Name="DataCompareInsertBox" Margin="0,0,12,0" Content="{Binding InsertText}" IsChecked="{Binding Insert}" />
+        <CheckBox Name="DataCompareUpdateBox" Margin="0,0,12,0" Content="{Binding UpdateText}" IsChecked="{Binding Update}" />
+        <CheckBox Name="DataCompareDeleteBox" Margin="0,0,12,0" Content="{Binding DeleteText}" IsChecked="{Binding Delete}" />
+      </WrapPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button services:ButtonIcon.Name="Sync" Name="DataCompareSyncButton" Content="{Binding SyncText}" Command="{Binding SyncCommand}" />
+        <Button services:ButtonIcon.Name="Export" Name="DataCompareReportButton" Content="{Binding ReportText}">
+          <Button.Flyout>
+            <MenuFlyout>
+              <MenuItem Header="TXT" Command="{Binding SaveReportCommand}" CommandParameter="txt">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconDocument}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="CSV" Command="{Binding SaveReportCommand}" CommandParameter="csv">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconDocument}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="Excel (XLSX)" Command="{Binding SaveReportCommand}" CommandParameter="xlsx">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconDocument}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+              </MenuItem>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </StackPanel>
+
+      <StackPanel Spacing="6" IsVisible="{Binding HasDifferences}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button services:ButtonIcon.Name="Back" Name="DataComparePreviousButton" Content="{Binding PreviousText}" Command="{Binding PreviousCommand}" />
+          <Button services:ButtonIcon.Name="Forward" Name="DataCompareNextButton" Content="{Binding NextText}" Command="{Binding NextCommand}" />
+          <TextBlock Text="{Binding ShownText}" VerticalAlignment="Center" />
+        </StackPanel>
+        <ItemsControl Name="DataCompareDifferences" ItemsSource="{Binding Differences}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:DifferenceLine">
+              <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,0,1" Padding="0,4">
+                <Grid ColumnDefinitions="Auto,130,*" ColumnSpacing="6">
+                  <Panel VerticalAlignment="Top" Margin="0,2,0,0">
+                    <PathIcon Data="{StaticResource IconWarning}" Foreground="{DynamicResource IconOrangeBrush}" Width="14" Height="14" IsVisible="{Binding IsDifferent}" />
+                    <PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" IsVisible="{Binding IsOnlySource}" />
+                    <PathIcon Data="{StaticResource IconFailure}" Foreground="{DynamicResource IconRedBrush}" Width="14" Height="14" IsVisible="{Binding IsOnlyTarget}" />
+                  </Panel>
+                  <TextBlock Grid.Column="1" Text="{Binding KindText}" />
+                  <ItemsControl Grid.Column="2" ItemsSource="{Binding Cells}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:DifferenceCell">
+                        <Border Classes.changed="{Binding IsChanged}" Padding="4,0" Margin="0,0,8,2" CornerRadius="3" BorderThickness="1" BorderBrush="Transparent">
+                          <Border.Styles>
+                            <Style Selector="Border.changed">
+                              <Setter Property="BorderBrush" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                              <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+                            </Style>
+                          </Border.Styles>
+                          <TextBlock Text="{Binding Text}" TextWrapping="Wrap" MaxWidth="420" />
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

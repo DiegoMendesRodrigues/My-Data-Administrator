@@ -9,7 +9,10 @@ using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Queries;
+using MyDataAdministrator.Engines.Data;
+using MyDataAdministrator.Engines.DataGeneration;
 using MyDataAdministrator.Engines.ImportExport;
+using MyDataAdministrator.Engines.Migration;
 using MyDataAdministrator.Engines.Security;
 using MyDataAdministrator.Engines.Sql;
 using MyDataAdministrator.Security;
@@ -28,8 +31,12 @@ public sealed class DependencyInjectionTests
             .AddSingleton<IConnectorRegistry>(new FakeConnectorRegistry(new FakeConnector()))
             .AddSingleton<ISessionManager, FakeSessionManager>()
             .AddSingleton<IStatementClassifier, FixedStatementClassifier>()
+            .AddSingleton<MyDataAdministrator.Application.Abstractions.Schema.IBatchTransferPlanner, NoPlanner>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Schema.ISchemaPlanner, FakePlanner>()
+            .AddMdaDataGeneration()
+            .AddMdaMigration()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.IMigrationHistoryRepository, InMemoryMigrationHistory>()
+            .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.ITransferUnitRepository, NoTransferUnits>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.IMetricSampleRepository, MemorySamples>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.IAlertRepository, MemoryAlerts>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.IBackupRunRepository, MemoryBackupRuns>()
@@ -51,6 +58,7 @@ public sealed class DependencyInjectionTests
             .AddMdaSql()
             .AddMdaSecurity()
             .AddMdaImportExport()
+            .AddMdaData()
             .AddMdaApplication();
 
         using var provider = services.BuildServiceProvider(
@@ -94,6 +102,14 @@ public sealed class DependencyInjectionTests
         public Task<Result<Unit>> SaveAsync(UserSnippet snippet, CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task<Result<Unit>> DeleteAsync(Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+
+    private sealed class NoPlanner : MyDataAdministrator.Application.Abstractions.Schema.IBatchTransferPlanner
+    {
+        public Task<MyDataAdministrator.Application.Contracts.Transfer.BatchPlan> PlanAsync(
+            MyDataAdministrator.Application.Contracts.Transfer.BatchPlanInput input,
+            Func<MyDataAdministrator.Application.Contracts.Transfer.SchemaProbe, CancellationToken, Task<long?>> probe,
+            CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 }
 

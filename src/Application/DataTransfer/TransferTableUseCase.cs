@@ -39,7 +39,6 @@ internal sealed class TransferTableUseCase(
     QueryExecutionLimits limits) : ITransferTableUseCase
 {
     private const string Operation = "data.transfer";
-    private const int ProgressEveryRows = 1_000;
 
     public async Task<Result<TransferReportDto>> ExecuteAsync(
         TransferRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
@@ -80,6 +79,12 @@ internal sealed class TransferTableUseCase(
             return ApplicationErrors.ReadOnlyViolation;
         }
 
+        // Two sessions of one database may copy between its tables, never a table onto itself.
+        if (TableCopy.SameDatabase(source.Context, target.Context) && request.SourceObjectId == request.TargetObjectId)
+        {
+            return Error.Validation("transfer.same_table", "The source and the target are the same table.");
+        }
+
         var sourceColumns = await BrowseTableDataUseCase.LoadColumnsAsync(source, request.SourceObjectId, null, cancellationToken);
         if (sourceColumns.IsFailure)
         {
@@ -92,13 +97,13 @@ internal sealed class TransferTableUseCase(
             return targetColumns.IsCancelled ? Result<TransferReportDto>.Cancelled() : targetColumns.Error!;
         }
 
-        var mapping = ResolveMapping(request.Mapping, sourceColumns.Value, targetColumns.Value);
+        var mapping = TableCopy.ResolveMapping(request.Mapping, sourceColumns.Value, targetColumns.Value);
         if (mapping.IsFailure)
         {
             return mapping.Error!;
         }
 
-        var counted = await CountAsync(source, request.SourceObjectId, classifier, limits, cancellationToken);
+        var counted = await TableCopy.CountAsync(source, request.SourceObjectId, classifier, limits, cancellationToken);
         if (counted.IsFailure)
         {
             return counted.IsCancelled ? Result<TransferReportDto>.Cancelled() : counted.Error!;
@@ -169,88 +174,6 @@ internal sealed class TransferTableUseCase(
         return parts.Length > 1 ? string.Join('.', parts[1..].Select(Uri.UnescapeDataString)) : objectId;
     }
 
-    internal sealed record MappedColumn(BrowseColumnDto Source, BrowseColumnDto Target);
-
-    internal static Result<IReadOnlyList<MappedColumn>> ResolveMapping(
-        IReadOnlyList<TransferColumnMapping>? requested, IReadOnlyList<BrowseColumnDto> source, IReadOnlyList<BrowseColumnDto> target)
-    {
-        var pairs = requested ?? [.. source
-            .Select(s => (Source: s, Target: target.FirstOrDefault(t => string.Equals(t.Name, s.Name, StringComparison.OrdinalIgnoreCase))))
-            .Where(p => p.Target is not null)
-            .Select(p => new TransferColumnMapping(p.Source.Name, p.Target!.Name))];
-        if (pairs.Count == 0)
-        {
-            return Error.Validation("transfer.mapping_invalid", "No column has the same name in the two tables: map the columns.");
-        }
-
-        var seenSource = new HashSet<string>(StringComparer.Ordinal);
-        var seenTarget = new HashSet<string>(StringComparer.Ordinal);
-        var result = new List<MappedColumn>();
-        foreach (var pair in pairs)
-        {
-            var s = source.FirstOrDefault(c => c.Name == pair.SourceColumn);
-            var t = target.FirstOrDefault(c => c.Name == pair.TargetColumn);
-            if (s is null || t is null || !seenSource.Add(s.Name) || !seenTarget.Add(t.Name))
-            {
-                return Error.Validation("transfer.mapping_invalid", "The column mapping is not valid.");
-            }
-
-            result.Add(new MappedColumn(s, t));
-        }
-
-        return result;
-    }
-
-    internal static async Task<Result<long>> CountAsync(
-        SessionHandle handle, string objectId, IStatementClassifier classifier, QueryExecutionLimits limits, CancellationToken cancellationToken)
-    {
-        var quoted = handle.Connector.LiteralFormatter.QuoteObject(objectId);
-        if (quoted is null)
-        {
-            return Error.Validation("transfer.object_invalid", "The table is not valid.");
-        }
-
-        var command = new DatabaseCommand("SELECT COUNT(*) FROM " + quoted, new Dictionary<string, object?>(), limits.MaxCommandTimeoutSeconds, true);
-        if (classifier.Classify(handle.Context.ConnectorId.Value, command.Text) != StatementIntent.Read)
-        {
-            return new Error("transfer.generated_not_read", "The generated command is not a read and was not run.", ErrorCategory.Provider);
-        }
-
-        if (!handle.Lifetime.TryBeginOperation(out var operation))
-        {
-            return ApplicationErrors.SessionNotFound;
-        }
-
-        using (operation)
-        {
-            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, handle.Lifetime.Closing);
-            try
-            {
-                var run = await handle.Connector.QueryExecutor.ExecuteAsync(handle.Session, command, null, linked.Token);
-                if (run.IsFailure)
-                {
-                    return run.IsCancelled ? Result<long>.Cancelled() : run.Error!;
-                }
-
-                foreach (var set in run.Value.ResultSets)
-                {
-                    await foreach (var row in set.Rows.WithCancellation(linked.Token))
-                    {
-                        return row.Count > 0 && row[0] is { } cell
-                            ? System.Convert.ToInt64(cell, CultureInfo.InvariantCulture)
-                            : 0L;
-                    }
-                }
-
-                return 0L;
-            }
-            catch (OperationCanceledException) when (linked.IsCancellationRequested)
-            {
-                return Result<long>.Cancelled();
-            }
-        }
-    }
-
     /// <summary>Canonical hash of everything the user confirmed.</summary>
     internal static string HashOf(TransferRequest request, IReadOnlyList<TransferColumnMapping> mapping)
     {
@@ -311,7 +234,7 @@ internal sealed class TransferTableUseCase(
             var streamed = await source.Connector.StreamingExecutor.StreamAsync(source.Session, read, sink, cancellationToken);
             if (streamed.IsFailure && sink.Fatal is null)
             {
-                await RollbackAsync(target, transactional);
+                await TableCopy.RollbackAsync(target, transactional);
                 if (streamed.IsCancelled)
                 {
                     return Result<TransferReportDto>.Cancelled();
@@ -330,7 +253,7 @@ internal sealed class TransferTableUseCase(
 
             if (sink.Fatal is { } fatal)
             {
-                await RollbackAsync(target, transactional);
+                await TableCopy.RollbackAsync(target, transactional);
                 return Report(false, sink, transactional ? 0 : sink.Inserted, transactional, fatal.Code, fatal.Message, fatal.Row, analysis, stopwatch);
             }
 
@@ -350,140 +273,12 @@ internal sealed class TransferTableUseCase(
         catch
         {
             // Also for what a driver throws unexpectedly: the session must never be left inside the transaction.
-            await RollbackAsync(target, transactional);
+            await TableCopy.RollbackAsync(target, transactional);
             throw;
-        }
-    }
-
-    internal static async Task RollbackAsync(SessionHandle target, bool transactional)
-    {
-        if (transactional)
-        {
-            await SessionTransactions.RollbackQuietlyAsync(target.Session);
         }
     }
 
     private static Result<TransferReportDto> Report(
         bool applied, TransferSink sink, long inserted, bool transactional, string? code, string? message, long? failedRow, TransferAnalysisDto analysis, Stopwatch stopwatch) =>
         new TransferReportDto(applied, sink.Read, inserted, transactional, code, message, failedRow, stopwatch.ElapsedMilliseconds, analysis, null);
-
-    internal sealed record SinkFatal(string Code, string Message, long? Row, bool ConnectionLost = false);
-
-    /// <summary>Receives the rows of the source, converts them to the target's types and writes them in batches.</summary>
-    internal sealed class TransferSink(
-        SessionHandle target,
-        DataEditTarget editTarget,
-        IReadOnlyList<MappedColumn> mapped,
-        int timeoutSeconds,
-        int batchRows,
-        long? maxRows,
-        long totalRows,
-        IProgress<OperationProgress>? progress) : IRowSink
-    {
-        private readonly string[] _targetNames = [.. mapped.Select(m => m.Target.Name)];
-        private readonly List<IReadOnlyList<object?>> _batch = [];
-        private readonly int _rowsPerInsert = Math.Max(1, Math.Min(batchRows, target.Connector.DataEditor.MaxRowsPerInsert(mapped.Count)));
-        private long _batchFirstRow;
-
-        public SinkFatal? Fatal { get; private set; }
-
-        public long Read { get; private set; }
-
-        public long Inserted { get; private set; }
-
-        /// <summary>MySQL zero dates (0000-00-00) written as NULL.</summary>
-        public long ZeroDates { get; private set; }
-
-        public ValueTask BeginAsync(IReadOnlyList<ColumnDefinition> columns, CancellationToken cancellationToken)
-        {
-            if (columns.Count != mapped.Count)
-            {
-                Fatal = new SinkFatal("transfer.columns_mismatch", "The source returned other columns than the mapping.", null);
-            }
-
-            return ValueTask.CompletedTask;
-        }
-
-        public async ValueTask<bool> WriteRowAsync(object?[] row, CancellationToken cancellationToken)
-        {
-            if (Fatal is not null || (maxRows is { } max && Read >= max))
-            {
-                return false;
-            }
-
-            Read++;
-            var values = new object?[mapped.Count];
-            for (var i = 0; i < values.Length; i++)
-            {
-                var (value, code) = TransferValues.Convert(row[i], mapped[i].Target.Kind);
-                if (code is not null)
-                {
-                    Fatal = new SinkFatal(code, "A value does not fit the type of its target column; nothing was kept.", Read);
-                    return false;
-                }
-
-                values[i] = value;
-                if (value is null && row[i] is string text && TransferValues.IsZeroDate(text))
-                {
-                    ZeroDates++;
-                }
-            }
-
-            if (_batch.Count == 0)
-            {
-                _batchFirstRow = Read;
-            }
-
-            _batch.Add(values);
-            if (_batch.Count >= _rowsPerInsert)
-            {
-                await FlushAsync(cancellationToken);
-            }
-
-            if (Read % ProgressEveryRows == 0)
-            {
-                progress?.Report(new OperationProgress("transfer", Read, totalRows, null));
-            }
-
-            return Fatal is null;
-        }
-
-        /// <summary>Writes the rows gathered so far as one multi-row INSERT (ADR-MDA-022).</summary>
-        public async ValueTask FlushAsync(CancellationToken cancellationToken)
-        {
-            if (_batch.Count == 0 || Fatal is not null)
-            {
-                return;
-            }
-
-            var count = _batch.Count;
-            var built = target.Connector.DataEditor.BuildInsertBatch(editTarget, _targetNames, _batch);
-            _batch.Clear();
-            if (built.IsFailure)
-            {
-                Fatal = new SinkFatal(built.Error!.Code, built.Error.Message, _batchFirstRow);
-                return;
-            }
-
-            var executed = await target.Connector.QueryExecutor.ExecuteAsync(target.Session, built.Value with { TimeoutSeconds = timeoutSeconds }, null, cancellationToken);
-            if (executed.IsCancelled)
-            {
-                throw new OperationCanceledException(cancellationToken);
-            }
-
-            if (executed.IsFailure)
-            {
-                Fatal = new SinkFatal(executed.Error!.Code, executed.Error.Message, _batchFirstRow, ConnectionLoss.Is(executed.Error));
-                return;
-            }
-
-            if (executed.Value.RowsAffected != count)
-            {
-                Fatal = new SinkFatal("transfer.row_not_inserted", "The database did not insert exactly the rows sent.", _batchFirstRow);
-                return;
-            }
-
-            Inserted += count;
-        }
-    }
 }

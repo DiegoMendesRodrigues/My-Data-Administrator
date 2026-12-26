@@ -44,7 +44,7 @@ internal sealed class RedisConnectionFactory(string connectorId, TimeProvider ti
         var descriptor = new SessionDescriptor(
             SessionId.New(), options.ConnectionId, new ConnectorId(connectorId), opened.Value.Identity, opened.Value.Version,
             timeProvider.GetUtcNow(), SessionState.Open);
-        return new RedisSession(opened.Value.Multiplexer, opened.Value.Database, descriptor);
+        return new RedisSession(opened.Value.Multiplexer, opened.Value.Database, options.ReadOnly, descriptor);
     }
 
     internal static Result<(ConfigurationOptions Configuration, int? Database)> BuildConfiguration(ConnectionOptions options)
@@ -58,12 +58,14 @@ internal sealed class RedisConnectionFactory(string connectorId, TimeProvider ti
         var configuration = new ConfigurationOptions
         {
             AbortOnConnectFail = true,
+            // A command never waits in a queue to be sent after a reconnection: a write would then happen late (ADR-MDA-081).
+            BacklogPolicy = BacklogPolicy.FailFast,
             Ssl = options.RequireTls,
             ConnectTimeout = (int)Math.Clamp(options.ConnectTimeout.TotalMilliseconds, 1_000, 120_000),
             SyncTimeout = 30_000,
             AsyncTimeout = 30_000,
             ClientName = "MyDataAdministrator",
-            AllowAdmin = true, // The driver gates INFO behind admin mode; the connector only ever sends scan, read and info (KeyValueCommand).
+            AllowAdmin = true, // The driver gates INFO behind admin mode; no free command exists, and only the key editor writes.
             ConnectRetry = 1,
         };
         var tls = TlsMaterial.Load(options.ProviderOptions);

@@ -27,23 +27,16 @@ public sealed class AvaloniaModelFileService : IModelFileService
     /// <inheritdoc />
     public async Task<Result<Unit>> WriteBytesAsync(string path, byte[] content, CancellationToken cancellationToken)
     {
-        var temporary = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".", $".{Path.GetFileName(path)}.{Guid.NewGuid():N}.tmp");
         try
         {
-            await File.WriteAllBytesAsync(temporary, content, cancellationToken).ConfigureAwait(false);
-            File.Move(temporary, path, overwrite: true);
+            using var file = new AtomicFile(path);
+            await File.WriteAllBytesAsync(file.TemporaryPath, content, cancellationToken).ConfigureAwait(false);
+            file.Commit();
             return Result.Success();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return Error.Validation("model.file_unwritable", "The file could not be saved: " + ex.Message);
-        }
-        finally
-        {
-            if (File.Exists(temporary))
-            {
-                File.Delete(temporary);
-            }
         }
     }
 

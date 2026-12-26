@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+             xmlns:map="using:MyDataAdministrator.Presentation.ViewModels.Map"
+             xmlns:controls="using:MyDataAdministrator.Presentation.Controls.Map"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+             x:Class="MyDataAdministrator.Presentation.Controls.Map.MapView"
+             x:DataType="map:MapViewModel">
+  <!-- The map of the rows (RF-MDA-038, ADR-MDA-079): what is drawn, the choices and, in words, what was left out. -->
+  <DockPanel Margin="4,0,4,4">
+    <WrapPanel DockPanel.Dock="Top">
+      <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,8,2" IsVisible="{Binding !UsesCoordinates}">
+        <TextBlock Text="{x:Static res:Strings.MapColumnLabel}" FontSize="12" VerticalAlignment="Center" />
+        <ComboBox Name="MapColumnBox" ItemsSource="{Binding Columns}" SelectedItem="{Binding Column}" MinWidth="130" FontSize="12"
+                  DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" AutomationProperties.Name="{x:Static res:Strings.MapColumnLabel}" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,8,2" IsVisible="{Binding UsesCoordinates}">
+        <TextBlock Text="{x:Static res:Strings.MapLatitude}" FontSize="12" VerticalAlignment="Center" />
+        <ComboBox Name="MapLatitudeBox" ItemsSource="{Binding Columns}" SelectedItem="{Binding Latitude}" MinWidth="120" FontSize="12"
+                  DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" AutomationProperties.Name="{x:Static res:Strings.MapLatitude}" />
+        <TextBlock Text="{x:Static res:Strings.MapLongitude}" FontSize="12" VerticalAlignment="Center" />
+        <ComboBox Name="MapLongitudeBox" ItemsSource="{Binding Columns}" SelectedItem="{Binding Longitude}" MinWidth="120" FontSize="12"
+                  DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" AutomationProperties.Name="{x:Static res:Strings.MapLongitude}" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,8,2" IsVisible="{Binding HasLayers}">
+        <TextBlock Text="{x:Static res:Strings.MapLayerLabel}" FontSize="12" VerticalAlignment="Center" />
+        <ComboBox Name="MapLayerBox" ItemsSource="{Binding Layers}" SelectedItem="{Binding Layer}" MinWidth="150" FontSize="12"
+                  DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" AutomationProperties.Name="{x:Static res:Strings.MapLayerLabel}" />
+      </StackPanel>
+      <CheckBox Name="MapGeographicBox" Content="{x:Static res:Strings.MapTreatAsGeographic}" IsChecked="{Binding TreatAsGeographic}" IsVisible="{Binding HasUnknownSystem}"
+                FontSize="12" Margin="0,0,8,2" />
+      <Button Name="MapZoomIn" Classes="tool" services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.ValueZoomIn}" Click="OnZoomIn" />
+      <Button Name="MapZoomOut" Classes="tool" services:ButtonIcon.Name="ZoomOut" Content="{x:Static res:Strings.ValueZoomOut}" Click="OnZoomOut" />
+      <Button Name="MapZoomFit" Classes="tool" services:ButtonIcon.Name="Search" Content="{x:Static res:Strings.ValueZoomFit}" Click="OnZoomFit" />
+      <Button Name="MapSaveButton" Classes="tool" services:ButtonIcon.Name="Save" Content="{x:Static res:Strings.MapSavePng}" Click="OnSaveClickAsync" />
+    </WrapPanel>
+    <StackPanel DockPanel.Dock="Top" Name="MapProgress" IsVisible="{Binding IsBusy}" Spacing="2" Margin="0,0,0,4">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{Binding Progress}" FontSize="12" VerticalAlignment="Center" />
+        <Button Name="MapCancelButton" Classes="tool" services:ButtonIcon.Name="Stop" Content="{x:Static res:Strings.MapCancel}" Command="{Binding CancelCommand}" />
+      </StackPanel>
+      <ProgressBar IsIndeterminate="True" AutomationProperties.Name="{Binding Progress}" />
+    </StackPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,2,0,0" IsVisible="{Binding Summary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <PathIcon DockPanel.Dock="Left" Data="{StaticResource IconMap}" Width="12" Height="12" Margin="0,0,6,0" VerticalAlignment="Top"
+                Foreground="{DynamicResource IconBlueBrush}" />
+      <TextBlock Name="MapSummaryText" Text="{Binding Summary}" FontSize="12" TextWrapping="Wrap"
+                 Classes.caveat="{Binding HasCaveats}">
+        <TextBlock.Styles>
+          <Style Selector="TextBlock.caveat">
+            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+          </Style>
+        </TextBlock.Styles>
+      </TextBlock>
+    </DockPanel>
+    <controls:MapControl Name="Drawing" AutomationProperties.Name="{x:Static res:Strings.MapDrawingName}" />
+  </DockPanel>
+</UserControl>

@@ -27,8 +27,14 @@ internal static class RedisErrors
     public static Error ObjectNotFound { get; } =
         Error.NotFound("redis.object_not_found", "The object does not exist or is not a database.");
 
+    public static Error ReadOnly { get; } =
+        Error.Forbidden("redis.read_only", "The connection is read-only; nothing was written.");
+
+    public static Error KeepTtlUnavailable { get; } =
+        Error.Unsupported("redis.keep_ttl_unavailable", "This server (before Redis 6) cannot change the text without removing the expiry. Remove the expiry first.");
+
     public static Error Unsupported(string what) =>
-        Error.Unsupported("redis.unsupported", $"The Redis connector is read-only and does not support {what}.");
+        Error.Unsupported("redis.unsupported", $"The Redis connector does not support {what}.");
 
     public static Error From(Exception exception, bool cancelled)
     {

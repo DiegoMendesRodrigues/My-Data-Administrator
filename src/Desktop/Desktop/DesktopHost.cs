@@ -20,6 +20,8 @@ using MyDataAdministrator.Connectors.Sqlite;
 using MyDataAdministrator.Connectors.SqlServer;
 using MyDataAdministrator.Engines.Ai;
 using MyDataAdministrator.Engines.Connectivity;
+using MyDataAdministrator.Engines.Data;
+using MyDataAdministrator.Engines.DataGeneration;
 using MyDataAdministrator.Engines.ImportExport;
 using MyDataAdministrator.Engines.Migration;
 using MyDataAdministrator.Engines.Modeling;
@@ -49,7 +51,8 @@ namespace MyDataAdministrator.Desktop;
 internal static class DesktopHost
 {
     /// <summary>Builds the host. Serilog must already be configured in <see cref="Log.Logger"/>.</summary>
-    public static IHost Build(string[] args, AppPaths paths)
+    /// <remarks>Tests replace ports through <paramref name="configure"/>, which runs after every registration.</remarks>
+    public static IHost Build(string[] args, AppPaths paths, Action<IServiceCollection>? configure = null)
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
         {
@@ -80,6 +83,8 @@ internal static class DesktopHost
         builder.Services.AddMdaModeling();
         builder.Services.AddMdaAi();
         builder.Services.AddMdaMigration();
+        builder.Services.AddMdaData();
+        builder.Services.AddMdaDataGeneration();
         builder.Services.AddMdaSqliteConnector();
         builder.Services.AddMdaPostgreSqlConnector();
         builder.Services.AddMdaSqlServerConnector();
@@ -112,6 +117,7 @@ internal static class DesktopHost
         builder.Services.AddSingleton<IDiagramImageRenderer, AvaloniaDiagramImageRenderer>();
         builder.Services.AddSingleton<IEditorDocumentFactory, AvaloniaEditDocumentFactory>();
 
+        configure?.Invoke(builder.Services);
         return builder.Build();
     }
 

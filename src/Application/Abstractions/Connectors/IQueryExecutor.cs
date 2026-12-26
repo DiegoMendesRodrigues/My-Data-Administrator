@@ -73,6 +73,12 @@ public sealed record QueryResultSet(
     IReadOnlyList<ColumnDefinition> Columns,
     IAsyncEnumerable<IReadOnlyList<object?>> Rows)
 {
+    /// <summary>
+    /// Identity of each row with its own types, when the connector can address one row again (document id, key name);
+    /// never shown, logged or stored.
+    /// </summary>
+    public IReadOnlyList<string?>? RowIds { get; init; }
+
     /// <summary>A result set over rows that were already read.</summary>
     public static QueryResultSet FromRows(IReadOnlyList<ColumnDefinition> columns, IReadOnlyList<IReadOnlyList<object?>> rows) =>
         new(columns, rows.ToAsyncEnumerable());

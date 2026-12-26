@@ -37,16 +37,16 @@ public partial class MainWindow
         Closed += (_, _) => UserNotices.Posted -= OnNotice;
     }
 
-    private void OnNotice(object? sender, UserNotice notice) => Dispatcher.UIThread.Post(() => ShowMessage(notice.IsError, notice.Text));
+    private void OnNotice(object? sender, UserNotice notice) => Dispatcher.UIThread.Post(() => ShowMessage(notice.IsError, notice.Text, notice.IsWarning));
 
-    private void ShowMessage(bool isError, string text)
+    private void ShowMessage(bool isError, string text, bool isWarning = false)
     {
         if (!IsVisible || MessageDialog?.Message == text)
         {
             return;
         }
 
-        var window = new MessageWindow(isError, text);
+        var window = new MessageWindow(isError, text, isWarning);
         MessageDialog = window;
         window.Closed += (_, _) =>
         {

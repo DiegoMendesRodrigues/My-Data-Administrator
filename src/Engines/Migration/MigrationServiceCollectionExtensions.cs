@@ -14,6 +14,8 @@ public static class MigrationServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.TryAddSingleton<ISchemaPlanner, SchemaPlanner>();
+        services.TryAddSingleton<IBatchTransferPlanner, BatchTransferPlanner>();
+        services.TryAddSingleton<IRowComparer, RowComparer>();
         return services;
     }
 }

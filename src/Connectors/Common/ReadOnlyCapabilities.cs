@@ -15,6 +15,8 @@ public static class ReadOnlyCapabilities
         new(CapabilityKeys.SchemaSync, CapabilityState.Unsupported, "The connector has no relational structure to change."),
         new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Unsupported, "The connector has no DDL."),
         new(CapabilityKeys.DataEdit, CapabilityState.Unsupported, note),
+        new(CapabilityKeys.DocumentEdit, CapabilityState.Unsupported, "The connector does not edit documents."),
+        new(CapabilityKeys.KeyEdit, CapabilityState.Unsupported, "The connector does not edit keys."),
         new(CapabilityKeys.DataExport, CapabilityState.Unsupported, note),
         new(CapabilityKeys.DataImport, CapabilityState.Unsupported, note),
         new(CapabilityKeys.AdminTableCreate, CapabilityState.Unsupported, note),

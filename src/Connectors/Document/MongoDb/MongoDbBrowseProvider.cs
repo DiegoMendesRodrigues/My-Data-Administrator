@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Common;
@@ -22,6 +23,44 @@ internal sealed class MongoDbBrowseProvider : IDataBrowseProvider
 
     public Result<DatabaseCommand> BuildReadAllCommand(DataPageQuery query) =>
         Error.Unsupported("mongodb.unsupported", "The MongoDB connector does not export.");
+
+    // A regular expression with the term escaped, on the text fields asked for (ADR-MDA-074).
+    public Result<DatabaseCommand> BuildSearchCommand(DataSearchQuery query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        if (!MongoDbObjectId.TryParseCollection(query.ObjectId, out var database, out var collection)
+            || query.SearchColumns.Count == 0 || query.Term.Length == 0 || query.Limit < 1)
+        {
+            return Error.Validation("browse.object_invalid", "Only collections can be searched.");
+        }
+
+        var pattern = Regex.Escape(query.Term);
+        using var stream = new MemoryStream();
+        using (var json = new Utf8JsonWriter(stream))
+        {
+            json.WriteStartObject();
+            json.WriteString("find", collection);
+            json.WriteString("database", database);
+            json.WritePropertyName("filter");
+            json.WriteStartObject();
+            json.WritePropertyName("$or");
+            json.WriteStartArray();
+            foreach (var column in query.SearchColumns)
+            {
+                json.WriteStartObject();
+                json.WritePropertyName(column);
+                WriteRegex(json, pattern);
+                json.WriteEndObject();
+            }
+
+            json.WriteEndArray();
+            json.WriteEndObject();
+            json.WriteNumber("limit", query.Limit + 1);
+            json.WriteEndObject();
+        }
+
+        return new DatabaseCommand(Encoding.UTF8.GetString(stream.ToArray()), new Dictionary<string, object?>(), null, true);
+    }
 
     private static Result<DatabaseCommand> Build(DataPageQuery query, int skip, int limit)
     {

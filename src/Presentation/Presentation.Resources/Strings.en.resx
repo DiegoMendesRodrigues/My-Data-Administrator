@@ -1191,9 +1191,6 @@
   <data name="TransferConfirmButton" xml:space="preserve">
     <value>Confirm and copy</value>
   </data>
-  <data name="TransferCancelRun" xml:space="preserve">
-    <value>Cancel the copy</value>
-  </data>
   <data name="TransferRunning" xml:space="preserve">
     <value>Copying the rows…</value>
   </data>
@@ -4750,5 +4747,787 @@ A restore replaces the current data.</value>
   </data>
   <data name="SecurityVaultFailed" xml:space="preserve">
     <value>The saved password was not updated: {0}</value>
+  </data>
+  <data name="TransferModeSingle" xml:space="preserve"><value>One table</value></data>
+  <data name="TransferModeBatch" xml:space="preserve"><value>Several tables</value></data>
+  <data name="MenuTransferTables" xml:space="preserve"><value>Transfer tables...</value></data>
+  <data name="BatchActionAuto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="BatchActionCreate" xml:space="preserve"><value>Create</value></data>
+  <data name="BatchActionUse" xml:space="preserve"><value>Use existing empty</value></data>
+  <data name="BatchActionIgnore" xml:space="preserve"><value>Ignore</value></data>
+  <data name="BatchTargetName" xml:space="preserve"><value>Name in the target</value></data>
+  <data name="BatchAction" xml:space="preserve"><value>Action</value></data>
+  <data name="BatchSelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="BatchTargetSchema" xml:space="preserve"><value>Target schema (empty = default)</value></data>
+  <data name="BatchTables" xml:space="preserve"><value>Tables of the source</value></data>
+  <data name="BatchPlanTitle" xml:space="preserve"><value>Analysis</value></data>
+  <data name="BatchSolutionsTitle" xml:space="preserve"><value>Plan of solutions</value></data>
+  <data name="BatchDdlTitle" xml:space="preserve"><value>Commands that will run</value></data>
+  <data name="BatchOutcomeTitle" xml:space="preserve"><value>Result</value></data>
+  <data name="BatchLeftoversTitle" xml:space="preserve"><value>Check in the target</value></data>
+  <data name="BatchLeftover" xml:space="preserve"><value>An interrupted transfer in {0} may have left these tables: {1}. Nothing is dropped on its own.</value></data>
+  <data name="BatchLeftoverDismiss" xml:space="preserve"><value>I checked it</value></data>
+  <data name="BatchLeftoversNotice" xml:space="preserve"><value>There are interrupted transfers: see the Transfer page.</value></data>
+  <data name="BatchContinue" xml:space="preserve"><value>Continue</value></data>
+  <data name="BatchApplySuggestions" xml:space="preserve"><value>Apply solutions and continue</value></data>
+  <data name="BatchSaveTxt" xml:space="preserve"><value>Save TXT report</value></data>
+  <data name="BatchSaveCsv" xml:space="preserve"><value>Save CSV</value></data>
+  <data name="BatchSaveXlsx" xml:space="preserve"><value>Save XLSX</value></data>
+  <data name="BatchColumnTable" xml:space="preserve"><value>Table</value></data>
+  <data name="BatchColumnDetail" xml:space="preserve"><value>Detail</value></data>
+  <data name="BatchColumnRows" xml:space="preserve"><value>Rows</value></data>
+  <data name="BatchColumnState" xml:space="preserve"><value>State</value></data>
+  <data name="BatchNothing" xml:space="preserve"><value>No table can be transferred. See the reasons in the analysis.</value></data>
+  <data name="BatchStageCreate" xml:space="preserve"><value>Creating the structure of</value></data>
+  <data name="BatchStageIndex" xml:space="preserve"><value>Creating indexes and keys of</value></data>
+  <data name="BatchStageUndo" xml:space="preserve"><value>Undoing</value></data>
+  <data name="BatchStateAdapted" xml:space="preserve"><value>Adapted</value></data>
+  <data name="BatchStateNotRecreated" xml:space="preserve"><value>Not recreated</value></data>
+  <data name="BatchStateColumn" xml:space="preserve"><value>Column not copied</value></data>
+  <data name="BatchStateReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="BatchStateRulesLeft" xml:space="preserve"><value>{0} rule(s) not recreated</value></data>
+  <data name="BatchStateLeftOut" xml:space="preserve"><value>Left out</value></data>
+  <data name="BatchIncludedBy" xml:space="preserve"><value>{0} (included because of {1})</value></data>
+  <data name="BatchConfirmTables" xml:space="preserve"><value>{0} table(s), {1} row(s).</value></data>
+  <data name="BatchConfirmRules" xml:space="preserve"><value>{0} rule(s) will not be recreated (see the plan of solutions).</value></data>
+  <data name="BatchConfirmBlocked" xml:space="preserve"><value>Left out: {0}.</value></data>
+  <data name="BatchConfirmDrop" xml:space="preserve"><value>If something fails, these tables, created now, will be dropped: {0}.</value></data>
+  <data name="BatchConfirmFallback" xml:space="preserve"><value>If there are rows without a parent, the key will hold for new rows only: {0}.</value></data>
+  <data name="BatchSnapshot" xml:space="preserve"><value>The source is read in one snapshot.</value></data>
+  <data name="BatchNoSnapshot" xml:space="preserve"><value>The source has no snapshot: do not change the data while copying.</value></data>
+  <data name="BatchUnitCompleted" xml:space="preserve"><value>Completed</value></data>
+  <data name="BatchUnitFailed" xml:space="preserve"><value>Undone</value></data>
+  <data name="BatchUnitNotStarted" xml:space="preserve"><value>Not started</value></data>
+  <data name="BatchUnitIncomplete" xml:space="preserve"><value>Incomplete: check</value></data>
+  <data name="BatchUnitUnknown" xml:space="preserve"><value>To be checked</value></data>
+  <data name="BatchDependsOn" xml:space="preserve"><value>Depends on {0}.</value></data>
+  <data name="BatchUsedFallback" xml:space="preserve"><value>The confirmed second plan was applied.</value></data>
+  <data name="BatchSuggestion" xml:space="preserve"><value>Solution ready: transfer without the rule of {0}.</value></data>
+  <data name="BatchExcludeColumn" xml:space="preserve"><value>Transfer without the column</value></data>
+  <data name="BatchSummary" xml:space="preserve"><value>{0} unit(s) completed, {1} not completed, {2} row(s), {3} table(s) left out.</value></data>
+  <data name="OpDataTransferUndo" xml:space="preserve"><value>Undo transfer</value></data>
+  <data name="Batch_table_renamed" xml:space="preserve"><value>The name {0} is taken in the target; the table gets a free name.</value></data>
+  <data name="Batch_name_changed" xml:space="preserve"><value>The name {0} is changed: taken or too long in the target.</value></data>
+  <data name="Batch_column_not_copyable" xml:space="preserve"><value>The values of {0} cannot be read; transfer without the column.</value></data>
+  <data name="Batch_column_computed" xml:space="preserve"><value>{0}: a computed column becomes an ordinary column with its current values.</value></data>
+  <data name="Batch_column_extra" xml:space="preserve"><value>{0}: comment, collation or generation of the column are not recreated.</value></data>
+  <data name="Batch_default_no_equivalent" xml:space="preserve"><value>{0}: a default taken from a sequence is not recreated.</value></data>
+  <data name="Batch_type_as_text" xml:space="preserve"><value>{0}: the type becomes text with the same value.</value></data>
+  <data name="Batch_type_text_sized" xml:space="preserve"><value>{0} becomes text of up to {1} characters, so it can be a key or be indexed; longer values will be refused later.</value></data>
+  <data name="Batch_key_no_equivalent" xml:space="preserve"><value>{0}: the key is not recreated.</value></data>
+  <data name="Batch_unique_no_equivalent" xml:space="preserve"><value>{0}: the uniqueness is not recreated.</value></data>
+  <data name="Batch_unique_filtered" xml:space="preserve"><value>{0}: filtered unique index; rows with NULL stay free, as in the source.</value></data>
+  <data name="Batch_unique_nulls_not_distinct" xml:space="preserve"><value>{0}: recreated with NULLS NOT DISTINCT.</value></data>
+  <data name="Batch_unique_weaker_nulls" xml:space="preserve"><value>{0}: the target accepts several NULLs; the rule is weaker.</value></data>
+  <data name="Batch_unique_case_sensitive" xml:space="preserve"><value>{0}: case and accent sensitive collation, so the key holds the same values.</value></data>
+  <data name="Batch_index_no_equivalent" xml:space="preserve"><value>{0}: the index is not recreated.</value></data>
+  <data name="Batch_index_prefix" xml:space="preserve"><value>{0}: the index covers the first characters of the long text.</value></data>
+  <data name="Batch_check_translated" xml:space="preserve"><value>{0}: the check is rewritten for the target.</value></data>
+  <data name="Batch_check_no_equivalent" xml:space="preserve"><value>{0}: the check is not recreated.</value></data>
+  <data name="Batch_existing_differs" xml:space="preserve"><value>{0}: the existing table does not have this rule; its structure is not changed.</value></data>
+  <data name="Batch_fk_no_equivalent" xml:space="preserve"><value>{0}: the foreign key is not recreated.</value></data>
+  <data name="Batch_fk_orphans" xml:space="preserve"><value>{0}: {1} row(s) without a parent; the foreign key is not recreated.</value></data>
+  <data name="Batch_fk_not_verified" xml:space="preserve"><value>{0}: rows without a parent could not be checked; if there are any, the unit is undone.</value></data>
+  <data name="Batch_fk_not_validated" xml:space="preserve"><value>{0}: {1} row(s) without a parent; the key holds for new writes only.</value></data>
+  <data name="Batch_fk_no_action" xml:space="preserve"><value>{0}: the cascade is not accepted; it stays NO ACTION.</value></data>
+  <data name="Batch_ddl_action_unsupported" xml:space="preserve"><value>{0}: action not supported by the target; NO ACTION used.</value></data>
+  <data name="Batch_ddl_action_unknown" xml:space="preserve"><value>{0}: unknown action; NO ACTION used.</value></data>
+  <data name="Batch_ddl_default_not_translated" xml:space="preserve"><value>{0}: the default is not translated between databases.</value></data>
+  <data name="Batch_ddl_identity_unsupported" xml:space="preserve"><value>{0}: the target has no identity; ordinary column.</value></data>
+  <data name="Batch_ddl_schema_dropped" xml:space="preserve"><value>{0}: the target has no such schema; created without it.</value></data>
+  <data name="Batch_ddl_unsigned_converted" xml:space="preserve"><value>{0}: unsigned type converted; negative values are no longer refused.</value></data>
+  <data name="Batch_ddl_mysql_truncation" xml:space="preserve"><value>{0}: without strict mode the server may cut values.</value></data>
+  <data name="Batch_batch_target_missing" xml:space="preserve"><value>The chosen existing table is not in the target.</value></data>
+  <data name="Batch_batch_same_table" xml:space="preserve"><value>Source and target are the same table.</value></data>
+  <data name="Batch_batch_target_not_empty" xml:space="preserve"><value>The target table has rows.</value></data>
+  <data name="Batch_batch_column_not_copyable" xml:space="preserve"><value>A column cannot be read; see the plan of solutions.</value></data>
+  <data name="Batch_batch_no_columns" xml:space="preserve"><value>No column is left to copy.</value></data>
+  <data name="Batch_batch_columns_missing" xml:space="preserve"><value>The existing table does not have all the columns.</value></data>
+  <data name="Batch_batch_ddl_unsupported" xml:space="preserve"><value>The target does not accept the structure of this table.</value></data>
+  <data name="Batch_batch_existing_cycle" xml:space="preserve"><value>Existing tables that refer to each other cannot be filled without changing their structure.</value></data>
+  <data name="NavSearch" xml:space="preserve">
+    <value>Search the database</value>
+  </data>
+  <data name="MenuSearchDatabase" xml:space="preserve">
+    <value>Search the database...</value>
+  </data>
+  <data name="SearchIntro" xml:space="preserve">
+    <value>Finds objects by name, or a text in the rows, across the whole database. The search opens a session of its own in the same database, only reads and does not hold the editor. The term and the snippets found stay in the memory of this page: they never go to history, logs, audit or AI. Case and accents in the data search follow the database.</value>
+  </data>
+  <data name="SearchConnection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="SearchTerm" xml:space="preserve">
+    <value>Text to look for</value>
+  </data>
+  <data name="SearchObjectsTab" xml:space="preserve">
+    <value>Objects</value>
+  </data>
+  <data name="SearchDataTab" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="SearchRun" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="SearchDefinitions" xml:space="preserve">
+    <value>Also search the text of definitions (views, routines and triggers)</value>
+  </data>
+  <data name="SearchKindTable" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="SearchKindColumn" xml:space="preserve">
+    <value>Column</value>
+  </data>
+  <data name="SearchKindView" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="SearchKindRoutine" xml:space="preserve">
+    <value>Routine</value>
+  </data>
+  <data name="SearchKindIndex" xml:space="preserve">
+    <value>Index</value>
+  </data>
+  <data name="SearchKindTrigger" xml:space="preserve">
+    <value>Trigger</value>
+  </data>
+  <data name="SearchInDefinition" xml:space="preserve">
+    <value>found in the definition</value>
+  </data>
+  <data name="SearchHintObjects" xml:space="preserve">
+    <value>Double-click, or Enter, locates the object in the explorer.</value>
+  </data>
+  <data name="SearchHintData" xml:space="preserve">
+    <value>Double-click, or Enter, opens the table filtered by the column found.</value>
+  </data>
+  <data name="SearchSampleWarning" xml:space="preserve">
+    <value>In this document database, only the fields seen in a sample of each collection are searched; other fields may be left out.</value>
+  </data>
+  <data name="SearchNumbers" xml:space="preserve">
+    <value>Include numbers (compared as text)</value>
+  </data>
+  <data name="SearchDates" xml:space="preserve">
+    <value>Include dates and times (compared as text)</value>
+  </data>
+  <data name="SearchIdentifiers" xml:space="preserve">
+    <value>Include UUIDs (compared as text)</value>
+  </data>
+  <data name="SearchPrepare" xml:space="preserve">
+    <value>See what will be read</value>
+  </data>
+  <data name="SearchStart" xml:space="preserve">
+    <value>Start search</value>
+  </data>
+  <data name="SearchSchema" xml:space="preserve">
+    <value>Schema</value>
+  </data>
+  <data name="SearchAllSchemas" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="SearchPlan" xml:space="preserve">
+    <value>{0} table(s) will be read, one at a time.</value>
+  </data>
+  <data name="SearchPlanRows" xml:space="preserve">
+    <value>Estimate of the server catalog: about {0} row(s) in {1} table(s).</value>
+  </data>
+  <data name="SearchPlanNoEstimate" xml:space="preserve">
+    <value>The catalog has no estimate of rows.</value>
+  </data>
+  <data name="SearchProduction" xml:space="preserve">
+    <value>Production connection: the search reads whole tables and may load the server.</value>
+  </data>
+  <data name="SearchStageObjects" xml:space="preserve">
+    <value>Looking for objects</value>
+  </data>
+  <data name="SearchStagePlan" xml:space="preserve">
+    <value>Reading the list of tables</value>
+  </data>
+  <data name="SearchStageData" xml:space="preserve">
+    <value>Searching {0}</value>
+  </data>
+  <data name="SearchProgress" xml:space="preserve">
+    <value>Table {0} of {1}</value>
+  </data>
+  <data name="SearchFound" xml:space="preserve">
+    <value>{0} finding(s).</value>
+  </data>
+  <data name="SearchNothing" xml:space="preserve">
+    <value>Nothing found.</value>
+  </data>
+  <data name="SearchComplete" xml:space="preserve">
+    <value>Search complete.</value>
+  </data>
+  <data name="SearchPartial" xml:space="preserve">
+    <value>Partial search: some items were not searched.</value>
+  </data>
+  <data name="SearchCancelled" xml:space="preserve">
+    <value>Search cancelled: what is shown is partial.</value>
+  </data>
+  <data name="SearchNotSearched" xml:space="preserve">
+    <value>Not searched</value>
+  </data>
+  <data name="SearchReasonFailed" xml:space="preserve">
+    <value>failed</value>
+  </data>
+  <data name="SearchReasonTimeout" xml:space="preserve">
+    <value>time limit</value>
+  </data>
+  <data name="SearchReasonTotalLimit" xml:space="preserve">
+    <value>total limit of findings reached</value>
+  </data>
+  <data name="SearchReasonCut" xml:space="preserve">
+    <value>result cut at the limit</value>
+  </data>
+  <data name="SearchReasonTooManyColumns" xml:space="preserve">
+    <value>too many columns; only part was searched</value>
+  </data>
+  <data name="SearchReasonCancelled" xml:space="preserve">
+    <value>cancelled</value>
+  </data>
+  <data name="SearchTableListCut" xml:space="preserve">
+    <value>The list of tables was cut at {0}.</value>
+  </data>
+  <data name="SearchNeedConnection" xml:space="preserve">
+    <value>Open a connection to search.</value>
+  </data>
+  <data name="SearchNeedTerm" xml:space="preserve">
+    <value>Write the text to look for.</value>
+  </data>
+  <data name="SearchUnsupported" xml:space="preserve">
+    <value>This connector does not have this search.</value>
+  </data>
+  <data name="SearchColumnTable" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="SearchColumnColumn" xml:space="preserve">
+    <value>Column</value>
+  </data>
+  <data name="SearchColumnKey" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="SearchColumnSnippet" xml:space="preserve">
+    <value>Snippet</value>
+  </data>
+  <data name="SearchColumnName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SearchColumnKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="SearchColumnWhere" xml:space="preserve">
+    <value>Where</value>
+  </data>
+  <data name="SearchOpenItem" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="SearchNotLocated" xml:space="preserve">
+    <value>The object was not found in the explorer.</value>
+  </data>
+  <data name="AnalysisMenu" xml:space="preserve">
+    <value>Group and calculate...</value>
+  </data>
+  <data name="ChartMenu" xml:space="preserve">
+    <value>Chart...</value>
+  </data>
+  <data name="AnalysisShortcut" xml:space="preserve">
+    <value>Group and calculate the result</value>
+  </data>
+  <data name="ChartShortcut" xml:space="preserve">
+    <value>Chart of the result</value>
+  </data>
+  <data name="AnalysisTitle" xml:space="preserve">
+    <value>Group and calculate</value>
+  </data>
+  <data name="AnalysisScope" xml:space="preserve">
+    <value>Calculate over</value>
+  </data>
+  <data name="AnalysisScopeLoaded" xml:space="preserve">
+    <value>{0} loaded rows</value>
+  </data>
+  <data name="AnalysisScopeSelected" xml:space="preserve">
+    <value>{0} selected rows</value>
+  </data>
+  <data name="AnalysisScopeTable" xml:space="preserve">
+    <value>Whole table</value>
+  </data>
+  <data name="AnalysisScopeQuery" xml:space="preserve">
+    <value>Whole query (runs again)</value>
+  </data>
+  <data name="AnalysisGroupLabel" xml:space="preserve">
+    <value>Group by ({0})</value>
+  </data>
+  <data name="AnalysisColumn" xml:space="preserve">
+    <value>Calculated column</value>
+  </data>
+  <data name="AnalysisFunctions" xml:space="preserve">
+    <value>Calculations</value>
+  </data>
+  <data name="AggCount" xml:space="preserve">
+    <value>Count</value>
+  </data>
+  <data name="AggDistinct" xml:space="preserve">
+    <value>Distinct</value>
+  </data>
+  <data name="AggNulls" xml:space="preserve">
+    <value>Nulls</value>
+  </data>
+  <data name="AggSum" xml:space="preserve">
+    <value>Sum</value>
+  </data>
+  <data name="AggAverage" xml:space="preserve">
+    <value>Average</value>
+  </data>
+  <data name="AggMin" xml:space="preserve">
+    <value>Minimum</value>
+  </data>
+  <data name="AggMax" xml:space="preserve">
+    <value>Maximum</value>
+  </data>
+  <data name="AggRows" xml:space="preserve">
+    <value>Rows</value>
+  </data>
+  <data name="AggColumnTitle" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="AnalysisRun" xml:space="preserve">
+    <value>Calculate</value>
+  </data>
+  <data name="AnalysisNoteLoaded" xml:space="preserve">
+    <value>Only the rows the grid has. Text groups are case sensitive. The average has up to 6 decimals.</value>
+  </data>
+  <data name="AnalysisNoteServer" xml:space="preserve">
+    <value>The server calculates every row, with the filters of the grid. Text groups follow the collation of the database. The average has up to 6 decimals.</value>
+  </data>
+  <data name="AnalysisNoteQuery" xml:space="preserve">
+    <value>The query will run again and be read row by row; the data may have changed since the grid. Text groups are case sensitive. The average has up to 6 decimals.</value>
+  </data>
+  <data name="AnalysisRunning" xml:space="preserve">
+    <value>Calculating...</value>
+  </data>
+  <data name="AnalysisReading" xml:space="preserve">
+    <value>{0} rows read</value>
+  </data>
+  <data name="AnalysisDone" xml:space="preserve">
+    <value>Calculation done: {0} groups.</value>
+  </data>
+  <data name="AnalysisFailed" xml:space="preserve">
+    <value>Could not calculate: {0}</value>
+  </data>
+  <data name="AnalysisCancelled" xml:space="preserve">
+    <value>Calculation cancelled.</value>
+  </data>
+  <data name="AnalysisTabTitle" xml:space="preserve">
+    <value>Calculation {0}</value>
+  </data>
+  <data name="AnalysisTruncated" xml:space="preserve">
+    <value>Cut: only the first {0} groups are shown.</value>
+  </data>
+  <data name="AnalysisApproximate" xml:space="preserve">
+    <value>Sums and averages of floating point numbers are approximate.</value>
+  </data>
+  <data name="AnalysisDistinctSkipped" xml:space="preserve">
+    <value>Distinct not calculated: too many values for the memory.</value>
+  </data>
+  <data name="AnalysisNothingChosen" xml:space="preserve">
+    <value>Choose at least one grouping or one calculation.</value>
+  </data>
+  <data name="ErrorAggregateOverflow" xml:space="preserve">
+    <value>A total is too large to be shown exactly.</value>
+  </data>
+  <data name="ErrorAggregateNotNumeric" xml:space="preserve">
+    <value>Sum and average need a column of numbers.</value>
+  </data>
+  <data name="ErrorAggregateNotComparable" xml:space="preserve">
+    <value>The values of this column cannot be ordered among themselves.</value>
+  </data>
+  <data name="ErrorAggregateKind" xml:space="preserve">
+    <value>This calculation does not fit the type of the column.</value>
+  </data>
+  <data name="ErrorAggregateAmbiguous" xml:space="preserve">
+    <value>Two columns have the same name.</value>
+  </data>
+  <data name="ErrorAggregateSingleRead" xml:space="preserve">
+    <value>Only a single read statement can be calculated as a whole.</value>
+  </data>
+  <data name="ErrorAggregateUnsupported" xml:space="preserve">
+    <value>This connection can only calculate over the loaded rows.</value>
+  </data>
+  <data name="ResultViewChart" xml:space="preserve">
+    <value>Chart</value>
+  </data>
+  <data name="ChartKindLabel" xml:space="preserve">
+    <value>Chart type</value>
+  </data>
+  <data name="ChartBar" xml:space="preserve">
+    <value>Bars</value>
+  </data>
+  <data name="ChartLine" xml:space="preserve">
+    <value>Lines</value>
+  </data>
+  <data name="ChartScatter" xml:space="preserve">
+    <value>Scatter</value>
+  </data>
+  <data name="ChartPie" xml:space="preserve">
+    <value>Pie</value>
+  </data>
+  <data name="ChartCategory" xml:space="preserve">
+    <value>Categories (X axis)</value>
+  </data>
+  <data name="ChartValues" xml:space="preserve">
+    <value>Values (series)</value>
+  </data>
+  <data name="ChartSavePng" xml:space="preserve">
+    <value>Save PNG...</value>
+  </data>
+  <data name="ChartSaved" xml:space="preserve">
+    <value>Chart saved to {0}.</value>
+  </data>
+  <data name="ChartSaveFailed" xml:space="preserve">
+    <value>Could not save the chart: {0}</value>
+  </data>
+  <data name="ChartScopeRows" xml:space="preserve">
+    <value>Chart over {0} loaded rows.</value>
+  </data>
+  <data name="ChartCutPoints" xml:space="preserve">
+    <value>Cut: only the first {0} points are shown.</value>
+  </data>
+  <data name="ChartCutSeries" xml:space="preserve">
+    <value>Cut: only the first {0} series are shown.</value>
+  </data>
+  <data name="ChartNotNumeric" xml:space="preserve">
+    <value>Column {0} has a value that is not a number; the chart was not drawn.</value>
+  </data>
+  <data name="ChartNoValues" xml:space="preserve">
+    <value>Choose at least one value column.</value>
+  </data>
+  <data name="ChartNoRows" xml:space="preserve">
+    <value>There are no rows to draw.</value>
+  </data>
+  <data name="ChartPieOne" xml:space="preserve">
+    <value>A pie uses one series: the first one checked.</value>
+  </data>
+  <data name="ChartPieNegative" xml:space="preserve">
+    <value>A pie cannot show negative values.</value>
+  </data>
+  <data name="ChartScatterX" xml:space="preserve">
+    <value>A scatter chart needs numbers on the X axis.</value>
+  </data>
+  <data name="ChartTableTitle" xml:space="preserve">
+    <value>Table of the chart</value>
+  </data>
+  <data name="ChartColumnCategory" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="ChartColumnSeries" xml:space="preserve">
+    <value>Series</value>
+  </data>
+  <data name="ChartColumnValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="CompareTabStructure" xml:space="preserve"><value>Structure</value></data>
+  <data name="CompareTabData" xml:space="preserve"><value>Data</value></data>
+  <data name="MenuCompareData" xml:space="preserve"><value>Compare data with...</value></data>
+  <data name="DataCompareSource" xml:space="preserve"><value>Source</value></data>
+  <data name="DataCompareTarget" xml:space="preserve"><value>Target</value></data>
+  <data name="DataCompareSourceTable" xml:space="preserve"><value>Source table</value></data>
+  <data name="DataCompareTargetTable" xml:space="preserve"><value>Target table</value></data>
+  <data name="DataCompareRun" xml:space="preserve"><value>Compare data</value></data>
+  <data name="DataCompareColumns" xml:space="preserve"><value>Compared columns</value></data>
+  <data name="DataCompareKey" xml:space="preserve"><value>Key</value></data>
+  <data name="DataCompareNotComparable" xml:space="preserve"><value>Not comparable</value></data>
+  <data name="DataCompareIgnore" xml:space="preserve"><value>(ignore)</value></data>
+  <data name="DataCompareColumnName" xml:space="preserve"><value>Target of column {0}</value></data>
+  <data name="DataCompareTrim" xml:space="preserve"><value>Ignore trailing spaces</value></data>
+  <data name="DataCompareEmptyIsNull" xml:space="preserve"><value>Empty text equals NULL</value></data>
+  <data name="DataComparePrecision" xml:space="preserve"><value>Date precision</value></data>
+  <data name="DataComparePrecisionDays" xml:space="preserve"><value>Day</value></data>
+  <data name="DataComparePrecisionSeconds" xml:space="preserve"><value>Seconds</value></data>
+  <data name="DataComparePrecisionMilliseconds" xml:space="preserve"><value>Milliseconds</value></data>
+  <data name="DataComparePrecisionMicroseconds" xml:space="preserve"><value>Microseconds</value></data>
+  <data name="DataCompareDecimals" xml:space="preserve"><value>Decimal places (empty = exact)</value></data>
+  <data name="DataCompareDecimalsNote" xml:space="preserve"><value>Numbers are rounded before comparing: two close values on opposite sides of the cut show as different.</value></data>
+  <data name="DataCompareDecimalsInvalid" xml:space="preserve"><value>Enter from 0 to 28 decimal places, or leave it empty.</value></data>
+  <data name="DataCompareSame" xml:space="preserve"><value>Equal: {0}</value></data>
+  <data name="DataCompareDifferent" xml:space="preserve"><value>Different: {0}</value></data>
+  <data name="DataCompareOnlySource" xml:space="preserve"><value>Only in the source: {0}</value></data>
+  <data name="DataCompareOnlyTarget" xml:space="preserve"><value>Only in the target: {0}</value></data>
+  <data name="DataCompareKindDifferent" xml:space="preserve"><value>Different</value></data>
+  <data name="DataCompareKindOnlySource" xml:space="preserve"><value>Only in the source</value></data>
+  <data name="DataCompareKindOnlyTarget" xml:space="preserve"><value>Only in the target</value></data>
+  <data name="DataCompareStageSource" xml:space="preserve"><value>Reading the source</value></data>
+  <data name="DataCompareStageTarget" xml:space="preserve"><value>Reading the target</value></data>
+  <data name="DataCompareStageKeys" xml:space="preserve"><value>Reading keys in the source again</value></data>
+  <data name="DataCompareStagePreparing" xml:space="preserve"><value>Preparing the comparison</value></data>
+  <data name="DataCompareStageSync" xml:space="preserve"><value>Applying the changes</value></data>
+  <data name="DataCompareRowsProgress" xml:space="preserve"><value>{0} of {1} rows</value></data>
+  <data name="DataCompareChangesProgress" xml:space="preserve"><value>{0} of {1} changes</value></data>
+  <data name="DataCompareDoneEqual" xml:space="preserve"><value>No difference in the compared columns.</value></data>
+  <data name="DataCompareDone" xml:space="preserve"><value>Comparison done: {0} rows differ.</value></data>
+  <data name="DataCompareNoSnapshot" xml:space="preserve"><value>Without a database snapshot, data changed while reading may show as a difference.</value></data>
+  <data name="DataCompareSkipped" xml:space="preserve"><value>Columns not compared because they have no equivalence: {0}.</value></data>
+  <data name="DataCompareShown" xml:space="preserve"><value>Showing {0} to {1} of {2} differences.</value></data>
+  <data name="DataComparePrevious" xml:space="preserve"><value>Previous</value></data>
+  <data name="DataCompareNext" xml:space="preserve"><value>Next</value></data>
+  <data name="DataCompareNull" xml:space="preserve"><value>(null)</value></data>
+  <data name="DataCompareCancelled" xml:space="preserve"><value>Comparison cancelled; the result was discarded.</value></data>
+  <data name="DataCompareSyncTitle" xml:space="preserve"><value>Synchronize target</value></data>
+  <data name="DataCompareInsert" xml:space="preserve"><value>Insert what is only in the source</value></data>
+  <data name="DataCompareUpdate" xml:space="preserve"><value>Update the different rows</value></data>
+  <data name="DataCompareDelete" xml:space="preserve"><value>Delete what is only in the target</value></data>
+  <data name="DataCompareSync" xml:space="preserve"><value>Synchronize target</value></data>
+  <data name="DataCompareConfirm" xml:space="preserve"><value>Change table {0} in one transaction. Inserts: {1}; updates: {2}; deletes: {3}.</value></data>
+  <data name="DataCompareConfirmProduction" xml:space="preserve"><value>Warning: the target connection is Production.</value></data>
+  <data name="DataCompareConfirmCascade" xml:space="preserve"><value>Foreign keys point at the table; deleting or updating may act on other tables: {0}.</value></data>
+  <data name="DataCompareConfirmTriggers" xml:space="preserve"><value>Deleting may fire triggers and cascading deletes.</value></data>
+  <data name="DataCompareConfirmButton" xml:space="preserve"><value>Synchronize</value></data>
+  <data name="DataCompareSyncCancelled" xml:space="preserve"><value>Synchronization cancelled: nothing was changed.</value></data>
+  <data name="DataCompareSyncDismissed" xml:space="preserve"><value>Synchronization not run.</value></data>
+  <data name="DataCompareSyncDone" xml:space="preserve"><value>Target synchronized. Inserted: {0}; updated: {1}; deleted: {2}.</value></data>
+  <data name="DataCompareSyncConflict" xml:space="preserve"><value>Conflict: {0}</value></data>
+  <data name="DataCompareSyncFailed" xml:space="preserve"><value>The synchronization failed and nothing was kept: {0}</value></data>
+  <data name="DataCompareSyncUnknown" xml:space="preserve"><value>The answer of the commit was lost: it is not known whether the changes stayed in the target. Compare again to check.</value></data>
+  <data name="DataCompareNeedSides" xml:space="preserve"><value>Choose open connections as source and target (model files hold no data).</value></data>
+  <data name="DataCompareReportSave" xml:space="preserve"><value>Save report</value></data>
+  <data name="DataCompareReportKind" xml:space="preserve"><value>State</value></data>
+  <data name="DataCompareReportKey" xml:space="preserve"><value>Key</value></data>
+  <data name="GenerateMenu" xml:space="preserve"><value>Generate fictitious data...</value></data>
+  <data name="GenerateReadOnly" xml:space="preserve"><value>The connection is read-only: the generator writes rows.</value></data>
+  <data name="GenerateAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="GenerateAddLabel" xml:space="preserve"><value>Add table</value></data>
+  <data name="GenerateSeed" xml:space="preserve"><value>Seed</value></data>
+  <data name="GenerateRows" xml:space="preserve"><value>Rows</value></data>
+  <data name="GenerateTableLabel" xml:space="preserve"><value>Table</value></data>
+  <data name="GenerateNullPercent" xml:space="preserve"><value>Nulls (%)</value></data>
+  <data name="GenerateConfirmButton" xml:space="preserve"><value>Write the rows</value></data>
+  <data name="GenerateDismissButton" xml:space="preserve"><value>Do not write</value></data>
+  <data name="GenerateApplySuggestions" xml:space="preserve"><value>Apply solutions and continue</value></data>
+  <data name="GenerateSaveReport" xml:space="preserve"><value>Save report</value></data>
+  <data name="Generate_title" xml:space="preserve"><value>Generate fictitious data — {0}</value></data>
+  <data name="Generate_step0" xml:space="preserve"><value>Tables and quantity</value></data>
+  <data name="Generate_step1" xml:space="preserve"><value>Generators</value></data>
+  <data name="Generate_step2" xml:space="preserve"><value>Preview (20 rows, nothing is written)</value></data>
+  <data name="Generate_step3" xml:space="preserve"><value>Confirmation</value></data>
+  <data name="Generate_step4" xml:space="preserve"><value>Report</value></data>
+  <data name="Generate_reference" xml:space="preserve"><value>The same seed, options and keys give the same rows. Dates go back from {0}, not from the clock. Columns computed by the database are not detected: use "Leave out".</value></data>
+  <data name="Generate_loading" xml:space="preserve"><value>Reading the structure of the database...</value></data>
+  <data name="Generate_analyzing" xml:space="preserve"><value>Analysing the tables...</value></data>
+  <data name="Generate_writing" xml:space="preserve"><value>Writing the rows...</value></data>
+  <data name="Generate_writingTable" xml:space="preserve"><value>Writing to {0}...</value></data>
+  <data name="Generate_tablesAnalyzed" xml:space="preserve"><value>{0} of {1} tables</value></data>
+  <data name="Generate_rowsWritten" xml:space="preserve"><value>{0:N0} of {1:N0} rows</value></data>
+  <data name="Generate_cancelled" xml:space="preserve"><value>Operation cancelled.</value></data>
+  <data name="Generate_dismissed" xml:space="preserve"><value>Nothing was written.</value></data>
+  <data name="Generate_nothing" xml:space="preserve"><value>No table can receive rows: see the reasons.</value></data>
+  <data name="Generate_seedInvalid" xml:space="preserve"><value>The seed is a whole number.</value></data>
+  <data name="Generate_noTables" xml:space="preserve"><value>Add at least one table.</value></data>
+  <data name="Generate_large" xml:space="preserve"><value>More than 100,000 rows in one transaction may fill the log of the server.</value></data>
+  <data name="Generate_chosen" xml:space="preserve"><value>Picked by you</value></data>
+  <data name="Generate_includedBy" xml:space="preserve"><value>Included by the application because {0} refers to it</value></data>
+  <data name="Generate_excluded" xml:space="preserve"><value>Taken out by you</value></data>
+  <data name="Generate_remove" xml:space="preserve"><value>Take out</value></data>
+  <data name="Generate_include" xml:space="preserve"><value>Put back</value></data>
+  <data name="Generate_rowsOf" xml:space="preserve"><value>Rows of {0}</value></data>
+  <data name="Generate_generatorOf" xml:space="preserve"><value>Generator of {0}</value></data>
+  <data name="Generate_nullOf" xml:space="preserve"><value>Share of nulls of {0}</value></data>
+  <data name="Generate_listOf" xml:space="preserve"><value>List of values of {0}, separated by semicolons</value></data>
+  <data name="Generate_identity" xml:space="preserve"><value>Filled by the database (identity)</value></data>
+  <data name="Generate_fromTable" xml:space="preserve"><value>Key of {0}</value></data>
+  <data name="Generate_noGenerator" xml:space="preserve"><value>No generator: left out</value></data>
+  <data name="Generate_gen_name" xml:space="preserve"><value>Full name</value></data>
+  <data name="Generate_gen_firstName" xml:space="preserve"><value>First name</value></data>
+  <data name="Generate_gen_lastName" xml:space="preserve"><value>Last name</value></data>
+  <data name="Generate_gen_email" xml:space="preserve"><value>E-mail (example.com)</value></data>
+  <data name="Generate_gen_phone" xml:space="preserve"><value>Telephone</value></data>
+  <data name="Generate_gen_cpf" xml:space="preserve"><value>CPF (invalid)</value></data>
+  <data name="Generate_gen_cnpj" xml:space="preserve"><value>CNPJ (invalid)</value></data>
+  <data name="Generate_gen_company" xml:space="preserve"><value>Company</value></data>
+  <data name="Generate_gen_city" xml:space="preserve"><value>City</value></data>
+  <data name="Generate_gen_state" xml:space="preserve"><value>State</value></data>
+  <data name="Generate_gen_country" xml:space="preserve"><value>Country</value></data>
+  <data name="Generate_gen_address" xml:space="preserve"><value>Address</value></data>
+  <data name="Generate_gen_zip" xml:space="preserve"><value>Postal code</value></data>
+  <data name="Generate_gen_text" xml:space="preserve"><value>Text</value></data>
+  <data name="Generate_gen_list" xml:space="preserve"><value>List of values</value></data>
+  <data name="Generate_gen_sequence" xml:space="preserve"><value>Sequence</value></data>
+  <data name="Generate_gen_uuid" xml:space="preserve"><value>UUID</value></data>
+  <data name="Generate_gen_integer" xml:space="preserve"><value>Whole number</value></data>
+  <data name="Generate_gen_decimal" xml:space="preserve"><value>Decimal number</value></data>
+  <data name="Generate_gen_boolean" xml:space="preserve"><value>True or false</value></data>
+  <data name="Generate_gen_date" xml:space="preserve"><value>Date</value></data>
+  <data name="Generate_gen_datetime" xml:space="preserve"><value>Date and time</value></data>
+  <data name="Generate_gen_time" xml:space="preserve"><value>Time</value></data>
+  <data name="Generate_gen_binary" xml:space="preserve"><value>Random bytes</value></data>
+  <data name="Generate_gen_json" xml:space="preserve"><value>JSON</value></data>
+  <data name="Generate_gen_skip" xml:space="preserve"><value>Leave out</value></data>
+  <data name="Generate_check_not_read" xml:space="preserve"><value>The table has CHECK constraints, which are not interpreted: the database may refuse the rows.</value></data>
+  <data name="Generate_phone_real" xml:space="preserve"><value>The telephone numbers generated may exist.</value></data>
+  <data name="Generate_rows_reduced" xml:space="preserve"><value>The quantity was reduced to what the unique keys allow.</value></data>
+  <data name="Generate_rounds" xml:space="preserve"><value>Written in rounds, because of a reference to itself or a cycle.</value></data>
+  <data name="Generate_self_first_row" xml:space="preserve"><value>The first row points at itself.</value></data>
+  <data name="Generate_fk_nulled" xml:space="preserve"><value>{0} is left NULL: the referenced table is empty. To fill it, add the table.</value></data>
+  <data name="Generate_blocked_table_missing" xml:space="preserve"><value>The table {0} was not found.</value></data>
+  <data name="Generate_blocked_reference_unreadable" xml:space="preserve"><value>The referenced table {0} cannot be read.</value></data>
+  <data name="Generate_blocked_reference_excluded" xml:space="preserve"><value>It needs {0}, which is empty and was taken out.</value></data>
+  <data name="Generate_blocked_depends_on" xml:space="preserve"><value>It needs {0}, which will not be filled.</value></data>
+  <data name="Generate_blocked_fk_overlap" xml:space="preserve"><value>Two foreign keys use the column {0}: not supported.</value></data>
+  <data name="Generate_blocked_column_no_generator" xml:space="preserve"><value>The required column {0} has no generator.</value></data>
+  <data name="Generate_blocked_list_empty" xml:space="preserve"><value>Give the list of values of {0}.</value></data>
+  <data name="Generate_blocked_self_identity" xml:space="preserve"><value>The reference to itself is required and the server gives the key: write the first row yourself.</value></data>
+  <data name="Generate_blocked_cycle_mandatory" xml:space="preserve"><value>Cycle with every key required (through {0}): fill one of the tables first.</value></data>
+  <data name="Generate_blocked_capacity" xml:space="preserve"><value>The unique keys of {0} take no more rows.</value></data>
+  <data name="Generate_blocked_excluded" xml:space="preserve"><value>It will not be filled.</value></data>
+  <data name="Generate_confirm" xml:space="preserve"><value>Write {0:N0} fictitious rows in {1} table(s) of {2}?</value></data>
+  <data name="Generate_confirmTable" xml:space="preserve"><value>• {0}: {1:N0} rows</value></data>
+  <data name="Generate_confirmIncluded" xml:space="preserve"><value>• INCLUDED BY THE APPLICATION — {0}: {1:N0} rows, because {2} refers to it</value></data>
+  <data name="Generate_confirmBlocked" xml:space="preserve"><value>Will not be filled: {0}</value></data>
+  <data name="Generate_production" xml:space="preserve"><value>PRODUCTION: the fictitious data will mix with the real data.</value></data>
+  <data name="Generate_transactional" xml:space="preserve"><value>Each group of linked tables ends whole or is undone; finished groups stay.</value></data>
+  <data name="Generate_notTransactional" xml:space="preserve"><value>No transactions: after a failure, the rows already written stay.</value></data>
+  <data name="Generate_noUndo" xml:space="preserve"><value>There is no undo after writing. Rows are only added.</value></data>
+  <data name="Generate_done" xml:space="preserve"><value>{0:N0} rows written in {1} of {2} tables.</value></data>
+  <data name="Generate_partial" xml:space="preserve"><value>The generation did not finish: {0:N0} rows written in {1} of {2} tables.</value></data>
+  <data name="Generate_resultDone" xml:space="preserve"><value>{0}: {1:N0} rows written.</value></data>
+  <data name="Generate_resultNotStarted" xml:space="preserve"><value>{0}: not started.</value></data>
+  <data name="Generate_resultUnknown" xml:space="preserve"><value>{0}: the answer of the commit was lost; check the database.</value></data>
+  <data name="Generate_resultFailed" xml:space="preserve"><value>{0}: failed and the group was undone.</value></data>
+  <data name="Generate_resultFailedKept" xml:space="preserve"><value>{0}: failed; {1:N0} rows stayed.</value></data>
+  <data name="Generate_keyRange" xml:space="preserve"><value>Keys {0}.</value></data>
+  <data name="Generate_suggestNull" xml:space="preserve"><value>Solution: leave {0} NULL.</value></data>
+  <data name="Generate_suggestSkip" xml:space="preserve"><value>Solution: leave {0} out.</value></data>
+  <data name="Generate_suggestSequence" xml:space="preserve"><value>Solution: fill {0} in sequence.</value></data>
+  <data name="Generate_reportTable" xml:space="preserve"><value>Table</value></data>
+  <data name="Generate_reportRows" xml:space="preserve"><value>Rows</value></data>
+  <data name="Generate_reportState" xml:space="preserve"><value>State</value></data>
+  <data name="Generate_reportCode" xml:space="preserve"><value>Error code</value></data>
+  <data name="Generate_statusCompleted" xml:space="preserve"><value>Written</value></data>
+  <data name="Generate_statusFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Generate_statusNotStarted" xml:space="preserve"><value>Not started</value></data>
+  <data name="Generate_statusUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="ValueModeText" xml:space="preserve"><value>Text</value></data>
+  <data name="ValueModeJson" xml:space="preserve"><value>JSON</value></data>
+  <data name="ValueModeXml" xml:space="preserve"><value>XML</value></data>
+  <data name="ValueModeHex" xml:space="preserve"><value>Hexadecimal</value></data>
+  <data name="ValueModeImage" xml:space="preserve"><value>Image</value></data>
+  <data name="ValueModeDocument" xml:space="preserve"><value>Document</value></data>
+  <data name="ValueSaveAs" xml:space="preserve"><value>Save value as...</value></data>
+  <data name="ValueInfo" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="ValueKindBinary" xml:space="preserve"><value>Binary</value></data>
+  <data name="ValueKindText" xml:space="preserve"><value>Text</value></data>
+  <data name="ValueImageTooLarge" xml:space="preserve"><value>Image too large to show (limit of 20 MB and 50 megapixels). Use "Save value as".</value></data>
+  <data name="ValueImageInvalid" xml:space="preserve"><value>The image could not be shown: the content is incomplete or invalid. Use "Save value as".</value></data>
+  <data name="ValueDocumentOnly" xml:space="preserve"><value>This type is not shown in the application. Use "Save value as" to open it in another program.</value></data>
+  <data name="ValueSaving" xml:space="preserve"><value>Saving {0} of {1}</value></data>
+  <data name="ValueSaved" xml:space="preserve"><value>Value saved to {0}</value></data>
+  <data name="ValueSaveFailed" xml:space="preserve"><value>The value could not be saved: {0}</value></data>
+  <data name="ValuePreparing" xml:space="preserve"><value>Preparing the content...</value></data>
+  <data name="ValueZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="ValueZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="ValueZoomFit" xml:space="preserve"><value>Fit</value></data>
+  <data name="ShortcutSaveValue" xml:space="preserve"><value>Save value as</value></data>
+  <data name="ShortcutMap" xml:space="preserve"><value>Show on map</value></data>
+  <data name="ErrorTransferSpatial" xml:space="preserve"><value>Spatial columns are not copied between databases; nothing was kept.</value></data>
+  <data name="MapViewTitle" xml:space="preserve"><value>Map</value></data>
+  <data name="MapLayerLabel" xml:space="preserve"><value>Layer</value></data>
+  <data name="MapLayerGeographic" xml:space="preserve"><value>Longitude and latitude</value></data>
+  <data name="MapLayerPlane" xml:space="preserve"><value>Plane</value></data>
+  <data name="MapColumnLabel" xml:space="preserve"><value>Column</value></data>
+  <data name="MapLatitude" xml:space="preserve"><value>Latitude</value></data>
+  <data name="MapLongitude" xml:space="preserve"><value>Longitude</value></data>
+  <data name="MapTreatAsGeographic" xml:space="preserve"><value>Treat as longitude and latitude</value></data>
+  <data name="MapSummary" xml:space="preserve"><value>{0} shapes drawn</value></data>
+  <data name="MapOmitted" xml:space="preserve"><value>{0} omitted (empty, curved or unreadable)</value></data>
+  <data name="MapSimplified" xml:space="preserve"><value>{0} simplified for having too many vertices</value></data>
+  <data name="MapReprojected" xml:space="preserve"><value>{0} reprojected from SRID {1}</value></data>
+  <data name="MapLimit" xml:space="preserve"><value>only the first {0} shapes are drawn</value></data>
+  <data name="MapLoadedRows" xml:space="preserve"><value>the map shows only the loaded rows</value></data>
+  <data name="MapExtraDimensions" xml:space="preserve"><value>Z and M coordinates are ignored in the drawing</value></data>
+  <data name="MapApproximate" xml:space="preserve"><value>circles are drawn as approximate polygons</value></data>
+  <data name="MapNoReprojection" xml:space="preserve"><value>SRID {0}: drawn on the plane, without background ({1})</value></data>
+  <data name="MapUnknownSystem" xml:space="preserve"><value>the server does not know the reference system</value></data>
+  <data name="MapPlaneNote" xml:space="preserve"><value>the plane has no background: the coordinates are not longitude and latitude</value></data>
+  <data name="MapNothing" xml:space="preserve"><value>No shape to draw</value></data>
+  <data name="MapReading" xml:space="preserve"><value>{0} shapes read of {1}</value></data>
+  <data name="MapReprojecting" xml:space="preserve"><value>Reprojecting: {0} of {1}</value></data>
+  <data name="MapCancelled" xml:space="preserve"><value>stopped: what was drawn stays</value></data>
+  <data name="MapCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="MapSavePng" xml:space="preserve"><value>Save PNG</value></data>
+  <data name="MapSaved" xml:space="preserve"><value>Map saved to {0}</value></data>
+  <data name="MapSaveFailed" xml:space="preserve"><value>Could not save the map: {0}</value></data>
+  <data name="MapCredit" xml:space="preserve"><value>Outlines: Natural Earth (public domain)</value></data>
+  <data name="MapDrawingName" xml:space="preserve"><value>Map of the shapes of the result</value></data>
+  <data name="ItemEditDocumentMenu" xml:space="preserve"><value>Edit document...</value></data>
+  <data name="ItemNewDocumentMenu" xml:space="preserve"><value>New document...</value></data>
+  <data name="ItemDuplicateDocumentMenu" xml:space="preserve"><value>Duplicate document...</value></data>
+  <data name="ItemDeleteDocumentMenu" xml:space="preserve"><value>Delete document...</value></data>
+  <data name="ItemEditKeyMenu" xml:space="preserve"><value>Edit key...</value></data>
+  <data name="ItemExpiryMenu" xml:space="preserve"><value>Set expiry...</value></data>
+  <data name="ItemDeleteKeyMenu" xml:space="preserve"><value>Delete key...</value></data>
+  <data name="ItemNewKeyMenu" xml:space="preserve"><value>New key...</value></data>
+  <data name="ItemTitleDocument" xml:space="preserve"><value>Document of {0}</value></data>
+  <data name="ItemTitleNewDocument" xml:space="preserve"><value>New document in {0}</value></data>
+  <data name="ItemTitleKey" xml:space="preserve"><value>Key {0} (db{1})</value></data>
+  <data name="ItemTitleNewKey" xml:space="preserve"><value>New key in db{0}</value></data>
+  <data name="ItemReading" xml:space="preserve"><value>Reading the item...</value></data>
+  <data name="ItemReadCount" xml:space="preserve"><value>{0} of {1} items</value></data>
+  <data name="ItemWaitingServer" xml:space="preserve"><value>Waiting for the server...</value></data>
+  <data name="ItemReview" xml:space="preserve"><value>Review changes</value></data>
+  <data name="ItemConfirm" xml:space="preserve"><value>Write</value></data>
+  <data name="ItemReload" xml:space="preserve"><value>Read again</value></data>
+  <data name="ItemClose" xml:space="preserve"><value>Close</value></data>
+  <data name="ItemFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="ItemNoUndo" xml:space="preserve"><value>This cannot be undone.</value></data>
+  <data name="ItemFieldChanged" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="ItemFieldAdded" xml:space="preserve"><value>{0}: new = {1}</value></data>
+  <data name="ItemFieldRemoved" xml:space="preserve"><value>{0}: removed (was {1})</value></data>
+  <data name="ItemDeleteDocument" xml:space="preserve"><value>Delete document</value></data>
+  <data name="ItemSaved" xml:space="preserve"><value>Change written.</value></data>
+  <data name="ItemCancelled" xml:space="preserve"><value>Cancelled.</value></data>
+  <data name="ItemConflict" xml:space="preserve"><value>The item changed since it was read; nothing was written. Read it again and retry.</value></data>
+  <data name="ItemResultUnknown" xml:space="preserve"><value>The server did not answer: the change may or may not have been written. Read the item again; nothing is sent twice.</value></data>
+  <data name="ItemRejected" xml:space="preserve"><value>The server refused the change: {0}</value></data>
+  <data name="ItemFailed" xml:space="preserve"><value>Could not complete: {0}</value></data>
+  <data name="ItemReadOnlyTooLarge" xml:space="preserve"><value>Document above 1 MiB: it cannot be edited (only deleted).</value></data>
+  <data name="ItemReadOnlyView" xml:space="preserve"><value>This collection is a view: read-only.</value></data>
+  <data name="ItemReadOnlyTimeSeries" xml:space="preserve"><value>Time series collection: read-only.</value></data>
+  <data name="ItemValueReadOnly" xml:space="preserve"><value>Binary value, above 1 MiB or with its own expiry: read-only.</value></data>
+  <data name="ItemTypeReadOnly" xml:space="preserve"><value>This type of key is read-only.</value></data>
+  <data name="ItemTypeAndLength" xml:space="preserve"><value>Type: {0} · length {1}</value></data>
+  <data name="ItemTtl" xml:space="preserve"><value>Expires in {0} s</value></data>
+  <data name="ItemNoTtl" xml:space="preserve"><value>No expiry</value></data>
+  <data name="ItemTypeString" xml:space="preserve"><value>String</value></data>
+  <data name="ItemTypeHash" xml:space="preserve"><value>Hash</value></data>
+  <data name="ItemTypeList" xml:space="preserve"><value>List</value></data>
+  <data name="ItemTypeSet" xml:space="preserve"><value>Set</value></data>
+  <data name="ItemTypeSortedSet" xml:space="preserve"><value>Sorted set</value></data>
+  <data name="ItemValue" xml:space="preserve"><value>Value</value></data>
+  <data name="ItemField" xml:space="preserve"><value>Field</value></data>
+  <data name="ItemMember" xml:space="preserve"><value>Member</value></data>
+  <data name="ItemScore" xml:space="preserve"><value>Score</value></data>
+  <data name="ItemSeconds" xml:space="preserve"><value>Seconds</value></data>
+  <data name="ItemKeyName" xml:space="preserve"><value>Key name</value></data>
+  <data name="ItemTypeLabel" xml:space="preserve"><value>Type</value></data>
+  <data name="ItemAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="ItemChange" xml:space="preserve"><value>Change</value></data>
+  <data name="ItemRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="ItemPushHead" xml:space="preserve"><value>Add at start</value></data>
+  <data name="ItemPushTail" xml:space="preserve"><value>Add at end</value></data>
+  <data name="ItemSetExpiry" xml:space="preserve"><value>Set expiry</value></data>
+  <data name="ItemRemoveExpiry" xml:space="preserve"><value>Remove expiry</value></data>
+  <data name="ItemDeleteKey" xml:space="preserve"><value>Delete key</value></data>
+  <data name="ItemCreate" xml:space="preserve"><value>Create key</value></data>
+  <data name="ItemLoadedOf" xml:space="preserve"><value>Showing {0} of {1} items.</value></data>
+  <data name="ItemLongList" xml:space="preserve"><value>List with more than 100,000 items: only the first and the last can be changed or removed.</value></data>
+  <data name="ItemSetMembersNotChanged" xml:space="preserve"><value>A set member is not changed: remove it and add another.</value></data>
+  <data name="ItemSecondsInvalid" xml:space="preserve"><value>Enter a whole number of seconds greater than zero.</value></data>
+  <data name="ItemKeyNameRequired" xml:space="preserve"><value>Enter the name of the key.</value></data>
+  <data name="ItemKeyOperation" xml:space="preserve"><value>{0} — database db{1}, key {2}</value></data>
+  <data name="ItemBefore" xml:space="preserve"><value>Before: {0}</value></data>
+  <data name="ItemAfter" xml:space="preserve"><value>After: {0}</value></data>
+  <data name="ItemScoreLine" xml:space="preserve"><value>Score: {0}</value></data>
+  <data name="ItemPositionLine" xml:space="preserve"><value>Position: {0}</value></data>
+  <data name="ItemKeyWillDisappear" xml:space="preserve"><value>The key will cease to exist (with its expiry).</value></data>
+  <data name="ItemExpiryWarning" xml:space="preserve"><value>In {0} s the key will be deleted.</value></data>
+  <data name="ItemKeepsExpiry" xml:space="preserve"><value>The current expiry ({0} s) is kept.</value></data>
+  <data name="DataCompareKeyChoice" xml:space="preserve">
+    <value>Key that identifies the rows</value>
   </data>
 </root>

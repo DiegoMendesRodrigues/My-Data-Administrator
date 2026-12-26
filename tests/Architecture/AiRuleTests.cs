@@ -14,12 +14,19 @@ public sealed class AiRuleTests
 
     private static readonly string[] Forbidden =
     [
+        Ports + "Connectors.IObjectSearchProvider", Ports + "UseCases.ISearchDataUseCase", Ports + "UseCases.ISearchObjectsUseCase",
         Ports + "Connectors.IQueryExecutor", Ports + "Connectors.IStreamingQueryExecutor", Ports + "Connectors.IDataEditProvider",
         Ports + "Connectors.IAdminActionProvider", Ports + "Connectors.IBackupProvider", Ports + "Connectors.IMonitoringProvider",
         Ports + "Connectors.IDatabaseConnector", Ports + "Connectors.IDatabaseSession", Ports + "Sessions.ISessionManager",
-        Ports + "UseCases.IExecuteQueryUseCase", Ports + "UseCases.IBrowseTableDataUseCase", Ports + "UseCases.IExportDataUseCase",
-        Ports + "UseCases.IApplyDataChangesUseCase", Ports + "UseCases.IImportDataUseCase", Ports + "UseCases.ITransferTableUseCase",
+        Ports + "UseCases.IReprojectShapesUseCase", Ports + "UseCases.IExecuteQueryUseCase", Ports + "UseCases.IBrowseTableDataUseCase", Ports + "UseCases.IExportDataUseCase",
+        Ports + "UseCases.IApplyDataChangesUseCase", Ports + "UseCases.IImportDataUseCase", Ports + "UseCases.ITransferTableUseCase", Ports + "UseCases.IBatchTransferUseCase", Ports + "UseCases.ICopyDatabaseUseCase",
+        Ports + "UseCases.ICompareTableDataUseCase", Ports + "UseCases.ISyncTableDataUseCase",
+        Ports + "UseCases.IPreviewGeneratedDataUseCase", Ports + "UseCases.IGenerateDataUseCase",
+        Ports + "UseCases.IAggregateDataUseCase", Ports + "Aggregation.IRowAggregatorFactory",
         Ports + "UseCases.IExecuteSyncUseCase", Ports + "UseCases.IExecuteAdminActionUseCase", Ports + "UseCases.IBackupUseCases",
+        Ports + "Connectors.IDocumentEditProvider", Ports + "Connectors.IKeyValueEditProvider",
+        Ports + "UseCases.IOpenDocumentUseCase", Ports + "UseCases.IPreviewDocumentChangeUseCase", Ports + "UseCases.IApplyDocumentChangeUseCase",
+        Ports + "UseCases.IOpenKeyUseCase", Ports + "UseCases.IPreviewKeyChangeUseCase", Ports + "UseCases.IApplyKeyChangeUseCase",
         "MyDataAdministrator.Domain.Connections.ConnectionProfile",
 
         // Nothing in the AI code logs: prompts, answers and keys cannot reach a log file from there.

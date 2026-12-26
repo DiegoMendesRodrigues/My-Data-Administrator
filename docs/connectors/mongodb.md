@@ -1,6 +1,6 @@
 # MongoDB (`mongodb`)
 
-Primeiro conector da família de documentos, **somente leitura**. Decisão: [ADR-MDA-023](../ADR/ADR-MDA-023-conectores-de-documentos-mongodb.md).
+Primeiro conector da família de documentos. O editor e a grade são **somente leitura**; um documento por vez pode ser alterado pela janela própria ([ADR-MDA-080](../ADR/ADR-MDA-080-edicao-mongodb.md)). Decisão: [ADR-MDA-023](../ADR/ADR-MDA-023-conectores-de-documentos-mongodb.md).
 
 | Item | Comportamento |
 |---|---|
@@ -25,9 +25,18 @@ O editor aceita **um comando JSON de leitura** (não é SQL). O Security Engine 
 - Recusados em qualquer posição: `$where`, `$function`, `$accumulator`, `$out`, `$merge`, e qualquer outro comando (`insert`, `update`, `delete`, `drop`, `aggregate`...).
 - Os campos de topo dos documentos viram colunas; um campo com tipos diferentes vira texto.
 
+## Edição de um documento (`data.document_edit`, parcial)
+
+- Menu da célula: editar, novo, duplicar e excluir; menu da coleção: novo documento. Só em perfil que não é somente leitura, sempre com confirmação.
+- O texto é Extended JSON canônico, lido do servidor pelo `_id` (nunca da grade); a alteração envia só `$set`/`$unset` dos campos de topo alterados, filtrados pelo `_id` e pelos valores e tipos lidos. Documento mudado: conflito, nada é gravado.
+- Somente leitura: views, séries temporais e documentos acima de 1 MiB (estes podem ser excluídos). O `_id` não muda; campo com ponto ou começando com `$` não é alterado; só a ordem dos campos não é gravada.
+- Sem resposta do servidor, o resultado é desconhecido e nada é reenviado (retryable writes desligado).
+- Não verificado em servidor: coleções com collation, coleções fragmentadas e tipos diferentes dentro de arrays e subdocumentos (a comparação do filtro é numérica ali).
+- FerretDB não oferece edição (não testado).
+
 ## Limitações
 
-- Sem escrita, exportação, importação, administração nem transações (capacidades `Não suportado`); `aggregate` fica para um ADR futuro.
+- Sem exportação, importação, administração nem transações (capacidades `Não suportado`); `aggregate` fica para um ADR futuro.
 - Os campos do explorador vêm de uma amostra: campos raros podem faltar.
 - O filtro da grade compara `_id` como ObjectId só quando o texto tem 24 dígitos hexadecimais; em outras colunas o valor é texto.
 - Cancelamento pelo token do driver; o limite de tempo do comando vai como `maxTimeMS`.

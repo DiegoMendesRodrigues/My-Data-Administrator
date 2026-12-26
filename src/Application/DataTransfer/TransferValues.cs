@@ -1,5 +1,6 @@
 using System.Globalization;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Spatial;
 using MyDataAdministrator.Application.DataEditing;
 
 namespace MyDataAdministrator.Application.DataTransfer;
@@ -14,12 +15,21 @@ internal static class TransferValues
     /// <summary>The error code of a value that does not fit the type of its target column.</summary>
     public const string InvalidCode = "transfer.value_invalid";
 
+    /// <summary>The error code of a spatial value, which is not copied between databases.</summary>
+    public const string SpatialCode = "transfer.spatial_unsupported";
+
     /// <summary>Converts <paramref name="value"/> for a column of <paramref name="kind"/>; the error code is set on failure.</summary>
     public static (object? Value, string? ErrorCode) Convert(object? value, BrowseValueKind kind)
     {
         if (value is null or DBNull)
         {
             return (null, null);
+        }
+
+        // A spatial value is never written to another database (ADR-MDA-079): the column is refused, not converted.
+        if (value is SpatialValue)
+        {
+            return (null, SpatialCode);
         }
 
         switch (kind)

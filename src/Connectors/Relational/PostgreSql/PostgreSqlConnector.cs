@@ -73,6 +73,9 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
     public IQueryExecutor QueryExecutor { get; }
 
     /// <inheritdoc />
+    public IObjectSearchProvider? ObjectSearch { get; } = new RelationalObjectSearchProvider(SearchFlavor.PostgreSql);
+
+    /// <inheritdoc />
     public IDataBrowseProvider DataBrowser { get; } = new RelationalBrowseBuilder(BrowseDialect.PostgreSql);
 
     /// <inheritdoc />
@@ -80,6 +83,9 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public virtual IMonitoringProvider? Monitoring { get; } = new RelationalMonitoringProvider(MonitorFlavor.PostgreSql);
+
+    /// <summary>Reprojection with PostGIS (ADR-MDA-079); without the extension the use case says so.</summary>
+    public virtual ISpatialReprojector? SpatialReprojector { get; } = new PostGisReprojector();
 
     /// <inheritdoc />
     public virtual IAccessControlProvider? AccessControl { get; } = new PostgreSqlAccessControl();
@@ -128,6 +134,8 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.SchemaSync, CapabilityState.Complete),
                 new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Complete),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
+                new(CapabilityKeys.DocumentEdit, CapabilityState.Unsupported, "A relational database has no documents to edit."),
+                new(CapabilityKeys.KeyEdit, CapabilityState.Unsupported, "A relational database has no keys to edit."),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Complete),
                 new(CapabilityKeys.AdminTableCreate, CapabilityState.Complete),

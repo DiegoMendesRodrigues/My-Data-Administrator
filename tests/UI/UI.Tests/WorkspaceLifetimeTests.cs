@@ -210,6 +210,35 @@ public sealed class WorkspaceLifetimeTests
     }
 
     [Fact]
+    public async Task Transfer_TheAnalysisCanBeCancelled()
+    {
+        var backend = new FakeBackend();
+        var (_, host) = await OpenTwoAsync(backend);
+        var page = new TransferViewModel(new FakeRunner(backend), host)
+        {
+            SourceConnection = host.Workspaces[0],
+            TargetConnection = host.Workspaces[1],
+        };
+        await Wait.ForAsync(() => page.SourceTables.Count > 0 && page.TargetTables.Count > 0);
+        page.SourceTable = page.SourceTables[0];
+        page.TargetTable = page.TargetTables[0];
+        backend.OnTransfer = async token =>
+        {
+            await Task.Delay(Timeout.Infinite, token).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            return MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.Application.Contracts.Transfer.TransferReportDto>.Cancelled();
+        };
+
+        var analysing = page.AnalyzeCommand.ExecuteAsync(null);
+
+        Assert.True(page.Operation.CancelCommand.CanExecute(null));
+        page.Operation.CancelCommand.Execute(null);
+        await analysing;
+        Assert.False(page.IsBusy);
+        Assert.False(page.StatusIsError);
+        Assert.False(page.HasPendingConfirmation);
+    }
+
+    [Fact]
     public async Task UseCases_RunOutsideTheCallingThread()
     {
         var runner = new ScopedUseCaseRunner(new ProbeScopes());

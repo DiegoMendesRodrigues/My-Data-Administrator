@@ -84,7 +84,7 @@ public sealed class RedisConnectorTests
         var server = DispatchProxy.Create<IServer, RedisProxy>();
         var database = DispatchProxy.Create<IDatabase, RedisProxy>();
 
-        var (_, rows) = await RedisQueryExecutor.ScanAsync(
+        var (_, rows, _) = await RedisQueryExecutor.ScanAsync(
             server, database, 0, new KeyValueCommand(KeyValueCommandKind.Scan, "*", null, type, skip, limit), TestContext.Current.CancellationToken);
 
         Assert.Equal(expected ?? [.. Enumerable.Range(skip, limit).Select(RedisProxy.Key)], rows.Select(r => (string)r[0]!));

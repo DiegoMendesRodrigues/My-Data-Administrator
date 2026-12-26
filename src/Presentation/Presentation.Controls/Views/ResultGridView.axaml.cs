@@ -25,9 +25,18 @@ public partial class ResultGridView : UserControl
     {
         InitializeComponent();
         ListenCellMenu();
+        ValueImage.Failed += (_, _) => _model?.Preview.ImageFailed();
         // The bar above the grid (row form, import, pending changes) scrolls instead of pushing over the grid and the footer.
         SizeChanged += (_, e) => BrowserScroll.MaxHeight = Math.Max(90, e.NewSize.Height - 130);
         DataContextChanged += (_, _) => Attach();
+        ChartResult.SizeChanged += (_, _) => FitChart();
+        Chart.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == BoundsProperty)
+            {
+                FitChart();
+            }
+        };
         Grid.Sorting += OnSorting;
         Grid.LoadingRow += (_, e) =>
         {
@@ -51,6 +60,13 @@ public partial class ResultGridView : UserControl
             }
         };
         ResultSizeBox.LostFocus += (_, _) => CommitResultSize();
+        Grid.SelectionChanged += (_, _) =>
+        {
+            if (_model is not null)
+            {
+                _model.SelectedRows = [.. Grid.SelectedItems.OfType<ResultRowViewModel>()];
+            }
+        };
         Grid.CurrentCellChanged += (_, _) =>
         {
             if (_model is not null && Grid.CurrentColumn is { } current)
@@ -58,6 +74,20 @@ public partial class ResultGridView : UserControl
                 _model.CurrentColumn = Grid.Columns.IndexOf(current);
             }
         };
+    }
+
+    // The chart takes what is left of the result area under its choices, so it is whole at the usual height; the table
+    // below it is reached by scrolling.
+    private void FitChart()
+    {
+        if (ChartResult.Bounds.Height > 0 && Chart.IsVisible)
+        {
+            var height = Math.Floor(Math.Clamp(ChartResult.Bounds.Height - Chart.Bounds.Y - 8, Chart.MinHeight, 460));
+            if (Math.Abs(height - Chart.Height) >= 1)
+            {
+                Chart.Height = height;
+            }
+        }
     }
 
     private void CommitResultSize()
@@ -176,6 +206,7 @@ public partial class ResultGridView : UserControl
             _model.PropertyChanged -= OnModelChanged;
             _model.ValueFocusRequested -= OnValueFocusRequested;
             _model.ColumnLayoutChanged -= OnColumnLayoutChanged;
+            _model.AnalysisRequested -= OnAnalysisRequested;
         }
 
         _model = DataContext as ResultGridViewModel;
@@ -184,14 +215,21 @@ public partial class ResultGridView : UserControl
             _model.PropertyChanged += OnModelChanged;
             _model.ValueFocusRequested += OnValueFocusRequested;
             _model.ColumnLayoutChanged += OnColumnLayoutChanged;
+            _model.AnalysisRequested += OnAnalysisRequested;
         }
 
         Grid.CanUserSortColumns = _model?.CanSort == true;
         RebuildColumns();
+        MakeRoomForDrawing();
     }
 
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName is nameof(ResultGridViewModel.IsChartView) or nameof(ResultGridViewModel.IsMapView))
+        {
+            MakeRoomForDrawing();
+        }
+
         if (e.PropertyName == nameof(ResultGridViewModel.Columns))
         {
             RebuildColumns();
@@ -201,6 +239,9 @@ public partial class ResultGridView : UserControl
             Grid.ScrollIntoView(row, null);
         }
     }
+
+    private void MakeRoomForDrawing() => this.FindAncestorOfType<SessionWorkspaceView>()
+        ?.MakeRoomForDrawing(_model is { IsChartView: true } or { IsMapView: true });
 
     private void RebuildColumns()
     {

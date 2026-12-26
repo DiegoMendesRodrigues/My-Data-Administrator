@@ -23,6 +23,8 @@ using MyDataAdministrator.Connectors.SqlServer;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Engines.Ai;
 using MyDataAdministrator.Engines.Connectivity;
+using MyDataAdministrator.Engines.Data;
+using MyDataAdministrator.Engines.DataGeneration;
 using MyDataAdministrator.Engines.ImportExport;
 using MyDataAdministrator.Engines.Migration;
 using MyDataAdministrator.Engines.Modeling;
@@ -71,6 +73,12 @@ internal static class ProductionAssemblies
     public static readonly Assembly AiEngineAssembly = typeof(AiServiceCollectionExtensions).Assembly;
 
     /// <summary>Schema comparison engine.</summary>
+    public static readonly Assembly DataEngineAssembly = typeof(DataServiceCollectionExtensions).Assembly;
+
+    /// <summary>Fictitious data generator.</summary>
+    public static readonly Assembly DataGenerationEngineAssembly = typeof(DataGenerationServiceCollectionExtensions).Assembly;
+
+    /// <summary>Migration engine.</summary>
     public static readonly Assembly MigrationEngineAssembly = typeof(MigrationServiceCollectionExtensions).Assembly;
     public static readonly Assembly SqliteConnectorAssembly = typeof(SqliteConnector).Assembly;
 
@@ -107,7 +115,7 @@ internal static class ProductionAssemblies
         [
             .. Core, PersistenceAssembly, LoggingAssembly, SecurityWindowsAssembly, SecurityLinuxAssembly, ExternalToolsAssembly, CloudAwsAssembly, CloudAzureAssembly,
             CloudGoogleAssembly, ConnectivityAssembly,
-            SqlEngineAssembly, SecurityEngineAssembly, ImportExportEngineAssembly, ModelingEngineAssembly, MigrationEngineAssembly, AiEngineAssembly,
+            SqlEngineAssembly, SecurityEngineAssembly, ImportExportEngineAssembly, ModelingEngineAssembly, MigrationEngineAssembly, DataGenerationEngineAssembly, DataEngineAssembly, AiEngineAssembly,
             SqliteConnectorAssembly, ConnectorsCommonAssembly, RelationalCommonAssembly, IsolationAssembly, PostgreSqlConnectorAssembly, SqlServerConnectorAssembly,
             MySqlConnectorAssembly, OracleConnectorAssembly, FirebirdConnectorAssembly, Db2ConnectorAssembly, CouchDbConnectorAssembly, CouchbaseConnectorAssembly, CosmosDbConnectorAssembly, DynamoDbConnectorAssembly, CassandraConnectorAssembly, DuckDbConnectorAssembly, MongoDbConnectorAssembly, RedisConnectorAssembly, ResourcesAssembly, ViewModelsAssembly, ControlsAssembly, DesktopAssembly,
         ];

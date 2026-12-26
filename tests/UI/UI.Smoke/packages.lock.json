@@ -951,6 +951,8 @@
           "MyDataAdministrator.Connectors.Sqlite": "[1.0.0, )",
           "MyDataAdministrator.Engines.Ai": "[1.0.0, )",
           "MyDataAdministrator.Engines.Connectivity": "[1.0.0, )",
+          "MyDataAdministrator.Engines.Data": "[1.0.0, )",
+          "MyDataAdministrator.Engines.DataGeneration": "[1.0.0, )",
           "MyDataAdministrator.Engines.ImportExport": "[1.0.0, )",
           "MyDataAdministrator.Engines.Migration": "[1.0.0, )",
           "MyDataAdministrator.Engines.Modeling": "[1.0.0, )",
@@ -1153,6 +1155,21 @@
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Engines.Data": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Engines.DataGeneration": {
+        "type": "Project",
+        "dependencies": {
+          "Bogus": "[35.6.5, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
         }
       },
@@ -1395,6 +1412,12 @@
         "dependencies": {
           "Azure.Core": "1.53.0"
         }
+      },
+      "Bogus": {
+        "type": "CentralTransitive",
+        "requested": "[35.6.5, )",
+        "resolved": "35.6.5",
+        "contentHash": "2FGZn+aAVHjmCgClgmGkTDBVZk0zkLvAKGaxEf5JL6b3i9JbHTE4wnuY4vHCuzlCmJdU6VZjgDfHwmYkQF8VAA=="
       },
       "CassandraCSharpDriver": {
         "type": "CentralTransitive",

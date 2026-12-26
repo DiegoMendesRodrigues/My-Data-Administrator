@@ -1,6 +1,7 @@
 using System.Globalization;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Sessions;
+using MyDataAdministrator.Application.Abstractions.Spatial;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Common;
@@ -79,6 +80,12 @@ internal sealed class BrowseTableDataUseCase(
     internal static BrowseValueKind KindOf(DatabaseObject column)
     {
         var type = (column.NativeType ?? column.DataType ?? string.Empty).ToUpperInvariant();
+        // Before the other rules: POINT contains "INT" and LINESTRING contains "STRING".
+        if (SpatialTypes.IsSpatial(type))
+        {
+            return BrowseValueKind.Other;
+        }
+
         // MySQL and MariaDB keep BOOLEAN as TINYINT(1), and their driver reads it as true or false.
         if (type.Contains("BOOL", StringComparison.Ordinal) || type == "BIT" || type.StartsWith("TINYINT(1)", StringComparison.Ordinal))
         {
@@ -284,7 +291,10 @@ internal sealed class BrowseTableDataUseCase(
             rows,
             ContinuationToken: null,
             hasMore);
-        return new DataPageDto(columns, page, nextKey, usesKeyset, primaryKey.Count > 0 || request.Sort.Count > 0);
+        return new DataPageDto(columns, page, nextKey, usesKeyset, primaryKey.Count > 0 || request.Sort.Count > 0)
+        {
+            RowIds = resultSet.RowIds is { } ids ? [.. ids.Take(rows.Count)] : null,
+        };
     }
 
     private static int IndexOf(IReadOnlyList<ColumnDefinition> columns, string name)

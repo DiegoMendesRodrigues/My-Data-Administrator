@@ -111,6 +111,9 @@ public partial class MetadataFolderViewModel : ExplorerItemViewModel
     /// <summary>Whether the folder is of one table, whose data can be opened.</summary>
     public bool IsOfTable => Parent?.Object.Kind == DatabaseObjectKind.Table;
 
+    /// <summary>Whether it is a folder of tables, from which several can be transferred.</summary>
+    public bool IsTablesFolder { get; internal init; }
+
     /// <summary>The schema node, when this is its folder of tables; it has the menu of tables.</summary>
     public MetadataNodeViewModel? TablesOf { get; internal init; }
 

@@ -1053,6 +1053,21 @@
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
         }
       },
+      "MyDataAdministrator.Engines.Data": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Engines.DataGeneration": {
+        "type": "Project",
+        "dependencies": {
+          "Bogus": "[35.6.5, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+        }
+      },
       "MyDataAdministrator.Engines.ImportExport": {
         "type": "Project",
         "dependencies": {
@@ -1261,6 +1276,12 @@
         "dependencies": {
           "Azure.Core": "1.53.0"
         }
+      },
+      "Bogus": {
+        "type": "CentralTransitive",
+        "requested": "[35.6.5, )",
+        "resolved": "35.6.5",
+        "contentHash": "2FGZn+aAVHjmCgClgmGkTDBVZk0zkLvAKGaxEf5JL6b3i9JbHTE4wnuY4vHCuzlCmJdU6VZjgDfHwmYkQF8VAA=="
       },
       "CassandraCSharpDriver": {
         "type": "CentralTransitive",

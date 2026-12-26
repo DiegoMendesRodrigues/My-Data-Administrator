@@ -25,7 +25,7 @@ namespace MyDataAdministrator.IntegrationTests.Desktop;
 /// The real composition root: every registration validates at build time and the first vertical
 /// flow (EFT stage 1) works end to end against a SQLite file.
 /// </summary>
-public sealed class DesktopCompositionTests : IAsyncLifetime
+public sealed partial class DesktopCompositionTests : IAsyncLifetime
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "mda-desktop", Guid.NewGuid().ToString("N"));
     private IHost _host = null!;

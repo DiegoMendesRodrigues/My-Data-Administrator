@@ -4,6 +4,7 @@ using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.Application.Contracts.TableDesign;
+using MyDataAdministrator.Application.Contracts.Transfer;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Databases;
 
@@ -115,6 +116,9 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
 
     /// <inheritdoc />
     public Result<SchemaScript> BuildSchemaScript(ISchemaChange change, string sourceDialect) => _schemaDdl.Build(change, sourceDialect);
+
+    /// <inheritdoc />
+    public Result<DatabaseCommand> BuildSchemaProbe(SchemaProbe probe) => _schemaDdl.Probe(probe);
 
     /// <inheritdoc />
     public Result<string> BuildStatementTemplate(SqlTemplateKind kind, SchemaTable table) => _schemaDdl.Template(kind, table);

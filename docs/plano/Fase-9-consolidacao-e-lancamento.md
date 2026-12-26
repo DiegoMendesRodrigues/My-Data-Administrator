@@ -1,10 +1,10 @@
-# Fase 9: consolidação e lançamento (Sprints 58 a 64)
+# Fase 9: consolidação e lançamento (Sprints 63 a 70)
 
-**Estado:** plano proposto em 22/12/2026, depois do encerramento da Fase 8. Nenhuma sprint começou.
+**Estado:** plano proposto em 22/12/2026, depois do encerramento da Fase 8. Nenhuma sprint começou. As sprints foram renumeradas em 25/12/2026, porque 58 a 62 foram usadas na Fase 10, e o banco local cifrado (ADR-MDA-053) entrou como Sprint 63, antes da versão candidata. Também em 25/12/2026, o responsável decidiu executar esta fase depois da [Fase 11](Fase-11-ferramentas-de-dados.md), que entra na versão candidata.
 
 **Numeração:** esta é a Fase 9 do repositório e corresponde à fase 10 do roadmap da EFT §25 ("Consolidação e lançamento: compatibilidade, segurança, acessibilidade, documentação, instaladores e processo de releases"). É a última fase do roadmap.
 
-**Requisitos:** EFT §11, §25, §28 e §29; RNF-MDA-001, 012, 013, 014 e 015; EAS §18; ADR-MDA-002 e ADR-MDA-007 (aprovados).
+**Requisitos:** EFT §11, §25, §28 e §29; RNF-MDA-001, 012, 013, 014 e 015; EAS §18; ADR-MDA-002, ADR-MDA-007 e ADR-MDA-053 (aprovados).
 
 ## Ponto de partida
 
@@ -17,15 +17,16 @@
 
 | Sprint | Entrega | Pronto quando | Depende de |
 |---|---|---|---|
-| 58 | **Publicação e identidade da versão.** Versão única (SemVer) em `Directory.Build.props`, mostrada em "Sobre"; scripts em `eng/release/` que publicam `win-x64` e `linux-x64` autocontidos, com o host na mesma pasta e o manifesto de hashes; SBOM CycloneDX; checksums SHA-256 | A publicação roda no Windows e no Linux; o aplicativo publicado abre; teste falha se o host divergir do manifesto | 57 |
-| 59 | **Windows.** Script Inno Setup (instalação por usuário ou máquina, desinstalação que preserva os dados por padrão) e ZIP portátil | O instalador é gerado no CI e instala, atualiza e desinstala num runner limpo | 58 |
-| 60 | **Linux.** Descritor `nfpm` (DEB e RPM, com `libsecret-tools` e bibliotecas gráficas como dependências), tarball, AppImage, `.desktop` e ícones | Pacotes gerados no CI e instalados em contêineres Debian, Ubuntu e Fedora | 58 |
-| 61 | **Pipeline de release.** Workflow por tag SemVer com permissões mínimas e ações fixadas por SHA: build, testes, vulnerabilidades, pacotes, SBOM, checksums, atestação, rascunho de release; passo de assinatura desligado até haver certificado; script de verificação | O workflow roda por acionamento manual sem publicar nada; o script confere checksum e atestação | 59, 60 |
-| 62 | **Aviso de atualização** (ADR-007, opção E1): desligado por padrão, consulta só os metadados da última release, avisa e abre a página; nada é baixado nem instalado | Testes com servidor falso; sem ligar, nenhuma requisição | 58 |
-| 63 | **Endurecimento e compatibilidade.** Revisão de segurança e de licenças (inclui a Oracle FUTC e os avisos de cada pacote), matriz de versões dos SGBDs e drivers (ADR-MDA-054), conferência de traduções e de acessibilidade que um teste alcança | Achados corrigidos ou registrados com dono; matriz publicada em `docs/connectors/` | 57 |
-| 64 | **Documentação e encerramento.** Guia de instalação por sistema, manual do usuário, diagramas de arquitetura, notas de versão `1.0.0-rc.1`, `SECURITY.md`, `docs/plano/Fase-9-aceite.md`, `CLAUDE.md` | A lista da EFT §29 está completa | 59 a 63 |
+| 63 | **Banco local cifrado** (ADR-MDA-053). Primeiro a PoC exigida pelo ADR (compatibilidade do SQLite3 Multiple Ciphers, contrato do conector SQLite, migração interrompida, Windows e Linux com e sem cofre); depois a chave no cofre, a migração do banco atual, os backups cifrados, a cópia da pasta de dados (ADR-MDA-055) e o aviso quando não há cofre | A PoC passa; o banco existente é migrado sem perda e não sobram cópias em claro; sem cofre o aplicativo abre e avisa; `THIRD-PARTY-NOTICES.md` atualizado. Se a PoC falhar, a decisão volta ao responsável | 57 |
+| 64 | **Publicação e identidade da versão.** Versão única (SemVer) em `Directory.Build.props`, mostrada em "Sobre"; scripts em `eng/release/` que publicam `win-x64` e `linux-x64` autocontidos, com o host na mesma pasta e o manifesto de hashes; SBOM CycloneDX; checksums SHA-256 | A publicação roda no Windows e no Linux; o aplicativo publicado abre; teste falha se o host divergir do manifesto | 63 |
+| 65 | **Windows.** Script Inno Setup (instalação por usuário ou máquina, desinstalação que preserva os dados por padrão) e ZIP portátil | O instalador é gerado no CI e instala, atualiza e desinstala num runner limpo | 64 |
+| 66 | **Linux.** Descritor `nfpm` (DEB e RPM, com `libsecret-tools` e bibliotecas gráficas como dependências), tarball, AppImage, `.desktop` e ícones | Pacotes gerados no CI e instalados em contêineres Debian, Ubuntu e Fedora | 64 |
+| 67 | **Pipeline de release.** Workflow por tag SemVer com permissões mínimas e ações fixadas por SHA: build, testes, vulnerabilidades, pacotes, SBOM, checksums, atestação, rascunho de release; passo de assinatura desligado até haver certificado; script de verificação | O workflow roda por acionamento manual sem publicar nada; o script confere checksum e atestação | 65, 66 |
+| 68 | **Aviso de atualização** (ADR-007, opção E1): desligado por padrão, consulta só os metadados da última release, avisa e abre a página; nada é baixado nem instalado | Testes com servidor falso; sem ligar, nenhuma requisição | 64 |
+| 69 | **Endurecimento e compatibilidade.** Revisão de segurança e de licenças (inclui a Oracle FUTC e os avisos de cada pacote), matriz de versões dos SGBDs e drivers (ADR-MDA-054), conferência de traduções e de acessibilidade que um teste alcança | Achados corrigidos ou registrados com dono; matriz publicada em `docs/connectors/` | 57 |
+| 70 | **Documentação e encerramento.** Guia de instalação por sistema, manual do usuário, diagramas de arquitetura, notas de versão `1.0.0-rc.1`, `SECURITY.md`, `docs/plano/Fase-9-aceite.md`, `CLAUDE.md` | A lista da EFT §29 está completa | 65 a 69 |
 
-Podem correr em paralelo: 59 e 60; 62 e 63.
+Podem correr em paralelo: 65 e 66; 68 e 69.
 
 ## Decisões de desenho
 
@@ -37,8 +38,8 @@ Podem correr em paralelo: 59 e 60; 62 e 63.
 
 ## Decisões de 22/12/2026
 
-- A assinatura do host auxiliar entra com o SignPath na Sprint 61; o instalador leva os termos do SNI (Sprint 59).
-- O banco local cifrado foi aprovado (ADR-MDA-053) e ainda não tem sprint.
+- A assinatura do host auxiliar entra com o SignPath na Sprint 67; o instalador leva os termos do SNI (Sprint 65).
+- O banco local cifrado foi aprovado (ADR-MDA-053). Em 25/12/2026 o responsável pelo produto decidiu que ele entra antes da versão candidata (Sprint 63).
 - CodeQL e varredura de segredos já rodam no CI.
 
 ## O que depende de uma pessoa
@@ -56,5 +57,5 @@ Atualização automática, MSIX, arm64, macOS, telemetria, lojas e repositórios
 
 1. **Pacote que não abre em máquina limpa** (biblioteca nativa ou dependência gráfica ausente): instalar em contêineres no CI e testar à mão.
 2. **Segredos no pipeline:** nenhuma chave no repositório; o workflow de release tem permissões mínimas e só roda por tag ou manualmente.
-3. **Tamanho do instalador** com os SDKs de nuvem: medir na Sprint 58.
+3. **Tamanho do instalador** com os SDKs de nuvem: medir na Sprint 64.
 4. **Aceite manual pendente** pode revelar defeitos que mudem o que já foi feito: por isso a versão é candidata.

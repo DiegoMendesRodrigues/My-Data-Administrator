@@ -108,6 +108,23 @@ public sealed class BrowseTableDataTests
         Assert.False(page.IsOrderDeterministic);
     }
 
+    [Theory]
+    [InlineData("point", BrowseValueKind.Other)]
+    [InlineData("multipoint", BrowseValueKind.Other)]
+    [InlineData("linestring", BrowseValueKind.Other)]
+    [InlineData("multilinestring", BrowseValueKind.Other)]
+    [InlineData("polygon", BrowseValueKind.Other)]
+    [InlineData("geomcollection", BrowseValueKind.Other)]
+    [InlineData("geometry(Point,4326)", BrowseValueKind.Other)]
+    [InlineData("public.geography(LineString,4326)", BrowseValueKind.Other)]
+    [InlineData("point[]", BrowseValueKind.Other)]
+    [InlineData("POINT_2D", BrowseValueKind.Other)]
+    [InlineData("int", BrowseValueKind.Integer)]
+    [InlineData("bigint", BrowseValueKind.Integer)]
+    [InlineData("varchar(20)", BrowseValueKind.Text)]
+    public void SpatialTypes_AreNotReadAsNumbersOrText(string type, BrowseValueKind expected) =>
+        Assert.Equal(expected, BrowseTableDataUseCase.KindOf(Column("c", type)));
+
     [Fact]
     public async Task FilterValues_AreConvertedToTheKindOfTheColumn_OrRefused()
     {

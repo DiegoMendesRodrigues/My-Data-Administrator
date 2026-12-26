@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels.Infrastructure"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.OperationPanel"
+             x:DataType="vm:OperationViewModel">
+  <StackPanel Name="OperationRoot" Spacing="6" IsVisible="{Binding IsShown}">
+    <TextBlock Name="OperationStage" Text="{Binding Stage}" TextWrapping="Wrap" />
+    <ProgressBar Name="OperationBar" IsIndeterminate="{Binding IsIndeterminate}" Maximum="100" Value="{Binding Percent}"
+                 AutomationProperties.Name="{Binding Stage}" />
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+      <TextBlock Name="OperationDetail" Text="{Binding Detail}" VerticalAlignment="Center" />
+      <Button Grid.Column="1" services:ButtonIcon.Name="Stop" Name="OperationCancelButton" Content="{Binding CancelText}" Command="{Binding CancelCommand}" IsVisible="{Binding IsCancellable}" />
+    </Grid>
+  </StackPanel>
+</UserControl>

@@ -6,6 +6,7 @@
         xmlns:model="using:MyDataAdministrator.Presentation.ViewModels.Model"
         xmlns:compare="using:MyDataAdministrator.Presentation.ViewModels.Compare"
         xmlns:transfer="using:MyDataAdministrator.Presentation.ViewModels.Transfer"
+        xmlns:search="using:MyDataAdministrator.Presentation.ViewModels.Search"
         xmlns:designer="using:MyDataAdministrator.Presentation.ViewModels.TableDesigner"
         xmlns:hist="using:MyDataAdministrator.Presentation.ViewModels.History"
         xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
@@ -89,6 +90,9 @@
     </DataTemplate>
     <DataTemplate DataType="pages:AlertsViewModel">
       <views:AlertsView />
+    </DataTemplate>
+    <DataTemplate DataType="search:SearchViewModel">
+      <views:SearchView />
     </DataTemplate>
     <DataTemplate DataType="pages:QueriesViewModel">
       <views:QueriesView />
@@ -304,8 +308,14 @@
         <MenuItem Name="MenuMetricsPage" Header="{Binding MetricsPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageMetrics], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MetricsPage}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconChart}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
         </MenuItem>
+        <MenuItem Name="MenuSearchPage" Header="{x:Static res:Strings.MenuSearchDatabase}" InputGesture="{Binding Shortcuts.Keys[searchDatabase], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding SearchPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <MenuItem Name="MenuTransferPage" Header="{Binding TransferPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageTransfer], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="MenuGenerateData" Header="{x:Static res:Strings.GenerateMenu}" InputGesture="{Binding Shortcuts.Keys[generateData], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding CanGenerateData}" Click="OnGenerateDataAsync">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconDataGenerator}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
         </MenuItem>
         <Separator />
         <MenuItem Name="MenuGenerateUuid" Header="{x:Static res:Strings.MenuGenerateUuid}" InputGesture="{Binding Shortcuts.Keys[generateUuid], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnGenerateUuid">
@@ -376,6 +386,9 @@
           </MenuItem>
           <MenuItem Header="{Binding MetricsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MetricsPage}">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconChart}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="{Binding SearchPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding SearchPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Header="{Binding TransferPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding TransferPage}">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using MongoDB.Bson;
+using MongoDB.Bson.IO;
 using MongoDB.Driver;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
@@ -70,7 +71,11 @@ internal sealed class MongoDbQueryExecutor : IQueryExecutor, IStreamingQueryExec
             }
 
             var (definitions, rows) = Tabulate(documents);
-            return Result(definitions, rows, started);
+            // Each row keeps its _id with its own type, so that it is never read back from the text of the grid (ADR-MDA-080).
+            var ids = documents
+                .Select(d => d.TryGetValue("_id", out var id) ? new BsonDocument("_id", id).ToJson(IdWriter) : null)
+                .ToArray();
+            return Result(definitions, rows, started, ids);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -86,6 +91,10 @@ internal sealed class MongoDbQueryExecutor : IQueryExecutor, IStreamingQueryExec
     internal static (List<ColumnDefinition> Columns, List<IReadOnlyList<object?>> Rows) Tabulate(IReadOnlyList<BsonDocument> documents) =>
         DocumentTable.Tabulate(documents, static d => d.Elements.Select(e => (e.Name, e.Value)), MongoDbValues.ToClr, MongoDbValues.TypeName);
 
-    private static Result<QueryExecutionResult> Result(List<ColumnDefinition> columns, List<IReadOnlyList<object?>> rows, long started) =>
-        new QueryExecutionResult([QueryResultSet.FromRows(columns, rows)], null, Stopwatch.GetElapsedTime(started), null);
+    private static readonly JsonWriterSettings IdWriter = new() { OutputMode = JsonOutputMode.CanonicalExtendedJson };
+
+    private static Result<QueryExecutionResult> Result(
+        List<ColumnDefinition> columns, List<IReadOnlyList<object?>> rows, long started, IReadOnlyList<string?>? ids = null) =>
+        new QueryExecutionResult(
+            [QueryResultSet.FromRows(columns, rows) with { RowIds = ids }], null, Stopwatch.GetElapsedTime(started), null);
 }

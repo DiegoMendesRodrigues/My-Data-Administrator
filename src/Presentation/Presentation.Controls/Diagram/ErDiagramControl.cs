@@ -22,14 +22,8 @@ public sealed class ErDiagramControl : Control
     public static readonly StyledProperty<string?> SelectedIdProperty =
         AvaloniaProperty.Register<ErDiagramControl, string?>(nameof(SelectedId), defaultBindingMode: Avalonia.Data.BindingMode.TwoWay);
 
-    private const double MinZoom = 0.1;
-    private const double MaxZoom = 3.0;
-    private double _zoom = 1;
-    private Vector _offset;
+    private readonly PanZoom _view = new(0.1, 3.0);
     private readonly Dictionary<(string Text, bool Bold), TextLayout> _texts = [];
-    private Point? _dragFrom;
-    private bool _dragged;
-    private bool _autoFit = true;
 
     static ErDiagramControl()
     {
@@ -55,14 +49,7 @@ public sealed class ErDiagramControl : Control
     /// <summary>Scales and centres the diagram so every table shows; it keeps fitting until the user zooms or drags.</summary>
     public void FitToView()
     {
-        _autoFit = true;
-        if (Model is not { Width: > 0, Height: > 0 } model || Bounds.Width <= 0 || Bounds.Height <= 0)
-        {
-            return;
-        }
-
-        _zoom = Math.Min(1, Math.Min(Bounds.Width / model.Width, Bounds.Height / model.Height));
-        _offset = new Vector((Bounds.Width - model.Width * _zoom) / 2, (Bounds.Height - model.Height * _zoom) / 2);
+        _view.Fit(Model is { } model ? new Rect(0, 0, model.Width, model.Height) : default, Bounds.Size, 1);
         InvalidateVisual();
     }
 
@@ -75,7 +62,7 @@ public sealed class ErDiagramControl : Control
             _texts.Clear();
             FitToView();
         }
-        else if (change.Property == BoundsProperty && _autoFit)
+        else if (change.Property == BoundsProperty && _view.AutoFit)
         {
             FitToView();
         }
@@ -87,10 +74,10 @@ public sealed class ErDiagramControl : Control
 
     private void Reveal(ErBox box)
     {
-        var view = new Rect(-_offset.X / _zoom, -_offset.Y / _zoom, Bounds.Width / _zoom, Bounds.Height / _zoom);
-        if (!view.Contains(new Rect(box.X, box.Y, box.Width, box.Height)) && Bounds.Width > 0)
+        var area = new Rect(box.X, box.Y, box.Width, box.Height);
+        if (!_view.Visible(Bounds.Size).Contains(area) && Bounds.Width > 0)
         {
-            _offset = new Vector(-(box.X + box.Width / 2) * _zoom + Bounds.Width / 2, -(box.Y + box.Height / 2) * _zoom + Bounds.Height / 2);
+            _view.CenterOn(area.Center, Bounds.Size);
         }
     }
 
@@ -104,10 +91,9 @@ public sealed class ErDiagramControl : Control
             return;
         }
 
-        using (context.PushTransform(Matrix.CreateScale(_zoom, _zoom) * Matrix.CreateTranslation(_offset.X, _offset.Y)))
+        using (context.PushTransform(_view.Transform))
         {
-            var visible = new Rect(-_offset.X / _zoom, -_offset.Y / _zoom, Bounds.Width / _zoom, Bounds.Height / _zoom);
-            ErPainter.Paint(context, model, SelectedId, visible, withText: _zoom >= 0.35, _texts);
+            ErPainter.Paint(context, model, SelectedId, _view.Visible(Bounds.Size), withText: _view.Zoom >= 0.35, _texts);
         }
     }
 
@@ -115,19 +101,9 @@ public sealed class ErDiagramControl : Control
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
         base.OnPointerWheelChanged(e);
-        var anchor = e.GetPosition(this);
-        ZoomAt(anchor, e.Delta.Y > 0 ? 1.15 : 1 / 1.15);
-        e.Handled = true;
-    }
-
-    private void ZoomAt(Point anchor, double factor)
-    {
-        _autoFit = false;
-        var next = Math.Clamp(_zoom * factor, Math.Min(MinZoom, _zoom), MaxZoom);
-        var diagram = new Point((anchor.X - _offset.X) / _zoom, (anchor.Y - _offset.Y) / _zoom);
-        _zoom = next;
-        _offset = new Vector(anchor.X - diagram.X * _zoom, anchor.Y - diagram.Y * _zoom);
+        _view.Wheel(e.GetPosition(this), e.Delta.Y);
         InvalidateVisual();
+        e.Handled = true;
     }
 
     /// <inheritdoc />
@@ -135,81 +111,44 @@ public sealed class ErDiagramControl : Control
     {
         base.OnPointerPressed(e);
         Focus();
-        _dragFrom = e.GetPosition(this);
-        _dragged = false;
+        _view.Press(e.GetPosition(this));
     }
 
     /// <inheritdoc />
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        if (_dragFrom is not { } from)
+        if (_view.Move(e.GetPosition(this)))
         {
-            return;
+            InvalidateVisual();
         }
-
-        var now = e.GetPosition(this);
-        if (!_dragged && Math.Abs(now.X - from.X) + Math.Abs(now.Y - from.Y) < 4)
-        {
-            return;
-        }
-
-        _dragged = true;
-        _autoFit = false;
-        _offset += now - from;
-        _dragFrom = now;
-        InvalidateVisual();
     }
 
     /// <inheritdoc />
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        if (!_dragged && Model is { } model)
+        if (_view.Release() && Model is { } model)
         {
-            var at = e.GetPosition(this);
-            var hit = ErPainter.HitTest(model, new Point((at.X - _offset.X) / _zoom, (at.Y - _offset.Y) / _zoom));
-            SelectedId = hit?.Id;
+            SelectedId = ErPainter.HitTest(model, _view.ToWorld(e.GetPosition(this)))?.Id;
         }
-
-        _dragFrom = null;
     }
 
     /// <inheritdoc />
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        var step = 48.0;
-        _autoFit &= e.Key is not (Key.Left or Key.Right or Key.Up or Key.Down);
-        switch (e.Key)
+        if (e.Key is Key.D0 or Key.NumPad0)
         {
-            case Key.Add or Key.OemPlus:
-                ZoomAt(new Point(Bounds.Width / 2, Bounds.Height / 2), 1.15);
-                break;
-            case Key.Subtract or Key.OemMinus:
-                ZoomAt(new Point(Bounds.Width / 2, Bounds.Height / 2), 1 / 1.15);
-                break;
-            case Key.D0 or Key.NumPad0:
-                FitToView();
-                break;
-            case Key.Left:
-                _offset += new Vector(step, 0);
-                InvalidateVisual();
-                break;
-            case Key.Right:
-                _offset -= new Vector(step, 0);
-                InvalidateVisual();
-                break;
-            case Key.Up:
-                _offset += new Vector(0, step);
-                InvalidateVisual();
-                break;
-            case Key.Down:
-                _offset -= new Vector(0, step);
-                InvalidateVisual();
-                break;
-            default:
-                return;
+            FitToView();
+        }
+        else if (_view.Press(e.Key, Bounds.Size))
+        {
+            InvalidateVisual();
+        }
+        else
+        {
+            return;
         }
 
         e.Handled = true;

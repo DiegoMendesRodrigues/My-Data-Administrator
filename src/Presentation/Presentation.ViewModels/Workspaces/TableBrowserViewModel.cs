@@ -31,6 +31,9 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
     /// <summary>Object ID of the table or view shown.</summary>
     internal string ObjectId => _objectId;
     private readonly bool _isTable;
+
+    /// <summary>Filters applied to the rows shown.</summary>
+    internal IReadOnlyList<BrowseFilterDto> Filters => _filters;
     private readonly List<IReadOnlyList<object?>?> _keys = [null];
     private IReadOnlyList<BrowseColumnDto>? _columns;
     private IReadOnlyList<BrowseSort> _sort = [];
@@ -98,7 +101,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
         Name = name;
         if (grid is null)
         {
-            Grid = new ResultGridViewModel(name, this) { CloseTab = CloseCommand };
+            Grid = new ResultGridViewModel(name, this) { CloseTab = CloseCommand, Files = owner.Files, Reprojector = Map.MapReprojection.For(owner) };
             Grid.Export = new ExportViewModel(owner, name, CreateExportRequest);
         }
         else
@@ -394,6 +397,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
             _nextKey = page.NextKey;
             _hasMore = page.Page.HasMoreRows;
             UpdateEditability();
+            RememberRows(page.Page.Rows, page.RowIds);
             Grid.Show(page.Page);
             OrderWarning = page.IsOrderDeterministic ? null : Strings.BrowseNoOrder;
             PageText = Strings.Format(Strings.BrowsePage, _pageIndex + 1);

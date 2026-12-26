@@ -1050,6 +1050,9 @@ public static class Strings
     /// <summary>DDL notes</summary>
     public static string ModelScriptNotes => Get(nameof(ModelScriptNotes));
 
+    /// <summary>The text of a code of the batch transfer (ADR-MDA-073), or <paramref name="fallback"/> without one.</summary>
+    public static string Batch(string code, string fallback) => Manager.GetString("Batch_" + code.Replace('.', '_'), Culture) ?? fallback;
+
     /// <summary>Formats a localized string with the current culture.</summary>
     public static string Format(string format, params object?[] args) =>
         string.Format(Culture ?? CultureInfo.CurrentCulture, format, args);
@@ -1200,9 +1203,6 @@ public static class Strings
 
     /// <summary>UI text TransferConfirmButton.</summary>
     public static string TransferConfirmButton => Get(nameof(TransferConfirmButton));
-
-    /// <summary>UI text TransferCancelRun.</summary>
-    public static string TransferCancelRun => Get(nameof(TransferCancelRun));
 
     /// <summary>UI text TransferRunning.</summary>
     public static string TransferRunning => Get(nameof(TransferRunning));
@@ -1884,6 +1884,207 @@ public static class Strings
 
     /// <summary>New...</summary>
     public static string CatalogNewMenu => Get(nameof(CatalogNewMenu));
+
+    /// <summary>Group and calculate...</summary>
+    public static string AnalysisMenu => Get(nameof(AnalysisMenu));
+
+    /// <summary>Chart...</summary>
+    public static string ChartMenu => Get(nameof(ChartMenu));
+
+    /// <summary>Group and calculate the result</summary>
+    public static string AnalysisShortcut => Get(nameof(AnalysisShortcut));
+
+    /// <summary>Chart of the result</summary>
+    public static string ChartShortcut => Get(nameof(ChartShortcut));
+
+    /// <summary>Group and calculate</summary>
+    public static string AnalysisTitle => Get(nameof(AnalysisTitle));
+
+    /// <summary>Calculate over</summary>
+    public static string AnalysisScope => Get(nameof(AnalysisScope));
+
+    /// <summary>{0} loaded rows</summary>
+    public static string AnalysisScopeLoaded => Get(nameof(AnalysisScopeLoaded));
+
+    /// <summary>{0} selected rows</summary>
+    public static string AnalysisScopeSelected => Get(nameof(AnalysisScopeSelected));
+
+    /// <summary>Whole table</summary>
+    public static string AnalysisScopeTable => Get(nameof(AnalysisScopeTable));
+
+    /// <summary>Whole query (runs again)</summary>
+    public static string AnalysisScopeQuery => Get(nameof(AnalysisScopeQuery));
+
+    /// <summary>Group by ({0})</summary>
+    public static string AnalysisGroupLabel => Get(nameof(AnalysisGroupLabel));
+
+    /// <summary>Calculated column</summary>
+    public static string AnalysisColumn => Get(nameof(AnalysisColumn));
+
+    /// <summary>Calculations</summary>
+    public static string AnalysisFunctions => Get(nameof(AnalysisFunctions));
+
+    /// <summary>Count</summary>
+    public static string AggCount => Get(nameof(AggCount));
+
+    /// <summary>Distinct</summary>
+    public static string AggDistinct => Get(nameof(AggDistinct));
+
+    /// <summary>Nulls</summary>
+    public static string AggNulls => Get(nameof(AggNulls));
+
+    /// <summary>Sum</summary>
+    public static string AggSum => Get(nameof(AggSum));
+
+    /// <summary>Average</summary>
+    public static string AggAverage => Get(nameof(AggAverage));
+
+    /// <summary>Minimum</summary>
+    public static string AggMin => Get(nameof(AggMin));
+
+    /// <summary>Maximum</summary>
+    public static string AggMax => Get(nameof(AggMax));
+
+    /// <summary>Rows</summary>
+    public static string AggRows => Get(nameof(AggRows));
+
+    /// <summary>{0} of {1}</summary>
+    public static string AggColumnTitle => Get(nameof(AggColumnTitle));
+
+    /// <summary>Calculate</summary>
+    public static string AnalysisRun => Get(nameof(AnalysisRun));
+
+    /// <summary>Only the rows the grid has. Text groups are case sensitive. The average has up to 6 decimals.</summary>
+    public static string AnalysisNoteLoaded => Get(nameof(AnalysisNoteLoaded));
+
+    /// <summary>The server calculates every row, with the filters of the grid. Text groups follow the collation of the database. The average has up to 6 decimals.</summary>
+    public static string AnalysisNoteServer => Get(nameof(AnalysisNoteServer));
+
+    /// <summary>The query will run again and be read row by row; the data may have changed since the grid. Text groups are case sensitive. The average has up to 6 decimals.</summary>
+    public static string AnalysisNoteQuery => Get(nameof(AnalysisNoteQuery));
+
+    /// <summary>Calculating...</summary>
+    public static string AnalysisRunning => Get(nameof(AnalysisRunning));
+
+    /// <summary>{0} rows read</summary>
+    public static string AnalysisReading => Get(nameof(AnalysisReading));
+
+    /// <summary>Calculation done: {0} groups.</summary>
+    public static string AnalysisDone => Get(nameof(AnalysisDone));
+
+    /// <summary>Could not calculate: {0}</summary>
+    public static string AnalysisFailed => Get(nameof(AnalysisFailed));
+
+    /// <summary>Calculation cancelled.</summary>
+    public static string AnalysisCancelled => Get(nameof(AnalysisCancelled));
+
+    /// <summary>Calculation {0}</summary>
+    public static string AnalysisTabTitle => Get(nameof(AnalysisTabTitle));
+
+    /// <summary>Cut: only the first {0} groups are shown.</summary>
+    public static string AnalysisTruncated => Get(nameof(AnalysisTruncated));
+
+    /// <summary>Sums and averages of floating point numbers are approximate.</summary>
+    public static string AnalysisApproximate => Get(nameof(AnalysisApproximate));
+
+    /// <summary>Distinct not calculated: too many values for the memory.</summary>
+    public static string AnalysisDistinctSkipped => Get(nameof(AnalysisDistinctSkipped));
+
+    /// <summary>Choose at least one grouping or one calculation.</summary>
+    public static string AnalysisNothingChosen => Get(nameof(AnalysisNothingChosen));
+
+    /// <summary>A total is too large to be shown exactly.</summary>
+    public static string ErrorAggregateOverflow => Get(nameof(ErrorAggregateOverflow));
+
+    /// <summary>Sum and average need a column of numbers.</summary>
+    public static string ErrorAggregateNotNumeric => Get(nameof(ErrorAggregateNotNumeric));
+
+    /// <summary>The values of this column cannot be ordered among themselves.</summary>
+    public static string ErrorAggregateNotComparable => Get(nameof(ErrorAggregateNotComparable));
+
+    /// <summary>This calculation does not fit the type of the column.</summary>
+    public static string ErrorAggregateKind => Get(nameof(ErrorAggregateKind));
+
+    /// <summary>Two columns have the same name.</summary>
+    public static string ErrorAggregateAmbiguous => Get(nameof(ErrorAggregateAmbiguous));
+
+    /// <summary>Only a single read statement can be calculated as a whole.</summary>
+    public static string ErrorAggregateSingleRead => Get(nameof(ErrorAggregateSingleRead));
+
+    /// <summary>This connection can only calculate over the loaded rows.</summary>
+    public static string ErrorAggregateUnsupported => Get(nameof(ErrorAggregateUnsupported));
+
+    /// <summary>Chart</summary>
+    public static string ResultViewChart => Get(nameof(ResultViewChart));
+
+    /// <summary>Chart type</summary>
+    public static string ChartKindLabel => Get(nameof(ChartKindLabel));
+
+    /// <summary>Bars</summary>
+    public static string ChartBar => Get(nameof(ChartBar));
+
+    /// <summary>Lines</summary>
+    public static string ChartLine => Get(nameof(ChartLine));
+
+    /// <summary>Scatter</summary>
+    public static string ChartScatter => Get(nameof(ChartScatter));
+
+    /// <summary>Pie</summary>
+    public static string ChartPie => Get(nameof(ChartPie));
+
+    /// <summary>Categories (X axis)</summary>
+    public static string ChartCategory => Get(nameof(ChartCategory));
+
+    /// <summary>Values (series)</summary>
+    public static string ChartValues => Get(nameof(ChartValues));
+
+    /// <summary>Save PNG...</summary>
+    public static string ChartSavePng => Get(nameof(ChartSavePng));
+
+    /// <summary>Chart saved to {0}.</summary>
+    public static string ChartSaved => Get(nameof(ChartSaved));
+
+    /// <summary>Could not save the chart: {0}</summary>
+    public static string ChartSaveFailed => Get(nameof(ChartSaveFailed));
+
+    /// <summary>Chart over {0} loaded rows.</summary>
+    public static string ChartScopeRows => Get(nameof(ChartScopeRows));
+
+    /// <summary>Cut: only the first {0} points are shown.</summary>
+    public static string ChartCutPoints => Get(nameof(ChartCutPoints));
+
+    /// <summary>Cut: only the first {0} series are shown.</summary>
+    public static string ChartCutSeries => Get(nameof(ChartCutSeries));
+
+    /// <summary>Column {0} has a value that is not a number; the chart was not drawn.</summary>
+    public static string ChartNotNumeric => Get(nameof(ChartNotNumeric));
+
+    /// <summary>Choose at least one value column.</summary>
+    public static string ChartNoValues => Get(nameof(ChartNoValues));
+
+    /// <summary>There are no rows to draw.</summary>
+    public static string ChartNoRows => Get(nameof(ChartNoRows));
+
+    /// <summary>A pie uses one series: the first one checked.</summary>
+    public static string ChartPieOne => Get(nameof(ChartPieOne));
+
+    /// <summary>A pie cannot show negative values.</summary>
+    public static string ChartPieNegative => Get(nameof(ChartPieNegative));
+
+    /// <summary>A scatter chart needs numbers on the X axis.</summary>
+    public static string ChartScatterX => Get(nameof(ChartScatterX));
+
+    /// <summary>Table of the chart</summary>
+    public static string ChartTableTitle => Get(nameof(ChartTableTitle));
+
+    /// <summary>Category</summary>
+    public static string ChartColumnCategory => Get(nameof(ChartColumnCategory));
+
+    /// <summary>Series</summary>
+    public static string ChartColumnSeries => Get(nameof(ChartColumnSeries));
+
+    /// <summary>Value</summary>
+    public static string ChartColumnValue => Get(nameof(ChartColumnValue));
 
     private static string Get(string key) =>
         Manager.GetString(key, Culture) ?? throw new MissingManifestResourceException($"Missing UI string '{key}'.");
@@ -4487,4 +4688,970 @@ public static class Strings
 
     /// <summary>Whoever receives it may pass this permission on</summary>
     public static string SecurityGrantOption => Get(nameof(SecurityGrantOption));
+
+    /// <summary>One table</summary>
+    public static string TransferModeSingle => Get(nameof(TransferModeSingle));
+
+    /// <summary>Several tables</summary>
+    public static string TransferModeBatch => Get(nameof(TransferModeBatch));
+
+    /// <summary>Transfer tables...</summary>
+    public static string MenuTransferTables => Get(nameof(MenuTransferTables));
+
+    /// <summary>Automatic</summary>
+    public static string BatchActionAuto => Get(nameof(BatchActionAuto));
+
+    /// <summary>Create</summary>
+    public static string BatchActionCreate => Get(nameof(BatchActionCreate));
+
+    /// <summary>Use existing empty</summary>
+    public static string BatchActionUse => Get(nameof(BatchActionUse));
+
+    /// <summary>Ignore</summary>
+    public static string BatchActionIgnore => Get(nameof(BatchActionIgnore));
+
+    /// <summary>Name in the target</summary>
+    public static string BatchTargetName => Get(nameof(BatchTargetName));
+
+    /// <summary>Action</summary>
+    public static string BatchAction => Get(nameof(BatchAction));
+
+    /// <summary>Select all</summary>
+    public static string BatchSelectAll => Get(nameof(BatchSelectAll));
+
+    /// <summary>Target schema (empty = default)</summary>
+    public static string BatchTargetSchema => Get(nameof(BatchTargetSchema));
+
+    /// <summary>Tables of the source</summary>
+    public static string BatchTables => Get(nameof(BatchTables));
+
+    /// <summary>Analysis</summary>
+    public static string BatchPlanTitle => Get(nameof(BatchPlanTitle));
+
+    /// <summary>Plan of solutions</summary>
+    public static string BatchSolutionsTitle => Get(nameof(BatchSolutionsTitle));
+
+    /// <summary>Commands that will run</summary>
+    public static string BatchDdlTitle => Get(nameof(BatchDdlTitle));
+
+    /// <summary>Result</summary>
+    public static string BatchOutcomeTitle => Get(nameof(BatchOutcomeTitle));
+
+    /// <summary>Check in the target</summary>
+    public static string BatchLeftoversTitle => Get(nameof(BatchLeftoversTitle));
+
+    /// <summary>An interrupted transfer in {0} may have left these tables: {1}. Nothing is dropped on its own.</summary>
+    public static string BatchLeftover => Get(nameof(BatchLeftover));
+
+    /// <summary>I checked it</summary>
+    public static string BatchLeftoverDismiss => Get(nameof(BatchLeftoverDismiss));
+
+    /// <summary>There are interrupted transfers: see the Transfer page.</summary>
+    public static string BatchLeftoversNotice => Get(nameof(BatchLeftoversNotice));
+
+    /// <summary>Continue</summary>
+    public static string BatchContinue => Get(nameof(BatchContinue));
+
+    /// <summary>Apply solutions and continue</summary>
+    public static string BatchApplySuggestions => Get(nameof(BatchApplySuggestions));
+
+    /// <summary>Save TXT report</summary>
+    public static string BatchSaveTxt => Get(nameof(BatchSaveTxt));
+
+    /// <summary>Save CSV</summary>
+    public static string BatchSaveCsv => Get(nameof(BatchSaveCsv));
+
+    /// <summary>Save XLSX</summary>
+    public static string BatchSaveXlsx => Get(nameof(BatchSaveXlsx));
+
+    /// <summary>Table</summary>
+    public static string BatchColumnTable => Get(nameof(BatchColumnTable));
+
+    /// <summary>Detail</summary>
+    public static string BatchColumnDetail => Get(nameof(BatchColumnDetail));
+
+    /// <summary>Rows</summary>
+    public static string BatchColumnRows => Get(nameof(BatchColumnRows));
+
+    /// <summary>State</summary>
+    public static string BatchColumnState => Get(nameof(BatchColumnState));
+
+    /// <summary>No table can be transferred. See the reasons in the analysis.</summary>
+    public static string BatchNothing => Get(nameof(BatchNothing));
+
+    /// <summary>Creating the structure of</summary>
+    public static string BatchStageCreate => Get(nameof(BatchStageCreate));
+
+    /// <summary>Creating indexes and keys of</summary>
+    public static string BatchStageIndex => Get(nameof(BatchStageIndex));
+
+    /// <summary>Undoing</summary>
+    public static string BatchStageUndo => Get(nameof(BatchStageUndo));
+
+    /// <summary>Adapted</summary>
+    public static string BatchStateAdapted => Get(nameof(BatchStateAdapted));
+
+    /// <summary>Not recreated</summary>
+    public static string BatchStateNotRecreated => Get(nameof(BatchStateNotRecreated));
+
+    /// <summary>Column not copied</summary>
+    public static string BatchStateColumn => Get(nameof(BatchStateColumn));
+
+    /// <summary>Ready</summary>
+    public static string BatchStateReady => Get(nameof(BatchStateReady));
+
+    /// <summary>{0} rule(s) not recreated</summary>
+    public static string BatchStateRulesLeft => Get(nameof(BatchStateRulesLeft));
+
+    /// <summary>Left out</summary>
+    public static string BatchStateLeftOut => Get(nameof(BatchStateLeftOut));
+
+    /// <summary>{0} (included because of {1})</summary>
+    public static string BatchIncludedBy => Get(nameof(BatchIncludedBy));
+
+    /// <summary>{0} table(s), {1} row(s).</summary>
+    public static string BatchConfirmTables => Get(nameof(BatchConfirmTables));
+
+    /// <summary>{0} rule(s) will not be recreated (see the plan of solutions).</summary>
+    public static string BatchConfirmRules => Get(nameof(BatchConfirmRules));
+
+    /// <summary>Left out: {0}.</summary>
+    public static string BatchConfirmBlocked => Get(nameof(BatchConfirmBlocked));
+
+    /// <summary>If something fails, these tables, created now, will be dropped: {0}.</summary>
+    public static string BatchConfirmDrop => Get(nameof(BatchConfirmDrop));
+
+    /// <summary>If there are rows without a parent, the key will hold for new rows only: {0}.</summary>
+    public static string BatchConfirmFallback => Get(nameof(BatchConfirmFallback));
+
+    /// <summary>The source is read in one snapshot.</summary>
+    public static string BatchSnapshot => Get(nameof(BatchSnapshot));
+
+    /// <summary>The source has no snapshot: do not change the data while copying.</summary>
+    public static string BatchNoSnapshot => Get(nameof(BatchNoSnapshot));
+
+    /// <summary>Completed</summary>
+    public static string BatchUnitCompleted => Get(nameof(BatchUnitCompleted));
+
+    /// <summary>Undone</summary>
+    public static string BatchUnitFailed => Get(nameof(BatchUnitFailed));
+
+    /// <summary>Not started</summary>
+    public static string BatchUnitNotStarted => Get(nameof(BatchUnitNotStarted));
+
+    /// <summary>Incomplete: check</summary>
+    public static string BatchUnitIncomplete => Get(nameof(BatchUnitIncomplete));
+
+    /// <summary>To be checked</summary>
+    public static string BatchUnitUnknown => Get(nameof(BatchUnitUnknown));
+
+    /// <summary>Depends on {0}.</summary>
+    public static string BatchDependsOn => Get(nameof(BatchDependsOn));
+
+    /// <summary>The confirmed second plan was applied.</summary>
+    public static string BatchUsedFallback => Get(nameof(BatchUsedFallback));
+
+    /// <summary>Solution ready: transfer without the rule of {0}.</summary>
+    public static string BatchSuggestion => Get(nameof(BatchSuggestion));
+
+    /// <summary>Transfer without the column</summary>
+    public static string BatchExcludeColumn => Get(nameof(BatchExcludeColumn));
+
+    /// <summary>{0} unit(s) completed, {1} not completed, {2} row(s), {3} table(s) left out.</summary>
+    public static string BatchSummary => Get(nameof(BatchSummary));
+
+    /// <summary>Undo transfer</summary>
+    public static string OpDataTransferUndo => Get(nameof(OpDataTransferUndo));
+
+    /// <summary>Search the database</summary>
+    public static string NavSearch => Get(nameof(NavSearch));
+
+    /// <summary>Search the database...</summary>
+    public static string MenuSearchDatabase => Get(nameof(MenuSearchDatabase));
+
+    /// <summary>Finds objects by name, or a text in the rows, across the whole database. The search opens a session of its own in the same database, only reads and does not hold the editor. The term and the snippets found stay in the memory of this page: they never go to history, logs, audit or AI. Case and accents in the data search follow the database.</summary>
+    public static string SearchIntro => Get(nameof(SearchIntro));
+
+    /// <summary>Connection</summary>
+    public static string SearchConnection => Get(nameof(SearchConnection));
+
+    /// <summary>Text to look for</summary>
+    public static string SearchTerm => Get(nameof(SearchTerm));
+
+    /// <summary>Objects</summary>
+    public static string SearchObjectsTab => Get(nameof(SearchObjectsTab));
+
+    /// <summary>Data</summary>
+    public static string SearchDataTab => Get(nameof(SearchDataTab));
+
+    /// <summary>Search</summary>
+    public static string SearchRun => Get(nameof(SearchRun));
+
+    /// <summary>Also search the text of definitions (views, routines and triggers)</summary>
+    public static string SearchDefinitions => Get(nameof(SearchDefinitions));
+
+    /// <summary>Table</summary>
+    public static string SearchKindTable => Get(nameof(SearchKindTable));
+
+    /// <summary>Column</summary>
+    public static string SearchKindColumn => Get(nameof(SearchKindColumn));
+
+    /// <summary>View</summary>
+    public static string SearchKindView => Get(nameof(SearchKindView));
+
+    /// <summary>Routine</summary>
+    public static string SearchKindRoutine => Get(nameof(SearchKindRoutine));
+
+    /// <summary>Index</summary>
+    public static string SearchKindIndex => Get(nameof(SearchKindIndex));
+
+    /// <summary>Trigger</summary>
+    public static string SearchKindTrigger => Get(nameof(SearchKindTrigger));
+
+    /// <summary>found in the definition</summary>
+    public static string SearchInDefinition => Get(nameof(SearchInDefinition));
+
+    /// <summary>Double-click, or Enter, locates the object in the explorer.</summary>
+    public static string SearchHintObjects => Get(nameof(SearchHintObjects));
+
+    /// <summary>Double-click, or Enter, opens the table filtered by the column found.</summary>
+    public static string SearchHintData => Get(nameof(SearchHintData));
+
+    /// <summary>In this document database, only the fields seen in a sample of each collection are searched; other fields may be left out.</summary>
+    public static string SearchSampleWarning => Get(nameof(SearchSampleWarning));
+
+    /// <summary>Include numbers (compared as text)</summary>
+    public static string SearchNumbers => Get(nameof(SearchNumbers));
+
+    /// <summary>Include dates and times (compared as text)</summary>
+    public static string SearchDates => Get(nameof(SearchDates));
+
+    /// <summary>Include UUIDs (compared as text)</summary>
+    public static string SearchIdentifiers => Get(nameof(SearchIdentifiers));
+
+    /// <summary>See what will be read</summary>
+    public static string SearchPrepare => Get(nameof(SearchPrepare));
+
+    /// <summary>Start search</summary>
+    public static string SearchStart => Get(nameof(SearchStart));
+
+    /// <summary>Schema</summary>
+    public static string SearchSchema => Get(nameof(SearchSchema));
+
+    /// <summary>All</summary>
+    public static string SearchAllSchemas => Get(nameof(SearchAllSchemas));
+
+    /// <summary>{0} table(s) will be read, one at a time.</summary>
+    public static string SearchPlan => Get(nameof(SearchPlan));
+
+    /// <summary>Estimate of the server catalog: about {0} row(s) in {1} table(s).</summary>
+    public static string SearchPlanRows => Get(nameof(SearchPlanRows));
+
+    /// <summary>The catalog has no estimate of rows.</summary>
+    public static string SearchPlanNoEstimate => Get(nameof(SearchPlanNoEstimate));
+
+    /// <summary>Production connection: the search reads whole tables and may load the server.</summary>
+    public static string SearchProduction => Get(nameof(SearchProduction));
+
+    /// <summary>Looking for objects</summary>
+    public static string SearchStageObjects => Get(nameof(SearchStageObjects));
+
+    /// <summary>Reading the list of tables</summary>
+    public static string SearchStagePlan => Get(nameof(SearchStagePlan));
+
+    /// <summary>Searching {0}</summary>
+    public static string SearchStageData => Get(nameof(SearchStageData));
+
+    /// <summary>Table {0} of {1}</summary>
+    public static string SearchProgress => Get(nameof(SearchProgress));
+
+    /// <summary>{0} finding(s).</summary>
+    public static string SearchFound => Get(nameof(SearchFound));
+
+    /// <summary>Nothing found.</summary>
+    public static string SearchNothing => Get(nameof(SearchNothing));
+
+    /// <summary>Search complete.</summary>
+    public static string SearchComplete => Get(nameof(SearchComplete));
+
+    /// <summary>Partial search: some items were not searched.</summary>
+    public static string SearchPartial => Get(nameof(SearchPartial));
+
+    /// <summary>Search cancelled: what is shown is partial.</summary>
+    public static string SearchCancelled => Get(nameof(SearchCancelled));
+
+    /// <summary>Not searched</summary>
+    public static string SearchNotSearched => Get(nameof(SearchNotSearched));
+
+    /// <summary>failed</summary>
+    public static string SearchReasonFailed => Get(nameof(SearchReasonFailed));
+
+    /// <summary>time limit</summary>
+    public static string SearchReasonTimeout => Get(nameof(SearchReasonTimeout));
+
+    /// <summary>total limit of findings reached</summary>
+    public static string SearchReasonTotalLimit => Get(nameof(SearchReasonTotalLimit));
+
+    /// <summary>result cut at the limit</summary>
+    public static string SearchReasonCut => Get(nameof(SearchReasonCut));
+
+    /// <summary>too many columns; only part was searched</summary>
+    public static string SearchReasonTooManyColumns => Get(nameof(SearchReasonTooManyColumns));
+
+    /// <summary>cancelled</summary>
+    public static string SearchReasonCancelled => Get(nameof(SearchReasonCancelled));
+
+    /// <summary>The list of tables was cut at {0}.</summary>
+    public static string SearchTableListCut => Get(nameof(SearchTableListCut));
+
+    /// <summary>Open a connection to search.</summary>
+    public static string SearchNeedConnection => Get(nameof(SearchNeedConnection));
+
+    /// <summary>Write the text to look for.</summary>
+    public static string SearchNeedTerm => Get(nameof(SearchNeedTerm));
+
+    /// <summary>This connector does not have this search.</summary>
+    public static string SearchUnsupported => Get(nameof(SearchUnsupported));
+
+    /// <summary>Table</summary>
+    public static string SearchColumnTable => Get(nameof(SearchColumnTable));
+
+    /// <summary>Column</summary>
+    public static string SearchColumnColumn => Get(nameof(SearchColumnColumn));
+
+    /// <summary>Key</summary>
+    public static string SearchColumnKey => Get(nameof(SearchColumnKey));
+
+    /// <summary>Snippet</summary>
+    public static string SearchColumnSnippet => Get(nameof(SearchColumnSnippet));
+
+    /// <summary>Name</summary>
+    public static string SearchColumnName => Get(nameof(SearchColumnName));
+
+    /// <summary>Kind</summary>
+    public static string SearchColumnKind => Get(nameof(SearchColumnKind));
+
+    /// <summary>Where</summary>
+    public static string SearchColumnWhere => Get(nameof(SearchColumnWhere));
+
+    /// <summary>Open</summary>
+    public static string SearchOpenItem => Get(nameof(SearchOpenItem));
+
+    /// <summary>The object was not found in the explorer.</summary>
+    public static string SearchNotLocated => Get(nameof(SearchNotLocated));
+
+    /// <summary>UI text CompareTabStructure.</summary>
+    public static string CompareTabStructure => Get(nameof(CompareTabStructure));
+
+    /// <summary>UI text CompareTabData.</summary>
+    public static string CompareTabData => Get(nameof(CompareTabData));
+
+    /// <summary>UI text MenuCompareData.</summary>
+    public static string MenuCompareData => Get(nameof(MenuCompareData));
+
+    /// <summary>UI text DataCompareSource.</summary>
+    public static string DataCompareSource => Get(nameof(DataCompareSource));
+
+    /// <summary>UI text DataCompareTarget.</summary>
+    public static string DataCompareTarget => Get(nameof(DataCompareTarget));
+
+    /// <summary>UI text DataCompareSourceTable.</summary>
+    public static string DataCompareSourceTable => Get(nameof(DataCompareSourceTable));
+
+    /// <summary>UI text DataCompareTargetTable.</summary>
+    public static string DataCompareTargetTable => Get(nameof(DataCompareTargetTable));
+
+    /// <summary>UI text DataCompareRun.</summary>
+    public static string DataCompareRun => Get(nameof(DataCompareRun));
+
+    /// <summary>UI text DataCompareColumns.</summary>
+    public static string DataCompareColumns => Get(nameof(DataCompareColumns));
+
+    /// <summary>UI text DataCompareKey.</summary>
+    public static string DataCompareKey => Get(nameof(DataCompareKey));
+
+    /// <summary>UI text DataCompareKeyChoice.</summary>
+    public static string DataCompareKeyChoice => Get(nameof(DataCompareKeyChoice));
+
+    /// <summary>UI text DataCompareNotComparable.</summary>
+    public static string DataCompareNotComparable => Get(nameof(DataCompareNotComparable));
+
+    /// <summary>UI text DataCompareIgnore.</summary>
+    public static string DataCompareIgnore => Get(nameof(DataCompareIgnore));
+
+    /// <summary>UI text DataCompareColumnName.</summary>
+    public static string DataCompareColumnName => Get(nameof(DataCompareColumnName));
+
+    /// <summary>UI text DataCompareTrim.</summary>
+    public static string DataCompareTrim => Get(nameof(DataCompareTrim));
+
+    /// <summary>UI text DataCompareEmptyIsNull.</summary>
+    public static string DataCompareEmptyIsNull => Get(nameof(DataCompareEmptyIsNull));
+
+    /// <summary>UI text DataComparePrecision.</summary>
+    public static string DataComparePrecision => Get(nameof(DataComparePrecision));
+
+    /// <summary>UI text DataComparePrecisionDays.</summary>
+    public static string DataComparePrecisionDays => Get(nameof(DataComparePrecisionDays));
+
+    /// <summary>UI text DataComparePrecisionSeconds.</summary>
+    public static string DataComparePrecisionSeconds => Get(nameof(DataComparePrecisionSeconds));
+
+    /// <summary>UI text DataComparePrecisionMilliseconds.</summary>
+    public static string DataComparePrecisionMilliseconds => Get(nameof(DataComparePrecisionMilliseconds));
+
+    /// <summary>UI text DataComparePrecisionMicroseconds.</summary>
+    public static string DataComparePrecisionMicroseconds => Get(nameof(DataComparePrecisionMicroseconds));
+
+    /// <summary>UI text DataCompareDecimals.</summary>
+    public static string DataCompareDecimals => Get(nameof(DataCompareDecimals));
+
+    /// <summary>UI text DataCompareDecimalsNote.</summary>
+    public static string DataCompareDecimalsNote => Get(nameof(DataCompareDecimalsNote));
+
+    /// <summary>UI text DataCompareDecimalsInvalid.</summary>
+    public static string DataCompareDecimalsInvalid => Get(nameof(DataCompareDecimalsInvalid));
+
+    /// <summary>UI text DataCompareSame.</summary>
+    public static string DataCompareSame => Get(nameof(DataCompareSame));
+
+    /// <summary>UI text DataCompareDifferent.</summary>
+    public static string DataCompareDifferent => Get(nameof(DataCompareDifferent));
+
+    /// <summary>UI text DataCompareOnlySource.</summary>
+    public static string DataCompareOnlySource => Get(nameof(DataCompareOnlySource));
+
+    /// <summary>UI text DataCompareOnlyTarget.</summary>
+    public static string DataCompareOnlyTarget => Get(nameof(DataCompareOnlyTarget));
+
+    /// <summary>UI text DataCompareKindDifferent.</summary>
+    public static string DataCompareKindDifferent => Get(nameof(DataCompareKindDifferent));
+
+    /// <summary>UI text DataCompareKindOnlySource.</summary>
+    public static string DataCompareKindOnlySource => Get(nameof(DataCompareKindOnlySource));
+
+    /// <summary>UI text DataCompareKindOnlyTarget.</summary>
+    public static string DataCompareKindOnlyTarget => Get(nameof(DataCompareKindOnlyTarget));
+
+    /// <summary>UI text DataCompareStageSource.</summary>
+    public static string DataCompareStageSource => Get(nameof(DataCompareStageSource));
+
+    /// <summary>UI text DataCompareStageTarget.</summary>
+    public static string DataCompareStageTarget => Get(nameof(DataCompareStageTarget));
+
+    /// <summary>UI text DataCompareStageKeys.</summary>
+    public static string DataCompareStageKeys => Get(nameof(DataCompareStageKeys));
+
+    /// <summary>UI text DataCompareStagePreparing.</summary>
+    public static string DataCompareStagePreparing => Get(nameof(DataCompareStagePreparing));
+
+    /// <summary>UI text DataCompareStageSync.</summary>
+    public static string DataCompareStageSync => Get(nameof(DataCompareStageSync));
+
+    /// <summary>UI text DataCompareRowsProgress.</summary>
+    public static string DataCompareRowsProgress => Get(nameof(DataCompareRowsProgress));
+
+    /// <summary>UI text DataCompareChangesProgress.</summary>
+    public static string DataCompareChangesProgress => Get(nameof(DataCompareChangesProgress));
+
+    /// <summary>UI text DataCompareDoneEqual.</summary>
+    public static string DataCompareDoneEqual => Get(nameof(DataCompareDoneEqual));
+
+    /// <summary>UI text DataCompareDone.</summary>
+    public static string DataCompareDone => Get(nameof(DataCompareDone));
+
+    /// <summary>UI text DataCompareNoSnapshot.</summary>
+    public static string DataCompareNoSnapshot => Get(nameof(DataCompareNoSnapshot));
+
+    /// <summary>UI text DataCompareSkipped.</summary>
+    public static string DataCompareSkipped => Get(nameof(DataCompareSkipped));
+
+    /// <summary>UI text DataCompareShown.</summary>
+    public static string DataCompareShown => Get(nameof(DataCompareShown));
+
+    /// <summary>UI text DataComparePrevious.</summary>
+    public static string DataComparePrevious => Get(nameof(DataComparePrevious));
+
+    /// <summary>UI text DataCompareNext.</summary>
+    public static string DataCompareNext => Get(nameof(DataCompareNext));
+
+    /// <summary>UI text DataCompareNull.</summary>
+    public static string DataCompareNull => Get(nameof(DataCompareNull));
+
+    /// <summary>UI text DataCompareCancelled.</summary>
+    public static string DataCompareCancelled => Get(nameof(DataCompareCancelled));
+
+    /// <summary>UI text DataCompareSyncTitle.</summary>
+    public static string DataCompareSyncTitle => Get(nameof(DataCompareSyncTitle));
+
+    /// <summary>UI text DataCompareInsert.</summary>
+    public static string DataCompareInsert => Get(nameof(DataCompareInsert));
+
+    /// <summary>UI text DataCompareUpdate.</summary>
+    public static string DataCompareUpdate => Get(nameof(DataCompareUpdate));
+
+    /// <summary>UI text DataCompareDelete.</summary>
+    public static string DataCompareDelete => Get(nameof(DataCompareDelete));
+
+    /// <summary>UI text DataCompareSync.</summary>
+    public static string DataCompareSync => Get(nameof(DataCompareSync));
+
+    /// <summary>UI text DataCompareConfirm.</summary>
+    public static string DataCompareConfirm => Get(nameof(DataCompareConfirm));
+
+    /// <summary>UI text DataCompareConfirmProduction.</summary>
+    public static string DataCompareConfirmProduction => Get(nameof(DataCompareConfirmProduction));
+
+    /// <summary>UI text DataCompareConfirmCascade.</summary>
+    public static string DataCompareConfirmCascade => Get(nameof(DataCompareConfirmCascade));
+
+    /// <summary>UI text DataCompareConfirmTriggers.</summary>
+    public static string DataCompareConfirmTriggers => Get(nameof(DataCompareConfirmTriggers));
+
+    /// <summary>UI text DataCompareConfirmButton.</summary>
+    public static string DataCompareConfirmButton => Get(nameof(DataCompareConfirmButton));
+
+    /// <summary>UI text DataCompareSyncCancelled.</summary>
+    public static string DataCompareSyncCancelled => Get(nameof(DataCompareSyncCancelled));
+
+    /// <summary>UI text DataCompareSyncDismissed.</summary>
+    public static string DataCompareSyncDismissed => Get(nameof(DataCompareSyncDismissed));
+
+    /// <summary>UI text DataCompareSyncDone.</summary>
+    public static string DataCompareSyncDone => Get(nameof(DataCompareSyncDone));
+
+    /// <summary>UI text DataCompareSyncConflict.</summary>
+    public static string DataCompareSyncConflict => Get(nameof(DataCompareSyncConflict));
+
+    /// <summary>UI text DataCompareSyncFailed.</summary>
+    public static string DataCompareSyncFailed => Get(nameof(DataCompareSyncFailed));
+
+    /// <summary>UI text DataCompareSyncUnknown.</summary>
+    public static string DataCompareSyncUnknown => Get(nameof(DataCompareSyncUnknown));
+
+    /// <summary>UI text DataCompareNeedSides.</summary>
+    public static string DataCompareNeedSides => Get(nameof(DataCompareNeedSides));
+
+    /// <summary>UI text DataCompareReportSave.</summary>
+    public static string DataCompareReportSave => Get(nameof(DataCompareReportSave));
+
+    /// <summary>UI text DataCompareReportKind.</summary>
+    public static string DataCompareReportKind => Get(nameof(DataCompareReportKind));
+
+    /// <summary>UI text DataCompareReportKey.</summary>
+    public static string DataCompareReportKey => Get(nameof(DataCompareReportKey));
+
+    /// <summary>UI text GenerateMenu.</summary>
+    public static string GenerateMenu => Get(nameof(GenerateMenu));
+
+    /// <summary>UI text GenerateReadOnly.</summary>
+    public static string GenerateReadOnly => Get(nameof(GenerateReadOnly));
+
+    /// <summary>UI text GenerateAdd.</summary>
+    public static string GenerateAdd => Get(nameof(GenerateAdd));
+
+    /// <summary>UI text GenerateAddLabel.</summary>
+    public static string GenerateAddLabel => Get(nameof(GenerateAddLabel));
+
+    /// <summary>UI text GenerateSeed.</summary>
+    public static string GenerateSeed => Get(nameof(GenerateSeed));
+
+    /// <summary>UI text GenerateRows.</summary>
+    public static string GenerateRows => Get(nameof(GenerateRows));
+
+    /// <summary>UI text GenerateTableLabel.</summary>
+    public static string GenerateTableLabel => Get(nameof(GenerateTableLabel));
+
+    /// <summary>UI text GenerateNullPercent.</summary>
+    public static string GenerateNullPercent => Get(nameof(GenerateNullPercent));
+
+    /// <summary>UI text GenerateConfirmButton.</summary>
+    public static string GenerateConfirmButton => Get(nameof(GenerateConfirmButton));
+
+    /// <summary>UI text GenerateDismissButton.</summary>
+    public static string GenerateDismissButton => Get(nameof(GenerateDismissButton));
+
+    /// <summary>UI text GenerateApplySuggestions.</summary>
+    public static string GenerateApplySuggestions => Get(nameof(GenerateApplySuggestions));
+
+    /// <summary>UI text GenerateSaveReport.</summary>
+    public static string GenerateSaveReport => Get(nameof(GenerateSaveReport));
+
+    /// <summary>UI text ValueModeText.</summary>
+    public static string ValueModeText => Get(nameof(ValueModeText));
+
+    /// <summary>UI text ValueModeJson.</summary>
+    public static string ValueModeJson => Get(nameof(ValueModeJson));
+
+    /// <summary>UI text ValueModeXml.</summary>
+    public static string ValueModeXml => Get(nameof(ValueModeXml));
+
+    /// <summary>UI text ValueModeHex.</summary>
+    public static string ValueModeHex => Get(nameof(ValueModeHex));
+
+    /// <summary>UI text ValueModeImage.</summary>
+    public static string ValueModeImage => Get(nameof(ValueModeImage));
+
+    /// <summary>UI text ValueModeDocument.</summary>
+    public static string ValueModeDocument => Get(nameof(ValueModeDocument));
+
+    /// <summary>UI text ValueSaveAs.</summary>
+    public static string ValueSaveAs => Get(nameof(ValueSaveAs));
+
+    /// <summary>UI text ValueInfo.</summary>
+    public static string ValueInfo => Get(nameof(ValueInfo));
+
+    /// <summary>UI text ValueKindBinary.</summary>
+    public static string ValueKindBinary => Get(nameof(ValueKindBinary));
+
+    /// <summary>UI text ValueKindText.</summary>
+    public static string ValueKindText => Get(nameof(ValueKindText));
+
+    /// <summary>UI text ValueImageTooLarge.</summary>
+    public static string ValueImageTooLarge => Get(nameof(ValueImageTooLarge));
+
+    /// <summary>UI text ValueImageInvalid.</summary>
+    public static string ValueImageInvalid => Get(nameof(ValueImageInvalid));
+
+    /// <summary>UI text ValueDocumentOnly.</summary>
+    public static string ValueDocumentOnly => Get(nameof(ValueDocumentOnly));
+
+    /// <summary>UI text ValueSaving.</summary>
+    public static string ValueSaving => Get(nameof(ValueSaving));
+
+    /// <summary>UI text ValueSaved.</summary>
+    public static string ValueSaved => Get(nameof(ValueSaved));
+
+    /// <summary>UI text ValueSaveFailed.</summary>
+    public static string ValueSaveFailed => Get(nameof(ValueSaveFailed));
+
+    /// <summary>UI text ValuePreparing.</summary>
+    public static string ValuePreparing => Get(nameof(ValuePreparing));
+
+    /// <summary>UI text ValueZoomIn.</summary>
+    public static string ValueZoomIn => Get(nameof(ValueZoomIn));
+
+    /// <summary>UI text ValueZoomOut.</summary>
+    public static string ValueZoomOut => Get(nameof(ValueZoomOut));
+
+    /// <summary>UI text ValueZoomFit.</summary>
+    public static string ValueZoomFit => Get(nameof(ValueZoomFit));
+
+    /// <summary>UI text ShortcutSaveValue.</summary>
+    public static string ShortcutSaveValue => Get(nameof(ShortcutSaveValue));
+
+    /// <summary>UI text ShortcutMap.</summary>
+    public static string ShortcutMap => Get(nameof(ShortcutMap));
+
+    /// <summary>UI text ErrorTransferSpatial.</summary>
+    public static string ErrorTransferSpatial => Get(nameof(ErrorTransferSpatial));
+
+    /// <summary>UI text MapViewTitle.</summary>
+    public static string MapViewTitle => Get(nameof(MapViewTitle));
+
+    /// <summary>UI text MapLayerLabel.</summary>
+    public static string MapLayerLabel => Get(nameof(MapLayerLabel));
+
+    /// <summary>UI text MapLayerGeographic.</summary>
+    public static string MapLayerGeographic => Get(nameof(MapLayerGeographic));
+
+    /// <summary>UI text MapLayerPlane.</summary>
+    public static string MapLayerPlane => Get(nameof(MapLayerPlane));
+
+    /// <summary>UI text MapColumnLabel.</summary>
+    public static string MapColumnLabel => Get(nameof(MapColumnLabel));
+
+    /// <summary>UI text MapLatitude.</summary>
+    public static string MapLatitude => Get(nameof(MapLatitude));
+
+    /// <summary>UI text MapLongitude.</summary>
+    public static string MapLongitude => Get(nameof(MapLongitude));
+
+    /// <summary>UI text MapTreatAsGeographic.</summary>
+    public static string MapTreatAsGeographic => Get(nameof(MapTreatAsGeographic));
+
+    /// <summary>UI text MapSummary.</summary>
+    public static string MapSummary => Get(nameof(MapSummary));
+
+    /// <summary>UI text MapOmitted.</summary>
+    public static string MapOmitted => Get(nameof(MapOmitted));
+
+    /// <summary>UI text MapSimplified.</summary>
+    public static string MapSimplified => Get(nameof(MapSimplified));
+
+    /// <summary>UI text MapReprojected.</summary>
+    public static string MapReprojected => Get(nameof(MapReprojected));
+
+    /// <summary>UI text MapLimit.</summary>
+    public static string MapLimit => Get(nameof(MapLimit));
+
+    /// <summary>UI text MapLoadedRows.</summary>
+    public static string MapLoadedRows => Get(nameof(MapLoadedRows));
+
+    /// <summary>UI text MapExtraDimensions.</summary>
+    public static string MapExtraDimensions => Get(nameof(MapExtraDimensions));
+
+    /// <summary>UI text MapApproximate.</summary>
+    public static string MapApproximate => Get(nameof(MapApproximate));
+
+    /// <summary>UI text MapNoReprojection.</summary>
+    public static string MapNoReprojection => Get(nameof(MapNoReprojection));
+
+    /// <summary>UI text MapUnknownSystem.</summary>
+    public static string MapUnknownSystem => Get(nameof(MapUnknownSystem));
+
+    /// <summary>UI text MapPlaneNote.</summary>
+    public static string MapPlaneNote => Get(nameof(MapPlaneNote));
+
+    /// <summary>UI text MapNothing.</summary>
+    public static string MapNothing => Get(nameof(MapNothing));
+
+    /// <summary>UI text MapReading.</summary>
+    public static string MapReading => Get(nameof(MapReading));
+
+    /// <summary>UI text MapReprojecting.</summary>
+    public static string MapReprojecting => Get(nameof(MapReprojecting));
+
+    /// <summary>UI text MapCancelled.</summary>
+    public static string MapCancelled => Get(nameof(MapCancelled));
+
+    /// <summary>UI text MapCancel.</summary>
+    public static string MapCancel => Get(nameof(MapCancel));
+
+    /// <summary>UI text MapSavePng.</summary>
+    public static string MapSavePng => Get(nameof(MapSavePng));
+
+    /// <summary>UI text MapSaved.</summary>
+    public static string MapSaved => Get(nameof(MapSaved));
+
+    /// <summary>UI text MapSaveFailed.</summary>
+    public static string MapSaveFailed => Get(nameof(MapSaveFailed));
+
+    /// <summary>UI text MapCredit.</summary>
+    public static string MapCredit => Get(nameof(MapCredit));
+
+    /// <summary>UI text MapDrawingName.</summary>
+    public static string MapDrawingName => Get(nameof(MapDrawingName));
+
+    /// <summary>UI text ItemEditDocumentMenu.</summary>
+    public static string ItemEditDocumentMenu => Get(nameof(ItemEditDocumentMenu));
+
+    /// <summary>UI text ItemNewDocumentMenu.</summary>
+    public static string ItemNewDocumentMenu => Get(nameof(ItemNewDocumentMenu));
+
+    /// <summary>UI text ItemDuplicateDocumentMenu.</summary>
+    public static string ItemDuplicateDocumentMenu => Get(nameof(ItemDuplicateDocumentMenu));
+
+    /// <summary>UI text ItemDeleteDocumentMenu.</summary>
+    public static string ItemDeleteDocumentMenu => Get(nameof(ItemDeleteDocumentMenu));
+
+    /// <summary>UI text ItemEditKeyMenu.</summary>
+    public static string ItemEditKeyMenu => Get(nameof(ItemEditKeyMenu));
+
+    /// <summary>UI text ItemExpiryMenu.</summary>
+    public static string ItemExpiryMenu => Get(nameof(ItemExpiryMenu));
+
+    /// <summary>UI text ItemDeleteKeyMenu.</summary>
+    public static string ItemDeleteKeyMenu => Get(nameof(ItemDeleteKeyMenu));
+
+    /// <summary>UI text ItemNewKeyMenu.</summary>
+    public static string ItemNewKeyMenu => Get(nameof(ItemNewKeyMenu));
+
+    /// <summary>UI text ItemTitleDocument.</summary>
+    public static string ItemTitleDocument => Get(nameof(ItemTitleDocument));
+
+    /// <summary>UI text ItemTitleNewDocument.</summary>
+    public static string ItemTitleNewDocument => Get(nameof(ItemTitleNewDocument));
+
+    /// <summary>UI text ItemTitleKey.</summary>
+    public static string ItemTitleKey => Get(nameof(ItemTitleKey));
+
+    /// <summary>UI text ItemTitleNewKey.</summary>
+    public static string ItemTitleNewKey => Get(nameof(ItemTitleNewKey));
+
+    /// <summary>UI text ItemReading.</summary>
+    public static string ItemReading => Get(nameof(ItemReading));
+
+    /// <summary>UI text ItemReadCount.</summary>
+    public static string ItemReadCount => Get(nameof(ItemReadCount));
+
+    /// <summary>UI text ItemWaitingServer.</summary>
+    public static string ItemWaitingServer => Get(nameof(ItemWaitingServer));
+
+    /// <summary>UI text ItemReview.</summary>
+    public static string ItemReview => Get(nameof(ItemReview));
+
+    /// <summary>UI text ItemConfirm.</summary>
+    public static string ItemConfirm => Get(nameof(ItemConfirm));
+
+    /// <summary>UI text ItemReload.</summary>
+    public static string ItemReload => Get(nameof(ItemReload));
+
+    /// <summary>UI text ItemClose.</summary>
+    public static string ItemClose => Get(nameof(ItemClose));
+
+    /// <summary>UI text ItemFormat.</summary>
+    public static string ItemFormat => Get(nameof(ItemFormat));
+
+    /// <summary>UI text ItemNoUndo.</summary>
+    public static string ItemNoUndo => Get(nameof(ItemNoUndo));
+
+    /// <summary>UI text ItemFieldChanged.</summary>
+    public static string ItemFieldChanged => Get(nameof(ItemFieldChanged));
+
+    /// <summary>UI text ItemFieldAdded.</summary>
+    public static string ItemFieldAdded => Get(nameof(ItemFieldAdded));
+
+    /// <summary>UI text ItemFieldRemoved.</summary>
+    public static string ItemFieldRemoved => Get(nameof(ItemFieldRemoved));
+
+    /// <summary>UI text ItemDeleteDocument.</summary>
+    public static string ItemDeleteDocument => Get(nameof(ItemDeleteDocument));
+
+    /// <summary>UI text ItemSaved.</summary>
+    public static string ItemSaved => Get(nameof(ItemSaved));
+
+    /// <summary>UI text ItemCancelled.</summary>
+    public static string ItemCancelled => Get(nameof(ItemCancelled));
+
+    /// <summary>UI text ItemConflict.</summary>
+    public static string ItemConflict => Get(nameof(ItemConflict));
+
+    /// <summary>UI text ItemResultUnknown.</summary>
+    public static string ItemResultUnknown => Get(nameof(ItemResultUnknown));
+
+    /// <summary>UI text ItemRejected.</summary>
+    public static string ItemRejected => Get(nameof(ItemRejected));
+
+    /// <summary>UI text ItemFailed.</summary>
+    public static string ItemFailed => Get(nameof(ItemFailed));
+
+    /// <summary>UI text ItemReadOnlyTooLarge.</summary>
+    public static string ItemReadOnlyTooLarge => Get(nameof(ItemReadOnlyTooLarge));
+
+    /// <summary>UI text ItemReadOnlyView.</summary>
+    public static string ItemReadOnlyView => Get(nameof(ItemReadOnlyView));
+
+    /// <summary>UI text ItemReadOnlyTimeSeries.</summary>
+    public static string ItemReadOnlyTimeSeries => Get(nameof(ItemReadOnlyTimeSeries));
+
+    /// <summary>UI text ItemValueReadOnly.</summary>
+    public static string ItemValueReadOnly => Get(nameof(ItemValueReadOnly));
+
+    /// <summary>UI text ItemTypeReadOnly.</summary>
+    public static string ItemTypeReadOnly => Get(nameof(ItemTypeReadOnly));
+
+    /// <summary>UI text ItemTypeAndLength.</summary>
+    public static string ItemTypeAndLength => Get(nameof(ItemTypeAndLength));
+
+    /// <summary>UI text ItemTtl.</summary>
+    public static string ItemTtl => Get(nameof(ItemTtl));
+
+    /// <summary>UI text ItemNoTtl.</summary>
+    public static string ItemNoTtl => Get(nameof(ItemNoTtl));
+
+    /// <summary>UI text ItemTypeString.</summary>
+    public static string ItemTypeString => Get(nameof(ItemTypeString));
+
+    /// <summary>UI text ItemTypeHash.</summary>
+    public static string ItemTypeHash => Get(nameof(ItemTypeHash));
+
+    /// <summary>UI text ItemTypeList.</summary>
+    public static string ItemTypeList => Get(nameof(ItemTypeList));
+
+    /// <summary>UI text ItemTypeSet.</summary>
+    public static string ItemTypeSet => Get(nameof(ItemTypeSet));
+
+    /// <summary>UI text ItemTypeSortedSet.</summary>
+    public static string ItemTypeSortedSet => Get(nameof(ItemTypeSortedSet));
+
+    /// <summary>UI text ItemValue.</summary>
+    public static string ItemValue => Get(nameof(ItemValue));
+
+    /// <summary>UI text ItemField.</summary>
+    public static string ItemField => Get(nameof(ItemField));
+
+    /// <summary>UI text ItemMember.</summary>
+    public static string ItemMember => Get(nameof(ItemMember));
+
+    /// <summary>UI text ItemScore.</summary>
+    public static string ItemScore => Get(nameof(ItemScore));
+
+    /// <summary>UI text ItemSeconds.</summary>
+    public static string ItemSeconds => Get(nameof(ItemSeconds));
+
+    /// <summary>UI text ItemKeyName.</summary>
+    public static string ItemKeyName => Get(nameof(ItemKeyName));
+
+    /// <summary>UI text ItemTypeLabel.</summary>
+    public static string ItemTypeLabel => Get(nameof(ItemTypeLabel));
+
+    /// <summary>UI text ItemAdd.</summary>
+    public static string ItemAdd => Get(nameof(ItemAdd));
+
+    /// <summary>UI text ItemChange.</summary>
+    public static string ItemChange => Get(nameof(ItemChange));
+
+    /// <summary>UI text ItemRemove.</summary>
+    public static string ItemRemove => Get(nameof(ItemRemove));
+
+    /// <summary>UI text ItemPushHead.</summary>
+    public static string ItemPushHead => Get(nameof(ItemPushHead));
+
+    /// <summary>UI text ItemPushTail.</summary>
+    public static string ItemPushTail => Get(nameof(ItemPushTail));
+
+    /// <summary>UI text ItemSetExpiry.</summary>
+    public static string ItemSetExpiry => Get(nameof(ItemSetExpiry));
+
+    /// <summary>UI text ItemRemoveExpiry.</summary>
+    public static string ItemRemoveExpiry => Get(nameof(ItemRemoveExpiry));
+
+    /// <summary>UI text ItemDeleteKey.</summary>
+    public static string ItemDeleteKey => Get(nameof(ItemDeleteKey));
+
+    /// <summary>UI text ItemCreate.</summary>
+    public static string ItemCreate => Get(nameof(ItemCreate));
+
+    /// <summary>UI text ItemLoadedOf.</summary>
+    public static string ItemLoadedOf => Get(nameof(ItemLoadedOf));
+
+    /// <summary>UI text ItemLongList.</summary>
+    public static string ItemLongList => Get(nameof(ItemLongList));
+
+    /// <summary>UI text ItemSetMembersNotChanged.</summary>
+    public static string ItemSetMembersNotChanged => Get(nameof(ItemSetMembersNotChanged));
+
+    /// <summary>UI text ItemSecondsInvalid.</summary>
+    public static string ItemSecondsInvalid => Get(nameof(ItemSecondsInvalid));
+
+    /// <summary>UI text ItemKeyNameRequired.</summary>
+    public static string ItemKeyNameRequired => Get(nameof(ItemKeyNameRequired));
+
+    /// <summary>UI text ItemKeyOperation.</summary>
+    public static string ItemKeyOperation => Get(nameof(ItemKeyOperation));
+
+    /// <summary>UI text ItemBefore.</summary>
+    public static string ItemBefore => Get(nameof(ItemBefore));
+
+    /// <summary>UI text ItemAfter.</summary>
+    public static string ItemAfter => Get(nameof(ItemAfter));
+
+    /// <summary>UI text ItemScoreLine.</summary>
+    public static string ItemScoreLine => Get(nameof(ItemScoreLine));
+
+    /// <summary>UI text ItemPositionLine.</summary>
+    public static string ItemPositionLine => Get(nameof(ItemPositionLine));
+
+    /// <summary>UI text ItemKeyWillDisappear.</summary>
+    public static string ItemKeyWillDisappear => Get(nameof(ItemKeyWillDisappear));
+
+    /// <summary>UI text ItemExpiryWarning.</summary>
+    public static string ItemExpiryWarning => Get(nameof(ItemExpiryWarning));
+
+    /// <summary>UI text ItemKeepsExpiry.</summary>
+    public static string ItemKeepsExpiry => Get(nameof(ItemKeepsExpiry));
+
+    /// <summary>Text of the generator of fictitious data by its code (dots become underscores).</summary>
+    public static string GenerationText(string code) => Manager.GetString("Generate_" + code.Replace('.', '_'), Culture) ?? code;
 }

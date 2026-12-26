@@ -72,7 +72,21 @@ public sealed class LayerDependencyTests
             ]
         },
         {
+            Name(DataGenerationEngineAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                "Microsoft.Extensions.DependencyInjection.Abstractions", "Bogus",
+            ]
+        },
+        {
             Name(MigrationEngineAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        {
+            Name(DataEngineAssembly),
             [
                 Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
                 "Microsoft.Extensions.DependencyInjection.Abstractions",
@@ -305,6 +319,19 @@ public sealed class LayerDependencyTests
             .Where(a => a != ImportExportEngineAssembly)
             .SelectMany(a => a.GetReferencedAssemblies().Select(r => (From: Name(a), To: r.Name!)))
             .Where(x => x.To.StartsWith("Sylvan", StringComparison.Ordinal) || x.To.StartsWith("SpreadCheetah", StringComparison.Ordinal))
+            .ToArray();
+
+        Assert.Empty(offenders);
+    }
+
+    [Fact]
+    public void OnlyTheDataGenerationEngineReferencesBogus()
+    {
+        // ADR-MDA-077: Bogus stays inside Engines/DataGeneration.
+        var offenders = All
+            .Where(a => a != DataGenerationEngineAssembly)
+            .Where(a => a.GetReferencedAssemblies().Any(r => r.Name == "Bogus"))
+            .Select(Name)
             .ToArray();
 
         Assert.Empty(offenders);

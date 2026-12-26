@@ -33,6 +33,10 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
 
     public IDataEditProvider DataEditor => this;
 
+    public IDocumentEditProvider? DocumentEditor { get; set; }
+
+    public IKeyValueEditProvider? KeyValueEditor { get; set; }
+
     public IMonitoringProvider? Monitoring { get; set; }
 
     public ICatalogProvider? Catalog { get; set; }

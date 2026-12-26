@@ -160,9 +160,9 @@ public static class ScriptFileStore
         try
         {
             var full = Path.GetFullPath(path);
-            var temporary = full + ".mda-tmp";
-            await File.WriteAllBytesAsync(temporary, ScriptFileCodec.Encode(text, encoding), cancellationToken);
-            File.Move(temporary, full, overwrite: true);
+            using var file = new AtomicFile(full);
+            await File.WriteAllBytesAsync(file.TemporaryPath, ScriptFileCodec.Encode(text, encoding), cancellationToken);
+            file.Commit();
             return Result.Success();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)

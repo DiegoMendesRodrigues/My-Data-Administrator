@@ -251,6 +251,17 @@ public partial class MainWindow : Window
         return false;
     }
 
+    private async void OnGenerateDataAsync(object? sender, RoutedEventArgs e)
+    {
+        if (Shell is { } shell)
+        {
+            await GenerateDataAsync(shell);
+        }
+    }
+
+    private Task GenerateDataAsync(ShellViewModel shell) =>
+        shell.CurrentWorkspace is { } workspace ? GenerateDataWindow.ShowAsync(this, workspace.GenerateData()) : Task.CompletedTask;
+
     private void OnShortcut(object? sender, KeyEventArgs e)
     {
         if (Shell is not { } shell || MainMenu.IsOpen || ShortcutGestures.FromKey(e) is not { } gesture)
@@ -330,6 +341,13 @@ public partial class MainWindow : Window
                 break;
             case "generateUuid":
                 GenerateUuid();
+                break;
+            case "generateData":
+                if (shell.CanGenerateData)
+                {
+                    _ = GenerateDataAsync(shell);
+                }
+
                 break;
             case "about":
                 OnAboutAsync(this, new RoutedEventArgs());

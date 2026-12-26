@@ -144,6 +144,9 @@
                 <MenuItem Header="{x:Static res:Strings.MenuImportData}" Click="OnImportConnectionAsync" Name="ImportConnectionItem">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconImport}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.MenuSearchDatabase}" Click="OnSearchAsync" Tag="searchDatabase" Name="SearchConnectionItem">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.MenuCompareMigrate}" Click="OnCompareAsync" Name="CompareConnectionItem">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconSync}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
@@ -197,6 +200,9 @@
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconImport}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
+                <MenuItem Header="{x:Static res:Strings.MenuTransferTables}" Click="OnFolderTransferAsync" IsVisible="{Binding IsTablesFolder}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.ExplorerRefreshTables}" Tag="refreshTables" Click="OnRefreshTablesAsync">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconRefresh}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
@@ -257,6 +263,9 @@
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconTable}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
+                <MenuItem Header="{x:Static res:Strings.MenuTransferTables}" Click="OnFolderTransferAsync" IsVisible="{Binding IsTablesFolder}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.ExplorerRefreshTables}" Tag="refreshTables" Click="OnRefreshTablesAsync">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconRefresh}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
@@ -276,6 +285,12 @@
               <ContextMenu Opening="OnConnectionMenuOpening">
                 <MenuItem Header="{x:Static res:Strings.ExplorerOpenData}" Click="OnOpenData">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconTable}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.ItemNewDocumentMenu}" Name="NewDocumentItem" Click="OnNewDocumentAsync" IsVisible="False">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.ItemNewKeyMenu}" Name="NewKeyItem" Click="OnNewKeyAsync" IsVisible="False">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.MenuViewColumn}" Click="OnViewColumnAsync" IsVisible="{Binding IsColumn}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
@@ -329,7 +344,16 @@
                 <MenuItem Header="{x:Static res:Strings.MenuImportData}" Click="OnImportTableAsync" Name="ImportTableItem" IsVisible="{Binding IsLocalTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconImport}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.GenerateMenu}" Name="GenerateTableItem" Click="OnGenerateTableAsync" IsVisible="{Binding IsLocalTable}" ToolTip.ShowOnDisabled="True">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconDataGenerator}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <Separator IsVisible="{Binding IsTable}" />
+                <MenuItem Header="{x:Static res:Strings.MenuCompareData}" Name="CompareDataItem" Click="OnNodeCompareDataAsync" IsVisible="{Binding IsTable}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconSync}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.MenuTransferTables}" Name="TransferTableItem" Click="OnNodeTransferAsync" IsVisible="{Binding IsTable}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.TableCopy}" Tag="copyTable" Click="OnCopyTable" IsVisible="{Binding IsTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconCopy}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
@@ -415,6 +439,9 @@
                 </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.MenuRefresh}" Click="OnRefreshConnectionAsync" IsEnabled="{Binding IsConnected}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconRefresh}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.MenuSearchDatabase}" Click="OnSearchAsync" Tag="searchDatabase" Name="SearchDatabaseItem">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
                 <MenuItem Header="{x:Static res:Strings.CatalogProperties}" Click="OnDatabaseProperties">

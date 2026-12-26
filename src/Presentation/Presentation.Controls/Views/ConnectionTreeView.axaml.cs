@@ -51,12 +51,26 @@ public partial class ConnectionTreeView : UserControl
                 item.IsEnabled = (DataContext as ConnectionTreeViewModel)?.HasHidden == true;
             }
 
-            if (item.Name is "ImportConnectionItem" or "CompareConnectionItem" or "ImportFolderItem" or "ModelFolderItem" or "ImportTableItem" or "ModelTableItem")
+            if (item.Name is "ImportConnectionItem" or "CompareConnectionItem" or "CompareDataItem" or "ImportFolderItem" or "ModelFolderItem" or "ImportTableItem" or "ModelTableItem" or "GenerateTableItem")
             {
                 // Only relational databases have a structure to model, compare and import into; importing also writes.
                 var profile = ProfileOf(menu.DataContext);
                 item.IsEnabled = profile is { } p && (DataContext as ConnectionTreeViewModel)?.IsRelational(p.ConnectorId) == true
-                    && !(p.ReadOnly && item.Name.StartsWith("Import", StringComparison.Ordinal));
+                    && !(p.ReadOnly && (item.Name.StartsWith("Import", StringComparison.Ordinal) || item.Name == "GenerateTableItem"));
+                if (item.Name == "GenerateTableItem")
+                {
+                    ToolTip.SetTip(item, profile is { ReadOnly: true } ? Strings.GenerateReadOnly : null);
+                }
+            }
+
+            if (item.Name is "NewDocumentItem" or "NewKeyItem")
+            {
+                // Only the connectors tested for writes, and never on a read-only profile (ADR-MDA-080, ADR-MDA-081).
+                var profile = ProfileOf(menu.DataContext);
+                var kind = (menu.DataContext as MetadataNodeViewModel)?.Object.Kind;
+                item.IsVisible = profile is { ReadOnly: false } && (item.Name == "NewDocumentItem"
+                    ? profile.ConnectorId == "mongodb" && kind is DatabaseObjectKind.Table or DatabaseObjectKind.Collection
+                    : profile.ConnectorId == "redis" && kind is DatabaseObjectKind.Catalog or DatabaseObjectKind.Table);
             }
 
             if (item.Name is "VacuumTableItem" or "VacuumDatabaseItem")

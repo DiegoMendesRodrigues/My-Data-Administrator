@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Spatial;
 using MyDataAdministrator.Domain.Databases;
 
 namespace MyDataAdministrator.Connectors.Relational;
@@ -77,6 +78,9 @@ public sealed class SqlLiteralFormatter(BrowseDialect dialect) : ISqlLiteralForm
                 return "'" + guid.ToString("D") + "'";
             case byte[] bytes:
                 return Bytes(bytes);
+            case SpatialValue shape:
+                warning = "spatial_as_text";
+                return Text(shape.ToString());
             default:
                 warning = "unsupported_type";
                 return Text(Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty);

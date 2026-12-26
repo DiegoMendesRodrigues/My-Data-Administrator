@@ -57,8 +57,9 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
                 KeyValueCommandKind.Read => ReadAsync(database, request, cancellationToken),
                 _ => InfoAsync(server, request),
             };
-            var (columns, rows) = await work.WaitAsync(cancellationToken).ConfigureAwait(false);
-            return new QueryExecutionResult([QueryResultSet.FromRows(columns, rows)], null, Stopwatch.GetElapsedTime(started), null);
+            var (columns, rows, ids) = await work.WaitAsync(cancellationToken).ConfigureAwait(false);
+            return new QueryExecutionResult(
+                [QueryResultSet.FromRows(columns, rows) with { RowIds = ids }], null, Stopwatch.GetElapsedTime(started), null);
         }
         catch (KeyNotFoundException)
         {
@@ -93,21 +94,24 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
         }
     }
 
-    internal static async Task<(List<ColumnDefinition>, List<IReadOnlyList<object?>>)> ScanAsync(
+    internal static async Task<(List<ColumnDefinition>, List<IReadOnlyList<object?>>, IReadOnlyList<string?>?)> ScanAsync(
         IServer server, IDatabase database, int number, KeyValueCommand request, CancellationToken cancellationToken)
     {
-        var keys = new List<string>();
+        // The name shown and the bytes that identify the key: a binary name does not survive as text.
+        var keys = new List<(string Name, byte[] Bytes)>();
         await foreach (var key in server.KeysAsync(number, request.Argument, 1000).WithCancellation(cancellationToken).ConfigureAwait(false))
         {
-            keys.Add(key.ToString());
+            keys.Add((key.ToString(), (byte[]?)key ?? []));
             if (keys.Count >= MaxScannedKeys)
             {
                 break;
             }
         }
 
-        keys.Sort(StringComparer.Ordinal);
+        keys.Sort(static (a, b) =>
+            string.CompareOrdinal(a.Name, b.Name) is var order && order != 0 ? order : a.Bytes.AsSpan().SequenceCompareTo(b.Bytes));
         var rows = new List<IReadOnlyList<object?>>();
+        var chosen = new List<byte[]>();
 
         // Without a type filter the page is known from the sorted keys, so only its keys are asked for their type.
         var filtered = request.Type is not null;
@@ -116,7 +120,7 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
         {
             var size = Math.Min(filtered ? TypeBatch : Math.Min(TypeBatch, request.Limit - rows.Count), keys.Count - offset);
             var chunk = keys.GetRange(offset, size);
-            var types = await Task.WhenAll(chunk.Select(k => database.KeyTypeAsync(k))).ConfigureAwait(false);
+            var types = await Task.WhenAll(chunk.Select(k => database.KeyTypeAsync(k.Bytes))).ConfigureAwait(false);
             for (var i = 0; i < chunk.Count && rows.Count < request.Limit; i++)
             {
                 var type = types[i].ToString().ToLowerInvariant();
@@ -131,11 +135,12 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
                     continue;
                 }
 
-                rows.Add(new object?[] { chunk[i], type, null });
+                rows.Add(new object?[] { chunk[i].Name, type, null });
+                chosen.Add(chunk[i].Bytes);
             }
         }
 
-        var ttls = await Task.WhenAll(rows.Select(r => database.KeyTimeToLiveAsync((string)r[0]!))).ConfigureAwait(false);
+        var ttls = await Task.WhenAll(chosen.Select(k => database.KeyTimeToLiveAsync(k))).ConfigureAwait(false);
         for (var i = 0; i < rows.Count; i++)
         {
             ((object?[])rows[i])[2] = ttls[i] is { } ttl ? (long)Math.Ceiling(ttl.TotalSeconds) : null;
@@ -143,10 +148,11 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
 
         return (
             [new("key", "string", typeof(string), false), new("type", "string", typeof(string), false), new("ttl_seconds", "int64", typeof(long), true)],
-            rows);
+            rows,
+            [.. chosen.Select(Convert.ToBase64String)]);
     }
 
-    private static async Task<(List<ColumnDefinition>, List<IReadOnlyList<object?>>)> ReadAsync(
+    private static async Task<(List<ColumnDefinition>, List<IReadOnlyList<object?>>, IReadOnlyList<string?>?)> ReadAsync(
         IDatabase database, KeyValueCommand request, CancellationToken cancellationToken)
     {
         var key = (RedisKey)request.Argument;
@@ -164,7 +170,7 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
                     ? await database.StringGetRangeAsync(key, 0, MaxStringBytes - 1).ConfigureAwait(false)
                     : await database.StringGetAsync(key).ConfigureAwait(false);
                 rows.Add(new object?[] { Text(value), length });
-                return (Columns(("value", typeof(string)), ("length", typeof(long))), rows);
+                return (Columns(("value", typeof(string)), ("length", typeof(long))), rows, null);
             case RedisType.Hash:
                 await foreach (var entry in database.HashScanAsync(key, pageSize: 250).WithCancellation(cancellationToken).ConfigureAwait(false))
                 {
@@ -176,11 +182,11 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
                 }
 
                 rows.Sort((a, b) => string.CompareOrdinal((string?)a[0], (string?)b[0]));
-                return (Columns(("field", typeof(string)), ("value", typeof(string))), rows);
+                return (Columns(("field", typeof(string)), ("value", typeof(string))), rows, null);
             case RedisType.List:
                 var items = await database.ListRangeAsync(key, 0, limit - 1).ConfigureAwait(false);
                 rows.AddRange(items.Select((v, i) => (IReadOnlyList<object?>)new object?[] { (long)i, Text(v) }));
-                return (Columns(("index", typeof(long)), ("value", typeof(string))), rows);
+                return (Columns(("index", typeof(long)), ("value", typeof(string))), rows, null);
             case RedisType.Set:
                 await foreach (var member in database.SetScanAsync(key, pageSize: 250).WithCancellation(cancellationToken).ConfigureAwait(false))
                 {
@@ -192,11 +198,11 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
                 }
 
                 rows.Sort((a, b) => string.CompareOrdinal((string?)a[0], (string?)b[0]));
-                return (Columns(("member", typeof(string))), rows);
+                return (Columns(("member", typeof(string))), rows, null);
             case RedisType.SortedSet:
                 var scored = await database.SortedSetRangeByRankWithScoresAsync(key, 0, limit - 1).ConfigureAwait(false);
                 rows.AddRange(scored.Select(e => (IReadOnlyList<object?>)new object?[] { Text(e.Element), e.Score }));
-                return (Columns(("member", typeof(string)), ("score", typeof(double))), rows);
+                return (Columns(("member", typeof(string)), ("score", typeof(double))), rows, null);
             case RedisType.Stream:
                 var entries = await database.StreamRangeAsync(key, count: limit).ConfigureAwait(false);
                 rows.AddRange(entries.Select(e => (IReadOnlyList<object?>)new object?[]
@@ -204,20 +210,20 @@ internal sealed class RedisQueryExecutor : IQueryExecutor, IStreamingQueryExecut
                     e.Id.ToString(),
                     string.Join(", ", e.Values.Select(v => $"{Text(v.Name)}={Text(v.Value)}")),
                 }));
-                return (Columns(("id", typeof(string)), ("fields", typeof(string))), rows);
+                return (Columns(("id", typeof(string)), ("fields", typeof(string))), rows, null);
             case RedisType.None:
                 throw new KeyNotFoundException();
             default:
                 rows.Add(new object?[] { type.ToString().ToLowerInvariant(), "Values of this type are not shown." });
-                return (Columns(("type", typeof(string)), ("note", typeof(string))), rows);
+                return (Columns(("type", typeof(string)), ("note", typeof(string))), rows, null);
         }
     }
 
-    private static async Task<(List<ColumnDefinition>, List<IReadOnlyList<object?>>)> InfoAsync(IServer server, KeyValueCommand request)
+    private static async Task<(List<ColumnDefinition>, List<IReadOnlyList<object?>>, IReadOnlyList<string?>?)> InfoAsync(IServer server, KeyValueCommand request)
     {
         var rows = (await ReadInfoAsync(server, request.Argument.ToLowerInvariant()).ConfigureAwait(false))
             .Select(p => (IReadOnlyList<object?>)new object?[] { p.Key, p.Value }).ToList();
-        return ([new("property", "string", typeof(string), false), new("value", "string", typeof(string), true)], rows);
+        return ([new("property", "string", typeof(string), false), new("value", "string", typeof(string), true)], rows, null);
     }
 
     /// <summary>Runs <c>INFO section</c> and returns its <c>name:value</c> lines (the section name was validated against a fixed list).</summary>

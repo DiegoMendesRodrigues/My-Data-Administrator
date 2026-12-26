@@ -25,6 +25,20 @@ public sealed class RelationalBrowseBuilderTests
     }
 
     [Fact]
+    public void RowsByKey_UseParameters_ForOneAndForSeveralColumns()
+    {
+        var builder = new RelationalBrowseBuilder(BrowseDialect.PostgreSql);
+
+        var single = builder.BuildRowsByKeyCommand(new DataKeyQuery(Table("public", "t"), ["id", "na\"me"], ["id"], [[1], [2]]));
+        var composite = builder.BuildRowsByKeyCommand(new DataKeyQuery(Table("public", "t"), ["a", "b"], ["a", "b"], [["x'", 1], ["y", 2]]));
+
+        Assert.Equal("SELECT \"id\", \"na\"\"me\" FROM \"public\".\"t\" WHERE \"id\" IN (@p0, @p1)", single.Value.Text);
+        Assert.True(single.Value.IsReadOnlyIntent);
+        Assert.Contains("(\"a\" = @p0 AND \"b\" = @p1) OR (\"a\" = @p2 AND \"b\" = @p3)", composite.Value.Text, StringComparison.Ordinal);
+        Assert.Equal(["x'", 1, "y", 2], composite.Value.Parameters.Values);
+    }
+
+    [Fact]
     public void FirstPage_FollowsThePrimaryKey_AndReadsOneRowMore()
     {
         var command = Build(BrowseDialect.PostgreSql, Table("public", "items"));
