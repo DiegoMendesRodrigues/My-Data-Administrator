@@ -1,10 +1,10 @@
 ---
 author: Projeto My Data Administrator
-date: 19 de dezembro de 2026
+date: 25 de dezembro de 2026
 subtitle: Plataforma desktop open source para administração,
   desenvolvimento, exploração e análise de bancos de dados
 title: My Data Administrator --- Especificação Funcional e Técnica
-version: 1.2
+version: 1.3
 ---
 
 # MY DATA ADMINISTRATOR
@@ -17,8 +17,8 @@ exploração e análise de bancos de dados**
 -   Gratuito e de código aberto.
 -   Windows 11 e distribuições Linux selecionadas.
 -   Licença proposta: Apache License 2.0.
--   Versão do documento: 1.2.
--   Data: 19/12/2026.
+-   Versão do documento: 1.3.
+-   Data: 25/12/2026.
 
 > Documento oficial de referência para planejamento, arquitetura, implementação, validação e evolução do produto.
 
@@ -34,9 +34,9 @@ exploração e análise de bancos de dados**
   Documento                           Especificação Funcional e Técnica
                                       (EFT)
 
-  Versão                              1.2
+  Versão                              1.3
 
-  Data                                19 de dezembro de 2026
+  Data                                25 de dezembro de 2026
 
   Status                              Baseline oficial de requisitos e arquitetura do produto
 
@@ -56,6 +56,10 @@ exploração e análise de bancos de dados**
   -----------------------------------------------------------------------
   Versão                  Data                    Descrição
   ----------------------- ----------------------- -----------------------
+  1.3                     25/12/2026              Ferramentas de dados (Fase 11): RF-MDA-016, 036,
+                                                  037, 038 e 045, aprovados pelo responsável pelo
+                                                  produto.
+
   1.2                     19/12/2026              Editor de código: troca da baseline "Monaco ou
                                                   CodeMirror 6" por AvaloniaEdit (seções 6.4, 9,
                                                   14, 21 e 27), por decisão do responsável pelo
@@ -1732,6 +1736,7 @@ Os requisitos desta seção formalizam o comportamento mínimo esperado. A lista
 | RF-MDA-013 | O sistema DEVE gerar pré-visualização de scripts para operações estruturais relevantes. | P1 |
 | RF-MDA-014 | Operações destrutivas DEVEM exigir confirmação contextual e apresentar o alvo afetado. | P1 |
 | RF-MDA-015 | O sistema DEVE distinguir claramente operação não suportada de operação indisponível por permissão ou dependência. | P1 |
+| RF-MDA-016 | O sistema DEVE permitir buscar objetos e textos no banco inteiro, com limites e indicação do que não foi pesquisado. | P2 |
 
 ## 18.3. Editor e execução
 
@@ -1755,6 +1760,9 @@ Os requisitos desta seção formalizam o comportamento mínimo esperado. A lista
 | RF-MDA-033 | Transferências DEVEM suportar processamento em lotes ou streaming quando tecnicamente possível. | P1 |
 | RF-MDA-034 | O sistema DEVE produzir relatório de sucesso, falhas, registros ignorados e avisos de conversão. | P1 |
 | RF-MDA-035 | O sistema DEVE permitir configurar limites de memória, paralelismo e tamanho de lote. | P1/P2 |
+| RF-MDA-036 | O sistema DEVE gerar dados fictícios para tabelas, com prévia e confirmação antes de gravar. | P2 |
+| RF-MDA-037 | O sistema DEVE permitir agrupar, calcular e exibir gráficos sobre resultados, indicando o alcance dos valores. | P2 |
+| RF-MDA-038 | O sistema DEVE exibir dados espaciais em mapa; na primeira versão o mapa funciona sem rede. | P3 |
 
 ## 18.5. Modelagem, comparação e migração
 
@@ -1765,6 +1773,7 @@ Os requisitos desta seção formalizam o comportamento mínimo esperado. A lista
 | RF-MDA-042 | O sistema DEVE comparar estruturas e apresentar diferenças antes de sincronizar. | P2 |
 | RF-MDA-043 | O sistema DEVE manter histórico de migrações executadas pela própria aplicação ou por integração suportada. | P2 |
 | RF-MDA-044 | O sistema NÃO DEVE aplicar sincronização destrutiva sem pré-visualização e confirmação explícita. | P1 |
+| RF-MDA-045 | O sistema DEVE comparar dados entre tabelas e sincronizar o destino apenas com pré-visualização e confirmação; exclusões são opcionais e vêm desmarcadas. | P2 |
 
 ## 18.6. Operação, monitoramento e automação
 
@@ -2140,4 +2149,4 @@ Alterações futuras deverão ser registradas no histórico de versões, preserv
 
 O My Data Administrator será uma aplicação desktop gratuita e open source, com conectores oficiais mantidos pelo projeto, destinada à administração e ao desenvolvimento de dados em múltiplas tecnologias. O produto adotará uma experiência unificada sem presumir equivalência funcional entre bancos distintos. Segurança, transparência de capacidades, integridade dos dados, controle do usuário e modularidade serão princípios obrigatórios de implementação.
 
-**Fim da Especificação Funcional e Técnica — versão 1.2.**
+**Fim da Especificação Funcional e Técnica — versão 1.3.**

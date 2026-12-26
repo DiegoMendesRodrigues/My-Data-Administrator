@@ -88,3 +88,12 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-070](ADR-MDA-070-pastas-do-esquema-no-explorador.md) | Pastas do esquema no explorador | Aprovado |
 | [ADR-MDA-071](ADR-MDA-071-catalogos-do-servidor.md) | Catálogos do servidor, administração e tarefas salvas | Aprovado |
 | [ADR-MDA-072](ADR-MDA-072-nivel-bancos-de-dados.md) | Nível "Bancos de dados": várias bases por conexão | Aprovado |
+| [ADR-MDA-073](ADR-MDA-073-transferencia-em-lote-com-criacao.md) | Transferência em lote com criação das tabelas | Aprovado (25/12/2026; substitui a decisão 1 do ADR-027) |
+| [ADR-MDA-074](ADR-MDA-074-busca-no-banco-inteiro.md) | Busca de objetos e de texto no banco inteiro | Aprovado (25/12/2026) |
+| [ADR-MDA-075](ADR-MDA-075-agrupamento-e-graficos.md) | Agrupamento, cálculos e gráficos sobre o resultado | Aprovado (25/12/2026) |
+| [ADR-MDA-076](ADR-MDA-076-comparacao-e-sincronizacao-de-dados.md) | Comparação e sincronização de dados | Aprovado (25/12/2026) |
+| [ADR-MDA-077](ADR-MDA-077-gerador-de-dados-ficticios.md) | Gerador de dados fictícios | Aprovado (25/12/2026) |
+| [ADR-MDA-078](ADR-MDA-078-imagens-e-documentos.md) | Imagens e documentos no painel Valor | Aprovado (25/12/2026; estende o ADR-057) |
+| [ADR-MDA-079](ADR-MDA-079-dados-espaciais.md) | Dados espaciais em mapa | Aprovado (25/12/2026) |
+| [ADR-MDA-080](ADR-MDA-080-edicao-mongodb.md) | Edição de documentos no MongoDB | Aprovado (25/12/2026; estende o ADR-023) |
+| [ADR-MDA-081](ADR-MDA-081-edicao-redis.md) | Edição de chaves no Redis | Aprovado (25/12/2026; estende o ADR-024) |
