@@ -34,8 +34,8 @@ Marcar cada item com o resultado, o sistema e a versão do servidor.
 
 Transferência (ADR-MDA-073):
 
-- A compensação em MySQL e MariaDB (apagar o que a unidade criou) não foi executada localmente contra um servidor; Oracle e Firebird nunca foram executados contra servidor.
-- O teste de aceite com 20 tabelas, ciclo, autorreferência e identidade (`DesktopCompositionTests.BatchTransfer.Matrix.cs`) cobre PostgreSQL, SQL Server e MySQL nos seis sentidos e injeta falha em passos de criar, copiar, índice e FK. **Localmente só rodaram as pernas SQL Server↔SQL Server e SQLite→SQL Server, e a falha injetada em SQL Server (LocalDB).** As pernas com PostgreSQL e MySQL ainda não rodaram: dependem do CI.
+- A compensação (apagar o que a unidade criou) roda no CI contra MySQL e MariaDB; em Oracle e Firebird nunca foi executada contra servidor.
+- O teste de aceite com 20 tabelas, ciclo, autorreferência e identidade (`DesktopCompositionTests.BatchTransfer.Matrix.cs`) cobre PostgreSQL, SQL Server e MySQL nos seis sentidos e injeta falha em passos de criar, copiar, índice e FK. Rodou no CI (job Ubuntu) em 26/12/2026, sem falhas; localmente só as pernas com SQL Server (LocalDB) e a origem SQLite.
 - A falha é injetada no executor do conector (sem derrubar a conexão); falha no `COMMIT` e na sequência de identidade não é injetada.
 - A partir do PostgreSQL, um `CHECK` sobre coluna `numeric` vem do catálogo com conversão de tipo (`(0)::numeric`) e não é traduzido para outro banco: aparece como regra não recriada. O teste usa `CHECK` em coluna inteira.
 - As sequências do Oracle e do Firebird não avançam depois de copiar valores de identidade.
@@ -47,7 +47,7 @@ Busca (ADR-MDA-074):
 
 Agrupamento, gráficos e comparação (ADR-MDA-075 e 076):
 
-- PostgreSQL, MySQL e MariaDB só são conferidos no CI.
+- PostgreSQL, MySQL e MariaDB são conferidos só no CI (passaram em 26/12/2026).
 - A escolha de chave oferece só a chave de linha e as restrições primárias e únicas `NOT NULL` declaradas; índice único sem restrição não aparece (não há como distinguir um índice parcial).
 - Comparação sem medição com tabelas largas ou servidor em rede.
 - Sem fotografia fora de PostgreSQL, MySQL e MariaDB.
@@ -60,11 +60,11 @@ Gerador (ADR-MDA-077):
 Imagens, documentos e mapa (ADR-MDA-078 e 079):
 
 - Não há leitura de BLOB sob demanda: uma página com 200 BLOBs de 1 MiB retém cerca de 200 MiB.
-- PostGIS, MySQL e MariaDB espaciais só são conferidos no CI. DuckDB não desenha `GEOMETRY`; Oracle, Db2 e Firebird não têm suporte.
+- PostGIS, MySQL e MariaDB espaciais são conferidos só no CI (passaram em 26/12/2026). DuckDB não desenha `GEOMETRY`; Oracle, Db2 e Firebird não têm suporte.
 
 Edição em MongoDB e Redis (ADR-MDA-080 e 081):
 
-- Os testes com servidor só rodam no CI.
+- Os testes com servidor rodam só no CI (MongoDB e Redis passaram em 26/12/2026).
 - FerretDB e Valkey não oferecem edição (não testados).
 - No Redis, os valores de um hash ou de uma lista são lidos antes de se saber se passam de 1 MiB: uma coleção de até 10.000 itens muito grandes pode usar muita memória.
 
