@@ -41,3 +41,7 @@ O editor aceita **um comando JSON de leitura** (não é SQL), com exatamente um 
 - Sem ordenação por coluna na grade; `ttl_seconds` e `type` só aparecem, o filtro de TTL não existe.
 - Cancelamento: a chamada deixa de esperar na hora, mas o servidor termina o comando (`Parcial`).
 - Um só servidor por sessão (o primeiro endereço); cluster e sentinela não são tratados.
+
+## Ferramentas de dados (Fase 11)
+
+Sem busca no banco e sem transferência. Agrupamento e gráficos valem só sobre as linhas carregadas. Backup (ADR-MDA-059): `redis-cli --rdb`, também no Valkey.

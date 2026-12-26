@@ -11,7 +11,7 @@
 - Há um executável (`MyDataAdministrator`) e um host auxiliar (`MyDataAdministrator.ConnectorHost`); versão `0.1.0` no projeto Desktop.
 - O CI faz restore travado, formato, build e testes em Windows e Ubuntu; `dependencies.yml` verifica vulnerabilidades. **Não há pipeline de release, SBOM, pacote, instalador nem assinatura.**
 - O ADR-MDA-007 já decide: publicação autocontida x86-64 sem trimming, host na mesma pasta com hash conferido, Inno Setup e ZIP no Windows, `nfpm` (DEB, RPM), tarball e AppImage no Linux, SHA-256, atestação, SignPath Foundation, atualização só por aviso opcional.
-- Os aceites manuais das Fases 3, 4, 6, 7 e 8 não foram feitos.
+- Os aceites manuais das Fases 3, 4, 6, 7, 8 e 11 não foram feitos; o da Fase 10 é parcial. O da Fase 5 foi concluído.
 
 ## Sprints
 
@@ -23,7 +23,7 @@
 | 66 | **Linux.** Descritor `nfpm` (DEB e RPM, com `libsecret-tools` e bibliotecas gráficas como dependências), tarball, AppImage, `.desktop` e ícones | Pacotes gerados no CI e instalados em contêineres Debian, Ubuntu e Fedora | 64 |
 | 67 | **Pipeline de release.** Workflow por tag SemVer com permissões mínimas e ações fixadas por SHA: build, testes, vulnerabilidades, pacotes, SBOM, checksums, atestação, rascunho de release; passo de assinatura desligado até haver certificado; script de verificação | O workflow roda por acionamento manual sem publicar nada; o script confere checksum e atestação | 65, 66 |
 | 68 | **Aviso de atualização** (ADR-007, opção E1): desligado por padrão, consulta só os metadados da última release, avisa e abre a página; nada é baixado nem instalado | Testes com servidor falso; sem ligar, nenhuma requisição | 64 |
-| 69 | **Endurecimento e compatibilidade.** Revisão de segurança e de licenças (inclui a Oracle FUTC e os avisos de cada pacote), matriz de versões dos SGBDs e drivers (ADR-MDA-054), conferência de traduções e de acessibilidade que um teste alcança | Achados corrigidos ou registrados com dono; matriz publicada em `docs/connectors/` | 57 |
+| 69 | **Endurecimento e compatibilidade.** Revisão de segurança e de licenças (inclui a Oracle FUTC e os avisos de cada pacote), matriz de versões dos SGBDs e drivers (ADR-MDA-054, a redigir), conferência de traduções e de acessibilidade que um teste alcança | Achados corrigidos ou registrados com dono; matriz publicada em `docs/connectors/` | 57 |
 | 70 | **Documentação e encerramento.** Guia de instalação por sistema, manual do usuário, diagramas de arquitetura, notas de versão `1.0.0-rc.1`, `SECURITY.md`, `docs/plano/Fase-9-aceite.md`, `CLAUDE.md` | A lista da EFT §29 está completa | 65 a 69 |
 
 Podem correr em paralelo: 65 e 66; 68 e 69.
@@ -45,13 +45,13 @@ Podem correr em paralelo: 65 e 66; 68 e 69.
 ## O que depende de uma pessoa
 
 - Instalar em máquina limpa (Windows 11 e as distribuições da EFT) e conferir o cofre.
-- Aceites manuais das Fases 3, 4, 6, 7 e 8: IME, leitores de tela, escalas, X11 e Wayland, servidores e provedores de IA reais.
+- Aceites manuais das Fases 3, 4, 6, 7, 8, 10 e 11: IME, leitores de tela, escalas, X11 e Wayland, servidores e provedores de IA reais.
 - Cadastro no SignPath e chave GPG dos pacotes Linux.
 - Db2 contra um servidor real.
 
 ## Fora do escopo
 
-Atualização automática, MSIX, arm64, macOS, telemetria, lojas e repositórios de distribuição, `pg_dump`/`mysqldump` (continua adiado), Informix (reservado, ADR-MDA-041), parser e LSP por dialeto (ADR-MDA-008 continua pendente), Data Quality e Modeling Assistant.
+Atualização automática, MSIX, arm64, macOS, telemetria, lojas e repositórios de distribuição, Informix (reservado, ADR-MDA-041), parser e LSP por dialeto (ADR-MDA-008 continua pendente), Data Quality e Modeling Assistant.
 
 ## Riscos
 

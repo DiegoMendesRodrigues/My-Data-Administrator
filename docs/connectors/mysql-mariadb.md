@@ -29,4 +29,10 @@ Todas as ações geram DDL do dialeto; o MySQL e o MariaDB confirmam DDL na hora
 
 ## Monitoramento (Fase 7, ADR-MDA-042 a 044)
 
-Sessões, bloqueios, métricas, consultas custosas (`performance_schema.events_statements_summary_by_digest`) e plano por `EXPLAIN`, no MySQL e no MariaDB. O `performance_schema` precisa estar ligado e o usuário precisa de acesso a ele. O **MariaDB não tem testes próprios** de monitoramento: usa o código do MySQL. **Backup:** `mysqldump` ficou adiado; sem a porta `Backup`. Aurora MySQL e Cloud SQL MySQL herdam o código sem teste próprio; o SingleStore não tem a porta.
+Sessões, bloqueios, métricas, consultas custosas (`performance_schema.events_statements_summary_by_digest`) e plano por `EXPLAIN`, no MySQL e no MariaDB. O `performance_schema` precisa estar ligado e o usuário precisa de acesso a ele. O **MariaDB não tem testes próprios** de monitoramento: usa o código do MySQL. **Backup** (ADR-MDA-059): `mysqldump`/`mariadb-dump`, programas do computador, rodados contra servidor no job Ubuntu do CI (não conferidos no Windows nem com TLS). Aurora MySQL e Cloud SQL MySQL herdam o código sem teste próprio; o SingleStore não tem monitoramento nem backup.
+
+## Ferramentas de dados (Fase 11)
+
+Busca de objetos e de dados, transferência em lote com criação de tabelas, comparação e sincronização de dados, gerador de dados fictícios, agrupamento e gráficos, painel Valor e mapa. Limites e o que não foi verificado: [README.md](README.md#ferramentas-de-dados-fase-11) e [Fase-11-aceite.md](../plano/Fase-11-aceite.md).
+
+Sem DDL transacional, a transferência que falha apaga o que a unidade criou. Uma queda de conexão pode deixar uma tabela criada, que o aplicativo registra e avisa. Mapa: tipos geométricos; outros SRIDs ficam no plano.

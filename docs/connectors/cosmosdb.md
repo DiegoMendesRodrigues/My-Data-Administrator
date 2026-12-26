@@ -21,3 +21,7 @@ Uma instrução `SELECT` da API NoSQL por execução. O container é o identific
 - Os campos de um container vêm de uma amostra de 100 itens; as propriedades de sistema ficam escondidas.
 - Abrir dados pagina por `OFFSET`/`LIMIT`; ordenar exige índice na propriedade.
 - Não verificado em conta real nem no emulador: a integração só roda com `MDA_TEST_COSMOSDB`.
+
+## Ferramentas de dados (Fase 11)
+
+Sem busca no banco, sem comparação de dados, gerador, transferência ou edição. Agrupamento, gráficos, painel Valor e mapa por latitude e longitude valem sobre as linhas carregadas ([README.md](README.md#ferramentas-de-dados-fase-11)).

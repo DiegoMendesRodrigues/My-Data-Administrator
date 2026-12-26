@@ -42,7 +42,7 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-024](ADR-MDA-024-conectores-chave-valor-redis.md) | Família chave-valor: Redis (somente leitura primeiro) | Aprovado |
 | [ADR-MDA-022](ADR-MDA-022-importacao-em-volume.md) | Importação em volume (INSERT multilinha; carga nativa adiada) | Aprovado (emenda o ADR-019) |
 | [ADR-MDA-025](ADR-MDA-025-modelo-de-esquema.md) | Modelo de esquema estruturado e arquivo do modelo | Aprovado |
-| [ADR-MDA-026](ADR-MDA-026-ddl-comparacao-e-sincronizacao.md) | DDL a partir do modelo, comparação e sincronização de esquema | Aprovado (comparação e sincronização entram nas Sprints 29 e 30) |
+| [ADR-MDA-026](ADR-MDA-026-ddl-comparacao-e-sincronizacao.md) | DDL a partir do modelo, comparação e sincronização de esquema | Aprovado (implementado nas Sprints 28 a 30) |
 | [ADR-MDA-027](ADR-MDA-027-transferencia-de-tabelas.md) | Transferência de tabelas entre conexões | Aprovado (Sprint 31) |
 | [ADR-MDA-028](ADR-MDA-028-opcoes-do-conector-e-identidade-externa.md) | Opções do conector e autenticação por identidade externa | Aprovado (opções na Sprint 34; tokens na Sprint 36) |
 | [ADR-MDA-029](ADR-MDA-029-valkey-e-ferretdb.md) | Valkey e FerretDB | Aprovado (Sprint 34) |
@@ -63,7 +63,7 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-044](ADR-MDA-044-consultas-planos-e-indices.md) | Consultas custosas, planos e índices | Aprovado (Sprint 46) |
 | [ADR-MDA-045](ADR-MDA-045-alertas-locais.md) | Alertas locais | Aprovado (Sprint 47) |
 | [ADR-MDA-046](ADR-MDA-046-backup-e-restauracao.md) | Backup e restauração | Aprovado (Sprint 48) |
-| [ADR-MDA-047](ADR-MDA-047-agendamento-local.md) | Agendamento local de tarefas | Aprovado (Sprint 49) |
+| [ADR-MDA-047](ADR-MDA-047-agendamento-local.md) | Agendamento local de tarefas | Substituído: funcionalidade removida em 22/12/2026 |
 | [ADR-MDA-048](ADR-MDA-048-provedores-de-ia-locais.md) | Porta de IA, provedores locais e adesão | Aprovado (Sprint 51) |
 | [ADR-MDA-049](ADR-MDA-049-context-broker-e-mascaramento.md) | Context Broker, mascaramento, prévia e consentimento | Aprovado (Sprint 52) |
 | [ADR-MDA-050](ADR-MDA-050-sql-assistant-devolve-texto.md) | SQL Assistant devolve texto | Aprovado (Sprint 53) |
@@ -71,7 +71,7 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-052](ADR-MDA-052-assistentes-e-documentacao.md) | Assistentes e documentação | Aprovado (Sprints 55 e 56) |
 | [ADR-MDA-053](ADR-MDA-053-banco-local-cifrado.md) | Banco local cifrado | Aprovado (22/12/2026); não implementado |
 | [ADR-MDA-055](ADR-MDA-055-pasta-de-dados-configuravel.md) | Pasta de dados escolhida pelo usuário | Aprovado (25/12/2026, com ressalva); implementado |
-| [ADR-MDA-056](ADR-MDA-056-reconexao-de-sessoes.md) | Reconexão e manutenção de sessões | Aprovado (25/12/2026, com ressalva) |
+| [ADR-MDA-056](ADR-MDA-056-reconexao-de-sessoes.md) | Reconexão e manutenção de sessões | Aprovado (25/12/2026, com ressalva); implementado |
 | [ADR-MDA-057](ADR-MDA-057-edicao-no-resultado-e-filtros-da-grade.md) | Edição no resultado, rodapé de ações e filtros da grade | Aprovado (25/12/2026, com ressalva) |
 | [ADR-MDA-058](ADR-MDA-058-mais-provedores-de-ia.md) | Mais provedores de IA remotos | Aprovado (25/12/2026, com ressalva) |
 | [ADR-MDA-059](ADR-MDA-059-backup-por-programas-do-banco.md) | Backup pelos programas do próprio banco | Aprovado (25/12/2026, com ressalva); implementado |
@@ -88,12 +88,12 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-070](ADR-MDA-070-pastas-do-esquema-no-explorador.md) | Pastas do esquema no explorador | Aprovado |
 | [ADR-MDA-071](ADR-MDA-071-catalogos-do-servidor.md) | Catálogos do servidor, administração e tarefas salvas | Aprovado |
 | [ADR-MDA-072](ADR-MDA-072-nivel-bancos-de-dados.md) | Nível "Bancos de dados": várias bases por conexão | Aprovado |
-| [ADR-MDA-073](ADR-MDA-073-transferencia-em-lote-com-criacao.md) | Transferência em lote com criação das tabelas | Aprovado (25/12/2026; substitui a decisão 1 do ADR-027) |
-| [ADR-MDA-074](ADR-MDA-074-busca-no-banco-inteiro.md) | Busca de objetos e de texto no banco inteiro | Aprovado (25/12/2026) |
-| [ADR-MDA-075](ADR-MDA-075-agrupamento-e-graficos.md) | Agrupamento, cálculos e gráficos sobre o resultado | Aprovado (25/12/2026) |
-| [ADR-MDA-076](ADR-MDA-076-comparacao-e-sincronizacao-de-dados.md) | Comparação e sincronização de dados | Aprovado (25/12/2026) |
-| [ADR-MDA-077](ADR-MDA-077-gerador-de-dados-ficticios.md) | Gerador de dados fictícios | Aprovado (25/12/2026) |
-| [ADR-MDA-078](ADR-MDA-078-imagens-e-documentos.md) | Imagens e documentos no painel Valor | Aprovado (25/12/2026; estende o ADR-057) |
-| [ADR-MDA-079](ADR-MDA-079-dados-espaciais.md) | Dados espaciais em mapa | Aprovado (25/12/2026) |
-| [ADR-MDA-080](ADR-MDA-080-edicao-mongodb.md) | Edição de documentos no MongoDB | Aprovado (25/12/2026; estende o ADR-023) |
-| [ADR-MDA-081](ADR-MDA-081-edicao-redis.md) | Edição de chaves no Redis | Aprovado (25/12/2026; estende o ADR-024) |
+| [ADR-MDA-073](ADR-MDA-073-transferencia-em-lote-com-criacao.md) | Transferência em lote com criação das tabelas | Aprovado (25/12/2026; substitui a decisão 1 do ADR-027); implementado (Fase 11) |
+| [ADR-MDA-074](ADR-MDA-074-busca-no-banco-inteiro.md) | Busca de objetos e de texto no banco inteiro | Aprovado (25/12/2026); implementado (Fase 11) |
+| [ADR-MDA-075](ADR-MDA-075-agrupamento-e-graficos.md) | Agrupamento, cálculos e gráficos sobre o resultado | Aprovado (25/12/2026); implementado (Fase 11) |
+| [ADR-MDA-076](ADR-MDA-076-comparacao-e-sincronizacao-de-dados.md) | Comparação e sincronização de dados | Aprovado (25/12/2026); implementado (Fase 11) |
+| [ADR-MDA-077](ADR-MDA-077-gerador-de-dados-ficticios.md) | Gerador de dados fictícios | Aprovado (25/12/2026); implementado (Fase 11) |
+| [ADR-MDA-078](ADR-MDA-078-imagens-e-documentos.md) | Imagens e documentos no painel Valor | Aprovado (25/12/2026; estende o ADR-057); implementado (Fase 11) |
+| [ADR-MDA-079](ADR-MDA-079-dados-espaciais.md) | Dados espaciais em mapa | Aprovado (25/12/2026); implementado (Fase 11) |
+| [ADR-MDA-080](ADR-MDA-080-edicao-mongodb.md) | Edição de documentos no MongoDB | Aprovado (25/12/2026; estende o ADR-023); implementado (Fase 11) |
+| [ADR-MDA-081](ADR-MDA-081-edicao-redis.md) | Edição de chaves no Redis | Aprovado (25/12/2026; estende o ADR-024); implementado (Fase 11) |

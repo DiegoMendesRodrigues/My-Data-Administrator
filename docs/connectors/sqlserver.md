@@ -20,7 +20,7 @@ O conector compara as linhas afetadas e os bloqueios de escrita (X, IX, SIX, Sch
 
 ## Limitações
 
-- Tipos CLR (`geography`, `geometry`, `hierarchyid`) aparecem como marcador (`<geography>`), porque o `Microsoft.SqlServer.Types` não é distribuído.
+- O `Microsoft.SqlServer.Types` não é distribuído: `geometry` e `geography` são lidos dos bytes do tipo (mapa, ADR-MDA-079); curvas, `FullGlobe` e `hierarchyid` aparecem como marcador.
 - Metadados exigem SQL Server 2017 ou posterior (`STRING_AGG`).
 - A proteção de somente leitura previne acidentes; a definitiva é um login só com `db_datareader`.
 - Testes locais no Windows: `MDA_TEST_SQLSERVER=Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=True`. Os testes de senha errada são pulados com autenticação integrada.
@@ -32,3 +32,9 @@ Todas as ações geram T-SQL; renomear usa `sp_rename` e não atualiza objetos d
 ## Monitoramento e backup (Fase 7, ADR-MDA-042 a 046)
 
 Sessões e bloqueios (`sys.dm_exec_sessions`, `sys.dm_exec_requests`), métricas, consultas custosas (`sys.dm_exec_query_stats`) e plano estimado por `SET SHOWPLAN_TEXT` (a consulta não roda). Exige `VIEW SERVER STATE`. **Backup e restauração** usam `BACKUP`/`RESTORE DATABASE` com **caminho do servidor** (a pasta precisa existir no servidor e ser gravável pelo serviço). Restaurar é risco alto: prévia, confirmação e auditoria. Transações e métricas de cache **não foram verificadas no LocalDB**. Azure SQL, Azure SQL MI e Cloud SQL SQL Server herdam o monitoramento sem teste próprio (no Azure SQL Database o tamanho é só o do banco da conexão). Azure SQL e Azure SQL MI não oferecem backup nem restauração; no Cloud SQL SQL Server o provedor pode recusar `BACKUP`.
+
+## Ferramentas de dados (Fase 11)
+
+Busca de objetos e de dados, transferência em lote com criação de tabelas, comparação e sincronização de dados, gerador de dados fictícios, agrupamento e gráficos, painel Valor e mapa. Limites e o que não foi verificado: [README.md](README.md#ferramentas-de-dados-fase-11) e [Fase-11-aceite.md](../plano/Fase-11-aceite.md).
+
+Mapa: `geometry` e `geography`; curvas e `FullGlobe` continuam como o nome do tipo. Sem fotografia na comparação de dados: não altere os dados enquanto compara.

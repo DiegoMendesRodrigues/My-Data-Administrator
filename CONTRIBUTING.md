@@ -4,7 +4,7 @@ Obrigado pelo interesse. Este guia resume o fluxo do projeto; os detalhes estão
 
 ## Antes de começar
 
-- Leia a [EFT](docs/EFT/) e a [EAS](docs/EAS/). Em conflito, a ordem de autoridade é EFT > EAS > DADS > ADRs aprovados.
+- Leia a [EFT](docs/EFT/) e a [EAS](docs/EAS/). Em conflito, a ordem de autoridade é EFT > EAS > DADS; ADRs aprovados ([docs/ADR](docs/ADR/)) detalham ou substituem as decisões pendentes.
 - Funcionalidade nova deve estar ligada a um requisito da EFT (`RF-MDA-*`, `RNF-MDA-*`). Se não houver, abra uma issue de feature antes do código.
 - Decisões listadas no DADS §21 (editor SQL, drivers, cofre de segredos, isolamento de conectores, diagramas etc.) exigem ADR aprovado antes da implementação. Use o modelo em [docs/ADR](docs/ADR/).
 - Não serão aceitos conectores para Redshift, Athena, BigQuery, Firestore, NetSuite e Snowflake, nem mecanismos de plugins de terceiros (EFT §2.2).
@@ -36,11 +36,14 @@ Warnings quebram o build (`TreatWarningsAsErrors`). Tipos públicos precisam de 
 - Falhas esperadas retornam `Result<T>`; I/O recebe `CancellationToken`; métodos assíncronos terminam em `Async`.
 - Tipos de driver não aparecem em Domain, Application ou Presentation.
 - Pacotes NuGet só em `Directory.Packages.props`, com o lock file atualizado e a licença registrada em `THIRD-PARTY-NOTICES.md`.
+- Textos da interface nos dois arquivos de recursos (`Strings.resx` e `Strings.en.resx`); função com item de menu ou atalho entra no `ShortcutRegistry`.
+- Gravação em banco passa por prévia, confirmação, Security Engine, bloqueio em somente leitura e auditoria sem valores.
 
 ## Testes
 
 - Unitários e de arquitetura em todo PR.
-- Conector alterado: rode os testes de contrato do conector.
+- Conector alterado: rode os testes de contrato do conector. Manifesto alterado: rode o `CapabilityMatrixTests` com `MDA_UPDATE_DOCS=true`, que regrava a matriz de [docs/connectors](docs/connectors/README.md).
+- Um teste específico: `dotnet test --project <csproj> --filter-method "*Nome*"` (Microsoft.Testing.Platform; `--filter` não existe).
 - Integração só com instâncias descartáveis (containers); nunca contra bancos compartilhados ou de produção.
 
 ## Segurança

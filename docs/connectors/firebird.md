@@ -33,3 +33,9 @@ Cada comando roda numa transação `READ ONLY` que é desfeita; o servidor recus
 - O script de criação de gatilhos, procedimentos e funções é o corpo guardado, sem o cabeçalho.
 - Índices sobre expressão são avisos na leitura de esquema.
 - Não verificado em Firebird real localmente: a suíte de contrato roda no job Ubuntu do CI.
+
+## Ferramentas de dados (Fase 11)
+
+Busca de objetos e de dados, transferência em lote com criação de tabelas, comparação e sincronização de dados, gerador de dados fictícios, agrupamento e gráficos, painel Valor e mapa. Limites e o que não foi verificado: [README.md](README.md#ferramentas-de-dados-fase-11) e [Fase-11-aceite.md](../plano/Fase-11-aceite.md).
+
+**Não verificado contra um Firebird real:** a busca, a compensação da transferência e o gerador. Uma linha por `INSERT`; as sequências não avançam depois de copiar valores de identidade. Sem mapa. Backup só com `gbak` (ADR-MDA-059).

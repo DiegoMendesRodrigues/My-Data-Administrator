@@ -40,3 +40,10 @@ O editor aceita **um comando JSON de leitura** (não é SQL). O Security Engine 
 - Os campos do explorador vêm de uma amostra: campos raros podem faltar.
 - O filtro da grade compara `_id` como ObjectId só quando o texto tem 24 dígitos hexadecimais; em outras colunas o valor é texto.
 - Cancelamento pelo token do driver; o limite de tempo do comando vai como `maxTimeMS`.
+
+## Ferramentas de dados (Fase 11)
+
+- **Busca** (ADR-MDA-074): coleções, campos amostrados, views e índices; nos dados, expressão regular só nos campos de uma amostra, o que pode omitir achados. Nunca executada contra um servidor.
+- **Agrupamento e gráficos:** só sobre as linhas carregadas.
+- **Mapa:** documentos GeoJSON.
+- **Backup** (ADR-MDA-059): `mongodump`; o FerretDB não tem.

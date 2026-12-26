@@ -27,4 +27,5 @@
 - [ ] Segurança (credenciais, logs, TLS, operações destrutivas, IA)
 - [ ] Migração do SQLite local
 - [ ] Nova dependência (registrada em THIRD-PARTY-NOTICES.md)
-- [ ] Documentação atualizada
+- [ ] Documentação atualizada (incluindo a matriz de capacidades, se um manifesto mudou)
+- [ ] Textos nos dois idiomas e atalho no `ShortcutRegistry`, se houver interface nova

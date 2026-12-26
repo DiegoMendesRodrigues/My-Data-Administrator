@@ -7,6 +7,7 @@ FerretDB fala o protocolo do MongoDB; o conector reaproveita o do MongoDB com ID
 ## O que muda em relação ao mongodb
 
 - ID de conector `ferretdb` (perfis, matriz de capacidades e dialeto do editor próprios).
+- Não edita documentos (não testado) e não tem backup por `mongodump`.
 - Porta padrão 27017.
 - Sem driver novo e sem pacote novo.
 

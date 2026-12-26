@@ -6,7 +6,7 @@ Serviço gerenciado que fala o protocolo do MySQL. Decisão: [ADR-MDA-030](../AD
 |---|---|
 | Driver | O mesmo do MySQL (MySqlConnector); nenhum pacote novo |
 | Endereço | `host[:porta]` (porta padrão 3306) |
-| Autenticação | `UsernamePassword` (a senha só no cofre do sistema); identidade da nuvem (IAM, Entra ID) na Sprint 36 |
+| Autenticação | `UsernamePassword` (a senha só no cofre do sistema); sem identidade da nuvem |
 | Dialeto | O do MySQL no editor e na sincronização de esquema |
 
 ## Diferenças em relação ao MySQL

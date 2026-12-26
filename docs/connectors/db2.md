@@ -1,6 +1,6 @@
 # IBM Db2 (`db2`)
 
-Conector relacional para o **Db2 LUW 11.1 ou superior**. Decisões: [ADR-MDA-040](../ADR/ADR-MDA-040-driver-db2.md) (driver), [ADR-MDA-039](../ADR/ADR-MDA-039-provedor-ado-net-remoto.md) (provedor remoto), [ADR-MDA-004](../ADR/ADR-MDA-004-isolamento-de-conectores-nativos.md) (processo auxiliar) e [ADR-MDA-002](../ADR/ADR-MDA-002-licencas-e-distribuicao-de-componentes-nativos.md) (a biblioteca da IBM não é redistribuída).
+Conector relacional para o **Db2 LUW 11.1 ou superior**. Decisões: [ADR-MDA-040](../ADR/ADR-MDA-040-driver-db2.md) (driver), [ADR-MDA-039](../ADR/ADR-MDA-039-provedor-ado-net-remoto.md) (provedor remoto), [ADR-MDA-004](../ADR/ADR-MDA-004-isolamento-de-conectores-nativos.md) (processo auxiliar) e [ADR-MDA-002](../ADR/ADR-MDA-002-distribuicao-e-atualizacao-de-drivers.md) (a biblioteca da IBM não é redistribuída).
 
 ## Requisito: o cliente IBM
 
@@ -35,3 +35,7 @@ O Db2 não tem sessão somente leitura: cada comando roda numa transação que �
 - O script de criação de tabela é reconstruído das colunas e da chave primária (sem `db2look`); views, rotinas e gatilhos vêm do texto guardado no catálogo.
 - O cancelamento depende de o driver obedecer à interrupção; se não obedecer em 5 s, o processo auxiliar é encerrado e a sessão se perde.
 - **Não verificado em Db2 real**: o contrato (`MDA_TEST_DB2`, `MDA_TEST_DB2_CLIENT`) só roda onde o cliente IBM está instalado. O aceite manual é do responsável.
+
+## Ferramentas de dados (Fase 11)
+
+Sem busca no banco e sem mapa. A transferência em lote só usa tabelas que já existem. Comparação de dados e gerador usam as mesmas portas dos demais relacionais, mas, como o resto do conector, **nunca foram executados contra um Db2 real**. Veja [README.md](README.md#ferramentas-de-dados-fase-11).
