@@ -1191,9 +1191,6 @@
   <data name="TransferConfirmButton" xml:space="preserve">
     <value>Confirm and copy</value>
   </data>
-  <data name="TransferCancelRun" xml:space="preserve">
-    <value>Cancel the copy</value>
-  </data>
   <data name="TransferRunning" xml:space="preserve">
     <value>Copying the rows…</value>
   </data>

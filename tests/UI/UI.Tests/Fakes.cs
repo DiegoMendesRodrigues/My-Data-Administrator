@@ -384,8 +384,11 @@ internal sealed class FakeBackend :
     Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.TableRefDto>>> MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase.ExecuteAsync(Guid sessionId, CancellationToken cancellationToken) =>
         Task.FromResult(Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.TableRefDto>>.Success([new("table/t", null, "t-" + sessionId)]));
 
+    /// <summary>What a table transfer does; by default it is refused.</summary>
+    public Func<CancellationToken, Task<Result<MyDataAdministrator.Application.Contracts.Transfer.TransferReportDto>>>? OnTransfer { get; set; }
+
     Task<Result<MyDataAdministrator.Application.Contracts.Transfer.TransferReportDto>> MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase.ExecuteAsync(MyDataAdministrator.Application.Contracts.Transfer.TransferRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Transfer.TransferReportDto>.Failure(Error.Unsupported("fake", "fake")));
+        OnTransfer?.Invoke(cancellationToken) ?? Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Transfer.TransferReportDto>.Failure(Error.Unsupported("fake", "fake")));
 
     Task<Result<int>> MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases.PurgeAsync(CancellationToken cancellationToken) =>
         Task.FromResult(Result<int>.Success(0));

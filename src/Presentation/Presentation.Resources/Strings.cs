@@ -1201,9 +1201,6 @@ public static class Strings
     /// <summary>UI text TransferConfirmButton.</summary>
     public static string TransferConfirmButton => Get(nameof(TransferConfirmButton));
 
-    /// <summary>UI text TransferCancelRun.</summary>
-    public static string TransferCancelRun => Get(nameof(TransferCancelRun));
-
     /// <summary>UI text TransferRunning.</summary>
     public static string TransferRunning => Get(nameof(TransferRunning));
 

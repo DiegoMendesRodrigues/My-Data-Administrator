@@ -828,7 +828,7 @@ public sealed partial class CompareViewModel(
         }
         else
         {
-            UserNotices.Post(false, Strings.CompareBothChosen);
+            UserNotices.Post(false, Strings.CompareBothChosen, isWarning: true);
         }
     }
 

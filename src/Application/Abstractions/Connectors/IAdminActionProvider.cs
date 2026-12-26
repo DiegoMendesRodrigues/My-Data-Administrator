@@ -1,6 +1,7 @@
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.Application.Contracts.TableDesign;
+using MyDataAdministrator.Application.Contracts.Transfer;
 using MyDataAdministrator.BuildingBlocks;
 
 namespace MyDataAdministrator.Application.Abstractions.Connectors;
@@ -36,4 +37,8 @@ public interface IAdminActionProvider
     /// <param name="sourceDialect">Dialect of the model.</param>
     /// <returns>The script, or a failure for a name or change that is not valid or not supported.</returns>
     Result<SchemaScript> BuildSchemaScript(ISchemaChange change, string sourceDialect);
+
+    /// <summary>The read that answers a question about the rows, as one row with one count or length (ADR-MDA-073).</summary>
+    Result<DatabaseCommand> BuildSchemaProbe(SchemaProbe probe) =>
+        Error.Unsupported("schema.probe_unsupported", "This check of the rows is not available for this database.");
 }

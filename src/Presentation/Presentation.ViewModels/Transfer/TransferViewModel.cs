@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Transfer;
 using MyDataAdministrator.BuildingBlocks;
@@ -27,16 +26,42 @@ public sealed class TransferTableItem(TableRefDto table)
 /// The first step only analyses (rows to copy, column mapping, impact) and asks for confirmation; the second one copies in one
 /// transaction when the target has one, with progress and cancellation.
 /// </summary>
-public sealed partial class TransferViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces) : PageViewModel
+public sealed partial class TransferViewModel : PageViewModel
 {
-    private CancellationTokenSource? _cts;
+    private readonly IUseCaseRunner _useCases;
+    private readonly WorkspaceHost _workspaces;
     private TransferRequest? _analysed;
+
+    /// <summary>Creates the page.</summary>
+    public TransferViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces, OperationViewModel? operation = null)
+    {
+        _useCases = useCases;
+        _workspaces = workspaces;
+        Operation = operation ?? new OperationViewModel();
+        Operation.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(OperationViewModel.IsRunning))
+            {
+                OnPropertyChanged(nameof(IsBusy));
+                OnPropertyChanged(nameof(IsIdle));
+                AnalyzeCommand.NotifyCanExecuteChanged();
+                ConfirmCommand.NotifyCanExecuteChanged();
+                DismissCommand.NotifyCanExecuteChanged();
+            }
+        };
+    }
+
+    /// <summary>The analysis or copy that is running, with its Cancel.</summary>
+    public OperationViewModel Operation { get; }
+
+    /// <summary>Whether something is running.</summary>
+    public bool IsBusy => Operation.IsRunning;
 
     /// <inheritdoc />
     public override string Title => Strings.NavTransfer;
 
     /// <summary>Open connections (one workspace each).</summary>
-    public ObservableCollection<SessionWorkspaceViewModel> Connections => workspaces.Workspaces;
+    public ObservableCollection<SessionWorkspaceViewModel> Connections => _workspaces.Workspaces;
 
     /// <summary>Tables of the source connection.</summary>
     public ObservableCollection<TransferTableItem> SourceTables { get; } = [];
@@ -64,12 +89,6 @@ public sealed partial class TransferViewModel(IUseCaseRunner useCases, Workspace
     [NotifyCanExecuteChangedFor(nameof(AnalyzeCommand))]
     private TransferTableItem? _targetTable;
 
-    /// <summary>Whether something is running.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle))]
-    [NotifyCanExecuteChangedFor(nameof(AnalyzeCommand), nameof(ConfirmCommand), nameof(CancelRunCommand))]
-    private bool _isBusy;
-
     /// <summary>What is waiting for the user's answer: the analysis to confirm.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPendingConfirmation), nameof(SummaryLines))]
@@ -84,10 +103,6 @@ public sealed partial class TransferViewModel(IUseCaseRunner useCases, Workspace
     /// <summary>Whether the last message is an error.</summary>
     [ObservableProperty]
     private bool _statusIsError;
-
-    /// <summary>Progress of the run.</summary>
-    [ObservableProperty]
-    private string? _progressText;
 
     /// <summary>Whether nothing is running.</summary>
     public bool IsIdle => !IsBusy;
@@ -124,9 +139,6 @@ public sealed partial class TransferViewModel(IUseCaseRunner useCases, Workspace
 
     /// <summary>Dismiss button.</summary>
     public string DismissText => Strings.CompareCancelButton;
-
-    /// <summary>Cancel-the-run button.</summary>
-    public string CancelRunText => Strings.TransferCancelRun;
 
     /// <inheritdoc />
     public override Task OnNavigatedToAsync()
@@ -178,7 +190,7 @@ public sealed partial class TransferViewModel(IUseCaseRunner useCases, Workspace
         }
 
         var id = connection.Session.SessionId.Value;
-        var tables = await useCases.RunAsync<IListTablesUseCase, Result<IReadOnlyList<TableRefDto>>>(uc => uc.ExecuteAsync(id, CancellationToken.None));
+        var tables = await _useCases.RunAsync<IListTablesUseCase, Result<IReadOnlyList<TableRefDto>>>(uc => uc.ExecuteAsync(id, CancellationToken.None));
         if (connection != (isSource ? SourceConnection : TargetConnection))
         {
             return; // Another connection was picked meanwhile: these are not its tables.
@@ -210,32 +222,26 @@ public sealed partial class TransferViewModel(IUseCaseRunner useCases, Workspace
         }
 
         var request = new TransferRequest(source.Session.SessionId.Value, from.Table.ObjectId, target.Session.SessionId.Value, to.Table.ObjectId);
-        IsBusy = true;
         Pending = null;
         ShowStatus(Strings.TransferAnalyzing, error: false);
-        try
+        using var run = Operation.Begin(Strings.TransferAnalyzing);
+        var token = run.Token;
+        var result = await _useCases.RunAsync<ITransferTableUseCase, Result<TransferReportDto>>(uc => uc.ExecuteAsync(request, null, token));
+        if (result.IsFailure)
         {
-            var result = await useCases.RunAsync<ITransferTableUseCase, Result<TransferReportDto>>(uc => uc.ExecuteAsync(request, null, CancellationToken.None));
-            if (result.IsFailure)
-            {
-                ShowStatus(ErrorTexts.Describe(result.Error!.Code, result.Error.Message), error: true);
-                return;
-            }
-
-            if (result.Value.Confirmation is null)
-            {
-                ShowStatus(result.Value.Message ?? result.Value.ErrorCode ?? string.Empty, error: true);
-                return;
-            }
-
-            _analysed = request;
-            Pending = result.Value;
-            ShowStatus(Strings.TransferAskConfirm, error: false);
+            ShowStatus(result.IsCancelled ? Strings.TransferCancelled : ErrorTexts.Describe(result.Error!.Code, result.Error.Message), error: !result.IsCancelled);
+            return;
         }
-        finally
+
+        if (result.Value.Confirmation is null)
         {
-            IsBusy = false;
+            ShowStatus(result.Value.Message ?? result.Value.ErrorCode ?? string.Empty, error: true);
+            return;
         }
+
+        _analysed = request;
+        Pending = result.Value;
+        ShowStatus(Strings.TransferAskConfirm, error: false);
     }
 
     private bool CanAnswer() => !IsBusy && Pending is not null;
@@ -258,56 +264,38 @@ public sealed partial class TransferViewModel(IUseCaseRunner useCases, Workspace
         }
 
         var request = analysed with { ConfirmationToken = confirmation.Token };
-        using var cts = new CancellationTokenSource();
-        _cts = cts;
-        IsBusy = true;
-        ProgressText = null;
         ShowStatus(Strings.TransferRunning, error: false);
-        var progress = new Progress<OperationProgress>(p =>
-            ProgressText = Strings.Format(Strings.TransferProgress, p.Completed ?? 0, p.Total ?? 0));
-        try
+        using var run = Operation.Begin(Strings.TransferRunning);
+        var progress = run.Progress(p => (Strings.TransferRunning, Strings.Format(Strings.TransferProgress, p.Completed ?? 0, p.Total ?? 0)));
+        var token = run.Token;
+        var result = await _useCases.RunAsync<ITransferTableUseCase, Result<TransferReportDto>>(uc => uc.ExecuteAsync(request, progress, token));
+        Pending = null;
+        if (result.IsFailure)
         {
-            var result = await useCases.RunAsync<ITransferTableUseCase, Result<TransferReportDto>>(uc => uc.ExecuteAsync(request, progress, cts.Token));
-            Pending = null;
-            if (result.IsFailure)
-            {
-                ShowStatus(result.IsCancelled ? Strings.TransferCancelled : ErrorTexts.Describe(result.Error!.Code, result.Error.Message), error: !result.IsCancelled);
-                UserNotices.Post(false, Status);
-                return;
-            }
-
-            var report = result.Value;
-            if (report.Applied)
-            {
-                ShowStatus(Strings.Format(Strings.TransferDone, report.RowsInserted, report.ElapsedMilliseconds), error: false);
-                UserNotices.Post(false, Status);
-            }
-            else if (report.Confirmation is not null)
-            {
-                ShowStatus(Strings.CompareChanged, error: true);
-            }
-            else
-            {
-                ShowStatus(
-                    Strings.Format(
-                        report.Transactional ? Strings.TransferFailedRolledBack : Strings.TransferFailedPartial,
-                        report.FailedRow ?? 0, report.RowsInserted, report.Message ?? report.ErrorCode ?? string.Empty),
-                    error: true);
-            }
+            ShowStatus(result.IsCancelled ? Strings.TransferCancelled : ErrorTexts.Describe(result.Error!.Code, result.Error.Message), error: !result.IsCancelled);
+            UserNotices.Post(false, Status);
+            return;
         }
-        finally
+
+        var report = result.Value;
+        if (report.Applied)
         {
-            _cts = null;
-            IsBusy = false;
-            ProgressText = null;
+            ShowStatus(Strings.Format(Strings.TransferDone, report.RowsInserted, report.ElapsedMilliseconds), error: false);
+            UserNotices.Post(false, Status);
+        }
+        else if (report.Confirmation is not null)
+        {
+            ShowStatus(Strings.CompareChanged, error: true);
+        }
+        else
+        {
+            ShowStatus(
+                Strings.Format(
+                    report.Transactional ? Strings.TransferFailedRolledBack : Strings.TransferFailedPartial,
+                    report.FailedRow ?? 0, report.RowsInserted, report.Message ?? report.ErrorCode ?? string.Empty),
+                error: true);
         }
     }
-
-    private bool CanCancelRun() => IsBusy && _cts is not null;
-
-    /// <summary>Cancels the run; the transaction is undone.</summary>
-    [RelayCommand(CanExecute = nameof(CanCancelRun))]
-    private void CancelRun() => _cts?.Cancel();
 
     private static List<string> SummaryOf(TransferAnalysisDto analysis)
     {

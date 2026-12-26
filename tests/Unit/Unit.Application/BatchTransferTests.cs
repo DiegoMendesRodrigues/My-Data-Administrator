@@ -1,0 +1,228 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Schema;
+using MyDataAdministrator.Application.Abstractions.Security;
+using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Audit;
+using MyDataAdministrator.Application.Contracts.Schema;
+using MyDataAdministrator.Application.Contracts.Transfer;
+using MyDataAdministrator.Application.DataTransfer;
+using MyDataAdministrator.Application.QueryExecution;
+using MyDataAdministrator.Application.Schema;
+using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Audit;
+using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.Domain.Databases;
+using MyDataAdministrator.UnitTests.Application.Fakes;
+
+namespace MyDataAdministrator.UnitTests.Application;
+
+/// <summary>The batch transfer: analysis first, one confirmation, one transaction per unit, dependents of a failure left out (ADR-MDA-073).</summary>
+public sealed class BatchTransferTests
+{
+    private static readonly CapabilityDescriptor[] All =
+    [
+        new(CapabilityKeys.DataTransfer, CapabilityState.Complete),
+        new(CapabilityKeys.SchemaRead, CapabilityState.Complete),
+        new(CapabilityKeys.Transactions, CapabilityState.Complete),
+        new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Complete),
+    ];
+
+    private readonly FakeConnector _source = new("src");
+    private readonly FakeConnector _target = new("dst");
+    private readonly FakeSessionManager _sessions = new();
+    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 25, 12, 0, 0, TimeSpan.Zero));
+    private readonly InMemoryPreferenceRepository _preferences = new();
+    private readonly InMemoryAuditRepository _audit = new();
+    private readonly IServiceProvider _security;
+    private readonly Planner _planner = new();
+
+    public BatchTransferTests()
+    {
+        _security = QueryUseCaseFactory.NewSecurity(_time);
+        _source.Objects = [Column("a")];
+        _target.Objects = [Column("a")];
+        _source.Schema = new("fake", "1", "db", [Table("parent"), Table("child"), Table("free")], []);
+        _target.Schema = new("sqlite", "1", "db", [], []);
+        _source.OnExecute = (_, _) => Count(2);
+        _target.OnExecute = (command, _) => Done(command);
+        _target.InsertBatchRows = 10;
+        _source.StreamColumns = [new ColumnDefinition("a", "integer", typeof(long), false)];
+        _source.StreamRows = [[1], [2]];
+    }
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private static Task<Result<QueryExecutionResult>> Count(long count) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult(
+        [new QueryResultSet([new ColumnDefinition("n", "bigint", typeof(long), false)], Rows(count))], null, TimeSpan.Zero, null)));
+
+    private static Task<Result<QueryExecutionResult>> Done(DatabaseCommand command) =>
+        Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], command.Text.Split(';').Length, TimeSpan.Zero, null)));
+
+    private static async IAsyncEnumerable<IReadOnlyList<object?>> Rows(long count)
+    {
+        yield return [count];
+        await Task.CompletedTask;
+    }
+
+    private static DatabaseObject Column(string name) =>
+        new($"column/main/t/{name}", name, DatabaseObjectKind.Column, "table/main/t", null, "INTEGER", null, true, "INTEGER", new Dictionary<string, string?>());
+
+    private static SchemaTable Table(string name) =>
+        new(null, name, [new SchemaColumn("a", "integer", null, null, null, null, false, null, false)], null, [], [], [], []);
+
+    // The parent first, the child after it, a free table last; each one in its own unit.
+    private sealed class Planner : IBatchTransferPlanner
+    {
+        public Task<BatchPlan> PlanAsync(BatchPlanInput input, Func<SchemaProbe, CancellationToken, Task<long?>> probe, CancellationToken cancellationToken)
+        {
+            static BatchPlannedTable Planned(SchemaTable table, params string[] dependsOn) => new(
+                table, table, BatchTableAction.Create, ["a"], new CreateTableChange(table, new HashSet<SchemaForeignKey>()), [], [], dependsOn, null, null);
+
+            var tables = input.Source.Tables;
+            return Task.FromResult(new BatchPlan([[Planned(tables[0])], [Planned(tables[1], "parent")], [Planned(tables[2])]], [], []));
+        }
+    }
+
+    // The target lists what was created so far.
+    private sealed class Tables(FakeConnector target, Func<Guid, bool> isTarget) : IListTablesUseCase
+    {
+        public Task<Result<IReadOnlyList<TableRefDto>>> ExecuteAsync(Guid sessionId, CancellationToken cancellationToken)
+        {
+            var names = isTarget(sessionId)
+                ? target.Commands.Where(c => c.Text.StartsWith("CREATE TABLE ", StringComparison.Ordinal)).Select(c => c.Text[13..]).Distinct()
+                : ["parent", "child", "free"];
+            return Task.FromResult(Result<IReadOnlyList<TableRefDto>>.Success([.. names.Select(n => new TableRefDto("table/main/" + n, "main", n))]));
+        }
+    }
+
+    private (BatchTransferRequest Request, FakeSession Target, BatchTransferUseCase UseCase) Open(bool readOnly = false, CapabilityDescriptor[]? capabilities = null)
+    {
+        var source = _sessions.Add(_source, false, All);
+        var target = _sessions.Add(_target, readOnly, capabilities ?? All);
+        var targetId = target.Session.Descriptor.SessionId.Value;
+        var useCase = new BatchTransferUseCase(
+            _sessions, new Tables(_target, id => id == targetId), _planner, SqlEngine.Classifier, SqlEngine.Splitter, SqlEngine.Dialects,
+            _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
+            new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time, NullLogger<AuditRecorder>.Instance),
+            new MigrationRecorder(new InMemoryMigrationHistory(), _time, NullLogger<MigrationRecorder>.Instance),
+            new QueryExecutionLimits(), _time, NullLogger<BatchTransferUseCase>.Instance);
+        var request = new BatchTransferRequest(source.Session.Descriptor.SessionId.Value, targetId, [new BatchTableChoice(null, "child")]);
+        return (request, (FakeSession)target.Session, useCase);
+    }
+
+    [Fact]
+    public async Task FirstCall_OnlyAnalyses_AndTheTokenThenRunsOneTransactionPerUnit()
+    {
+        var (request, target, useCase) = Open();
+
+        var asked = (await useCase.ExecuteAsync(request, null, Ct)).Value;
+
+        Assert.NotNull(asked.Confirmation);
+        Assert.Equal(3, asked.Tables.Count);
+        Assert.Equal(0, target.Begins);
+        Assert.Empty(_target.Commands);
+
+        var done = (await useCase.ExecuteAsync(request with { ConfirmationToken = asked.Confirmation.Token }, null, Ct)).Value;
+
+        Assert.True(done.Applied, done.Units.FirstOrDefault(u => u.ErrorCode is not null)?.Message);
+        Assert.Equal(6, done.Units.Sum(u => u.RowsCopied));
+        Assert.Equal((3, 3, 0), (target.Begins, target.Commits, target.Rollbacks));
+        Assert.Equal(3, _audit.Items.Count(a => a.Operation == "data.transfer"));
+    }
+
+    [Fact]
+    public async Task AFailedUnit_IsUndone_WhatDependsOnItDoesNotStart_AndTheOthersRun()
+    {
+        var (request, target, useCase) = Open();
+        _target.OnExecute = (command, _) => command.Text == "CREATE TABLE parent"
+            ? Task.FromResult(Result<QueryExecutionResult>.Failure(Error.Conflict("db.refused", "refused")))
+            : Done(command);
+        var token = (await useCase.ExecuteAsync(request, null, Ct)).Value.Confirmation!.Token;
+
+        var done = (await useCase.ExecuteAsync(request with { ConfirmationToken = token }, null, Ct)).Value;
+
+        Assert.False(done.Applied);
+        Assert.Equal([BatchUnitStatus.Failed, BatchUnitStatus.NotStarted, BatchUnitStatus.Completed], done.Units.Select(u => u.Status));
+        Assert.Equal("parent", done.Units[1].DependsOn);
+        Assert.Equal((2, 1, 1), (target.Begins, target.Commits, target.Rollbacks));
+    }
+
+    [Fact]
+    public async Task ACommitThatMayHaveHappened_IsUnknown_AndNothingElseRuns()
+    {
+        var (request, target, useCase) = Open();
+        var token = (await useCase.ExecuteAsync(request, null, Ct)).Value.Confirmation!.Token;
+        target.FailCommitWith = new Error("db.connection_lost", "lost", ErrorCategory.Network);
+
+        var done = (await useCase.ExecuteAsync(request with { ConfirmationToken = token }, null, Ct)).Value;
+
+        Assert.Equal([BatchUnitStatus.Unknown, BatchUnitStatus.NotStarted, BatchUnitStatus.NotStarted], done.Units.Select(u => u.Status));
+        Assert.Equal(1, target.Begins);
+    }
+
+    [Fact]
+    public async Task AChangedAnalysis_AsksAgain()
+    {
+        var (request, target, useCase) = Open();
+        var token = (await useCase.ExecuteAsync(request, null, Ct)).Value.Confirmation!.Token;
+        _source.OnExecute = (_, _) => Count(3);
+
+        var again = (await useCase.ExecuteAsync(request with { ConfirmationToken = token }, null, Ct)).Value;
+
+        Assert.NotNull(again.Confirmation);
+        Assert.Equal(0, target.Begins);
+    }
+
+    [Fact]
+    public async Task AReadOnlyTarget_IsBlockedAndAudited()
+    {
+        var (request, target, useCase) = Open(readOnly: true);
+
+        var result = await useCase.ExecuteAsync(request, null, Ct);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(AuditOutcome.Blocked, Assert.Single(_audit.Items).Outcome);
+        Assert.Equal(0, target.Begins);
+    }
+
+    [Fact]
+    public async Task ATargetWithoutTransactionalDdl_IsNotSupported()
+    {
+        var (request, _, useCase) = Open(capabilities: [.. All.Where(c => c.Key != CapabilityKeys.SchemaTransactionalDdl)]);
+
+        var result = await useCase.ExecuteAsync(request, null, Ct);
+
+        Assert.True(result.IsFailure);
+        Assert.Empty(_target.Commands);
+    }
+
+    [Fact]
+    public async Task ADialectWithoutTheTransactionalPath_IsNotSupported()
+    {
+        var (request, _, useCase) = Open();
+        _target.Schema = _target.Schema with { Dialect = "firebird" };
+
+        var result = await useCase.ExecuteAsync(request, null, Ct);
+
+        Assert.True(result.IsFailure);
+        Assert.Empty(_target.Commands);
+    }
+
+    [Theory]
+    [InlineData("sales", "sales", true)]
+    [InlineData("sales", "SALES", true)]
+    [InlineData("sales", "stock", false)]
+    [InlineData(null, "stock", true)]
+    public void TwoSessionsOfOneConnection_AreTheSameDatabase_UnlessBothNameDifferentOnes(string? source, string? target, bool same)
+    {
+        var connection = ConnectionId.New();
+        ConnectionContext Context(string? database) => new(connection, new ConnectorId("src"), EnvironmentKind.Test, false, database);
+
+        Assert.Equal(same, TableCopy.SameDatabase(Context(source), Context(target)));
+    }
+}

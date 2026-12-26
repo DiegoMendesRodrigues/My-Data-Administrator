@@ -28,6 +28,7 @@ public sealed class DependencyInjectionTests
             .AddSingleton<IConnectorRegistry>(new FakeConnectorRegistry(new FakeConnector()))
             .AddSingleton<ISessionManager, FakeSessionManager>()
             .AddSingleton<IStatementClassifier, FixedStatementClassifier>()
+            .AddSingleton<MyDataAdministrator.Application.Abstractions.Schema.IBatchTransferPlanner, NoPlanner>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Schema.ISchemaPlanner, FakePlanner>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.IMigrationHistoryRepository, InMemoryMigrationHistory>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.IMetricSampleRepository, MemorySamples>()
@@ -94,6 +95,14 @@ public sealed class DependencyInjectionTests
         public Task<Result<Unit>> SaveAsync(UserSnippet snippet, CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task<Result<Unit>> DeleteAsync(Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+
+    private sealed class NoPlanner : MyDataAdministrator.Application.Abstractions.Schema.IBatchTransferPlanner
+    {
+        public Task<MyDataAdministrator.Application.Contracts.Transfer.BatchPlan> PlanAsync(
+            MyDataAdministrator.Application.Contracts.Transfer.BatchPlanInput input,
+            Func<MyDataAdministrator.Application.Contracts.Transfer.SchemaProbe, CancellationToken, Task<long?>> probe,
+            CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 }
 

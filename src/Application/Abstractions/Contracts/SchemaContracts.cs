@@ -112,12 +112,22 @@ public sealed record CreateTableChange(SchemaTable Table, IReadOnlySet<SchemaFor
         : this(table, new HashSet<SchemaForeignKey>())
     {
     }
+
+    /// <summary>Checks already written in the dialect of the target (ADR-MDA-073).</summary>
+    public IReadOnlyList<string> TranslatedChecks { get; init; } = [];
+
+    /// <summary>Text columns that must compare case and accent sensitive, so that a key holds the same values (SQL Server).</summary>
+    public IReadOnlyList<string> CaseSensitiveColumns { get; init; } = [];
 }
 
 /// <summary>Adds a foreign key to a table that already exists.</summary>
 /// <param name="Table">Table that owns the foreign key.</param>
 /// <param name="ForeignKey">Foreign key to add.</param>
-public sealed record AddForeignKeyChange(SchemaTable Table, SchemaForeignKey ForeignKey) : ISchemaChange;
+public sealed record AddForeignKeyChange(SchemaTable Table, SchemaForeignKey ForeignKey) : ISchemaChange
+{
+    /// <summary>Whether the rows already there are not checked (PostgreSQL <c>NOT VALID</c>, SQL Server <c>WITH NOCHECK</c>).</summary>
+    public bool SkipExisting { get; init; }
+}
 
 /// <summary>One statement of a schema script.</summary>
 /// <param name="Text">The statement, exactly as it would run.</param>
@@ -165,7 +175,14 @@ public sealed record AlterColumnChange(SchemaTable Table, SchemaColumn Before, S
 /// <summary>Creates an index on an existing table.</summary>
 /// <param name="Table">The table.</param>
 /// <param name="Index">Index to create.</param>
-public sealed record CreateIndexChange(SchemaTable Table, SchemaIndex Index) : ISchemaChange;
+public sealed record CreateIndexChange(SchemaTable Table, SchemaIndex Index) : ISchemaChange
+{
+    /// <summary>Whether rows with a NULL in the columns are left out of the index (SQL Server filtered unique index).</summary>
+    public bool SkipNulls { get; init; }
+
+    /// <summary>Whether NULL counts as one value (PostgreSQL 15 <c>NULLS NOT DISTINCT</c>).</summary>
+    public bool NullsNotDistinct { get; init; }
+}
 
 /// <summary>Drops an index.</summary>
 /// <param name="Table">The table.</param>

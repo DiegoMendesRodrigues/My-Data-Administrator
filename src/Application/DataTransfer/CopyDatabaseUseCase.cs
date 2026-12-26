@@ -42,7 +42,6 @@ internal sealed class CopyDatabaseUseCase(
     ILogger<CopyDatabaseUseCase> logger) : ICopyDatabaseUseCase
 {
     private const string Operation = "data.transfer";
-    private const int BatchRows = 500;
     private const string TargetNotEmpty = "copy.target_not_empty";
     private const string CommitUnknown = "copy.commit_unknown";
 
@@ -91,7 +90,7 @@ internal sealed class CopyDatabaseUseCase(
         string Name,
         string SourceId,
         string TargetId,
-        IReadOnlyList<TransferTableUseCase.MappedColumn> Columns,
+        IReadOnlyList<MappedColumn> Columns,
         IReadOnlyList<string> TargetColumns,
         string? IdentityColumn,
         long Rows,
@@ -139,8 +138,8 @@ internal sealed class CopyDatabaseUseCase(
             return ApplicationErrors.SessionNotFound;
         }
 
-        // Two sessions of the same connection are the same database: emptying the target would empty the source.
-        if (source.Context.ConnectionId == target.Context.ConnectionId)
+        // Two sessions of the same database: emptying the target would empty the source.
+        if (TableCopy.SameDatabase(source.Context, target.Context))
         {
             return Error.Validation("transfer.same_session", "The source and the target must be two different open connections.");
         }
@@ -349,20 +348,20 @@ internal sealed class CopyDatabaseUseCase(
             }
 
             Step(change.Table.Name, jobs.Count + skipped.Count + 1, pairs.Count);
-            var sourceId = IdOf(sourceRefs.Value, origin, from.Value.DatabaseName);
-            var targetId = IdOf(targetRefs.Value, change.Table, to.Value.DatabaseName);
+            var sourceId = TableCopy.IdOf(sourceRefs.Value, origin.Schema, origin.Name, from.Value.DatabaseName);
+            var targetId = TableCopy.IdOf(targetRefs.Value, change.Table.Schema, change.Table.Name, to.Value.DatabaseName);
             if (sourceId is null || targetId is null)
             {
                 return Error.Validation("copy.table_not_found", $"The table {origin.Name} could not be located.");
             }
 
-            var existing = await TransferTableUseCase.CountAsync(target, targetId, classifier, limits, cancellationToken);
+            var existing = await TableCopy.CountAsync(target, targetId, classifier, limits, cancellationToken);
             if (existing.IsFailure)
             {
                 return existing.IsCancelled ? Result<Plan>.Cancelled() : existing.Error!;
             }
 
-            var counted = await TransferTableUseCase.CountAsync(source, sourceId, classifier, limits, cancellationToken);
+            var counted = await TableCopy.CountAsync(source, sourceId, classifier, limits, cancellationToken);
             if (counted.IsFailure)
             {
                 return counted.IsCancelled ? Result<Plan>.Cancelled() : counted.Error!;
@@ -386,7 +385,7 @@ internal sealed class CopyDatabaseUseCase(
                 return targetColumns.IsCancelled ? Result<Plan>.Cancelled() : targetColumns.Error!;
             }
 
-            var mapping = TransferTableUseCase.ResolveMapping(null, sourceColumns.Value, targetColumns.Value);
+            var mapping = TableCopy.ResolveMapping(null, sourceColumns.Value, targetColumns.Value);
             if (mapping.IsFailure || mapping.Value.Count != sourceColumns.Value.Count)
             {
                 return Error.Validation("copy.columns_missing", $"The target table {change.Table.Name} does not have all the columns of the source.");
@@ -420,20 +419,6 @@ internal sealed class CopyDatabaseUseCase(
         }
 
         return exact.Count == 1 ? exact[0] : null;
-    }
-
-    // Where the dialect has no schemas the tree still shows the database (MySQL) or "main" (SQLite) above the table.
-    private static string? IdOf(IReadOnlyList<TableRefDto> refs, SchemaTable table, string? database)
-    {
-        var named = refs.Where(r => string.Equals(r.Name, table.Name, StringComparison.Ordinal)).ToList();
-        var schema = table.Schema ?? database;
-        var found = named.Where(r => string.Equals(r.Schema, schema, StringComparison.Ordinal)).ToList();
-        if (found.Count == 0 && table.Schema is null)
-        {
-            found = [.. named.Where(r => r.Schema is null or "main")];
-        }
-
-        return found.Count == 1 ? found[0].ObjectId : null;
     }
 
     private static string HashOf(CopyDatabaseRequest request, IReadOnlyList<Job> jobs)
@@ -474,7 +459,7 @@ internal sealed class CopyDatabaseUseCase(
         var begun = await target.Session.BeginTransactionAsync(new TransactionOptions(null, false), cancellationToken);
         if (begun.IsFailure)
         {
-            await TransferTableUseCase.RollbackAsync(source, snapshot);
+            await TableCopy.RollbackAsync(source, snapshot);
             return begun.IsCancelled ? (Result<CopyDatabaseReportDto>.Cancelled(), false) : (begun.Error!, ConnectionLoss.Is(begun.Error!));
         }
 
@@ -489,7 +474,7 @@ internal sealed class CopyDatabaseUseCase(
                 var quoted = target.Connector.LiteralFormatter.QuoteObject(job.TargetId);
                 var failure = quoted is null
                     ? new Error("transfer.object_invalid", "The table is not valid.", ErrorCategory.Validation)
-                    : await RunAsync(target, new DatabaseCommand("DELETE FROM " + quoted, new Dictionary<string, object?>(), limits.MaxCommandTimeoutSeconds, false), cancellationToken);
+                    : await TableCopy.RunAsync(target, new DatabaseCommand("DELETE FROM " + quoted, new Dictionary<string, object?>(), limits.MaxCommandTimeoutSeconds, false), limits, cancellationToken);
                 if (failure is not null)
                 {
                     return failure.Code == Error.Cancelled.Code
@@ -501,7 +486,8 @@ internal sealed class CopyDatabaseUseCase(
             foreach (var job in jobs)
             {
                 progress?.Report(new OperationProgress(job.Name, copied, total, null));
-                var written = await CopyTableAsync(source, target, job, progress, cancellationToken);
+                var copy = new TableCopyJob(job.SourceId, job.TargetId, job.Columns, job.TargetColumns, job.IdentityColumn, job.Rows);
+                var written = await TableCopy.CopyAsync(source, target, copy, classifier, limits, progress, cancellationToken);
                 if (written.Failure is { } failure)
                 {
                     if (failure.Code == Error.Cancelled.Code)
@@ -533,76 +519,8 @@ internal sealed class CopyDatabaseUseCase(
         }
         finally
         {
-            await TransferTableUseCase.RollbackAsync(target, !ended);
-            await TransferTableUseCase.RollbackAsync(source, snapshot);
+            await TableCopy.RollbackAsync(target, !ended);
+            await TableCopy.RollbackAsync(source, snapshot);
         }
-    }
-
-    private async Task<(long Rows, long ZeroDates, Error? Failure)> CopyTableAsync(
-        SessionHandle source, SessionHandle target, Job job, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
-    {
-        var browse = source.Connector.DataBrowser.BuildReadAllCommand(new DataPageQuery(
-            job.SourceId, [.. job.Columns.Select(m => new BrowseColumn(m.Source.Name, m.Source.IsPrimaryKey, m.Source.Kind))], [], [], PageSize: 1, AfterKey: null, Offset: 0));
-        if (browse.IsFailure)
-        {
-            return (0, 0, browse.Error);
-        }
-
-        var read = browse.Value with { TimeoutSeconds = limits.MaxCommandTimeoutSeconds };
-        if (classifier.Classify(source.Context.ConnectorId.Value, read.Text) != StatementIntent.Read)
-        {
-            return (0, 0, new Error("transfer.generated_not_read", "The generated command is not a read and was not run.", ErrorCategory.Provider));
-        }
-
-        var editTarget = new DataEditTarget(job.TargetId, job.TargetColumns, []);
-        var (before, after) = job.IdentityColumn is { } identity
-            ? target.Connector.DataEditor.BuildIdentityCommands(editTarget, identity)
-            : (null, null);
-        var sink = new TransferTableUseCase.TransferSink(
-            target, editTarget, job.Columns, limits.DefaultCommandTimeoutSeconds, BatchRows, null, job.Rows, progress);
-
-        // SET IDENTITY_INSERT belongs to the session and survives a rollback: it is turned off whatever happens.
-        var turnOff = before is not null;
-        try
-        {
-            if (before is not null && await RunAsync(target, before, cancellationToken) is { } refused)
-            {
-                turnOff = false;
-                return (0, 0, refused);
-            }
-
-            var streamed = await source.Connector.StreamingExecutor.StreamAsync(source.Session, read, sink, cancellationToken);
-            if (streamed.IsFailure && sink.Fatal is null)
-            {
-                return (0, 0, streamed.IsCancelled ? Error.Cancelled : streamed.Error);
-            }
-
-            await sink.FlushAsync(cancellationToken);
-            if (sink.Fatal is { } fatal)
-            {
-                return (0, 0, new Error(fatal.Code, fatal.Message, fatal.ConnectionLost ? ErrorCategory.Network : ErrorCategory.Provider));
-            }
-
-            if (before is null && after is not null && await RunAsync(target, after, cancellationToken) is { } sequence)
-            {
-                return (0, 0, sequence);
-            }
-
-            return (sink.Inserted, sink.ZeroDates, null);
-        }
-        finally
-        {
-            if (turnOff && after is not null)
-            {
-                await RunAsync(target, after, CancellationToken.None);
-            }
-        }
-    }
-
-    private async Task<Error?> RunAsync(SessionHandle target, DatabaseCommand command, CancellationToken cancellationToken)
-    {
-        var run = await target.Connector.QueryExecutor.ExecuteAsync(
-            target.Session, command with { TimeoutSeconds = command.TimeoutSeconds ?? limits.DefaultCommandTimeoutSeconds }, null, cancellationToken);
-        return run.IsCancelled ? Error.Cancelled : run.IsFailure ? run.Error : null;
     }
 }

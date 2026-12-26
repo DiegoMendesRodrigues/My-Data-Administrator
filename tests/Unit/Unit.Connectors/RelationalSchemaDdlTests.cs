@@ -1,5 +1,6 @@
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Schema;
+using MyDataAdministrator.Application.Contracts.Transfer;
 using MyDataAdministrator.Connectors.Relational;
 
 namespace MyDataAdministrator.UnitTests.Connectors;
@@ -433,5 +434,44 @@ public sealed class RelationalSchemaDdlTests
         Assert.Contains("\"admin_idx\"", other, StringComparison.Ordinal);
         Assert.Contains("PRIMARY KEY", same, StringComparison.Ordinal);
         Assert.Contains("`idx`", same, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void BatchOptions_AreWrittenOnlyWhereTheyExist()
+    {
+        var table = Orders("dbo");
+        var index = new SchemaIndex("ux_a", ["id"], true);
+        string Index(AdminFlavor flavor) => For(flavor).BuildSchemaScript(new CreateIndexChange(table, index) { SkipNulls = true, NullsNotDistinct = true }, "other").Value.Statements[0].Text;
+
+        Assert.EndsWith("WHERE [id] IS NOT NULL", Index(AdminFlavor.SqlServer), StringComparison.Ordinal);
+        Assert.EndsWith("NULLS NOT DISTINCT", Index(AdminFlavor.PostgreSql), StringComparison.Ordinal);
+
+        var key = new SchemaForeignKey("fk_a", ["id"], "dbo", "customers", ["id"], "NO ACTION", "NO ACTION");
+        string Key(AdminFlavor flavor) => For(flavor).BuildSchemaScript(new AddForeignKeyChange(table, key) { SkipExisting = true }, "other").Value.Statements[0].Text;
+        Assert.Contains("WITH NOCHECK ADD", Key(AdminFlavor.SqlServer), StringComparison.Ordinal);
+        Assert.EndsWith("NOT VALID", Key(AdminFlavor.PostgreSql), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData((int)AdminFlavor.SqlServer)]
+    [InlineData((int)AdminFlavor.PostgreSql)]
+    [InlineData((int)AdminFlavor.Sqlite)]
+    [InlineData((int)AdminFlavor.DuckDb)]
+    public void Probes_OnlyCount(int flavor)
+    {
+        var table = Orders();
+        foreach (var probe in new[]
+        {
+            new SchemaProbe(SchemaProbeKind.OrphanRows, table, ["id"], "sales", "customers", ["id"]),
+            new SchemaProbe(SchemaProbeKind.DuplicateKeys, table, ["id"], TextColumns: ["id"], IgnoreCase: true),
+            new SchemaProbe(SchemaProbeKind.MaxTextLength, table, ["id"]),
+        })
+        {
+            var command = For((AdminFlavor)flavor).BuildSchemaProbe(probe);
+
+            Assert.True(command.IsSuccess, command.Error?.Message);
+            Assert.True(command.Value.IsReadOnlyIntent);
+            Assert.Matches("^SELECT (COUNT|MAX|COALESCE)", command.Value.Text);
+        }
     }
 }
