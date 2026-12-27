@@ -169,6 +169,7 @@ public sealed class DependencyInjectionTests
         public Task<Result<byte[]>> ReadFileAsync(GitLocation location, string commit, string path, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<GitOutgoingDto>> GetStagedAsync(GitLocation location, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<GitOutgoingDto>> GetUnpushedAsync(GitLocation location, string remote, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<string>> GetPushAddressAsync(GitLocation location, string remote, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<string>> ResolveCommitAsync(GitLocation location, string revision, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<IReadOnlyList<GitBranchDto>>> GetBranchesAsync(GitLocation location, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<Unit>> SwitchAsync(GitLocation location, string branch, bool create, string? follow, CancellationToken cancellationToken) => throw new NotSupportedException();

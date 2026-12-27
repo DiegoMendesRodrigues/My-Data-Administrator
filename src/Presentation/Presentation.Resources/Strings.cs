@@ -6308,4 +6308,7 @@ public static class Strings
 
     /// <summary>Saved to the project as {0}.</summary>
     public static string TaskSavedToProject => Get(nameof(TaskSavedToProject));
+
+    /// <summary>A push needs a single https or SSH address without password. Check url and pushurl of the remote.</summary>
+    public static string ErrorGitDestination => Get(nameof(ErrorGitDestination));
 }

@@ -19,6 +19,7 @@ internal static class ErrorTexts
         "git.nothing_to_commit" => Strings.ErrorGitNothing,
         "git.address_refused" => Strings.ErrorGitAddress,
         "git.lfs_refused" => Strings.ErrorGitLfs,
+        "git.push_destination_refused" => Strings.ErrorGitDestination,
         "git.name_invalid" => Strings.ErrorGitName,
         "git.conflict_marks" => Strings.ErrorGitMarks,
         "git.too_large" => Strings.ErrorGitTooLarge,

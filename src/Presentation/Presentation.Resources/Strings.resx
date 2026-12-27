@@ -6170,4 +6170,7 @@ Restaurar substitui os dados atuais.</value>
   <data name="TaskSavedToProject" xml:space="preserve">
     <value>Gravado no projeto em {0}.</value>
   </data>
+  <data name="ErrorGitDestination" xml:space="preserve">
+    <value>O envio precisa de um só endereço, https ou SSH, sem senha. Confira url e pushurl do remoto.</value>
+  </data>
 </root>

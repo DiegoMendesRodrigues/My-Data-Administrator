@@ -6170,4 +6170,7 @@ A restore replaces the current data.</value>
   <data name="TaskSavedToProject" xml:space="preserve">
     <value>Saved to the project as {0}.</value>
   </data>
+  <data name="ErrorGitDestination" xml:space="preserve">
+    <value>A push needs a single https or SSH address without password. Check url and pushurl of the remote.</value>
+  </data>
 </root>

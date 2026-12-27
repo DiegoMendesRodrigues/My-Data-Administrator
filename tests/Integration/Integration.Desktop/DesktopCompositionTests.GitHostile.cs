@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Git;
+using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Infrastructure.Git;
 
 namespace MyDataAdministrator.IntegrationTests.Desktop;
@@ -54,5 +56,62 @@ public sealed partial class DesktopCompositionTests
         var inspected = (await git.InspectAsync(at, Ct)).Value;
         Assert.Equal((GitState.BlockedConfiguration, null), (inspected.State, inspected.ConfigurationHash));
         Assert.Equal("sub/.git", Assert.Single(inspected.BlockedEntries));
+    }
+
+    [Fact]
+    public async Task Git_Push_GoesOnlyToTheAddressThatWasShown()
+    {
+        var git = new GitClient { AllowLocalRemotes = true };
+        var shown = Path.Combine(_directory, "shown.git");
+        var other = Path.Combine(_directory, "other.git");
+        var root = Path.Combine(_directory, "pushing");
+        Directory.CreateDirectory(root);
+        var at = await LocationAsync(git, root);
+        Prepare(at.Executable, _directory, "init", "--bare", "-b", "main", shown);
+        Prepare(at.Executable, _directory, "init", "--bare", "-b", "main", other);
+        Ok(await git.InitAsync(at, Ct));
+        SetIdentity(root);
+        Write(root, "a.sql", "SELECT 1;\n");
+        await CommitAllAsync(git, at, "first");
+        Ok(await git.AddRemoteAsync(at, "origin", shown, Ct));
+        Ok(await git.PushAsync(at, "origin", "main", null, Ct));
+
+        // Another address to push to: it is the one told, and what is checked is everything that would be new there.
+        Prepare(at.Executable, root, "config", "remote.origin.pushurl", other);
+        Assert.Equal(other, (await git.GetPushAddressAsync(at, "origin", Ct)).Value);
+        Assert.Equal(1, (await git.GetUnpushedAsync(at, "origin", Ct)).Value.Commits);
+
+        // Two addresses: a push would reach both.
+        Prepare(at.Executable, root, "config", "--unset", "remote.origin.pushurl");
+        Prepare(at.Executable, root, "config", "--add", "remote.origin.url", other);
+        Assert.Equal("git.push_destination_refused", (await git.GetPushAddressAsync(at, "origin", Ct)).Error?.Code);
+        Assert.Equal("git.push_destination_refused", (await git.PushAsync(at, "origin", "main", null, Ct)).Error?.Code);
+        Assert.Empty(Directory.EnumerateFiles(Path.Combine(other, "refs", "heads")));
+
+        // An address that reads as one host and reaches another.
+        Prepare(at.Executable, root, "config", "--replace-all", "remote.origin.url", "https://evil.example?@github.invalid/o/r");
+        Assert.Equal("git.push_destination_refused", (await git.GetPushAddressAsync(at, "origin", Ct)).Error?.Code);
+        Assert.Contains("evil.example", (await git.GetStatusAsync(at, Ct)).Value.Remotes[0].Url, StringComparison.Ordinal);
+
+        // A user name without password is an ordinary address.
+        Prepare(at.Executable, root, "config", "--replace-all", "remote.origin.url", "https://org@dev.azure.invalid/o/r");
+        Assert.Equal("https://org@dev.azure.invalid/o/r", (await git.GetPushAddressAsync(at, "origin", Ct)).Value);
+    }
+
+    [Fact]
+    public async Task Git_PushConfirmation_NamesThePushAddress()
+    {
+        var project = await CreateProjectAsync();
+        var found = await new GitClient().DetectAsync(null, Ct);
+        Assert.SkipWhen(found.IsFailure, "Git is not installed.");
+        Ok(await RunAsync<IGitRepositoryUseCases, Result<Unit>>(u => u.InitAsync(project.Id, Ct)));
+        SetIdentity(project.RootPath);
+        Prepare(found.Value.Executable, project.RootPath, "add", "-A");
+        Prepare(found.Value.Executable, project.RootPath, "commit", "-m", "first");
+        Prepare(found.Value.Executable, project.RootPath, "remote", "add", "origin", "https://example.invalid/team/project.git");
+        Prepare(found.Value.Executable, project.RootPath, "config", "remote.origin.pushurl", "https://elsewhere.invalid/x.git");
+
+        var preview = await RunAsync<IGitSyncUseCase, Result<GitPushPreview>>(u => u.PreparePushAsync(project.Id, Ct));
+        Assert.Equal("https://elsewhere.invalid/x.git", preview.Value.Address);
     }
 }

@@ -280,13 +280,56 @@ internal sealed partial class GitClient : IGitClient
             return Fail("git.name_invalid", "The name is not valid.", ErrorCategory.Validation);
         }
 
-        return await AddedAsync(
-            location,
-            [
-                "log", "-p", "--full-index", "-U0", "--no-ext-diff", "--no-textconv", "--no-color", "--no-renames", "--no-show-signature",
-                "--ignore-submodules=all", "--diff-merges=first-parent", "--format=commit:%H", "HEAD", "--not", "--remotes=" + remote, "--",
-            ],
-            cancellationToken).ConfigureAwait(false);
+        var push = await AddressesAsync(location, remote, push: true, cancellationToken).ConfigureAwait(false);
+        var fetch = await AddressesAsync(location, remote, push: false, cancellationToken).ConfigureAwait(false);
+        if (push.IsFailure || fetch.IsFailure)
+        {
+            return push.Error ?? fetch.Error!;
+        }
+
+        List<string> arguments =
+        [
+            "log", "-p", "--full-index", "-U0", "--no-ext-diff", "--no-textconv", "--no-color", "--no-renames", "--no-show-signature",
+            "--ignore-submodules=all", "--diff-merges=first-parent", "--format=commit:%H", "HEAD",
+        ];
+
+        // What the remote already has is known only when the push goes to the address that is fetched from.
+        if (push.Value.Count == 1 && fetch.Value.Count > 0 && push.Value[0] == fetch.Value[0])
+        {
+            arguments.AddRange(["--not", "--remotes=" + remote]);
+        }
+
+        arguments.Add("--");
+        return await AddedAsync(location, arguments, cancellationToken).ConfigureAwait(false);
+    }
+
+    // Git resolves it, so what is shown is what it will use: pushurl, several url entries and rewrites included.
+    public async Task<Result<string>> GetPushAddressAsync(GitLocation location, string remote, CancellationToken cancellationToken)
+    {
+        if (!IsRemoteName(remote))
+        {
+            return Fail("git.name_invalid", "The name is not valid.", ErrorCategory.Validation);
+        }
+
+        var addresses = await AddressesAsync(location, remote, push: true, cancellationToken).ConfigureAwait(false);
+        if (addresses.IsFailure)
+        {
+            return addresses.Error!;
+        }
+
+        return addresses.Value is [var only] && (GitUrls.IsAcceptedDestination(only) || (AllowLocalRemotes && Path.IsPathFullyQualified(only)))
+            ? only
+            : Fail("git.push_destination_refused", "A push needs exactly one https or SSH address without password.", ErrorCategory.Validation);
+    }
+
+    private async Task<Result<IReadOnlyList<string>>> AddressesAsync(
+        GitLocation location, string remote, bool push, CancellationToken cancellationToken)
+    {
+        List<string> arguments = push ? ["remote", "get-url", "--push", "--all", "--", remote] : ["remote", "get-url", "--all", "--", remote];
+        var output = await RunAsync(location, arguments, cancellationToken).ConfigureAwait(false);
+        return output.IsFailure
+            ? output.Error!
+            : Result<IReadOnlyList<string>>.Success(Text(output.Value).Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r')).ToArray());
     }
 
     private async Task<Result<GitOutgoingDto>> AddedAsync(GitLocation location, List<string> arguments, CancellationToken cancellationToken)
@@ -395,6 +438,12 @@ internal sealed partial class GitClient : IGitClient
         if (valid.IsFailure || !IsRemoteName(remote))
         {
             return Result.Failure(Error.Validation("git.name_invalid", "The name is not valid."));
+        }
+
+        var destination = await GetPushAddressAsync(location, remote, cancellationToken).ConfigureAwait(false);
+        if (destination.IsFailure)
+        {
+            return Result.Failure(destination.Error!);
         }
 
         // Git LFS uploads by a hook of the repository, which does not run: pointers would go without their content.

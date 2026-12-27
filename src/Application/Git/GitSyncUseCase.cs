@@ -104,6 +104,14 @@ internal sealed class GitSyncUseCase(
             return target.Error!;
         }
 
+        // What is shown and confirmed is where the push goes, not the address the remote is fetched from.
+        var address = await git.GetPushAddressAsync(location, target.Value.Remote.Name, cancellationToken).ConfigureAwait(false);
+        if (address.IsFailure)
+        {
+            return address.Error!;
+        }
+
+        var destination = new Target(target.Value.Remote with { Url = address.Value }, target.Value.Branch);
         var head = await git.ResolveCommitAsync(location, "HEAD", cancellationToken).ConfigureAwait(false);
         if (head.IsFailure)
         {
@@ -118,8 +126,8 @@ internal sealed class GitSyncUseCase(
 
         var findings = PublicationScanner.Scan(outgoing.Value, credentials);
         var hash = GitProject.HashOf(
-            [target.Value.Remote.Name, target.Value.Remote.Url, target.Value.Branch, head.Value], GitProject.Lines(outgoing.Value, findings));
-        return (target.Value, outgoing.Value, findings, hash);
+            [destination.Remote.Name, destination.Remote.Url, destination.Branch, head.Value], GitProject.Lines(outgoing.Value, findings));
+        return (destination, outgoing.Value, findings, hash);
     }
 
     // The remote the branch follows, or origin, or the only one there is.
