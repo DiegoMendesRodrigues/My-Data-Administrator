@@ -1,3 +1,4 @@
+using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.BuildingBlocks;
 
 namespace MyDataAdministrator.Application.Abstractions.Connectors;
@@ -46,6 +47,9 @@ public sealed record DatabaseCommand(
     /// after it (the plan of a measured statement).
     /// </summary>
     public bool ReadAllResultSets { get; init; }
+
+    /// <summary>What the typed statement does to the transaction, so that a lost connection is never replaced in silence.</summary>
+    public TransactionEffect TransactionEffect { get; init; }
 }
 
 /// <summary>Progress of a long operation.</summary>

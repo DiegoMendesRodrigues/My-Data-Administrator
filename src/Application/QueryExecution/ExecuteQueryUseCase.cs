@@ -41,6 +41,7 @@ internal sealed partial class ExecuteQueryUseCase(
     IConfirmationTokens confirmationTokens,
     AuditRecorder auditRecorder,
     ISqlParameterService parameterService,
+    ITransactionControlDetector transactionControl,
     ILogger<ExecuteQueryUseCase> logger) : IExecuteQueryUseCase
 {
     public async Task<Result<QueryExecutionSummaryDto>> ExecuteAsync(
@@ -217,7 +218,10 @@ internal sealed partial class ExecuteQueryUseCase(
             var bound = parameterService.Bind(
                 dialects.Resolve(handle.Context.ConnectorId.Value).Id, request.Sql.Substring(span.Start, span.Length), request.Parameters);
             var used = bound.Names.ToDictionary(n => n, n => request.Parameters[n], StringComparer.Ordinal);
-            var command = new DatabaseCommand(bound.Text, used, timeoutSeconds, readOnly);
+            var command = new DatabaseCommand(bound.Text, used, timeoutSeconds, readOnly)
+            {
+                TransactionEffect = transactionControl.Detect(handle.Context.ConnectorId.Value, bound.Text),
+            };
 
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds), timeProvider);
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(userToken, timeout.Token);

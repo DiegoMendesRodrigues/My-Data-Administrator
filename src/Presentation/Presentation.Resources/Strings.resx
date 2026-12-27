@@ -6173,4 +6173,7 @@ Restaurar substitui os dados atuais.</value>
   <data name="ErrorGitDestination" xml:space="preserve">
     <value>O envio precisa de um só endereço, https ou SSH, sem senha. Confira url e pushurl do remoto.</value>
   </data>
+  <data name="ErrorTransactionOpen" xml:space="preserve">
+    <value>Há uma transação aberta nesta conexão. Encerre-a com COMMIT ou ROLLBACK no editor e repita a operação.</value>
+  </data>
 </root>

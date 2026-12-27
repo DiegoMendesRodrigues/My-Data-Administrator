@@ -2,6 +2,7 @@ using System.Data;
 using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Domain.Connections;
@@ -80,6 +81,85 @@ public sealed class AdoNetSessionReconnectTests
         Assert.Equal(1, executor.Runs);
     }
 
+    // BEGIN typed in the editor: the driver knows of no transaction, and the work pending in it is gone with the connection.
+    [Fact]
+    public async Task ADropAfterATypedBeginIsReportedAndNothingRunsOnANewConnectionByItself()
+    {
+        await using var session = await OpenAsync();
+        var executor = new CountingExecutor(_provider);
+        Assert.True((await RunAsync(executor, session, TransactionEffect.Begins)).IsSuccess);
+        _factory.Last.Drop();
+
+        var lost = await RunAsync(executor, session);
+        var next = await RunAsync(executor, session);
+
+        Assert.Equal(_provider.ConnectionLostInTransaction, lost.Error);
+        Assert.True(next.IsSuccess);
+        Assert.Equal(2, executor.Runs);
+        Assert.Equal(2, _factory.Connections.Count);
+    }
+
+    [Theory]
+    [InlineData(TransactionEffect.Begins, TransactionEffect.Ends, true)]
+    [InlineData(TransactionEffect.ManualCommitOn, TransactionEffect.Ends, false)]
+    [InlineData(TransactionEffect.ManualCommitOn, TransactionEffect.ManualCommitOff, true)]
+    public async Task OnlyAFinishedTypedTransactionReconnectsInSilence(TransactionEffect first, TransactionEffect then, bool silent)
+    {
+        await using var session = await OpenAsync();
+        var executor = new CountingExecutor(_provider);
+        await RunAsync(executor, session, first);
+        await RunAsync(executor, session, then);
+        _factory.Last.Drop();
+
+        Assert.Equal(silent, (await RunAsync(executor, session)).IsSuccess);
+    }
+
+    // A COMMIT that fails did not end anything.
+    [Fact]
+    public async Task AFailedEndLeavesTheTransactionOpen()
+    {
+        await using var session = await OpenAsync();
+        var executor = new CountingExecutor(_provider);
+        await RunAsync(executor, session, TransactionEffect.Begins);
+        executor.Failure = _provider.Unreachable("refused");
+        executor.Category = ErrorCategory.Validation;
+        await RunAsync(executor, session, TransactionEffect.Ends);
+        executor.Failure = null;
+        _factory.Last.Drop();
+
+        Assert.Equal(_provider.ConnectionLostInTransaction, (await RunAsync(executor, session)).Error);
+    }
+
+    [Fact]
+    public async Task ANetworkFailureInATypedTransaction_IsTheLossOfTheTransaction_AndTheConnectionIsReplaced()
+    {
+        await using var session = await OpenAsync();
+        var executor = new CountingExecutor(_provider);
+        await RunAsync(executor, session, TransactionEffect.Begins);
+        _factory.Last.Silent = true; // Still "open" for the driver.
+        executor.Failure = _provider.Unreachable("dropped");
+
+        var failed = await RunAsync(executor, session);
+        executor.Failure = null;
+        var next = await RunAsync(executor, session);
+
+        Assert.Equal(_provider.ConnectionLostInTransaction, failed.Error);
+        Assert.True(next.IsSuccess);
+        Assert.Equal(2, _factory.Connections.Count);
+    }
+
+    // An edit, an import or a transfer would commit what the user left pending.
+    [Fact]
+    public async Task NoOtherTransactionStartsOverATypedOne()
+    {
+        await using var session = await OpenAsync();
+        await RunAsync(new CountingExecutor(_provider), session, TransactionEffect.Begins);
+
+        var begun = await session.BeginTransactionAsync(new TransactionOptions(null, false), Ct);
+
+        Assert.Equal(_provider.TransactionOpen, begun.Error);
+    }
+
     [Fact]
     public async Task AFailedReconnectReturnsItsErrorAndTheNextOperationTriesAgain()
     {
@@ -109,8 +189,10 @@ public sealed class AdoNetSessionReconnectTests
         return session;
     }
 
-    private static Task<Result<QueryExecutionResult>> RunAsync(CountingExecutor executor, IDatabaseSession session) =>
-        executor.ExecuteAsync(session, new DatabaseCommand("SELECT 1", new Dictionary<string, object?>(), null, false), null, Ct);
+    private static Task<Result<QueryExecutionResult>> RunAsync(
+        CountingExecutor executor, IDatabaseSession session, TransactionEffect effect = TransactionEffect.None) =>
+        executor.ExecuteAsync(
+            session, new DatabaseCommand("SELECT 1", new Dictionary<string, object?>(), null, false) { TransactionEffect = effect }, null, Ct);
 
     private sealed class ManualClock : TimeProvider
     {
@@ -153,11 +235,17 @@ public sealed class AdoNetSessionReconnectTests
     {
         public int Runs { get; private set; }
 
+        public Error? Failure { get; set; }
+
+        public ErrorCategory Category { get; set; } = ErrorCategory.Network;
+
         protected override Task<Result<QueryExecutionResult>> ExecuteCoreAsync(
             AdoNetSession session, DbConnection connection, DbTransaction? transaction, DatabaseCommand command, CancellationToken cancellationToken)
         {
             Runs++;
-            return Task.FromResult<Result<QueryExecutionResult>>(new QueryExecutionResult([], null, TimeSpan.Zero, null));
+            return Task.FromResult<Result<QueryExecutionResult>>(Failure is { } failure
+                ? new Error(failure.Code, failure.Message, Category)
+                : new QueryExecutionResult([], null, TimeSpan.Zero, null));
         }
     }
 

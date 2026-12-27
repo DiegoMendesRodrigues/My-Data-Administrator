@@ -39,3 +39,11 @@ Só o ping periódico não cobre queda de rede, hibernação nem reinício do se
 - Com o aplicativo aberto, a conexão ocupa uma vaga no servidor o tempo todo.
 - O reconectar mantém as configurações lidas na abertura da sessão, mas relê a senha que a conexão tem agora se o endereço, o usuário e a autenticação não mudaram (ADR-MDA-069).
 - Reconexão verificada com conexões simuladas; não foi exercitada contra um servidor real.
+
+## Complemento (27/12/2026): transação digitada no editor
+
+O item 4 vale também para a transação que o usuário digita (`BEGIN`, `START TRANSACTION`, `SET autocommit=0`), que o driver não conhece.
+
+- `ITransactionControlDetector` (`Engines/Sql`) lê o efeito de cada instrução e o `DatabaseCommand` o leva à sessão; no SQL Server o conector pergunta `@@TRANCOUNT` e `IMPLICIT_TRANSACTIONS` quando o texto pode encerrar ou esconder uma transação.
+- Com a transação digitada aberta não há ping nem keep-alive, outra transação (grade, importação, transferência) é recusada com `*.transaction_open`, e a queda vira `*.connection_lost_in_transaction`: a conexão é fechada e só a operação seguinte reconecta.
+- Limites: procedure que abre transação sem fechar não é vista no MySQL e MariaDB, nem, no SQL Server, quando chamada sem `EXEC`. A classificação de leitura ou escrita não mudou.

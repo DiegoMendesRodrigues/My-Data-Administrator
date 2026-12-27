@@ -57,6 +57,23 @@ public sealed class SqlServerConnectorTests : IAsyncLifetime
         await _server.DisposeAsync();
     }
 
+    // Only the server knows: the semicolon is optional, procedures open transactions and COMMIT may be nested.
+    [Fact]
+    public async Task TypedTransactions_AreAskedToTheServer()
+    {
+        var session = (await _connector.ConnectionFactory.OpenAsync(_server.Options(), Ct)).Value!;
+        _sessions.Add(session);
+        var options = new TransactionOptions(null, false);
+
+        Assert.True((await ExecuteAsync(session, "SELECT 1 BEGIN TRAN BEGIN TRAN")).IsSuccess);
+        Assert.Equal("sqlserver.transaction_open", (await session.BeginTransactionAsync(options, Ct)).Error?.Code);
+        Assert.True((await ExecuteAsync(session, "COMMIT")).IsSuccess);
+        Assert.Equal("sqlserver.transaction_open", (await session.BeginTransactionAsync(options, Ct)).Error?.Code);
+        Assert.True((await ExecuteAsync(session, "COMMIT")).IsSuccess);
+        Assert.True((await session.BeginTransactionAsync(options, Ct)).IsSuccess);
+        Assert.True((await session.RollbackAsync(Ct)).IsSuccess);
+    }
+
     [Fact]
     public async Task Test_ReportsDatabaseAndVersion()
     {

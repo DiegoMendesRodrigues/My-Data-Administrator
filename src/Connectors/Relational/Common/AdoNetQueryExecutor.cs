@@ -36,7 +36,21 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
 
         progress?.Report(new OperationProgress("executing", null, null, null));
         var result = await adoNet.RunAsync(
-            (connection, transaction, token) => ExecuteCoreAsync(adoNet, connection, transaction, command, token),
+            async (connection, transaction, token) =>
+            {
+                adoNet.BeforeStatement(command.TransactionEffect);
+                var succeeded = false;
+                try
+                {
+                    var executed = await ExecuteCoreAsync(adoNet, connection, transaction, command, token).ConfigureAwait(false);
+                    succeeded = executed.IsSuccess;
+                    return executed;
+                }
+                finally
+                {
+                    await SettleTransactionAsync(adoNet, connection, transaction, command, succeeded).ConfigureAwait(false);
+                }
+            },
             cancellationToken).ConfigureAwait(false);
         progress?.Report(new OperationProgress("completed", null, null, null));
         return Interrupted(adoNet, result, cancellationToken);
@@ -162,6 +176,20 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
         {
             // The command already finished.
         }
+    }
+
+    /// <summary>Records what a typed statement left of the transaction; override where the server can be asked.</summary>
+    protected virtual Task SettleTransactionAsync(
+        AdoNetSession session, DbConnection connection, DbTransaction? transaction, DatabaseCommand command, bool succeeded)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(command);
+        if (succeeded)
+        {
+            session.AfterStatement(command.TransactionEffect);
+        }
+
+        return Task.CompletedTask;
     }
 
     /// <summary>Runs the command; override to wrap it (for example in a read-only guard).</summary>

@@ -1,6 +1,7 @@
 using System.Data;
 using System.Data.Common;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Connections;
 
@@ -21,6 +22,8 @@ public class AdoNetSession : IReconnectableSession
     private int _reconnected;
     private long _lastUsed;
     private bool _suspect;
+    private bool _typedOpen;
+    private bool _manualCommit;
     private ConnectionOptionsSource? _optionsSource;
     private ITimer? _keepAlive;
 
@@ -93,6 +96,30 @@ public class AdoNetSession : IReconnectableSession
     /// <summary>The open explicit transaction, if any.</summary>
     protected DbTransaction? Transaction { get; private set; }
 
+    // Opened by what the user typed: the driver knows nothing of it.
+    private bool TypedTransaction => _typedOpen || _manualCommit;
+
+    /// <summary>Before a typed statement is sent: if the connection breaks while it runs, the doubt stays on the safe side.</summary>
+    internal void BeforeStatement(TransactionEffect effect)
+    {
+        _typedOpen |= effect == TransactionEffect.Begins;
+        _manualCommit |= effect == TransactionEffect.ManualCommitOn;
+    }
+
+    /// <summary>After a typed statement succeeded.</summary>
+    internal void AfterStatement(TransactionEffect effect)
+    {
+        _typedOpen &= effect is not (TransactionEffect.Ends or TransactionEffect.ManualCommitOff);
+        _manualCommit &= effect != TransactionEffect.ManualCommitOff;
+    }
+
+    /// <summary>What the server itself says about the transaction, where it can be asked.</summary>
+    public void ReportTransaction(bool open)
+    {
+        _typedOpen = open;
+        _manualCommit = false;
+    }
+
     /// <inheritdoc />
     public async Task<Result<Unit>> BeginTransactionAsync(TransactionOptions options, CancellationToken cancellationToken)
     {
@@ -115,7 +142,7 @@ public class AdoNetSession : IReconnectableSession
             async (connection, transaction, token) =>
             {
                 sent = true;
-                if (transaction is not null)
+                if (transaction is not null || TypedTransaction)
                 {
                     return Provider.TransactionOpen;
                 }
@@ -172,9 +199,12 @@ public class AdoNetSession : IReconnectableSession
                     return lost.Error;
                 }
 
-                return BlockingDriver
+                var result = BlockingDriver
                     ? await Task.Run(() => work(Connection, Transaction, token), CancellationToken.None).ConfigureAwait(false)
                     : await work(Connection, Transaction, token).ConfigureAwait(false);
+                return result is { IsFailure: true, Error.Category: ErrorCategory.Network }
+                    ? await LostAsync<T>(result.Error).ConfigureAwait(false)
+                    : result;
             }
             catch (Exception ex) when (linked.IsCancellationRequested && ex is OperationCanceledException or DbException)
             {
@@ -182,16 +212,18 @@ public class AdoNetSession : IReconnectableSession
             }
             catch (DbException ex)
             {
-                return Checked(Provider.MapException(ex));
+                return await LostAsync<T>(Checked(Provider.MapException(ex))).ConfigureAwait(false);
             }
             catch (Exception ex) when (Provider.MapOtherException(ex) is { } error)
             {
-                return Checked(error);
+                return await LostAsync<T>(Checked(error)).ConfigureAwait(false);
             }
             catch (InvalidOperationException ex) when (!IsOpen || Connection.State != ConnectionState.Open)
             {
                 // Drivers also report a broken connection this way (MySqlProtocolException): the session itself is still there.
-                return Disposing || !CanReconnect ? Provider.SessionClosed : Checked(Provider.ConnectionLost(ex.Message));
+                return Disposing || !CanReconnect
+                    ? Provider.SessionClosed
+                    : await LostAsync<T>(Checked(Provider.ConnectionLost(ex.Message))).ConfigureAwait(false);
             }
         }
         finally
@@ -212,7 +244,7 @@ public class AdoNetSession : IReconnectableSession
         try
         {
             // A transaction is the user's: its loss is reported by the next operation, not repaired here.
-            if (Volatile.Read(ref _disposed) == 0 && Transaction is null)
+            if (Volatile.Read(ref _disposed) == 0 && Transaction is null && !TypedTransaction)
             {
                 await EnsureConnectedAsync(_closing.Token).ConfigureAwait(false);
             }
@@ -232,7 +264,7 @@ public class AdoNetSession : IReconnectableSession
     private async Task<Result<Unit>> EnsureConnectedAsync(CancellationToken cancellationToken)
     {
         var alive = Connection.State == ConnectionState.Open;
-        if (alive && Transaction is null && (_suspect || Clock.GetElapsedTime(_lastUsed) >= IdleBeforeCheck))
+        if (alive && Transaction is null && !TypedTransaction && (_suspect || Clock.GetElapsedTime(_lastUsed) >= IdleBeforeCheck))
         {
             alive = await PingAsync(cancellationToken).ConfigureAwait(false);
         }
@@ -247,6 +279,12 @@ public class AdoNetSession : IReconnectableSession
         {
             await DiscardAsync(Transaction).ConfigureAwait(false);
             Transaction = null;
+            return Provider.ConnectionLostInTransaction;
+        }
+
+        if (TypedTransaction)
+        {
+            ReportTransaction(open: false);
             return Provider.ConnectionLostInTransaction;
         }
 
@@ -281,6 +319,29 @@ public class AdoNetSession : IReconnectableSession
     {
         _suspect |= error.Category == ErrorCategory.Network;
         return error;
+    }
+
+    // A network failure inside a typed transaction: the connection is closed, so that the server undoes what was pending
+    // and what is told is true, and the next operation opens another.
+    private async Task<Result<T>> LostAsync<T>(Error error)
+    {
+        if (error.Category != ErrorCategory.Network || !TypedTransaction || !CanReconnect)
+        {
+            return error;
+        }
+
+        try
+        {
+            await Connection.CloseAsync().ConfigureAwait(false);
+        }
+#pragma warning disable CA1031 // A broken connection can fail even to be closed.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+        }
+
+        ReportTransaction(open: false);
+        return Provider.ConnectionLostInTransaction;
     }
 
     private async Task<bool> PingAsync(CancellationToken cancellationToken)

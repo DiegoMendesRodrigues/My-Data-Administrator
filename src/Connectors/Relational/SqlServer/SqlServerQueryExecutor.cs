@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Text.RegularExpressions;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
@@ -13,7 +14,7 @@ namespace MyDataAdministrator.Connectors.SqlServer;
 /// never keeps such locks, whatever background work (statistics, ghost cleanup) the engine logs
 /// meanwhile. Prevents accidents only; the final authority is the login's permissions.
 /// </summary>
-internal sealed class SqlServerQueryExecutor(SqlServerProvider provider) : AdoNetQueryExecutor(provider)
+internal sealed partial class SqlServerQueryExecutor(SqlServerProvider provider) : AdoNetQueryExecutor(provider)
 {
     private const string Savepoint = "mda_read_only_guard";
 
@@ -27,6 +28,63 @@ internal sealed class SqlServerQueryExecutor(SqlServerProvider provider) : AdoNe
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<DbConnection, object> _planning = [];
 
     private SqlServerProvider SqlProvider => (SqlServerProvider)Provider;
+
+    // Words in comments or strings only cause one question too many.
+    [GeneratedRegex(@"\b(COMMIT|ROLLBACK|EXEC|EXECUTE|IMPLICIT_TRANSACTIONS)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex MayEndOrHide();
+
+    [GeneratedRegex(@"\bBEGIN\s+(DISTRIBUTED\s+)?TRAN", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Opens();
+
+    // The semicolon is optional and procedures open transactions: the server is asked after every command of the user.
+    protected override async Task SettleTransactionAsync(
+        AdoNetSession session, DbConnection connection, DbTransaction? transaction, DatabaseCommand command, bool succeeded)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(connection);
+        ArgumentNullException.ThrowIfNull(command);
+        if (session.ReadOnly)
+        {
+            // The guard of a read-only session undoes whatever was opened.
+            session.ReportTransaction(open: false);
+            return;
+        }
+
+        // In plan mode the question would be planned instead of answered.
+        if (transaction is not null || command.Text.StartsWith("SET SHOWPLAN", StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        // The question takes the place of the user's command as the last one the server saw from the session, which is what
+        // the monitor shows of a blocker: it is asked only when the text may end a transaction or hide one.
+        var ends = MayEndOrHide().IsMatch(command.Text);
+        if (succeeded && !ends && Opens().IsMatch(command.Text))
+        {
+            session.ReportTransaction(open: true);
+            return;
+        }
+
+        if (!ends && !Opens().IsMatch(command.Text))
+        {
+            return;
+        }
+
+        try
+        {
+            await using var ask = connection.CreateCommand();
+            ask.CommandText = "SELECT CASE WHEN @@TRANCOUNT > 0 OR @@OPTIONS & 2 = 2 THEN 1 ELSE 0 END";
+            ask.CommandTimeout = 10;
+            if (await ask.ExecuteScalarAsync(CancellationToken.None).ConfigureAwait(false) is int open)
+            {
+                session.ReportTransaction(open == 1);
+            }
+        }
+        catch (Exception ex) when (ex is DbException or InvalidOperationException)
+        {
+            // The connection is broken: what was known stays.
+        }
+    }
 
     protected override async Task<Result<QueryExecutionResult>> ExecuteCoreAsync(
         AdoNetSession session,

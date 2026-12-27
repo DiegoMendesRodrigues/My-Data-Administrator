@@ -6311,4 +6311,7 @@ public static class Strings
 
     /// <summary>A push needs a single https or SSH address without password. Check url and pushurl of the remote.</summary>
     public static string ErrorGitDestination => Get(nameof(ErrorGitDestination));
+
+    /// <summary>There is an open transaction in this connection. End it with COMMIT or ROLLBACK in the editor and try again.</summary>
+    public static string ErrorTransactionOpen => Get(nameof(ErrorTransactionOpen));
 }
