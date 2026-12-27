@@ -90,6 +90,8 @@ public sealed partial class ShellViewModel : ViewModelBase
             project.ShowPage = page => CurrentPage = page;
             project.ClosePage = page => CloseTabCommand.Execute(page);
             project.TextPages = () => OpenTabs.OfType<Projects.TextFileViewModel>();
+            project.OpenDocuments = () => OpenTabs.OfType<Projects.TextFileViewModel>().Select(f => (f.Document, f.FilePath))
+                .Concat(workspaces.Workspaces.SelectMany(w => w.Tabs).Where(t => t.FilePath is not null).Select(t => (t.Document, t.FilePath!)));
             Project = project;
         }
 
@@ -457,6 +459,54 @@ public sealed partial class ShellViewModel : ViewModelBase
         Project?.OpenFolderCommand.Execute(null);
     }
 
+    private IEditorDocument? CurrentDocument => CurrentPage switch
+    {
+        Projects.TextFileViewModel file => file.Document,
+        SessionWorkspaceViewModel { HasTabs: true } workspace => workspace.Document,
+        _ => null,
+    };
+
+    /// <summary>Marks or unmarks the line of the caret in a file of the project.</summary>
+    [RelayCommand]
+    private void ToggleBookmark()
+    {
+        if (CurrentDocument is { } document)
+        {
+            Project?.ToggleBookmark(document);
+        }
+    }
+
+    /// <summary>Goes to the next marked line.</summary>
+    [RelayCommand]
+    private void NextBookmark()
+    {
+        if (CurrentDocument is { } document)
+        {
+            Projects.ProjectPanelViewModel.GoToBookmark(document, forward: true);
+        }
+    }
+
+    /// <summary>Goes to the previous marked line.</summary>
+    [RelayCommand]
+    private void PreviousBookmark()
+    {
+        if (CurrentDocument is { } document)
+        {
+            Projects.ProjectPanelViewModel.GoToBookmark(document, forward: false);
+        }
+    }
+
+    /// <summary>Adds the table selected in the panel, or in the current session, to the favorites.</summary>
+    [RelayCommand]
+    private async Task AddFavoriteAsync()
+    {
+        var node = Explorer.SelectedItem as MetadataNodeViewModel ?? CurrentWorkspace?.SelectedNode;
+        if (Project is not null && node is not null)
+        {
+            await Project.AddFavoriteAsync(node);
+        }
+    }
+
     /// <summary>Goes back to the page shown before.</summary>
     [RelayCommand(CanExecute = nameof(CanGoBack))]
     private void Back() => Step(_back, _forward);
@@ -741,6 +791,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         }
 
         RaiseHistoryChanged();
+        Project?.TrackOpenDocuments();
         OnPropertyChanged(nameof(NavigationSelection));
         OnPropertyChanged(nameof(SelectedTab));
         OnPropertyChanged(nameof(AccessText));

@@ -208,6 +208,10 @@ public sealed class SqlEditorHost : UserControl
         if (_document is not null)
         {
             _document.Changed -= OnDocumentChanged;
+            if (_document is IBookmarkableDocument previous)
+            {
+                previous.MarksChanged -= OnMarksChanged;
+            }
         }
 
         ReleaseEditor();
@@ -218,11 +222,32 @@ public sealed class SqlEditorHost : UserControl
         }
 
         document.Changed += OnDocumentChanged;
+        if (document is IBookmarkableDocument marked)
+        {
+            marked.MarksChanged += OnMarksChanged;
+        }
+
         _wasEmpty = document.Length == 0;
         _hint.IsVisible = _wasEmpty;
         if (TopLevel.GetTopLevel(this) is not null)
         {
             Build();
+        }
+    }
+
+    private void OnMarksChanged(object? sender, EventArgs e)
+    {
+        AddBookmarkMargin();
+        _editor?.TextArea.LeftMargins.OfType<BookmarkMargin>().FirstOrDefault()?.InvalidateVisual();
+    }
+
+    // Only files of a project have the margin of bookmarks.
+    private void AddBookmarkMargin()
+    {
+        if (_editor is { } editor && _document is IBookmarkableDocument { MarksEnabled: true } marked
+            && !editor.TextArea.LeftMargins.OfType<BookmarkMargin>().Any())
+        {
+            editor.TextArea.LeftMargins.Insert(0, new BookmarkMargin(marked));
         }
     }
 
@@ -267,6 +292,7 @@ public sealed class SqlEditorHost : UserControl
         editor.TextArea.AddHandler(KeyDownEvent, OnSnippetKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         _search = SearchPanel.Install(editor);
         _editor = editor;
+        AddBookmarkMargin();
         _surface.Children.Clear();
         _surface.Children.Add(editor);
         _surface.Children.Add(_hint);

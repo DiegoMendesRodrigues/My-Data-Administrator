@@ -5921,4 +5921,52 @@ public static class Strings
 
     /// <summary>{0} changed outside the application. Save again to keep your version, or reopen the file.</summary>
     public static string ScriptChangedOutside => Get(nameof(ScriptChangedOutside));
+
+    /// <summary>Favorites</summary>
+    public static string ProjectFavorites => Get(nameof(ProjectFavorites));
+
+    /// <summary>Bookmarks</summary>
+    public static string ProjectBookmarks => Get(nameof(ProjectBookmarks));
+
+    /// <summary>Add to favorites</summary>
+    public static string AddFavorite => Get(nameof(AddFavorite));
+
+    /// <summary>Toggle bookmark</summary>
+    public static string ToggleBookmark => Get(nameof(ToggleBookmark));
+
+    /// <summary>Next bookmark</summary>
+    public static string NextBookmark => Get(nameof(NextBookmark));
+
+    /// <summary>Previous bookmark</summary>
+    public static string PreviousBookmark => Get(nameof(PreviousBookmark));
+
+    /// <summary>Name of the favorite</summary>
+    public static string FavoriteName => Get(nameof(FavoriteName));
+
+    /// <summary>Folder of the favorite (empty for none)</summary>
+    public static string FavoriteFolder => Get(nameof(FavoriteFolder));
+
+    /// <summary>Move to folder</summary>
+    public static string FavoriteMove => Get(nameof(FavoriteMove));
+
+    /// <summary>{0} was not found in the database. Remove it from the favorites?</summary>
+    public static string FavoriteMissing => Get(nameof(FavoriteMissing));
+
+    /// <summary>Remove the favorite {0}?</summary>
+    public static string FavoriteRemove => Get(nameof(FavoriteRemove));
+
+    /// <summary>{0} is in the favorites.</summary>
+    public static string FavoriteAdded => Get(nameof(FavoriteAdded));
+
+    /// <summary>Only tables, views and collections can be favorites.</summary>
+    public static string FavoriteOnlyData => Get(nameof(FavoriteOnlyData));
+
+    /// <summary>Name of the bookmark</summary>
+    public static string BookmarkName => Get(nameof(BookmarkName));
+
+    /// <summary>Bookmarks are for saved files of the open project.</summary>
+    public static string BookmarkNeedsProject => Get(nameof(BookmarkNeedsProject));
+
+    /// <summary>This file already has the most bookmarks.</summary>
+    public static string BookmarkLimit => Get(nameof(BookmarkLimit));
 }

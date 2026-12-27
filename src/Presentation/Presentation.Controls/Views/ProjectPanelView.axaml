@@ -54,9 +54,10 @@
                                 ConfirmCommand="{Binding AcceptPromptCommand}" DismissCommand="{Binding DismissPromptCommand}" />
     </StackPanel>
 
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.ProjectNone}" TextWrapping="Wrap" IsVisible="{Binding !HasProject}" Margin="0,8" />
+
     <Panel>
-      <TextBlock Text="{x:Static res:Strings.ProjectNone}" TextWrapping="Wrap" IsVisible="{Binding !HasProject}" Margin="0,8" />
-      <TreeView Name="ProjectTree" ItemsSource="{Binding Nodes}" SelectedItem="{Binding SelectedNode}" IsVisible="{Binding HasProject}" DoubleTapped="OnDoubleTapped" KeyDown="OnKeyDown">
+      <TreeView Name="ProjectTree" ItemsSource="{Binding Nodes}" SelectedItem="{Binding SelectedNode}" DoubleTapped="OnDoubleTapped" KeyDown="OnKeyDown">
         <TreeView.Styles>
           <Style Selector="TreeViewItem" x:DataType="vm:ProjectNodeViewModel">
             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
@@ -96,6 +97,9 @@
                   </MenuItem>
                   <MenuItem Header="{x:Static res:Strings.ProjectRename}" IsVisible="{Binding CanRename}" Command="{Binding $parent[TreeView].((vm:ProjectPanelViewModel)DataContext).RenameCommand}" CommandParameter="{Binding}">
                     <MenuItem.Icon><PathIcon Data="{DynamicResource IconNewScript}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.FavoriteMove}" IsVisible="{Binding IsFavorite}" Command="{Binding $parent[TreeView].((vm:ProjectPanelViewModel)DataContext).MoveFavoriteCommand}" CommandParameter="{Binding}">
+                    <MenuItem.Icon><PathIcon Data="{DynamicResource IconFolder}" /></MenuItem.Icon>
                   </MenuItem>
                   <MenuItem Header="{x:Static res:Strings.ProjectDuplicate}" IsVisible="{Binding IsFile}" Command="{Binding $parent[TreeView].((vm:ProjectPanelViewModel)DataContext).DuplicateCommand}" CommandParameter="{Binding}">
                     <MenuItem.Icon><PathIcon Data="{DynamicResource IconCopy}" /></MenuItem.Icon>

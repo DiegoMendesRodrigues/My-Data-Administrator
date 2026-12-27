@@ -249,6 +249,19 @@
         <MenuItem Header="{x:Static res:Strings.ProjectShow}" InputGesture="{Binding Shortcuts.Keys[showProject], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding ShowProjectCommand}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconProject}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.AddFavorite}" InputGesture="{Binding Shortcuts.Keys[addFavorite], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding AddFavoriteCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconStar}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.ToggleBookmark}" InputGesture="{Binding Shortcuts.Keys[toggleBookmark], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding ToggleBookmarkCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconBookmark}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.NextBookmark}" InputGesture="{Binding Shortcuts.Keys[nextBookmark], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NextBookmarkCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.PreviousBookmark}" InputGesture="{Binding Shortcuts.Keys[previousBookmark], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding PreviousBookmarkCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconBack}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuDatabase}">
         <MenuItem Header="{x:Static res:Strings.MenuNewConnection}" InputGesture="{Binding Shortcuts.Keys[newConnection], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NewConnectionCommand}">

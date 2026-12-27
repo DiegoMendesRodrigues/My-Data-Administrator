@@ -83,6 +83,9 @@ public sealed partial class ProjectNodeViewModel(ProjectNodeKind kind, string na
     /// <summary>Whether it is a file, folder or link of the disk.</summary>
     public bool IsOnDisk => Kind is ProjectNodeKind.File or ProjectNodeKind.Folder or ProjectNodeKind.Link;
 
+    /// <summary>Whether it is a favorite.</summary>
+    public bool IsFavorite => Kind == ProjectNodeKind.Favorite;
+
     /// <summary>Whether it is a connection alias.</summary>
     public bool IsConnection => Kind == ProjectNodeKind.Connection;
 

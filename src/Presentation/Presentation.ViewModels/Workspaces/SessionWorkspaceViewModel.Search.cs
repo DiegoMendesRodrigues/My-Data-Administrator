@@ -33,6 +33,39 @@ public sealed partial class SessionWorkspaceViewModel
         return await WalkAsync([.. Objects], found, 0);
     }
 
+    /// <summary>The nodes from the root to the object with this id; <c>null</c> when it no longer exists.</summary>
+    internal async Task<IReadOnlyList<MetadataNodeViewModel>?> FindNodePathByIdAsync(string objectId)
+    {
+        await OnNavigatedToAsync();
+        return await WalkByIdAsync([.. Objects], objectId, 0);
+    }
+
+    private static async Task<IReadOnlyList<MetadataNodeViewModel>?> WalkByIdAsync(
+        IReadOnlyList<MetadataNodeViewModel> level, string objectId, int depth)
+    {
+        foreach (var node in level.Where(n => !n.IsPlaceholder))
+        {
+            if (node.Object.Id == objectId)
+            {
+                return [node];
+            }
+
+            if (depth < 3 && node.Object.Kind is DatabaseObjectKind.Server or DatabaseObjectKind.Catalog or DatabaseObjectKind.Schema)
+            {
+                await node.EnsureLoadedAsync();
+                if (await WalkByIdAsync([.. node.Children], objectId, depth + 1) is { } below)
+                {
+                    return [node, .. below];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Opens the data of a table, view or collection in the active tab.</summary>
+    internal Task OpenObjectAsync(MetadataNodeViewModel node) => OpenTableAsync(node);
+
     private static async Task<IReadOnlyList<MetadataNodeViewModel>?> WalkAsync(
         IReadOnlyList<MetadataNodeViewModel> level, FoundObject found, int depth)
     {

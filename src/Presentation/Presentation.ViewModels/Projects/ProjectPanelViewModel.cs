@@ -63,7 +63,7 @@ public sealed partial class ProjectPanelViewModel(
 
     /// <summary>Whether a project is open.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(CloseProjectCommand), nameof(ForgetProjectCommand), nameof(RefreshCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CloseProjectCommand), nameof(ForgetProjectCommand))]
     private bool _hasProject;
 
     /// <summary>The root nodes of the tree.</summary>
@@ -99,6 +99,10 @@ public sealed partial class ProjectPanelViewModel(
         if (active.IsSuccess && Projects.FirstOrDefault(p => p.Id == active.Value) is { } project)
         {
             SelectedProject = project;
+        }
+        else
+        {
+            await RefreshAsync();
         }
     }
 
@@ -138,22 +142,26 @@ public sealed partial class ProjectPanelViewModel(
         Warning = string.Empty;
         HasProject = project is not null;
         await useCases.RunAsync<IProjectUseCases, Result<Unit>>(u => u.SetActiveAsync(project?.Id, CancellationToken.None));
-        if (project is not null)
-        {
-            await RefreshAsync();
-        }
+        await RefreshAsync();
     }
 
     /// <summary>Reads the project again: on opening, when the window gets the focus back and after each action.</summary>
-    [RelayCommand(CanExecute = nameof(HasProject))]
+    [RelayCommand]
     public async Task RefreshAsync()
     {
+        var load = ++_load;
         if (SelectedProject is not { } project)
         {
+            _details = null;
+            await ReadMarksAsync(null);
+            if (load == _load && SelectedProject is null)
+            {
+                Build(new ProjectTree([], false));
+            }
+
             return;
         }
 
-        var load = ++_load;
         var details = await useCases.RunAsync<IProjectUseCases, Result<ProjectDetailsDto>>(u => u.LoadAsync(project.Id, CancellationToken.None));
         if (load != _load || project.Id != SelectedProject?.Id)
         {
@@ -173,12 +181,19 @@ public sealed partial class ProjectPanelViewModel(
             return;
         }
 
+        await ReadMarksAsync(project.Id);
+        if (load != _load || project.Id != SelectedProject?.Id)
+        {
+            return;
+        }
+
         _details = details.Value;
         Warning = details.Value.ManifestError is not null ? Strings.ProjectManifestBroken
             : details.Value.ReadOnly ? Strings.ProjectManifestNewer
             : tree.Value.Truncated ? Strings.ProjectTruncated
             : string.Empty;
         Build(tree.Value);
+        TrackOpenDocuments();
     }
 
     private void Build(ProjectTree tree)
@@ -188,7 +203,7 @@ public sealed partial class ProjectPanelViewModel(
         var first = Nodes.Count == 0;
         var folders = new Dictionary<string, ObservableCollection<ProjectNodeViewModel>>(StringComparer.Ordinal);
         var roots = new ObservableCollection<ProjectNodeViewModel>();
-        var ties = _details!.Manifest.Scripts.ToDictionary(x => x.Path, x => x.Connection, StringComparer.OrdinalIgnoreCase);
+        var ties = (_details?.Manifest.Scripts ?? []).ToDictionary(x => x.Path, x => x.Connection, StringComparer.OrdinalIgnoreCase);
 
         foreach (var entry in tree.Entries.OrderByDescending(e => e.IsFolder).ThenBy(e => e.Path, StringComparer.CurrentCultureIgnoreCase)
             .OrderBy(e => e.Path.Count(c => c == '/')))
@@ -213,9 +228,9 @@ public sealed partial class ProjectPanelViewModel(
         }
 
         var connections = new ProjectNodeViewModel(ProjectNodeKind.Connections, Strings.ProjectConnections);
-        foreach (var connection in _details.Manifest.Connections)
+        foreach (var connection in _details?.Manifest.Connections ?? [])
         {
-            var profile = _details.Links.TryGetValue(connection.Alias, out var id)
+            var profile = _details!.Links.TryGetValue(connection.Alias, out var id)
                 ? Explorer.Profiles.FirstOrDefault(p => p.Id == id.Value)
                 : null;
             connections.Children.Add(new ProjectNodeViewModel(ProjectNodeKind.Connection, connection.Alias, connection.Alias)
@@ -225,7 +240,11 @@ public sealed partial class ProjectPanelViewModel(
             });
         }
 
-        roots.Add(connections);
+        if (_details is not null)
+        {
+            roots.Add(connections);
+        }
+
         AddSections(roots);
 
         Nodes.Clear();
@@ -241,9 +260,6 @@ public sealed partial class ProjectPanelViewModel(
 
         SelectedNode = Flatten(Nodes).FirstOrDefault(n => Key(n) == selected);
     }
-
-    // Favorites and bookmarks (RF-MDA-017 and 027).
-    partial void AddSections(ObservableCollection<ProjectNodeViewModel> roots);
 
     private static string Key(ProjectNodeViewModel node) => $"{node.Kind}|{node.Path}|{node.Name}";
 
@@ -418,7 +434,7 @@ public sealed partial class ProjectPanelViewModel(
     [RelayCommand]
     private void Rename(ProjectNodeViewModel? node)
     {
-        if ((node ?? SelectedNode) is not { CanRename: true } item || SelectedProject is not { } project)
+        if ((node ?? SelectedNode) is not { CanRename: true } item)
         {
             return;
         }
@@ -426,6 +442,11 @@ public sealed partial class ProjectPanelViewModel(
         if (item.IsShortcut)
         {
             RenameShortcut(item);
+            return;
+        }
+
+        if (SelectedProject is not { } project)
+        {
             return;
         }
 
@@ -464,7 +485,7 @@ public sealed partial class ProjectPanelViewModel(
     [RelayCommand]
     private void Delete(ProjectNodeViewModel? node)
     {
-        if ((node ?? SelectedNode) is not { CanDelete: true } item || SelectedProject is not { } project)
+        if ((node ?? SelectedNode) is not { CanDelete: true } item)
         {
             return;
         }
@@ -472,6 +493,11 @@ public sealed partial class ProjectPanelViewModel(
         if (item.IsShortcut)
         {
             _ = RemoveShortcutAsync(item);
+            return;
+        }
+
+        if (SelectedProject is not { } project)
+        {
             return;
         }
 
@@ -493,12 +519,6 @@ public sealed partial class ProjectPanelViewModel(
         };
     }
 
-    partial void RenameShortcut(ProjectNodeViewModel node);
-
-    private partial Task RemoveShortcutAsync(ProjectNodeViewModel node);
-
-    private partial Task OpenShortcutAsync(ProjectNodeViewModel node);
-
     // ---- Opening ----
 
     /// <summary>
@@ -508,7 +528,7 @@ public sealed partial class ProjectPanelViewModel(
     [RelayCommand]
     public async Task OpenAsync(ProjectNodeViewModel? node)
     {
-        if ((node ?? SelectedNode) is not { CanOpen: true } item || SelectedProject is not { } project || _details is null)
+        if ((node ?? SelectedNode) is not { CanOpen: true } item)
         {
             return;
         }
@@ -516,6 +536,11 @@ public sealed partial class ProjectPanelViewModel(
         if (item.IsShortcut)
         {
             await OpenShortcutAsync(item);
+            return;
+        }
+
+        if (SelectedProject is not { } project || _details is null)
+        {
             return;
         }
 
@@ -563,6 +588,7 @@ public sealed partial class ProjectPanelViewModel(
 
             await workspace.OpenPathAsync(full);
             ShowPage(workspace);
+            TrackOpenDocuments();
             return workspace.Tabs.FirstOrDefault(t => t.FilePath is { } p && SamePath(p, full));
         }
 
@@ -585,6 +611,7 @@ public sealed partial class ProjectPanelViewModel(
         };
         page.Connect = p => ChooseAndOpenAsync(projectId, path, p);
         ShowPage(page);
+        TrackOpenDocuments();
         return page;
     }
 

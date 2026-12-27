@@ -5782,4 +5782,52 @@ A restore replaces the current data.</value>
   <data name="ScriptChangedOutside" xml:space="preserve">
     <value>{0} changed outside the application. Save again to keep your version, or reopen the file.</value>
   </data>
+  <data name="ProjectFavorites" xml:space="preserve">
+    <value>Favorites</value>
+  </data>
+  <data name="ProjectBookmarks" xml:space="preserve">
+    <value>Bookmarks</value>
+  </data>
+  <data name="AddFavorite" xml:space="preserve">
+    <value>Add to favorites</value>
+  </data>
+  <data name="ToggleBookmark" xml:space="preserve">
+    <value>Toggle bookmark</value>
+  </data>
+  <data name="NextBookmark" xml:space="preserve">
+    <value>Next bookmark</value>
+  </data>
+  <data name="PreviousBookmark" xml:space="preserve">
+    <value>Previous bookmark</value>
+  </data>
+  <data name="FavoriteName" xml:space="preserve">
+    <value>Name of the favorite</value>
+  </data>
+  <data name="FavoriteFolder" xml:space="preserve">
+    <value>Folder of the favorite (empty for none)</value>
+  </data>
+  <data name="FavoriteMove" xml:space="preserve">
+    <value>Move to folder</value>
+  </data>
+  <data name="FavoriteMissing" xml:space="preserve">
+    <value>{0} was not found in the database. Remove it from the favorites?</value>
+  </data>
+  <data name="FavoriteRemove" xml:space="preserve">
+    <value>Remove the favorite {0}?</value>
+  </data>
+  <data name="FavoriteAdded" xml:space="preserve">
+    <value>{0} is in the favorites.</value>
+  </data>
+  <data name="FavoriteOnlyData" xml:space="preserve">
+    <value>Only tables, views and collections can be favorites.</value>
+  </data>
+  <data name="BookmarkName" xml:space="preserve">
+    <value>Name of the bookmark</value>
+  </data>
+  <data name="BookmarkNeedsProject" xml:space="preserve">
+    <value>Bookmarks are for saved files of the open project.</value>
+  </data>
+  <data name="BookmarkLimit" xml:space="preserve">
+    <value>This file already has the most bookmarks.</value>
+  </data>
 </root>

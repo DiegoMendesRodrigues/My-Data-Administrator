@@ -516,9 +516,15 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     {
         ArgumentNullException.ThrowIfNull(workspace);
         ArgumentNullException.ThrowIfNull(found);
+        return await workspace.FindNodePathAsync(found) is { } path && Reveal(workspace, path);
+    }
+
+    /// <summary>Expands the tree down to the last node of the path and selects it.</summary>
+    internal bool Reveal(SessionWorkspaceViewModel workspace, IReadOnlyList<MetadataNodeViewModel> path)
+    {
         var line = Node(workspace.Profile.Id);
         var session = line?.SessionLine(workspace);
-        if (line is null || session is null || await workspace.FindNodePathAsync(found) is not { } path)
+        if (line is null || session is null)
         {
             return false;
         }
@@ -583,6 +589,24 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
 
     /// <summary>Every saved connection.</summary>
     internal IEnumerable<ConnectionItemViewModel> Profiles => _nodes.Values.Select(n => n.Item);
+
+    /// <summary>The session of a database of a connection, opening it when needed; an empty name is the one of the profile.</summary>
+    internal async Task<SessionWorkspaceViewModel?> EnsureSessionAsync(ConnectionNodeViewModel node, string database)
+    {
+        if (await EnsureSessionAsync(node) is not { } main || database.Length == 0)
+        {
+            return node.Workspace;
+        }
+
+        if (_workspaces.FirstOf(node.Item.Id, database) is { } open)
+        {
+            return open;
+        }
+
+        node.IsExpanded = true;
+        await node.OpenDatabaseAsync(database);
+        return _workspaces.FirstOf(node.Item.Id, database);
+    }
 
     /// <summary>The node of a connection, or null when it no longer exists.</summary>
     internal ConnectionNodeViewModel? NodeOf(Guid id) => Node(id);
@@ -960,6 +984,21 @@ public sealed partial class ConnectionNodeViewModel : SessionNodeViewModel
         ReferenceEquals(Workspace, workspace)
             ? this
             : _catalogNodes?.Databases?.Items.OfType<DatabaseNodeViewModel>().FirstOrDefault(n => ReferenceEquals(n.Workspace, workspace));
+
+    internal async Task OpenDatabaseAsync(string database)
+    {
+        if (_catalogNodes?.Databases is not { } folder)
+        {
+            return;
+        }
+
+        folder.IsExpanded = true;
+        await folder.Loading;
+        if (folder.Items.OfType<DatabaseNodeViewModel>().FirstOrDefault(n => n.Name == database) is { } found)
+        {
+            await found.ConnectAsync();
+        }
+    }
 
     internal void FollowDatabase(string database, SessionWorkspaceViewModel? workspace)
     {

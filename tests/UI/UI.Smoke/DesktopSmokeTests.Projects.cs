@@ -4,6 +4,7 @@ using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Presentation.Controls.Views;
 using MyDataAdministrator.Presentation.ViewModels;
+using MyDataAdministrator.Presentation.ViewModels.Editor;
 using MyDataAdministrator.Presentation.ViewModels.Projects;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -87,6 +88,31 @@ public sealed partial class DesktopSmokeTests
                 Snapshot(window, "41-project-session");
 
                 Assert.DoesNotContain(TargetPath, await File.ReadAllTextAsync(Path.Combine(folder, "mda-project.json"), Ct), StringComparison.OrdinalIgnoreCase);
+                // A favorite opens the data of the table again.
+                var table = (await workspace.FindNodePathByIdAsync("table/main/clientes"))![^1];
+                await panel.AddFavoriteAsync(table);
+                var favorite = panel.Nodes.Single(n => n.Kind == ProjectNodeKind.Favorites).Children.Single();
+                Assert.Equal("main.clientes", favorite.Name);
+                await panel.OpenCommand.ExecuteAsync(favorite);
+                Pump();
+                Assert.NotEmpty(workspace.ActiveTab.Results);
+
+                // A bookmark follows the editing and is found again.
+                workspace.Document.SetText("SELECT 1;\n-- marca\nSELECT 2;");
+                ((IBookmarkableDocument)workspace.Document).GoToLine(2);
+                shell.ToggleBookmarkCommand.Execute(null);
+                await WaitUntilAsync(() => panel.Nodes.Single(n => n.Kind == ProjectNodeKind.Bookmarks).Children.Any(n => n.Name == "clientes.sql:2"));
+                workspace.Document.Replace(0, 0, "-- antes\n");
+                Assert.Equal(3, Assert.Single(((IBookmarkableDocument)workspace.Document).Marks).Line);
+                Pump();
+                Assert.Contains(window.GetVisualDescendants().OfType<MyDataAdministrator.Presentation.Controls.Editor.BookmarkMargin>(), _ => true);
+                Snapshot(window, "42-project-bookmark");
+
+                var mark = panel.Nodes.Single(n => n.Kind == ProjectNodeKind.Bookmarks).Children.Single();
+                panel.DeleteCommand.Execute(mark);
+                await WaitUntilAsync(() => panel.Nodes.Single(n => n.Kind == ProjectNodeKind.Bookmarks).Children.Count == 0);
+                Assert.Empty(((IBookmarkableDocument)workspace.Document).Marks);
+
                 window.Close();
                 return true;
             },
