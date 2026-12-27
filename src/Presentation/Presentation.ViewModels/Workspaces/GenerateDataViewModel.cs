@@ -219,6 +219,7 @@ public sealed partial class GenerateDataViewModel : ViewModelBase
 
     /// <summary>Table whose preview shows.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StepTitle))]
     private GenerationPreviewTable? _selectedPreview;
 
     /// <summary>Message of the last action.</summary>
@@ -256,7 +257,10 @@ public sealed partial class GenerateDataViewModel : ViewModelBase
     public bool IsReport => Step == ReportStep;
 
     /// <summary>Name of the step.</summary>
-    public string StepTitle => Strings.GenerationText("step" + Step.ToString(CultureInfo.InvariantCulture));
+    public string StepTitle => Step == PreviewStep
+        ? Strings.Format(
+            Strings.GenerationText(SelectedPreview?.Rows.Count == 1 ? "stepPreviewOne" : "stepPreview"), SelectedPreview?.Rows.Count ?? 0)
+        : Strings.GenerationText("step" + Step.ToString(CultureInfo.InvariantCulture));
 
     /// <summary>Explains the fixed reference date.</summary>
     public string ReferenceText => Strings.Format(Strings.GenerationText("reference"), GenerationLimits.ReferenceDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));

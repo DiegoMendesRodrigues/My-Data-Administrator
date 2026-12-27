@@ -106,14 +106,18 @@ public sealed partial class SearchViewModel : PageViewModel
     /// <summary>The bar of the running search.</summary>
     public OperationViewModel Operation { get; } = new();
 
+    /// <summary>The tab shown: 0 objects, 1 data.</summary>
+    [ObservableProperty]
+    private int _selectedTab;
+
     /// <summary>The connection searched.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SearchObjectsCommand), nameof(PrepareCommand), nameof(SearchDataCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SearchObjectsCommand), nameof(PrepareCommand), nameof(SearchDataCommand), nameof(SearchInDataCommand))]
     private SessionWorkspaceViewModel? _connection;
 
     /// <summary>Text to look for.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SearchObjectsCommand), nameof(PrepareCommand), nameof(SearchDataCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SearchObjectsCommand), nameof(PrepareCommand), nameof(SearchDataCommand), nameof(SearchInDataCommand))]
     private string _term = string.Empty;
 
     /// <summary>Whether definitions are searched.</summary>
@@ -134,7 +138,7 @@ public sealed partial class SearchViewModel : PageViewModel
 
     /// <summary>Whether a search is running.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SearchObjectsCommand), nameof(PrepareCommand), nameof(SearchDataCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SearchObjectsCommand), nameof(PrepareCommand), nameof(SearchDataCommand), nameof(SearchInDataCommand))]
     private bool _isBusy;
 
     /// <summary>Outcome of the search of objects.</summary>
@@ -247,6 +251,12 @@ public sealed partial class SearchViewModel : PageViewModel
 
     /// <summary>Hint.</summary>
     public string DataHint => Strings.SearchHintData;
+
+    /// <summary>What the search of objects does not read.</summary>
+    public string NamesOnlyText => Strings.SearchNamesOnly;
+
+    /// <summary>Button.</summary>
+    public string SearchInDataText => Strings.SearchInData;
 
     /// <summary>Heading.</summary>
     public string NotSearchedText => Strings.SearchNotSearched;
@@ -529,6 +539,17 @@ public sealed partial class SearchViewModel : PageViewModel
         }
     }
 
+    /// <summary>Shows the data tab and lists its tables; the search itself is still started by the user.</summary>
+    [RelayCommand(CanExecute = nameof(CanPrepare))]
+    private async Task SearchInDataAsync()
+    {
+        SelectedTab = 1;
+        if (!HasPlan)
+        {
+            await PrepareAsync();
+        }
+    }
+
     private bool CanOpenObject() => SelectedObject is not null;
 
     private bool CanOpenFinding() => SelectedFinding is not null;
@@ -559,7 +580,7 @@ public sealed partial class SearchViewModel : PageViewModel
             return;
         }
 
-        var opening = connection.OpenFilteredAsync(row.Finding.Table.ObjectId, row.Finding.Table.Name, row.Finding.Column, Term);
+        var opening = connection.OpenFilteredAsync(row.Finding.Table.ObjectId, row.Finding.Table.Name, row.Finding.Column, row.Finding.Matched);
         _workspaces.Activate(connection);
         await opening;
     }

@@ -115,6 +115,22 @@ public sealed class ItemEditingTests
     }
 
     [Fact]
+    public async Task DroppingACollection_IsDestructive_Confirmed_AndAuditedAsSuch()
+    {
+        var id = Open();
+        var drop = new DocumentChangeRequest(id, Collection, new DocumentChange(DocumentChangeKind.DropCollection, "secret-collection", null));
+
+        Assert.Equal("query.confirmation_required", (await ApplyDocument(drop)).Error!.Code);
+        var preview = await new PreviewDocumentChangeUseCase(_sessions, Risk, Tokens, Recorder).ExecuteAsync(drop, Ct);
+        Assert.True(preview.Value.Destructive);
+        Assert.True((await ApplyDocument(drop with { ConfirmationToken = preview.Value.Confirmation.Token })).IsSuccess);
+
+        Assert.Equal(1, _editor.Sends);
+        Assert.Equal("data.collection_drop", Assert.Single(_audit.Items).Operation);
+        AssertNoValuesAudited();
+    }
+
+    [Fact]
     public async Task AConfirmation_DoesNotServeAnotherChange()
     {
         var id = Open();

@@ -56,6 +56,12 @@
       <StackPanel Orientation="Horizontal" Spacing="8">
         <Button services:ButtonIcon.Name="Search" Name="TransferAnalyzeButton" Content="{Binding AnalyzeText}" Command="{Binding AnalyzeCommand}" Classes="accent" />
       </StackPanel>
+      <StackPanel Name="TransferExistingChoice" Spacing="4" IsVisible="{Binding HasTargetRows}" IsEnabled="{Binding IsIdle}">
+        <TextBlock Text="{Binding TargetRowsText}" FontWeight="Bold" TextWrapping="Wrap" />
+        <RadioButton Name="TransferSkipMode" GroupName="TransferExisting" Content="{Binding SkipText}" IsChecked="{Binding IsSkip}" IsVisible="{Binding CanSkip}" />
+        <RadioButton Name="TransferReplaceMode" GroupName="TransferExisting" Content="{Binding ReplaceText}" IsChecked="{Binding IsReplace}" />
+        <RadioButton Name="TransferAppendMode" GroupName="TransferExisting" Content="{Binding AppendText}" IsChecked="{Binding IsAppend}" IsVisible="{Binding CanAppend}" />
+      </StackPanel>
       <views:OperationPanel Name="TransferOperation" DataContext="{Binding Operation}" />
       <services:StatusLine Name="TransferStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
       <services:ConfirmationBox Name="TransferConfirmation" IsVisible="{Binding HasPendingConfirmation}" Lines="{Binding SummaryLines}"

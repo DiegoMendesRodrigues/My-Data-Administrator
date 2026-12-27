@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Abstractions.Sessions;
 using MyDataAdministrator.Application.Abstractions.Sql;
@@ -9,6 +10,7 @@ using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Audit;
 using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Application.Contracts.Browsing;
+using MyDataAdministrator.Application.Contracts.Comparison;
 using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.Application.Contracts.Transfer;
 using MyDataAdministrator.Application.DataBrowsing;
@@ -28,7 +30,8 @@ namespace MyDataAdministrator.Application.DataTransfer;
 /// <see cref="IStreamingQueryExecutor"/> (one row buffer, never the table) into multi-row INSERTs of at most
 /// <see cref="TransferRequest.BatchRows"/> rows on the target, in one transaction when the target has one: a database error, a
 /// value that does not fit or a cancellation undoes everything. Nothing goes to the SQL history; the audit trail keeps counts and
-/// the hash, never values.
+/// the hash, never values. A target that already has rows takes only the new keys (default), is emptied inside the same
+/// transaction after its own destructive confirmation, or receives every row (ADR-MDA-082).
 /// </summary>
 internal sealed class TransferTableUseCase(
     ISessionManager sessions,
@@ -36,9 +39,11 @@ internal sealed class TransferTableUseCase(
     IRiskEvaluator riskEvaluator,
     IConfirmationTokens confirmationTokens,
     AuditRecorder auditRecorder,
-    QueryExecutionLimits limits) : ITransferTableUseCase
+    QueryExecutionLimits limits,
+    IRowComparer comparer) : ITransferTableUseCase
 {
     private const string Operation = "data.transfer";
+    private const string ReplaceOperation = "data.transfer.replace";
 
     public async Task<Result<TransferReportDto>> ExecuteAsync(
         TransferRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
@@ -109,7 +114,15 @@ internal sealed class TransferTableUseCase(
             return counted.IsCancelled ? Result<TransferReportDto>.Cancelled() : counted.Error!;
         }
 
+        var there = await TableCopy.CountAsync(target, request.TargetObjectId, classifier, limits, cancellationToken);
+        if (there.IsFailure)
+        {
+            return there.IsCancelled ? Result<TransferReportDto>.Cancelled() : there.Error!;
+        }
+
         var mapped = mapping.Value;
+        var key = KeyOf(targetColumns.Value, mapped, source.Context.ConnectorId.Value, target.Context.ConnectorId.Value);
+        var mode = there.Value == 0 ? TransferExistingRows.AppendAll : request.ExistingRows;
         var analysis = new TransferAnalysisDto(
             TargetOf(request.SourceObjectId),
             TargetOf(request.TargetObjectId),
@@ -118,14 +131,52 @@ internal sealed class TransferTableUseCase(
             [.. targetColumns.Value.Where(c => mapped.All(m => m.Target.Name != c.Name)).Select(c => c.Name)],
             [.. sourceColumns.Value.Where(c => mapped.All(m => m.Source.Name != c.Name)).Select(c => c.Name)],
             transactional,
-            target.Context.Environment == EnvironmentKind.Production);
-        var hash = HashOf(request, analysis.Mapping);
+            target.Context.Environment == EnvironmentKind.Production)
+        {
+            TargetRows = there.Value,
+            KeyColumns = [.. key.Select(k => k.Target.Name)],
+            EffectiveMode = mode,
+        };
+
+        if (mode == TransferExistingRows.SkipExisting)
+        {
+            if (key.Count == 0)
+            {
+                return Refused("transfer.skip_needs_key", "The target has no key that says which rows are already there.", analysis);
+            }
+
+            if (there.Value > DataCompareLimits.MaxRows)
+            {
+                return Refused("transfer.target_too_large", "The target has too many rows to check their keys.", analysis);
+            }
+        }
+
+        if (mode == TransferExistingRows.Replace)
+        {
+            if (!transactional)
+            {
+                return Refused("transfer.replace_needs_transaction", "The target has no transaction: it is not emptied.", analysis);
+            }
+
+            var referenced = await ReferencedAsync(target, request.TargetObjectId, cancellationToken);
+            if (referenced is { } error)
+            {
+                return error.Code == Error.Cancelled.Code ? Result<TransferReportDto>.Cancelled() : error;
+            }
+
+            assessment = riskEvaluator.Evaluate(new RiskRequest(
+                StatementIntent.Write, new SqlRiskFacts(StatementRisk.Destructive, TargetOf(request.TargetObjectId)), target.Context.Environment, target.Context.ReadOnly));
+        }
+
+        var replacing = mode == TransferExistingRows.Replace;
+        var operationName = replacing ? ReplaceOperation : Operation;
+        var hash = HashOf(request, analysis.Mapping, mode, replacing ? there.Value : null);
 
         if (request.ConfirmationToken is null || !confirmationTokens.TryConsume(request.ConfirmationToken, request.TargetSessionId, hash))
         {
             var ticket = confirmationTokens.Issue(request.TargetSessionId, hash);
             var prompt = new ConfirmationRequestDto(
-                ticket.Token, assessment.Target, StatementIntent.Write.ToString(), false, analysis.Production, ticket.ExpiresAtUtc);
+                ticket.Token, assessment.Target, StatementIntent.Write.ToString(), replacing, analysis.Production, ticket.ExpiresAtUtc);
             return new TransferReportDto(
                 false, 0, 0, transactional, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, 0, analysis, prompt);
         }
@@ -162,7 +213,7 @@ internal sealed class TransferTableUseCase(
                         : (AuditOutcome.Failed, outcome.Value.ErrorCode, outcome.Value.RowsInserted);
                 await auditRecorder.RecordAsync(new AuditEntry(
                     target.Context, Guid.NewGuid(), StatementIntent.Write, assessment, true, hash, (int)Math.Min(count, int.MaxValue),
-                    auditOutcome, errorCode, Operation));
+                    auditOutcome, errorCode, operationName));
                 return outcome;
             }
         }
@@ -174,8 +225,61 @@ internal sealed class TransferTableUseCase(
         return parts.Length > 1 ? string.Join('.', parts[1..].Select(Uri.UnescapeDataString)) : objectId;
     }
 
+    private static TransferReportDto Refused(string code, string message, TransferAnalysisDto analysis) =>
+        new(false, 0, 0, analysis.Transactional, code, message, null, 0, analysis, null);
+
+    // The row key of the target (ADR-MDA-021), only when every column of it is copied and its values compare safely.
+    private List<MappedColumn> KeyOf(IReadOnlyList<BrowseColumnDto> targetColumns, IReadOnlyList<MappedColumn> mapped, string from, string to)
+    {
+        var key = new List<MappedColumn>();
+        foreach (var column in targetColumns.Where(c => c.IsPrimaryKey))
+        {
+            var pair = mapped.FirstOrDefault(m => m.Target.Name == column.Name);
+            if (pair is null || !comparer.IsComparable(RuleOf(pair), from, to))
+            {
+                return [];
+            }
+
+            key.Add(pair);
+        }
+
+        return key;
+    }
+
+    private static RowColumnRule RuleOf(MappedColumn m) => new(m.Source.Kind, m.Target.Kind, m.Source.DataType, m.Target.DataType, true);
+
+    // Why the target may not be emptied: another table points at it, or that cannot be checked.
+    private static async Task<Error?> ReferencedAsync(SessionHandle target, string objectId, CancellationToken cancellationToken)
+    {
+        if (!target.Capabilities.GetState(CapabilityKeys.SchemaRead).IsUsable())
+        {
+            return ApplicationErrors.CapabilityUnsupported(CapabilityKeys.SchemaRead);
+        }
+
+        if (!target.Lifetime.TryBeginOperation(out var operation))
+        {
+            return ApplicationErrors.SessionNotFound;
+        }
+
+        using (operation)
+        {
+            var schema = await target.Connector.SchemaReader.ReadAsync(target.Session, null, cancellationToken);
+            if (schema.IsFailure)
+            {
+                return schema.IsCancelled ? Error.Cancelled : schema.Error;
+            }
+
+            var name = Uri.UnescapeDataString(objectId.Split('/')[^1]);
+            var emptied = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { name };
+            return TableCopy.ReferencedBy(schema.Value, emptied, t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase)) is { } outside
+                ? Error.Validation("transfer.target_referenced", outside.Name)
+                : null;
+        }
+    }
+
     /// <summary>Canonical hash of everything the user confirmed.</summary>
-    internal static string HashOf(TransferRequest request, IReadOnlyList<TransferColumnMapping> mapping)
+    internal static string HashOf(
+        TransferRequest request, IReadOnlyList<TransferColumnMapping> mapping, TransferExistingRows mode, long? rowsToDelete)
     {
         var text = new StringBuilder();
         void Add(string? value) => text.Append(value is null ? "~" : value.Length.ToString(CultureInfo.InvariantCulture) + ":" + value).Append('|');
@@ -190,6 +294,8 @@ internal sealed class TransferTableUseCase(
         }
 
         Add(request.MaxRows?.ToString(CultureInfo.InvariantCulture));
+        Add(mode.ToString());
+        Add(rowsToDelete?.ToString(CultureInfo.InvariantCulture));
         return TextHash.Sha256(text.ToString());
     }
 
@@ -228,9 +334,37 @@ internal sealed class TransferTableUseCase(
         }
 
         var editTarget = new DataEditTarget(request.TargetObjectId, [.. targetColumns.Select(c => c.Name)], []);
-        var sink = new TransferSink(target, editTarget, mapped, limits.DefaultCommandTimeoutSeconds, request.BatchRows, request.MaxRows, analysis.SourceRows, progress);
+        TransferSink sink;
+        long deleted = 0;
         try
         {
+            ExistingKeys? existing = null;
+            if (analysis.EffectiveMode == TransferExistingRows.SkipExisting)
+            {
+                progress?.Report(new OperationProgress("keys", 0, analysis.TargetRows, null));
+                var keys = await ReadKeysAsync(source, target, request.TargetObjectId, mapped, analysis, cancellationToken);
+                if (keys.IsFailure)
+                {
+                    await TableCopy.RollbackAsync(target, transactional);
+                    return keys.IsCancelled ? Result<TransferReportDto>.Cancelled() : keys.Error!;
+                }
+
+                existing = keys.Value;
+            }
+            else if (analysis.EffectiveMode == TransferExistingRows.Replace)
+            {
+                progress?.Report(new OperationProgress("emptying", 0, analysis.TargetRows, null));
+                if (await TableCopy.EmptyAsync(target, request.TargetObjectId, limits, cancellationToken) is { } notEmptied)
+                {
+                    await TableCopy.RollbackAsync(target, transactional);
+                    return notEmptied.Code == Error.Cancelled.Code ? Result<TransferReportDto>.Cancelled() : notEmptied;
+                }
+
+                deleted = analysis.TargetRows;
+            }
+
+            sink = new TransferSink(
+                target, editTarget, mapped, limits.DefaultCommandTimeoutSeconds, request.BatchRows, request.MaxRows, analysis.SourceRows, progress, existing);
             var streamed = await source.Connector.StreamingExecutor.StreamAsync(source.Session, read, sink, cancellationToken);
             if (streamed.IsFailure && sink.Fatal is null)
             {
@@ -254,7 +388,9 @@ internal sealed class TransferTableUseCase(
             if (sink.Fatal is { } fatal)
             {
                 await TableCopy.RollbackAsync(target, transactional);
-                return Report(false, sink, transactional ? 0 : sink.Inserted, transactional, fatal.Code, fatal.Message, fatal.Row, analysis, stopwatch);
+                // A key or a reference the target refused is said in words of the user, with the database message after.
+                var refusedRow = fatal.Category == ErrorCategory.Constraint ? "transfer.target_rejected_row" : fatal.Code;
+                return Report(false, sink, transactional ? 0 : sink.Inserted, transactional, refusedRow, fatal.Message, fatal.Row, analysis, stopwatch);
             }
 
             if (transactional)
@@ -268,7 +404,8 @@ internal sealed class TransferTableUseCase(
             }
 
             progress?.Report(new OperationProgress("completed", sink.Read, analysis.SourceRows, null));
-            return Report(true, sink, sink.Inserted, transactional, null, null, null, analysis, stopwatch);
+            return Result<TransferReportDto>.Success(
+                Report(true, sink, sink.Inserted, transactional, null, null, null, analysis, stopwatch).Value with { RowsDeleted = deleted });
         }
         catch
         {
@@ -280,5 +417,65 @@ internal sealed class TransferTableUseCase(
 
     private static Result<TransferReportDto> Report(
         bool applied, TransferSink sink, long inserted, bool transactional, string? code, string? message, long? failedRow, TransferAnalysisDto analysis, Stopwatch stopwatch) =>
-        new TransferReportDto(applied, sink.Read, inserted, transactional, code, message, failedRow, stopwatch.ElapsedMilliseconds, analysis, null);
+        new TransferReportDto(applied, sink.Read, inserted, transactional, code, message, failedRow, stopwatch.ElapsedMilliseconds, analysis, null)
+        {
+            RowsSkipped = sink.Skipped,
+        };
+
+    // Reads only the key columns of the target and keeps their hashes: 16 bytes each, never the values.
+    private async Task<Result<ExistingKeys>> ReadKeysAsync(
+        SessionHandle source,
+        SessionHandle target,
+        string targetObjectId,
+        IReadOnlyList<MappedColumn> mapped,
+        TransferAnalysisDto analysis,
+        CancellationToken cancellationToken)
+    {
+        var key = analysis.KeyColumns.Select(name => mapped.First(m => m.Target.Name == name)).ToList();
+        var command = target.Connector.DataBrowser.BuildReadAllCommand(new DataPageQuery(
+            targetObjectId, [.. key.Select(m => new BrowseColumn(m.Target.Name, true, m.Target.Kind))], [], [], PageSize: 1, AfterKey: null, Offset: 0));
+        if (command.IsFailure)
+        {
+            return command.Error!;
+        }
+
+        var read = command.Value with { TimeoutSeconds = limits.MaxCommandTimeoutSeconds };
+        if (classifier.Classify(target.Context.ConnectorId.Value, read.Text) != StatementIntent.Read)
+        {
+            return new Error("transfer.generated_not_read", "The generated command is not a read and was not run.", ErrorCategory.Provider);
+        }
+
+        var comparison = comparer.Create(
+            [.. key.Select(RuleOf)], source.Context.ConnectorId.Value, target.Context.ConnectorId.Value, new DataCompareOptions(), 0);
+        var sink = new KeySink(comparison, (int)analysis.TargetRows);
+        var streamed = await target.Connector.StreamingExecutor.StreamAsync(target.Session, read, sink, cancellationToken);
+        if (streamed.IsFailure && !sink.Failed)
+        {
+            return streamed.IsCancelled ? Result<ExistingKeys>.Cancelled() : streamed.Error!;
+        }
+
+        return sink.Failed
+            ? new Error("transfer.key_not_comparable", "A key value of the target cannot be compared.", ErrorCategory.Validation)
+            : new ExistingKeys(comparison, [.. key.Select(k => mapped.ToList().IndexOf(k))], sink.Keys);
+    }
+
+    private sealed class KeySink(IRowComparison comparison, int capacity) : IRowSink
+    {
+        public HashSet<UInt128> Keys { get; } = new(capacity);
+
+        public bool Failed { get; private set; }
+
+        public ValueTask BeginAsync(IReadOnlyList<ColumnDefinition> columns, CancellationToken cancellationToken) => ValueTask.CompletedTask;
+
+        public ValueTask<bool> WriteRowAsync(object?[] row, CancellationToken cancellationToken)
+        {
+            Failed = !comparison.TryHash(row, fromSource: false, out var hashes, out _);
+            if (!Failed)
+            {
+                Keys.Add(hashes.Key);
+            }
+
+            return ValueTask.FromResult(!Failed);
+        }
+    }
 }

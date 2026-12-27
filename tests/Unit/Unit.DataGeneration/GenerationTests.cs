@@ -63,6 +63,34 @@ public sealed class GenerationTests
         Assert.NotEqual(Rows(42), Rows(43));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Emails_ComeFromTheNameOfTheSameRow(bool split)
+    {
+        // The e-mail column comes before the names: the order of the columns does not matter.
+        static GeneratedColumn Of(string name, string generator) => new(Column(name), generator, 0, null, false, 1);
+        var generator = Services.GetRequiredService<IRowGeneratorFactory>().Create(new RowRecipe(
+            "postgresql", "t", 1,
+            split
+                ? [Of("email", GeneratorIds.Email), Of("first_name", GeneratorIds.FirstName), Of("last_name", GeneratorIds.LastName)]
+                : [Of("email", GeneratorIds.Email), Of("name", GeneratorIds.Name)],
+            [], [], new HashSet<string>()));
+
+        for (var i = 0; i < 200; i++)
+        {
+            var row = generator.Next()!;
+            var words = string.Join(' ', row.Skip(1)).Split(' ');
+            var expected = split
+                ? Plain((string)row[1]!) + "." + Plain((string)row[2]!)
+                : Plain(string.Concat(words.SkipLast(1))) + "." + Plain(words[^1]);
+            Assert.Equal(expected + "@example.com", row[0]);
+        }
+
+        static string Plain(string text) => new(
+            [.. text.Normalize(System.Text.NormalizationForm.FormD).Where(char.IsAsciiLetter).Select(char.ToLowerInvariant)]);
+    }
+
     [Fact]
     public void Emails_AreOfExampleCom_AndDoNotRepeat_EvenInAShortColumn()
     {

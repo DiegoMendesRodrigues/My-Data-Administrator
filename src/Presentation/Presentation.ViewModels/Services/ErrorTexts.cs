@@ -9,6 +9,11 @@ internal static class ErrorTexts
     {
         "session.not_found" => Strings.ErrorSessionNotOpen,
         "transfer.spatial_unsupported" => Strings.ErrorTransferSpatial,
+        "transfer.skip_needs_key" => Strings.ErrorTransferSkipNeedsKey,
+        "transfer.target_too_large" => Strings.ErrorTransferTargetTooLarge,
+        "transfer.replace_needs_transaction" => Strings.ErrorTransferReplaceNeedsTransaction,
+        "transfer.key_not_comparable" => Strings.ErrorTransferKeyNotComparable,
+        "transfer.target_referenced" => Strings.Format(Strings.ErrorTransferTargetReferenced, message ?? string.Empty),
         "aggregate.overflow" => Strings.ErrorAggregateOverflow,
         "aggregate.not_numeric" => Strings.ErrorAggregateNotNumeric,
         "aggregate.not_comparable" => Strings.ErrorAggregateNotComparable,

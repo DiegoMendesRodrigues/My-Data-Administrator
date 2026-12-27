@@ -2,8 +2,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Audit;
+using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.Application.Contracts.Transfer;
 using MyDataAdministrator.Application.DataTransfer;
 using MyDataAdministrator.Application.QueryExecution;
@@ -11,6 +13,7 @@ using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Audit;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Databases;
+using MyDataAdministrator.Engines.Migration;
 using MyDataAdministrator.UnitTests.Application.Fakes;
 
 namespace MyDataAdministrator.UnitTests.Application;
@@ -28,7 +31,9 @@ public sealed class TransferTableTests
     private readonly InMemoryPreferenceRepository _preferences = new();
     private readonly InMemoryAuditRepository _audit = new();
     private readonly IServiceProvider _security;
+    private readonly IRowComparer _comparer;
     private readonly long _count = 3;
+    private long _targetRows;
 
     public TransferTableTests()
     {
@@ -39,6 +44,8 @@ public sealed class TransferTableTests
             [new QueryResultSet([new ColumnDefinition("n", "bigint", typeof(long), false)], Rows([_count]))], null, TimeSpan.Zero, null)));
         _target.OnExecute = (command, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], command.Text.Split(';').Length, TimeSpan.Zero, null)));
         _target.InsertBatchRows = 2;
+        _target.CountRows = () => _targetRows;
+        _comparer = new ServiceCollection().AddMdaMigration().BuildServiceProvider().GetRequiredService<IRowComparer>();
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -55,7 +62,7 @@ public sealed class TransferTableTests
     private TransferTableUseCase UseCase() => new(
         _sessions, SqlEngine.Classifier, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
         new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time, NullLogger<AuditRecorder>.Instance),
-        new QueryExecutionLimits());
+        new QueryExecutionLimits(), _comparer);
 
     private (TransferRequest Request, FakeSession Target) Open(bool readOnly = false, bool transactions = true, bool capability = true)
     {
@@ -342,6 +349,150 @@ public sealed class TransferTableTests
         Assert.False(target.InTransaction);
         Assert.Equal((0, 1), (target.Commits, target.Rollbacks));
         Assert.Equal(0, lifetime.Active);
+    }
+
+    // A target that has the keys 1 and 2; the source brings 1, 2 and 3.
+    private (TransferRequest Request, FakeSession Target) OpenFilled(bool transactions = true, bool schema = true)
+    {
+        _targetRows = 2;
+        _source.StreamRows = [[1, "x"], [2, "y"], [3, "z"]];
+        _target.StreamRows = [[1L], [2L]];
+        var capabilities = new List<CapabilityDescriptor> { Transfer };
+        if (transactions)
+        {
+            capabilities.Add(Transactions);
+        }
+
+        if (schema)
+        {
+            capabilities.Add(new(CapabilityKeys.SchemaRead, CapabilityState.Complete));
+        }
+
+        var source = _sessions.Add(_source, false, [Transfer]);
+        var target = _sessions.Add(_target, false, [.. capabilities]);
+        return (new TransferRequest(source.Session.Descriptor.SessionId.Value, "table/main/t", target.Session.Descriptor.SessionId.Value, "table/main/u"), (FakeSession)target.Session);
+    }
+
+    [Fact]
+    public async Task ATargetWithRows_TakesOnlyTheNewKeys_ByDefault()
+    {
+        var (request, target) = OpenFilled();
+
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+
+        Assert.Equal((2L, TransferExistingRows.SkipExisting), (asked.Analysis.TargetRows, asked.Analysis.EffectiveMode));
+        Assert.Equal(["A"], asked.Analysis.KeyColumns);
+        Assert.False(asked.Confirmation!.Destructive);
+
+        var report = (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation.Token }, null, Ct)).Value;
+
+        Assert.True(report.Applied);
+        Assert.Equal((3L, 1L, 2L, 0L), (report.RowsRead, report.RowsInserted, report.RowsSkipped, report.RowsDeleted));
+        Assert.Equal(["insert A=3,B=z"], _target.Commands.Select(c => c.Text));
+        Assert.Equal((1, 1, 0), (target.Begins, target.Commits, target.Rollbacks));
+    }
+
+    [Fact]
+    public async Task Replacing_AsksAsDestructive_AndDeletesInsideTheTransaction()
+    {
+        var (request, target) = OpenFilled();
+        request = request with { ExistingRows = TransferExistingRows.Replace };
+        _target.InsertBatchRows = 10;
+        _target.OnExecute = (command, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult(
+            [], command.Text.StartsWith("DELETE", StringComparison.Ordinal) ? 2 : 3, TimeSpan.Zero, null)));
+
+        var asked = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+
+        Assert.True(asked.Confirmation!.Destructive);
+        Assert.Empty(_target.Commands);
+
+        var report = (await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Confirmation.Token }, null, Ct)).Value;
+
+        Assert.True(report.Applied);
+        Assert.Equal((2L, 3L), (report.RowsDeleted, report.RowsInserted));
+        Assert.StartsWith("DELETE FROM", _target.Commands[0].Text, StringComparison.Ordinal);
+        Assert.Equal((1, 1, 0), (target.Begins, target.Commits, target.Rollbacks));
+        Assert.Equal("data.transfer.replace", Assert.Single(_audit.Items).Operation);
+    }
+
+    [Fact]
+    public async Task TheTokenOfOneChoice_DoesNotServeAnother_NorAChangedNumberOfRowsToDelete()
+    {
+        var (request, _) = OpenFilled();
+        var skip = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+        var replace = request with { ExistingRows = TransferExistingRows.Replace };
+
+        var asked = (await UseCase().ExecuteAsync(replace with { ConfirmationToken = skip.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.NotNull(asked.Confirmation);
+        _targetRows = 5;
+        var again = (await UseCase().ExecuteAsync(replace with { ConfirmationToken = asked.Confirmation!.Token }, null, Ct)).Value;
+
+        Assert.NotNull(again.Confirmation);
+        Assert.Empty(_target.Commands);
+    }
+
+    [Fact]
+    public async Task ARefusalWhileReplacing_UndoesTheDeletion()
+    {
+        var (request, target) = OpenFilled();
+        _target.OnExecute = (command, _) => Task.FromResult(command.Text.StartsWith("DELETE", StringComparison.Ordinal)
+            ? Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 2, TimeSpan.Zero, null))
+            : Result<QueryExecutionResult>.Failure(new Error("db.duplicate_key", "duplicate", ErrorCategory.Constraint)));
+
+        var report = await ConfirmAndRunAsync(request with { ExistingRows = TransferExistingRows.Replace });
+
+        Assert.Equal((false, "transfer.target_rejected_row", "duplicate"), (report.Applied, report.ErrorCode, report.Message));
+        Assert.Equal((1, 0, 1), (target.Begins, target.Commits, target.Rollbacks));
+    }
+
+    [Theory]
+    [InlineData(false, true, "transfer.replace_needs_transaction")]
+    [InlineData(true, false, null)]
+    public async Task Replacing_IsRefused_WhenItCannotBeDoneSafely(bool transactions, bool schema, string? code)
+    {
+        var (request, _) = OpenFilled(transactions, schema);
+
+        var result = await UseCase().ExecuteAsync(request with { ExistingRows = TransferExistingRows.Replace }, null, Ct);
+
+        if (code is null)
+        {
+            // Without reading the structure there is no way to know who refers to the table.
+            Assert.Equal(ErrorCategory.UnsupportedCapability, result.Error!.Category);
+        }
+        else
+        {
+            Assert.Equal(code, result.Value.ErrorCode);
+            Assert.Null(result.Value.Confirmation);
+        }
+
+        Assert.Empty(_target.Commands);
+    }
+
+    [Fact]
+    public async Task ATargetWithRowsAndNoKey_AsksForAnotherChoice()
+    {
+        var (request, _) = OpenFilled();
+        _target.Objects = [Column("A", "INTEGER"), Column("B", "VARCHAR(20)")];
+
+        var refused = (await UseCase().ExecuteAsync(request, null, Ct)).Value;
+
+        Assert.Equal(("transfer.skip_needs_key", 2L), (refused.ErrorCode, refused.Analysis.TargetRows));
+        Assert.Null(refused.Confirmation);
+        Assert.NotNull((await UseCase().ExecuteAsync(request with { ExistingRows = TransferExistingRows.AppendAll }, null, Ct)).Value.Confirmation);
+    }
+
+    [Fact]
+    public async Task ATargetThatAnotherTableRefersTo_IsNotEmptied()
+    {
+        var (request, _) = OpenFilled();
+        _target.Schema = new("fake", "1", null,
+            [new SchemaTable(null, "child", [], null, [], [new SchemaForeignKey(null, ["u_id"], null, "u", ["A"], "CASCADE", "NO ACTION")], [], [])], []);
+
+        var result = await UseCase().ExecuteAsync(request with { ExistingRows = TransferExistingRows.Replace }, null, Ct);
+
+        Assert.Equal("transfer.target_referenced", result.Error!.Code);
+        Assert.Empty(_target.Commands);
     }
 
     [Fact]

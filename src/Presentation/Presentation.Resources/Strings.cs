@@ -4914,6 +4914,12 @@ public static class Strings
     /// <summary>Double-click, or Enter, locates the object in the explorer.</summary>
     public static string SearchHintObjects => Get(nameof(SearchHintObjects));
 
+    /// <summary>The search of objects looks only at names.</summary>
+    public static string SearchNamesOnly => Get(nameof(SearchNamesOnly));
+
+    /// <summary>Search in the data</summary>
+    public static string SearchInData => Get(nameof(SearchInData));
+
     /// <summary>Double-click, or Enter, opens the table filtered by the column found.</summary>
     public static string SearchHintData => Get(nameof(SearchHintData));
 
@@ -5493,6 +5499,30 @@ public static class Strings
     /// <summary>UI text ItemFormat.</summary>
     public static string ItemFormat => Get(nameof(ItemFormat));
 
+    /// <summary>UI text ItemNewCollectionMenu.</summary>
+    public static string ItemNewCollectionMenu => Get(nameof(ItemNewCollectionMenu));
+
+    /// <summary>UI text ItemDropCollectionMenu.</summary>
+    public static string ItemDropCollectionMenu => Get(nameof(ItemDropCollectionMenu));
+
+    /// <summary>UI text ItemTitleNewCollection.</summary>
+    public static string ItemTitleNewCollection => Get(nameof(ItemTitleNewCollection));
+
+    /// <summary>UI text ItemTitleDropCollection.</summary>
+    public static string ItemTitleDropCollection => Get(nameof(ItemTitleDropCollection));
+
+    /// <summary>UI text ItemCreateCollection.</summary>
+    public static string ItemCreateCollection => Get(nameof(ItemCreateCollection));
+
+    /// <summary>UI text ItemDropCollection.</summary>
+    public static string ItemDropCollection => Get(nameof(ItemDropCollection));
+
+    /// <summary>UI text ItemCreateCollectionLine.</summary>
+    public static string ItemCreateCollectionLine => Get(nameof(ItemCreateCollectionLine));
+
+    /// <summary>UI text ItemDropCollectionLine.</summary>
+    public static string ItemDropCollectionLine => Get(nameof(ItemDropCollectionLine));
+
     /// <summary>UI text ItemNoUndo.</summary>
     public static string ItemNoUndo => Get(nameof(ItemNoUndo));
 
@@ -5651,6 +5681,60 @@ public static class Strings
 
     /// <summary>UI text ItemKeepsExpiry.</summary>
     public static string ItemKeepsExpiry => Get(nameof(ItemKeepsExpiry));
+
+    /// <summary>UI text TransferTargetRows.</summary>
+    public static string TransferTargetRows => Get(nameof(TransferTargetRows));
+
+    /// <summary>UI text TransferModeSkip.</summary>
+    public static string TransferModeSkip => Get(nameof(TransferModeSkip));
+
+    /// <summary>UI text TransferModeReplace.</summary>
+    public static string TransferModeReplace => Get(nameof(TransferModeReplace));
+
+    /// <summary>UI text TransferModeAppend.</summary>
+    public static string TransferModeAppend => Get(nameof(TransferModeAppend));
+
+    /// <summary>UI text TransferSummarySkip.</summary>
+    public static string TransferSummarySkip => Get(nameof(TransferSummarySkip));
+
+    /// <summary>UI text TransferSummaryReplace.</summary>
+    public static string TransferSummaryReplace => Get(nameof(TransferSummaryReplace));
+
+    /// <summary>UI text TransferSummaryAppend.</summary>
+    public static string TransferSummaryAppend => Get(nameof(TransferSummaryAppend));
+
+    /// <summary>UI text TransferReadingKeys.</summary>
+    public static string TransferReadingKeys => Get(nameof(TransferReadingKeys));
+
+    /// <summary>UI text TransferEmptying.</summary>
+    public static string TransferEmptying => Get(nameof(TransferEmptying));
+
+    /// <summary>UI text TransferDoneSkipped.</summary>
+    public static string TransferDoneSkipped => Get(nameof(TransferDoneSkipped));
+
+    /// <summary>UI text TransferDoneReplaced.</summary>
+    public static string TransferDoneReplaced => Get(nameof(TransferDoneReplaced));
+
+    /// <summary>UI text OpDataTransferReplace.</summary>
+    public static string OpDataTransferReplace => Get(nameof(OpDataTransferReplace));
+
+    /// <summary>UI text ErrorTransferTargetRejected.</summary>
+    public static string ErrorTransferTargetRejected => Get(nameof(ErrorTransferTargetRejected));
+
+    /// <summary>UI text ErrorTransferSkipNeedsKey.</summary>
+    public static string ErrorTransferSkipNeedsKey => Get(nameof(ErrorTransferSkipNeedsKey));
+
+    /// <summary>UI text ErrorTransferTargetTooLarge.</summary>
+    public static string ErrorTransferTargetTooLarge => Get(nameof(ErrorTransferTargetTooLarge));
+
+    /// <summary>UI text ErrorTransferReplaceNeedsTransaction.</summary>
+    public static string ErrorTransferReplaceNeedsTransaction => Get(nameof(ErrorTransferReplaceNeedsTransaction));
+
+    /// <summary>UI text ErrorTransferKeyNotComparable.</summary>
+    public static string ErrorTransferKeyNotComparable => Get(nameof(ErrorTransferKeyNotComparable));
+
+    /// <summary>UI text ErrorTransferTargetReferenced.</summary>
+    public static string ErrorTransferTargetReferenced => Get(nameof(ErrorTransferTargetReferenced));
 
     /// <summary>Text of the generator of fictitious data by its code (dots become underscores).</summary>
     public static string GenerationText(string code) => Manager.GetString("Generate_" + code.Replace('.', '_'), Culture) ?? code;

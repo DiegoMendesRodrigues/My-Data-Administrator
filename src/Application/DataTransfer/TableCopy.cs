@@ -1,9 +1,11 @@
 using System.Globalization;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Schema;
 using MyDataAdministrator.Application.Abstractions.Sessions;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Application.Contracts.Browsing;
+using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.Application.Contracts.Transfer;
 using MyDataAdministrator.Application.QueryExecution;
 using MyDataAdministrator.BuildingBlocks;
@@ -15,7 +17,30 @@ namespace MyDataAdministrator.Application.DataTransfer;
 internal sealed record MappedColumn(BrowseColumnDto Source, BrowseColumnDto Target);
 
 /// <summary>What stopped a <see cref="TransferSink"/>.</summary>
-internal sealed record SinkFatal(string Code, string Message, long? Row, bool ConnectionLost = false);
+internal sealed record SinkFatal(string Code, string Message, long? Row, bool ConnectionLost = false)
+{
+    /// <summary>Category of what the database refused.</summary>
+    public ErrorCategory Category { get; init; } = ErrorCategory.Provider;
+}
+
+/// <summary>The keys the target already has, to leave those rows of the source out (ADR-MDA-082).</summary>
+/// <param name="comparison">Normalizes and hashes the key columns, whatever the two databases call their types.</param>
+/// <param name="keyPositions">Where each key column is in the row of the source.</param>
+/// <param name="keys">Hashes of the keys of the target.</param>
+internal sealed class ExistingKeys(IRowComparison comparison, IReadOnlyList<int> keyPositions, IReadOnlySet<UInt128> keys)
+{
+    /// <summary>Whether the target has the key of this row; null when a value has no safe equivalence.</summary>
+    public bool? Contains(object?[] row)
+    {
+        var key = new object?[keyPositions.Count];
+        for (var i = 0; i < key.Length; i++)
+        {
+            key[i] = row[keyPositions[i]];
+        }
+
+        return comparison.TryHash(key, fromSource: true, out var hashes, out _) ? keys.Contains(hashes.Key) : null;
+    }
+}
 
 /// <summary>A table to copy between two open sessions.</summary>
 internal sealed record TableCopyJob(
@@ -143,6 +168,22 @@ internal static class TableCopy
         }
     }
 
+    /// <summary>Deletes every row of a table, inside whatever transaction the session has open.</summary>
+    public static async Task<Error?> EmptyAsync(SessionHandle target, string objectId, QueryExecutionLimits limits, CancellationToken cancellationToken)
+    {
+        var quoted = target.Connector.LiteralFormatter.QuoteObject(objectId);
+        return quoted is null
+            ? new Error("transfer.object_invalid", "The table is not valid.", ErrorCategory.Validation)
+            : await RunAsync(target, new DatabaseCommand("DELETE FROM " + quoted, new Dictionary<string, object?>(), limits.MaxCommandTimeoutSeconds, false), limits, cancellationToken);
+    }
+
+    /// <summary>
+    /// A table that is not being replaced and points at one that is: emptying would delete its rows with them (ON DELETE CASCADE)
+    /// or be refused.
+    /// </summary>
+    public static SchemaTable? ReferencedBy(SchemaSnapshot schema, IReadOnlySet<string> emptied, Func<SchemaTable, bool> included) =>
+        schema.Tables.FirstOrDefault(x => !included(x) && x.ForeignKeys.Any(k => emptied.Contains(k.ReferencedTable)));
+
     public static async Task<Error?> RunAsync(SessionHandle target, DatabaseCommand command, QueryExecutionLimits limits, CancellationToken cancellationToken)
     {
         var run = await target.Connector.QueryExecutor.ExecuteAsync(
@@ -227,7 +268,8 @@ internal sealed class TransferSink(
     int batchRows,
     long? maxRows,
     long totalRows,
-    IProgress<OperationProgress>? progress) : IRowSink
+    IProgress<OperationProgress>? progress,
+    ExistingKeys? existing = null) : IRowSink
 {
     private const int ProgressEveryRows = 1_000;
 
@@ -241,6 +283,9 @@ internal sealed class TransferSink(
     public long Read { get; private set; }
 
     public long Inserted { get; private set; }
+
+    /// <summary>Rows left out because the target already has their key.</summary>
+    public long Skipped { get; private set; }
 
     /// <summary>MySQL zero dates (0000-00-00) written as NULL.</summary>
     public long ZeroDates { get; private set; }
@@ -263,6 +308,26 @@ internal sealed class TransferSink(
         }
 
         Read++;
+        if (existing?.Contains(row) is var found && existing is not null)
+        {
+            if (found is null)
+            {
+                Fatal = new SinkFatal("transfer.key_not_comparable", "A key value cannot be compared with the target; nothing was kept.", Read);
+                return false;
+            }
+
+            if (found.Value)
+            {
+                Skipped++;
+                if (Read % ProgressEveryRows == 0)
+                {
+                    progress?.Report(new OperationProgress("transfer", Read, totalRows, null));
+                }
+
+                return true;
+            }
+        }
+
         var values = new object?[mapped.Count];
         for (var i = 0; i < values.Length; i++)
         {
@@ -327,7 +392,10 @@ internal sealed class TransferSink(
 
         if (executed.IsFailure)
         {
-            Fatal = new SinkFatal(executed.Error!.Code, executed.Error.Message, _batchFirstRow, ConnectionLoss.Is(executed.Error));
+            Fatal = new SinkFatal(executed.Error!.Code, executed.Error.Message, _batchFirstRow, ConnectionLoss.Is(executed.Error))
+            {
+                Category = executed.Error.Category,
+            };
             return;
         }
 

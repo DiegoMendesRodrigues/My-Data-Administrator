@@ -78,6 +78,8 @@ public sealed partial class DesktopSmokeTests
                 model.SelectedPreview = model.Previews.Single(p => p.Table == "main.clientes");
                 Pump();
                 Assert.Equal(model.SelectedPreview.Columns.Count * (model.SelectedPreview.Rows.Count + 1), dialog.GetVisualDescendants().OfType<Grid>().Single(g => g.Name == "PreviewGrid").Children.Count);
+                // The title counts the rows shown, not the most it could show.
+                Assert.Contains(model.SelectedPreview.Rows.Count.ToString(CultureInfo.InvariantCulture), model.StepTitle, StringComparison.Ordinal);
                 Snapshot(dialog, "92-generate-preview");
 
                 await model.NextCommand.ExecuteAsync(null);
@@ -93,6 +95,8 @@ public sealed partial class DesktopSmokeTests
                 Assert.Contains(model.Results, r => r.IsFailure);
                 Snapshot(dialog, "94-generate-report");
 
+                // What closing the window does, after everything ended.
+                model.Stop();
                 dialog.Close();
                 await workspace.ConfirmCloseSessionCommand.ExecuteAsync(null);
                 window.Close();

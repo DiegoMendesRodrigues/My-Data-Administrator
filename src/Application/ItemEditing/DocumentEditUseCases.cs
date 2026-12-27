@@ -32,9 +32,20 @@ internal static class DocumentWrites
         Add(request.Change.Edited);
         var parts = request.ObjectId.Split('/');
         var collection = parts.Length > 1 ? string.Join('.', parts[1..].Select(Uri.UnescapeDataString)) : request.ObjectId;
+        var operation = request.Change.Kind switch
+        {
+            DocumentChangeKind.CreateCollection => "data.collection_create",
+            DocumentChangeKind.DropCollection => "data.collection_drop",
+            _ => Operation,
+        };
+        if (request.Change.Kind == DocumentChangeKind.CreateCollection)
+        {
+            collection += "." + request.Change.Edited;
+        }
+
         return new ItemWrite(
-            request.SessionId, CapabilityKeys.DocumentEdit, Operation, $"{collection} ({request.Change.Kind})",
-            TextHash.Sha256(text.ToString()), request.Change.Kind == DocumentChangeKind.Delete);
+            request.SessionId, CapabilityKeys.DocumentEdit, operation, $"{collection} ({request.Change.Kind})",
+            TextHash.Sha256(text.ToString()), request.Change.Kind is DocumentChangeKind.Delete or DocumentChangeKind.DropCollection);
     }
 }
 

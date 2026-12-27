@@ -91,11 +91,20 @@ internal sealed class RowGenerator : IRowGenerator
     public object?[]? Next()
     {
         var row = new object?[_recipe.Columns.Count];
+        // The e-mails come last: they are written from the name of the same row.
         for (var i = 0; i < row.Length; i++)
         {
-            if (_recipe.Columns[i].Generator is not null)
+            if (_recipe.Columns[i].Generator is not (null or GeneratorIds.Email))
             {
                 row[i] = Value(i);
+            }
+        }
+
+        for (var i = 0; i < row.Length; i++)
+        {
+            if (_recipe.Columns[i].Generator == GeneratorIds.Email)
+            {
+                row[i] = Value(i, row);
             }
         }
 
@@ -232,7 +241,7 @@ internal sealed class RowGenerator : IRowGenerator
         return (hash[0] | (hash[1] << 8) | (hash[2] << 16) | (hash[3] << 24)) & int.MaxValue;
     }
 
-    private object? Value(int index)
+    private object? Value(int index, object?[]? row = null)
     {
         var column = _recipe.Columns[index];
         var faker = _fakers[index];
@@ -283,7 +292,7 @@ internal sealed class RowGenerator : IRowGenerator
             case GeneratorIds.List:
                 return FromList(faker, column, kind, number);
             default:
-                return Words(faker, column, number);
+                return Words(faker, column, number, row);
         }
     }
 
@@ -331,11 +340,11 @@ internal sealed class RowGenerator : IRowGenerator
         };
     }
 
-    private string Words(Faker faker, GeneratedColumn column, long number)
+    private string Words(Faker faker, GeneratedColumn column, long number, object?[]? row)
     {
         if (column.Generator == GeneratorIds.Email)
         {
-            var local = Slug(faker.Name.FirstName()) + "." + Slug(faker.Name.LastName());
+            var local = NameInRow(row) ?? Slug(faker.Name.FirstName()) + "." + Slug(faker.Name.LastName());
             if (column.Unique)
             {
                 local += "." + number.ToString(CultureInfo.InvariantCulture);
@@ -416,6 +425,43 @@ internal sealed class RowGenerator : IRowGenerator
         while (number > 0);
 
         return text.ToString();
+    }
+
+    // "first.last" of the person of the row: from the columns of first and last name, or from the first column of full name.
+    private string? NameInRow(object?[]? row)
+    {
+        if (row is null)
+        {
+            return null;
+        }
+
+        var parts = new[] { Of(GeneratorIds.FirstName), Of(GeneratorIds.LastName) }.OfType<string>().Select(Slug).ToList();
+        if (parts.Count > 0)
+        {
+            return string.Join('.', parts);
+        }
+
+        // The number that ends a name that may not repeat is not part of it.
+        var words = Of(GeneratorIds.Name)?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => w.Any(char.IsLetter)).ToList();
+        return words switch
+        {
+            null or { Count: 0 } => null,
+            { Count: 1 } => Slug(words[0]),
+            _ => Slug(string.Concat(words.Take(words.Count - 1))) + "." + Slug(words[^1]),
+        };
+
+        string? Of(string generator)
+        {
+            for (var i = 0; i < _recipe.Columns.Count; i++)
+            {
+                if (_recipe.Columns[i].Generator == generator && row[i] is string value && value.Any(char.IsLetter))
+                {
+                    return value;
+                }
+            }
+
+            return null;
+        }
     }
 
     private static string Slug(string name)

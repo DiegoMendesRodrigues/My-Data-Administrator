@@ -180,6 +180,9 @@
                 <MenuItem Header="{x:Static res:Strings.ExplorerOpenEditor}" Tag="newScript" Click="OnTablesEditor">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.ItemNewCollectionMenu}" Name="NewCollectionItem" Click="OnNewCollectionAsync" IsVisible="False">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.ExplorerNewTable}" Name="NewTableItem" Tag="newTable" Click="OnNewTable">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconTable}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>
@@ -247,6 +250,9 @@
                 <MenuItem Header="{Binding EditText}" Click="OnFolderEditAsync" IsVisible="{Binding CanEdit}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.ItemNewCollectionMenu}" Name="NewCollectionItem" Click="OnNewCollectionAsync" IsVisible="False">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{Binding CreateText}" Click="OnFolderCreateAsync" IsEnabled="{Binding CanCreate}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>
@@ -288,6 +294,12 @@
                 </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.ItemNewDocumentMenu}" Name="NewDocumentItem" Click="OnNewDocumentAsync" IsVisible="False">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.ItemNewCollectionMenu}" Name="NewCollectionItem" Click="OnNewCollectionAsync" IsVisible="False">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.ItemDropCollectionMenu}" Name="DropCollectionItem" Click="OnDropCollectionAsync" IsVisible="False">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconDelete}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.ItemNewKeyMenu}" Name="NewKeyItem" Click="OnNewKeyAsync" IsVisible="False">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>

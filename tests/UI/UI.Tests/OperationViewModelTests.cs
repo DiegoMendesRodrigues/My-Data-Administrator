@@ -63,6 +63,20 @@ public sealed class OperationViewModelTests
     }
 
     [Fact]
+    public void AnOperationThatEnded_MayStillBeAskedToStop()
+    {
+        var operation = new OperationViewModel(new ManualTime());
+        var run = operation.Begin("working");
+        run.Dispose();
+
+        // What a window that closes after writing does (it closed the application).
+        run.Cancel();
+        run.Dispose();
+
+        Assert.False(operation.IsRunning);
+    }
+
+    [Fact]
     public void Cancel_IsAvailableFromTheStart_AndCancelsTheToken()
     {
         var operation = new OperationViewModel(new ManualTime());

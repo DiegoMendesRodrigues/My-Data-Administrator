@@ -24,6 +24,8 @@ namespace MyDataAdministrator.Connectors.Relational;
 /// <param name="TypedDateLiterals">Whether date and time literals carry their type (<c>DATE '...'</c>, <c>TIMESTAMP '...'</c>), as Oracle needs.</param>
 /// <param name="IntegerSumType">Type whole numbers are cast to before being summed, where the sum would keep the small type of the column.</param>
 /// <param name="CountFunction">Function that counts rows (<c>COUNT_BIG</c> in SQL Server).</param>
+/// <param name="CastBeforeLower">Whether text is cast before <c>LOWER</c> in the data search (SQL Server: <c>LOWER</c> refuses <c>text</c>).</param>
+/// <param name="TypedPatternType">Type the search pattern is cast to, where a bare parameter inside <c>LOWER</c> has no type.</param>
 public sealed record BrowseDialect(
     Func<string, string> Quote,
     string ParameterPrefix,
@@ -40,7 +42,9 @@ public sealed record BrowseDialect(
     string UnorderedKey = "(SELECT NULL)",
     bool TypedDateLiterals = false,
     string? IntegerSumType = null,
-    string CountFunction = "COUNT")
+    string CountFunction = "COUNT",
+    bool CastBeforeLower = false,
+    string? TypedPatternType = null)
 {
     /// <summary>SQLite.</summary>
     public static BrowseDialect Sqlite { get; } = new(SqlIdentifier.DoubleQuoted, "@", "TEXT", false, false, BooleanAsInteger: true);
@@ -52,7 +56,7 @@ public sealed record BrowseDialect(
     public static BrowseDialect DuckDb { get; } = new(SqlIdentifier.DoubleQuoted, "$", "VARCHAR", false, false, Bytes: BytesLiteralStyle.DuckDbBlob);
 
     /// <summary>SQL Server.</summary>
-    public static BrowseDialect SqlServer { get; } = new(SqlIdentifier.Bracketed, "@", "nvarchar(max)", true, true, StringPrefix: "N", BooleanAsInteger: true, Bytes: BytesLiteralStyle.Hex0x, MaxInsertParameters: 2_000, IntegerSumType: "decimal(38,0)", CountFunction: "COUNT_BIG");
+    public static BrowseDialect SqlServer { get; } = new(SqlIdentifier.Bracketed, "@", "nvarchar(max)", true, true, StringPrefix: "N", BooleanAsInteger: true, Bytes: BytesLiteralStyle.Hex0x, MaxInsertParameters: 2_000, IntegerSumType: "decimal(38,0)", CountFunction: "COUNT_BIG", CastBeforeLower: true);
 
     /// <summary>MySQL and MariaDB.</summary>
     public static BrowseDialect MySql { get; } = new(SqlIdentifier.Backticked, "@", "CHAR", false, false, BackslashEscapes: true, OffsetInDateTime: false);
@@ -65,12 +69,12 @@ public sealed record BrowseDialect(
     /// <summary>Firebird 3 or later: <c>OFFSET ... FETCH</c>, <c>@name</c> parameters, no multi-row INSERT, no schemas.</summary>
     public static BrowseDialect Firebird { get; } = new(
         SqlIdentifier.DoubleQuoted, "@", "VARCHAR(8000)", true, false, OffsetInDateTime: false, MaxInsertParameters: 30_000, MaxInsertRows: 1,
-        UnorderedKey: "1", TypedDateLiterals: true);
+        UnorderedKey: "1", TypedDateLiterals: true, TypedPatternType: "VARCHAR(2000)");
 
     /// <summary>Db2 LUW 11.1 or later: <c>OFFSET ... FETCH</c>, <c>@name</c> parameters, multi-row <c>VALUES</c>; booleans are <c>SMALLINT</c>.</summary>
     public static BrowseDialect Db2 { get; } = new(
         SqlIdentifier.DoubleQuoted, "@", "VARCHAR(4000)", true, false, BooleanAsInteger: true, OffsetInDateTime: false,
-        MaxInsertParameters: 30_000, MaxInsertRows: 1_000, UnorderedKey: "1", TypedDateLiterals: true, IntegerSumType: "DECIMAL(31,0)");
+        MaxInsertParameters: 30_000, MaxInsertRows: 1_000, UnorderedKey: "1", TypedDateLiterals: true, IntegerSumType: "DECIMAL(31,0)", TypedPatternType: "VARCHAR(2000)");
 }
 
 /// <summary>How binary values are written as SQL literals.</summary>
@@ -287,12 +291,18 @@ public sealed class RelationalBrowseBuilder(BrowseDialect dialect) : IDataBrowse
         var parameters = new Dictionary<string, object?>();
         var pattern = "%" + EscapeLike(query.Term) + "%";
 
-        // Columns of another kind are compared as text, as in the filter of the grid.
+        // Columns of another kind are compared as text. Case is ignored on both sides by the server (ADR-MDA-083).
         string Match(string column)
         {
             var quoted = dialect.Quote(column);
-            var text = known[column].Kind == BrowseValueKind.Text ? quoted : TextOf(quoted);
-            return $"{text} LIKE {Parameter(parameters, pattern)} ESCAPE '{LikeEscape}'";
+            var text = known[column].Kind == BrowseValueKind.Text && !dialect.CastBeforeLower ? quoted : TextOf(quoted);
+            var value = Parameter(parameters, pattern);
+            if (dialect.TypedPatternType is { } type)
+            {
+                value = $"CAST({value} AS {type})";
+            }
+
+            return $"LOWER({text}) LIKE LOWER({value}) ESCAPE '{LikeEscape}'";
         }
 
         var selected = query.KeyColumns.Concat(query.SearchColumns).Distinct(StringComparer.Ordinal).Select(dialect.Quote);

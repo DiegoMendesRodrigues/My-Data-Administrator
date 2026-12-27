@@ -135,6 +135,92 @@ public sealed partial class TransferViewModel : PageViewModel
     [NotifyCanExecuteChangedFor(nameof(ConfirmCommand), nameof(DismissCommand))]
     private TransferReportDto? _pending;
 
+    /// <summary>The analysis of a target that already has rows, while the user may choose what to do with them.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(
+        nameof(HasTargetRows), nameof(CanSkip), nameof(CanAppend), nameof(TargetRowsText), nameof(SkipText), nameof(ReplaceText))]
+    private TransferAnalysisDto? _existing;
+
+    private TransferExistingRows _mode = TransferExistingRows.SkipExisting;
+
+    /// <summary>Whether the target has rows and the choice shows.</summary>
+    public bool HasTargetRows => Existing is not null;
+
+    /// <summary>Whether the target has a key to tell which rows are there.</summary>
+    public bool CanSkip => Existing is { KeyColumns.Count: > 0 };
+
+    /// <summary>Whether adding every row is offered: only when no key can be checked.</summary>
+    public bool CanAppend => Existing is { KeyColumns.Count: 0 };
+
+    /// <summary>How many rows the target has.</summary>
+    public string TargetRowsText => Existing is { } a ? Strings.Format(Strings.TransferTargetRows, a.Target, a.TargetRows) : string.Empty;
+
+    /// <summary>Label of skipping the rows already there.</summary>
+    public string SkipText => Strings.Format(Strings.TransferModeSkip, string.Join(", ", Existing?.KeyColumns ?? []));
+
+    /// <summary>Label of emptying the target.</summary>
+    public string ReplaceText => Strings.Format(Strings.TransferModeReplace, Existing?.TargetRows ?? 0);
+
+    /// <summary>Label of adding every row.</summary>
+    public string AppendText => Strings.TransferModeAppend;
+
+    /// <summary>Only new keys are copied.</summary>
+    public bool IsSkip
+    {
+        get => _mode == TransferExistingRows.SkipExisting;
+        set => Choose(value, TransferExistingRows.SkipExisting);
+    }
+
+    /// <summary>The target is emptied first.</summary>
+    public bool IsReplace
+    {
+        get => _mode == TransferExistingRows.Replace;
+        set => Choose(value, TransferExistingRows.Replace);
+    }
+
+    /// <summary>Every row is added.</summary>
+    public bool IsAppend
+    {
+        get => _mode == TransferExistingRows.AppendAll;
+        set => Choose(value, TransferExistingRows.AppendAll);
+    }
+
+    // Another choice is another operation: it is analysed and confirmed again.
+    private void Choose(bool chosen, TransferExistingRows mode)
+    {
+        if (!chosen || _mode == mode)
+        {
+            return;
+        }
+
+        SetMode(mode);
+        Pending = null;
+        if (AnalyzeCommand.CanExecute(null))
+        {
+            AnalyzeCommand.Execute(null);
+        }
+    }
+
+    private void SetMode(TransferExistingRows mode)
+    {
+        _mode = mode;
+        OnPropertyChanged(nameof(IsSkip));
+        OnPropertyChanged(nameof(IsReplace));
+        OnPropertyChanged(nameof(IsAppend));
+    }
+
+    // Another table or connection: what was analysed and chosen no longer applies.
+    private void ForgetAnalysis()
+    {
+        Pending = null;
+        Existing = null;
+        SetMode(TransferExistingRows.SkipExisting);
+    }
+
+    partial void OnSourceTableChanged(TransferTableItem? value) => ForgetAnalysis();
+
+    partial void OnTargetTableChanged(TransferTableItem? value) => ForgetAnalysis();
+
     /// <summary>Message of the last action.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasStatus))]
@@ -224,7 +310,7 @@ public sealed partial class TransferViewModel : PageViewModel
             TargetTable = null;
         }
 
-        Pending = null;
+        ForgetAnalysis();
         if (connection is null)
         {
             return;
@@ -262,7 +348,10 @@ public sealed partial class TransferViewModel : PageViewModel
             return;
         }
 
-        var request = new TransferRequest(source.Session.SessionId.Value, from.Table.ObjectId, target.Session.SessionId.Value, to.Table.ObjectId);
+        var request = new TransferRequest(source.Session.SessionId.Value, from.Table.ObjectId, target.Session.SessionId.Value, to.Table.ObjectId)
+        {
+            ExistingRows = _mode,
+        };
         Pending = null;
         ShowStatus(Strings.TransferAnalyzing, error: false);
         using var run = Operation.Begin(Strings.TransferAnalyzing);
@@ -274,9 +363,10 @@ public sealed partial class TransferViewModel : PageViewModel
             return;
         }
 
+        Existing = result.Value.Analysis.TargetRows > 0 ? result.Value.Analysis : null;
         if (result.Value.Confirmation is null)
         {
-            ShowStatus(result.Value.Message ?? result.Value.ErrorCode ?? string.Empty, error: true);
+            ShowStatus(ErrorTexts.Describe(result.Value.ErrorCode, result.Value.Message), error: true);
             return;
         }
 
@@ -307,7 +397,12 @@ public sealed partial class TransferViewModel : PageViewModel
         var request = analysed with { ConfirmationToken = confirmation.Token };
         ShowStatus(Strings.TransferRunning, error: false);
         using var run = Operation.Begin(Strings.TransferRunning);
-        var progress = run.Progress(p => (Strings.TransferRunning, Strings.Format(Strings.TransferProgress, p.Completed ?? 0, p.Total ?? 0)));
+        var progress = run.Progress(p => p.Stage switch
+        {
+            "keys" => (Strings.TransferReadingKeys, null),
+            "emptying" => (Strings.TransferEmptying, null),
+            _ => (Strings.TransferRunning, (string?)Strings.Format(Strings.TransferProgress, p.Completed ?? 0, p.Total ?? 0)),
+        });
         var token = run.Token;
         var result = await _useCases.RunAsync<ITransferTableUseCase, Result<TransferReportDto>>(uc => uc.ExecuteAsync(request, progress, token));
         Pending = null;
@@ -321,12 +416,23 @@ public sealed partial class TransferViewModel : PageViewModel
         var report = result.Value;
         if (report.Applied)
         {
-            ShowStatus(Strings.Format(Strings.TransferDone, report.RowsInserted, report.ElapsedMilliseconds), error: false);
+            var done = report.Analysis.EffectiveMode switch
+            {
+                TransferExistingRows.SkipExisting => Strings.Format(Strings.TransferDoneSkipped, report.RowsInserted, report.RowsSkipped, report.ElapsedMilliseconds),
+                TransferExistingRows.Replace => Strings.Format(Strings.TransferDoneReplaced, report.RowsDeleted, report.RowsInserted, report.ElapsedMilliseconds),
+                _ => Strings.Format(Strings.TransferDone, report.RowsInserted, report.ElapsedMilliseconds),
+            };
+            ForgetAnalysis();
+            ShowStatus(done, error: false);
             UserNotices.Post(false, Status);
         }
         else if (report.Confirmation is not null)
         {
             ShowStatus(Strings.CompareChanged, error: true);
+        }
+        else if (report is { ErrorCode: "transfer.target_rejected_row", Transactional: true })
+        {
+            ShowStatus(Strings.Format(Strings.ErrorTransferTargetRejected, report.FailedRow ?? 0, report.Message ?? string.Empty), error: true);
         }
         else
         {
@@ -354,6 +460,17 @@ public sealed partial class TransferViewModel : PageViewModel
         if (analysis.UnmappedSourceColumns.Count > 0)
         {
             lines.Add(Strings.Format(Strings.TransferSummaryUnmappedSource, string.Join(", ", analysis.UnmappedSourceColumns)));
+        }
+
+        if (analysis.TargetRows > 0)
+        {
+            var key = string.Join(", ", analysis.KeyColumns);
+            lines.Add(analysis.EffectiveMode switch
+            {
+                TransferExistingRows.SkipExisting => Strings.Format(Strings.TransferSummarySkip, key),
+                TransferExistingRows.Replace => Strings.Format(Strings.TransferSummaryReplace, analysis.TargetRows, analysis.Target),
+                _ => Strings.TransferSummaryAppend,
+            });
         }
 
         if (analysis.Production)
