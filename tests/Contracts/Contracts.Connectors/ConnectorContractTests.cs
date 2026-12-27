@@ -468,6 +468,13 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         Assert.Equal(1, await AffectedAsync(Connector.DataEditor.BuildUpdate(target, [new EditValue(name.Name, "changed")], [id])));
         var nameSql = "SELECT " + literals.QuoteIdentifier(name.Name) + from + " WHERE " + literals.QuoteIdentifier(key.Name) + " = " + id.ToString(System.Globalization.CultureInfo.InvariantCulture);
         Assert.Equal("changed", (await ReadAsync(nameSql))[0]);
+
+        // Someone else wrote in between: the value read before no longer holds, and nothing is overwritten (ADR-MDA-094).
+        Assert.Equal(0, await AffectedAsync(Connector.DataEditor.BuildUpdate(
+            target, [new EditValue(name.Name, "mine")], [id], [new EditValue(name.Name, "what I had read")])));
+        Assert.Equal("changed", (await ReadAsync(nameSql))[0]);
+        Assert.Equal(1, await AffectedAsync(Connector.DataEditor.BuildUpdate(
+            target, [new EditValue(name.Name, "changed")], [id], [new EditValue(name.Name, "changed")])));
         Assert.Equal(0, await AffectedAsync(Connector.DataEditor.BuildUpdate(target, [new EditValue(name.Name, "x")], [id + 1000])));
         Assert.Equal(1, await AffectedAsync(Connector.DataEditor.BuildDelete(target, [id])));
         Assert.Equal(0, await AffectedAsync(Connector.DataEditor.BuildDelete(target, [id])));
@@ -1043,6 +1050,8 @@ public abstract class ConnectorContractTests : IAsyncLifetime
             new(SessionId.New(), ConnectionId.New(), new ConnectorId("foreign"), "x", null, DateTimeOffset.UnixEpoch, SessionState.Open);
 
         public bool IsOpen => true;
+
+        public bool InTransaction => false;
 
         public Task<Result<Unit>> BeginTransactionAsync(TransactionOptions options, CancellationToken cancellationToken) =>
             Task.FromResult(Result.Success());

@@ -407,6 +407,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
     [NotifyCanExecuteChangedFor(nameof(OpenDataCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CreateSchemaCommand), nameof(DropSchemaCommand), nameof(DropViewCommand))]
     [NotifyCanExecuteChangedFor(nameof(CreateTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(RenameTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(TruncateTableCommand))]
@@ -473,7 +474,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 #pragma warning restore CA1822
 
     /// <inheritdoc />
-    public override Task OnNavigatedToAsync() => _metadataLoad ??= LoadRootsAsync();
+    public override Task OnNavigatedToAsync() => _metadataLoad ??= Task.WhenAll(RefreshTransactionAsync(), LoadRootsAsync());
 
     /// <summary>How the explorer lays out the objects; set from the connector when the session opens.</summary>
     public ExplorerLayout Layout { get; set; } = ExplorerLayout.Default;
@@ -665,13 +666,31 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [RelayCommand(CanExecute = nameof(CanAdminTable))]
     private Task DropIndexAsync() => StartAdminAsync(AdminActionKind.DropIndex);
 
+    private bool CanAdminSchema() => CanAdmin(DatabaseObjectKind.Schema);
+
+    private bool CanDropView() => CanAdmin(DatabaseObjectKind.View) || CanAdmin(DatabaseObjectKind.MaterializedView);
+
+    /// <summary>Creates a schema (ADR-MDA-093).</summary>
+    [RelayCommand(CanExecute = nameof(CanAdminSchema))]
+    private Task CreateSchemaAsync() => StartAdminAsync(AdminActionKind.CreateSchema);
+
+    /// <summary>Drops the selected schema.</summary>
+    [RelayCommand(CanExecute = nameof(CanAdminSchema))]
+    private Task DropSchemaAsync() => StartAdminAsync(AdminActionKind.DropSchema);
+
+    /// <summary>Drops the selected view.</summary>
+    [RelayCommand(CanExecute = nameof(CanDropView))]
+    private Task DropViewAsync() => StartAdminAsync(AdminActionKind.DropView);
+
     internal void CloseAdmin() => Admin = null;
 
     /// <summary>Refreshes the explorer after an administrative action and closes what showed the old table.</summary>
     internal async Task AfterAdminActionAsync(MetadataNodeViewModel node, AdminActionKind kind)
     {
+        // A new schema is beside the one it was asked from, not inside it.
         var container = kind == AdminActionKind.CreateTable ? node : FindParent(node);
-        if (kind is AdminActionKind.RenameTable or AdminActionKind.DropTable)
+        var removed = kind is AdminActionKind.RenameTable or AdminActionKind.DropTable or AdminActionKind.DropView or AdminActionKind.DropSchema;
+        if (removed)
         {
             foreach (var browser in Tabs.SelectMany(t => t.Results).Select(r => r.Browser).Where(b => b is not null && b.ObjectId == node.Object.Id).ToList())
             {
@@ -688,7 +707,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
             await RefreshObjectsAsync();
         }
 
-        if (kind is AdminActionKind.RenameTable or AdminActionKind.DropTable)
+        if (removed)
         {
             SelectedNode = null;
         }
@@ -1019,8 +1038,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     private bool _hasPendingSessionClose;
 
     /// <summary>The warning about the tabs with unsaved changes.</summary>
-    public string PendingSessionCloseText =>
-        Strings.Format(Strings.SessionCloseUnsaved, Tabs.Count(t => t.IsDirty || t.Results.Any(r => r.Browser?.HasPending == true)));
+    public string PendingSessionCloseText => HasOpenTransaction
+        ? Strings.TransactionCloseQuestion
+        : Strings.Format(Strings.SessionCloseUnsaved, Tabs.Count(t => t.IsDirty || t.Results.Any(r => r.Browser?.HasPending == true)));
 
     /// <summary>Label.</summary>
     public string CloseAnywayText => Strings.SessionCloseAnyway;
@@ -1040,7 +1060,8 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [RelayCommand(AllowConcurrentExecutions = false)]
     private async Task CloseAsync()
     {
-        if (Tabs.Any(t => t.IsDirty || t.Results.Any(r => r.Browser?.HasPending == true)))
+        await RefreshTransactionAsync();
+        if (HasOpenTransaction || Tabs.Any(t => t.IsDirty || t.Results.Any(r => r.Browser?.HasPending == true)))
         {
             OnPropertyChanged(nameof(PendingSessionCloseText));
             PendingClose = null;

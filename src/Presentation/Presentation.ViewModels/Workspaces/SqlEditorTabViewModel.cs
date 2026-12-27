@@ -451,6 +451,7 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
             _confirmedRequest = null;
             var result = await _owner.UseCases.RunAsync<IExecuteQueryUseCase, Result<QueryExecutionSummaryDto>>(
                 uc => uc.ExecuteAsync(request, null, cancellationToken));
+            await _owner.RefreshTransactionAsync();
 
             if (result.IsCancelled)
             {

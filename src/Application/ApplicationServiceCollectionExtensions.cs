@@ -8,6 +8,7 @@ using MyDataAdministrator.Application.History;
 using MyDataAdministrator.Application.Metadata;
 using MyDataAdministrator.Application.QueryExecution;
 using MyDataAdministrator.Application.Sessions;
+using MyDataAdministrator.Application.Transactions;
 
 namespace MyDataAdministrator.Application;
 
@@ -73,6 +74,9 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ITestConnectionSettingsUseCase, TestConnectionSettingsUseCase>();
         services.AddScoped<IOpenSessionUseCase, OpenSessionUseCase>();
         services.AddScoped<ICloseSessionUseCase, CloseSessionUseCase>();
+        services.AddScoped<ICreateLocalDatabaseUseCase, CreateLocalDatabaseUseCase>();
+        services.AddScoped<TransactionAudit>();
+        services.AddScoped<ISessionTransactionUseCases, SessionTransactionUseCases>();
         services.AddScoped<IExecuteQueryUseCase, ExecuteQueryUseCase>();
         services.AddScoped<IListMetadataUseCase, ListMetadataUseCase>();
         services.AddScoped<IBrowseTableDataUseCase, DataBrowsing.BrowseTableDataUseCase>();

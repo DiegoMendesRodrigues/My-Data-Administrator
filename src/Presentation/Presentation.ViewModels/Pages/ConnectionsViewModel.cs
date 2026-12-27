@@ -322,6 +322,35 @@ public sealed partial class ConnectionsViewModel(
         return workspace;
     }
 
+    /// <summary>Asks where, creates an empty database file there and opens the form of a connection to it.</summary>
+    [RelayCommand(AllowConcurrentExecutions = false)]
+    private async Task NewDatabaseAsync(string connectorId)
+    {
+        var extension = await useCases.RunAsync<ICreateLocalDatabaseUseCase, string?>(uc => Task.FromResult(uc.ExtensionOf(connectorId)));
+        if (extension is null || await files.PickNewDatabaseFileAsync(extension) is not { } path)
+        {
+            return;
+        }
+
+        var created = await useCases.RunAsync<ICreateLocalDatabaseUseCase, Result<Unit>>(
+            uc => uc.ExecuteAsync(connectorId, path, CancellationToken.None));
+        if (created.IsFailure)
+        {
+            UserNotices.Post(true, Strings.Format(Strings.NewDatabaseFailed, ErrorTexts.Describe(created.Error.Code, created.Error.Message)));
+            return;
+        }
+
+        UserNotices.Post(false, Strings.Format(Strings.NewDatabaseCreated, path));
+        await OpenEditorAsync(null);
+        if (Editor is { } editor)
+        {
+            editor.SelectedConnector = editor.Connectors.FirstOrDefault(c => c.Value == connectorId);
+            editor.Endpoint = path;
+            editor.Name = Path.GetFileNameWithoutExtension(path);
+            editor.ShowTypeStep = false;
+        }
+    }
+
     private async Task OpenEditorAsync(ConnectionProfileDto? existing)
     {
         var editor = new ConnectionEditorViewModel(useCases, files, OnSavedAsync, () => Editor = null, existing);

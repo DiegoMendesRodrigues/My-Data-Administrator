@@ -297,7 +297,7 @@ internal sealed class FakeDataLocation : IDataLocationService
 
 /// <summary>Scriptable implementation of every use case the view models call.</summary>
 internal sealed partial class FakeBackend :
-    IListConnectionsUseCase, ICatalogUseCases, IAccessControlUseCases, IUpdateConnectionPasswordUseCase, IListConnectorsUseCase, ICreateConnectionUseCase, ITestConnectionUseCase,
+    MyDataAdministrator.Application.Abstractions.UseCases.ISessionTransactionUseCases, IListConnectionsUseCase, ICatalogUseCases, IAccessControlUseCases, IUpdateConnectionPasswordUseCase, IListConnectorsUseCase, ICreateConnectionUseCase, ITestConnectionUseCase,
     IOpenSessionUseCase, ICloseSessionUseCase, IExecuteQueryUseCase, IListMetadataUseCase,
     IUpdateConnectionUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ISetConnectionGroupUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IRenameConnectionUseCase, IDuplicateConnectionUseCase, IDeleteConnectionUseCase, IGetCreateScriptUseCase,
     IQueryHistoryUseCases, IEditorDraftUseCases, IBrowseTableDataUseCase, IExportDataUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IApplyDataChangesUseCase,
@@ -308,6 +308,20 @@ internal sealed partial class FakeBackend :
     MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase, ICopyDatabaseUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.ITransferLeftoverUseCases
 {
+    public MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.Application.Abstractions.UseCases.SessionTransactionDto> Get(Guid sessionId) =>
+        new MyDataAdministrator.Application.Abstractions.UseCases.SessionTransactionDto(false, false, null, null, 0);
+
+    public MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.Application.Abstractions.UseCases.SessionTransactionDto> SetManual(
+        Guid sessionId, bool manual, string? isolationLevel) => Get(sessionId);
+
+    Task<MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.Application.Abstractions.UseCases.SessionTransactionDto>>
+        MyDataAdministrator.Application.Abstractions.UseCases.ISessionTransactionUseCases.CommitAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Get(sessionId));
+
+    Task<MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.Application.Abstractions.UseCases.SessionTransactionDto>>
+        MyDataAdministrator.Application.Abstractions.UseCases.ISessionTransactionUseCases.RollbackAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Get(sessionId));
+
     /// <summary>The tables the copy of a database finds.</summary>
     public IReadOnlyList<MyDataAdministrator.Application.Contracts.Transfer.CopyTableSummary> CopyTables { get; set; } = [new("records", 13, 0, 0, false)];
 

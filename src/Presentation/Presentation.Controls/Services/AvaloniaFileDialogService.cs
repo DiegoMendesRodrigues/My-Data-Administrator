@@ -27,6 +27,25 @@ public sealed class AvaloniaFileDialogService : IFileDialogService
     }
 
     /// <inheritdoc />
+    public async Task<string?> PickNewDatabaseFileAsync(string extension)
+    {
+        if (Avalonia.Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: Window window })
+        {
+            return null;
+        }
+
+        // The system must not offer to replace: an existing file is refused by the use case.
+        var file = await window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            SuggestedFileName = "database" + extension,
+            DefaultExtension = extension.TrimStart('.'),
+            ShowOverwritePrompt = false,
+            FileTypeChoices = [new FilePickerFileType(Strings.EditorDatabaseFiles) { Patterns = ["*" + extension] }],
+        });
+        return file?.TryGetLocalPath();
+    }
+
+    /// <inheritdoc />
     public async Task<string?> PickDatabaseFileAsync()
     {
         if (Avalonia.Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: Window window })

@@ -20,7 +20,12 @@ public sealed record EditValue(string Column, object? Value);
 public interface IDataEditProvider
 {
     /// <summary>Updates the row whose key columns hold <paramref name="key"/> (same order as the target's key columns).</summary>
-    Result<DatabaseCommand> BuildUpdate(DataEditTarget target, IReadOnlyList<EditValue> values, IReadOnlyList<object?> key);
+    /// <remarks>
+    /// <paramref name="expected"/> are values the row must still have (ADR-MDA-094): when another writer changed one, no
+    /// row is affected.
+    /// </remarks>
+    Result<DatabaseCommand> BuildUpdate(
+        DataEditTarget target, IReadOnlyList<EditValue> values, IReadOnlyList<object?> key, IReadOnlyList<EditValue>? expected = null);
 
     /// <summary>Inserts a row with only <paramref name="values"/>; omitted columns take their default.</summary>
     Result<DatabaseCommand> BuildInsert(DataEditTarget target, IReadOnlyList<EditValue> values);

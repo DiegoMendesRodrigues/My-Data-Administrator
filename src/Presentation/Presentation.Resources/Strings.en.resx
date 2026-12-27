@@ -6338,4 +6338,88 @@ A restore replaces the current data.</value>
   <data name="GitHeaderNeverSent" xml:space="preserve">
     <value>Branch {0} · remote {1} · not pushed yet: use Push</value>
   </data>
+  <data name="TransactionAutoCommit" xml:space="preserve">
+    <value>Auto-commit</value>
+  </data>
+  <data name="TransactionCommit" xml:space="preserve">
+    <value>Commit</value>
+  </data>
+  <data name="TransactionRollback" xml:space="preserve">
+    <value>Rollback</value>
+  </data>
+  <data name="TransactionCommitAndClose" xml:space="preserve">
+    <value>Commit and close</value>
+  </data>
+  <data name="TransactionRollbackAndClose" xml:space="preserve">
+    <value>Roll back and close</value>
+  </data>
+  <data name="TransactionIsolation" xml:space="preserve">
+    <value>Isolation level</value>
+  </data>
+  <data name="TransactionDefaultIsolation" xml:space="preserve">
+    <value>Server default</value>
+  </data>
+  <data name="TransactionOpenNotice" xml:space="preserve">
+    <value>Open transaction: {0} change(s), {1} min.</value>
+  </data>
+  <data name="TransactionLongWarning" xml:space="preserve">
+    <value>It may be holding locks on the server.</value>
+  </data>
+  <data name="TransactionCommitted" xml:space="preserve">
+    <value>Transaction committed.</value>
+  </data>
+  <data name="TransactionRolledBack" xml:space="preserve">
+    <value>Transaction rolled back.</value>
+  </data>
+  <data name="TransactionCloseQuestion" xml:space="preserve">
+    <value>A transaction is open. Commit or roll it back before closing.</value>
+  </data>
+  <data name="MenuToggleAutoCommit" xml:space="preserve">
+    <value>Toggle auto-commit</value>
+  </data>
+  <data name="MenuCommitTransaction" xml:space="preserve">
+    <value>Commit transaction</value>
+  </data>
+  <data name="MenuRollbackTransaction" xml:space="preserve">
+    <value>Roll back transaction</value>
+  </data>
+  <data name="ErrorTransactionLost" xml:space="preserve">
+    <value>The server ended the transaction on its own. Check the data before going on.</value>
+  </data>
+  <data name="ErrorTransactionControl" xml:space="preserve">
+    <value>With auto-commit off, use the Commit and Rollback buttons.</value>
+  </data>
+  <data name="ErrorNoTransaction" xml:space="preserve">
+    <value>There is no open transaction.</value>
+  </data>
+  <data name="ConfirmImplicitCommit" xml:space="preserve">
+    <value>This server commits the open transaction when it runs this command: what is pending will be saved.</value>
+  </data>
+  <data name="MenuNewSqlite" xml:space="preserve">
+    <value>New SQLite database…</value>
+  </data>
+  <data name="MenuNewDuckDb" xml:space="preserve">
+    <value>New DuckDB database…</value>
+  </data>
+  <data name="NewDatabaseCreated" xml:space="preserve">
+    <value>Database created at {0}. Save the connection to use it.</value>
+  </data>
+  <data name="NewDatabaseFailed" xml:space="preserve">
+    <value>The database could not be created: {0}</value>
+  </data>
+  <data name="ErrorDatabaseFileExists" xml:space="preserve">
+    <value>There is already a file with this name; nothing was changed.</value>
+  </data>
+  <data name="ErrorEditConflict" xml:space="preserve">
+    <value>Someone else changed or removed the row after it was read. Nothing was saved: refresh and redo the change.</value>
+  </data>
+  <data name="AdminCreateSchema" xml:space="preserve">
+    <value>New schema</value>
+  </data>
+  <data name="AdminDropSchema" xml:space="preserve">
+    <value>Drop schema</value>
+  </data>
+  <data name="AdminDropView" xml:space="preserve">
+    <value>Drop view</value>
+  </data>
 </root>

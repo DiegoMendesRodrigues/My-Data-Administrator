@@ -46,6 +46,9 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
     public IMetadataProvider MetadataProvider { get; }
 
     /// <inheritdoc />
+    public ILocalDatabaseCreator? FileCreator { get; } = new DuckDbFileCreator();
+
+    /// <inheritdoc />
     public ICatalogProvider? Catalog { get; }
 
     /// <inheritdoc />
@@ -109,6 +112,9 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.AdminTableRename, CapabilityState.Partial, "DuckDB refuses to rename a table that an index or another catalog entry depends on."),
                 new(CapabilityKeys.AdminTableTruncate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminTableDrop, CapabilityState.Complete),
+                new(CapabilityKeys.AdminSchemaCreate, CapabilityState.Complete),
+                new(CapabilityKeys.AdminSchemaDrop, CapabilityState.Complete),
+                new(CapabilityKeys.AdminObjectDrop, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
                 new(CapabilityKeys.AccessRead, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."),

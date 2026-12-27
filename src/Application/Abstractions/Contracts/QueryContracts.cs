@@ -47,7 +47,11 @@ public sealed record ConfirmationRequestDto(
     string Intent,
     bool Destructive,
     bool Production,
-    DateTimeOffset ExpiresAtUtc);
+    DateTimeOffset ExpiresAtUtc)
+{
+    /// <summary>With automatic commit off, this command commits on the server what is pending (ADR-MDA-089).</summary>
+    public bool ImplicitCommit { get; init; }
+}
 
 /// <summary>A result-set column.</summary>
 /// <param name="Name">Column name.</param>

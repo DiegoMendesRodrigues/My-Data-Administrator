@@ -15,6 +15,9 @@ public interface IDatabaseSession : IAsyncDisposable
     /// <summary>Whether the session can still be used.</summary>
     bool IsOpen { get; }
 
+    /// <summary>Whether the transaction started here is still alive: false when the server ended it on its own.</summary>
+    bool InTransaction { get; }
+
     /// <summary>Starts an explicit transaction.</summary>
     Task<Result<Unit>> BeginTransactionAsync(TransactionOptions options, CancellationToken cancellationToken);
 

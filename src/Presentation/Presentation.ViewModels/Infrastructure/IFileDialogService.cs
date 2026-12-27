@@ -6,6 +6,9 @@ public interface IFileDialogService
     /// <summary>Lets the user pick an existing database file. Returns null when cancelled.</summary>
     Task<string?> PickDatabaseFileAsync();
 
+    /// <summary>Lets the user choose where to create a database file; null when cancelled.</summary>
+    Task<string?> PickNewDatabaseFileAsync(string extension) => Task.FromResult<string?>(null);
+
     /// <summary>Chooses a certificate or private key file; null when cancelled.</summary>
     Task<string?> PickCertificateFileAsync();
 

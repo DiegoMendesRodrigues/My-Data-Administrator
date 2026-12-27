@@ -6338,4 +6338,88 @@ Restaurar substitui os dados atuais.</value>
   <data name="GitHeaderNeverSent" xml:space="preserve">
     <value>Branch {0} · remoto {1} · ainda não enviada: use Enviar</value>
   </data>
+  <data name="TransactionAutoCommit" xml:space="preserve">
+    <value>Auto-commit</value>
+  </data>
+  <data name="TransactionCommit" xml:space="preserve">
+    <value>Confirmar (Commit)</value>
+  </data>
+  <data name="TransactionRollback" xml:space="preserve">
+    <value>Desfazer (Rollback)</value>
+  </data>
+  <data name="TransactionCommitAndClose" xml:space="preserve">
+    <value>Confirmar e fechar</value>
+  </data>
+  <data name="TransactionRollbackAndClose" xml:space="preserve">
+    <value>Desfazer e fechar</value>
+  </data>
+  <data name="TransactionIsolation" xml:space="preserve">
+    <value>Nível de isolamento</value>
+  </data>
+  <data name="TransactionDefaultIsolation" xml:space="preserve">
+    <value>Padrão do servidor</value>
+  </data>
+  <data name="TransactionOpenNotice" xml:space="preserve">
+    <value>Transação aberta: {0} alteração(ões), há {1} min.</value>
+  </data>
+  <data name="TransactionLongWarning" xml:space="preserve">
+    <value>Ela pode estar prendendo bloqueios no servidor.</value>
+  </data>
+  <data name="TransactionCommitted" xml:space="preserve">
+    <value>Transação confirmada.</value>
+  </data>
+  <data name="TransactionRolledBack" xml:space="preserve">
+    <value>Transação desfeita.</value>
+  </data>
+  <data name="TransactionCloseQuestion" xml:space="preserve">
+    <value>Há uma transação aberta. Confirme ou desfaça antes de fechar.</value>
+  </data>
+  <data name="MenuToggleAutoCommit" xml:space="preserve">
+    <value>Alternar auto-commit</value>
+  </data>
+  <data name="MenuCommitTransaction" xml:space="preserve">
+    <value>Confirmar transação</value>
+  </data>
+  <data name="MenuRollbackTransaction" xml:space="preserve">
+    <value>Desfazer transação</value>
+  </data>
+  <data name="ErrorTransactionLost" xml:space="preserve">
+    <value>O servidor encerrou a transação por conta própria. Confira os dados antes de continuar.</value>
+  </data>
+  <data name="ErrorTransactionControl" xml:space="preserve">
+    <value>Com o auto-commit desligado, use os botões Confirmar e Desfazer.</value>
+  </data>
+  <data name="ErrorNoTransaction" xml:space="preserve">
+    <value>Não há transação aberta.</value>
+  </data>
+  <data name="ConfirmImplicitCommit" xml:space="preserve">
+    <value>Este servidor confirma a transação aberta ao executar este comando: o que está pendente será gravado.</value>
+  </data>
+  <data name="MenuNewSqlite" xml:space="preserve">
+    <value>Novo banco SQLite…</value>
+  </data>
+  <data name="MenuNewDuckDb" xml:space="preserve">
+    <value>Novo banco DuckDB…</value>
+  </data>
+  <data name="NewDatabaseCreated" xml:space="preserve">
+    <value>Banco criado em {0}. Salve a conexão para usá-lo.</value>
+  </data>
+  <data name="NewDatabaseFailed" xml:space="preserve">
+    <value>Não foi possível criar o banco: {0}</value>
+  </data>
+  <data name="ErrorDatabaseFileExists" xml:space="preserve">
+    <value>Já existe um arquivo com esse nome; nada foi alterado.</value>
+  </data>
+  <data name="ErrorEditConflict" xml:space="preserve">
+    <value>Outra pessoa alterou ou removeu a linha depois que ela foi lida. Nada foi gravado: atualize e refaça a alteração.</value>
+  </data>
+  <data name="AdminCreateSchema" xml:space="preserve">
+    <value>Novo esquema</value>
+  </data>
+  <data name="AdminDropSchema" xml:space="preserve">
+    <value>Excluir esquema</value>
+  </data>
+  <data name="AdminDropView" xml:space="preserve">
+    <value>Excluir view</value>
+  </data>
 </root>

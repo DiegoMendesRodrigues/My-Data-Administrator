@@ -45,6 +45,11 @@ public sealed class ConfirmationPromptViewModel : ViewModelBase
                 parts.Add(Strings.Format(Strings.ConfirmTarget, target));
             }
 
+            if (_request.ImplicitCommit)
+            {
+                parts.Add(Strings.ConfirmImplicitCommit);
+            }
+
             if (_request.Production)
             {
                 parts.Add(Strings.ConfirmProduction);

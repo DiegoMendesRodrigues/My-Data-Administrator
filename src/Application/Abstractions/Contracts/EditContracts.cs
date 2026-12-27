@@ -24,7 +24,14 @@ public sealed record CellEditDto(string Column, string? Text);
 /// <param name="Kind">What to do.</param>
 /// <param name="Key">Original primary key values (typed, as read from the page) of the row to update or delete.</param>
 /// <param name="Values">Cells to set (update) or to insert; empty for a delete.</param>
-public sealed record RowChangeDto(RowChangeKind Kind, IReadOnlyList<object?>? Key, IReadOnlyList<CellEditDto> Values);
+public sealed record RowChangeDto(RowChangeKind Kind, IReadOnlyList<object?>? Key, IReadOnlyList<CellEditDto> Values)
+{
+    /// <summary>
+    /// Values the changed columns had when the row was read (ADR-MDA-094). The update is refused when another writer
+    /// changed one of them since.
+    /// </summary>
+    public IReadOnlyDictionary<string, object?>? Originals { get; init; }
+}
 
 /// <summary>Request to apply the pending changes of one table in one go (RF-MDA-031, ADR-MDA-018).</summary>
 /// <param name="SessionId">Open session.</param>

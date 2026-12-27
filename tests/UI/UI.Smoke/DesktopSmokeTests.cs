@@ -1381,6 +1381,54 @@ public sealed partial class DesktopSmokeTests : IAsyncLifetime
             Ct);
     }
 
+    [Fact]
+    public async Task ManualTransaction_IsShown_AsksOnClosing_AndCommits()
+    {
+        await using (var scope = _host.Services.CreateAsyncScope())
+        {
+            Assert.True((await scope.ServiceProvider.GetRequiredService<ICreateConnectionUseCase>().ExecuteAsync(
+                new CreateConnectionRequest("loja", "sqlite", "Local", "None", TargetPath, null, null, null, false, false, 15), Ct)).IsSuccess);
+        }
+
+        await HeadlessSession.Current.Dispatch(
+            async Task<bool> () =>
+            {
+                var window = Show();
+                var shell = (ShellViewModel)window.DataContext!;
+                await shell.ConnectPage.OnNavigatedToAsync();
+                await shell.ConnectionsPage.Connections[0].OpenCommand.ExecuteAsync(null);
+                var workspace = Assert.IsType<SessionWorkspaceViewModel>(shell.CurrentPage);
+                await shell.LastNavigation;
+                Pump();
+                Assert.True(workspace.CanControlTransaction);
+
+                await workspace.ToggleAutoCommitCommand.ExecuteAsync(null);
+                workspace.Document.SetText("DELETE FROM clientes WHERE 1 = 0");
+                await workspace.ExecuteCommand.ExecuteAsync(null);
+                if (workspace.ActiveTab.Confirmation is not null)
+                {
+                    await workspace.ActiveTab.ConfirmRunCommand.ExecuteAsync(null);
+                }
+
+                Pump();
+                Assert.True(workspace.HasOpenTransaction, workspace.Status);
+                shell.RefreshEditorStatus();
+                Assert.NotEmpty(shell.TransactionNotice);
+                Snapshot(window, "40-transaction");
+
+                await workspace.CloseCommand.ExecuteAsync(null);
+                Pump();
+                Assert.True(workspace.HasPendingSessionClose);
+                Assert.True(Find<Button>(window, "CommitAndCloseButton").IsVisible);
+
+                await workspace.CommitAndCloseCommand.ExecuteAsync(null);
+                Assert.IsNotType<SessionWorkspaceViewModel>(shell.CurrentPage);
+                window.Close();
+                return true;
+            },
+            Ct);
+    }
+
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private static async Task<WeakReference> OpenRunAndCloseAsync(ShellViewModel shell)
     {

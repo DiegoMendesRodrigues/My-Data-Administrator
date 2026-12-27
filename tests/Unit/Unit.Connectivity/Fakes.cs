@@ -94,6 +94,8 @@ internal sealed class StubSession(SessionDescriptor descriptor, bool throwOnDisp
 
     public bool IsOpen => DisposeCount == 0;
 
+    public bool InTransaction => false;
+
     public Task<Result<Unit>> BeginTransactionAsync(TransactionOptions options, CancellationToken cancellationToken) =>
         Task.FromResult(Result.Success());
 

@@ -19,6 +19,9 @@ internal static class AdminSupport
         AdminActionKind.RenameTable => CapabilityKeys.AdminTableRename,
         AdminActionKind.TruncateTable => CapabilityKeys.AdminTableTruncate,
         AdminActionKind.DropTable => CapabilityKeys.AdminTableDrop,
+        AdminActionKind.CreateSchema => CapabilityKeys.AdminSchemaCreate,
+        AdminActionKind.DropSchema => CapabilityKeys.AdminSchemaDrop,
+        AdminActionKind.DropView => CapabilityKeys.AdminObjectDrop,
         AdminActionKind.CreateIndex => CapabilityKeys.AdminIndexCreate,
         _ => CapabilityKeys.AdminIndexDrop,
     };

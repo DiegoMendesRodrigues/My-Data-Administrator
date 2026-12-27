@@ -67,7 +67,8 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
     /// <summary>Every command the executor received.</summary>
     public List<DatabaseCommand> Commands { get; } = [];
 
-    public Result<DatabaseCommand> BuildUpdate(DataEditTarget target, IReadOnlyList<EditValue> values, IReadOnlyList<object?> key) =>
+    public Result<DatabaseCommand> BuildUpdate(
+        DataEditTarget target, IReadOnlyList<EditValue> values, IReadOnlyList<object?> key, IReadOnlyList<EditValue>? expected = null) =>
         new DatabaseCommand("update " + string.Join(",", values.Select(v => v.Column + "=" + Convert.ToString(v.Value, System.Globalization.CultureInfo.InvariantCulture))) + " where " + string.Join(",", key), new Dictionary<string, object?>(), null, false);
 
     public Result<DatabaseCommand> BuildInsert(DataEditTarget target, IReadOnlyList<EditValue> values) =>
@@ -248,6 +249,9 @@ internal sealed class FakeSession(SessionDescriptor descriptor) : IDatabaseSessi
 
     /// <summary>Whether a transaction is open, as in a real session: a second one, or ending none, is an error.</summary>
     public bool InTransaction { get; private set; }
+
+    /// <summary>The server ends the transaction on its own.</summary>
+    public void EndedByServer() => InTransaction = false;
 
     /// <summary>What the last transaction was asked with.</summary>
     public TransactionOptions? LastBegin { get; private set; }

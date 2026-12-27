@@ -12,6 +12,9 @@ public interface IDatabaseConnector
     /// <summary>Opens and tests connections.</summary>
     IConnectionFactory ConnectionFactory { get; }
 
+    /// <summary>Creates database files, on the embedded engines.</summary>
+    ILocalDatabaseCreator? FileCreator => null;
+
     /// <summary>Reads metadata.</summary>
     IMetadataProvider MetadataProvider { get; }
 

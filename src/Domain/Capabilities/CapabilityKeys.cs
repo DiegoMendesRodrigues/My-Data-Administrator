@@ -45,6 +45,15 @@ public static class CapabilityKeys
     /// <summary>Drop a table.</summary>
     public const string AdminTableDrop = "admin.table.drop";
 
+    /// <summary>Create a schema.</summary>
+    public const string AdminSchemaCreate = "admin.schema.create";
+
+    /// <summary>Drop a schema.</summary>
+    public const string AdminSchemaDrop = "admin.schema.drop";
+
+    /// <summary>Drop a view (and other objects of the schema).</summary>
+    public const string AdminObjectDrop = "admin.object.drop";
+
     /// <summary>Create an index.</summary>
     public const string AdminIndexCreate = "admin.index.create";
 

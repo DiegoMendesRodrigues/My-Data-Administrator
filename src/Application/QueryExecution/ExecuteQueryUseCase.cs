@@ -8,6 +8,7 @@ using MyDataAdministrator.Application.Audit;
 using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.Application.History;
+using MyDataAdministrator.Application.Transactions;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Audit;
 using MyDataAdministrator.Domain.Capabilities;
@@ -42,6 +43,7 @@ internal sealed partial class ExecuteQueryUseCase(
     AuditRecorder auditRecorder,
     ISqlParameterService parameterService,
     ITransactionControlDetector transactionControl,
+    TransactionAudit transactionAudit,
     ILogger<ExecuteQueryUseCase> logger) : IExecuteQueryUseCase
 {
     public async Task<Result<QueryExecutionSummaryDto>> ExecuteAsync(
@@ -113,13 +115,23 @@ internal sealed partial class ExecuteQueryUseCase(
             return ApplicationErrors.ReadOnlyViolation;
         }
 
+        var manual = handle.Transaction.Manual;
+        if (manual && split.Statements.Any(s =>
+                transactionControl.Detect(connectorId, request.Sql.Substring(s.Start, s.Length)) != TransactionEffect.None))
+        {
+            return ApplicationErrors.TransactionControlRefused;
+        }
+
+        // A schema change on a server without transactional DDL commits what is pending: said before, never found out after.
+        var implicitCommit = handle.Transaction.IsOpen && ChangesSchema(intent) && !TransactionalDdl(handle);
+
         var confirmed = false;
-        if (assessment.Decision == RiskDecision.Confirm)
+        if (assessment.Decision == RiskDecision.Confirm || implicitCommit)
         {
             if (request.ConfirmationToken is null
                 || !confirmationTokens.TryConsume(request.ConfirmationToken, request.SessionId, confirmationHash))
             {
-                return ConfirmationRequired(request, handle, intent, facts, assessment, confirmationHash);
+                return ConfirmationRequired(request, handle, intent, facts, assessment, confirmationHash, implicitCommit);
             }
 
             confirmed = true;
@@ -174,12 +186,16 @@ internal sealed partial class ExecuteQueryUseCase(
         StatementIntent intent,
         SqlRiskFacts facts,
         RiskAssessment assessment,
-        string sqlHash)
+        string sqlHash,
+        bool implicitCommit)
     {
         var ticket = confirmationTokens.Issue(request.SessionId, sqlHash);
         var confirmation = new ConfirmationRequestDto(
             ticket.Token, assessment.Target, intent.ToString(), facts.Risk == StatementRisk.Destructive,
-            handle.Context.Environment == Domain.Connections.EnvironmentKind.Production, ticket.ExpiresAtUtc);
+            handle.Context.Environment == Domain.Connections.EnvironmentKind.Production, ticket.ExpiresAtUtc)
+        {
+            ImplicitCommit = implicitCommit,
+        };
         return new QueryExecutionSummaryDto(
             OperationId.New().Value, false, 0, null, ApplicationErrors.ConfirmationRequired.Code,
             ApplicationErrors.ConfirmationRequired.Message, [], [], confirmation);
@@ -229,6 +245,24 @@ internal sealed partial class ExecuteQueryUseCase(
             IReadOnlyList<QueryResultPageDto> statementPages = [];
             long? affected = null;
             Error? error = null;
+            var statementIntent = handle.Transaction.Manual
+                ? classifier.Classify(handle.Context.ConnectorId.Value, bound.Text)
+                : StatementIntent.Read;
+            if (statementIntent != StatementIntent.Read && !handle.Transaction.IsOpen)
+            {
+                var begun = await handle.Session.BeginTransactionAsync(
+                    new TransactionOptions(handle.Transaction.IsolationLevel, false), userToken);
+                if (begun.IsFailure)
+                {
+                    error = begun.IsCancelled ? Error.Cancelled : begun.Error;
+                    results.Add(new StatementResultDto(i, span.Start, span.Length, false, 0, null, error.Code, error.Message, []));
+                    failure = error;
+                    break;
+                }
+
+                handle.Transaction.Opened(timeProvider.GetUtcNow());
+            }
+
             try
             {
                 var executed = await handle.Connector.QueryExecutor.ExecuteAsync(handle.Session, command, progress, linked.Token);
@@ -254,6 +288,11 @@ internal sealed partial class ExecuteQueryUseCase(
                 error = ApplicationErrors.QueryTimeout;
             }
 
+            if (handle.Transaction.IsOpen)
+            {
+                error = await FollowTransactionAsync(handle, statementIntent, error);
+            }
+
             pages.AddRange(statementPages);
             if (affected is { } a)
             {
@@ -274,6 +313,44 @@ internal sealed partial class ExecuteQueryUseCase(
 
         return Finish(operationId, started, failure, totalAffected, pages, results);
     }
+
+    // What the statement left of the manual transaction.
+    private async Task<Error?> FollowTransactionAsync(SessionHandle handle, StatementIntent intent, Error? error)
+    {
+        if (!handle.Session.InTransaction)
+        {
+            await transactionAudit.RecordAsync(handle, TransactionAudit.Lost, AuditOutcome.Failed, error?.Code);
+            handle.Transaction.Closed();
+
+            // Clears what the session still holds; there is nothing left to undo.
+            await SessionTransactions.RollbackQuietlyAsync(handle.Session);
+            return error ?? ApplicationErrors.TransactionLost;
+        }
+
+        if (intent == StatementIntent.Read)
+        {
+            return error;
+        }
+
+        handle.Transaction.Ran();
+
+        // The server committed by itself, also when the change failed: the transaction object is ended to match it.
+        if (ChangesSchema(intent) && !TransactionalDdl(handle))
+        {
+            var committed = await SessionTransactions.CommitAsync(handle.Session, CancellationToken.None);
+            await transactionAudit.RecordAsync(
+                handle, TransactionAudit.Commit, committed is null ? AuditOutcome.Succeeded : AuditOutcome.Failed, committed?.Code);
+            handle.Transaction.Closed();
+        }
+
+        return error;
+    }
+
+    private static bool ChangesSchema(StatementIntent intent) =>
+        intent is StatementIntent.SchemaChange or StatementIntent.Administrative;
+
+    private static bool TransactionalDdl(SessionHandle handle) =>
+        handle.Capabilities.GetState(CapabilityKeys.SchemaTransactionalDdl).IsUsable();
 
     private Task RecordHistoryAsync(SessionHandle handle, string sql, int statementCount, Result<QueryExecutionSummaryDto> outcome)
     {

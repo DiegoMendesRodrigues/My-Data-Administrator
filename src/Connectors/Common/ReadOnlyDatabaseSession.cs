@@ -41,4 +41,7 @@ public abstract class ReadOnlyDatabaseSession(SessionDescriptor descriptor, Func
     protected abstract ValueTask CloseAsync();
 
     private Task<Result<Unit>> NoTransactionsAsync() => Task.FromResult(Result.Failure(unsupported("transactions")));
+
+    /// <inheritdoc />
+    public bool InTransaction => false;
 }

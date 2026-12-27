@@ -122,6 +122,9 @@ Detalhes que exigem ler vários arquivos:
 - GitHub (ADR-MDA-105, RF-MDA-066 a 069, Fase 15): só `Infrastructure/GitHosting` fala com `api.github.com` (endereço fixo, sem redirecionamento, sem repetir escrita). O token fica no cofre e serve **só à API**; clone e envio usam as credenciais do Git do usuário. Toda alteração passa por `IHostedRepositoryUseCases` (confirmação ligada ao conteúdo; excluir exige o nome digitado) e audita `githost.*` sem nomes. **Nunca executado contra o GitHub real**: aceite em `docs/plano/Fase-15-aceite.md`.
 - Git (ADR-MDA-086 e 087, RF-MDA-060 e 061): só `Infrastructure/Git` chama o programa (`GitClient` sobre `Infrastructure/Processes`, sem shell, `GIT_*` removidas, só https e ssh, nunca força nem rebase, nunca pede credencial). `GitConfigGuard` é uma **lista de permissão** da configuração local, conferida antes de cada comando: não acrescente chave que execute programa ou desvie a rede. Commit com achados e todo envio passam por `PublicationScanner` e token ligado ao conteúdo (`Application/Git`); hooks do repositório nunca rodam. Teste novo de operação do Git entra no repositório-armadilha (`DesktopCompositionTests.Git.cs`). A IA não usa projetos nem Git (`AiRuleTests`). A tela é `GitViewModel`/`GitView`.
 
+- Transação manual (ADR-MDA-089): `ISessionTransactionUseCases` e `SessionHandle.Transaction`; ações que escrevem fora do editor recusam com transação aberta (`ApplicationErrors.TransactionOpen`).
+- Fases 13 e 14: **só parte está feita** (ver o "Andamento" nos dois planos). Feito: transação manual, novo banco SQLite/DuckDB (`ILocalDatabaseCreator`, ADR-MDA-092), criar/excluir esquema e excluir view (ADR-MDA-093) e detecção de alteração concorrente (`RowChangeDto.Originals`, ADR-MDA-094).
+
 # Convenções
 
 - Namespace raiz `MyDataAdministrator`; projetos `MyDataAdministrator.<Area>[.<SubArea>]`.

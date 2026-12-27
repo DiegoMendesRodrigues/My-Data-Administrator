@@ -181,6 +181,11 @@ internal sealed class TransferTableUseCase(
                 false, 0, 0, transactional, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, 0, analysis, prompt);
         }
 
+        if (target.Transaction.IsOpen)
+        {
+            return ApplicationErrors.TransactionOpen;
+        }
+
         if (!source.Lifetime.TryBeginOperation(out var sourceOperation))
         {
             return ApplicationErrors.SessionNotFound;

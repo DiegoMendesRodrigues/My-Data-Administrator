@@ -497,6 +497,26 @@ public sealed partial class TableBrowserViewModel
         return changes.Count;
     }
 
+    // What was read goes with the change, so that a write by someone else is found instead of overwritten.
+    private RowChangeDto WithOriginals(PendingChangeViewModel pending)
+    {
+        if (pending.Change.Kind != RowChangeKind.Update || pending.Raw is not { } raw || _columns is null)
+        {
+            return pending.Change;
+        }
+
+        var originals = new Dictionary<string, object?>(StringComparer.Ordinal);
+        for (var i = 0; i < _columns.Count && i < raw.Count; i++)
+        {
+            if (!_unmapped.Contains(i) && pending.Change.Values.Any(c => c.Column == _columns[i].Name))
+            {
+                originals[_columns[i].Name] = raw[i];
+            }
+        }
+
+        return pending.Change with { Originals = originals };
+    }
+
     private int RefusePaste(string message)
     {
         EditStatusIsError = true;
@@ -752,7 +772,7 @@ public sealed partial class TableBrowserViewModel
         }
 
         return ApplyAsync(new ApplyDataChangesRequest(
-            _owner.Session.SessionId.Value, _objectId, [.. Pending.Select(p => p.Change)]));
+            _owner.Session.SessionId.Value, _objectId, [.. Pending.Select(WithOriginals)]));
     }
 
     /// <summary>Applies the changes the user just confirmed.</summary>

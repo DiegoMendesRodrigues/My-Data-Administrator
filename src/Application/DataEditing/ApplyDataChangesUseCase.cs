@@ -87,6 +87,11 @@ internal sealed class ApplyDataChangesUseCase(
             confirmed = true;
         }
 
+        if (handle.Transaction.IsOpen)
+        {
+            return ApplicationErrors.TransactionOpen;
+        }
+
         if (!handle.Lifetime.TryBeginOperation(out var operation))
         {
             return ApplicationErrors.SessionNotFound;
@@ -132,6 +137,12 @@ internal sealed class ApplyDataChangesUseCase(
             foreach (var key in change.Key ?? [])
             {
                 Add(key is null ? null : key.GetType().Name + "=" + KeyText(key));
+            }
+
+            foreach (var (name, original) in change.Originals?.OrderBy(o => o.Key, StringComparer.Ordinal) ?? Enumerable.Empty<KeyValuePair<string, object?>>())
+            {
+                Add(name);
+                Add(original is null ? null : original.GetType().Name + "=" + KeyText(original));
             }
 
             Add("#");
@@ -212,6 +223,13 @@ internal sealed class ApplyDataChangesUseCase(
 
                 if (executed.Value.RowsAffected != 1)
                 {
+                    if (request.Changes[i] is { Kind: RowChangeKind.Update, Originals.Count: > 0 })
+                    {
+                        return await FailAsync(
+                            handle, transactional, applied, i, "edit.conflict",
+                            "The row was changed or removed by someone else since it was read; nothing was kept.");
+                    }
+
                     return await FailAsync(
                         handle, transactional, applied, i, "data.row_not_matched",
                         "A change did not affect exactly one row (the row was changed or removed by someone else); nothing was kept.");
@@ -256,6 +274,35 @@ internal sealed class ApplyDataChangesUseCase(
         return new DataChangesResultDto(false, applied, false, code, message, index, null);
     }
 
+    // Types whose equality is not reliable (approximate numbers, times of different precisions) or not allowed by the
+    // server (large objects, documents, shapes) stay out of the comparison (ADR-MDA-094).
+    private static List<EditValue>? Expected(IReadOnlyList<BrowseColumnDto> columns, RowChangeDto change)
+    {
+        if (change.Originals is not { Count: > 0 } originals)
+        {
+            return null;
+        }
+
+        var expected = new List<EditValue>();
+        foreach (var (name, value) in originals)
+        {
+            if (columns.FirstOrDefault(c => c.Name == name) is { } column && IsComparable(column.DataType, value))
+            {
+                expected.Add(new EditValue(name, value));
+            }
+        }
+
+        return expected;
+    }
+
+    private static bool IsComparable(string? dataType, object? value)
+    {
+        string[] excluded = ["text", "clob", "blob", "image", "json", "xml", "geometry", "geography", "float", "real", "double", "point", "polygon"];
+        var type = dataType ?? string.Empty;
+        return !excluded.Any(e => type.Contains(e, StringComparison.OrdinalIgnoreCase) && !string.Equals(type, "text", StringComparison.OrdinalIgnoreCase))
+            && value is null or string { Length: <= 4000 } or bool or byte or short or int or long or decimal or Guid;
+    }
+
     private static Result<DatabaseCommand> BuildCommand(
         IDataEditProvider editor, DataEditTarget target, IReadOnlyList<BrowseColumnDto> columns, RowChangeDto change)
     {
@@ -298,6 +345,6 @@ internal sealed class ApplyDataChangesUseCase(
 
         return change.Key is null
             ? Error.Validation("edit.key_invalid", "The row key is missing.")
-            : editor.BuildUpdate(target, values, change.Key);
+            : editor.BuildUpdate(target, values, change.Key, Expected(columns, change));
     }
 }

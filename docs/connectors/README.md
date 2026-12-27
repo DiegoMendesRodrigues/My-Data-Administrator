@@ -55,6 +55,9 @@ A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTest
 | `admin.table.rename` | Completa | Completa | Completa | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `admin.table.truncate` | Parcial | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `admin.table.drop` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `admin.schema.create` | Não suportada | Completa | Completa | Não suportada | Não suportada | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Parcial | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `admin.schema.drop` | Não suportada | Completa | Completa | Não suportada | Não suportada | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Parcial | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `admin.object.drop` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `admin.index.create` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `admin.index.drop` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `schema.read` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
@@ -73,6 +76,8 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **SQLite**, `data.document_edit`: A relational database has no documents to edit.
 - **SQLite**, `data.key_edit`: A relational database has no keys to edit.
 - **SQLite**, `admin.table.truncate`: SQLite has no TRUNCATE: the rows are removed with DELETE, so triggers fire and AUTOINCREMENT counters do not restart.
+- **SQLite**, `admin.schema.create`: A schema here is the database or the user, or does not exist.
+- **SQLite**, `admin.schema.drop`: A schema here is the database or the user, or does not exist.
 - **SQLite**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
 - **SQLite**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **SQLite**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
@@ -89,10 +94,14 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **MySQL**, `schema.transactional_ddl`: MySQL and MariaDB commit each DDL statement on its own; a failure in the middle leaves the earlier steps applied.
 - **MySQL**, `data.document_edit`: A relational database has no documents to edit.
 - **MySQL**, `data.key_edit`: A relational database has no keys to edit.
+- **MySQL**, `admin.schema.create`: A schema here is the database or the user, or does not exist.
+- **MySQL**, `admin.schema.drop`: A schema here is the database or the user, or does not exist.
 - **MySQL**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
 - **MariaDB**, `schema.transactional_ddl`: MySQL and MariaDB commit each DDL statement on its own; a failure in the middle leaves the earlier steps applied.
 - **MariaDB**, `data.document_edit`: A relational database has no documents to edit.
 - **MariaDB**, `data.key_edit`: A relational database has no keys to edit.
+- **MariaDB**, `admin.schema.create`: A schema here is the database or the user, or does not exist.
+- **MariaDB**, `admin.schema.drop`: A schema here is the database or the user, or does not exist.
 - **MariaDB**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
 - **DuckDB**, `transactions`: Snapshot isolation only.
 - **DuckDB**, `schema.sync`: DuckDB cannot add or drop constraints on an existing table; those steps appear as incompatibilities and block the script.
@@ -122,6 +131,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **MongoDB**, `admin.table.rename`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
 - **MongoDB**, `admin.table.truncate`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
 - **MongoDB**, `admin.table.drop`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
+- **MongoDB**, `admin.schema.create`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
+- **MongoDB**, `admin.schema.drop`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
+- **MongoDB**, `admin.object.drop`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
 - **MongoDB**, `admin.index.create`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
 - **MongoDB**, `admin.index.drop`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
 - **MongoDB**, `access.read`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
@@ -147,6 +159,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Redis**, `admin.table.rename`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Redis**, `admin.table.truncate`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Redis**, `admin.table.drop`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
+- **Redis**, `admin.schema.create`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
+- **Redis**, `admin.schema.drop`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
+- **Redis**, `admin.object.drop`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Redis**, `admin.index.create`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Redis**, `admin.index.drop`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Redis**, `access.read`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
@@ -172,6 +187,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Valkey**, `admin.table.rename`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Valkey**, `admin.table.truncate`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Valkey**, `admin.table.drop`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
+- **Valkey**, `admin.schema.create`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
+- **Valkey**, `admin.schema.drop`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
+- **Valkey**, `admin.object.drop`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Valkey**, `admin.index.create`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Valkey**, `admin.index.drop`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Valkey**, `access.read`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
@@ -206,10 +224,14 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Amazon Aurora MySQL**, `schema.transactional_ddl`: MySQL and MariaDB commit each DDL statement on its own; a failure in the middle leaves the earlier steps applied.
 - **Amazon Aurora MySQL**, `data.document_edit`: A relational database has no documents to edit.
 - **Amazon Aurora MySQL**, `data.key_edit`: A relational database has no keys to edit.
+- **Amazon Aurora MySQL**, `admin.schema.create`: A schema here is the database or the user, or does not exist.
+- **Amazon Aurora MySQL**, `admin.schema.drop`: A schema here is the database or the user, or does not exist.
 - **Amazon Aurora MySQL**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
 - **Google Cloud SQL for MySQL**, `schema.transactional_ddl`: MySQL and MariaDB commit each DDL statement on its own; a failure in the middle leaves the earlier steps applied.
 - **Google Cloud SQL for MySQL**, `data.document_edit`: A relational database has no documents to edit.
 - **Google Cloud SQL for MySQL**, `data.key_edit`: A relational database has no keys to edit.
+- **Google Cloud SQL for MySQL**, `admin.schema.create`: A schema here is the database or the user, or does not exist.
+- **Google Cloud SQL for MySQL**, `admin.schema.drop`: A schema here is the database or the user, or does not exist.
 - **Google Cloud SQL for MySQL**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
 - **SingleStore**, `transactions`: Only READ COMMITTED transactions. Not verified against a SingleStore server (paid service, outside the CI).
 - **SingleStore**, `schema.read`: Foreign keys are read as declared but SingleStore does not enforce them. Not verified against a SingleStore server (paid service, outside the CI).
@@ -224,6 +246,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **SingleStore**, `admin.table.rename`: Not verified against a SingleStore server (paid service, outside the CI).
 - **SingleStore**, `admin.table.truncate`: Not verified against a SingleStore server (paid service, outside the CI).
 - **SingleStore**, `admin.table.drop`: Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `admin.schema.create`: Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `admin.schema.drop`: Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `admin.object.drop`: Not verified against a SingleStore server (paid service, outside the CI).
 - **SingleStore**, `admin.index.create`: Not verified against a SingleStore server (paid service, outside the CI).
 - **SingleStore**, `admin.index.drop`: Not verified against a SingleStore server (paid service, outside the CI).
 - **SingleStore**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
@@ -267,6 +292,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **FerretDB**, `admin.table.rename`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
 - **FerretDB**, `admin.table.truncate`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
 - **FerretDB**, `admin.table.drop`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
+- **FerretDB**, `admin.schema.create`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
+- **FerretDB**, `admin.schema.drop`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
+- **FerretDB**, `admin.object.drop`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
 - **FerretDB**, `admin.index.create`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
 - **FerretDB**, `admin.index.drop`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
 - **FerretDB**, `access.read`: Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).
@@ -278,6 +306,8 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Oracle Database**, `data.document_edit`: A relational database has no documents to edit.
 - **Oracle Database**, `data.key_edit`: A relational database has no keys to edit.
 - **Oracle Database**, `data.import`: Rows go one INSERT each, so large imports are slower than in the other relational connectors.
+- **Oracle Database**, `admin.schema.create`: A schema here is the database or the user, or does not exist.
+- **Oracle Database**, `admin.schema.drop`: A schema here is the database or the user, or does not exist.
 - **Oracle Database**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
 - **Oracle Database**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **Oracle Database**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
@@ -290,6 +320,8 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Firebird**, `admin.table.create`: A Firebird database has no schema node to create a table in; use the schema comparison or a script.
 - **Firebird**, `admin.table.rename`: Firebird has no statement to rename a table.
 - **Firebird**, `admin.table.truncate`: Firebird has no TRUNCATE: the rows are removed with DELETE and triggers fire.
+- **Firebird**, `admin.schema.create`: A schema here is the database or the user, or does not exist.
+- **Firebird**, `admin.schema.drop`: A schema here is the database or the user, or does not exist.
 - **Firebird**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
 - **Firebird**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **Firebird**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
@@ -302,6 +334,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **IBM Db2**, `admin.table.create`: Not validated against a real Db2 server yet.
 - **IBM Db2**, `admin.table.rename`: Not validated against a real Db2 server yet.
 - **IBM Db2**, `admin.table.truncate`: TRUNCATE ... IMMEDIATE cannot run in a transaction that already changed the table.
+- **IBM Db2**, `admin.schema.create`: Not verified against a real Db2 server.
+- **IBM Db2**, `admin.schema.drop`: Not verified against a real Db2 server.
+- **IBM Db2**, `admin.object.drop`: Not verified against a real Db2 server.
 - **IBM Db2**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
 - **IBM Db2**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **IBM Db2**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
@@ -325,6 +360,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **CouchDB**, `admin.table.rename`: The CouchDB connector is read-only (ADR-MDA-034).
 - **CouchDB**, `admin.table.truncate`: The CouchDB connector is read-only (ADR-MDA-034).
 - **CouchDB**, `admin.table.drop`: The CouchDB connector is read-only (ADR-MDA-034).
+- **CouchDB**, `admin.schema.create`: The CouchDB connector is read-only (ADR-MDA-034).
+- **CouchDB**, `admin.schema.drop`: The CouchDB connector is read-only (ADR-MDA-034).
+- **CouchDB**, `admin.object.drop`: The CouchDB connector is read-only (ADR-MDA-034).
 - **CouchDB**, `admin.index.create`: The CouchDB connector is read-only (ADR-MDA-034).
 - **CouchDB**, `admin.index.drop`: The CouchDB connector is read-only (ADR-MDA-034).
 - **CouchDB**, `access.read`: The CouchDB connector is read-only (ADR-MDA-034).
@@ -349,6 +387,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Couchbase**, `admin.table.rename`: The Couchbase connector is read-only (ADR-MDA-036).
 - **Couchbase**, `admin.table.truncate`: The Couchbase connector is read-only (ADR-MDA-036).
 - **Couchbase**, `admin.table.drop`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `admin.schema.create`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `admin.schema.drop`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `admin.object.drop`: The Couchbase connector is read-only (ADR-MDA-036).
 - **Couchbase**, `admin.index.create`: The Couchbase connector is read-only (ADR-MDA-036).
 - **Couchbase**, `admin.index.drop`: The Couchbase connector is read-only (ADR-MDA-036).
 - **Couchbase**, `access.read`: The Couchbase connector is read-only (ADR-MDA-036).
@@ -373,6 +414,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Azure Cosmos DB (NoSQL API)**, `admin.table.rename`: The Cosmos DB connector is read-only (ADR-MDA-038).
 - **Azure Cosmos DB (NoSQL API)**, `admin.table.truncate`: The Cosmos DB connector is read-only (ADR-MDA-038).
 - **Azure Cosmos DB (NoSQL API)**, `admin.table.drop`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `admin.schema.create`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `admin.schema.drop`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `admin.object.drop`: The Cosmos DB connector is read-only (ADR-MDA-038).
 - **Azure Cosmos DB (NoSQL API)**, `admin.index.create`: The Cosmos DB connector is read-only (ADR-MDA-038).
 - **Azure Cosmos DB (NoSQL API)**, `admin.index.drop`: The Cosmos DB connector is read-only (ADR-MDA-038).
 - **Azure Cosmos DB (NoSQL API)**, `access.read`: The Cosmos DB connector is read-only (ADR-MDA-038).
@@ -397,6 +441,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Amazon DynamoDB**, `admin.table.rename`: The DynamoDB connector is read-only (ADR-MDA-037).
 - **Amazon DynamoDB**, `admin.table.truncate`: The DynamoDB connector is read-only (ADR-MDA-037).
 - **Amazon DynamoDB**, `admin.table.drop`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `admin.schema.create`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `admin.schema.drop`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `admin.object.drop`: The DynamoDB connector is read-only (ADR-MDA-037).
 - **Amazon DynamoDB**, `admin.index.create`: The DynamoDB connector is read-only (ADR-MDA-037).
 - **Amazon DynamoDB**, `admin.index.drop`: The DynamoDB connector is read-only (ADR-MDA-037).
 - **Amazon DynamoDB**, `access.read`: The DynamoDB connector is read-only (ADR-MDA-037).
@@ -422,6 +469,9 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Cassandra**, `admin.table.rename`: The Cassandra connector is read-only (ADR-MDA-035).
 - **Cassandra**, `admin.table.truncate`: The Cassandra connector is read-only (ADR-MDA-035).
 - **Cassandra**, `admin.table.drop`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `admin.schema.create`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `admin.schema.drop`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `admin.object.drop`: The Cassandra connector is read-only (ADR-MDA-035).
 - **Cassandra**, `admin.index.create`: The Cassandra connector is read-only (ADR-MDA-035).
 - **Cassandra**, `admin.index.drop`: The Cassandra connector is read-only (ADR-MDA-035).
 - **Cassandra**, `access.read`: The Cassandra connector is read-only (ADR-MDA-035).

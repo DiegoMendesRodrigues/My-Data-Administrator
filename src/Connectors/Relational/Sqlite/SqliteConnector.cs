@@ -48,6 +48,9 @@ public sealed class SqliteConnector : IDatabaseConnector, ICapabilityProvider
     public IQueryExecutor QueryExecutor { get; } = new SqliteQueryExecutor();
 
     /// <inheritdoc />
+    public ILocalDatabaseCreator? FileCreator { get; } = new SqliteFileCreator();
+
+    /// <inheritdoc />
     public ICatalogProvider? Catalog => _catalog ??= SqliteCatalog.Build(QueryExecutor);
 
     private ICatalogProvider? _catalog;
@@ -110,6 +113,9 @@ public sealed class SqliteConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.AdminTableRename, CapabilityState.Complete),
                 new(CapabilityKeys.AdminTableTruncate, CapabilityState.Partial, "SQLite has no TRUNCATE: the rows are removed with DELETE, so triggers fire and AUTOINCREMENT counters do not restart."),
                 new(CapabilityKeys.AdminTableDrop, CapabilityState.Complete),
+                new(CapabilityKeys.AdminSchemaCreate, CapabilityState.Unsupported, "A schema here is the database or the user, or does not exist."),
+                new(CapabilityKeys.AdminSchemaDrop, CapabilityState.Unsupported, "A schema here is the database or the user, or does not exist."),
+                new(CapabilityKeys.AdminObjectDrop, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
                 new(CapabilityKeys.AccessRead, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."),

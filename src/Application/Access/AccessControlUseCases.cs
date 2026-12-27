@@ -81,6 +81,11 @@ internal sealed class AccessControlUseCases(
                 handle.Context.Environment,
                 handle.Context.ReadOnly));
             var scriptHash = TextHash.Sha256(string.Join('\n', steps.Select(s => s.Masked)));
+            if (handle.Transaction.IsOpen)
+            {
+                return ApplicationErrors.TransactionOpen;
+            }
+
             if (assessment.Decision == RiskDecision.Block || handle.Context.ReadOnly)
             {
                 await auditRecorder.RecordAsync(new AuditEntry(

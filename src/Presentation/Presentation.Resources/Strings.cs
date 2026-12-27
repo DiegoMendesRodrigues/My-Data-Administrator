@@ -6476,4 +6476,88 @@ public static class Strings
 
     /// <summary>Branch {0} · remote {1} · not pushed yet: use Push</summary>
     public static string GitHeaderNeverSent => Get(nameof(GitHeaderNeverSent));
+
+    /// <summary>Auto-commit</summary>
+    public static string TransactionAutoCommit => Get(nameof(TransactionAutoCommit));
+
+    /// <summary>Commit</summary>
+    public static string TransactionCommit => Get(nameof(TransactionCommit));
+
+    /// <summary>Rollback</summary>
+    public static string TransactionRollback => Get(nameof(TransactionRollback));
+
+    /// <summary>Commit and close</summary>
+    public static string TransactionCommitAndClose => Get(nameof(TransactionCommitAndClose));
+
+    /// <summary>Roll back and close</summary>
+    public static string TransactionRollbackAndClose => Get(nameof(TransactionRollbackAndClose));
+
+    /// <summary>Isolation level</summary>
+    public static string TransactionIsolation => Get(nameof(TransactionIsolation));
+
+    /// <summary>Server default</summary>
+    public static string TransactionDefaultIsolation => Get(nameof(TransactionDefaultIsolation));
+
+    /// <summary>Open transaction: {0} change(s), {1} min.</summary>
+    public static string TransactionOpenNotice => Get(nameof(TransactionOpenNotice));
+
+    /// <summary>It may be holding locks on the server.</summary>
+    public static string TransactionLongWarning => Get(nameof(TransactionLongWarning));
+
+    /// <summary>Transaction committed.</summary>
+    public static string TransactionCommitted => Get(nameof(TransactionCommitted));
+
+    /// <summary>Transaction rolled back.</summary>
+    public static string TransactionRolledBack => Get(nameof(TransactionRolledBack));
+
+    /// <summary>A transaction is open. Commit or roll it back before closing.</summary>
+    public static string TransactionCloseQuestion => Get(nameof(TransactionCloseQuestion));
+
+    /// <summary>Toggle auto-commit</summary>
+    public static string MenuToggleAutoCommit => Get(nameof(MenuToggleAutoCommit));
+
+    /// <summary>Commit transaction</summary>
+    public static string MenuCommitTransaction => Get(nameof(MenuCommitTransaction));
+
+    /// <summary>Roll back transaction</summary>
+    public static string MenuRollbackTransaction => Get(nameof(MenuRollbackTransaction));
+
+    /// <summary>The server ended the transaction on its own. Check the data before going on.</summary>
+    public static string ErrorTransactionLost => Get(nameof(ErrorTransactionLost));
+
+    /// <summary>With auto-commit off, use the Commit and Rollback buttons.</summary>
+    public static string ErrorTransactionControl => Get(nameof(ErrorTransactionControl));
+
+    /// <summary>There is no open transaction.</summary>
+    public static string ErrorNoTransaction => Get(nameof(ErrorNoTransaction));
+
+    /// <summary>This server commits the open transaction when it runs this command: what is pending will be saved.</summary>
+    public static string ConfirmImplicitCommit => Get(nameof(ConfirmImplicitCommit));
+
+    /// <summary>New SQLite database…</summary>
+    public static string MenuNewSqlite => Get(nameof(MenuNewSqlite));
+
+    /// <summary>New DuckDB database…</summary>
+    public static string MenuNewDuckDb => Get(nameof(MenuNewDuckDb));
+
+    /// <summary>Database created at {0}. Save the connection to use it.</summary>
+    public static string NewDatabaseCreated => Get(nameof(NewDatabaseCreated));
+
+    /// <summary>The database could not be created: {0}</summary>
+    public static string NewDatabaseFailed => Get(nameof(NewDatabaseFailed));
+
+    /// <summary>There is already a file with this name; nothing was changed.</summary>
+    public static string ErrorDatabaseFileExists => Get(nameof(ErrorDatabaseFileExists));
+
+    /// <summary>Someone else changed or removed the row after it was read. Nothing was saved: refresh and redo the change.</summary>
+    public static string ErrorEditConflict => Get(nameof(ErrorEditConflict));
+
+    /// <summary>New schema</summary>
+    public static string AdminCreateSchema => Get(nameof(AdminCreateSchema));
+
+    /// <summary>Drop schema</summary>
+    public static string AdminDropSchema => Get(nameof(AdminDropSchema));
+
+    /// <summary>Drop view</summary>
+    public static string AdminDropView => Get(nameof(AdminDropView));
 }

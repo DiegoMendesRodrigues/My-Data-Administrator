@@ -66,6 +66,11 @@ internal sealed class ExecuteAdminActionUseCase(
             return new AdminResultDto(false, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, prompt);
         }
 
+        if (handle.Transaction.IsOpen)
+        {
+            return ApplicationErrors.TransactionOpen;
+        }
+
         if (!handle.Lifetime.TryBeginOperation(out var lifetime))
         {
             return ApplicationErrors.SessionNotFound;
@@ -105,6 +110,9 @@ internal sealed class ExecuteAdminActionUseCase(
         AdminActionKind.RenameTable => "admin.table.rename",
         AdminActionKind.TruncateTable => "admin.table.truncate",
         AdminActionKind.DropTable => "admin.table.drop",
+        AdminActionKind.CreateSchema => "admin.schema.create",
+        AdminActionKind.DropSchema => "admin.schema.drop",
+        AdminActionKind.DropView => "admin.view.drop",
         AdminActionKind.CreateIndex => "admin.index.create",
         AdminActionKind.VacuumTable => "admin.vacuum.table",
         AdminActionKind.VacuumDatabase => "admin.vacuum.database",

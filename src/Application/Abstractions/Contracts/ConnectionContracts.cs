@@ -167,4 +167,7 @@ public sealed record ConnectorDto(
 {
     /// <summary>Set when the connector can open other databases of the server (ADR-MDA-072): the one used by default.</summary>
     public string? DefaultDatabase { get; init; }
+
+    /// <summary>Whether schemas can be created and dropped (ADR-MDA-093).</summary>
+    public bool SchemaActions { get; init; }
 }
