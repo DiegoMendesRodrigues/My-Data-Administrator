@@ -323,8 +323,11 @@ public sealed partial class GitViewModel(IUseCaseRunner useCases, IPathPickerSer
             }
         }
 
-        Header = Strings.Format(
-            Strings.GitHeader, status.Branch, status.Upstream ?? status.Remotes.FirstOrDefault()?.Name ?? "—", status.Ahead, status.Behind);
+        // Without an upstream Git counts nothing: "0 to send" would say the opposite of the truth.
+        Header = status is { Upstream: null, HasCommits: true, Remotes.Count: > 0 }
+            ? Strings.Format(Strings.GitHeaderNeverSent, status.Branch, status.Remotes[0].Name)
+            : Strings.Format(
+                Strings.GitHeader, status.Branch, status.Upstream ?? status.Remotes.FirstOrDefault()?.Name ?? "—", status.Ahead, status.Behind);
         IsMerging = status.Operation == GitOperation.Merge;
         NeedsRemote = status.Remotes.Count == 0;
         if (status.Operation is not (GitOperation.None or GitOperation.Merge))

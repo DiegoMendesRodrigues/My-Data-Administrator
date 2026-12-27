@@ -6335,4 +6335,7 @@ Restaurar substitui os dados atuais.</value>
   <data name="GitHubAskReplace" xml:space="preserve">
     <value>O projeto {0} já envia para {1}. Passar a enviar para {2}?</value>
   </data>
+  <data name="GitHeaderNeverSent" xml:space="preserve">
+    <value>Branch {0} · remoto {1} · ainda não enviada: use Enviar</value>
+  </data>
 </root>

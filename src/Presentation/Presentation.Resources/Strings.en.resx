@@ -6335,4 +6335,7 @@ A restore replaces the current data.</value>
   <data name="GitHubAskReplace" xml:space="preserve">
     <value>The project {0} already pushes to {1}. Push to {2} instead?</value>
   </data>
+  <data name="GitHeaderNeverSent" xml:space="preserve">
+    <value>Branch {0} · remote {1} · not pushed yet: use Push</value>
+  </data>
 </root>

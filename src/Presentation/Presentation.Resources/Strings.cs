@@ -6473,4 +6473,7 @@ public static class Strings
 
     /// <summary>The project {0} already pushes to {1}. Push to {2} instead?</summary>
     public static string GitHubAskReplace => Get(nameof(GitHubAskReplace));
+
+    /// <summary>Branch {0} · remote {1} · not pushed yet: use Push</summary>
+    public static string GitHeaderNeverSent => Get(nameof(GitHeaderNeverSent));
 }
