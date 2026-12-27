@@ -17,7 +17,7 @@ exploração e análise de bancos de dados**
 -   Gratuito e de código aberto.
 -   Windows 11 e distribuições Linux selecionadas.
 -   Licença proposta: Apache License 2.0.
--   Versão do documento: 1.4.
+-   Versão do documento: 1.5.
 -   Data: 27/12/2026.
 
 > Documento oficial de referência para planejamento, arquitetura, implementação, validação e evolução do produto.
@@ -34,7 +34,7 @@ exploração e análise de bancos de dados**
   Documento                           Especificação Funcional e Técnica
                                       (EFT)
 
-  Versão                              1.4
+  Versão                              1.5
 
   Data                                27 de dezembro de 2026
 
@@ -56,6 +56,10 @@ exploração e análise de bancos de dados**
   -----------------------------------------------------------------------
   Versão                  Data                    Descrição
   ----------------------- ----------------------- -----------------------
+  1.5                     27/12/2026              Conta no GitHub (Fase 15): RF-MDA-066 a 069,
+                                                  CA-MDA-018 e 019, aprovados pelo responsável pelo
+                                                  produto.
+
   1.4                     27/12/2026              Projetos, favoritos e marcadores (Fase 12):
                                                   RF-MDA-008, 017 e 027, CA-MDA-016 e 017,
                                                   aprovados pelo responsável pelo produto.
@@ -1798,6 +1802,10 @@ Os requisitos desta seção formalizam o comportamento mínimo esperado. A lista
 |---|---|---|
 | RF-MDA-060 | O sistema DEVE integrar-se ao Git instalado no sistema operacional, sem embutir uma distribuição Git paralela. | P2 |
 | RF-MDA-061 | O sistema DEVE permitir versionar scripts, modelos e artefatos do projeto. | P2 |
+| RF-MDA-066 | O sistema DEVE permitir conectar uma conta do GitHub sem indicar repositório, com a credencial no cofre do sistema. | P2 |
+| RF-MDA-067 | O sistema DEVE listar os repositórios da conta e permitir escolher um para clonar ou ligar a um projeto. | P2 |
+| RF-MDA-068 | O sistema DEVE permitir criar um repositório na conta. | P2 |
+| RF-MDA-069 | O sistema DEVE permitir gerenciar um repositório (nome, descrição, branch padrão, visibilidade, arquivamento e exclusão), sempre com confirmação. | P2 |
 | RF-MDA-062 | Recursos de IA DEVEM ser opcionais e exigir configuração e autorização do usuário. | P2 |
 | RF-MDA-063 | Antes de enviar contexto a um provedor remoto, o sistema DEVE informar a natureza dos dados compartilhados. | P1 |
 | RF-MDA-064 | A IA NÃO DEVE executar comandos no banco sem revisão e autorização explícitas do usuário. | P1 |
@@ -2043,6 +2051,8 @@ Eventos de auditoria deverão registrar, quando aplicável: data/hora, usuário 
 | CA-MDA-015 | Uma falha de conector não encerra indevidamente outras sessões ou a aplicação principal. |
 | CA-MDA-016 | Abrir, clonar ou consultar um repositório não executa programa indicado pelo conteúdo dele. |
 | CA-MDA-017 | Nenhum arquivo que o aplicativo cria no projeto contém servidor, usuário, senha ou token. |
+| CA-MDA-018 | O token de uma conta de serviço Git não aparece em log, erro, argumento de processo nem no banco local. |
+| CA-MDA-019 | Tornar público e excluir um repositório exigem confirmação explícita, e nenhuma alteração no serviço é repetida automaticamente. |
 
 ## 24.3. Critério de conclusão de um conector
 

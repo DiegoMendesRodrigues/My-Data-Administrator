@@ -120,3 +120,4 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-102](ADR-MDA-102-escrita-dynamodb.md) | Criação e edição no DynamoDB | Aprovado (27/12/2026; Fase 14) |
 | [ADR-MDA-103](ADR-MDA-103-escrita-cosmosdb.md) | Criação e edição no Cosmos DB | Aprovado (27/12/2026; Fase 14) |
 | [ADR-MDA-104](ADR-MDA-104-usuarios-nos-nao-relacionais.md) | Usuários nos não relacionais | Aprovado (27/12/2026; Fase 14) |
+| [ADR-MDA-105](ADR-MDA-105-contas-em-servicos-git.md) | Contas no GitHub | Aprovado (27/12/2026; Fase 15) |
