@@ -270,3 +270,7 @@ ADR: 088 a 091. Depende de: 96 a 107.
 ## Pendências antes de implementar
 
 Incluir o requisito do depurador na EFT 1.5.
+
+## Andamento em 27/12/2026
+
+Sprints 96 e 97 (controle manual de transação) feitas, conferidas com fakes e SQLite. As Sprints 98 a 108 (SSH e SOCKS, ODBC, depurador e aceite) não foram iniciadas.

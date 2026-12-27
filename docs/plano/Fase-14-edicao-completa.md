@@ -332,3 +332,12 @@ Importação e exportação em massa nos não relacionais; integração com IAM 
 - Emulador Cosmos em preview mudar de comportamento.
 - Criação de arquivo sobrescrever algo (coberta por teste).
 - Custo real em DynamoDB, Cosmos e Couchbase ao criar recursos.
+
+## Andamento em 27/12/2026
+
+| Sprint | Situação |
+|---|---|
+| 110 | Parcial: novo banco SQLite e DuckDB. Faltam Firebird, PDB do Oracle e o comando do Db2. |
+| 111 | Parcial: criar e excluir esquema e excluir view. Faltam rotinas, triggers, sequências, pacotes, sinônimos, tipos, atualizar view materializada e `BuildObjectDefinitionForEdit`. |
+| 113 | Parcial: alteração concorrente detectada (`edit.conflict`). Faltam editar coluna de chave, LOB sob demanda e o Aurora DSQL como Parcial. |
+| 109, 112, 114 a 125 | Não iniciadas. |
