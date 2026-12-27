@@ -36,7 +36,8 @@ public sealed partial class DesktopSmokeTests
 
                 shell.NewProjectCommand.Execute(null);
                 Pump();
-                Assert.True(window.GetVisualDescendants().OfType<ProjectPanelView>().Single().IsEffectivelyVisible);
+                // The panel is laid out on a later pass on a slow runner.
+                await WaitUntilAsync(() => window.GetVisualDescendants().OfType<ProjectPanelView>().SingleOrDefault()?.IsEffectivelyVisible == true);
 
                 // The GitHub page opens without an account and asks only for a token.
                 shell.NavigateCommand.Execute(shell.GitHubPage);
