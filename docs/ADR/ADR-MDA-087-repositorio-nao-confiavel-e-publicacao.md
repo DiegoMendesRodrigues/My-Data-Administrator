@@ -61,3 +61,7 @@ Opção 3.
 ## Validação
 
 Teste do repositório-armadilha: programas-isca em todas as chaves conhecidas que executam comandos, em hooks, submódulo e bare plantado; todas as operações públicas do cliente rodam e nenhuma isca pode ser executada, no Windows e no Linux, com o Git do CI. Testes de caminhos hostis nos dois sistemas. Segredos plantados no stage e em commit intermediário não enviado. Revisão de segurança antes de cada PR das Sprints 88 e 91 a 94.
+
+## Complemento (27/12/2026, revisão de segurança)
+
+- Um `.git` abaixo da raiz (ou, no Windows, uma pasta vinculada) desliga o Git do projeto, sem opção de confiar: o Git obedeceria à configuração de um repositório que não é conferida. Projetos com submódulos inicializados são recusados.

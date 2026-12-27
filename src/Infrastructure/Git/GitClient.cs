@@ -64,6 +64,13 @@ internal sealed partial class GitClient : IGitClient
             return new GitRepositoryDto(GitState.NotARepository, string.Empty, [], null, false);
         }
 
+        // What a repository inside the project says is never read by the check below, and cannot be trusted by hash.
+        var nested = NestedRepositories(location.Root);
+        if (nested.Count > 0)
+        {
+            return new GitRepositoryDto(GitState.BlockedConfiguration, string.Empty, nested, null, false);
+        }
+
         var config = await ReadConfigurationAsync(location, cancellationToken).ConfigureAwait(false);
         if (config.IsFailure)
         {
@@ -327,10 +334,10 @@ internal sealed partial class GitClient : IGitClient
         if (follow is not null)
         {
             var target = await CheckBranchAsync(location, follow, cancellationToken).ConfigureAwait(false);
-            return target.IsFailure ? target : await DoAsync(location, ["switch", "-c", branch, "--track", follow], cancellationToken).ConfigureAwait(false);
+            return target.IsFailure ? target : await DoAsync(location, ["switch", "--quiet", "-c", branch, "--track", follow], cancellationToken).ConfigureAwait(false);
         }
 
-        return await DoAsync(location, create ? ["switch", "-c", branch] : ["switch", "--no-guess", branch], cancellationToken).ConfigureAwait(false);
+        return await DoAsync(location, create ? ["switch", "--quiet", "-c", branch] : ["switch", "--quiet", "--no-guess", branch], cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<Result<Unit>> DeleteBranchAsync(GitLocation location, string branch, CancellationToken cancellationToken)
@@ -347,7 +354,9 @@ internal sealed partial class GitClient : IGitClient
         }
 
         var checkedName = await RunAsync(location, ["check-ref-format", "--branch", branch], cancellationToken).ConfigureAwait(false);
-        return checkedName.IsFailure ? Result.Failure(Error.Validation("git.name_invalid", "The name is not valid.")) : Result.Success();
+        return checkedName.IsSuccess ? Result.Success()
+            : checkedName.Error!.Code == "git.blocked_configuration" ? Result.Failure(checkedName.Error)
+            : Result.Failure(Error.Validation("git.name_invalid", "The name is not valid."));
     }
 
     private static bool IsRemoteName(string name) =>
@@ -699,6 +708,45 @@ internal sealed partial class GitClient : IGitClient
         };
     }
 
+    // Git enters a folder of the index that holds a .git and obeys its configuration (ADR-MDA-087). Hidden folders are looked
+    // into; on Windows a linked folder is followed by Git, so it counts as a repository inside.
+    private static IReadOnlyList<string> NestedRepositories(string root)
+    {
+        var found = new List<string>();
+        var pending = new Stack<DirectoryInfo>();
+        pending.Push(new DirectoryInfo(root));
+        var options = new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = true };
+        while (pending.Count > 0 && found.Count < 20)
+        {
+            var folder = pending.Pop();
+            var top = folder.Parent is null || Path.GetRelativePath(root, folder.FullName) == ".";
+            foreach (var entry in folder.EnumerateFileSystemInfos("*", options))
+            {
+                var name = Path.GetRelativePath(root, entry.FullName).Replace('\\', '/');
+                if (entry.Name.Equals(".git", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!top)
+                    {
+                        found.Add(name);
+                    }
+                }
+                else if (entry is DirectoryInfo child)
+                {
+                    if (child.LinkTarget is null)
+                    {
+                        pending.Push(child);
+                    }
+                    else if (OperatingSystem.IsWindows())
+                    {
+                        found.Add(name);
+                    }
+                }
+            }
+        }
+
+        return found;
+    }
+
     private async Task<Result<IReadOnlyList<GitConfigEntry>>> ReadConfigurationAsync(GitLocation location, CancellationToken cancellationToken)
     {
         var outcome = await ExecuteAsync(
@@ -740,6 +788,11 @@ internal sealed partial class GitClient : IGitClient
         GitLocation location, IReadOnlyList<string> command, int limit, CancellationToken cancellationToken,
         bool write = false, Stream? input = null, Action<string>? progress = null, string? hooks = null, bool literalPaths = true)
     {
+        if (NestedRepositories(location.Root).Count > 0)
+        {
+            return Fail("git.blocked_configuration", "There is a repository inside the project.", ErrorCategory.Validation);
+        }
+
         var config = await ReadConfigurationAsync(location, cancellationToken).ConfigureAwait(false);
         if (config.IsFailure)
         {

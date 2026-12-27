@@ -5846,7 +5846,7 @@ A restore replaces the current data.</value>
     <value>Git refused the folder because it belongs to another user. If you trust it, add it to safe.directory in a terminal.</value>
   </data>
   <data name="GitBlocked" xml:space="preserve">
-    <value>Git is off in this project: its configuration runs programs or redirects traffic. Scripts and favorites still work.
+    <value>Git is off in this project: its configuration runs programs or redirects traffic, or there is another repository or linked folder inside it. Scripts and favorites still work.
 {0}</value>
   </data>
   <data name="GitHasHooks" xml:space="preserve">

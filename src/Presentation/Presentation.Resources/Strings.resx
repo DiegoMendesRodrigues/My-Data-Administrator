@@ -5846,7 +5846,7 @@ Restaurar substitui os dados atuais.</value>
     <value>O Git recusou a pasta porque ela pertence a outro usuário. Se confia nela, adicione-a em safe.directory pelo terminal.</value>
   </data>
   <data name="GitBlocked" xml:space="preserve">
-    <value>O Git está desligado neste projeto: a configuração dele manda executar programas ou desviar o tráfego. Scripts e favoritos continuam funcionando.
+    <value>O Git está desligado neste projeto: a configuração dele manda executar programas ou desviar o tráfego, ou há outro repositório ou pasta vinculada dentro dele. Scripts e favoritos continuam funcionando.
 {0}</value>
   </data>
   <data name="GitHasHooks" xml:space="preserve">
