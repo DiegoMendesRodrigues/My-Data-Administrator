@@ -35,6 +35,7 @@ using MyDataAdministrator.Infrastructure.Cloud.Azure;
 using MyDataAdministrator.Infrastructure.Cloud.Google;
 using MyDataAdministrator.Infrastructure.ExternalTools;
 using MyDataAdministrator.Infrastructure.Git;
+using MyDataAdministrator.Infrastructure.GitHosting;
 using MyDataAdministrator.Infrastructure.Logging;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 using MyDataAdministrator.Infrastructure.Processes;
@@ -66,6 +67,7 @@ internal static class ProductionAssemblies
     public static readonly Assembly ProcessesAssembly = typeof(BoundedProcess).Assembly;
     public static readonly Assembly ProjectsAssembly = typeof(ProjectsServiceCollectionExtensions).Assembly;
     public static readonly Assembly GitAssembly = typeof(GitServiceCollectionExtensions).Assembly;
+    public static readonly Assembly GitHostingAssembly = typeof(GitHostingServiceCollectionExtensions).Assembly;
     public static readonly Assembly CloudAwsAssembly = typeof(AwsIdentityServiceCollectionExtensions).Assembly;
     public static readonly Assembly CloudAzureAssembly = typeof(AzureIdentityServiceCollectionExtensions).Assembly;
     public static readonly Assembly CloudGoogleAssembly = typeof(GoogleIdentityServiceCollectionExtensions).Assembly;
@@ -119,7 +121,7 @@ internal static class ProductionAssemblies
 
     public static IEnumerable<Assembly> All =>
         [
-            .. Core, PersistenceAssembly, LoggingAssembly, SecurityWindowsAssembly, SecurityLinuxAssembly, ExternalToolsAssembly, ProcessesAssembly, ProjectsAssembly, GitAssembly, CloudAwsAssembly, CloudAzureAssembly,
+            .. Core, PersistenceAssembly, LoggingAssembly, SecurityWindowsAssembly, SecurityLinuxAssembly, ExternalToolsAssembly, ProcessesAssembly, ProjectsAssembly, GitAssembly, GitHostingAssembly, CloudAwsAssembly, CloudAzureAssembly,
             CloudGoogleAssembly, ConnectivityAssembly,
             SqlEngineAssembly, SecurityEngineAssembly, ImportExportEngineAssembly, ModelingEngineAssembly, MigrationEngineAssembly, DataGenerationEngineAssembly, DataEngineAssembly, AiEngineAssembly,
             SqliteConnectorAssembly, ConnectorsCommonAssembly, RelationalCommonAssembly, IsolationAssembly, PostgreSqlConnectorAssembly, SqlServerConnectorAssembly,

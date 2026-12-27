@@ -24,6 +24,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IAuditRepository, AuditRepository>();
         services.AddScoped<IMigrationHistoryRepository, MigrationHistoryRepository>();
         services.AddScoped<IProjectRepository, ProjectRepository>();
+        services.AddScoped<IGitHostAccountRepository, GitHostAccountRepository>();
         services.AddScoped<IFavoriteRepository, FavoriteRepository>();
         services.AddScoped<IScriptBookmarkRepository, ScriptBookmarkRepository>();
         services.AddScoped<ITransferUnitRepository, TransferUnitRepository>();

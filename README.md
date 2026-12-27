@@ -4,7 +4,7 @@
 
 Plataforma desktop gratuita e de código aberto para administrar, desenvolver, explorar e analisar bancos de dados relacionais, de documentos, chave-valor, distribuídos, embutidos e serviços de dados em nuvem, numa interface única.
 
-**Situação:** Fases 1 a 8, 10 (usuários e permissões), 11 (ferramentas de dados) e 12 (projetos e Git) concluídas no código (fundação, conectores, editor SQL, administração e dados, modelagem, conectores adicionais e nuvem, monitoramento, IA opcional, ferramentas, projetos, favoritos, marcadores e Git). O aceite manual foi concluído só para a modelagem (Fase 5); os demais estão pendentes ou parciais, inclusive o da [Fase 11](docs/plano/Fase-11-aceite.md). A Fase 9 (consolidação e lançamento) será executada depois da 11 e não começou. Ainda não há versão publicada.
+**Situação:** Fases 1 a 8, 10 (usuários e permissões), 11 (ferramentas de dados), 12 (projetos e Git) e 15 (conta do GitHub) concluídas no código (fundação, conectores, editor SQL, administração e dados, modelagem, conectores adicionais e nuvem, monitoramento, IA opcional, ferramentas, projetos, favoritos, marcadores e Git). O aceite manual foi concluído só para a modelagem (Fase 5); os demais estão pendentes ou parciais, inclusive o da [Fase 11](docs/plano/Fase-11-aceite.md). A Fase 9 (consolidação e lançamento) será executada depois da 11 e não começou. Ainda não há versão publicada.
 
 ## Princípios
 
@@ -83,6 +83,7 @@ O alcance por banco está em [Ferramentas de dados](docs/connectors/README.md#fe
 - **Projetos:** scripts, modelos e referências a conexões numa pasta sua, sem endereço nem senha no arquivo do projeto. Scripts abrem e são editados mesmo sem conexão.
 - **Favoritos e marcadores:** tabelas, views e coleções favoritas e linhas marcadas nos scripts, guardados neste computador.
 - **Git:** usa o Git instalado (2.34 ou mais novo) para alterações, commit, histórico, branches, clone, buscar, receber, enviar e conflitos. A pasta é tratada como não confiável: configuração que executa programas desliga o Git do projeto, hooks do repositório não rodam e o que será publicado é verificado. Credenciais ficam com o Git e o SSH.
+- **GitHub:** conecta uma conta com um token pessoal (no cofre do sistema) para listar, criar, renomear, mudar a visibilidade, arquivar e excluir repositórios, com confirmação, e clonar ou ligar um deles ao projeto. Ainda não foi testado contra o GitHub real ([roteiro](docs/plano/Fase-15-aceite.md)).
 
 ### Modelagem
 
@@ -163,6 +164,7 @@ Senhas de conexão ficam no cofre do sistema: Windows Credential Manager ou, no 
 | [Plano da Fase 4](docs/plano/Fase-4-administracao-e-dados.md) | Sprints 16 a 21: administração e dados (Security Engine, grade, edição, importação e exportação) |
 | [Planos das Fases 5 a 11 e aceites](docs/plano/) | Modelagem, conectores adicionais e nuvem, monitoramento, IA, usuários e permissões, [ferramentas de dados](docs/plano/Fase-11-ferramentas-de-dados.md), consolidação e lançamento |
 | [Plano da Fase 12](docs/plano/Fase-12-projetos-e-git.md) e [aceite](docs/plano/Fase-12-aceite.md) | Projetos, favoritos, marcadores e Git |
+| [Plano da Fase 15](docs/plano/Fase-15-contas-github.md) e [aceite](docs/plano/Fase-15-aceite.md) | Conta e repositórios do GitHub |
 | [Interface](docs/ui/Interface-v1.md) | Menus, telas e atalhos |
 | [Conectores](docs/connectors/) | Matriz de capacidades e comportamento de cada conector |
 

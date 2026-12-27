@@ -64,6 +64,10 @@ public sealed class LayerDependencyTests
             ]
         },
         {
+            Name(GitHostingAssembly),
+            [Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions"]
+        },
+        {
             Name(ProjectsAssembly),
             [Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions"]
         },

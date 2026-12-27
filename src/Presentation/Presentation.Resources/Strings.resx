@@ -6179,4 +6179,151 @@ Restaurar substitui os dados atuais.</value>
   <data name="BookmarkClickHint" xml:space="preserve">
     <value>Clique para marcar ou desmarcar a linha</value>
   </data>
+  <data name="GitHubToken" xml:space="preserve">
+    <value>Token pessoal do GitHub</value>
+  </data>
+  <data name="GitHubTokenHint" xml:space="preserve">
+    <value>O token fica no cofre do sistema e serve só para a API do GitHub. Clonar e enviar continuam usando as suas credenciais do Git ou SSH.</value>
+  </data>
+  <data name="GitHubConnect" xml:space="preserve">
+    <value>Conectar</value>
+  </data>
+  <data name="GitHubRemove" xml:space="preserve">
+    <value>Remover conta</value>
+  </data>
+  <data name="GitHubFilter" xml:space="preserve">
+    <value>Filtrar repositórios</value>
+  </data>
+  <data name="GitHubPrivate" xml:space="preserve">
+    <value>Privado</value>
+  </data>
+  <data name="GitHubPublic" xml:space="preserve">
+    <value>Público</value>
+  </data>
+  <data name="GitHubArchived" xml:space="preserve">
+    <value>Arquivado</value>
+  </data>
+  <data name="GitHubName" xml:space="preserve">
+    <value>Nome do repositório</value>
+  </data>
+  <data name="GitHubDescription" xml:space="preserve">
+    <value>Descrição</value>
+  </data>
+  <data name="GitHubDefaultBranch" xml:space="preserve">
+    <value>Branch padrão</value>
+  </data>
+  <data name="GitHubOrganization" xml:space="preserve">
+    <value>Organização (vazio: a sua conta)</value>
+  </data>
+  <data name="GitHubRename" xml:space="preserve">
+    <value>Renomear</value>
+  </data>
+  <data name="GitHubSaveDescription" xml:space="preserve">
+    <value>Salvar descrição</value>
+  </data>
+  <data name="GitHubSaveBranch" xml:space="preserve">
+    <value>Mudar branch</value>
+  </data>
+  <data name="GitHubMakePrivate" xml:space="preserve">
+    <value>Tornar privado</value>
+  </data>
+  <data name="GitHubMakePublic" xml:space="preserve">
+    <value>Tornar público</value>
+  </data>
+  <data name="GitHubArchive" xml:space="preserve">
+    <value>Arquivar</value>
+  </data>
+  <data name="GitHubUnarchive" xml:space="preserve">
+    <value>Desarquivar</value>
+  </data>
+  <data name="GitHubDelete" xml:space="preserve">
+    <value>Excluir repositório</value>
+  </data>
+  <data name="GitHubLink" xml:space="preserve">
+    <value>Ligar ao projeto aberto</value>
+  </data>
+  <data name="GitHubNew" xml:space="preserve">
+    <value>Novo repositório</value>
+  </data>
+  <data name="GitHubCreate" xml:space="preserve">
+    <value>Criar repositório</value>
+  </data>
+  <data name="GitHubTypeName" xml:space="preserve">
+    <value>Digite o nome completo para excluir</value>
+  </data>
+  <data name="GitHubConnected" xml:space="preserve">
+    <value>Conta {0} conectada.</value>
+  </data>
+  <data name="GitHubRemoved" xml:space="preserve">
+    <value>Conta removida. Revogue também o token no site do GitHub.</value>
+  </data>
+  <data name="GitHubTruncated" xml:space="preserve">
+    <value>Há mais repositórios do que o aplicativo lista.</value>
+  </data>
+  <data name="GitHubLinked" xml:space="preserve">
+    <value>Repositório ligado ao projeto {0}. Envie pela página Git.</value>
+  </data>
+  <data name="GitHubNoProject" xml:space="preserve">
+    <value>Abra um projeto para ligar o repositório.</value>
+  </data>
+  <data name="GitHubDone" xml:space="preserve">
+    <value>Feito.</value>
+  </data>
+  <data name="GitHubAskCreatePrivate" xml:space="preserve">
+    <value>Criar o repositório privado {0}?</value>
+  </data>
+  <data name="GitHubAskCreatePublic" xml:space="preserve">
+    <value>Criar o repositório PÚBLICO {0}? Qualquer pessoa poderá ver o que for enviado.</value>
+  </data>
+  <data name="GitHubAskRename" xml:space="preserve">
+    <value>Renomear {0} para {1}? Endereços antigos podem deixar de funcionar.</value>
+  </data>
+  <data name="GitHubAskDescription" xml:space="preserve">
+    <value>Mudar a descrição de {0}?</value>
+  </data>
+  <data name="GitHubAskBranch" xml:space="preserve">
+    <value>Mudar a branch padrão de {0} para {1}?</value>
+  </data>
+  <data name="GitHubAskPrivate" xml:space="preserve">
+    <value>Tornar {0} privado?</value>
+  </data>
+  <data name="GitHubAskPublic" xml:space="preserve">
+    <value>Tornar {0} PÚBLICO? Todo o histórico ficará visível para qualquer pessoa.</value>
+  </data>
+  <data name="GitHubAskArchive" xml:space="preserve">
+    <value>Arquivar {0}? Ele ficará somente leitura.</value>
+  </data>
+  <data name="GitHubAskUnarchive" xml:space="preserve">
+    <value>Desarquivar {0}?</value>
+  </data>
+  <data name="GitHubAskDelete" xml:space="preserve">
+    <value>Excluir {0} do GitHub? Não há como desfazer.</value>
+  </data>
+  <data name="ErrorGitHubToken" xml:space="preserve">
+    <value>O token não é válido ou o GitHub o recusou.</value>
+  </data>
+  <data name="ErrorGitHubForbidden" xml:space="preserve">
+    <value>O token não tem permissão para isso.</value>
+  </data>
+  <data name="ErrorGitHubNotFound" xml:space="preserve">
+    <value>O GitHub não encontrou o item, ou o token não o alcança.</value>
+  </data>
+  <data name="ErrorGitHubRejected" xml:space="preserve">
+    <value>O GitHub recusou os valores, por exemplo um nome já em uso.</value>
+  </data>
+  <data name="ErrorGitHubLimited" xml:space="preserve">
+    <value>O GitHub limitou as requisições. Tente mais tarde.</value>
+  </data>
+  <data name="ErrorGitHubUnreachable" xml:space="preserve">
+    <value>Não foi possível falar com o GitHub. Se você pediu uma alteração, atualize a lista para conferir se ela foi feita.</value>
+  </data>
+  <data name="ErrorGitHubName" xml:space="preserve">
+    <value>O nome do repositório não é válido.</value>
+  </data>
+  <data name="ErrorGitHubNameMismatch" xml:space="preserve">
+    <value>O nome digitado não é o do repositório.</value>
+  </data>
+  <data name="ErrorGitHubExpired" xml:space="preserve">
+    <value>A confirmação expirou. Peça de novo.</value>
+  </data>
 </root>

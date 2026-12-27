@@ -6317,4 +6317,151 @@ public static class Strings
 
     /// <summary>Click to add or remove a bookmark</summary>
     public static string BookmarkClickHint => Get(nameof(BookmarkClickHint));
+
+    /// <summary>GitHub personal access token</summary>
+    public static string GitHubToken => Get(nameof(GitHubToken));
+
+    /// <summary>The token is kept in the secret store of the system and is used only for the GitHub API. Cloning and pushing keep using your Git or SSH credentials.</summary>
+    public static string GitHubTokenHint => Get(nameof(GitHubTokenHint));
+
+    /// <summary>Connect</summary>
+    public static string GitHubConnect => Get(nameof(GitHubConnect));
+
+    /// <summary>Remove account</summary>
+    public static string GitHubRemove => Get(nameof(GitHubRemove));
+
+    /// <summary>Filter repositories</summary>
+    public static string GitHubFilter => Get(nameof(GitHubFilter));
+
+    /// <summary>Private</summary>
+    public static string GitHubPrivate => Get(nameof(GitHubPrivate));
+
+    /// <summary>Public</summary>
+    public static string GitHubPublic => Get(nameof(GitHubPublic));
+
+    /// <summary>Archived</summary>
+    public static string GitHubArchived => Get(nameof(GitHubArchived));
+
+    /// <summary>Repository name</summary>
+    public static string GitHubName => Get(nameof(GitHubName));
+
+    /// <summary>Description</summary>
+    public static string GitHubDescription => Get(nameof(GitHubDescription));
+
+    /// <summary>Default branch</summary>
+    public static string GitHubDefaultBranch => Get(nameof(GitHubDefaultBranch));
+
+    /// <summary>Organization (empty: your account)</summary>
+    public static string GitHubOrganization => Get(nameof(GitHubOrganization));
+
+    /// <summary>Rename</summary>
+    public static string GitHubRename => Get(nameof(GitHubRename));
+
+    /// <summary>Save description</summary>
+    public static string GitHubSaveDescription => Get(nameof(GitHubSaveDescription));
+
+    /// <summary>Change branch</summary>
+    public static string GitHubSaveBranch => Get(nameof(GitHubSaveBranch));
+
+    /// <summary>Make private</summary>
+    public static string GitHubMakePrivate => Get(nameof(GitHubMakePrivate));
+
+    /// <summary>Make public</summary>
+    public static string GitHubMakePublic => Get(nameof(GitHubMakePublic));
+
+    /// <summary>Archive</summary>
+    public static string GitHubArchive => Get(nameof(GitHubArchive));
+
+    /// <summary>Unarchive</summary>
+    public static string GitHubUnarchive => Get(nameof(GitHubUnarchive));
+
+    /// <summary>Delete repository</summary>
+    public static string GitHubDelete => Get(nameof(GitHubDelete));
+
+    /// <summary>Link to the open project</summary>
+    public static string GitHubLink => Get(nameof(GitHubLink));
+
+    /// <summary>New repository</summary>
+    public static string GitHubNew => Get(nameof(GitHubNew));
+
+    /// <summary>Create repository</summary>
+    public static string GitHubCreate => Get(nameof(GitHubCreate));
+
+    /// <summary>Type the full name to delete</summary>
+    public static string GitHubTypeName => Get(nameof(GitHubTypeName));
+
+    /// <summary>Account {0} connected.</summary>
+    public static string GitHubConnected => Get(nameof(GitHubConnected));
+
+    /// <summary>Account removed. Revoke the token on the GitHub site too.</summary>
+    public static string GitHubRemoved => Get(nameof(GitHubRemoved));
+
+    /// <summary>There are more repositories than the application lists.</summary>
+    public static string GitHubTruncated => Get(nameof(GitHubTruncated));
+
+    /// <summary>Repository linked to the project {0}. Push from the Git page.</summary>
+    public static string GitHubLinked => Get(nameof(GitHubLinked));
+
+    /// <summary>Open a project to link the repository.</summary>
+    public static string GitHubNoProject => Get(nameof(GitHubNoProject));
+
+    /// <summary>Done.</summary>
+    public static string GitHubDone => Get(nameof(GitHubDone));
+
+    /// <summary>Create the private repository {0}?</summary>
+    public static string GitHubAskCreatePrivate => Get(nameof(GitHubAskCreatePrivate));
+
+    /// <summary>Create the PUBLIC repository {0}? Anyone will be able to see what is pushed.</summary>
+    public static string GitHubAskCreatePublic => Get(nameof(GitHubAskCreatePublic));
+
+    /// <summary>Rename {0} to {1}? Old addresses may stop working.</summary>
+    public static string GitHubAskRename => Get(nameof(GitHubAskRename));
+
+    /// <summary>Change the description of {0}?</summary>
+    public static string GitHubAskDescription => Get(nameof(GitHubAskDescription));
+
+    /// <summary>Change the default branch of {0} to {1}?</summary>
+    public static string GitHubAskBranch => Get(nameof(GitHubAskBranch));
+
+    /// <summary>Make {0} private?</summary>
+    public static string GitHubAskPrivate => Get(nameof(GitHubAskPrivate));
+
+    /// <summary>Make {0} PUBLIC? The whole history will be visible to anyone.</summary>
+    public static string GitHubAskPublic => Get(nameof(GitHubAskPublic));
+
+    /// <summary>Archive {0}? It becomes read-only.</summary>
+    public static string GitHubAskArchive => Get(nameof(GitHubAskArchive));
+
+    /// <summary>Unarchive {0}?</summary>
+    public static string GitHubAskUnarchive => Get(nameof(GitHubAskUnarchive));
+
+    /// <summary>Delete {0} from GitHub? This cannot be undone.</summary>
+    public static string GitHubAskDelete => Get(nameof(GitHubAskDelete));
+
+    /// <summary>The token is not valid or GitHub refused it.</summary>
+    public static string ErrorGitHubToken => Get(nameof(ErrorGitHubToken));
+
+    /// <summary>The token does not allow this.</summary>
+    public static string ErrorGitHubForbidden => Get(nameof(ErrorGitHubForbidden));
+
+    /// <summary>GitHub did not find it, or the token does not reach it.</summary>
+    public static string ErrorGitHubNotFound => Get(nameof(ErrorGitHubNotFound));
+
+    /// <summary>GitHub refused the values, for example a name already in use.</summary>
+    public static string ErrorGitHubRejected => Get(nameof(ErrorGitHubRejected));
+
+    /// <summary>GitHub limits requests. Try again later.</summary>
+    public static string ErrorGitHubLimited => Get(nameof(ErrorGitHubLimited));
+
+    /// <summary>GitHub could not be reached. The change may or may not have been made: refresh the list.</summary>
+    public static string ErrorGitHubUnreachable => Get(nameof(ErrorGitHubUnreachable));
+
+    /// <summary>The repository name is not valid.</summary>
+    public static string ErrorGitHubName => Get(nameof(ErrorGitHubName));
+
+    /// <summary>The typed name is not the repository's.</summary>
+    public static string ErrorGitHubNameMismatch => Get(nameof(ErrorGitHubNameMismatch));
+
+    /// <summary>The confirmation expired. Ask again.</summary>
+    public static string ErrorGitHubExpired => Get(nameof(ErrorGitHubExpired));
 }

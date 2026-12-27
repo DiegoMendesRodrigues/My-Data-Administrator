@@ -63,6 +63,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IGitBranchUseCases, Git.GitBranchUseCases>();
         services.AddScoped<IGitConflictUseCases, Git.GitConflictUseCases>();
         services.AddScoped<ICloneRepositoryUseCase, Git.CloneRepositoryUseCase>();
+        services.AddScoped<IGitHostAccountUseCases, GitHosting.GitHostAccountUseCases>();
+        services.AddScoped<IHostedRepositoryUseCases, GitHosting.HostedRepositoryUseCases>();
 
         services.AddScoped<ICreateConnectionUseCase, CreateConnectionUseCase>();
         services.AddScoped<IListConnectionsUseCase, ListConnectionsUseCase>();

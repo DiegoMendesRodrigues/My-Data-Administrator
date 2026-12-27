@@ -59,7 +59,8 @@ public sealed partial class ShellViewModel : ViewModelBase
         AboutViewModel about,
         WorkspaceHost workspaces,
         Projects.ProjectPanelViewModel? project = null,
-        Git.GitViewModel? git = null)
+        Git.GitViewModel? git = null,
+        GitHosting.GitHubViewModel? gitHub = null)
     {
         ArgumentNullException.ThrowIfNull(workspaces);
         ArgumentNullException.ThrowIfNull(preferences);
@@ -113,6 +114,21 @@ public sealed partial class ShellViewModel : ViewModelBase
             {
                 CurrentPage = git;
                 await git.ShowHistoryAsync(path);
+            };
+        }
+
+        if (project is not null && gitHub is not null)
+        {
+            GitHubPage = gitHub;
+            gitHub.Project = () => project.SelectedProject;
+            gitHub.CloneFrom = address =>
+            {
+                if (GitPage is { } page)
+                {
+                    page.CloneAddress = address;
+                    page.IsCloning = true;
+                    CurrentPage = page;
+                }
             };
         }
 
@@ -211,6 +227,9 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     /// <summary>Search of the whole database (Ferramentas).</summary>
     public PageViewModel SearchPage { get; }
+
+    /// <summary>The GitHub page; null only in tests that do not use projects.</summary>
+    public GitHosting.GitHubViewModel? GitHubPage { get; }
 
     /// <summary>The Git page; null only in tests that do not use projects.</summary>
     public Git.GitViewModel? GitPage { get; }

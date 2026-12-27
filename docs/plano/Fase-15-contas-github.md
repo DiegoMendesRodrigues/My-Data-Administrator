@@ -1,6 +1,6 @@
 # Fase 15 — Contas no GitHub
 
-**Estado:** aprovada em 27/12/2026, com as recomendações das decisões, e em execução antes das Fases 13 e 14. Decisão de arquitetura no [ADR-MDA-105](../ADR/ADR-MDA-105-contas-em-servicos-git.md).
+**Estado:** aprovada em 27/12/2026 e **encerrada no código**, antes das Fases 13 e 14. A PoC com conta real não foi feita: está no [aceite manual](Fase-15-aceite.md), pendente. Decisão de arquitetura no [ADR-MDA-105](../ADR/ADR-MDA-105-contas-em-servicos-git.md).
 
 ## Pedido
 

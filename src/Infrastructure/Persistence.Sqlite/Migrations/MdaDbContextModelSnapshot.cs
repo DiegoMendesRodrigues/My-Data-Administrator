@@ -519,6 +519,37 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                     b.ToTable("favorite_objects", (string)null);
                 });
 
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.GitHostAccountRecord", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CreatedAtUtc")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Login")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("login");
+
+                    b.Property<string>("SecretKey")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("secret_key");
+
+                    b.Property<string>("SecretProvider")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("secret_provider");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("git_host_accounts", (string)null);
+                });
+
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.GitTrustRecord", b =>
                 {
                     b.Property<string>("ProjectId")

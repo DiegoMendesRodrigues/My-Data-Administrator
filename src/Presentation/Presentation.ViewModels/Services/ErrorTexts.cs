@@ -7,6 +7,18 @@ internal static class ErrorTexts
 {
     public static string Describe(string? code, string? message) => code switch
     {
+        "githost.token_invalid" => Strings.ErrorGitHubToken,
+        "githost.authentication" => Strings.ErrorGitHubToken,
+        "githost.forbidden" => Strings.ErrorGitHubForbidden,
+        "githost.not_found" => Strings.ErrorGitHubNotFound,
+        "githost.rejected" => Strings.ErrorGitHubRejected,
+        "githost.rate_limited" => Strings.ErrorGitHubLimited,
+        "githost.unreachable" => Strings.ErrorGitHubUnreachable,
+        "githost.timeout" => Strings.ErrorGitHubUnreachable,
+        "githost.name_invalid" => Strings.ErrorGitHubName,
+        "githost.value_invalid" => Strings.ErrorGitHubRejected,
+        "githost.name_mismatch" => Strings.ErrorGitHubNameMismatch,
+        "githost.confirmation_expired" => Strings.ErrorGitHubExpired,
         "git.auth_failed" => Strings.ErrorGitAuth,
         "git.host_unknown" => Strings.ErrorGitHost,
         "git.push_rejected" => Strings.ErrorGitRejected,

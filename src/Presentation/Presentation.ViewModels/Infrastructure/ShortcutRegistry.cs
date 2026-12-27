@@ -86,6 +86,7 @@ public static class ShortcutRegistry
         new("showProject", ShortcutArea.Project, _ => Strings.ProjectShow, "Ctrl+Shift+J", Run: s => (s.ShowProjectCommand, null)),
         new("cloneRepository", ShortcutArea.Project, _ => Strings.MenuGitClone, null, Run: s => (s.CloneRepositoryCommand, null)),
         new("pageGit", ShortcutArea.Project, _ => "Git", "Ctrl+Shift+G", Run: s => (s.NavigateCommand, s.GitPage)),
+        new("pageGitHub", ShortcutArea.Project, _ => "GitHub", null, Run: s => (s.NavigateCommand, s.GitHubPage)),
         new("gitCommit", ShortcutArea.Project, _ => "Git: Commit", null, Run: s => (s.RunGitCommand, "commit")),
         new("gitFetch", ShortcutArea.Project, _ => "Git: " + Strings.GitFetch, null, Run: s => (s.RunGitCommand, "fetch")),
         new("gitPull", ShortcutArea.Project, _ => "Git: " + Strings.GitPull, null, Run: s => (s.RunGitCommand, "pull")),

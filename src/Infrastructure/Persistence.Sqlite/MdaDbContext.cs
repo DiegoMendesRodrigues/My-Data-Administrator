@@ -39,6 +39,8 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
 
     internal DbSet<AiConsentRecord> AiConsents => Set<AiConsentRecord>();
 
+    internal DbSet<GitHostAccountRecord> GitHostAccounts => Set<GitHostAccountRecord>();
+
     internal DbSet<ProjectRecord> Projects => Set<ProjectRecord>();
 
     internal DbSet<ProjectConnectionRecord> ProjectConnections => Set<ProjectConnectionRecord>();
@@ -194,6 +196,17 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
             e.Property(x => x.EndpointHash).HasColumnName("endpoint_hash");
             e.Property(x => x.GrantedAtUtc).HasColumnName("granted_at_utc");
             e.HasOne<AiProviderRecord>().WithOne().HasForeignKey<AiConsentRecord>(x => x.ProviderId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<GitHostAccountRecord>(e =>
+        {
+            e.ToTable("git_host_accounts");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.Login).HasColumnName("login");
+            e.Property(x => x.SecretProvider).HasColumnName("secret_provider");
+            e.Property(x => x.SecretKey).HasColumnName("secret_key");
+            e.Property(x => x.CreatedAtUtc).HasColumnName("created_at_utc");
         });
 
         modelBuilder.Entity<BackupRunRecord>(e =>

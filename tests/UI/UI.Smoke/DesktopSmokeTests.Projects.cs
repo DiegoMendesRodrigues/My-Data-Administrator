@@ -37,6 +37,16 @@ public sealed partial class DesktopSmokeTests
                 shell.NewProjectCommand.Execute(null);
                 Pump();
                 Assert.True(window.GetVisualDescendants().OfType<ProjectPanelView>().Single().IsEffectivelyVisible);
+
+                // The GitHub page opens without an account and asks only for a token.
+                shell.NavigateCommand.Execute(shell.GitHubPage);
+                await shell.LastNavigation;
+                Pump();
+                var gitHub = window.GetVisualDescendants().OfType<GitHubView>().Single();
+                Assert.True(gitHub.IsEffectivelyVisible);
+                Assert.False(shell.GitHubPage!.HasAccount);
+                Assert.False(shell.GitHubPage.StatusIsError);
+                Snapshot(window, "39-github");
                 (panel.Prompt!.Text, panel.Prompt.Folder) = ("Vendas", folder);
                 await panel.AcceptPromptCommand.ExecuteAsync(null);
                 await WaitUntilAsync(() => panel.Nodes.Any(n => n.Path == "Scripts"));

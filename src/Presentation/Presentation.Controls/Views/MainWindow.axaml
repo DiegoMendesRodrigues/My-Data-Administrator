@@ -7,6 +7,7 @@
         xmlns:compare="using:MyDataAdministrator.Presentation.ViewModels.Compare"
         xmlns:transfer="using:MyDataAdministrator.Presentation.ViewModels.Transfer"
         xmlns:git="using:MyDataAdministrator.Presentation.ViewModels.Git"
+        xmlns:github="using:MyDataAdministrator.Presentation.ViewModels.GitHosting"
         xmlns:search="using:MyDataAdministrator.Presentation.ViewModels.Search"
         xmlns:projects="using:MyDataAdministrator.Presentation.ViewModels.Projects"
         xmlns:designer="using:MyDataAdministrator.Presentation.ViewModels.TableDesigner"
@@ -95,6 +96,9 @@
     </DataTemplate>
     <DataTemplate DataType="projects:TextFileViewModel">
       <views:TextFileView />
+    </DataTemplate>
+    <DataTemplate DataType="github:GitHubViewModel">
+      <views:GitHubView />
     </DataTemplate>
     <DataTemplate DataType="git:GitViewModel">
       <views:GitView />
@@ -260,6 +264,9 @@
         <MenuItem Header="Git" InputGesture="{Binding Shortcuts.Keys[pageGit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding GitPage}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
+        <MenuItem InputGesture="{Binding Shortcuts.Keys[pageGitHub], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Header="GitHub" Command="{Binding NavigateCommand}" CommandParameter="{Binding GitHubPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <MenuItem Header="Git: Commit" InputGesture="{Binding Shortcuts.Keys[gitCommit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding RunGitCommand}" CommandParameter="commit">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
@@ -366,6 +373,9 @@
         <MenuItem Name="MenuGitPage" Header="Git" InputGesture="{Binding Shortcuts.Keys[pageGit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding GitPage}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
+        <MenuItem Name="MenuGitHubPage" InputGesture="{Binding Shortcuts.Keys[pageGitHub], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Header="GitHub" Command="{Binding NavigateCommand}" CommandParameter="{Binding GitHubPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <MenuItem Name="MenuSearchPage" Header="{x:Static res:Strings.MenuSearchDatabase}" InputGesture="{Binding Shortcuts.Keys[searchDatabase], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding SearchPage}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
@@ -446,6 +456,9 @@
             <MenuItem.Icon><PathIcon Data="{StaticResource IconChart}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Header="Git" Command="{Binding NavigateCommand}" CommandParameter="{Binding GitPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="GitHub" Command="{Binding NavigateCommand}" CommandParameter="{Binding GitHubPage}">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Header="{Binding SearchPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding SearchPage}">

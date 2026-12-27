@@ -61,6 +61,8 @@ public sealed class DependencyInjectionTests
             .AddScoped<MyDataAdministrator.Application.Abstractions.Persistence.IScriptBookmarkRepository, NoBookmarks>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Projects.IProjectFileStore, NoProjectFiles>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Git.IGitClient, NoGit>()
+            .AddSingleton<MyDataAdministrator.Application.Abstractions.GitHosting.IGitHostingClient, NoGitHosting>()
+            .AddSingleton<MyDataAdministrator.Application.Abstractions.Persistence.IGitHostAccountRepository, NoGitHostAccounts>()
             .AddMdaSql()
             .AddMdaSecurity()
             .AddMdaImportExport()
@@ -151,6 +153,40 @@ public sealed class DependencyInjectionTests
         public Task<Result<Unit>> ReplaceFileAsync(Guid projectId, string path, IReadOnlyList<MyDataAdministrator.Application.Contracts.Projects.BookmarkDto> bookmarks, CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task<Result<Unit>> MoveAsync(Guid projectId, string from, string? to, CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+
+    // Only the registration is checked here; nothing is called.
+    private sealed class NoGitHosting : MyDataAdministrator.Application.Abstractions.GitHosting.IGitHostingClient
+    {
+        public Task<Result<string>> GetLoginAsync(ReadOnlyMemory<char> token, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<MyDataAdministrator.Application.Contracts.GitHosting.HostedRepositoryListDto>> ListAsync(ReadOnlyMemory<char> token, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<Result<MyDataAdministrator.Application.Contracts.GitHosting.HostedRepositoryDto>> GetAsync(
+            ReadOnlyMemory<char> token, string fullName, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<MyDataAdministrator.Application.Contracts.GitHosting.HostedRepositoryDto>> CreateAsync(
+            ReadOnlyMemory<char> token, string? organization, string name, string description, bool isPrivate, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<Result<MyDataAdministrator.Application.Contracts.GitHosting.HostedRepositoryDto>> UpdateAsync(
+            ReadOnlyMemory<char> token, string fullName, MyDataAdministrator.Application.Contracts.GitHosting.HostedRepositoryPatch patch,
+            CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> DeleteAsync(ReadOnlyMemory<char> token, string fullName, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+    }
+
+    private sealed class NoGitHostAccounts : MyDataAdministrator.Application.Abstractions.Persistence.IGitHostAccountRepository
+    {
+        public Task<Result<IReadOnlyList<MyDataAdministrator.Application.Abstractions.Persistence.StoredGitHostAccount>>> ListAsync(CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<Result<Unit>> SaveAsync(MyDataAdministrator.Application.Abstractions.Persistence.StoredGitHostAccount account, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<Result<Unit>> DeleteAsync(Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 
     private sealed class NoGit : MyDataAdministrator.Application.Abstractions.Git.IGitClient

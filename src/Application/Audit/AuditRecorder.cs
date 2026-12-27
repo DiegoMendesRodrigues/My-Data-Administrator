@@ -57,6 +57,43 @@ internal sealed partial class AuditRecorder(
     public static bool ShouldAudit(StatementIntent intent, RiskAssessment assessment) =>
         intent != StatementIntent.Read || assessment.Decision != RiskDecision.Allow;
 
+    /// <summary>
+    /// Records a change on a service outside any database connection (ADR-MDA-105): only the operation and how it ended,
+    /// never the name of what was changed.
+    /// </summary>
+    public async Task RecordRemoteAsync(string operation, AuditOutcome outcome, string? errorCode)
+    {
+        try
+        {
+            var settings = await settingsStore.LoadAsync(CancellationToken.None);
+            if (!settings.Enabled)
+            {
+                return;
+            }
+
+            var details = JsonSerializer.Serialize(new Dictionary<string, object?> { ["service"] = "github.com", ["errorCode"] = errorCode });
+            var added = await audit.AddAsync(
+                new AuditEvent(Guid.NewGuid(), null, operation, null, outcome, timeProvider.GetUtcNow(), Guid.NewGuid(), details),
+                CancellationToken.None);
+            if (added.IsFailure)
+            {
+                LogWriteFailed(logger, added.Error.Code);
+                return;
+            }
+
+            if (counter.CountAndShouldPurge())
+            {
+                await PurgeAsync(settings);
+            }
+        }
+#pragma warning disable CA1031 // Auditing never changes the outcome of the operation.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            LogWriteFailed(logger, ex.GetType().Name);
+        }
+    }
+
     /// <summary>Records an operation, when auditing is on.</summary>
     public async Task RecordAsync(AuditEntry entry)
     {

@@ -222,6 +222,8 @@ public sealed partial class ProjectPanelViewModel
 
     // ---- Bookmarks ----
 
+    private readonly SemaphoreSlim _saving = new(1, 1);
+
     // Renames a stored bookmark, or removes it with a null label; an open file takes the change and saves it.
     private async Task ChangeBookmarkAsync(BookmarkDto bookmark, string? label)
     {
@@ -355,11 +357,23 @@ public sealed partial class ProjectPanelViewModel
             return;
         }
 
-        var marks = document.Marks
-            .Select(m => new BookmarkDto(Guid.NewGuid(), place.Project, place.Path, m.Line, BookmarkLines.Hash(document.LineText(m.Line)), m.Label))
-            .ToArray();
-        if (!Failed(await useCases.RunAsync<IBookmarkUseCases, Result<Unit>>(u =>
-                u.ReplaceFileAsync(place.Project, place.Path, marks, CancellationToken.None))) && refresh)
+        // One save at a time, each reading the marks when its turn comes: an older list never lands after a newer one.
+        await _saving.WaitAsync();
+        bool failed;
+        try
+        {
+            var marks = document.Marks
+                .Select(m => new BookmarkDto(Guid.NewGuid(), place.Project, place.Path, m.Line, BookmarkLines.Hash(document.LineText(m.Line)), m.Label))
+                .ToArray();
+            failed = Failed(await useCases.RunAsync<IBookmarkUseCases, Result<Unit>>(u =>
+                u.ReplaceFileAsync(place.Project, place.Path, marks, CancellationToken.None)));
+        }
+        finally
+        {
+            _saving.Release();
+        }
+
+        if (!failed && refresh)
         {
             await RefreshAsync();
         }
