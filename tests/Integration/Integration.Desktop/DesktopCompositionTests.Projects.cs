@@ -1,4 +1,4 @@
-﻿using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.Projects;
 using MyDataAdministrator.BuildingBlocks;
