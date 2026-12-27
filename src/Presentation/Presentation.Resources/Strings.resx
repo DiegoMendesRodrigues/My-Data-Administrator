@@ -6176,4 +6176,7 @@ Restaurar substitui os dados atuais.</value>
   <data name="ErrorTransactionOpen" xml:space="preserve">
     <value>Há uma transação aberta nesta conexão. Encerre-a com COMMIT ou ROLLBACK no editor e repita a operação.</value>
   </data>
+  <data name="BookmarkClickHint" xml:space="preserve">
+    <value>Clique para marcar ou desmarcar a linha</value>
+  </data>
 </root>

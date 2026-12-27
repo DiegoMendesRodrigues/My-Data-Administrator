@@ -92,6 +92,9 @@ public sealed partial class ProjectNodeViewModel(ProjectNodeKind kind, string na
     /// <summary>Whether it is the list of connections.</summary>
     public bool IsConnections => Kind == ProjectNodeKind.Connections;
 
+    /// <summary>Whether it is a bookmark.</summary>
+    public bool IsBookmark => Kind == ProjectNodeKind.Bookmark;
+
     /// <summary>Whether it is a favorite or a bookmark.</summary>
     public bool IsShortcut => Kind is ProjectNodeKind.Favorite or ProjectNodeKind.Bookmark;
 

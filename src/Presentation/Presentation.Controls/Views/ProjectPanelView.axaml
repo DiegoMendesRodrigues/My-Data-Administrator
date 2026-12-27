@@ -71,7 +71,11 @@
               <PathIcon Width="13" Height="13" Data="{DynamicResource IconScript}" Foreground="{DynamicResource IconBlueBrush}" IsVisible="{Binding IsFile}" />
               <PathIcon Width="13" Height="13" Data="{DynamicResource IconProject}" Foreground="{DynamicResource IconGreenBrush}" IsVisible="{Binding IsSection}" />
               <PathIcon Width="13" Height="13" Data="{DynamicResource IconPlug}" Foreground="{DynamicResource IconBlueBrush}" IsVisible="{Binding IsConnection}" />
-              <PathIcon Width="13" Height="13" Data="{DynamicResource IconStar}" Foreground="{DynamicResource IconOrangeBrush}" IsVisible="{Binding IsShortcut}" />
+              <PathIcon Width="13" Height="13" Data="{DynamicResource IconStar}" Foreground="{DynamicResource IconOrangeBrush}" IsVisible="{Binding IsFavorite}" />
+              <!-- The same dot of the margin of the editor. -->
+              <Panel Width="13" Height="13" IsVisible="{Binding IsBookmark}">
+                <Ellipse Width="9" Height="9" Fill="#2E86C1" />
+              </Panel>
               <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
               <TextBlock Text="{Binding Badge}" FontWeight="Bold" ToolTip.Tip="{Binding BadgeText}" VerticalAlignment="Center" />
               <TextBlock Text="{Binding Detail}" Opacity="0.7" VerticalAlignment="Center" />

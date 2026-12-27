@@ -6176,4 +6176,7 @@ A restore replaces the current data.</value>
   <data name="ErrorTransactionOpen" xml:space="preserve">
     <value>There is an open transaction in this connection. End it with COMMIT or ROLLBACK in the editor and try again.</value>
   </data>
+  <data name="BookmarkClickHint" xml:space="preserve">
+    <value>Click to add or remove a bookmark</value>
+  </data>
 </root>

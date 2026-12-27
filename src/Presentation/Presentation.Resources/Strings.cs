@@ -6314,4 +6314,7 @@ public static class Strings
 
     /// <summary>There is an open transaction in this connection. End it with COMMIT or ROLLBACK in the editor and try again.</summary>
     public static string ErrorTransactionOpen => Get(nameof(ErrorTransactionOpen));
+
+    /// <summary>Click to add or remove a bookmark</summary>
+    public static string BookmarkClickHint => Get(nameof(BookmarkClickHint));
 }

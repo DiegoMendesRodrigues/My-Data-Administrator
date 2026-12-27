@@ -1,3 +1,5 @@
+using Avalonia;
+using Avalonia.Headless;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.UseCases;
@@ -107,6 +109,20 @@ public sealed partial class DesktopSmokeTests
                 Pump();
                 Assert.Contains(window.GetVisualDescendants().OfType<MyDataAdministrator.Presentation.Controls.Editor.BookmarkMargin>(), _ => true);
                 Snapshot(window, "42-project-bookmark");
+
+                // A real click beside a line marks it, and another one removes the mark.
+                var area = window.GetVisualDescendants().OfType<AvaloniaEdit.Editing.TextArea>().First(a => a.IsEffectivelyVisible);
+                var margin = area.LeftMargins.OfType<MyDataAdministrator.Presentation.Controls.Editor.BookmarkMargin>().Single();
+                var y = area.TextView.VisualLines[0].VisualTop - area.TextView.VerticalOffset + (area.TextView.DefaultLineHeight / 2);
+                var point = margin.TranslatePoint(new Point(margin.Bounds.Width / 2, y), window)!.Value;
+                foreach (var expected in new[] { 2, 1 })
+                {
+                    window.MouseMove(point);
+                    window.MouseDown(point, Avalonia.Input.MouseButton.Left);
+                    window.MouseUp(point, Avalonia.Input.MouseButton.Left);
+                    Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                    Assert.Equal(expected, ((IBookmarkableDocument)workspace.Document).Marks.Count);
+                }
 
                 var mark = panel.Nodes.Single(n => n.Kind == ProjectNodeKind.Bookmarks).Children.Single();
                 panel.DeleteCommand.Execute(mark);

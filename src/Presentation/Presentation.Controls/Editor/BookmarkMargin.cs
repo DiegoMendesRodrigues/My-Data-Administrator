@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Automation;
+using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using AvaloniaEdit.Editing;
@@ -16,7 +17,9 @@ namespace MyDataAdministrator.Presentation.Controls.Editor;
 public sealed class BookmarkMargin : AbstractMargin
 {
     private static readonly IBrush Mark = new SolidColorBrush(Color.FromRgb(0x2E, 0x86, 0xC1));
+    private static readonly IBrush Hint = new SolidColorBrush(Color.FromArgb(0x55, 0x2E, 0x86, 0xC1));
     private readonly IBookmarkableDocument _document;
+    private int _hovered;
 
     /// <summary>Creates the margin of a document.</summary>
     public BookmarkMargin(IBookmarkableDocument document)
@@ -24,10 +27,11 @@ public sealed class BookmarkMargin : AbstractMargin
         _document = document;
         Cursor = new Cursor(StandardCursorType.Hand);
         AutomationProperties.SetName(this, Strings.ProjectBookmarks);
+        ToolTip.SetTip(this, Strings.BookmarkClickHint);
     }
 
     /// <inheritdoc />
-    protected override Size MeasureOverride(Size availableSize) => new(14, 0);
+    protected override Size MeasureOverride(Size availableSize) => new(18, 0);
 
     /// <inheritdoc />
     public override void Render(DrawingContext context)
@@ -40,10 +44,16 @@ public sealed class BookmarkMargin : AbstractMargin
         }
 
         var marked = _document.Marks.Select(m => m.Line).ToHashSet();
-        foreach (var line in view.VisualLines.Where(l => marked.Contains(l.FirstDocumentLine.LineNumber)))
+        // The line under the pointer shows where a click would mark it.
+        foreach (var line in view.VisualLines)
         {
-            var top = line.VisualTop - view.VerticalOffset;
-            context.DrawEllipse(Mark, null, new Point(7, top + (view.DefaultLineHeight / 2)), 4.5, 4.5);
+            var number = line.FirstDocumentLine.LineNumber;
+            var brush = marked.Contains(number) ? Mark : number == _hovered ? Hint : null;
+            if (brush is not null)
+            {
+                var top = line.VisualTop - view.VerticalOffset;
+                context.DrawEllipse(brush, null, new Point(9, top + (view.DefaultLineHeight / 2)), 4.5, 4.5);
+            }
         }
     }
 
@@ -69,10 +79,39 @@ public sealed class BookmarkMargin : AbstractMargin
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnPointerPressed(e);
-        if (TextView is { } view && view.GetVisualLineFromVisualTop(e.GetPosition(view).Y + view.VerticalOffset) is { } line)
+        if (LineAt(e) is var number and > 0)
         {
-            _document.ToggleMark(line.FirstDocumentLine.LineNumber);
+            _document.ToggleMark(number);
             e.Handled = true;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnPointerMoved(e);
+        Hover(LineAt(e));
+    }
+
+    /// <inheritdoc />
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+        Hover(0);
+    }
+
+    private int LineAt(PointerEventArgs e) =>
+        TextView is { } view && view.GetVisualLineFromVisualTop(e.GetPosition(view).Y + view.VerticalOffset) is { } line
+            ? line.FirstDocumentLine.LineNumber
+            : 0;
+
+    private void Hover(int line)
+    {
+        if (_hovered != line)
+        {
+            _hovered = line;
+            InvalidateVisual();
         }
     }
 
