@@ -1,4 +1,4 @@
-using MyDataAdministrator.Application.Abstractions.UseCases;
+﻿using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.Application.Contracts.Projects;
 using MyDataAdministrator.BuildingBlocks;
@@ -24,6 +24,8 @@ public sealed partial class DesktopCompositionTests
     [Fact]
     public async Task Project_NeverWritesWhatTellsAboutTheServer()
     {
+        // The password of this connection must not depend on the vault of the machine: a CI runner has none.
+        await UseMemorySecretsAsync();
         var profile = (await RunAsync<ICreateConnectionUseCase, Result<ConnectionProfileDto>>(u => u.ExecuteAsync(
             new CreateConnectionRequest(
                 "Producao secreta", "postgresql", "Production", "UsernamePassword", "db.interno.example:5432", "folha_pagamento",
