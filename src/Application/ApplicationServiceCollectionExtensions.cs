@@ -53,6 +53,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IShortcutUseCases, Appearance.ShortcutUseCases>();
         services.AddScoped<IQueryHistoryUseCases, QueryHistoryUseCases>();
         services.AddScoped<IEditorDraftUseCases, Editor.EditorDraftUseCases>();
+        services.AddScoped<IProjectUseCases, Projects.ProjectUseCases>();
+        services.AddScoped<IProjectFileUseCases, Projects.ProjectFileUseCases>();
 
         services.AddScoped<ICreateConnectionUseCase, CreateConnectionUseCase>();
         services.AddScoped<IListConnectionsUseCase, ListConnectionsUseCase>();

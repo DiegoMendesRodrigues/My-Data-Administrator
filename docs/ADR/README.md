@@ -100,6 +100,6 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-082](ADR-MDA-082-transferencia-para-tabela-com-linhas.md) | Transferência para tabela que já tem linhas | Aprovado (27/12/2026; complementa o ADR-027); implementado |
 | [ADR-MDA-083](ADR-MDA-083-busca-em-dados-sem-diferenciar-maiusculas.md) | Busca em dados sem diferenciar maiúsculas | Aprovado (27/12/2026; substitui em parte o ADR-074); implementado |
 | [ADR-MDA-084](ADR-MDA-084-criar-e-excluir-colecao-mongodb.md) | Criar e excluir coleção no MongoDB | Aprovado (27/12/2026; estende o ADR-080); implementado |
-| [ADR-MDA-085](ADR-MDA-085-projetos-favoritos-e-marcadores.md) | Projetos, favoritos e marcadores | Proposto (27/12/2026; Fase 12) |
-| [ADR-MDA-086](ADR-MDA-086-integracao-git.md) | Integração com o Git do sistema | Proposto (27/12/2026; Fase 12) |
-| [ADR-MDA-087](ADR-MDA-087-repositorio-nao-confiavel-e-publicacao.md) | Repositório não confiável e proteção na publicação | Proposto (27/12/2026; Fase 12) |
+| [ADR-MDA-085](ADR-MDA-085-projetos-favoritos-e-marcadores.md) | Projetos, favoritos e marcadores | Aprovado (27/12/2026; Fase 12) |
+| [ADR-MDA-086](ADR-MDA-086-integracao-git.md) | Integração com o Git do sistema | Aprovado (27/12/2026; Fase 12) |
+| [ADR-MDA-087](ADR-MDA-087-repositorio-nao-confiavel-e-publicacao.md) | Repositório não confiável e proteção na publicação | Aprovado (27/12/2026; Fase 12) |

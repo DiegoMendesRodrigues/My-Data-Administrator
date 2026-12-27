@@ -50,6 +50,14 @@ public sealed class LayerDependencyTests
         },
         {
             Name(ExternalToolsAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly), Name(ProcessesAssembly),
+                "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        { Name(ProcessesAssembly), [] },
+        {
+            Name(ProjectsAssembly),
             [Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions"]
         },
         {

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Proposto** (27/12/2026) |
+| Status | **Aprovado** (27/12/2026) |
 | Data | 2026-12-27 |
 | Requisitos | RNF-MDA-003, 004 e 010; CA-MDA-010; EAS §16; propostos: CA-MDA-016 e 017 |
 | Substitui | — |

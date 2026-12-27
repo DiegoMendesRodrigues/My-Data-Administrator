@@ -39,6 +39,16 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
 
     internal DbSet<AiConsentRecord> AiConsents => Set<AiConsentRecord>();
 
+    internal DbSet<ProjectRecord> Projects => Set<ProjectRecord>();
+
+    internal DbSet<ProjectConnectionRecord> ProjectConnections => Set<ProjectConnectionRecord>();
+
+    internal DbSet<FavoriteObjectRecord> FavoriteObjects => Set<FavoriteObjectRecord>();
+
+    internal DbSet<ScriptBookmarkRecord> ScriptBookmarks => Set<ScriptBookmarkRecord>();
+
+    internal DbSet<GitTrustRecord> GitTrusts => Set<GitTrustRecord>();
+
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -301,6 +311,69 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
                 .HasForeignKey(x => x.ConnectionId)
                 .OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_editor_drafts_connection_id");
+        });
+
+        modelBuilder.Entity<ProjectRecord>(e =>
+        {
+            e.ToTable("projects");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.Name).HasColumnName("name");
+            e.Property(x => x.RootPath).HasColumnName("root_path");
+            e.Property(x => x.OpenedAtUtc).HasColumnName("opened_at_utc");
+            e.HasIndex(x => x.RootPath).IsUnique().HasDatabaseName("ix_projects_root_path");
+        });
+
+        modelBuilder.Entity<ProjectConnectionRecord>(e =>
+        {
+            e.ToTable("project_connections");
+            e.HasKey(x => new { x.ProjectId, x.Alias });
+            e.Property(x => x.ProjectId).HasColumnName("project_id");
+            e.Property(x => x.Alias).HasColumnName("alias");
+            e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.HasOne<ProjectRecord>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<ConnectionProfileRecord>().WithMany().HasForeignKey(x => x.ConnectionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.ConnectionId).HasDatabaseName("ix_project_connections_connection_id");
+        });
+
+        modelBuilder.Entity<FavoriteObjectRecord>(e =>
+        {
+            e.ToTable("favorite_objects");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.Property(x => x.DatabaseName).HasColumnName("database_name").HasDefaultValue(string.Empty);
+            e.Property(x => x.ObjectId).HasColumnName("object_id");
+            e.Property(x => x.Kind).HasColumnName("kind");
+            e.Property(x => x.DisplayName).HasColumnName("display_name");
+            e.Property(x => x.Label).HasColumnName("label");
+            e.Property(x => x.Folder).HasColumnName("folder").HasDefaultValue(string.Empty);
+            e.HasOne<ConnectionProfileRecord>().WithMany().HasForeignKey(x => x.ConnectionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.ConnectionId, x.DatabaseName, x.ObjectId }).IsUnique().HasDatabaseName("ix_favorite_objects_object");
+        });
+
+        modelBuilder.Entity<ScriptBookmarkRecord>(e =>
+        {
+            e.ToTable("script_bookmarks");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.ProjectId).HasColumnName("project_id");
+            e.Property(x => x.RelativePath).HasColumnName("relative_path");
+            e.Property(x => x.Line).HasColumnName("line");
+            e.Property(x => x.LineHash).HasColumnName("line_hash");
+            e.Property(x => x.Label).HasColumnName("label");
+            e.HasOne<ProjectRecord>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.ProjectId, x.RelativePath }).HasDatabaseName("ix_script_bookmarks_file");
+        });
+
+        modelBuilder.Entity<GitTrustRecord>(e =>
+        {
+            e.ToTable("git_trusts");
+            e.HasKey(x => x.ProjectId);
+            e.Property(x => x.ProjectId).HasColumnName("project_id");
+            e.Property(x => x.ConfigHash).HasColumnName("config_hash");
+            e.Property(x => x.ApprovedAtUtc).HasColumnName("approved_at_utc");
+            e.HasOne<ProjectRecord>().WithOne().HasForeignKey<GitTrustRecord>(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<PreferenceRecord>(e =>

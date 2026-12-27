@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Proposto** (27/12/2026) |
+| Status | **Aprovado** (27/12/2026) |
 | Data | 2026-12-27 |
 | Requisitos | RF-MDA-061; EFT §5.1, §5.2 e §22; RNF-MDA-003; propostos: RF-MDA-008, 017 e 027, CA-MDA-017 |
 | Substitui | As tabelas `workspaces` e `workspace_items` do DADS §14.3, nunca criadas |

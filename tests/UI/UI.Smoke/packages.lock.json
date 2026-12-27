@@ -964,6 +964,7 @@
           "MyDataAdministrator.Infrastructure.ExternalTools": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Logging": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Persistence.Sqlite": "[1.0.0, )",
+          "MyDataAdministrator.Infrastructure.Projects": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Security.Linux": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Security.Windows": "[1.0.0, )",
           "MyDataAdministrator.Presentation.Controls": "[1.0.0, )",
@@ -1239,7 +1240,8 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "MyDataAdministrator.Infrastructure.Processes": "[1.0.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Logging": {
@@ -1258,6 +1260,16 @@
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
           "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )",
           "MyDataAdministrator.Domain": "[1.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Infrastructure.Processes": {
+        "type": "Project"
+      },
+      "MyDataAdministrator.Infrastructure.Projects": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Security.Linux": {

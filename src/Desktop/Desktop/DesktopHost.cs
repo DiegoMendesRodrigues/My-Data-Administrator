@@ -33,6 +33,7 @@ using MyDataAdministrator.Infrastructure.Cloud.Google;
 using MyDataAdministrator.Infrastructure.ExternalTools;
 using MyDataAdministrator.Infrastructure.Logging;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
+using MyDataAdministrator.Infrastructure.Projects;
 using MyDataAdministrator.Infrastructure.Security.Linux;
 using MyDataAdministrator.Infrastructure.Security.Windows;
 using MyDataAdministrator.Presentation.Controls.Diagram;
@@ -113,6 +114,7 @@ internal static class DesktopHost
         builder.Services.AddSingleton<IScriptFileService, AvaloniaScriptFileService>();
         builder.Services.AddSingleton<IPathPickerService, AvaloniaPathPickerService>();
         builder.Services.AddMdaExternalTools(Path.Combine(paths.DataDirectory, "tmp"), Path.Combine(paths.DataDirectory, "tools"));
+        builder.Services.AddMdaProjects(paths.DataDirectory);
         builder.Services.AddSingleton<IModelFileService, AvaloniaModelFileService>();
         builder.Services.AddSingleton<IDiagramImageRenderer, AvaloniaDiagramImageRenderer>();
         builder.Services.AddSingleton<IEditorDocumentFactory, AvaloniaEditDocumentFactory>();

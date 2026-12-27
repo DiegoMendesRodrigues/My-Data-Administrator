@@ -17,8 +17,8 @@ exploração e análise de bancos de dados**
 -   Gratuito e de código aberto.
 -   Windows 11 e distribuições Linux selecionadas.
 -   Licença proposta: Apache License 2.0.
--   Versão do documento: 1.3.
--   Data: 25/12/2026.
+-   Versão do documento: 1.4.
+-   Data: 27/12/2026.
 
 > Documento oficial de referência para planejamento, arquitetura, implementação, validação e evolução do produto.
 
@@ -34,9 +34,9 @@ exploração e análise de bancos de dados**
   Documento                           Especificação Funcional e Técnica
                                       (EFT)
 
-  Versão                              1.3
+  Versão                              1.4
 
-  Data                                25 de dezembro de 2026
+  Data                                27 de dezembro de 2026
 
   Status                              Baseline oficial de requisitos e arquitetura do produto
 
@@ -56,6 +56,10 @@ exploração e análise de bancos de dados**
   -----------------------------------------------------------------------
   Versão                  Data                    Descrição
   ----------------------- ----------------------- -----------------------
+  1.4                     27/12/2026              Projetos, favoritos e marcadores (Fase 12):
+                                                  RF-MDA-008, 017 e 027, CA-MDA-016 e 017,
+                                                  aprovados pelo responsável pelo produto.
+
   1.3                     25/12/2026              Ferramentas de dados (Fase 11): RF-MDA-016, 036,
                                                   037, 038 e 045, aprovados pelo responsável pelo
                                                   produto.
@@ -1725,6 +1729,7 @@ Os requisitos desta seção formalizam o comportamento mínimo esperado. A lista
 | RF-MDA-005 | O sistema DEVE informar estado, latência, identidade e versão do endpoint quando disponíveis. | P1 |
 | RF-MDA-006 | O sistema DEVE permitir múltiplas conexões e sessões independentes, respeitando limites do driver e do servidor. | P1 |
 | RF-MDA-007 | A exportação de conexões NÃO DEVE incluir segredos em texto puro. | P1 |
+| RF-MDA-008 | O sistema DEVE organizar scripts, modelos e referências a conexões em projetos guardados em pastas do usuário. | P2 |
 
 ## 18.2. Exploração e administração
 
@@ -1737,6 +1742,7 @@ Os requisitos desta seção formalizam o comportamento mínimo esperado. A lista
 | RF-MDA-014 | Operações destrutivas DEVEM exigir confirmação contextual e apresentar o alvo afetado. | P1 |
 | RF-MDA-015 | O sistema DEVE distinguir claramente operação não suportada de operação indisponível por permissão ou dependência. | P1 |
 | RF-MDA-016 | O sistema DEVE permitir buscar objetos e textos no banco inteiro, com limites e indicação do que não foi pesquisado. | P2 |
+| RF-MDA-017 | O sistema DEVE permitir marcar objetos do banco como favoritos e abri-los pela lista. | P2 |
 
 ## 18.3. Editor e execução
 
@@ -1749,6 +1755,7 @@ Os requisitos desta seção formalizam o comportamento mínimo esperado. A lista
 | RF-MDA-024 | O sistema DEVE apresentar resultados, mensagens, erros e duração de execução. | P1 |
 | RF-MDA-025 | O sistema DEVE manter histórico de consultas e permitir recuperar sessões de edição conforme configuração. | P1 |
 | RF-MDA-026 | O sistema DEVE oferecer inspeções, formatação e navegação semântica de acordo com a maturidade do dialeto. | P1/P2 |
+| RF-MDA-027 | O editor DEVE permitir marcar linhas de um script do projeto e navegar entre elas. | P2 |
 
 ## 18.4. Dados e transferência
 
@@ -2034,6 +2041,8 @@ Eventos de auditoria deverão registrar, quando aplicável: data/hora, usuário 
 | CA-MDA-013 | A funcionalidade DuckDB permite consultar arquivos CSV, Parquet e JSON no escopo aprovado. |
 | CA-MDA-014 | Recursos de IA não executam comandos sem autorização explícita. |
 | CA-MDA-015 | Uma falha de conector não encerra indevidamente outras sessões ou a aplicação principal. |
+| CA-MDA-016 | Abrir, clonar ou consultar um repositório não executa programa indicado pelo conteúdo dele. |
+| CA-MDA-017 | Nenhum arquivo que o aplicativo cria no projeto contém servidor, usuário, senha ou token. |
 
 ## 24.3. Critério de conclusão de um conector
 
