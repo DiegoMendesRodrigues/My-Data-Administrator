@@ -46,7 +46,9 @@
       <StackPanel Spacing="6">
         <TextBlock Text="{Binding PendingSessionCloseText}" TextWrapping="Wrap" />
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <Button services:ButtonIcon.Name="PlugOff" Name="CloseAnywayButton" Content="{Binding CloseAnywayText}" Command="{Binding ConfirmCloseSessionCommand}" Classes="accent" />
+          <Button services:ButtonIcon.Name="PlugOff" Name="CloseAnywayButton" Content="{Binding CloseAnywayText}" Command="{Binding ConfirmCloseSessionCommand}" Classes="accent" IsVisible="{Binding !HasOpenTransaction}" />
+          <Button services:ButtonIcon.Name="Save" Name="CommitAndCloseButton" Content="{Binding CommitAndCloseText}" Command="{Binding CommitAndCloseCommand}" Classes="accent" IsVisible="{Binding HasOpenTransaction}" />
+          <Button services:ButtonIcon.Name="Back" Content="{Binding RollbackAndCloseText}" Command="{Binding RollbackAndCloseCommand}" IsVisible="{Binding HasOpenTransaction}" />
           <Button services:ButtonIcon.Name="Back" Name="KeepSessionButton" Content="{Binding KeepOpenText}" Command="{Binding CancelCloseSessionCommand}" />
         </StackPanel>
       </StackPanel>
@@ -54,6 +56,18 @@
 
     <Grid ColumnDefinitions="*,Auto,Auto">
       <Grid Grid.Column="0" Name="EditorGrid" RowDefinitions="Auto,Auto,Auto,*,4,*,Auto" Margin="4,0,0,0">
+        <StackPanel Grid.Row="0" Name="TransactionBar" Orientation="Horizontal" Spacing="8" Margin="0,0,0,4" IsVisible="{Binding CanControlTransaction}">
+          <ToggleSwitch Name="AutoCommitSwitch" IsChecked="{Binding IsAutoCommit, Mode=TwoWay}" OnContent="{Binding AutoCommitText}" OffContent="{Binding AutoCommitText}"
+                        AutomationProperties.Name="{Binding AutoCommitText}" />
+          <ComboBox ItemsSource="{Binding IsolationLevels}" SelectedItem="{Binding SelectedIsolation}" IsVisible="{Binding IsManualCommit}"
+                    IsEnabled="{Binding !HasOpenTransaction}" AutomationProperties.Name="{Binding IsolationText}" ToolTip.Tip="{Binding IsolationText}" VerticalAlignment="Center" />
+          <Button services:ButtonIcon.Name="Save" Name="CommitButton" Content="{Binding CommitText}" Command="{Binding CommitCommand}" IsVisible="{Binding IsManualCommit}" VerticalAlignment="Center" />
+          <Button services:ButtonIcon.Name="Back" Name="RollbackButton" Content="{Binding RollbackText}" Command="{Binding RollbackCommand}" IsVisible="{Binding IsManualCommit}" VerticalAlignment="Center" />
+          <ProgressBar IsIndeterminate="True" Width="80" IsVisible="{Binding IsEndingTransaction}" VerticalAlignment="Center" />
+          <PathIcon Data="{StaticResource IconWarning}" Foreground="{DynamicResource IconOrangeBrush}" Width="14" Height="14" IsVisible="{Binding HasOpenTransaction}" />
+          <TextBlock Name="TransactionNoticeText" Text="{Binding TransactionNotice}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </StackPanel>
+
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,2">
           <ListBox Name="EditorTabs" ItemsSource="{Binding Tabs}" SelectedItem="{Binding ActiveTab}" AutomationProperties.Name="Tabs"
                    ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">

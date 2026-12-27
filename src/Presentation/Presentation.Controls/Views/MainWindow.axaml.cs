@@ -113,6 +113,13 @@ public partial class MainWindow : Window
             shell.CloseTabCommand.Execute(unsaved);
         }
 
+        // An open transaction is never undone without a word (ADR-MDA-089).
+        if (!e.Cancel && Shell is { } open && e.CloseReason != WindowCloseReason.OSShutdown && open.WorkspaceWithTransaction is { } pending)
+        {
+            e.Cancel = true;
+            pending.CloseCommand.Execute(null);
+        }
+
         base.OnClosing(e);
     }
 

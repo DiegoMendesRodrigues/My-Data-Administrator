@@ -183,6 +183,13 @@ public sealed partial class ShellViewModel : ViewModelBase
     public System.Windows.Input.ICommand? SaveDocumentCommand =>
         CurrentPage is Projects.TextFileViewModel file ? file.SaveCommand : CurrentWorkspace?.SaveCommand;
 
+    /// <summary>A session whose manual transaction is open, if any.</summary>
+    public SessionWorkspaceViewModel? WorkspaceWithTransaction => _workspaces.Workspaces.FirstOrDefault(w => w.HasOpenTransaction);
+
+    /// <summary>The open transaction of the session shown, for the status bar.</summary>
+    [ObservableProperty]
+    private string _transactionNotice = string.Empty;
+
     /// <summary>Whether a text file of a project has changes that would be lost.</summary>
     public bool HasUnsavedTextFiles => OpenTabs.OfType<Projects.TextFileViewModel>().Any(f => f.IsDirty);
 
@@ -833,6 +840,13 @@ public sealed partial class ShellViewModel : ViewModelBase
         if (notice != AlertNotice)
         {
             AlertNotice = notice;
+        }
+
+        CurrentWorkspace?.TickTransaction();
+        var pending = CurrentWorkspace?.TransactionNotice ?? string.Empty;
+        if (pending != TransactionNotice)
+        {
+            TransactionNotice = pending;
         }
 
         if (CurrentWorkspace is not { HasTabs: true } workspace)

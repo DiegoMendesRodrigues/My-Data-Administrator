@@ -473,7 +473,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 #pragma warning restore CA1822
 
     /// <inheritdoc />
-    public override Task OnNavigatedToAsync() => _metadataLoad ??= LoadRootsAsync();
+    public override Task OnNavigatedToAsync() => _metadataLoad ??= Task.WhenAll(RefreshTransactionAsync(), LoadRootsAsync());
 
     /// <summary>How the explorer lays out the objects; set from the connector when the session opens.</summary>
     public ExplorerLayout Layout { get; set; } = ExplorerLayout.Default;
@@ -1019,8 +1019,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     private bool _hasPendingSessionClose;
 
     /// <summary>The warning about the tabs with unsaved changes.</summary>
-    public string PendingSessionCloseText =>
-        Strings.Format(Strings.SessionCloseUnsaved, Tabs.Count(t => t.IsDirty || t.Results.Any(r => r.Browser?.HasPending == true)));
+    public string PendingSessionCloseText => HasOpenTransaction
+        ? Strings.TransactionCloseQuestion
+        : Strings.Format(Strings.SessionCloseUnsaved, Tabs.Count(t => t.IsDirty || t.Results.Any(r => r.Browser?.HasPending == true)));
 
     /// <summary>Label.</summary>
     public string CloseAnywayText => Strings.SessionCloseAnyway;
@@ -1040,7 +1041,8 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [RelayCommand(AllowConcurrentExecutions = false)]
     private async Task CloseAsync()
     {
-        if (Tabs.Any(t => t.IsDirty || t.Results.Any(r => r.Browser?.HasPending == true)))
+        await RefreshTransactionAsync();
+        if (HasOpenTransaction || Tabs.Any(t => t.IsDirty || t.Results.Any(r => r.Browser?.HasPending == true)))
         {
             OnPropertyChanged(nameof(PendingSessionCloseText));
             PendingClose = null;

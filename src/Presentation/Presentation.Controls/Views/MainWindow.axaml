@@ -1,4 +1,4 @@
-<Window xmlns="https://github.com/avaloniaui"
+﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels"
         xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
@@ -335,6 +335,16 @@
           <MenuItem.Icon><PathIcon Data="{StaticResource IconStop}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
         </MenuItem>
         <Separator />
+        <MenuItem Name="AutoCommitMenuItem" Header="{x:Static res:Strings.MenuToggleAutoCommit}" InputGesture="{Binding Shortcuts.Keys[toggleAutoCommit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.ToggleAutoCommitCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconSync}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="CommitMenuItem" Header="{x:Static res:Strings.MenuCommitTransaction}" InputGesture="{Binding Shortcuts.Keys[commitTransaction], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.CommitCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconSave}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="RollbackMenuItem" Header="{x:Static res:Strings.MenuRollbackTransaction}" InputGesture="{Binding Shortcuts.Keys[rollbackTransaction], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.RollbackCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconUndo}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuNextTab}" InputGesture="{Binding Shortcuts.Keys[nextTab], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.NextTabCommand}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
         </MenuItem>
@@ -569,6 +579,7 @@
         <StackPanel Orientation="Horizontal" Spacing="18">
           <TextBlock Classes="status" Text="{Binding StatusText}" />
           <Button Name="AlertNotice" Classes="tool" Content="{Binding AlertNotice}" IsVisible="{Binding HasAlertNotice}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AlertsPage}" />
+          <TextBlock Classes="status" Name="TransactionStatus" Text="{Binding TransactionNotice}" />
           <TextBlock Classes="status" Text="{Binding EditorPosition}" IsVisible="{Binding HasWorkspace}" />
           <TextBlock Classes="status" Text="{Binding EditorSelection}" IsVisible="{Binding HasWorkspace}" />
         </StackPanel>

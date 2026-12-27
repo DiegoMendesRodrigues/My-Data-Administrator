@@ -76,6 +76,9 @@ internal static class ErrorTexts
         { } c when c.EndsWith(".connection_lost_in_transaction", StringComparison.Ordinal) => Strings.ErrorLostInTransaction,
         "transaction.commit_unknown" => Strings.ErrorCommitUnknown,
         { } c when c.EndsWith(".transaction_open", StringComparison.Ordinal) => Strings.ErrorTransactionOpen,
+        "session.transaction_lost" => Strings.ErrorTransactionLost,
+        "session.transaction_control_refused" => Strings.ErrorTransactionControl,
+        { } c when c.EndsWith(".no_transaction", StringComparison.Ordinal) => Strings.ErrorNoTransaction,
         { } c when c.EndsWith(".unreachable", StringComparison.Ordinal) => Strings.Format(Strings.ErrorUnreachable, message ?? string.Empty),
         _ => message ?? string.Empty,
     };

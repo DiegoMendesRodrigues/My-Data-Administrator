@@ -6338,4 +6338,61 @@ A restore replaces the current data.</value>
   <data name="GitHeaderNeverSent" xml:space="preserve">
     <value>Branch {0} · remote {1} · not pushed yet: use Push</value>
   </data>
+  <data name="TransactionAutoCommit" xml:space="preserve">
+    <value>Auto-commit</value>
+  </data>
+  <data name="TransactionCommit" xml:space="preserve">
+    <value>Commit</value>
+  </data>
+  <data name="TransactionRollback" xml:space="preserve">
+    <value>Rollback</value>
+  </data>
+  <data name="TransactionCommitAndClose" xml:space="preserve">
+    <value>Commit and close</value>
+  </data>
+  <data name="TransactionRollbackAndClose" xml:space="preserve">
+    <value>Roll back and close</value>
+  </data>
+  <data name="TransactionIsolation" xml:space="preserve">
+    <value>Isolation level</value>
+  </data>
+  <data name="TransactionDefaultIsolation" xml:space="preserve">
+    <value>Server default</value>
+  </data>
+  <data name="TransactionOpenNotice" xml:space="preserve">
+    <value>Open transaction: {0} change(s), {1} min.</value>
+  </data>
+  <data name="TransactionLongWarning" xml:space="preserve">
+    <value>It may be holding locks on the server.</value>
+  </data>
+  <data name="TransactionCommitted" xml:space="preserve">
+    <value>Transaction committed.</value>
+  </data>
+  <data name="TransactionRolledBack" xml:space="preserve">
+    <value>Transaction rolled back.</value>
+  </data>
+  <data name="TransactionCloseQuestion" xml:space="preserve">
+    <value>A transaction is open. Commit or roll it back before closing.</value>
+  </data>
+  <data name="MenuToggleAutoCommit" xml:space="preserve">
+    <value>Toggle auto-commit</value>
+  </data>
+  <data name="MenuCommitTransaction" xml:space="preserve">
+    <value>Commit transaction</value>
+  </data>
+  <data name="MenuRollbackTransaction" xml:space="preserve">
+    <value>Roll back transaction</value>
+  </data>
+  <data name="ErrorTransactionLost" xml:space="preserve">
+    <value>The server ended the transaction on its own. Check the data before going on.</value>
+  </data>
+  <data name="ErrorTransactionControl" xml:space="preserve">
+    <value>With auto-commit off, use the Commit and Rollback buttons.</value>
+  </data>
+  <data name="ErrorNoTransaction" xml:space="preserve">
+    <value>There is no open transaction.</value>
+  </data>
+  <data name="ConfirmImplicitCommit" xml:space="preserve">
+    <value>This server commits the open transaction when it runs this command: what is pending will be saved.</value>
+  </data>
 </root>
