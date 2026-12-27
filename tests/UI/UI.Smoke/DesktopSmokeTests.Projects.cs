@@ -113,6 +113,47 @@ public sealed partial class DesktopSmokeTests
                 await WaitUntilAsync(() => panel.Nodes.Single(n => n.Kind == ProjectNodeKind.Bookmarks).Children.Count == 0);
                 Assert.Empty(((IBookmarkableDocument)workspace.Document).Marks);
 
+                // Git: start a repository, stage, commit and read the history.
+                var git = shell.GitPage!;
+                shell.NavigateCommand.Execute(git);
+                await shell.LastNavigation;
+                await git.RefreshCommand.ExecuteAsync(null);
+                if (!git.NeedsGitFolder)
+                {
+                    Assert.True(git.CanInit, git.Message);
+                    // An unsaved script refuses what would change files.
+                    await git.InitCommand.ExecuteAsync(null);
+                    Assert.True(git.StatusIsError);
+                    await workspace.SaveCommand.ExecuteAsync(null);
+                    await git.InitCommand.ExecuteAsync(null);
+                    Assert.True(git.IsReady, git.Message + git.Status);
+                    File.AppendAllText(
+                        Path.Combine(panel.SelectedProject!.RootPath, ".git", "config"),
+                        "\n[user]\n\tname = Teste\n\temail = teste@example.invalid\n[commit]\n\tgpgsign = false\n");
+                    await git.AddAllCommand.ExecuteAsync(null);
+                    Assert.NotEmpty(git.Staged);
+                    git.SelectedStaged = git.Staged.First(s => s.Change.Path.EndsWith(".sql", StringComparison.Ordinal));
+                    await WaitUntilAsync(() => git.Diff.Count > 0);
+                    git.CommitMessage = "primeiro";
+                    Pump();
+                    Snapshot(window, "43-git-changes");
+                    await git.CommitCommand.ExecuteAsync(null);
+                    if (git.Question is not null)
+                    {
+                        await git.AnswerCommand.ExecuteAsync(null);
+                    }
+
+                    Assert.Empty(git.Staged);
+                    git.TabIndex = 1;
+                    await WaitUntilAsync(() => git.Commits.Count == 1);
+                    git.SelectedCommit = git.Commits[0];
+                    await WaitUntilAsync(() => git.CommitFiles.Count > 0);
+                    Pump();
+                    Snapshot(window, "44-git-history");
+                    git.TabIndex = 2;
+                    await WaitUntilAsync(() => git.Branches.Count == 1);
+                }
+
                 window.Close();
                 return true;
             },

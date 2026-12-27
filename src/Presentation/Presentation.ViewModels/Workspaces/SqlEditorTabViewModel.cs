@@ -130,6 +130,21 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
         Status = file.FellBackToLatin1 ? Strings.Format(Strings.EditorLatin1Fallback, Name) : null;
     }
 
+    // Reads the file again after another tool changed it; only for a tab without changes.
+    internal async Task ReloadAsync()
+    {
+        if (FilePath is not { } path || ScriptFileStore.Stamp(path) is not { } now || now == FileStamp)
+        {
+            return;
+        }
+
+        var read = await _owner.Files.ReadAsync(path, CancellationToken.None);
+        if (read.IsSuccess && !IsDirty)
+        {
+            Load(read.Value);
+        }
+    }
+
     internal void ShowStatus(string message, bool error)
     {
         StatusIsError = error;

@@ -61,6 +61,25 @@ public sealed partial class TextFileViewModel : PageViewModel
     /// <summary>Opens the file in a session, after choosing a connection; set by the panel.</summary>
     internal Func<TextFileViewModel, Task>? Connect { get; set; }
 
+    /// <summary>Reads the file again, after another tool changed it; only for a page without changes.</summary>
+    internal async Task ReloadAsync()
+    {
+        if (ScriptFileStore.Stamp(FilePath) is not { } now || now == _stamp)
+        {
+            return;
+        }
+
+        var read = await _files.ReadAsync(FilePath, CancellationToken.None);
+        if (read.IsSuccess && !IsDirty)
+        {
+            _stamp = read.Value.Stamp;
+            Document.SetText(read.Value.Text);
+            _savedVersion = Document.Version;
+            IsDirty = false;
+            OnPropertyChanged(nameof(Title));
+        }
+    }
+
     /// <summary>Saves the file.</summary>
     [RelayCommand]
     private async Task SaveAsync()

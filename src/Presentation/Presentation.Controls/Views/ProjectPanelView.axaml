@@ -98,6 +98,12 @@
                   <MenuItem Header="{x:Static res:Strings.ProjectRename}" IsVisible="{Binding CanRename}" Command="{Binding $parent[TreeView].((vm:ProjectPanelViewModel)DataContext).RenameCommand}" CommandParameter="{Binding}">
                     <MenuItem.Icon><PathIcon Data="{DynamicResource IconNewScript}" /></MenuItem.Icon>
                   </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.MenuGitFileChanges}" IsVisible="{Binding IsFile}" Command="{Binding $parent[TreeView].((vm:ProjectPanelViewModel)DataContext).FileChangesCommand}" CommandParameter="{Binding}">
+                    <MenuItem.Icon><PathIcon Data="{DynamicResource IconGit}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.MenuGitFileHistory}" IsVisible="{Binding IsFile}" Command="{Binding $parent[TreeView].((vm:ProjectPanelViewModel)DataContext).FileHistoryCommand}" CommandParameter="{Binding}">
+                    <MenuItem.Icon><PathIcon Data="{DynamicResource IconGit}" /></MenuItem.Icon>
+                  </MenuItem>
                   <MenuItem Header="{x:Static res:Strings.FavoriteMove}" IsVisible="{Binding IsFavorite}" Command="{Binding $parent[TreeView].((vm:ProjectPanelViewModel)DataContext).MoveFavoriteCommand}" CommandParameter="{Binding}">
                     <MenuItem.Icon><PathIcon Data="{DynamicResource IconFolder}" /></MenuItem.Icon>
                   </MenuItem>

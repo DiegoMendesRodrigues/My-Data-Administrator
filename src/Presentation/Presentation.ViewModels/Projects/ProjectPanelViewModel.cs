@@ -145,6 +145,20 @@ public sealed partial class ProjectPanelViewModel(
         await RefreshAsync();
     }
 
+    /// <summary>Shows the changes of a file in the Git page; set by the shell.</summary>
+    internal Func<string, Task> ShowChanges { get; set; } = _ => Task.CompletedTask;
+
+    /// <summary>Shows the history of a file in the Git page; set by the shell.</summary>
+    internal Func<string, Task> ShowHistory { get; set; } = _ => Task.CompletedTask;
+
+    [RelayCommand]
+    private Task FileChangesAsync(ProjectNodeViewModel? node) =>
+        (node ?? SelectedNode) is { IsFile: true } file ? ShowChanges(file.Path) : Task.CompletedTask;
+
+    [RelayCommand]
+    private Task FileHistoryAsync(ProjectNodeViewModel? node) =>
+        (node ?? SelectedNode) is { IsFile: true } file ? ShowHistory(file.Path) : Task.CompletedTask;
+
     /// <summary>Reads the project again: on opening, when the window gets the focus back and after each action.</summary>
     [RelayCommand]
     public async Task RefreshAsync()

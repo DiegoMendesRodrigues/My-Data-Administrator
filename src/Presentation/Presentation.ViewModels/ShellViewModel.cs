@@ -58,13 +58,15 @@ public sealed partial class ShellViewModel : ViewModelBase
         ShortcutMap shortcuts,
         AboutViewModel about,
         WorkspaceHost workspaces,
-        Projects.ProjectPanelViewModel? project = null)
+        Projects.ProjectPanelViewModel? project = null,
+        Git.GitViewModel? git = null)
     {
         ArgumentNullException.ThrowIfNull(workspaces);
         ArgumentNullException.ThrowIfNull(preferences);
         _workspaces = workspaces;
         _alertSignal = alertSignal;
-        Pages = new ReadOnlyCollection<PageViewModel>([connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, ai, search, preferences, connect]);
+        Pages = new ReadOnlyCollection<PageViewModel>(
+            [connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, ai, search, preferences, connect, .. git is null ? [] : new PageViewModel[] { git }]);
         NavigationItems = [];
         About = about;
         Explorer = new ConnectionTreeViewModel(connections, workspaces);
@@ -93,6 +95,25 @@ public sealed partial class ShellViewModel : ViewModelBase
             project.OpenDocuments = () => OpenTabs.OfType<Projects.TextFileViewModel>().Select(f => (f.Document, f.FilePath))
                 .Concat(workspaces.Workspaces.SelectMany(w => w.Tabs).Where(t => t.FilePath is not null).Select(t => (t.Document, t.FilePath!)));
             Project = project;
+        }
+
+        if (project is not null && git is not null)
+        {
+            GitPage = git;
+            git.Project = () => project.SelectedProject;
+            git.Unsaved = UnsavedFilesOf;
+            git.Reload = ReloadProjectAsync;
+            git.Opened = cloned => project.ShowAsync(cloned);
+            project.ShowChanges = async path =>
+            {
+                CurrentPage = git;
+                await git.ShowChangesAsync(path);
+            };
+            project.ShowHistory = async path =>
+            {
+                CurrentPage = git;
+                await git.ShowHistoryAsync(path);
+            };
         }
 
         Appearance = preferences;
@@ -190,6 +211,77 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     /// <summary>Search of the whole database (Ferramentas).</summary>
     public PageViewModel SearchPage { get; }
+
+    /// <summary>The Git page; null only in tests that do not use projects.</summary>
+    public Git.GitViewModel? GitPage { get; }
+
+    private static bool IsUnder(string root, string path) =>
+        !Path.GetRelativePath(root, path).StartsWith("..", StringComparison.Ordinal) && !Path.IsPathRooted(Path.GetRelativePath(root, path));
+
+    private int UnsavedFilesOf(Application.Contracts.Projects.ProjectDto project) =>
+        OpenTabs.OfType<Projects.TextFileViewModel>().Count(f => f.IsDirty && IsUnder(project.RootPath, f.FilePath))
+        + _workspaces.Workspaces.SelectMany(w => w.Tabs).Count(t => t.IsDirty && t.FilePath is { } path && IsUnder(project.RootPath, path));
+
+    // Git changed the folder: the clean files that are open are read again, and then the tree.
+    private async Task ReloadProjectAsync()
+    {
+        if (Project?.SelectedProject is not { } project)
+        {
+            return;
+        }
+
+        foreach (var file in OpenTabs.OfType<Projects.TextFileViewModel>().Where(f => !f.IsDirty && IsUnder(project.RootPath, f.FilePath)).ToArray())
+        {
+            await file.ReloadAsync();
+        }
+
+        foreach (var tab in _workspaces.Workspaces.SelectMany(w => w.Tabs)
+                     .Where(t => !t.IsDirty && t.FilePath is { } path && IsUnder(project.RootPath, path)).ToArray())
+        {
+            await tab.ReloadAsync();
+        }
+
+        await Project.RefreshAsync();
+    }
+
+    /// <summary>Opens the Git page with the clone form.</summary>
+    [RelayCommand]
+    private void CloneRepository()
+    {
+        if (GitPage is { } git)
+        {
+            git.IsCloning = true;
+            CurrentPage = git;
+        }
+    }
+
+    /// <summary>Opens the Git page and runs one of its actions.</summary>
+    [RelayCommand]
+    private async Task RunGitAsync(string action)
+    {
+        if (GitPage is not { } git)
+        {
+            return;
+        }
+
+        CurrentPage = git;
+        await LastNavigation;
+        switch (action)
+        {
+            case "commit":
+                git.TabIndex = 0;
+                break;
+            case "fetch":
+                await git.FetchAsync();
+                break;
+            case "pull":
+                await git.PullAsync();
+                break;
+            case "push":
+                await git.PushAsync();
+                break;
+        }
+    }
 
     /// <summary>The selected item of the navigation panel; null when the current page is not listed there.</summary>
     public PageViewModel? NavigationSelection

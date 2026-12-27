@@ -75,9 +75,9 @@ public sealed partial class DesktopCompositionTests : IAsyncLifetime
 
         SqliteConnection.ClearAllPools();
         // Objects of Git are read-only on Windows.
-        foreach (var file in Directory.EnumerateFiles(_directory, "*", SearchOption.AllDirectories))
+        foreach (var file in new DirectoryInfo(_directory).EnumerateFiles("*", SearchOption.AllDirectories).Where(f => f.IsReadOnly))
         {
-            File.SetAttributes(file, FileAttributes.Normal);
+            file.IsReadOnly = false;
         }
 
         Directory.Delete(_directory, recursive: true);

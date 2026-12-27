@@ -79,6 +79,12 @@ public sealed partial class DesktopSmokeTests : IAsyncLifetime
         SqliteConnection.ClearAllPools();
         try
         {
+            // Objects of Git are read-only on Windows.
+            foreach (var file in new DirectoryInfo(_directory).EnumerateFiles("*", SearchOption.AllDirectories).Where(f => f.IsReadOnly))
+            {
+                file.IsReadOnly = false;
+            }
+
             Directory.Delete(_directory, recursive: true);
         }
         catch (IOException ex)

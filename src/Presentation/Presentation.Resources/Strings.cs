@@ -5969,4 +5969,334 @@ public static class Strings
 
     /// <summary>This file already has the most bookmarks.</summary>
     public static string BookmarkLimit => Get(nameof(BookmarkLimit));
+
+    /// <summary>Open a project to use Git, or clone a repository.</summary>
+    public static string GitNoProject => Get(nameof(GitNoProject));
+
+    /// <summary>Git was not found. Install it or choose its folder in Preferences. The rest of the project works.</summary>
+    public static string GitNotInstalled => Get(nameof(GitNotInstalled));
+
+    /// <summary>This Git is too old; install 2.34 or newer.</summary>
+    public static string GitOldVersion => Get(nameof(GitOldVersion));
+
+    /// <summary>The folder of the project is not a Git repository.</summary>
+    public static string GitNotRepository => Get(nameof(GitNotRepository));
+
+    /// <summary>Git refused the folder because it belongs to another user. If you trust it, add it to safe.directory in a terminal.</summary>
+    public static string GitOwnedByOther => Get(nameof(GitOwnedByOther));
+
+    /// <summary>Git is off in this project: its configuration runs programs or redirects traffic. Scripts and favorites still work.\n{0}</summary>
+    public static string GitBlocked => Get(nameof(GitBlocked));
+
+    /// <summary>This repository has hooks. The application does not run them.</summary>
+    public static string GitHasHooks => Get(nameof(GitHasHooks));
+
+    /// <summary>Branch {0} · remote {1} · {2} to push · {3} to pull</summary>
+    public static string GitHeader => Get(nameof(GitHeader));
+
+    /// <summary>An operation ({0}) was started outside the application. Finish it in a terminal.</summary>
+    public static string GitOutsideOperation => Get(nameof(GitOutsideOperation));
+
+    /// <summary>… difference cut: the file is too large.</summary>
+    public static string GitDiffTruncated => Get(nameof(GitDiffTruncated));
+
+    /// <summary>{0} file(s) of the project have unsaved changes. Save or discard them first.</summary>
+    public static string GitUnsaved => Get(nameof(GitUnsaved));
+
+    /// <summary>Git repository started.</summary>
+    public static string GitInitialized => Get(nameof(GitInitialized));
+
+    /// <summary>Start a Git repository</summary>
+    public static string GitInit => Get(nameof(GitInit));
+
+    /// <summary>Trust the configuration</summary>
+    public static string GitTrust => Get(nameof(GitTrust));
+
+    /// <summary>Git will run the commands above. Trust them only if you configured them yourself.</summary>
+    public static string GitTrustWarning => Get(nameof(GitTrustWarning));
+
+    /// <summary>Configuration accepted until it changes.</summary>
+    public static string GitTrusted => Get(nameof(GitTrusted));
+
+    /// <summary>Added to the stage.</summary>
+    public static string GitStaged => Get(nameof(GitStaged));
+
+    /// <summary>Removed from the stage.</summary>
+    public static string GitUnstaged => Get(nameof(GitUnstaged));
+
+    /// <summary>Discard</summary>
+    public static string GitDiscard => Get(nameof(GitDiscard));
+
+    /// <summary>Discard the changes of {0}? The text returns to what is on the stage and cannot be recovered.</summary>
+    public static string GitDiscardQuestion => Get(nameof(GitDiscardQuestion));
+
+    /// <summary>Delete {0} from the disk? Git does not know it and it cannot be recovered.</summary>
+    public static string GitDeleteUnknown => Get(nameof(GitDeleteUnknown));
+
+    /// <summary>Changes discarded.</summary>
+    public static string GitDiscarded => Get(nameof(GitDiscarded));
+
+    /// <summary>Add files to the stage and write what changed.</summary>
+    public static string GitCommitNeeds => Get(nameof(GitCommitNeeds));
+
+    /// <summary>Committed.</summary>
+    public static string GitCommitted => Get(nameof(GitCommitted));
+
+    /// <summary>Commit anyway</summary>
+    public static string GitCommitAnyway => Get(nameof(GitCommitAnyway));
+
+    /// <summary>Possible secret</summary>
+    public static string GitFindingSecret => Get(nameof(GitFindingSecret));
+
+    /// <summary>Possible credential</summary>
+    public static string GitFindingCredential => Get(nameof(GitFindingCredential));
+
+    /// <summary>Possible data</summary>
+    public static string GitFindingData => Get(nameof(GitFindingData));
+
+    /// <summary>Not checked</summary>
+    public static string GitFindingNotRead => Get(nameof(GitFindingNotRead));
+
+    /// <summary>and {0} more findings</summary>
+    public static string GitFindingMore => Get(nameof(GitFindingMore));
+
+    /// <summary>The check prevents mistakes and does not guarantee there are no secrets.</summary>
+    public static string GitFindingNote => Get(nameof(GitFindingNote));
+
+    /// <summary>Fetch</summary>
+    public static string GitFetch => Get(nameof(GitFetch));
+
+    /// <summary>Fetch done.</summary>
+    public static string GitFetched => Get(nameof(GitFetched));
+
+    /// <summary>Pull</summary>
+    public static string GitPull => Get(nameof(GitPull));
+
+    /// <summary>Changes pulled.</summary>
+    public static string GitPulled => Get(nameof(GitPulled));
+
+    /// <summary>Push</summary>
+    public static string GitPush => Get(nameof(GitPush));
+
+    /// <summary>Push {0} commit(s) of {1} to {2} ({3}). Whoever can read the repository will see the files and the history. Deleting later does not guarantee removal.</summary>
+    public static string GitPushQuestion => Get(nameof(GitPushQuestion));
+
+    /// <summary>Push done.</summary>
+    public static string GitPushed => Get(nameof(GitPushed));
+
+    /// <summary>Remote added.</summary>
+    public static string GitRemoteAdded => Get(nameof(GitRemoteAdded));
+
+    /// <summary>Remote address (https or SSH, no password)</summary>
+    public static string GitRemoteAddress => Get(nameof(GitRemoteAddress));
+
+    /// <summary>Add remote</summary>
+    public static string GitAddRemote => Get(nameof(GitAddRemote));
+
+    /// <summary>Restore this version</summary>
+    public static string GitRestore => Get(nameof(GitRestore));
+
+    /// <summary>Write the version of commit {1} over {0}? Its current changes will be lost.</summary>
+    public static string GitRestoreQuestion => Get(nameof(GitRestoreQuestion));
+
+    /// <summary>Version restored.</summary>
+    public static string GitRestored => Get(nameof(GitRestored));
+
+    /// <summary>Now on branch {0}.</summary>
+    public static string GitSwitched => Get(nameof(GitSwitched));
+
+    /// <summary>Switch</summary>
+    public static string GitSwitch => Get(nameof(GitSwitch));
+
+    /// <summary>Name of the new branch</summary>
+    public static string GitNewBranch => Get(nameof(GitNewBranch));
+
+    /// <summary>Create branch</summary>
+    public static string GitCreateBranch => Get(nameof(GitCreateBranch));
+
+    /// <summary>Merge into current</summary>
+    public static string GitMerge => Get(nameof(GitMerge));
+
+    /// <summary>Merge done.</summary>
+    public static string GitMerged => Get(nameof(GitMerged));
+
+    /// <summary>Delete branch</summary>
+    public static string GitDeleteBranch => Get(nameof(GitDeleteBranch));
+
+    /// <summary>Delete the local branch {0}? Only merged branches are deleted.</summary>
+    public static string GitDeleteBranchQuestion => Get(nameof(GitDeleteBranchQuestion));
+
+    /// <summary>Branch deleted.</summary>
+    public static string GitBranchDeleted => Get(nameof(GitBranchDeleted));
+
+    /// <summary>Conflict resolved.</summary>
+    public static string GitResolved => Get(nameof(GitResolved));
+
+    /// <summary>Use my version</summary>
+    public static string GitTakeMine => Get(nameof(GitTakeMine));
+
+    /// <summary>Use the received version</summary>
+    public static string GitTakeTheirs => Get(nameof(GitTakeTheirs));
+
+    /// <summary>Mark as resolved</summary>
+    public static string GitMarkResolved => Get(nameof(GitMarkResolved));
+
+    /// <summary>Conclude the merge</summary>
+    public static string GitConclude => Get(nameof(GitConclude));
+
+    /// <summary>Abort the merge</summary>
+    public static string GitAbort => Get(nameof(GitAbort));
+
+    /// <summary>Abort the merge? The resolutions made will be lost.</summary>
+    public static string GitAbortQuestion => Get(nameof(GitAbortQuestion));
+
+    /// <summary>Merge aborted.</summary>
+    public static string GitAborted => Get(nameof(GitAborted));
+
+    /// <summary>{0} files, {1} KiB. Write to {2}?</summary>
+    public static string GitCloneSummary => Get(nameof(GitCloneSummary));
+
+    /// <summary>{0} symbolic link(s) will be written as text files.</summary>
+    public static string GitCloneLinks => Get(nameof(GitCloneLinks));
+
+    /// <summary>{0} submodule(s) will not be fetched.</summary>
+    public static string GitCloneSubmodules => Get(nameof(GitCloneSubmodules));
+
+    /// <summary>Names this system does not accept: {0}</summary>
+    public static string GitCloneInvalid => Get(nameof(GitCloneInvalid));
+
+    /// <summary>Write files</summary>
+    public static string GitCloneWrite => Get(nameof(GitCloneWrite));
+
+    /// <summary>Repository cloned and opened as a project.</summary>
+    public static string GitCloned => Get(nameof(GitCloned));
+
+    /// <summary>Clone</summary>
+    public static string GitClone => Get(nameof(GitClone));
+
+    /// <summary>Repository address (https or SSH, no password)</summary>
+    public static string GitCloneAddress => Get(nameof(GitCloneAddress));
+
+    /// <summary>Destination folder, new or empty</summary>
+    public static string GitCloneFolder => Get(nameof(GitCloneFolder));
+
+    /// <summary>Choose folder</summary>
+    public static string GitBrowse => Get(nameof(GitBrowse));
+
+    /// <summary>Refresh</summary>
+    public static string GitRefresh => Get(nameof(GitRefresh));
+
+    /// <summary>Changes</summary>
+    public static string GitChanges => Get(nameof(GitChanges));
+
+    /// <summary>History</summary>
+    public static string GitHistory => Get(nameof(GitHistory));
+
+    /// <summary>Branches</summary>
+    public static string GitBranches => Get(nameof(GitBranches));
+
+    /// <summary>Staged</summary>
+    public static string GitStage => Get(nameof(GitStage));
+
+    /// <summary>Not staged</summary>
+    public static string GitOutside => Get(nameof(GitOutside));
+
+    /// <summary>Unstage</summary>
+    public static string GitUnstage => Get(nameof(GitUnstage));
+
+    /// <summary>Unstage all</summary>
+    public static string GitUnstageAll => Get(nameof(GitUnstageAll));
+
+    /// <summary>Stage</summary>
+    public static string GitAdd => Get(nameof(GitAdd));
+
+    /// <summary>Stage all</summary>
+    public static string GitAddAll => Get(nameof(GitAddAll));
+
+    /// <summary>What changed</summary>
+    public static string GitCommitMessage => Get(nameof(GitCommitMessage));
+
+    /// <summary>Commit and push</summary>
+    public static string GitCommitAndPush => Get(nameof(GitCommitAndPush));
+
+    /// <summary>Whole branch</summary>
+    public static string GitWholeBranch => Get(nameof(GitWholeBranch));
+
+    /// <summary>Load more</summary>
+    public static string GitLoadMore => Get(nameof(GitLoadMore));
+
+    /// <summary>Differences</summary>
+    public static string GitDiff => Get(nameof(GitDiff));
+
+    /// <summary>Clone repository</summary>
+    public static string MenuGitClone => Get(nameof(MenuGitClone));
+
+    /// <summary>Show changes</summary>
+    public static string MenuGitFileChanges => Get(nameof(MenuGitFileChanges));
+
+    /// <summary>File history</summary>
+    public static string MenuGitFileHistory => Get(nameof(MenuGitFileHistory));
+
+    /// <summary>The server refused access. Sign in once with Git Credential Manager or load the key into the SSH agent and try again.</summary>
+    public static string ErrorGitAuth => Get(nameof(ErrorGitAuth));
+
+    /// <summary>The identity of the SSH server is not known yet. Connect once in a terminal and check the fingerprint.</summary>
+    public static string ErrorGitHost => Get(nameof(ErrorGitHost));
+
+    /// <summary>The remote has commits you do not have. Pull before pushing.</summary>
+    public static string ErrorGitRejected => Get(nameof(ErrorGitRejected));
+
+    /// <summary>Another program is using the repository (index.lock). Try again.</summary>
+    public static string ErrorGitLocked => Get(nameof(ErrorGitLocked));
+
+    /// <summary>There are conflicts. Resolve each file and conclude the merge, or abort it.</summary>
+    public static string ErrorGitConflicts => Get(nameof(ErrorGitConflicts));
+
+    /// <summary>Cannot fast-forward: both sides have commits.</summary>
+    public static string ErrorGitForward => Get(nameof(ErrorGitForward));
+
+    /// <summary>The branch has unmerged commits and was not deleted.</summary>
+    public static string ErrorGitNotMerged => Get(nameof(ErrorGitNotMerged));
+
+    /// <summary>The operation would overwrite local changes. Commit or discard first.</summary>
+    public static string ErrorGitOverwrite => Get(nameof(ErrorGitOverwrite));
+
+    /// <summary>Set your name and e-mail in Git (git config --global user.name and user.email).</summary>
+    public static string ErrorGitIdentity => Get(nameof(ErrorGitIdentity));
+
+    /// <summary>There is nothing to commit.</summary>
+    public static string ErrorGitNothing => Get(nameof(ErrorGitNothing));
+
+    /// <summary>Use an https or SSH address without password.</summary>
+    public static string ErrorGitAddress => Get(nameof(ErrorGitAddress));
+
+    /// <summary>Push repositories with Git LFS from a terminal.</summary>
+    public static string ErrorGitLfs => Get(nameof(ErrorGitLfs));
+
+    /// <summary>This name is not accepted.</summary>
+    public static string ErrorGitName => Get(nameof(ErrorGitName));
+
+    /// <summary>The file still has conflict marks.</summary>
+    public static string ErrorGitMarks => Get(nameof(ErrorGitMarks));
+
+    /// <summary>The repository or the file is above the size limit.</summary>
+    public static string ErrorGitTooLarge => Get(nameof(ErrorGitTooLarge));
+
+    /// <summary>Add a remote first.</summary>
+    public static string ErrorGitNoRemote => Get(nameof(ErrorGitNoRemote));
+
+    /// <summary>There is no branch with commits.</summary>
+    public static string ErrorGitNoBranch => Get(nameof(ErrorGitNoBranch));
+
+    /// <summary>What would be published changed: check again.</summary>
+    public static string ErrorGitChanged => Get(nameof(ErrorGitChanged));
+
+    /// <summary>Git failed: {0}</summary>
+    public static string ErrorGitFailed => Get(nameof(ErrorGitFailed));
+
+    /// <summary>Folder of the Git program</summary>
+    public static string GitProgramFolder => Get(nameof(GitProgramFolder));
+
+    /// <summary>Use this folder</summary>
+    public static string GitUseFolder => Get(nameof(GitUseFolder));
 }

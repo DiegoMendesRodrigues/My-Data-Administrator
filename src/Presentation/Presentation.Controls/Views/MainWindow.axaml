@@ -6,6 +6,7 @@
         xmlns:model="using:MyDataAdministrator.Presentation.ViewModels.Model"
         xmlns:compare="using:MyDataAdministrator.Presentation.ViewModels.Compare"
         xmlns:transfer="using:MyDataAdministrator.Presentation.ViewModels.Transfer"
+        xmlns:git="using:MyDataAdministrator.Presentation.ViewModels.Git"
         xmlns:search="using:MyDataAdministrator.Presentation.ViewModels.Search"
         xmlns:projects="using:MyDataAdministrator.Presentation.ViewModels.Projects"
         xmlns:designer="using:MyDataAdministrator.Presentation.ViewModels.TableDesigner"
@@ -94,6 +95,9 @@
     </DataTemplate>
     <DataTemplate DataType="projects:TextFileViewModel">
       <views:TextFileView />
+    </DataTemplate>
+    <DataTemplate DataType="git:GitViewModel">
+      <views:GitView />
     </DataTemplate>
     <DataTemplate DataType="search:SearchViewModel">
       <views:SearchView />
@@ -250,6 +254,25 @@
           <MenuItem.Icon><PathIcon Data="{StaticResource IconProject}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
         <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuGitClone}" InputGesture="{Binding Shortcuts.Keys[cloneRepository], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding CloneRepositoryCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="Git" InputGesture="{Binding Shortcuts.Keys[pageGit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding GitPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="Git: Commit" InputGesture="{Binding Shortcuts.Keys[gitCommit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding RunGitCommand}" CommandParameter="commit">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.GitFetch}" InputGesture="{Binding Shortcuts.Keys[gitFetch], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding RunGitCommand}" CommandParameter="fetch">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.GitPull}" InputGesture="{Binding Shortcuts.Keys[gitPull], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding RunGitCommand}" CommandParameter="pull">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.GitPush}" InputGesture="{Binding Shortcuts.Keys[gitPush], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding RunGitCommand}" CommandParameter="push">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
         <MenuItem Header="{x:Static res:Strings.AddFavorite}" InputGesture="{Binding Shortcuts.Keys[addFavorite], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding AddFavoriteCommand}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconStar}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
@@ -340,6 +363,9 @@
         <MenuItem Name="MenuMetricsPage" Header="{Binding MetricsPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageMetrics], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MetricsPage}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconChart}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
         </MenuItem>
+        <MenuItem Name="MenuGitPage" Header="Git" InputGesture="{Binding Shortcuts.Keys[pageGit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding GitPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
         <MenuItem Name="MenuSearchPage" Header="{x:Static res:Strings.MenuSearchDatabase}" InputGesture="{Binding Shortcuts.Keys[searchDatabase], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding SearchPage}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
@@ -418,6 +444,9 @@
           </MenuItem>
           <MenuItem Header="{Binding MetricsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MetricsPage}">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconChart}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="Git" Command="{Binding NavigateCommand}" CommandParameter="{Binding GitPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Header="{Binding SearchPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding SearchPage}">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
