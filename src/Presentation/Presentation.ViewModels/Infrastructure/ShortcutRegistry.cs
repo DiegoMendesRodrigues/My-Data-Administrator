@@ -105,6 +105,8 @@ public static class ShortcutRegistry
         new("dropTable", ShortcutArea.Database, _ => Strings.AdminDropTable, "Delete", Fixed: true),
         new("connect", ShortcutArea.Database, _ => Strings.MenuConnect, "Ctrl+Shift+C", Run: s => (s.NavigateCommand, s.ConnectPage)),
         new("sessions", ShortcutArea.Database, s => s.MonitorPage.Title, "Ctrl+Shift+E", Run: s => (s.NavigateCommand, s.MonitorPage)),
+        new("newSqlite", ShortcutArea.Database, _ => Strings.MenuNewSqlite, null, Run: s => (s.NewDatabaseCommand, "sqlite")),
+        new("newDuckDb", ShortcutArea.Database, _ => Strings.MenuNewDuckDb, null, Run: s => (s.NewDatabaseCommand, "duckdb")),
         new("disconnect", ShortcutArea.Database, _ => Strings.MenuDisconnect, null, Run: s => (s.DisconnectCommand, null)),
         new("execute", ShortcutArea.Sql, _ => Strings.ShortcutExecute, "Ctrl+Enter", Scope: ShortcutScope.Editor, Run: s => (s.CurrentWorkspace?.ExecuteCommand, true)),
         new("executeScript", ShortcutArea.Sql, _ => Strings.ShortcutExecuteScript, "F5", Scope: ShortcutScope.Editor, Run: s => (s.CurrentWorkspace?.ExecuteCommand, false)),

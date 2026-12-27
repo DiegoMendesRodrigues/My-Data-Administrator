@@ -510,6 +510,9 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// <summary>The user asked for the preferences window.</summary>
     public event EventHandler? PreferencesRequested;
 
+    /// <summary>Creates an empty database file of the connector and offers a connection to it.</summary>
+    public IAsyncRelayCommand<string> NewDatabaseCommand => _connections.NewDatabaseCommand;
+
     /// <summary>Opens the form of a new connection.</summary>
     [RelayCommand]
     private void NewConnection()

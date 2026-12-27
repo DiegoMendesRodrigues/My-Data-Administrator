@@ -46,6 +46,9 @@ public sealed class DuckDbConnector : IDatabaseConnector, ICapabilityProvider
     public IMetadataProvider MetadataProvider { get; }
 
     /// <inheritdoc />
+    public ILocalDatabaseCreator? FileCreator { get; } = new DuckDbFileCreator();
+
+    /// <inheritdoc />
     public ICatalogProvider? Catalog { get; }
 
     /// <inheritdoc />

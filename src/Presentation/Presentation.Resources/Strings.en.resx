@@ -6395,4 +6395,19 @@ A restore replaces the current data.</value>
   <data name="ConfirmImplicitCommit" xml:space="preserve">
     <value>This server commits the open transaction when it runs this command: what is pending will be saved.</value>
   </data>
+  <data name="MenuNewSqlite" xml:space="preserve">
+    <value>New SQLite database…</value>
+  </data>
+  <data name="MenuNewDuckDb" xml:space="preserve">
+    <value>New DuckDB database…</value>
+  </data>
+  <data name="NewDatabaseCreated" xml:space="preserve">
+    <value>Database created at {0}. Save the connection to use it.</value>
+  </data>
+  <data name="NewDatabaseFailed" xml:space="preserve">
+    <value>The database could not be created: {0}</value>
+  </data>
+  <data name="ErrorDatabaseFileExists" xml:space="preserve">
+    <value>There is already a file with this name; nothing was changed.</value>
+  </data>
 </root>

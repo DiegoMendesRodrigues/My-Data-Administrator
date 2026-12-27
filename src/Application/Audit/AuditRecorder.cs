@@ -61,7 +61,7 @@ internal sealed partial class AuditRecorder(
     /// Records a change on a service outside any database connection (ADR-MDA-105): only the operation and how it ended,
     /// never the name of what was changed.
     /// </summary>
-    public async Task RecordRemoteAsync(string operation, AuditOutcome outcome, string? errorCode)
+    public async Task RecordRemoteAsync(string operation, AuditOutcome outcome, string? errorCode, string service = "github.com")
     {
         try
         {
@@ -71,7 +71,7 @@ internal sealed partial class AuditRecorder(
                 return;
             }
 
-            var details = JsonSerializer.Serialize(new Dictionary<string, object?> { ["service"] = "github.com", ["errorCode"] = errorCode });
+            var details = JsonSerializer.Serialize(new Dictionary<string, object?> { ["service"] = service, ["errorCode"] = errorCode });
             var added = await audit.AddAsync(
                 new AuditEvent(Guid.NewGuid(), null, operation, null, outcome, timeProvider.GetUtcNow(), Guid.NewGuid(), details),
                 CancellationToken.None);

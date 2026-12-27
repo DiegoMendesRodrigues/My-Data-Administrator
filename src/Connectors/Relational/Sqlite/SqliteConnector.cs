@@ -48,6 +48,9 @@ public sealed class SqliteConnector : IDatabaseConnector, ICapabilityProvider
     public IQueryExecutor QueryExecutor { get; } = new SqliteQueryExecutor();
 
     /// <inheritdoc />
+    public ILocalDatabaseCreator? FileCreator { get; } = new SqliteFileCreator();
+
+    /// <inheritdoc />
     public ICatalogProvider? Catalog => _catalog ??= SqliteCatalog.Build(QueryExecutor);
 
     private ICatalogProvider? _catalog;

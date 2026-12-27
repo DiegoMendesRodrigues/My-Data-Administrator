@@ -6395,4 +6395,19 @@ Restaurar substitui os dados atuais.</value>
   <data name="ConfirmImplicitCommit" xml:space="preserve">
     <value>Este servidor confirma a transação aberta ao executar este comando: o que está pendente será gravado.</value>
   </data>
+  <data name="MenuNewSqlite" xml:space="preserve">
+    <value>Novo banco SQLite…</value>
+  </data>
+  <data name="MenuNewDuckDb" xml:space="preserve">
+    <value>Novo banco DuckDB…</value>
+  </data>
+  <data name="NewDatabaseCreated" xml:space="preserve">
+    <value>Banco criado em {0}. Salve a conexão para usá-lo.</value>
+  </data>
+  <data name="NewDatabaseFailed" xml:space="preserve">
+    <value>Não foi possível criar o banco: {0}</value>
+  </data>
+  <data name="ErrorDatabaseFileExists" xml:space="preserve">
+    <value>Já existe um arquivo com esse nome; nada foi alterado.</value>
+  </data>
 </root>

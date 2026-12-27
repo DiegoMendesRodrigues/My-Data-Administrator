@@ -6533,4 +6533,19 @@ public static class Strings
 
     /// <summary>This server commits the open transaction when it runs this command: what is pending will be saved.</summary>
     public static string ConfirmImplicitCommit => Get(nameof(ConfirmImplicitCommit));
+
+    /// <summary>New SQLite database…</summary>
+    public static string MenuNewSqlite => Get(nameof(MenuNewSqlite));
+
+    /// <summary>New DuckDB database…</summary>
+    public static string MenuNewDuckDb => Get(nameof(MenuNewDuckDb));
+
+    /// <summary>Database created at {0}. Save the connection to use it.</summary>
+    public static string NewDatabaseCreated => Get(nameof(NewDatabaseCreated));
+
+    /// <summary>The database could not be created: {0}</summary>
+    public static string NewDatabaseFailed => Get(nameof(NewDatabaseFailed));
+
+    /// <summary>There is already a file with this name; nothing was changed.</summary>
+    public static string ErrorDatabaseFileExists => Get(nameof(ErrorDatabaseFileExists));
 }
