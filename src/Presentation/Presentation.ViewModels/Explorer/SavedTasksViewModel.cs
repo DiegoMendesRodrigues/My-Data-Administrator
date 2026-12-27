@@ -5,7 +5,9 @@ using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Tasks;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Files;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.ViewModels;
@@ -111,6 +113,44 @@ public sealed partial class SavedTasksViewModel : ViewModelBase
 
         await LoadAsync();
         Selected = Tasks.FirstOrDefault(t => t.Id == saved.Value.Id);
+    }
+
+    /// <summary>Writes the script of the task as a file of the open project, never over one that exists (ADR-MDA-085).</summary>
+    [RelayCommand]
+    public async Task SaveToProjectAsync()
+    {
+        if (Kind.Kind != SavedTaskKind.Script || string.IsNullOrWhiteSpace(Name))
+        {
+            Status = Strings.TaskToProjectNeeds;
+            return;
+        }
+
+        var active = await _runner.RunAsync<IProjectUseCases, Result<Guid?>>(u => u.GetActiveAsync(CancellationToken.None));
+        if (active.IsFailure || active.Value is not { } project)
+        {
+            Status = Strings.GitNoProject;
+            return;
+        }
+
+        var invalid = System.IO.Path.GetInvalidFileNameChars();
+        var name = string.Concat(Name.Trim().Select(c => invalid.Contains(c) ? '_' : c));
+        var path = $"Scripts/{name}.sql";
+        var created = await _runner.RunAsync<IProjectFileUseCases, Result<Unit>>(async u =>
+        {
+            await u.CreateFolderAsync(project, "Scripts", CancellationToken.None);
+            return await u.CreateFileAsync(project, path, CancellationToken.None);
+        });
+        var full = created.IsSuccess
+            ? await _runner.RunAsync<IProjectFileUseCases, Result<string>>(u => u.ResolveAsync(project, path, CancellationToken.None))
+            : Result<string>.Failure(created.Error!);
+        if (full.IsFailure)
+        {
+            Status = ErrorTexts.Describe(full.Error!.Code, full.Error.Message);
+            return;
+        }
+
+        var written = await ScriptFileStore.WriteAsync(full.Value, Content, ScriptEncoding.Default, CancellationToken.None);
+        Status = written.IsFailure ? written.Error!.Message : Strings.Format(Strings.TaskSavedToProject, path);
     }
 
     /// <summary>Removes the selected task.</summary>

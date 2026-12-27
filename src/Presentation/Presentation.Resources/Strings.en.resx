@@ -6161,4 +6161,13 @@ A restore replaces the current data.</value>
   <data name="GitUseFolder" xml:space="preserve">
     <value>Use this folder</value>
   </data>
+  <data name="TaskToProject" xml:space="preserve">
+    <value>Save to project</value>
+  </data>
+  <data name="TaskToProjectNeeds" xml:space="preserve">
+    <value>Name a script task.</value>
+  </data>
+  <data name="TaskSavedToProject" xml:space="preserve">
+    <value>Saved to the project as {0}.</value>
+  </data>
 </root>

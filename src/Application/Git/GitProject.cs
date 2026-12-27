@@ -51,6 +51,7 @@ internal sealed class GitProject(IGitClient git, IProjectRepository projects, IP
 
     public static IEnumerable<string> Lines(GitOutgoingDto outgoing, IReadOnlyList<PublicationFinding> findings) =>
     [
+        outgoing.Digest,
         .. outgoing.Files,
         .. outgoing.Lines.Select(l => l.Path + ":" + l.Line + ":" + l.Text),
         .. findings.Select(f => f.Risk + ":" + f.Path + ":" + f.Line),

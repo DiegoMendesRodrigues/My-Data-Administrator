@@ -179,18 +179,32 @@ internal sealed partial class GitClient : IGitClient
     }
 
     public Task<Result<Unit>> StageAsync(GitLocation location, IReadOnlyList<string> paths, CancellationToken cancellationToken) =>
-        DoAsync(location, ["add", "-A", "--", .. paths], cancellationToken);
+        OnPathsAsync(location, ["add", "-A"], paths, cancellationToken);
+
+    // By the standard input: a long list of paths does not fit in a command line.
+    private async Task<Result<Unit>> OnPathsAsync(
+        GitLocation location, IReadOnlyList<string> command, IReadOnlyList<string> paths, CancellationToken cancellationToken)
+    {
+        if (paths.Count == 0)
+        {
+            return Result.Success();
+        }
+
+        using var input = new MemoryStream(Encoding.UTF8.GetBytes(string.Join('\0', paths)));
+        return await DoAsync(location, [.. command, "--pathspec-from-file=-", "--pathspec-file-nul"], cancellationToken, input)
+            .ConfigureAwait(false);
+    }
 
     public async Task<Result<Unit>> UnstageAsync(GitLocation location, IReadOnlyList<string> paths, CancellationToken cancellationToken)
     {
         var head = await RunAsync(location, ["rev-parse", "--verify", "-q", "HEAD"], cancellationToken).ConfigureAwait(false);
-        return await DoAsync(
-            location, head.IsFailure ? ["rm", "--cached", "-r", "-q", "--", .. paths] : ["restore", "--staged", "--", .. paths], cancellationToken)
+        return await OnPathsAsync(
+            location, head.IsFailure ? ["rm", "--cached", "-r", "-q"] : ["restore", "--staged"], paths, cancellationToken)
             .ConfigureAwait(false);
     }
 
     public Task<Result<Unit>> DiscardAsync(GitLocation location, IReadOnlyList<string> paths, CancellationToken cancellationToken) =>
-        DoAsync(location, ["restore", "--worktree", "--", .. paths], cancellationToken);
+        OnPathsAsync(location, ["restore", "--worktree"], paths, cancellationToken);
 
     public async Task<Result<Unit>> CommitAsync(GitLocation location, string message, CancellationToken cancellationToken)
     {
@@ -250,7 +264,7 @@ internal sealed partial class GitClient : IGitClient
     }
 
     public Task<Result<GitOutgoingDto>> GetStagedAsync(GitLocation location, CancellationToken cancellationToken) =>
-        AddedAsync(location, ["diff", "--cached", "-U0", "--no-ext-diff", "--no-textconv", "--no-color", "--no-renames", "--ignore-submodules=all", "--"], cancellationToken);
+        AddedAsync(location, ["diff", "--cached", "--full-index", "-U0", "--no-ext-diff", "--no-textconv", "--no-color", "--no-renames", "--ignore-submodules=all", "--"], cancellationToken);
 
     public async Task<Result<GitOutgoingDto>> GetUnpushedAsync(GitLocation location, string remote, CancellationToken cancellationToken)
     {
@@ -262,7 +276,7 @@ internal sealed partial class GitClient : IGitClient
         return await AddedAsync(
             location,
             [
-                "log", "-p", "-U0", "--no-ext-diff", "--no-textconv", "--no-color", "--no-renames", "--no-show-signature",
+                "log", "-p", "--full-index", "-U0", "--no-ext-diff", "--no-textconv", "--no-color", "--no-renames", "--no-show-signature",
                 "--ignore-submodules=all", "--diff-merges=first-parent", "--format=commit:%H", "HEAD", "--not", "--remotes=" + remote, "--",
             ],
             cancellationToken).ConfigureAwait(false);
@@ -642,6 +656,10 @@ internal sealed partial class GitClient : IGitClient
             "-c", "maintenance.auto=false",
             "-c", "gc.auto=0",
             "-c", "core.quotepath=false",
+            // What is read and sent must not depend on the preferences of the user: paths are parsed, and only the branch goes.
+            "-c", "diff.noprefix=false",
+            "-c", "diff.mnemonicPrefix=false",
+            "-c", "push.followTags=false",
             .. extra,
             .. command,
         ];

@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using MyDataAdministrator.Application.Contracts.Git;
 
 namespace MyDataAdministrator.Infrastructure.Git;
@@ -126,6 +128,8 @@ internal static class GitParsers
             notRead.Add(string.Empty);
         }
 
-        return new GitOutgoingDto(lines, [.. files], [.. notRead], commits);
+        // The full object names of the diff stand for every content, binary files included.
+        var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(diff)));
+        return new GitOutgoingDto(lines, [.. files], [.. notRead], commits, digest);
     }
 }

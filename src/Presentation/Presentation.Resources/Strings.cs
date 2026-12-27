@@ -6299,4 +6299,13 @@ public static class Strings
 
     /// <summary>Use this folder</summary>
     public static string GitUseFolder => Get(nameof(GitUseFolder));
+
+    /// <summary>Save to project</summary>
+    public static string TaskToProject => Get(nameof(TaskToProject));
+
+    /// <summary>Name a script task.</summary>
+    public static string TaskToProjectNeeds => Get(nameof(TaskToProjectNeeds));
+
+    /// <summary>Saved to the project as {0}.</summary>
+    public static string TaskSavedToProject => Get(nameof(TaskSavedToProject));
 }

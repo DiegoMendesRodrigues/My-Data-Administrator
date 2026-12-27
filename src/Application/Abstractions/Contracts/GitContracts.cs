@@ -115,8 +115,8 @@ public sealed record GitCloneDto(
 /// <summary>A line added by what is about to be committed or pushed.</summary>
 public sealed record GitAddedLine(string Path, int Line, string Text);
 
-/// <summary>What is about to leave: the added lines and what could not be read.</summary>
-public sealed record GitOutgoingDto(IReadOnlyList<GitAddedLine> Lines, IReadOnlyList<string> Files, IReadOnlyList<string> NotRead, int Commits);
+/// <summary>What is about to leave: the added lines, what could not be read and a digest of the whole difference.</summary>
+public sealed record GitOutgoingDto(IReadOnlyList<GitAddedLine> Lines, IReadOnlyList<string> Files, IReadOnlyList<string> NotRead, int Commits, string Digest);
 
 /// <summary>How serious a finding of the publication check is.</summary>
 public enum PublicationRisk

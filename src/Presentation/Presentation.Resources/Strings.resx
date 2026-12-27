@@ -6161,4 +6161,13 @@ Restaurar substitui os dados atuais.</value>
   <data name="GitUseFolder" xml:space="preserve">
     <value>Usar esta pasta</value>
   </data>
+  <data name="TaskToProject" xml:space="preserve">
+    <value>Salvar no projeto</value>
+  </data>
+  <data name="TaskToProjectNeeds" xml:space="preserve">
+    <value>Dê um nome a uma tarefa de script.</value>
+  </data>
+  <data name="TaskSavedToProject" xml:space="preserve">
+    <value>Gravado no projeto em {0}.</value>
+  </data>
 </root>

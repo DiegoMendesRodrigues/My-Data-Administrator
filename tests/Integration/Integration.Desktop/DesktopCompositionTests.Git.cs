@@ -192,5 +192,21 @@ public sealed partial class DesktopCompositionTests
         preview = (await RunAsync<IGitCommitUseCase, Result<GitCommitPreview>>(u => u.PrepareAsync(project.Id, Ct))).Value;
         Ok(await RunAsync<IGitCommitUseCase, Result<Unit>>(u => u.CommitAsync(project.Id, "primeiro", preview.Token, Ct)));
         Assert.Empty((await GitOverview(project.Id)).Value.Status!.Changes);
+
+        // A binary file adds no line, and still changes what was shown. Hundreds of paths go at once.
+        var binary = Path.Combine(project.RootPath, "Documentos", "a.bin");
+        await File.WriteAllBytesAsync(binary, [0, 1, 2], Ct);
+        var many = Enumerable.Range(0, 1_500).Select(i => $"Documentos/um nome bem comprido de arquivo {i:D5}.txt").ToArray();
+        foreach (var name in many)
+        {
+            Write(project.RootPath, name, "x\n");
+        }
+
+        Ok(await RunAsync<IGitRepositoryUseCases, Result<Unit>>(u => u.StageAsync(project.Id, ["Documentos/a.bin", .. many], true, Ct)));
+        preview = (await RunAsync<IGitCommitUseCase, Result<GitCommitPreview>>(u => u.PrepareAsync(project.Id, Ct))).Value;
+        await File.WriteAllBytesAsync(binary, [0, 9, 9], Ct);
+        Ok(await RunAsync<IGitRepositoryUseCases, Result<Unit>>(u => u.StageAsync(project.Id, ["Documentos/a.bin"], true, Ct)));
+        stale = await RunAsync<IGitCommitUseCase, Result<Unit>>(u => u.CommitAsync(project.Id, "segundo", preview.Token, Ct));
+        Assert.Equal("git.confirmation_required", stale.Error!.Code);
     }
 }
