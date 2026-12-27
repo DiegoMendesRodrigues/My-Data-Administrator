@@ -49,11 +49,11 @@ internal sealed class GitProject(IGitClient git, IProjectRepository projects, IP
     public static string HashOf(params IEnumerable<string>[] parts) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\u0001', parts.Select(p => string.Join('\0', p))))));
 
+    /// <summary>What the confirmation is tied to: the digest stands for the whole text of the difference.</summary>
     public static IEnumerable<string> Lines(GitOutgoingDto outgoing, IReadOnlyList<PublicationFinding> findings) =>
     [
         outgoing.Digest,
         .. outgoing.Files,
-        .. outgoing.Lines.Select(l => l.Path + ":" + l.Line + ":" + l.Text),
         .. findings.Select(f => f.Risk + ":" + f.Path + ":" + f.Line),
     ];
 

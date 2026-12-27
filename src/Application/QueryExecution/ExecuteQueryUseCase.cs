@@ -123,7 +123,8 @@ internal sealed partial class ExecuteQueryUseCase(
         }
 
         // A schema change on a server without transactional DDL commits what is pending: said before, never found out after.
-        var implicitCommit = handle.Transaction.IsOpen && ChangesSchema(intent) && !TransactionalDdl(handle);
+        var implicitCommit = manual && ChangesSchema(intent) && !TransactionalDdl(handle)
+            && CommitsPendingWork(connectorId, request.Sql, split, handle.Transaction.IsOpen);
 
         var confirmed = false;
         if (assessment.Decision == RiskDecision.Confirm || implicitCommit)
@@ -230,6 +231,15 @@ internal sealed partial class ExecuteQueryUseCase(
         {
             userToken.ThrowIfCancellationRequested();
             var span = spans[i];
+
+            // The server ended the manual transaction since the last statement: running now would write outside of any transaction.
+            if (handle.Transaction.IsOpen && !handle.Session.InTransaction)
+            {
+                failure = await FollowTransactionAsync(handle, StatementIntent.Read, null) ?? ApplicationErrors.TransactionLost;
+                results.Add(new StatementResultDto(i, span.Start, span.Length, false, 0, null, failure.Code, failure.Message, []));
+                break;
+            }
+
             var statementStarted = timeProvider.GetTimestamp();
             var bound = parameterService.Bind(
                 dialects.Resolve(handle.Context.ConnectorId.Value).Id, request.Sql.Substring(span.Start, span.Length), request.Parameters);
@@ -245,6 +255,7 @@ internal sealed partial class ExecuteQueryUseCase(
             IReadOnlyList<QueryResultPageDto> statementPages = [];
             long? affected = null;
             Error? error = null;
+            var cancelled = false;
             var statementIntent = handle.Transaction.Manual
                 ? classifier.Classify(handle.Context.ConnectorId.Value, bound.Text)
                 : StatementIntent.Read;
@@ -268,11 +279,7 @@ internal sealed partial class ExecuteQueryUseCase(
                 var executed = await handle.Connector.QueryExecutor.ExecuteAsync(handle.Session, command, progress, linked.Token);
                 if (executed.IsFailure)
                 {
-                    if (executed.IsCancelled && userToken.IsCancellationRequested)
-                    {
-                        LogCancelled(logger, operationId);
-                        return Result<QueryExecutionSummaryDto>.Cancelled();
-                    }
+                    cancelled = executed.IsCancelled && userToken.IsCancellationRequested;
 
                     // The connectors report a timeout as a cancellation; the statements that already ran stay in the summary.
                     error = executed.IsCancelled ? ApplicationErrors.QueryTimeout : executed.Error;
@@ -287,10 +294,21 @@ internal sealed partial class ExecuteQueryUseCase(
             {
                 error = ApplicationErrors.QueryTimeout;
             }
+            catch (OperationCanceledException) when (userToken.IsCancellationRequested)
+            {
+                cancelled = true;
+            }
 
+            // Also after a cancellation: it may have ended the transaction on the server.
             if (handle.Transaction.IsOpen)
             {
-                error = await FollowTransactionAsync(handle, statementIntent, error);
+                error = await FollowTransactionAsync(handle, statementIntent, cancelled ? Error.Cancelled : error);
+            }
+
+            if (cancelled)
+            {
+                LogCancelled(logger, operationId);
+                return Result<QueryExecutionSummaryDto>.Cancelled();
             }
 
             pages.AddRange(statementPages);
@@ -344,6 +362,28 @@ internal sealed partial class ExecuteQueryUseCase(
         }
 
         return error;
+    }
+
+    // Whether a schema change of the script finds something pending: what was open before it, or what the script itself wrote.
+    private bool CommitsPendingWork(string connectorId, string sql, SqlSplitResult split, bool pending)
+    {
+        foreach (var span in split.Statements)
+        {
+            var intent = classifier.Classify(connectorId, sql.Substring(span.Start, span.Length));
+            if (ChangesSchema(intent))
+            {
+                if (pending)
+                {
+                    return true;
+                }
+            }
+            else
+            {
+                pending |= intent != StatementIntent.Read;
+            }
+        }
+
+        return false;
     }
 
     private static bool ChangesSchema(StatementIntent intent) =>

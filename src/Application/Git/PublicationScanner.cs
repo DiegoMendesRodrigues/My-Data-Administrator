@@ -23,14 +23,15 @@ internal static partial class PublicationScanner
     [GeneratedRegex(@"\b(AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,}|glpat-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|sk-(ant-)?[A-Za-z0-9_-]{32,})")]
     private static partial Regex Token();
 
-    [GeneratedRegex(@"[a-z][a-z0-9+.-]*://[^/\s:@'""]+:[^/\s@'""]+@", RegexOptions.IgnoreCase)]
-    private static partial Regex AddressWithPassword();
+    // The lines come from files that are not trusted and may have megabytes: these run in linear time, whatever the text.
+    private const RegexOptions Linear = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking;
 
-    [GeneratedRegex(@"\b(PASSWORD\s*=?\s*|IDENTIFIED\s+BY\s+)N?'[^']+'", RegexOptions.IgnoreCase)]
-    private static partial Regex SqlPassword();
+    private static readonly Regex AddressWithPassword = new(@"[a-z][a-z0-9+.-]*://[^/\s:@'""]+:[^/\s@'""]+@", Linear);
 
-    [GeneratedRegex(@"(\b(Server|Host|Data Source)\s*=.*\b(Pwd|Password)\s*=\s*[^;\s'""]+)|(\b(Pwd|Password)\s*=\s*[^;\s'""]+.*;\s*(Server|Host|Data Source)\s*=)", RegexOptions.IgnoreCase)]
-    private static partial Regex ConnectionPassword();
+    private static readonly Regex SqlPassword = new(@"\b(PASSWORD\s*=?\s*|IDENTIFIED\s+BY\s+)N?'[^']+'", Linear);
+
+    private static readonly Regex ConnectionPassword = new(
+        @"(\b(Server|Host|Data Source)\s*=.*\b(Pwd|Password)\s*=\s*[^;\s'""]+)|(\b(Pwd|Password)\s*=\s*[^;\s'""]+.*;\s*(Server|Host|Data Source)\s*=)", Linear);
 
     [GeneratedRegex(@"^\s*(INSERT\s+INTO\b|\(.*\)\s*[,;]\s*$)", RegexOptions.IgnoreCase)]
     private static partial Regex DataRow();
@@ -57,9 +58,9 @@ internal static partial class PublicationScanner
 
                 var rule = PrivateKey().IsMatch(line.Text) ? "private_key"
                     : Token().IsMatch(line.Text) ? "token"
-                    : AddressWithPassword().IsMatch(line.Text) ? "address_password"
-                    : SqlPassword().IsMatch(line.Text) ? "sql_password"
-                    : ConnectionPassword().IsMatch(line.Text) ? "connection_password"
+                    : AddressWithPassword.IsMatch(line.Text) ? "address_password"
+                    : SqlPassword.IsMatch(line.Text) ? "sql_password"
+                    : ConnectionPassword.IsMatch(line.Text) ? "connection_password"
                     : null;
                 if (rule is not null)
                 {

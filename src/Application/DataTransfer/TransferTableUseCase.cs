@@ -75,7 +75,7 @@ internal sealed class TransferTableUseCase(
 
         var transactional = target.Capabilities.GetState(CapabilityKeys.Transactions).IsUsable();
         var assessment = riskEvaluator.Evaluate(new RiskRequest(
-            StatementIntent.Write, new SqlRiskFacts(StatementRisk.None, TargetOf(request.TargetObjectId)), target.Context.Environment, target.Context.ReadOnly));
+            StatementIntent.Write, new SqlRiskFacts(StatementRisk.None, ObjectNames.Of(request.TargetObjectId)), target.Context.Environment, target.Context.ReadOnly));
         if (assessment.Decision == RiskDecision.Block || target.Context.ReadOnly)
         {
             await auditRecorder.RecordAsync(new AuditEntry(
@@ -124,8 +124,8 @@ internal sealed class TransferTableUseCase(
         var key = KeyOf(targetColumns.Value, mapped, source.Context.ConnectorId.Value, target.Context.ConnectorId.Value);
         var mode = there.Value == 0 ? TransferExistingRows.AppendAll : request.ExistingRows;
         var analysis = new TransferAnalysisDto(
-            TargetOf(request.SourceObjectId),
-            TargetOf(request.TargetObjectId),
+            ObjectNames.Of(request.SourceObjectId),
+            ObjectNames.Of(request.TargetObjectId),
             counted.Value,
             [.. mapped.Select(m => new TransferColumnMapping(m.Source.Name, m.Target.Name))],
             [.. targetColumns.Value.Where(c => mapped.All(m => m.Target.Name != c.Name)).Select(c => c.Name)],
@@ -165,7 +165,7 @@ internal sealed class TransferTableUseCase(
             }
 
             assessment = riskEvaluator.Evaluate(new RiskRequest(
-                StatementIntent.Write, new SqlRiskFacts(StatementRisk.Destructive, TargetOf(request.TargetObjectId)), target.Context.Environment, target.Context.ReadOnly));
+                StatementIntent.Write, new SqlRiskFacts(StatementRisk.Destructive, ObjectNames.Of(request.TargetObjectId)), target.Context.Environment, target.Context.ReadOnly));
         }
 
         var replacing = mode == TransferExistingRows.Replace;
@@ -222,12 +222,6 @@ internal sealed class TransferTableUseCase(
                 return outcome;
             }
         }
-    }
-
-    private static string TargetOf(string objectId)
-    {
-        var parts = objectId.Split('/');
-        return parts.Length > 1 ? string.Join('.', parts[1..].Select(Uri.UnescapeDataString)) : objectId;
     }
 
     private static TransferReportDto Refused(string code, string message, TransferAnalysisDto analysis) =>

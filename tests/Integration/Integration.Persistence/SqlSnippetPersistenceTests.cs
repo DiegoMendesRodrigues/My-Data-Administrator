@@ -20,7 +20,7 @@ public sealed class SqlSnippetPersistenceTests : IDisposable
         SqliteConnection.ClearAllPools();
         if (Directory.Exists(_directory))
         {
-            Directory.Delete(_directory, recursive: true);
+            TestFolder.Delete(_directory);
         }
     }
 

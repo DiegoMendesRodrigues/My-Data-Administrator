@@ -58,7 +58,7 @@ internal sealed class ApplyDataChangesUseCase(
         var hasDelete = request.Changes.Any(c => c.Kind == RowChangeKind.Delete);
         var assessment = riskEvaluator.Evaluate(new RiskRequest(
             StatementIntent.Write,
-            new SqlRiskFacts(hasDelete ? StatementRisk.Destructive : StatementRisk.None, TargetOf(request.ObjectId)),
+            new SqlRiskFacts(hasDelete ? StatementRisk.Destructive : StatementRisk.None, ObjectNames.Of(request.ObjectId)),
             handle.Context.Environment,
             handle.Context.ReadOnly));
         if (assessment.Decision == RiskDecision.Block || handle.Context.ReadOnly)
@@ -117,12 +117,6 @@ internal sealed class ApplyDataChangesUseCase(
                 handle.Context, Guid.NewGuid(), StatementIntent.Write, assessment, confirmed, hash, request.Changes.Count, auditOutcome, errorCode, "data.edit"));
             return outcome;
         }
-    }
-
-    private static string TargetOf(string objectId)
-    {
-        var parts = objectId.Split('/');
-        return parts.Length > 1 ? string.Join('.', parts[1..]) : objectId;
     }
 
     /// <summary>Canonical hash of the set: table, then each change in order, with invariant text and length prefixes.</summary>
@@ -276,7 +270,7 @@ internal sealed class ApplyDataChangesUseCase(
 
     // Types whose equality is not reliable (approximate numbers, times of different precisions) or not allowed by the
     // server (large objects, documents, shapes) stay out of the comparison (ADR-MDA-094).
-    private static List<EditValue>? Expected(IReadOnlyList<BrowseColumnDto> columns, RowChangeDto change)
+    private static List<EditValue>? Expected(IDataEditProvider editor, IReadOnlyList<BrowseColumnDto> columns, RowChangeDto change)
     {
         if (change.Originals is not { Count: > 0 } originals)
         {
@@ -286,7 +280,8 @@ internal sealed class ApplyDataChangesUseCase(
         var expected = new List<EditValue>();
         foreach (var (name, value) in originals)
         {
-            if (columns.FirstOrDefault(c => c.Name == name) is { } column && IsComparable(column.DataType, value))
+            if (columns.FirstOrDefault(c => c.Name == name) is { } column
+                && editor.CanCompare(column.DataType ?? string.Empty) && IsComparable(column.DataType, value))
             {
                 expected.Add(new EditValue(name, value));
             }
@@ -345,6 +340,6 @@ internal sealed class ApplyDataChangesUseCase(
 
         return change.Key is null
             ? Error.Validation("edit.key_invalid", "The row key is missing.")
-            : editor.BuildUpdate(target, values, change.Key, Expected(columns, change));
+            : editor.BuildUpdate(target, values, change.Key, Expected(editor, columns, change));
     }
 }

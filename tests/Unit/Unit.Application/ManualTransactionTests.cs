@@ -1,12 +1,14 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
+using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Audit;
 using MyDataAdministrator.Application.Contracts.Queries;
 using MyDataAdministrator.Application.History;
 using MyDataAdministrator.Application.QueryExecution;
 using MyDataAdministrator.Application.Transactions;
+using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.UnitTests.Application.Fakes;
@@ -48,8 +50,6 @@ public sealed class ManualTransactionTests
         var handle = _sessions.Add(new FakeConnector(connector), readOnly, [CanExecute, Transactions, .. extra]);
         return (handle.Session.Descriptor.SessionId.Value, (FakeSession)handle.Session);
     }
-
-
 
     private async Task<QueryExecutionSummaryDto> Run(Guid session, string sql, string? token = null)
     {
@@ -143,6 +143,60 @@ public sealed class ManualTransactionTests
         Assert.Equal("session.transaction_lost", summary.ErrorCode);
         Assert.Null(Control().Get(id).Value.OpenedAt);
         Assert.Single(_audit.Items, a => a.Operation == "transaction.lost");
+    }
+
+    [Fact]
+    public async Task AfterTheServerEndedIt_TheNextChangeDoesNotRun()
+    {
+        var (id, session) = Open();
+        Control().SetManual(id, true, null);
+        await Run(id, "insert into t values (1)");
+        session.EndedByServer();
+        var executor = (FakeConnector)Assert.Single(_sessions.Handles).Value.Connector;
+        var before = executor.Commands.Count;
+
+        var summary = await Run(id, "insert into t values (2); insert into t values (3)");
+
+        Assert.Equal("session.transaction_lost", summary.ErrorCode);
+        Assert.Equal(before, executor.Commands.Count);
+        Assert.Equal(1, session.Begins);
+    }
+
+    [Fact]
+    public async Task CancellationThatEndsIt_IsNoticed()
+    {
+        var (id, session) = Open();
+        Control().SetManual(id, true, null);
+        await Run(id, "insert into t values (1)");
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        var executor = (FakeConnector)Assert.Single(_sessions.Handles).Value.Connector;
+        executor.OnExecute = (_, _) =>
+        {
+            session.EndedByServer();
+            cancel.Cancel();
+            return Task.FromResult(Result<QueryExecutionResult>.Cancelled());
+        };
+
+        var result = await Execute().ExecuteAsync(
+            new QueryExecutionRequest(id, "update t set a = 1 where a = 2", QueryExecutionMode.Script, null, new Dictionary<string, object?>()),
+            null, cancel.Token);
+
+        Assert.True(result.IsCancelled);
+        Assert.Null(Control().Get(id).Value.OpenedAt);
+        Assert.Single(_audit.Items, a => a.Operation == "transaction.lost");
+    }
+
+    [Theory]
+    [InlineData("insert into t values (1); create table x (a int)", true)]
+    [InlineData("create table x (a int); insert into x values (1)", false)]
+    public async Task ImplicitCommit_CountsWhatTheScriptItselfWrote(string sql, bool asked)
+    {
+        var (id, _) = Open("mysql");
+        Control().SetManual(id, true, null);
+
+        var summary = await Run(id, sql);
+
+        Assert.Equal(asked, summary.Confirmation?.ImplicitCommit ?? false);
     }
 
     [Fact]

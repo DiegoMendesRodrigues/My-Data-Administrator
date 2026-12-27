@@ -25,6 +25,28 @@ public sealed partial class DesktopCompositionTests
         Assert.True(process.ExitCode == 0, string.Join(' ', arguments) + ": " + error);
     }
 
+    [Theory]
+    [InlineData("2026-12-27T10:00:00-03:00", 2026)]
+    [InlineData("2026-12-27T10:00:00+99:99", 1970)]
+    [InlineData("not a date", 1970)]
+    public void Git_ADateThatCannotBeRead_DoesNotStopTheHistory(string date, int year)
+    {
+        var commit = Assert.Single(Infrastructure.Git.GitParsers.Log($"abc\u001fme\u001f{date}\u001f\u001ftitle\0"));
+
+        Assert.Equal(year, commit.When.Year);
+    }
+
+    [Fact]
+    public async Task Git_FolderOfTheProjectRemoved_IsAnErrorAndNotAnException()
+    {
+        var gone = Path.Combine(Path.GetTempPath(), "mda-gone-" + Guid.NewGuid().ToString("N"));
+        var client = new Infrastructure.Git.GitClient();
+
+        var status = await client.StageAsync(new("git", gone, null), ["a.sql"], Ct);
+
+        Assert.Equal("project.io_failed", status.Error!.Code);
+    }
+
     [Fact]
     public async Task Git_RepositoryInsideTheProject_TurnsGitOffAndRunsNothing()
     {

@@ -27,6 +27,12 @@ public interface IDataEditProvider
     Result<DatabaseCommand> BuildUpdate(
         DataEditTarget target, IReadOnlyList<EditValue> values, IReadOnlyList<object?> key, IReadOnlyList<EditValue>? expected = null);
 
+    /// <summary>
+    /// Whether the server accepts <c>=</c> between a column of this type and the value read from it, so it can be one of the
+    /// expected values of <see cref="BuildUpdate"/>.
+    /// </summary>
+    bool CanCompare(string dataType) => true;
+
     /// <summary>Inserts a row with only <paramref name="values"/>; omitted columns take their default.</summary>
     Result<DatabaseCommand> BuildInsert(DataEditTarget target, IReadOnlyList<EditValue> values);
 

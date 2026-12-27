@@ -110,7 +110,7 @@ internal sealed class AccessControlUseCases(
             }
 
             var (auditOutcome, errorCode) = outcome.IsFailure
-                ? (AuditOutcome.Cancelled, (string?)null)
+                ? (outcome.IsCancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed, outcome.IsCancelled ? null : outcome.Error?.Code)
                 : outcome.Value.Applied ? (AuditOutcome.Succeeded, null) : (AuditOutcome.Failed, outcome.Value.ErrorCode);
             await auditRecorder.RecordAsync(new AuditEntry(
                 handle.Context, Guid.NewGuid(), StatementIntent.Administrative, assessment, true, scriptHash, steps.Count,

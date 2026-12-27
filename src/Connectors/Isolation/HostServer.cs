@@ -101,7 +101,15 @@ public static class HostServer
                 switch (frame[0])
                 {
                     case Wire.Cancel:
-                        _running?.Cancel();
+                        try
+                        {
+                            _running?.Cancel();
+                        }
+                        catch (ObjectDisposedException)
+                        {
+                            // The request ended at this very moment: there is nothing left to cancel.
+                        }
+
                         break;
                     case Wire.Ping:
                         await SendAsync(Wire.Build(Wire.Pong)).ConfigureAwait(false);

@@ -66,9 +66,14 @@ internal sealed partial class GitClient : IGitClient
 
         // What a repository inside the project says is never read by the check below, and cannot be trusted by hash.
         var nested = NestedRepositories(location.Root);
-        if (nested.Count > 0)
+        if (nested.IsFailure)
         {
-            return new GitRepositoryDto(GitState.BlockedConfiguration, string.Empty, nested, null, false);
+            return nested.Error!;
+        }
+
+        if (nested.Value.Count > 0)
+        {
+            return new GitRepositoryDto(GitState.BlockedConfiguration, string.Empty, nested.Value, null, false);
         }
 
         var config = await ReadConfigurationAsync(location, cancellationToken).ConfigureAwait(false);
@@ -524,7 +529,15 @@ internal sealed partial class GitClient : IGitClient
             return Fail("project.name_taken", "The destination must be a new or empty folder.", ErrorCategory.Validation);
         }
 
-        Directory.CreateDirectory(parent);
+        try
+        {
+            Directory.CreateDirectory(parent);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return Fail("project.io_failed", "The folder could not be created.", ErrorCategory.Dependency);
+        }
+
         var temporary = Path.Combine(parent, $".mda-clone-{Guid.NewGuid():N}");
         var clone = new GitCloneDto(temporary, folder, 0, 0, [], [], []);
         var done = false;
@@ -774,7 +787,20 @@ internal sealed partial class GitClient : IGitClient
 
     // Git enters a folder of the index that holds a .git and obeys its configuration (ADR-MDA-087). Hidden folders are looked
     // into; on Windows a linked folder is followed by Git, so it counts as a repository inside.
-    private static IReadOnlyList<string> NestedRepositories(string root)
+    private static Result<IReadOnlyList<string>> NestedRepositories(string root)
+    {
+        try
+        {
+            return Result<IReadOnlyList<string>>.Success(FindNested(root));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The folder is gone or cannot be read: without looking, Git does not run.
+            return Fail("project.io_failed", "The folder of the project could not be read.", ErrorCategory.Dependency);
+        }
+    }
+
+    private static List<string> FindNested(string root)
     {
         var found = new List<string>();
         var pending = new Stack<DirectoryInfo>();
@@ -852,7 +878,13 @@ internal sealed partial class GitClient : IGitClient
         GitLocation location, IReadOnlyList<string> command, int limit, CancellationToken cancellationToken,
         bool write = false, Stream? input = null, Action<string>? progress = null, string? hooks = null, bool literalPaths = true)
     {
-        if (NestedRepositories(location.Root).Count > 0)
+        var nested = NestedRepositories(location.Root);
+        if (nested.IsFailure)
+        {
+            return nested.Error!;
+        }
+
+        if (nested.Value.Count > 0)
         {
             return Fail("git.blocked_configuration", "There is a repository inside the project.", ErrorCategory.Validation);
         }

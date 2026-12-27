@@ -86,6 +86,16 @@ public sealed class RelationalEditBuilderTests
     }
 
     [Fact]
+    public void CanCompare_LeavesOutTheTypesWithoutEquality()
+    {
+        Assert.False(new RelationalEditBuilder(BrowseDialect.SqlServer).CanCompare("text"));
+        Assert.True(new RelationalEditBuilder(BrowseDialect.SqlServer).CanCompare("money"));
+        Assert.False(new RelationalEditBuilder(BrowseDialect.PostgreSql).CanCompare("money"));
+        Assert.True(new RelationalEditBuilder(BrowseDialect.PostgreSql).CanCompare("text"));
+        Assert.False(new RelationalEditBuilder(BrowseDialect.Oracle).CanCompare("LONG"));
+    }
+
+    [Fact]
     public void Refuses_Views_UnknownColumns_KeyChanges_AndMismatchedKeys()
     {
         var builder = new RelationalEditBuilder(BrowseDialect.Sqlite);

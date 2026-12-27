@@ -86,6 +86,15 @@ public sealed class RelationalEditBuilder(BrowseDialect dialect) : IDataEditProv
     }
 
     /// <inheritdoc />
+    public bool CanCompare(string dataType)
+    {
+        ArgumentNullException.ThrowIfNull(dataType);
+        return ReferenceEquals(dialect, BrowseDialect.SqlServer) ? !dataType.Equals("text", StringComparison.OrdinalIgnoreCase)
+            : ReferenceEquals(dialect, BrowseDialect.PostgreSql) ? !dataType.Equals("money", StringComparison.OrdinalIgnoreCase)
+            : !ReferenceEquals(dialect, BrowseDialect.Oracle) || !dataType.StartsWith("LONG", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <inheritdoc />
     public Result<DatabaseCommand> BuildInsert(DataEditTarget target, IReadOnlyList<EditValue> values)
     {
         ArgumentNullException.ThrowIfNull(values);

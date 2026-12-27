@@ -36,6 +36,11 @@ public sealed partial class GitViewModel(IUseCaseRunner useCases, IPathPickerSer
     private CancellationTokenSource? _running;
     private string? _historyPath;
     private int _load;
+    private int _diffLoad;
+    private Guid? _questionProject;
+
+    // The project whose files are on the screen: another one may have been opened since they were read.
+    private Guid? _shown;
 
     /// <inheritdoc />
     public override string Title => "Git";
@@ -259,6 +264,7 @@ public sealed partial class GitViewModel(IUseCaseRunner useCases, IPathPickerSer
         var load = ++_load;
         if (Project() is not { } project)
         {
+            _shown = null;
             Clear(Strings.GitNoProject);
             return;
         }
@@ -267,6 +273,17 @@ public sealed partial class GitViewModel(IUseCaseRunner useCases, IPathPickerSer
         if (load != _load || project.Id != Project()?.Id)
         {
             return;
+        }
+
+        if (_shown != project.Id)
+        {
+            _shown = project.Id;
+            _historyPath = null;
+            Commits.Clear();
+            CommitFiles.Clear();
+            Branches.Clear();
+            Diff.Clear();
+            DropQuestion();
         }
 
         if (overview.IsFailure)
@@ -354,17 +371,52 @@ public sealed partial class GitViewModel(IUseCaseRunner useCases, IPathPickerSer
         CommitFiles.Clear();
         Branches.Clear();
         Diff.Clear();
-        Question = null;
+        DropQuestion();
+    }
+
+    // The question of a clone stays: only its answer says what to do with the folder already downloaded.
+    private void DropQuestion()
+    {
+        if (Question?.Decline is null)
+        {
+            Question = null;
+        }
+    }
+
+    /// <summary>Another project was opened: a page already used shows it instead of the files of the previous one.</summary>
+    internal async Task OnProjectChangedAsync()
+    {
+        if (_load == 0 || _shown == Project()?.Id)
+        {
+            return;
+        }
+
+        await RefreshAsync();
+        if (TabIndex == 1)
+        {
+            await LoadHistoryAsync(more: false);
+        }
+        else if (TabIndex == 2)
+        {
+            await LoadBranchesAsync();
+        }
     }
 
     private async Task ShowDiffAsync(GitDiffRequest request)
     {
+        // Only the last file chosen is shown, whatever the order the answers come in.
+        var load = ++_diffLoad;
         if (Project() is not { } project)
         {
             return;
         }
 
         var diff = await useCases.RunAsync<IGitRepositoryUseCases, Result<GitDiffDto>>(u => u.GetDiffAsync(project.Id, request, CancellationToken.None));
+        if (load != _diffLoad || project.Id != Project()?.Id)
+        {
+            return;
+        }
+
         Diff.Clear();
         if (diff.IsFailure)
         {
@@ -474,7 +526,19 @@ public sealed partial class GitViewModel(IUseCaseRunner useCases, IPathPickerSer
         Func<TUseCase, ProjectDto, Action<string>, CancellationToken, Task<Result<Unit>>> operation, string done, bool touchesFiles = false)
         where TUseCase : notnull
     {
-        if (IsBusy || Project() is not { } project || (touchesFiles && RefuseUnsaved(project)))
+        if (IsBusy || Project() is not { } project)
+        {
+            return false;
+        }
+
+        // What was chosen on the screen belongs to the project shown, never to one opened after it.
+        if (_shown != project.Id)
+        {
+            await RefreshAsync();
+            return false;
+        }
+
+        if (touchesFiles && RefuseUnsaved(project))
         {
             return false;
         }
@@ -546,12 +610,23 @@ public sealed partial class GitViewModel(IUseCaseRunner useCases, IPathPickerSer
     [RelayCommand]
     private void Cancel() => _running?.Cancel();
 
+    partial void OnQuestionChanged(GitQuestion? value) => _questionProject = value is null ? null : _shown;
+
     [RelayCommand]
     private async Task AnswerAsync()
     {
         if (Question is { } question)
         {
+            // The action runs on the open project: an answer given after another one was opened must not reach its files. Only the
+            // clone, which has something to give up, does not depend on the project.
+            var asked = _questionProject;
             Question = null;
+            if (question.Decline is null && asked != Project()?.Id)
+            {
+                await RefreshAsync();
+                return;
+            }
+
             await question.Accept();
         }
     }
@@ -745,8 +820,8 @@ public sealed partial class GitViewModel(IUseCaseRunner useCases, IPathPickerSer
     /// <summary>Shows the history of one file.</summary>
     internal async Task ShowHistoryAsync(string path)
     {
-        _historyPath = path;
         await RefreshAsync();
+        _historyPath = path;
         if (TabIndex == 1)
         {
             await LoadHistoryAsync(more: false);
