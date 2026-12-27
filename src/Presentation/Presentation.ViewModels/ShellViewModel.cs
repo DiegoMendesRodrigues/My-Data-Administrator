@@ -57,7 +57,8 @@ public sealed partial class ShellViewModel : ViewModelBase
         Search.SearchViewModel search,
         ShortcutMap shortcuts,
         AboutViewModel about,
-        WorkspaceHost workspaces)
+        WorkspaceHost workspaces,
+        Projects.ProjectPanelViewModel? project = null)
     {
         ArgumentNullException.ThrowIfNull(workspaces);
         ArgumentNullException.ThrowIfNull(preferences);
@@ -83,6 +84,15 @@ public sealed partial class ShellViewModel : ViewModelBase
         SearchPage = search;
 
         OpenTabs = [];
+        if (project is not null)
+        {
+            project.Explorer = Explorer;
+            project.ShowPage = page => CurrentPage = page;
+            project.ClosePage = page => CloseTabCommand.Execute(page);
+            project.TextPages = () => OpenTabs.OfType<Projects.TextFileViewModel>();
+            Project = project;
+        }
+
         Appearance = preferences;
         _currentPage = Empty;
         _connections = connections;
@@ -126,6 +136,16 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     /// <summary>Pages available in the navigation list.</summary>
     public ReadOnlyCollection<PageViewModel> Pages { get; }
+
+    /// <summary>The "Projeto" tab of the left panel; null only in tests that do not use projects.</summary>
+    public Projects.ProjectPanelViewModel? Project { get; }
+
+    /// <summary>The "save" shortcut and menu: the text file of a project or the tab of the session.</summary>
+    public System.Windows.Input.ICommand? SaveDocumentCommand =>
+        CurrentPage is Projects.TextFileViewModel file ? file.SaveCommand : CurrentWorkspace?.SaveCommand;
+
+    /// <summary>Whether a text file of a project has changes that would be lost.</summary>
+    public bool HasUnsavedTextFiles => OpenTabs.OfType<Projects.TextFileViewModel>().Any(f => f.IsDirty);
 
     /// <summary>What the About window shows.</summary>
     public AboutViewModel About { get; }
@@ -321,6 +341,11 @@ public sealed partial class ShellViewModel : ViewModelBase
         await Appearance.LoadAsync();
         await Shortcuts.LoadAsync();
         await _connections.OnNavigatedToAsync();
+        if (Project is not null)
+        {
+            await Project.InitializeAsync();
+        }
+
         LastNavigation = CurrentPage.OnNavigatedToAsync();
         await LastNavigation;
 
@@ -405,6 +430,33 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// <summary>Records that the user clicked or typed in the current page.</summary>
     public void MarkPageUsed() => CurrentPage.WasUsed = true;
 
+    /// <summary>Opens the "Projeto" tab of the left panel.</summary>
+    [RelayCommand]
+    private void ShowProject()
+    {
+        if (Project is not null)
+        {
+            Appearance.ShowNavigator = true;
+            Project.IsShown = true;
+        }
+    }
+
+    /// <summary>Asks for a new project in the left panel.</summary>
+    [RelayCommand]
+    private void NewProject()
+    {
+        ShowProject();
+        Project?.NewProjectCommand.Execute(null);
+    }
+
+    /// <summary>Asks for a folder to open as a project.</summary>
+    [RelayCommand]
+    private void OpenProject()
+    {
+        ShowProject();
+        Project?.OpenFolderCommand.Execute(null);
+    }
+
     /// <summary>Goes back to the page shown before.</summary>
     [RelayCommand(CanExecute = nameof(CanGoBack))]
     private void Back() => Step(_back, _forward);
@@ -428,6 +480,13 @@ public sealed partial class ShellViewModel : ViewModelBase
 
         if (page == Empty)
         {
+            return;
+        }
+
+        if (page is Projects.TextFileViewModel { IsDirty: true, CloseAccepted: false } unsaved)
+        {
+            unsaved.IsAskingToClose = true;
+            CurrentPage = unsaved;
             return;
         }
 
@@ -685,6 +744,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         OnPropertyChanged(nameof(NavigationSelection));
         OnPropertyChanged(nameof(SelectedTab));
         OnPropertyChanged(nameof(AccessText));
+        OnPropertyChanged(nameof(SaveDocumentCommand));
         Watch(newValue as SessionWorkspaceViewModel);
         OnPropertyChanged(nameof(IsProduction));
         OnPropertyChanged(nameof(IsBusy));

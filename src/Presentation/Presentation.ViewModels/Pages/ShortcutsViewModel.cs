@@ -125,6 +125,7 @@ public sealed partial class ShortcutsViewModel : ViewModelBase
     private static string Title(ShortcutArea area) => area switch
     {
         ShortcutArea.File => Strings.MenuFile,
+        ShortcutArea.Project => Strings.MenuProject,
         ShortcutArea.Database => Strings.MenuDatabase,
         ShortcutArea.Sql => Strings.MenuSql,
         ShortcutArea.Tools => Strings.MenuTools,

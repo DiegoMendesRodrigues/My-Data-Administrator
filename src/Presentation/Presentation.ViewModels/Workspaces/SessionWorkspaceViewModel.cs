@@ -943,12 +943,16 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [RelayCommand]
     private async Task OpenFileAsync()
     {
-        var path = await _files.PickOpenPathAsync(CancellationToken.None);
-        if (path is null)
+        if (await _files.PickOpenPathAsync(CancellationToken.None) is { } path)
         {
-            return;
+            await OpenPathAsync(path);
         }
+    }
 
+    /// <summary>Opens a script file in a tab; used by the file dialog and by the project.</summary>
+    public async Task OpenPathAsync(string path)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
         var full = Path.GetFullPath(path);
         if (Tabs.FirstOrDefault(t => t.FilePath is { } p && string.Equals(p, full, StringComparison.OrdinalIgnoreCase)) is { } open)
         {
@@ -987,6 +991,15 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
             }
         }
 
+        var sameFile = tab.FilePath is { } opened && string.Equals(opened, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase);
+        if (sameFile && tab.FileStamp is { } known && ScriptFileStore.Stamp(path) is { } now && now != known)
+        {
+            // Saving again, after the warning, keeps the version of the editor.
+            tab.FileStamp = now;
+            tab.ShowStatus(Strings.Format(Strings.ScriptChangedOutside, tab.Name), error: true);
+            return false;
+        }
+
         var result = await _files.WriteAsync(path, tab.Document.GetText(), tab.Encoding, CancellationToken.None);
         if (result.IsFailure)
         {
@@ -995,6 +1008,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         }
 
         tab.MarkSaved(Path.GetFullPath(path));
+        tab.FileStamp = ScriptFileStore.Stamp(path);
         tab.ShowStatus(Strings.Format(Strings.EditorSaved, tab.Name), error: false);
         return true;
     }

@@ -5599,4 +5599,187 @@ A restore replaces the current data.</value>
   <data name="ErrorTransferTargetReferenced" xml:space="preserve">
     <value>The table {0} refers to the target by a foreign key; the target is not emptied.</value>
   </data>
+  <data name="NavigatorConnections" xml:space="preserve">
+    <value>Connections</value>
+  </data>
+  <data name="NavigatorProject" xml:space="preserve">
+    <value>Project</value>
+  </data>
+  <data name="MenuProject" xml:space="preserve">
+    <value>Project</value>
+  </data>
+  <data name="ProjectNew" xml:space="preserve">
+    <value>New project</value>
+  </data>
+  <data name="ProjectOpenFolder" xml:space="preserve">
+    <value>Open folder as project</value>
+  </data>
+  <data name="ProjectClose" xml:space="preserve">
+    <value>Close project</value>
+  </data>
+  <data name="ProjectForget" xml:space="preserve">
+    <value>Remove from the list</value>
+  </data>
+  <data name="ProjectShow" xml:space="preserve">
+    <value>Show the Project panel</value>
+  </data>
+  <data name="ProjectNone" xml:space="preserve">
+    <value>No project is open. Create a project or open a folder.</value>
+  </data>
+  <data name="ProjectChoose" xml:space="preserve">
+    <value>Projects</value>
+  </data>
+  <data name="ProjectName" xml:space="preserve">
+    <value>Project name</value>
+  </data>
+  <data name="ProjectFolder" xml:space="preserve">
+    <value>Project folder</value>
+  </data>
+  <data name="ProjectBrowse" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="ProjectCreate" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="ProjectFilesCreated" xml:space="preserve">
+    <value>mda-project.json, the folders Scripts, Modelos and Documentos, .gitignore and .gitattributes will be created.</value>
+  </data>
+  <data name="ProjectCreateFile" xml:space="preserve">
+    <value>The folder has no mda-project.json. Create the file? Nothing else changes.</value>
+  </data>
+  <data name="ProjectConfirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="ProjectNewScript" xml:space="preserve">
+    <value>New script</value>
+  </data>
+  <data name="ProjectNewFolder" xml:space="preserve">
+    <value>New folder</value>
+  </data>
+  <data name="ProjectOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="ProjectRename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="ProjectDuplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="ProjectDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ProjectSetConnection" xml:space="preserve">
+    <value>Set connection...</value>
+  </data>
+  <data name="ProjectAddConnection" xml:space="preserve">
+    <value>Add connection...</value>
+  </data>
+  <data name="ProjectRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="ProjectCopyPath" xml:space="preserve">
+    <value>Copy relative path</value>
+  </data>
+  <data name="ProjectScriptName" xml:space="preserve">
+    <value>Script name (in {0})</value>
+  </data>
+  <data name="ProjectFolderName" xml:space="preserve">
+    <value>Folder name (in {0})</value>
+  </data>
+  <data name="ProjectNewName" xml:space="preserve">
+    <value>New name of {0}</value>
+  </data>
+  <data name="ProjectAliasName" xml:space="preserve">
+    <value>New alias. It is published with the project: do not use server names.</value>
+  </data>
+  <data name="ProjectDeleteFile" xml:space="preserve">
+    <value>Delete {0} from the disk? If it is not in a commit it cannot be recovered.</value>
+  </data>
+  <data name="ProjectRemoveConnection" xml:space="preserve">
+    <value>Remove the connection {0} from the project? The connection profile stays.</value>
+  </data>
+  <data name="ProjectChooseConnection" xml:space="preserve">
+    <value>Connection of {0}</value>
+  </data>
+  <data name="ProjectNoConnection" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="ProjectConnections" xml:space="preserve">
+    <value>Project connections</value>
+  </data>
+  <data name="ProjectNotLinked" xml:space="preserve">
+    <value>not set</value>
+  </data>
+  <data name="ProjectLinkItem" xml:space="preserve">
+    <value>link, not opened</value>
+  </data>
+  <data name="ProjectRootItem" xml:space="preserve">
+    <value>the root</value>
+  </data>
+  <data name="ProjectTruncated" xml:space="preserve">
+    <value>The list is incomplete: too many files or folders that could not be read.</value>
+  </data>
+  <data name="ProjectNotOpenable" xml:space="preserve">
+    <value>The application does not open this kind of file.</value>
+  </data>
+  <data name="ProjectManifestBroken" xml:space="preserve">
+    <value>The file mda-project.json is invalid or in conflict: the project is shown without it.</value>
+  </data>
+  <data name="ProjectManifestNewer" xml:space="preserve">
+    <value>The project was saved by a newer version and will not be changed.</value>
+  </data>
+  <data name="ProjectFolderInvalid" xml:space="preserve">
+    <value>Give the full path of a folder.</value>
+  </data>
+  <data name="ProjectFolderRefused" xml:space="preserve">
+    <value>This folder cannot be a project: choose a folder of its own.</value>
+  </data>
+  <data name="ProjectFolderMissing" xml:space="preserve">
+    <value>The folder of the project no longer exists.</value>
+  </data>
+  <data name="ProjectAlreadyExists" xml:space="preserve">
+    <value>The folder already is a project: use Open folder.</value>
+  </data>
+  <data name="ProjectNameInvalid" xml:space="preserve">
+    <value>Give a name of up to 100 characters.</value>
+  </data>
+  <data name="ProjectNameTaken" xml:space="preserve">
+    <value>There is already a file, folder or connection with this name.</value>
+  </data>
+  <data name="ProjectPathRefused" xml:space="preserve">
+    <value>This name is not accepted inside a project.</value>
+  </data>
+  <data name="ProjectLinkRefused" xml:space="preserve">
+    <value>Symbolic links and junctions are not opened.</value>
+  </data>
+  <data name="ProjectIoFailed" xml:space="preserve">
+    <value>The project file could not be read or written.</value>
+  </data>
+  <data name="ProjectFileTooLarge" xml:space="preserve">
+    <value>The file does not exist or is too large.</value>
+  </data>
+  <data name="ProjectMismatch" xml:space="preserve">
+    <value>The connection is of another kind of database.</value>
+  </data>
+  <data name="ProjectNotFound" xml:space="preserve">
+    <value>The project is no longer in the list.</value>
+  </data>
+  <data name="TextFileSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="TextFileOpenConnected" xml:space="preserve">
+    <value>Choose a connection and open</value>
+  </data>
+  <data name="TextFileClose" xml:space="preserve">
+    <value>Close without saving</value>
+  </data>
+  <data name="TextFileKeep" xml:space="preserve">
+    <value>Keep editing</value>
+  </data>
+  <data name="TextFileUnsaved" xml:space="preserve">
+    <value>{0} has unsaved changes.</value>
+  </data>
+  <data name="ScriptChangedOutside" xml:space="preserve">
+    <value>{0} changed outside the application. Save again to keep your version, or reopen the file.</value>
+  </data>
 </root>

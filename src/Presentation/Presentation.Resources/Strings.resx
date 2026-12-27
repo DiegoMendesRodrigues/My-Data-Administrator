@@ -5599,4 +5599,187 @@ Restaurar substitui os dados atuais.</value>
   <data name="ErrorTransferTargetReferenced" xml:space="preserve">
     <value>A tabela {0} aponta para o destino por chave estrangeira; ele não é esvaziado.</value>
   </data>
+  <data name="NavigatorConnections" xml:space="preserve">
+    <value>Conexões</value>
+  </data>
+  <data name="NavigatorProject" xml:space="preserve">
+    <value>Projeto</value>
+  </data>
+  <data name="MenuProject" xml:space="preserve">
+    <value>Projeto</value>
+  </data>
+  <data name="ProjectNew" xml:space="preserve">
+    <value>Novo projeto</value>
+  </data>
+  <data name="ProjectOpenFolder" xml:space="preserve">
+    <value>Abrir pasta como projeto</value>
+  </data>
+  <data name="ProjectClose" xml:space="preserve">
+    <value>Fechar projeto</value>
+  </data>
+  <data name="ProjectForget" xml:space="preserve">
+    <value>Remover da lista</value>
+  </data>
+  <data name="ProjectShow" xml:space="preserve">
+    <value>Mostrar o painel Projeto</value>
+  </data>
+  <data name="ProjectNone" xml:space="preserve">
+    <value>Nenhum projeto aberto. Crie um projeto ou abra uma pasta.</value>
+  </data>
+  <data name="ProjectChoose" xml:space="preserve">
+    <value>Projetos</value>
+  </data>
+  <data name="ProjectName" xml:space="preserve">
+    <value>Nome do projeto</value>
+  </data>
+  <data name="ProjectFolder" xml:space="preserve">
+    <value>Pasta do projeto</value>
+  </data>
+  <data name="ProjectBrowse" xml:space="preserve">
+    <value>Procurar...</value>
+  </data>
+  <data name="ProjectCreate" xml:space="preserve">
+    <value>Criar</value>
+  </data>
+  <data name="ProjectFilesCreated" xml:space="preserve">
+    <value>Serão criados: mda-project.json, as pastas Scripts, Modelos e Documentos, .gitignore e .gitattributes.</value>
+  </data>
+  <data name="ProjectCreateFile" xml:space="preserve">
+    <value>A pasta não tem mda-project.json. Criar o arquivo? Nada mais será alterado.</value>
+  </data>
+  <data name="ProjectConfirm" xml:space="preserve">
+    <value>Confirmar</value>
+  </data>
+  <data name="ProjectNewScript" xml:space="preserve">
+    <value>Novo script</value>
+  </data>
+  <data name="ProjectNewFolder" xml:space="preserve">
+    <value>Nova pasta</value>
+  </data>
+  <data name="ProjectOpen" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="ProjectRename" xml:space="preserve">
+    <value>Renomear</value>
+  </data>
+  <data name="ProjectDuplicate" xml:space="preserve">
+    <value>Duplicar</value>
+  </data>
+  <data name="ProjectDelete" xml:space="preserve">
+    <value>Excluir</value>
+  </data>
+  <data name="ProjectSetConnection" xml:space="preserve">
+    <value>Definir conexão...</value>
+  </data>
+  <data name="ProjectAddConnection" xml:space="preserve">
+    <value>Adicionar conexão...</value>
+  </data>
+  <data name="ProjectRemove" xml:space="preserve">
+    <value>Remover</value>
+  </data>
+  <data name="ProjectCopyPath" xml:space="preserve">
+    <value>Copiar caminho relativo</value>
+  </data>
+  <data name="ProjectScriptName" xml:space="preserve">
+    <value>Nome do script (em {0})</value>
+  </data>
+  <data name="ProjectFolderName" xml:space="preserve">
+    <value>Nome da pasta (em {0})</value>
+  </data>
+  <data name="ProjectNewName" xml:space="preserve">
+    <value>Novo nome de {0}</value>
+  </data>
+  <data name="ProjectAliasName" xml:space="preserve">
+    <value>Novo apelido. Ele será publicado com o projeto: não use nomes de servidores.</value>
+  </data>
+  <data name="ProjectDeleteFile" xml:space="preserve">
+    <value>Excluir {0} do disco? Se não estiver em um commit, não pode ser recuperado.</value>
+  </data>
+  <data name="ProjectRemoveConnection" xml:space="preserve">
+    <value>Remover a conexão {0} do projeto? O perfil da conexão continua.</value>
+  </data>
+  <data name="ProjectChooseConnection" xml:space="preserve">
+    <value>Conexão de {0}</value>
+  </data>
+  <data name="ProjectNoConnection" xml:space="preserve">
+    <value>Nenhuma</value>
+  </data>
+  <data name="ProjectConnections" xml:space="preserve">
+    <value>Conexões do projeto</value>
+  </data>
+  <data name="ProjectNotLinked" xml:space="preserve">
+    <value>não definida</value>
+  </data>
+  <data name="ProjectLinkItem" xml:space="preserve">
+    <value>link, não aberto</value>
+  </data>
+  <data name="ProjectRootItem" xml:space="preserve">
+    <value>a raiz</value>
+  </data>
+  <data name="ProjectTruncated" xml:space="preserve">
+    <value>A lista está incompleta: há arquivos demais ou pastas que não puderam ser lidas.</value>
+  </data>
+  <data name="ProjectNotOpenable" xml:space="preserve">
+    <value>Este tipo de arquivo não é aberto pelo aplicativo.</value>
+  </data>
+  <data name="ProjectManifestBroken" xml:space="preserve">
+    <value>O arquivo mda-project.json está inválido ou em conflito: o projeto é mostrado sem ele.</value>
+  </data>
+  <data name="ProjectManifestNewer" xml:space="preserve">
+    <value>O projeto foi salvo por uma versão mais nova e não será alterado.</value>
+  </data>
+  <data name="ProjectFolderInvalid" xml:space="preserve">
+    <value>Informe o caminho completo de uma pasta.</value>
+  </data>
+  <data name="ProjectFolderRefused" xml:space="preserve">
+    <value>Esta pasta não pode ser um projeto: escolha uma pasta própria.</value>
+  </data>
+  <data name="ProjectFolderMissing" xml:space="preserve">
+    <value>A pasta do projeto não existe mais.</value>
+  </data>
+  <data name="ProjectAlreadyExists" xml:space="preserve">
+    <value>A pasta já é um projeto: use Abrir pasta.</value>
+  </data>
+  <data name="ProjectNameInvalid" xml:space="preserve">
+    <value>Informe um nome de até 100 caracteres.</value>
+  </data>
+  <data name="ProjectNameTaken" xml:space="preserve">
+    <value>Já existe um arquivo, pasta ou conexão com este nome.</value>
+  </data>
+  <data name="ProjectPathRefused" xml:space="preserve">
+    <value>Este nome não é aceito dentro de um projeto.</value>
+  </data>
+  <data name="ProjectLinkRefused" xml:space="preserve">
+    <value>Links simbólicos e junções não são abertos.</value>
+  </data>
+  <data name="ProjectIoFailed" xml:space="preserve">
+    <value>Não foi possível ler ou gravar o arquivo do projeto.</value>
+  </data>
+  <data name="ProjectFileTooLarge" xml:space="preserve">
+    <value>O arquivo não existe ou é grande demais.</value>
+  </data>
+  <data name="ProjectMismatch" xml:space="preserve">
+    <value>A conexão é de outro tipo de banco.</value>
+  </data>
+  <data name="ProjectNotFound" xml:space="preserve">
+    <value>O projeto não está mais na lista.</value>
+  </data>
+  <data name="TextFileSave" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="TextFileOpenConnected" xml:space="preserve">
+    <value>Escolher conexão e abrir</value>
+  </data>
+  <data name="TextFileClose" xml:space="preserve">
+    <value>Fechar sem salvar</value>
+  </data>
+  <data name="TextFileKeep" xml:space="preserve">
+    <value>Continuar editando</value>
+  </data>
+  <data name="TextFileUnsaved" xml:space="preserve">
+    <value>{0} tem alterações não salvas.</value>
+  </data>
+  <data name="ScriptChangedOutside" xml:space="preserve">
+    <value>{0} mudou fora do aplicativo. Salve de novo para manter a sua versão, ou reabra o arquivo.</value>
+  </data>
 </root>

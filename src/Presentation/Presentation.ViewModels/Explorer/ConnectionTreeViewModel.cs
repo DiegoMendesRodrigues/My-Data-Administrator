@@ -581,6 +581,12 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
 
     private ConnectionNodeViewModel? Node(Guid id) => _nodes.GetValueOrDefault(id);
 
+    /// <summary>Every saved connection.</summary>
+    internal IEnumerable<ConnectionItemViewModel> Profiles => _nodes.Values.Select(n => n.Item);
+
+    /// <summary>The node of a connection, or null when it no longer exists.</summary>
+    internal ConnectionNodeViewModel? NodeOf(Guid id) => Node(id);
+
     private void OnConnectionsChanged(object? sender, NotifyCollectionChangedEventArgs e) => Rebuild();
 
     private void Rebuild()

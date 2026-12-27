@@ -30,7 +30,11 @@ public sealed record ScriptEncoding(ScriptEncodingKind Kind, string NewLine)
 /// <param name="Text">The text.</param>
 /// <param name="Encoding">How to write it back.</param>
 /// <param name="FellBackToLatin1">True when the bytes were not valid UTF-8 and were read as Latin-1.</param>
-public sealed record ScriptFileContent(string Path, string Text, ScriptEncoding Encoding, bool FellBackToLatin1);
+public sealed record ScriptFileContent(string Path, string Text, ScriptEncoding Encoding, bool FellBackToLatin1)
+{
+    /// <summary>What the file was like when read, to notice a change made outside the application.</summary>
+    public string? Stamp { get; init; }
+}
 
 /// <summary>The file and format the user picked for an export.</summary>
 /// <param name="Path">Full path.</param>
@@ -139,14 +143,37 @@ public static class ScriptFileCodec
 /// <summary>Disk access for scripts; the file dialogs live in the Avalonia layer.</summary>
 public static class ScriptFileStore
 {
+    /// <summary>The largest file opened in the editor.</summary>
+    public const long MaxBytes = 64L * 1024 * 1024;
+
+    /// <summary>Changes whenever the file changes; null when it cannot be read.</summary>
+    public static string? Stamp(string path)
+    {
+        try
+        {
+            var info = new FileInfo(path);
+            return info.Exists ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{info.LastWriteTimeUtc.Ticks}:{info.Length}") : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Reads and decodes a file.</summary>
     public static async Task<Result<ScriptFileContent>> ReadAsync(string path, CancellationToken cancellationToken)
     {
         try
         {
+            var stamp = Stamp(path);
+            if (new FileInfo(path) is { Exists: true, Length: > MaxBytes })
+            {
+                return new Error("project.file_too_large", "The file is too large.", ErrorCategory.Validation);
+            }
+
             var bytes = await File.ReadAllBytesAsync(path, cancellationToken);
             var (text, encoding, fellBack) = ScriptFileCodec.Decode(bytes);
-            return new ScriptFileContent(Path.GetFullPath(path), text, encoding, fellBack);
+            return new ScriptFileContent(Path.GetFullPath(path), text, encoding, fellBack) { Stamp = stamp };
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {

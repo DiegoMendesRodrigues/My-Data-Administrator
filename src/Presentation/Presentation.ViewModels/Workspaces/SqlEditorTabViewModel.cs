@@ -117,8 +117,12 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
     }
 
     /// <summary>Replaces the text with the content of a file that was just read; the tab is clean afterwards.</summary>
+    /// <summary>The state of the file when last read or written.</summary>
+    internal string? FileStamp { get; set; }
+
     internal void Load(ScriptFileContent file)
     {
+        FileStamp = file.Stamp;
         Document.SetText(file.Text);
         Encoding = file.Encoding;
         MarkSaved(file.Path);

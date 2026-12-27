@@ -1,0 +1,117 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:MyDataAdministrator.Presentation.ViewModels.Projects;assembly=MyDataAdministrator.Presentation.ViewModels"
+             xmlns:contracts="clr-namespace:MyDataAdministrator.Application.Contracts.Projects;assembly=MyDataAdministrator.Application.Abstractions"
+             xmlns:res="clr-namespace:MyDataAdministrator.Presentation.Resources;assembly=MyDataAdministrator.Presentation.Resources"
+             xmlns:services="clr-namespace:MyDataAdministrator.Presentation.Controls.Services"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.ProjectPanelView"
+             x:DataType="vm:ProjectPanelViewModel">
+  <DockPanel Margin="6">
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="2">
+      <Button Name="NewProjectButton" Classes="tool" Command="{Binding NewProjectCommand}" ToolTip.Tip="{x:Static res:Strings.ProjectNew}" AutomationProperties.Name="{x:Static res:Strings.ProjectNew}">
+        <PathIcon Data="{DynamicResource IconProject}" Foreground="{DynamicResource IconBlueBrush}" />
+      </Button>
+      <Button Name="OpenProjectButton" Classes="tool" Command="{Binding OpenFolderCommand}" ToolTip.Tip="{x:Static res:Strings.ProjectOpenFolder}" AutomationProperties.Name="{x:Static res:Strings.ProjectOpenFolder}">
+        <PathIcon Data="{DynamicResource IconFolder}" Foreground="{DynamicResource IconBlueBrush}" />
+      </Button>
+      <Button Classes="tool" Command="{Binding RefreshCommand}" ToolTip.Tip="{x:Static res:Strings.MenuRefresh}" AutomationProperties.Name="{x:Static res:Strings.MenuRefresh}">
+        <PathIcon Data="{DynamicResource IconRefresh}" Foreground="{DynamicResource IconBlueBrush}" />
+      </Button>
+      <Button Classes="tool" Command="{Binding AddConnectionCommand}" IsEnabled="{Binding HasProject}" ToolTip.Tip="{x:Static res:Strings.ProjectAddConnection}" AutomationProperties.Name="{x:Static res:Strings.ProjectAddConnection}">
+        <PathIcon Data="{DynamicResource IconPlugAdd}" Foreground="{DynamicResource IconBlueBrush}" />
+      </Button>
+      <Button Classes="tool" Command="{Binding CloseProjectCommand}" ToolTip.Tip="{x:Static res:Strings.ProjectClose}" AutomationProperties.Name="{x:Static res:Strings.ProjectClose}">
+        <PathIcon Data="{DynamicResource IconClose}" Foreground="{DynamicResource IconGrayBrush}" />
+      </Button>
+      <Button Classes="tool" Command="{Binding ForgetProjectCommand}" ToolTip.Tip="{x:Static res:Strings.ProjectForget}" AutomationProperties.Name="{x:Static res:Strings.ProjectForget}">
+        <PathIcon Data="{DynamicResource IconDelete}" Foreground="{DynamicResource IconGrayBrush}" />
+      </Button>
+    </StackPanel>
+
+    <ComboBox DockPanel.Dock="Top" Name="ProjectList" Margin="0,4" HorizontalAlignment="Stretch" ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject}"
+              PlaceholderText="{x:Static res:Strings.ProjectChoose}" AutomationProperties.Name="{x:Static res:Strings.ProjectChoose}">
+      <ComboBox.ItemTemplate>
+        <DataTemplate DataType="contracts:ProjectDto">
+          <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding RootPath}" />
+        </DataTemplate>
+      </ComboBox.ItemTemplate>
+    </ComboBox>
+
+    <TextBlock DockPanel.Dock="Top" Name="ProjectWarning" Text="{Binding Warning}" IsVisible="{Binding HasWarning}" TextWrapping="Wrap"
+               Foreground="{DynamicResource SystemFillColorCautionBrush}" Margin="0,2" />
+
+    <!-- The question being asked: a name, a folder, a choice or a confirmation. -->
+    <StackPanel DockPanel.Dock="Top" Spacing="4" IsVisible="{Binding HasPrompt}" Name="ProjectPromptPanel">
+      <TextBox Name="PromptText" Text="{Binding Prompt.Text}" IsVisible="{Binding Prompt.HasText, FallbackValue=False}"
+               AutomationProperties.Name="{x:Static res:Strings.ProjectName}" PlaceholderText="{x:Static res:Strings.ProjectName}" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" IsVisible="{Binding Prompt.HasFolder, FallbackValue=False}">
+        <TextBox Name="PromptFolder" Text="{Binding Prompt.Folder}" PlaceholderText="{x:Static res:Strings.ProjectFolder}" AutomationProperties.Name="{x:Static res:Strings.ProjectFolder}" />
+        <Button Grid.Column="1" services:ButtonIcon.Name="Folder" Content="{x:Static res:Strings.ProjectBrowse}" Command="{Binding BrowseFolderCommand}" />
+      </Grid>
+      <ComboBox Name="PromptChoice" HorizontalAlignment="Stretch" ItemsSource="{Binding Prompt.Choices}" SelectedItem="{Binding Prompt.Choice}"
+                IsVisible="{Binding Prompt.HasChoices, FallbackValue=False}" AutomationProperties.Name="{x:Static res:Strings.ProjectConfirm}" />
+      <services:ConfirmationBox Name="PromptBox" Lines="{Binding Prompt.Lines}" ConfirmText="{x:Static res:Strings.ProjectConfirm}" DismissText="{x:Static res:Strings.ConfirmCancel}"
+                                ConfirmCommand="{Binding AcceptPromptCommand}" DismissCommand="{Binding DismissPromptCommand}" />
+    </StackPanel>
+
+    <Panel>
+      <TextBlock Text="{x:Static res:Strings.ProjectNone}" TextWrapping="Wrap" IsVisible="{Binding !HasProject}" Margin="0,8" />
+      <TreeView Name="ProjectTree" ItemsSource="{Binding Nodes}" SelectedItem="{Binding SelectedNode}" IsVisible="{Binding HasProject}" DoubleTapped="OnDoubleTapped" KeyDown="OnKeyDown">
+        <TreeView.Styles>
+          <Style Selector="TreeViewItem" x:DataType="vm:ProjectNodeViewModel">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+          </Style>
+        </TreeView.Styles>
+        <TreeView.ItemTemplate>
+          <TreeDataTemplate DataType="vm:ProjectNodeViewModel" ItemsSource="{Binding Children}">
+            <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent">
+              <PathIcon Width="13" Height="13" Data="{DynamicResource IconFolder}" Foreground="{DynamicResource IconOrangeBrush}" IsVisible="{Binding IsFolder}" />
+              <PathIcon Width="13" Height="13" Data="{DynamicResource IconScript}" Foreground="{DynamicResource IconBlueBrush}" IsVisible="{Binding IsFile}" />
+              <PathIcon Width="13" Height="13" Data="{DynamicResource IconProject}" Foreground="{DynamicResource IconGreenBrush}" IsVisible="{Binding IsSection}" />
+              <PathIcon Width="13" Height="13" Data="{DynamicResource IconPlug}" Foreground="{DynamicResource IconBlueBrush}" IsVisible="{Binding IsConnection}" />
+              <PathIcon Width="13" Height="13" Data="{DynamicResource IconStar}" Foreground="{DynamicResource IconOrangeBrush}" IsVisible="{Binding IsShortcut}" />
+              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Badge}" FontWeight="Bold" ToolTip.Tip="{Binding BadgeText}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Detail}" Opacity="0.7" VerticalAlignment="Center" />
+              <StackPanel.ContextMenu>
+                <ContextMenu x:DataType="vm:ProjectNodeViewModel">
+                  <MenuItem Header="{x:Static res:Strings.ProjectOpen}" IsVisible="{Binding CanOpen}" Command="{Binding $parent[TreeView].((vm:ProjectPanelViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}">
+                    <MenuItem.Icon><PathIcon Data="{DynamicResource IconFolder}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.ProjectSetConnection}" IsVisible="{Binding IsFile}" Command="{Binding $parent[TreeView].((vm:ProjectPanelViewModel)DataContext).SetConnectionCommand}" CommandParameter="{Binding}">
+                    <MenuItem.Icon><PathIcon Data="{DynamicResource IconPlug}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.ProjectSetConnection}" IsVisible="{Binding IsConnection}" Command="{Binding $parent[TreeView].((vm:ProjectPanelViewModel)DataContext).SetConnectionCommand}" CommandParameter="{Binding}">
+                    <MenuItem.Icon><PathIcon Data="{DynamicResource IconPlug}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.ProjectAddConnection}" IsVisible="{Binding IsConnections}" Command="{Binding $parent[TreeView].((vm:ProjectPanelViewModel)DataContext).AddConnectionCommand}">
+                    <MenuItem.Icon><PathIcon Data="{DynamicResource IconPlugAdd}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.ProjectNewScript}" IsVisible="{Binding IsFolder}" Command="{Binding $parent[TreeView].((vm:ProjectPanelViewModel)DataContext).NewScriptCommand}" CommandParameter="{Binding}">
+                    <MenuItem.Icon><PathIcon Data="{DynamicResource IconNewScript}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.ProjectNewFolder}" IsVisible="{Binding IsFolder}" Command="{Binding $parent[TreeView].((vm:ProjectPanelViewModel)DataContext).NewFolderCommand}" CommandParameter="{Binding}">
+                    <MenuItem.Icon><PathIcon Data="{DynamicResource IconFolder}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.ProjectRename}" IsVisible="{Binding CanRename}" Command="{Binding $parent[TreeView].((vm:ProjectPanelViewModel)DataContext).RenameCommand}" CommandParameter="{Binding}">
+                    <MenuItem.Icon><PathIcon Data="{DynamicResource IconNewScript}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.ProjectDuplicate}" IsVisible="{Binding IsFile}" Command="{Binding $parent[TreeView].((vm:ProjectPanelViewModel)DataContext).DuplicateCommand}" CommandParameter="{Binding}">
+                    <MenuItem.Icon><PathIcon Data="{DynamicResource IconCopy}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.ProjectCopyPath}" IsVisible="{Binding IsOnDisk}" Click="OnCopyPathAsync">
+                    <MenuItem.Icon><PathIcon Data="{DynamicResource IconCopy}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{x:Static res:Strings.ProjectDelete}" IsVisible="{Binding CanDelete}" Command="{Binding $parent[TreeView].((vm:ProjectPanelViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}">
+                    <MenuItem.Icon><PathIcon Data="{DynamicResource IconDelete}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+                  </MenuItem>
+                </ContextMenu>
+              </StackPanel.ContextMenu>
+            </StackPanel>
+          </TreeDataTemplate>
+        </TreeView.ItemTemplate>
+      </TreeView>
+    </Panel>
+  </DockPanel>
+</UserControl>

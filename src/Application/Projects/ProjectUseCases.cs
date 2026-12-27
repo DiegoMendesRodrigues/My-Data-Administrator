@@ -19,6 +19,7 @@ internal sealed class ProjectUseCases(
     TimeProvider time) : IProjectUseCases
 {
     internal const string ActiveKey = "project.active";
+    internal const string PanelKey = "navigator.tab";
     internal const int MaxNameLength = 100;
 
     public string DefaultFolder => files.DefaultFolder;
@@ -158,6 +159,15 @@ internal sealed class ProjectUseCases(
 
     public Task<Result<Unit>> SetActiveAsync(Guid? projectId, CancellationToken cancellationToken) =>
         preferences.SetAsync(ActiveKey, projectId?.ToString("D") ?? string.Empty, cancellationToken);
+
+    public async Task<Result<bool>> GetPanelShownAsync(CancellationToken cancellationToken)
+    {
+        var value = await preferences.GetAsync(PanelKey, cancellationToken).ConfigureAwait(false);
+        return value.IsFailure ? value.Error! : value.Value == "project";
+    }
+
+    public Task<Result<Unit>> SetPanelShownAsync(bool shown, CancellationToken cancellationToken) =>
+        preferences.SetAsync(PanelKey, shown ? "project" : "connections", cancellationToken);
 
     public async Task<Result<string>> AddConnectionAsync(Guid projectId, ConnectionId connectionId, CancellationToken cancellationToken)
     {

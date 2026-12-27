@@ -7,6 +7,20 @@ internal static class ErrorTexts
 {
     public static string Describe(string? code, string? message) => code switch
     {
+        "project.folder_invalid" => Strings.ProjectFolderInvalid,
+        "project.folder_refused" => Strings.ProjectFolderRefused,
+        "project.folder_missing" => Strings.ProjectFolderMissing,
+        "project.already_exists" => Strings.ProjectAlreadyExists,
+        "project.name_invalid" => Strings.ProjectNameInvalid,
+        "project.name_taken" => Strings.ProjectNameTaken,
+        "project.path_refused" => Strings.ProjectPathRefused,
+        "project.link_refused" => Strings.ProjectLinkRefused,
+        "project.io_failed" => Strings.ProjectIoFailed,
+        "project.file_too_large" => Strings.ProjectFileTooLarge,
+        "project.connector_mismatch" => Strings.ProjectMismatch,
+        "project.not_found" => Strings.ProjectNotFound,
+        "project.manifest_invalid" => Strings.ProjectManifestBroken,
+        "project.manifest_read_only" => Strings.ProjectManifestBroken,
         "session.not_found" => Strings.ErrorSessionNotOpen,
         "transfer.spatial_unsupported" => Strings.ErrorTransferSpatial,
         "transfer.skip_needs_key" => Strings.ErrorTransferSkipNeedsKey,

@@ -55,6 +55,10 @@ public sealed class DependencyInjectionTests
             .AddScoped<IPreferenceRepository, InMemoryPreferenceRepository>()
             .AddScoped<ISqlSnippetRepository, NoSnippets>()
             .AddScoped<ISavedTaskRepository, NoTasks>()
+            .AddScoped<MyDataAdministrator.Application.Abstractions.Persistence.IProjectRepository, NoProjects>()
+            .AddScoped<MyDataAdministrator.Application.Abstractions.Persistence.IFavoriteRepository, NoFavorites>()
+            .AddScoped<MyDataAdministrator.Application.Abstractions.Persistence.IScriptBookmarkRepository, NoBookmarks>()
+            .AddSingleton<MyDataAdministrator.Application.Abstractions.Projects.IProjectFileStore, NoProjectFiles>()
             .AddMdaSql()
             .AddMdaSecurity()
             .AddMdaImportExport()
@@ -110,6 +114,68 @@ public sealed class DependencyInjectionTests
             MyDataAdministrator.Application.Contracts.Transfer.BatchPlanInput input,
             Func<MyDataAdministrator.Application.Contracts.Transfer.SchemaProbe, CancellationToken, Task<long?>> probe,
             CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+
+    private sealed class NoProjects : MyDataAdministrator.Application.Abstractions.Persistence.IProjectRepository
+    {
+        public Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Projects.ProjectDto>>> ListAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> SaveAsync(MyDataAdministrator.Application.Contracts.Projects.ProjectDto project, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> RemoveAsync(Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<IReadOnlyDictionary<string, MyDataAdministrator.Domain.Common.ConnectionId>>> GetLinksAsync(Guid projectId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> SetLinkAsync(Guid projectId, string alias, MyDataAdministrator.Domain.Common.ConnectionId? connectionId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<string?>> GetTrustedConfigurationAsync(Guid projectId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> SetTrustedConfigurationAsync(Guid projectId, string? hash, CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+
+    private sealed class NoFavorites : MyDataAdministrator.Application.Abstractions.Persistence.IFavoriteRepository
+    {
+        public Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Projects.FavoriteDto>>> ListAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> SaveAsync(MyDataAdministrator.Application.Contracts.Projects.FavoriteDto favorite, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> RemoveAsync(Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+
+    private sealed class NoBookmarks : MyDataAdministrator.Application.Abstractions.Persistence.IScriptBookmarkRepository
+    {
+        public Task<Result<IReadOnlyList<MyDataAdministrator.Application.Contracts.Projects.BookmarkDto>>> ListAsync(Guid projectId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> ReplaceFileAsync(Guid projectId, string path, IReadOnlyList<MyDataAdministrator.Application.Contracts.Projects.BookmarkDto> bookmarks, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> MoveAsync(Guid projectId, string from, string? to, CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+
+    private sealed class NoProjectFiles : MyDataAdministrator.Application.Abstractions.Projects.IProjectFileStore
+    {
+        public Result<string> ValidateRoot(string folder) => throw new NotSupportedException();
+
+        public Result<string> Resolve(string root, string relativePath) => throw new NotSupportedException();
+
+        public Task<Result<MyDataAdministrator.Application.Contracts.Projects.ProjectTree>> ListAsync(string root, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<MyDataAdministrator.Application.Contracts.Projects.ProjectManifest>> ReadManifestAsync(string root, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> WriteManifestAsync(string root, MyDataAdministrator.Application.Contracts.Projects.ProjectManifest manifest, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> CreateScaffoldAsync(string root, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> CreateFileAsync(string root, string relativePath, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> CreateFolderAsync(string root, string relativePath, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> RenameAsync(string root, string from, string to, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<string>> DuplicateAsync(string root, string relativePath, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> DeleteAsync(string root, string relativePath, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public string DefaultFolder => string.Empty;
     }
 }
 

@@ -34,6 +34,12 @@ public interface IProjectUseCases
     /// <summary>Remembers the open project.</summary>
     Task<Result<Unit>> SetActiveAsync(Guid? projectId, CancellationToken cancellationToken);
 
+    /// <summary>Whether the left panel was left on the "Projeto" tab.</summary>
+    Task<Result<bool>> GetPanelShownAsync(CancellationToken cancellationToken);
+
+    /// <summary>Remembers the tab of the left panel.</summary>
+    Task<Result<Unit>> SetPanelShownAsync(bool shown, CancellationToken cancellationToken);
+
     /// <summary>Adds a connection to the project under an alias that says only the kind of database, and returns the alias.</summary>
     Task<Result<string>> AddConnectionAsync(Guid projectId, ConnectionId connectionId, CancellationToken cancellationToken);
 

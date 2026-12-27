@@ -7,6 +7,7 @@
         xmlns:compare="using:MyDataAdministrator.Presentation.ViewModels.Compare"
         xmlns:transfer="using:MyDataAdministrator.Presentation.ViewModels.Transfer"
         xmlns:search="using:MyDataAdministrator.Presentation.ViewModels.Search"
+        xmlns:projects="using:MyDataAdministrator.Presentation.ViewModels.Projects"
         xmlns:designer="using:MyDataAdministrator.Presentation.ViewModels.TableDesigner"
         xmlns:hist="using:MyDataAdministrator.Presentation.ViewModels.History"
         xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
@@ -90,6 +91,9 @@
     </DataTemplate>
     <DataTemplate DataType="pages:AlertsViewModel">
       <views:AlertsView />
+    </DataTemplate>
+    <DataTemplate DataType="projects:TextFileViewModel">
+      <views:TextFileView />
     </DataTemplate>
     <DataTemplate DataType="search:SearchViewModel">
       <views:SearchView />
@@ -203,7 +207,7 @@
           <MenuItem.Icon><PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
         </MenuItem>
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuSave}" InputGesture="{Binding Shortcuts.Keys[save], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveCommand}">
+        <MenuItem Header="{x:Static res:Strings.MenuSave}" InputGesture="{Binding Shortcuts.Keys[save], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding SaveDocumentCommand, Converter={x:Static ObjectConverters.IsNotNull}}" Command="{Binding SaveDocumentCommand}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconSave}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
         <MenuItem Header="{x:Static res:Strings.MenuSaveAs}" InputGesture="{Binding Shortcuts.Keys[saveAs], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveAsCommand}">
@@ -229,6 +233,21 @@
         <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuExit}" InputGesture="{Binding Shortcuts.Keys[exit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnExit">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconExit}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuProject}" Name="ProjectMenu">
+        <MenuItem Header="{x:Static res:Strings.ProjectNew}" InputGesture="{Binding Shortcuts.Keys[newProject], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NewProjectCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconProject}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.ProjectOpenFolder}" InputGesture="{Binding Shortcuts.Keys[openProject], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding OpenProjectCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.ProjectClose}" InputGesture="{Binding Shortcuts.Keys[closeProject], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding Project.CloseProjectCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconClose}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.ProjectShow}" InputGesture="{Binding Shortcuts.Keys[showProject], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding ShowProjectCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconProject}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuDatabase}">
@@ -446,7 +465,7 @@
         <Button Classes="tool" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}" ToolTip.Tip="{x:Static res:Strings.MenuOpenScript}" AutomationProperties.Name="{x:Static res:Strings.MenuOpenScript}">
           <PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
-        <Button Classes="tool" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveCommand}" ToolTip.Tip="{x:Static res:Strings.MenuSave}" AutomationProperties.Name="{x:Static res:Strings.MenuSave}">
+        <Button Classes="tool" IsEnabled="{Binding SaveDocumentCommand, Converter={x:Static ObjectConverters.IsNotNull}}" Command="{Binding SaveDocumentCommand}" ToolTip.Tip="{x:Static res:Strings.MenuSave}" AutomationProperties.Name="{x:Static res:Strings.MenuSave}">
           <PathIcon Data="{StaticResource IconSave}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Border Classes="separator" />
@@ -526,10 +545,30 @@
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="*" MinWidth="400" />
       </Grid.ColumnDefinitions>
-      <!-- The "Conexões" panel. -->
+      <!-- The left panel: "Conexões" and "Projeto". -->
       <Border Grid.Column="0" Classes="panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" IsVisible="{Binding Appearance.ShowNavigator}">
         <Panel>
-          <views:ConnectionTreeView Name="Explorer" DataContext="{Binding Explorer}" />
+          <DockPanel>
+            <TabStrip DockPanel.Dock="Top" Name="NavigatorTabs" SelectedIndex="{Binding Project.TabIndex, FallbackValue=0}" Margin="0,0,30,0">
+              <TabStrip.Styles>
+                <Style Selector="TabStripItem">
+                  <Setter Property="FontSize" Value="13" />
+                  <Setter Property="MinHeight" Value="28" />
+                  <Setter Property="Padding" Value="8,2" />
+                </Style>
+              </TabStrip.Styles>
+              <TabStripItem Content="{x:Static res:Strings.NavigatorConnections}" />
+              <TabStripItem Content="{x:Static res:Strings.NavigatorProject}" />
+            </TabStrip>
+            <Panel>
+              <Panel IsVisible="{Binding !Project.IsShown, FallbackValue=True}">
+                <views:ConnectionTreeView Name="Explorer" DataContext="{Binding Explorer}" />
+              </Panel>
+              <Panel IsVisible="{Binding Project.IsShown, FallbackValue=False}">
+                <views:ProjectPanelView Name="ProjectPanel" DataContext="{Binding Project}" />
+              </Panel>
+            </Panel>
+          </DockPanel>
           <Button Name="HideNavigatorButton" Classes="tool" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4" Padding="4" MinWidth="0" Click="OnToggleNavigator"
                   ToolTip.Tip="{x:Static res:Strings.NavigatorHide}" AutomationProperties.Name="{x:Static res:Strings.NavigatorHide}">
             <PathIcon Data="{StaticResource IconBack}" Width="12" Height="12" />

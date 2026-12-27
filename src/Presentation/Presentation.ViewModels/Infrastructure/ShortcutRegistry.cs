@@ -22,6 +22,9 @@ public enum ShortcutArea
     /// <summary>File menu.</summary>
     File,
 
+    /// <summary>Project menu.</summary>
+    Project,
+
     /// <summary>Database menu.</summary>
     Database,
 
@@ -77,6 +80,10 @@ public static class ShortcutRegistry
         new("refresh", ShortcutArea.File, _ => Strings.MenuRefresh, null, Run: s => (s.RefreshCommand, null)),
         new("preferences", ShortcutArea.File, _ => Strings.MenuPreferences, null, Run: s => (s.NavigateCommand, s.Appearance)),
         new("exit", ShortcutArea.File, _ => Strings.MenuExit, "Alt+F4", Fixed: true),
+        new("newProject", ShortcutArea.Project, _ => Strings.ProjectNew, null, Run: s => (s.NewProjectCommand, null)),
+        new("openProject", ShortcutArea.Project, _ => Strings.ProjectOpenFolder, null, Run: s => (s.OpenProjectCommand, null)),
+        new("closeProject", ShortcutArea.Project, _ => Strings.ProjectClose, null, Run: s => (s.Project?.CloseProjectCommand, null)),
+        new("showProject", ShortcutArea.Project, _ => Strings.ProjectShow, "Ctrl+Shift+J", Run: s => (s.ShowProjectCommand, null)),
         new("editConnection", ShortcutArea.Database, _ => Strings.MenuEditConnection, "F4", Run: s => (s.EditConnectionCommand, null)),
         new("newTable", ShortcutArea.Database, _ => Strings.ExplorerNewTable, "Alt+Insert", Run: s => (s.NewTableCommand, null)),
         new("refreshTables", ShortcutArea.Database, _ => Strings.ExplorerRefreshTables, "F5", Fixed: true),

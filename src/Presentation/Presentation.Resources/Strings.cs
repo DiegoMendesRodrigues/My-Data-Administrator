@@ -5738,4 +5738,187 @@ public static class Strings
 
     /// <summary>Text of the generator of fictitious data by its code (dots become underscores).</summary>
     public static string GenerationText(string code) => Manager.GetString("Generate_" + code.Replace('.', '_'), Culture) ?? code;
+
+    /// <summary>Connections</summary>
+    public static string NavigatorConnections => Get(nameof(NavigatorConnections));
+
+    /// <summary>Project</summary>
+    public static string NavigatorProject => Get(nameof(NavigatorProject));
+
+    /// <summary>Project</summary>
+    public static string MenuProject => Get(nameof(MenuProject));
+
+    /// <summary>New project</summary>
+    public static string ProjectNew => Get(nameof(ProjectNew));
+
+    /// <summary>Open folder as project</summary>
+    public static string ProjectOpenFolder => Get(nameof(ProjectOpenFolder));
+
+    /// <summary>Close project</summary>
+    public static string ProjectClose => Get(nameof(ProjectClose));
+
+    /// <summary>Remove from the list</summary>
+    public static string ProjectForget => Get(nameof(ProjectForget));
+
+    /// <summary>Show the Project panel</summary>
+    public static string ProjectShow => Get(nameof(ProjectShow));
+
+    /// <summary>No project is open. Create a project or open a folder.</summary>
+    public static string ProjectNone => Get(nameof(ProjectNone));
+
+    /// <summary>Projects</summary>
+    public static string ProjectChoose => Get(nameof(ProjectChoose));
+
+    /// <summary>Project name</summary>
+    public static string ProjectName => Get(nameof(ProjectName));
+
+    /// <summary>Project folder</summary>
+    public static string ProjectFolder => Get(nameof(ProjectFolder));
+
+    /// <summary>Browse...</summary>
+    public static string ProjectBrowse => Get(nameof(ProjectBrowse));
+
+    /// <summary>Create</summary>
+    public static string ProjectCreate => Get(nameof(ProjectCreate));
+
+    /// <summary>mda-project.json, the folders Scripts, Modelos and Documentos, .gitignore and .gitattributes will be created.</summary>
+    public static string ProjectFilesCreated => Get(nameof(ProjectFilesCreated));
+
+    /// <summary>The folder has no mda-project.json. Create the file? Nothing else changes.</summary>
+    public static string ProjectCreateFile => Get(nameof(ProjectCreateFile));
+
+    /// <summary>Confirm</summary>
+    public static string ProjectConfirm => Get(nameof(ProjectConfirm));
+
+    /// <summary>New script</summary>
+    public static string ProjectNewScript => Get(nameof(ProjectNewScript));
+
+    /// <summary>New folder</summary>
+    public static string ProjectNewFolder => Get(nameof(ProjectNewFolder));
+
+    /// <summary>Open</summary>
+    public static string ProjectOpen => Get(nameof(ProjectOpen));
+
+    /// <summary>Rename</summary>
+    public static string ProjectRename => Get(nameof(ProjectRename));
+
+    /// <summary>Duplicate</summary>
+    public static string ProjectDuplicate => Get(nameof(ProjectDuplicate));
+
+    /// <summary>Delete</summary>
+    public static string ProjectDelete => Get(nameof(ProjectDelete));
+
+    /// <summary>Set connection...</summary>
+    public static string ProjectSetConnection => Get(nameof(ProjectSetConnection));
+
+    /// <summary>Add connection...</summary>
+    public static string ProjectAddConnection => Get(nameof(ProjectAddConnection));
+
+    /// <summary>Remove</summary>
+    public static string ProjectRemove => Get(nameof(ProjectRemove));
+
+    /// <summary>Copy relative path</summary>
+    public static string ProjectCopyPath => Get(nameof(ProjectCopyPath));
+
+    /// <summary>Script name (in {0})</summary>
+    public static string ProjectScriptName => Get(nameof(ProjectScriptName));
+
+    /// <summary>Folder name (in {0})</summary>
+    public static string ProjectFolderName => Get(nameof(ProjectFolderName));
+
+    /// <summary>New name of {0}</summary>
+    public static string ProjectNewName => Get(nameof(ProjectNewName));
+
+    /// <summary>New alias. It is published with the project: do not use server names.</summary>
+    public static string ProjectAliasName => Get(nameof(ProjectAliasName));
+
+    /// <summary>Delete {0} from the disk? If it is not in a commit it cannot be recovered.</summary>
+    public static string ProjectDeleteFile => Get(nameof(ProjectDeleteFile));
+
+    /// <summary>Remove the connection {0} from the project? The connection profile stays.</summary>
+    public static string ProjectRemoveConnection => Get(nameof(ProjectRemoveConnection));
+
+    /// <summary>Connection of {0}</summary>
+    public static string ProjectChooseConnection => Get(nameof(ProjectChooseConnection));
+
+    /// <summary>None</summary>
+    public static string ProjectNoConnection => Get(nameof(ProjectNoConnection));
+
+    /// <summary>Project connections</summary>
+    public static string ProjectConnections => Get(nameof(ProjectConnections));
+
+    /// <summary>not set</summary>
+    public static string ProjectNotLinked => Get(nameof(ProjectNotLinked));
+
+    /// <summary>link, not opened</summary>
+    public static string ProjectLinkItem => Get(nameof(ProjectLinkItem));
+
+    /// <summary>the root</summary>
+    public static string ProjectRootItem => Get(nameof(ProjectRootItem));
+
+    /// <summary>The list is incomplete: too many files or folders that could not be read.</summary>
+    public static string ProjectTruncated => Get(nameof(ProjectTruncated));
+
+    /// <summary>The application does not open this kind of file.</summary>
+    public static string ProjectNotOpenable => Get(nameof(ProjectNotOpenable));
+
+    /// <summary>The file mda-project.json is invalid or in conflict: the project is shown without it.</summary>
+    public static string ProjectManifestBroken => Get(nameof(ProjectManifestBroken));
+
+    /// <summary>The project was saved by a newer version and will not be changed.</summary>
+    public static string ProjectManifestNewer => Get(nameof(ProjectManifestNewer));
+
+    /// <summary>Give the full path of a folder.</summary>
+    public static string ProjectFolderInvalid => Get(nameof(ProjectFolderInvalid));
+
+    /// <summary>This folder cannot be a project: choose a folder of its own.</summary>
+    public static string ProjectFolderRefused => Get(nameof(ProjectFolderRefused));
+
+    /// <summary>The folder of the project no longer exists.</summary>
+    public static string ProjectFolderMissing => Get(nameof(ProjectFolderMissing));
+
+    /// <summary>The folder already is a project: use Open folder.</summary>
+    public static string ProjectAlreadyExists => Get(nameof(ProjectAlreadyExists));
+
+    /// <summary>Give a name of up to 100 characters.</summary>
+    public static string ProjectNameInvalid => Get(nameof(ProjectNameInvalid));
+
+    /// <summary>There is already a file, folder or connection with this name.</summary>
+    public static string ProjectNameTaken => Get(nameof(ProjectNameTaken));
+
+    /// <summary>This name is not accepted inside a project.</summary>
+    public static string ProjectPathRefused => Get(nameof(ProjectPathRefused));
+
+    /// <summary>Symbolic links and junctions are not opened.</summary>
+    public static string ProjectLinkRefused => Get(nameof(ProjectLinkRefused));
+
+    /// <summary>The project file could not be read or written.</summary>
+    public static string ProjectIoFailed => Get(nameof(ProjectIoFailed));
+
+    /// <summary>The file does not exist or is too large.</summary>
+    public static string ProjectFileTooLarge => Get(nameof(ProjectFileTooLarge));
+
+    /// <summary>The connection is of another kind of database.</summary>
+    public static string ProjectMismatch => Get(nameof(ProjectMismatch));
+
+    /// <summary>The project is no longer in the list.</summary>
+    public static string ProjectNotFound => Get(nameof(ProjectNotFound));
+
+    /// <summary>Save</summary>
+    public static string TextFileSave => Get(nameof(TextFileSave));
+
+    /// <summary>Choose a connection and open</summary>
+    public static string TextFileOpenConnected => Get(nameof(TextFileOpenConnected));
+
+    /// <summary>Close without saving</summary>
+    public static string TextFileClose => Get(nameof(TextFileClose));
+
+    /// <summary>Keep editing</summary>
+    public static string TextFileKeep => Get(nameof(TextFileKeep));
+
+    /// <summary>{0} has unsaved changes.</summary>
+    public static string TextFileUnsaved => Get(nameof(TextFileUnsaved));
+
+    /// <summary>{0} changed outside the application. Save again to keep your version, or reopen the file.</summary>
+    public static string ScriptChangedOutside => Get(nameof(ScriptChangedOutside));
 }
