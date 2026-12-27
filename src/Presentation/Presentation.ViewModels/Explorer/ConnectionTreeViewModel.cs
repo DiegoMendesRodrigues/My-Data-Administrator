@@ -32,6 +32,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     private string? _filterNote;
     private HashSet<string> _relational = new(StringComparer.Ordinal);
     private HashSet<string> _vacuumTable = new(StringComparer.Ordinal);
+    private HashSet<string> _schemas = new(StringComparer.Ordinal);
     private HashSet<string> _vacuumDatabase = new(StringComparer.Ordinal);
     private HashSet<string> _accessRead = new(StringComparer.Ordinal);
     private HashSet<string> _monitoring = new(StringComparer.Ordinal);
@@ -119,6 +120,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         _groups = [.. await _connections.LoadGroupsAsync()];
         var connectors = await _connections.ListConnectorsAsync();
         _relational = connectors.Where(c => c.Family == "Relational").Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        _schemas = connectors.Where(c => c.SchemaActions).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _vacuumTable = connectors.Where(c => c.VacuumTable).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _vacuumDatabase = connectors.Where(c => c.VacuumDatabase).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _accessRead = connectors.Where(c => c.AccessRead).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
@@ -134,6 +136,9 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
 
     /// <summary>Whether the connector has structures to model, compare and import into.</summary>
     public bool IsRelational(string connectorId) => _relational.Contains(connectorId);
+
+    /// <summary>Whether schemas of this connector can be created and dropped.</summary>
+    public bool CanChangeSchemas(string connectorId) => _schemas.Contains(connectorId);
 
     /// <summary>Whether a table of this connector can be vacuumed.</summary>
     public bool CanVacuumTable(string connectorId) => _vacuumTable.Contains(connectorId);

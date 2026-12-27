@@ -387,6 +387,15 @@
                 <MenuItem Header="{x:Static res:Strings.TableDrop}" Tag="dropTable" Click="OnDropTable" IsVisible="{Binding IsLocalTable}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconDelete}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.AdminDropView}" Tag="dropView" Click="OnObjectAction" IsVisible="{Binding IsViewObject}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconDelete}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.AdminCreateSchema}" Name="CreateSchemaItem" Tag="createSchema" Click="OnObjectAction" IsVisible="{Binding IsSchema}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.AdminDropSchema}" Name="DropSchemaItem" Tag="dropSchema" Click="OnObjectAction" IsVisible="{Binding IsSchema}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconDelete}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+                </MenuItem>
               </ContextMenu>
             </StackPanel.ContextMenu>
             <PathIcon Data="{Binding Icon, Converter={x:Static services:IconConverter.Instance}}" Foreground="{DynamicResource IconBlueBrush}" Width="15" Height="15" />

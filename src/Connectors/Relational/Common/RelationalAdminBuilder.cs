@@ -89,6 +89,11 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
                 : Error.Unsupported("admin.vacuum_unsupported", "This database has no vacuum.");
         }
 
+        if (request.Kind == AdminActionKind.CreateSchema)
+        {
+            return CreateSchema(request);
+        }
+
         if (!RelationalObjectId.TryParse(request.TargetObjectId, out var target))
         {
             return Error.Validation("admin.target_invalid", "The target object is not valid.");
@@ -102,6 +107,8 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
             AdminActionKind.TruncateTable => OnTable(target, notes, t => flavor is AdminFlavor.Sqlite or AdminFlavor.Firebird ? "DELETE FROM " + t : flavor == AdminFlavor.Db2 ? "TRUNCATE TABLE " + t + " IMMEDIATE" : "TRUNCATE TABLE " + t, destructive: true,
                 note: flavor == AdminFlavor.Sqlite ? NoteSqliteTruncate : flavor == AdminFlavor.Firebird ? NoteTruncateIsDelete : flavor is AdminFlavor.MySql or AdminFlavor.Oracle ? NoteImplicitCommit : null),
             AdminActionKind.DropTable => OnTable(target, notes, t => "DROP TABLE " + t, destructive: true, note: flavor is AdminFlavor.MySql or AdminFlavor.Oracle ? NoteImplicitCommit : null),
+            AdminActionKind.DropSchema => DropSchema(target),
+            AdminActionKind.DropView => DropView(target, notes),
             AdminActionKind.CreateIndex => CreateIndex(request, target, notes),
             AdminActionKind.DropIndex => DropIndex(request, target, notes),
             AdminActionKind.VacuumTable when SupportsVacuumTable => OnTable(target, notes, t => vacuum + " " + t, destructive: false,
@@ -169,6 +176,61 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
         }
 
         return new AdminScript(text(Qualified(target)), destructive, string.Join('.', target.Parts), notes);
+    }
+
+    /// <inheritdoc />
+    public bool SupportsSchemas => flavor is AdminFlavor.PostgreSql or AdminFlavor.SqlServer or AdminFlavor.DuckDb or AdminFlavor.Db2;
+
+    private static Error NoSchemas() =>
+        Error.Unsupported("admin.schema_unsupported", "This database has no schema to create or drop apart from the database or the user.");
+
+    private Result<AdminScript> CreateSchema(AdminActionRequest request)
+    {
+        if (!SupportsSchemas)
+        {
+            return NoSchemas();
+        }
+
+        var name = Name(request.Name);
+        if (name.IsFailure)
+        {
+            return name.Error!;
+        }
+
+        return new AdminScript("CREATE SCHEMA " + dialect.Quote(name.Value), false, name.Value, []);
+    }
+
+    // No CASCADE: the server refuses a schema that still has objects (ADR-MDA-093).
+    private Result<AdminScript> DropSchema(RelationalObjectId target)
+    {
+        if (!SupportsSchemas)
+        {
+            return NoSchemas();
+        }
+
+        if (target.Kind != DatabaseObjectKind.Schema)
+        {
+            return Error.Validation("admin.target_invalid", "The action needs a schema.");
+        }
+
+        var text = "DROP SCHEMA " + Qualified(target) + (flavor == AdminFlavor.Db2 ? " RESTRICT" : string.Empty);
+        return new AdminScript(text, true, string.Join('.', target.Parts), []);
+    }
+
+    private Result<AdminScript> DropView(RelationalObjectId target, List<string> notes)
+    {
+        if (target.Kind is not (DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView))
+        {
+            return Error.Validation("admin.target_invalid", "The action needs a view.");
+        }
+
+        if (flavor is AdminFlavor.MySql or AdminFlavor.Oracle)
+        {
+            notes.Add(NoteImplicitCommit);
+        }
+
+        var keyword = target.Kind == DatabaseObjectKind.MaterializedView ? "DROP MATERIALIZED VIEW " : "DROP VIEW ";
+        return new AdminScript(keyword + Qualified(target), true, string.Join('.', target.Parts), notes);
     }
 
     private Result<AdminScript> CreateTable(AdminActionRequest request, RelationalObjectId target, List<string> notes)

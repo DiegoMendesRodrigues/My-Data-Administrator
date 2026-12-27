@@ -23,6 +23,34 @@ public sealed class RelationalAdminBuilderTests
     private static AdminActionRequest Request(AdminActionKind kind, string target, string? name = null, IReadOnlyList<AdminColumnSpec>? columns = null, IReadOnlyList<string>? index = null, bool unique = false) =>
         new(Guid.Empty, kind, target, name, columns, index, unique);
 
+    [Fact]
+    public void Schemas_AreCreatedAndDroppedOnlyWhereTheyExist_AndNeverInCascade()
+    {
+        var builder = For(AdminFlavor.PostgreSql);
+        Assert.Equal("CREATE SCHEMA \"a\"\"b\"", builder.Build(Request(AdminActionKind.CreateSchema, string.Empty, "a\"b")).Value.Text);
+        var drop = builder.Build(Request(AdminActionKind.DropSchema, SchemaId("sales"))).Value;
+        Assert.Equal("DROP SCHEMA \"sales\"", drop.Text);
+        Assert.True(drop.Destructive);
+
+        foreach (var flavor in new[] { AdminFlavor.Sqlite, AdminFlavor.MySql })
+        {
+            Assert.Equal("admin.schema_unsupported", For(flavor).Build(Request(AdminActionKind.CreateSchema, string.Empty, "x")).Error!.Code);
+            Assert.Equal("admin.schema_unsupported", For(flavor).Build(Request(AdminActionKind.DropSchema, SchemaId("x"))).Error!.Code);
+        }
+    }
+
+    [Fact]
+    public void DropView_NamesTheKindOfView_AndRefusesATable()
+    {
+        var builder = For(AdminFlavor.PostgreSql);
+        var view = RelationalObjectId.Create(DatabaseObjectKind.View, "s", "v").Value;
+        var materialized = RelationalObjectId.Create(DatabaseObjectKind.MaterializedView, "s", "m").Value;
+
+        Assert.Equal("DROP VIEW \"s\".\"v\"", builder.Build(Request(AdminActionKind.DropView, view)).Value.Text);
+        Assert.Equal("DROP MATERIALIZED VIEW \"s\".\"m\"", builder.Build(Request(AdminActionKind.DropView, materialized)).Value.Text);
+        Assert.Equal("admin.target_invalid", builder.Build(Request(AdminActionKind.DropView, TableId("s", "t"))).Error!.Code);
+    }
+
     [Theory]
     [InlineData(AdminFlavor.Sqlite, "DROP TABLE \"main\".\"it\"\"ems\"")]
     [InlineData(AdminFlavor.PostgreSql, "DROP TABLE \"main\".\"it\"\"ems\"")]

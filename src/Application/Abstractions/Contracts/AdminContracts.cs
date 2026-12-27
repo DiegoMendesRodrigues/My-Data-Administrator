@@ -29,6 +29,15 @@ public enum AdminActionKind
 
     /// <summary>Reclaims space or refreshes statistics of the whole database; it has no target object.</summary>
     VacuumDatabase,
+
+    /// <summary>Creates a schema; it has no target object (ADR-MDA-093).</summary>
+    CreateSchema,
+
+    /// <summary>Drops an empty schema.</summary>
+    DropSchema,
+
+    /// <summary>Drops a view or a materialized view.</summary>
+    DropView,
 }
 
 /// <summary>Portable column types of "create table"; each dialect maps them to its own type.</summary>

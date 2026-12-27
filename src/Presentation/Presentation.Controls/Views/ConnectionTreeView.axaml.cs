@@ -97,6 +97,12 @@ public partial class ConnectionTreeView : UserControl
                     && (item.Name == "VacuumTableItem" ? tree.CanVacuumTable(p.ConnectorId) : tree.CanVacuumDatabase(p.ConnectorId));
             }
 
+            if (item.Name is "CreateSchemaItem" or "DropSchemaItem")
+            {
+                item.IsEnabled = ProfileOf(menu.DataContext) is { ReadOnly: false } schemaOwner
+                    && (DataContext as ConnectionTreeViewModel)?.CanChangeSchemas(schemaOwner.ConnectorId) == true;
+            }
+
             if (item.Name == "PasteTableItem")
             {
                 item.IsEnabled = menu.DataContext is MetadataNodeViewModel node && (DataContext as ConnectionTreeViewModel)?.CanPasteOn(node) == true;

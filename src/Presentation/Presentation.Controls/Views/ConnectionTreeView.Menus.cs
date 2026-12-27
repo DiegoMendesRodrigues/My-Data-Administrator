@@ -111,6 +111,15 @@ public partial class ConnectionTreeView
         }
     }
 
+    // Schemas and views: the tag of the item says which action.
+    private void OnObjectAction(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Tag: string id } && NodeOf(sender) is { } node)
+        {
+            RunTableActionAsync(id, node);
+        }
+    }
+
     /// <summary>Copies, pastes, renames or drops a table, from its menu or its keys.</summary>
     public async void RunTableActionAsync(string id, MetadataNodeViewModel node)
     {
@@ -148,6 +157,9 @@ public partial class ConnectionTreeView
             "renameTable" => workspace.RenameTableCommand,
             "truncateTable" => workspace.TruncateTableCommand,
             "vacuumTable" => workspace.VacuumTableCommand,
+            "createSchema" => workspace.CreateSchemaCommand,
+            "dropSchema" => workspace.DropSchemaCommand,
+            "dropView" => workspace.DropViewCommand,
             _ => workspace.DropTableCommand,
         };
         if (command.CanExecute(null) && TopLevel.GetTopLevel(this) is Window parent)

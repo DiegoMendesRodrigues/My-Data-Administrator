@@ -6413,4 +6413,13 @@ Restaurar substitui os dados atuais.</value>
   <data name="ErrorEditConflict" xml:space="preserve">
     <value>Outra pessoa alterou ou removeu a linha depois que ela foi lida. Nada foi gravado: atualize e refaça a alteração.</value>
   </data>
+  <data name="AdminCreateSchema" xml:space="preserve">
+    <value>Novo esquema</value>
+  </data>
+  <data name="AdminDropSchema" xml:space="preserve">
+    <value>Excluir esquema</value>
+  </data>
+  <data name="AdminDropView" xml:space="preserve">
+    <value>Excluir view</value>
+  </data>
 </root>

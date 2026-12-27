@@ -6413,4 +6413,13 @@ A restore replaces the current data.</value>
   <data name="ErrorEditConflict" xml:space="preserve">
     <value>Someone else changed or removed the row after it was read. Nothing was saved: refresh and redo the change.</value>
   </data>
+  <data name="AdminCreateSchema" xml:space="preserve">
+    <value>New schema</value>
+  </data>
+  <data name="AdminDropSchema" xml:space="preserve">
+    <value>Drop schema</value>
+  </data>
+  <data name="AdminDropView" xml:space="preserve">
+    <value>Drop view</value>
+  </data>
 </root>

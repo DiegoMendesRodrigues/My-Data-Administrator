@@ -59,6 +59,9 @@ public sealed partial class AdminActionViewModel : ViewModelBase
             AdminActionKind.RenameTable => Strings.AdminRenameTable,
             AdminActionKind.TruncateTable => Strings.AdminTruncateTable,
             AdminActionKind.DropTable => Strings.AdminDropTable,
+            AdminActionKind.CreateSchema => Strings.AdminCreateSchema,
+            AdminActionKind.DropSchema => Strings.AdminDropSchema,
+            AdminActionKind.DropView => Strings.AdminDropView,
             AdminActionKind.CreateIndex => Strings.AdminCreateIndex,
             AdminActionKind.VacuumTable => Strings.VacuumTable,
             AdminActionKind.VacuumDatabase => Strings.VacuumDatabase,
@@ -81,7 +84,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
     public string Title { get; }
 
     /// <summary>Whether the form asks for a name (everything but truncate and drop table).</summary>
-    public bool NeedsName => Kind is AdminActionKind.CreateTable or AdminActionKind.RenameTable or AdminActionKind.CreateIndex or AdminActionKind.DropIndex;
+    public bool NeedsName => Kind is AdminActionKind.CreateTable or AdminActionKind.CreateSchema or AdminActionKind.RenameTable or AdminActionKind.CreateIndex or AdminActionKind.DropIndex;
 
     /// <summary>Whether the form lists the columns of the new table.</summary>
     public bool NeedsColumns => Kind == AdminActionKind.CreateTable;

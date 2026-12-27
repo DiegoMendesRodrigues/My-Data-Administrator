@@ -40,6 +40,12 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
     /// <summary>Whether it is a table whose data is in the database: only these can be changed or receive data.</summary>
     public bool IsLocalTable => IsTable && !Object.IsForeign;
 
+    /// <summary>Whether it is a schema.</summary>
+    public bool IsSchema => Object.Kind == DatabaseObjectKind.Schema;
+
+    /// <summary>Whether it is a view or a materialized view.</summary>
+    public bool IsViewObject => Object.Kind is DatabaseObjectKind.View or DatabaseObjectKind.MaterializedView;
+
     /// <summary>The session that loaded the object.</summary>
     public SessionWorkspaceViewModel? Session => Owner;
 

@@ -6551,4 +6551,13 @@ public static class Strings
 
     /// <summary>Someone else changed or removed the row after it was read. Nothing was saved: refresh and redo the change.</summary>
     public static string ErrorEditConflict => Get(nameof(ErrorEditConflict));
+
+    /// <summary>New schema</summary>
+    public static string AdminCreateSchema => Get(nameof(AdminCreateSchema));
+
+    /// <summary>Drop schema</summary>
+    public static string AdminDropSchema => Get(nameof(AdminDropSchema));
+
+    /// <summary>Drop view</summary>
+    public static string AdminDropView => Get(nameof(AdminDropView));
 }
