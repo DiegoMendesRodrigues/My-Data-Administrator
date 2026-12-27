@@ -16,7 +16,8 @@ public sealed class UnsupportedWriteProviders(string displayName, Func<string, E
         Task.FromResult<Result<SchemaSnapshot>>(unsupported("schema reads"));
 
     /// <inheritdoc />
-    public Result<DatabaseCommand> BuildUpdate(DataEditTarget target, IReadOnlyList<EditValue> values, IReadOnlyList<object?> key) =>
+    public Result<DatabaseCommand> BuildUpdate(
+        DataEditTarget target, IReadOnlyList<EditValue> values, IReadOnlyList<object?> key, IReadOnlyList<EditValue>? expected = null) =>
         unsupported("edits");
 
     /// <inheritdoc />

@@ -6410,4 +6410,7 @@ Restaurar substitui os dados atuais.</value>
   <data name="ErrorDatabaseFileExists" xml:space="preserve">
     <value>Já existe um arquivo com esse nome; nada foi alterado.</value>
   </data>
+  <data name="ErrorEditConflict" xml:space="preserve">
+    <value>Outra pessoa alterou ou removeu a linha depois que ela foi lida. Nada foi gravado: atualize e refaça a alteração.</value>
+  </data>
 </root>

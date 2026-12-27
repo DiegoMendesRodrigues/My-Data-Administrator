@@ -6410,4 +6410,7 @@ A restore replaces the current data.</value>
   <data name="ErrorDatabaseFileExists" xml:space="preserve">
     <value>There is already a file with this name; nothing was changed.</value>
   </data>
+  <data name="ErrorEditConflict" xml:space="preserve">
+    <value>Someone else changed or removed the row after it was read. Nothing was saved: refresh and redo the change.</value>
+  </data>
 </root>

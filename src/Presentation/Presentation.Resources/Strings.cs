@@ -6548,4 +6548,7 @@ public static class Strings
 
     /// <summary>There is already a file with this name; nothing was changed.</summary>
     public static string ErrorDatabaseFileExists => Get(nameof(ErrorDatabaseFileExists));
+
+    /// <summary>Someone else changed or removed the row after it was read. Nothing was saved: refresh and redo the change.</summary>
+    public static string ErrorEditConflict => Get(nameof(ErrorEditConflict));
 }

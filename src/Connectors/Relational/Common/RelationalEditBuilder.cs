@@ -39,7 +39,8 @@ public sealed class RelationalEditBuilder(BrowseDialect dialect) : IDataEditProv
     }
 
     /// <inheritdoc />
-    public Result<DatabaseCommand> BuildUpdate(DataEditTarget target, IReadOnlyList<EditValue> values, IReadOnlyList<object?> key)
+    public Result<DatabaseCommand> BuildUpdate(
+        DataEditTarget target, IReadOnlyList<EditValue> values, IReadOnlyList<object?> key, IReadOnlyList<EditValue>? expected = null)
     {
         ArgumentNullException.ThrowIfNull(values);
         ArgumentNullException.ThrowIfNull(key);
@@ -69,6 +70,18 @@ public sealed class RelationalEditBuilder(BrowseDialect dialect) : IDataEditProv
 
         var text = new StringBuilder("UPDATE ").Append(table.Value).Append(" SET ").AppendJoin(", ", set);
         AppendWhere(text, target, key, parameters);
+        foreach (var value in expected ?? [])
+        {
+            var column = Column(target, value.Column, allowKey: true);
+            if (column.IsFailure)
+            {
+                return column.Error!;
+            }
+
+            text.Append(" AND ").Append(column.Value)
+                .Append(value.Value is null ? " IS NULL" : " = " + Parameter(parameters, value.Value));
+        }
+
         return new DatabaseCommand(text.ToString(), parameters, null, false);
     }
 
