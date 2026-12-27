@@ -33,6 +33,9 @@ public interface IProjectFileStore
     /// <summary>Creates an empty file; never over an existing one.</summary>
     Task<Result<Unit>> CreateFileAsync(string root, string relativePath, CancellationToken cancellationToken);
 
+    /// <summary>Writes a file of the project, creating its folders.</summary>
+    Task<Result<Unit>> WriteFileAsync(string root, string relativePath, byte[] content, CancellationToken cancellationToken);
+
     /// <summary>Creates a folder.</summary>
     Task<Result<Unit>> CreateFolderAsync(string root, string relativePath, CancellationToken cancellationToken);
 

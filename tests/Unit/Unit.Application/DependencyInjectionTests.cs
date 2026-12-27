@@ -7,6 +7,7 @@ using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.Sessions;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
+using MyDataAdministrator.Application.Contracts.Git;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Queries;
 using MyDataAdministrator.Engines.Data;
@@ -59,6 +60,7 @@ public sealed class DependencyInjectionTests
             .AddScoped<MyDataAdministrator.Application.Abstractions.Persistence.IFavoriteRepository, NoFavorites>()
             .AddScoped<MyDataAdministrator.Application.Abstractions.Persistence.IScriptBookmarkRepository, NoBookmarks>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Projects.IProjectFileStore, NoProjectFiles>()
+            .AddSingleton<MyDataAdministrator.Application.Abstractions.Git.IGitClient, NoGit>()
             .AddMdaSql()
             .AddMdaSecurity()
             .AddMdaImportExport()
@@ -151,8 +153,42 @@ public sealed class DependencyInjectionTests
         public Task<Result<Unit>> MoveAsync(Guid projectId, string from, string? to, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 
+    private sealed class NoGit : MyDataAdministrator.Application.Abstractions.Git.IGitClient
+    {
+        public Task<Result<GitInstallationDto>> DetectAsync(string? folder, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<GitRepositoryDto>> InspectAsync(GitLocation location, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<Unit>> InitAsync(GitLocation location, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<GitStatusDto>> GetStatusAsync(GitLocation location, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<GitDiffDto>> GetDiffAsync(GitLocation location, GitDiffRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<Unit>> StageAsync(GitLocation location, IReadOnlyList<string> paths, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<Unit>> UnstageAsync(GitLocation location, IReadOnlyList<string> paths, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<Unit>> DiscardAsync(GitLocation location, IReadOnlyList<string> paths, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<Unit>> CommitAsync(GitLocation location, string message, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<IReadOnlyList<GitCommitDto>>> LogAsync(GitLocation location, string? path, int skip, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<IReadOnlyList<GitCommitFileDto>>> GetCommitFilesAsync(GitLocation location, string commit, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<byte[]>> ReadFileAsync(GitLocation location, string commit, string path, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<GitOutgoingDto>> GetStagedAsync(GitLocation location, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<GitOutgoingDto>> GetUnpushedAsync(GitLocation location, string remote, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<string>> ResolveCommitAsync(GitLocation location, string revision, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<IReadOnlyList<GitBranchDto>>> GetBranchesAsync(GitLocation location, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<Unit>> SwitchAsync(GitLocation location, string branch, bool create, string? follow, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<Unit>> DeleteBranchAsync(GitLocation location, string branch, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<Unit>> AddRemoteAsync(GitLocation location, string name, string url, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<Unit>> FetchAsync(GitLocation location, string remote, Action<string>? progress, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<Unit>> MergeAsync(GitLocation location, string branch, bool onlyForward, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<Unit>> PushAsync(GitLocation location, string remote, string branch, Action<string>? progress, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<Unit>> ResolveAsync(GitLocation location, string path, bool mine, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<Unit>> ConcludeMergeAsync(GitLocation location, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<Unit>> AbortMergeAsync(GitLocation location, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<GitCloneDto>> CloneAsync(string executable, string url, string folder, Action<string>? progress, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<Unit>> FinishCloneAsync(string executable, GitCloneDto clone, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result<Unit>> DiscardCloneAsync(GitCloneDto clone, CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+
     private sealed class NoProjectFiles : MyDataAdministrator.Application.Abstractions.Projects.IProjectFileStore
     {
+        public Task<Result<Unit>> WriteFileAsync(string root, string relativePath, byte[] content, CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public Result<string> ValidateRoot(string folder) => throw new NotSupportedException();
 
         public Result<string> Resolve(string root, string relativePath) => throw new NotSupportedException();

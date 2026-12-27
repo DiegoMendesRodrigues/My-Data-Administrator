@@ -57,6 +57,12 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IProjectFileUseCases, Projects.ProjectFileUseCases>();
         services.AddScoped<IFavoriteUseCases, Projects.FavoriteUseCases>();
         services.AddScoped<IBookmarkUseCases, Projects.BookmarkUseCases>();
+        services.AddScoped<IGitRepositoryUseCases, Git.GitRepositoryUseCases>();
+        services.AddScoped<IGitCommitUseCase, Git.GitCommitUseCase>();
+        services.AddScoped<IGitSyncUseCase, Git.GitSyncUseCase>();
+        services.AddScoped<IGitBranchUseCases, Git.GitBranchUseCases>();
+        services.AddScoped<IGitConflictUseCases, Git.GitConflictUseCases>();
+        services.AddScoped<ICloneRepositoryUseCase, Git.CloneRepositoryUseCase>();
 
         services.AddScoped<ICreateConnectionUseCase, CreateConnectionUseCase>();
         services.AddScoped<IListConnectionsUseCase, ListConnectionsUseCase>();

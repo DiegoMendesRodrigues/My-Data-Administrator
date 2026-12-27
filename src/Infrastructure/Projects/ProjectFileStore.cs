@@ -272,6 +272,22 @@ internal sealed class ProjectFileStore(string dataDirectory, string homeDirector
         }
     }
 
+    public Task<Result<Unit>> WriteFileAsync(string root, string relativePath, byte[] content, CancellationToken cancellationToken) =>
+        OnFileAsync(root, relativePath, async path =>
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                await File.WriteAllBytesAsync(temporary, content, cancellationToken).ConfigureAwait(false);
+                File.Move(temporary, path, overwrite: true);
+            }
+            finally
+            {
+                File.Delete(temporary);
+            }
+        });
+
     public Task<Result<Unit>> CreateFileAsync(string root, string relativePath, CancellationToken cancellationToken) =>
         OnFileAsync(root, relativePath, async path =>
         {
