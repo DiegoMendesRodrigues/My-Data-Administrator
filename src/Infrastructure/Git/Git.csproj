@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MyDataAdministrator.Infrastructure.Git</AssemblyName>
+    <RootNamespace>MyDataAdministrator.Infrastructure.Git</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Application\Abstractions\Application.Abstractions.csproj" />
+    <ProjectReference Include="..\Processes\Processes.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MyDataAdministrator.IntegrationTests.Desktop" />
+  </ItemGroup>
+</Project>

@@ -12,6 +12,7 @@
       <Button Content="{x:Static res:Strings.CatalogTaskNew}" Command="{Binding NewCommand}" />
       <Button Content="{x:Static res:Strings.CatalogTaskSave}" Command="{Binding SaveCommand}" />
       <Button Content="{x:Static res:Strings.CatalogTaskDelete}" Command="{Binding DeleteCommand}" />
+      <Button Name="TaskToProjectButton" Content="{x:Static res:Strings.TaskToProject}" Command="{Binding SaveToProjectCommand}" />
       <Button Content="{x:Static res:Strings.CatalogTaskOpen}" Click="OnOpen" />
       <Button Content="{x:Static res:Strings.CatalogClose}" IsCancel="True" Click="OnClose" />
     </StackPanel>

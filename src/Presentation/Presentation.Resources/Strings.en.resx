@@ -5599,4 +5599,743 @@ A restore replaces the current data.</value>
   <data name="ErrorTransferTargetReferenced" xml:space="preserve">
     <value>The table {0} refers to the target by a foreign key; the target is not emptied.</value>
   </data>
+  <data name="NavigatorConnections" xml:space="preserve">
+    <value>Connections</value>
+  </data>
+  <data name="NavigatorProject" xml:space="preserve">
+    <value>Project</value>
+  </data>
+  <data name="MenuProject" xml:space="preserve">
+    <value>Project</value>
+  </data>
+  <data name="ProjectNew" xml:space="preserve">
+    <value>New project</value>
+  </data>
+  <data name="ProjectOpenFolder" xml:space="preserve">
+    <value>Open folder as project</value>
+  </data>
+  <data name="ProjectClose" xml:space="preserve">
+    <value>Close project</value>
+  </data>
+  <data name="ProjectForget" xml:space="preserve">
+    <value>Remove from the list</value>
+  </data>
+  <data name="ProjectShow" xml:space="preserve">
+    <value>Show the Project panel</value>
+  </data>
+  <data name="ProjectNone" xml:space="preserve">
+    <value>No project is open. Create a project or open a folder.</value>
+  </data>
+  <data name="ProjectChoose" xml:space="preserve">
+    <value>Projects</value>
+  </data>
+  <data name="ProjectName" xml:space="preserve">
+    <value>Project name</value>
+  </data>
+  <data name="ProjectFolder" xml:space="preserve">
+    <value>Project folder</value>
+  </data>
+  <data name="ProjectBrowse" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="ProjectCreate" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="ProjectFilesCreated" xml:space="preserve">
+    <value>mda-project.json, the folders Scripts, Modelos and Documentos, .gitignore and .gitattributes will be created.</value>
+  </data>
+  <data name="ProjectCreateFile" xml:space="preserve">
+    <value>The folder has no mda-project.json. Create the file? Nothing else changes.</value>
+  </data>
+  <data name="ProjectConfirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="ProjectNewScript" xml:space="preserve">
+    <value>New script</value>
+  </data>
+  <data name="ProjectNewFolder" xml:space="preserve">
+    <value>New folder</value>
+  </data>
+  <data name="ProjectOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="ProjectRename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="ProjectDuplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="ProjectDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ProjectSetConnection" xml:space="preserve">
+    <value>Set connection...</value>
+  </data>
+  <data name="ProjectAddConnection" xml:space="preserve">
+    <value>Add connection...</value>
+  </data>
+  <data name="ProjectRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="ProjectCopyPath" xml:space="preserve">
+    <value>Copy relative path</value>
+  </data>
+  <data name="ProjectScriptName" xml:space="preserve">
+    <value>Script name (in {0})</value>
+  </data>
+  <data name="ProjectFolderName" xml:space="preserve">
+    <value>Folder name (in {0})</value>
+  </data>
+  <data name="ProjectNewName" xml:space="preserve">
+    <value>New name of {0}</value>
+  </data>
+  <data name="ProjectAliasName" xml:space="preserve">
+    <value>New alias. It is published with the project: do not use server names.</value>
+  </data>
+  <data name="ProjectDeleteFile" xml:space="preserve">
+    <value>Delete {0} from the disk? If it is not in a commit it cannot be recovered.</value>
+  </data>
+  <data name="ProjectRemoveConnection" xml:space="preserve">
+    <value>Remove the connection {0} from the project? The connection profile stays.</value>
+  </data>
+  <data name="ProjectChooseConnection" xml:space="preserve">
+    <value>Connection of {0}</value>
+  </data>
+  <data name="ProjectNoConnection" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="ProjectConnections" xml:space="preserve">
+    <value>Project connections</value>
+  </data>
+  <data name="ProjectNotLinked" xml:space="preserve">
+    <value>not set</value>
+  </data>
+  <data name="ProjectLinkItem" xml:space="preserve">
+    <value>link, not opened</value>
+  </data>
+  <data name="ProjectRootItem" xml:space="preserve">
+    <value>the root</value>
+  </data>
+  <data name="ProjectTruncated" xml:space="preserve">
+    <value>The list is incomplete: too many files or folders that could not be read.</value>
+  </data>
+  <data name="ProjectNotOpenable" xml:space="preserve">
+    <value>The application does not open this kind of file.</value>
+  </data>
+  <data name="ProjectManifestBroken" xml:space="preserve">
+    <value>The file mda-project.json is invalid or in conflict: the project is shown without it.</value>
+  </data>
+  <data name="ProjectManifestNewer" xml:space="preserve">
+    <value>The project was saved by a newer version and will not be changed.</value>
+  </data>
+  <data name="ProjectFolderInvalid" xml:space="preserve">
+    <value>Give the full path of a folder.</value>
+  </data>
+  <data name="ProjectFolderRefused" xml:space="preserve">
+    <value>This folder cannot be a project: choose a folder of its own.</value>
+  </data>
+  <data name="ProjectFolderMissing" xml:space="preserve">
+    <value>The folder of the project no longer exists.</value>
+  </data>
+  <data name="ProjectAlreadyExists" xml:space="preserve">
+    <value>The folder already is a project: use Open folder.</value>
+  </data>
+  <data name="ProjectNameInvalid" xml:space="preserve">
+    <value>Give a name of up to 100 characters.</value>
+  </data>
+  <data name="ProjectNameTaken" xml:space="preserve">
+    <value>There is already a file, folder or connection with this name.</value>
+  </data>
+  <data name="ProjectPathRefused" xml:space="preserve">
+    <value>This name is not accepted inside a project.</value>
+  </data>
+  <data name="ProjectLinkRefused" xml:space="preserve">
+    <value>Symbolic links and junctions are not opened.</value>
+  </data>
+  <data name="ProjectIoFailed" xml:space="preserve">
+    <value>The project file could not be read or written.</value>
+  </data>
+  <data name="ProjectFileTooLarge" xml:space="preserve">
+    <value>The file does not exist or is too large.</value>
+  </data>
+  <data name="ProjectMismatch" xml:space="preserve">
+    <value>The connection is of another kind of database.</value>
+  </data>
+  <data name="ProjectNotFound" xml:space="preserve">
+    <value>The project is no longer in the list.</value>
+  </data>
+  <data name="TextFileSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="TextFileOpenConnected" xml:space="preserve">
+    <value>Choose a connection and open</value>
+  </data>
+  <data name="TextFileClose" xml:space="preserve">
+    <value>Close without saving</value>
+  </data>
+  <data name="TextFileKeep" xml:space="preserve">
+    <value>Keep editing</value>
+  </data>
+  <data name="TextFileUnsaved" xml:space="preserve">
+    <value>{0} has unsaved changes.</value>
+  </data>
+  <data name="ScriptChangedOutside" xml:space="preserve">
+    <value>{0} changed outside the application. Save again to keep your version, or reopen the file.</value>
+  </data>
+  <data name="ProjectFavorites" xml:space="preserve">
+    <value>Favorites</value>
+  </data>
+  <data name="ProjectBookmarks" xml:space="preserve">
+    <value>Bookmarks</value>
+  </data>
+  <data name="AddFavorite" xml:space="preserve">
+    <value>Add to favorites</value>
+  </data>
+  <data name="ToggleBookmark" xml:space="preserve">
+    <value>Toggle bookmark</value>
+  </data>
+  <data name="NextBookmark" xml:space="preserve">
+    <value>Next bookmark</value>
+  </data>
+  <data name="PreviousBookmark" xml:space="preserve">
+    <value>Previous bookmark</value>
+  </data>
+  <data name="FavoriteName" xml:space="preserve">
+    <value>Name of the favorite</value>
+  </data>
+  <data name="FavoriteFolder" xml:space="preserve">
+    <value>Folder of the favorite (empty for none)</value>
+  </data>
+  <data name="FavoriteMove" xml:space="preserve">
+    <value>Move to folder</value>
+  </data>
+  <data name="FavoriteMissing" xml:space="preserve">
+    <value>{0} was not found in the database. Remove it from the favorites?</value>
+  </data>
+  <data name="FavoriteRemove" xml:space="preserve">
+    <value>Remove the favorite {0}?</value>
+  </data>
+  <data name="FavoriteAdded" xml:space="preserve">
+    <value>{0} is in the favorites.</value>
+  </data>
+  <data name="FavoriteOnlyData" xml:space="preserve">
+    <value>Only tables, views and collections can be favorites.</value>
+  </data>
+  <data name="BookmarkName" xml:space="preserve">
+    <value>Name of the bookmark</value>
+  </data>
+  <data name="BookmarkNeedsProject" xml:space="preserve">
+    <value>Bookmarks are for saved files of the open project.</value>
+  </data>
+  <data name="BookmarkLimit" xml:space="preserve">
+    <value>This file already has the most bookmarks.</value>
+  </data>
+  <data name="GitNoProject" xml:space="preserve">
+    <value>Open a project to use Git, or clone a repository.</value>
+  </data>
+  <data name="GitNotInstalled" xml:space="preserve">
+    <value>Git was not found. Install it or choose its folder below. The rest of the project works.</value>
+  </data>
+  <data name="GitOldVersion" xml:space="preserve">
+    <value>This Git is too old; install 2.34 or newer.</value>
+  </data>
+  <data name="GitNotRepository" xml:space="preserve">
+    <value>The folder of the project is not a Git repository.</value>
+  </data>
+  <data name="GitOwnedByOther" xml:space="preserve">
+    <value>Git refused the folder because it belongs to another user. If you trust it, add it to safe.directory in a terminal.</value>
+  </data>
+  <data name="GitBlocked" xml:space="preserve">
+    <value>Git is off in this project: its configuration runs programs or redirects traffic, or there is another repository or linked folder inside it. Scripts and favorites still work.
+{0}</value>
+  </data>
+  <data name="GitHasHooks" xml:space="preserve">
+    <value>This repository has hooks. The application does not run them.</value>
+  </data>
+  <data name="GitHeader" xml:space="preserve">
+    <value>Branch {0} · remote {1} · {2} to push · {3} to pull</value>
+  </data>
+  <data name="GitOutsideOperation" xml:space="preserve">
+    <value>An operation ({0}) was started outside the application. Finish it in a terminal.</value>
+  </data>
+  <data name="GitDiffTruncated" xml:space="preserve">
+    <value>… difference cut: the file is too large.</value>
+  </data>
+  <data name="GitUnsaved" xml:space="preserve">
+    <value>{0} file(s) of the project have unsaved changes. Save or discard them first.</value>
+  </data>
+  <data name="GitInitialized" xml:space="preserve">
+    <value>Git repository started.</value>
+  </data>
+  <data name="GitInit" xml:space="preserve">
+    <value>Start a Git repository</value>
+  </data>
+  <data name="GitTrust" xml:space="preserve">
+    <value>Trust the configuration</value>
+  </data>
+  <data name="GitTrustWarning" xml:space="preserve">
+    <value>Git will run the commands above. Trust them only if you configured them yourself.</value>
+  </data>
+  <data name="GitTrusted" xml:space="preserve">
+    <value>Configuration accepted until it changes.</value>
+  </data>
+  <data name="GitStaged" xml:space="preserve">
+    <value>Added to the stage.</value>
+  </data>
+  <data name="GitUnstaged" xml:space="preserve">
+    <value>Removed from the stage.</value>
+  </data>
+  <data name="GitDiscard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="GitDiscardQuestion" xml:space="preserve">
+    <value>Discard the changes of {0}? The text returns to what is on the stage and cannot be recovered.</value>
+  </data>
+  <data name="GitDeleteUnknown" xml:space="preserve">
+    <value>Delete {0} from the disk? Git does not know it and it cannot be recovered.</value>
+  </data>
+  <data name="GitDiscarded" xml:space="preserve">
+    <value>Changes discarded.</value>
+  </data>
+  <data name="GitCommitNeeds" xml:space="preserve">
+    <value>Add files to the stage and write what changed.</value>
+  </data>
+  <data name="GitCommitted" xml:space="preserve">
+    <value>Committed.</value>
+  </data>
+  <data name="GitCommitAnyway" xml:space="preserve">
+    <value>Commit anyway</value>
+  </data>
+  <data name="GitFindingSecret" xml:space="preserve">
+    <value>Possible secret</value>
+  </data>
+  <data name="GitFindingCredential" xml:space="preserve">
+    <value>Possible credential</value>
+  </data>
+  <data name="GitFindingData" xml:space="preserve">
+    <value>Possible data</value>
+  </data>
+  <data name="GitFindingNotRead" xml:space="preserve">
+    <value>Not checked</value>
+  </data>
+  <data name="GitFindingMore" xml:space="preserve">
+    <value>and {0} more findings</value>
+  </data>
+  <data name="GitFindingNote" xml:space="preserve">
+    <value>The check prevents mistakes and does not guarantee there are no secrets.</value>
+  </data>
+  <data name="GitFetch" xml:space="preserve">
+    <value>Fetch</value>
+  </data>
+  <data name="GitFetched" xml:space="preserve">
+    <value>Fetch done.</value>
+  </data>
+  <data name="GitPull" xml:space="preserve">
+    <value>Pull</value>
+  </data>
+  <data name="GitPulled" xml:space="preserve">
+    <value>Changes pulled.</value>
+  </data>
+  <data name="GitPush" xml:space="preserve">
+    <value>Push</value>
+  </data>
+  <data name="GitPushQuestion" xml:space="preserve">
+    <value>Push {0} commit(s) of {1} to {2} ({3}). Whoever can read the repository will see the files and the history. Deleting later does not guarantee removal.</value>
+  </data>
+  <data name="GitPushed" xml:space="preserve">
+    <value>Push done.</value>
+  </data>
+  <data name="GitRemoteAdded" xml:space="preserve">
+    <value>Remote added.</value>
+  </data>
+  <data name="GitRemoteAddress" xml:space="preserve">
+    <value>Remote address (https or SSH, no password)</value>
+  </data>
+  <data name="GitAddRemote" xml:space="preserve">
+    <value>Add remote</value>
+  </data>
+  <data name="GitRestore" xml:space="preserve">
+    <value>Restore this version</value>
+  </data>
+  <data name="GitRestoreQuestion" xml:space="preserve">
+    <value>Write the version of commit {1} over {0}? Its current changes will be lost.</value>
+  </data>
+  <data name="GitRestored" xml:space="preserve">
+    <value>Version restored.</value>
+  </data>
+  <data name="GitSwitched" xml:space="preserve">
+    <value>Now on branch {0}.</value>
+  </data>
+  <data name="GitSwitch" xml:space="preserve">
+    <value>Switch</value>
+  </data>
+  <data name="GitNewBranch" xml:space="preserve">
+    <value>Name of the new branch</value>
+  </data>
+  <data name="GitCreateBranch" xml:space="preserve">
+    <value>Create branch</value>
+  </data>
+  <data name="GitMerge" xml:space="preserve">
+    <value>Merge into current</value>
+  </data>
+  <data name="GitMerged" xml:space="preserve">
+    <value>Merge done.</value>
+  </data>
+  <data name="GitDeleteBranch" xml:space="preserve">
+    <value>Delete branch</value>
+  </data>
+  <data name="GitDeleteBranchQuestion" xml:space="preserve">
+    <value>Delete the local branch {0}? Only merged branches are deleted.</value>
+  </data>
+  <data name="GitBranchDeleted" xml:space="preserve">
+    <value>Branch deleted.</value>
+  </data>
+  <data name="GitResolved" xml:space="preserve">
+    <value>Conflict resolved.</value>
+  </data>
+  <data name="GitTakeMine" xml:space="preserve">
+    <value>Use my version</value>
+  </data>
+  <data name="GitTakeTheirs" xml:space="preserve">
+    <value>Use the received version</value>
+  </data>
+  <data name="GitMarkResolved" xml:space="preserve">
+    <value>Mark as resolved</value>
+  </data>
+  <data name="GitConclude" xml:space="preserve">
+    <value>Conclude the merge</value>
+  </data>
+  <data name="GitAbort" xml:space="preserve">
+    <value>Abort the merge</value>
+  </data>
+  <data name="GitAbortQuestion" xml:space="preserve">
+    <value>Abort the merge? The resolutions made will be lost.</value>
+  </data>
+  <data name="GitAborted" xml:space="preserve">
+    <value>Merge aborted.</value>
+  </data>
+  <data name="GitCloneSummary" xml:space="preserve">
+    <value>{0} files, {1} KiB. Write to {2}?</value>
+  </data>
+  <data name="GitCloneLinks" xml:space="preserve">
+    <value>{0} symbolic link(s) will be written as text files.</value>
+  </data>
+  <data name="GitCloneSubmodules" xml:space="preserve">
+    <value>{0} submodule(s) will not be fetched.</value>
+  </data>
+  <data name="GitCloneInvalid" xml:space="preserve">
+    <value>Names this system does not accept: {0}</value>
+  </data>
+  <data name="GitCloneWrite" xml:space="preserve">
+    <value>Write files</value>
+  </data>
+  <data name="GitCloned" xml:space="preserve">
+    <value>Repository cloned and opened as a project.</value>
+  </data>
+  <data name="GitClone" xml:space="preserve">
+    <value>Clone</value>
+  </data>
+  <data name="GitCloneAddress" xml:space="preserve">
+    <value>Repository address (https or SSH, no password)</value>
+  </data>
+  <data name="GitCloneFolder" xml:space="preserve">
+    <value>Destination folder, new or empty</value>
+  </data>
+  <data name="GitBrowse" xml:space="preserve">
+    <value>Choose folder</value>
+  </data>
+  <data name="GitRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="GitChanges" xml:space="preserve">
+    <value>Changes</value>
+  </data>
+  <data name="GitHistory" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="GitBranches" xml:space="preserve">
+    <value>Branches</value>
+  </data>
+  <data name="GitStage" xml:space="preserve">
+    <value>Staged</value>
+  </data>
+  <data name="GitOutside" xml:space="preserve">
+    <value>Not staged</value>
+  </data>
+  <data name="GitUnstage" xml:space="preserve">
+    <value>Unstage</value>
+  </data>
+  <data name="GitUnstageAll" xml:space="preserve">
+    <value>Unstage all</value>
+  </data>
+  <data name="GitAdd" xml:space="preserve">
+    <value>Stage</value>
+  </data>
+  <data name="GitAddAll" xml:space="preserve">
+    <value>Stage all</value>
+  </data>
+  <data name="GitCommitMessage" xml:space="preserve">
+    <value>What changed</value>
+  </data>
+  <data name="GitCommitAndPush" xml:space="preserve">
+    <value>Commit and push</value>
+  </data>
+  <data name="GitWholeBranch" xml:space="preserve">
+    <value>Whole branch</value>
+  </data>
+  <data name="GitLoadMore" xml:space="preserve">
+    <value>Load more</value>
+  </data>
+  <data name="GitDiff" xml:space="preserve">
+    <value>Differences</value>
+  </data>
+  <data name="MenuGitClone" xml:space="preserve">
+    <value>Clone repository</value>
+  </data>
+  <data name="MenuGitFileChanges" xml:space="preserve">
+    <value>Show changes</value>
+  </data>
+  <data name="MenuGitFileHistory" xml:space="preserve">
+    <value>File history</value>
+  </data>
+  <data name="ErrorGitAuth" xml:space="preserve">
+    <value>The server refused access. Sign in once with Git Credential Manager or load the key into the SSH agent and try again.</value>
+  </data>
+  <data name="ErrorGitHost" xml:space="preserve">
+    <value>The identity of the SSH server is not known yet. Connect once in a terminal and check the fingerprint.</value>
+  </data>
+  <data name="ErrorGitRejected" xml:space="preserve">
+    <value>The remote has commits you do not have. Pull before pushing.</value>
+  </data>
+  <data name="ErrorGitLocked" xml:space="preserve">
+    <value>Another program is using the repository (index.lock). Try again.</value>
+  </data>
+  <data name="ErrorGitConflicts" xml:space="preserve">
+    <value>There are conflicts. Resolve each file and conclude the merge, or abort it.</value>
+  </data>
+  <data name="ErrorGitForward" xml:space="preserve">
+    <value>Cannot fast-forward: both sides have commits.</value>
+  </data>
+  <data name="ErrorGitNotMerged" xml:space="preserve">
+    <value>The branch has unmerged commits and was not deleted.</value>
+  </data>
+  <data name="ErrorGitOverwrite" xml:space="preserve">
+    <value>The operation would overwrite local changes. Commit or discard first.</value>
+  </data>
+  <data name="ErrorGitIdentity" xml:space="preserve">
+    <value>Set your name and e-mail in Git (git config --global user.name and user.email).</value>
+  </data>
+  <data name="ErrorGitNothing" xml:space="preserve">
+    <value>There is nothing to commit.</value>
+  </data>
+  <data name="ErrorGitAddress" xml:space="preserve">
+    <value>Use an https or SSH address without password.</value>
+  </data>
+  <data name="ErrorGitLfs" xml:space="preserve">
+    <value>Push repositories with Git LFS from a terminal.</value>
+  </data>
+  <data name="ErrorGitName" xml:space="preserve">
+    <value>This name is not accepted.</value>
+  </data>
+  <data name="ErrorGitMarks" xml:space="preserve">
+    <value>The file still has conflict marks.</value>
+  </data>
+  <data name="ErrorGitTooLarge" xml:space="preserve">
+    <value>The repository or the file is above the size limit.</value>
+  </data>
+  <data name="ErrorGitNoRemote" xml:space="preserve">
+    <value>Add a remote first.</value>
+  </data>
+  <data name="ErrorGitNoBranch" xml:space="preserve">
+    <value>There is no branch with commits.</value>
+  </data>
+  <data name="ErrorGitChanged" xml:space="preserve">
+    <value>What would be published changed: check again.</value>
+  </data>
+  <data name="ErrorGitFailed" xml:space="preserve">
+    <value>Git failed: {0}</value>
+  </data>
+  <data name="GitProgramFolder" xml:space="preserve">
+    <value>Folder of the Git program</value>
+  </data>
+  <data name="GitUseFolder" xml:space="preserve">
+    <value>Use this folder</value>
+  </data>
+  <data name="TaskToProject" xml:space="preserve">
+    <value>Save to project</value>
+  </data>
+  <data name="TaskToProjectNeeds" xml:space="preserve">
+    <value>Name a script task.</value>
+  </data>
+  <data name="TaskSavedToProject" xml:space="preserve">
+    <value>Saved to the project as {0}.</value>
+  </data>
+  <data name="ErrorGitDestination" xml:space="preserve">
+    <value>A push needs a single https or SSH address without password. Check url and pushurl of the remote.</value>
+  </data>
+  <data name="ErrorTransactionOpen" xml:space="preserve">
+    <value>There is an open transaction in this connection. End it with COMMIT or ROLLBACK in the editor and try again.</value>
+  </data>
+  <data name="BookmarkClickHint" xml:space="preserve">
+    <value>Click to add or remove a bookmark</value>
+  </data>
+  <data name="GitHubToken" xml:space="preserve">
+    <value>GitHub personal access token</value>
+  </data>
+  <data name="GitHubTokenHint" xml:space="preserve">
+    <value>The token is kept in the secret store of the system and is used only for the GitHub API. Cloning and pushing keep using your Git or SSH credentials.</value>
+  </data>
+  <data name="GitHubConnect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="GitHubRemove" xml:space="preserve">
+    <value>Remove account</value>
+  </data>
+  <data name="GitHubFilter" xml:space="preserve">
+    <value>Filter repositories</value>
+  </data>
+  <data name="GitHubPrivate" xml:space="preserve">
+    <value>Private</value>
+  </data>
+  <data name="GitHubPublic" xml:space="preserve">
+    <value>Public</value>
+  </data>
+  <data name="GitHubArchived" xml:space="preserve">
+    <value>Archived</value>
+  </data>
+  <data name="GitHubName" xml:space="preserve">
+    <value>Repository name</value>
+  </data>
+  <data name="GitHubDescription" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="GitHubDefaultBranch" xml:space="preserve">
+    <value>Default branch</value>
+  </data>
+  <data name="GitHubOrganization" xml:space="preserve">
+    <value>Organization (empty: your account)</value>
+  </data>
+  <data name="GitHubRename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="GitHubSaveDescription" xml:space="preserve">
+    <value>Save description</value>
+  </data>
+  <data name="GitHubSaveBranch" xml:space="preserve">
+    <value>Change branch</value>
+  </data>
+  <data name="GitHubMakePrivate" xml:space="preserve">
+    <value>Make private</value>
+  </data>
+  <data name="GitHubMakePublic" xml:space="preserve">
+    <value>Make public</value>
+  </data>
+  <data name="GitHubArchive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="GitHubUnarchive" xml:space="preserve">
+    <value>Unarchive</value>
+  </data>
+  <data name="GitHubDelete" xml:space="preserve">
+    <value>Delete repository</value>
+  </data>
+  <data name="GitHubLink" xml:space="preserve">
+    <value>Link to the open project</value>
+  </data>
+  <data name="GitHubNew" xml:space="preserve">
+    <value>New repository</value>
+  </data>
+  <data name="GitHubCreate" xml:space="preserve">
+    <value>Create repository</value>
+  </data>
+  <data name="GitHubTypeName" xml:space="preserve">
+    <value>Type the full name to delete</value>
+  </data>
+  <data name="GitHubConnected" xml:space="preserve">
+    <value>Account {0} connected.</value>
+  </data>
+  <data name="GitHubRemoved" xml:space="preserve">
+    <value>Account removed. Revoke the token on the GitHub site too.</value>
+  </data>
+  <data name="GitHubTruncated" xml:space="preserve">
+    <value>There are more repositories than the application lists.</value>
+  </data>
+  <data name="GitHubLinked" xml:space="preserve">
+    <value>Repository linked to the project {0}. Push from the Git page.</value>
+  </data>
+  <data name="GitHubNoProject" xml:space="preserve">
+    <value>Open a project to link the repository.</value>
+  </data>
+  <data name="GitHubDone" xml:space="preserve">
+    <value>Done.</value>
+  </data>
+  <data name="GitHubAskCreatePrivate" xml:space="preserve">
+    <value>Create the private repository {0}?</value>
+  </data>
+  <data name="GitHubAskCreatePublic" xml:space="preserve">
+    <value>Create the PUBLIC repository {0}? Anyone will be able to see what is pushed.</value>
+  </data>
+  <data name="GitHubAskRename" xml:space="preserve">
+    <value>Rename {0} to {1}? Old addresses may stop working.</value>
+  </data>
+  <data name="GitHubAskDescription" xml:space="preserve">
+    <value>Change the description of {0}?</value>
+  </data>
+  <data name="GitHubAskBranch" xml:space="preserve">
+    <value>Change the default branch of {0} to {1}?</value>
+  </data>
+  <data name="GitHubAskPrivate" xml:space="preserve">
+    <value>Make {0} private?</value>
+  </data>
+  <data name="GitHubAskPublic" xml:space="preserve">
+    <value>Make {0} PUBLIC? The whole history will be visible to anyone.</value>
+  </data>
+  <data name="GitHubAskArchive" xml:space="preserve">
+    <value>Archive {0}? It becomes read-only.</value>
+  </data>
+  <data name="GitHubAskUnarchive" xml:space="preserve">
+    <value>Unarchive {0}?</value>
+  </data>
+  <data name="GitHubAskDelete" xml:space="preserve">
+    <value>Delete {0} from GitHub? This cannot be undone.</value>
+  </data>
+  <data name="ErrorGitHubToken" xml:space="preserve">
+    <value>The token is not valid or GitHub refused it.</value>
+  </data>
+  <data name="ErrorGitHubForbidden" xml:space="preserve">
+    <value>The token does not allow this.</value>
+  </data>
+  <data name="ErrorGitHubNotFound" xml:space="preserve">
+    <value>GitHub did not find it, or the token does not reach it.</value>
+  </data>
+  <data name="ErrorGitHubRejected" xml:space="preserve">
+    <value>GitHub refused the values, for example a name already in use.</value>
+  </data>
+  <data name="ErrorGitHubLimited" xml:space="preserve">
+    <value>GitHub limits requests. Try again later.</value>
+  </data>
+  <data name="ErrorGitHubUnreachable" xml:space="preserve">
+    <value>GitHub could not be reached. If you asked for a change, refresh the list to see whether it was made.</value>
+  </data>
+  <data name="ErrorGitHubName" xml:space="preserve">
+    <value>The repository name is not valid.</value>
+  </data>
+  <data name="ErrorGitHubNameMismatch" xml:space="preserve">
+    <value>The typed name is not the repository's.</value>
+  </data>
+  <data name="ErrorGitHubExpired" xml:space="preserve">
+    <value>The confirmation expired. Ask again.</value>
+  </data>
+  <data name="GitHubLinkedBadge" xml:space="preserve">
+    <value>Linked to the project</value>
+  </data>
+  <data name="GitHubProjectLinked" xml:space="preserve">
+    <value>Project {0}: linked to {1}.</value>
+  </data>
+  <data name="GitHubAskReplace" xml:space="preserve">
+    <value>The project {0} already pushes to {1}. Push to {2} instead?</value>
+  </data>
+  <data name="GitHeaderNeverSent" xml:space="preserve">
+    <value>Branch {0} · remote {1} · not pushed yet: use Push</value>
+  </data>
 </root>

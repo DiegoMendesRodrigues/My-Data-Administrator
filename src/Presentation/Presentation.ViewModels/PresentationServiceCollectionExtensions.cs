@@ -33,8 +33,11 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton<BackupViewModel>();
         services.AddSingleton<AiViewModel>();
         services.AddSingleton<Search.SearchViewModel>();
+        services.AddSingleton<Git.GitViewModel>();
+        services.AddSingleton<GitHosting.GitHubViewModel>();
         services.AddSingleton<PreferencesViewModel>();
         services.AddSingleton<AboutViewModel>();
+        services.AddSingleton<Projects.ProjectPanelViewModel>();
         services.AddSingleton<ShellViewModel>();
         return services;
     }

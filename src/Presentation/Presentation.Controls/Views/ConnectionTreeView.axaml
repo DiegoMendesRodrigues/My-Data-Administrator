@@ -289,6 +289,9 @@
           <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent">
             <StackPanel.ContextMenu>
               <ContextMenu Opening="OnConnectionMenuOpening">
+                <MenuItem Header="{x:Static res:Strings.AddFavorite}" Name="AddFavoriteItem" Click="OnAddFavoriteAsync" IsVisible="False">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconStar}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.ExplorerOpenData}" Click="OnOpenData">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconTable}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>

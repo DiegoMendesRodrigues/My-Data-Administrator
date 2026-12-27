@@ -53,6 +53,18 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IShortcutUseCases, Appearance.ShortcutUseCases>();
         services.AddScoped<IQueryHistoryUseCases, QueryHistoryUseCases>();
         services.AddScoped<IEditorDraftUseCases, Editor.EditorDraftUseCases>();
+        services.AddScoped<IProjectUseCases, Projects.ProjectUseCases>();
+        services.AddScoped<IProjectFileUseCases, Projects.ProjectFileUseCases>();
+        services.AddScoped<IFavoriteUseCases, Projects.FavoriteUseCases>();
+        services.AddScoped<IBookmarkUseCases, Projects.BookmarkUseCases>();
+        services.AddScoped<IGitRepositoryUseCases, Git.GitRepositoryUseCases>();
+        services.AddScoped<IGitCommitUseCase, Git.GitCommitUseCase>();
+        services.AddScoped<IGitSyncUseCase, Git.GitSyncUseCase>();
+        services.AddScoped<IGitBranchUseCases, Git.GitBranchUseCases>();
+        services.AddScoped<IGitConflictUseCases, Git.GitConflictUseCases>();
+        services.AddScoped<ICloneRepositoryUseCase, Git.CloneRepositoryUseCase>();
+        services.AddScoped<IGitHostAccountUseCases, GitHosting.GitHostAccountUseCases>();
+        services.AddScoped<IHostedRepositoryUseCases, GitHosting.HostedRepositoryUseCases>();
 
         services.AddScoped<ICreateConnectionUseCase, CreateConnectionUseCase>();
         services.AddScoped<IListConnectionsUseCase, ListConnectionsUseCase>();

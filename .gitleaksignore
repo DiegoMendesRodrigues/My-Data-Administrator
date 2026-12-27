@@ -4,3 +4,4 @@
 081ec313a008d2c3b11673b6d84240dafc51e6f9:tests/Integration/Integration.PostgreSql/PostgreSqlConnectorTests.cs:generic-api-key:61
 0c9e63846f517fe1c9f534fc9154ec0d1570e33f:tests/Unit/Unit.Infrastructure/SecretServiceStoreTests.cs:generic-api-key:92
 0c9e63846f517fe1c9f534fc9154ec0d1570e33f:tests/Unit/Unit.Infrastructure/SecretServiceStoreTests.cs:generic-api-key:94
+0a2db6931583d5cea1b9c25b755de78f13638152:tests/Unit/Unit.Infrastructure/RedactionTests.cs:github-pat:13

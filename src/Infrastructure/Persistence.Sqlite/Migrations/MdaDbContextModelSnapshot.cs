@@ -465,6 +465,112 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                     b.ToTable("editor_drafts", (string)null);
                 });
 
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.FavoriteObjectRecord", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ConnectionId")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("connection_id");
+
+                    b.Property<string>("DatabaseName")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("")
+                        .HasColumnName("database_name");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("display_name");
+
+                    b.Property<string>("Folder")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("")
+                        .HasColumnName("folder");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("label");
+
+                    b.Property<string>("ObjectId")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("object_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConnectionId", "DatabaseName", "ObjectId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_favorite_objects_object");
+
+                    b.ToTable("favorite_objects", (string)null);
+                });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.GitHostAccountRecord", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CreatedAtUtc")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Login")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("login");
+
+                    b.Property<string>("SecretKey")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("secret_key");
+
+                    b.Property<string>("SecretProvider")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("secret_provider");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("git_host_accounts", (string)null);
+                });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.GitTrustRecord", b =>
+                {
+                    b.Property<string>("ProjectId")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("project_id");
+
+                    b.Property<string>("ApprovedAtUtc")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("approved_at_utc");
+
+                    b.Property<string>("ConfigHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("config_hash");
+
+                    b.HasKey("ProjectId");
+
+                    b.ToTable("git_trusts", (string)null);
+                });
+
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.MetricSampleRecord", b =>
                 {
                     b.Property<long>("Id")
@@ -583,6 +689,59 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                     b.ToTable("preferences", (string)null);
                 });
 
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ProjectConnectionRecord", b =>
+                {
+                    b.Property<string>("ProjectId")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("project_id");
+
+                    b.Property<string>("Alias")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("alias");
+
+                    b.Property<string>("ConnectionId")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("connection_id");
+
+                    b.HasKey("ProjectId", "Alias");
+
+                    b.HasIndex("ConnectionId")
+                        .HasDatabaseName("ix_project_connections_connection_id");
+
+                    b.ToTable("project_connections", (string)null);
+                });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ProjectRecord", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("name");
+
+                    b.Property<string>("OpenedAtUtc")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("opened_at_utc");
+
+                    b.Property<string>("RootPath")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("root_path");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RootPath")
+                        .IsUnique()
+                        .HasDatabaseName("ix_projects_root_path");
+
+                    b.ToTable("projects", (string)null);
+                });
+
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.QueryHistoryRecord", b =>
                 {
                     b.Property<string>("Id")
@@ -687,6 +846,44 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                         .HasDatabaseName("ix_saved_tasks_connection_id");
 
                     b.ToTable("saved_tasks", (string)null);
+                });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ScriptBookmarkRecord", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("label");
+
+                    b.Property<int>("Line")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("line");
+
+                    b.Property<string>("LineHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("line_hash");
+
+                    b.Property<string>("ProjectId")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("project_id");
+
+                    b.Property<string>("RelativePath")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("relative_path");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId", "RelativePath")
+                        .HasDatabaseName("ix_script_bookmarks_file");
+
+                    b.ToTable("script_bookmarks", (string)null);
                 });
 
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.SqlSnippetRecord", b =>
@@ -812,6 +1009,24 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.FavoriteObjectRecord", b =>
+                {
+                    b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ConnectionProfileRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ConnectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.GitTrustRecord", b =>
+                {
+                    b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ProjectRecord", null)
+                        .WithOne()
+                        .HasForeignKey("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.GitTrustRecord", "ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.MetricSampleRecord", b =>
                 {
                     b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ConnectionProfileRecord", null)
@@ -829,6 +1044,21 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
                 });
 
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ProjectConnectionRecord", b =>
+                {
+                    b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ConnectionProfileRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ConnectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ProjectRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.QueryHistoryRecord", b =>
                 {
                     b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ConnectionProfileRecord", null)
@@ -842,6 +1072,15 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                     b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ConnectionProfileRecord", null)
                         .WithMany()
                         .HasForeignKey("ConnectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ScriptBookmarkRecord", b =>
+                {
+                    b.HasOne("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.ProjectRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

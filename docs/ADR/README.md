@@ -100,6 +100,24 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-082](ADR-MDA-082-transferencia-para-tabela-com-linhas.md) | Transferência para tabela que já tem linhas | Aprovado (27/12/2026; complementa o ADR-027); implementado |
 | [ADR-MDA-083](ADR-MDA-083-busca-em-dados-sem-diferenciar-maiusculas.md) | Busca em dados sem diferenciar maiúsculas | Aprovado (27/12/2026; substitui em parte o ADR-074); implementado |
 | [ADR-MDA-084](ADR-MDA-084-criar-e-excluir-colecao-mongodb.md) | Criar e excluir coleção no MongoDB | Aprovado (27/12/2026; estende o ADR-080); implementado |
-| [ADR-MDA-085](ADR-MDA-085-projetos-favoritos-e-marcadores.md) | Projetos, favoritos e marcadores | Proposto (27/12/2026; Fase 12) |
-| [ADR-MDA-086](ADR-MDA-086-integracao-git.md) | Integração com o Git do sistema | Proposto (27/12/2026; Fase 12) |
-| [ADR-MDA-087](ADR-MDA-087-repositorio-nao-confiavel-e-publicacao.md) | Repositório não confiável e proteção na publicação | Proposto (27/12/2026; Fase 12) |
+| [ADR-MDA-085](ADR-MDA-085-projetos-favoritos-e-marcadores.md) | Projetos, favoritos e marcadores | Aprovado (27/12/2026; Fase 12) |
+| [ADR-MDA-086](ADR-MDA-086-integracao-git.md) | Integração com o Git do sistema | Aprovado (27/12/2026; Fase 12) |
+| [ADR-MDA-087](ADR-MDA-087-repositorio-nao-confiavel-e-publicacao.md) | Repositório não confiável e proteção na publicação | Aprovado (27/12/2026; Fase 12) |
+| [ADR-MDA-088](ADR-MDA-088-tunel-ssh-e-proxy-socks.md) | Túnel SSH e proxy SOCKS | Aprovado (27/12/2026; Fase 13) |
+| [ADR-MDA-089](ADR-MDA-089-controle-manual-de-transacao.md) | Controle manual de transação | Aprovado (27/12/2026; Fase 13) |
+| [ADR-MDA-090](ADR-MDA-090-driver-generico-odbc.md) | Driver genérico por ODBC | Aprovado (27/12/2026; Fase 13) |
+| [ADR-MDA-091](ADR-MDA-091-depurador-de-procedures-plpgsql.md) | Depurador de procedures PL/pgSQL | Aprovado (27/12/2026; Fase 13) |
+| [ADR-MDA-092](ADR-MDA-092-criacao-de-bancos.md) | Criação de bancos de dados | Aprovado (27/12/2026; Fase 14) |
+| [ADR-MDA-093](ADR-MDA-093-objetos-do-esquema-relacional.md) | Objetos do esquema relacional | Aprovado (27/12/2026; Fase 14) |
+| [ADR-MDA-094](ADR-MDA-094-edicao-relacional-v3.md) | Edição relacional v3 | Aprovado (27/12/2026; Fase 14) |
+| [ADR-MDA-095](ADR-MDA-095-usuarios-e-permissoes-v2.md) | Usuários e permissões v2 | Aprovado (27/12/2026; Fase 14) |
+| [ADR-MDA-096](ADR-MDA-096-contrato-de-escrita-nao-relacional.md) | Contrato de escrita não relacional | Aprovado (27/12/2026; Fase 14) |
+| [ADR-MDA-097](ADR-MDA-097-edicao-mongodb-e-ferretdb-v2.md) | Edição completa no MongoDB e FerretDB | Aprovado (27/12/2026; Fase 14) |
+| [ADR-MDA-098](ADR-MDA-098-edicao-redis-e-valkey-v2.md) | Edição completa no Redis e Valkey | Aprovado (27/12/2026; Fase 14) |
+| [ADR-MDA-099](ADR-MDA-099-escrita-couchdb.md) | Criação e edição no CouchDB | Aprovado (27/12/2026; Fase 14) |
+| [ADR-MDA-100](ADR-MDA-100-escrita-couchbase.md) | Criação e edição no Couchbase | Aprovado (27/12/2026; Fase 14) |
+| [ADR-MDA-101](ADR-MDA-101-escrita-cassandra.md) | Criação e edição no Cassandra | Aprovado (27/12/2026; Fase 14) |
+| [ADR-MDA-102](ADR-MDA-102-escrita-dynamodb.md) | Criação e edição no DynamoDB | Aprovado (27/12/2026; Fase 14) |
+| [ADR-MDA-103](ADR-MDA-103-escrita-cosmosdb.md) | Criação e edição no Cosmos DB | Aprovado (27/12/2026; Fase 14) |
+| [ADR-MDA-104](ADR-MDA-104-usuarios-nos-nao-relacionais.md) | Usuários nos não relacionais | Aprovado (27/12/2026; Fase 14) |
+| [ADR-MDA-105](ADR-MDA-105-contas-em-servicos-git.md) | Contas no GitHub | Aprovado (27/12/2026; Fase 15) |

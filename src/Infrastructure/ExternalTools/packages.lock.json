@@ -25,6 +25,9 @@
           "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )"
         }
       },
+      "MyDataAdministrator.Infrastructure.Processes": {
+        "type": "Project"
+      },
       "MyDataAdministrator.Security.Abstractions": {
         "type": "Project",
         "dependencies": {

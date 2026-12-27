@@ -5738,4 +5738,742 @@ public static class Strings
 
     /// <summary>Text of the generator of fictitious data by its code (dots become underscores).</summary>
     public static string GenerationText(string code) => Manager.GetString("Generate_" + code.Replace('.', '_'), Culture) ?? code;
+
+    /// <summary>Connections</summary>
+    public static string NavigatorConnections => Get(nameof(NavigatorConnections));
+
+    /// <summary>Project</summary>
+    public static string NavigatorProject => Get(nameof(NavigatorProject));
+
+    /// <summary>Project</summary>
+    public static string MenuProject => Get(nameof(MenuProject));
+
+    /// <summary>New project</summary>
+    public static string ProjectNew => Get(nameof(ProjectNew));
+
+    /// <summary>Open folder as project</summary>
+    public static string ProjectOpenFolder => Get(nameof(ProjectOpenFolder));
+
+    /// <summary>Close project</summary>
+    public static string ProjectClose => Get(nameof(ProjectClose));
+
+    /// <summary>Remove from the list</summary>
+    public static string ProjectForget => Get(nameof(ProjectForget));
+
+    /// <summary>Show the Project panel</summary>
+    public static string ProjectShow => Get(nameof(ProjectShow));
+
+    /// <summary>No project is open. Create a project or open a folder.</summary>
+    public static string ProjectNone => Get(nameof(ProjectNone));
+
+    /// <summary>Projects</summary>
+    public static string ProjectChoose => Get(nameof(ProjectChoose));
+
+    /// <summary>Project name</summary>
+    public static string ProjectName => Get(nameof(ProjectName));
+
+    /// <summary>Project folder</summary>
+    public static string ProjectFolder => Get(nameof(ProjectFolder));
+
+    /// <summary>Browse...</summary>
+    public static string ProjectBrowse => Get(nameof(ProjectBrowse));
+
+    /// <summary>Create</summary>
+    public static string ProjectCreate => Get(nameof(ProjectCreate));
+
+    /// <summary>mda-project.json, the folders Scripts, Modelos and Documentos, .gitignore and .gitattributes will be created.</summary>
+    public static string ProjectFilesCreated => Get(nameof(ProjectFilesCreated));
+
+    /// <summary>The folder has no mda-project.json. Create the file? Nothing else changes.</summary>
+    public static string ProjectCreateFile => Get(nameof(ProjectCreateFile));
+
+    /// <summary>Confirm</summary>
+    public static string ProjectConfirm => Get(nameof(ProjectConfirm));
+
+    /// <summary>New script</summary>
+    public static string ProjectNewScript => Get(nameof(ProjectNewScript));
+
+    /// <summary>New folder</summary>
+    public static string ProjectNewFolder => Get(nameof(ProjectNewFolder));
+
+    /// <summary>Open</summary>
+    public static string ProjectOpen => Get(nameof(ProjectOpen));
+
+    /// <summary>Rename</summary>
+    public static string ProjectRename => Get(nameof(ProjectRename));
+
+    /// <summary>Duplicate</summary>
+    public static string ProjectDuplicate => Get(nameof(ProjectDuplicate));
+
+    /// <summary>Delete</summary>
+    public static string ProjectDelete => Get(nameof(ProjectDelete));
+
+    /// <summary>Set connection...</summary>
+    public static string ProjectSetConnection => Get(nameof(ProjectSetConnection));
+
+    /// <summary>Add connection...</summary>
+    public static string ProjectAddConnection => Get(nameof(ProjectAddConnection));
+
+    /// <summary>Remove</summary>
+    public static string ProjectRemove => Get(nameof(ProjectRemove));
+
+    /// <summary>Copy relative path</summary>
+    public static string ProjectCopyPath => Get(nameof(ProjectCopyPath));
+
+    /// <summary>Script name (in {0})</summary>
+    public static string ProjectScriptName => Get(nameof(ProjectScriptName));
+
+    /// <summary>Folder name (in {0})</summary>
+    public static string ProjectFolderName => Get(nameof(ProjectFolderName));
+
+    /// <summary>New name of {0}</summary>
+    public static string ProjectNewName => Get(nameof(ProjectNewName));
+
+    /// <summary>New alias. It is published with the project: do not use server names.</summary>
+    public static string ProjectAliasName => Get(nameof(ProjectAliasName));
+
+    /// <summary>Delete {0} from the disk? If it is not in a commit it cannot be recovered.</summary>
+    public static string ProjectDeleteFile => Get(nameof(ProjectDeleteFile));
+
+    /// <summary>Remove the connection {0} from the project? The connection profile stays.</summary>
+    public static string ProjectRemoveConnection => Get(nameof(ProjectRemoveConnection));
+
+    /// <summary>Connection of {0}</summary>
+    public static string ProjectChooseConnection => Get(nameof(ProjectChooseConnection));
+
+    /// <summary>None</summary>
+    public static string ProjectNoConnection => Get(nameof(ProjectNoConnection));
+
+    /// <summary>Project connections</summary>
+    public static string ProjectConnections => Get(nameof(ProjectConnections));
+
+    /// <summary>not set</summary>
+    public static string ProjectNotLinked => Get(nameof(ProjectNotLinked));
+
+    /// <summary>link, not opened</summary>
+    public static string ProjectLinkItem => Get(nameof(ProjectLinkItem));
+
+    /// <summary>the root</summary>
+    public static string ProjectRootItem => Get(nameof(ProjectRootItem));
+
+    /// <summary>The list is incomplete: too many files or folders that could not be read.</summary>
+    public static string ProjectTruncated => Get(nameof(ProjectTruncated));
+
+    /// <summary>The application does not open this kind of file.</summary>
+    public static string ProjectNotOpenable => Get(nameof(ProjectNotOpenable));
+
+    /// <summary>The file mda-project.json is invalid or in conflict: the project is shown without it.</summary>
+    public static string ProjectManifestBroken => Get(nameof(ProjectManifestBroken));
+
+    /// <summary>The project was saved by a newer version and will not be changed.</summary>
+    public static string ProjectManifestNewer => Get(nameof(ProjectManifestNewer));
+
+    /// <summary>Give the full path of a folder.</summary>
+    public static string ProjectFolderInvalid => Get(nameof(ProjectFolderInvalid));
+
+    /// <summary>This folder cannot be a project: choose a folder of its own.</summary>
+    public static string ProjectFolderRefused => Get(nameof(ProjectFolderRefused));
+
+    /// <summary>The folder of the project no longer exists.</summary>
+    public static string ProjectFolderMissing => Get(nameof(ProjectFolderMissing));
+
+    /// <summary>The folder already is a project: use Open folder.</summary>
+    public static string ProjectAlreadyExists => Get(nameof(ProjectAlreadyExists));
+
+    /// <summary>Give a name of up to 100 characters.</summary>
+    public static string ProjectNameInvalid => Get(nameof(ProjectNameInvalid));
+
+    /// <summary>There is already a file, folder or connection with this name.</summary>
+    public static string ProjectNameTaken => Get(nameof(ProjectNameTaken));
+
+    /// <summary>This name is not accepted inside a project.</summary>
+    public static string ProjectPathRefused => Get(nameof(ProjectPathRefused));
+
+    /// <summary>Symbolic links and junctions are not opened.</summary>
+    public static string ProjectLinkRefused => Get(nameof(ProjectLinkRefused));
+
+    /// <summary>The project file could not be read or written.</summary>
+    public static string ProjectIoFailed => Get(nameof(ProjectIoFailed));
+
+    /// <summary>The file does not exist or is too large.</summary>
+    public static string ProjectFileTooLarge => Get(nameof(ProjectFileTooLarge));
+
+    /// <summary>The connection is of another kind of database.</summary>
+    public static string ProjectMismatch => Get(nameof(ProjectMismatch));
+
+    /// <summary>The project is no longer in the list.</summary>
+    public static string ProjectNotFound => Get(nameof(ProjectNotFound));
+
+    /// <summary>Save</summary>
+    public static string TextFileSave => Get(nameof(TextFileSave));
+
+    /// <summary>Choose a connection and open</summary>
+    public static string TextFileOpenConnected => Get(nameof(TextFileOpenConnected));
+
+    /// <summary>Close without saving</summary>
+    public static string TextFileClose => Get(nameof(TextFileClose));
+
+    /// <summary>Keep editing</summary>
+    public static string TextFileKeep => Get(nameof(TextFileKeep));
+
+    /// <summary>{0} has unsaved changes.</summary>
+    public static string TextFileUnsaved => Get(nameof(TextFileUnsaved));
+
+    /// <summary>{0} changed outside the application. Save again to keep your version, or reopen the file.</summary>
+    public static string ScriptChangedOutside => Get(nameof(ScriptChangedOutside));
+
+    /// <summary>Favorites</summary>
+    public static string ProjectFavorites => Get(nameof(ProjectFavorites));
+
+    /// <summary>Bookmarks</summary>
+    public static string ProjectBookmarks => Get(nameof(ProjectBookmarks));
+
+    /// <summary>Add to favorites</summary>
+    public static string AddFavorite => Get(nameof(AddFavorite));
+
+    /// <summary>Toggle bookmark</summary>
+    public static string ToggleBookmark => Get(nameof(ToggleBookmark));
+
+    /// <summary>Next bookmark</summary>
+    public static string NextBookmark => Get(nameof(NextBookmark));
+
+    /// <summary>Previous bookmark</summary>
+    public static string PreviousBookmark => Get(nameof(PreviousBookmark));
+
+    /// <summary>Name of the favorite</summary>
+    public static string FavoriteName => Get(nameof(FavoriteName));
+
+    /// <summary>Folder of the favorite (empty for none)</summary>
+    public static string FavoriteFolder => Get(nameof(FavoriteFolder));
+
+    /// <summary>Move to folder</summary>
+    public static string FavoriteMove => Get(nameof(FavoriteMove));
+
+    /// <summary>{0} was not found in the database. Remove it from the favorites?</summary>
+    public static string FavoriteMissing => Get(nameof(FavoriteMissing));
+
+    /// <summary>Remove the favorite {0}?</summary>
+    public static string FavoriteRemove => Get(nameof(FavoriteRemove));
+
+    /// <summary>{0} is in the favorites.</summary>
+    public static string FavoriteAdded => Get(nameof(FavoriteAdded));
+
+    /// <summary>Only tables, views and collections can be favorites.</summary>
+    public static string FavoriteOnlyData => Get(nameof(FavoriteOnlyData));
+
+    /// <summary>Name of the bookmark</summary>
+    public static string BookmarkName => Get(nameof(BookmarkName));
+
+    /// <summary>Bookmarks are for saved files of the open project.</summary>
+    public static string BookmarkNeedsProject => Get(nameof(BookmarkNeedsProject));
+
+    /// <summary>This file already has the most bookmarks.</summary>
+    public static string BookmarkLimit => Get(nameof(BookmarkLimit));
+
+    /// <summary>Open a project to use Git, or clone a repository.</summary>
+    public static string GitNoProject => Get(nameof(GitNoProject));
+
+    /// <summary>Git was not found. Install it or choose its folder in Preferences. The rest of the project works.</summary>
+    public static string GitNotInstalled => Get(nameof(GitNotInstalled));
+
+    /// <summary>This Git is too old; install 2.34 or newer.</summary>
+    public static string GitOldVersion => Get(nameof(GitOldVersion));
+
+    /// <summary>The folder of the project is not a Git repository.</summary>
+    public static string GitNotRepository => Get(nameof(GitNotRepository));
+
+    /// <summary>Git refused the folder because it belongs to another user. If you trust it, add it to safe.directory in a terminal.</summary>
+    public static string GitOwnedByOther => Get(nameof(GitOwnedByOther));
+
+    /// <summary>Git is off in this project: its configuration runs programs or redirects traffic. Scripts and favorites still work.\n{0}</summary>
+    public static string GitBlocked => Get(nameof(GitBlocked));
+
+    /// <summary>This repository has hooks. The application does not run them.</summary>
+    public static string GitHasHooks => Get(nameof(GitHasHooks));
+
+    /// <summary>Branch {0} · remote {1} · {2} to push · {3} to pull</summary>
+    public static string GitHeader => Get(nameof(GitHeader));
+
+    /// <summary>An operation ({0}) was started outside the application. Finish it in a terminal.</summary>
+    public static string GitOutsideOperation => Get(nameof(GitOutsideOperation));
+
+    /// <summary>… difference cut: the file is too large.</summary>
+    public static string GitDiffTruncated => Get(nameof(GitDiffTruncated));
+
+    /// <summary>{0} file(s) of the project have unsaved changes. Save or discard them first.</summary>
+    public static string GitUnsaved => Get(nameof(GitUnsaved));
+
+    /// <summary>Git repository started.</summary>
+    public static string GitInitialized => Get(nameof(GitInitialized));
+
+    /// <summary>Start a Git repository</summary>
+    public static string GitInit => Get(nameof(GitInit));
+
+    /// <summary>Trust the configuration</summary>
+    public static string GitTrust => Get(nameof(GitTrust));
+
+    /// <summary>Git will run the commands above. Trust them only if you configured them yourself.</summary>
+    public static string GitTrustWarning => Get(nameof(GitTrustWarning));
+
+    /// <summary>Configuration accepted until it changes.</summary>
+    public static string GitTrusted => Get(nameof(GitTrusted));
+
+    /// <summary>Added to the stage.</summary>
+    public static string GitStaged => Get(nameof(GitStaged));
+
+    /// <summary>Removed from the stage.</summary>
+    public static string GitUnstaged => Get(nameof(GitUnstaged));
+
+    /// <summary>Discard</summary>
+    public static string GitDiscard => Get(nameof(GitDiscard));
+
+    /// <summary>Discard the changes of {0}? The text returns to what is on the stage and cannot be recovered.</summary>
+    public static string GitDiscardQuestion => Get(nameof(GitDiscardQuestion));
+
+    /// <summary>Delete {0} from the disk? Git does not know it and it cannot be recovered.</summary>
+    public static string GitDeleteUnknown => Get(nameof(GitDeleteUnknown));
+
+    /// <summary>Changes discarded.</summary>
+    public static string GitDiscarded => Get(nameof(GitDiscarded));
+
+    /// <summary>Add files to the stage and write what changed.</summary>
+    public static string GitCommitNeeds => Get(nameof(GitCommitNeeds));
+
+    /// <summary>Committed.</summary>
+    public static string GitCommitted => Get(nameof(GitCommitted));
+
+    /// <summary>Commit anyway</summary>
+    public static string GitCommitAnyway => Get(nameof(GitCommitAnyway));
+
+    /// <summary>Possible secret</summary>
+    public static string GitFindingSecret => Get(nameof(GitFindingSecret));
+
+    /// <summary>Possible credential</summary>
+    public static string GitFindingCredential => Get(nameof(GitFindingCredential));
+
+    /// <summary>Possible data</summary>
+    public static string GitFindingData => Get(nameof(GitFindingData));
+
+    /// <summary>Not checked</summary>
+    public static string GitFindingNotRead => Get(nameof(GitFindingNotRead));
+
+    /// <summary>and {0} more findings</summary>
+    public static string GitFindingMore => Get(nameof(GitFindingMore));
+
+    /// <summary>The check prevents mistakes and does not guarantee there are no secrets.</summary>
+    public static string GitFindingNote => Get(nameof(GitFindingNote));
+
+    /// <summary>Fetch</summary>
+    public static string GitFetch => Get(nameof(GitFetch));
+
+    /// <summary>Fetch done.</summary>
+    public static string GitFetched => Get(nameof(GitFetched));
+
+    /// <summary>Pull</summary>
+    public static string GitPull => Get(nameof(GitPull));
+
+    /// <summary>Changes pulled.</summary>
+    public static string GitPulled => Get(nameof(GitPulled));
+
+    /// <summary>Push</summary>
+    public static string GitPush => Get(nameof(GitPush));
+
+    /// <summary>Push {0} commit(s) of {1} to {2} ({3}). Whoever can read the repository will see the files and the history. Deleting later does not guarantee removal.</summary>
+    public static string GitPushQuestion => Get(nameof(GitPushQuestion));
+
+    /// <summary>Push done.</summary>
+    public static string GitPushed => Get(nameof(GitPushed));
+
+    /// <summary>Remote added.</summary>
+    public static string GitRemoteAdded => Get(nameof(GitRemoteAdded));
+
+    /// <summary>Remote address (https or SSH, no password)</summary>
+    public static string GitRemoteAddress => Get(nameof(GitRemoteAddress));
+
+    /// <summary>Add remote</summary>
+    public static string GitAddRemote => Get(nameof(GitAddRemote));
+
+    /// <summary>Restore this version</summary>
+    public static string GitRestore => Get(nameof(GitRestore));
+
+    /// <summary>Write the version of commit {1} over {0}? Its current changes will be lost.</summary>
+    public static string GitRestoreQuestion => Get(nameof(GitRestoreQuestion));
+
+    /// <summary>Version restored.</summary>
+    public static string GitRestored => Get(nameof(GitRestored));
+
+    /// <summary>Now on branch {0}.</summary>
+    public static string GitSwitched => Get(nameof(GitSwitched));
+
+    /// <summary>Switch</summary>
+    public static string GitSwitch => Get(nameof(GitSwitch));
+
+    /// <summary>Name of the new branch</summary>
+    public static string GitNewBranch => Get(nameof(GitNewBranch));
+
+    /// <summary>Create branch</summary>
+    public static string GitCreateBranch => Get(nameof(GitCreateBranch));
+
+    /// <summary>Merge into current</summary>
+    public static string GitMerge => Get(nameof(GitMerge));
+
+    /// <summary>Merge done.</summary>
+    public static string GitMerged => Get(nameof(GitMerged));
+
+    /// <summary>Delete branch</summary>
+    public static string GitDeleteBranch => Get(nameof(GitDeleteBranch));
+
+    /// <summary>Delete the local branch {0}? Only merged branches are deleted.</summary>
+    public static string GitDeleteBranchQuestion => Get(nameof(GitDeleteBranchQuestion));
+
+    /// <summary>Branch deleted.</summary>
+    public static string GitBranchDeleted => Get(nameof(GitBranchDeleted));
+
+    /// <summary>Conflict resolved.</summary>
+    public static string GitResolved => Get(nameof(GitResolved));
+
+    /// <summary>Use my version</summary>
+    public static string GitTakeMine => Get(nameof(GitTakeMine));
+
+    /// <summary>Use the received version</summary>
+    public static string GitTakeTheirs => Get(nameof(GitTakeTheirs));
+
+    /// <summary>Mark as resolved</summary>
+    public static string GitMarkResolved => Get(nameof(GitMarkResolved));
+
+    /// <summary>Conclude the merge</summary>
+    public static string GitConclude => Get(nameof(GitConclude));
+
+    /// <summary>Abort the merge</summary>
+    public static string GitAbort => Get(nameof(GitAbort));
+
+    /// <summary>Abort the merge? The resolutions made will be lost.</summary>
+    public static string GitAbortQuestion => Get(nameof(GitAbortQuestion));
+
+    /// <summary>Merge aborted.</summary>
+    public static string GitAborted => Get(nameof(GitAborted));
+
+    /// <summary>{0} files, {1} KiB. Write to {2}?</summary>
+    public static string GitCloneSummary => Get(nameof(GitCloneSummary));
+
+    /// <summary>{0} symbolic link(s) will be written as text files.</summary>
+    public static string GitCloneLinks => Get(nameof(GitCloneLinks));
+
+    /// <summary>{0} submodule(s) will not be fetched.</summary>
+    public static string GitCloneSubmodules => Get(nameof(GitCloneSubmodules));
+
+    /// <summary>Names this system does not accept: {0}</summary>
+    public static string GitCloneInvalid => Get(nameof(GitCloneInvalid));
+
+    /// <summary>Write files</summary>
+    public static string GitCloneWrite => Get(nameof(GitCloneWrite));
+
+    /// <summary>Repository cloned and opened as a project.</summary>
+    public static string GitCloned => Get(nameof(GitCloned));
+
+    /// <summary>Clone</summary>
+    public static string GitClone => Get(nameof(GitClone));
+
+    /// <summary>Repository address (https or SSH, no password)</summary>
+    public static string GitCloneAddress => Get(nameof(GitCloneAddress));
+
+    /// <summary>Destination folder, new or empty</summary>
+    public static string GitCloneFolder => Get(nameof(GitCloneFolder));
+
+    /// <summary>Choose folder</summary>
+    public static string GitBrowse => Get(nameof(GitBrowse));
+
+    /// <summary>Refresh</summary>
+    public static string GitRefresh => Get(nameof(GitRefresh));
+
+    /// <summary>Changes</summary>
+    public static string GitChanges => Get(nameof(GitChanges));
+
+    /// <summary>History</summary>
+    public static string GitHistory => Get(nameof(GitHistory));
+
+    /// <summary>Branches</summary>
+    public static string GitBranches => Get(nameof(GitBranches));
+
+    /// <summary>Staged</summary>
+    public static string GitStage => Get(nameof(GitStage));
+
+    /// <summary>Not staged</summary>
+    public static string GitOutside => Get(nameof(GitOutside));
+
+    /// <summary>Unstage</summary>
+    public static string GitUnstage => Get(nameof(GitUnstage));
+
+    /// <summary>Unstage all</summary>
+    public static string GitUnstageAll => Get(nameof(GitUnstageAll));
+
+    /// <summary>Stage</summary>
+    public static string GitAdd => Get(nameof(GitAdd));
+
+    /// <summary>Stage all</summary>
+    public static string GitAddAll => Get(nameof(GitAddAll));
+
+    /// <summary>What changed</summary>
+    public static string GitCommitMessage => Get(nameof(GitCommitMessage));
+
+    /// <summary>Commit and push</summary>
+    public static string GitCommitAndPush => Get(nameof(GitCommitAndPush));
+
+    /// <summary>Whole branch</summary>
+    public static string GitWholeBranch => Get(nameof(GitWholeBranch));
+
+    /// <summary>Load more</summary>
+    public static string GitLoadMore => Get(nameof(GitLoadMore));
+
+    /// <summary>Differences</summary>
+    public static string GitDiff => Get(nameof(GitDiff));
+
+    /// <summary>Clone repository</summary>
+    public static string MenuGitClone => Get(nameof(MenuGitClone));
+
+    /// <summary>Show changes</summary>
+    public static string MenuGitFileChanges => Get(nameof(MenuGitFileChanges));
+
+    /// <summary>File history</summary>
+    public static string MenuGitFileHistory => Get(nameof(MenuGitFileHistory));
+
+    /// <summary>The server refused access. Sign in once with Git Credential Manager or load the key into the SSH agent and try again.</summary>
+    public static string ErrorGitAuth => Get(nameof(ErrorGitAuth));
+
+    /// <summary>The identity of the SSH server is not known yet. Connect once in a terminal and check the fingerprint.</summary>
+    public static string ErrorGitHost => Get(nameof(ErrorGitHost));
+
+    /// <summary>The remote has commits you do not have. Pull before pushing.</summary>
+    public static string ErrorGitRejected => Get(nameof(ErrorGitRejected));
+
+    /// <summary>Another program is using the repository (index.lock). Try again.</summary>
+    public static string ErrorGitLocked => Get(nameof(ErrorGitLocked));
+
+    /// <summary>There are conflicts. Resolve each file and conclude the merge, or abort it.</summary>
+    public static string ErrorGitConflicts => Get(nameof(ErrorGitConflicts));
+
+    /// <summary>Cannot fast-forward: both sides have commits.</summary>
+    public static string ErrorGitForward => Get(nameof(ErrorGitForward));
+
+    /// <summary>The branch has unmerged commits and was not deleted.</summary>
+    public static string ErrorGitNotMerged => Get(nameof(ErrorGitNotMerged));
+
+    /// <summary>The operation would overwrite local changes. Commit or discard first.</summary>
+    public static string ErrorGitOverwrite => Get(nameof(ErrorGitOverwrite));
+
+    /// <summary>Set your name and e-mail in Git (git config --global user.name and user.email).</summary>
+    public static string ErrorGitIdentity => Get(nameof(ErrorGitIdentity));
+
+    /// <summary>There is nothing to commit.</summary>
+    public static string ErrorGitNothing => Get(nameof(ErrorGitNothing));
+
+    /// <summary>Use an https or SSH address without password.</summary>
+    public static string ErrorGitAddress => Get(nameof(ErrorGitAddress));
+
+    /// <summary>Push repositories with Git LFS from a terminal.</summary>
+    public static string ErrorGitLfs => Get(nameof(ErrorGitLfs));
+
+    /// <summary>This name is not accepted.</summary>
+    public static string ErrorGitName => Get(nameof(ErrorGitName));
+
+    /// <summary>The file still has conflict marks.</summary>
+    public static string ErrorGitMarks => Get(nameof(ErrorGitMarks));
+
+    /// <summary>The repository or the file is above the size limit.</summary>
+    public static string ErrorGitTooLarge => Get(nameof(ErrorGitTooLarge));
+
+    /// <summary>Add a remote first.</summary>
+    public static string ErrorGitNoRemote => Get(nameof(ErrorGitNoRemote));
+
+    /// <summary>There is no branch with commits.</summary>
+    public static string ErrorGitNoBranch => Get(nameof(ErrorGitNoBranch));
+
+    /// <summary>What would be published changed: check again.</summary>
+    public static string ErrorGitChanged => Get(nameof(ErrorGitChanged));
+
+    /// <summary>Git failed: {0}</summary>
+    public static string ErrorGitFailed => Get(nameof(ErrorGitFailed));
+
+    /// <summary>Folder of the Git program</summary>
+    public static string GitProgramFolder => Get(nameof(GitProgramFolder));
+
+    /// <summary>Use this folder</summary>
+    public static string GitUseFolder => Get(nameof(GitUseFolder));
+
+    /// <summary>Save to project</summary>
+    public static string TaskToProject => Get(nameof(TaskToProject));
+
+    /// <summary>Name a script task.</summary>
+    public static string TaskToProjectNeeds => Get(nameof(TaskToProjectNeeds));
+
+    /// <summary>Saved to the project as {0}.</summary>
+    public static string TaskSavedToProject => Get(nameof(TaskSavedToProject));
+
+    /// <summary>A push needs a single https or SSH address without password. Check url and pushurl of the remote.</summary>
+    public static string ErrorGitDestination => Get(nameof(ErrorGitDestination));
+
+    /// <summary>There is an open transaction in this connection. End it with COMMIT or ROLLBACK in the editor and try again.</summary>
+    public static string ErrorTransactionOpen => Get(nameof(ErrorTransactionOpen));
+
+    /// <summary>Click to add or remove a bookmark</summary>
+    public static string BookmarkClickHint => Get(nameof(BookmarkClickHint));
+
+    /// <summary>GitHub personal access token</summary>
+    public static string GitHubToken => Get(nameof(GitHubToken));
+
+    /// <summary>The token is kept in the secret store of the system and is used only for the GitHub API. Cloning and pushing keep using your Git or SSH credentials.</summary>
+    public static string GitHubTokenHint => Get(nameof(GitHubTokenHint));
+
+    /// <summary>Connect</summary>
+    public static string GitHubConnect => Get(nameof(GitHubConnect));
+
+    /// <summary>Remove account</summary>
+    public static string GitHubRemove => Get(nameof(GitHubRemove));
+
+    /// <summary>Filter repositories</summary>
+    public static string GitHubFilter => Get(nameof(GitHubFilter));
+
+    /// <summary>Private</summary>
+    public static string GitHubPrivate => Get(nameof(GitHubPrivate));
+
+    /// <summary>Public</summary>
+    public static string GitHubPublic => Get(nameof(GitHubPublic));
+
+    /// <summary>Archived</summary>
+    public static string GitHubArchived => Get(nameof(GitHubArchived));
+
+    /// <summary>Repository name</summary>
+    public static string GitHubName => Get(nameof(GitHubName));
+
+    /// <summary>Description</summary>
+    public static string GitHubDescription => Get(nameof(GitHubDescription));
+
+    /// <summary>Default branch</summary>
+    public static string GitHubDefaultBranch => Get(nameof(GitHubDefaultBranch));
+
+    /// <summary>Organization (empty: your account)</summary>
+    public static string GitHubOrganization => Get(nameof(GitHubOrganization));
+
+    /// <summary>Rename</summary>
+    public static string GitHubRename => Get(nameof(GitHubRename));
+
+    /// <summary>Save description</summary>
+    public static string GitHubSaveDescription => Get(nameof(GitHubSaveDescription));
+
+    /// <summary>Change branch</summary>
+    public static string GitHubSaveBranch => Get(nameof(GitHubSaveBranch));
+
+    /// <summary>Make private</summary>
+    public static string GitHubMakePrivate => Get(nameof(GitHubMakePrivate));
+
+    /// <summary>Make public</summary>
+    public static string GitHubMakePublic => Get(nameof(GitHubMakePublic));
+
+    /// <summary>Archive</summary>
+    public static string GitHubArchive => Get(nameof(GitHubArchive));
+
+    /// <summary>Unarchive</summary>
+    public static string GitHubUnarchive => Get(nameof(GitHubUnarchive));
+
+    /// <summary>Delete repository</summary>
+    public static string GitHubDelete => Get(nameof(GitHubDelete));
+
+    /// <summary>Link to the open project</summary>
+    public static string GitHubLink => Get(nameof(GitHubLink));
+
+    /// <summary>New repository</summary>
+    public static string GitHubNew => Get(nameof(GitHubNew));
+
+    /// <summary>Create repository</summary>
+    public static string GitHubCreate => Get(nameof(GitHubCreate));
+
+    /// <summary>Type the full name to delete</summary>
+    public static string GitHubTypeName => Get(nameof(GitHubTypeName));
+
+    /// <summary>Account {0} connected.</summary>
+    public static string GitHubConnected => Get(nameof(GitHubConnected));
+
+    /// <summary>Account removed. Revoke the token on the GitHub site too.</summary>
+    public static string GitHubRemoved => Get(nameof(GitHubRemoved));
+
+    /// <summary>There are more repositories than the application lists.</summary>
+    public static string GitHubTruncated => Get(nameof(GitHubTruncated));
+
+    /// <summary>Repository linked to the project {0}. Push from the Git page.</summary>
+    public static string GitHubLinked => Get(nameof(GitHubLinked));
+
+    /// <summary>Open a project to link the repository.</summary>
+    public static string GitHubNoProject => Get(nameof(GitHubNoProject));
+
+    /// <summary>Done.</summary>
+    public static string GitHubDone => Get(nameof(GitHubDone));
+
+    /// <summary>Create the private repository {0}?</summary>
+    public static string GitHubAskCreatePrivate => Get(nameof(GitHubAskCreatePrivate));
+
+    /// <summary>Create the PUBLIC repository {0}? Anyone will be able to see what is pushed.</summary>
+    public static string GitHubAskCreatePublic => Get(nameof(GitHubAskCreatePublic));
+
+    /// <summary>Rename {0} to {1}? Old addresses may stop working.</summary>
+    public static string GitHubAskRename => Get(nameof(GitHubAskRename));
+
+    /// <summary>Change the description of {0}?</summary>
+    public static string GitHubAskDescription => Get(nameof(GitHubAskDescription));
+
+    /// <summary>Change the default branch of {0} to {1}?</summary>
+    public static string GitHubAskBranch => Get(nameof(GitHubAskBranch));
+
+    /// <summary>Make {0} private?</summary>
+    public static string GitHubAskPrivate => Get(nameof(GitHubAskPrivate));
+
+    /// <summary>Make {0} PUBLIC? The whole history will be visible to anyone.</summary>
+    public static string GitHubAskPublic => Get(nameof(GitHubAskPublic));
+
+    /// <summary>Archive {0}? It becomes read-only.</summary>
+    public static string GitHubAskArchive => Get(nameof(GitHubAskArchive));
+
+    /// <summary>Unarchive {0}?</summary>
+    public static string GitHubAskUnarchive => Get(nameof(GitHubAskUnarchive));
+
+    /// <summary>Delete {0} from GitHub? This cannot be undone.</summary>
+    public static string GitHubAskDelete => Get(nameof(GitHubAskDelete));
+
+    /// <summary>The token is not valid or GitHub refused it.</summary>
+    public static string ErrorGitHubToken => Get(nameof(ErrorGitHubToken));
+
+    /// <summary>The token does not allow this.</summary>
+    public static string ErrorGitHubForbidden => Get(nameof(ErrorGitHubForbidden));
+
+    /// <summary>GitHub did not find it, or the token does not reach it.</summary>
+    public static string ErrorGitHubNotFound => Get(nameof(ErrorGitHubNotFound));
+
+    /// <summary>GitHub refused the values, for example a name already in use.</summary>
+    public static string ErrorGitHubRejected => Get(nameof(ErrorGitHubRejected));
+
+    /// <summary>GitHub limits requests. Try again later.</summary>
+    public static string ErrorGitHubLimited => Get(nameof(ErrorGitHubLimited));
+
+    /// <summary>GitHub could not be reached. The change may or may not have been made: refresh the list.</summary>
+    public static string ErrorGitHubUnreachable => Get(nameof(ErrorGitHubUnreachable));
+
+    /// <summary>The repository name is not valid.</summary>
+    public static string ErrorGitHubName => Get(nameof(ErrorGitHubName));
+
+    /// <summary>The typed name is not the repository's.</summary>
+    public static string ErrorGitHubNameMismatch => Get(nameof(ErrorGitHubNameMismatch));
+
+    /// <summary>The confirmation expired. Ask again.</summary>
+    public static string ErrorGitHubExpired => Get(nameof(ErrorGitHubExpired));
+
+    /// <summary>Linked to the project</summary>
+    public static string GitHubLinkedBadge => Get(nameof(GitHubLinkedBadge));
+
+    /// <summary>Project {0}: linked to {1}.</summary>
+    public static string GitHubProjectLinked => Get(nameof(GitHubProjectLinked));
+
+    /// <summary>The project {0} already pushes to {1}. Push to {2} instead?</summary>
+    public static string GitHubAskReplace => Get(nameof(GitHubAskReplace));
+
+    /// <summary>Branch {0} · remote {1} · not pushed yet: use Push</summary>
+    public static string GitHeaderNeverSent => Get(nameof(GitHeaderNeverSent));
 }

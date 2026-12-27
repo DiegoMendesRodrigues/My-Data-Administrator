@@ -22,6 +22,9 @@ public enum ShortcutArea
     /// <summary>File menu.</summary>
     File,
 
+    /// <summary>Project menu.</summary>
+    Project,
+
     /// <summary>Database menu.</summary>
     Database,
 
@@ -77,6 +80,21 @@ public static class ShortcutRegistry
         new("refresh", ShortcutArea.File, _ => Strings.MenuRefresh, null, Run: s => (s.RefreshCommand, null)),
         new("preferences", ShortcutArea.File, _ => Strings.MenuPreferences, null, Run: s => (s.NavigateCommand, s.Appearance)),
         new("exit", ShortcutArea.File, _ => Strings.MenuExit, "Alt+F4", Fixed: true),
+        new("newProject", ShortcutArea.Project, _ => Strings.ProjectNew, null, Run: s => (s.NewProjectCommand, null)),
+        new("openProject", ShortcutArea.Project, _ => Strings.ProjectOpenFolder, null, Run: s => (s.OpenProjectCommand, null)),
+        new("closeProject", ShortcutArea.Project, _ => Strings.ProjectClose, null, Run: s => (s.Project?.CloseProjectCommand, null)),
+        new("showProject", ShortcutArea.Project, _ => Strings.ProjectShow, "Ctrl+Shift+J", Run: s => (s.ShowProjectCommand, null)),
+        new("cloneRepository", ShortcutArea.Project, _ => Strings.MenuGitClone, null, Run: s => (s.CloneRepositoryCommand, null)),
+        new("pageGit", ShortcutArea.Project, _ => "Git", "Ctrl+Shift+G", Run: s => (s.NavigateCommand, s.GitPage)),
+        new("pageGitHub", ShortcutArea.Project, _ => "GitHub", null, Run: s => (s.NavigateCommand, s.GitHubPage)),
+        new("gitCommit", ShortcutArea.Project, _ => "Git: Commit", null, Run: s => (s.RunGitCommand, "commit")),
+        new("gitFetch", ShortcutArea.Project, _ => "Git: " + Strings.GitFetch, null, Run: s => (s.RunGitCommand, "fetch")),
+        new("gitPull", ShortcutArea.Project, _ => "Git: " + Strings.GitPull, null, Run: s => (s.RunGitCommand, "pull")),
+        new("gitPush", ShortcutArea.Project, _ => "Git: " + Strings.GitPush, null, Run: s => (s.RunGitCommand, "push")),
+        new("addFavorite", ShortcutArea.Project, _ => Strings.AddFavorite, "Ctrl+Shift+B", Run: s => (s.AddFavoriteCommand, null)),
+        new("toggleBookmark", ShortcutArea.Project, _ => Strings.ToggleBookmark, "Ctrl+Shift+K", Run: s => (s.ToggleBookmarkCommand, null)),
+        new("nextBookmark", ShortcutArea.Project, _ => Strings.NextBookmark, "Alt+PageDown", Run: s => (s.NextBookmarkCommand, null)),
+        new("previousBookmark", ShortcutArea.Project, _ => Strings.PreviousBookmark, "Alt+PageUp", Run: s => (s.PreviousBookmarkCommand, null)),
         new("editConnection", ShortcutArea.Database, _ => Strings.MenuEditConnection, "F4", Run: s => (s.EditConnectionCommand, null)),
         new("newTable", ShortcutArea.Database, _ => Strings.ExplorerNewTable, "Alt+Insert", Run: s => (s.NewTableCommand, null)),
         new("refreshTables", ShortcutArea.Database, _ => Strings.ExplorerRefreshTables, "F5", Fixed: true),

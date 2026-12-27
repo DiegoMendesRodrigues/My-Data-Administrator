@@ -252,6 +252,7 @@ internal static class QueryUseCaseFactory
             SqlEngine.RiskAnalyzer, security.GetRequiredService<IRiskEvaluator>(), security.GetRequiredService<IConfirmationTokens>(),
             new AuditRecorder(audit, new AuditSettingsStore(preferences), new AuditInsertCounter(), time, NullLogger<AuditRecorder>.Instance),
             SqlEngine.Parameters,
+            SqlEngine.Transactions,
             NullLogger<ExecuteQueryUseCase>.Instance);
 }
 
@@ -273,6 +274,8 @@ internal sealed class InMemoryPreferenceRepository : IPreferenceRepository
 internal static class SqlEngine
 {
     private static readonly ServiceProvider Provider = new ServiceCollection().AddMdaSql().BuildServiceProvider();
+
+    public static ITransactionControlDetector Transactions { get; } = Provider.GetRequiredService<ITransactionControlDetector>();
 
     public static ISqlParameterService Parameters => Provider.GetRequiredService<ISqlParameterService>();
 

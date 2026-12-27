@@ -57,13 +57,17 @@ public sealed partial class ShellViewModel : ViewModelBase
         Search.SearchViewModel search,
         ShortcutMap shortcuts,
         AboutViewModel about,
-        WorkspaceHost workspaces)
+        WorkspaceHost workspaces,
+        Projects.ProjectPanelViewModel? project = null,
+        Git.GitViewModel? git = null,
+        GitHosting.GitHubViewModel? gitHub = null)
     {
         ArgumentNullException.ThrowIfNull(workspaces);
         ArgumentNullException.ThrowIfNull(preferences);
         _workspaces = workspaces;
         _alertSignal = alertSignal;
-        Pages = new ReadOnlyCollection<PageViewModel>([connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, ai, search, preferences, connect]);
+        Pages = new ReadOnlyCollection<PageViewModel>(
+            [connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, ai, search, preferences, connect, .. git is null ? [] : new PageViewModel[] { git }]);
         NavigationItems = [];
         About = about;
         Explorer = new ConnectionTreeViewModel(connections, workspaces);
@@ -83,6 +87,51 @@ public sealed partial class ShellViewModel : ViewModelBase
         SearchPage = search;
 
         OpenTabs = [];
+        if (project is not null)
+        {
+            project.Explorer = Explorer;
+            project.ShowPage = page => CurrentPage = page;
+            project.ClosePage = page => CloseTabCommand.Execute(page);
+            project.TextPages = () => OpenTabs.OfType<Projects.TextFileViewModel>();
+            project.OpenDocuments = () => OpenTabs.OfType<Projects.TextFileViewModel>().Select(f => (f.Document, f.FilePath))
+                .Concat(workspaces.Workspaces.SelectMany(w => w.Tabs).Where(t => t.FilePath is not null).Select(t => (t.Document, t.FilePath!)));
+            Project = project;
+        }
+
+        if (project is not null && git is not null)
+        {
+            GitPage = git;
+            git.Project = () => project.SelectedProject;
+            git.Unsaved = UnsavedFilesOf;
+            git.Reload = ReloadProjectAsync;
+            git.Opened = cloned => project.ShowAsync(cloned);
+            project.ShowChanges = async path =>
+            {
+                CurrentPage = git;
+                await git.ShowChangesAsync(path);
+            };
+            project.ShowHistory = async path =>
+            {
+                CurrentPage = git;
+                await git.ShowHistoryAsync(path);
+            };
+        }
+
+        if (project is not null && gitHub is not null)
+        {
+            GitHubPage = gitHub;
+            gitHub.Project = () => project.SelectedProject;
+            gitHub.CloneFrom = address =>
+            {
+                if (GitPage is { } page)
+                {
+                    page.CloneAddress = address;
+                    page.IsCloning = true;
+                    CurrentPage = page;
+                }
+            };
+        }
+
         Appearance = preferences;
         _currentPage = Empty;
         _connections = connections;
@@ -127,6 +176,16 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// <summary>Pages available in the navigation list.</summary>
     public ReadOnlyCollection<PageViewModel> Pages { get; }
 
+    /// <summary>The "Projeto" tab of the left panel; null only in tests that do not use projects.</summary>
+    public Projects.ProjectPanelViewModel? Project { get; }
+
+    /// <summary>The "save" shortcut and menu: the text file of a project or the tab of the session.</summary>
+    public System.Windows.Input.ICommand? SaveDocumentCommand =>
+        CurrentPage is Projects.TextFileViewModel file ? file.SaveCommand : CurrentWorkspace?.SaveCommand;
+
+    /// <summary>Whether a text file of a project has changes that would be lost.</summary>
+    public bool HasUnsavedTextFiles => OpenTabs.OfType<Projects.TextFileViewModel>().Any(f => f.IsDirty);
+
     /// <summary>What the About window shows.</summary>
     public AboutViewModel About { get; }
 
@@ -168,6 +227,80 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     /// <summary>Search of the whole database (Ferramentas).</summary>
     public PageViewModel SearchPage { get; }
+
+    /// <summary>The GitHub page; null only in tests that do not use projects.</summary>
+    public GitHosting.GitHubViewModel? GitHubPage { get; }
+
+    /// <summary>The Git page; null only in tests that do not use projects.</summary>
+    public Git.GitViewModel? GitPage { get; }
+
+    private static bool IsUnder(string root, string path) =>
+        !Path.GetRelativePath(root, path).StartsWith("..", StringComparison.Ordinal) && !Path.IsPathRooted(Path.GetRelativePath(root, path));
+
+    private int UnsavedFilesOf(Application.Contracts.Projects.ProjectDto project) =>
+        OpenTabs.OfType<Projects.TextFileViewModel>().Count(f => f.IsDirty && IsUnder(project.RootPath, f.FilePath))
+        + _workspaces.Workspaces.SelectMany(w => w.Tabs).Count(t => t.IsDirty && t.FilePath is { } path && IsUnder(project.RootPath, path));
+
+    // Git changed the folder: the clean files that are open are read again, and then the tree.
+    private async Task ReloadProjectAsync()
+    {
+        if (Project?.SelectedProject is not { } project)
+        {
+            return;
+        }
+
+        foreach (var file in OpenTabs.OfType<Projects.TextFileViewModel>().Where(f => !f.IsDirty && IsUnder(project.RootPath, f.FilePath)).ToArray())
+        {
+            await file.ReloadAsync();
+        }
+
+        foreach (var tab in _workspaces.Workspaces.SelectMany(w => w.Tabs)
+                     .Where(t => !t.IsDirty && t.FilePath is { } path && IsUnder(project.RootPath, path)).ToArray())
+        {
+            await tab.ReloadAsync();
+        }
+
+        await Project.RefreshAsync();
+    }
+
+    /// <summary>Opens the Git page with the clone form.</summary>
+    [RelayCommand]
+    private void CloneRepository()
+    {
+        if (GitPage is { } git)
+        {
+            git.IsCloning = true;
+            CurrentPage = git;
+        }
+    }
+
+    /// <summary>Opens the Git page and runs one of its actions.</summary>
+    [RelayCommand]
+    private async Task RunGitAsync(string action)
+    {
+        if (GitPage is not { } git)
+        {
+            return;
+        }
+
+        CurrentPage = git;
+        await LastNavigation;
+        switch (action)
+        {
+            case "commit":
+                git.TabIndex = 0;
+                break;
+            case "fetch":
+                await git.FetchAsync();
+                break;
+            case "pull":
+                await git.PullAsync();
+                break;
+            case "push":
+                await git.PushAsync();
+                break;
+        }
+    }
 
     /// <summary>The selected item of the navigation panel; null when the current page is not listed there.</summary>
     public PageViewModel? NavigationSelection
@@ -321,6 +454,11 @@ public sealed partial class ShellViewModel : ViewModelBase
         await Appearance.LoadAsync();
         await Shortcuts.LoadAsync();
         await _connections.OnNavigatedToAsync();
+        if (Project is not null)
+        {
+            await Project.InitializeAsync();
+        }
+
         LastNavigation = CurrentPage.OnNavigatedToAsync();
         await LastNavigation;
 
@@ -405,6 +543,81 @@ public sealed partial class ShellViewModel : ViewModelBase
     /// <summary>Records that the user clicked or typed in the current page.</summary>
     public void MarkPageUsed() => CurrentPage.WasUsed = true;
 
+    /// <summary>Opens the "Projeto" tab of the left panel.</summary>
+    [RelayCommand]
+    private void ShowProject()
+    {
+        if (Project is not null)
+        {
+            Appearance.ShowNavigator = true;
+            Project.IsShown = true;
+        }
+    }
+
+    /// <summary>Asks for a new project in the left panel.</summary>
+    [RelayCommand]
+    private void NewProject()
+    {
+        ShowProject();
+        Project?.NewProjectCommand.Execute(null);
+    }
+
+    /// <summary>Asks for a folder to open as a project.</summary>
+    [RelayCommand]
+    private void OpenProject()
+    {
+        ShowProject();
+        Project?.OpenFolderCommand.Execute(null);
+    }
+
+    private IEditorDocument? CurrentDocument => CurrentPage switch
+    {
+        Projects.TextFileViewModel file => file.Document,
+        SessionWorkspaceViewModel { HasTabs: true } workspace => workspace.Document,
+        _ => null,
+    };
+
+    /// <summary>Marks or unmarks the line of the caret in a file of the project.</summary>
+    [RelayCommand]
+    private void ToggleBookmark()
+    {
+        if (CurrentDocument is { } document)
+        {
+            Project?.ToggleBookmark(document);
+        }
+    }
+
+    /// <summary>Goes to the next marked line.</summary>
+    [RelayCommand]
+    private void NextBookmark()
+    {
+        if (CurrentDocument is { } document)
+        {
+            Projects.ProjectPanelViewModel.GoToBookmark(document, forward: true);
+        }
+    }
+
+    /// <summary>Goes to the previous marked line.</summary>
+    [RelayCommand]
+    private void PreviousBookmark()
+    {
+        if (CurrentDocument is { } document)
+        {
+            Projects.ProjectPanelViewModel.GoToBookmark(document, forward: false);
+        }
+    }
+
+    /// <summary>Adds the table selected in the panel, or in the current session, to the favorites.</summary>
+    [RelayCommand]
+    private async Task AddFavoriteAsync()
+    {
+        var node = Explorer.SelectedItem as MetadataNodeViewModel ?? CurrentWorkspace?.SelectedNode;
+        if (Project is not null && node is not null)
+        {
+            await Project.AddFavoriteAsync(node);
+        }
+    }
+
     /// <summary>Goes back to the page shown before.</summary>
     [RelayCommand(CanExecute = nameof(CanGoBack))]
     private void Back() => Step(_back, _forward);
@@ -428,6 +641,13 @@ public sealed partial class ShellViewModel : ViewModelBase
 
         if (page == Empty)
         {
+            return;
+        }
+
+        if (page is Projects.TextFileViewModel { IsDirty: true, CloseAccepted: false } unsaved)
+        {
+            unsaved.IsAskingToClose = true;
+            CurrentPage = unsaved;
             return;
         }
 
@@ -682,9 +902,11 @@ public sealed partial class ShellViewModel : ViewModelBase
         }
 
         RaiseHistoryChanged();
+        Project?.TrackOpenDocuments();
         OnPropertyChanged(nameof(NavigationSelection));
         OnPropertyChanged(nameof(SelectedTab));
         OnPropertyChanged(nameof(AccessText));
+        OnPropertyChanged(nameof(SaveDocumentCommand));
         Watch(newValue as SessionWorkspaceViewModel);
         OnPropertyChanged(nameof(IsProduction));
         OnPropertyChanged(nameof(IsBusy));

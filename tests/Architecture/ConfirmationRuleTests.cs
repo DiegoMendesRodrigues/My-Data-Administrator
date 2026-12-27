@@ -21,7 +21,10 @@ public sealed class ConfirmationRuleTests
     [InlineData("MyDataAdministrator.Application.QueryExecution.ExecuteQueryUseCase")]
     [InlineData("MyDataAdministrator.Application.Monitoring.BackupUseCases")]
     [InlineData("MyDataAdministrator.Application.Monitoring.MonitoringUseCases")]
-    public void UseCasesThatChangeADatabase_RequireTheConfirmationTokens(string typeName)
+    [InlineData("MyDataAdministrator.Application.Git.GitCommitUseCase")]
+    [InlineData("MyDataAdministrator.Application.Git.GitSyncUseCase")]
+    [InlineData("MyDataAdministrator.Application.Git.CloneRepositoryUseCase")]
+    public void UseCasesThatChangeADatabaseOrPublish_RequireTheConfirmationTokens(string typeName)
     {
         var type = ProductionAssemblies.ApplicationAssembly.GetType(typeName);
 

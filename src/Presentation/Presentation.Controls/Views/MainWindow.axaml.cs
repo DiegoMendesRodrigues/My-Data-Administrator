@@ -11,6 +11,7 @@ using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.ViewModels;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
+using MyDataAdministrator.Presentation.ViewModels.Projects;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.Controls.Views;
@@ -87,13 +88,39 @@ public partial class MainWindow : Window
             _ = LoadAppearanceAsync(shell);
             _statusTimer = new DispatcherTimer(StatusInterval, DispatcherPriority.Background, (_, _) => Shell?.RefreshEditorStatus());
             _statusTimer.Start();
+            Activated += OnActivated;
         }
+    }
+
+    // The files of the project may have changed outside the application.
+    private void OnActivated(object? sender, EventArgs e)
+    {
+        if (Shell?.Project is { IsShown: true, HasProject: true, HasPrompt: false } project)
+        {
+            project.RefreshCommand.Execute(null);
+        }
+    }
+
+    // A text file of a project has no draft: closing would lose its changes without a word.
+    /// <inheritdoc />
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        if (Shell is { HasUnsavedTextFiles: true } shell && e.CloseReason != WindowCloseReason.OSShutdown)
+        {
+            e.Cancel = true;
+            var unsaved = shell.OpenTabs.OfType<TextFileViewModel>().First(f => f.IsDirty);
+            shell.CloseTabCommand.Execute(unsaved);
+        }
+
+        base.OnClosing(e);
     }
 
     /// <inheritdoc />
     protected override void OnClosed(EventArgs e)
     {
         _statusTimer?.Stop();
+        Activated -= OnActivated;
         if (Shell is { } shell)
         {
             shell.Appearance.PropertyChanged -= OnAppearanceChanged;
@@ -272,6 +299,13 @@ public partial class MainWindow : Window
         if (OnSelectedTables(shell, gesture))
         {
             e.Handled = true;
+            return;
+        }
+
+        if (shell.CurrentPage is TextFileViewModel text && gesture == shell.Shortcuts.Keys["save"])
+        {
+            e.Handled = true;
+            text.SaveCommand.Execute(null);
             return;
         }
 

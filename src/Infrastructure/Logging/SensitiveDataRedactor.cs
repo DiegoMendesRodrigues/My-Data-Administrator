@@ -21,6 +21,7 @@ public sealed partial class SensitiveDataRedactor : ISensitiveDataRedactor
         result = AuthorizationHeader().Replace(result, m => m.Groups["prefix"].Value + Mask);
         result = UriCredentials().Replace(result, m => m.Groups["scheme"].Value + m.Groups["user"].Value + ":" + Mask + "@");
         result = ApiKeyShape().Replace(result, Mask);
+        result = GitHubTokenShape().Replace(result, Mask);
         return result;
     }
 
@@ -42,6 +43,10 @@ public sealed partial class SensitiveDataRedactor : ISensitiveDataRedactor
     // Keys of the AI providers, wherever they show up.
     [GeneratedRegex("""\bsk-[A-Za-z0-9_-]{16,}""", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
     private static partial Regex ApiKeyShape();
+
+    // Tokens of GitHub (ADR-MDA-105).
+    [GeneratedRegex("""\b(gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{22,})""", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
+    private static partial Regex GitHubTokenShape();
 
     [GeneratedRegex(
         """(?<scheme>\b[a-z][a-z0-9+.-]*://)(?<user>[^:/@\s]*):[^@/\s]+@""",

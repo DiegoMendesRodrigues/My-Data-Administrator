@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Proposto** (27/12/2026) |
+| Status | **Aprovado** (27/12/2026) |
 | Data | 2026-12-27 |
 | Requisitos | RF-MDA-060, RF-MDA-061; EFT §5.13; EAS §16 (POC-08); DADS §17 |
 | Substitui | Amplia a interface `IGitClient` do DADS §17 |

@@ -63,6 +63,11 @@ public partial class ConnectionTreeView : UserControl
                 }
             }
 
+            if (item.Name == "AddFavoriteItem")
+            {
+                item.IsVisible = menu.DataContext is MetadataNodeViewModel candidate && IsData(candidate);
+            }
+
             if (item.Name is "NewCollectionItem" or "DropCollectionItem")
             {
                 // Creating or dropping a collection (ADR-MDA-084): a database or its folder of tables, and a collection.
@@ -338,6 +343,14 @@ public partial class ConnectionTreeView : UserControl
         {
             shell.NavigateCommand.Execute(shell.ConnectPage);
             node.Item.DeleteCommand.Execute(null);
+        }
+    }
+
+    private async void OnAddFavoriteAsync(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is MetadataNodeViewModel node && Shell?.Project is { } project)
+        {
+            await project.AddFavoriteAsync(node);
         }
     }
 

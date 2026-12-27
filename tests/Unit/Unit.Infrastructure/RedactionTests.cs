@@ -10,6 +10,11 @@ public sealed class RedactionTests
     private readonly SensitiveDataRedactor _redactor = new();
 
     [Theory]
+    [InlineData("failed with ghp_abcdefghij0123456789abcdefghij012345")]
+    [InlineData("github_pat_abcdefghij0123456789_abcdefghij")]
+    public void GitHubTokens_AreMasked(string text) => Assert.DoesNotContain("abcdefghij", _redactor.Redact(text), StringComparison.Ordinal);
+
+    [Theory]
     [InlineData("call failed for sk-ant-api03-abcdefghijklmnopqrst")]
     [InlineData("x-api-key: abcdefghijklmnopqrstuvwxyz")]
     [InlineData("key sk-proj-abcdefghijklmnopqrstuvwx in text")]

@@ -117,13 +117,32 @@ public sealed partial class SqlEditorTabViewModel : ViewModelBase
     }
 
     /// <summary>Replaces the text with the content of a file that was just read; the tab is clean afterwards.</summary>
+    /// <summary>The state of the file when last read or written.</summary>
+    internal string? FileStamp { get; set; }
+
     internal void Load(ScriptFileContent file)
     {
+        FileStamp = file.Stamp;
         Document.SetText(file.Text);
         Encoding = file.Encoding;
         MarkSaved(file.Path);
         StatusIsError = false;
         Status = file.FellBackToLatin1 ? Strings.Format(Strings.EditorLatin1Fallback, Name) : null;
+    }
+
+    // Reads the file again after another tool changed it; only for a tab without changes.
+    internal async Task ReloadAsync()
+    {
+        if (FilePath is not { } path || ScriptFileStore.Stamp(path) is not { } now || now == FileStamp)
+        {
+            return;
+        }
+
+        var read = await _owner.Files.ReadAsync(path, CancellationToken.None);
+        if (read.IsSuccess && !IsDirty)
+        {
+            Load(read.Value);
+        }
     }
 
     internal void ShowStatus(string message, bool error)

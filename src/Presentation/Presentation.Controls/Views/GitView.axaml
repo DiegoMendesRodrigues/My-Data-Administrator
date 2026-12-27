@@ -1,0 +1,173 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels.Git"
+             xmlns:dto="using:MyDataAdministrator.Application.Contracts.Git"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.GitView"
+             x:DataType="vm:GitViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.diff">
+      <Setter Property="FontFamily" Value="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Padding" Value="6,0" />
+    </Style>
+    <Style Selector="TextBlock.diff.added">
+      <Setter Property="Background" Value="#332E8B57" />
+    </Style>
+    <Style Selector="TextBlock.diff.removed">
+      <Setter Property="Background" Value="#33CD5C5C" />
+    </Style>
+    <Style Selector="TextBlock.diff.header">
+      <Setter Property="Opacity" Value="0.7" />
+    </Style>
+    <Style Selector="ListBox.diff ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel Margin="12">
+    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
+      <WrapPanel ItemSpacing="8" LineSpacing="6">
+        <Button services:ButtonIcon.Name="Sync" Name="GitRefreshButton" Content="{x:Static res:Strings.GitRefresh}" Command="{Binding RefreshCommand}" IsEnabled="{Binding IsIdle}" />
+        <Button services:ButtonIcon.Name="Import" Name="GitFetchButton" Content="{x:Static res:Strings.GitFetch}" Command="{Binding FetchCommand}" IsVisible="{Binding IsReady}" IsEnabled="{Binding IsIdle}" />
+        <Button services:ButtonIcon.Name="Import" Name="GitPullButton" Content="{x:Static res:Strings.GitPull}" Command="{Binding PullCommand}" IsVisible="{Binding IsReady}" IsEnabled="{Binding IsIdle}" />
+        <Button services:ButtonIcon.Name="Export" Name="GitPushButton" Content="{x:Static res:Strings.GitPush}" Command="{Binding PushCommand}" IsVisible="{Binding IsReady}" IsEnabled="{Binding IsIdle}" />
+        <Button services:ButtonIcon.Name="Add" Name="GitInitButton" Content="{x:Static res:Strings.GitInit}" Command="{Binding InitCommand}" IsVisible="{Binding CanInit}" />
+        <Button services:ButtonIcon.Name="Play" Name="GitTrustButton" Content="{x:Static res:Strings.GitTrust}" Command="{Binding TrustCommand}" IsVisible="{Binding CanTrust}" />
+        <Button services:ButtonIcon.Name="Export" Name="GitCloneButton" Content="{x:Static res:Strings.GitClone}" Command="{Binding StartCloneCommand}" />
+        <Button services:ButtonIcon.Name="Close" Content="{x:Static res:Strings.ConfirmCancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" />
+      </WrapPanel>
+      <TextBlock Name="GitHeaderText" Text="{Binding Header}" FontWeight="SemiBold" IsVisible="{Binding IsReady}" />
+      <SelectableTextBlock Name="GitMessageText" Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding HasMessage}" />
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding NeedsGitFolder}">
+        <TextBox Name="GitFolderBox" Text="{Binding GitFolder}" PlaceholderText="{x:Static res:Strings.GitProgramFolder}" />
+        <Button Grid.Column="1" services:ButtonIcon.Name="Import" Content="{x:Static res:Strings.GitBrowse}" Command="{Binding BrowseGitFolderCommand}" />
+        <Button Grid.Column="2" services:ButtonIcon.Name="Play" Content="{x:Static res:Strings.GitUseFolder}" Command="{Binding SaveGitFolderCommand}" />
+      </Grid>
+      <StackPanel Spacing="6" IsVisible="{Binding IsCloning}">
+        <TextBox Name="CloneAddressBox" Text="{Binding CloneAddress}" PlaceholderText="{x:Static res:Strings.GitCloneAddress}" />
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+          <TextBox Name="CloneFolderBox" Text="{Binding CloneFolder}" PlaceholderText="{x:Static res:Strings.GitCloneFolder}" />
+          <Button Grid.Column="1" services:ButtonIcon.Name="Import" Content="{x:Static res:Strings.GitBrowse}" Command="{Binding BrowseCloneFolderCommand}" />
+          <Button Grid.Column="2" services:ButtonIcon.Name="Play" Name="CloneStartButton" Classes="accent" Content="{x:Static res:Strings.GitClone}" Command="{Binding CloneCommand}" IsEnabled="{Binding IsIdle}" />
+          <Button Grid.Column="3" services:ButtonIcon.Name="Close" Content="{x:Static res:Strings.ConfirmCancel}" Command="{Binding CloseCloneCommand}" />
+        </Grid>
+      </StackPanel>
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding NeedsRemote}">
+        <TextBox Name="GitRemoteBox" Text="{Binding RemoteAddress}" PlaceholderText="{x:Static res:Strings.GitRemoteAddress}" />
+        <Button Grid.Column="1" services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.GitAddRemote}" Command="{Binding SetRemoteCommand}" />
+      </Grid>
+      <services:ConfirmationBox Name="GitConfirmation" IsVisible="{Binding HasQuestion}" Lines="{Binding Question.Lines}"
+                                ConfirmText="{Binding Question.ConfirmText}" ConfirmCommand="{Binding AnswerCommand}"
+                                DismissText="{x:Static res:Strings.ConfirmCancel}" DismissCommand="{Binding DeclineCommand}" />
+      <services:StatusLine Name="GitStatusLine" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+    </StackPanel>
+    <Grid ColumnDefinitions="2*,Auto,3*" IsVisible="{Binding IsReady}">
+      <TabControl Name="GitTabs" SelectedIndex="{Binding TabIndex}">
+        <TabItem Header="{x:Static res:Strings.GitChanges}" FontSize="14">
+          <Grid RowDefinitions="Auto,*,Auto,*,Auto" RowSpacing="6">
+            <WrapPanel ItemSpacing="6" LineSpacing="6">
+              <TextBlock Text="{x:Static res:Strings.GitStage}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button services:ButtonIcon.Name="Delete" Content="{x:Static res:Strings.GitUnstage}" Command="{Binding RemoveCommand}" />
+              <Button services:ButtonIcon.Name="Delete" Content="{x:Static res:Strings.GitUnstageAll}" Command="{Binding RemoveAllCommand}" />
+            </WrapPanel>
+            <ListBox Grid.Row="1" Name="GitStagedList" ItemsSource="{Binding Staged}" SelectedItem="{Binding SelectedStaged}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:GitChangeItem"><TextBlock Text="{Binding Text}" /></DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <WrapPanel Grid.Row="2" ItemSpacing="6" LineSpacing="6">
+              <TextBlock Text="{x:Static res:Strings.GitOutside}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button services:ButtonIcon.Name="Add" Name="GitStageButton" Content="{x:Static res:Strings.GitAdd}" Command="{Binding AddCommand}" />
+              <Button services:ButtonIcon.Name="Add" Name="GitStageAllButton" Content="{x:Static res:Strings.GitAddAll}" Command="{Binding AddAllCommand}" />
+              <Button services:ButtonIcon.Name="Delete" Content="{x:Static res:Strings.GitDiscard}" Command="{Binding DiscardCommand}" />
+              <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding IsMerging}">
+                <Button Content="{x:Static res:Strings.GitTakeMine}" Command="{Binding TakeMineCommand}" />
+                <Button Content="{x:Static res:Strings.GitTakeTheirs}" Command="{Binding TakeTheirsCommand}" />
+                <Button Content="{x:Static res:Strings.GitMarkResolved}" Command="{Binding MarkResolvedCommand}" />
+                <Button services:ButtonIcon.Name="Play" Content="{x:Static res:Strings.GitConclude}" Command="{Binding ConcludeCommand}" />
+                <Button services:ButtonIcon.Name="Close" Content="{x:Static res:Strings.GitAbort}" Command="{Binding AbortCommand}" />
+              </WrapPanel>
+            </WrapPanel>
+            <ListBox Grid.Row="3" Name="GitPendingList" ItemsSource="{Binding Pending}" SelectedItem="{Binding SelectedPending}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:GitChangeItem"><TextBlock Text="{Binding Text}" /></DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel Grid.Row="4" Spacing="6">
+              <TextBox Name="GitCommitBox" Text="{Binding CommitMessage}" AcceptsReturn="True" MinHeight="60" MaxHeight="140" PlaceholderText="{x:Static res:Strings.GitCommitMessage}" />
+              <WrapPanel ItemSpacing="6" LineSpacing="6">
+                <Button services:ButtonIcon.Name="Play" Name="GitCommitButton" Classes="accent" Content="Commit" Command="{Binding CommitCommand}" IsEnabled="{Binding IsIdle}" />
+                <Button services:ButtonIcon.Name="Export" Content="{x:Static res:Strings.GitCommitAndPush}" Command="{Binding CommitAndPushCommand}" IsEnabled="{Binding IsIdle}" />
+              </WrapPanel>
+            </StackPanel>
+          </Grid>
+        </TabItem>
+        <TabItem Header="{x:Static res:Strings.GitHistory}" FontSize="14">
+          <Grid RowDefinitions="Auto,2*,*" RowSpacing="6">
+            <WrapPanel ItemSpacing="6" LineSpacing="6">
+              <Button services:ButtonIcon.Name="Sync" Content="{x:Static res:Strings.GitWholeBranch}" Command="{Binding ShowAllHistoryCommand}" />
+              <Button services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.GitLoadMore}" Command="{Binding LoadMoreCommand}" />
+              <Button services:ButtonIcon.Name="Import" Content="{x:Static res:Strings.GitRestore}" Command="{Binding RestoreCommand}" />
+            </WrapPanel>
+            <ListBox Grid.Row="1" Name="GitHistoryList" ItemsSource="{Binding Commits}" SelectedItem="{Binding SelectedCommit}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="dto:GitCommitDto">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Subject}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" Opacity="0.7">
+                      <TextBlock Text="{Binding Author}" />
+                      <TextBlock Text="{Binding When, StringFormat={}{0:g}}" />
+                    </StackPanel>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <ListBox Grid.Row="2" Name="GitCommitFilesList" ItemsSource="{Binding CommitFiles}" SelectedItem="{Binding SelectedCommitFile}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="dto:GitCommitFileDto">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{Binding Status}" />
+                    <TextBlock Text="{Binding Path}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </TabItem>
+        <TabItem Header="{x:Static res:Strings.GitBranches}" FontSize="14">
+          <Grid RowDefinitions="Auto,*" RowSpacing="6">
+            <WrapPanel ItemSpacing="6" LineSpacing="6">
+              <TextBox Name="GitBranchBox" Text="{Binding NewBranch}" PlaceholderText="{x:Static res:Strings.GitNewBranch}" MinWidth="180" />
+              <Button services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.GitCreateBranch}" Command="{Binding CreateBranchCommand}" />
+              <Button services:ButtonIcon.Name="Sync" Content="{x:Static res:Strings.GitSwitch}" Command="{Binding SwitchCommand}" />
+              <Button services:ButtonIcon.Name="Import" Content="{x:Static res:Strings.GitMerge}" Command="{Binding MergeCommand}" />
+              <Button services:ButtonIcon.Name="Delete" Content="{x:Static res:Strings.GitDeleteBranch}" Command="{Binding DeleteBranchCommand}" />
+            </WrapPanel>
+            <ListBox Grid.Row="1" Name="GitBranchList" ItemsSource="{Binding Branches}" SelectedItem="{Binding SelectedBranch}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="dto:GitBranchDto">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="✓" IsVisible="{Binding IsCurrent}" />
+                    <TextBlock Text="{Binding Name}" />
+                    <TextBlock Text="{Binding Upstream}" Opacity="0.6" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </TabItem>
+      </TabControl>
+      <GridSplitter Grid.Column="1" Width="6" />
+      <ListBox Grid.Column="2" Name="GitDiffList" Classes="diff" ItemsSource="{Binding Diff}" AutomationProperties.Name="{x:Static res:Strings.GitDiff}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:DiffLine">
+            <TextBlock Classes="diff" Classes.added="{Binding Added}" Classes.removed="{Binding Removed}" Classes.header="{Binding Header}" Text="{Binding Text}" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+  </DockPanel>
+</UserControl>

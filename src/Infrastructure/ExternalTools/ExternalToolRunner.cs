@@ -1,11 +1,11 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Infrastructure.Processes;
 
 namespace MyDataAdministrator.Infrastructure.ExternalTools;
 
@@ -78,23 +78,8 @@ internal sealed class ExternalToolRunner(string temporaryDirectory, string? tool
         return new Version(numbers[0], numbers[1], numbers[2], numbers[3]);
     }
 
-    internal static string? Find(IReadOnlyList<string> tools, string? folder, string? searchPath, Func<string, bool> exists, bool windows)
-    {
-        // Only .exe on Windows: a .cmd or .bat goes through the command prompt, which reads the arguments again.
-        var suffix = windows ? ".exe" : string.Empty;
-        var folders = (searchPath ?? string.Empty).Split(windows ? ';' : ':', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
-        if (!string.IsNullOrWhiteSpace(folder))
-        {
-            folders.Insert(0, folder.Trim());
-        }
-
-        var absolute = folders.Where(f => windows ? f.Length > 2 && f[1] == ':' : f.Length > 0 && f[0] == '/').ToArray();
-        return (from candidate in absolute
-                from tool in tools
-                let path = candidate.TrimEnd('/', '\\') + (windows ? "\\" : "/") + tool + suffix
-                where exists(path)
-                select path).FirstOrDefault();
-    }
+    internal static string? Find(IReadOnlyList<string> tools, string? folder, string? searchPath, Func<string, bool> exists, bool windows) =>
+        ProgramLocator.Find(tools, folder, searchPath, exists, windows);
 
     public async Task<Result<ToolRunOutcome>> RunAsync(
         string executable, ToolInvocation invocation, ReadOnlyMemory<char> password, CancellationToken cancellationToken)
@@ -105,41 +90,16 @@ internal sealed class ExternalToolRunner(string temporaryDirectory, string? tool
         string? certificatesPath = null;
         try
         {
-            var startInfo = new ProcessStartInfo(executable)
-            {
-                UseShellExecute = false,
-                RedirectStandardInput = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                StandardErrorEncoding = Encoding.UTF8,
-                CreateNoWindow = true,
-            };
-            foreach (var key in startInfo.Environment.Keys.ToArray())
-            {
-                if (InheritedPrefixes.Any(p => key.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
-                {
-                    startInfo.Environment.Remove(key);
-                }
-            }
-
-            foreach (var (key, value) in invocation.Environment)
-            {
-                startInfo.Environment[key] = value;
-            }
-
+            var environment = new Dictionary<string, string>(invocation.Environment, StringComparer.Ordinal);
+            var arguments = new List<string>(invocation.Arguments);
             if (invocation.PasswordVariable is { } variable && !password.IsEmpty)
             {
-                startInfo.Environment[variable] = new string(password.Span);
+                environment[variable] = new string(password.Span);
             }
 
             if (invocation.SecretFile != ToolSecretFile.None && !password.IsEmpty)
             {
                 secretPath = await WriteSecretFileAsync(invocation.SecretFile, password, cancellationToken).ConfigureAwait(false);
-
-                // MySQL takes the options file only as the first argument.
-                startInfo.ArgumentList.Add(invocation.SecretFile == ToolSecretFile.MySqlOptions
-                    ? "--defaults-extra-file=" + secretPath
-                    : "--config=" + secretPath);
             }
 
             if (invocation.CertificatesOption is not null || invocation.CertificatesVariable is not null)
@@ -147,61 +107,50 @@ internal sealed class ExternalToolRunner(string temporaryDirectory, string? tool
                 certificatesPath = await WriteRootCertificatesAsync(cancellationToken).ConfigureAwait(false);
                 if (invocation.CertificatesVariable is { } certificates)
                 {
-                    startInfo.Environment[certificates] = certificatesPath;
+                    environment[certificates] = certificatesPath;
                 }
-            }
-
-            foreach (var argument in invocation.Arguments)
-            {
-                startInfo.ArgumentList.Add(argument);
             }
 
             // Right after the options file, which must come first, and before the database name, the last argument of some programs.
             if (invocation.CertificatesOption is { } option)
             {
-                var at = startInfo.ArgumentList.Count - invocation.Arguments.Count;
-                startInfo.ArgumentList.Insert(at, option + certificatesPath);
+                arguments.Insert(0, option + certificatesPath);
+            }
+
+            // MySQL takes the options file only as the first argument.
+            if (secretPath is not null)
+            {
+                arguments.Insert(0, (invocation.SecretFile == ToolSecretFile.MySqlOptions ? "--defaults-extra-file=" : "--config=") + secretPath);
             }
 
             // Opened before the program starts: a file that cannot be read must not leave it waiting for an input that never comes.
             await using var input = invocation.InputFile is { } inputFile ? File.OpenRead(inputFile) : null;
-            using var process = new Process { StartInfo = startInfo };
+            ProcessOutcome outcome;
             try
             {
-                process.Start();
+                outcome = await BoundedProcess.RunAsync(
+                    new ProcessRequest
+                    {
+                        Executable = executable,
+                        Arguments = arguments,
+                        Environment = environment,
+                        RemoveVariable = key => InheritedPrefixes.Any(p => key.StartsWith(p, StringComparison.OrdinalIgnoreCase)),
+                        Input = input,
+                        ErrorTailLength = ErrorTailLength,
+                    },
+                    cancellationToken).ConfigureAwait(false);
             }
             catch (Win32Exception)
             {
                 return new Error("backup.tool_failed_to_start", "The backup program could not be started.", ErrorCategory.Dependency);
             }
-
-            try
-            {
-                var output = process.StandardOutput.BaseStream.CopyToAsync(Stream.Null, cancellationToken);
-                var error = ReadTailAsync(process.StandardError, cancellationToken);
-                await SendInputAsync(process, input, cancellationToken).ConfigureAwait(false);
-                await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
-                await output.ConfigureAwait(false);
-                var tail = await error.ConfigureAwait(false);
-                if (!password.IsEmpty)
-                {
-                    tail = tail.Replace(new string(password.Span), "***", StringComparison.Ordinal);
-                }
-
-                return new ToolRunOutcome(process.ExitCode, tail.Trim());
-            }
             catch (OperationCanceledException)
             {
-                process.Kill(entireProcessTree: true);
-                await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
                 return Result<ToolRunOutcome>.Cancelled();
             }
-            catch
-            {
-                // Whatever went wrong here, the program (which knows the password) does not outlive the call.
-                process.Kill(entireProcessTree: true);
-                throw;
-            }
+
+            var tail = password.IsEmpty ? outcome.ErrorTail : outcome.ErrorTail.Replace(new string(password.Span), "***", StringComparison.Ordinal);
+            return new ToolRunOutcome(outcome.ExitCode, tail.Trim());
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -257,40 +206,6 @@ internal sealed class ExternalToolRunner(string temporaryDirectory, string? tool
         await File.WriteAllTextAsync(path, string.Join('\n', roots.Where(r => !distrusted.Contains(r.Key)).Select(r => r.Value)) + "\n", cancellationToken)
             .ConfigureAwait(false);
         return path;
-    }
-
-    private static async Task SendInputAsync(Process process, FileStream? input, CancellationToken cancellationToken)
-    {
-        try
-        {
-            if (input is not null)
-            {
-                await input.CopyToAsync(process.StandardInput.BaseStream, cancellationToken).ConfigureAwait(false);
-            }
-
-            process.StandardInput.Close();
-        }
-        catch (IOException) when (input is not null)
-        {
-            // The program stopped reading; its exit code and error output say why.
-        }
-    }
-
-    private static async Task<string> ReadTailAsync(StreamReader reader, CancellationToken cancellationToken)
-    {
-        var tail = new StringBuilder();
-        var buffer = new char[1_024];
-        int read;
-        while ((read = await reader.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
-        {
-            tail.Append(buffer, 0, read);
-            if (tail.Length > ErrorTailLength)
-            {
-                tail.Remove(0, tail.Length - ErrorTailLength);
-            }
-        }
-
-        return tail.ToString();
     }
 
     private void CreatePrivateFolder()

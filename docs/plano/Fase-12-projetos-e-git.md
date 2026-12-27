@@ -1,6 +1,6 @@
 # Fase 12: projetos e Git (Sprints 88 a 95)
 
-**Estado:** plano proposto em 27/12/2026, a pedido do responsável pelo produto. Nada foi implementado. Os ADRs [085](../ADR/ADR-MDA-085-projetos-favoritos-e-marcadores.md), [086](../ADR/ADR-MDA-086-integracao-git.md) e [087](../ADR/ADR-MDA-087-repositorio-nao-confiavel-e-publicacao.md) estão **propostos**. "PoC" marca o que só um experimento confirma. As decisões pendentes estão na seção 10.
+**Estado:** aprovado em 27/12/2026 pelo responsável pelo produto, com as recomendações da seção 10, e **encerrado no código** (aceite manual em [Fase-12-aceite.md](Fase-12-aceite.md), pendente). Os ADRs [085](../ADR/ADR-MDA-085-projetos-favoritos-e-marcadores.md), [086](../ADR/ADR-MDA-086-integracao-git.md) e [087](../ADR/ADR-MDA-087-repositorio-nao-confiavel-e-publicacao.md) estão **aprovados**. "PoC" marca o que só um experimento confirma. As decisões pendentes estão na seção 10.
 
 **Numeração:** a Fase 11 terminou na Sprint 87. A Fase 9 (Sprints 63 a 70) continua pendente e mantém seus números.
 

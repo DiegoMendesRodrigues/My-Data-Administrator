@@ -6,7 +6,10 @@
         xmlns:model="using:MyDataAdministrator.Presentation.ViewModels.Model"
         xmlns:compare="using:MyDataAdministrator.Presentation.ViewModels.Compare"
         xmlns:transfer="using:MyDataAdministrator.Presentation.ViewModels.Transfer"
+        xmlns:git="using:MyDataAdministrator.Presentation.ViewModels.Git"
+        xmlns:github="using:MyDataAdministrator.Presentation.ViewModels.GitHosting"
         xmlns:search="using:MyDataAdministrator.Presentation.ViewModels.Search"
+        xmlns:projects="using:MyDataAdministrator.Presentation.ViewModels.Projects"
         xmlns:designer="using:MyDataAdministrator.Presentation.ViewModels.TableDesigner"
         xmlns:hist="using:MyDataAdministrator.Presentation.ViewModels.History"
         xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
@@ -90,6 +93,15 @@
     </DataTemplate>
     <DataTemplate DataType="pages:AlertsViewModel">
       <views:AlertsView />
+    </DataTemplate>
+    <DataTemplate DataType="projects:TextFileViewModel">
+      <views:TextFileView />
+    </DataTemplate>
+    <DataTemplate DataType="github:GitHubViewModel">
+      <views:GitHubView />
+    </DataTemplate>
+    <DataTemplate DataType="git:GitViewModel">
+      <views:GitView />
     </DataTemplate>
     <DataTemplate DataType="search:SearchViewModel">
       <views:SearchView />
@@ -203,7 +215,7 @@
           <MenuItem.Icon><PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
         </MenuItem>
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuSave}" InputGesture="{Binding Shortcuts.Keys[save], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveCommand}">
+        <MenuItem Header="{x:Static res:Strings.MenuSave}" InputGesture="{Binding Shortcuts.Keys[save], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding SaveDocumentCommand, Converter={x:Static ObjectConverters.IsNotNull}}" Command="{Binding SaveDocumentCommand}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconSave}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
         <MenuItem Header="{x:Static res:Strings.MenuSaveAs}" InputGesture="{Binding Shortcuts.Keys[saveAs], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveAsCommand}">
@@ -229,6 +241,56 @@
         <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuExit}" InputGesture="{Binding Shortcuts.Keys[exit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnExit">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconExit}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuProject}" Name="ProjectMenu">
+        <MenuItem Header="{x:Static res:Strings.ProjectNew}" InputGesture="{Binding Shortcuts.Keys[newProject], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NewProjectCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconProject}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.ProjectOpenFolder}" InputGesture="{Binding Shortcuts.Keys[openProject], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding OpenProjectCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.ProjectClose}" InputGesture="{Binding Shortcuts.Keys[closeProject], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding Project.CloseProjectCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconClose}" Foreground="{DynamicResource IconGrayBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.ProjectShow}" InputGesture="{Binding Shortcuts.Keys[showProject], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding ShowProjectCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconProject}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuGitClone}" InputGesture="{Binding Shortcuts.Keys[cloneRepository], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding CloneRepositoryCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="Git" InputGesture="{Binding Shortcuts.Keys[pageGit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding GitPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem InputGesture="{Binding Shortcuts.Keys[pageGitHub], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Header="GitHub" Command="{Binding NavigateCommand}" CommandParameter="{Binding GitHubPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="Git: Commit" InputGesture="{Binding Shortcuts.Keys[gitCommit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding RunGitCommand}" CommandParameter="commit">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.GitFetch}" InputGesture="{Binding Shortcuts.Keys[gitFetch], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding RunGitCommand}" CommandParameter="fetch">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.GitPull}" InputGesture="{Binding Shortcuts.Keys[gitPull], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding RunGitCommand}" CommandParameter="pull">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.GitPush}" InputGesture="{Binding Shortcuts.Keys[gitPush], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding RunGitCommand}" CommandParameter="push">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.AddFavorite}" InputGesture="{Binding Shortcuts.Keys[addFavorite], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding AddFavoriteCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconStar}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.ToggleBookmark}" InputGesture="{Binding Shortcuts.Keys[toggleBookmark], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding ToggleBookmarkCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconBookmark}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.NextBookmark}" InputGesture="{Binding Shortcuts.Keys[nextBookmark], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NextBookmarkCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.PreviousBookmark}" InputGesture="{Binding Shortcuts.Keys[previousBookmark], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding PreviousBookmarkCommand}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconBack}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuDatabase}">
@@ -307,6 +369,12 @@
         </MenuItem>
         <MenuItem Name="MenuMetricsPage" Header="{Binding MetricsPage.Title}" InputGesture="{Binding Shortcuts.Keys[pageMetrics], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MetricsPage}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconChart}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="MenuGitPage" Header="Git" InputGesture="{Binding Shortcuts.Keys[pageGit], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding GitPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Name="MenuGitHubPage" InputGesture="{Binding Shortcuts.Keys[pageGitHub], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Header="GitHub" Command="{Binding NavigateCommand}" CommandParameter="{Binding GitHubPage}">
+          <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
         <MenuItem Name="MenuSearchPage" Header="{x:Static res:Strings.MenuSearchDatabase}" InputGesture="{Binding Shortcuts.Keys[searchDatabase], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding NavigateCommand}" CommandParameter="{Binding SearchPage}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
@@ -387,6 +455,12 @@
           <MenuItem Header="{Binding MetricsPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding MetricsPage}">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconChart}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem Header="Git" Command="{Binding NavigateCommand}" CommandParameter="{Binding GitPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="GitHub" Command="{Binding NavigateCommand}" CommandParameter="{Binding GitHubPage}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource IconGit}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+          </MenuItem>
           <MenuItem Header="{Binding SearchPage.Title}" Command="{Binding NavigateCommand}" CommandParameter="{Binding SearchPage}">
             <MenuItem.Icon><PathIcon Data="{StaticResource IconSearch}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
           </MenuItem>
@@ -446,7 +520,7 @@
         <Button Classes="tool" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.OpenFileCommand}" ToolTip.Tip="{x:Static res:Strings.MenuOpenScript}" AutomationProperties.Name="{x:Static res:Strings.MenuOpenScript}">
           <PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
-        <Button Classes="tool" IsEnabled="{Binding HasWorkspace}" Command="{Binding CurrentWorkspace.SaveCommand}" ToolTip.Tip="{x:Static res:Strings.MenuSave}" AutomationProperties.Name="{x:Static res:Strings.MenuSave}">
+        <Button Classes="tool" IsEnabled="{Binding SaveDocumentCommand, Converter={x:Static ObjectConverters.IsNotNull}}" Command="{Binding SaveDocumentCommand}" ToolTip.Tip="{x:Static res:Strings.MenuSave}" AutomationProperties.Name="{x:Static res:Strings.MenuSave}">
           <PathIcon Data="{StaticResource IconSave}" Foreground="{DynamicResource IconBlueBrush}" />
         </Button>
         <Border Classes="separator" />
@@ -526,10 +600,30 @@
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="*" MinWidth="400" />
       </Grid.ColumnDefinitions>
-      <!-- The "Conexões" panel. -->
+      <!-- The left panel: "Conexões" and "Projeto". -->
       <Border Grid.Column="0" Classes="panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" IsVisible="{Binding Appearance.ShowNavigator}">
         <Panel>
-          <views:ConnectionTreeView Name="Explorer" DataContext="{Binding Explorer}" />
+          <DockPanel>
+            <TabStrip DockPanel.Dock="Top" Name="NavigatorTabs" SelectedIndex="{Binding Project.TabIndex, FallbackValue=0}" Margin="0,0,30,0">
+              <TabStrip.Styles>
+                <Style Selector="TabStripItem">
+                  <Setter Property="FontSize" Value="13" />
+                  <Setter Property="MinHeight" Value="28" />
+                  <Setter Property="Padding" Value="8,2" />
+                </Style>
+              </TabStrip.Styles>
+              <TabStripItem Content="{x:Static res:Strings.NavigatorConnections}" />
+              <TabStripItem Content="{x:Static res:Strings.NavigatorProject}" />
+            </TabStrip>
+            <Panel>
+              <Panel IsVisible="{Binding !Project.IsShown, FallbackValue=True}">
+                <views:ConnectionTreeView Name="Explorer" DataContext="{Binding Explorer}" />
+              </Panel>
+              <Panel IsVisible="{Binding Project.IsShown, FallbackValue=False}">
+                <views:ProjectPanelView Name="ProjectPanel" DataContext="{Binding Project}" />
+              </Panel>
+            </Panel>
+          </DockPanel>
           <Button Name="HideNavigatorButton" Classes="tool" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4" Padding="4" MinWidth="0" Click="OnToggleNavigator"
                   ToolTip.Tip="{x:Static res:Strings.NavigatorHide}" AutomationProperties.Name="{x:Static res:Strings.NavigatorHide}">
             <PathIcon Data="{StaticResource IconBack}" Width="12" Height="12" />
