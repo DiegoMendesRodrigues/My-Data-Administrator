@@ -63,6 +63,17 @@ public partial class ConnectionTreeView : UserControl
                 }
             }
 
+            if (item.Name is "NewCollectionItem" or "DropCollectionItem")
+            {
+                // Creating or dropping a collection (ADR-MDA-084): a database or its folder of tables, and a collection.
+                var profile = ProfileOf(menu.DataContext);
+                var node = menu.DataContext as MetadataNodeViewModel ?? (menu.DataContext as MetadataFolderViewModel)?.Parent;
+                var kind = node?.Object.Kind;
+                item.IsVisible = profile is { ReadOnly: false, ConnectorId: "mongodb" } && (item.Name == "NewCollectionItem"
+                    ? kind == DatabaseObjectKind.Catalog && menu.DataContext is not MetadataFolderViewModel { IsTablesFolder: false }
+                    : kind is DatabaseObjectKind.Table or DatabaseObjectKind.Collection);
+            }
+
             if (item.Name is "NewDocumentItem" or "NewKeyItem")
             {
                 // Only the connectors tested for writes, and never on a read-only profile (ADR-MDA-080, ADR-MDA-081).

@@ -272,7 +272,8 @@ internal sealed class SearchDataUseCase(
                     break;
                 }
 
-                findings.Add(new DataFindingDto(table, chosen[i], key, Snippet(Text(row[index]), request.Term)));
+                var value = Text(row[index]);
+                findings.Add(new DataFindingDto(table, chosen[i], key, Snippet(value, request.Term), AsWritten(value, request.Term)));
             }
         }
 
@@ -317,6 +318,19 @@ internal sealed class SearchDataUseCase(
     };
 
     private static string Shorten(string value, int length) => value.Length <= length ? value : value[..length] + "…";
+
+    /// <summary>The part of the value that matched the term, with its own case and accents; the term when it is not found.</summary>
+    internal static string AsWritten(string value, string term)
+    {
+        var compare = CultureInfo.InvariantCulture.CompareInfo;
+        var at = compare.IndexOf(value.AsSpan(), term, CompareOptions.IgnoreCase, out var length);
+        if (at < 0)
+        {
+            at = compare.IndexOf(value.AsSpan(), term, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace, out length);
+        }
+
+        return at < 0 ? term : value.Substring(at, length);
+    }
 
     /// <summary>The part of the value around the term, on one line.</summary>
     internal static string Snippet(string value, string term)

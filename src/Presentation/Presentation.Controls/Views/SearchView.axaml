@@ -24,7 +24,7 @@
       </Grid>
       <views:OperationPanel Name="SearchOperation" DataContext="{Binding Operation}" />
 
-      <TabControl Name="SearchTabs">
+      <TabControl Name="SearchTabs" SelectedIndex="{Binding SelectedTab}">
         <TabItem Header="{Binding ObjectsTab}">
           <StackPanel Spacing="8">
             <ItemsControl ItemsSource="{Binding Kinds}">
@@ -39,6 +39,10 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <WrapPanel>
+              <TextBlock Name="SearchNamesOnlyText" Text="{Binding NamesOnlyText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+              <Button services:ButtonIcon.Name="Search" Name="SearchInDataButton" Content="{Binding SearchInDataText}" Command="{Binding SearchInDataCommand}" />
+            </WrapPanel>
             <CheckBox Name="SearchDefinitionsBox" Content="{Binding DefinitionsText}" IsChecked="{Binding SearchDefinitions}" />
             <Button services:ButtonIcon.Name="Search" Name="SearchObjectsButton" Classes="accent" Content="{Binding SearchText}" Command="{Binding SearchObjectsCommand}" />
             <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasObjectsOutcome}">

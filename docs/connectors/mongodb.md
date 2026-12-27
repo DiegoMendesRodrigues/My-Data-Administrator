@@ -34,6 +34,11 @@ O editor aceita **um comando JSON de leitura** (não é SQL). O Security Engine 
 - Não verificado em servidor: coleções com collation, coleções fragmentadas e tipos diferentes dentro de arrays e subdocumentos (a comparação do filtro é numérica ali).
 - FerretDB não oferece edição (não testado).
 
+## Criar e excluir coleção
+
+- Menu do banco ou da pasta de tabelas: **Nova coleção...**; menu da coleção: **Excluir coleção...** (ADR-MDA-084). Mesma capacidade, confirmação sempre, bloqueado em perfil somente leitura, auditado como `data.collection_create` ou `data.collection_drop`.
+- Cria só coleção comum e vazia; não exclui views nem coleções `system.`, e nada nos bancos `admin`, `local` e `config`.
+
 ## Limitações
 
 - Sem exportação, importação, administração nem transações (capacidades `Não suportado`); `aggregate` fica para um ADR futuro.

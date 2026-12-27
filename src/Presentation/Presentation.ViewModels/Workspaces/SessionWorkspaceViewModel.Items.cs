@@ -30,6 +30,18 @@ public sealed partial class SessionWorkspaceViewModel
         return CreateDocumentEdit(node.Object.Id, node.Object.Name, null, DocumentEditMode.New, () => Task.CompletedTask);
     }
 
+    /// <summary>The window that creates a collection in a database, or drops the collection of <paramref name="node"/> (ADR-MDA-084).</summary>
+    public DocumentEditViewModel? ChangeCollection(MetadataNodeViewModel node, bool drop)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        var wanted = drop ? "table/" : "catalog/";
+        return CanEditDocuments && node.Object.Id.StartsWith(wanted, StringComparison.Ordinal)
+            ? new DocumentEditViewModel(
+                this, node.Object.Id, node.Object.Name, null,
+                drop ? DocumentEditMode.DropCollection : DocumentEditMode.NewCollection, RefreshObjectsAsync)
+            : null;
+    }
+
     /// <summary>The window that creates a key in the logical database of <paramref name="node"/>.</summary>
     public KeyEditViewModel? CreateKeyIn(MetadataNodeViewModel node)
     {

@@ -100,6 +100,23 @@ public sealed class MongoDbDocumentEditTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Collections_AreCreatedAndDropped_AndTheExistenceIsChecked()
+    {
+        var database = "catalog/" + _database;
+        var create = new DocumentChange(DocumentChangeKind.CreateCollection, null, "created");
+        var drop = new DocumentChange(DocumentChangeKind.DropCollection, "created", null);
+        async Task<List<string>> NamesAsync() => await (await _client!.GetDatabase(_database).ListCollectionNamesAsync(cancellationToken: Ct)).ToListAsync(Ct);
+
+        Assert.True((await Editor.ApplyAsync(_session!, database, create, Ct)).IsSuccess);
+        Assert.Contains("created", await NamesAsync());
+        Assert.Equal(ItemEditErrors.RejectedCode, (await Editor.ApplyAsync(_session!, database, create, Ct)).Error!.Code);
+
+        Assert.True((await Editor.ApplyAsync(_session!, "table/" + _database + "/created", drop, Ct)).IsSuccess);
+        Assert.DoesNotContain("created", await NamesAsync());
+        Assert.Equal(ItemEditErrors.ConflictCode, (await Editor.ApplyAsync(_session!, "table/" + _database + "/created", drop, Ct)).Error!.Code);
+    }
+
+    [Fact]
     public async Task Delete_NeedsTheDocumentAsRead()
     {
         var original = await ReadTextAsync();

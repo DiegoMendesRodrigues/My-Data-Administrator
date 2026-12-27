@@ -4852,7 +4852,7 @@ Restaurar substitui os dados atuais.</value>
     <value>Buscar no banco...</value>
   </data>
   <data name="SearchIntro" xml:space="preserve">
-    <value>Procura objetos pelo nome, ou um texto nas linhas, no banco inteiro. A busca abre uma sessão própria no mesmo banco, apenas lê e não prende o editor. O termo e os trechos encontrados ficam só na memória desta página: não vão para histórico, log, auditoria nem para a IA. Maiúsculas e acentos, na busca em dados, seguem o banco.</value>
+    <value>Procura objetos pelo nome, ou um texto nas linhas, no banco inteiro. A busca abre uma sessão própria no mesmo banco, apenas lê e não prende o editor. O termo e os trechos encontrados ficam só na memória desta página: não vão para histórico, log, auditoria nem para a IA. A busca em dados não diferencia maiúsculas de minúsculas; os acentos seguem o banco (no SQLite, só letras sem acento são igualadas).</value>
   </data>
   <data name="SearchConnection" xml:space="preserve">
     <value>Conexão</value>
@@ -4895,6 +4895,12 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="SearchHintObjects" xml:space="preserve">
     <value>Duplo clique, ou Enter, localiza o objeto no explorador.</value>
+  </data>
+  <data name="SearchNamesOnly" xml:space="preserve">
+    <value>Aqui são procurados só os nomes (tabelas, colunas, views...). Um texto gravado nos registros é procurado na aba Dados.</value>
+  </data>
+  <data name="SearchInData" xml:space="preserve">
+    <value>Procurar nos dados</value>
   </data>
   <data name="SearchHintData" xml:space="preserve">
     <value>Duplo clique, ou Enter, abre a tabela filtrada pela coluna achada.</value>
@@ -5304,7 +5310,8 @@ Restaurar substitui os dados atuais.</value>
   <data name="Generate_title" xml:space="preserve"><value>Gerar dados fictícios — {0}</value></data>
   <data name="Generate_step0" xml:space="preserve"><value>Tabelas e quantidade</value></data>
   <data name="Generate_step1" xml:space="preserve"><value>Geradores</value></data>
-  <data name="Generate_step2" xml:space="preserve"><value>Prévia (20 linhas, nada é gravado)</value></data>
+  <data name="Generate_stepPreview" xml:space="preserve"><value>Prévia ({0} linhas, nada é gravado)</value></data>
+  <data name="Generate_stepPreviewOne" xml:space="preserve"><value>Prévia ({0} linha, nada é gravado)</value></data>
   <data name="Generate_step3" xml:space="preserve"><value>Confirmação</value></data>
   <data name="Generate_step4" xml:space="preserve"><value>Relatório</value></data>
   <data name="Generate_reference" xml:space="preserve"><value>Mesma semente, mesmas opções e mesmas chaves geram as mesmas linhas. As datas partem de {0}, não do relógio. Colunas calculadas pelo banco não são detectadas: use "Não preencher".</value></data>
@@ -5474,6 +5481,14 @@ Restaurar substitui os dados atuais.</value>
   <data name="ItemReload" xml:space="preserve"><value>Reler</value></data>
   <data name="ItemClose" xml:space="preserve"><value>Fechar</value></data>
   <data name="ItemFormat" xml:space="preserve"><value>Formatar</value></data>
+  <data name="ItemNewCollectionMenu" xml:space="preserve"><value>Nova coleção...</value></data>
+  <data name="ItemDropCollectionMenu" xml:space="preserve"><value>Excluir coleção...</value></data>
+  <data name="ItemTitleNewCollection" xml:space="preserve"><value>Nova coleção em {0}</value></data>
+  <data name="ItemTitleDropCollection" xml:space="preserve"><value>Excluir a coleção {0}</value></data>
+  <data name="ItemCreateCollection" xml:space="preserve"><value>Criar coleção</value></data>
+  <data name="ItemDropCollection" xml:space="preserve"><value>Excluir coleção</value></data>
+  <data name="ItemCreateCollectionLine" xml:space="preserve"><value>Criar a coleção vazia {0}.</value></data>
+  <data name="ItemDropCollectionLine" xml:space="preserve"><value>Excluir a coleção {0}, com todos os documentos e índices.</value></data>
   <data name="ItemNoUndo" xml:space="preserve"><value>Não há como desfazer.</value></data>
   <data name="ItemFieldChanged" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
   <data name="ItemFieldAdded" xml:space="preserve"><value>{0}: novo = {1}</value></data>
@@ -5529,5 +5544,59 @@ Restaurar substitui os dados atuais.</value>
   <data name="ItemKeepsExpiry" xml:space="preserve"><value>A expiração atual ({0} s) é preservada.</value></data>
   <data name="DataCompareKeyChoice" xml:space="preserve">
     <value>Chave que identifica as linhas</value>
+  </data>
+  <data name="TransferTargetRows" xml:space="preserve">
+    <value>O destino {0} já tem {1} linhas. O que fazer?</value>
+  </data>
+  <data name="TransferModeSkip" xml:space="preserve">
+    <value>Ignorar as linhas cuja chave ({0}) já existe no destino e copiar só as novas</value>
+  </data>
+  <data name="TransferModeReplace" xml:space="preserve">
+    <value>Esvaziar o destino antes (apaga as {0} linhas atuais)</value>
+  </data>
+  <data name="TransferModeAppend" xml:space="preserve">
+    <value>Copiar todas as linhas (o destino não tem chave: podem ficar linhas repetidas)</value>
+  </data>
+  <data name="TransferSummarySkip" xml:space="preserve">
+    <value>Linhas cuja chave ({0}) já existe no destino serão ignoradas; nada do destino é alterado.</value>
+  </data>
+  <data name="TransferSummaryReplace" xml:space="preserve">
+    <value>ATENÇÃO: as {0} linhas atuais de {1} serão APAGADAS antes da cópia. Se a cópia falhar, a exclusão é desfeita (não vale para tabelas sem transação, como MyISAM).</value>
+  </data>
+  <data name="TransferSummaryAppend" xml:space="preserve">
+    <value>O destino não tem chave: todas as linhas serão acrescentadas.</value>
+  </data>
+  <data name="TransferReadingKeys" xml:space="preserve">
+    <value>Lendo as chaves do destino…</value>
+  </data>
+  <data name="TransferEmptying" xml:space="preserve">
+    <value>Apagando as linhas do destino…</value>
+  </data>
+  <data name="TransferDoneSkipped" xml:space="preserve">
+    <value>{0} linhas copiadas e {1} ignoradas porque já existiam, em {2} ms.</value>
+  </data>
+  <data name="TransferDoneReplaced" xml:space="preserve">
+    <value>{0} linhas apagadas e {1} copiadas, em {2} ms.</value>
+  </data>
+  <data name="OpDataTransferReplace" xml:space="preserve">
+    <value>Transferência com esvaziamento do destino</value>
+  </data>
+  <data name="ErrorTransferTargetRejected" xml:space="preserve">
+    <value>O destino recusou o lote que começa na linha {0}: provavelmente já existe nele a mesma chave (primária ou única), ou falta a linha apontada por uma chave estrangeira. Tudo foi desfeito. Mensagem do banco: {1}</value>
+  </data>
+  <data name="ErrorTransferSkipNeedsKey" xml:space="preserve">
+    <value>O destino não tem, entre as colunas copiadas, uma chave que diga quais linhas já existem. Escolha outra opção.</value>
+  </data>
+  <data name="ErrorTransferTargetTooLarge" xml:space="preserve">
+    <value>O destino tem linhas demais para conferir as chaves. Escolha esvaziar ou use outra tabela.</value>
+  </data>
+  <data name="ErrorTransferReplaceNeedsTransaction" xml:space="preserve">
+    <value>O destino não tem transação, por isso não é esvaziado.</value>
+  </data>
+  <data name="ErrorTransferKeyNotComparable" xml:space="preserve">
+    <value>Um valor de chave não pode ser comparado entre os dois bancos; nada foi alterado.</value>
+  </data>
+  <data name="ErrorTransferTargetReferenced" xml:space="preserve">
+    <value>A tabela {0} aponta para o destino por chave estrangeira; ele não é esvaziado.</value>
   </data>
 </root>

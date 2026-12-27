@@ -184,6 +184,9 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
 
     public DatabaseCommand? LastCommand { get; private set; }
 
+    /// <summary>Answers the COUNT of a table, when set; it is not recorded as a command.</summary>
+    public Func<long>? CountRows { get; set; }
+
     public IReadOnlyList<DatabaseObject> Objects { get; set; } = [];
 
     public Task<Result<ConnectionTestInfo>> TestAsync(ConnectionOptions options, CancellationToken cancellationToken)
@@ -202,9 +205,21 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
         IProgress<OperationProgress>? progress,
         CancellationToken cancellationToken)
     {
+        if (CountRows is { } count && command.Text.StartsWith("SELECT COUNT", StringComparison.Ordinal))
+        {
+            return Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult(
+                [new QueryResultSet([new ColumnDefinition("n", "bigint", typeof(long), false)], OneRow(count()))], null, TimeSpan.Zero, null)));
+        }
+
         LastCommand = command;
         Commands.Add(command);
         return OnExecute(command, cancellationToken);
+    }
+
+    private static async IAsyncEnumerable<IReadOnlyList<object?>> OneRow(long value)
+    {
+        yield return [value];
+        await Task.CompletedTask;
     }
 
     public Task<Result<IReadOnlyList<DatabaseObject>>> GetChildrenAsync(

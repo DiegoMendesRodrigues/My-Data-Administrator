@@ -40,6 +40,12 @@ public enum DocumentChangeKind
 
     /// <summary>Removes one document.</summary>
     Delete,
+
+    /// <summary>Creates an empty collection; <c>Edited</c> is its name and the object is the database (ADR-MDA-084).</summary>
+    CreateCollection,
+
+    /// <summary>Drops a collection with its documents and indexes; <c>Original</c> is its name (ADR-MDA-084).</summary>
+    DropCollection,
 }
 
 /// <summary>A change of one document. Texts are Extended JSON.</summary>

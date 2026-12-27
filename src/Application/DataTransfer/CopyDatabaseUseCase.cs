@@ -399,8 +399,7 @@ internal sealed class CopyDatabaseUseCase(
 
         // A table outside the copy that points at an emptied one could lose its rows with them (ON DELETE CASCADE) or block it.
         var emptied = jobs.Where(x => x.TargetRows > 0).Select(x => x.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        if (emptied.Count > 0
-            && to.Value.Tables.FirstOrDefault(x => !pairs.ContainsKey(x) && x.ForeignKeys.Any(k => emptied.Contains(k.ReferencedTable))) is { } outside)
+        if (emptied.Count > 0 && TableCopy.ReferencedBy(to.Value, emptied, pairs.ContainsKey) is { } outside)
         {
             return Error.Validation(
                 "copy.referenced_by_other_table", $"The table {outside.Name}, which is only in the target, refers to data that would be replaced; nothing was changed.");
@@ -471,10 +470,7 @@ internal sealed class CopyDatabaseUseCase(
             // Children first, so that no foreign key refuses; all inside the transaction that brings the new rows.
             foreach (var job in jobs.Reverse().Where(j => j.TargetRows > 0))
             {
-                var quoted = target.Connector.LiteralFormatter.QuoteObject(job.TargetId);
-                var failure = quoted is null
-                    ? new Error("transfer.object_invalid", "The table is not valid.", ErrorCategory.Validation)
-                    : await TableCopy.RunAsync(target, new DatabaseCommand("DELETE FROM " + quoted, new Dictionary<string, object?>(), limits.MaxCommandTimeoutSeconds, false), limits, cancellationToken);
+                var failure = await TableCopy.EmptyAsync(target, job.TargetId, limits, cancellationToken);
                 if (failure is not null)
                 {
                     return failure.Code == Error.Cancelled.Code

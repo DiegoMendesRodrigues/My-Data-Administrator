@@ -1184,8 +1184,8 @@ public sealed partial class DesktopSmokeTests : IAsyncLifetime
                 Assert.Equal("cliente_id", located.Object.Name);
                 Snapshot(window, "33-search-located");
 
-                Find<TabControl>(window, "SearchTabs").SelectedIndex = 1;
-                await page.PrepareCommand.ExecuteAsync(null);
+                Assert.NotNull(Find<Button>(window, "SearchInDataButton").Command);
+                await page.SearchInDataCommand.ExecuteAsync(null);
                 Pump();
                 Assert.True(page.HasPlan, page.DataStatus);
                 await page.SearchDataCommand.ExecuteAsync(null);

@@ -13,6 +13,19 @@ public sealed record TransferColumnMapping(string SourceColumn, string TargetCol
 /// <param name="Name">Table name.</param>
 public sealed record TableRefDto(string ObjectId, string? Schema, string Name);
 
+/// <summary>What to do when the target table already has rows (ADR-MDA-082).</summary>
+public enum TransferExistingRows
+{
+    /// <summary>Copies only the rows whose key is not in the target yet; nothing of the target changes.</summary>
+    SkipExisting,
+
+    /// <summary>Deletes the rows of the target and copies everything, in one transaction.</summary>
+    Replace,
+
+    /// <summary>Copies every row, whatever the target has.</summary>
+    AppendAll,
+}
+
 /// <summary>Copies the rows of a table of one open session into a table of another open session (RF-MDA-044, ADR-MDA-027).</summary>
 /// <param name="SourceSessionId">Session that reads.</param>
 /// <param name="SourceObjectId">Table to read.</param>
@@ -22,6 +35,7 @@ public sealed record TableRefDto(string ObjectId, string? Schema, string Name);
 /// <param name="MaxRows">Most rows to copy; null copies every row.</param>
 /// <param name="BatchRows">Most rows of each multi-row INSERT.</param>
 /// <param name="ConfirmationToken">Token of the analysis, tied to the whole request.</param>
+/// <param name="ExistingRows">What to do when the target already has rows.</param>
 public sealed record TransferRequest(
     Guid SourceSessionId,
     string SourceObjectId,
@@ -30,7 +44,8 @@ public sealed record TransferRequest(
     IReadOnlyList<TransferColumnMapping>? Mapping = null,
     long? MaxRows = null,
     int BatchRows = 1000,
-    string? ConfirmationToken = null);
+    string? ConfirmationToken = null,
+    TransferExistingRows ExistingRows = TransferExistingRows.SkipExisting);
 
 /// <summary>What a transfer would do, found without writing anything.</summary>
 /// <param name="Source">Name of the source table.</param>
@@ -49,7 +64,17 @@ public sealed record TransferAnalysisDto(
     IReadOnlyList<string> UnmappedTargetColumns,
     IReadOnlyList<string> UnmappedSourceColumns,
     bool Transactional,
-    bool Production);
+    bool Production)
+{
+    /// <summary>Rows the target already has.</summary>
+    public long TargetRows { get; init; }
+
+    /// <summary>Columns that identify a row of the target, when all of them are copied and can be compared; otherwise empty.</summary>
+    public IReadOnlyList<string> KeyColumns { get; init; } = [];
+
+    /// <summary>What will happen to a target with rows; an empty target takes every row.</summary>
+    public TransferExistingRows EffectiveMode { get; init; } = TransferExistingRows.AppendAll;
+}
 
 /// <summary>How a transfer went. It never has a value of any row.</summary>
 /// <param name="Applied">Whether the rows are in the target.</param>
@@ -72,7 +97,14 @@ public sealed record TransferReportDto(
     long? FailedRow,
     long ElapsedMilliseconds,
     TransferAnalysisDto Analysis,
-    ConfirmationRequestDto? Confirmation);
+    ConfirmationRequestDto? Confirmation)
+{
+    /// <summary>Rows of the source left out because their key was already in the target.</summary>
+    public long RowsSkipped { get; init; }
+
+    /// <summary>Rows of the target deleted before the copy.</summary>
+    public long RowsDeleted { get; init; }
+}
 
 /// <summary>Copies the rows of every table of one open session into the same tables of another (ADR-MDA-064).</summary>
 /// <param name="SourceSessionId">Session that reads.</param>

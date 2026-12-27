@@ -73,6 +73,11 @@ public sealed partial class DesktopCompositionTests
         Assert.Contains("1", finding.Key, StringComparison.Ordinal);
         Assert.Contains("needle", finding.Snippet, StringComparison.OrdinalIgnoreCase);
 
+        // Case is ignored, and the finding keeps the text as the row writes it (ADR-MDA-083).
+        var upper = Assert.Single((await SearchDataAsync(session, "NEEDLE")).Findings);
+        Assert.Equal(("name", "needle"), (upper.Column.ToLowerInvariant(), upper.Matched));
+        Assert.Equal("Alice", Assert.Single((await SearchDataAsync(session, "alice")).Findings).Matched);
+
         // The wildcards of LIKE are plain characters.
         foreach (var term in new[] { "100%", "r_s", "[x]" })
         {

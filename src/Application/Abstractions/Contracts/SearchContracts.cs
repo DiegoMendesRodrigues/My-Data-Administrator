@@ -111,7 +111,8 @@ public sealed record DataSearchRequest(
 /// <param name="Column">Column that contains the term.</param>
 /// <param name="Key">Values that identify the row, as <c>name=value</c>; empty when the table has no key.</param>
 /// <param name="Snippet">Part of the value around the term.</param>
-public sealed record DataFindingDto(SearchTableDto Table, string Column, string Key, string Snippet);
+/// <param name="Matched">The term as the value writes it, which the filter of the grid (case-sensitive in some servers) finds.</param>
+public sealed record DataFindingDto(SearchTableDto Table, string Column, string Key, string Snippet, string Matched);
 
 /// <summary>What a search of data found.</summary>
 /// <param name="Findings">Findings.</param>

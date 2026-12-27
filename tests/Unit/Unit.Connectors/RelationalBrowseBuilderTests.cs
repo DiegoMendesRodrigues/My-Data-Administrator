@@ -120,6 +120,19 @@ public sealed class RelationalBrowseBuilderTests
     }
 
     [Fact]
+    public void DataSearch_IgnoresCaseOnBothSides_AsEachDialectNeeds()
+    {
+        static string Search(BrowseDialect dialect, string objectId) => new RelationalBrowseBuilder(dialect)
+            .BuildSearchCommand(new DataSearchQuery(objectId, Columns, [], ["na\"me"], "Barros", 10)).Value.Text;
+
+        Assert.Contains("LOWER(\"na\"\"me\") LIKE LOWER(@p", Search(BrowseDialect.PostgreSql, Table("public", "t")), StringComparison.Ordinal);
+
+        // LOWER of SQL Server refuses the old text type; a bare parameter has no type in Firebird.
+        Assert.Contains("LOWER(CAST([na\"me] AS nvarchar(max))) LIKE LOWER(@p", Search(BrowseDialect.SqlServer, Table("dbo", "t")), StringComparison.Ordinal);
+        Assert.Contains("LOWER(CAST(@p0 AS VARCHAR(2000)))", Search(BrowseDialect.Firebird, Table("main", "t")), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Brackets_AreOnlyEscapedWhereTheyArePatternCharacters()
     {
         var filter = new BrowseFilter("na\"me", BrowseOperator.StartsWith, "[a");

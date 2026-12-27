@@ -105,6 +105,7 @@ public sealed partial class OperationViewModel(TimeProvider? time = null) : Obse
         private readonly OperationViewModel _owner;
         private readonly CancellationTokenSource _cancellation = new();
         private readonly CancellationTokenSource _ended = new();
+        private bool _disposed;
 
         internal Run(OperationViewModel owner)
         {
@@ -142,11 +143,24 @@ public sealed partial class OperationViewModel(TimeProvider? time = null) : Obse
             });
         }
 
-        internal void Cancel() => _cancellation.Cancel();
+        // Whoever keeps the run may ask it to stop after it ended, as a window that closes does.
+        internal void Cancel()
+        {
+            if (!_disposed)
+            {
+                _cancellation.Cancel();
+            }
+        }
 
         /// <inheritdoc />
         public void Dispose()
         {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
             _owner.End(this);
             _ended.Cancel();
             _cancellation.Dispose();
