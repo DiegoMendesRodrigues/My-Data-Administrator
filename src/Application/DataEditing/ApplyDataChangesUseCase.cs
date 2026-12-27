@@ -87,6 +87,11 @@ internal sealed class ApplyDataChangesUseCase(
             confirmed = true;
         }
 
+        if (handle.Transaction.IsOpen)
+        {
+            return ApplicationErrors.TransactionOpen;
+        }
+
         if (!handle.Lifetime.TryBeginOperation(out var operation))
         {
             return ApplicationErrors.SessionNotFound;

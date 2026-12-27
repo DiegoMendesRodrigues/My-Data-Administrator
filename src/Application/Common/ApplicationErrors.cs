@@ -23,6 +23,21 @@ internal static class ApplicationErrors
     public static Error ObjectIdRequired { get; } =
         Error.Validation("metadata.object_required", "Choose an object.");
 
+    /// <summary>A manual transaction is open: nothing else may write on the session until it ends.</summary>
+    public static Error TransactionOpen { get; } =
+        Error.Conflict("session.transaction_open", "Commit or roll back the open transaction first.");
+
+    /// <summary>There is no manual transaction to end.</summary>
+    public static Error NoTransaction { get; } = Error.Validation("session.no_transaction", "There is no open transaction.");
+
+    /// <summary>Typed transaction control while the session commits manually.</summary>
+    public static Error TransactionControlRefused { get; } = Error.Validation(
+        "session.transaction_control_refused", "With automatic commit off, use the Commit and Rollback buttons.");
+
+    /// <summary>The server ended the manual transaction on its own: what was pending may be gone.</summary>
+    public static Error TransactionLost { get; } = Error.Conflict(
+        "session.transaction_lost", "The server ended the transaction on its own. Check the data before going on.");
+
     public static Error SessionNotFound { get; } =
         Error.NotFound("session.not_found", "The session is not open.");
 

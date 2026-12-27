@@ -1044,6 +1044,8 @@ public abstract class ConnectorContractTests : IAsyncLifetime
 
         public bool IsOpen => true;
 
+        public bool InTransaction => false;
+
         public Task<Result<Unit>> BeginTransactionAsync(TransactionOptions options, CancellationToken cancellationToken) =>
             Task.FromResult(Result.Success());
 

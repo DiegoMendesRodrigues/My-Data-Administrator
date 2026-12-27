@@ -20,6 +20,9 @@ internal sealed class SqliteSession(SqliteConnection connection, SessionDescript
 
     public bool IsOpen => Volatile.Read(ref _disposed) == 0 && connection.State == ConnectionState.Open;
 
+    // SQLite keeps the object after a ROLLBACK of its own, but the connection is back to committing on its own.
+    public bool InTransaction => _transaction?.Connection is not null;
+
     public Task<Result<Unit>> BeginTransactionAsync(TransactionOptions options, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(options);

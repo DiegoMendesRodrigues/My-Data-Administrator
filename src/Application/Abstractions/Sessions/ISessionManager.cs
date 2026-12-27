@@ -54,6 +54,9 @@ public sealed class SessionHandle : IAsyncDisposable
     /// </summary>
     public ISessionLifetime Lifetime { get; init; } = UnmanagedSessionLifetime.Instance;
 
+    /// <summary>The manual transaction of the session.</summary>
+    public ManualTransactionState Transaction { get; } = new();
+
     /// <inheritdoc />
     public ValueTask DisposeAsync() => Session.DisposeAsync();
 }

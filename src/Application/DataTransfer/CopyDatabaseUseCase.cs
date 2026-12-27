@@ -171,6 +171,11 @@ internal sealed class CopyDatabaseUseCase(
             return ApplicationErrors.ReadOnlyViolation;
         }
 
+        if (target.Transaction.IsOpen)
+        {
+            return ApplicationErrors.TransactionOpen;
+        }
+
         if (!source.Lifetime.TryBeginOperation(out var sourceOperation))
         {
             return ApplicationErrors.SessionNotFound;

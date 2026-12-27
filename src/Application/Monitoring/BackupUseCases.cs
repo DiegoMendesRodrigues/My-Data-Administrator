@@ -196,6 +196,11 @@ internal sealed class BackupUseCases(
         }
 
         IDisposable? lifetime = null;
+        if (handle.Transaction.IsOpen)
+        {
+            return ApplicationErrors.TransactionOpen;
+        }
+
         if (plan is null && !handle.Lifetime.TryBeginOperation(out lifetime))
         {
             return ApplicationErrors.SessionNotFound;

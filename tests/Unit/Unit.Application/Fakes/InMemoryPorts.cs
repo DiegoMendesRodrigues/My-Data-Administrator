@@ -7,6 +7,7 @@ using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Audit;
 using MyDataAdministrator.Application.History;
 using MyDataAdministrator.Application.QueryExecution;
+using MyDataAdministrator.Application.Transactions;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Audit;
 using MyDataAdministrator.Domain.Common;
@@ -246,14 +247,15 @@ internal static class QueryUseCaseFactory
         QueryHistoryRecorder history,
         IServiceProvider security,
         InMemoryAuditRepository audit,
-        InMemoryPreferenceRepository preferences) =>
-        new(
+        InMemoryPreferenceRepository preferences)
+    {
+        var recorder = new AuditRecorder(audit, new AuditSettingsStore(preferences), new AuditInsertCounter(), time, NullLogger<AuditRecorder>.Instance);
+        var evaluator = security.GetRequiredService<IRiskEvaluator>();
+        return new(
             sessions, classifier, SqlEngine.Splitter, SqlEngine.Dialects, limits, time, history,
-            SqlEngine.RiskAnalyzer, security.GetRequiredService<IRiskEvaluator>(), security.GetRequiredService<IConfirmationTokens>(),
-            new AuditRecorder(audit, new AuditSettingsStore(preferences), new AuditInsertCounter(), time, NullLogger<AuditRecorder>.Instance),
-            SqlEngine.Parameters,
-            SqlEngine.Transactions,
-            NullLogger<ExecuteQueryUseCase>.Instance);
+            SqlEngine.RiskAnalyzer, evaluator, security.GetRequiredService<IConfirmationTokens>(), recorder, SqlEngine.Parameters,
+            SqlEngine.Transactions, new TransactionAudit(recorder, evaluator, SqlEngine.RiskAnalyzer), NullLogger<ExecuteQueryUseCase>.Instance);
+    }
 }
 
 internal sealed class InMemoryPreferenceRepository : IPreferenceRepository

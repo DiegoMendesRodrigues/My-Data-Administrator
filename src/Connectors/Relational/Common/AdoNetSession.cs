@@ -51,6 +51,9 @@ public class AdoNetSession : IReconnectableSession
     /// <inheritdoc />
     public bool IsOpen => Volatile.Read(ref _disposed) == 0 && (CanReconnect || Connection.State == ConnectionState.Open);
 
+    /// <inheritdoc />
+    public bool InTransaction => Transaction is { Connection: not null } && Connection.State == ConnectionState.Open;
+
     /// <summary>Opens a new connection with the settings of this session; set by the factory.</summary>
     internal Func<ConnectionOptions, CancellationToken, Task<Result<DbConnection>>>? Reopen { get; set; }
 
@@ -438,6 +441,11 @@ public class AdoNetSession : IReconnectableSession
                     {
                         await transaction.RollbackAsync(token).ConfigureAwait(false);
                     }
+                }
+                catch (InvalidOperationException) when (transaction.Connection is null)
+                {
+                    // The server had already ended it (a deadlock, XACT_ABORT).
+                    return Provider.NoTransaction;
                 }
                 finally
                 {

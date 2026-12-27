@@ -249,6 +249,9 @@ internal sealed class FakeSession(SessionDescriptor descriptor) : IDatabaseSessi
     /// <summary>Whether a transaction is open, as in a real session: a second one, or ending none, is an error.</summary>
     public bool InTransaction { get; private set; }
 
+    /// <summary>The server ends the transaction on its own.</summary>
+    public void EndedByServer() => InTransaction = false;
+
     /// <summary>What the last transaction was asked with.</summary>
     public TransactionOptions? LastBegin { get; private set; }
 

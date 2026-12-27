@@ -85,6 +85,11 @@ internal sealed class CatalogUseCases(
         var (handle, script, assessment) = prepared.Value;
         var hash = AdminSupport.HashOf(script.Text);
         var operation = OperationOf(request.Folder, request.Action);
+        if (handle.Transaction.IsOpen)
+        {
+            return ApplicationErrors.TransactionOpen;
+        }
+
         if (assessment.Decision == RiskDecision.Block || handle.Context.ReadOnly)
         {
             await auditRecorder.RecordAsync(new AuditEntry(

@@ -66,6 +66,11 @@ internal sealed class ExecuteAdminActionUseCase(
             return new AdminResultDto(false, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, prompt);
         }
 
+        if (handle.Transaction.IsOpen)
+        {
+            return ApplicationErrors.TransactionOpen;
+        }
+
         if (!handle.Lifetime.TryBeginOperation(out var lifetime))
         {
             return ApplicationErrors.SessionNotFound;

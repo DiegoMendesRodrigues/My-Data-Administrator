@@ -101,6 +101,11 @@ internal sealed class SyncTableDataUseCase(
         SyncDataResultDto Answer(SyncDataStatus status, string? message = null, IReadOnlyList<string>? keys = null, ConfirmationRequestDto? prompt = null) =>
             new(status, inserts.Count, updates.Count, deletes.Count, keys ?? [], message, prompt);
 
+        if (target.Transaction.IsOpen)
+        {
+            return ApplicationErrors.TransactionOpen;
+        }
+
         if (!source.Lifetime.TryBeginOperation(out var sourceOperation))
         {
             return ApplicationErrors.SessionNotFound;

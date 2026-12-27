@@ -68,6 +68,11 @@ internal sealed class GenerateDataUseCase(
             return ApplicationErrors.ReadOnlyViolation;
         }
 
+        if (handle.Transaction.IsOpen)
+        {
+            return ApplicationErrors.TransactionOpen;
+        }
+
         if (!handle.Lifetime.TryBeginOperation(out var operation))
         {
             return ApplicationErrors.SessionNotFound;

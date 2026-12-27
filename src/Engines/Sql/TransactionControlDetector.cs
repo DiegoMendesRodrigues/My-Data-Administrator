@@ -33,6 +33,7 @@ internal sealed class TransactionControlDetector(ISqlDialectRegistry dialects) :
             // T-SQL: BEGIN alone opens a block, not a transaction.
             return first == "BEGIN" && second is "TRAN" or "TRANSACTION" or "DISTRIBUTED" ? TransactionEffect.Begins
                 : first == "SET" && second == "IMPLICIT_TRANSACTIONS" && words.Contains("ON") ? TransactionEffect.ManualCommitOn
+                : first is "COMMIT" or "ROLLBACK" ? TransactionEffect.Ends
                 : TransactionEffect.None;
         }
 
