@@ -83,7 +83,7 @@ internal sealed class SyncTableDataUseCase(
             return ApplicationErrors.CapabilityUnsupported(CapabilityKeys.Transactions);
         }
 
-        var targetName = NameOf(comparison.Request.TargetObjectId);
+        var targetName = ObjectNames.Of(comparison.Request.TargetObjectId);
         var assessment = riskEvaluator.Evaluate(new RiskRequest(
             StatementIntent.Write,
             new SqlRiskFacts(deletes.Count > 0 ? StatementRisk.Destructive : StatementRisk.None, targetName),
@@ -174,12 +174,6 @@ internal sealed class SyncTableDataUseCase(
 
     private static List<DataDifference> Select(DataComparisonDto comparison, bool wanted, DataDifferenceKind kind) =>
         wanted ? [.. comparison.Differences.Where(d => d.Kind == kind)] : [];
-
-    private static string NameOf(string objectId)
-    {
-        var parts = objectId.Split('/');
-        return parts.Length > 1 ? string.Join('.', parts[1..].Select(Uri.UnescapeDataString)) : objectId;
-    }
 
     /// <summary>Canonical hash of everything the user confirmed: tables, columns, options, operations, keys and hashes.</summary>
     internal static string HashOf(

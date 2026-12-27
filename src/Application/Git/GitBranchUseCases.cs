@@ -77,14 +77,21 @@ internal sealed class GitConflictUseCases(
                     return full.Error!;
                 }
 
-                var file = new FileInfo(full.Value);
-                if (file.Exists && file.Length <= MaxChecked)
+                try
                 {
-                    var lines = await File.ReadAllLinesAsync(full.Value, cancellationToken).ConfigureAwait(false);
-                    if (lines.Any(l => l.StartsWith("<<<<<<< ", StringComparison.Ordinal) || l.StartsWith(">>>>>>> ", StringComparison.Ordinal)))
+                    var file = new FileInfo(full.Value);
+                    if (file.Exists && file.Length <= MaxChecked)
                     {
-                        return Result.Failure(Error.Validation("git.conflict_marks", "The file still has conflict marks."));
+                        var lines = await File.ReadAllLinesAsync(full.Value, cancellationToken).ConfigureAwait(false);
+                        if (lines.Any(l => l.StartsWith("<<<<<<< ", StringComparison.Ordinal) || l.StartsWith(">>>>>>> ", StringComparison.Ordinal)))
+                        {
+                            return Result.Failure(Error.Validation("git.conflict_marks", "The file still has conflict marks."));
+                        }
                     }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    return Result.Failure(new Error("project.io_failed", "The file could not be read.", ErrorCategory.Dependency));
                 }
 
                 return await git.StageAsync(location, [path], cancellationToken).ConfigureAwait(false);

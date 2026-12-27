@@ -452,6 +452,25 @@ public sealed class DataImportTests : IDisposable
     }
 
     [Fact]
+    public async Task APartialImport_CancelledBeforeTheCommitOfABatch_LeavesNoTransactionOpen()
+    {
+        var (id, session) = Open();
+        var request = Request(id, File("id,name,price\n1,a,1\n2,b,2\n"), ImportErrorPolicy.Partial);
+        var asked = await UseCase().ExecuteAsync(request, null, Ct);
+        using var user = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        _connector.OnExecute = (command, _) =>
+        {
+            // The row goes in, and the user gives up before the commit.
+            user.Cancel();
+            return Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], command.Text.Split(';').Length, TimeSpan.Zero, null)));
+        };
+
+        await UseCase().ExecuteAsync(request with { ConfirmationToken = asked.Value.Confirmation!.Token }, null, user.Token);
+
+        Assert.False(session.InTransaction);
+    }
+
+    [Fact]
     public async Task APartialImport_KeepsWhatTheDatabaseAccepts_AndListsEveryOtherRow()
     {
         _connector.InsertBatchRows = 2;

@@ -702,9 +702,6 @@
   <data name="ImportEmptyNull" xml:space="preserve">
     <value>Campo vazio em coluna de texto vira NULL</value>
   </data>
-  <data name="ImportSkip" xml:space="preserve">
-    <value>Ignorar linhas que não puderem ser convertidas</value>
-  </data>
   <data name="ImportSheet" xml:space="preserve">
     <value>Planilha</value>
   </data>
@@ -752,12 +749,6 @@
   </data>
   <data name="ImportDefaults" xml:space="preserve">
     <value>Colunas com valor padrão: {0}.</value>
-  </data>
-  <data name="ImportAllOrNothing" xml:space="preserve">
-    <value>Tudo ou nada: se algo falhar, nada é inserido.</value>
-  </data>
-  <data name="ImportNoTransaction" xml:space="preserve">
-    <value>Esta conexão não permite desfazer: em caso de falha, o que já foi inserido permanece.</value>
   </data>
   <data name="ImportErrorLine" xml:space="preserve">
     <value>{0}: {1} em {2} linha(s) (a partir da linha {3})</value>
@@ -3115,24 +3106,6 @@ Restaurar substitui os dados atuais.</value>
   <data name="TableTruncate" xml:space="preserve">
     <value>Esvaziar tabela</value>
   </data>
-  <data name="EditColumns" xml:space="preserve">
-    <value>Editar Colunas</value>
-  </data>
-  <data name="EditKeys" xml:space="preserve">
-    <value>Editar Chaves</value>
-  </data>
-  <data name="EditForeignKeys" xml:space="preserve">
-    <value>Editar Chaves Estrangeiras</value>
-  </data>
-  <data name="EditReferences" xml:space="preserve">
-    <value>Editar Referências</value>
-  </data>
-  <data name="EditIndexes" xml:space="preserve">
-    <value>Editar Índices</value>
-  </data>
-  <data name="EditTriggers" xml:space="preserve">
-    <value>Editar Triggers</value>
-  </data>
   <data name="FolderEdit" xml:space="preserve">
     <value>Editar {0}</value>
   </data>
@@ -3270,9 +3243,6 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="CompareCopyData" xml:space="preserve">
     <value>Copiar dados</value>
-  </data>
-  <data name="CompareCopyStop" xml:space="preserve">
-    <value>Parar</value>
   </data>
   <data name="CompareCopyConfirm" xml:space="preserve">
     <value>Copiar {0} linha(s) de {1} tabela(s) de "{2}" para "{3}"? Se algo falhar, o destino fica como estava.</value>
@@ -3874,9 +3844,6 @@ Restaurar substitui os dados atuais.</value>
   <data name="SnippetFiles" xml:space="preserve">
     <value>Modelos de código (JSON)</value>
   </data>
-  <data name="QueriesPlanTruncated" xml:space="preserve">
-    <value>O plano foi cortado: só as primeiras {0} linhas aparecem.</value>
-  </data>
   <data name="PlanRows" xml:space="preserve">
     <value>linhas estimadas: {0}</value>
   </data>
@@ -4156,9 +4123,6 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="SecuritySchema" xml:space="preserve">
     <value>Esquema ou banco</value>
-  </data>
-  <data name="SecurityObjectHint" xml:space="preserve">
-    <value>Objeto (vazio: todas as tabelas)</value>
   </data>
   <data name="SecurityBadLimit" xml:space="preserve">
     <value>O limite de conexões é um número inteiro.</value>
@@ -4687,9 +4651,6 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="CatalogDestructive" xml:space="preserve">
     <value>Esta ação apaga dados ou estrutura.</value>
-  </data>
-  <data name="CatalogRefresh" xml:space="preserve">
-    <value>Atualizar</value>
   </data>
   <data name="CatalogDisabled" xml:space="preserve">
     <value>desabilitado</value>
@@ -5638,9 +5599,6 @@ Restaurar substitui os dados atuais.</value>
   <data name="ProjectBrowse" xml:space="preserve">
     <value>Procurar...</value>
   </data>
-  <data name="ProjectCreate" xml:space="preserve">
-    <value>Criar</value>
-  </data>
   <data name="ProjectFilesCreated" xml:space="preserve">
     <value>Serão criados: mda-project.json, as pastas Scripts, Modelos e Documentos, .gitignore e .gitattributes.</value>
   </data>
@@ -5673,9 +5631,6 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="ProjectAddConnection" xml:space="preserve">
     <value>Adicionar conexão...</value>
-  </data>
-  <data name="ProjectRemove" xml:space="preserve">
-    <value>Remover</value>
   </data>
   <data name="ProjectCopyPath" xml:space="preserve">
     <value>Copiar caminho relativo</value>

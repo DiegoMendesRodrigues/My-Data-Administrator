@@ -17,6 +17,19 @@ public sealed partial class SensitiveDataRedactor : ISensitiveDataRedactor
             return value;
         }
 
+        try
+        {
+            return RedactAll(value);
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            // A text that could not be checked in time is not written.
+            return Mask;
+        }
+    }
+
+    private static string RedactAll(string value)
+    {
         var result = KeyValueSecret().Replace(value, m => m.Groups["prefix"].Value + MaskKeepingQuotes(m.Groups["value"].Value));
         result = AuthorizationHeader().Replace(result, m => m.Groups["prefix"].Value + Mask);
         result = UriCredentials().Replace(result, m => m.Groups["scheme"].Value + m.Groups["user"].Value + ":" + Mask + "@");

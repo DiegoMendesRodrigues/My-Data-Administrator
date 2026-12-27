@@ -63,7 +63,7 @@ internal sealed class ImportDataUseCase(
 
         var transactional = handle.Capabilities.GetState(CapabilityKeys.Transactions).IsUsable();
         var assessment = riskEvaluator.Evaluate(new RiskRequest(
-            StatementIntent.Write, new SqlRiskFacts(StatementRisk.None, TargetOf(request.ObjectId)), handle.Context.Environment, handle.Context.ReadOnly));
+            StatementIntent.Write, new SqlRiskFacts(StatementRisk.None, ObjectNames.Of(request.ObjectId)), handle.Context.Environment, handle.Context.ReadOnly));
         if (assessment.Decision == RiskDecision.Block || handle.Context.ReadOnly)
         {
             await auditRecorder.RecordAsync(new AuditEntry(
@@ -155,12 +155,6 @@ internal sealed class ImportDataUseCase(
                 auditOutcome, errorCode, "data.import"));
             return outcome;
         }
-    }
-
-    private static string TargetOf(string objectId)
-    {
-        var parts = objectId.Split('/');
-        return parts.Length > 1 ? string.Join('.', parts[1..]) : objectId;
     }
 
     /// <summary>Canonical hash of everything the user confirmed.</summary>
@@ -296,7 +290,7 @@ internal sealed class ImportDataUseCase(
             { Failures = rows.Failures, InsertedLines = rows.Inserted };
 
         ImportAnalysisDto Unfinished() => new(
-            TargetOf(request.ObjectId), handle.Context.Environment == EnvironmentKind.Production,
+            ObjectNames.Of(request.ObjectId), handle.Context.Environment == EnvironmentKind.Production,
             rows.Inserted.Count + rows.Failures.Count, rows.Inserted.Count, rows.Failures.Count, false, transactional, [], []);
 
         try
@@ -350,6 +344,12 @@ internal sealed class ImportDataUseCase(
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            // Given up between the rows of a batch and its commit, the transaction of the batch is still open.
+            if (transactional)
+            {
+                await SessionTransactions.RollbackQuietlyAsync(handle.Session);
+            }
+
             return Partial(Unfinished(), false, CancelledCode, "The import was cancelled.", null);
         }
         catch
@@ -611,7 +611,7 @@ internal sealed class ImportDataUseCase(
         }
 
         var summary = new ImportAnalysisDto(
-            TargetOf(request.ObjectId), handle.Context.Environment == EnvironmentKind.Production, read, valid, invalidRows, truncated, transactional,
+            ObjectNames.Of(request.ObjectId), handle.Context.Environment == EnvironmentKind.Production, read, valid, invalidRows, truncated, transactional,
             [.. columns.Where(c => request.Mapping.All(m => m.TargetColumn != c.Name)).Select(c => c.Name)],
             [.. errors.Select(e => new ImportErrorDto(e.Key.Column, e.Key.Code, e.Value.Count, e.Value.Lines))]);
         if (fatal is null && invalidRows > 0 && request.Policy != ImportErrorPolicy.Partial)

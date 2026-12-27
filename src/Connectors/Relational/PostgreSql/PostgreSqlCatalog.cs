@@ -15,7 +15,7 @@ internal static class PostgreSqlCatalog
             """
             SELECT d.datname AS name, pg_get_userbyid(d.datdba) AS owner, pg_encoding_to_char(d.encoding) AS encoding,
                    d.datcollate AS collation, d.datallowconn AS allows_connections,
-                   CASE WHEN has_database_privilege(d.datname, 'CONNECT') THEN pg_size_pretty(pg_database_size(d.datname)) END AS size,
+                   CASE WHEN has_database_privilege(d.oid, 'CONNECT') THEN pg_size_pretty(pg_database_size(d.oid)) END AS size,
                    shobj_description(d.oid, 'pg_database') AS comment,
                    'CREATE DATABASE ' || quote_ident(d.datname) || ' OWNER ' || quote_ident(pg_get_userbyid(d.datdba))
                        || ' ENCODING ' || quote_literal(pg_encoding_to_char(d.encoding)) || ';' AS definition

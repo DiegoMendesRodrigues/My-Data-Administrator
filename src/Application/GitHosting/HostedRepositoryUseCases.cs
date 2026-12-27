@@ -22,10 +22,10 @@ internal sealed partial class HostedRepositoryUseCases(
     IConfirmationTokens tokens,
     AuditRecorder audit) : IHostedRepositoryUseCases
 {
-    [GeneratedRegex(@"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")]
-    private static partial Regex Owner();
+    [GeneratedRegex(@"\A[A-Za-z0-9][A-Za-z0-9_-]{0,38}\z")]
+    private static partial Regex Owner(); // The underscore is in the names of managed company accounts.
 
-    [GeneratedRegex(@"^(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$")]
+    [GeneratedRegex(@"\A(?!\.{1,2}\z)[A-Za-z0-9._-]{1,100}\z")]
     private static partial Regex Name();
 
     public Task<Result<HostedRepositoryListDto>> ListAsync(Guid accountId, CancellationToken cancellationToken) =>
@@ -75,7 +75,7 @@ internal sealed partial class HostedRepositoryUseCases(
             .ConfigureAwait(false);
         await audit.RecordRemoteAsync(
             "githost." + change.Action.ToString().ToLowerInvariant(),
-            applied.IsSuccess ? AuditOutcome.Succeeded : AuditOutcome.Failed,
+            applied.IsSuccess ? AuditOutcome.Succeeded : applied.IsCancelled ? AuditOutcome.Cancelled : AuditOutcome.Failed,
             applied.IsSuccess ? null : applied.Error?.Code).ConfigureAwait(false);
         return applied;
     }

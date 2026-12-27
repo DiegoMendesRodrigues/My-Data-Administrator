@@ -94,7 +94,11 @@ public sealed partial class ProjectPanelViewModel(
     {
         await ReadProjectsAsync();
         var shown = await useCases.RunAsync<IProjectUseCases, Result<bool>>(u => u.GetPanelShownAsync(CancellationToken.None));
-        IsShown = shown is { IsSuccess: true, Value: true };
+        // Only opens: the panel may have been asked for while the preference was being read, and must not close again.
+        if (shown is { IsSuccess: true, Value: true })
+        {
+            IsShown = true;
+        }
         var active = await useCases.RunAsync<IProjectUseCases, Result<Guid?>>(u => u.GetActiveAsync(CancellationToken.None));
         if (active.IsSuccess && Projects.FirstOrDefault(p => p.Id == active.Value) is { } project)
         {

@@ -60,8 +60,11 @@ internal static class GitParsers
         [.. output.Split('\0', StringSplitOptions.RemoveEmptyEntries)
             .Select(r => r.TrimStart('\n').Split('\u001f'))
             .Where(f => f.Length >= 5)
-            .Select(f => new GitCommitDto(
-                f[0], f[1], DateTimeOffset.Parse(f[2], CultureInfo.InvariantCulture), f[4], f[3].Contains(' ', StringComparison.Ordinal)))];
+            .Select(f => new GitCommitDto(f[0], f[1], Date(f[2]), f[4], f[3].Contains(' ', StringComparison.Ordinal)))];
+
+    // Whoever made the commit chose its date and time zone, and Git keeps what .NET cannot represent.
+    private static DateTimeOffset Date(string text) =>
+        DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : DateTimeOffset.UnixEpoch;
 
     /// <summary>The output of <c>diff-tree --name-status -z</c>.</summary>
     public static IReadOnlyList<GitCommitFileDto> NameStatus(string output)

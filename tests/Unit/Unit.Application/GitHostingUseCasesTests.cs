@@ -83,6 +83,14 @@ public sealed class GitHostingUseCasesTests
     }
 
     [Fact]
+    public async Task Prepare_AcceptsAManagedAccount()
+    {
+        var account = await ConnectedAsync();
+
+        Assert.True((await Repositories.PrepareAsync(new(account, HostedRepositoryAction.Archive, "person_company/app"), Ct)).IsSuccess);
+    }
+
+    [Fact]
     public async Task Delete_NeedsTheFullNameTyped()
     {
         var account = await ConnectedAsync();
@@ -100,6 +108,8 @@ public sealed class GitHostingUseCasesTests
     [InlineData(HostedRepositoryAction.Delete, "me/..", "")]
     [InlineData(HostedRepositoryAction.Rename, "me/app", "a/b")]
     [InlineData(HostedRepositoryAction.Create, "a b", "")]
+    [InlineData(HostedRepositoryAction.Create, "app\n", "")]
+    [InlineData(HostedRepositoryAction.Delete, "me\n/app", "")]
     public async Task Prepare_RefusesNamesThatAreNotOfARepository(HostedRepositoryAction action, string repository, string value)
     {
         var account = await ConnectedAsync();

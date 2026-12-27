@@ -705,9 +705,6 @@ public static class Strings
     /// <summary>An empty field in a text column becomes NULL</summary>
     public static string ImportEmptyNull => Get(nameof(ImportEmptyNull));
 
-    /// <summary>Skip rows that cannot be converted</summary>
-    public static string ImportSkip => Get(nameof(ImportSkip));
-
     /// <summary>Sheet</summary>
     public static string ImportSheet => Get(nameof(ImportSheet));
 
@@ -755,12 +752,6 @@ public static class Strings
 
     /// <summary>Columns that take their default: {0}.</summary>
     public static string ImportDefaults => Get(nameof(ImportDefaults));
-
-    /// <summary>All or nothing: if anything fails, nothing is inserted.</summary>
-    public static string ImportAllOrNothing => Get(nameof(ImportAllOrNothing));
-
-    /// <summary>This connection cannot undo: on failure, what was already inserted stays.</summary>
-    public static string ImportNoTransaction => Get(nameof(ImportNoTransaction));
 
     /// <summary>{0}: {1} in {2} row(s) (from line {3})</summary>
     public static string ImportErrorLine => Get(nameof(ImportErrorLine));
@@ -1839,9 +1830,6 @@ public static class Strings
 
     /// <summary>This action destroys data or structure.</summary>
     public static string CatalogDestructive => Get(nameof(CatalogDestructive));
-
-    /// <summary>Refresh</summary>
-    public static string CatalogRefresh => Get(nameof(CatalogRefresh));
 
     /// <summary>disabled</summary>
     public static string CatalogDisabled => Get(nameof(CatalogDisabled));
@@ -3443,24 +3431,6 @@ public static class Strings
     /// <summary>Empty table</summary>
     public static string TableTruncate => Get(nameof(TableTruncate));
 
-    /// <summary>Edit Columns</summary>
-    public static string EditColumns => Get(nameof(EditColumns));
-
-    /// <summary>Edit Keys</summary>
-    public static string EditKeys => Get(nameof(EditKeys));
-
-    /// <summary>Edit Foreign Keys</summary>
-    public static string EditForeignKeys => Get(nameof(EditForeignKeys));
-
-    /// <summary>Edit References</summary>
-    public static string EditReferences => Get(nameof(EditReferences));
-
-    /// <summary>Edit Indexes</summary>
-    public static string EditIndexes => Get(nameof(EditIndexes));
-
-    /// <summary>Edit Triggers</summary>
-    public static string EditTriggers => Get(nameof(EditTriggers));
-
     /// <summary>Edit {0}</summary>
     public static string FolderEdit => Get(nameof(FolderEdit));
 
@@ -3598,9 +3568,6 @@ public static class Strings
 
     /// <summary>Copy data</summary>
     public static string CompareCopyData => Get(nameof(CompareCopyData));
-
-    /// <summary>Stop copying</summary>
-    public static string CompareCopyStop => Get(nameof(CompareCopyStop));
 
     /// <summary>Copy {0} row(s) of {1} table(s) from "{2}" to "{3}"? The target tables must be empty; if anything fails, nothing is kept.</summary>
     public static string CompareCopyConfirm => Get(nameof(CompareCopyConfirm));
@@ -4202,9 +4169,6 @@ public static class Strings
     /// <summary>Code templates (JSON)</summary>
     public static string SnippetFiles => Get(nameof(SnippetFiles));
 
-    /// <summary>The plan was cut: only the first {0} lines are shown.</summary>
-    public static string QueriesPlanTruncated => Get(nameof(QueriesPlanTruncated));
-
     /// <summary>estimated rows: {0}</summary>
     public static string PlanRows => Get(nameof(PlanRows));
 
@@ -4490,9 +4454,6 @@ public static class Strings
 
     /// <summary>Schema or database</summary>
     public static string SecuritySchema => Get(nameof(SecuritySchema));
-
-    /// <summary>Object (empty: every table)</summary>
-    public static string SecurityObjectHint => Get(nameof(SecurityObjectHint));
 
     /// <summary>The connection limit is a whole number.</summary>
     public static string SecurityBadLimit => Get(nameof(SecurityBadLimit));
@@ -5778,9 +5739,6 @@ public static class Strings
     /// <summary>Browse...</summary>
     public static string ProjectBrowse => Get(nameof(ProjectBrowse));
 
-    /// <summary>Create</summary>
-    public static string ProjectCreate => Get(nameof(ProjectCreate));
-
     /// <summary>mda-project.json, the folders Scripts, Modelos and Documentos, .gitignore and .gitattributes will be created.</summary>
     public static string ProjectFilesCreated => Get(nameof(ProjectFilesCreated));
 
@@ -5813,9 +5771,6 @@ public static class Strings
 
     /// <summary>Add connection...</summary>
     public static string ProjectAddConnection => Get(nameof(ProjectAddConnection));
-
-    /// <summary>Remove</summary>
-    public static string ProjectRemove => Get(nameof(ProjectRemove));
 
     /// <summary>Copy relative path</summary>
     public static string ProjectCopyPath => Get(nameof(ProjectCopyPath));

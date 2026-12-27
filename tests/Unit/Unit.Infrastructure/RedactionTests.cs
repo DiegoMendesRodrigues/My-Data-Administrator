@@ -92,6 +92,15 @@ public sealed class RedactionTests
         }
     }
 
+    [Fact]
+    public void ATextThatTakesTooLong_IsHiddenWhole()
+    {
+        // Every dot starts the search for an address again: far above the time limit of the expression.
+        var text = string.Concat(Enumerable.Repeat("a.", 400_000)) + " password=topsecret";
+
+        Assert.DoesNotContain("topsecret", _redactor.Redact(text), StringComparison.Ordinal);
+    }
+
     private sealed class CollectingSink : ILogEventSink
     {
         public List<LogEvent> Events { get; } = [];

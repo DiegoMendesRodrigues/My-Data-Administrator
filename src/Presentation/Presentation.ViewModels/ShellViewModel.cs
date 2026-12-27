@@ -105,6 +105,13 @@ public sealed partial class ShellViewModel : ViewModelBase
             git.Unsaved = UnsavedFilesOf;
             git.Reload = ReloadProjectAsync;
             git.Opened = cloned => project.ShowAsync(cloned);
+            project.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(project.SelectedProject))
+                {
+                    _ = git.OnProjectChangedAsync();
+                }
+            };
             project.ShowChanges = async path =>
             {
                 CurrentPage = git;
