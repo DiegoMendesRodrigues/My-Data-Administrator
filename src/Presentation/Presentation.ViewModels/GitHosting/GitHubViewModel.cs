@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.UseCases;
@@ -15,7 +16,7 @@ namespace MyDataAdministrator.Presentation.ViewModels.GitHosting;
 public sealed record GitHubQuestion(HostedChangePreview Preview, string Text);
 
 /// <summary>A repository as it is listed.</summary>
-public sealed record GitHubRepositoryItem(HostedRepositoryDto Repository)
+public sealed record GitHubRepositoryItem(HostedRepositoryDto Repository, bool IsLinked)
 {
     /// <summary>Owner and name.</summary>
     public string Name => Repository.FullName;
@@ -29,6 +30,35 @@ public sealed record GitHubRepositoryItem(HostedRepositoryDto Repository)
 public sealed partial class GitHubViewModel(IUseCaseRunner useCases) : PageViewModel
 {
     private IReadOnlyList<HostedRepositoryDto> _all = [];
+    private string? _linkedName;
+    private string? _origin;
+
+    [GeneratedRegex(
+        @"^(?:(?:https|ssh)://(?:[^/@]*@)?github\.com/|[^/@:]+@github\.com:)(?<name>[^/]+/[^/]+?)(?:\.git)?/?$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Address();
+
+    /// <summary>The <c>owner/name</c> of an address of github.com; null for any other.</summary>
+    public static string? RepositoryOf(string address) => Address().Match(address) is { Success: true } match ? match.Groups["name"].Value : null;
+
+    /// <summary>Where the open project sends to; empty without a project or a remote.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLink))]
+    private string _linkText = string.Empty;
+
+    /// <summary>Whether there is something to say about the link.</summary>
+    public bool HasLink => LinkText.Length > 0;
+
+    /// <summary>The question before the remote of the project is replaced.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasReplaceQuestion))]
+    private string _replaceQuestion = string.Empty;
+
+    /// <summary>Whether that question is waiting.</summary>
+    public bool HasReplaceQuestion => ReplaceQuestion.Length > 0;
+
+    /// <summary>Whether the chosen repository can still be linked.</summary>
+    public bool CanLink => Selected is { IsLinked: false };
 
     /// <inheritdoc />
     public override string Title => "GitHub";
@@ -65,6 +95,7 @@ public sealed partial class GitHubViewModel(IUseCaseRunner useCases) : PageViewM
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
     [NotifyPropertyChangedFor(nameof(CanAdminister))]
+    [NotifyPropertyChangedFor(nameof(CanLink))]
     private GitHubRepositoryItem? _selected;
 
     /// <summary>Whether a repository is chosen.</summary>
@@ -138,7 +169,11 @@ public sealed partial class GitHubViewModel(IUseCaseRunner useCases) : PageViewM
     private bool _statusIsError;
 
     /// <inheritdoc />
-    public override Task OnNavigatedToAsync() => LoadAccountsAsync();
+    public override async Task OnNavigatedToAsync()
+    {
+        await ReadLinkAsync();
+        await LoadAccountsAsync();
+    }
 
     partial void OnFilterChanged(string value) => Show();
 
@@ -148,6 +183,7 @@ public sealed partial class GitHubViewModel(IUseCaseRunner useCases) : PageViewM
         Description = value?.Repository.Description ?? string.Empty;
         DefaultBranch = value?.Repository.DefaultBranch ?? string.Empty;
         Question = null;
+        ReplaceQuestion = string.Empty;
     }
 
     // A list or a question of one account never stays on screen for another.
@@ -255,6 +291,7 @@ public sealed partial class GitHubViewModel(IUseCaseRunner useCases) : PageViewM
         }
 
         _all = listed.Value.Repositories;
+        await ReadLinkAsync();
         Show();
         if (listed.Value.Truncated)
         {
@@ -274,7 +311,7 @@ public sealed partial class GitHubViewModel(IUseCaseRunner useCases) : PageViewM
     [RelayCommand]
     private async Task LinkToProjectAsync()
     {
-        if (IsBusy || Selected is not { } selected)
+        if (IsBusy || Selected is not { IsLinked: false } selected)
         {
             return;
         }
@@ -282,6 +319,27 @@ public sealed partial class GitHubViewModel(IUseCaseRunner useCases) : PageViewM
         if (Project() is not { } project)
         {
             Fail(Error.Validation("githost.no_project", Strings.GitHubNoProject));
+            return;
+        }
+
+        // A project that already sends somewhere is only moved after the user says so.
+        await ReadLinkAsync();
+        if (_origin is { } origin)
+        {
+            Status = string.Empty;
+            ReplaceQuestion = string.Format(Strings.GitHubAskReplace, project.Name, _linkedName ?? origin, selected.Name);
+            return;
+        }
+
+        await LinkAsync();
+    }
+
+    [RelayCommand]
+    private async Task LinkAsync()
+    {
+        ReplaceQuestion = string.Empty;
+        if (IsBusy || Selected is not { } selected || Project() is not { } project)
+        {
             return;
         }
 
@@ -295,7 +353,33 @@ public sealed partial class GitHubViewModel(IUseCaseRunner useCases) : PageViewM
             return;
         }
 
+        await ReadLinkAsync();
+        Show();
         Succeed(string.Format(Strings.GitHubLinked, project.Name));
+    }
+
+    [RelayCommand]
+    private void KeepRemote() => ReplaceQuestion = string.Empty;
+
+    // The link is the "origin" of the Git repository of the project, so it is still there after the application closes.
+    private async Task ReadLinkAsync()
+    {
+        _origin = _linkedName = null;
+        if (Project() is { } project)
+        {
+            var overview = await useCases.RunAsync<IGitRepositoryUseCases, Result<GitOverviewDto>>(u => u.GetAsync(project.Id, CancellationToken.None));
+            if (overview.IsSuccess && overview.Value.Status is { } status)
+            {
+                _origin = status.Remotes.FirstOrDefault(r => r.Name == "origin")?.Url;
+                _linkedName = _origin is null ? null : RepositoryOf(_origin);
+            }
+
+            LinkText = _origin is null ? string.Empty : string.Format(Strings.GitHubProjectLinked, project.Name, _linkedName ?? _origin);
+        }
+        else
+        {
+            LinkText = string.Empty;
+        }
     }
 
     [RelayCommand]
@@ -392,14 +476,17 @@ public sealed partial class GitHubViewModel(IUseCaseRunner useCases) : PageViewM
 
     private void Show()
     {
-        var chosen = Selected?.Repository.FullName;
+        // The linked one comes first and is chosen when nothing else was.
+        var chosen = Selected?.Repository.FullName ?? _linkedName;
         Repositories.Clear();
-        foreach (var repository in _all.Where(r => r.FullName.Contains(Filter.Trim(), StringComparison.OrdinalIgnoreCase)))
+        foreach (var item in _all.Where(r => r.FullName.Contains(Filter.Trim(), StringComparison.OrdinalIgnoreCase))
+                     .Select(r => new GitHubRepositoryItem(r, string.Equals(r.FullName, _linkedName, StringComparison.OrdinalIgnoreCase)))
+                     .OrderByDescending(i => i.IsLinked))
         {
-            Repositories.Add(new GitHubRepositoryItem(repository));
+            Repositories.Add(item);
         }
 
-        Selected = Repositories.FirstOrDefault(r => r.Name == chosen);
+        Selected = Repositories.FirstOrDefault(r => string.Equals(r.Name, chosen, StringComparison.OrdinalIgnoreCase));
     }
 
     private void Succeed(string message)

@@ -211,6 +211,8 @@ public sealed class DependencyInjectionTests
         public Task<Result<Unit>> SwitchAsync(GitLocation location, string branch, bool create, string? follow, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<Unit>> DeleteBranchAsync(GitLocation location, string branch, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<Unit>> AddRemoteAsync(GitLocation location, string name, string url, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<Result<Unit>> ReplaceRemoteAsync(GitLocation location, string name, string url, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<Unit>> FetchAsync(GitLocation location, string remote, Action<string>? progress, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<Unit>> MergeAsync(GitLocation location, string branch, bool onlyForward, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<Unit>> PushAsync(GitLocation location, string remote, string branch, Action<string>? progress, CancellationToken cancellationToken) => throw new NotSupportedException();

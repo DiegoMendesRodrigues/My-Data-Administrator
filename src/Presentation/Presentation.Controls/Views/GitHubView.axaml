@@ -25,6 +25,19 @@
         <Button services:ButtonIcon.Name="Close" Content="{x:Static res:Strings.GitHubRemove}" Command="{Binding RemoveAccountCommand}" IsEnabled="{Binding IsIdle}" />
         <ProgressBar IsIndeterminate="True" Width="120" VerticalAlignment="Center" IsVisible="{Binding IsBusy}" />
       </WrapPanel>
+      <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasLink}">
+        <PathIcon Width="14" Height="14" Data="{DynamicResource IconProject}" Foreground="{DynamicResource IconGreenBrush}" />
+        <TextBlock Name="GitHubLinkText" Text="{Binding LinkText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+      </StackPanel>
+      <Border BorderThickness="1" BorderBrush="{DynamicResource IconOrangeBrush}" CornerRadius="4" Padding="10" IsVisible="{Binding HasReplaceQuestion}">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding ReplaceQuestion}" TextWrapping="Wrap" FontWeight="SemiBold" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button services:ButtonIcon.Name="Play" Name="GitHubReplaceButton" Classes="accent" Content="{x:Static res:Strings.ConfirmRun}" Command="{Binding LinkCommand}" />
+            <Button services:ButtonIcon.Name="Close" Content="{x:Static res:Strings.ConfirmCancel}" Command="{Binding KeepRemoteCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
       <SelectableTextBlock Name="GitHubStatusText" Text="{Binding Status}" TextWrapping="Wrap" IsVisible="{Binding HasStatus}" />
       <Border BorderThickness="1" BorderBrush="{DynamicResource IconOrangeBrush}" CornerRadius="4" Padding="10" IsVisible="{Binding HasQuestion}">
         <StackPanel Spacing="8">
@@ -44,8 +57,12 @@
           <ListBox.ItemTemplate>
             <DataTemplate DataType="vm:GitHubRepositoryItem">
               <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Width="13" Height="13" Data="{DynamicResource IconProject}" Foreground="{DynamicResource IconGreenBrush}" IsVisible="{Binding IsLinked}" />
                 <TextBlock Text="{Binding Name}" />
                 <TextBlock Text="{Binding Detail}" Opacity="0.7" />
+                <Border Background="#2E7D32" CornerRadius="3" Padding="6,0" IsVisible="{Binding IsLinked}">
+                  <TextBlock Text="{x:Static res:Strings.GitHubLinkedBadge}" Foreground="White" FontWeight="SemiBold" />
+                </Border>
               </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -58,7 +75,7 @@
             <TextBlock Text="{Binding Selected.Name}" FontWeight="Bold" />
             <WrapPanel ItemSpacing="8" LineSpacing="6">
               <Button services:ButtonIcon.Name="Export" Name="GitHubCloneButton" Content="{x:Static res:Strings.GitClone}" Command="{Binding CloneCommand}" />
-              <Button services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.GitHubLink}" Command="{Binding LinkToProjectCommand}" IsEnabled="{Binding IsIdle}" />
+              <Button services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.GitHubLink}" Command="{Binding LinkToProjectCommand}" IsEnabled="{Binding IsIdle}" IsVisible="{Binding CanLink}" />
             </WrapPanel>
             <StackPanel Spacing="8" IsVisible="{Binding CanAdminister}">
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">

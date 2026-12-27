@@ -417,6 +417,21 @@ internal sealed partial class GitClient : IGitClient
         return await DoAsync(location, ["remote", "add", "--", name, url], cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task<Result<Unit>> ReplaceRemoteAsync(GitLocation location, string name, string url, CancellationToken cancellationToken)
+    {
+        // The new address is checked first: a refused one must not leave the project without any.
+        if (!IsRemoteName(name) || !IsAccepted(url))
+        {
+            return Result.Failure(Error.Validation("git.address_refused", "Use an https or SSH address without password."));
+        }
+
+        // Removing and adding, not "set-url": it also drops the tracking branches and any other push address.
+        var removed = await DoAsync(location, ["remote", "remove", "--", name], cancellationToken).ConfigureAwait(false);
+        return removed.IsFailure
+            ? removed
+            : await DoAsync(location, ["remote", "add", "--", name, url], cancellationToken).ConfigureAwait(false);
+    }
+
     public Task<Result<Unit>> FetchAsync(GitLocation location, string remote, Action<string>? progress, CancellationToken cancellationToken) =>
         IsRemoteName(remote)
             ? DoAsync(location, ["fetch", "--prune", "--no-recurse-submodules", "--progress", remote], cancellationToken, progress: progress)

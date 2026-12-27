@@ -69,6 +69,12 @@ public interface IGitClient
     /// <summary>Adds a remote with an accepted address.</summary>
     Task<Result<Unit>> AddRemoteAsync(GitLocation location, string name, string url, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Points a remote at another address. What was known of the old one is forgotten, so the check before a push reads
+    /// again everything that was never sent to the new one.
+    /// </summary>
+    Task<Result<Unit>> ReplaceRemoteAsync(GitLocation location, string name, string url, CancellationToken cancellationToken);
+
     /// <summary>Fetches from a remote.</summary>
     Task<Result<Unit>> FetchAsync(GitLocation location, string remote, Action<string>? progress, CancellationToken cancellationToken);
 

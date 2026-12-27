@@ -103,6 +103,46 @@ public sealed partial class DesktopCompositionTests
     }
 
     [Fact]
+    public async Task Git_ReplacingARemote_ReadsAgainWhatWasNeverSentToTheNewOne()
+    {
+        var git = new GitClient { AllowLocalRemotes = true };
+        var folder = Path.Combine(_directory, "moved");
+        Directory.CreateDirectory(folder);
+        var at = await LocationAsync(git, folder);
+        Ok(await git.InitAsync(at, Ct));
+        SetIdentity(folder);
+        Write(folder, "a.sql", "SELECT 1;\n");
+        await CommitAllAsync(git, at, "primeiro");
+
+        var remotes = new[] { Path.Combine(_directory, "old.git"), Path.Combine(_directory, "new.git") };
+        foreach (var bare in remotes)
+        {
+            Directory.CreateDirectory(bare);
+            using var process = System.Diagnostics.Process.Start(at.Executable, ["init", "--bare", "-b", "main", bare]);
+            await process.WaitForExitAsync(Ct);
+        }
+
+        Ok(await git.AddRemoteAsync(at, "origin", remotes[0], Ct));
+        Ok(await git.PushAsync(at, "origin", "main", null, Ct));
+        Assert.Equal(0, (await git.GetUnpushedAsync(at, "origin", Ct)).Value.Commits);
+
+        Ok(await git.ReplaceRemoteAsync(at, "origin", remotes[1], Ct));
+
+        Assert.Equal(remotes[1], Assert.Single((await git.GetStatusAsync(at, Ct)).Value.Remotes).Url);
+        Assert.Equal(1, (await git.GetUnpushedAsync(at, "origin", Ct)).Value.Commits);
+    }
+
+    [Theory]
+    [InlineData("https://github.com/me/app.git", "me/app")]
+    [InlineData("https://***@github.com/me/app", "me/app")]
+    [InlineData("git@github.com:me/app.git", "me/app")]
+    [InlineData("ssh://git@github.com/me/app", "me/app")]
+    [InlineData("https://github.com.evil.example/me/app", null)]
+    [InlineData("https://evil.example/github.com/me/app", null)]
+    public void GitHubName_OfARemoteAddress(string address, string? name) =>
+        Assert.Equal(name, MyDataAdministrator.Presentation.ViewModels.GitHosting.GitHubViewModel.RepositoryOf(address));
+
+    [Fact]
     public async Task Git_TwoClones_ExchangeAndResolveAConflict()
     {
         var git = new GitClient { AllowLocalRemotes = true };

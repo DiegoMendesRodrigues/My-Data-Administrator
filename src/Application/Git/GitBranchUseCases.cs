@@ -34,7 +34,23 @@ internal sealed class GitBranchUseCases(IGitClient git, IProjectRepository proje
         _project.InAsync<Unit>(projectId, l => git.MergeAsync(l, name, onlyForward: false, cancellationToken), cancellationToken);
 
     public Task<Result<Unit>> SetRemoteAsync(Guid projectId, string address, CancellationToken cancellationToken) =>
-        _project.InAsync<Unit>(projectId, l => git.AddRemoteAsync(l, "origin", address.Trim(), cancellationToken), cancellationToken);
+        _project.InAsync<Unit>(
+            projectId,
+            async l =>
+            {
+                var status = await git.GetStatusAsync(l, cancellationToken).ConfigureAwait(false);
+                if (status.IsFailure)
+                {
+                    return status.Error!;
+                }
+
+                var url = address.Trim();
+                var origin = status.Value.Remotes.FirstOrDefault(r => r.Name == "origin");
+                return origin is null ? await git.AddRemoteAsync(l, "origin", url, cancellationToken).ConfigureAwait(false)
+                    : origin.Url == url ? Result.Success()
+                    : await git.ReplaceRemoteAsync(l, "origin", url, cancellationToken).ConfigureAwait(false);
+            },
+            cancellationToken);
 }
 
 /// <summary>A merge stopped by conflicts.</summary>

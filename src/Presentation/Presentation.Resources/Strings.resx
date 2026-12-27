@@ -6326,4 +6326,13 @@ Restaurar substitui os dados atuais.</value>
   <data name="ErrorGitHubExpired" xml:space="preserve">
     <value>A confirmação expirou. Peça de novo.</value>
   </data>
+  <data name="GitHubLinkedBadge" xml:space="preserve">
+    <value>Ligado ao projeto</value>
+  </data>
+  <data name="GitHubProjectLinked" xml:space="preserve">
+    <value>Projeto {0}: ligado a {1}.</value>
+  </data>
+  <data name="GitHubAskReplace" xml:space="preserve">
+    <value>O projeto {0} já envia para {1}. Passar a enviar para {2}?</value>
+  </data>
 </root>

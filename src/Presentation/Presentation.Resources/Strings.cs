@@ -6464,4 +6464,13 @@ public static class Strings
 
     /// <summary>The confirmation expired. Ask again.</summary>
     public static string ErrorGitHubExpired => Get(nameof(ErrorGitHubExpired));
+
+    /// <summary>Linked to the project</summary>
+    public static string GitHubLinkedBadge => Get(nameof(GitHubLinkedBadge));
+
+    /// <summary>Project {0}: linked to {1}.</summary>
+    public static string GitHubProjectLinked => Get(nameof(GitHubProjectLinked));
+
+    /// <summary>The project {0} already pushes to {1}. Push to {2} instead?</summary>
+    public static string GitHubAskReplace => Get(nameof(GitHubAskReplace));
 }
