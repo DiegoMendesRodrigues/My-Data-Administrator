@@ -306,8 +306,22 @@ internal sealed partial class FakeBackend :
     MyDataAdministrator.Application.Abstractions.UseCases.IAppearanceUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IShortcutUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMonitoringUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IQueryAnalysisUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAlertUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IBackupUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAiAssistantUseCases, MyDataAdministrator.Application.Abstractions.UseCases.IAuditUseCases, IReadSchemaUseCase, IGenerateSchemaScriptUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ICompareSchemaUseCase,
     MyDataAdministrator.Application.Abstractions.UseCases.IPreviewSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IExecuteSyncUseCase, MyDataAdministrator.Application.Abstractions.UseCases.IMigrationHistoryUseCases,
     MyDataAdministrator.Application.Abstractions.UseCases.IListTablesUseCase, MyDataAdministrator.Application.Abstractions.UseCases.ITransferTableUseCase, ICopyDatabaseUseCase,
-    MyDataAdministrator.Application.Abstractions.UseCases.ITransferLeftoverUseCases
+    MyDataAdministrator.Application.Abstractions.UseCases.ITransferLeftoverUseCases,
+    MyDataAdministrator.Application.Abstractions.UseCases.ISshHostKeyUseCases
 {
+    public Task<MyDataAdministrator.BuildingBlocks.Result<SshHostKeyDto>> ProbeAsync(
+        NetworkRouteDto route, string? proxyPassword, Guid? connectionId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task<MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.BuildingBlocks.Unit>> TrustAsync(
+        SshHostKeyDto key, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    Task<MyDataAdministrator.BuildingBlocks.Result<IReadOnlyList<SshKnownHostDto>>> MyDataAdministrator.Application.Abstractions.UseCases.ISshHostKeyUseCases.ListAsync(
+        CancellationToken cancellationToken) =>
+        Task.FromResult<MyDataAdministrator.BuildingBlocks.Result<IReadOnlyList<SshKnownHostDto>>>(Array.Empty<SshKnownHostDto>());
+
+    public Task<MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.BuildingBlocks.Unit>> RemoveAsync(
+        string host, int port, CancellationToken cancellationToken) => throw new NotSupportedException();
+
     public MyDataAdministrator.BuildingBlocks.Result<MyDataAdministrator.Application.Abstractions.UseCases.SessionTransactionDto> Get(Guid sessionId) =>
         new MyDataAdministrator.Application.Abstractions.UseCases.SessionTransactionDto(false, false, null, null, 0);
 

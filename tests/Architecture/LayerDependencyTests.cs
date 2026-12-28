@@ -68,6 +68,10 @@ public sealed class LayerDependencyTests
             [Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions"]
         },
         {
+            Name(NetworkingAssembly),
+            [Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly), Name(SecurityAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions", "Renci.SshNet"]
+        },
+        {
             Name(ProjectsAssembly),
             [Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions"]
         },
@@ -159,7 +163,7 @@ public sealed class LayerDependencyTests
         },
         {
             Name(ConnectorsCommonAssembly),
-            [Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly)]
+            [Name(PrimitivesAssembly), Name(DomainAssembly), Name(ApplicationAbstractionsAssembly), Name(SecurityAbstractionsAssembly)]
         },
         {
             Name(PostgreSqlConnectorAssembly),

@@ -9,6 +9,9 @@
     <!-- Buttons of both steps. -->
     <StackPanel DockPanel.Dock="Bottom" Spacing="8">
       <TextBlock Text="{Binding Message}" IsVisible="{Binding HasMessage}" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+      <services:ConfirmationBox Name="HostKeyConfirmation" IsVisible="{Binding HasPendingHostKey}" Lines="{Binding HostKeyLines}"
+                                ConfirmText="{x:Static res:Strings.HostKeyTrust}" ConfirmCommand="{Binding TrustHostKeyCommand}"
+                                DismissText="{Binding CancelText}" DismissCommand="{Binding DismissHostKeyCommand}" />
       <SelectableTextBlock Name="TestResultText" Text="{Binding TestResult}" IsVisible="{Binding HasTestResult}" TextWrapping="Wrap" Classes.error="{Binding TestFailed}" />
       <Grid ColumnDefinitions="Auto,*,Auto">
         <Button services:ButtonIcon.Name="Bolt" Name="TestButton" Content="{Binding TestText}" Command="{Binding TestCommand}" IsVisible="{Binding ShowFormStep}" />
@@ -136,6 +139,67 @@
                   <TextBlock Text="{x:Static res:Strings.SslHint}" Opacity="0.7" TextWrapping="Wrap" FontSize="12" />
                 </StackPanel>
               </Grid>
+            </ScrollViewer>
+          </TabItem>
+
+          <TabItem Name="RouteTab" Header="{x:Static res:Strings.RouteTab}" IsVisible="{Binding ShowRoute}">
+            <ScrollViewer>
+              <StackPanel Spacing="8" Margin="0,8">
+                <Grid ColumnDefinitions="200,*" ColumnSpacing="12">
+                  <Label Content="{x:Static res:Strings.RouteKind}" Target="RouteKindBox" VerticalAlignment="Center" />
+                  <ComboBox Grid.Column="1" Name="RouteKindBox" ItemsSource="{Binding RouteKinds}" SelectedItem="{Binding SelectedRouteKind}"
+                            HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" />
+                </Grid>
+                <StackPanel Spacing="8" IsVisible="{Binding HasRoute}">
+                  <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+                    <Label Content="{Binding RouteHostText}" Target="RouteHostBox" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Name="RouteHostBox" Text="{Binding RouteHost}" MaxLength="253" />
+                    <Label Grid.Row="1" Content="{x:Static res:Strings.RoutePort}" Target="RoutePortBox" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Name="RoutePortBox" Text="{Binding RoutePort}" MaxLength="5" PlaceholderText="{Binding RoutePortHint}" />
+                    <Label Grid.Row="2" Content="{x:Static res:Strings.RouteUser}" Target="RouteUserBox" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Name="RouteUserBox" Text="{Binding RouteUser}" MaxLength="128" />
+                  </Grid>
+                  <Grid ColumnDefinitions="200,*" ColumnSpacing="12" IsVisible="{Binding IsSsh}">
+                    <Label Content="{x:Static res:Strings.RouteAuth}" Target="SshAuthBox" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" Name="SshAuthBox" ItemsSource="{Binding SshAuthKinds}" SelectedItem="{Binding SelectedSshAuth}"
+                              HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="200,*" ColumnSpacing="12" IsVisible="{Binding ShowPrivateKey}">
+                    <Label Content="{x:Static res:Strings.RouteKeyFile}" Target="RouteKeyBox" VerticalAlignment="Center" />
+                    <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Name="RouteKeyBox" Text="{Binding RouteKeyPath}" MaxLength="1024" />
+                      <Button services:ButtonIcon.Name="Folder" Grid.Column="1" Name="RouteKeyBrowse" Content="{Binding BrowseText}" Command="{Binding BrowseKeyCommand}" />
+                    </Grid>
+                  </Grid>
+                  <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+                    <Label Content="{Binding RouteSecretText}" Target="RouteSecretBox" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Name="RouteSecretBox" Text="{Binding RouteSecret}" PasswordChar="●" RevealPassword="False" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Static res:Strings.RouteKeepHint}" IsVisible="{Binding HasStoredRoute}" Opacity="0.7" FontSize="12" TextWrapping="Wrap" />
+                    <CheckBox Grid.Row="2" Grid.Column="1" Content="{x:Static res:Strings.RouteClearSecret}" IsChecked="{Binding ClearRouteSecret}" IsVisible="{Binding HasStoredRoute}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="200,*" ColumnSpacing="12" IsVisible="{Binding IsSsh}">
+                    <Label Content="{x:Static res:Strings.RouteProxyKind}" Target="ProxyKindBox" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" Name="ProxyKindBox" ItemsSource="{Binding ProxyKinds}" SelectedItem="{Binding SelectedProxyKind}"
+                              HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label, x:DataType=pages:ChoiceItem}" />
+                  </Grid>
+                  <StackPanel Spacing="8" IsVisible="{Binding ShowProxy}">
+                    <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+                      <Label Content="{x:Static res:Strings.RouteProxyHost}" Target="ProxyHostBox" VerticalAlignment="Center" />
+                      <TextBox Grid.Column="1" Name="ProxyHostBox" Text="{Binding ProxyHost}" MaxLength="253" />
+                      <Label Grid.Row="1" Content="{x:Static res:Strings.RoutePort}" Target="ProxyPortBox" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="1" Grid.Column="1" Name="ProxyPortBox" Text="{Binding ProxyPort}" MaxLength="5" />
+                      <Label Grid.Row="2" Content="{x:Static res:Strings.RouteProxyUser}" Target="ProxyUserBox" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="2" Grid.Column="1" Name="ProxyUserBox" Text="{Binding ProxyUser}" MaxLength="128" />
+                      <Label Grid.Row="3" Content="{x:Static res:Strings.RouteProxyPassword}" Target="ProxySecretBox" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="3" Grid.Column="1" Name="ProxySecretBox" Text="{Binding ProxySecret}" PasswordChar="●" RevealPassword="False" />
+                      <CheckBox Grid.Row="4" Grid.Column="1" Content="{x:Static res:Strings.RouteClearProxySecret}" IsChecked="{Binding ClearProxySecret}" IsVisible="{Binding HasStoredRoute}" />
+                    </Grid>
+                    <TextBlock Text="{x:Static res:Strings.RouteHttpProxyWarning}" IsVisible="{Binding ShowHttpProxyWarning}" TextWrapping="Wrap" FontSize="12"
+                               Foreground="{DynamicResource IconRedBrush}" />
+                  </StackPanel>
+                  <TextBlock Text="{x:Static res:Strings.RouteLocalPortHint}" Opacity="0.7" TextWrapping="Wrap" FontSize="12" />
+                </StackPanel>
+              </StackPanel>
             </ScrollViewer>
           </TabItem>
 

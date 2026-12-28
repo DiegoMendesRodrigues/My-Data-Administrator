@@ -14,6 +14,10 @@ internal sealed class SqlServerConnectionFactory(SqlServerProvider provider, Tim
     public const string DefaultDatabase = "master";
     public const string ApplicationName = "My Data Administrator";
 
+    private const int DefaultTcpPort = 1433;
+
+    protected override int? TunnelDefaultPort => DefaultTcpPort;
+
     /// <summary>Builds the SqlClient connection string. The result holds the password: never log it.</summary>
     internal Result<SqlConnectionStringBuilder> BuildConnectionString(ConnectionOptions options)
     {
@@ -73,6 +77,25 @@ internal sealed class SqlServerConnectionFactory(SqlServerProvider provider, Tim
         else
         {
             builder.IntegratedSecurity = true;
+        }
+
+        if (options.TransportEndpoint is { } local)
+        {
+            if (!builder.TrustServerCertificate && string.IsNullOrEmpty(builder.ServerCertificate))
+            {
+                // The certificate must still name the real server, not the local end of the tunnel.
+                builder.HostNameInCertificate = endpoint.Host;
+            }
+
+            if (builder.IntegratedSecurity)
+            {
+                builder.ServerSPN = $"MSSQLSvc/{endpoint.Host}:{endpoint.Port ?? DefaultTcpPort}";
+            }
+
+            builder.DataSource = $"{local.Address},{local.Port}";
+
+            // Read-only routing would send the client to another server, outside the tunnel.
+            builder.ApplicationIntent = ApplicationIntent.ReadWrite;
         }
 
         return builder;

@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Networking;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.Sessions;
 using MyDataAdministrator.BuildingBlocks;
@@ -22,6 +23,7 @@ internal sealed partial class SessionManager(
     IServiceScopeFactory scopes,
     IConnectorRegistry connectors,
     ICredentialSource credentials,
+    IConnectionTransport transport,
     ConnectivityOptions options,
     ILogger<SessionManager> logger) : ISessionManager, IAsyncDisposable
 {
@@ -67,9 +69,18 @@ internal sealed partial class SessionManager(
         }
 
         var registered = false;
+        TransportLease? route = null;
         try
         {
-            var opened = await OpenSessionAsync(profile, connector, cancellationToken).ConfigureAwait(false);
+            var routed = await transport.AcquireAsync(profile, null, cancellationToken).ConfigureAwait(false);
+            if (routed.IsFailure)
+            {
+                LogOpenFailed(logger, connectionId, profile.ConnectorId.Value, routed.Error.Category, routed.Error.Code);
+                return routed.IsCancelled ? Error.Cancelled : routed.Error;
+            }
+
+            route = routed.Value;
+            var opened = await OpenSessionAsync(profile, connector, route, cancellationToken).ConfigureAwait(false);
             if (opened.IsFailure)
             {
                 LogOpenFailed(logger, connectionId, profile.ConnectorId.Value, opened.Error.Category, opened.Error.Code);
@@ -77,9 +88,10 @@ internal sealed partial class SessionManager(
             }
 
             var session = opened.Value;
+            var lease = route;
             if (session is IReconnectableSession reconnectable)
             {
-                reconnectable.AttachReconnection((use, token) => ReconnectAsync(profile, use, token));
+                reconnectable.AttachReconnection((use, token) => ReconnectAsync(profile, lease, use, token));
             }
 
             var lifetime = new SessionLifetime();
@@ -96,7 +108,7 @@ internal sealed partial class SessionManager(
             {
                 if (!_disposed)
                 {
-                    _sessions.Add(session.Descriptor.SessionId, new Entry(handle, lifetime, database));
+                    _sessions.Add(session.Descriptor.SessionId, new Entry(handle, lifetime, database, lease));
                     registered = true;
                 }
             }
@@ -108,6 +120,13 @@ internal sealed partial class SessionManager(
                 return Error.Cancelled;
             }
 
+            if (session is not IReconnectableSession)
+            {
+                // It keeps the local port of the lost tunnel, which another program could now own: it closes.
+                var sessionId = session.Descriptor.SessionId;
+                lease.Dropped += (_, _) => _ = CloseAsync(sessionId, CancellationToken.None);
+            }
+
             LogOpened(logger, session.Descriptor.SessionId, connectionId, profile.ConnectorId.Value);
             return handle;
         }
@@ -115,6 +134,11 @@ internal sealed partial class SessionManager(
         {
             if (!registered)
             {
+                if (route is not null)
+                {
+                    await route.DisposeAsync().ConfigureAwait(false);
+                }
+
                 Release(connectionId);
             }
         }
@@ -189,6 +213,7 @@ internal sealed partial class SessionManager(
     private async Task<Result<IDatabaseSession>> OpenSessionAsync(
         ConnectionProfile profile,
         IDatabaseConnector connector,
+        TransportLease route,
         CancellationToken cancellationToken)
     {
         SecretLease? lease = null;
@@ -203,7 +228,7 @@ internal sealed partial class SessionManager(
             lease = acquired.Value;
 
             return await connector.ConnectionFactory
-                .OpenAsync(ConnectionOptions.FromProfile(profile, lease), cancellationToken)
+                .OpenAsync(route.Apply(ConnectionOptions.FromProfile(profile, lease)), cancellationToken)
                 .ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -219,9 +244,16 @@ internal sealed partial class SessionManager(
     // The secret is read again on every reconnect and released right after: the session never keeps it.
     private async Task<Result<Unit>> ReconnectAsync(
         ConnectionProfile profile,
+        TransportLease route,
         Func<ConnectionOptions, Task<Result<Unit>>> use,
         CancellationToken cancellationToken)
     {
+        var reopened = await route.EnsureOpenAsync(cancellationToken).ConfigureAwait(false);
+        if (reopened.IsFailure)
+        {
+            return reopened.Error;
+        }
+
         var acquired = await credentials.AcquireAsync(await SavedCredentialAsync(profile, cancellationToken).ConfigureAwait(false), cancellationToken)
             .ConfigureAwait(false);
         if (acquired.IsFailure)
@@ -230,7 +262,7 @@ internal sealed partial class SessionManager(
         }
 
         using var lease = acquired.Value;
-        return await use(ConnectionOptions.FromProfile(profile, lease)).ConfigureAwait(false);
+        return await use(route.Apply(ConnectionOptions.FromProfile(profile, lease))).ConfigureAwait(false);
     }
 
     // The password of the same user at the same address may have been replaced since the session opened (ADR-MDA-069):
@@ -241,7 +273,7 @@ internal sealed partial class SessionManager(
         var found = await scope.ServiceProvider.GetRequiredService<IConnectionProfileRepository>()
             .GetAsync(opened.Id, cancellationToken).ConfigureAwait(false);
         return found.IsSuccess && found.Value is var saved && saved.Endpoint == opened.Endpoint
-            && saved.UserName == opened.UserName && saved.Authentication == opened.Authentication
+            && saved.UserName == opened.UserName && saved.Authentication == opened.Authentication && saved.Route == opened.Route
             ? saved
             : opened;
     }
@@ -261,6 +293,7 @@ internal sealed partial class SessionManager(
             }
 
             await entry.Handle.DisposeAsync().ConfigureAwait(false);
+            await entry.Route.DisposeAsync().ConfigureAwait(false);
             LogClosed(logger, sessionId, connectionId);
         }
 #pragma warning disable CA1031 // A failing driver must not leave the session registered (RNF-MDA-005).
@@ -337,8 +370,10 @@ internal sealed partial class SessionManager(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Disposing session {SessionId} failed")]
     private static partial void LogCloseFailed(ILogger logger, Exception exception, SessionId sessionId);
 
-    private sealed class Entry(SessionHandle handle, SessionLifetime lifetime, string? database)
+    private sealed class Entry(SessionHandle handle, SessionLifetime lifetime, string? database, TransportLease route)
     {
+        public TransportLease Route { get; } = route;
+
         public string? Database { get; } = database;
 
         public SessionHandle Handle { get; } = handle;

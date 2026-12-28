@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
@@ -15,7 +16,7 @@ internal sealed class PostgreSqlToolBackup : IToolBackupProvider
 
     public IReadOnlyList<string> Tools(bool restore) => restore ? ["pg_restore"] : ["pg_dump"];
 
-    public Result<ToolBackupScript> Build(ConnectionProfile profile, bool restore, string path)
+    public Result<ToolBackupScript> Build(ConnectionProfile profile, bool restore, string path, IPEndPoint? tunnel = null)
     {
         ArgumentNullException.ThrowIfNull(profile);
         var built = ToolBackupTarget.From(profile, PostgreSqlConnectionFactory.DefaultPort);
@@ -40,6 +41,13 @@ internal sealed class PostgreSqlToolBackup : IToolBackupProvider
             ["PGDATABASE"] = database,
             ["PGSSLMODE"] = profile.ProviderOptions.GetValueOrDefault(TlsOptionKeys.Mode) ?? (profile.RequireTls ? "verify-full" : "prefer"),
         };
+        if (tunnel is not null)
+        {
+            // libpq connects to the address and still checks the certificate against PGHOST.
+            environment["PGHOSTADDR"] = tunnel.Address.ToString();
+            environment["PGPORT"] = tunnel.Port.ToString(CultureInfo.InvariantCulture);
+        }
+
         var certificates = environment["PGSSLMODE"].StartsWith("verify-", StringComparison.Ordinal) ? "PGSSLROOTCERT" : null; // The Windows build has no roots of its own.
         foreach (var (option, variable) in new[] { (TlsOptionKeys.Ca, "PGSSLROOTCERT"), (TlsOptionKeys.Certificate, "PGSSLCERT"), (TlsOptionKeys.Key, "PGSSLKEY") })
         {

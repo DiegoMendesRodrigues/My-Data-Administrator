@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Networking;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Common;
@@ -18,6 +19,7 @@ internal sealed partial class TestConnectionUseCase(
     IConnectorRegistry connectors,
     IConnectionProfileRepository profiles,
     ICredentialSource credentials,
+    IConnectionTransport transport,
     ILogger<TestConnectionUseCase> logger) : ITestConnectionUseCase
 {
     public async Task<Result<ConnectionTestDto>> ExecuteAsync(Guid connectionId, CancellationToken cancellationToken)
@@ -50,7 +52,20 @@ internal sealed partial class TestConnectionUseCase(
 
             lease = acquired.Value;
 
-            var options = ConnectionOptions.FromProfile(profile, lease);
+            var routed = await transport.AcquireAsync(profile, null, cancellationToken);
+            if (routed.IsCancelled)
+            {
+                return routed.Error!;
+            }
+
+            if (routed.IsFailure)
+            {
+                LogTestFailed(logger, profile.Id, profile.ConnectorId.Value, routed.Error.Category, routed.Error.Code);
+                return new ConnectionTestDto(false, null, null, null, routed.Error.Code, routed.Error.Message);
+            }
+
+            await using var route = routed.Value;
+            var options = route.Apply(ConnectionOptions.FromProfile(profile, lease));
             var tested = await connector.ConnectionFactory.TestAsync(options, cancellationToken);
 
             if (tested.IsCancelled)

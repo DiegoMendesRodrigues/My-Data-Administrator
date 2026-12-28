@@ -273,4 +273,18 @@ Incluir o requisito do depurador na EFT 1.5.
 
 ## Andamento em 27/12/2026
 
-Sprints 96 e 97 (controle manual de transação) feitas, conferidas com fakes e SQLite. As Sprints 98 a 108 (SSH e SOCKS, ODBC, depurador e aceite) não foram iniciadas.
+Sprints 96 e 97 (controle manual de transação) feitas, conferidas com fakes e SQLite.
+
+Sprints 98 a 100 (túnel SSH e proxy SOCKS, ADR-MDA-088) feitas em 28/12/2026. O túnel é conferido no CI contra um servidor OpenSSH; o que não foi conferido está no complemento do ADR e no roteiro abaixo.
+
+Roteiro de aceite manual do SSH (pendente):
+
+1. Criar conexão PostgreSQL por um bastion, conferir a impressão digital, testar e abrir.
+2. Repetir com chave privada com frase-senha.
+3. Trocar a chave do servidor, ver a recusa, remover a antiga em Preferências e confiar na nova.
+4. `verify-full` pelo túnel em PostgreSQL, MySQL e SQL Server.
+5. MongoDB e CouchDB por um proxy SOCKS5, e SSH atrás de um proxy HTTP.
+6. Backup e restauração pelo túnel.
+7. No Linux, permissões do arquivo da chave.
+
+As Sprints 101 a 108 (ODBC, depurador e aceite) não foram iniciadas.

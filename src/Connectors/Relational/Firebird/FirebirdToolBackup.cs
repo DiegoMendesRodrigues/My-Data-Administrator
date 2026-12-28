@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
@@ -16,7 +17,7 @@ internal sealed class FirebirdToolBackup : IToolBackupProvider
 
     public IReadOnlyList<string> Tools(bool restore) => ["gbak"];
 
-    public Result<ToolBackupScript> Build(ConnectionProfile profile, bool restore, string path)
+    public Result<ToolBackupScript> Build(ConnectionProfile profile, bool restore, string path, IPEndPoint? tunnel = null)
     {
         ArgumentNullException.ThrowIfNull(profile);
         if (profile.RequireTls)
@@ -42,7 +43,8 @@ internal sealed class FirebirdToolBackup : IToolBackupProvider
             environment["ISC_USER"] = user;
         }
 
-        var server = target.Host + "/" + target.Port.ToString(CultureInfo.InvariantCulture) + ":" + database;
+        var server = (tunnel is null ? target.Host : tunnel.Address.ToString()) + "/"
+            + (tunnel?.Port ?? target.Port).ToString(CultureInfo.InvariantCulture) + ":" + database;
         List<string> arguments = restore ? ["-rep", path, server] : ["-b", server, path];
         return new ToolBackupScript(Tools(restore), new ToolInvocation(arguments, environment, PasswordVariable: "ISC_PASSWORD"));
     }

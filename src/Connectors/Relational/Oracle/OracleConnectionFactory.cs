@@ -16,6 +16,8 @@ internal sealed class OracleConnectionFactory(OracleProvider provider, TimeProvi
 {
     public const int DefaultPort = 1521;
 
+    protected override int? TunnelDefaultPort => DefaultPort;
+
     /// <summary>Builds the connection string. The result holds the password: never log it.</summary>
     internal Result<OracleConnectionStringBuilder> BuildConnectionString(ConnectionOptions options)
     {
@@ -40,8 +42,14 @@ internal sealed class OracleConnectionFactory(OracleProvider provider, TimeProvi
             return Error.Validation($"{provider.ErrorPrefix}.service_invalid", "The service name has characters that are not valid.");
         }
 
+        if (options.TransportEndpoint is not null && options.RequireTls)
+        {
+            return ConnectionOptions.VerifyFullUnsupportedThroughTunnel;
+        }
+
         var host = endpoint.Host.Contains(':', StringComparison.Ordinal) ? $"[{endpoint.Host}]" : endpoint.Host;
-        var dataSource = $"{(options.RequireTls ? "tcps://" : string.Empty)}{host}:{endpoint.Port ?? DefaultPort}/{service}";
+        var address = options.TransportEndpoint is { } local ? local.ToString() : $"{host}:{endpoint.Port ?? DefaultPort}";
+        var dataSource = $"{(options.RequireTls ? "tcps://" : string.Empty)}{address}/{service}";
         var builder = new OracleConnectionStringBuilder
         {
             DataSource = dataSource,

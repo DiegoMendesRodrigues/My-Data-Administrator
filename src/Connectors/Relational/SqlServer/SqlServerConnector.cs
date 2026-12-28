@@ -40,6 +40,11 @@ public class SqlServerConnector : IDatabaseConnector, ICapabilityProvider
             HasSchemas: true)
         {
             DefaultDatabase = "master",
+
+            // Azure SQL may redirect the client to another host, which would leave the tunnel.
+            Network = id.StartsWith("azure-", StringComparison.Ordinal)
+                ? NetworkSupport.None
+                : new NetworkSupport(NetworkModes.SshForward, VerifyFullThroughTunnel: true),
         };
         var provider = new SqlServerProvider(id, displayName);
         ConnectionFactory = new SqlServerConnectionFactory(provider, timeProvider);

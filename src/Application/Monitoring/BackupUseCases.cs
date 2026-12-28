@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Networking;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Abstractions.Sessions;
@@ -33,6 +34,7 @@ internal sealed class BackupUseCases(
     IToolPackageInstaller installer,
     IConnectionProfileRepository profiles,
     ICredentialSource credentials,
+    IConnectionTransport transport,
     IPreferenceRepository preferences,
     QueryExecutionLimits limits,
     TimeProvider timeProvider) : IBackupUseCases
@@ -226,7 +228,7 @@ internal sealed class BackupUseCases(
             {
                 outcome = plan is null
                     ? await ExecuteAsync(handle, script!, attempted: () => attempted = true, linked.Token)
-                    : await RunProgramAsync(plan, profile!, linked.Token);
+                    : await RunProgramAsync(handle.Connector.ToolBackup!, plan, profile!, linked.Token);
             }
             catch (OperationCanceledException) when (linked.IsCancellationRequested)
             {
@@ -277,8 +279,36 @@ internal sealed class BackupUseCases(
     }
 
     /// <summary>The password is read only now and dropped as soon as the program ends.</summary>
-    private async Task<Result<BackupResultDto>> RunProgramAsync(ToolBackupPlan plan, ConnectionProfile profile, CancellationToken cancellationToken)
+    private async Task<Result<BackupResultDto>> RunProgramAsync(
+        IToolBackupProvider provider, ToolBackupPlan plan, ConnectionProfile profile, CancellationToken cancellationToken)
     {
+        var routed = await transport.AcquireAsync(profile, null, cancellationToken);
+        if (routed.IsFailure)
+        {
+            return routed.IsCancelled
+                ? Result<BackupResultDto>.Cancelled()
+                : new BackupResultDto(false, routed.Error!.Code, routed.Error.Message, null, null);
+        }
+
+        // The tunnel stays open while the program runs.
+        await using var route = routed.Value;
+        if (profile.Route is not null)
+        {
+            // A program never goes around the route of the connection.
+            if (route.LocalEndpoint is not { } tunnel)
+            {
+                return new BackupResultDto(false, "backup.route_unsupported", "The program cannot use the proxy of this connection.", null, null);
+            }
+
+            var rebuilt = provider.Build(profile, plan.Restore, plan.WorkPath, tunnel);
+            if (rebuilt.IsFailure)
+            {
+                return new BackupResultDto(false, rebuilt.Error!.Code, rebuilt.Error.Message, null, null);
+            }
+
+            plan = plan with { Script = rebuilt.Value };
+        }
+
         var acquired = await credentials.AcquireAsync(profile, cancellationToken);
         if (acquired.IsFailure)
         {

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aprovado** (27/12/2026; Fase 13); não implementado |
+| Status | **Aprovado** (27/12/2026; Fase 13); implementado nas Sprints 98 a 100 (28/12/2026), aceite manual pendente |
 | Data | 2026-12-27 |
 | Requisitos | RF-MDA-003 e 007, RNF-MDA-003 e 014, CA-MDA-001 e 010; EFT §5.1 e §23.2 |
 | Substitui | — |
@@ -71,3 +71,14 @@ Em 27/12/2026 o responsável aprovou este ADR **com as recomendações** abaixo.
 1. SOCKS direto para os demais drivers TCP: recomendação **adiar**.
 2. Agente SSH, ProxyJump e 2FA: recomendação **fora da v1**.
 3. Importar `~/.ssh/known_hosts`: recomendação **não**.
+
+## Complemento de 28/12/2026: o que foi implementado
+
+- Pacotes: SSH.NET 2026.0.1 (MIT), que traz BouncyCastle.Cryptography 2.7.0.
+- A PoC separada prevista em "Validação" **não foi feita**: os caminhos foram escritos direto sobre as APIs dos drivers. PostgreSQL usa `SslClientAuthenticationOptionsCallback` com `TargetHost`; MySQL/MariaDB, `SslMode=Required` com callback próprio nos modos de verificação; SQL Server, `HostNameInCertificate` e `ServerSPN`; MongoDB, `Socks5ProxySettings`. O CI só exercita o túnel sem TLS, então esses caminhos de TLS ainda não foram conferidos contra um servidor.
+- Azure SQL ficou sem rota.
+- Os conectores HTTP usam um `IWebProxy` próprio, porque o `WebProxy` do .NET ignora o proxy para endereços de loopback.
+- O SOCKS dinâmico sobre o túnel não tem autenticação: outros processos do computador podem usá-lo enquanto a conexão está aberta.
+- Backup por programa: PostgreSQL usa `PGHOSTADDR` e mantém `PGHOST` para o certificado; MySQL/MariaDB recusam `verify-full`; `mongodump` é recusado em conexão com rota.
+- A integração com OpenSSH ficou em `Integration.Desktop` (`MDA_TEST_SSH`), não num projeto próprio. Cobre confirmação da chave, senha, chave com frase-senha, chave alterada e queda com e sem transação. O backup pelo túnel não é testado no CI.
+

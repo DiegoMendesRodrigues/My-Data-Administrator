@@ -6377,4 +6377,142 @@ Restaurar substitui os dados atuais.</value>
   <data name="AdminDropView" xml:space="preserve">
     <value>Excluir view</value>
   </data>
+  <data name="RouteTab" xml:space="preserve">
+    <value>SSH/Proxy</value>
+  </data>
+  <data name="RouteKind" xml:space="preserve">
+    <value>Conexão</value>
+  </data>
+  <data name="RouteDirect" xml:space="preserve">
+    <value>Direta</value>
+  </data>
+  <data name="RouteSsh" xml:space="preserve">
+    <value>Túnel SSH</value>
+  </data>
+  <data name="RouteSocks" xml:space="preserve">
+    <value>Proxy SOCKS5</value>
+  </data>
+  <data name="RouteSshHost" xml:space="preserve">
+    <value>Servidor SSH</value>
+  </data>
+  <data name="RouteProxyHost" xml:space="preserve">
+    <value>Servidor proxy</value>
+  </data>
+  <data name="RoutePort" xml:space="preserve">
+    <value>Porta</value>
+  </data>
+  <data name="RouteUser" xml:space="preserve">
+    <value>Usuário</value>
+  </data>
+  <data name="RouteAuth" xml:space="preserve">
+    <value>Autenticação SSH</value>
+  </data>
+  <data name="RouteAuthPassword" xml:space="preserve">
+    <value>Senha</value>
+  </data>
+  <data name="RouteAuthKey" xml:space="preserve">
+    <value>Chave privada</value>
+  </data>
+  <data name="RouteKeyFile" xml:space="preserve">
+    <value>Arquivo da chave</value>
+  </data>
+  <data name="RoutePassword" xml:space="preserve">
+    <value>Senha</value>
+  </data>
+  <data name="RoutePassphrase" xml:space="preserve">
+    <value>Frase-senha da chave</value>
+  </data>
+  <data name="RouteProxyKind" xml:space="preserve">
+    <value>Proxy até o SSH</value>
+  </data>
+  <data name="RouteNoProxy" xml:space="preserve">
+    <value>Nenhum</value>
+  </data>
+  <data name="RouteProxyUser" xml:space="preserve">
+    <value>Usuário do proxy</value>
+  </data>
+  <data name="RouteProxyPassword" xml:space="preserve">
+    <value>Senha do proxy</value>
+  </data>
+  <data name="RouteClearSecret" xml:space="preserve">
+    <value>Apagar a senha guardada</value>
+  </data>
+  <data name="RouteClearProxySecret" xml:space="preserve">
+    <value>Apagar a senha do proxy</value>
+  </data>
+  <data name="RouteKeepHint" xml:space="preserve">
+    <value>Em branco mantém a senha guardada.</value>
+  </data>
+  <data name="RouteHttpProxyWarning" xml:space="preserve">
+    <value>Um proxy HTTP recebe o usuário e a senha dele sem criptografia.</value>
+  </data>
+  <data name="RouteLocalPortHint" xml:space="preserve">
+    <value>Enquanto a conexão está aberta, outros programas deste computador podem usar a porta local do túnel.</value>
+  </data>
+  <data name="RouteHostRequired" xml:space="preserve">
+    <value>Informe o servidor da aba SSH/Proxy.</value>
+  </data>
+  <data name="RoutePortInvalid" xml:space="preserve">
+    <value>A porta da aba SSH/Proxy é inválida.</value>
+  </data>
+  <data name="HostKeyQuestion" xml:space="preserve">
+    <value>Primeira conexão com o servidor SSH {0}:{1}.</value>
+  </data>
+  <data name="HostKeyFingerprint" xml:space="preserve">
+    <value>Chave {0}: SHA256:{1}</value>
+  </data>
+  <data name="HostKeyCheck" xml:space="preserve">
+    <value>Confira a impressão digital com o administrador do servidor antes de confiar.</value>
+  </data>
+  <data name="HostKeyTrust" xml:space="preserve">
+    <value>Confiar na chave</value>
+  </data>
+  <data name="HostKeyChanged" xml:space="preserve">
+    <value>A chave do servidor SSH {0}:{1} mudou. A conexão foi recusada. Se a troca for legítima, remova a chave antiga em Preferências.</value>
+  </data>
+  <data name="HostKeyUnconfirmed" xml:space="preserve">
+    <value>A chave do servidor SSH ainda não foi confirmada: edite a conexão e use Testar.</value>
+  </data>
+  <data name="HostKeysTitle" xml:space="preserve">
+    <value>Chaves de servidores SSH confiadas</value>
+  </data>
+  <data name="HostKeysEmpty" xml:space="preserve">
+    <value>Nenhuma chave confiada.</value>
+  </data>
+  <data name="HostKeysRemove" xml:space="preserve">
+    <value>Remover chave</value>
+  </data>
+  <data name="ErrorSshConnect" xml:space="preserve">
+    <value>Não foi possível alcançar o servidor SSH.</value>
+  </data>
+  <data name="ErrorSshAuth" xml:space="preserve">
+    <value>O servidor SSH recusou o usuário, a senha ou a chave.</value>
+  </data>
+  <data name="ErrorSshHostKey" xml:space="preserve">
+    <value>A chave do servidor SSH mudou: a conexão foi recusada. Se a troca for legítima, remova a chave antiga em Preferências.</value>
+  </data>
+  <data name="ErrorSshKeyFile" xml:space="preserve">
+    <value>Não foi possível ler o arquivo da chave privada.</value>
+  </data>
+  <data name="ErrorSshKeyExposed" xml:space="preserve">
+    <value>Outros usuários deste computador podem ler a chave privada: restrinja as permissões do arquivo.</value>
+  </data>
+  <data name="ErrorSshPassphrase" xml:space="preserve">
+    <value>A frase-senha não abre a chave privada.</value>
+  </data>
+  <data name="ErrorSshAlgorithm" xml:space="preserve">
+    <value>O servidor SSH só oferece algoritmos considerados fracos.</value>
+  </data>
+  <data name="ErrorSshPassword" xml:space="preserve">
+    <value>Informe a senha do SSH.</value>
+  </data>
+  <data name="ErrorRouteUnsupported" xml:space="preserve">
+    <value>Este banco não aceita esse tipo de túnel ou proxy.</value>
+  </data>
+  <data name="ErrorVerifyFullTunnel" xml:space="preserve">
+    <value>Este driver não consegue conferir o nome do servidor pelo túnel: desligue a verificação completa do TLS ou conecte direto.</value>
+  </data>
+  <data name="ErrorBackupRoute" xml:space="preserve">
+    <value>O programa de backup não consegue usar o túnel ou o proxy desta conexão.</value>
+  </data>
 </root>

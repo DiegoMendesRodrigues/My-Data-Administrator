@@ -24,7 +24,7 @@ public sealed class ConnectionUseCaseTests
         NullLogger<CreateConnectionUseCase>.Instance);
 
     private TestConnectionUseCase TestUseCase() => new(
-        new FakeConnectorRegistry(_connector), _profiles, new StoreCredentialSource(_secrets), NullLogger<TestConnectionUseCase>.Instance);
+        new FakeConnectorRegistry(_connector), _profiles, new StoreCredentialSource(_secrets), new DirectTransport(), NullLogger<TestConnectionUseCase>.Instance);
 
     private static CreateConnectionRequest Request(
         string connector = "SQLITE",
@@ -192,7 +192,7 @@ public sealed class ConnectionUseCaseTests
     }
 
     private TestConnectionSettingsUseCase SettingsUseCase() => new(
-        new FakeConnectorRegistry(_connector), _profiles, new StoreCredentialSource(_secrets), _time, NullLogger<TestConnectionSettingsUseCase>.Instance);
+        new FakeConnectorRegistry(_connector), _profiles, new StoreCredentialSource(_secrets), new DirectTransport(), _time, NullLogger<TestConnectionSettingsUseCase>.Instance);
 
     [Fact]
     public async Task TestSettings_UsesTheTypedPasswordAndSavesNothing()

@@ -21,5 +21,6 @@ internal static class ConnectionMapping
             profile.ConnectTimeoutSeconds,
             profile.HasStoredSecret,
             profile.Group,
-            new Dictionary<string, string>(profile.ProviderOptions));
+            new Dictionary<string, string>(profile.ProviderOptions),
+            profile.Route.ToDto());
 }

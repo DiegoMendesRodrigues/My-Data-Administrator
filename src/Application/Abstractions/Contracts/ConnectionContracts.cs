@@ -15,6 +15,7 @@ namespace MyDataAdministrator.Application.Contracts.Connections;
 /// <param name="HasStoredSecret">Whether a secret is stored for the profile.</param>
 /// <param name="Group">Folder the profile is listed under, if any.</param>
 /// <param name="ProviderOptions">Connector-specific options, never secrets.</param>
+/// <param name="Route">SSH tunnel or proxy, without secrets.</param>
 public sealed record ConnectionProfileDto(
     Guid Id,
     string Name,
@@ -29,7 +30,8 @@ public sealed record ConnectionProfileDto(
     int ConnectTimeoutSeconds,
     bool HasStoredSecret,
     string? Group = null,
-    IReadOnlyDictionary<string, string>? ProviderOptions = null);
+    IReadOnlyDictionary<string, string>? ProviderOptions = null,
+    NetworkRouteDto? Route = null);
 
 /// <summary>
 /// Request to create a profile. <see cref="SecretValue"/> is consumed immediately by the use case,
@@ -48,6 +50,9 @@ public sealed record ConnectionProfileDto(
 /// <param name="ConnectTimeoutSeconds">Connection timeout, in seconds.</param>
 /// <param name="Group">Folder the profile is listed under, if any.</param>
 /// <param name="ProviderOptions">Connector-specific options, never secrets.</param>
+/// <param name="Route">SSH tunnel or proxy (ADR-MDA-088).</param>
+/// <param name="RouteSecretValue">SSH password, key passphrase or SOCKS password.</param>
+/// <param name="ProxySecretValue">Password of the proxy in front of the SSH server.</param>
 public sealed record CreateConnectionRequest(
     string Name,
     string ConnectorId,
@@ -61,7 +66,10 @@ public sealed record CreateConnectionRequest(
     bool RequireTls,
     int ConnectTimeoutSeconds,
     string? Group = null,
-    IReadOnlyDictionary<string, string>? ProviderOptions = null)
+    IReadOnlyDictionary<string, string>? ProviderOptions = null,
+    NetworkRouteDto? Route = null,
+    string? RouteSecretValue = null,
+    string? ProxySecretValue = null)
 {
     /// <summary>Never reveals the secret.</summary>
     public override string ToString() =>
@@ -100,6 +108,11 @@ public enum SecretUpdate
 /// <param name="ConnectTimeoutSeconds">Connection timeout, in seconds.</param>
 /// <param name="Group">Folder the profile is listed under, if any.</param>
 /// <param name="ProviderOptions">Connector-specific options; the update replaces the whole set.</param>
+/// <param name="Route">SSH tunnel or proxy; the update replaces it, and null removes it with its secrets.</param>
+/// <param name="RouteSecret">What to do with the stored route password or passphrase.</param>
+/// <param name="RouteSecretValue">New one, with <see cref="SecretUpdate.Replace"/>.</param>
+/// <param name="ProxySecret">What to do with the stored proxy password.</param>
+/// <param name="ProxySecretValue">New one, with <see cref="SecretUpdate.Replace"/>.</param>
 public sealed record UpdateConnectionRequest(
     Guid Id,
     string Name,
@@ -114,7 +127,12 @@ public sealed record UpdateConnectionRequest(
     bool RequireTls,
     int ConnectTimeoutSeconds,
     string? Group,
-    IReadOnlyDictionary<string, string>? ProviderOptions = null)
+    IReadOnlyDictionary<string, string>? ProviderOptions = null,
+    NetworkRouteDto? Route = null,
+    SecretUpdate RouteSecret = SecretUpdate.Keep,
+    string? RouteSecretValue = null,
+    SecretUpdate ProxySecret = SecretUpdate.Keep,
+    string? ProxySecretValue = null)
 {
     /// <summary>Never reveals the secret.</summary>
     public override string ToString() =>
@@ -167,6 +185,9 @@ public sealed record ConnectorDto(
 {
     /// <summary>Set when the connector can open other databases of the server (ADR-MDA-072): the one used by default.</summary>
     public string? DefaultDatabase { get; init; }
+
+    /// <summary>Whether a tunnel or proxy can be used (ADR-MDA-088).</summary>
+    public MyDataAdministrator.Application.Abstractions.Connectors.NetworkModes Network { get; init; }
 
     /// <summary>Whether schemas can be created and dropped (ADR-MDA-093).</summary>
     public bool SchemaActions { get; init; }

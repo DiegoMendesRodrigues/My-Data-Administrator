@@ -151,6 +151,7 @@ public sealed partial class PreferencesViewModel(IUseCaseRunner useCases, IDataL
             uc => uc.GetAsync(CancellationToken.None));
         Apply(loaded.IsSuccess ? loaded.Value : AppearanceSettingsDto.Default);
         Cancel();
+        await LoadHostKeysAsync();
     }
 
     /// <summary>The window showing the preferences is done: the user cancelled or saved with nothing left to read.</summary>

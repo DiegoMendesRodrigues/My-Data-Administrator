@@ -158,4 +158,33 @@ public sealed class ToolBackupTests
             folder.Delete(recursive: true);
         }
     }
+
+    [Fact]
+    public void ThroughATunnel_TheProgramGoesToTheLocalEnd_OrThereIsNoBackup()
+    {
+        var route = NetworkRoute.Create(NetworkRouteKind.Ssh, "bastion", 22, "deploy", SshAuthKind.Password, null, null, null).Value;
+        var profile = ConnectionProfile.Create(
+            "c", new ConnectorId("x"), EnvironmentKind.Test, AuthenticationKind.UsernamePassword, "db.example:1234", "vendas", "ana",
+            null, false, false, 30, DateTimeOffset.UnixEpoch, route: route).Value;
+        var tunnel = new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, 40123);
+
+        foreach (var connector in WithProgram())
+        {
+            var built = connector.ToolBackup!.Build(profile, false, "/b/x", tunnel);
+            if (connector is MongoDbConnector)
+            {
+                Assert.Equal("backup.route_unsupported", built.Error!.Code);
+                continue;
+            }
+
+            var values = built.Value.Run.Arguments.Concat(built.Value.Run.Environment.Values).ToArray();
+            Assert.Contains(values, v => v.Contains("40123", StringComparison.Ordinal));
+            Assert.Contains(values, v => v.Contains("127.0.0.1", StringComparison.Ordinal));
+        }
+
+        // libpq still checks the certificate against the real name.
+        var environment = new PostgreSqlConnector(TimeProvider.System).ToolBackup!.Build(profile, false, "/b/x", tunnel).Value.Run.Environment;
+        Assert.Equal("db.example", environment["PGHOST"]);
+        Assert.Equal("127.0.0.1", environment["PGHOSTADDR"]);
+    }
 }

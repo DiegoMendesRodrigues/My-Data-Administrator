@@ -55,6 +55,12 @@ internal sealed partial class CreateConnectionUseCase(
             return optionError;
         }
 
+        var route = RouteRules.Build(request.Route, connector.Descriptor, request.ProviderOptions, request.RequireTls);
+        if (route.IsFailure)
+        {
+            return route.Error;
+        }
+
         var created = ConnectionProfile.Create(
             request.Name,
             new ConnectorId(connector.Descriptor.Id),
@@ -69,7 +75,8 @@ internal sealed partial class CreateConnectionUseCase(
             request.ConnectTimeoutSeconds,
             timeProvider.GetUtcNow(),
             request.Group,
-            request.ProviderOptions);
+            request.ProviderOptions,
+            route.Value);
         if (created.IsFailure)
         {
             return created.Error;
@@ -89,6 +96,12 @@ internal sealed partial class CreateConnectionUseCase(
             profile.ReplaceSecret(stored.Value, timeProvider.GetUtcNow());
         }
 
+        var routeSecrets = await StoreRouteSecretsAsync(profile, request, cancellationToken);
+        if (routeSecrets.IsFailure)
+        {
+            return routeSecrets.Error;
+        }
+
         var saved = await SaveOrRollbackSecretAsync(profile, cancellationToken);
         if (saved.IsFailure)
         {
@@ -97,6 +110,58 @@ internal sealed partial class CreateConnectionUseCase(
 
         LogCreated(logger, profile.Id, profile.ConnectorId.Value, profile.Environment);
         return profile.ToDto();
+    }
+
+    private async Task<Result<Unit>> StoreRouteSecretsAsync(
+        ConnectionProfile profile, CreateConnectionRequest request, CancellationToken cancellationToken)
+    {
+        if (profile.Route is null)
+        {
+            return Result.Success();
+        }
+
+        SecretReference? routeSecret = null;
+        SecretReference? proxySecret = null;
+        if (!string.IsNullOrEmpty(request.RouteSecretValue))
+        {
+            var stored = await secrets.StoreAsync(request.RouteSecretValue.AsMemory(), cancellationToken);
+            if (stored.IsFailure)
+            {
+                await DeleteAllAsync(profile).ConfigureAwait(false);
+                return stored.Error;
+            }
+
+            routeSecret = stored.Value;
+            profile.ReplaceRouteSecrets(routeSecret, null, timeProvider.GetUtcNow());
+        }
+
+        if (profile.Route.Proxy is not null && !string.IsNullOrEmpty(request.ProxySecretValue))
+        {
+            var stored = await secrets.StoreAsync(request.ProxySecretValue.AsMemory(), cancellationToken);
+            if (stored.IsFailure)
+            {
+                await DeleteAllAsync(profile).ConfigureAwait(false);
+                return stored.Error;
+            }
+
+            proxySecret = stored.Value;
+        }
+
+        profile.ReplaceRouteSecrets(routeSecret, proxySecret, timeProvider.GetUtcNow());
+        return Result.Success();
+    }
+
+    // Do not leave orphan secrets behind; cleanup runs even if cancelled.
+    private async Task DeleteAllAsync(ConnectionProfile profile)
+    {
+        foreach (var secret in profile.AllSecrets)
+        {
+            var deleted = await secrets.DeleteAsync(secret, CancellationToken.None).ConfigureAwait(false);
+            if (deleted.IsFailure)
+            {
+                LogOrphanSecret(logger, profile.Id, deleted.Error.Code);
+            }
+        }
     }
 
     private async Task<Result<Unit>> SaveOrRollbackSecretAsync(
@@ -112,14 +177,9 @@ internal sealed partial class CreateConnectionUseCase(
         }
         finally
         {
-            if (!committed && profile.Secret is not null)
+            if (!committed)
             {
-                // Do not leave an orphan secret behind; cleanup must run even if cancelled.
-                var deleted = await secrets.DeleteAsync(profile.Secret, CancellationToken.None);
-                if (deleted.IsFailure)
-                {
-                    LogOrphanSecret(logger, profile.Id, deleted.Error.Code);
-                }
+                await DeleteAllAsync(profile).ConfigureAwait(false);
             }
         }
     }

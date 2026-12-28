@@ -41,7 +41,9 @@ internal sealed partial class UpdateConnectionUseCase(
             return ApplicationErrors.AuthenticationInvalid(request.Authentication);
         }
 
-        if (request.Secret == SecretUpdate.Replace && string.IsNullOrEmpty(request.SecretValue))
+        if ((request.Secret == SecretUpdate.Replace && string.IsNullOrEmpty(request.SecretValue))
+            || (request.RouteSecret == SecretUpdate.Replace && string.IsNullOrEmpty(request.RouteSecretValue))
+            || (request.ProxySecret == SecretUpdate.Replace && string.IsNullOrEmpty(request.ProxySecretValue)))
         {
             return ApplicationErrors.SecretRequired;
         }
@@ -53,6 +55,7 @@ internal sealed partial class UpdateConnectionUseCase(
         }
 
         var profile = found.Value;
+        NetworkRoute? route = null;
         if (connectors.TryGet(profile.ConnectorId, out var connector))
         {
             var invalid = ProviderOptionRules.CheckAuthentication(connector.Descriptor, authentication, request.RequireTls)
@@ -62,12 +65,26 @@ internal sealed partial class UpdateConnectionUseCase(
             {
                 return invalid;
             }
+
+            var built = RouteRules.Build(request.Route, connector.Descriptor, request.ProviderOptions, request.RequireTls);
+            if (built.IsFailure)
+            {
+                return built.Error;
+            }
+
+            route = built.Value;
+        }
+        else if (request.Route is not null)
+        {
+            return ApplicationErrors.ConnectorUnknown(profile.ConnectorId.Value);
         }
 
         var oldSecret = profile.Secret;
+        var oldRouteSecret = profile.Route?.Secret;
+        var oldProxySecret = profile.Route?.Proxy?.Secret;
         var updated = profile.Update(
             request.Name, environment, authentication, request.Endpoint, request.DatabaseOrCatalog, request.UserName,
-            request.ReadOnly, request.RequireTls, request.ConnectTimeoutSeconds, request.Group, timeProvider.GetUtcNow(), request.ProviderOptions);
+            request.ReadOnly, request.RequireTls, request.ConnectTimeoutSeconds, request.Group, timeProvider.GetUtcNow(), request.ProviderOptions, route);
         if (updated.IsFailure)
         {
             return updated.Error;
@@ -90,12 +107,58 @@ internal sealed partial class UpdateConnectionUseCase(
             profile.ReplaceSecret(null, timeProvider.GetUtcNow());
         }
 
+        var added = new List<SecretReference>();
+        if (newSecret is not null)
+        {
+            added.Add(newSecret);
+        }
+
+        var routeSecret = request.RouteSecret == SecretUpdate.Keep ? oldRouteSecret : null;
+        var proxySecret = request.ProxySecret == SecretUpdate.Keep ? oldProxySecret : null;
+        if (profile.Route is not null)
+        {
+            foreach (var (change, value, isProxy) in new[]
+            {
+                (request.RouteSecret, request.RouteSecretValue, false),
+                (request.ProxySecret, request.ProxySecretValue, true),
+            })
+            {
+                if (change != SecretUpdate.Replace || (isProxy && profile.Route.Proxy is null))
+                {
+                    continue;
+                }
+
+                var storedValue = await secrets.StoreAsync(value.AsMemory(), cancellationToken);
+                if (storedValue.IsFailure)
+                {
+                    foreach (var secret in added)
+                    {
+                        await DeleteSecretAsync(secret, profile.Id).ConfigureAwait(false);
+                    }
+
+                    return storedValue.Error;
+                }
+
+                added.Add(storedValue.Value);
+                if (isProxy)
+                {
+                    proxySecret = storedValue.Value;
+                }
+                else
+                {
+                    routeSecret = storedValue.Value;
+                }
+            }
+
+            profile.ReplaceRouteSecrets(routeSecret, proxySecret, timeProvider.GetUtcNow());
+        }
+
         var saved = await profiles.UpdateAsync(profile, cancellationToken);
         if (saved.IsFailure)
         {
-            if (newSecret is not null)
+            foreach (var secret in added)
             {
-                await DeleteSecretAsync(newSecret, profile.Id).ConfigureAwait(false);
+                await DeleteSecretAsync(secret, profile.Id).ConfigureAwait(false);
             }
 
             return saved.Error;
@@ -104,6 +167,13 @@ internal sealed partial class UpdateConnectionUseCase(
         if (request.Secret != SecretUpdate.Keep && oldSecret is not null)
         {
             await DeleteSecretAsync(oldSecret, profile.Id).ConfigureAwait(false);
+        }
+
+        // Route secrets the profile no longer refers to, including those of a removed route.
+        var kept = profile.AllSecrets.ToHashSet();
+        foreach (var secret in new[] { oldRouteSecret, oldProxySecret }.OfType<SecretReference>().Where(s => !kept.Contains(s)))
+        {
+            await DeleteSecretAsync(secret, profile.Id).ConfigureAwait(false);
         }
 
         LogUpdated(logger, profile.Id, request.Secret);

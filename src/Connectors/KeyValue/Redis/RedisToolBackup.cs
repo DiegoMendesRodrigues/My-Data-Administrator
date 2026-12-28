@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Common;
@@ -15,7 +16,7 @@ internal sealed class RedisToolBackup(bool valkey) : IToolBackupProvider
 
     public IReadOnlyList<string> Tools(bool restore) => valkey ? ["valkey-cli", "redis-cli"] : ["redis-cli"];
 
-    public Result<ToolBackupScript> Build(ConnectionProfile profile, bool restore, string path)
+    public Result<ToolBackupScript> Build(ConnectionProfile profile, bool restore, string path, IPEndPoint? tunnel = null)
     {
         ArgumentNullException.ThrowIfNull(profile);
         if (restore)
@@ -36,7 +37,7 @@ internal sealed class RedisToolBackup(bool valkey) : IToolBackupProvider
             return ToolArguments.InvalidName("user name");
         }
 
-        List<string> arguments = ["-h", host, "-p", port.ToString(CultureInfo.InvariantCulture)];
+        List<string> arguments = ["-h", tunnel is null ? host : tunnel.Address.ToString(), "-p", (tunnel?.Port ?? port).ToString(CultureInfo.InvariantCulture)];
         if (user is not null)
         {
             arguments.AddRange(["--user", user]);
@@ -45,6 +46,10 @@ internal sealed class RedisToolBackup(bool valkey) : IToolBackupProvider
         if (profile.RequireTls)
         {
             arguments.Add("--tls");
+            if (tunnel is not null)
+            {
+                arguments.AddRange(["--sni", host]);
+            }
         }
 
         foreach (var (option, name) in new[] { (TlsOptionKeys.Ca, "--cacert"), (TlsOptionKeys.Certificate, "--cert"), (TlsOptionKeys.Key, "--key") })

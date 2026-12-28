@@ -16,6 +16,8 @@ internal sealed class Db2ConnectionFactory(Db2Provider provider, TimeProvider ti
 {
     public const int DefaultPort = 50000;
 
+    protected override int? TunnelDefaultPort => DefaultPort;
+
     /// <summary>Option holding the folder of the IBM client library.</summary>
     public const string ClientPathOption = "client_path";
 
@@ -43,9 +45,14 @@ internal sealed class Db2ConnectionFactory(Db2Provider provider, TimeProvider ti
             return Error.Validation($"{provider.ErrorPrefix}.database_invalid", "The database name has characters that are not valid.");
         }
 
+        if (options.TransportEndpoint is not null && options.RequireTls)
+        {
+            return ConnectionOptions.VerifyFullUnsupportedThroughTunnel;
+        }
+
         var parts = new List<string>
         {
-            "Server=" + Value($"{endpoint.Host}:{endpoint.Port ?? DefaultPort}"),
+            "Server=" + Value(options.TransportEndpoint?.ToString() ?? $"{endpoint.Host}:{endpoint.Port ?? DefaultPort}"),
             "Database=" + Value(database),
             "Pooling=false",
             "Connect Timeout=" + ((int)Math.Clamp(options.ConnectTimeout.TotalSeconds, 1, 600)).ToString(System.Globalization.CultureInfo.InvariantCulture),

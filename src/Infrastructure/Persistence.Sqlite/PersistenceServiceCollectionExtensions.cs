@@ -32,6 +32,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IAlertRepository, AlertRepository>();
         services.AddScoped<IBackupRunRepository, BackupRunRepository>();
         services.AddScoped<IPreferenceRepository, PreferenceRepository>();
+        services.AddScoped<ISshKnownHostRepository, SshKnownHostRepository>();
         services.AddScoped<ISqlSnippetRepository, SqlSnippetRepository>();
         services.AddScoped<ISavedTaskRepository, SavedTaskRepository>();
         services.AddScoped<IAiProviderRepository, AiProviderRepository>();

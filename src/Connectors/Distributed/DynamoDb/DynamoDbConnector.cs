@@ -27,7 +27,10 @@ public sealed class DynamoDbConnector : IDatabaseConnector, ICapabilityProvider
     public DynamoDbConnector(TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
-        Descriptor = new ConnectorDescriptor(Id, "Amazon DynamoDB", "Distributed", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)]);
+        Descriptor = new ConnectorDescriptor(Id, "Amazon DynamoDB", "Distributed", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)])
+        {
+            Network = new NetworkSupport(NetworkModes.Socks5, VerifyFullThroughTunnel: true),
+        };
         ConnectionFactory = new DynamoDbConnectionFactory(timeProvider);
     }
 

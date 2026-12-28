@@ -27,7 +27,10 @@ public sealed class CosmosDbConnector : IDatabaseConnector, ICapabilityProvider
     public CosmosDbConnector(TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
-        Descriptor = new ConnectorDescriptor(Id, "Azure Cosmos DB (NoSQL API)", "Document", Version, ["windows", "linux"], [nameof(AuthenticationKind.UsernamePassword)]);
+        Descriptor = new ConnectorDescriptor(Id, "Azure Cosmos DB (NoSQL API)", "Document", Version, ["windows", "linux"], [nameof(AuthenticationKind.UsernamePassword)])
+        {
+            Network = new NetworkSupport(NetworkModes.Socks5, VerifyFullThroughTunnel: true),
+        };
         ConnectionFactory = new CosmosDbConnectionFactory(timeProvider);
     }
 

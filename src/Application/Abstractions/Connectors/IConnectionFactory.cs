@@ -1,3 +1,5 @@
+using System.Net;
+using MyDataAdministrator.Application.Abstractions.Networking;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
@@ -13,6 +15,13 @@ public interface IConnectionFactory
 
     /// <summary>Opens a session. The caller owns and disposes it.</summary>
     Task<Result<IDatabaseSession>> OpenAsync(ConnectionOptions options, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Where a tunnel for these options leads: one host and port, or any host for connectors that use a SOCKS proxy. Connectors
+    /// without routes refuse.
+    /// </summary>
+    Result<TunnelTarget> TunnelTargetFor(ConnectionOptions options) =>
+        Error.Unsupported("connection.route_unsupported", "This connector does not support a tunnel or proxy.");
 }
 
 /// <summary>Result of a successful connection test.</summary>
@@ -46,6 +55,35 @@ public sealed record ConnectionOptions(
     /// <summary>Whether <see cref="Secret"/> is an access token from a cloud identity and not a password (ADR-MDA-031).</summary>
     public bool UsesAccessToken { get; init; }
 
+    /// <summary>
+    /// Where to connect instead of <see cref="Endpoint"/>, the local end of a tunnel (ADR-MDA-088). <see cref="Endpoint"/> still
+    /// names the server, for TLS verification and identity.
+    /// </summary>
+    public IPEndPoint? TransportEndpoint { get; init; }
+
+    /// <summary>SOCKS5 proxy to connect through.</summary>
+    public Uri? SocksProxy { get; init; }
+
+    /// <summary>User of the SOCKS5 proxy.</summary>
+    public string? SocksUserName { get; init; }
+
+    /// <summary>Password of the SOCKS5 proxy, owned by the caller.</summary>
+    public SecretLease? SocksSecret { get; init; }
+
+    /// <summary>Whether the settings check the server name in its certificate.</summary>
+    public bool VerifiesServerName => ProviderOptions.GetValueOrDefault(TlsOptionKeys.Mode) is { } mode
+        ? TlsModes.Validates(mode)
+        : RequireTls;
+
+    /// <summary>The refusal of full verification through a tunnel, for drivers that cannot check the real server name.</summary>
+    public static Error VerifyFullUnsupportedThroughTunnel { get; } = Error.Unsupported(
+        "tls.verify_full_tunnel_unsupported",
+        "This driver cannot check the server name through a tunnel; turn off full TLS verification or connect directly.");
+
+    /// <summary>The refusal of a route for an address that names several servers.</summary>
+    public static Error RouteNeedsOneServer { get; } = Error.Unsupported(
+        "connection.route_single_server", "A tunnel reaches one server: clusters and sentinel are not supported.");
+
     /// <summary>Builds options from a profile and an optional secret lease.</summary>
     public static ConnectionOptions FromProfile(ConnectionProfile profile, SecretLease? secret)
     {
@@ -69,5 +107,5 @@ public sealed record ConnectionOptions(
     public override string ToString() =>
         $"ConnectionOptions {{ Endpoint = {Endpoint}, DatabaseOrCatalog = {DatabaseOrCatalog}, " +
         $"UserName = {UserName}, HasSecret = {Secret is not null}, ReadOnly = {ReadOnly}, " +
-        $"RequireTls = {RequireTls}, ConnectTimeout = {ConnectTimeout} }}";
+        $"RequireTls = {RequireTls}, ConnectTimeout = {ConnectTimeout}, Tunnelled = {TransportEndpoint is not null || SocksProxy is not null} }}";
 }

@@ -132,6 +132,11 @@
           "System.Memory.Data": "10.0.3"
         }
       },
+      "BouncyCastle.Cryptography": {
+        "type": "Transitive",
+        "resolved": "2.7.0",
+        "contentHash": "U+12df8UEWHgBi04YVf/Lgi2dy3SItlIYvHjjEVa/BngCQIzDCDRBk50DDByCfDvSbe5pRNFr3b7UrVK2kMcLw=="
+      },
       "DnsClient": {
         "type": "Transitive",
         "resolved": "1.6.1",
@@ -956,6 +961,7 @@
           "MyDataAdministrator.Infrastructure.Git": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.GitHosting": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Logging": "[1.0.0, )",
+          "MyDataAdministrator.Infrastructure.Networking": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Persistence.Sqlite": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Projects": "[1.0.0, )",
           "MyDataAdministrator.Infrastructure.Security.Linux": "[1.0.0, )",
@@ -1258,6 +1264,14 @@
           "MyDataAdministrator.Security.Abstractions": "[1.0.0, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Sinks.File": "[8.0.0, )"
+        }
+      },
+      "MyDataAdministrator.Infrastructure.Networking": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "SSH.NET": "[2026.0.1, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Persistence.Sqlite": {
@@ -1703,6 +1717,16 @@
         "requested": "[1.29.0, )",
         "resolved": "1.29.0",
         "contentHash": "y4F2nvc6V516pn+MQ+MWgCf99caFa7DZJ1ggJEMCYpUrGH0ZDklN5JWD17KccO+Xrsz6q9r8WgNhyMq7VNZxIg=="
+      },
+      "SSH.NET": {
+        "type": "CentralTransitive",
+        "requested": "[2026.0.1, )",
+        "resolved": "2026.0.1",
+        "contentHash": "74/nnq/n7EZLGLsUTt4aEE+/iet3B6ahi2iFfXgRXb6rNAvxsxLwbhLZ6lzITfAEB1vkmuAI3gXxOp2HcUMa2g==",
+        "dependencies": {
+          "BouncyCastle.Cryptography": "2.7.0",
+          "Microsoft.Extensions.Logging.Abstractions": "8.0.3"
+        }
       },
       "StackExchange.Redis": {
         "type": "CentralTransitive",

@@ -26,4 +26,7 @@ public sealed record ConnectorDescriptor(
     /// database used when the connection names none. Null when there is nothing else to open.
     /// </summary>
     public string? DefaultDatabase { get; init; }
+
+    /// <summary>What the connector can do with a connection route (ADR-MDA-088).</summary>
+    public NetworkSupport Network { get; init; } = NetworkSupport.None;
 }

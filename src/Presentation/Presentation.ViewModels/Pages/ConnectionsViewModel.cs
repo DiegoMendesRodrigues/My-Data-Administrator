@@ -270,7 +270,7 @@ public sealed partial class ConnectionsViewModel(
         var opened = await OpenWorkspaceAsync(item.Profile, null, activate);
         if (opened.IsFailure)
         {
-            item.ShowError(Strings.Format(Strings.ConnectionsOpenFailed, opened.Error.Message));
+            item.ShowError(Strings.Format(Strings.ConnectionsOpenFailed, ErrorTexts.Describe(opened.Error.Code, opened.Error.Message)));
         }
     }
 

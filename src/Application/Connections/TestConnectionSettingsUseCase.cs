@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Networking;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Common;
@@ -19,6 +20,7 @@ internal sealed partial class TestConnectionSettingsUseCase(
     IConnectorRegistry connectors,
     IConnectionProfileRepository profiles,
     ICredentialSource credentials,
+    IConnectionTransport transport,
     TimeProvider timeProvider,
     ILogger<TestConnectionSettingsUseCase> logger) : ITestConnectionSettingsUseCase
 {
@@ -56,6 +58,12 @@ internal sealed partial class TestConnectionSettingsUseCase(
             return optionError;
         }
 
+        var built = RouteRules.Build(request.Route, connector.Descriptor, request.ProviderOptions, request.RequireTls);
+        if (built.IsFailure)
+        {
+            return built.Error;
+        }
+
         var created = ConnectionProfile.Create(
             string.IsNullOrWhiteSpace(request.Name) ? connector.Descriptor.DisplayName : request.Name,
             new ConnectorId(connector.Descriptor.Id),
@@ -70,7 +78,8 @@ internal sealed partial class TestConnectionSettingsUseCase(
             request.ConnectTimeoutSeconds,
             timeProvider.GetUtcNow(),
             request.Group,
-            request.ProviderOptions);
+            request.ProviderOptions,
+            built.Value);
         if (created.IsFailure)
         {
             return created.Error;
@@ -78,8 +87,34 @@ internal sealed partial class TestConnectionSettingsUseCase(
 
         var profile = created.Value;
         SecretLease? lease = null;
+        SecretLease? routeLease = null;
+        SecretLease? proxyLease = null;
         try
         {
+            if (profile.Route is not null && existingId is { } savedId && savedId != Guid.Empty)
+            {
+                var saved = await profiles.GetAsync(new ConnectionId(savedId), cancellationToken);
+                if (saved.IsFailure)
+                {
+                    return saved.Error;
+                }
+
+                // A stored password of the route only goes to the server and user it was saved for.
+                if (saved.Value.Route is { } old && old.Host == profile.Route.Host && old.Port == profile.Route.Port
+                    && old.UserName == profile.Route.UserName)
+                {
+                    profile.ReplaceRouteSecrets(
+                        old.Secret,
+                        old.Proxy is { } oldProxy && profile.Route.Proxy is { } newProxy && oldProxy with { Secret = null } == newProxy
+                            ? oldProxy.Secret
+                            : null,
+                        timeProvider.GetUtcNow());
+                }
+            }
+
+            routeLease = string.IsNullOrEmpty(request.RouteSecretValue) ? null : new SecretLease(request.RouteSecretValue.ToCharArray());
+            proxyLease = string.IsNullOrEmpty(request.ProxySecretValue) ? null : new SecretLease(request.ProxySecretValue.ToCharArray());
+
             if (!string.IsNullOrEmpty(request.SecretValue))
             {
                 lease = new SecretLease(request.SecretValue.ToCharArray());
@@ -109,7 +144,21 @@ internal sealed partial class TestConnectionSettingsUseCase(
                 lease = acquired.Value;
             }
 
-            var tested = await connector.ConnectionFactory.TestAsync(ConnectionOptions.FromProfile(profile, lease), cancellationToken);
+            var routed = await transport.AcquireAsync(
+                profile, profile.Route is null ? null : new TransportSecrets(routeLease, proxyLease), cancellationToken);
+            if (routed.IsCancelled)
+            {
+                return routed.Error!;
+            }
+
+            if (routed.IsFailure)
+            {
+                LogTestFailed(logger, profile.ConnectorId.Value, routed.Error.Category, routed.Error.Code);
+                return new ConnectionTestDto(false, null, null, null, routed.Error.Code, routed.Error.Message);
+            }
+
+            await using var route = routed.Value;
+            var tested = await connector.ConnectionFactory.TestAsync(route.Apply(ConnectionOptions.FromProfile(profile, lease)), cancellationToken);
             if (tested.IsCancelled)
             {
                 return tested.Error!;
@@ -127,6 +176,8 @@ internal sealed partial class TestConnectionSettingsUseCase(
         finally
         {
             lease?.Dispose();
+            routeLease?.Dispose();
+            proxyLease?.Dispose();
         }
     }
 

@@ -1,4 +1,5 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Networking;
 using MyDataAdministrator.Application.Abstractions.Persistence;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Capabilities;
@@ -53,6 +54,8 @@ internal sealed class StubConnector(string id) : IDatabaseConnector, IConnection
 
     public CapabilityManifest GetManifest(ConnectionContext context) =>
         new(id, "1.0", null, [new CapabilityDescriptor(CapabilityKeys.QueryExecute, CapabilityState.Complete)]);
+
+    public Result<TunnelTarget> TunnelTargetFor(ConnectionOptions options) => new TunnelTarget.Forward("db.internal", 5432);
 
     public Task<Result<ConnectionTestInfo>> TestAsync(ConnectionOptions options, CancellationToken cancellationToken) =>
         Task.FromResult<Result<ConnectionTestInfo>>(new ConnectionTestInfo("stub", "1", TimeSpan.Zero));
@@ -145,6 +148,13 @@ internal sealed class StubRepository : IConnectionProfileRepository
         Profiles[profile.Id] = profile;
         return Task.FromResult(Result.Success());
     }
+}
+
+internal sealed class NoTunnels : ITunnelFactory
+{
+    public Task<Result<ISshTunnel>> OpenAsync(SshTunnelRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task<Result<SshHostKey>> ProbeHostKeyAsync(SshServer server, CancellationToken cancellationToken) => throw new NotSupportedException();
 }
 
 internal sealed class StubSecretStore : ISecretStore

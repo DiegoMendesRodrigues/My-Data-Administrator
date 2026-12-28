@@ -40,6 +40,7 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
             HasSchemas: true)
         {
             DefaultDatabase = "postgres",
+            Network = new NetworkSupport(NetworkModes.SshForward, VerifyFullThroughTunnel: true),
         };
         var provider = new PostgreSqlProvider(id, displayName);
         ConnectionFactory = new PostgreSqlConnectionFactory(provider, timeProvider);
