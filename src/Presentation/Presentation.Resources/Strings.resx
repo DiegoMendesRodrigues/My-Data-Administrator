@@ -6542,4 +6542,118 @@ Restaurar substitui os dados atuais.</value>
   <data name="ErrorOdbcNotFound" xml:space="preserve">
     <value>A fonte de dados ou o driver ODBC não foi encontrado neste computador.</value>
   </data>
+  <data name="NavDebug" xml:space="preserve">
+    <value>Depurador</value>
+  </data>
+  <data name="ExplorerDebug" xml:space="preserve">
+    <value>Depurar...</value>
+  </data>
+  <data name="DebugIntro" xml:space="preserve">
+    <value>Executa uma função ou procedure PL/pgSQL passo a passo. Tudo roda numa transação que é desfeita ao terminar, a menos que você mantenha as alterações; enquanto a depuração está parada, os bloqueios continuam presos.</value>
+  </data>
+  <data name="DebugNothing" xml:space="preserve">
+    <value>Escolha Depurar no menu de uma função ou procedure no explorador.</value>
+  </data>
+  <data name="DebugReading" xml:space="preserve">
+    <value>Lendo a rotina</value>
+  </data>
+  <data name="DebugPreparing" xml:space="preserve">
+    <value>Preparando a depuração</value>
+  </data>
+  <data name="DebugRunning" xml:space="preserve">
+    <value>Executando</value>
+  </data>
+  <data name="DebugStartStep" xml:space="preserve">
+    <value>Iniciar passo a passo</value>
+  </data>
+  <data name="DebugStartRun" xml:space="preserve">
+    <value>Iniciar até o ponto de parada</value>
+  </data>
+  <data name="DebugStep" xml:space="preserve">
+    <value>Avançar</value>
+  </data>
+  <data name="DebugContinue" xml:space="preserve">
+    <value>Continuar</value>
+  </data>
+  <data name="DebugPause" xml:space="preserve">
+    <value>Pausar</value>
+  </data>
+  <data name="DebugStop" xml:space="preserve">
+    <value>Parar e desfazer</value>
+  </data>
+  <data name="DebugKeep" xml:space="preserve">
+    <value>Manter alterações</value>
+  </data>
+  <data name="DebugKeepQuestion" xml:space="preserve">
+    <value>Gravar no banco as alterações feitas por {0}? Esta ação não pode ser desfeita.</value>
+  </data>
+  <data name="DebugUseDefault" xml:space="preserve">
+    <value>Usar o padrão</value>
+  </data>
+  <data name="DebugVariables" xml:space="preserve">
+    <value>Variáveis</value>
+  </data>
+  <data name="DebugOutput" xml:space="preserve">
+    <value>Resultado</value>
+  </data>
+  <data name="DebugBreakpointAt" xml:space="preserve">
+    <value>Ponto de parada na linha {0}</value>
+  </data>
+  <data name="DebugStoppedAt" xml:space="preserve">
+    <value>Parado antes da linha {0}.</value>
+  </data>
+  <data name="DebugFinished" xml:space="preserve">
+    <value>A rotina terminou. As alterações ainda não foram gravadas: pare para desfazer ou mantenha.</value>
+  </data>
+  <data name="DebugUndone" xml:space="preserve">
+    <value>Depuração encerrada; as alterações foram desfeitas.</value>
+  </data>
+  <data name="DebugKept" xml:space="preserve">
+    <value>Alterações gravadas.</value>
+  </data>
+  <data name="DebugStillRunning" xml:space="preserve">
+    <value>Há uma depuração em andamento. Encerre-a antes de abrir outra rotina.</value>
+  </data>
+  <data name="DebugValuesHidden" xml:space="preserve">
+    <value>O servidor gravaria os valores no log dele (log_min_messages), então as variáveis não são lidas.</value>
+  </data>
+  <data name="DebugNotUndone" xml:space="preserve">
+    <value>Atenção: o que a rotina faz com {0} pode não ser desfeito.</value>
+  </data>
+  <data name="ErrorDebugUnsupported" xml:space="preserve">
+    <value>Este banco não tem depurador.</value>
+  </data>
+  <data name="ErrorDebugLanguage" xml:space="preserve">
+    <value>Só rotinas em PL/pgSQL podem ser depuradas.</value>
+  </data>
+  <data name="ErrorDebugSecurityDefiner" xml:space="preserve">
+    <value>Rotinas SECURITY DEFINER não podem ser depuradas: a cópia rodaria com outros privilégios.</value>
+  </data>
+  <data name="ErrorDebugTrigger" xml:space="preserve">
+    <value>Funções de trigger não podem ser chamadas diretamente.</value>
+  </data>
+  <data name="ErrorDebugReplica" xml:space="preserve">
+    <value>Uma réplica não pode depurar.</value>
+  </data>
+  <data name="ErrorDebugTemp" xml:space="preserve">
+    <value>É preciso o privilégio TEMP neste banco.</value>
+  </data>
+  <data name="ErrorDebugTransaction" xml:space="preserve">
+    <value>A rotina usa COMMIT ou ROLLBACK e não pode ser depurada.</value>
+  </data>
+  <data name="ErrorDebugBody" xml:space="preserve">
+    <value>O corpo da rotina não pôde ser lido com certeza.</value>
+  </data>
+  <data name="ErrorDebugName" xml:space="preserve">
+    <value>A rotina já usa o nome mda_probe__.</value>
+  </data>
+  <data name="ErrorDebugChanged" xml:space="preserve">
+    <value>A rotina mudou desde que foi lida. Abra-a de novo.</value>
+  </data>
+  <data name="ErrorDebugEnded" xml:space="preserve">
+    <value>A depuração já terminou.</value>
+  </data>
+  <data name="ErrorDebugNotFound" xml:space="preserve">
+    <value>A rotina não foi encontrada.</value>
+  </data>
 </root>

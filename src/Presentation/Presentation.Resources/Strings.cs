@@ -6680,4 +6680,118 @@ public static class Strings
 
     /// <summary>The data source or ODBC driver was not found on this computer.</summary>
     public static string ErrorOdbcNotFound => Get(nameof(ErrorOdbcNotFound));
+
+    /// <summary>Debugger</summary>
+    public static string NavDebug => Get(nameof(NavDebug));
+
+    /// <summary>Debug...</summary>
+    public static string ExplorerDebug => Get(nameof(ExplorerDebug));
+
+    /// <summary>Runs a PL/pgSQL function or procedure step by step. Everything runs in a transaction that is undone at the end unless you keep the changes; while it is stopped, its locks stay held.</summary>
+    public static string DebugIntro => Get(nameof(DebugIntro));
+
+    /// <summary>Choose Debug in the menu of a function or procedure in the explorer.</summary>
+    public static string DebugNothing => Get(nameof(DebugNothing));
+
+    /// <summary>Reading the routine</summary>
+    public static string DebugReading => Get(nameof(DebugReading));
+
+    /// <summary>Preparing the debugging</summary>
+    public static string DebugPreparing => Get(nameof(DebugPreparing));
+
+    /// <summary>Running</summary>
+    public static string DebugRunning => Get(nameof(DebugRunning));
+
+    /// <summary>Start stepping</summary>
+    public static string DebugStartStep => Get(nameof(DebugStartStep));
+
+    /// <summary>Start to breakpoint</summary>
+    public static string DebugStartRun => Get(nameof(DebugStartRun));
+
+    /// <summary>Step</summary>
+    public static string DebugStep => Get(nameof(DebugStep));
+
+    /// <summary>Continue</summary>
+    public static string DebugContinue => Get(nameof(DebugContinue));
+
+    /// <summary>Pause</summary>
+    public static string DebugPause => Get(nameof(DebugPause));
+
+    /// <summary>Stop and undo</summary>
+    public static string DebugStop => Get(nameof(DebugStop));
+
+    /// <summary>Keep changes</summary>
+    public static string DebugKeep => Get(nameof(DebugKeep));
+
+    /// <summary>Save to the database the changes made by {0}? This cannot be undone.</summary>
+    public static string DebugKeepQuestion => Get(nameof(DebugKeepQuestion));
+
+    /// <summary>Use default</summary>
+    public static string DebugUseDefault => Get(nameof(DebugUseDefault));
+
+    /// <summary>Variables</summary>
+    public static string DebugVariables => Get(nameof(DebugVariables));
+
+    /// <summary>Result</summary>
+    public static string DebugOutput => Get(nameof(DebugOutput));
+
+    /// <summary>Breakpoint at line {0}</summary>
+    public static string DebugBreakpointAt => Get(nameof(DebugBreakpointAt));
+
+    /// <summary>Stopped before line {0}.</summary>
+    public static string DebugStoppedAt => Get(nameof(DebugStoppedAt));
+
+    /// <summary>The routine finished. The changes are not saved yet: stop to undo or keep them.</summary>
+    public static string DebugFinished => Get(nameof(DebugFinished));
+
+    /// <summary>Debugging ended; the changes were undone.</summary>
+    public static string DebugUndone => Get(nameof(DebugUndone));
+
+    /// <summary>Changes saved.</summary>
+    public static string DebugKept => Get(nameof(DebugKept));
+
+    /// <summary>A debugging is in progress. End it before opening another routine.</summary>
+    public static string DebugStillRunning => Get(nameof(DebugStillRunning));
+
+    /// <summary>The server would write the values to its log (log_min_messages), so the variables are not read.</summary>
+    public static string DebugValuesHidden => Get(nameof(DebugValuesHidden));
+
+    /// <summary>Note: what the routine does with {0} may not be undone.</summary>
+    public static string DebugNotUndone => Get(nameof(DebugNotUndone));
+
+    /// <summary>This database has no debugger.</summary>
+    public static string ErrorDebugUnsupported => Get(nameof(ErrorDebugUnsupported));
+
+    /// <summary>Only PL/pgSQL routines can be debugged.</summary>
+    public static string ErrorDebugLanguage => Get(nameof(ErrorDebugLanguage));
+
+    /// <summary>SECURITY DEFINER routines cannot be debugged: the copy would run with other privileges.</summary>
+    public static string ErrorDebugSecurityDefiner => Get(nameof(ErrorDebugSecurityDefiner));
+
+    /// <summary>Trigger functions cannot be called directly.</summary>
+    public static string ErrorDebugTrigger => Get(nameof(ErrorDebugTrigger));
+
+    /// <summary>A replica cannot debug.</summary>
+    public static string ErrorDebugReplica => Get(nameof(ErrorDebugReplica));
+
+    /// <summary>The TEMP privilege on this database is needed.</summary>
+    public static string ErrorDebugTemp => Get(nameof(ErrorDebugTemp));
+
+    /// <summary>The routine uses COMMIT or ROLLBACK and cannot be debugged.</summary>
+    public static string ErrorDebugTransaction => Get(nameof(ErrorDebugTransaction));
+
+    /// <summary>The body of the routine could not be read with certainty.</summary>
+    public static string ErrorDebugBody => Get(nameof(ErrorDebugBody));
+
+    /// <summary>The routine already uses the name mda_probe__.</summary>
+    public static string ErrorDebugName => Get(nameof(ErrorDebugName));
+
+    /// <summary>The routine changed since it was read. Open it again.</summary>
+    public static string ErrorDebugChanged => Get(nameof(ErrorDebugChanged));
+
+    /// <summary>The debugging already ended.</summary>
+    public static string ErrorDebugEnded => Get(nameof(ErrorDebugEnded));
+
+    /// <summary>The routine was not found.</summary>
+    public static string ErrorDebugNotFound => Get(nameof(ErrorDebugNotFound));
 }

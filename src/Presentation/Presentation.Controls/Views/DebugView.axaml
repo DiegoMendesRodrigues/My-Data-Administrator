@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
+             xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+             xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+             xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
+             x:Class="MyDataAdministrator.Presentation.Controls.Views.DebugView"
+             x:DataType="pages:DebugViewModel">
+  <Grid Margin="14,0,14,8" RowDefinitions="Auto,*" RowSpacing="8">
+    <StackPanel Spacing="8">
+      <services:NoticeBox Title="{Binding Title}" Icon="Code" Text="{Binding Intro}" />
+      <TextBlock Name="DebugRoutineName" Text="{Binding RoutineName}" FontWeight="SemiBold" />
+      <services:NoticeBox IsVisible="{Binding HasNote}" Icon="Warning" Text="{Binding Note}" />
+      <ItemsControl ItemsSource="{Binding Arguments}" IsEnabled="{Binding IsIdle}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="pages:DebugArgumentViewModel">
+            <Grid ColumnDefinitions="220,*,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,4">
+              <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <TextBox Grid.Column="1" Text="{Binding Value}" IsEnabled="{Binding !UseDefault}" AutomationProperties.Name="{Binding Label}" />
+              <CheckBox Grid.Column="2" Content="NULL" IsChecked="{Binding IsNull}" IsEnabled="{Binding !UseDefault}" />
+              <CheckBox Grid.Column="3" Content="{x:Static res:Strings.DebugUseDefault}" IsChecked="{Binding UseDefault}" IsEnabled="{Binding HasDefault}" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <WrapPanel ItemSpacing="8" LineSpacing="4">
+        <Button services:ButtonIcon.Name="Play" Name="DebugStartStepButton" Content="{x:Static res:Strings.DebugStartStep}" Command="{Binding StartStepCommand}" />
+        <Button services:ButtonIcon.Name="Play" Name="DebugStartRunButton" Content="{x:Static res:Strings.DebugStartRun}" Command="{Binding StartRunCommand}" />
+        <Button services:ButtonIcon.Name="Next" Name="DebugStepButton" Content="{x:Static res:Strings.DebugStep}" Command="{Binding StepCommand}" />
+        <Button services:ButtonIcon.Name="Forward" Name="DebugContinueButton" Content="{x:Static res:Strings.DebugContinue}" Command="{Binding ContinueCommand}" />
+        <Button services:ButtonIcon.Name="Stop" Name="DebugPauseButton" Content="{x:Static res:Strings.DebugPause}" Command="{Binding PauseCommand}" />
+        <Button services:ButtonIcon.Name="Undo" Name="DebugStopButton" Content="{x:Static res:Strings.DebugStop}" Command="{Binding StopCommand}" />
+        <Button services:ButtonIcon.Name="Save" Name="DebugKeepButton" Content="{x:Static res:Strings.DebugKeep}" Command="{Binding KeepCommand}" />
+      </WrapPanel>
+      <views:OperationPanel DataContext="{Binding Operation}" />
+      <services:ConfirmationBox Name="DebugConfirmation" IsVisible="{Binding HasPendingConfirmation}" Lines="{Binding ConfirmLines}"
+                                ConfirmText="{Binding ConfirmText}" ConfirmCommand="{Binding ConfirmCommand}"
+                                DismissText="{Binding DismissText}" DismissCommand="{Binding DismissCommand}" />
+      <services:StatusLine Name="DebugStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
+    </StackPanel>
+    <Grid Grid.Row="1" ColumnDefinitions="3*,Auto,2*" MinHeight="220">
+      <ListBox Name="DebugSource" ItemsSource="{Binding Lines}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace">
+        <ListBox.ItemTemplate>
+          <DataTemplate DataType="pages:DebugLineViewModel">
+            <Grid ColumnDefinitions="28,20,40,*">
+              <CheckBox IsChecked="{Binding IsBreakpoint}" IsVisible="{Binding CanBreak}" MinWidth="0" MinHeight="0" Padding="0"
+                        AutomationProperties.Name="{Binding BreakpointName}" />
+              <TextBlock Grid.Column="1" Text="{Binding Marker}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="{Binding Number}" Opacity="0.6" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="3" Text="{Binding Text}" VerticalAlignment="Center" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <GridSplitter Grid.Column="1" Width="6" />
+      <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto,*">
+        <TextBlock Text="{x:Static res:Strings.DebugVariables}" FontWeight="SemiBold" />
+        <ListBox Grid.Row="1" Name="DebugVariables" ItemsSource="{Binding Variables}" AutomationProperties.Name="{x:Static res:Strings.DebugVariables}">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="pages:DebugVariableRow">
+              <Grid ColumnDefinitions="140,*" ColumnSpacing="8">
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Grid.Row="2" Text="{x:Static res:Strings.DebugOutput}" FontWeight="SemiBold" />
+        <ListBox Grid.Row="3" ItemsSource="{Binding Output}" AutomationProperties.Name="{x:Static res:Strings.DebugOutput}" />
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

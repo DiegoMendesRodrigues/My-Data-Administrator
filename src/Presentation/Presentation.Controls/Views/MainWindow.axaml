@@ -103,6 +103,9 @@
     <DataTemplate DataType="git:GitViewModel">
       <views:GitView />
     </DataTemplate>
+    <DataTemplate DataType="pages:DebugViewModel">
+      <views:DebugView />
+    </DataTemplate>
     <DataTemplate DataType="search:SearchViewModel">
       <views:SearchView />
     </DataTemplate>

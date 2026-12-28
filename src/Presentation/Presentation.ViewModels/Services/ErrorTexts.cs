@@ -8,6 +8,18 @@ internal static class ErrorTexts
     public static string Describe(string? code, string? message) => code switch
     {
         "backup.route_unsupported" => Strings.ErrorBackupRoute,
+        "debug.unsupported" => Strings.ErrorDebugUnsupported,
+        "debug.language" => Strings.ErrorDebugLanguage,
+        "debug.security_definer" => Strings.ErrorDebugSecurityDefiner,
+        "debug.trigger" => Strings.ErrorDebugTrigger,
+        "debug.replica" => Strings.ErrorDebugReplica,
+        "debug.no_temp" => Strings.ErrorDebugTemp,
+        "debug.transaction_control" => Strings.ErrorDebugTransaction,
+        "debug.body_unclear" => Strings.ErrorDebugBody,
+        "debug.name_in_use" => Strings.ErrorDebugName,
+        "debug.routine_changed" => Strings.ErrorDebugChanged,
+        "debug.ended" => Strings.ErrorDebugEnded,
+        "debug.not_found" => Strings.ErrorDebugNotFound,
         "ssh.connect_failed" => Strings.ErrorSshConnect,
         "ssh.auth_failed" => Strings.ErrorSshAuth,
         "ssh.host_key_changed" => Strings.ErrorSshHostKey,

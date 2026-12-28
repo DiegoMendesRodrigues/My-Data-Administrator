@@ -36,6 +36,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     private HashSet<string> _vacuumDatabase = new(StringComparer.Ordinal);
     private HashSet<string> _accessRead = new(StringComparer.Ordinal);
     private HashSet<string> _monitoring = new(StringComparer.Ordinal);
+    private HashSet<string> _debugging = new(StringComparer.Ordinal);
     private Dictionary<string, string> _defaultDatabases = new(StringComparer.Ordinal);
     private Dictionary<string, IReadOnlyList<CatalogFolder>> _catalog = new(StringComparer.Ordinal);
 
@@ -125,6 +126,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         _vacuumDatabase = connectors.Where(c => c.VacuumDatabase).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _accessRead = connectors.Where(c => c.AccessRead).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _monitoring = connectors.Where(c => c.Monitoring).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        _debugging = connectors.Where(c => c.Debugging).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _defaultDatabases = connectors.Where(c => c.DefaultDatabase is not null).ToDictionary(c => c.Id, c => c.DefaultDatabase!, StringComparer.Ordinal);
         _catalog = connectors.Where(c => c.CatalogFolders is { Count: > 0 }).ToDictionary(c => c.Id, c => c.CatalogFolders!, StringComparer.Ordinal);
         _hiddenGroups = new(await _connections.LoadHiddenGroupsAsync(), StringComparer.CurrentCultureIgnoreCase);
@@ -136,6 +138,9 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
 
     /// <summary>Whether the connector has structures to model, compare and import into.</summary>
     public bool IsRelational(string connectorId) => _relational.Contains(connectorId);
+
+    /// <summary>Whether routines of this connector can be debugged.</summary>
+    public bool CanDebug(string connectorId) => _debugging.Contains(connectorId);
 
     /// <summary>Whether schemas of this connector can be created and dropped.</summary>
     public bool CanChangeSchemas(string connectorId) => _schemas.Contains(connectorId);

@@ -168,6 +168,7 @@ public sealed record ConnectionTestDto(
 /// <param name="SchemaFolders">Folders shown even when empty.</param>
 /// <param name="CatalogFolders">Folders of the server catalog (ADR-MDA-071).</param>
 /// <param name="Monitoring">Whether sessions and locks can be seen.</param>
+/// <param name="Debugging">Whether routines can be debugged.</param>
 public sealed record ConnectorDto(
     string Id,
     string DisplayName,
@@ -181,7 +182,8 @@ public sealed record ConnectorDto(
     bool HasSchemas = false,
     IReadOnlyList<MyDataAdministrator.Application.Abstractions.Connectors.SchemaFolder>? SchemaFolders = null,
     IReadOnlyList<MyDataAdministrator.Application.Contracts.Catalog.CatalogFolder>? CatalogFolders = null,
-    bool Monitoring = false)
+    bool Monitoring = false,
+    bool Debugging = false)
 {
     /// <summary>Set when the connector can open other databases of the server (ADR-MDA-072): the one used by default.</summary>
     public string? DefaultDatabase { get; init; }

@@ -14,6 +14,9 @@ public enum ShortcutScope
 
     /// <summary>While the SQL editor has the focus.</summary>
     Editor,
+
+    /// <summary>While the debugger is the current page.</summary>
+    Debug,
 }
 
 /// <summary>Group of the shortcuts window.</summary>
@@ -114,6 +117,9 @@ public static class ShortcutRegistry
         new("execute", ShortcutArea.Sql, _ => Strings.ShortcutExecute, "Ctrl+Enter", Scope: ShortcutScope.Editor, Run: s => (s.CurrentWorkspace?.ExecuteCommand, true)),
         new("executeScript", ShortcutArea.Sql, _ => Strings.ShortcutExecuteScript, "F5", Scope: ShortcutScope.Editor, Run: s => (s.CurrentWorkspace?.ExecuteCommand, false)),
         new("explainPlan", ShortcutArea.Sql, _ => Strings.ShortcutExplainPlan, "Ctrl+Shift+P", Scope: ShortcutScope.Editor, Run: s => (s.CurrentWorkspace?.ExplainCommand, null)),
+        new("debugContinue", ShortcutArea.Sql, _ => Strings.DebugContinue, "F9", Scope: ShortcutScope.Debug, Run: s => (s.DebugPage.ContinueCommand, null)),
+        new("debugStep", ShortcutArea.Sql, _ => Strings.DebugStep, "F10", Scope: ShortcutScope.Debug, Run: s => (s.DebugPage.StepCommand, null)),
+        new("debugStop", ShortcutArea.Sql, _ => Strings.DebugStop, "Shift+F9", Scope: ShortcutScope.Debug, Run: s => (s.DebugPage.StopCommand, null)),
         new("toggleAutoCommit", ShortcutArea.Sql, _ => Strings.MenuToggleAutoCommit, null, Scope: ShortcutScope.Workspace, Run: s => (s.CurrentWorkspace?.ToggleAutoCommitCommand, null)),
         new("commitTransaction", ShortcutArea.Sql, _ => Strings.MenuCommitTransaction, null, Scope: ShortcutScope.Workspace, Run: s => (s.CurrentWorkspace?.CommitCommand, null)),
         new("rollbackTransaction", ShortcutArea.Sql, _ => Strings.MenuRollbackTransaction, null, Scope: ShortcutScope.Workspace, Run: s => (s.CurrentWorkspace?.RollbackCommand, null)),

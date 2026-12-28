@@ -63,6 +63,12 @@ public partial class ConnectionTreeView : UserControl
                 }
             }
 
+            if (item.Name == "DebugItem")
+            {
+                item.IsVisible = menu.DataContext is MetadataNodeViewModel { Object.Kind: DatabaseObjectKind.Function or DatabaseObjectKind.Procedure, Session: { } session }
+                    && (DataContext as ConnectionTreeViewModel)?.CanDebug(session.Profile.ConnectorId) == true;
+            }
+
             if (item.Name == "AddFavoriteItem")
             {
                 item.IsVisible = menu.DataContext is MetadataNodeViewModel candidate && IsData(candidate);
