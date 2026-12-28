@@ -90,7 +90,7 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
     public FakeConnector(string id = "fake") =>
         Descriptor = new ConnectorDescriptor(id, "Fake", "Relational", "1.0.0", ["windows", "linux"], ["None", "ExternalIdentity"], ["region", "cloud_profile"]);
 
-    public ConnectorDescriptor Descriptor { get; }
+    public ConnectorDescriptor Descriptor { get; set; }
 
     public IConnectionFactory ConnectionFactory => this;
 

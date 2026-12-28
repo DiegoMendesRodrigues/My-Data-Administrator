@@ -11,6 +11,8 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
 {
     internal DbSet<ConnectionProfileRecord> ConnectionProfiles => Set<ConnectionProfileRecord>();
 
+    internal DbSet<SshKnownHostRecord> SshKnownHosts => Set<SshKnownHostRecord>();
+
     internal DbSet<QueryHistoryRecord> QueryHistory => Set<QueryHistoryRecord>();
 
     internal DbSet<AuditEventRecord> AuditEvents => Set<AuditEventRecord>();
@@ -79,6 +81,7 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
             e.Property(x => x.ConnectTimeoutSeconds).HasColumnName("connect_timeout_seconds").HasDefaultValue(15);
             e.Property(x => x.GroupName).HasColumnName("group_name");
             e.Property(x => x.ProviderOptions).HasColumnName("provider_options");
+            e.Property(x => x.NetworkRoute).HasColumnName("network_route");
             e.Property(x => x.CreatedAtUtc).HasColumnName("created_at_utc");
             e.Property(x => x.UpdatedAtUtc).HasColumnName("updated_at_utc");
             e.HasIndex(x => x.Name).HasDatabaseName("ix_connection_profiles_name");
@@ -387,6 +390,17 @@ public sealed class MdaDbContext(DbContextOptions<MdaDbContext> options) : DbCon
             e.Property(x => x.ConfigHash).HasColumnName("config_hash");
             e.Property(x => x.ApprovedAtUtc).HasColumnName("approved_at_utc");
             e.HasOne<ProjectRecord>().WithOne().HasForeignKey<GitTrustRecord>(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SshKnownHostRecord>(e =>
+        {
+            e.ToTable("ssh_known_hosts");
+            e.HasKey(x => new { x.Host, x.Port });
+            e.Property(x => x.Host).HasColumnName("host");
+            e.Property(x => x.Port).HasColumnName("port");
+            e.Property(x => x.Algorithm).HasColumnName("algorithm");
+            e.Property(x => x.Sha256).HasColumnName("sha256");
+            e.Property(x => x.AddedAtUtc).HasColumnName("added_at_utc");
         });
 
         modelBuilder.Entity<PreferenceRecord>(e =>

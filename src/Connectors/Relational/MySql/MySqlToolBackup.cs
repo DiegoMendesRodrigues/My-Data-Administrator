@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
@@ -21,7 +22,7 @@ internal sealed class MySqlToolBackup(bool mariaDb) : IToolBackupProvider
         _ => ["mysql"],
     };
 
-    public Result<ToolBackupScript> Build(ConnectionProfile profile, bool restore, string path)
+    public Result<ToolBackupScript> Build(ConnectionProfile profile, bool restore, string path, IPEndPoint? tunnel = null)
     {
         ArgumentNullException.ThrowIfNull(profile);
         if (profile.Authentication is AuthenticationKind.Token or AuthenticationKind.ExternalIdentity)
@@ -44,8 +45,8 @@ internal sealed class MySqlToolBackup(bool mariaDb) : IToolBackupProvider
         List<string> arguments =
         [
             "--protocol=TCP",
-            $"--host={target.Host}",
-            "--port=" + target.Port.ToString(CultureInfo.InvariantCulture),
+            $"--host={(tunnel is null ? target.Host : tunnel.Address.ToString())}",
+            "--port=" + (tunnel?.Port ?? target.Port).ToString(CultureInfo.InvariantCulture),
         ];
         if (target.User is { } user)
         {
@@ -53,6 +54,12 @@ internal sealed class MySqlToolBackup(bool mariaDb) : IToolBackupProvider
         }
 
         var mode = profile.ProviderOptions.GetValueOrDefault(TlsOptionKeys.Mode) ?? (profile.RequireTls ? TlsModes.VerifyFull : null);
+        // Through a tunnel the program only knows 127.0.0.1, so it cannot check the name of the server.
+        if (mode == TlsModes.VerifyFull && profile.Route is not null)
+        {
+            return ConnectionOptions.VerifyFullUnsupportedThroughTunnel;
+        }
+
         if (mode is not null)
         {
             arguments.AddRange(TlsArguments(mode));

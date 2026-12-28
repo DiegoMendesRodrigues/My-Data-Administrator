@@ -128,5 +128,39 @@ public sealed class TlsMaterial
             return custom.Build(server);
         };
 
+    /// <summary>
+    /// Validates the certificate of a server reached through a tunnel, where the driver compared it with the local address
+    /// (ADR-MDA-088): the chain (system roots, or <paramref name="roots"/>), the server usage and, when asked, the real name.
+    /// </summary>
+    public static RemoteCertificateValidationCallback ServerNameValidator(string serverName, bool checkName, X509Certificate2Collection? roots) =>
+        (_, certificate, chain, errors) =>
+        {
+            if (certificate is null || (errors & SslPolicyErrors.RemoteCertificateNotAvailable) != 0)
+            {
+                return false;
+            }
+
+            using var server = X509CertificateLoader.LoadCertificate(certificate.GetRawCertData());
+            using var custom = new X509Chain();
+            custom.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+            if (roots is not null)
+            {
+                custom.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
+                custom.ChainPolicy.CustomTrustStore.AddRange(roots);
+            }
+
+            custom.ChainPolicy.ApplicationPolicy.Add(new Oid("1.3.6.1.5.5.7.3.1"));
+            if (chain is not null)
+            {
+                custom.ChainPolicy.ExtraStore.AddRange(chain.ChainPolicy.ExtraStore);
+                foreach (var element in chain.ChainElements)
+                {
+                    custom.ChainPolicy.ExtraStore.Add(element.Certificate);
+                }
+            }
+
+            return custom.Build(server) && (!checkName || server.MatchesHostname(serverName));
+        };
+
     private static Error Invalid(string code, string message) => Error.Validation(code, message);
 }

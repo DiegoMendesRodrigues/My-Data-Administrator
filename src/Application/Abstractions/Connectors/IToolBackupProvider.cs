@@ -1,3 +1,4 @@
+using System.Net;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Connections;
 
@@ -65,7 +66,14 @@ public interface IToolBackupProvider
     IReadOnlyList<string> Tools(bool restore);
 
     /// <summary>The run for <paramref name="path"/>; fails on a profile or a path the program cannot take.</summary>
-    Result<ToolBackupScript> Build(ConnectionProfile profile, bool restore, string path);
+    /// <param name="profile">The connection, with its real server address.</param>
+    /// <param name="restore">Whether this is a restore.</param>
+    /// <param name="path">The backup file.</param>
+    /// <param name="tunnel">
+    /// Local end of the SSH tunnel of the profile (ADR-MDA-088): the program connects there and still checks the real name
+    /// where it can. A profile with a route is only ever run with it.
+    /// </param>
+    Result<ToolBackupScript> Build(ConnectionProfile profile, bool restore, string path, IPEndPoint? tunnel = null);
 }
 
 /// <summary>What a program left behind.</summary>

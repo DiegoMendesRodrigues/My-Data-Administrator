@@ -368,6 +368,10 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("name");
 
+                    b.Property<string>("NetworkRoute")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("network_route");
+
                     b.Property<string>("ProviderOptions")
                         .HasColumnType("TEXT")
                         .HasColumnName("provider_options");
@@ -921,6 +925,36 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite.Migrations
                         {
                             t.HasCheckConstraint("ck_sql_snippets_enabled", "enabled IN (0,1)");
                         });
+                });
+
+            modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.SshKnownHostRecord", b =>
+                {
+                    b.Property<string>("Host")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("host");
+
+                    b.Property<int>("Port")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("port");
+
+                    b.Property<string>("AddedAtUtc")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("added_at_utc");
+
+                    b.Property<string>("Algorithm")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("algorithm");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("sha256");
+
+                    b.HasKey("Host", "Port");
+
+                    b.ToTable("ssh_known_hosts", (string)null);
                 });
 
             modelBuilder.Entity("MyDataAdministrator.Infrastructure.Persistence.Sqlite.Records.TransferUnitRecord", b =>

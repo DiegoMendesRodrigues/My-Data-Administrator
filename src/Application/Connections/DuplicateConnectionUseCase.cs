@@ -5,6 +5,7 @@ using MyDataAdministrator.Application.Common;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Common;
+using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Security;
 
 namespace MyDataAdministrator.Application.Connections;
@@ -40,11 +41,19 @@ internal sealed partial class DuplicateConnectionUseCase(
         }
 
         var copy = created.Value;
-        if (source.Secret is not null)
+        var references = new[] { source.Secret, source.Route?.Secret, source.Route?.Proxy?.Secret };
+        var copies = new SecretReference?[references.Length];
+        for (var i = 0; i < references.Length; i++)
         {
-            var lease = await secrets.AcquireAsync(source.Secret, cancellationToken);
+            if (references[i] is not { } original)
+            {
+                continue;
+            }
+
+            var lease = await secrets.AcquireAsync(original, cancellationToken);
             if (lease.IsFailure)
             {
+                await DeleteCopiesAsync(copies, copy.Id);
                 return lease.Error;
             }
 
@@ -53,30 +62,42 @@ internal sealed partial class DuplicateConnectionUseCase(
                 var stored = await secrets.StoreAsync(lease.Value.Value, cancellationToken);
                 if (stored.IsFailure)
                 {
+                    await DeleteCopiesAsync(copies, copy.Id);
                     return stored.Error;
                 }
 
-                copy.ReplaceSecret(stored.Value, timeProvider.GetUtcNow());
+                copies[i] = stored.Value;
             }
         }
+
+        if (copies[0] is not null)
+        {
+            copy.ReplaceSecret(copies[0], timeProvider.GetUtcNow());
+        }
+
+        copy.ReplaceRouteSecrets(copies[1], copies[2], timeProvider.GetUtcNow());
 
         var saved = await profiles.AddAsync(copy, cancellationToken);
         if (saved.IsFailure)
         {
-            if (copy.Secret is not null)
-            {
-                var deleted = await secrets.DeleteAsync(copy.Secret, CancellationToken.None);
-                if (deleted.IsFailure)
-                {
-                    LogOrphanSecret(logger, copy.Id, deleted.Error.Code);
-                }
-            }
-
+            await DeleteCopiesAsync(copies, copy.Id);
             return saved.Error;
         }
 
         LogDuplicated(logger, source.Id, copy.Id);
         return copy.ToDto();
+    }
+
+    private async Task DeleteCopiesAsync(IEnumerable<SecretReference?> copies, ConnectionId id)
+    {
+        foreach (var secret in copies.OfType<SecretReference>())
+        {
+            var deleted = await secrets.DeleteAsync(secret, CancellationToken.None).ConfigureAwait(false);
+            if (deleted.IsFailure)
+            {
+                LogOrphanSecret(logger, id, deleted.Error.Code);
+            }
+        }
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Connection profile {SourceId} duplicated as {ConnectionId}")]

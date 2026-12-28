@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Networking;
 using MyDataAdministrator.Application.Abstractions.Sessions;
 
 namespace MyDataAdministrator.Engines.Connectivity;
@@ -19,6 +20,7 @@ public static class ConnectivityServiceCollectionExtensions
         services.TryAddSingleton(options ?? new ConnectivityOptions());
         services.AddSingleton<IConnectorRegistry, ConnectorRegistry>();
         services.AddSingleton<ICredentialSource, CredentialSource>();
+        services.AddSingleton<IConnectionTransport, TunnelManager>();
         services.AddSingleton<SessionManager>();
         services.AddSingleton<ISessionManager>(sp => sp.GetRequiredService<SessionManager>());
         return services;

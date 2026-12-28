@@ -30,7 +30,10 @@ public sealed class Db2Connector : IDatabaseConnector, ICapabilityProvider
         Descriptor = new ConnectorDescriptor(
             Id, "IBM Db2", "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.UsernamePassword)], [Db2ConnectionFactory.ClientPathOption],
             Tls: new TlsSupport([TlsModes.Disable, TlsModes.VerifyFull], ClientCertificate: false),
-            HasSchemas: true);
+            HasSchemas: true)
+        {
+            Network = new NetworkSupport(NetworkModes.SshForward, VerifyFullThroughTunnel: false),
+        };
         var provider = new Db2Provider(Id, "Db2");
         ConnectionFactory = new Db2ConnectionFactory(
             provider, timeProvider, "db2", "SELECT CURRENT USER, CURRENT SERVER FROM SYSIBM.SYSDUMMY1", launchOverride);

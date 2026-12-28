@@ -16,6 +16,7 @@
     <ProjectReference Include="..\..\Infrastructure\Projects\Projects.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Git\Git.csproj" />
     <ProjectReference Include="..\..\Infrastructure\GitHosting\GitHosting.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\Networking\Networking.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Security.Windows\Security.Windows.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Security.Linux\Security.Linux.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Cloud.Aws\Cloud.Aws.csproj" />

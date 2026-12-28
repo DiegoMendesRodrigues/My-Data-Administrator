@@ -89,6 +89,7 @@ internal sealed class ConnectionProfileRepository(MdaDbContext db) : IConnection
         ConnectTimeoutSeconds = p.ConnectTimeoutSeconds,
         GroupName = p.Group,
         ProviderOptions = p.ProviderOptions.Count == 0 ? null : System.Text.Json.JsonSerializer.Serialize(p.ProviderOptions),
+        NetworkRoute = NetworkRouteJson.Write(p.Route),
         CreatedAtUtc = UtcText.Format(p.CreatedAtUtc),
         UpdatedAtUtc = UtcText.Format(p.UpdatedAtUtc),
     };
@@ -110,5 +111,6 @@ internal sealed class ConnectionProfileRepository(MdaDbContext db) : IConnection
             UtcText.Parse(r.CreatedAtUtc),
             UtcText.Parse(r.UpdatedAtUtc),
             r.GroupName,
-            r.ProviderOptions is null ? null : System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(r.ProviderOptions));
+            r.ProviderOptions is null ? null : System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(r.ProviderOptions),
+            NetworkRouteJson.Read(r.NetworkRoute));
 }

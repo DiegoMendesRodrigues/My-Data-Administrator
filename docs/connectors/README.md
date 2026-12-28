@@ -577,6 +577,21 @@ Em qualquer conector, duas colunas numéricas podem ser mostradas no mapa como l
 
 O que foi e o que não foi verificado está em [Fase-11-aceite.md](../plano/Fase-11-aceite.md).
 
+## Túnel SSH e proxy SOCKS (ADR-MDA-088)
+
+A aba "SSH/Proxy" da conexão oferece o que o conector declara em `ConnectorDescriptor.Network`.
+
+| Conectores | Como a rota funciona | `verify-full` pela rota |
+|---|---|---|
+| PostgreSQL e derivados (Aurora, Cloud SQL, AlloyDB), MySQL, MariaDB, SingleStore, SQL Server e Cloud SQL para SQL Server, Firebird, Redis, Valkey | túnel SSH com porta local | sim, contra o nome real |
+| Oracle, Db2 | túnel SSH com porta local | não: conexão com TLS exigido é recusada |
+| MongoDB, FerretDB, CouchDB, Couchbase, Cosmos DB, DynamoDB | proxy SOCKS5 direto ou sobre o túnel SSH | sim |
+| Azure SQL (os dois), Cassandra, SQLite, DuckDB | sem rota | — |
+
+Limites: a porta local do túnel pode ser usada por outros programas do computador (a autenticação do banco continua valendo); Redis em cluster ou sentinel e `mongodb+srv` não usam rota; o backup por `mongodump` é recusado em conexão com rota, e o de MySQL/MariaDB é recusado com `verify-full`.
+
+O CI confere o túnel contra um servidor OpenSSH com PostgreSQL e MySQL, sem TLS. O proxy SOCKS, o proxy na frente do SSH, o `verify-full` pelo túnel, o backup pelo túnel e os demais conectores **não foram conferidos contra servidores reais**.
+
 ## O que vale para todos
 
 - **Segredos:** a senha vem do cofre do sistema (`ISecretStore`) só durante a abertura e nunca vai para o SQLite local nem para os logs. Nenhum conector usa pool de conexões, para que a senha não fique em cache e fechar a sessão encerre a conexão.

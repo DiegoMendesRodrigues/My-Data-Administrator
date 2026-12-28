@@ -1,3 +1,4 @@
+using System.Net;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Connections;
@@ -13,12 +14,18 @@ internal sealed class MongoDbToolBackup : IToolBackupProvider
 
     public IReadOnlyList<string> Tools(bool restore) => ["mongodump"];
 
-    public Result<ToolBackupScript> Build(ConnectionProfile profile, bool restore, string path)
+    public Result<ToolBackupScript> Build(ConnectionProfile profile, bool restore, string path, IPEndPoint? tunnel = null)
     {
         ArgumentNullException.ThrowIfNull(profile);
         if (restore)
         {
             return Error.Unsupported("backup.restore_unsupported", "This connector is read only; restore with the database's own programs.");
+        }
+
+        // mongodump would follow the members of the set around the proxy, and connect directly.
+        if (profile.Route is not null)
+        {
+            return Error.Unsupported("backup.route_unsupported", "mongodump cannot use the tunnel or proxy of this connection.");
         }
 
         var endpoint = MongoDbConnectionFactory.AsAtlasAddress(profile.Endpoint.Trim());

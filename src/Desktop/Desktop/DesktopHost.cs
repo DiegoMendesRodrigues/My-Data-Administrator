@@ -34,6 +34,7 @@ using MyDataAdministrator.Infrastructure.ExternalTools;
 using MyDataAdministrator.Infrastructure.Git;
 using MyDataAdministrator.Infrastructure.GitHosting;
 using MyDataAdministrator.Infrastructure.Logging;
+using MyDataAdministrator.Infrastructure.Networking;
 using MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 using MyDataAdministrator.Infrastructure.Projects;
 using MyDataAdministrator.Infrastructure.Security.Linux;
@@ -119,6 +120,7 @@ internal static class DesktopHost
         builder.Services.AddMdaProjects(paths.DataDirectory);
         builder.Services.AddMdaGit();
         builder.Services.AddMdaGitHosting();
+        builder.Services.AddMdaNetworking();
         builder.Services.AddSingleton<IModelFileService, AvaloniaModelFileService>();
         builder.Services.AddSingleton<IDiagramImageRenderer, AvaloniaDiagramImageRenderer>();
         builder.Services.AddSingleton<IEditorDocumentFactory, AvaloniaEditDocumentFactory>();

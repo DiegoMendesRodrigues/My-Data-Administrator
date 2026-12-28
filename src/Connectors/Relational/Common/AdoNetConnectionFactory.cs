@@ -1,6 +1,7 @@
 using System.Data.Common;
 using System.Diagnostics;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Networking;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
@@ -63,6 +64,23 @@ public abstract class AdoNetConnectionFactory(string connectorId, TimeProvider t
         }
 
         return Result<IDatabaseSession>.Success(session);
+    }
+
+    /// <summary>Port used when the address names none; null when the connector has no tunnel.</summary>
+    protected virtual int? TunnelDefaultPort => null;
+
+    /// <inheritdoc />
+    public Result<TunnelTarget> TunnelTargetFor(ConnectionOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        if (TunnelDefaultPort is not { } defaultPort)
+        {
+            return Error.Unsupported("connection.route_unsupported", "This connector does not support a tunnel or proxy.");
+        }
+
+        return ServerEndpoint.TryParse(options.Endpoint, out var endpoint) && !endpoint.Host.Contains('\\', StringComparison.Ordinal)
+            ? new TunnelTarget.Forward(endpoint.Host, endpoint.Port ?? defaultPort)
+            : Error.Validation("connection.route_address", "A tunnel needs an address written as host or host:port.");
     }
 
     /// <summary>Whether a dropped connection is opened again by the session.</summary>

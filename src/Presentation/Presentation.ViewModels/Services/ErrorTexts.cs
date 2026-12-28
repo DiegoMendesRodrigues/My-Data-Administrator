@@ -7,6 +7,18 @@ internal static class ErrorTexts
 {
     public static string Describe(string? code, string? message) => code switch
     {
+        "backup.route_unsupported" => Strings.ErrorBackupRoute,
+        "ssh.connect_failed" => Strings.ErrorSshConnect,
+        "ssh.auth_failed" => Strings.ErrorSshAuth,
+        "ssh.host_key_changed" => Strings.ErrorSshHostKey,
+        "ssh.host_key_unknown" => Strings.HostKeyUnconfirmed,
+        "ssh.key_file_invalid" => Strings.ErrorSshKeyFile,
+        "ssh.key_file_exposed" => Strings.ErrorSshKeyExposed,
+        "ssh.key_passphrase_invalid" => Strings.ErrorSshPassphrase,
+        "ssh.algorithm_unsupported" => Strings.ErrorSshAlgorithm,
+        "ssh.password_required" => Strings.ErrorSshPassword,
+        "connection.route_unsupported" => Strings.ErrorRouteUnsupported,
+        "tls.verify_full_tunnel_unsupported" => Strings.ErrorVerifyFullTunnel,
         "githost.token_invalid" => Strings.ErrorGitHubToken,
         "githost.authentication" => Strings.ErrorGitHubToken,
         "githost.forbidden" => Strings.ErrorGitHubForbidden,

@@ -36,6 +36,8 @@ internal sealed class ConnectionProfileRecord
 
     public string? ProviderOptions { get; set; }
 
+    public string? NetworkRoute { get; set; }
+
     public required string CreatedAtUtc { get; set; }
 
     public required string UpdatedAtUtc { get; set; }

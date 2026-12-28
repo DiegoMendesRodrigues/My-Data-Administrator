@@ -21,6 +21,7 @@ internal sealed class ListConnectorsUseCase(IConnectorRegistry connectors) : ILi
             found && connector!.AccessControl is not null, descriptor.HasSchemas, found ? connector!.SchemaFolders : null, found ? connector!.Catalog?.Folders : null, found && connector!.Monitoring is not null)
         {
             DefaultDatabase = descriptor.DefaultDatabase,
+            Network = descriptor.Network.Modes,
         };
     }
 }

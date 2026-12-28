@@ -39,7 +39,10 @@ public class RedisConnector : IDatabaseConnector, ICapabilityProvider
     private protected RedisConnector(string id, string displayName, TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
-        Descriptor = new ConnectorDescriptor(id, displayName, "KeyValue", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)], Tls: TlsSupport.OnOff);
+        Descriptor = new ConnectorDescriptor(id, displayName, "KeyValue", Version, ["windows", "linux"], [nameof(AuthenticationKind.None), nameof(AuthenticationKind.UsernamePassword)], Tls: TlsSupport.OnOff)
+        {
+            Network = new NetworkSupport(NetworkModes.SshForward, VerifyFullThroughTunnel: true),
+        };
         ConnectionFactory = new RedisConnectionFactory(id, timeProvider);
     }
 

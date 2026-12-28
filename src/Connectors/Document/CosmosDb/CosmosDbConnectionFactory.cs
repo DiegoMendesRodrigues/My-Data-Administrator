@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.Azure.Cosmos;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Networking;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Common;
@@ -62,6 +63,8 @@ internal sealed class CosmosDbConnectionFactory(TimeProvider timeProvider) : ICo
         return new CosmosDbSession(client.Value, database, descriptor);
     }
 
+    public Result<TunnelTarget> TunnelTargetFor(ConnectionOptions options) => new TunnelTarget.Dynamic();
+
     /// <summary>The HTTPS address of the account.</summary>
     internal static Result<Uri> BuildAddress(string? endpoint)
     {
@@ -102,10 +105,16 @@ internal sealed class CosmosDbConnectionFactory(TimeProvider timeProvider) : ICo
                 return CosmosDbErrors.InsecureOnlyLocal;
             }
 
+            var direct = SocksRoute.Proxy(options);
             clientOptions.HttpClientFactory = () => new HttpClient(new HttpClientHandler
             {
                 ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator,
+                Proxy = direct,
             });
+        }
+        else if (SocksRoute.Proxy(options) is { } proxy)
+        {
+            clientOptions.WebProxy = proxy;
         }
 
         return new CosmosClient(address.Value.ToString(), new string(options.Secret.Value.Span), clientOptions);

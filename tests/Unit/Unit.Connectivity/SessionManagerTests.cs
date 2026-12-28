@@ -26,6 +26,7 @@ public sealed class SessionManagerTests : IAsyncDisposable
             .AddSingleton(typeof(ILogger<>), typeof(Logger<>))
             .AddScoped<IConnectionProfileRepository>(_ => _repository)
             .AddSingleton<ISecretStore>(_secrets)
+            .AddSingleton<MyDataAdministrator.Application.Abstractions.Networking.ITunnelFactory, NoTunnels>()
             .AddSingleton<IDatabaseConnector>(_connector)
             .AddMdaConnectivity(new ConnectivityOptions(MaxSessionsPerConnection: 2, CloseTimeout: TimeSpan.FromSeconds(2)))
             .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });

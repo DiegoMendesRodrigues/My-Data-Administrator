@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
@@ -42,7 +43,7 @@ public sealed class BackupUseCasesTests
     private BackupUseCases UseCases() => new(
         _sessions, _security.GetRequiredService<IRiskEvaluator>(), _security.GetRequiredService<IConfirmationTokens>(),
         new AuditRecorder(_audit, new AuditSettingsStore(_preferences), new AuditInsertCounter(), _time, NullLogger<AuditRecorder>.Instance),
-        _runs, _programs, new NoPackages(), _profiles, new StoreCredentialSource(_secrets), _preferences, new QueryExecutionLimits(), _time);
+        _runs, _programs, new NoPackages(), _profiles, new StoreCredentialSource(_secrets), new DirectTransport(), _preferences, new QueryExecutionLimits(), _time);
 
     private Guid Open(bool readOnly = false)
     {
@@ -193,7 +194,7 @@ public sealed class BackupUseCasesTests
 
         public IReadOnlyList<string> Tools(bool restore) => ["stub-dump"];
 
-        public Result<ToolBackupScript> Build(ConnectionProfile profile, bool restore, string path) =>
+        public Result<ToolBackupScript> Build(ConnectionProfile profile, bool restore, string path, IPEndPoint? tunnel = null) =>
             new ToolBackupScript(Tools(restore), new ToolInvocation([path], new Dictionary<string, string>(), PasswordVariable: "PW"));
     }
 

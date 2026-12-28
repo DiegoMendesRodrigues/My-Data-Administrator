@@ -3,6 +3,7 @@ using Amazon;
 using Amazon.DynamoDBv2;
 using Amazon.Runtime;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Networking;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Common;
@@ -88,6 +89,8 @@ internal sealed class DynamoDbConnectionFactory(TimeProvider timeProvider) : ICo
         return (region, requireTls && !url.IsLoopback ? new UriBuilder("https", host, port).Uri : url);
     }
 
+    public Result<TunnelTarget> TunnelTargetFor(ConnectionOptions options) => new TunnelTarget.Dynamic();
+
     private static Result<(AmazonDynamoDBClient Client, string Identity)> CreateClient(ConnectionOptions options)
     {
         var address = ParseAddress(options.Endpoint, options.ProviderOptions, options.RequireTls);
@@ -112,6 +115,11 @@ internal sealed class DynamoDbConnectionFactory(TimeProvider timeProvider) : ICo
         else
         {
             config.RegionEndpoint = RegionEndpoint.GetBySystemName(address.Value.Region);
+        }
+
+        if (SocksRoute.Proxy(options) is { } proxy)
+        {
+            config.SetWebProxy(proxy);
         }
 
         // Without a key the client resolves the credentials of the environment (variables, profile, role); DynamoDB Local takes any.

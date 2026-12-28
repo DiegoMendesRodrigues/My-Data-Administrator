@@ -6377,4 +6377,142 @@ A restore replaces the current data.</value>
   <data name="AdminDropView" xml:space="preserve">
     <value>Drop view</value>
   </data>
+  <data name="RouteTab" xml:space="preserve">
+    <value>SSH/Proxy</value>
+  </data>
+  <data name="RouteKind" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="RouteDirect" xml:space="preserve">
+    <value>Direct</value>
+  </data>
+  <data name="RouteSsh" xml:space="preserve">
+    <value>SSH tunnel</value>
+  </data>
+  <data name="RouteSocks" xml:space="preserve">
+    <value>SOCKS5 proxy</value>
+  </data>
+  <data name="RouteSshHost" xml:space="preserve">
+    <value>SSH server</value>
+  </data>
+  <data name="RouteProxyHost" xml:space="preserve">
+    <value>Proxy server</value>
+  </data>
+  <data name="RoutePort" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="RouteUser" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="RouteAuth" xml:space="preserve">
+    <value>SSH authentication</value>
+  </data>
+  <data name="RouteAuthPassword" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="RouteAuthKey" xml:space="preserve">
+    <value>Private key</value>
+  </data>
+  <data name="RouteKeyFile" xml:space="preserve">
+    <value>Key file</value>
+  </data>
+  <data name="RoutePassword" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="RoutePassphrase" xml:space="preserve">
+    <value>Key passphrase</value>
+  </data>
+  <data name="RouteProxyKind" xml:space="preserve">
+    <value>Proxy to reach SSH</value>
+  </data>
+  <data name="RouteNoProxy" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="RouteProxyUser" xml:space="preserve">
+    <value>Proxy user</value>
+  </data>
+  <data name="RouteProxyPassword" xml:space="preserve">
+    <value>Proxy password</value>
+  </data>
+  <data name="RouteClearSecret" xml:space="preserve">
+    <value>Delete the stored password</value>
+  </data>
+  <data name="RouteClearProxySecret" xml:space="preserve">
+    <value>Delete the proxy password</value>
+  </data>
+  <data name="RouteKeepHint" xml:space="preserve">
+    <value>Leave blank to keep the stored password.</value>
+  </data>
+  <data name="RouteHttpProxyWarning" xml:space="preserve">
+    <value>An HTTP proxy receives its user and password without encryption.</value>
+  </data>
+  <data name="RouteLocalPortHint" xml:space="preserve">
+    <value>While the connection is open, other programs on this computer can use the local port of the tunnel.</value>
+  </data>
+  <data name="RouteHostRequired" xml:space="preserve">
+    <value>Enter the server of the SSH/Proxy tab.</value>
+  </data>
+  <data name="RoutePortInvalid" xml:space="preserve">
+    <value>The port of the SSH/Proxy tab is not valid.</value>
+  </data>
+  <data name="HostKeyQuestion" xml:space="preserve">
+    <value>First connection to the SSH server {0}:{1}.</value>
+  </data>
+  <data name="HostKeyFingerprint" xml:space="preserve">
+    <value>Key {0}: SHA256:{1}</value>
+  </data>
+  <data name="HostKeyCheck" xml:space="preserve">
+    <value>Check the fingerprint with the server administrator before trusting it.</value>
+  </data>
+  <data name="HostKeyTrust" xml:space="preserve">
+    <value>Trust the key</value>
+  </data>
+  <data name="HostKeyChanged" xml:space="preserve">
+    <value>The key of the SSH server {0}:{1} changed. The connection was refused. If the change is expected, remove the old key in Preferences.</value>
+  </data>
+  <data name="HostKeyUnconfirmed" xml:space="preserve">
+    <value>The key of the SSH server was not confirmed yet: edit the connection and use Test.</value>
+  </data>
+  <data name="HostKeysTitle" xml:space="preserve">
+    <value>Trusted SSH server keys</value>
+  </data>
+  <data name="HostKeysEmpty" xml:space="preserve">
+    <value>No trusted keys.</value>
+  </data>
+  <data name="HostKeysRemove" xml:space="preserve">
+    <value>Remove key</value>
+  </data>
+  <data name="ErrorSshConnect" xml:space="preserve">
+    <value>The SSH server could not be reached.</value>
+  </data>
+  <data name="ErrorSshAuth" xml:space="preserve">
+    <value>The SSH server refused the user, password or key.</value>
+  </data>
+  <data name="ErrorSshHostKey" xml:space="preserve">
+    <value>The key of the SSH server changed: the connection was refused. If the change is expected, remove the old key in Preferences.</value>
+  </data>
+  <data name="ErrorSshKeyFile" xml:space="preserve">
+    <value>The private key file could not be read.</value>
+  </data>
+  <data name="ErrorSshKeyExposed" xml:space="preserve">
+    <value>Other users of this computer can read the private key: restrict the file permissions.</value>
+  </data>
+  <data name="ErrorSshPassphrase" xml:space="preserve">
+    <value>The passphrase does not open the private key.</value>
+  </data>
+  <data name="ErrorSshAlgorithm" xml:space="preserve">
+    <value>The SSH server only offers algorithms considered weak.</value>
+  </data>
+  <data name="ErrorSshPassword" xml:space="preserve">
+    <value>Enter the SSH password.</value>
+  </data>
+  <data name="ErrorRouteUnsupported" xml:space="preserve">
+    <value>This database does not support this kind of tunnel or proxy.</value>
+  </data>
+  <data name="ErrorVerifyFullTunnel" xml:space="preserve">
+    <value>This driver cannot check the server name through a tunnel: turn off full TLS verification or connect directly.</value>
+  </data>
+  <data name="ErrorBackupRoute" xml:space="preserve">
+    <value>The backup program cannot use the tunnel or proxy of this connection.</value>
+  </data>
 </root>

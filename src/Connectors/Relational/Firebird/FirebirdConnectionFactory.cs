@@ -16,6 +16,8 @@ internal sealed class FirebirdConnectionFactory(FirebirdProvider provider, TimeP
 {
     public const int DefaultPort = 3050;
 
+    protected override int? TunnelDefaultPort => DefaultPort;
+
     /// <summary>Builds the connection string. The result holds the password: never log it.</summary>
     internal Result<FbConnectionStringBuilder> BuildConnectionString(ConnectionOptions options)
     {
@@ -65,6 +67,12 @@ internal sealed class FirebirdConnectionFactory(FirebirdProvider provider, TimeP
             builder.Password = new string(secret.Value.Span);
         }
 
+        if (options.TransportEndpoint is { } local)
+        {
+            builder.DataSource = local.Address.ToString();
+            builder.Port = local.Port;
+        }
+
         return builder;
     }
 
@@ -91,7 +99,8 @@ internal sealed class FirebirdConnectionFactory(FirebirdProvider provider, TimeP
             command.CommandText = "SELECT RDB$GET_CONTEXT('SYSTEM', 'ENGINE_VERSION') FROM RDB$DATABASE";
             var version = Convert.ToString(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), System.Globalization.CultureInfo.InvariantCulture);
             var name = builder.Value.Database.Replace('\\', '/');
-            var identity = $"{name[(name.LastIndexOf('/') + 1)..]}@{builder.Value.DataSource}";
+            var server = ServerEndpoint.TryParse(options.Endpoint, out var real) ? real.Host : builder.Value.DataSource;
+            var identity = $"{name[(name.LastIndexOf('/') + 1)..]}@{server}";
             return new OpenedConnection(connection, identity, version);
         }
         catch (Exception ex)

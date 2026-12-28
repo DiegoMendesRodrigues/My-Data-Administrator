@@ -200,13 +200,18 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         }
 
         TestResult = Strings.ConnectionsTesting;
+        if (!await CheckHostKeyAsync())
+        {
+            return;
+        }
+
         var request = NewRequest();
         var existing = _existing is not null && !ClearSecret && ShowSecret ? _existing.Id : (Guid?)null;
         var result = await _useCases.RunAsync<ITestConnectionSettingsUseCase, Result<ConnectionTestDto>>(
             uc => uc.ExecuteAsync(request, existing, CancellationToken.None));
         TestFailed = result.IsFailure || !result.Value.Succeeded;
         TestResult = result.IsFailure ? result.Error.Message
-            : !result.Value.Succeeded ? Strings.Format(Strings.ConnectionsTestFailed, result.Value.ErrorMessage)
+            : !result.Value.Succeeded ? Strings.Format(Strings.ConnectionsTestFailed, Services.ErrorTexts.Describe(result.Value.ErrorCode, result.Value.ErrorMessage))
             : Strings.Format(Strings.ConnectionsTestOk, result.Value.ServerIdentity, result.Value.ServerVersion, result.Value.LatencyMilliseconds);
     }
 
@@ -342,6 +347,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         ReadOnly = _existing.ReadOnly;
         RequireTls = _existing.RequireTls;
         LoadTls(_existing);
+        LoadRoute(_existing);
         foreach (var row in DriverProperties)
         {
             row.Value = _existing.ProviderOptions?.FirstOrDefault(o => string.Equals(o.Key, row.Key, StringComparison.OrdinalIgnoreCase)).Value ?? string.Empty;
@@ -375,6 +381,8 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         OnPropertyChanged(nameof(ShowOptions));
         OnPropertyChanged(nameof(SelectedConnectorName));
         ResetTls();
+        ResetRoute();
+        DismissHostKey();
         TestResult = null;
     }
 
@@ -410,6 +418,8 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         }
 
         Secret = string.Empty;
+        RouteSecret = string.Empty;
+        ProxySecret = string.Empty;
         await _saved(result.Value);
     }
 
@@ -433,7 +443,10 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         SavedRequireTls,
         ConnectTimeoutSeconds: _existing?.ConnectTimeoutSeconds ?? 15,
         NullIfBlank(Group),
-        ParseOptions());
+        ParseOptions(),
+        ComposeRoute(),
+        TypedRouteSecret,
+        TypedProxySecret);
 
     private Task<Result<ConnectionProfileDto>> UpdateAsync(ConnectionProfileDto existing)
     {
@@ -456,7 +469,12 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
             SavedRequireTls,
             existing.ConnectTimeoutSeconds,
             NullIfBlank(Group),
-            ParseOptions());
+            ParseOptions(),
+            ComposeRoute(),
+            RouteSecretChange,
+            TypedRouteSecret,
+            ProxySecretChange,
+            TypedProxySecret);
         return _useCases.RunAsync<IUpdateConnectionUseCase, Result<ConnectionProfileDto>>(
             uc => uc.ExecuteAsync(request, CancellationToken.None));
     }
@@ -465,6 +483,8 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     private void Cancel()
     {
         Secret = string.Empty;
+        RouteSecret = string.Empty;
+        ProxySecret = string.Empty;
         _cancelled();
     }
 
@@ -473,7 +493,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         : SelectedConnector is null ? Strings.EditorConnectorRequired
         : string.IsNullOrWhiteSpace(Endpoint) ? (IsFileConnector ? Strings.EditorFileRequired : Strings.EditorHostRequired)
         : ShowPort && Port.Trim().Length > 0 && !(int.TryParse(Port.Trim(), out var port) && port is >= 1 and <= 65535) ? Strings.EditorPortInvalid
-        : null;
+        : ValidateRoute();
 
     /// <summary>The options the user filled in.</summary>
     private Dictionary<string, string> ParseOptions()

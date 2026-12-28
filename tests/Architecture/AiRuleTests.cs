@@ -36,6 +36,9 @@ public sealed class AiRuleTests
         // Nor the accounts and repositories of GitHub (ADR-MDA-105).
         Ports + "GitHosting.IGitHostingClient", Ports + "UseCases.IGitHostAccountUseCases", Ports + "UseCases.IHostedRepositoryUseCases",
 
+        // Nor the tunnels of the connections (ADR-MDA-088).
+        Ports + "Networking.ITunnelFactory", Ports + "Networking.IConnectionTransport",
+
         // Nothing in the AI code logs: prompts, answers and keys cannot reach a log file from there.
         "Microsoft.Extensions.Logging",
     ];

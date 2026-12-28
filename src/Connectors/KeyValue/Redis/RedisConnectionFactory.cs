@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Networking;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Common;
@@ -45,6 +46,20 @@ internal sealed class RedisConnectionFactory(string connectorId, TimeProvider ti
             SessionId.New(), options.ConnectionId, new ConnectorId(connectorId), opened.Value.Identity, opened.Value.Version,
             timeProvider.GetUtcNow(), SessionState.Open);
         return new RedisSession(opened.Value.Multiplexer, opened.Value.Database, options.ReadOnly, descriptor);
+    }
+
+    public Result<TunnelTarget> TunnelTargetFor(ConnectionOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var endpoint = options.Endpoint?.Trim() ?? string.Empty;
+        if (endpoint.Contains(',', StringComparison.Ordinal))
+        {
+            return ConnectionOptions.RouteNeedsOneServer;
+        }
+
+        return HostAddress.TryParse(endpoint, DefaultPort, out var host, out var port)
+            ? new TunnelTarget.Forward(host, port)
+            : RedisErrors.EndpointInvalid;
     }
 
     internal static Result<(ConfigurationOptions Configuration, int? Database)> BuildConfiguration(ConnectionOptions options)
@@ -99,6 +114,19 @@ internal sealed class RedisConnectionFactory(string connectorId, TimeProvider ti
             return RedisErrors.EndpointInvalid;
         }
 
+        if (options.TransportEndpoint is { } local)
+        {
+            if (configuration.EndPoints.Count != 1 || configuration.EndPoints[0] is not DnsEndPoint server)
+            {
+                return ConnectionOptions.RouteNeedsOneServer;
+            }
+
+            // The certificate is still checked against the real name of the server.
+            configuration.SslHost = server.Host;
+            configuration.EndPoints.Clear();
+            configuration.EndPoints.Add(local);
+        }
+
         int? database = null;
         // Providers show a service name where Redis only has numbered databases: a name is ignored and the connection uses 0.
         var text = options.DatabaseOrCatalog?.Trim();
@@ -148,7 +176,9 @@ internal sealed class RedisConnectionFactory(string connectorId, TimeProvider ti
             multiplexer = await connecting.WaitAsync(cancellationToken).ConfigureAwait(false);
             var server = multiplexer.GetServer(multiplexer.GetEndPoints()[0]);
             await server.PingAsync().WaitAsync(cancellationToken).ConfigureAwait(false);
-            var identity = string.Join(",", built.Value.Configuration.EndPoints.Select(e => e is DnsEndPoint d ? $"{d.Host}:{d.Port}" : e.ToString()));
+            var identity = options.TransportEndpoint is not null
+                ? options.Endpoint.Trim()
+                : string.Join(",", built.Value.Configuration.EndPoints.Select(e => e is DnsEndPoint d ? $"{d.Host}:{d.Port}" : e.ToString()));
             return (multiplexer, identity, server.Version.ToString(), built.Value.Database);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)

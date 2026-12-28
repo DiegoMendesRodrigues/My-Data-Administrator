@@ -128,6 +128,13 @@ public sealed class ConnectionProfile
     /// <summary>Whether a secret is stored for this profile.</summary>
     public bool HasStoredSecret => Secret is not null;
 
+    /// <summary>How the server is reached; null connects directly (ADR-MDA-088).</summary>
+    public NetworkRoute? Route { get; private set; }
+
+    /// <summary>Every secret the profile owns: password, route and proxy.</summary>
+    public IEnumerable<SecretReference> AllSecrets =>
+        new[] { Secret, Route?.Secret, Route?.Proxy?.Secret }.OfType<SecretReference>();
+
     /// <summary>
     /// Creates a new profile, validating user input. Invalid input is an expected failure and
     /// returns a validation error.
@@ -146,7 +153,8 @@ public sealed class ConnectionProfile
         int connectTimeoutSeconds,
         DateTimeOffset nowUtc,
         string? group = null,
-        IReadOnlyDictionary<string, string>? providerOptions = null)
+        IReadOnlyDictionary<string, string>? providerOptions = null,
+        NetworkRoute? route = null)
     {
         var error = Validate(name, connectorId, environment, authentication, endpoint, connectTimeoutSeconds, group)
             ?? ValidateOptions(providerOptions);
@@ -171,7 +179,10 @@ public sealed class ConnectionProfile
             nowUtc.ToUniversalTime(),
             nowUtc.ToUniversalTime(),
             NullIfBlank(group),
-            CopyOptions(providerOptions));
+            CopyOptions(providerOptions))
+        {
+            Route = route,
+        };
     }
 
     /// <summary>
@@ -194,7 +205,8 @@ public sealed class ConnectionProfile
         DateTimeOffset createdAtUtc,
         DateTimeOffset updatedAtUtc,
         string? group = null,
-        IReadOnlyDictionary<string, string>? providerOptions = null)
+        IReadOnlyDictionary<string, string>? providerOptions = null,
+        NetworkRoute? route = null)
     {
         var error = Validate(name, connectorId, environment, authentication, endpoint, connectTimeoutSeconds, group);
         if (error is not null)
@@ -204,7 +216,10 @@ public sealed class ConnectionProfile
 
         return new ConnectionProfile(
             id, name, connectorId, environment, authentication, endpoint, databaseOrCatalog, userName,
-            secret, readOnly, requireTls, connectTimeoutSeconds, createdAtUtc, updatedAtUtc, NullIfBlank(group), CopyOptions(providerOptions));
+            secret, readOnly, requireTls, connectTimeoutSeconds, createdAtUtc, updatedAtUtc, NullIfBlank(group), CopyOptions(providerOptions))
+        {
+            Route = route,
+        };
     }
 
     /// <summary>
@@ -223,7 +238,8 @@ public sealed class ConnectionProfile
         int connectTimeoutSeconds,
         string? group,
         DateTimeOffset nowUtc,
-        IReadOnlyDictionary<string, string>? providerOptions = null)
+        IReadOnlyDictionary<string, string>? providerOptions = null,
+        NetworkRoute? route = null)
     {
         var error = Validate(name, ConnectorId, environment, authentication, endpoint, connectTimeoutSeconds, group)
             ?? ValidateOptions(providerOptions);
@@ -243,6 +259,7 @@ public sealed class ConnectionProfile
         ConnectTimeoutSeconds = connectTimeoutSeconds;
         Group = NullIfBlank(group);
         ProviderOptions = CopyOptions(providerOptions);
+        Route = route;
         UpdatedAtUtc = nowUtc.ToUniversalTime();
         return Result.Success();
     }
@@ -282,12 +299,24 @@ public sealed class ConnectionProfile
     public Result<ConnectionProfile> Duplicate(string name, DateTimeOffset nowUtc) =>
         Create(
             name, ConnectorId, Environment, Authentication, Endpoint, DatabaseOrCatalog, UserName,
-            secret: null, ReadOnly, RequireTls, ConnectTimeoutSeconds, nowUtc, Group, ProviderOptions);
+            secret: null, ReadOnly, RequireTls, ConnectTimeoutSeconds, nowUtc, Group, ProviderOptions, Route?.WithoutSecrets());
 
     /// <summary>Replaces the secret reference, e.g. after the user changes the password.</summary>
     public void ReplaceSecret(SecretReference? secret, DateTimeOffset nowUtc)
     {
         Secret = secret;
+        UpdatedAtUtc = nowUtc.ToUniversalTime();
+    }
+
+    /// <summary>Replaces the secret references of the route, keeping its settings.</summary>
+    public void ReplaceRouteSecrets(SecretReference? routeSecret, SecretReference? proxySecret, DateTimeOffset nowUtc)
+    {
+        if (Route is null)
+        {
+            return;
+        }
+
+        Route = Route with { Secret = routeSecret, Proxy = Route.Proxy is null ? null : Route.Proxy with { Secret = proxySecret } };
         UpdatedAtUtc = nowUtc.ToUniversalTime();
     }
 

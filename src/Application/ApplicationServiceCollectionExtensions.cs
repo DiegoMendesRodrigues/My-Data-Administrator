@@ -123,6 +123,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IRenameConnectionUseCase, RenameConnectionUseCase>();
         services.AddScoped<IDuplicateConnectionUseCase, DuplicateConnectionUseCase>();
         services.AddScoped<IDeleteConnectionUseCase, DeleteConnectionUseCase>();
+        services.AddScoped<ISshHostKeyUseCases, SshHostKeyUseCases>();
         return services;
     }
 }

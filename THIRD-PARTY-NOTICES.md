@@ -38,6 +38,7 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | Avalonia.AvaloniaEdit, AvaloniaEdit.TextMate | 12.0.0 | MIT | Editor SQL (ADR-MDA-001) | https://github.com/AvaloniaUI/AvaloniaEdit |
 | Avalonia.Controls.DataGrid | 12.1.2 | MIT | Grade de dados e de resultados (ADR-MDA-017) | https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid |
 | SpreadCheetah | 1.29.0 | MIT | Gravação de XLSX em fluxo na exportação (ADR-MDA-019) | https://github.com/sveinungf/spreadcheetah |
+| SSH.NET | 2026.0.1 | MIT | Túnel SSH (ADR-MDA-088) | https://github.com/sshnet/SSH.NET |
 | Sylvan.Data.Excel | 0.5.8 | MIT | Leitura de XLSX em fluxo na importação (ADR-MDA-019) | https://github.com/MarkPflug/Sylvan.Data.Excel |
 | Bogus | 35.6.5 | MIT (com partes BSD-3-Clause) | Geração de dados fictícios (ADR-MDA-077) | https://github.com/bchavez/Bogus |
 | TextMateSharp, TextMateSharp.Grammars | 2.0.3 (transitivo) | MIT; gramáticas embutidas sob MIT, Apache 2.0, BSD e a TextMate Bundle License (permissiva), com os textos nos `cgmanifest.json` dentro do próprio assembly | Realce de sintaxe por gramáticas TextMate; o pacote embute gramáticas e temas do VS Code e de terceiros | https://github.com/danipen/TextMateSharp |
@@ -71,6 +72,7 @@ Pacotes que chegam pelos componentes acima. A lista cobre todo pacote dos `packa
 | Microsoft.Extensions.Caching.Abstractions, Microsoft.Extensions.Caching.Memory, Microsoft.Extensions.Configuration, Microsoft.Extensions.Configuration.Abstractions, Microsoft.Extensions.Configuration.Binder, Microsoft.Extensions.Configuration.CommandLine, Microsoft.Extensions.Configuration.EnvironmentVariables, Microsoft.Extensions.Configuration.FileExtensions, Microsoft.Extensions.Configuration.Json, Microsoft.Extensions.Configuration.UserSecrets, Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.DependencyModel, Microsoft.Extensions.Diagnostics, Microsoft.Extensions.Diagnostics.Abstractions, Microsoft.Extensions.FileProviders.Abstractions, Microsoft.Extensions.FileProviders.Physical, Microsoft.Extensions.FileSystemGlobbing, Microsoft.Extensions.Hosting.Abstractions, Microsoft.Extensions.Logging, Microsoft.Extensions.Logging.Configuration, Microsoft.Extensions.Logging.Console, Microsoft.Extensions.Logging.Debug, Microsoft.Extensions.Logging.EventLog, Microsoft.Extensions.Logging.EventSource, Microsoft.Extensions.Options, Microsoft.Extensions.Options.ConfigurationExtensions, Microsoft.Extensions.Primitives | MIT | Microsoft.Extensions.Hosting e EF Core |
 | Microsoft.Identity.Client, Microsoft.Identity.Client.Extensions.Msal | MIT | Azure.Identity |
 | Microsoft.IdentityModel.Abstractions, Microsoft.IdentityModel.JsonWebTokens, Microsoft.IdentityModel.Logging, Microsoft.IdentityModel.Protocols, Microsoft.IdentityModel.Protocols.OpenIdConnect, Microsoft.IdentityModel.Tokens, System.IdentityModel.Tokens.Jwt | MIT | Microsoft.Data.SqlClient |
+| BouncyCastle.Cryptography | MIT (inclui um bzip2 modificado sob Apache 2.0) | SSH.NET |
 | MongoDB.Bson | Apache 2.0 | MongoDB.Driver |
 | RESPite | MIT | StackExchange.Redis |
 | Serilog.Extensions.Logging | Apache 2.0 | Serilog.Extensions.Hosting |
@@ -99,6 +101,8 @@ O build do Desktop copia este arquivo, `LICENSE` e `NOTICE` para a pasta do apli
 - Onigwrap: Copyright (c) 2024 Aikawa Yataro
 - SharpCompress: Copyright (c) 2025 Adam Hathcock
 - SpreadCheetah: Copyright (c) 2020-present Sveinung
+- SSH.NET: Copyright (c) Renci e colaboradores
+- BouncyCastle.Cryptography: Copyright (c) 2000-2026 The Legion of the Bouncy Castle Inc.
 - StackExchange.Redis, RESPite: Copyright (c) 2014-2026 Stack Exchange, Inc.; 2025-2026 Marc Gravell
 - Sylvan.Data.Excel: Copyright (c) 2026 Mark Pflug
 - TextMateSharp: Copyright (c) 2021 Daniel Peñalba

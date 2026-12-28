@@ -6515,4 +6515,142 @@ public static class Strings
 
     /// <summary>Drop view</summary>
     public static string AdminDropView => Get(nameof(AdminDropView));
+
+    /// <summary>SSH/Proxy</summary>
+    public static string RouteTab => Get(nameof(RouteTab));
+
+    /// <summary>Connection</summary>
+    public static string RouteKind => Get(nameof(RouteKind));
+
+    /// <summary>Direct</summary>
+    public static string RouteDirect => Get(nameof(RouteDirect));
+
+    /// <summary>SSH tunnel</summary>
+    public static string RouteSsh => Get(nameof(RouteSsh));
+
+    /// <summary>SOCKS5 proxy</summary>
+    public static string RouteSocks => Get(nameof(RouteSocks));
+
+    /// <summary>SSH server</summary>
+    public static string RouteSshHost => Get(nameof(RouteSshHost));
+
+    /// <summary>Proxy server</summary>
+    public static string RouteProxyHost => Get(nameof(RouteProxyHost));
+
+    /// <summary>Port</summary>
+    public static string RoutePort => Get(nameof(RoutePort));
+
+    /// <summary>User</summary>
+    public static string RouteUser => Get(nameof(RouteUser));
+
+    /// <summary>SSH authentication</summary>
+    public static string RouteAuth => Get(nameof(RouteAuth));
+
+    /// <summary>Password</summary>
+    public static string RouteAuthPassword => Get(nameof(RouteAuthPassword));
+
+    /// <summary>Private key</summary>
+    public static string RouteAuthKey => Get(nameof(RouteAuthKey));
+
+    /// <summary>Key file</summary>
+    public static string RouteKeyFile => Get(nameof(RouteKeyFile));
+
+    /// <summary>Password</summary>
+    public static string RoutePassword => Get(nameof(RoutePassword));
+
+    /// <summary>Key passphrase</summary>
+    public static string RoutePassphrase => Get(nameof(RoutePassphrase));
+
+    /// <summary>Proxy to reach SSH</summary>
+    public static string RouteProxyKind => Get(nameof(RouteProxyKind));
+
+    /// <summary>None</summary>
+    public static string RouteNoProxy => Get(nameof(RouteNoProxy));
+
+    /// <summary>Proxy user</summary>
+    public static string RouteProxyUser => Get(nameof(RouteProxyUser));
+
+    /// <summary>Proxy password</summary>
+    public static string RouteProxyPassword => Get(nameof(RouteProxyPassword));
+
+    /// <summary>Delete the stored password</summary>
+    public static string RouteClearSecret => Get(nameof(RouteClearSecret));
+
+    /// <summary>Delete the proxy password</summary>
+    public static string RouteClearProxySecret => Get(nameof(RouteClearProxySecret));
+
+    /// <summary>Leave blank to keep the stored password.</summary>
+    public static string RouteKeepHint => Get(nameof(RouteKeepHint));
+
+    /// <summary>An HTTP proxy receives its user and password without encryption.</summary>
+    public static string RouteHttpProxyWarning => Get(nameof(RouteHttpProxyWarning));
+
+    /// <summary>While the connection is open, other programs on this computer can use the local port of the tunnel.</summary>
+    public static string RouteLocalPortHint => Get(nameof(RouteLocalPortHint));
+
+    /// <summary>Enter the server of the SSH/Proxy tab.</summary>
+    public static string RouteHostRequired => Get(nameof(RouteHostRequired));
+
+    /// <summary>The port of the SSH/Proxy tab is not valid.</summary>
+    public static string RoutePortInvalid => Get(nameof(RoutePortInvalid));
+
+    /// <summary>First connection to the SSH server {0}:{1}.</summary>
+    public static string HostKeyQuestion => Get(nameof(HostKeyQuestion));
+
+    /// <summary>Key {0}: SHA256:{1}</summary>
+    public static string HostKeyFingerprint => Get(nameof(HostKeyFingerprint));
+
+    /// <summary>Check the fingerprint with the server administrator before trusting it.</summary>
+    public static string HostKeyCheck => Get(nameof(HostKeyCheck));
+
+    /// <summary>Trust the key</summary>
+    public static string HostKeyTrust => Get(nameof(HostKeyTrust));
+
+    /// <summary>The key of the SSH server {0}:{1} changed. The connection was refused. If the change is expected, remove the old key in Preferences.</summary>
+    public static string HostKeyChanged => Get(nameof(HostKeyChanged));
+
+    /// <summary>The key of the SSH server was not confirmed yet: edit the connection and use Test.</summary>
+    public static string HostKeyUnconfirmed => Get(nameof(HostKeyUnconfirmed));
+
+    /// <summary>Trusted SSH server keys</summary>
+    public static string HostKeysTitle => Get(nameof(HostKeysTitle));
+
+    /// <summary>No trusted keys.</summary>
+    public static string HostKeysEmpty => Get(nameof(HostKeysEmpty));
+
+    /// <summary>Remove key</summary>
+    public static string HostKeysRemove => Get(nameof(HostKeysRemove));
+
+    /// <summary>The SSH server could not be reached.</summary>
+    public static string ErrorSshConnect => Get(nameof(ErrorSshConnect));
+
+    /// <summary>The SSH server refused the user, password or key.</summary>
+    public static string ErrorSshAuth => Get(nameof(ErrorSshAuth));
+
+    /// <summary>The key of the SSH server changed: the connection was refused. If the change is expected, remove the old key in Preferences.</summary>
+    public static string ErrorSshHostKey => Get(nameof(ErrorSshHostKey));
+
+    /// <summary>The private key file could not be read.</summary>
+    public static string ErrorSshKeyFile => Get(nameof(ErrorSshKeyFile));
+
+    /// <summary>Other users of this computer can read the private key: restrict the file permissions.</summary>
+    public static string ErrorSshKeyExposed => Get(nameof(ErrorSshKeyExposed));
+
+    /// <summary>The passphrase does not open the private key.</summary>
+    public static string ErrorSshPassphrase => Get(nameof(ErrorSshPassphrase));
+
+    /// <summary>The SSH server only offers algorithms considered weak.</summary>
+    public static string ErrorSshAlgorithm => Get(nameof(ErrorSshAlgorithm));
+
+    /// <summary>Enter the SSH password.</summary>
+    public static string ErrorSshPassword => Get(nameof(ErrorSshPassword));
+
+    /// <summary>This database does not support this kind of tunnel or proxy.</summary>
+    public static string ErrorRouteUnsupported => Get(nameof(ErrorRouteUnsupported));
+
+    /// <summary>This driver cannot check the server name through a tunnel: turn off full TLS verification or connect directly.</summary>
+    public static string ErrorVerifyFullTunnel => Get(nameof(ErrorVerifyFullTunnel));
+
+    /// <summary>The backup program cannot use the tunnel or proxy of this connection.</summary>
+    public static string ErrorBackupRoute => Get(nameof(ErrorBackupRoute));
 }

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Networking;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Common;
@@ -50,6 +51,8 @@ internal sealed class CouchbaseConnectionFactory(TimeProvider timeProvider) : IC
         var bucket = string.IsNullOrWhiteSpace(options.DatabaseOrCatalog) ? null : options.DatabaseOrCatalog.Trim();
         return new CouchbaseSession(opened.Value.Management, opened.Value.Query, bucket, descriptor);
     }
+
+    public Result<TunnelTarget> TunnelTargetFor(ConnectionOptions options) => new TunnelTarget.Dynamic();
 
     internal static Result<(Uri Management, Uri Query)> BuildAddresses(ConnectionOptions options)
     {
@@ -105,6 +108,11 @@ internal sealed class CouchbaseConnectionFactory(TimeProvider timeProvider) : IC
         HttpClient Create(Uri address)
         {
             var handler = new SocketsHttpHandler();
+            if (SocksRoute.Proxy(options) is { } proxy)
+            {
+                handler.Proxy = proxy;
+            }
+
             handler.SslOptions.RemoteCertificateValidationCallback = tls.Value.ValidationCallback;
             if (tls.Value.ClientCertificate is { } certificate)
             {

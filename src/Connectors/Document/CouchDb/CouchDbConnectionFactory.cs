@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Networking;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Common;
@@ -47,6 +48,8 @@ internal sealed class CouchDbConnectionFactory(TimeProvider timeProvider) : ICon
         return new CouchDbSession(opened.Value.Client, database, descriptor);
     }
 
+    public Result<TunnelTarget> TunnelTargetFor(ConnectionOptions options) => new TunnelTarget.Dynamic();
+
     internal static Result<Uri> BuildAddress(ConnectionOptions options)
     {
         var endpoint = options.Endpoint?.Trim();
@@ -84,6 +87,11 @@ internal sealed class CouchDbConnectionFactory(TimeProvider timeProvider) : ICon
         }
 
         var handler = new SocketsHttpHandler();
+        if (SocksRoute.Proxy(options) is { } proxy)
+        {
+            handler.Proxy = proxy;
+        }
+
         handler.SslOptions.RemoteCertificateValidationCallback = tls.Value.ValidationCallback;
         if (tls.Value.ClientCertificate is { } certificate)
         {

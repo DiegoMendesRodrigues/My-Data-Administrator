@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using MongoDB.Driver.Core.Connections;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Networking;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Common;
 using MyDataAdministrator.Domain.Connections;
@@ -51,6 +53,8 @@ internal sealed class MongoDbConnectionFactory(string connectorId, TimeProvider 
         return new MongoDbSession(opened.Value.Client, database, options.ReadOnly, descriptor);
     }
 
+    public Result<TunnelTarget> TunnelTargetFor(ConnectionOptions options) => new TunnelTarget.Dynamic();
+
     internal static Result<MongoClientSettings> BuildSettings(ConnectionOptions options)
     {
         var endpoint = options.Endpoint?.Trim();
@@ -60,6 +64,11 @@ internal sealed class MongoDbConnectionFactory(string connectorId, TimeProvider 
         }
 
         endpoint = AsAtlasAddress(endpoint);
+        if (options.SocksProxy is not null && endpoint.StartsWith("mongodb+srv://", StringComparison.OrdinalIgnoreCase))
+        {
+            // The DNS lookup of the servers would happen on this computer, outside the tunnel.
+            return Error.Unsupported("connection.route_srv_unsupported", "An mongodb+srv address cannot go through a tunnel; list the servers.");
+        }
 
         MongoClientSettings settings;
         try
@@ -135,6 +144,14 @@ internal sealed class MongoDbConnectionFactory(string connectorId, TimeProvider 
             }
 
             settings.SslSettings = ssl;
+        }
+
+        if (options.SocksProxy is { } socks)
+        {
+            settings.Socks5ProxySettings = options.SocksUserName is { } proxyUser
+                ? new Socks5ProxySettings(socks.Host, socks.Port, Socks5AuthenticationSettings.UsernamePassword(
+                    proxyUser, options.SocksSecret is { IsDisposed: false } proxySecret ? new string(proxySecret.Value.Span) : string.Empty))
+                : new Socks5ProxySettings(socks.Host, socks.Port);
         }
 
         // A write is sent once: after a lost connection the result is unknown and the user reads again (ADR-MDA-080).

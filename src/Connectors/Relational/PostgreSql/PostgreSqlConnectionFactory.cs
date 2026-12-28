@@ -15,6 +15,8 @@ internal sealed class PostgreSqlConnectionFactory(PostgreSqlProvider provider, T
     public const string DefaultDatabase = "postgres";
     public const string ApplicationName = "My Data Administrator";
 
+    protected override int? TunnelDefaultPort => DefaultPort;
+
     /// <summary>Builds the Npgsql connection string. The result holds the password: never log it.</summary>
     internal Result<NpgsqlConnectionStringBuilder> BuildConnectionString(ConnectionOptions options)
     {
@@ -69,6 +71,12 @@ internal sealed class PostgreSqlConnectionFactory(PostgreSqlProvider provider, T
             builder.Password = new string(secret.Value.Span);
         }
 
+        if (options.TransportEndpoint is { } local)
+        {
+            builder.Host = local.Address.ToString();
+            builder.Port = local.Port;
+        }
+
         if (options.ReadOnly)
         {
             builder.Options = "-c default_transaction_read_only=on";
@@ -93,6 +101,14 @@ internal sealed class PostgreSqlConnectionFactory(PostgreSqlProvider provider, T
         }
 
         var connection = new NpgsqlConnection(builder.Value.ConnectionString);
+        var server = builder.Value.Host;
+        if (options.TransportEndpoint is not null && ServerEndpoint.TryParse(options.Endpoint, out var real))
+        {
+            // The driver connects to the tunnel but checks the certificate and sends SNI for the real server.
+            server = real.Host;
+            connection.SslClientAuthenticationOptionsCallback = tls => tls.TargetHost = real.Host;
+        }
+
         try
         {
             await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
@@ -100,7 +116,7 @@ internal sealed class PostgreSqlConnectionFactory(PostgreSqlProvider provider, T
             command.CommandText = "SELECT current_database(), current_setting('server_version')";
             await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
             await reader.ReadAsync(cancellationToken).ConfigureAwait(false);
-            var identity = $"{reader.GetString(0)}@{builder.Value.Host}";
+            var identity = $"{reader.GetString(0)}@{server}";
             var version = reader.GetString(1);
             return new OpenedConnection(connection, identity, version);
         }

@@ -97,6 +97,30 @@ if docker run -d --name mda-ferretdb -e FERRETDB_AUTH=false -p 27018:27017 ghcr.
   done
 fi
 
+# OpenSSH server for the tunnel tests (ADR-MDA-088). It shares the network of the runner, and the names db-postgres and
+# db-mysql exist only inside it: a connection that works with them went through the tunnel.
+ssh_passphrase="Mda-$(openssl rand -hex 12)"
+echo "::add-mask::${ssh_passphrase}"
+docker run -d --name mda-sshd --network host --add-host db-postgres:127.0.0.1 --add-host db-mysql:127.0.0.1 \
+  -e MDA_PASSWORD="${password}" alpine:3.21 sh -c '
+    apk add --no-cache openssh-server >/dev/null &&
+    adduser -D mda && echo "mda:${MDA_PASSWORD}" | chpasswd &&
+    ssh-keygen -q -t ed25519 -N "" -f /etc/ssh/ssh_host_ed25519_key &&
+    exec /usr/sbin/sshd -D -e -p 2222 -o HostKey=/etc/ssh/ssh_host_ed25519_key \
+      -o AllowTcpForwarding=yes -o PasswordAuthentication=yes -o PubkeyAuthentication=yes' >/dev/null
+wait_until mda-sshd sh -c 'ssh-keyscan -p 2222 localhost 2>/dev/null | grep -q ed25519'
+ssh-keygen -q -t ed25519 -N "${ssh_passphrase}" -f "${RUNNER_TEMP}/mda-ssh-key"
+docker exec -i mda-sshd sh -c 'mkdir -p /home/mda/.ssh && cat > /home/mda/.ssh/authorized_keys && chown -R mda /home/mda/.ssh && chmod 700 /home/mda/.ssh && chmod 600 /home/mda/.ssh/authorized_keys' \
+  < "${RUNNER_TEMP}/mda-ssh-key.pub"
+fingerprint="$(docker exec mda-sshd ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub | awk '{print $2}')"
+{
+  echo "MDA_TEST_SSH=localhost:2222;mda;${password}"
+  echo "MDA_TEST_SSH_FINGERPRINT=${fingerprint#SHA256:}"
+  echo "MDA_TEST_SSH_KEY=${RUNNER_TEMP}/mda-ssh-key"
+  echo "MDA_TEST_SSH_PASSPHRASE=${ssh_passphrase}"
+  echo "MDA_TEST_SSH_CONTAINER=mda-sshd"
+} >> "${GITHUB_ENV}"
+
 # Client programs of the backup tests (ADR-MDA-059): each wrapper runs the program of the same image as its server, so the
 # versions always match and nothing else is installed. Only /tmp is shared, where the tests write.
 tools="${RUNNER_TEMP}/mda-backup-tools"
@@ -106,7 +130,7 @@ wrapper() {
   cat > "${tools}/${name}" <<WRAPPER
 #!/bin/sh
 exec docker run --rm -i --network host --user "\$(id -u):\$(id -g)" -v /tmp:/tmp \
-  -e HOME=/tmp -e PGHOST -e PGPORT -e PGDATABASE -e PGUSER -e PGPASSWORD -e PGSSLMODE -e PGSSLROOTCERT \
+  -e HOME=/tmp -e PGHOST -e PGHOSTADDR -e PGPORT -e PGDATABASE -e PGUSER -e PGPASSWORD -e PGSSLMODE -e PGSSLROOTCERT \
   -e ISC_USER -e ISC_PASSWORD -e REDISCLI_AUTH --entrypoint ${program} ${image} "\$@"
 WRAPPER
   chmod +x "${tools}/${name}"

@@ -14,6 +14,8 @@ internal sealed class MySqlFamilyConnectionFactory(MySqlFamilyProvider provider,
     public const uint DefaultPort = 3306;
     public const string ApplicationName = "My Data Administrator";
 
+    protected override int? TunnelDefaultPort => (int)DefaultPort;
+
     /// <summary>Builds the connection string. The result holds the password: never log it.</summary>
     internal Result<MySqlConnectionStringBuilder> BuildConnectionString(ConnectionOptions options)
     {
@@ -87,7 +89,42 @@ internal sealed class MySqlFamilyConnectionFactory(MySqlFamilyProvider provider,
             builder.Password = new string(secret.Value.Span);
         }
 
+        if (options.TransportEndpoint is { } local)
+        {
+            builder.Server = local.Address.ToString();
+            builder.Port = (uint)local.Port;
+
+            // The driver would compare the certificate with the local address: the callback set at opening validates instead,
+            // and the driver only calls it in the Required mode.
+            if (builder.SslMode is MySqlSslMode.VerifyFull or MySqlSslMode.VerifyCA)
+            {
+                builder.SslMode = MySqlSslMode.Required;
+                builder.SslCa = string.Empty;
+            }
+        }
+
         return builder;
+    }
+
+    /// <summary>The certificate check of a tunnelled connection that asks for one; null when the driver does it itself.</summary>
+    internal static Result<System.Net.Security.RemoteCertificateValidationCallback?> TunnelValidation(ConnectionOptions options)
+    {
+        var mode = options.ProviderOptions.GetValueOrDefault(TlsOptionKeys.Mode);
+        if (options.TransportEndpoint is null || !(options.VerifiesServerName || mode == TlsModes.VerifyCa)
+            || !ServerEndpoint.TryParse(options.Endpoint, out var endpoint))
+        {
+            return Result<System.Net.Security.RemoteCertificateValidationCallback?>.Success(null);
+        }
+
+        var material = TlsMaterial.Load(options.ProviderOptions);
+        if (material.IsFailure)
+        {
+            return material.Error;
+        }
+
+        material.Value.ClientCertificate?.Dispose();
+        return Result<System.Net.Security.RemoteCertificateValidationCallback?>.Success(
+            TlsMaterial.ServerNameValidator(endpoint.Host, options.VerifiesServerName, material.Value.Authorities));
     }
 
     protected override async Task<Result<OpenedConnection>> OpenConnectionAsync(
@@ -105,7 +142,17 @@ internal sealed class MySqlFamilyConnectionFactory(MySqlFamilyProvider provider,
             return Error.Cancelled;
         }
 
+        var validation = TunnelValidation(options);
+        if (validation.IsFailure)
+        {
+            return validation.Error;
+        }
+
         var connection = new MySqlConnection(builder.Value.ConnectionString);
+        connection.RemoteCertificateValidationCallback = validation.Value;
+        var server = options.TransportEndpoint is not null && ServerEndpoint.TryParse(options.Endpoint, out var real)
+            ? real.Host
+            : builder.Value.Server;
         try
         {
             await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
@@ -116,7 +163,7 @@ internal sealed class MySqlFamilyConnectionFactory(MySqlFamilyProvider provider,
             await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
             await reader.ReadAsync(cancellationToken).ConfigureAwait(false);
             var database = reader.IsDBNull(0) ? null : reader.GetString(0);
-            var identity = database is null ? builder.Value.Server : $"{database}@{builder.Value.Server}";
+            var identity = database is null ? server : $"{database}@{server}";
             return new OpenedConnection(connection, identity, reader.GetString(1));
         }
         catch (Exception ex)

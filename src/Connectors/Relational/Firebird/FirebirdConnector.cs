@@ -22,7 +22,10 @@ public sealed class FirebirdConnector : IDatabaseConnector, ICapabilityProvider
     public FirebirdConnector(TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
-        Descriptor = new ConnectorDescriptor(Id, "Firebird", "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.UsernamePassword)]);
+        Descriptor = new ConnectorDescriptor(Id, "Firebird", "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.UsernamePassword)])
+        {
+            Network = new NetworkSupport(NetworkModes.SshForward, VerifyFullThroughTunnel: true),
+        };
         var provider = new FirebirdProvider(Id, "Firebird");
         ConnectionFactory = new FirebirdConnectionFactory(provider, timeProvider);
         MetadataProvider = new FirebirdMetadataProvider(provider);

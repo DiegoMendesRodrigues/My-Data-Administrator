@@ -19,7 +19,10 @@ public sealed class OracleConnector : IDatabaseConnector, ICapabilityProvider
     public OracleConnector(TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
-        Descriptor = new ConnectorDescriptor(Id, "Oracle Database", "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.UsernamePassword)], HasSchemas: true);
+        Descriptor = new ConnectorDescriptor(Id, "Oracle Database", "Relational", Version, ["windows", "linux"], [nameof(AuthenticationKind.UsernamePassword)], HasSchemas: true)
+        {
+            Network = new NetworkSupport(NetworkModes.SshForward, VerifyFullThroughTunnel: false),
+        };
         var provider = new OracleProvider(Id, "Oracle");
         ConnectionFactory = new OracleConnectionFactory(provider, timeProvider);
         MetadataProvider = new OracleMetadataProvider(provider);

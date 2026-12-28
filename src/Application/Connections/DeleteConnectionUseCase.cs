@@ -44,7 +44,7 @@ internal sealed partial class DeleteConnectionUseCase(
             return deleted.Error;
         }
 
-        if (found.Value.Secret is { } secret)
+        foreach (var secret in found.Value.AllSecrets)
         {
             var removed = await secrets.DeleteAsync(secret, CancellationToken.None);
             if (removed.IsFailure)
