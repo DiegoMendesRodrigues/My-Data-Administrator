@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aprovado** (27/12/2026; Fase 13); não implementado |
+| Status | **Aprovado** (27/12/2026; Fase 13); prova de conceito feita em 28/12/2026 com decisão de **seguir**; depurador ainda não implementado |
 | Data | 2026-12-27 |
 | Requisitos | Sem requisito na EFT (proposto: novo RF na EFT 1.5); RF-MDA-015, RNF-MDA-009 e 010 |
 | Substitui | — |
@@ -76,3 +76,24 @@ Em 27/12/2026 o responsável aprovou este ADR **com as recomendações** abaixo.
 2. Ocultar valores quando o log do servidor os gravaria: recomendação **sim**.
 3. Scanner próprio: recomendação **sim**.
 4. Criar o requisito na EFT.
+
+## Resultado da prova de conceito (28/12/2026): seguir
+
+Workflow `Debugger` (`tests/Integration/Integration.PostgreSql/DebuggerPoc`), PostgreSQL 13 a 17 em container: 9 testes de 9 em cada versão, nenhum pulado.
+
+Verificado, no modo por instrumentação (funções marcadas à mão, sem scanner):
+
+- o aviso chega enquanto o comando está parado há 30 s (com `CommandTimeout = 0`);
+- ponto de parada em laço para em toda volta; passo a passo; ponto incluído com a função parada; pausa de uma função em execução; abortar não deixa alterações;
+- a sonda, escrita como atribuição, não muda `FOUND` nem `ROW_COUNT`, e o número da linha de um erro é o mesmo da função original;
+- se a sessão de controle cai, o alvo é interrompido com `query_canceled`, que `WHEN OTHERS` não captura; se a sessão alvo cai, nada fica.
+
+No modo `pldebugger` (`pldbg_oid_debug` e `pldbg_attach_to_port`): parar, avançar um passo, ler variável e abortar.
+
+O que a prova ensinou para as Sprints 105 e 106:
+
+- cada porta tem **duas chaves usadas em alternância** (a contagem vem de sequências temporárias, que um bloco `EXCEPTION` não desfaz), para soltar a parada atual não liberar a seguinte;
+- uma parada só vale quando `pg_locks` mostra o alvo esperando: o aviso pode ser de uma linha já passada;
+- a variável da sonda precisa de um `DECLARE`, criado quando a função não tem.
+
+Não verificado: o scanner, serviços gerenciados, `log_min_messages` e a ligação do `pldebugger` a partir do aplicativo com um usuário sem superusuário.
