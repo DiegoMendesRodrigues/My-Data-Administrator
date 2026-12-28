@@ -1,0 +1,71 @@
+name: Debugger
+
+# Proof of concept of the PL/pgSQL debugger (ADR-MDA-091, Sprint 104) on every supported PostgreSQL version, with and
+# without pldebugger. The regular CI job skips these tests.
+on:
+  pull_request:
+    paths:
+      - 'tests/Integration/Integration.PostgreSql/DebuggerPoc/**'
+      - '.github/workflows/debugger.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: debugger-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  CI: true
+
+jobs:
+  poc:
+    name: Debugger PoC (PostgreSQL ${{ matrix.postgres }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: [13, 14, 15, 16, 17]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Start PostgreSQL
+        env:
+          VERSION: ${{ matrix.postgres }}
+        run: |
+          set -euo pipefail
+          password="Mda-$(openssl rand -hex 12)"
+          echo "::add-mask::${password}"
+          ready() { for _ in $(seq 60); do docker exec mda-debug pg_isready -h 127.0.0.1 -U postgres >/dev/null && return; sleep 2; done; docker logs mda-debug; exit 1; }
+          docker run -d --name mda-debug -e POSTGRES_PASSWORD="${password}" -p 5432:5432 "postgres:${VERSION}" >/dev/null
+          ready
+          if docker exec mda-debug sh -c "apt-get update >/dev/null && apt-get install -y --no-install-recommends postgresql-${VERSION}-pldebugger >/dev/null"; then
+            docker exec mda-debug psql -U postgres -c "ALTER SYSTEM SET shared_preload_libraries = 'plugin_debugger'"
+            docker restart mda-debug >/dev/null
+            ready
+            echo "MDA_TEST_PG_PLDEBUGGER=true" >> "${GITHUB_ENV}"
+          else
+            echo "::warning::pldebugger is not available for PostgreSQL ${VERSION}; only the instrumentation mode is tested."
+          fi
+          echo "MDA_TEST_PG_DEBUG=Host=localhost;Port=5432;Username=postgres;Password=${password}" >> "${GITHUB_ENV}"
+
+      - name: Restore
+        run: dotnet restore MyDataAdministrator.sln --locked-mode
+
+      - name: Build
+        run: dotnet build tests/Integration/Integration.PostgreSql/Integration.PostgreSql.csproj -c Release --no-restore
+
+      - name: Proof of concept
+        run: dotnet test --project tests/Integration/Integration.PostgreSql/Integration.PostgreSql.csproj -c Release --no-build --filter-namespace "*DebuggerPoc"
