@@ -21,6 +21,9 @@ public interface IDatabaseConnector
     /// </summary>
     IReadOnlyList<string>? ListSources() => null;
 
+    /// <summary>Debugging of routines (ADR-MDA-091), null when the database has none.</summary>
+    Debugging.IRoutineDebugProvider? Debugger => null;
+
     /// <summary>Reads metadata.</summary>
     IMetadataProvider MetadataProvider { get; }
 
