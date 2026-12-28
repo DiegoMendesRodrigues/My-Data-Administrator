@@ -95,6 +95,13 @@ internal sealed record MarkedFunction(string Name, string Arguments, string Retu
             }
         }
 
+        // A body without DECLARE gets one on the line of its first BEGIN.
+        if (!lines.Any(l => l.TrimStart().StartsWith("DECLARE", StringComparison.Ordinal)))
+        {
+            var begin = Array.FindIndex(lines, l => l.TrimStart().StartsWith("BEGIN", StringComparison.Ordinal));
+            lines[begin] = "DECLARE mda_probe boolean; " + lines[begin];
+        }
+
         return Create("pg_temp", string.Join('\n', lines));
     }
 
