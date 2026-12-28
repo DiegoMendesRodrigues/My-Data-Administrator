@@ -15,4 +15,11 @@ public sealed record ConnectionContext(
     ConnectorId ConnectorId,
     EnvironmentKind Environment,
     bool ReadOnly,
-    string? DatabaseOrCatalog);
+    string? DatabaseOrCatalog)
+{
+    /// <summary>The dialect chosen in the profile; only set for a connector that cannot know it (ODBC).</summary>
+    public string? SqlDialect { get; init; }
+
+    /// <summary>What names the dialect of this connection for the SQL engine: the chosen one, else the connector.</summary>
+    public string DialectKey => SqlDialect ?? ConnectorId.Value;
+}

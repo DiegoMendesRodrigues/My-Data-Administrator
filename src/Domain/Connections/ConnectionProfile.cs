@@ -334,7 +334,14 @@ public sealed class ConnectionProfile
 
     /// <summary>Builds the immutable context used by connectors and safety checks.</summary>
     public ConnectionContext ToContext() =>
-        new(Id, ConnectorId, Environment, ReadOnly, DatabaseOrCatalog);
+        new(Id, ConnectorId, Environment, ReadOnly, DatabaseOrCatalog)
+        {
+            // Only the generic connector takes a dialect from the profile: for the others it would change what the
+            // classifier reads as a write (ADR-MDA-090).
+            SqlDialect = ConnectorId.Value == "odbc" && ProviderOptions.TryGetValue("sql_dialect", out var dialect) && dialect.Trim().Length > 0
+                ? dialect.Trim()
+                : null,
+        };
 
     private static Error? Validate(
         string name,

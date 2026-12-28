@@ -318,7 +318,7 @@ internal sealed class TransferTableUseCase(
         }
 
         var read = browse.Value with { TimeoutSeconds = limits.MaxCommandTimeoutSeconds };
-        if (classifier.Classify(source.Context.ConnectorId.Value, read.Text) != StatementIntent.Read)
+        if (classifier.Classify(source.Context.DialectKey, read.Text) != StatementIntent.Read)
         {
             return new Error("transfer.generated_not_read", "The generated command is not a read and was not run.", ErrorCategory.Provider);
         }
@@ -439,7 +439,7 @@ internal sealed class TransferTableUseCase(
         }
 
         var read = command.Value with { TimeoutSeconds = limits.MaxCommandTimeoutSeconds };
-        if (classifier.Classify(target.Context.ConnectorId.Value, read.Text) != StatementIntent.Read)
+        if (classifier.Classify(target.Context.DialectKey, read.Text) != StatementIntent.Read)
         {
             return new Error("transfer.generated_not_read", "The generated command is not a read and was not run.", ErrorCategory.Provider);
         }

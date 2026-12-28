@@ -119,6 +119,58 @@ public sealed class RemoteDbConnection(HostLaunchOptions launch, string provider
     /// <inheritdoc />
     public override void ChangeDatabase(string databaseName) => throw new NotSupportedException();
 
+    /// <summary>Most rows of a schema collection that are read.</summary>
+    public const int MaxSchemaRows = 50_000;
+
+    /// <inheritdoc />
+    public override Task<DataTable> GetSchemaAsync(string collectionName, CancellationToken cancellationToken = default) =>
+        GetSchemaAsync(collectionName, [], cancellationToken);
+
+    /// <inheritdoc />
+    public override async Task<DataTable> GetSchemaAsync(string collectionName, string?[] restrictionValues, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(collectionName);
+        ArgumentNullException.ThrowIfNull(restrictionValues);
+        if (_state != ConnectionState.Open || ActiveReader is not null)
+        {
+            throw new InvalidOperationException("The connection is not free to read the schema.");
+        }
+
+        var request = Wire.Build(Wire.Schema, w =>
+        {
+            w.Write(collectionName);
+            w.Write(restrictionValues.Length);
+            foreach (var value in restrictionValues)
+            {
+                w.Write(value is not null);
+                if (value is not null)
+                {
+                    w.Write(value);
+                }
+            }
+        });
+
+        var table = new DataTable(collectionName) { Locale = System.Globalization.CultureInfo.InvariantCulture };
+        await using var reader = await RemoteDbDataReader.SendAsync(this, request, cancellationToken).ConfigureAwait(false);
+        for (var i = 0; i < reader.FieldCount; i++)
+        {
+            table.Columns.Add(reader.GetName(i), typeof(object));
+        }
+
+        while (table.Rows.Count < MaxSchemaRows && await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var values = new object[reader.FieldCount];
+            for (var i = 0; i < values.Length; i++)
+            {
+                values[i] = reader.IsDBNull(i) ? DBNull.Value : reader.GetValue(i);
+            }
+
+            table.Rows.Add(values);
+        }
+
+        return table;
+    }
+
     /// <inheritdoc />
     protected override DbTransaction BeginDbTransaction(IsolationLevel isolationLevel) =>
         BeginDbTransactionAsync(isolationLevel, CancellationToken.None).AsTask().GetAwaiter().GetResult();

@@ -125,7 +125,7 @@ internal sealed class ExportDataUseCase(
                 return ApplicationErrors.SqlTooLong(limits.MaxSqlLength);
             }
 
-            var split = splitter.Split(dialects.Resolve(handle.Context.ConnectorId.Value).Id, sql);
+            var split = splitter.Split(dialects.Resolve(handle.Context.DialectKey).Id, sql);
             if (split.Statements.Count != 1 || !split.IsComplete || split.HasBatchRepeat)
             {
                 return Error.Validation("export.requires_single_read", "Only one read statement can be exported.");
@@ -135,7 +135,7 @@ internal sealed class ExportDataUseCase(
         }
 
         command = command with { TimeoutSeconds = limits.MaxCommandTimeoutSeconds };
-        if (classifier.Classify(handle.Context.ConnectorId.Value, command.Text) != StatementIntent.Read)
+        if (classifier.Classify(handle.Context.DialectKey, command.Text) != StatementIntent.Read)
         {
             return request.ObjectId is null
                 ? Error.Validation("export.requires_single_read", "Only one read statement can be exported.")

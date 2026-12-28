@@ -202,7 +202,8 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
     {
         ArgumentNullException.ThrowIfNull(connection);
         await using var dbCommand = CreateCommand(connection, transaction, command);
-        return await ReadResultsAsync(dbCommand, stopEarly: !command.ReadAllResultSets && (transaction is null || !Provider.CancelAbortsTransaction), cancellationToken).ConfigureAwait(false);
+        var stopEarly = !command.ReadAllResultSets && (transaction is null || !Provider.CancelAbortsTransaction);
+        return await ReadResultsAsync(dbCommand, stopEarly, cancellationToken, command.SkipRows, command.MaxRows).ConfigureAwait(false);
     }
 
     /// <summary>Creates the driver command with bound parameters (never concatenated).</summary>
@@ -235,7 +236,8 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
     /// <paramref name="stopEarly"/>, a truncated result set cancels the rest of the command instead
     /// of draining it from the server (not inside a transaction when cancelling would abort it).
     /// </summary>
-    protected async Task<Result<QueryExecutionResult>> ReadResultsAsync(DbCommand command, bool stopEarly, CancellationToken cancellationToken)
+    protected async Task<Result<QueryExecutionResult>> ReadResultsAsync(
+        DbCommand command, bool stopEarly, CancellationToken cancellationToken, int skipRows = 0, int? maxRows = null)
     {
         ArgumentNullException.ThrowIfNull(command);
         var started = Stopwatch.GetTimestamp();
@@ -259,8 +261,14 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
                     columns[i] = new ColumnDefinition(reader.GetName(i), reader.GetDataTypeName(i), Provider.FieldType(reader, i), null);
                 }
 
+                while (skipRows > 0 && await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+                {
+                    skipRows--;
+                }
+
                 var rows = new List<IReadOnlyList<object?>>();
-                while (rows.Count < AdoNetProvider.MaxBufferedRowsPerSet && await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+                var limit = Math.Min(maxRows ?? AdoNetProvider.MaxBufferedRowsPerSet, AdoNetProvider.MaxBufferedRowsPerSet);
+                while (rows.Count < limit && await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
                 {
                     var row = new object?[columns.Length];
                     for (var i = 0; i < row.Length; i++)
@@ -272,7 +280,7 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
                 }
 
                 resultSets.Add(QueryResultSet.FromRows(columns, rows));
-                if (rows.Count == AdoNetProvider.MaxBufferedRowsPerSet && stopEarly)
+                if (rows.Count == limit && stopEarly)
                 {
                     truncated = true;
                     break;

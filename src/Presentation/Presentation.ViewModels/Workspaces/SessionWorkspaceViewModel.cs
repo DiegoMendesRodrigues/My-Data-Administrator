@@ -195,7 +195,13 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
     internal IStatementSplitter Splitter => _splitter;
 
-    internal string DialectId => _dialects.Resolve(Profile.ConnectorId).Id;
+    internal string DialectId => _dialects.Resolve(DialectKey).Id;
+
+    // The generic connector takes the dialect chosen in the profile (ADR-MDA-090).
+    private string DialectKey => Profile.ConnectorId == "odbc"
+        && Profile.ProviderOptions?.FirstOrDefault(o => string.Equals(o.Key, "sql_dialect", StringComparison.OrdinalIgnoreCase)).Value is { Length: > 0 } chosen
+        ? chosen
+        : Profile.ConnectorId;
 
     internal ISqlParameterService? Parameters { get; }
 
@@ -796,7 +802,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     public async Task<EditorCompletion?> GetCompletionAsync(CancellationToken cancellationToken)
     {
         var text = Document.GetText();
-        var dialect = _dialects.Resolve(Profile.ConnectorId).Id;
+        var dialect = DialectId;
         var context = _completion.Analyze(dialect, text, Document.CaretOffset);
         if (!context.CanComplete)
         {

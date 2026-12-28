@@ -120,7 +120,7 @@ internal static class TableCopy
         }
 
         var command = new DatabaseCommand("SELECT COUNT(*) FROM " + quoted, new Dictionary<string, object?>(), limits.MaxCommandTimeoutSeconds, true);
-        if (classifier.Classify(handle.Context.ConnectorId.Value, command.Text) != StatementIntent.Read)
+        if (classifier.Classify(handle.Context.DialectKey, command.Text) != StatementIntent.Read)
         {
             return new Error("transfer.generated_not_read", "The generated command is not a read and was not run.", ErrorCategory.Provider);
         }
@@ -209,7 +209,7 @@ internal static class TableCopy
         }
 
         var read = browse.Value with { TimeoutSeconds = limits.MaxCommandTimeoutSeconds };
-        if (classifier.Classify(source.Context.ConnectorId.Value, read.Text) != StatementIntent.Read)
+        if (classifier.Classify(source.Context.DialectKey, read.Text) != StatementIntent.Read)
         {
             return (0, 0, new Error("transfer.generated_not_read", "The generated command is not a read and was not run.", ErrorCategory.Provider));
         }

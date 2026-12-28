@@ -25,6 +25,12 @@ internal static class DriverCatalog
 
     public static DbProviderFactory? Resolve(string providerId)
     {
+        // ODBC ships with the helper; the drivers behind it are the ones the user installed (ADR-MDA-090).
+        if (providerId == "odbc")
+        {
+            return System.Data.Odbc.OdbcFactory.Instance;
+        }
+
         if (!Drivers.TryGetValue(providerId, out var driver))
         {
             return null;

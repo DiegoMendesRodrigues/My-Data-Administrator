@@ -7,6 +7,9 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Connectors\Isolation\Connector.Isolation.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Data.Odbc" />
+  </ItemGroup>
 
   <!-- ADR-MDA-007: manifest of hashes the application checks before it starts the helper. -->
   <Target Name="WriteHostManifest" AfterTargets="Build">
@@ -15,10 +18,20 @@
     </PropertyGroup>
     <ItemGroup>
       <_HostFile Include="$(OutDir)$(AssemblyName).dll;$(OutDir)$(AssemblyName)$(_ExeExtension);$(OutDir)MyDataAdministrator.Connectors.Isolation.dll" />
+      <!-- The ODBC assembly and the files that decide where it is loaded from (ADR-MDA-090). -->
+      <_HostFile Include="$(OutDir)$(AssemblyName).deps.json;$(OutDir)$(AssemblyName).runtimeconfig.json;$(OutDir)System.Data.Odbc.dll" />
+      <_HostRuntimeFile Include="$(OutDir)runtimes/**/System.Data.Odbc.dll" />
+      <!-- The path under the output folder, kept apart: the hash task loses the recursive folder. -->
+      <_HostRuntimeFile>
+        <Relative>$([MSBuild]::MakeRelative('$(MSBuildProjectDirectory)/$(OutDir)', '%(FullPath)'))</Relative>
+      </_HostRuntimeFile>
     </ItemGroup>
     <GetFileHash Files="@(_HostFile)" Algorithm="SHA256" HashEncoding="hex">
       <Output TaskParameter="Items" ItemName="_HostHash" />
     </GetFileHash>
-    <WriteLinesToFile File="$(OutDir)host.sha256" Lines="@(_HostHash->'%(FileHash)  %(Filename)%(Extension)')" Overwrite="true" />
+    <GetFileHash Files="@(_HostRuntimeFile)" Algorithm="SHA256" HashEncoding="hex">
+      <Output TaskParameter="Items" ItemName="_HostRuntimeHash" />
+    </GetFileHash>
+    <WriteLinesToFile File="$(OutDir)host.sha256" Lines="@(_HostHash->'%(FileHash)  %(Filename)%(Extension)');@(_HostRuntimeHash->'%(FileHash)  %(Relative)')" Overwrite="true" />
   </Target>
 </Project>

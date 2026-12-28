@@ -51,7 +51,7 @@ public interface ISqlDialectRegistry
     /// <summary>The dialects, <c>ansi</c> included.</summary>
     IReadOnlyList<SqlDialectInfo> Dialects { get; }
 
-    /// <summary>The dialect of a connector, or <c>ansi</c> when the connector has none.</summary>
+    /// <summary>The dialect of a connector, or <c>ansi</c> when the connector has none. A dialect ID resolves to itself.</summary>
     SqlDialectInfo Resolve(string connectorId);
 
     /// <summary>Whether the connector is mapped explicitly (to <c>ansi</c> too), so a new connector without a dialect can be caught by a test.</summary>

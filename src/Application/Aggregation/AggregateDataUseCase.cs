@@ -178,7 +178,7 @@ internal sealed class AggregateDataUseCase(
             return ApplicationErrors.SqlTooLong(limits.MaxSqlLength);
         }
 
-        var split = splitter.Split(dialects.Resolve(handle.Context.ConnectorId.Value).Id, request.Sql);
+        var split = splitter.Split(dialects.Resolve(handle.Context.DialectKey).Id, request.Sql);
         if (split.Statements.Count != 1 || !split.IsComplete || split.HasBatchRepeat)
         {
             return SingleRead;
@@ -205,7 +205,7 @@ internal sealed class AggregateDataUseCase(
         bool generated,
         CancellationToken cancellationToken)
     {
-        if (classifier.Classify(handle.Context.ConnectorId.Value, command.Text) != StatementIntent.Read)
+        if (classifier.Classify(handle.Context.DialectKey, command.Text) != StatementIntent.Read)
         {
             return generated
                 ? new Error("aggregate.generated_not_read", "The generated command is not a read and was not run.", ErrorCategory.Provider)

@@ -227,7 +227,7 @@ internal sealed class SearchDataUseCase(
         }
 
         var command = built.Value with { TimeoutSeconds = SearchLimits.TableTimeoutSeconds };
-        if (classifier.Classify(handle.Context.ConnectorId.Value, command.Text) != StatementIntent.Read)
+        if (classifier.Classify(handle.Context.DialectKey, command.Text) != StatementIntent.Read)
         {
             return new Error("search.generated_not_read", "The generated command is not a read and was not run.", ErrorCategory.Provider);
         }

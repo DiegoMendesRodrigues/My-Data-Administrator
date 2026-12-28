@@ -38,6 +38,7 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | Avalonia.AvaloniaEdit, AvaloniaEdit.TextMate | 12.0.0 | MIT | Editor SQL (ADR-MDA-001) | https://github.com/AvaloniaUI/AvaloniaEdit |
 | Avalonia.Controls.DataGrid | 12.1.2 | MIT | Grade de dados e de resultados (ADR-MDA-017) | https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid |
 | SpreadCheetah | 1.29.0 | MIT | Gravação de XLSX em fluxo na exportação (ADR-MDA-019) | https://github.com/sveinungf/spreadcheetah |
+| System.Data.Odbc | 10.0.0 | MIT | Driver ODBC, só no host auxiliar (ADR-MDA-090) | https://github.com/dotnet/runtime |
 | SSH.NET | 2026.0.1 | MIT | Túnel SSH (ADR-MDA-088) | https://github.com/sshnet/SSH.NET |
 | Sylvan.Data.Excel | 0.5.8 | MIT | Leitura de XLSX em fluxo na importação (ADR-MDA-019) | https://github.com/MarkPflug/Sylvan.Data.Excel |
 | Bogus | 35.6.5 | MIT (com partes BSD-3-Clause) | Geração de dados fictícios (ADR-MDA-077) | https://github.com/bchavez/Bogus |

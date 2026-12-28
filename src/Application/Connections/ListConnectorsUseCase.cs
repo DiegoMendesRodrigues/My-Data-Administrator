@@ -22,6 +22,7 @@ internal sealed class ListConnectorsUseCase(IConnectorRegistry connectors) : ILi
         {
             DefaultDatabase = descriptor.DefaultDatabase,
             Network = descriptor.Network.Modes,
+            Sources = found ? connector!.ListSources() : null,
         };
     }
 }

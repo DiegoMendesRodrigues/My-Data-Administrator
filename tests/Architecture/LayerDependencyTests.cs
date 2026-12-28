@@ -208,6 +208,14 @@ public sealed class LayerDependencyTests
             ]
         },
         {
+            // The ODBC driver is loaded by the helper only: no reference to System.Data.Odbc here (ADR-MDA-090).
+            Name(OdbcConnectorAssembly),
+            [
+                Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly),
+                Name(RelationalCommonAssembly), Name(IsolationAssembly), Name(ConnectorsCommonAssembly), "Microsoft.Extensions.DependencyInjection.Abstractions",
+            ]
+        },
+        {
             Name(DynamoDbConnectorAssembly),
             [
                 Name(PrimitivesAssembly), Name(DomainAssembly), Name(SecurityAbstractionsAssembly), Name(ApplicationAbstractionsAssembly), Name(ConnectorsCommonAssembly),

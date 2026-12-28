@@ -48,6 +48,12 @@ public sealed record DatabaseCommand(
     /// </summary>
     public bool ReadAllResultSets { get; init; }
 
+    /// <summary>Rows of the first result set the executor discards: paging for a driver whose dialect is unknown (ODBC).</summary>
+    public int SkipRows { get; init; }
+
+    /// <summary>Most rows kept per result set, when the text itself cannot limit them.</summary>
+    public int? MaxRows { get; init; }
+
     /// <summary>What the typed statement does to the transaction, so that a lost connection is never replaced in silence.</summary>
     public TransactionEffect TransactionEffect { get; init; }
 }

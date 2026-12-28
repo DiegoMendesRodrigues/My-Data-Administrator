@@ -6515,4 +6515,31 @@ A restore replaces the current data.</value>
   <data name="ErrorBackupRoute" xml:space="preserve">
     <value>The backup program cannot use the tunnel or proxy of this connection.</value>
   </data>
+  <data name="EditorSources" xml:space="preserve">
+    <value>Sources and drivers found</value>
+  </data>
+  <data name="EditorSourcesHint" xml:space="preserve">
+    <value>Use DSN=name or DRIVER=name. Passwords stored in the DSN itself stay outside the application's vault.</value>
+  </data>
+  <data name="EditorDataSource" xml:space="preserve">
+    <value>Data source</value>
+  </data>
+  <data name="EditorDialect" xml:space="preserve">
+    <value>SQL dialect of the server</value>
+  </data>
+  <data name="ErrorParametersUnsupported" xml:space="preserve">
+    <value>This connection does not accept named parameters (:name).</value>
+  </data>
+  <data name="ErrorOdbcSource" xml:space="preserve">
+    <value>Choose a data source, written as DSN=name or DRIVER=name.</value>
+  </data>
+  <data name="ErrorOdbcSensitive" xml:space="preserve">
+    <value>Passwords go in the password field, never in the attributes.</value>
+  </data>
+  <data name="ErrorOdbcMissing" xml:space="preserve">
+    <value>The ODBC driver manager was not found. On Linux, install unixODBC and the database driver.</value>
+  </data>
+  <data name="ErrorOdbcNotFound" xml:space="preserve">
+    <value>The data source or ODBC driver was not found on this computer.</value>
+  </data>
 </root>

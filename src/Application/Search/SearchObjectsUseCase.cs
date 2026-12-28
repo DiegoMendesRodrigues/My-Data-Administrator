@@ -102,7 +102,7 @@ internal sealed class SearchObjectsUseCase(
     private async Task<Result<IReadOnlyList<FoundObject>>> ReadAsync(
         SessionHandle handle, FoundObjectKind kind, DatabaseCommand command, CancellationToken cancellationToken)
     {
-        if (classifier.Classify(handle.Context.ConnectorId.Value, command.Text) != StatementIntent.Read)
+        if (classifier.Classify(handle.Context.DialectKey, command.Text) != StatementIntent.Read)
         {
             return new Error("search.generated_not_read", "The generated command is not a read and was not run.", ErrorCategory.Provider);
         }

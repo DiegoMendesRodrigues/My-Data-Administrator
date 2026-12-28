@@ -6515,4 +6515,31 @@ Restaurar substitui os dados atuais.</value>
   <data name="ErrorBackupRoute" xml:space="preserve">
     <value>O programa de backup não consegue usar o túnel ou o proxy desta conexão.</value>
   </data>
+  <data name="EditorSources" xml:space="preserve">
+    <value>Fontes e drivers encontrados</value>
+  </data>
+  <data name="EditorSourcesHint" xml:space="preserve">
+    <value>Use DSN=nome ou DRIVER=nome. Senhas guardadas no próprio DSN ficam fora do cofre do aplicativo.</value>
+  </data>
+  <data name="EditorDataSource" xml:space="preserve">
+    <value>Fonte de dados</value>
+  </data>
+  <data name="EditorDialect" xml:space="preserve">
+    <value>Dialeto SQL do servidor</value>
+  </data>
+  <data name="ErrorParametersUnsupported" xml:space="preserve">
+    <value>Esta conexão não aceita parâmetros com nome (:nome).</value>
+  </data>
+  <data name="ErrorOdbcSource" xml:space="preserve">
+    <value>Escolha a fonte de dados, escrita como DSN=nome ou DRIVER=nome.</value>
+  </data>
+  <data name="ErrorOdbcSensitive" xml:space="preserve">
+    <value>Senhas vão no campo de senha, nunca nos atributos.</value>
+  </data>
+  <data name="ErrorOdbcMissing" xml:space="preserve">
+    <value>O gerenciador de drivers ODBC não foi encontrado. No Linux, instale o unixODBC e o driver do banco.</value>
+  </data>
+  <data name="ErrorOdbcNotFound" xml:space="preserve">
+    <value>A fonte de dados ou o driver ODBC não foi encontrado neste computador.</value>
+  </data>
 </root>
