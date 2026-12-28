@@ -52,7 +52,20 @@ public class AdoNetSession : IReconnectableSession
     public bool IsOpen => Volatile.Read(ref _disposed) == 0 && (CanReconnect || Connection.State == ConnectionState.Open);
 
     /// <inheritdoc />
-    public bool InTransaction => Transaction is { Connection: not null } && Connection.State == ConnectionState.Open;
+    public bool InTransaction => Transaction is not null && !IsOver(Transaction) && Connection.State == ConnectionState.Open;
+
+    // Npgsql disposes the transaction of a broken connection, and then even asking for its connection throws.
+    private static bool IsOver(DbTransaction transaction)
+    {
+        try
+        {
+            return transaction.Connection is null;
+        }
+        catch (ObjectDisposedException)
+        {
+            return true;
+        }
+    }
 
     /// <summary>Opens a new connection with the settings of this session; set by the factory.</summary>
     internal Func<ConnectionOptions, CancellationToken, Task<Result<DbConnection>>>? Reopen { get; set; }
@@ -324,11 +337,23 @@ public class AdoNetSession : IReconnectableSession
         return error;
     }
 
-    // A network failure inside a typed transaction: the connection is closed, so that the server undoes what was pending
-    // and what is told is true, and the next operation opens another.
+    // A network failure inside a transaction: what was pending is gone, and that is what is told. A typed one also has its
+    // connection closed, so that the server undoes it; the next operation opens another.
     private async Task<Result<T>> LostAsync<T>(Error error)
     {
-        if (error.Category != ErrorCategory.Network || !TypedTransaction || !CanReconnect)
+        if (error.Category != ErrorCategory.Network || !CanReconnect)
+        {
+            return error;
+        }
+
+        if (Transaction is { } pending && Connection.State != ConnectionState.Open)
+        {
+            await DiscardAsync(pending).ConfigureAwait(false);
+            Transaction = null;
+            return Provider.ConnectionLostInTransaction;
+        }
+
+        if (!TypedTransaction)
         {
             return error;
         }
@@ -442,7 +467,7 @@ public class AdoNetSession : IReconnectableSession
                         await transaction.RollbackAsync(token).ConfigureAwait(false);
                     }
                 }
-                catch (InvalidOperationException) when (transaction.Connection is null)
+                catch (InvalidOperationException) when (IsOver(transaction))
                 {
                     // The server had already ended it (a deadlock, XACT_ABORT).
                     return Provider.NoTransaction;

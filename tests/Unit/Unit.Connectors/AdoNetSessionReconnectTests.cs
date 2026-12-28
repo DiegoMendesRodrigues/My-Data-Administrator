@@ -81,6 +81,20 @@ public sealed class AdoNetSessionReconnectTests
         Assert.Equal(1, executor.Runs);
     }
 
+    // The connection breaks while the statement runs: the loss of the transaction is what the user must be told.
+    [Fact]
+    public async Task ADropWhileAStatementRunsInATransaction_IsTheLossOfTheTransaction()
+    {
+        await using var session = await OpenAsync();
+        Assert.True((await session.BeginTransactionAsync(new TransactionOptions(null, false), Ct)).IsSuccess);
+        var executor = new CountingExecutor(_provider) { Failure = _provider.Unreachable("dropped"), OnRun = () => _factory.Last.Drop() };
+
+        var lost = await RunAsync(executor, session);
+
+        Assert.Equal(_provider.ConnectionLostInTransaction, lost.Error);
+        Assert.False(((AdoNetSession)session).InTransaction);
+    }
+
     // BEGIN typed in the editor: the driver knows of no transaction, and the work pending in it is gone with the connection.
     [Fact]
     public async Task ADropAfterATypedBeginIsReportedAndNothingRunsOnANewConnectionByItself()
@@ -239,9 +253,12 @@ public sealed class AdoNetSessionReconnectTests
 
         public ErrorCategory Category { get; set; } = ErrorCategory.Network;
 
+        public Action? OnRun { get; set; }
+
         protected override Task<Result<QueryExecutionResult>> ExecuteCoreAsync(
             AdoNetSession session, DbConnection connection, DbTransaction? transaction, DatabaseCommand command, CancellationToken cancellationToken)
         {
+            OnRun?.Invoke();
             Runs++;
             return Task.FromResult<Result<QueryExecutionResult>>(Failure is { } failure
                 ? new Error(failure.Code, failure.Message, Category)
