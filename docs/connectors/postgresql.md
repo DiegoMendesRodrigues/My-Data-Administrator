@@ -27,6 +27,10 @@ Todas as ações geram DDL do dialeto (`TRUNCATE`, `ALTER TABLE ... RENAME`, `DR
 
 Sessões, bloqueios (`pg_stat_activity`, `pg_blocking_pids`), métricas (conexões, transações, cache, tamanho dos bancos), consultas custosas (`pg_stat_statements`: **só quando a extensão existe**, senão a página diz por quê) e plano por `EXPLAIN` (nunca `ANALYZE`). Encerrar sessão usa `pg_terminate_backend`, com confirmação, e não aceita a própria sessão. O papel `pg_monitor` dá acesso às visões de outros usuários. **Backup** (ADR-MDA-059): `pg_dump`/`pg_restore`, programas do computador, rodados contra servidor no job Ubuntu do CI (não conferidos no Windows nem com TLS). Aurora PostgreSQL, AlloyDB e Cloud SQL herdam o monitoramento e o backup sem teste próprio; o Aurora DSQL não tem nenhum dos dois.
 
+## Depurador
+
+Funções e procedures em PL/pgSQL (ADR-MDA-091, menu **Depurar**): passo a passo, pontos de parada, pausa, variáveis e resultado, numa transação desfeita ao terminar, com opção de manter. Com a extensão `pldebugger` carregada e um superusuário, depura a própria rotina; senão, uma cópia instrumentada em `pg_temp` (exige o privilégio `TEMP`). Não entra nas rotinas chamadas e recusa `SECURITY DEFINER`, `COMMIT`/`ROLLBACK`, triggers e réplicas. Produtos compatíveis não têm depurador.
+
 ## Vacuum
 
 Vacuum de tabela e do banco de dados: `VACUUM`. Passa pela mesma prévia, confirmação e auditoria das outras ações de administração.

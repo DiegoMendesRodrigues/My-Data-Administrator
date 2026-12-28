@@ -101,6 +101,8 @@ internal sealed class PostgreSqlExtensionDebugRun : IDebugRun
 
             if (cancellationToken.IsCancellationRequested)
             {
+                // It is stopped on the server, so ending the run has to abort it.
+                _stopped = true;
                 return Error.Cancelled;
             }
         }
@@ -131,7 +133,7 @@ internal sealed class PostgreSqlExtensionDebugRun : IDebugRun
         _keep.TrySetResult(false);
         _go.TrySetResult();
         // A stopped routine waits on the control session and only it can let it go.
-        if (_stopped && _session is { } session && !_running.IsCompleted)
+        if (_stopped && _session is { } session && !_finished.Task.IsCompleted)
         {
             await ScalarAsync($"SELECT {_schema}.pldbg_abort_target($1)::int", session, CancellationToken.None).ConfigureAwait(false);
         }
@@ -161,6 +163,12 @@ internal sealed class PostgreSqlExtensionDebugRun : IDebugRun
 
     private async Task<Result<DebugStop>> StopAsync((int? Stop, Error? Error) reached, CancellationToken cancellationToken)
     {
+        if (cancellationToken.IsCancellationRequested)
+        {
+            _stopped = reached.Stop is not null;
+            return Error.Cancelled;
+        }
+
         if (reached.Error is { } error)
         {
             return error;
