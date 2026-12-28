@@ -371,6 +371,15 @@
           "MySqlConnector": "[2.6.2, )"
         }
       },
+      "MyDataAdministrator.Connectors.Odbc": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Connectors.Common": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Isolation": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
+        }
+      },
       "MyDataAdministrator.Connectors.Redis": {
         "type": "Project",
         "dependencies": {

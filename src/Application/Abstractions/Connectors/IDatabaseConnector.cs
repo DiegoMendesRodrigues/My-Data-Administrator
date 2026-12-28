@@ -15,6 +15,12 @@ public interface IDatabaseConnector
     /// <summary>Creates database files, on the embedded engines.</summary>
     ILocalDatabaseCreator? FileCreator => null;
 
+    /// <summary>
+    /// Addresses registered on this computer that a profile of this connector may use (ODBC data sources and drivers); null when
+    /// the address is typed. Only names, never credentials.
+    /// </summary>
+    IReadOnlyList<string>? ListSources() => null;
+
     /// <summary>Reads metadata.</summary>
     IMetadataProvider MetadataProvider { get; }
 

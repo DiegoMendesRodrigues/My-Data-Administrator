@@ -13,6 +13,7 @@ using MyDataAdministrator.Connectors.DynamoDb;
 using MyDataAdministrator.Connectors.Firebird;
 using MyDataAdministrator.Connectors.MongoDb;
 using MyDataAdministrator.Connectors.MySql;
+using MyDataAdministrator.Connectors.Odbc;
 using MyDataAdministrator.Connectors.Oracle;
 using MyDataAdministrator.Connectors.PostgreSql;
 using MyDataAdministrator.Connectors.Redis;
@@ -103,6 +104,7 @@ internal static class DesktopHost
         builder.Services.AddMdaOracleConnector();
         builder.Services.AddMdaFirebirdConnector();
         builder.Services.AddMdaDb2Connector();
+        builder.Services.AddMdaOdbcConnector();
         builder.Services.AddMdaCassandraConnector();
         builder.Services.AddMdaCouchDbConnector();
         builder.Services.AddMdaCouchbaseConnector();

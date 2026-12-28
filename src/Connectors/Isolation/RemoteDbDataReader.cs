@@ -49,6 +49,26 @@ public sealed class RemoteDbDataReader : DbDataReader
 
     private HostProcess Host => _connection.Host;
 
+    /// <summary>Sends a request that answers with result sets and returns the reader over them.</summary>
+    internal static async Task<RemoteDbDataReader> SendAsync(RemoteDbConnection connection, byte[] request, CancellationToken cancellationToken)
+    {
+        var registration = cancellationToken.Register(connection.Host.RequestCancel);
+        try
+        {
+            await connection.Host.SendAsync(request).ConfigureAwait(false);
+            var reader = new RemoteDbDataReader(connection, registration);
+            await reader.StartAsync().ConfigureAwait(false);
+            connection.ActiveReader = reader;
+            return reader;
+        }
+        catch
+        {
+            await registration.DisposeAsync().ConfigureAwait(false);
+            connection.Host.RequestEnded();
+            throw;
+        }
+    }
+
     internal async Task StartAsync()
     {
         var first = await Host.ReceiveAsync().ConfigureAwait(false);

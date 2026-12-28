@@ -29,7 +29,7 @@ public sealed partial class SessionWorkspaceViewModel
             return null;
         }
 
-        var dialect = _dialects.Resolve(Profile.ConnectorId).Id;
+        var dialect = DialectId;
         var typed = before[^length..];
         var found = _snippets.For(dialect).FirstOrDefault(s => string.Equals(s.Abbreviation, typed, StringComparison.OrdinalIgnoreCase));
         if (found is null || !_completion.Analyze(dialect, Document.GetText(), caret).CanComplete)

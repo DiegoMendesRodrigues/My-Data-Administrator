@@ -26,6 +26,12 @@ docker run -d --name mda-postgres -e POSTGRES_PASSWORD="${password}" -p 5432:543
 wait_until mda-postgres docker exec mda-postgres pg_isready -h 127.0.0.1 -U postgres
 echo "MDA_TEST_POSTGRES=Host=localhost;Port=5432;Username=postgres;Password=${password}" >> "${GITHUB_ENV}"
 
+# ODBC (ADR-MDA-090): the unixODBC manager and the PostgreSQL driver, against the server above.
+sudo apt-get update >/dev/null
+sudo apt-get install -y --no-install-recommends unixodbc odbc-postgresql >/dev/null
+odbcinst -q -d | grep -q "PostgreSQL Unicode" || { echo "::error::psqlODBC was not registered"; exit 1; }
+echo "MDA_TEST_ODBC=DRIVER={PostgreSQL Unicode};Server=localhost;Port=5432;Database=postgres;Uid=postgres;Pwd=${password}" >> "${GITHUB_ENV}"
+
 # SQL Server 2022, Developer edition (ADR-MDA-011): free for development and testing only.
 docker run -d --name mda-sqlserver -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD="${password}" \
   -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest >/dev/null

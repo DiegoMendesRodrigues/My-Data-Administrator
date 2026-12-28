@@ -174,11 +174,11 @@ public sealed class IsolationTests
 
     // Any process of the same user can find the pipe; only the one that knows the token may talk to the driver.
     [Theory]
-    [InlineData("the-token", 1, true)]
-    [InlineData("the-tokeN", 1, false)]
-    [InlineData("the-toke", 1, false)]
-    [InlineData("", 1, false)]
-    [InlineData("the-token", 2, false)]
+    [InlineData("the-token", 2, true)]
+    [InlineData("the-tokeN", 2, false)]
+    [InlineData("the-toke", 2, false)]
+    [InlineData("", 2, false)]
+    [InlineData("the-token", 1, false)]
     public async Task Handshake_WithoutTheTokenOrTheVersion_EndsTheHost(string sent, int version, bool accepted)
     {
         var pipeName = "mda-test-" + Guid.NewGuid().ToString("N");

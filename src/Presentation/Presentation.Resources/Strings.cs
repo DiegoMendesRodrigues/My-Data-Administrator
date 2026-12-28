@@ -6653,4 +6653,31 @@ public static class Strings
 
     /// <summary>The backup program cannot use the tunnel or proxy of this connection.</summary>
     public static string ErrorBackupRoute => Get(nameof(ErrorBackupRoute));
+
+    /// <summary>Sources and drivers found</summary>
+    public static string EditorSources => Get(nameof(EditorSources));
+
+    /// <summary>Use DSN=name or DRIVER=name. Passwords stored in the DSN itself stay outside the application's vault.</summary>
+    public static string EditorSourcesHint => Get(nameof(EditorSourcesHint));
+
+    /// <summary>Data source</summary>
+    public static string EditorDataSource => Get(nameof(EditorDataSource));
+
+    /// <summary>SQL dialect of the server</summary>
+    public static string EditorDialect => Get(nameof(EditorDialect));
+
+    /// <summary>This connection does not accept named parameters (:name).</summary>
+    public static string ErrorParametersUnsupported => Get(nameof(ErrorParametersUnsupported));
+
+    /// <summary>Choose a data source, written as DSN=name or DRIVER=name.</summary>
+    public static string ErrorOdbcSource => Get(nameof(ErrorOdbcSource));
+
+    /// <summary>Passwords go in the password field, never in the attributes.</summary>
+    public static string ErrorOdbcSensitive => Get(nameof(ErrorOdbcSensitive));
+
+    /// <summary>The ODBC driver manager was not found. On Linux, install unixODBC and the database driver.</summary>
+    public static string ErrorOdbcMissing => Get(nameof(ErrorOdbcMissing));
+
+    /// <summary>The data source or ODBC driver was not found on this computer.</summary>
+    public static string ErrorOdbcNotFound => Get(nameof(ErrorOdbcNotFound));
 }

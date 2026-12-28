@@ -119,7 +119,7 @@ internal sealed class TableDesignUseCases(
             return Error.Validation("ddl.change_unsupported", "This change of structure cannot be made here.");
         }
 
-        var dialect = dialects.Resolve(handle.Context.ConnectorId.Value).Id;
+        var dialect = dialects.Resolve(handle.Context.DialectKey).Id;
         var script = handle.Connector.AdminActions.BuildSchemaScript(request.Design, dialect);
         return script.IsFailure
             ? script.Error!

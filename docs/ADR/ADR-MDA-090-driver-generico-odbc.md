@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aprovado** (27/12/2026; Fase 13); não implementado |
+| Status | **Aprovado** (27/12/2026; Fase 13); implementado nas Sprints 101 a 103 (28/12/2026), aceite manual pendente |
 | Data | 2026-12-27 |
 | Requisitos | EFT §4.3 e §21 (decisões abertas sobre JDBC e ODBC), RNF-MDA-005, 012 e 014, CA-MDA-009 e 015 |
 | Substitui | — |
@@ -62,3 +62,11 @@ Em 27/12/2026 o responsável aprovou este ADR **com as recomendações** abaixo.
 
 1. Aceitar ODBC e rejeitar JDBC: recomendação **sim**.
 2. Bancos excluídos alcançados por ODBC: recomendação **permitir sem anunciar e sem suporte específico**.
+
+## Complemento de 28/12/2026: o que foi implementado
+
+- `System.Data.Odbc` 10.0.0, carregado só pelo host auxiliar; o manifesto `host.sha256` passou a cobrir o driver, o `deps.json` e o `runtimeconfig.json`. O protocolo do host é a versão 2 (ganhou a leitura de coleções de esquema).
+- O endereço do perfil é `DSN=nome` ou `DRIVER=nome`; os atributos vão na opção `attributes` e o dialeto na opção `sql_dialect`, que só o conector `odbc` lê.
+- Sem parâmetros `:nome`, porque o ODBC liga por posição.
+- "Abrir dados" não usa cláusula de paginação: o executor descarta e corta as linhas.
+- Não há a classe de contrato comum (`ConnectorContractTests`); o que é declarado é conferido por `DesktopCompositionTests.Odbc_RunsAndBrowsesThroughTheHelper` (`MDA_TEST_ODBC`) e pelos testes unitários. Cancelamento, queda do driver e exportação não têm teste próprio do ODBC.

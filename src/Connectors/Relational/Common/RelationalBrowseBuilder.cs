@@ -26,6 +26,7 @@ namespace MyDataAdministrator.Connectors.Relational;
 /// <param name="CountFunction">Function that counts rows (<c>COUNT_BIG</c> in SQL Server).</param>
 /// <param name="CastBeforeLower">Whether text is cast before <c>LOWER</c> in the data search (SQL Server: <c>LOWER</c> refuses <c>text</c>).</param>
 /// <param name="TypedPatternType">Type the search pattern is cast to, where a bare parameter inside <c>LOWER</c> has no type.</param>
+/// <param name="Positional">Whether parameters are <c>?</c> and paging is done by the executor (ODBC).</param>
 public sealed record BrowseDialect(
     Func<string, string> Quote,
     string ParameterPrefix,
@@ -44,8 +45,15 @@ public sealed record BrowseDialect(
     string? IntegerSumType = null,
     string CountFunction = "COUNT",
     bool CastBeforeLower = false,
-    string? TypedPatternType = null)
+    string? TypedPatternType = null,
+    bool Positional = false)
 {
+    /// <summary>
+    /// A database reached by ODBC, whose dialect is not known: ANSI quoting, <c>?</c> parameters in the order of the text and no
+    /// paging clause (the executor skips and cuts the rows).
+    /// </summary>
+    public static BrowseDialect Odbc { get; } = new(SqlIdentifier.DoubleQuoted, "?", "VARCHAR(4000)", false, false, BooleanAsInteger: true, MaxInsertRows: 1, Positional: true);
+
     /// <summary>SQLite.</summary>
     public static BrowseDialect Sqlite { get; } = new(SqlIdentifier.DoubleQuoted, "@", "TEXT", false, false, BooleanAsInteger: true);
 
@@ -209,6 +217,15 @@ public sealed class RelationalBrowseBuilder(BrowseDialect dialect) : IDataBrowse
                 text.Append(" ORDER BY ").AppendJoin(", ", orderBy);
             }
         }
+        else if (dialect.Positional)
+        {
+            if (orderBy.Count > 0)
+            {
+                text.Append(" ORDER BY ").AppendJoin(", ", orderBy);
+            }
+
+            return new DatabaseCommand(text.ToString(), parameters, null, IsReadOnlyIntent: true) { SkipRows = offset, MaxRows = fetch };
+        }
         else if (dialect.OffsetFetch)
         {
             text.Append(" ORDER BY ").Append(orderBy.Count > 0 ? string.Join(", ", orderBy) : dialect.UnorderedKey);
@@ -241,6 +258,11 @@ public sealed class RelationalBrowseBuilder(BrowseDialect dialect) : IDataBrowse
         if (!RelationalObjectId.TryParse(query.ObjectId, out var id) || id.Kind != DatabaseObjectKind.Table)
         {
             return Error.Validation("browse.object_invalid", "Only tables can be read by key.");
+        }
+
+        if (dialect.Positional)
+        {
+            return Error.Unsupported("browse.unsupported", "This database is only read page by page.");
         }
 
         if (query.Columns.Count == 0 || query.KeyColumns.Count == 0 || query.Keys.Count == 0
@@ -278,6 +300,11 @@ public sealed class RelationalBrowseBuilder(BrowseDialect dialect) : IDataBrowse
         if (!RelationalObjectId.TryParse(query.ObjectId, out var id) || id.Kind != DatabaseObjectKind.Table)
         {
             return Error.Validation("browse.object_invalid", "Only tables can be searched.");
+        }
+
+        if (dialect.Positional)
+        {
+            return Error.Unsupported("browse.unsupported", "This database cannot be searched.");
         }
 
         var known = query.Columns.ToDictionary(c => c.Name, StringComparer.Ordinal);
@@ -333,7 +360,7 @@ public sealed class RelationalBrowseBuilder(BrowseDialect dialect) : IDataBrowse
     }
 
     /// <inheritdoc />
-    public bool SupportsAggregation => true;
+    public bool SupportsAggregation => !dialect.Positional;
 
     /// <inheritdoc />
     public Result<DatabaseCommand> BuildAggregateCommand(DataAggregateQuery query)
@@ -489,7 +516,7 @@ public sealed class RelationalBrowseBuilder(BrowseDialect dialect) : IDataBrowse
     {
         var name = "p" + parameters.Count.ToString(CultureInfo.InvariantCulture);
         parameters[name] = value;
-        return dialect.ParameterPrefix + name;
+        return dialect.Positional ? dialect.ParameterPrefix : dialect.ParameterPrefix + name;
     }
 
     private string EscapeLike(string value) => EscapeLike(value, dialect);

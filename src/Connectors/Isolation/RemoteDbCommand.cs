@@ -93,21 +93,7 @@ public sealed class RemoteDbCommand : DbCommand
     protected override async Task<DbDataReader> ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)
     {
         var connection = Prepare0();
-        var registration = cancellationToken.Register(connection.Host.RequestCancel);
-        try
-        {
-            await connection.Host.SendAsync(BuildExec(Wire.ModeReader)).ConfigureAwait(false);
-            var reader = new RemoteDbDataReader(connection, registration);
-            await reader.StartAsync().ConfigureAwait(false);
-            connection.ActiveReader = reader;
-            return reader;
-        }
-        catch
-        {
-            await registration.DisposeAsync().ConfigureAwait(false);
-            connection.Host.RequestEnded();
-            throw;
-        }
+        return await RemoteDbDataReader.SendAsync(connection, BuildExec(Wire.ModeReader), cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<(int Affected, object? Scalar)> RunAsync(byte mode, CancellationToken ct)

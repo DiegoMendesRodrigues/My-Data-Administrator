@@ -38,6 +38,10 @@ internal static class ApplicationErrors
     public static Error TransactionLost { get; } = Error.Conflict(
         "session.transaction_lost", "The server ended the transaction on its own. Check the data before going on.");
 
+    /// <summary>The connector binds parameters only by position, so <c>:name</c> cannot be sent.</summary>
+    public static Error ParametersUnsupported { get; } = Error.Validation(
+        "query.parameters_unsupported", "This connection does not accept named parameters.");
+
     public static Error SessionNotFound { get; } =
         Error.NotFound("session.not_found", "The session is not open.");
 

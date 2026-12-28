@@ -949,6 +949,7 @@
           "MyDataAdministrator.Connectors.Firebird": "[1.0.0, )",
           "MyDataAdministrator.Connectors.MongoDb": "[1.0.0, )",
           "MyDataAdministrator.Connectors.MySql": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Odbc": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Oracle": "[1.0.0, )",
           "MyDataAdministrator.Connectors.PostgreSql": "[1.0.0, )",
           "MyDataAdministrator.Connectors.Redis": "[1.0.0, )",
@@ -1096,6 +1097,15 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )",
           "MySqlConnector": "[2.6.2, )"
+        }
+      },
+      "MyDataAdministrator.Connectors.Odbc": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
+          "MyDataAdministrator.Connectors.Common": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Isolation": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
         }
       },
       "MyDataAdministrator.Connectors.Oracle": {

@@ -92,7 +92,7 @@ internal sealed class ReprojectShapesUseCase(
 
     private async Task<Result<IReadOnlyList<IReadOnlyList<object?>>>> ReadAsync(SessionHandle handle, DatabaseCommand command, CancellationToken cancellationToken)
     {
-        if (classifier.Classify(handle.Context.ConnectorId.Value, command.Text) != StatementIntent.Read)
+        if (classifier.Classify(handle.Context.DialectKey, command.Text) != StatementIntent.Read)
         {
             return new Error("spatial.generated_not_read", "The generated command is not a read and was not run.", ErrorCategory.Provider);
         }

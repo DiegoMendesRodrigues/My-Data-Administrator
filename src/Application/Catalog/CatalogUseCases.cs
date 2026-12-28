@@ -235,7 +235,7 @@ internal sealed class CatalogUseCases(
             }
 
             var script = built.Value;
-            if (classifier.Classify(handle.Context.ConnectorId.Value, script.Text) == StatementIntent.Read)
+            if (classifier.Classify(handle.Context.DialectKey, script.Text) == StatementIntent.Read)
             {
                 return Error.Validation("catalog.script_inconsistent", "The generated script is not a change; it was not run.");
             }

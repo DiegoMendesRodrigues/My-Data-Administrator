@@ -124,6 +124,7 @@ Detalhes que exigem ler vários arquivos:
 
 - Transação manual (ADR-MDA-089): `ISessionTransactionUseCases` e `SessionHandle.Transaction`; ações que escrevem fora do editor recusam com transação aberta (`ApplicationErrors.TransactionOpen`).
 - Túnel SSH e proxy SOCKS (ADR-MDA-088, Sprints 98 a 100): `NetworkRoute` no perfil, `IConnectionTransport`/`TunnelManager` (`Engines/Connectivity`) e SSH.NET só em `Infrastructure/Networking`. Quem abre conexão passa pelo transporte e aplica a rota às `ConnectionOptions`: **nunca ligue direto um perfil com `Route`** (nem programa externo). Cada conector declara `ConnectorDescriptor.Network` e, se for TCP, `TunnelDefaultPort`/`TunnelTargetFor`. Chave de servidor alterada falha sempre. Testes reais só no CI (`MDA_TEST_SSH`); aceite manual no plano da Fase 13.
+- ODBC (ADR-MDA-090, `Connectors/Relational/Odbc`): o `System.Data.Odbc` só existe no host auxiliar; endereço `DSN=` ou `DRIVER=`; o dialeto vem da opção `sql_dialect` e chega ao SQL Engine por `ConnectionContext.DialectKey` (**use-o, e não `ConnectorId.Value`, para classificar, dividir ou analisar SQL**); sem parâmetros com nome (`ConnectorDescriptor.NamedParameters`).
 - Fases 13 e 14: **só parte está feita** (ver o "Andamento" nos dois planos). Feito: transação manual, novo banco SQLite/DuckDB (`ILocalDatabaseCreator`, ADR-MDA-092), criar/excluir esquema e excluir view (ADR-MDA-093) e detecção de alteração concorrente (`RowChangeDto.Originals`, ADR-MDA-094).
 
 # Convenções

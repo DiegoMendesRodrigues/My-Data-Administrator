@@ -104,7 +104,7 @@ internal sealed class QueryAnalysisUseCases(
         return new PlanTreeDto(provider.Parse(answer.Value.Columns, answer.Value.Rows), string.Join('\n', AsLines(answer.Value)), provider.Origin)
         {
             CanMeasure = provider.MeasuredOrigin is not null
-                && classifier.Classify(handle.Context.ConnectorId.Value, request.Statement) == StatementIntent.Read,
+                && classifier.Classify(handle.Context.DialectKey, request.Statement) == StatementIntent.Read,
         };
     }
 
@@ -196,7 +196,7 @@ internal sealed class QueryAnalysisUseCases(
             return Error.Validation("monitor.plan_too_long", "The statement is too long to explain.");
         }
 
-        var dialect = dialects.Resolve(handle.Context.ConnectorId.Value).Id;
+        var dialect = dialects.Resolve(handle.Context.DialectKey).Id;
         var split = splitter.Split(dialect, text);
         if (split.Statements.Count != 1 || !split.IsComplete)
         {

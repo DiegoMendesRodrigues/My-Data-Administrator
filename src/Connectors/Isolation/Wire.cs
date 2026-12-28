@@ -5,13 +5,13 @@ namespace MyDataAdministrator.Connectors.Isolation;
 /// <summary>Frame kinds and the framing of the local channel (ADR-MDA-004 and ADR-MDA-039).</summary>
 internal static class Wire
 {
-    public const int ProtocolVersion = 1;
+    public const int ProtocolVersion = 2;
     public const int MaxFrame = 8 * 1024 * 1024;
     public const int RowsPerBatch = 1000;
     public const int BatchBytes = 512 * 1024;
 
     // parent -> host
-    public const byte Hello = 1, Open = 2, Close = 3, Begin = 4, Commit = 5, Rollback = 6, Exec = 7, Cancel = 8, Ping = 9;
+    public const byte Hello = 1, Open = 2, Close = 3, Begin = 4, Commit = 5, Rollback = 6, Exec = 7, Cancel = 8, Ping = 9, Schema = 10;
 
     // host -> parent
     public const byte HelloOk = 101, Ok = 102, Fail = 103, ResultStart = 104, Rows = 105, ResultEnd = 106, Done = 107, Pong = 108, Heartbeat = 109;

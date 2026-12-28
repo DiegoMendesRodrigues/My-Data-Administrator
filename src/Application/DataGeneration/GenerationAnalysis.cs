@@ -370,7 +370,7 @@ internal sealed class GenerationAnalysis(
         }
 
         var command = built.Value with { TimeoutSeconds = limits.DefaultCommandTimeoutSeconds };
-        if (classifier.Classify(handle.Context.ConnectorId.Value, command.Text) != StatementIntent.Read)
+        if (classifier.Classify(handle.Context.DialectKey, command.Text) != StatementIntent.Read)
         {
             return new Error("generate.generated_not_read", "The generated command is not a read and was not run.", ErrorCategory.Provider);
         }

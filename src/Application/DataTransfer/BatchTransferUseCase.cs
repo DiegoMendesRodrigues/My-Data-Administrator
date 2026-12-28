@@ -406,7 +406,7 @@ internal sealed partial class BatchTransferUseCase(
     private async Task<long?> ProbeAsync(SessionHandle source, SchemaProbe probe, CancellationToken cancellationToken)
     {
         var built = source.Connector.AdminActions.BuildSchemaProbe(probe);
-        if (built.IsFailure || classifier.Classify(source.Context.ConnectorId.Value, built.Value.Text) != StatementIntent.Read)
+        if (built.IsFailure || classifier.Classify(source.Context.DialectKey, built.Value.Text) != StatementIntent.Read)
         {
             return null;
         }

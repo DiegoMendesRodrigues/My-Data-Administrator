@@ -287,4 +287,6 @@ Roteiro de aceite manual do SSH (pendente):
 6. Backup e restauração pelo túnel.
 7. No Linux, permissões do arquivo da chave.
 
-As Sprints 101 a 108 (ODBC, depurador e aceite) não foram iniciadas.
+Sprints 101 a 103 (ODBC, ADR-MDA-090) feitas em 28/12/2026, conferidas com o driver do SQL Server contra o LocalDB e, no CI, com o psqlODBC. Roteiro de aceite manual (pendente): criar um perfil só pela interface no Windows e no Linux, com um DSN e com um driver; Linux sem unixODBC; cancelar uma consulta longa; exportar.
+
+As Sprints 104 a 108 (depurador e aceite) não foram iniciadas.

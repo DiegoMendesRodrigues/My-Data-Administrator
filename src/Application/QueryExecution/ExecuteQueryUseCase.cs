@@ -71,7 +71,7 @@ internal sealed partial class ExecuteQueryUseCase(
 
         // The variables are written in first, so what is split, classified and judged is what the server receives. The
         // history and the audit keep the text as typed, which has their names and no values (ADR-MDA-067).
-        var dialectId = dialects.Resolve(handle.Context.ConnectorId.Value).Id;
+        var dialectId = dialects.Resolve(handle.Context.DialectKey).Id;
         var typed = request.Sql;
         if (request.Variables is { Count: > 0 } variables)
         {
@@ -91,14 +91,20 @@ internal sealed partial class ExecuteQueryUseCase(
         }
 
         var connectorId = handle.Context.ConnectorId.Value;
-        var intent = classifier.Classify(connectorId, request.Sql);
+        var dialectKey = handle.Context.DialectKey;
+        if (request.Parameters.Count > 0 && !handle.Connector.Descriptor.NamedParameters)
+        {
+            return ApplicationErrors.ParametersUnsupported;
+        }
+
+        var intent = classifier.Classify(dialectKey, request.Sql);
         var isReadOnlyIntent = intent == StatementIntent.Read;
         if (request.RequireRead && !isReadOnlyIntent)
         {
             return ApplicationErrors.NotARead;
         }
 
-        var facts = riskAnalyzer.Analyze(connectorId, request.Sql);
+        var facts = riskAnalyzer.Analyze(dialectKey, request.Sql);
         var assessment = riskEvaluator.Evaluate(new RiskRequest(intent, facts, handle.Context.Environment, handle.Context.ReadOnly));
         var sqlHash = TextHash.Sha256(typed);
         var confirmationHash = TextHash.Sha256(request.Sql + Canonical(request.Parameters));
@@ -117,14 +123,14 @@ internal sealed partial class ExecuteQueryUseCase(
 
         var manual = handle.Transaction.Manual;
         if (manual && split.Statements.Any(s =>
-                transactionControl.Detect(connectorId, request.Sql.Substring(s.Start, s.Length)) != TransactionEffect.None))
+                transactionControl.Detect(dialectKey, request.Sql.Substring(s.Start, s.Length)) != TransactionEffect.None))
         {
             return ApplicationErrors.TransactionControlRefused;
         }
 
         // A schema change on a server without transactional DDL commits what is pending: said before, never found out after.
         var implicitCommit = manual && ChangesSchema(intent) && !TransactionalDdl(handle)
-            && CommitsPendingWork(connectorId, request.Sql, split, handle.Transaction.IsOpen);
+            && CommitsPendingWork(dialectKey, request.Sql, split, handle.Transaction.IsOpen);
 
         var confirmed = false;
         if (assessment.Decision == RiskDecision.Confirm || implicitCommit)
@@ -242,11 +248,11 @@ internal sealed partial class ExecuteQueryUseCase(
 
             var statementStarted = timeProvider.GetTimestamp();
             var bound = parameterService.Bind(
-                dialects.Resolve(handle.Context.ConnectorId.Value).Id, request.Sql.Substring(span.Start, span.Length), request.Parameters);
+                dialects.Resolve(handle.Context.DialectKey).Id, request.Sql.Substring(span.Start, span.Length), request.Parameters);
             var used = bound.Names.ToDictionary(n => n, n => request.Parameters[n], StringComparer.Ordinal);
             var command = new DatabaseCommand(bound.Text, used, timeoutSeconds, readOnly)
             {
-                TransactionEffect = transactionControl.Detect(handle.Context.ConnectorId.Value, bound.Text),
+                TransactionEffect = transactionControl.Detect(handle.Context.DialectKey, bound.Text),
             };
 
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds), timeProvider);
@@ -257,7 +263,7 @@ internal sealed partial class ExecuteQueryUseCase(
             Error? error = null;
             var cancelled = false;
             var statementIntent = handle.Transaction.Manual
-                ? classifier.Classify(handle.Context.ConnectorId.Value, bound.Text)
+                ? classifier.Classify(handle.Context.DialectKey, bound.Text)
                 : StatementIntent.Read;
             if (statementIntent != StatementIntent.Read && !handle.Transaction.IsOpen)
             {

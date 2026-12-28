@@ -69,7 +69,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     private ChoiceItem? _selectedAuthentication;
 
     /// <summary>Whether the connector is a server (file-based connectors have no port).</summary>
-    public bool ShowPort => SelectedConnector is not null && !IsFileConnector;
+    public bool ShowPort => SelectedConnector is not null && !IsFileConnector && !ShowSources;
 
     /// <summary>Whether the database is a file on this computer, chosen with "Browse".</summary>
     public bool IsFileConnector => SelectedConnector is { } c && FileConnectors.Contains(c.Value) && !IsDuckDbServer;
@@ -238,7 +238,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
     public string AuthenticationText => Strings.EditorAuthentication;
 
     /// <summary>Label.</summary>
-    public string EndpointText => IsFileConnector ? Strings.EditorFile : Strings.EditorHostName;
+    public string EndpointText => IsFileConnector ? Strings.EditorFile : ShowSources ? Strings.EditorDataSource : Strings.EditorHostName;
 
     /// <summary>Label.</summary>
     public string BrowseText => Strings.EditorBrowse;
@@ -352,6 +352,8 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         {
             row.Value = _existing.ProviderOptions?.FirstOrDefault(o => string.Equals(o.Key, row.Key, StringComparison.OrdinalIgnoreCase)).Value ?? string.Empty;
         }
+
+        LoadDialect(_existing.ProviderOptions?.FirstOrDefault(o => string.Equals(o.Key, DialectOption, StringComparison.OrdinalIgnoreCase)).Value);
     }
 
     partial void OnSelectedConnectorChanged(ChoiceItem? value)
@@ -373,7 +375,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
 
         SelectedAuthentication = Authentications.FirstOrDefault();
         DriverProperties.Clear();
-        foreach (var key in OptionKeys)
+        foreach (var key in OptionKeys.Where(k => k != DialectOption))
         {
             DriverProperties.Add(new DriverPropertyViewModel(key));
         }
@@ -382,6 +384,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         OnPropertyChanged(nameof(SelectedConnectorName));
         ResetTls();
         ResetRoute();
+        ResetSources();
         DismissHostKey();
         TestResult = null;
     }
@@ -501,6 +504,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         var options = DriverProperties
             .Where(p => !string.IsNullOrWhiteSpace(p.Value))
             .ToDictionary(p => p.Key, p => p.Value.Trim(), StringComparer.OrdinalIgnoreCase);
+        AddDialectOption(options);
         AddTlsOptions(options);
         return options;
     }

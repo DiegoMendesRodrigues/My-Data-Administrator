@@ -191,4 +191,7 @@ public sealed record ConnectorDto(
 
     /// <summary>Whether schemas can be created and dropped (ADR-MDA-093).</summary>
     public bool SchemaActions { get; init; }
+
+    /// <summary>Addresses registered on this computer (ODBC, ADR-MDA-090); null when the address is typed.</summary>
+    public IReadOnlyList<string>? Sources { get; init; }
 }

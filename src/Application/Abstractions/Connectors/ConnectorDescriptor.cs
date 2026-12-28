@@ -29,4 +29,7 @@ public sealed record ConnectorDescriptor(
 
     /// <summary>What the connector can do with a connection route (ADR-MDA-088).</summary>
     public NetworkSupport Network { get; init; } = NetworkSupport.None;
+
+    /// <summary>Whether statements may carry named parameters (<c>:name</c>); false where the driver binds only by position.</summary>
+    public bool NamedParameters { get; init; } = true;
 }

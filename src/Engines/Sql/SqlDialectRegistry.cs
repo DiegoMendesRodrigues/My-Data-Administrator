@@ -36,6 +36,7 @@ internal sealed class SqlDialectRegistry : ISqlDialectRegistry
         ["duckdb"] = SqlDialectIds.DuckDb,
         ["oracle"] = SqlDialectIds.Oracle,
         ["firebird"] = SqlDialectIds.Firebird,
+        ["odbc"] = SqlDialectIds.Ansi,
         ["db2"] = SqlDialectIds.Db2,
         ["couchdb"] = SqlDialectIds.MongoDb,
         ["couchbase"] = SqlDialectIds.Ansi,
@@ -61,7 +62,9 @@ internal sealed class SqlDialectRegistry : ISqlDialectRegistry
     public IReadOnlyList<SqlDialectInfo> Dialects => All;
 
     public SqlDialectInfo Resolve(string connectorId) =>
-        ConnectorDialects.TryGetValue(connectorId, out var id) ? All.First(d => d.Id == id) : Ansi;
+        ConnectorDialects.TryGetValue(connectorId, out var id)
+            ? All.First(d => d.Id == id)
+            : All.FirstOrDefault(d => d.Id == connectorId) ?? Ansi;
 
     public bool IsMapped(string connectorId) => ConnectorDialects.ContainsKey(connectorId);
 }

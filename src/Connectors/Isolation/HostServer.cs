@@ -17,6 +17,8 @@ public static class HostServer
     /// <summary>Test seam: stops the heartbeats, which is what a frozen process looks like to the parent.</summary>
     internal static volatile bool MuteHeartbeats;
 
+    private static readonly HashSet<string> SchemaCollections = new(StringComparer.Ordinal) { "Tables", "Views", "Columns", "Procedures", "Indexes" };
+
     private const byte FailDriver = 0, FailCancelled = 1, FailProtocol = 2, FailClientLibrary = 3;
 
     /// <summary>
@@ -192,6 +194,8 @@ public static class HostServer
                     return Wire.Build(Wire.Ok);
                 case Wire.Exec when _connection is not null:
                     return await ExecAsync(r, ct).ConfigureAwait(false);
+                case Wire.Schema when _connection is not null:
+                    return await SchemaAsync(r, ct).ConfigureAwait(false);
                 default:
                     return FailFrame(FailProtocol, null, 0, "The request is not valid in this state.");
             }
@@ -261,13 +265,40 @@ public static class HostServer
                     var scalar = await command.ExecuteScalarAsync(ct).ConfigureAwait(false);
                     return Wire.Build(Wire.Done, w => { w.Write(-1); ValueCodec.Write(w, scalar, scalar is null ? typeof(string) : ValueCodec.WireType(scalar.GetType())); });
                 default:
-                    return await StreamAsync(command, ct).ConfigureAwait(false);
+                    await using (var rows = await command.ExecuteReaderAsync(ct).ConfigureAwait(false))
+                    {
+                        return await StreamAsync(rows, ct).ConfigureAwait(false);
+                    }
             }
         }
 
-        private async Task<byte[]> StreamAsync(DbCommand command, CancellationToken ct)
+        /// <summary>Reads one schema collection of the driver, only of the ones the explorer needs.</summary>
+        private async Task<byte[]> SchemaAsync(BinaryReader r, CancellationToken ct)
         {
-            await using var reader = await command.ExecuteReaderAsync(ct).ConfigureAwait(false);
+            var collection = r.ReadString();
+            var restrictions = new string?[Math.Clamp(r.ReadInt32(), 0, 4)];
+            for (var i = 0; i < restrictions.Length; i++)
+            {
+                restrictions[i] = r.ReadBoolean() ? r.ReadString() : null;
+            }
+
+            if (!SchemaCollections.Contains(collection))
+            {
+                return FailFrame(FailProtocol, null, 0, "The schema collection is not allowed.");
+            }
+
+            var table = restrictions.Length == 0
+                ? await _connection!.GetSchemaAsync(collection, ct).ConfigureAwait(false)
+                : await _connection!.GetSchemaAsync(collection, restrictions, ct).ConfigureAwait(false);
+            using (table)
+            {
+                await using var reader = table.CreateDataReader();
+                return await StreamAsync(reader, ct).ConfigureAwait(false);
+            }
+        }
+
+        private async Task<byte[]> StreamAsync(DbDataReader reader, CancellationToken ct)
+        {
             do
             {
                 var fields = reader.FieldCount;

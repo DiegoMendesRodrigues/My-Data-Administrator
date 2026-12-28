@@ -9,4 +9,18 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Desktop\Desktop\Desktop.csproj" />
   </ItemGroup>
+
+  <!-- The ODBC test runs the real helper, placed as the Desktop places it. -->
+  <Target Name="CopyConnectorHost" AfterTargets="Build">
+    <MSBuild Projects="..\..\..\src\Hosts\ConnectorHost\ConnectorHost.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" PropertyName="_HostDll" />
+    </MSBuild>
+    <PropertyGroup>
+      <_HostDir>$([System.IO.Path]::GetDirectoryName('$(_HostDll)'))</_HostDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_HostFiles Include="$(_HostDir)\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_HostFiles)" DestinationFiles="@(_HostFiles->'$(OutDir)connector-host\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

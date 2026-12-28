@@ -11,6 +11,7 @@ using MyDataAdministrator.Connectors.DynamoDb;
 using MyDataAdministrator.Connectors.Firebird;
 using MyDataAdministrator.Connectors.MongoDb;
 using MyDataAdministrator.Connectors.MySql;
+using MyDataAdministrator.Connectors.Odbc;
 using MyDataAdministrator.Connectors.Oracle;
 using MyDataAdministrator.Connectors.PostgreSql;
 using MyDataAdministrator.Connectors.Redis;
@@ -57,6 +58,7 @@ public sealed class CapabilityMatrixTests
         new OracleConnector(TimeProvider.System),
         new FirebirdConnector(TimeProvider.System),
         new Db2Connector(TimeProvider.System),
+        new OdbcConnector(TimeProvider.System),
         new CouchDbConnector(TimeProvider.System),
         new CouchbaseConnector(TimeProvider.System),
         new CosmosDbConnector(TimeProvider.System),
@@ -84,13 +86,14 @@ public sealed class CapabilityMatrixTests
         string[] withSchemas =
         [
             "postgresql", "aurora-postgresql", "aurora-dsql", "alloydb", "cloudsql-postgresql",
-            "sqlserver", "azure-sql", "azure-sql-mi", "cloudsql-sqlserver", "oracle", "db2", "duckdb",
+            "sqlserver", "azure-sql", "azure-sql-mi", "cloudsql-sqlserver", "oracle", "db2", "duckdb", "odbc",
         ];
 
         Assert.Equal(withSchemas.Contains(id), connector.Descriptor.HasSchemas);
         Assert.Equal(connector.Descriptor.Family == "Relational" || id == "cassandra", connector.SchemaFolders.Contains(SchemaFolder.Tables));
-        Assert.Equal(connector.SchemaFolders.Contains(SchemaFolder.Tables), connector.SchemaFolders.Contains(SchemaFolder.Indexes));
-        Assert.Equal(id == "cassandra" || id is "oracle" or "db2" || (withSchemas.Contains(id) && id is not ("aurora-dsql" or "duckdb") && !id.Contains("sql-mi") && !id.Contains("sqlserver") && id != "azure-sql"),
+        // The generic connector reads no indexes: the driver does not report them in a common way (ADR-MDA-090).
+        Assert.Equal(connector.SchemaFolders.Contains(SchemaFolder.Tables) && id != "odbc", connector.SchemaFolders.Contains(SchemaFolder.Indexes));
+        Assert.Equal(id == "cassandra" || id is "oracle" or "db2" || (withSchemas.Contains(id) && id is not ("aurora-dsql" or "duckdb" or "odbc") && !id.Contains("sql-mi") && !id.Contains("sqlserver") && id != "azure-sql"),
             connector.SchemaFolders.Contains(SchemaFolder.MaterializedViews));
 
         // Foreign tables, data types and aggregates, per the matrix of ADR-MDA-070.
@@ -105,7 +108,7 @@ public sealed class CapabilityMatrixTests
         Assert.Equal(id is "oracle" or "firebird", connector.SchemaFolders.Contains(SchemaFolder.Packages));
         Assert.Equal(id == "oracle" || sqlServer.Contains(id), connector.SchemaFolders.Contains(SchemaFolder.Synonyms));
         Assert.Equal(
-            connector.Descriptor.Family == "Relational" && id is not ("duckdb" or "aurora-dsql" or "singlestore"),
+            connector.Descriptor.Family == "Relational" && id is not ("duckdb" or "aurora-dsql" or "singlestore" or "odbc"),
             connector.SchemaFolders.Contains(SchemaFolder.Triggers));
     }
 

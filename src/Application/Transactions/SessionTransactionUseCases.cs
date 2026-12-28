@@ -104,7 +104,7 @@ internal sealed class TransactionAudit(AuditRecorder recorder, IRiskEvaluator ev
     public Task RecordAsync(SessionHandle handle, string operation, AuditOutcome outcome, string? errorCode)
     {
         var assessment = evaluator.Evaluate(new RiskRequest(
-            StatementIntent.Write, analyzer.Analyze(handle.Context.ConnectorId.Value, "COMMIT"), handle.Context.Environment, false));
+            StatementIntent.Write, analyzer.Analyze(handle.Context.DialectKey, "COMMIT"), handle.Context.Environment, false));
         return recorder.RecordAsync(new AuditEntry(
             handle.Context, Guid.NewGuid(), StatementIntent.Write, assessment, false, string.Empty, handle.Transaction.Statements,
             outcome, errorCode, operation));

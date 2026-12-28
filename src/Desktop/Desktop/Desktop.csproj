@@ -38,6 +38,7 @@
     <ProjectReference Include="..\..\Connectors\Relational\Oracle\Connector.Oracle.csproj" />
     <ProjectReference Include="..\..\Connectors\Relational\Firebird\Connector.Firebird.csproj" />
     <ProjectReference Include="..\..\Connectors\Relational\Db2\Connector.Db2.csproj" />
+    <ProjectReference Include="..\..\Connectors\Relational\Odbc\Connector.Odbc.csproj" />
     <ProjectReference Include="..\..\Hosts\ConnectorHost\ConnectorHost.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\Connectors\Distributed/Cassandra\Connector.Cassandra.csproj" />
     <ProjectReference Include="..\..\Connectors\Distributed/DynamoDb\Connector.DynamoDb.csproj" />
