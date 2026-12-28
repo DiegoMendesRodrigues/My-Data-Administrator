@@ -92,7 +92,7 @@ public sealed class PostgreSqlDebugTests : IAsyncLifetime
         using var variables = JsonDocument.Parse(stop.Variables!);
         Assert.Equal("6", variables.RootElement.GetProperty("total").GetString());
         var next = (await run.ResumeAsync(DebugCommand.Step, Ct)).Value;
-        Assert.True(next.Line > update);
+        Assert.Equal(lines[4], next.Line);
         run.SetBreakpoints([]);
         var end = (await run.ResumeAsync(DebugCommand.Continue, Ct)).Value;
         Assert.True(end.Finished);

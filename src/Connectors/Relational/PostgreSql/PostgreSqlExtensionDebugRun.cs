@@ -220,7 +220,8 @@ internal sealed class PostgreSqlExtensionDebugRun : IDebugRun
         var line = await waiting.ConfigureAwait(false);
         if (line.IsSuccess)
         {
-            return (line.Value, null);
+            // pldebugger reports the line of the statement plus one.
+            return (line.Value - 1, null);
         }
 
         // The target failing also breaks the wait; its own error says more.
