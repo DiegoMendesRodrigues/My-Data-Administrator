@@ -64,7 +64,7 @@ internal sealed class RoutineDebugUseCases(
         var marked = instrumenter.Instrument(routine.Body, routine.VariableNames, (_, _) => "true");
         return marked.IsFailure
             ? marked.Error
-            : new DebugRoutineDto(routine.Name, routine.Body, marked.Value.Lines, routine.Parameters, routine.ValuesHidden, routine.Warnings);
+            : new DebugRoutineDto(routine.Name, routine.Body, marked.Value.Lines, routine.Parameters, routine.ValuesHidden, routine.Warnings, routine.Instrumented);
     }
 
     public async Task<Result<DebugStartDto>> StartAsync(DebugStartRequest request, CancellationToken cancellationToken)

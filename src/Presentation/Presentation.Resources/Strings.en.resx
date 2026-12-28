@@ -6656,4 +6656,10 @@ A restore replaces the current data.</value>
   <data name="ErrorDebugNotFound" xml:space="preserve">
     <value>The routine was not found.</value>
   </data>
+  <data name="DebugModeInstrumented" xml:space="preserve">
+    <value>Instrumentation mode: a temporary copy runs, without entering called routines.</value>
+  </data>
+  <data name="DebugModeExtension" xml:space="preserve">
+    <value>pldebugger mode: the routine itself runs, without entering called routines.</value>
+  </data>
 </root>

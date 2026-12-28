@@ -6656,4 +6656,10 @@ Restaurar substitui os dados atuais.</value>
   <data name="ErrorDebugNotFound" xml:space="preserve">
     <value>A rotina não foi encontrada.</value>
   </data>
+  <data name="DebugModeInstrumented" xml:space="preserve">
+    <value>Modo por instrumentação: roda uma cópia temporária, sem entrar nas rotinas chamadas.</value>
+  </data>
+  <data name="DebugModeExtension" xml:space="preserve">
+    <value>Modo pldebugger: roda a própria rotina, sem entrar nas rotinas chamadas.</value>
+  </data>
 </root>

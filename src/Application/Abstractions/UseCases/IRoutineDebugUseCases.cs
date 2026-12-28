@@ -11,13 +11,14 @@ namespace MyDataAdministrator.Application.Abstractions.UseCases;
 /// <param name="Parameters">Input parameters.</param>
 /// <param name="ValuesHidden">Variables are not read, because the server would log them.</param>
 /// <param name="Warnings">Calls whose effect is not undone.</param>
+/// <param name="Instrumented">A marked copy is debugged, not the routine itself.</param>
 public sealed record DebugRoutineDto(
     string Name,
     string Body,
     IReadOnlyList<int> Lines,
     IReadOnlyList<DebugParameter> Parameters,
     bool ValuesHidden,
-    IReadOnlyList<string> Warnings);
+    IReadOnlyList<string> Warnings, bool Instrumented = true);
 
 /// <summary>Asks to debug a routine of an open connection.</summary>
 /// <param name="SessionId">A session of the connection and database that have the routine.</param>

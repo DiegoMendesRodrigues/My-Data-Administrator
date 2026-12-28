@@ -1,3 +1,4 @@
+using System.Text.Json;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Debugging;
 using MyDataAdministrator.Connectors.PostgreSql;
@@ -6,7 +7,10 @@ using Npgsql;
 
 namespace MyDataAdministrator.IntegrationTests.PostgreSql;
 
-/// <summary>The debugger of ADR-MDA-091 on a real server, with the scanner of the SQL engine.</summary>
+/// <summary>
+/// The debugger of ADR-MDA-091 on a real server, with the scanner of the SQL engine: by instrumentation, or with pldebugger
+/// where <c>MDA_TEST_PG_PLDEBUGGER=true</c> says the server has it.
+/// </summary>
 public sealed class PostgreSqlDebugTests : IAsyncLifetime
 {
     private const string Schema = """
@@ -42,6 +46,8 @@ public sealed class PostgreSqlDebugTests : IAsyncLifetime
         CREATE FUNCTION public.definer() RETURNS int LANGUAGE plpgsql SECURITY DEFINER AS 'BEGIN RETURN 1; END';
         """;
 
+    private static readonly bool Extension = Environment.GetEnvironmentVariable("MDA_TEST_PG_PLDEBUGGER") == "true";
+
     private readonly PostgreSqlServer _server = new();
     private readonly PostgreSqlConnector _connector = new(TimeProvider.System);
     private readonly RoutineInstrumenter _instrumenter = new();
@@ -56,6 +62,10 @@ public sealed class PostgreSqlDebugTests : IAsyncLifetime
     {
         await _server.InitializeAsync();
         await _server.SeedAsync(Schema);
+        if (Extension)
+        {
+            await _server.SeedAsync("CREATE EXTENSION pldbgapi");
+        }
     }
 
     public async ValueTask DisposeAsync()
@@ -79,7 +89,8 @@ public sealed class PostgreSqlDebugTests : IAsyncLifetime
         var stop = (await run.ResumeAsync(DebugCommand.Continue, Ct)).Value;
 
         Assert.Equal(update, stop.Line);
-        Assert.Contains("\"total\": \"6\"", stop.Variables, StringComparison.Ordinal);
+        using var variables = JsonDocument.Parse(stop.Variables!);
+        Assert.Equal("6", variables.RootElement.GetProperty("total").GetString());
         var next = (await run.ResumeAsync(DebugCommand.Step, Ct)).Value;
         Assert.True(next.Line > update);
         run.SetBreakpoints([]);
@@ -148,18 +159,14 @@ public sealed class PostgreSqlDebugTests : IAsyncLifetime
         var control = await OpenAsync();
         var routine = await Debugger.InspectAsync(target, Id(signature), Ct);
         Assert.True(routine.IsSuccess, routine.Error?.Message);
-        IReadOnlyList<int> lines = [];
+        Assert.Equal(!Extension, routine.Value.Instrumented);
+        var lines = _instrumenter.Instrument(routine.Value.Body, routine.Value.VariableNames, (_, _) => "true").Value.Lines;
         var run = await Debugger.StartAsync(
             target,
             control,
             routine.Value,
             arguments,
-            probe =>
-            {
-                var marked = _instrumenter.Instrument(routine.Value.Body, routine.Value.VariableNames, probe);
-                lines = marked.IsSuccess ? marked.Value.Lines : [];
-                return marked;
-            },
+            probe => _instrumenter.Instrument(routine.Value.Body, routine.Value.VariableNames, probe),
             Ct);
         Assert.True(run.IsSuccess, run.Error?.Message);
         return (run.Value, lines);

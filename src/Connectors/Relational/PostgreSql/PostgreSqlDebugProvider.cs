@@ -9,8 +9,9 @@ using Npgsql;
 namespace MyDataAdministrator.Connectors.PostgreSql;
 
 /// <summary>
-/// Debugging of PL/pgSQL by instrumentation (ADR-MDA-091): a copy of the routine in <c>pg_temp</c> waits on advisory locks held
-/// by a second session, inside a transaction that is rolled back unless the user keeps it.
+/// Debugging of PL/pgSQL (ADR-MDA-091): with the pldebugger extension when it can be used, otherwise by instrumentation, where
+/// a copy of the routine in <c>pg_temp</c> waits on advisory locks held by a second session. Either way the routine runs inside
+/// a transaction that is rolled back unless the user keeps it.
 /// </summary>
 public sealed class PostgreSqlDebugProvider : IRoutineDebugProvider
 {
@@ -19,7 +20,11 @@ public sealed class PostgreSqlDebugProvider : IRoutineDebugProvider
                p.prokind::text, l.lanname, p.prosecdef, p.prorettype IN ('pg_catalog.trigger'::regtype, 'pg_catalog.event_trigger'::regtype),
                p.prosrc, pg_catalog.pg_get_functiondef(p.oid), p.pronargdefaults::int,
                pg_catalog.pg_is_in_recovery(), pg_catalog.has_database_privilege(pg_catalog.current_database(), 'TEMP'),
-               pg_catalog.current_setting('log_min_messages')
+               pg_catalog.current_setting('log_min_messages'),
+               -- The extension is used only when it can work: loaded by the server, and the user a superuser.
+               (SELECT e.extnamespace::pg_catalog.regnamespace::text FROM pg_catalog.pg_extension e
+                WHERE e.extname = 'pldbgapi' AND CASE WHEN (SELECT r.rolsuper FROM pg_catalog.pg_roles r WHERE r.rolname = current_user)
+                  THEN pg_catalog.current_setting('shared_preload_libraries') LIKE '%plugin_debugger%' ELSE false END)
         FROM pg_catalog.pg_proc p
         JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
         JOIN pg_catalog.pg_language l ON l.oid = p.prolang
@@ -83,6 +88,13 @@ public sealed class PostgreSqlDebugProvider : IRoutineDebugProvider
             return Error.Validation("debug.arguments", "The arguments do not match the parameters.");
         }
 
+        if (catalog.ExtensionSchema is { } schema)
+        {
+            var attached = new PostgreSqlExtensionDebugRun(
+                targetSession, controlSession, schema, catalog.Oid, catalog.Routine.ValuesHidden, Call(catalog, arguments, catalog.Routine.Name));
+            return await PreparedAsync(attached, attached.PrepareAsync(cancellationToken)).ConfigureAwait(false);
+        }
+
         var space = Random.Shared.Next(1, int.MaxValue);
         var marked = instrument((line, variables) => Probe(space, line, variables, catalog.Routine));
         if (marked.IsFailure)
@@ -104,15 +116,21 @@ public sealed class PostgreSqlDebugProvider : IRoutineDebugProvider
             marked.Value.Body,
             catalog.Routine.Definition.AsSpan(body + catalog.Routine.Body.Length));
 
-        var run = new PostgreSqlDebugRun(targetSession, controlSession, space, marked.Value.Lines, copy, Call(catalog, arguments));
-        var prepared = await run.PrepareAsync(cancellationToken).ConfigureAwait(false);
+        var run = new PostgreSqlDebugRun(
+            targetSession, controlSession, space, marked.Value.Lines, copy, Call(catalog, arguments, "pg_temp." + catalog.ShortName));
+        return await PreparedAsync(run, run.PrepareAsync(cancellationToken)).ConfigureAwait(false);
+    }
+
+    private static async Task<Result<IDebugRun>> PreparedAsync(IDebugRun run, Task<Result<Unit>> preparing)
+    {
+        var prepared = await preparing.ConfigureAwait(false);
         if (prepared.IsFailure)
         {
             await run.DisposeAsync().ConfigureAwait(false);
             return prepared.Error;
         }
 
-        return run;
+        return Result<IDebugRun>.Success(run);
     }
 
     private static Error Unsupported(string code, string message) => Error.Unsupported(code, message);
@@ -130,7 +148,8 @@ public sealed class PostgreSqlDebugProvider : IRoutineDebugProvider
         return string.Create(CultureInfo.InvariantCulture, $"pg_temp.mda_hit({space}, {line}, {values})");
     }
 
-    private static (string Text, IReadOnlyList<string?> Values) Call(CatalogRoutine catalog, IReadOnlyList<DebugArgument> arguments)
+    private static (string Text, IReadOnlyList<string?> Values) Call(
+        CatalogRoutine catalog, IReadOnlyList<DebugArgument> arguments, string callee)
     {
         var values = new List<string?>();
         var written = new List<string>();
@@ -160,7 +179,7 @@ public sealed class PostgreSqlDebugProvider : IRoutineDebugProvider
             written.Add(mode == "v" ? "VARIADIC " + named : named);
         }
 
-        var call = $"pg_temp.{catalog.ShortName}({string.Join(", ", written)})";
+        var call = $"{callee}({string.Join(", ", written)})";
         return (catalog.IsProcedure ? "CALL " + call : $"SELECT pg_catalog.to_jsonb(mda_result)::text FROM {call} AS mda_result LIMIT 200", values);
     }
 
@@ -180,6 +199,7 @@ public sealed class PostgreSqlDebugProvider : IRoutineDebugProvider
                 string name, shortName, kind, language, source, definition, logLevel;
                 bool definer, trigger, replica, temp;
                 int defaults;
+                string? extension;
                 await using (var command = Command(npgsql, RoutineSql, id.Parts[0], id.Parts[1]))
                 await using (var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false))
                 {
@@ -193,6 +213,7 @@ public sealed class PostgreSqlDebugProvider : IRoutineDebugProvider
                     (definer, trigger) = (reader.GetBoolean(5), reader.GetBoolean(6));
                     (source, definition, defaults) = (reader.GetString(7), reader.GetString(8), reader.GetInt32(9));
                     (replica, temp, logLevel) = (reader.GetBoolean(10), reader.GetBoolean(11), reader.GetString(12));
+                    extension = reader.IsDBNull(13) ? null : reader.GetString(13);
                 }
 
                 var refusal = language != "plpgsql" ? Unsupported("debug.language", "Only PL/pgSQL routines can be debugged.")
@@ -227,8 +248,9 @@ public sealed class PostgreSqlDebugProvider : IRoutineDebugProvider
                     logLevel.StartsWith("debug", StringComparison.Ordinal) || logLevel is "info" or "notice",
                     await RecordsReadableAsync(npgsql, token).ConfigureAwait(false),
                     [.. NotUndone.Where(w => source.Contains(w, StringComparison.OrdinalIgnoreCase))],
-                    definition);
-                return new CatalogRoutine(routine, shortName, kind == "p", arguments);
+                    definition,
+                    extension is null);
+                return new CatalogRoutine(routine, shortName, kind == "p", arguments, oid, extension);
             },
             cancellationToken).ConfigureAwait(false);
         return read;
@@ -262,5 +284,6 @@ public sealed class PostgreSqlDebugProvider : IRoutineDebugProvider
     }
 
     private sealed record CatalogRoutine(
-        DebugRoutine Routine, string ShortName, bool IsProcedure, IReadOnlyList<(string Name, string Mode, string Type)> Arguments);
+        DebugRoutine Routine, string ShortName, bool IsProcedure, IReadOnlyList<(string Name, string Mode, string Type)> Arguments,
+        uint Oid, string? ExtensionSchema);
 }

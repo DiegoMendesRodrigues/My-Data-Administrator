@@ -108,6 +108,10 @@ public sealed partial class DebugViewModel(IUseCaseRunner useCases) : PageViewMo
     [ObservableProperty]
     private string _routineName = Strings.DebugNothing;
 
+    /// <summary>Which way the routine is debugged.</summary>
+    [ObservableProperty]
+    private string? _modeText;
+
     /// <summary>What the user should know about this routine.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNote))]
@@ -172,6 +176,7 @@ public sealed partial class DebugViewModel(IUseCaseRunner useCases) : PageViewMo
         Lines.Clear();
         Arguments.Clear();
         Note = null;
+        ModeText = null;
         RoutineName = Strings.DebugNothing;
         using var operation = Operation.Begin(Strings.DebugReading, cancellable: false);
         var sessionId = workspace.Session.SessionId.Value;
@@ -185,6 +190,7 @@ public sealed partial class DebugViewModel(IUseCaseRunner useCases) : PageViewMo
 
         var routine = read.Value;
         RoutineName = routine.Name;
+        ModeText = routine.Instrumented ? Strings.DebugModeInstrumented : Strings.DebugModeExtension;
         var breakable = routine.Lines.ToHashSet();
         var text = routine.Body.ReplaceLineEndings("\n").Split('\n');
         for (var i = 0; i < text.Length; i++)
@@ -227,6 +233,7 @@ public sealed partial class DebugViewModel(IUseCaseRunner useCases) : PageViewMo
             Arguments.Clear();
             Clear();
             Note = null;
+            ModeText = null;
             RoutineName = Strings.DebugNothing;
         }
     }

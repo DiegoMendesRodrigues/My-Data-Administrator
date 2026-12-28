@@ -24,6 +24,7 @@ public sealed record DebugArgument(bool UseDefault, string? Value);
 /// <param name="RecordsReadable">Whether a record with no value can be read without an error.</param>
 /// <param name="Warnings">Calls found in the body whose effect a rollback does not undo.</param>
 /// <param name="Definition">The full definition; a change to it invalidates a confirmation.</param>
+/// <param name="Instrumented">A marked copy is debugged, not the routine itself.</param>
 public sealed record DebugRoutine(
     string ObjectId,
     string Name,
@@ -33,7 +34,8 @@ public sealed record DebugRoutine(
     bool ValuesHidden,
     bool RecordsReadable,
     IReadOnlyList<string> Warnings,
-    string Definition);
+    string Definition,
+    bool Instrumented = true);
 
 /// <summary>How to go on from a stop.</summary>
 public enum DebugCommand

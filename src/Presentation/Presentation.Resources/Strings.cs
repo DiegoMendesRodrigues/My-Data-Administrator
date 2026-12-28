@@ -6794,4 +6794,10 @@ public static class Strings
 
     /// <summary>The routine was not found.</summary>
     public static string ErrorDebugNotFound => Get(nameof(ErrorDebugNotFound));
+
+    /// <summary>Instrumentation mode: a temporary copy runs, without entering called routines.</summary>
+    public static string DebugModeInstrumented => Get(nameof(DebugModeInstrumented));
+
+    /// <summary>pldebugger mode: the routine itself runs, without entering called routines.</summary>
+    public static string DebugModeExtension => Get(nameof(DebugModeExtension));
 }

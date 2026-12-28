@@ -238,24 +238,7 @@ internal sealed class PostgreSqlDebugRun : IDebugRun
             _ready.TrySetResult();
             await _go.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
 
-            var output = new List<string>();
-            await using (var command = new NpgsqlCommand(_call.Text, connection) { CommandTimeout = 0 })
-            {
-                foreach (var value in _call.Values)
-                {
-                    command.Parameters.Add(new NpgsqlParameter { Value = (object?)value ?? DBNull.Value, NpgsqlDbType = NpgsqlTypes.NpgsqlDbType.Text });
-                }
-
-                await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
-                while (output.Count < 200 && await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
-                {
-                    var row = Enumerable.Range(0, reader.FieldCount)
-                        .Select(i => reader.IsDBNull(i) ? "null" : Convert.ToString(reader.GetValue(i), CultureInfo.InvariantCulture));
-                    output.Add(string.Join(", ", row));
-                }
-            }
-
-            _finished.TrySetResult(output);
+            _finished.TrySetResult(await ReadRowsAsync(connection, _call, cancellationToken).ConfigureAwait(false));
             if (await _keep.Task.WaitAsync(cancellationToken).ConfigureAwait(false))
             {
                 await transaction.CommitAsync(CancellationToken.None).ConfigureAwait(false);
@@ -267,6 +250,28 @@ internal sealed class PostgreSqlDebugRun : IDebugRun
         {
             connection.Notice -= handler;
         }
+    }
+
+    /// <summary>Makes the call and reads up to 200 rows of its result, as text.</summary>
+    internal static async Task<IReadOnlyList<string>> ReadRowsAsync(
+        NpgsqlConnection connection, (string Text, IReadOnlyList<string?> Values) call, CancellationToken cancellationToken)
+    {
+        await using var command = new NpgsqlCommand(call.Text, connection) { CommandTimeout = 0 };
+        foreach (var value in call.Values)
+        {
+            command.Parameters.Add(new NpgsqlParameter { Value = (object?)value ?? DBNull.Value, NpgsqlDbType = NpgsqlTypes.NpgsqlDbType.Text });
+        }
+
+        var output = new List<string>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (output.Count < 200 && await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var row = Enumerable.Range(0, reader.FieldCount)
+                .Select(i => reader.IsDBNull(i) ? "null" : Convert.ToString(reader.GetValue(i), CultureInfo.InvariantCulture));
+            output.Add(string.Join(", ", row));
+        }
+
+        return output;
     }
 
     private static async Task ExecuteAsync(NpgsqlConnection connection, string sql, CancellationToken cancellationToken)

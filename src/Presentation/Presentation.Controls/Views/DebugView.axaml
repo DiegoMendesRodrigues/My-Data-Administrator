@@ -10,6 +10,7 @@
     <StackPanel Spacing="8">
       <services:NoticeBox Title="{Binding Title}" Icon="Code" Text="{Binding Intro}" />
       <TextBlock Name="DebugRoutineName" Text="{Binding RoutineName}" FontWeight="SemiBold" />
+      <TextBlock Name="DebugMode" Text="{Binding ModeText}" Opacity="0.7" FontSize="12" />
       <services:NoticeBox IsVisible="{Binding HasNote}" Icon="Warning" Text="{Binding Note}" />
       <ItemsControl ItemsSource="{Binding Arguments}" IsEnabled="{Binding IsIdle}">
         <ItemsControl.ItemTemplate>
