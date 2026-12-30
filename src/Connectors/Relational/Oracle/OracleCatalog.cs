@@ -10,7 +10,8 @@ internal static class OracleCatalog
 {
     public static RelationalCatalogProvider Build(IQueryExecutor executor) => new(executor, BrowseDialect.Oracle,
     [
-        // Pluggable databases (ADR-MDA-092): only the root of a container database lists them.
+        // Pluggable databases (ADR-MDA-092): only the root of a container database lists them. Opening, closing and dropping
+        // need a connection AS SYSDBA, which the connector does not offer (ADR-MDA-032): those statements are only copied.
         Database(
             CatalogFolderKind.Databases,
             "SELECT name AS \"name\", open_mode, con_id, CASE WHEN open_mode = 'MOUNTED' THEN 0 ELSE 1 END AS \"enabled\" FROM v$pdbs WHERE name <> 'PDB$SEED' ORDER BY name",
@@ -21,9 +22,9 @@ internal static class OracleCatalog
                 Name("admin_user"),
                 new CatalogParameter("admin_password", CatalogParameterType.Secret) { Pattern = "[^\"]+" },
                 new CatalogParameter("create_file_dest", CatalogParameterType.Text, Required: false)),
-            On(CatalogActionKind.Enable, c => "ALTER PLUGGABLE DATABASE " + c.Q(c.Item.Name) + " OPEN"),
-            On(CatalogActionKind.Disable, c => "ALTER PLUGGABLE DATABASE " + c.Q(c.Item.Name) + " CLOSE IMMEDIATE"),
-            Drop(c => "DROP PLUGGABLE DATABASE " + c.Q(c.Item.Name) + " INCLUDING DATAFILES"))
+            CopyOnly(On(CatalogActionKind.Enable, c => "ALTER PLUGGABLE DATABASE " + c.Q(c.Item.Name) + " OPEN")),
+            CopyOnly(On(CatalogActionKind.Disable, c => "ALTER PLUGGABLE DATABASE " + c.Q(c.Item.Name) + " CLOSE IMMEDIATE")),
+            CopyOnly(Drop(c => "DROP PLUGGABLE DATABASE " + c.Q(c.Item.Name) + " INCLUDING DATAFILES")))
         with { GuardSql = "SELECT 1 FROM dual WHERE SYS_CONTEXT('USERENV', 'CON_NAME') = 'CDB$ROOT'" },
         Database(CatalogFolderKind.Tablespaces,
             "SELECT tablespace_name AS \"name\", status, contents, block_size FROM user_tablespaces ORDER BY 1"),

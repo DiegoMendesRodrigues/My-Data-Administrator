@@ -7,7 +7,7 @@ using Oracle.ManagedDataAccess.Client;
 namespace MyDataAdministrator.IntegrationTests.Oracle;
 
 /// <summary>
-/// Creates, opens, closes and drops a pluggable database (ADR-MDA-092). <c>MDA_TEST_ORACLE_CDB</c> is the connection string of
+/// Creates a pluggable database through the connector and runs the copied statements that open, close and drop it (ADR-MDA-092). <c>MDA_TEST_ORACLE_CDB</c> is the connection string of
 /// an administrator on the root container; set only by oracle.yml.
 /// </summary>
 public sealed class OraclePluggableDatabaseTests
@@ -39,18 +39,29 @@ public sealed class OraclePluggableDatabaseTests
         };
 
         await RunAsync(connector, session, catalog.BuildAction(CatalogFolderKind.Databases, CatalogActionKind.Create, null, values).Value.Text);
+
+        // The other statements are copied by the user into a tool connected AS SYSDBA, which is what runs here.
+        await using var sysdba = new OracleConnection(new OracleConnectionStringBuilder(text) { UserID = "sys", DBAPrivilege = "SYSDBA" }.ConnectionString);
+        await sysdba.OpenAsync(Ct);
+        var item = await FindAsync(catalog, session, Name);
         try
         {
-            var item = await FindAsync(catalog, session, Name);
-            await RunAsync(connector, session, Script(catalog, CatalogActionKind.Enable, item));
+            await CopiedAsync(sysdba, Script(catalog, CatalogActionKind.Enable, item));
             Assert.True((await FindAsync(catalog, session, Name)).Enabled);
-            await RunAsync(connector, session, Script(catalog, CatalogActionKind.Disable, item));
+            await CopiedAsync(sysdba, Script(catalog, CatalogActionKind.Disable, item));
             Assert.False((await FindAsync(catalog, session, Name)).Enabled);
         }
         finally
         {
-            await RunAsync(connector, session, Script(catalog, CatalogActionKind.Drop, await FindAsync(catalog, session, Name)));
+            await CopiedAsync(sysdba, Script(catalog, CatalogActionKind.Drop, item));
         }
+    }
+
+    private static async Task CopiedAsync(OracleConnection connection, string sql)
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        await command.ExecuteNonQueryAsync(Ct);
     }
 
     private static string Script(ICatalogProvider catalog, CatalogActionKind action, CatalogItem item) =>

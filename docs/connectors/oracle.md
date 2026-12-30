@@ -25,7 +25,7 @@ Cada comando roda em `SET TRANSACTION READ ONLY` e é desfeito; escrita falha co
 
 ## Limitações
 
-- Pasta "Bancos de dados" (só na raiz de um banco contêiner): criar, abrir, fechar e excluir PDB. A conta precisa dos privilégios de PDB; a senha não pode ter aspas duplas (ADR-MDA-092).
+- Pasta "Bancos de dados" (só na raiz de um banco contêiner): cria PDB (a conta precisa de `CREATE PLUGGABLE DATABASE`; a senha não pode ter aspas duplas). Abrir, fechar e excluir exigem `AS SYSDBA`, que o conector não oferece: o aplicativo mostra o comando para copiar (ADR-MDA-092).
 - Uma linha por `INSERT` em transferência e importação (sem `VALUES` de várias linhas antes do 23ai).
 - DDL não é transacional: a sincronização de esquemas para na primeira falha, com os passos anteriores já aplicados.
 - Todo identificador sai entre aspas, então os nomes diferenciam maiúsculas de minúsculas (o catálogo guarda `EMP`, não `emp`).
