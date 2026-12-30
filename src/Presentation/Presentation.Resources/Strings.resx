@@ -6869,4 +6869,10 @@ Restaurar substitui os dados atuais.</value>
   <data name="ContainerAlterMenu" xml:space="preserve">
     <value>Alterar estrutura...</value>
   </data>
+  <data name="ContainerNewContainerMenu" xml:space="preserve">
+    <value>Novo container...</value>
+  </data>
+  <data name="ContainerDropContainerMenu" xml:space="preserve">
+    <value>Excluir container...</value>
+  </data>
 </root>

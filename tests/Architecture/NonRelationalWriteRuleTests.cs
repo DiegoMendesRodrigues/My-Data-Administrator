@@ -111,6 +111,7 @@ public sealed partial class NonRelationalWriteRuleTests
     /// <summary>The writes of an SDK are called only by the writers.</summary>
     [Theory]
     [InlineData("Connectors.DynamoDb", 7, "PutItemAsync,UpdateItemAsync,DeleteItemAsync,BatchWriteItemAsync,TransactWriteItemsAsync,CreateTableAsync,DeleteTableAsync,UpdateTableAsync,UpdateTimeToLiveAsync")]
+    [InlineData("Connectors.CosmosDb", 8, "CreateDatabaseStreamAsync,DeleteStreamAsync,CreateContainerStreamAsync,DeleteContainerStreamAsync,CreateItemStreamAsync,ReplaceItemStreamAsync,DeleteItemStreamAsync,ReplaceContainerStreamAsync,ReplaceThroughputAsync,UpsertItemStreamAsync")]
     public void OnlyTheWriters_CallSdkWrites(string assembly, int minimum, string writes)
     {
         var names = writes.Split(',').ToHashSet(StringComparer.Ordinal);

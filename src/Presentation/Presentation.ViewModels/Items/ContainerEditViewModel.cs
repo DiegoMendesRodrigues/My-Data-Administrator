@@ -38,10 +38,14 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
         or ContainerActionKind.CreateView or ContainerActionKind.RenameContainer or ContainerActionKind.CreateSchema;
 
     /// <summary>Whether a definition is asked.</summary>
-    public bool ShowsDefinition => Kind is ContainerActionKind.CreateDatabase or ContainerActionKind.CreateIndex
-        or ContainerActionKind.CreateView or ContainerActionKind.EditView or ContainerActionKind.EditValidator
-        or ContainerActionKind.AlterContainer
-        || (Kind == ContainerActionKind.CreateContainer && Workspace.Profile.ConnectorId is "cassandra" or "dynamodb");
+    public bool ShowsDefinition => Kind switch
+    {
+        ContainerActionKind.CreateDatabase => Workspace.Profile.ConnectorId is "mongodb" or "ferretdb" or "couchbase" or "cassandra",
+        ContainerActionKind.CreateContainer => Workspace.Profile.ConnectorId is "cassandra" or "dynamodb" or "cosmosdb",
+        ContainerActionKind.CreateIndex or ContainerActionKind.CreateView or ContainerActionKind.EditView
+            or ContainerActionKind.EditValidator or ContainerActionKind.AlterContainer => true,
+        _ => false,
+    };
 
     /// <summary>Whether there is anything to fill in before the review.</summary>
     public bool ShowsReview => ShowsName || ShowsDefinition;
@@ -71,6 +75,8 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
         ContainerActionKind.DropDatabase when connector == "cassandra" => Strings.ContainerDropKeyspaceMenu,
         ContainerActionKind.CreateContainer when connector is "cassandra" or "dynamodb" => Strings.ContainerNewTableMenu,
         ContainerActionKind.DropContainer when connector is "cassandra" or "dynamodb" => Strings.ContainerDropTableMenu,
+        ContainerActionKind.CreateContainer when connector == "cosmosdb" => Strings.ContainerNewContainerMenu,
+        ContainerActionKind.DropContainer when connector == "cosmosdb" => Strings.ContainerDropContainerMenu,
         ContainerActionKind.AlterContainer => Strings.ContainerAlterMenu,
         ContainerActionKind.CreateDatabase => Strings.ContainerNewDatabaseMenu,
         ContainerActionKind.DropDatabase => Strings.ContainerDropDatabaseMenu,
@@ -91,7 +97,8 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
     public override async Task LoadAsync()
     {
         DropConfirmation();
-        if (Kind is ContainerActionKind.EditView or ContainerActionKind.EditValidator)
+        if (Kind is ContainerActionKind.EditView or ContainerActionKind.EditValidator
+            || (Kind == ContainerActionKind.AlterContainer && Workspace.Profile.ConnectorId == "cosmosdb"))
         {
             var action = new ContainerAction(Kind, _objectId);
             Result<string> read;
@@ -119,7 +126,7 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
         }
         else if (Kind is ContainerActionKind.CreateIndex or ContainerActionKind.CreateView or ContainerActionKind.AlterContainer
             || (Kind == ContainerActionKind.CreateDatabase && Workspace.Profile.ConnectorId is "couchbase" or "cassandra")
-            || (Kind == ContainerActionKind.CreateContainer && Workspace.Profile.ConnectorId is "cassandra" or "dynamodb"))
+            || (Kind == ContainerActionKind.CreateContainer && Workspace.Profile.ConnectorId is "cassandra" or "dynamodb" or "cosmosdb"))
         {
             Definition = Kind == ContainerActionKind.AlterContainer && _objectId.StartsWith("catalog/", StringComparison.Ordinal)
                 ? Template(ContainerActionKind.CreateDatabase, Workspace.Profile.ConnectorId)
@@ -136,6 +143,7 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
     {
         (ContainerActionKind.CreateDatabase, "cassandra") => "{ \"class\": \"SimpleStrategy\", \"replication_factor\": 1 }",
         (ContainerActionKind.CreateDatabase, _) => "{ \"ramQuotaMB\": 100 }",
+        (ContainerActionKind.CreateContainer, "cosmosdb") => "{\n  \"partition_key\": \"/pk\",\n  \"throughput\": 400\n}",
         (ContainerActionKind.CreateContainer, "dynamodb") => "{\n  \"partition_key\": { \"name\": \"id\", \"type\": \"S\" }\n}",
         (ContainerActionKind.AlterContainer, "dynamodb") => "{\n  \"ttl\": { \"attribute\": \"expires_at\", \"enabled\": true }\n}",
         (ContainerActionKind.CreateIndex, "dynamodb") => "{\n  \"name\": \"by_field\",\n  \"partition_key\": { \"name\": \"field\", \"type\": \"S\" }\n}",

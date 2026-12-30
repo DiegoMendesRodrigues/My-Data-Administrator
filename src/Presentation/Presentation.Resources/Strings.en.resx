@@ -6869,4 +6869,10 @@ A restore replaces the current data.</value>
   <data name="ContainerAlterMenu" xml:space="preserve">
     <value>Alter structure...</value>
   </data>
+  <data name="ContainerNewContainerMenu" xml:space="preserve">
+    <value>New container...</value>
+  </data>
+  <data name="ContainerDropContainerMenu" xml:space="preserve">
+    <value>Drop container...</value>
+  </data>
 </root>

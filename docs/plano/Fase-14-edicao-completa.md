@@ -350,4 +350,5 @@ Importação e exportação em massa nos não relacionais; integração com IAM 
 | 119 | Feita: Couchbase (documentos com CAS, buckets, escopos, coleções e índices). Servidor só no CI. |
 | 120 | Feita: Cassandra (linhas com LWT, keyspaces, tabelas e índices). Servidor só no CI. |
 | 121 | Feita: DynamoDB (itens com condição, tabelas, índices globais, TTL e proteção contra exclusão). Só contra o DynamoDB Local no CI. |
-| 122 a 125 | Não iniciadas. |
+| 122 | Feita: Cosmos DB (itens com ETag, bancos, containers, throughput e política de índices). Emulador no CI; throughput e política não testados. |
+| 123 a 125 | Não iniciadas. |

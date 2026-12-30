@@ -47,10 +47,10 @@ A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTest
 | `metadata.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial | Parcial | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Parcial | Parcial | Parcial | Parcial | Parcial |
 | `metadata.create_script` | Completa | Parcial | Parcial | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Parcial | Completa | Completa | Completa | Parcial | Parcial | Parcial | Não suportada | Parcial | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.edit` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
-| `data.document_edit` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Parcial | Parcial |
+| `data.document_edit` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Parcial | Parcial |
 | `data.key_edit` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
-| `data.container_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Parcial | Parcial |
-| `data.index_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Parcial | Parcial |
+| `data.container_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Parcial | Parcial |
+| `data.index_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Parcial | Parcial |
 | `data.export` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.import` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Parcial | Parcial | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `admin.table.create` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
@@ -490,31 +490,31 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Azure Cosmos DB (NoSQL API)**, `metadata.browse`: Databases, containers (with the partition key), fields inferred from a sample of 100 items, and the included and composite index paths.
 - **Azure Cosmos DB (NoSQL API)**, `metadata.create_script`: Containers have no create script.
 - **Azure Cosmos DB (NoSQL API)**, `data.browse`: Paged by OFFSET/LIMIT; sorting needs an index on the property; nested values appear as JSON; system properties are hidden.
-- **Azure Cosmos DB (NoSQL API)**, `transactions`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `data.document_edit`: One item at a time, confirmed, refused when its ETag changed; not for hierarchical partition keys. Entra ID and a real account were not tested.
+- **Azure Cosmos DB (NoSQL API)**, `data.container_admin`: Databases, containers (400 RU/s manual or serverless) and throughput; throughput was not tested against a real account.
+- **Azure Cosmos DB (NoSQL API)**, `data.index_admin`: The indexing policy of a container; not tested against a real account.
+- **Azure Cosmos DB (NoSQL API)**, `transactions`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
 - **Azure Cosmos DB (NoSQL API)**, `schema.read`: The connector has no relational structure to read.
 - **Azure Cosmos DB (NoSQL API)**, `data.transfer`: The connector is read-only and has no tables to write.
 - **Azure Cosmos DB (NoSQL API)**, `schema.sync`: The connector has no relational structure to change.
 - **Azure Cosmos DB (NoSQL API)**, `schema.transactional_ddl`: The connector has no DDL.
-- **Azure Cosmos DB (NoSQL API)**, `data.edit`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `data.document_edit`: The connector does not edit documents.
+- **Azure Cosmos DB (NoSQL API)**, `data.edit`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
 - **Azure Cosmos DB (NoSQL API)**, `data.key_edit`: The connector does not edit keys.
-- **Azure Cosmos DB (NoSQL API)**, `data.container_admin`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `data.index_admin`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `data.export`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `data.import`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `admin.table.create`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `admin.table.rename`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `admin.table.truncate`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `admin.table.drop`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `admin.schema.create`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `admin.schema.drop`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `admin.object.drop`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `admin.sequence.write`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `admin.index.create`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `admin.index.drop`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `access.read`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `access.principals.write`: The Cosmos DB connector is read-only (ADR-MDA-038).
-- **Azure Cosmos DB (NoSQL API)**, `access.privileges.write`: The Cosmos DB connector is read-only (ADR-MDA-038).
+- **Azure Cosmos DB (NoSQL API)**, `data.export`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
+- **Azure Cosmos DB (NoSQL API)**, `data.import`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
+- **Azure Cosmos DB (NoSQL API)**, `admin.table.create`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
+- **Azure Cosmos DB (NoSQL API)**, `admin.table.rename`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
+- **Azure Cosmos DB (NoSQL API)**, `admin.table.truncate`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
+- **Azure Cosmos DB (NoSQL API)**, `admin.table.drop`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
+- **Azure Cosmos DB (NoSQL API)**, `admin.schema.create`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
+- **Azure Cosmos DB (NoSQL API)**, `admin.schema.drop`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
+- **Azure Cosmos DB (NoSQL API)**, `admin.object.drop`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
+- **Azure Cosmos DB (NoSQL API)**, `admin.sequence.write`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
+- **Azure Cosmos DB (NoSQL API)**, `admin.index.create`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
+- **Azure Cosmos DB (NoSQL API)**, `admin.index.drop`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
+- **Azure Cosmos DB (NoSQL API)**, `access.read`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
+- **Azure Cosmos DB (NoSQL API)**, `access.principals.write`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
+- **Azure Cosmos DB (NoSQL API)**, `access.privileges.write`: Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).
 - **Azure Cosmos DB (NoSQL API)**, `query.execute` (somente leitura): Only SELECT statements of the NoSQL API, which cannot write; anything else is refused before it leaves the process. The container is the identifier after FROM.
 - **Amazon DynamoDB**, `query.execute`: Only PartiQL SELECT statements; the connector refuses anything else before it reaches the SDK. A SELECT without the key reads (and bills) the whole table.
 - **Amazon DynamoDB**, `metadata.browse`: Tables, key attributes, attributes inferred from a sample of 100 items, and secondary indexes.

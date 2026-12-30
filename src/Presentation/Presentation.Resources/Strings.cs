@@ -6980,4 +6980,10 @@ public static class Strings
 
     /// <summary>Text of <c>ContainerAlterMenu</c>.</summary>
     public static string ContainerAlterMenu => Get(nameof(ContainerAlterMenu));
+
+    /// <summary>Text of <c>ContainerNewContainerMenu</c>.</summary>
+    public static string ContainerNewContainerMenu => Get(nameof(ContainerNewContainerMenu));
+
+    /// <summary>Text of <c>ContainerDropContainerMenu</c>.</summary>
+    public static string ContainerDropContainerMenu => Get(nameof(ContainerDropContainerMenu));
 }

@@ -45,7 +45,10 @@ internal sealed partial class CosmosDbQueryExecutor : IQueryExecutor, IStreaming
         }
 
         var (columns, rows) = JsonTable.Tabulate(documents, "id");
-        return new QueryExecutionResult([QueryResultSet.FromRows(columns, rows)], null, Stopwatch.GetElapsedTime(started), null);
+        var path = await PartitionPathAsync(session, command, cancellationToken).ConfigureAwait(false);
+        var ids = path is null ? null : documents.Select(d => CosmosDbDocumentEditor.WriteRowId(path, d)).ToArray();
+        return new QueryExecutionResult(
+            [QueryResultSet.FromRows(columns, rows) with { RowIds = ids }], null, Stopwatch.GetElapsedTime(started), null);
     }
 
     public async Task<Result<StreamSummary>> StreamAsync(
@@ -86,6 +89,27 @@ internal sealed partial class CosmosDbQueryExecutor : IQueryExecutor, IStreaming
         }
 
         return new StreamSummary(count, stopped);
+    }
+
+    // Only a browsed container gives row ids: there the projection has the id and the partition key.
+    private static async Task<string?> PartitionPathAsync(IDatabaseSession session, DatabaseCommand command, CancellationToken cancellationToken)
+    {
+        if (session is not CosmosDbSession { Database: { } database } cosmos
+            || !command.Parameters.TryGetValue(ContainerParameter, out var named) || named is not string container)
+        {
+            return null;
+        }
+
+        try
+        {
+            var properties = await cosmos.Client.GetContainer(database, container)
+                .ReadContainerAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
+            return properties.Resource.PartitionKeyPaths is [var only] ? only : null;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return null;
+        }
     }
 
     /// <summary>The identifier after the first top-level <c>FROM</c> (the container), or null.</summary>
