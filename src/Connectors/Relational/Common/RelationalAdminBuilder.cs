@@ -95,6 +95,11 @@ public sealed partial class RelationalAdminBuilder(BrowseDialect dialect, AdminF
             return CreateSchema(request);
         }
 
+        if (request.Kind == AdminActionKind.CreateSequence)
+        {
+            return CreateSequence(request);
+        }
+
         if (!RelationalObjectId.TryParse(request.TargetObjectId, out var target))
         {
             return Error.Validation("admin.target_invalid", "The target object is not valid.");
@@ -105,6 +110,7 @@ public sealed partial class RelationalAdminBuilder(BrowseDialect dialect, AdminF
         {
             AdminActionKind.CreateTable => CreateTable(request, target, notes),
             AdminActionKind.RenameTable => RenameTable(request, target, notes),
+            AdminActionKind.AlterSequence => AlterSequence(request, target, notes),
             AdminActionKind.TruncateTable => OnTable(target, notes, t => flavor is AdminFlavor.Sqlite or AdminFlavor.Firebird ? "DELETE FROM " + t : flavor == AdminFlavor.Db2 ? "TRUNCATE TABLE " + t + " IMMEDIATE" : "TRUNCATE TABLE " + t, destructive: true,
                 note: flavor == AdminFlavor.Sqlite ? NoteSqliteTruncate : flavor == AdminFlavor.Firebird ? NoteTruncateIsDelete : flavor is AdminFlavor.MySql or AdminFlavor.Oracle ? NoteImplicitCommit : null),
             AdminActionKind.DropTable => OnTable(target, notes, t => "DROP TABLE " + t, destructive: true, note: flavor is AdminFlavor.MySql or AdminFlavor.Oracle ? NoteImplicitCommit : null),

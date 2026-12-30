@@ -111,6 +111,7 @@ public static class ShortcutRegistry
         new("dropSchema", ShortcutArea.Database, _ => Strings.AdminDropSchema, null, Fixed: true),
         new("dropObject", ShortcutArea.Database, _ => Strings.AdminDropObject, null, Fixed: true),
         new("refreshView", ShortcutArea.Database, _ => Strings.AdminRefreshView, null, Fixed: true),
+        new("alterSequence", ShortcutArea.Database, _ => Strings.AdminAlterSequence, null, Fixed: true),
         new("editDefinition", ShortcutArea.Database, _ => Strings.AdminEditDefinition, null, Fixed: true),
         new("connect", ShortcutArea.Database, _ => Strings.MenuConnect, "Ctrl+Shift+C", Run: s => (s.NavigateCommand, s.ConnectPage)),
         new("sessions", ShortcutArea.Database, s => s.MonitorPage.Title, "Ctrl+Shift+E", Run: s => (s.NavigateCommand, s.MonitorPage)),

@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Access;
+using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Catalog;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.BuildingBlocks;
@@ -156,6 +157,14 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     /// <summary>Whether the definition of objects of this kind can be edited with this connector.</summary>
     public bool CanEditDefinition(string connectorId, DatabaseObjectKind kind) =>
         _connectorInfo.TryGetValue(connectorId, out var info) && info.EditableKinds.Contains(kind);
+
+    /// <summary>Whether sequences of this connector can be altered.</summary>
+    public bool CanAlterSequence(string connectorId) =>
+        _connectorInfo.TryGetValue(connectorId, out var info) && info.Sequences.HasFlag(SequenceOptions.Alter);
+
+    /// <summary>The model of a new routine for this connector, to be completed in the editor.</summary>
+    public string? RoutineTemplate(string connectorId, DatabaseObjectKind kind) =>
+        _connectorInfo.TryGetValue(connectorId, out var info) && info.RoutineTemplates.TryGetValue(kind, out var template) ? template : null;
 
     /// <summary>Whether materialized views of this connector can be refreshed.</summary>
     public bool CanRefreshView(string connectorId) => _connectorInfo.TryGetValue(connectorId, out var info) && info.RefreshesViews;

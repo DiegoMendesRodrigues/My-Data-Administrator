@@ -200,6 +200,13 @@ public sealed record ConnectorDto(
     /// <summary>Kinds of objects whose definition can be opened for editing.</summary>
     public IReadOnlyList<MyDataAdministrator.Domain.Databases.DatabaseObjectKind> EditableKinds { get; init; } = [];
 
+    /// <summary>What can be set in a sequence (ADR-MDA-093).</summary>
+    public MyDataAdministrator.Application.Contracts.Admin.SequenceOptions Sequences { get; init; }
+
+    /// <summary>Models of new functions and procedures, in the dialect of the database.</summary>
+    public IReadOnlyDictionary<MyDataAdministrator.Domain.Databases.DatabaseObjectKind, string> RoutineTemplates { get; init; } =
+        new Dictionary<MyDataAdministrator.Domain.Databases.DatabaseObjectKind, string>();
+
     /// <summary>Whether materialized views can be refreshed.</summary>
     public bool RefreshesViews { get; init; }
 

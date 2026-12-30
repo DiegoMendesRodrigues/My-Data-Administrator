@@ -151,6 +151,7 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.AdminSchemaCreate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminSchemaDrop, CapabilityState.Complete),
                 new(CapabilityKeys.AdminObjectDrop, CapabilityState.Complete),
+                new(CapabilityKeys.AdminSequenceWrite, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
                 new(CapabilityKeys.AccessRead, CapabilityState.Complete),

@@ -130,6 +130,9 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
                 new(CapabilityKeys.AdminSchemaCreate, CapabilityState.Unsupported, "A schema here is the database or the user, or does not exist."),
                 new(CapabilityKeys.AdminSchemaDrop, CapabilityState.Unsupported, "A schema here is the database or the user, or does not exist."),
                 new(CapabilityKeys.AdminObjectDrop, CapabilityState.Complete),
+                Descriptor.Id == "mariadb"
+                    ? new(CapabilityKeys.AdminSequenceWrite, CapabilityState.Complete)
+                    : new(CapabilityKeys.AdminSequenceWrite, CapabilityState.Unsupported, "MySQL has no sequences."),
                 new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
                 new(CapabilityKeys.AccessRead, CapabilityState.Complete),

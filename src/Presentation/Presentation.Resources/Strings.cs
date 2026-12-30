@@ -6525,6 +6525,48 @@ public static class Strings
     /// <summary>The routine is overloaded</summary>
     public static string ErrorAdminAmbiguous => Get(nameof(ErrorAdminAmbiguous));
 
+    /// <summary>New sequence</summary>
+    public static string AdminCreateSequence => Get(nameof(AdminCreateSequence));
+
+    /// <summary>Alter sequence</summary>
+    public static string AdminAlterSequence => Get(nameof(AdminAlterSequence));
+
+    /// <summary>Start value</summary>
+    public static string AdminSequenceStart => Get(nameof(AdminSequenceStart));
+
+    /// <summary>Increment</summary>
+    public static string AdminSequenceIncrement => Get(nameof(AdminSequenceIncrement));
+
+    /// <summary>Minimum</summary>
+    public static string AdminSequenceMinimum => Get(nameof(AdminSequenceMinimum));
+
+    /// <summary>Maximum</summary>
+    public static string AdminSequenceMaximum => Get(nameof(AdminSequenceMaximum));
+
+    /// <summary>Cache</summary>
+    public static string AdminSequenceCache => Get(nameof(AdminSequenceCache));
+
+    /// <summary>Next value</summary>
+    public static string AdminSequenceRestart => Get(nameof(AdminSequenceRestart));
+
+    /// <summary>Start again after the last value (cycle)</summary>
+    public static string AdminSequenceCycle => Get(nameof(AdminSequenceCycle));
+
+    /// <summary>Use only whole numbers in the values of the sequence.</summary>
+    public static string AdminSequenceNumbers => Get(nameof(AdminSequenceNumbers));
+
+    /// <summary>The first value handed out depends on the Firebird version.</summary>
+    public static string AdminNoteSequenceFirstValue => Get(nameof(AdminNoteSequenceFirstValue));
+
+    /// <summary>New sequence</summary>
+    public static string FolderNewSequence => Get(nameof(FolderNewSequence));
+
+    /// <summary>New function</summary>
+    public static string FolderNewFunction => Get(nameof(FolderNewFunction));
+
+    /// <summary>New procedure</summary>
+    public static string FolderNewProcedure => Get(nameof(FolderNewProcedure));
+
     /// <summary>Drop object</summary>
     public static string AdminDropObject => Get(nameof(AdminDropObject));
 

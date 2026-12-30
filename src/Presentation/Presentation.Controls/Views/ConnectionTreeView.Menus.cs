@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using MyDataAdministrator.Application.Contracts.TableDesign;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
@@ -171,6 +172,7 @@ public partial class ConnectionTreeView
             "dropView" => workspace.DropViewCommand,
             "dropObject" => workspace.DropObjectCommand,
             "refreshView" => workspace.RefreshViewCommand,
+            "alterSequence" => workspace.AlterSequenceCommand,
             _ => workspace.DropTableCommand,
         };
         if (command.CanExecute(null) && TopLevel.GetTopLevel(this) is Window parent)
@@ -184,6 +186,12 @@ public partial class ConnectionTreeView
 
     private async void OnFolderCreateAsync(object? sender, RoutedEventArgs e)
     {
+        if (DataContext is ConnectionTreeViewModel objects && Folder(sender) is { CanCreate: true, IsSchemaObjects: true } group)
+        {
+            await NewSchemaObjectAsync(objects, group);
+            return;
+        }
+
         if (DataContext is not ConnectionTreeViewModel tree || Folder(sender) is not { CanCreate: true, Parent: { } parent } folder
             || tree.ActivateOwner(parent) is not { } workspace)
         {
@@ -208,6 +216,30 @@ public partial class ConnectionTreeView
         else if (Shell is { } shell)
         {
             await shell.ShowTableEditorAsync(parent, TabOf(folder.Kind), create: true);
+        }
+    }
+
+    // A new sequence has a form; a new routine is a model in the editor, which the user completes and runs.
+    private async Task NewSchemaObjectAsync(ConnectionTreeViewModel tree, MetadataFolderViewModel folder)
+    {
+        var workspace = folder.Parent is { } schema ? tree.ActivateOwner(schema) : folder.Session;
+        if (workspace is null)
+        {
+            return;
+        }
+
+        if (folder.Kind != FolderKind.Sequences)
+        {
+            var kind = folder.Kind == FolderKind.Functions ? DatabaseObjectKind.Function : DatabaseObjectKind.Procedure;
+            if (tree.RoutineTemplate(workspace.Profile.ConnectorId, kind) is { } template)
+            {
+                workspace.OpenInNewTab(template);
+            }
+        }
+        else if (TopLevel.GetTopLevel(this) is Window window)
+        {
+            await workspace.NewSequenceAsync(folder.Parent);
+            await AdminActionWindow.ShowAsync(window, workspace);
         }
     }
 

@@ -770,6 +770,42 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         }
     }
 
+    [Fact]
+    public async Task Admin_Sequence_IsCreatedReadAlteredAndDropped()
+    {
+        var provider = Connector.AdminActions;
+        Assert.SkipWhen(!provider.SequenceOptions.HasFlag(SequenceOptions.Alter), "Sequences cannot be altered here.");
+        var session = await OpenAsync(readOnly: false);
+        var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+
+        async Task RunAsync(string sql)
+        {
+            var run = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(sql, new Dictionary<string, object?>(), 60, false), null, Ct);
+            Assert.True(run.IsSuccess, sql + " -> " + run.Error?.Message);
+        }
+
+        var create = new AdminActionRequest(Guid.Empty, AdminActionKind.CreateSequence, table.ParentId ?? string.Empty, "MDA_FORM_SEQ")
+        {
+            Sequence = new SequenceSpec(Start: 1, Increment: 2),
+        };
+        await RunAsync(provider.Build(create).Value.Text);
+        var listed = await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(table.ParentId, DatabaseObjectKind.Sequence, null, 1000, null), Ct);
+        var sequence = listed.Value.Single(o => o.Name == "MDA_FORM_SEQ");
+        try
+        {
+            await RunAsync(provider.Build(new AdminActionRequest(Guid.Empty, AdminActionKind.AlterSequence, sequence.Id) { Sequence = new SequenceSpec(Increment: 5) }).Value.Text);
+            var read = provider.BuildSequenceRead(sequence.Id)!.Value;
+            var run = await Connector.QueryExecutor.ExecuteAsync(session, read, null, Ct);
+            Assert.True(run.IsSuccess, run.Error?.Message);
+            var row = (await ReadAllAsync(run.Value.ResultSets[0])).Single();
+            Assert.Equal(5m, Convert.ToDecimal(row[1], System.Globalization.CultureInfo.InvariantCulture));
+        }
+        finally
+        {
+            await RunAsync(provider.Build(new AdminActionRequest(Guid.Empty, AdminActionKind.DropObject, sequence.Id)).Value.Text);
+        }
+    }
+
     /// <summary>
     /// Two packages the connector reads back and scripts: one with a specification and a body, one with only the
     /// specification. <c>null</c> when the connector has no packages.

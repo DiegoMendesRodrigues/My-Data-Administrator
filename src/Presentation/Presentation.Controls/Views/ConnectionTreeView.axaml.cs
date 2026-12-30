@@ -103,7 +103,7 @@ public partial class ConnectionTreeView : UserControl
                     && (item.Name == "VacuumTableItem" ? tree.CanVacuumTable(p.ConnectorId) : tree.CanVacuumDatabase(p.ConnectorId));
             }
 
-            if (item.Name is "DropObjectItem" or "RefreshViewItem" or "EditDefinitionItem")
+            if (item.Name is "DropObjectItem" or "RefreshViewItem" or "EditDefinitionItem" or "AlterSequenceItem")
             {
                 var node = menu.DataContext as MetadataNodeViewModel;
                 var tree = DataContext as ConnectionTreeViewModel;
@@ -112,6 +112,7 @@ public partial class ConnectionTreeView : UserControl
                 {
                     "DropObjectItem" => !profile.ReadOnly && tree.CanDropObject(profile.ConnectorId, node.Object.Kind),
                     "RefreshViewItem" => !profile.ReadOnly && node.Object.Kind == DatabaseObjectKind.MaterializedView && tree.CanRefreshView(profile.ConnectorId),
+                    "AlterSequenceItem" => !profile.ReadOnly && node.Object.Kind == DatabaseObjectKind.Sequence && tree.CanAlterSequence(profile.ConnectorId),
                     _ => tree.CanEditDefinition(profile.ConnectorId, node.Object.Kind),
                 };
             }

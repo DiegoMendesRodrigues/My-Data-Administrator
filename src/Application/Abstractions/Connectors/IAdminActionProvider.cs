@@ -22,6 +22,18 @@ public interface IAdminActionProvider
     /// <summary>Whether an object of this kind (routine, trigger, sequence, type, synonym) can be dropped.</summary>
     bool CanDropObject(DatabaseObjectKind kind) => false;
 
+    /// <summary>What can be set in a sequence; <see cref="Contracts.Admin.SequenceOptions.None"/> where there are none.</summary>
+    Contracts.Admin.SequenceOptions SequenceOptions => Contracts.Admin.SequenceOptions.None;
+
+    /// <summary>
+    /// A read of the current settings of a sequence, as one row: start, increment, minimum, maximum, cycle (1 or 0) and
+    /// cache, with NULL for what the database does not tell; <c>null</c> when sequences cannot be altered.
+    /// </summary>
+    Result<DatabaseCommand>? BuildSequenceRead(string objectId) => null;
+
+    /// <summary>A model of a new function or procedure, ready to be completed and run; <c>null</c> where there is none.</summary>
+    string? BuildRoutineTemplate(DatabaseObjectKind kind) => null;
+
     /// <summary>Whether a materialized view can be refreshed.</summary>
     bool SupportsMaterializedViewRefresh => false;
 

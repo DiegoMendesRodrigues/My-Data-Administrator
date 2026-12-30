@@ -6698,4 +6698,46 @@ A restore replaces the current data.</value>
   <data name="ErrorAdminAmbiguous" xml:space="preserve">
     <value>The routine is overloaded (more than one has this name). Change it from the editor.</value>
   </data>
+  <data name="AdminCreateSequence" xml:space="preserve">
+    <value>New sequence</value>
+  </data>
+  <data name="AdminAlterSequence" xml:space="preserve">
+    <value>Alter sequence</value>
+  </data>
+  <data name="AdminSequenceStart" xml:space="preserve">
+    <value>Start value</value>
+  </data>
+  <data name="AdminSequenceIncrement" xml:space="preserve">
+    <value>Increment</value>
+  </data>
+  <data name="AdminSequenceMinimum" xml:space="preserve">
+    <value>Minimum</value>
+  </data>
+  <data name="AdminSequenceMaximum" xml:space="preserve">
+    <value>Maximum</value>
+  </data>
+  <data name="AdminSequenceCache" xml:space="preserve">
+    <value>Cache</value>
+  </data>
+  <data name="AdminSequenceRestart" xml:space="preserve">
+    <value>Next value</value>
+  </data>
+  <data name="AdminSequenceCycle" xml:space="preserve">
+    <value>Start again after the last value (cycle)</value>
+  </data>
+  <data name="AdminSequenceNumbers" xml:space="preserve">
+    <value>Use only whole numbers in the values of the sequence.</value>
+  </data>
+  <data name="AdminNoteSequenceFirstValue" xml:space="preserve">
+    <value>The first value handed out depends on the Firebird version.</value>
+  </data>
+  <data name="FolderNewSequence" xml:space="preserve">
+    <value>New sequence</value>
+  </data>
+  <data name="FolderNewFunction" xml:space="preserve">
+    <value>New function</value>
+  </data>
+  <data name="FolderNewProcedure" xml:space="preserve">
+    <value>New procedure</value>
+  </data>
 </root>

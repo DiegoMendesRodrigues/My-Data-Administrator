@@ -24,6 +24,7 @@ internal static class AdminSupport
         AdminActionKind.DropSchema => CapabilityKeys.AdminSchemaDrop,
         AdminActionKind.DropView or AdminActionKind.DropObject => CapabilityKeys.AdminObjectDrop,
         AdminActionKind.CreateIndex => CapabilityKeys.AdminIndexCreate,
+        AdminActionKind.CreateSequence or AdminActionKind.AlterSequence => CapabilityKeys.AdminSequenceWrite,
         _ => CapabilityKeys.AdminIndexDrop,
     };
 

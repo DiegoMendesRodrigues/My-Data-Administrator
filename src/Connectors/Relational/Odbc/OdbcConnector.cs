@@ -119,6 +119,7 @@ public sealed class OdbcConnector : IDatabaseConnector, ICapabilityProvider
                 No(CapabilityKeys.AdminSchemaCreate),
                 No(CapabilityKeys.AdminSchemaDrop),
                 No(CapabilityKeys.AdminObjectDrop),
+                No(CapabilityKeys.AdminSequenceWrite),
                 No(CapabilityKeys.AdminIndexCreate),
                 No(CapabilityKeys.AdminIndexDrop),
                 No(CapabilityKeys.AccessRead),

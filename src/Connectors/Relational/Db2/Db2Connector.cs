@@ -119,6 +119,7 @@ public sealed class Db2Connector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.AdminSchemaCreate, CapabilityState.Partial, "Not verified against a real Db2 server."),
                 new(CapabilityKeys.AdminSchemaDrop, CapabilityState.Partial, "Not verified against a real Db2 server."),
                 new(CapabilityKeys.AdminObjectDrop, CapabilityState.Partial, "Not verified against a real Db2 server."),
+                new(CapabilityKeys.AdminSequenceWrite, CapabilityState.Partial, "Not verified against a real Db2 server."),
                 new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
                 new(CapabilityKeys.AccessRead, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."),

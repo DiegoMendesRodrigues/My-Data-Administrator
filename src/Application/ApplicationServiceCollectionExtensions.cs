@@ -108,6 +108,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IExportImportReportUseCase, DataImport.ExportImportReportUseCase>();
         services.AddScoped<IPreviewAdminActionUseCase, Admin.PreviewAdminActionUseCase>();
         services.AddScoped<IExecuteAdminActionUseCase, Admin.ExecuteAdminActionUseCase>();
+        services.AddScoped<IReadSequenceUseCase, Admin.ReadSequenceUseCase>();
         services.AddScoped<IApplyDataChangesUseCase, DataEditing.ApplyDataChangesUseCase>();
         services.AddScoped<IOpenDocumentUseCase, ItemEditing.OpenDocumentUseCase>();
         services.AddScoped<IPreviewDocumentChangeUseCase, ItemEditing.PreviewDocumentChangeUseCase>();

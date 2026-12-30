@@ -63,6 +63,7 @@ public sealed class SingleStoreConnector(TimeProvider timeProvider) : MySqlFamil
             new(CapabilityKeys.AdminSchemaCreate, CapabilityState.Partial, NotVerified),
             new(CapabilityKeys.AdminSchemaDrop, CapabilityState.Partial, NotVerified),
             new(CapabilityKeys.AdminObjectDrop, CapabilityState.Partial, NotVerified),
+            new(CapabilityKeys.AdminSequenceWrite, CapabilityState.Unsupported, "MySQL has no sequences."),
             new(CapabilityKeys.AdminIndexCreate, CapabilityState.Partial, NotVerified),
             new(CapabilityKeys.AdminIndexDrop, CapabilityState.Partial, NotVerified),
             new(CapabilityKeys.AccessRead, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."),

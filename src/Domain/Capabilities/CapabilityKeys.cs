@@ -54,6 +54,9 @@ public static class CapabilityKeys
     /// <summary>Drop a view (and other objects of the schema).</summary>
     public const string AdminObjectDrop = "admin.object.drop";
 
+    /// <summary>Creating and altering sequences (ADR-MDA-093); dropping one is <see cref="AdminObjectDrop"/>.</summary>
+    public const string AdminSequenceWrite = "admin.sequence.write";
+
     /// <summary>Create an index.</summary>
     public const string AdminIndexCreate = "admin.index.create";
 

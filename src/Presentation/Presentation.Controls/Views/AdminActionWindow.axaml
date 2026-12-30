@@ -20,6 +20,37 @@
                                   IsVisible="{Binding Confirmation, Converter={x:Static ObjectConverters.IsNull}}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                         </Grid>
                       </StackPanel>
+                      <StackPanel IsVisible="{Binding NeedsSequence}" Spacing="4">
+                        <WrapPanel>
+                        <StackPanel IsVisible="{Binding ShowStart}" Spacing="2" Margin="0,0,6,4">
+                          <TextBlock Text="{Binding StartText}" FontSize="12" />
+                          <TextBox Name="SequenceStartBox" Text="{Binding SequenceStart}" Width="150" AutomationProperties.Name="{Binding StartText}" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding ShowIncrement}" Spacing="2" Margin="0,0,6,4">
+                          <TextBlock Text="{Binding IncrementText}" FontSize="12" />
+                          <TextBox Name="SequenceIncrementBox" Text="{Binding SequenceIncrement}" Width="150" AutomationProperties.Name="{Binding IncrementText}" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding ShowBounds}" Spacing="2" Margin="0,0,6,4">
+                          <TextBlock Text="{Binding MinimumText}" FontSize="12" />
+                          <TextBox Name="SequenceMinimumBox" Text="{Binding SequenceMinimum}" Width="150" AutomationProperties.Name="{Binding MinimumText}" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding ShowBounds}" Spacing="2" Margin="0,0,6,4">
+                          <TextBlock Text="{Binding MaximumText}" FontSize="12" />
+                          <TextBox Name="SequenceMaximumBox" Text="{Binding SequenceMaximum}" Width="150" AutomationProperties.Name="{Binding MaximumText}" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding ShowCache}" Spacing="2" Margin="0,0,6,4">
+                          <TextBlock Text="{Binding CacheText}" FontSize="12" />
+                          <TextBox Name="SequenceCacheBox" Text="{Binding SequenceCache}" Width="150" AutomationProperties.Name="{Binding CacheText}" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding ShowRestart}" Spacing="2" Margin="0,0,6,4">
+                          <TextBlock Text="{Binding RestartText}" FontSize="12" />
+                          <TextBox Name="SequenceRestartBox" Text="{Binding SequenceRestart}" Width="150" AutomationProperties.Name="{Binding RestartText}" />
+                        </StackPanel>
+                        </WrapPanel>
+                        <CheckBox IsVisible="{Binding ShowCycle}" Content="{Binding CycleText}" IsChecked="{Binding SequenceCycle}" />
+                        <Button services:ButtonIcon.Name="Search" Content="{Binding PreviewText}" Command="{Binding PreviewCommand}" HorizontalAlignment="Left"
+                                IsVisible="{Binding !NeedsName}" />
+                      </StackPanel>
                       <StackPanel IsVisible="{Binding NeedsIndexColumns}" Spacing="2">
                         <TextBlock Text="{Binding IndexColumnsText}" FontSize="12" />
                         <TextBox Name="AdminIndexColumnsBox" Text="{Binding IndexColumns}" AutomationProperties.Name="{Binding IndexColumnsText}" />

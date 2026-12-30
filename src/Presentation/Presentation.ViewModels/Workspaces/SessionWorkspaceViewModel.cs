@@ -416,6 +416,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [NotifyCanExecuteChangedFor(nameof(OpenDataCommand))]
     [NotifyCanExecuteChangedFor(nameof(CreateSchemaCommand), nameof(DropSchemaCommand), nameof(DropViewCommand))]
     [NotifyCanExecuteChangedFor(nameof(DropObjectCommand), nameof(RefreshViewCommand), nameof(EditDefinitionCommand))]
+    [NotifyCanExecuteChangedFor(nameof(AlterSequenceCommand))]
     [NotifyCanExecuteChangedFor(nameof(CreateTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(RenameTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(TruncateTableCommand))]
@@ -723,6 +724,19 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         }
 
         OpenInNewTab(script.Value + "\n");
+    }
+
+    private bool CanAlterSequence() => CanAdmin(DatabaseObjectKind.Sequence);
+
+    /// <summary>Changes the settings of the selected sequence.</summary>
+    [RelayCommand(CanExecute = nameof(CanAlterSequence))]
+    private Task AlterSequenceAsync() => StartAdminAsync(AdminActionKind.AlterSequence);
+
+    /// <summary>The form of a new sequence of a schema; a database without schemas passes <c>null</c>.</summary>
+    public Task NewSequenceAsync(MetadataNodeViewModel? schema)
+    {
+        Admin = new AdminActionViewModel(this, schema, AdminActionKind.CreateSequence);
+        return Admin.StartAsync();
     }
 
     internal void CloseAdmin() => Admin = null;
