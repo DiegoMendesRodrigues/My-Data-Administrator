@@ -57,7 +57,8 @@ internal sealed class CouchDbAccessEditor : DirectAccessControl<CouchDbSession>
                 var verb = change.Kind == AccessChangeKind.GrantRole ? "role+" : "role-";
                 return One($"{(verb == "role+" ? "give" : "take")} role {role}: {name}", verb, name, role);
             case AccessChangeKind.GrantPrivilege or AccessChangeKind.RevokePrivilege
-                when change is { ObjectType: "database", Object: { Length: > 0 } database, Privilege: Member or Admin }:
+                when change is { ObjectType: "database", Object: { Length: > 0 } database, Privilege: Member or Admin }
+                    && CouchDbNames.IsDatabase(database):
                 var grant = change.Kind == AccessChangeKind.GrantPrivilege;
                 var list = change.Privilege == Admin ? "admins" : "members";
                 var field = isRole ? "roles" : "names";
@@ -152,6 +153,21 @@ internal sealed class CouchDbAccessEditor : DirectAccessControl<CouchDbSession>
                 var created = new JsonObject { ["name"] = name, ["password"] = arguments[2], ["roles"] = new JsonArray(), ["type"] = "user" };
                 return await CouchDbHttp.WriteAsync(session.Client, HttpMethod.Put, document, created.ToJsonString(), cancellationToken).ConfigureAwait(false);
             case "admin":
+                // The configuration takes a PUT over an existing administrator, so it is looked up first; no list, no write.
+                var current = await CouchDbHttp.GetAsync(session.Client, Admins, cancellationToken).ConfigureAwait(false);
+                if (current.IsFailure)
+                {
+                    return current.Error!;
+                }
+
+                using (current.Value)
+                {
+                    if (current.Value.RootElement.TryGetProperty(name, out _))
+                    {
+                        return AlreadyExists;
+                    }
+                }
+
                 return await CouchDbHttp.WriteAsync(session.Client, HttpMethod.Put, admin, JsonSerializer.Serialize(arguments[2]), cancellationToken).ConfigureAwait(false);
             case "unadmin":
                 return await CouchDbHttp.WriteAsync(session.Client, HttpMethod.Delete, admin, null, cancellationToken).ConfigureAwait(false);

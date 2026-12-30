@@ -99,6 +99,8 @@ jobs:
             echo "::error::The IBM client was not found in the published folder."
             exit 1
           fi
+          # The helper reports a library that does not load only as "client not found": say what is missing.
+          ldd "${library}" | grep "not found" || echo "ldd: every dependency of libdb2 was found"
           echo "MDA_TEST_DB2_CLIENT=${RUNNER_TEMP}/db2client/out" >> "${GITHUB_ENV}"
           echo "LD_LIBRARY_PATH=$(dirname "${library}")" >> "${GITHUB_ENV}"
 

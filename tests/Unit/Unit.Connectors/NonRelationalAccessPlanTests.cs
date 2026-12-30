@@ -24,6 +24,17 @@ public sealed class NonRelationalAccessPlanTests
     };
 
     [Theory]
+    [InlineData("redis", ".")]
+    [InlineData("couchdb", "..")]
+    [InlineData("couchbase", "..")]
+    public void ANameThatWouldChangeThePath_IsRefused(string connector, string name) =>
+        Assert.True(Provider(connector).BuildScript([new AccessChange(AccessChangeKind.DropPrincipal, name, "user")], null).IsFailure);
+
+    [Fact]
+    public void CouchDbSecurity_OnlyOfARealDatabaseName() => Assert.True(Provider("couchdb").BuildScript(
+        [new AccessChange(AccessChangeKind.GrantPrivilege, "ana", "user", ObjectType: "database", Object: "..", Privilege: "MEMBER")], null).IsFailure);
+
+    [Theory]
     [InlineData("mongodb")]
     [InlineData("ferretdb")]
     [InlineData("redis")]

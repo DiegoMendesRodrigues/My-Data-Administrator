@@ -184,20 +184,23 @@ internal sealed class CosmosDbContainerAdmin : IContainerAdminProvider
         }
 
         var node = (await JsonNode.ParseAsync(current.Content, cancellationToken: cancellationToken).ConfigureAwait(false))!.AsObject();
-        var etag = node["_etag"]?.GetValue<string>();
-        node["indexingPolicy"] = policy.DeepClone();
-        var properties = new ContainerProperties(node["id"]!.GetValue<string>(), node["partitionKey"]!["paths"]![0]!.GetValue<string>())
-        {
-            IndexingPolicy = Newtonsoft.Json.JsonConvert.DeserializeObject<IndexingPolicy>(policy.ToJsonString())!,
-        };
-        if (node["defaultTtl"] is { } ttl)
-        {
-            properties.DefaultTimeToLive = ttl.GetValue<int>();
-        }
-
+        var (properties, etag) = WithPolicy(node, policy);
         using var replaced = await container.ReplaceContainerStreamAsync(
             properties, new ContainerRequestOptions { IfMatchEtag = etag }, cancellationToken).ConfigureAwait(false);
         return replaced.StatusCode == HttpStatusCode.PreconditionFailed ? ItemEditErrors.Conflict : Outcome(replaced.StatusCode, replaced.ErrorMessage);
+    }
+
+    /// <summary>
+    /// The container as it was read, with only the indexing policy changed: a replace drops whatever is left out (computed
+    /// properties, analytical store, geospatial and conflict settings), so everything is read back into the SDK type. Pure.
+    /// </summary>
+    internal static (ContainerProperties Properties, string? ETag) WithPolicy(JsonObject read, JsonObject policy)
+    {
+        var node = (JsonObject)read.DeepClone();
+        node["indexingPolicy"] = policy.DeepClone();
+        var properties = Newtonsoft.Json.JsonConvert.DeserializeObject<ContainerProperties>(
+            node.ToJsonString(), new Newtonsoft.Json.JsonSerializerSettings { DateParseHandling = Newtonsoft.Json.DateParseHandling.None })!;
+        return (properties, read["_etag"]?.GetValue<string>());
     }
 
     private static Result<Unit> Outcome(HttpStatusCode status, string? message) => (int)status switch

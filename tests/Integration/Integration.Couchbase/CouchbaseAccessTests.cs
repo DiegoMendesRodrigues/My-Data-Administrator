@@ -28,6 +28,9 @@ public sealed class CouchbaseAccessTests
         var memberships = await AccessScenario.ReadAsync(connector, session, connector.AccessControl!.BuildMembershipsCommand());
         Assert.Contains(memberships, m => (string?)m["member_name"] == user && (string?)m["role_name"] == "ro_admin");
         await AccessScenario.SignInAsync(connector, parts[0], "mda", user);
+        await AccessScenario.RefusesToCreateAgainAsync(connector, session,
+            new AccessChange(AccessChangeKind.CreatePrincipal, user, "user", Password: new NewPassword("another-Password-1")));
+        await AccessScenario.SignInAsync(connector, parts[0], "mda", user);
 
         await AccessScenario.ApplyAsync(connector, session, new AccessChange(AccessChangeKind.DropPrincipal, user, "user"));
         Assert.False(await AccessScenario.HasPrincipalAsync(connector, session, user));

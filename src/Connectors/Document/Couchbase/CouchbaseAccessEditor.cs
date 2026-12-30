@@ -113,6 +113,19 @@ internal sealed class CouchbaseAccessEditor : DirectAccessControl<CouchbaseSessi
         switch (verb)
         {
             case "create":
+                // PUT replaces a user, password and roles included: only a clear "not found" lets it go.
+                var existing = await CouchbaseHttp.GetAsync(session.Management, path, cancellationToken).ConfigureAwait(false);
+                if (existing.IsSuccess)
+                {
+                    existing.Value.Dispose();
+                    return AlreadyExists;
+                }
+
+                if (existing.Error!.Code != "couchbase.not_found")
+                {
+                    return existing.Error;
+                }
+
                 return await CouchbaseHttp.WriteAsync(
                     session.Management, HttpMethod.Put, path, [new("password", arguments[2]!), new("roles", string.Empty)], cancellationToken).ConfigureAwait(false);
             case "password":

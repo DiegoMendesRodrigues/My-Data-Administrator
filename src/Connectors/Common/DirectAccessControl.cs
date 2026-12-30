@@ -166,8 +166,12 @@ public abstract class DirectAccessControl<TSession> : IDirectAccessControlProvid
         ["grantee"] = grantee,
     };
 
+    /// <summary>A create never replaces what is already there.</summary>
+    protected static Error AlreadyExists { get; } = ItemEditErrors.Rejected("a user with this name already exists.");
+
+    // "." and ".." would change the path of an HTTP request ("up one level").
     private static bool IsName(string name) =>
-        name.Length is > 0 and <= 200 && name == name.Trim() && !name.Any(char.IsControl);
+        name.Length is > 0 and <= 200 && name is not ("." or "..") && name == name.Trim() && !name.Any(char.IsControl);
 
     private static DatabaseCommand Command(string text, string? principal) =>
         new(text, principal is null ? new Dictionary<string, object?>() : new Dictionary<string, object?> { ["principal"] = principal }, null, true);

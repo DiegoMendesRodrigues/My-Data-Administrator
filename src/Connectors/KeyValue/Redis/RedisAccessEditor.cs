@@ -103,6 +103,22 @@ internal sealed class RedisAccessEditor : DirectAccessControl<RedisSession>
 
     protected override async Task<Result<Unit>> ApplyAsync(RedisSession session, string?[] arguments, CancellationToken cancellationToken)
     {
+        // Creating starts with "reset": on an existing user it would wipe the password and every rule.
+        if (arguments is ["SETUSER", { } name, "reset", ..])
+        {
+            try
+            {
+                if (!(await ReadAsync(session, cancellationToken, "GETUSER", name).ConfigureAwait(false)).IsNull)
+                {
+                    return AlreadyExists;
+                }
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                return Failure(ex, cancellationToken.IsCancellationRequested);
+            }
+        }
+
         try
         {
             await session.Multiplexer.GetDatabase().ExecuteAsync("ACL", [.. arguments.Cast<object>()]).WaitAsync(cancellationToken).ConfigureAwait(false);

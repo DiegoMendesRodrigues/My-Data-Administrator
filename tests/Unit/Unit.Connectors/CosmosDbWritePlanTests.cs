@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Microsoft.Azure.Cosmos;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.CosmosDb;
 
@@ -30,6 +31,30 @@ public sealed class CosmosDbWritePlanTests
     [InlineData(HttpStatusCode.Conflict, ItemEditErrors.RejectedCode)]
     public void TheStatusOfAWrite_SaysWhatHappened(HttpStatusCode status, string code) =>
         Assert.Equal(code, CosmosDbDocumentEditor.Outcome(status, null, DocumentChangeKind.Update).Error!.Code);
+
+    [Fact]
+    public void ReplacingTheIndexingPolicy_KeepsEveryOtherSetting()
+    {
+        var read = JsonNode.Parse(
+            """
+            {"id":"items","_etag":"\"1\"","partitionKey":{"paths":["/pk"],"kind":"Hash"},"defaultTtl":60,"analyticalStorageTtl":-1,
+             "geospatialConfig":{"type":"Geometry"},"computedProperties":[{"name":"low","query":"SELECT VALUE LOWER(c.name) FROM c"}],
+             "indexingPolicy":{"indexingMode":"consistent"}}
+            """)!.AsObject();
+
+        var (properties, etag) = CosmosDbContainerAdmin.WithPolicy(read, JsonNode.Parse("""{"indexingMode":"none","automatic":false}""")!.AsObject());
+
+        Assert.Equal("\"1\"", etag);
+        Assert.Equal("/pk", properties.PartitionKeyPath);
+        Assert.Equal(60, properties.DefaultTimeToLive);
+        Assert.Equal(-1, properties.AnalyticalStoreTimeToLiveInSeconds);
+        Assert.Equal(GeospatialType.Geometry, properties.GeospatialConfig.GeospatialType);
+        Assert.Equal("low", Assert.Single(properties.ComputedProperties).Name);
+        Assert.Equal(IndexingMode.None, properties.IndexingPolicy.IndexingMode);
+    }
+
+    [Fact]
+    public void ChangingAContainer_IsDestructive() => Assert.True(ContainerActions.IsDestructive(ContainerActionKind.AlterContainer));
 
     [Fact]
     public void ANewContainer_Gets400RusUnlessServerless()

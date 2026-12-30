@@ -123,10 +123,13 @@ public static class ContainerActions
         _ => [DatabaseObjectKind.Table, DatabaseObjectKind.Collection],
     };
 
-    /// <summary>Whether the action removes data or structure.</summary>
+    /// <summary>
+    /// Whether the action removes data or structure. A change of a container counts: it may drop a column (Cassandra) or turn on
+    /// the expiry that deletes items (DynamoDB).
+    /// </summary>
     public static bool IsDestructive(ContainerActionKind kind) => kind
         is ContainerActionKind.DropDatabase or ContainerActionKind.DropContainer
-        or ContainerActionKind.EmptyContainer or ContainerActionKind.DropIndex or ContainerActionKind.DropSchema;
+        or ContainerActionKind.EmptyContainer or ContainerActionKind.DropIndex or ContainerActionKind.DropSchema or ContainerActionKind.AlterContainer;
 
     /// <summary>The operation name of the audit trail.</summary>
     public static string OperationOf(ContainerActionKind kind) => kind switch
