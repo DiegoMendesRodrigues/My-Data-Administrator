@@ -112,6 +112,9 @@
                 <MenuItem Header="{x:Static res:Strings.ExplorerOpenEditor}" Tag="newScript" Click="OnOpenEditorAsync">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconNewScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.ContainerNewTableMenu}" Classes="container" Tag="{x:Static con:ContainerActionKind.CreateContainer}" Click="OnContainerActionAsync" IsVisible="False">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.ContainerNewDatabaseMenu}" Classes="container" Tag="{x:Static con:ContainerActionKind.CreateDatabase}" Click="OnContainerActionAsync" IsVisible="False">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>

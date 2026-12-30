@@ -1,6 +1,6 @@
 # Amazon DynamoDB (`dynamodb`)
 
-Conector de família distribuída, **somente leitura**. Decisão: [ADR-MDA-037](../ADR/ADR-MDA-037-driver-dynamodb.md). Driver: `AWSSDK.DynamoDBv2` 4.1 (Apache 2.0).
+Conector de família distribuída. O editor de comandos é somente leitura; itens, tabelas e índices globais são alterados por telas próprias ([ADR-MDA-102](../ADR/ADR-MDA-102-escrita-dynamodb.md)). Leitura: [ADR-MDA-037](../ADR/ADR-MDA-037-driver-dynamodb.md). Driver: `AWSSDK.DynamoDBv2` 4.1 (Apache 2.0).
 
 ## Perfil
 
@@ -18,7 +18,9 @@ Uma instrução PartiQL `SELECT` por execução (`SELECT * FROM "tabela" WHERE "
 
 ## Limitações
 
-- Somente leitura; sem exportação, edição, importação, transferência ou administração.
+- Um item por vez, em DynamoDB JSON (`{"id":{"S":"a"}}`), sempre confirmado e com condição: um valor alterado por outra pessoa não é gravado. A chave não muda; na janela o item aparece como "documento".
+- Criar tabela (sob demanda por padrão; **pode gerar custo**), excluir, índice global, TTL e proteção contra exclusão. A tela espera a tabela ficar `ACTIVE`.
+- Sem importação, transferência nem edição na grade. Nenhuma gravação é repetida.
 - Os atributos além da chave vêm de uma amostra de 100 itens; as colunas de um resultado são as da primeira página com itens.
 - Abrir dados pagina por deslocamento, lendo (e cobrando) os itens ignorados; sem ordenação por coluna.
 - Não verificado em conta AWS real: a integração roda contra o DynamoDB Local no job Ubuntu do CI.

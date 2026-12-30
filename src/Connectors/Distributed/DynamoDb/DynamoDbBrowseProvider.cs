@@ -70,6 +70,7 @@ internal sealed class DynamoDbBrowseProvider : IDataBrowseProvider
             text.Append(" WHERE ").AppendJoin(" AND ", where);
         }
 
+        parameters[DynamoDbQueryExecutor.TableParameter] = table;
         parameters[DynamoDbQueryExecutor.SkipParameter] = (long)query.Offset;
         parameters[DynamoDbQueryExecutor.TakeParameter] = (long)query.PageSize + 1;
         return new DatabaseCommand(text.ToString(), parameters, null, true);

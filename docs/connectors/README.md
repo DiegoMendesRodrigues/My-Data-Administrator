@@ -47,10 +47,10 @@ A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTest
 | `metadata.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial | Parcial | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Parcial | Parcial | Parcial | Parcial | Parcial |
 | `metadata.create_script` | Completa | Parcial | Parcial | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Parcial | Completa | Completa | Completa | Parcial | Parcial | Parcial | Não suportada | Parcial | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.edit` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
-| `data.document_edit` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Parcial |
+| `data.document_edit` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Parcial | Parcial |
 | `data.key_edit` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
-| `data.container_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Parcial |
-| `data.index_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Parcial |
+| `data.container_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Parcial | Parcial |
+| `data.index_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Parcial | Parcial |
 | `data.export` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.import` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Parcial | Parcial | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `admin.table.create` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
@@ -520,31 +520,31 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Amazon DynamoDB**, `metadata.browse`: Tables, key attributes, attributes inferred from a sample of 100 items, and secondary indexes.
 - **Amazon DynamoDB**, `metadata.create_script`: Tables have no create script.
 - **Amazon DynamoDB**, `data.browse`: Paged by skipping rows (a filter or a page past the first reads the skipped items too); no sort; nested values appear as JSON.
-- **Amazon DynamoDB**, `transactions`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `data.document_edit`: One item at a time as DynamoDB JSON, confirmed, always with a condition expression.
+- **Amazon DynamoDB**, `data.container_admin`: Tables (on demand by default), TTL and deletion protection; creating a table can cost money.
+- **Amazon DynamoDB**, `data.index_admin`: Global secondary indexes, projecting all attributes.
+- **Amazon DynamoDB**, `transactions`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
 - **Amazon DynamoDB**, `schema.read`: The connector has no relational structure to read.
 - **Amazon DynamoDB**, `data.transfer`: The connector is read-only and has no tables to write.
 - **Amazon DynamoDB**, `schema.sync`: The connector has no relational structure to change.
 - **Amazon DynamoDB**, `schema.transactional_ddl`: The connector has no DDL.
-- **Amazon DynamoDB**, `data.edit`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `data.document_edit`: The connector does not edit documents.
+- **Amazon DynamoDB**, `data.edit`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
 - **Amazon DynamoDB**, `data.key_edit`: The connector does not edit keys.
-- **Amazon DynamoDB**, `data.container_admin`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `data.index_admin`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `data.export`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `data.import`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `admin.table.create`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `admin.table.rename`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `admin.table.truncate`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `admin.table.drop`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `admin.schema.create`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `admin.schema.drop`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `admin.object.drop`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `admin.sequence.write`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `admin.index.create`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `admin.index.drop`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `access.read`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `access.principals.write`: The DynamoDB connector is read-only (ADR-MDA-037).
-- **Amazon DynamoDB**, `access.privileges.write`: The DynamoDB connector is read-only (ADR-MDA-037).
+- **Amazon DynamoDB**, `data.export`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
+- **Amazon DynamoDB**, `data.import`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
+- **Amazon DynamoDB**, `admin.table.create`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
+- **Amazon DynamoDB**, `admin.table.rename`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
+- **Amazon DynamoDB**, `admin.table.truncate`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
+- **Amazon DynamoDB**, `admin.table.drop`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
+- **Amazon DynamoDB**, `admin.schema.create`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
+- **Amazon DynamoDB**, `admin.schema.drop`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
+- **Amazon DynamoDB**, `admin.object.drop`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
+- **Amazon DynamoDB**, `admin.sequence.write`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
+- **Amazon DynamoDB**, `admin.index.create`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
+- **Amazon DynamoDB**, `admin.index.drop`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
+- **Amazon DynamoDB**, `access.read`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
+- **Amazon DynamoDB**, `access.principals.write`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
+- **Amazon DynamoDB**, `access.privileges.write`: Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).
 - **Amazon DynamoDB**, `query.execute` (somente leitura): Only PartiQL SELECT statements; the connector refuses anything else before it reaches the SDK. A SELECT without the key reads (and bills) the whole table.
 - **Cassandra**, `query.execute`: Only SELECT statements; the connector refuses anything else before it reaches the driver.
 - **Cassandra**, `query.cancel`: The call stops waiting at once; the server finishes the query.

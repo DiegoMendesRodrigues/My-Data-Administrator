@@ -107,4 +107,39 @@ public sealed partial class NonRelationalWriteRuleTests
         Assert.True(found >= minimum, $"Only {found} writes found in the writers.");
         Assert.Empty(callers);
     }
+
+    /// <summary>The writes of an SDK are called only by the writers.</summary>
+    [Theory]
+    [InlineData("Connectors.DynamoDb", 7, "PutItemAsync,UpdateItemAsync,DeleteItemAsync,BatchWriteItemAsync,TransactWriteItemsAsync,CreateTableAsync,DeleteTableAsync,UpdateTableAsync,UpdateTimeToLiveAsync")]
+    public void OnlyTheWriters_CallSdkWrites(string assembly, int minimum, string writes)
+    {
+        var names = writes.Split(',').ToHashSet(StringComparer.Ordinal);
+        var path = All.Single(a => a.GetName().Name!.EndsWith(assembly, StringComparison.Ordinal)).Location;
+        using var module = ModuleDefinition.ReadModule(path);
+        var callers = new SortedSet<string>(StringComparer.Ordinal);
+        var found = 0;
+        foreach (var type in module.GetTypes())
+        {
+            var owner = type;
+            while (owner.DeclaringType is not null)
+            {
+                owner = owner.DeclaringType;
+            }
+
+            var writer = owner.Name.EndsWith("Editor", StringComparison.Ordinal) || owner.Name.EndsWith("ContainerAdmin", StringComparison.Ordinal);
+            foreach (var method in type.Methods.Where(m => m.HasBody).SelectMany(m => m.Body.Instructions)
+                         .Where(i => i.OpCode == OpCodes.Call || i.OpCode == OpCodes.Callvirt)
+                         .Select(i => i.Operand).OfType<MethodReference>().Where(m => names.Contains(m.Name)))
+            {
+                found += writer ? 1 : 0;
+                if (!writer)
+                {
+                    callers.Add($"{owner.FullName}: {method.Name}");
+                }
+            }
+        }
+
+        Assert.True(found >= minimum, $"Only {found} writes found in the writers.");
+        Assert.Empty(callers);
+    }
 }

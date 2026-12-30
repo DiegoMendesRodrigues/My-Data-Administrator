@@ -27,8 +27,11 @@ internal static class DynamoDbErrors
     public static Error OnlyReads { get; } =
         Error.Unsupported("dynamodb.only_reads", "The DynamoDB connector is read-only: send one PartiQL SELECT statement.");
 
+    public static Error ReadOnly { get; } =
+        Error.Forbidden("dynamodb.read_only", "The connection is read-only; nothing was written.");
+
     public static Error Unsupported(string what) =>
-        Error.Unsupported("dynamodb.unsupported", $"The DynamoDB connector is read-only and does not support {what}.");
+        Error.Unsupported("dynamodb.unsupported", $"The DynamoDB connector does not support {what}.");
 
     public static Error From(Exception exception, bool cancelled)
     {
