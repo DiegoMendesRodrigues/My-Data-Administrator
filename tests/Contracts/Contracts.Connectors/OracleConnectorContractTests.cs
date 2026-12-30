@@ -62,7 +62,7 @@ public sealed class OracleConnectorContractTests : ConnectorContractTests
         var connectionString = TestServers.OptionalConnectionString(Variable, "contract tests");
         _admin = new OracleConnectionStringBuilder(connectionString) { Pooling = false };
         await ExecuteAsync(_admin.ConnectionString, $"CREATE USER {_user} IDENTIFIED BY \"{_password}\"");
-        await ExecuteAsync(_admin.ConnectionString, $"GRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, CREATE VIEW, CREATE PROCEDURE, CREATE TRIGGER, CREATE SYNONYM, UNLIMITED TABLESPACE TO {_user}");
+        await ExecuteAsync(_admin.ConnectionString, $"GRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, CREATE VIEW, CREATE PROCEDURE, CREATE TRIGGER, CREATE SYNONYM, CREATE TYPE, UNLIMITED TABLESPACE TO {_user}");
         var seeded = new OracleConnectionStringBuilder(_admin.ConnectionString) { UserID = _user, Password = _password };
         await ExecuteAsync(
             seeded.ConnectionString,
