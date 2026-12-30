@@ -58,6 +58,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         ShortcutMap shortcuts,
         AboutViewModel about,
         WorkspaceHost workspaces,
+        DebugViewModel debug,
         Projects.ProjectPanelViewModel? project = null,
         Git.GitViewModel? git = null,
         GitHosting.GitHubViewModel? gitHub = null)
@@ -67,7 +68,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         _workspaces = workspaces;
         _alertSignal = alertSignal;
         Pages = new ReadOnlyCollection<PageViewModel>(
-            [connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, ai, search, preferences, connect, .. git is null ? [] : new PageViewModel[] { git }]);
+            [connections, history, audit, model, compare, transfer, monitor, metrics, queries, alerts, backup, ai, search, debug, preferences, connect, .. git is null ? [] : new PageViewModel[] { git }]);
         NavigationItems = [];
         About = about;
         Explorer = new ConnectionTreeViewModel(connections, workspaces);
@@ -85,6 +86,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         BackupPage = backup;
         AiPage = ai;
         SearchPage = search;
+        DebugPage = debug;
 
         OpenTabs = [];
         if (project is not null)
@@ -487,6 +489,17 @@ public sealed partial class ShellViewModel : ViewModelBase
         CurrentPage = page;
         await LastNavigation;
         await page.ShowBatchAsync(workspace, schema, table);
+    }
+
+    /// <summary>The debugger of routines.</summary>
+    public DebugViewModel DebugPage { get; }
+
+    /// <summary>Opens the debugger on a routine.</summary>
+    public async Task ShowDebugAsync(SessionWorkspaceViewModel workspace, string objectId)
+    {
+        CurrentPage = DebugPage;
+        await LastNavigation;
+        await DebugPage.ShowAsync(workspace, objectId);
     }
 
     /// <summary>Opens the search of the database with a session chosen.</summary>

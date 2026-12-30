@@ -1,6 +1,6 @@
 # Fase 13 — Transação manual, túnel SSH, ODBC e depurador PL/pgSQL
 
-**Status:** ADRs 088 a 091 aprovados em 27/12/2026; não implementada. Depois da Fase 12.
+**Status:** ADRs 088 a 091 aprovados em 27/12/2026; **encerrada no código** em 28/12/2026, com o aceite manual pendente (`Fase-13-aceite.md`).
 
 ## Objetivo e ordem
 
@@ -289,4 +289,6 @@ Roteiro de aceite manual do SSH (pendente):
 
 Sprints 101 a 103 (ODBC, ADR-MDA-090) feitas em 28/12/2026, conferidas com o driver do SQL Server contra o LocalDB e, no CI, com o psqlODBC. Roteiro de aceite manual (pendente): criar um perfil só pela interface no Windows e no Linux, com um DSN e com um driver; Linux sem unixODBC; cancelar uma consulta longa; exportar.
 
-As Sprints 104 a 108 (depurador e aceite) não foram iniciadas.
+A Sprint 104 (prova de conceito) e as Sprints 105 a 107 (scanner, porta, casos de uso e tela do depurador, ADR-MDA-091) foram feitas em 28/12/2026. A instrumentação é conferida no CI principal; o `pldebugger`, no workflow `Debugger`. A Sprint 108 deixou o roteiro em `Fase-13-aceite.md`; o aceite manual está pendente.
+
+Fora do que o plano previa entregar: a tela não mostra a pilha de chamadas, pois nenhum dos modos entra nas rotinas chamadas; no modo `pldebugger`, continuar é uma sequência de passos (para que pausar e marcar pontos funcionem com a rotina rodando), o que é lento em laços longos.

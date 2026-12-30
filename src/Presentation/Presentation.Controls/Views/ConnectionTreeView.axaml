@@ -295,6 +295,9 @@
                 <MenuItem Header="{x:Static res:Strings.ExplorerOpenData}" Click="OnOpenData">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconTable}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.ExplorerDebug}" Name="DebugItem" Click="OnDebugAsync" IsVisible="False">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconPlay}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.ItemNewDocumentMenu}" Name="NewDocumentItem" Click="OnNewDocumentAsync" IsVisible="False">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>

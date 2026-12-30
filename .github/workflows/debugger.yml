@@ -1,11 +1,15 @@
 name: Debugger
 
-# Proof of concept of the PL/pgSQL debugger (ADR-MDA-091, Sprint 104) on every supported PostgreSQL version, with and
-# without pldebugger. The regular CI job skips these tests.
+# The PL/pgSQL debugger (ADR-MDA-091) on every supported PostgreSQL version with pldebugger: the proof of concept of
+# Sprint 104 and the debugger of the product. The regular CI job covers the instrumentation mode.
 on:
   pull_request:
     paths:
       - 'tests/Integration/Integration.PostgreSql/DebuggerPoc/**'
+      - 'tests/Integration/Integration.PostgreSql/PostgreSqlDebugTests.cs'
+      - 'src/Connectors/Relational/PostgreSql/*Debug*.cs'
+      - 'src/Application/Abstractions/Debugging/**'
+      - 'src/Engines/Sql/RoutineInstrumenter.cs'
       - '.github/workflows/debugger.yml'
   workflow_dispatch:
 
@@ -60,6 +64,7 @@ jobs:
             echo "::warning::pldebugger is not available for PostgreSQL ${VERSION}; only the instrumentation mode is tested."
           fi
           echo "MDA_TEST_PG_DEBUG=Host=localhost;Port=5432;Username=postgres;Password=${password}" >> "${GITHUB_ENV}"
+          echo "MDA_TEST_POSTGRES=Host=localhost;Port=5432;Username=postgres;Password=${password}" >> "${GITHUB_ENV}"
 
       - name: Restore
         run: dotnet restore MyDataAdministrator.sln --locked-mode
@@ -69,3 +74,7 @@ jobs:
 
       - name: Proof of concept
         run: dotnet test --project tests/Integration/Integration.PostgreSql/Integration.PostgreSql.csproj -c Release --no-build --filter-namespace "*DebuggerPoc"
+
+      # The debugger of the product: with pldebugger here; by instrumentation in the regular CI job.
+      - name: Debugger
+        run: dotnet test --project tests/Integration/Integration.PostgreSql/Integration.PostgreSql.csproj -c Release --no-build --filter-class "*PostgreSqlDebugTests"

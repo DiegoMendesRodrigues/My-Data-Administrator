@@ -17,8 +17,8 @@ exploração e análise de bancos de dados**
 -   Gratuito e de código aberto.
 -   Windows 11 e distribuições Linux selecionadas.
 -   Licença proposta: Apache License 2.0.
--   Versão do documento: 1.5.
--   Data: 27/12/2026.
+-   Versão do documento: 1.6.
+-   Data: 28/12/2026.
 
 > Documento oficial de referência para planejamento, arquitetura, implementação, validação e evolução do produto.
 
@@ -34,9 +34,9 @@ exploração e análise de bancos de dados**
   Documento                           Especificação Funcional e Técnica
                                       (EFT)
 
-  Versão                              1.5
+  Versão                              1.6
 
-  Data                                27 de dezembro de 2026
+  Data                                28 de dezembro de 2026
 
   Status                              Baseline oficial de requisitos e arquitetura do produto
 
@@ -56,6 +56,10 @@ exploração e análise de bancos de dados**
   -----------------------------------------------------------------------
   Versão                  Data                    Descrição
   ----------------------- ----------------------- -----------------------
+  1.6                     28/12/2026              Depurador de procedures PL/pgSQL (Fase 13):
+                                                  RF-MDA-028 e CA-MDA-020, pelo ADR-MDA-091
+                                                  aprovado pelo responsável pelo produto.
+
   1.5                     27/12/2026              Conta no GitHub (Fase 15): RF-MDA-066 a 069,
                                                   CA-MDA-018 e 019, aprovados pelo responsável pelo
                                                   produto.
@@ -1760,6 +1764,7 @@ Os requisitos desta seção formalizam o comportamento mínimo esperado. A lista
 | RF-MDA-025 | O sistema DEVE manter histórico de consultas e permitir recuperar sessões de edição conforme configuração. | P1 |
 | RF-MDA-026 | O sistema DEVE oferecer inspeções, formatação e navegação semântica de acordo com a maturidade do dialeto. | P1/P2 |
 | RF-MDA-027 | O editor DEVE permitir marcar linhas de um script do projeto e navegar entre elas. | P2 |
+| RF-MDA-028 | O sistema DEVE permitir depurar funções e procedures PL/pgSQL do PostgreSQL, com pontos de parada, execução passo a passo e inspeção de variáveis, desfazendo as alterações ao terminar, salvo confirmação explícita do usuário. | P2 |
 
 ## 18.4. Dados e transferência
 
@@ -2053,6 +2058,7 @@ Eventos de auditoria deverão registrar, quando aplicável: data/hora, usuário 
 | CA-MDA-017 | Nenhum arquivo que o aplicativo cria no projeto contém servidor, usuário, senha ou token. |
 | CA-MDA-018 | O token de uma conta de serviço Git não aparece em log, erro, argumento de processo nem no banco local. |
 | CA-MDA-019 | Tornar público e excluir um repositório exigem confirmação explícita, e nenhuma alteração no serviço é repetida automaticamente. |
+| CA-MDA-020 | Depurar uma função PL/pgSQL, parar numa linha, avançar, ler uma variável e encerrar sem deixar alterações no banco. |
 
 ## 24.3. Critério de conclusão de um conector
 

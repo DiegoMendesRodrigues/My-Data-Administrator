@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="MyDataAdministrator.UnitTests.Sql" />
+    <InternalsVisibleTo Include="MyDataAdministrator.IntegrationTests.PostgreSql" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Application\Abstractions\Application.Abstractions.csproj" />

@@ -322,6 +322,7 @@ public partial class MainWindow : Window
         {
             ShortcutScope.Editor => editor is not null && workspace,
             ShortcutScope.Workspace => workspace,
+            ShortcutScope.Debug => shell.CurrentPage is DebugViewModel,
             _ => true,
         });
         if (command is null)

@@ -45,6 +45,14 @@ public partial class ConnectionTreeView
         }
     }
 
+    private async void OnDebugAsync(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is MetadataNodeViewModel { Session: { } session } node && Shell is { } shell)
+        {
+            await shell.ShowDebugAsync(session, node.Object.Id);
+        }
+    }
+
     private async void OnSearchAsync(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not ConnectionTreeViewModel tree || Shell is not { } shell)

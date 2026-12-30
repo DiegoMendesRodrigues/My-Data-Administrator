@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using MyDataAdministrator.Application.Abstractions.Debugging;
 using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Abstractions.Sql;
 
@@ -26,6 +27,7 @@ public static class SqlServiceCollectionExtensions
         services.TryAddSingleton<ISqlSnippetCatalog, SqlSnippetCatalog>();
         services.TryAddSingleton<ISqlLiteralMasker, SqlLiteralMasker>();
         services.TryAddSingleton<ISqlCheckTranslator, SqlCheckTranslator>();
+        services.TryAddSingleton<IRoutineInstrumenter, RoutineInstrumenter>();
         return services;
     }
 }

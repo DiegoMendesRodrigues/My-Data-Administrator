@@ -6542,4 +6542,124 @@ A restore replaces the current data.</value>
   <data name="ErrorOdbcNotFound" xml:space="preserve">
     <value>The data source or ODBC driver was not found on this computer.</value>
   </data>
+  <data name="NavDebug" xml:space="preserve">
+    <value>Debugger</value>
+  </data>
+  <data name="ExplorerDebug" xml:space="preserve">
+    <value>Debug...</value>
+  </data>
+  <data name="DebugIntro" xml:space="preserve">
+    <value>Runs a PL/pgSQL function or procedure step by step. Everything runs in a transaction that is undone at the end unless you keep the changes; while it is stopped, its locks stay held.</value>
+  </data>
+  <data name="DebugNothing" xml:space="preserve">
+    <value>Choose Debug in the menu of a function or procedure in the explorer.</value>
+  </data>
+  <data name="DebugReading" xml:space="preserve">
+    <value>Reading the routine</value>
+  </data>
+  <data name="DebugPreparing" xml:space="preserve">
+    <value>Preparing the debugging</value>
+  </data>
+  <data name="DebugRunning" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="DebugStartStep" xml:space="preserve">
+    <value>Start stepping</value>
+  </data>
+  <data name="DebugStartRun" xml:space="preserve">
+    <value>Start to breakpoint</value>
+  </data>
+  <data name="DebugStep" xml:space="preserve">
+    <value>Step</value>
+  </data>
+  <data name="DebugContinue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="DebugPause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="DebugStop" xml:space="preserve">
+    <value>Stop and undo</value>
+  </data>
+  <data name="DebugKeep" xml:space="preserve">
+    <value>Keep changes</value>
+  </data>
+  <data name="DebugKeepQuestion" xml:space="preserve">
+    <value>Save to the database the changes made by {0}? This cannot be undone.</value>
+  </data>
+  <data name="DebugUseDefault" xml:space="preserve">
+    <value>Use default</value>
+  </data>
+  <data name="DebugVariables" xml:space="preserve">
+    <value>Variables</value>
+  </data>
+  <data name="DebugOutput" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="DebugBreakpointAt" xml:space="preserve">
+    <value>Breakpoint at line {0}</value>
+  </data>
+  <data name="DebugStoppedAt" xml:space="preserve">
+    <value>Stopped before line {0}.</value>
+  </data>
+  <data name="DebugFinished" xml:space="preserve">
+    <value>The routine finished. The changes are not saved yet: stop to undo or keep them.</value>
+  </data>
+  <data name="DebugUndone" xml:space="preserve">
+    <value>Debugging ended; the changes were undone.</value>
+  </data>
+  <data name="DebugKept" xml:space="preserve">
+    <value>Changes saved.</value>
+  </data>
+  <data name="DebugStillRunning" xml:space="preserve">
+    <value>A debugging is in progress. End it before opening another routine.</value>
+  </data>
+  <data name="DebugValuesHidden" xml:space="preserve">
+    <value>The server would write the values to its log (log_min_messages), so the variables are not read.</value>
+  </data>
+  <data name="DebugNotUndone" xml:space="preserve">
+    <value>Note: what the routine does with {0} may not be undone.</value>
+  </data>
+  <data name="ErrorDebugUnsupported" xml:space="preserve">
+    <value>This database has no debugger.</value>
+  </data>
+  <data name="ErrorDebugLanguage" xml:space="preserve">
+    <value>Only PL/pgSQL routines can be debugged.</value>
+  </data>
+  <data name="ErrorDebugSecurityDefiner" xml:space="preserve">
+    <value>SECURITY DEFINER routines cannot be debugged: the copy would run with other privileges.</value>
+  </data>
+  <data name="ErrorDebugTrigger" xml:space="preserve">
+    <value>Trigger functions cannot be called directly.</value>
+  </data>
+  <data name="ErrorDebugReplica" xml:space="preserve">
+    <value>A replica cannot debug.</value>
+  </data>
+  <data name="ErrorDebugTemp" xml:space="preserve">
+    <value>The TEMP privilege on this database is needed.</value>
+  </data>
+  <data name="ErrorDebugTransaction" xml:space="preserve">
+    <value>The routine uses COMMIT or ROLLBACK and cannot be debugged.</value>
+  </data>
+  <data name="ErrorDebugBody" xml:space="preserve">
+    <value>The body of the routine could not be read with certainty.</value>
+  </data>
+  <data name="ErrorDebugName" xml:space="preserve">
+    <value>The routine already uses the name mda_probe__.</value>
+  </data>
+  <data name="ErrorDebugChanged" xml:space="preserve">
+    <value>The routine changed since it was read. Open it again.</value>
+  </data>
+  <data name="ErrorDebugEnded" xml:space="preserve">
+    <value>The debugging already ended.</value>
+  </data>
+  <data name="ErrorDebugNotFound" xml:space="preserve">
+    <value>The routine was not found.</value>
+  </data>
+  <data name="DebugModeInstrumented" xml:space="preserve">
+    <value>Instrumentation mode: a temporary copy runs, without entering called routines.</value>
+  </data>
+  <data name="DebugModeExtension" xml:space="preserve">
+    <value>pldebugger mode: the routine itself runs, without entering called routines.</value>
+  </data>
 </root>

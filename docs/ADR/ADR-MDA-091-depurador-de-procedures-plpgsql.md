@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aprovado** (27/12/2026; Fase 13); prova de conceito feita em 28/12/2026 com decisão de **seguir**; depurador ainda não implementado |
+| Status | **Aprovado** (27/12/2026; Fase 13); prova de conceito feita em 28/12/2026 com decisão de **seguir**; implementado em 28/12/2026 |
 | Data | 2026-12-27 |
 | Requisitos | Sem requisito na EFT (proposto: novo RF na EFT 1.5); RF-MDA-015, RNF-MDA-009 e 010 |
 | Substitui | — |
@@ -97,3 +97,10 @@ O que a prova ensinou para as Sprints 105 e 106:
 - a variável da sonda precisa de um `DECLARE`, criado quando a função não tem.
 
 Não verificado: o scanner, serviços gerenciados, `log_min_messages` e a ligação do `pldebugger` a partir do aplicativo com um usuário sem superusuário.
+
+## Complemento da implementação (28/12/2026)
+
+- O modo `pldebugger` é usado só quando o servidor carregou o plugin, a extensão existe no banco e o usuário é superusuário; nos outros casos, instrumentação.
+- Nele, continuar é uma sequência de `pldbg_step_over`, comparando a linha com os pontos de parada: pausar e marcar pontos valem com a rotina rodando. Não entra nas rotinas chamadas e a tela não mostra pilha.
+- O fim da chamada não responde à sessão de controle, então a espera dela é cancelada.
+- As recusas do modo por instrumentação valem também para o `pldebugger`.

@@ -18,7 +18,7 @@ internal sealed class ListConnectorsUseCase(IConnectorRegistry connectors) : ILi
         var actions = found ? connector!.AdminActions : null;
         return new ConnectorDto(descriptor.Id, descriptor.DisplayName, descriptor.Family, descriptor.SupportedAuthenticationKinds,
             descriptor.ProviderOptionKeys, descriptor.Tls, actions?.SupportsVacuumTable == true, actions?.SupportsVacuumDatabase == true,
-            found && connector!.AccessControl is not null, descriptor.HasSchemas, found ? connector!.SchemaFolders : null, found ? connector!.Catalog?.Folders : null, found && connector!.Monitoring is not null)
+            found && connector!.AccessControl is not null, descriptor.HasSchemas, found ? connector!.SchemaFolders : null, found ? connector!.Catalog?.Folders : null, found && connector!.Monitoring is not null, found && connector!.Debugger is not null)
         {
             DefaultDatabase = descriptor.DefaultDatabase,
             Network = descriptor.Network.Modes,

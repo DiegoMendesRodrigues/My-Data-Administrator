@@ -37,6 +37,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ICatalogUseCases, Catalog.CatalogUseCases>();
         services.AddScoped<ISavedTaskUseCases, Catalog.SavedTaskUseCases>();
         services.AddScoped<IAuditUseCases, AuditUseCases>();
+        services.TryAddSingleton<Debugging.DebugSessionRegistry>();
+        services.AddScoped<IRoutineDebugUseCases, Debugging.RoutineDebugUseCases>();
         services.AddScoped<Ai.AiSettingsStore>();
         services.AddScoped<IAiProviderUseCases, Ai.AiProviderUseCases>();
         services.AddScoped<IAiAssistantUseCases, Ai.AiAssistantUseCases>();

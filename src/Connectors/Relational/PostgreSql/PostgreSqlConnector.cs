@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Abstractions.Debugging;
 using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Connectors.Relational.Access;
 using MyDataAdministrator.Connectors.Relational.Plans;
@@ -48,6 +49,7 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
         SchemaReader = new PostgreSqlSchemaReader(provider);
         QueryExecutor = new AdoNetQueryExecutor(provider);
         Catalog = PostgreSqlCatalog.Build(QueryExecutor);
+        Debugger = id == Id ? new PostgreSqlDebugProvider() : null;
     }
 
     /// <inheritdoc />
@@ -93,6 +95,9 @@ public class PostgreSqlConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public virtual IPlanProvider? Plans { get; } = new RelationalPlanProvider(PlanFlavor.PostgreSql);
+
+    /// <summary>Debugging of PL/pgSQL (ADR-MDA-091); not offered by managed services that were not tried.</summary>
+    public IRoutineDebugProvider? Debugger { get; }
 
     /// <summary>Backup by <c>pg_dump</c> and restore by <c>pg_restore</c> (ADR-MDA-059).</summary>
     public virtual IToolBackupProvider? ToolBackup { get; } = new PostgreSqlToolBackup();
