@@ -708,10 +708,14 @@ public sealed partial class ShellViewModel : ViewModelBase
     [RelayCommand]
     private async Task NewTableAsync()
     {
-        var schema = (Explorer.SelectedItem as MetadataFolderViewModel)?.TablesOf;
-        var workspace = schema?.Owner ?? CurrentWorkspace ?? _workspaces.Workspaces.LastOrDefault();
+        var folder = Explorer.SelectedItem as MetadataFolderViewModel;
+        var schema = folder?.TablesOf;
+        var workspace = schema?.Owner ?? folder?.Session ?? CurrentWorkspace ?? _workspaces.Workspaces.LastOrDefault();
         schema ??= workspace?.Objects.FirstOrDefault(n => n.Object.Kind == DatabaseObjectKind.Schema);
-        if (workspace is null || schema is null)
+
+        // A database without schemas (Firebird) lists its tables at the root.
+        if (workspace is null || (schema is null && !workspace.Objects.Any(n => n.Object.Kind == DatabaseObjectKind.Table)
+            && folder is not TablesFolderViewModel))
         {
             return;
         }

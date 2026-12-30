@@ -227,7 +227,8 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
             }
 
             rest.RemoveAll(items.Contains);
-            var folder = tablesOf is null
+            // A database without schemas has its folder of tables at the root, with the same menu.
+            var folder = tablesOf is null && !(folderKind == SchemaFolder.Tables && parent is null)
                 ? new MetadataFolderViewModel(name, items) { Parent = parent, Session = owner, Kind = kind, IsTablesFolder = folderKind == SchemaFolder.Tables }
                 : new TablesFolderViewModel(name, items, tablesOf) { Parent = parent, Session = owner, IsTablesFolder = true };
             folder.IsExpanded = expanded.GetValueOrDefault(name);

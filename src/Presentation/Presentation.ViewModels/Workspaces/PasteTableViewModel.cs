@@ -17,18 +17,18 @@ public sealed partial class PasteTableViewModel : ViewModelBase
 {
     private readonly IUseCaseRunner _useCases;
     private readonly SessionWorkspaceViewModel _workspace;
-    private readonly MetadataNodeViewModel _schema;
+    private readonly MetadataNodeViewModel? _schema;
     private readonly SchemaTable _source;
     private string? _token;
 
-    internal PasteTableViewModel(IUseCaseRunner useCases, SessionWorkspaceViewModel workspace, MetadataNodeViewModel schema, SchemaTable source)
+    internal PasteTableViewModel(IUseCaseRunner useCases, SessionWorkspaceViewModel workspace, MetadataNodeViewModel? schema, SchemaTable source)
     {
         _useCases = useCases;
         _workspace = workspace;
         _schema = schema;
         _source = source;
         var name = source.Name + "_copy";
-        var taken = schema.Children.Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var taken = (schema?.Children ?? workspace.Objects).Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         for (var i = 2; taken.Contains(name); i++)
         {
             name = $"{source.Name}_copy{i}";
@@ -118,7 +118,7 @@ public sealed partial class PasteTableViewModel : ViewModelBase
 
         if (result.Value.Status == SyncStatus.Applied || result.Value.StepsApplied > 0)
         {
-            await _schema.ReloadChildrenAsync();
+            await (_schema?.ReloadChildrenAsync() ?? _workspace.RefreshObjectsAsync());
         }
 
         Status = result.Value.Status == SyncStatus.Applied ? null : result.Value.Message;

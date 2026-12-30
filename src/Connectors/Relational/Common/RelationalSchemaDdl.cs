@@ -23,13 +23,19 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
     {
         ArgumentNullException.ThrowIfNull(change);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceDialect);
-        if (flavor == AdminFlavor.Db2)
+        // Db2 was never run against a real server: only the table designer writes for it, not comparison and synchronization.
+        if (flavor == AdminFlavor.Db2 && change is not (DesignTableChange or EditTableChange or RenameColumnChange or CopyTableChange))
         {
             return Error.Unsupported("ddl.db2_unsupported", "Schema scripts for Db2 are not available: the DDL was not validated against a real server.");
         }
 
         // A designed table is always written in the connected dialect.
         var context = new Context(change is DesignTableChange or EditTableChange or RenameColumnChange or CopyTableChange || string.Equals(sourceDialect, dialectId, StringComparison.Ordinal), []);
+        return Render(change, context);
+    }
+
+    private Result<SchemaScript> Render(ISchemaChange change, Context context)
+    {
         return change switch
         {
             CreateTableChange create => CreateTable(create, context),
@@ -40,6 +46,7 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
             AddForeignKeyChange add => AddForeignKey(add, context),
             DropTableChange drop => One($"DROP TABLE {Table(drop.Table.Schema, drop.Table.Name, Target(drop.Table), context)}", drop.Table, destructive: true, context),
             AddColumnChange add => AddColumn(add, context),
+            DropColumnChange drop when flavor == AdminFlavor.Db2 => DropDb2Column(drop, context),
             DropColumnChange drop => One($"ALTER TABLE {TableOf(drop.Table, context)} {(flavor == AdminFlavor.Firebird ? "DROP" : "DROP COLUMN")} {dialect.Quote(drop.Column.Name)}", drop.Table, destructive: true, context),
             AlterColumnChange alter => AlterColumn(alter, context),
             CreateIndexChange create => CreateIndex(create.Table, create.Index, context,
@@ -219,7 +226,7 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
         var unique = index.IsUnique ? "UNIQUE " : string.Empty;
         return flavor == AdminFlavor.Sqlite
             ? new($"CREATE {unique}INDEX {IndexName(table.Schema, IndexNameOf(table, index, context))} ON {dialect.Quote(table.Name)} ({Columns(index.Columns)})", target, false)
-            : new($"CREATE {unique}INDEX {dialect.Quote(IndexNameOf(table, index, context))} ON {Table(table.Schema, table.Name, target, context)} ({IndexColumns(index.Columns, prefix)})", target, false);
+            : new($"CREATE {unique}INDEX {(flavor == AdminFlavor.Db2 ? IndexName(table.Schema, IndexNameOf(table, index, context)) : dialect.Quote(IndexNameOf(table, index, context)))} ON {Table(table.Schema, table.Name, target, context)} ({IndexColumns(index.Columns, prefix)})", target, false);
     }
 
     // MySQL indexes a long text only by its first characters.
@@ -352,7 +359,13 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
             default:
                 if (typeChanged)
                 {
-                    Add(flavor == AdminFlavor.DuckDb ? $"ALTER COLUMN {name} SET DATA TYPE {type}" : $"ALTER COLUMN {name} TYPE {type}");
+                    Add(flavor is AdminFlavor.DuckDb or AdminFlavor.Db2 ? $"ALTER COLUMN {name} SET DATA TYPE {type}" : $"ALTER COLUMN {name} TYPE {type}");
+                }
+
+                // Db2 leaves the table waiting for a REORG after these; the script does not run one.
+                if (flavor == AdminFlavor.Db2 && (nullChanged || (typeChanged && !WidensText(alter.Before.NativeType, column.NativeType))))
+                {
+                    ReorgRequired(alter.Table, column.Name, context);
                 }
 
                 if (nullChanged)
@@ -370,6 +383,27 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
 
         return new SchemaScript(statements, context.Notes);
     }
+
+    private Result<SchemaScript> DropDb2Column(DropColumnChange drop, Context context)
+    {
+        ReorgRequired(drop.Table, drop.Column.Name, context);
+        return One($"ALTER TABLE {TableOf(drop.Table, context)} DROP COLUMN {dialect.Quote(drop.Column.Name)}", drop.Table, destructive: true, context);
+    }
+
+    private static void ReorgRequired(SchemaTable table, string column, Context context) => context.Note(
+        "ddl.db2_reorg_required", $"{Target(table)}.{column}",
+        "Db2 would leave the table waiting for a REORG after this change; make it in the SQL editor and run the REORG.", blocking: true);
+
+    // A longer VARCHAR or VARGRAPHIC is the one change of type that needs no REORG.
+    private static bool WidensText(string before, string after)
+    {
+        var (from, to) = (TextLength().Match(before), TextLength().Match(after));
+        return from.Success && to.Success && from.Groups[1].Value.Equals(to.Groups[1].Value, StringComparison.OrdinalIgnoreCase)
+            && int.TryParse(from.Groups[2].Value, out var shorter) && int.TryParse(to.Groups[2].Value, out var longer) && longer >= shorter;
+    }
+
+    [GeneratedRegex(@"^\s*(VARCHAR|VARGRAPHIC)\s*\((\d{1,9})\)\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex TextLength();
 
     private Result<SchemaScript> AddKey(SchemaTable table, SchemaKey key, string kind, Context context)
     {
@@ -470,12 +504,17 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
             AdminFlavor.Firebird or AdminFlavor.SqlServer => ["NO ACTION", "CASCADE", "SET NULL", "SET DEFAULT"],
 
             // The parser takes SET DEFAULT, but InnoDB rejects the table.
-            AdminFlavor.MySql => ["NO ACTION", "RESTRICT", "CASCADE", "SET NULL"],
+            AdminFlavor.MySql or AdminFlavor.Db2 => ["NO ACTION", "RESTRICT", "CASCADE", "SET NULL"],
             _ => Actions,
         };
 
         // Oracle has no ON UPDATE clause.
-        var allowedOnUpdate = flavor == AdminFlavor.Oracle ? ["NO ACTION"] : allowed;
+        var allowedOnUpdate = flavor switch
+        {
+            AdminFlavor.Oracle => ["NO ACTION"],
+            AdminFlavor.Db2 => ["NO ACTION", "RESTRICT"],
+            _ => allowed,
+        };
         if (!ValidName(foreignKey.ReferencedTable, MaxName) || foreignKey.Columns.Count is 0 or > 32 || foreignKey.Columns.Count != foreignKey.ReferencedColumns.Count
             || foreignKey.Columns.Concat(foreignKey.ReferencedColumns).Any(c => !ValidName(c, MaxName)) || (foreignKey.Name is not null && !ValidName(foreignKey.Name, MaxName)))
         {
@@ -605,7 +644,7 @@ internal sealed partial class RelationalSchemaDdl(BrowseDialect dialect, AdminFl
                 AdminFlavor.PostgreSql => " GENERATED BY DEFAULT AS IDENTITY",
                 AdminFlavor.SqlServer => " IDENTITY(1,1)",
                 AdminFlavor.MySql => " AUTO_INCREMENT",
-                AdminFlavor.Oracle or AdminFlavor.Firebird => " GENERATED BY DEFAULT AS IDENTITY",
+                AdminFlavor.Oracle or AdminFlavor.Firebird or AdminFlavor.Db2 => " GENERATED BY DEFAULT AS IDENTITY",
                 _ => null,
             };
             if (identity is null)

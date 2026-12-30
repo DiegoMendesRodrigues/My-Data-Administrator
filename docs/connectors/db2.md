@@ -40,3 +40,7 @@ O Db2 não tem sessão somente leitura: cada comando roda numa transação que �
 ## Ferramentas de dados (Fase 11)
 
 Sem busca no banco e sem mapa. A transferência em lote só usa tabelas que já existem. Comparação de dados e gerador usam as mesmas portas dos demais relacionais, mas, como o resto do conector, **nunca foram executados contra um Db2 real**. Veja [README.md](README.md#ferramentas-de-dados-fase-11).
+
+## Tela de tabela
+
+Cria, altera e copia tabelas (Parcial: nunca executado contra um Db2). Excluir coluna, mudar obrigatoriedade ou tipo (exceto aumentar `VARCHAR`/`VARGRAPHIC`) deixaria a tabela esperando `REORG`, e a tela bloqueia. Descrições têm até 254 bytes; `FOR BIT DATA` não é aceito. Comparar e sincronizar esquema seguem não suportados.

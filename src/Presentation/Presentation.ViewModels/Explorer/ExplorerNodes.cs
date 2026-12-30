@@ -155,10 +155,10 @@ public partial class MetadataFolderViewModel : ExplorerItemViewModel
     }
 }
 
-/// <summary>The folder of tables of a schema: the one with a menu.</summary>
+/// <summary>The folder of tables of a schema, or of a database without schemas: the one with a menu.</summary>
 public sealed class TablesFolderViewModel : MetadataFolderViewModel
 {
-    internal TablesFolderViewModel(string name, IReadOnlyList<ViewModelBase> items, MetadataNodeViewModel schema)
+    internal TablesFolderViewModel(string name, IReadOnlyList<ViewModelBase> items, MetadataNodeViewModel? schema)
         : base(name, items) => TablesOf = schema;
 }
 

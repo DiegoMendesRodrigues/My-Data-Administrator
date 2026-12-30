@@ -106,7 +106,7 @@ public sealed class FirebirdConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.KeyEdit, CapabilityState.Unsupported, "A relational database has no keys to edit."),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Partial, "Rows go one INSERT each, so large imports are slower than in the other relational connectors."),
-                new(CapabilityKeys.AdminTableCreate, CapabilityState.Unsupported, "A Firebird database has no schema node to create a table in; use the schema comparison or a script."),
+                new(CapabilityKeys.AdminTableCreate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminTableRename, CapabilityState.Unsupported, "Firebird has no statement to rename a table."),
                 new(CapabilityKeys.AdminTableTruncate, CapabilityState.Partial, "Firebird has no TRUNCATE: the rows are removed with DELETE and triggers fire."),
                 new(CapabilityKeys.AdminTableDrop, CapabilityState.Complete),

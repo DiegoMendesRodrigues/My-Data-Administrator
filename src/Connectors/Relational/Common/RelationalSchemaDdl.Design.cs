@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.RegularExpressions;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.Application.Contracts.TableDesign;
@@ -16,6 +17,8 @@ internal sealed partial class RelationalSchemaDdl
         AdminFlavor.MySql => new(["INT", "BIGINT", "TINYINT", "SMALLINT", "MEDIUMINT", "DECIMAL", "NUMERIC", "FLOAT", "DOUBLE", "BIT", "BOOLEAN", "VARCHAR", "CHAR", "TINYTEXT", "TEXT", "MEDIUMTEXT", "LONGTEXT", "BINARY", "VARBINARY", "TINYBLOB", "BLOB", "MEDIUMBLOB", "LONGBLOB", "DATE", "TIME", "DATETIME", "TIMESTAMP", "YEAR", "JSON", "GEOMETRY", "POINT", "LINESTRING", "POLYGON"], true, true, true, true, true, false),
         AdminFlavor.DuckDb => new(["INTEGER", "BIGINT", "TINYINT", "SMALLINT", "HUGEINT", "UTINYINT", "USMALLINT", "UINTEGER", "UBIGINT", "DECIMAL", "FLOAT", "DOUBLE", "BOOLEAN", "VARCHAR", "BLOB", "BIT", "DATE", "TIME", "TIMESTAMP", "TIMESTAMPTZ", "INTERVAL", "UUID", "JSON"], true, true, false, true, true, false),
         AdminFlavor.Oracle => new(["NUMBER", "INTEGER", "FLOAT", "BINARY_FLOAT", "BINARY_DOUBLE", "VARCHAR2", "NVARCHAR2", "CHAR", "NCHAR", "CLOB", "NCLOB", "BLOB", "RAW", "DATE", "TIMESTAMP", "TIMESTAMP WITH TIME ZONE"], true, true, true, true, true, false),
+        AdminFlavor.Firebird => new(["SMALLINT", "INTEGER", "BIGINT", "INT128", "NUMERIC", "DECIMAL", "FLOAT", "DOUBLE PRECISION", "DECFLOAT", "BOOLEAN", "CHAR", "VARCHAR", "BLOB SUB_TYPE TEXT", "BLOB", "DATE", "TIME", "TIMESTAMP", "TIME WITH TIME ZONE", "TIMESTAMP WITH TIME ZONE"], true, true, true, true, true, false),
+        AdminFlavor.Db2 => new(["SMALLINT", "INTEGER", "BIGINT", "DECIMAL", "DECFLOAT", "REAL", "DOUBLE", "BOOLEAN", "CHAR", "VARCHAR", "CLOB", "GRAPHIC", "VARGRAPHIC", "DBCLOB", "BINARY", "VARBINARY", "BLOB", "DATE", "TIME", "TIMESTAMP", "XML"], true, true, true, true, true, false),
         _ => null,
     };
 
@@ -43,6 +46,11 @@ internal sealed partial class RelationalSchemaDdl
         if (table.Checks.Any(c => !IsExpression(c.Expression)))
         {
             return Error.Validation("ddl.expression_invalid", "A check expression is not valid.");
+        }
+
+        if (flavor == AdminFlavor.Db2 && design.ColumnComments.Values.Append(design.Comment).Any(c => c is not null && Encoding.UTF8.GetByteCount(c) > 254))
+        {
+            return Error.Validation("ddl.comment_too_long", "Db2 keeps descriptions of up to 254 bytes.");
         }
 
         var built = CreateTable(new CreateTableChange(table), context);
@@ -115,7 +123,7 @@ internal sealed partial class RelationalSchemaDdl
                     return Error.Validation("ddl.expression_invalid", "A default or check expression is not valid.");
             }
 
-            var built = Build(change, dialectId);
+            var built = Render(change, new Context(context.SameDialect, []));
             if (built.IsFailure)
             {
                 return built;

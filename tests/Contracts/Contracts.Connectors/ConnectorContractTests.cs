@@ -3,6 +3,8 @@ using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Catalog;
+using MyDataAdministrator.Application.Contracts.Schema;
+using MyDataAdministrator.Application.Contracts.TableDesign;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Domain.Capabilities;
@@ -943,6 +945,35 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         var gone = await Connector.QueryExecutor.ExecuteAsync(
             session, new DatabaseCommand("SELECT COUNT(*) FROM " + Connector.LiteralFormatter.QuoteObject(renamed.Value), new Dictionary<string, object?>(), null, true), null, Ct);
         Assert.True(gone.IsFailure);
+    }
+
+    [Fact]
+    public async Task TableDesigner_CreatesATableThatTheSchemaReaderSees()
+    {
+        var profile = Connector.AdminActions.DesignerProfile;
+        if (profile is null || !profile.TableComment)
+        {
+            return;
+        }
+
+        var session = await OpenAsync(readOnly: false);
+        var type = Connector.Descriptor.Id is "oracle" ? "NUMBER" : "INTEGER";
+        var items = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+        Assert.True(RelationalObjectId.TryParse(items.Id, out var existing));
+        var table = new SchemaTable(
+            existing!.Parts.Count > 1 ? existing.Parts[^2] : null, "designed_items",
+            [new SchemaColumn("id", type, null, null, null, null, false, null, false), new SchemaColumn("size_of", type, null, null, null, null, true, "1", false)],
+            new SchemaKey(null, ["id"]), [], [], [new SchemaIndex("ix_designed", ["size_of"], false)], []);
+        var design = new DesignTableChange(table, "contract", new Dictionary<string, string> { ["id"] = "key" }, Strict: false);
+
+        var script = Connector.AdminActions.BuildSchemaScript(design, Connector.Descriptor.Id);
+        Assert.True(script.IsSuccess, script.Error?.Message);
+        Assert.False(script.Value.HasBlockingNotes);
+        foreach (var statement in script.Value.Statements)
+        {
+            var run = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(statement.Text, new Dictionary<string, object?>(), 60, false), null, Ct);
+            Assert.True(run.IsSuccess, statement.Text + " -> " + run.Error?.Message);
+        }
     }
 
     [Fact]
