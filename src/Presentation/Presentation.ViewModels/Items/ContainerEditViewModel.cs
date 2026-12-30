@@ -35,7 +35,7 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
 
     /// <summary>Whether a name is asked.</summary>
     public bool ShowsName => Kind is ContainerActionKind.CreateDatabase or ContainerActionKind.CreateContainer
-        or ContainerActionKind.CreateView or ContainerActionKind.RenameContainer;
+        or ContainerActionKind.CreateView or ContainerActionKind.RenameContainer or ContainerActionKind.CreateSchema;
 
     /// <summary>Whether a definition is asked.</summary>
     public bool ShowsDefinition => Kind is ContainerActionKind.CreateDatabase or ContainerActionKind.CreateIndex
@@ -51,7 +51,7 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
     public string NameLabel => Strings.ContainerNameLabel;
 
     /// <summary>Label.</summary>
-    public string DefinitionLabel => Kind == ContainerActionKind.CreateDatabase
+    public string DefinitionLabel => Kind == ContainerActionKind.CreateDatabase && Workspace.Profile.ConnectorId != "couchbase"
         ? Strings.ContainerFirstCollectionLabel
         : Strings.ContainerDefinitionLabel;
 
@@ -75,6 +75,8 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
         ContainerActionKind.CreateView => Strings.ContainerNewViewMenu,
         ContainerActionKind.EditView => Strings.ContainerEditViewMenu,
         ContainerActionKind.EditValidator => Strings.ContainerValidatorMenu,
+        ContainerActionKind.CreateSchema => Strings.ContainerNewScopeMenu,
+        ContainerActionKind.DropSchema => Strings.ContainerDropScopeMenu,
         _ => Strings.ContainerEmptyMenu,
     }).TrimEnd('.', '…');
 
@@ -108,7 +110,8 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
 
             Definition = read.Value;
         }
-        else if (Kind is ContainerActionKind.CreateIndex or ContainerActionKind.CreateView)
+        else if (Kind is ContainerActionKind.CreateIndex or ContainerActionKind.CreateView
+            || (Kind == ContainerActionKind.CreateDatabase && Workspace.Profile.ConnectorId == "couchbase"))
         {
             Definition = Template(Kind, Workspace.Profile.ConnectorId);
         }
@@ -121,6 +124,8 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
     // A starting point in the shape each server takes.
     private static string Template(ContainerActionKind kind, string connector) => (kind, connector) switch
     {
+        (ContainerActionKind.CreateDatabase, _) => "{ \"ramQuotaMB\": 100 }",
+        (ContainerActionKind.CreateIndex, "couchbase") => "{\n  \"name\": \"by_field\",\n  \"fields\": [ \"field\" ]\n}",
         (ContainerActionKind.CreateIndex, "couchdb") => "{\n  \"index\": { \"fields\": [ \"field\" ] },\n  \"name\": \"by_field\"\n}",
         (ContainerActionKind.CreateIndex, _) => "{\n  \"keys\": { \"field\": 1 },\n  \"unique\": false\n}",
         (_, "couchdb") => "{\n  \"views\": {\n    \"all\": { \"map\": \"function (doc) { emit(doc._id, null); }\" }\n  }\n}",

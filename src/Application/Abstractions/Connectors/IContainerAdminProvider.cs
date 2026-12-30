@@ -39,6 +39,12 @@ public enum ContainerActionKind
 
     /// <summary>Changes the validation rules of a collection.</summary>
     EditValidator,
+
+    /// <summary>Create a scope (schema) inside a bucket.</summary>
+    CreateSchema,
+
+    /// <summary>Remove a scope with its collections.</summary>
+    DropSchema,
 }
 
 /// <summary>One action on a container.</summary>
@@ -106,6 +112,8 @@ public static class ContainerActions
         ContainerActionKind.DropDatabase or ContainerActionKind.CreateContainer or ContainerActionKind.CreateView =>
             [DatabaseObjectKind.Catalog],
         ContainerActionKind.DropContainer => [DatabaseObjectKind.Table, DatabaseObjectKind.Collection, DatabaseObjectKind.View],
+        ContainerActionKind.CreateSchema => [DatabaseObjectKind.Catalog],
+        ContainerActionKind.DropSchema => [DatabaseObjectKind.Schema],
         ContainerActionKind.EditView => [DatabaseObjectKind.View],
         ContainerActionKind.DropIndex => [DatabaseObjectKind.Index],
         ContainerActionKind.EmptyContainer => [DatabaseObjectKind.Catalog, DatabaseObjectKind.Table, DatabaseObjectKind.Collection],
@@ -115,7 +123,7 @@ public static class ContainerActions
     /// <summary>Whether the action removes data or structure.</summary>
     public static bool IsDestructive(ContainerActionKind kind) => kind
         is ContainerActionKind.DropDatabase or ContainerActionKind.DropContainer
-        or ContainerActionKind.EmptyContainer or ContainerActionKind.DropIndex;
+        or ContainerActionKind.EmptyContainer or ContainerActionKind.DropIndex or ContainerActionKind.DropSchema;
 
     /// <summary>The operation name of the audit trail.</summary>
     public static string OperationOf(ContainerActionKind kind) => kind switch
@@ -130,6 +138,8 @@ public static class ContainerActions
         ContainerActionKind.DropIndex => "data.index_drop",
         ContainerActionKind.CreateView => "data.view_create",
         ContainerActionKind.EditView => "data.view_edit",
+        ContainerActionKind.CreateSchema => "data.schema_create",
+        ContainerActionKind.DropSchema => "data.schema_drop",
         _ => "data.validator_edit",
     };
 }

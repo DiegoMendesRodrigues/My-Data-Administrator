@@ -311,6 +311,12 @@
                 <MenuItem Header="{x:Static res:Strings.ContainerNewViewMenu}" Classes="container" Tag="{x:Static con:ContainerActionKind.CreateView}" Click="OnContainerActionAsync" IsVisible="False">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.ContainerNewScopeMenu}" Classes="container" Tag="{x:Static con:ContainerActionKind.CreateSchema}" Click="OnContainerActionAsync" IsVisible="False">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.ContainerDropScopeMenu}" Classes="container" Tag="{x:Static con:ContainerActionKind.DropSchema}" Click="OnContainerActionAsync" IsVisible="False">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconDelete}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.ContainerDropDatabaseMenu}" Classes="container" Tag="{x:Static con:ContainerActionKind.DropDatabase}" Click="OnContainerActionAsync" IsVisible="False">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconDelete}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
                 </MenuItem>

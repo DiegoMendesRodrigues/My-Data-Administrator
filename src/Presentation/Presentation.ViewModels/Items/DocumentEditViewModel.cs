@@ -34,6 +34,7 @@ public sealed partial class DocumentEditViewModel : ItemEditViewModel
     private readonly string _objectId;
     private readonly string? _documentId;
     private string? _original;
+    private string? _version;
 
     internal DocumentEditViewModel(
         SessionWorkspaceViewModel workspace, string objectId, string name, string? documentId, DocumentEditMode mode, Func<Task> saved)
@@ -117,6 +118,7 @@ public sealed partial class DocumentEditViewModel : ItemEditViewModel
 
         var document = read.Value;
         _original = document.Text;
+        _version = document.Version;
         var duplicating = Mode == DocumentEditMode.Duplicate;
         Text = duplicating ? document.DuplicateText : document.Text;
         var reason = duplicating ? DocumentReadOnlyReason.None : document.ReadOnly;
@@ -125,12 +127,13 @@ public sealed partial class DocumentEditViewModel : ItemEditViewModel
             DocumentReadOnlyReason.TooLarge => Strings.ItemReadOnlyTooLarge,
             DocumentReadOnlyReason.View => Strings.ItemReadOnlyView,
             DocumentReadOnlyReason.TimeSeries => Strings.ItemReadOnlyTimeSeries,
+            DocumentReadOnlyReason.NotEditable => Strings.ItemReadOnlyContent,
             _ => null,
         };
         IsTextReadOnly = reason != DocumentReadOnlyReason.None || Mode == DocumentEditMode.Delete;
 
         // A large document may still be removed; a view or time series takes no write at all.
-        CanReview = reason == DocumentReadOnlyReason.None || (Mode == DocumentEditMode.Delete && reason == DocumentReadOnlyReason.TooLarge);
+        CanReview = reason == DocumentReadOnlyReason.None || (Mode == DocumentEditMode.Delete && reason is DocumentReadOnlyReason.TooLarge or DocumentReadOnlyReason.NotEditable);
         if (Mode == DocumentEditMode.Delete && CanReview)
         {
             await ReviewAsync();
@@ -152,8 +155,8 @@ public sealed partial class DocumentEditViewModel : ItemEditViewModel
         DropConfirmation();
         var change = Mode switch
         {
-            DocumentEditMode.Edit => new DocumentChange(DocumentChangeKind.Update, _original, Text),
-            DocumentEditMode.Delete => new DocumentChange(DocumentChangeKind.Delete, _original, null),
+            DocumentEditMode.Edit => new DocumentChange(DocumentChangeKind.Update, _original, Text) { Version = _version },
+            DocumentEditMode.Delete => new DocumentChange(DocumentChangeKind.Delete, _original, null) { Version = _version },
             _ => new DocumentChange(DocumentChangeKind.Insert, null, Text),
         };
         var request = new DocumentChangeRequest(SessionId, _objectId, change);

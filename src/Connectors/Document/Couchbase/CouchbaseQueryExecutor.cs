@@ -31,7 +31,13 @@ internal sealed class CouchbaseQueryExecutor : IQueryExecutor, IStreamingQueryEx
         using (read.Value)
         {
             var (columns, rows) = Tabulate(read.Value, MaxRows);
-            return new QueryExecutionResult([QueryResultSet.FromRows(columns, rows)], null, Stopwatch.GetElapsedTime(started), null);
+            // The key of each row, when the statement returned it as _id, to open its document (ADR-MDA-100).
+            var ids = read.Value.RootElement.TryGetProperty("results", out var results)
+                ? results.EnumerateArray().Take(rows.Count).Select(r => r.ValueKind == JsonValueKind.Object
+                    && r.TryGetProperty("_id", out var id) && id.ValueKind == JsonValueKind.String ? id.GetString() : null).ToArray()
+                : null;
+            return new QueryExecutionResult(
+                [QueryResultSet.FromRows(columns, rows) with { RowIds = ids }], null, Stopwatch.GetElapsedTime(started), null);
         }
     }
 

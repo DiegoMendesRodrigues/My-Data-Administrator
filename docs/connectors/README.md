@@ -47,10 +47,10 @@ A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTest
 | `metadata.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial | Parcial | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Parcial | Parcial | Parcial | Parcial | Parcial |
 | `metadata.create_script` | Completa | Parcial | Parcial | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Parcial | Completa | Completa | Completa | Parcial | Parcial | Parcial | Não suportada | Parcial | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.edit` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
-| `data.document_edit` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada |
+| `data.document_edit` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Não suportada |
 | `data.key_edit` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
-| `data.container_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada |
-| `data.index_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada |
+| `data.container_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Não suportada |
+| `data.index_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Não suportada |
 | `data.export` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.import` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Parcial | Parcial | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `admin.table.create` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
@@ -457,34 +457,34 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **CouchDB**, `access.privileges.write`: Commands are read-only (ADR-MDA-034); writes go through the screens of one document or database (ADR-MDA-096, 099).
 - **CouchDB**, `query.execute` (somente leitura): Only find and countDocuments, written as a JSON command (Mango); no SQL.
 - **Couchbase**, `query.execute`: Only SELECT statements, refused before they leave the process and sent with readonly:true so the query service refuses writes too.
-- **Couchbase**, `metadata.browse`: Buckets, scopes and collections; fields are inferred from a sample of 100 documents and need a usable index on the collection. Indexes are not listed.
+- **Couchbase**, `metadata.browse`: Buckets, scopes and collections; fields are inferred from a sample of 100 documents and need a usable index on the collection.
 - **Couchbase**, `metadata.create_script`: Collections have no create script.
 - **Couchbase**, `data.browse`: Paged by offset in document key order (the _id column); needs a usable index; nested values appear as JSON.
-- **Couchbase**, `transactions`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `data.document_edit`: One document at a time by key, confirmed, refused when its CAS changed.
+- **Couchbase**, `data.container_admin`: Buckets, scopes and collections; a bucket is created with its memory quota only and needs a cluster administrator.
+- **Couchbase**, `data.index_admin`: SQL++ indexes on fields and the primary index.
+- **Couchbase**, `transactions`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
 - **Couchbase**, `schema.read`: The connector has no relational structure to read.
 - **Couchbase**, `data.transfer`: The connector is read-only and has no tables to write.
 - **Couchbase**, `schema.sync`: The connector has no relational structure to change.
 - **Couchbase**, `schema.transactional_ddl`: The connector has no DDL.
-- **Couchbase**, `data.edit`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `data.document_edit`: The connector does not edit documents.
+- **Couchbase**, `data.edit`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
 - **Couchbase**, `data.key_edit`: The connector does not edit keys.
-- **Couchbase**, `data.container_admin`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `data.index_admin`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `data.export`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `data.import`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `admin.table.create`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `admin.table.rename`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `admin.table.truncate`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `admin.table.drop`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `admin.schema.create`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `admin.schema.drop`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `admin.object.drop`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `admin.sequence.write`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `admin.index.create`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `admin.index.drop`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `access.read`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `access.principals.write`: The Couchbase connector is read-only (ADR-MDA-036).
-- **Couchbase**, `access.privileges.write`: The Couchbase connector is read-only (ADR-MDA-036).
+- **Couchbase**, `data.export`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
+- **Couchbase**, `data.import`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
+- **Couchbase**, `admin.table.create`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
+- **Couchbase**, `admin.table.rename`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
+- **Couchbase**, `admin.table.truncate`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
+- **Couchbase**, `admin.table.drop`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
+- **Couchbase**, `admin.schema.create`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
+- **Couchbase**, `admin.schema.drop`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
+- **Couchbase**, `admin.object.drop`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
+- **Couchbase**, `admin.sequence.write`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
+- **Couchbase**, `admin.index.create`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
+- **Couchbase**, `admin.index.drop`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
+- **Couchbase**, `access.read`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
+- **Couchbase**, `access.principals.write`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
+- **Couchbase**, `access.privileges.write`: Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).
 - **Couchbase**, `query.execute` (somente leitura): Only SELECT statements, refused before they leave the process and sent with readonly:true so the query service refuses writes too.
 - **Azure Cosmos DB (NoSQL API)**, `query.execute`: Only SELECT statements of the NoSQL API, which cannot write; anything else is refused before it leaves the process. The container is the identifier after FROM.
 - **Azure Cosmos DB (NoSQL API)**, `metadata.browse`: Databases, containers (with the partition key), fields inferred from a sample of 100 items, and the included and composite index paths.

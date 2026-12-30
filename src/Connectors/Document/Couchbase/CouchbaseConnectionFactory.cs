@@ -107,7 +107,8 @@ internal sealed class CouchbaseConnectionFactory(TimeProvider timeProvider) : IC
 
         HttpClient Create(Uri address)
         {
-            var handler = new SocketsHttpHandler();
+            // A redirect would send a write a second time, or somewhere else.
+            var handler = new SocketsHttpHandler { AllowAutoRedirect = false };
             if (SocksRoute.Proxy(options) is { } proxy)
             {
                 handler.Proxy = proxy;

@@ -6845,4 +6845,13 @@ A restore replaces the current data.</value>
   <data name="ItemStreamEntriesNotChanged" xml:space="preserve">
     <value>Stream entries do not change: remove it and add another.</value>
   </data>
+  <data name="ContainerNewScopeMenu" xml:space="preserve">
+    <value>New scope...</value>
+  </data>
+  <data name="ContainerDropScopeMenu" xml:space="preserve">
+    <value>Drop scope...</value>
+  </data>
+  <data name="ItemReadOnlyContent" xml:space="preserve">
+    <value>The content is not an editable JSON object; the document can only be removed.</value>
+  </data>
 </root>

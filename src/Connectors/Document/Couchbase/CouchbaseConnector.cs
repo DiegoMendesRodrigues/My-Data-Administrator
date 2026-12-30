@@ -18,7 +18,11 @@ public sealed class CouchbaseConnector : IDatabaseConnector, ICapabilityProvider
     /// <summary>Connector version reported in capability manifests.</summary>
     public const string Version = "1.0.0";
 
-    private const string ReadOnlyNote = "The Couchbase connector is read-only (ADR-MDA-036).";
+    private const string ReadOnlyNote = "Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).";
+
+    private static readonly CouchbaseDocumentEditor Editor = new();
+
+    private static readonly CouchbaseContainerAdmin Admin = new();
 
     private readonly CouchbaseQueryExecutor _executor = new();
     private readonly UnsupportedWriteProviders _unsupported = new("Couchbase", CouchbaseErrors.Unsupported);
@@ -56,6 +60,12 @@ public sealed class CouchbaseConnector : IDatabaseConnector, ICapabilityProvider
     public IDataEditProvider DataEditor => _unsupported;
 
     /// <inheritdoc />
+    public IDocumentEditProvider DocumentEditor => Editor;
+
+    /// <inheritdoc />
+    public IContainerAdminProvider ContainerAdmin => Admin;
+
+    /// <inheritdoc />
     public IAdminActionProvider AdminActions => _unsupported;
 
     /// <inheritdoc />
@@ -81,10 +91,14 @@ public sealed class CouchbaseConnector : IDatabaseConnector, ICapabilityProvider
             [
                 new(CapabilityKeys.QueryExecute, CapabilityState.ReadOnly, "Only SELECT statements, refused before they leave the process and sent with readonly:true so the query service refuses writes too."),
                 new(CapabilityKeys.QueryCancel, CapabilityState.Complete),
-                new(CapabilityKeys.MetadataBrowse, CapabilityState.Partial, "Buckets, scopes and collections; fields are inferred from a sample of 100 documents and need a usable index on the collection. Indexes are not listed."),
+                new(CapabilityKeys.MetadataBrowse, CapabilityState.Partial, "Buckets, scopes and collections; fields are inferred from a sample of 100 documents and need a usable index on the collection."),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Unsupported, "Collections have no create script."),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Partial, "Paged by offset in document key order (the _id column); needs a usable index; nested values appear as JSON."),
-                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote),
+                new(CapabilityKeys.DocumentEdit, CapabilityState.Partial, "One document at a time by key, confirmed, refused when its CAS changed."),
+                new(CapabilityKeys.ContainerAdmin, CapabilityState.Partial, "Buckets, scopes and collections; a bucket is created with its memory quota only and needs a cluster administrator."),
+                new(CapabilityKeys.IndexAdmin, CapabilityState.Partial, "SQL++ indexes on fields and the primary index."),
+                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c =>
+                    c.Key is not (CapabilityKeys.DocumentEdit or CapabilityKeys.ContainerAdmin or CapabilityKeys.IndexAdmin)),
             ]);
     }
 }

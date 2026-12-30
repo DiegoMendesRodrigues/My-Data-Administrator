@@ -347,4 +347,5 @@ Importação e exportação em massa nos não relacionais; integração com IAM 
 | 116 | Feita: porta `IContainerAdminProvider`, capacidades `data.container_admin` e `data.index_admin`, MongoDB (bancos, coleções, índices, views, validadores) e FerretDB (bancos, coleções e índices). Valores aninhados são editados dentro do campo de topo. Servidores só no CI. |
 | 117 | Feita: streams (entradas, corte e grupos), binário em hexadecimal, renomear sem sobrescrever, `FLUSHDB` e edição no Valkey. Servidores só no CI. |
 | 118 | Feita: CouchDB (documentos com `_rev`, bancos, índices Mango e design documents). Servidor só no CI. |
-| 119 a 125 | Não iniciadas. |
+| 119 | Feita: Couchbase (documentos com CAS, buckets, escopos, coleções e índices). Servidor só no CI. |
+| 120 a 125 | Não iniciadas. |

@@ -6845,4 +6845,13 @@ Restaurar substitui os dados atuais.</value>
   <data name="ItemStreamEntriesNotChanged" xml:space="preserve">
     <value>Entradas de stream não mudam: exclua e adicione outra.</value>
   </data>
+  <data name="ContainerNewScopeMenu" xml:space="preserve">
+    <value>Novo escopo...</value>
+  </data>
+  <data name="ContainerDropScopeMenu" xml:space="preserve">
+    <value>Excluir escopo...</value>
+  </data>
+  <data name="ItemReadOnlyContent" xml:space="preserve">
+    <value>O conteúdo não é um objeto JSON editável; o documento só pode ser excluído.</value>
+  </data>
 </root>

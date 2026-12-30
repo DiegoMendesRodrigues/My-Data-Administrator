@@ -6956,4 +6956,13 @@ public static class Strings
 
     /// <summary>UI text ItemStreamEntriesNotChanged.</summary>
     public static string ItemStreamEntriesNotChanged => Get(nameof(ItemStreamEntriesNotChanged));
+
+    /// <summary>Text of <c>ContainerNewScopeMenu</c>.</summary>
+    public static string ContainerNewScopeMenu => Get(nameof(ContainerNewScopeMenu));
+
+    /// <summary>Text of <c>ContainerDropScopeMenu</c>.</summary>
+    public static string ContainerDropScopeMenu => Get(nameof(ContainerDropScopeMenu));
+
+    /// <summary>Text of <c>ItemReadOnlyContent</c>.</summary>
+    public static string ItemReadOnlyContent => Get(nameof(ItemReadOnlyContent));
 }

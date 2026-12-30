@@ -75,6 +75,9 @@ public enum DocumentReadOnlyReason
 
     /// <summary>The collection is a time series.</summary>
     TimeSeries,
+
+    /// <summary>Its content cannot be shown as a JSON object; it can only be removed.</summary>
+    NotEditable,
 }
 
 /// <summary>One document as read for editing.</summary>
