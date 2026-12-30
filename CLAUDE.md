@@ -130,6 +130,8 @@ Detalhes que exigem ler vários arquivos:
 
 - Depurador (ADR-MDA-091, RF-MDA-028): porta `IDatabaseConnector.Debugger` (padrão `null`), só no `postgresql`; `PostgreSqlDebugRun` (cópia instrumentada em `pg_temp`, scanner em `Engines/Sql`) e `PostgreSqlExtensionDebugRun` (`pldebugger`, só com superusuário). `Application/Debugging` abre duas sessões próprias, exige confirmação em produção, bloqueia somente leitura e audita `debug.session` sem valores; valores de variáveis nunca vão para log, auditoria ou IA. A tela é `DebugViewModel`/`DebugView` (atalhos no escopo `Debug`). Os testes com `pldebugger` rodam no workflow `debugger.yml`. Fase 13 encerrada no código; aceite em `docs/plano/Fase-13-aceite.md`.
 
+- Manual do usuário (ADR-MDA-106, proposto): `docs/manual/<idioma>/*.md` (seis idiomas, mesma estrutura e identificadores, subconjunto de Markdown lido por `ManualParser`), janela `UserManualWindow` (Ajuda > Manual do usuário, F1). **Função nova exige texto nos seis idiomas e o id do `ShortcutRegistry` num `<!-- covers: -->`** (`ManualTests`). As capturas não são versionadas: `.github/scripts/generate-manual-screenshots.{sh,ps1}` (`ManualScreenshots`, um processo por idioma) grava em `artifacts/manual-img`, que o Desktop copia para `manual/img`.
+
 # Convenções
 
 - Namespace raiz `MyDataAdministrator`; projetos `MyDataAdministrator.<Area>[.<SubArea>]`.

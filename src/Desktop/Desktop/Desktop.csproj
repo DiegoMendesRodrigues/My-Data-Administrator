@@ -78,6 +78,14 @@
     <Copy SourceFiles="@(_HostFiles)" DestinationFiles="@(_HostFiles->'$(OutDir)connector-host\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
 
+  <!-- Screenshots of the user manual (ADR-MDA-106): generated, not versioned. Shipped when the folder exists. -->
+  <PropertyGroup>
+    <MdaManualImagesDir Condition="'$(MdaManualImagesDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\artifacts\manual-img</MdaManualImagesDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(MdaManualImagesDir)\**\*.png" Link="manual\img\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- RNF-MDA-014: the application ships its own license, the notices and the license files the packages bring. -->
   <ItemGroup>
     <None Include="..\..\..\LICENSE;..\..\..\NOTICE;..\..\..\THIRD-PARTY-NOTICES.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

@@ -448,7 +448,7 @@
     <value>Enregistrer</value>
   </data>
   <data name="TabDiscard" xml:space="preserve">
-    <value>Ignorer</value>
+    <value>Abandonner</value>
   </data>
   <data name="TabKeepOpen" xml:space="preserve">
     <value>Annuler</value>
@@ -1886,7 +1886,7 @@ Une restauration remplace les données actuelles.</value>
     <value>Envoyer</value>
   </data>
   <data name="AiDiscard" xml:space="preserve">
-    <value>Ignorer</value>
+    <value>Abandonner</value>
   </data>
   <data name="AiWaiting" xml:space="preserve">
     <value>En attente de la réponse…</value>
@@ -2420,7 +2420,7 @@ Une restauration remplace les données actuelles.</value>
     <value>Définir NULL</value>
   </data>
   <data name="ValueRevert" xml:space="preserve">
-    <value>Rétablir</value>
+    <value>Restaurer</value>
   </data>
   <data name="ShortcutEditCell" xml:space="preserve">
     <value>Modifier la valeur de la cellule</value>
@@ -2843,7 +2843,7 @@ Une restauration remplace les données actuelles.</value>
     <value>Enregistrer</value>
   </data>
   <data name="DesignerRevert" xml:space="preserve">
-    <value>Rétablir</value>
+    <value>Restaurer</value>
   </data>
   <data name="DesignerAdd" xml:space="preserve">
     <value>Ajouter</value>
@@ -3635,7 +3635,7 @@ Une restauration remplace les données actuelles.</value>
     <value>Renommer le script SQL</value>
   </data>
   <data name="EditorRevert" xml:space="preserve">
-    <value>Rétablir</value>
+    <value>Restaurer</value>
   </data>
   <data name="EditorImportScript" xml:space="preserve">
     <value>Importer un script SQL</value>
@@ -4085,7 +4085,7 @@ Une restauration remplace les données actuelles.</value>
     <value>Voir le SQL</value>
   </data>
   <data name="SecurityDiscard" xml:space="preserve">
-    <value>Ignorer</value>
+    <value>Abandonner</value>
   </data>
   <data name="SecurityApply" xml:space="preserve">
     <value>Appliquer</value>
@@ -7699,5 +7699,32 @@ Une restauration remplace les données actuelles.</value>
   </data>
   <data name="PrefLanguageFrench" xml:space="preserve">
     <value>Français</value>
+  </data>
+  <data name="ManualWindowTitle" xml:space="preserve">
+    <value>Manuel d’utilisation — My Data Administrator</value>
+  </data>
+  <data name="ManualContents" xml:space="preserve">
+    <value>Sommaire</value>
+  </data>
+  <data name="ManualSearchHint" xml:space="preserve">
+    <value>Rechercher dans le manuel (Ctrl+F)</value>
+  </data>
+  <data name="ManualPrevious" xml:space="preserve">
+    <value>Précédent</value>
+  </data>
+  <data name="ManualNext" xml:space="preserve">
+    <value>Suivant</value>
+  </data>
+  <data name="ManualMatches" xml:space="preserve">
+    <value>{0} sur {1}</value>
+  </data>
+  <data name="ManualNoMatches" xml:space="preserve">
+    <value>Aucun résultat</value>
+  </data>
+  <data name="ManualShotMissing" xml:space="preserve">
+    <value>Capture d’écran non incluse dans cette installation.</value>
+  </data>
+  <data name="ManualNoShortcut" xml:space="preserve">
+    <value>(sans raccourci)</value>
   </data>
 </root>

@@ -6890,4 +6890,31 @@ A restore replaces the current data.</value>
   <data name="PrefLanguageFrench" xml:space="preserve">
     <value>Français</value>
   </data>
+  <data name="ManualWindowTitle" xml:space="preserve">
+    <value>User manual — My Data Administrator</value>
+  </data>
+  <data name="ManualContents" xml:space="preserve">
+    <value>Contents</value>
+  </data>
+  <data name="ManualSearchHint" xml:space="preserve">
+    <value>Search the manual (Ctrl+F)</value>
+  </data>
+  <data name="ManualPrevious" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="ManualNext" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="ManualMatches" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="ManualNoMatches" xml:space="preserve">
+    <value>No results</value>
+  </data>
+  <data name="ManualShotMissing" xml:space="preserve">
+    <value>Screenshot not included in this installation.</value>
+  </data>
+  <data name="ManualNoShortcut" xml:space="preserve">
+    <value>(no shortcut)</value>
+  </data>
 </root>

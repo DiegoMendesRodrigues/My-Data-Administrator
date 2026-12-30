@@ -117,6 +117,7 @@ O alcance por banco está em [Ferramentas de dados](docs/connectors/README.md#fe
 
 ### Interface
 
+- Manual do usuário dentro do aplicativo (F1), com sumário, busca e capturas, nos seis idiomas.
 - Tema claro, escuro ou do sistema; idioma com bandeira; pasta de dados à sua escolha.
 - Menus, barras de ferramentas e de status, abas com histórico de navegação e tela cheia.
 - Teclas de atalho configuráveis.

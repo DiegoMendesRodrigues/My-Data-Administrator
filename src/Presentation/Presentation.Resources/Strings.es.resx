@@ -7700,4 +7700,31 @@ Restaurar sustituye los datos actuales.</value>
   <data name="PrefLanguageFrench" xml:space="preserve">
     <value>Français</value>
   </data>
+  <data name="ManualWindowTitle" xml:space="preserve">
+    <value>Manual de usuario — My Data Administrator</value>
+  </data>
+  <data name="ManualContents" xml:space="preserve">
+    <value>Índice</value>
+  </data>
+  <data name="ManualSearchHint" xml:space="preserve">
+    <value>Buscar en el manual (Ctrl+F)</value>
+  </data>
+  <data name="ManualPrevious" xml:space="preserve">
+    <value>Anterior</value>
+  </data>
+  <data name="ManualNext" xml:space="preserve">
+    <value>Siguiente</value>
+  </data>
+  <data name="ManualMatches" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="ManualNoMatches" xml:space="preserve">
+    <value>Sin resultados</value>
+  </data>
+  <data name="ManualShotMissing" xml:space="preserve">
+    <value>Captura de pantalla no incluida en esta instalación.</value>
+  </data>
+  <data name="ManualNoShortcut" xml:space="preserve">
+    <value>(sin atajo)</value>
+  </data>
 </root>

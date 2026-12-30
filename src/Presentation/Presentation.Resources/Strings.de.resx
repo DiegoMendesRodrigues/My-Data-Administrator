@@ -7700,4 +7700,31 @@ Bei einer Wiederherstellung werden die aktuellen Daten ersetzt.</value>
   <data name="PrefLanguageFrench" xml:space="preserve">
     <value>Français</value>
   </data>
+  <data name="ManualWindowTitle" xml:space="preserve">
+    <value>Benutzerhandbuch — My Data Administrator</value>
+  </data>
+  <data name="ManualContents" xml:space="preserve">
+    <value>Inhalt</value>
+  </data>
+  <data name="ManualSearchHint" xml:space="preserve">
+    <value>Im Handbuch suchen (Ctrl+F)</value>
+  </data>
+  <data name="ManualPrevious" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="ManualNext" xml:space="preserve">
+    <value>Weiter</value>
+  </data>
+  <data name="ManualMatches" xml:space="preserve">
+    <value>{0} von {1}</value>
+  </data>
+  <data name="ManualNoMatches" xml:space="preserve">
+    <value>Keine Treffer</value>
+  </data>
+  <data name="ManualShotMissing" xml:space="preserve">
+    <value>Bildschirmfoto ist in dieser Installation nicht enthalten.</value>
+  </data>
+  <data name="ManualNoShortcut" xml:space="preserve">
+    <value>(kein Tastenkürzel)</value>
+  </data>
 </root>

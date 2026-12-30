@@ -59,6 +59,19 @@ jobs:
           MDA_REQUIRE_TEST_SERVERS: ${{ runner.os == 'Linux' }}
         run: dotnet test --solution MyDataAdministrator.sln -c Release --no-build --report-xunit-trx --results-directory TestResults
 
+      # Screenshots of the user manual (ADR-MDA-106): generated here so the generator cannot rot, and kept as an
+      # artifact for packaging, since they are not versioned.
+      - name: User manual screenshots
+        if: runner.os == 'Linux'
+        run: bash .github/scripts/generate-manual-screenshots.sh
+
+      - name: Upload user manual screenshots
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: manual-screenshots
+          path: artifacts/manual-img
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

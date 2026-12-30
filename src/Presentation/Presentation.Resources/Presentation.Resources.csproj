@@ -5,4 +5,8 @@
     <!-- pt-BR is the neutral language (RNF-MDA-015); each other Strings.*.resx becomes a satellite assembly. -->
     <SatelliteResourceLanguages>pt-PT;en;es;de;fr</SatelliteResourceLanguages>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- The user manual (ADR-MDA-106), read by ManualContent. -->
+    <EmbeddedResource Include="..\..\..\docs\manual\**\*.md" LogicalName="manual/%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
 </Project>
