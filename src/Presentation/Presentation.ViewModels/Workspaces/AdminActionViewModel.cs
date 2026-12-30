@@ -62,6 +62,8 @@ public sealed partial class AdminActionViewModel : ViewModelBase
             AdminActionKind.CreateSchema => Strings.AdminCreateSchema,
             AdminActionKind.DropSchema => Strings.AdminDropSchema,
             AdminActionKind.DropView => Strings.AdminDropView,
+            AdminActionKind.DropObject => Strings.AdminDropObject,
+            AdminActionKind.RefreshMaterializedView => Strings.AdminRefreshView,
             AdminActionKind.CreateIndex => Strings.AdminCreateIndex,
             AdminActionKind.VacuumTable => Strings.VacuumTable,
             AdminActionKind.VacuumDatabase => Strings.VacuumDatabase,
@@ -402,6 +404,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
         "rename_dependents" => Strings.AdminNoteRenameDependents,
         "case_sensitive" => Strings.AdminNoteCaseSensitive,
         "no_offset" => Strings.AdminNoteNoOffset,
+        "refresh_locks" => Strings.AdminNoteRefreshLocks,
         "vacuum_statistics_only" => Strings.VacuumStatisticsOnly,
         _ => code,
     };

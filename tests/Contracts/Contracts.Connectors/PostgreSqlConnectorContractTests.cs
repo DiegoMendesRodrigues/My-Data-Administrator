@@ -1,5 +1,6 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.PostgreSql;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Security;
 using MyDataAdministrator.TestSupport;
 using Npgsql;
@@ -17,6 +18,15 @@ public class PostgreSqlConnectorContractTests : ConnectorContractTests
     private NpgsqlConnectionStringBuilder? _admin;
 
     protected override string LongRunningSql => "SELECT pg_sleep(30)";
+
+    protected override IReadOnlyList<(DatabaseObjectKind Kind, string Name, string Create)> DroppableSamples =>
+    [
+        (DatabaseObjectKind.Function, "mda_fn(a integer)", "CREATE FUNCTION mda_fn(a integer) RETURNS integer LANGUAGE sql AS 'SELECT a'"),
+        (DatabaseObjectKind.Procedure, "mda_pr()", "CREATE PROCEDURE mda_pr() LANGUAGE sql AS 'SELECT 1'"),
+        (DatabaseObjectKind.Sequence, "mda_seq", "CREATE SEQUENCE mda_seq"),
+        (DatabaseObjectKind.DataType, "mda_enum", "CREATE TYPE mda_enum AS ENUM ('a')"),
+        (DatabaseObjectKind.DataType, "mda_domain", "CREATE DOMAIN mda_domain AS integer"),
+    ];
 
     protected override (string Create, string Drop, string Name, string Script)? TriggerSample =>
         ("CREATE TRIGGER mda_trg BEFORE UPDATE ON contract_items FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger()", "DROP TRIGGER mda_trg ON contract_items", "mda_trg", "suppress_redundant_updates_trigger");

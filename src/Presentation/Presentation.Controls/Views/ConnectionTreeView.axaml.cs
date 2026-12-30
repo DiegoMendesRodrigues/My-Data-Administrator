@@ -103,6 +103,19 @@ public partial class ConnectionTreeView : UserControl
                     && (item.Name == "VacuumTableItem" ? tree.CanVacuumTable(p.ConnectorId) : tree.CanVacuumDatabase(p.ConnectorId));
             }
 
+            if (item.Name is "DropObjectItem" or "RefreshViewItem" or "EditDefinitionItem")
+            {
+                var node = menu.DataContext as MetadataNodeViewModel;
+                var tree = DataContext as ConnectionTreeViewModel;
+                var profile = ProfileOf(menu.DataContext);
+                item.IsVisible = node is { IsPlaceholder: false } && tree is not null && profile is not null && item.Name switch
+                {
+                    "DropObjectItem" => !profile.ReadOnly && tree.CanDropObject(profile.ConnectorId, node.Object.Kind),
+                    "RefreshViewItem" => !profile.ReadOnly && node.Object.Kind == DatabaseObjectKind.MaterializedView && tree.CanRefreshView(profile.ConnectorId),
+                    _ => tree.CanEditDefinition(profile.ConnectorId, node.Object.Kind),
+                };
+            }
+
             if (item.Name is "CreateSchemaItem" or "DropSchemaItem")
             {
                 item.IsEnabled = ProfileOf(menu.DataContext) is { ReadOnly: false } schemaOwner

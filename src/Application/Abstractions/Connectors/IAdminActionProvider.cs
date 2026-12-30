@@ -3,6 +3,7 @@ using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.Application.Contracts.TableDesign;
 using MyDataAdministrator.Application.Contracts.Transfer;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Domain.Databases;
 
 namespace MyDataAdministrator.Application.Abstractions.Connectors;
 
@@ -17,6 +18,30 @@ public interface IAdminActionProvider
 
     /// <summary>Whether the database has schemas that can be created and dropped (ADR-MDA-093).</summary>
     bool SupportsSchemas => false;
+
+    /// <summary>Whether an object of this kind (routine, trigger, sequence, type, synonym) can be dropped.</summary>
+    bool CanDropObject(DatabaseObjectKind kind) => false;
+
+    /// <summary>Whether a materialized view can be refreshed.</summary>
+    bool SupportsMaterializedViewRefresh => false;
+
+    /// <summary>
+    /// A read that gives the exact target of the action from the catalog (the signature of a routine, whether a type is a
+    /// domain), as one row with one text; <c>null</c> when the object ID is enough. The text comes from the server, quoted by it.
+    /// </summary>
+    Result<DatabaseCommand>? BuildTargetLookup(AdminActionRequest request) => null;
+
+    /// <summary>Builds the script of an action that had a <see cref="BuildTargetLookup"/>, with what it returned.</summary>
+    Result<AdminScript> Build(AdminActionRequest request, string resolvedTarget) => Build(request);
+
+    /// <summary>Whether the definition of an object of this kind can be turned into a script to edit it.</summary>
+    bool CanEditDefinition(DatabaseObjectKind kind) => false;
+
+    /// <summary>
+    /// Turns the creation script of an object into the script that replaces it, to be edited and run by the user. Runs nothing.
+    /// </summary>
+    Result<string> BuildObjectDefinitionForEdit(string objectId, string createScript) =>
+        Error.Unsupported("admin.edit_unsupported", "The definition of this object cannot be edited here.");
 
     /// <summary>Whether a single table can be vacuumed.</summary>
     bool SupportsVacuumTable => false;

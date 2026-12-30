@@ -10,6 +10,19 @@ namespace MyDataAdministrator.Application.Metadata;
 /// <summary>Gets the DDL of an object (RF-MDA-011), checking the declared capability first (RF-MDA-015).</summary>
 internal sealed class GetCreateScriptUseCase(ISessionManager sessions) : IGetCreateScriptUseCase
 {
+    public async Task<Result<string>> ExecuteForEditAsync(Guid sessionId, string objectId, CancellationToken cancellationToken)
+    {
+        var script = await ExecuteAsync(sessionId, objectId, cancellationToken);
+        if (script.IsFailure)
+        {
+            return script;
+        }
+
+        return sessions.TryGet(new SessionId(sessionId), out var handle)
+            ? handle.Connector.AdminActions.BuildObjectDefinitionForEdit(objectId, script.Value)
+            : ApplicationErrors.SessionNotFound;
+    }
+
     public async Task<Result<string>> ExecuteAsync(Guid sessionId, string objectId, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(objectId))

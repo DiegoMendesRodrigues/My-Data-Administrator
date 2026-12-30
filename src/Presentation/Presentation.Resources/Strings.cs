@@ -6522,6 +6522,18 @@ public static class Strings
     /// <summary>Drop view</summary>
     public static string AdminDropView => Get(nameof(AdminDropView));
 
+    /// <summary>Drop object</summary>
+    public static string AdminDropObject => Get(nameof(AdminDropObject));
+
+    /// <summary>Refresh view data</summary>
+    public static string AdminRefreshView => Get(nameof(AdminRefreshView));
+
+    /// <summary>Edit definition</summary>
+    public static string AdminEditDefinition => Get(nameof(AdminEditDefinition));
+
+    /// <summary>Readers wait during the refresh</summary>
+    public static string AdminNoteRefreshLocks => Get(nameof(AdminNoteRefreshLocks));
+
     /// <summary>SSH/Proxy</summary>
     public static string RouteTab => Get(nameof(RouteTab));
 

@@ -1,5 +1,6 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.MySql;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Security;
 using MyDataAdministrator.TestSupport;
 using MySqlConnector;
@@ -12,6 +13,13 @@ namespace MyDataAdministrator.ContractTests.Connectors;
 /// </summary>
 public abstract class MySqlFamilyConnectorContractTests : ConnectorContractTests
 {
+    protected override IReadOnlyList<(DatabaseObjectKind Kind, string Name, string Create)> DroppableSamples =>
+    [
+        (DatabaseObjectKind.Procedure, "mda_pr", "CREATE PROCEDURE mda_pr() SELECT 1"),
+        (DatabaseObjectKind.Function, "mda_fn", "CREATE FUNCTION mda_fn() RETURNS INTEGER DETERMINISTIC RETURN 1"),
+        (DatabaseObjectKind.Trigger, "mda_drop_trg", "CREATE TRIGGER mda_drop_trg BEFORE INSERT ON contract_items FOR EACH ROW SET NEW.name = TRIM(NEW.name)"),
+    ];
+
     protected override (string Create, string Drop, string Name, string Script)? TriggerSample =>
         ("CREATE TRIGGER mda_trg BEFORE INSERT ON contract_items FOR EACH ROW SET NEW.name = TRIM(NEW.name)", "DROP TRIGGER mda_trg", "mda_trg", "TRIM(NEW.name)");
 

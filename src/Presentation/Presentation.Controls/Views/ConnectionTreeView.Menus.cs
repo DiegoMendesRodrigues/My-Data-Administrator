@@ -120,6 +120,15 @@ public partial class ConnectionTreeView
         }
     }
 
+    private void OnEditDefinition(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ConnectionTreeViewModel tree && NodeOf(sender) is { } node && tree.ActivateOwner(node) is { } workspace)
+        {
+            workspace.SelectedNode = node;
+            workspace.EditDefinitionCommand.Execute(null);
+        }
+    }
+
     /// <summary>Copies, pastes, renames or drops a table, from its menu or its keys.</summary>
     public async void RunTableActionAsync(string id, MetadataNodeViewModel node)
     {
@@ -160,6 +169,8 @@ public partial class ConnectionTreeView
             "createSchema" => workspace.CreateSchemaCommand,
             "dropSchema" => workspace.DropSchemaCommand,
             "dropView" => workspace.DropViewCommand,
+            "dropObject" => workspace.DropObjectCommand,
+            "refreshView" => workspace.RefreshViewCommand,
             _ => workspace.DropTableCommand,
         };
         if (command.CanExecute(null) && TopLevel.GetTopLevel(this) is Window parent)

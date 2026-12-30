@@ -6683,4 +6683,16 @@ Restaurar substitui os dados atuais.</value>
   <data name="CatalogCopyOnly" xml:space="preserve">
     <value>Este comando não é executado pelo aplicativo: copie e rode no servidor.</value>
   </data>
+  <data name="AdminDropObject" xml:space="preserve">
+    <value>Excluir objeto</value>
+  </data>
+  <data name="AdminRefreshView" xml:space="preserve">
+    <value>Atualizar dados da view</value>
+  </data>
+  <data name="AdminEditDefinition" xml:space="preserve">
+    <value>Editar definição</value>
+  </data>
+  <data name="AdminNoteRefreshLocks" xml:space="preserve">
+    <value>Quem lê a view materializada espera até a atualização terminar.</value>
+  </data>
 </root>

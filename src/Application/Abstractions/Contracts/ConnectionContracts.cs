@@ -194,6 +194,15 @@ public sealed record ConnectorDto(
     /// <summary>Whether schemas can be created and dropped (ADR-MDA-093).</summary>
     public bool SchemaActions { get; init; }
 
+    /// <summary>Kinds of objects that can be dropped from the explorer (ADR-MDA-093).</summary>
+    public IReadOnlyList<MyDataAdministrator.Domain.Databases.DatabaseObjectKind> DroppableKinds { get; init; } = [];
+
+    /// <summary>Kinds of objects whose definition can be opened for editing.</summary>
+    public IReadOnlyList<MyDataAdministrator.Domain.Databases.DatabaseObjectKind> EditableKinds { get; init; } = [];
+
+    /// <summary>Whether materialized views can be refreshed.</summary>
+    public bool RefreshesViews { get; init; }
+
     /// <summary>Addresses registered on this computer (ODBC, ADR-MDA-090); null when the address is typed.</summary>
     public IReadOnlyList<string>? Sources { get; init; }
 }

@@ -38,6 +38,12 @@ public enum AdminActionKind
 
     /// <summary>Drops a view or a materialized view.</summary>
     DropView,
+
+    /// <summary>Drops a routine, trigger, sequence, type or synonym, by the kind of the target (ADR-MDA-093).</summary>
+    DropObject,
+
+    /// <summary>Reads the query of a materialized view again.</summary>
+    RefreshMaterializedView,
 }
 
 /// <summary>Portable column types of "create table"; each dialect maps them to its own type.</summary>

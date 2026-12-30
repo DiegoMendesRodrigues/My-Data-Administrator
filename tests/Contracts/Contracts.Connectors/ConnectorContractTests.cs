@@ -721,6 +721,55 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         }
     }
 
+    /// <summary>Objects the connector drops from the explorer: what creates each one and the name the explorer shows.</summary>
+    protected virtual IReadOnlyList<(DatabaseObjectKind Kind, string Name, string Create)> DroppableSamples => [];
+
+    [Fact]
+    public async Task Admin_EveryDroppableSample_IsListedAndDropped()
+    {
+        Assert.SkipWhen(DroppableSamples.Count == 0, "No droppable object sample for this connector.");
+        var session = await OpenAsync(readOnly: false);
+        var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+
+        async Task<QueryExecutionResult> RunAsync(DatabaseCommand command)
+        {
+            var run = await Connector.QueryExecutor.ExecuteAsync(session, command, null, Ct);
+            Assert.True(run.IsSuccess, command.Text + " -> " + run.Error?.Message);
+            return run.Value;
+        }
+
+        async Task<DatabaseObject?> ListedAsync(DatabaseObjectKind kind, string name)
+        {
+            var read = await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(table.ParentId, kind, null, 1000, null), Ct);
+            Assert.True(read.IsSuccess, read.Error?.Message);
+            return read.Value.FirstOrDefault(o => o.Kind == kind && string.Equals(o.Name, name, StringComparison.OrdinalIgnoreCase));
+        }
+
+        foreach (var (kind, name, create) in DroppableSamples)
+        {
+            await RunAsync(new DatabaseCommand(create, new Dictionary<string, object?>(), 60, false));
+            var found = await ListedAsync(kind, name);
+            Assert.True(found is not null, $"{kind} {name} is not listed.");
+            var request = new AdminActionRequest(Guid.Empty, AdminActionKind.DropObject, found!.Id);
+            var provider = Connector.AdminActions;
+            Assert.True(provider.CanDropObject(kind), kind.ToString());
+            BuildingBlocks.Result<AdminScript> script;
+            if (provider.BuildTargetLookup(request) is { } lookup)
+            {
+                var rows = await ReadAllAsync((await RunAsync(lookup.Value)).ResultSets[0]);
+                script = provider.Build(request, (string)rows.Single()[0]!);
+            }
+            else
+            {
+                script = provider.Build(request);
+            }
+
+            Assert.True(script.IsSuccess, script.Error?.Message);
+            await RunAsync(new DatabaseCommand(script.Value.Text, new Dictionary<string, object?>(), 60, false));
+            Assert.True(await ListedAsync(kind, name) is null, $"{kind} {name} is still there: {script.Value.Text}");
+        }
+    }
+
     /// <summary>
     /// Two packages the connector reads back and scripts: one with a specification and a body, one with only the
     /// specification. <c>null</c> when the connector has no packages.

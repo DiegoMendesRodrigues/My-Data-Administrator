@@ -57,6 +57,12 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
     public Func<MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest, Result<MyDataAdministrator.Application.Contracts.Admin.AdminScript>> OnAdminBuild { get; set; } =
         _ => new MyDataAdministrator.Application.Contracts.Admin.AdminScript("DROP TABLE \"main\".\"t\"", true, "main.t", []);
 
+    /// <summary>The read that resolves the target of an action; by default none.</summary>
+    public Func<MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest, DatabaseCommand?> OnAdminLookup { get; set; } = _ => null;
+
+    public Result<DatabaseCommand>? BuildTargetLookup(MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest request) =>
+        OnAdminLookup(request) is { } command ? Result<DatabaseCommand>.Success(command) : null;
+
     public Func<ISchemaChange, string, Result<SchemaScript>> OnSchemaScript { get; set; } =
         (change, _) => new SchemaScript([new SchemaScriptStatement("CREATE TABLE " + change.Table.Name, change.Table.Name, false)], []);
 

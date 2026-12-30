@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Sqlite;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Security;
 
 namespace MyDataAdministrator.ContractTests.Connectors;
@@ -14,6 +15,11 @@ public sealed class SqliteConnectorContractTests : ConnectorContractTests
 
     protected override string LongRunningSql =>
         "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c) SELECT count(*) FROM c";
+
+    protected override IReadOnlyList<(DatabaseObjectKind Kind, string Name, string Create)> DroppableSamples =>
+    [
+        (DatabaseObjectKind.Trigger, "mda_drop_trg", "CREATE TRIGGER mda_drop_trg AFTER INSERT ON contract_items BEGIN SELECT 1; END"),
+    ];
 
     protected override (string Create, string Drop, string Name, string Script)? TriggerSample =>
         ("CREATE TRIGGER mda_trg AFTER INSERT ON contract_items BEGIN SELECT 1; END", "DROP TRIGGER mda_trg", "mda_trg", "BEGIN SELECT 1; END");

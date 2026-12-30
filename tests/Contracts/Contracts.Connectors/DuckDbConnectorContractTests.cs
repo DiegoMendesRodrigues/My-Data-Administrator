@@ -1,6 +1,7 @@
 using DuckDB.NET.Data;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.DuckDb;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Security;
 
 namespace MyDataAdministrator.ContractTests.Connectors;
@@ -14,6 +15,14 @@ public sealed class DuckDbConnectorContractTests : ConnectorContractTests
 
     protected override (string Create, string Drop, string Name, string Script)? DataTypeSample =>
         ("CREATE TYPE contract_mood AS ENUM ('sad', 'happy')", "DROP TYPE contract_mood", "contract_mood", "ENUM ('sad', 'happy')");
+
+    protected override IReadOnlyList<(DatabaseObjectKind Kind, string Name, string Create)> DroppableSamples =>
+    [
+        (DatabaseObjectKind.Function, "mda_fn", "CREATE MACRO mda_fn(a) AS a + 1"),
+        (DatabaseObjectKind.Function, "mda_table_fn", "CREATE MACRO mda_table_fn() AS TABLE SELECT 1 AS x"),
+        (DatabaseObjectKind.Sequence, "mda_seq", "CREATE SEQUENCE mda_seq"),
+        (DatabaseObjectKind.DataType, "mda_enum", "CREATE TYPE mda_enum AS ENUM ('a')"),
+    ];
 
     protected override string LongRunningSql => "SELECT count(*) FROM range(100000000000)";
 

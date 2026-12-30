@@ -49,4 +49,8 @@ public interface IGetCreateScriptUseCase
 {
     /// <summary>Executes the use case.</summary>
     Task<Result<string>> ExecuteAsync(Guid sessionId, string objectId, CancellationToken cancellationToken);
+
+    /// <summary>The script that replaces the object, to be edited and run by the user (ADR-MDA-093). Runs nothing.</summary>
+    Task<Result<string>> ExecuteForEditAsync(Guid sessionId, string objectId, CancellationToken cancellationToken) =>
+        Task.FromResult<Result<string>>(Error.Unsupported("admin.edit_unsupported", "The definition of this object cannot be edited here."));
 }

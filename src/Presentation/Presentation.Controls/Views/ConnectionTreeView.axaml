@@ -393,6 +393,15 @@
                 <MenuItem Header="{x:Static res:Strings.AdminDropView}" Tag="dropView" Click="OnObjectAction" IsVisible="{Binding IsViewObject}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconDelete}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.AdminEditDefinition}" Name="EditDefinitionItem" Tag="editDefinition" Click="OnEditDefinition">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconScript}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.AdminRefreshView}" Name="RefreshViewItem" Tag="refreshView" Click="OnObjectAction">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconRefresh}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.AdminDropObject}" Name="DropObjectItem" Tag="dropObject" Click="OnObjectAction">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconDelete}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.AdminCreateSchema}" Name="CreateSchemaItem" Tag="createSchema" Click="OnObjectAction" IsVisible="{Binding IsSchema}">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>

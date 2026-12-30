@@ -1,6 +1,7 @@
 using Microsoft.Data.SqlClient;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.SqlServer;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Security;
 using MyDataAdministrator.TestSupport;
 
@@ -20,6 +21,15 @@ public class SqlServerConnectorContractTests : ConnectorContractTests
         ("CREATE TYPE contract_code FROM nvarchar(20) NOT NULL", "DROP TYPE contract_code", "contract_code", "FROM nvarchar(20) NOT NULL");
 
     protected override string LongRunningSql => "WAITFOR DELAY '00:00:30'";
+
+    protected override IReadOnlyList<(DatabaseObjectKind Kind, string Name, string Create)> DroppableSamples =>
+    [
+        (DatabaseObjectKind.Procedure, "mda_pr", "CREATE PROCEDURE mda_pr AS SELECT 1"),
+        (DatabaseObjectKind.Function, "mda_fn", "CREATE FUNCTION mda_fn() RETURNS int AS BEGIN RETURN 1 END"),
+        (DatabaseObjectKind.Sequence, "mda_seq", "CREATE SEQUENCE mda_seq"),
+        (DatabaseObjectKind.DataType, "mda_type", "CREATE TYPE mda_type FROM int"),
+        (DatabaseObjectKind.Synonym, "mda_syn", "CREATE SYNONYM mda_syn FOR contract_items"),
+    ];
 
     protected override (string Create, string Drop, string Name, string Script)? TriggerSample =>
         ("CREATE TRIGGER mda_trg ON contract_items AFTER INSERT AS SET NOCOUNT ON", "DROP TRIGGER mda_trg", "mda_trg", "SET NOCOUNT ON");

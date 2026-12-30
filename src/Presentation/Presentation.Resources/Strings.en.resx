@@ -6683,4 +6683,16 @@ A restore replaces the current data.</value>
   <data name="CatalogCopyOnly" xml:space="preserve">
     <value>This command is not run by the application: copy it and run it on the server.</value>
   </data>
+  <data name="AdminDropObject" xml:space="preserve">
+    <value>Drop object</value>
+  </data>
+  <data name="AdminRefreshView" xml:space="preserve">
+    <value>Refresh view data</value>
+  </data>
+  <data name="AdminEditDefinition" xml:space="preserve">
+    <value>Edit definition</value>
+  </data>
+  <data name="AdminNoteRefreshLocks" xml:space="preserve">
+    <value>Readers of the materialized view wait until the refresh ends.</value>
+  </data>
 </root>

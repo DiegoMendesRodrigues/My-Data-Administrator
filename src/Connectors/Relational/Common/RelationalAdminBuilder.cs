@@ -42,9 +42,10 @@ public enum AdminFlavor
 /// Scripts of the administrative actions (ADR-MDA-020): plain text, no parameters, every identifier quoted by the dialect and
 /// validated first, and no <c>IF EXISTS</c>, <c>CASCADE</c> or online options. The text the user previews is the text that runs.
 /// </summary>
-public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor flavor, string? dialectId = null) : IAdminActionProvider
+public sealed partial class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor flavor, string? dialectId = null) : IAdminActionProvider
 {
     private readonly RelationalSchemaDdl _schemaDdl = new(dialect, flavor, dialectId ?? DefaultId(flavor));
+    private readonly string _dialectId = dialectId ?? DefaultId(flavor);
 
     /// <summary>Notes the dialects attach to a preview.</summary>
     public const string NoteSqliteTruncate = "sqlite_truncate_is_delete";
@@ -109,6 +110,8 @@ public sealed class RelationalAdminBuilder(BrowseDialect dialect, AdminFlavor fl
             AdminActionKind.DropTable => OnTable(target, notes, t => "DROP TABLE " + t, destructive: true, note: flavor is AdminFlavor.MySql or AdminFlavor.Oracle ? NoteImplicitCommit : null),
             AdminActionKind.DropSchema => DropSchema(target),
             AdminActionKind.DropView => DropView(target, notes),
+            AdminActionKind.DropObject => DropObject(target, null, notes),
+            AdminActionKind.RefreshMaterializedView => RefreshView(target, notes),
             AdminActionKind.CreateIndex => CreateIndex(request, target, notes),
             AdminActionKind.DropIndex => DropIndex(request, target, notes),
             AdminActionKind.VacuumTable when SupportsVacuumTable => OnTable(target, notes, t => vacuum + " " + t, destructive: false,
