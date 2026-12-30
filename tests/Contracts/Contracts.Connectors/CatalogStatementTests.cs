@@ -110,6 +110,10 @@ public sealed class CatalogStatementTests
     [Theory]
     [InlineData("pt-BR")]
     [InlineData("en")]
+    [InlineData("pt-PT")]
+    [InlineData("es")]
+    [InlineData("de")]
+    [InlineData("fr")]
     public void EveryFolderActionAndField_HasAText(string language)
     {
         var keys = Enum.GetNames<CatalogFolderKind>().Select(k => "Folder_" + k)

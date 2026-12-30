@@ -4,8 +4,8 @@ using System.Resources;
 namespace MyDataAdministrator.Presentation.Resources;
 
 /// <summary>
-/// Localized user-interface strings. Brazilian Portuguese is the neutral language; English is a
-/// satellite. Keep the keys in <c>Strings.resx</c> and <c>Strings.en.resx</c> in sync with this class.
+/// Localized user-interface strings. Brazilian Portuguese is the neutral language; European Portuguese, English,
+/// Spanish, German and French are satellites. Keep the keys of every <c>Strings*.resx</c> in sync with this class.
 /// </summary>
 public static class Strings
 {
@@ -2604,6 +2604,18 @@ public static class Strings
 
     /// <summary>PrefLanguageEnglish</summary>
     public static string PrefLanguageEnglish => Get(nameof(PrefLanguageEnglish));
+
+    /// <summary>Português (Portugal)</summary>
+    public static string PrefLanguagePortuguesePortugal => Get(nameof(PrefLanguagePortuguesePortugal));
+
+    /// <summary>Español</summary>
+    public static string PrefLanguageSpanish => Get(nameof(PrefLanguageSpanish));
+
+    /// <summary>Deutsch</summary>
+    public static string PrefLanguageGerman => Get(nameof(PrefLanguageGerman));
+
+    /// <summary>Français</summary>
+    public static string PrefLanguageFrench => Get(nameof(PrefLanguageFrench));
 
     /// <summary>PrefDataFolder</summary>
     public static string PrefDataFolder => Get(nameof(PrefDataFolder));

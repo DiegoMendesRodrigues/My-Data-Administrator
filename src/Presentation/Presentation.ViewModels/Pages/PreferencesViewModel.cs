@@ -85,7 +85,11 @@ public sealed partial class PreferencesViewModel(IUseCaseRunner useCases, IDataL
     [
         new(AppearanceSettingsDto.LanguageSystem, Strings.PrefLanguageSystem),
         new(AppearanceSettingsDto.LanguagePortuguese, Strings.PrefLanguagePortuguese),
+        new(AppearanceSettingsDto.LanguagePortuguesePortugal, Strings.PrefLanguagePortuguesePortugal),
         new(AppearanceSettingsDto.LanguageEnglish, Strings.PrefLanguageEnglish),
+        new(AppearanceSettingsDto.LanguageSpanish, Strings.PrefLanguageSpanish),
+        new(AppearanceSettingsDto.LanguageGerman, Strings.PrefLanguageGerman),
+        new(AppearanceSettingsDto.LanguageFrench, Strings.PrefLanguageFrench),
     ];
 
     /// <summary>The theme in use (<c>system</c>, <c>light</c> or <c>dark</c>).</summary>

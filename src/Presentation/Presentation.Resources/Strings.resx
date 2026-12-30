@@ -6878,4 +6878,16 @@ Restaurar substitui os dados atuais.</value>
   <data name="SecurityWarnNotSaved" xml:space="preserve">
     <value>O servidor esquece a mudança ao reiniciar; grave nele com ACL SAVE ou CONFIG REWRITE.</value>
   </data>
+  <data name="PrefLanguagePortuguesePortugal" xml:space="preserve">
+    <value>Português (Portugal)</value>
+  </data>
+  <data name="PrefLanguageSpanish" xml:space="preserve">
+    <value>Español</value>
+  </data>
+  <data name="PrefLanguageGerman" xml:space="preserve">
+    <value>Deutsch</value>
+  </data>
+  <data name="PrefLanguageFrench" xml:space="preserve">
+    <value>Français</value>
+  </data>
 </root>

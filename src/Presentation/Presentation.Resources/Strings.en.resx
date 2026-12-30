@@ -6878,4 +6878,16 @@ A restore replaces the current data.</value>
   <data name="SecurityWarnNotSaved" xml:space="preserve">
     <value>The server forgets the change on restart; save it there with ACL SAVE or CONFIG REWRITE.</value>
   </data>
+  <data name="PrefLanguagePortuguesePortugal" xml:space="preserve">
+    <value>Português (Portugal)</value>
+  </data>
+  <data name="PrefLanguageSpanish" xml:space="preserve">
+    <value>Español</value>
+  </data>
+  <data name="PrefLanguageGerman" xml:space="preserve">
+    <value>Deutsch</value>
+  </data>
+  <data name="PrefLanguageFrench" xml:space="preserve">
+    <value>Français</value>
+  </data>
 </root>
