@@ -175,6 +175,9 @@ public abstract class AdoNetProvider
         }
     }
 
+    /// <summary>A cell of a read in streaming (export, transfer, comparison): always the whole value.</summary>
+    public virtual object? ReadStreamValue(DbDataReader reader, int ordinal) => ReadValue(reader, ordinal);
+
     /// <summary>
     /// Reads a cell. Values the driver cannot convert to a CLR type become a placeholder instead
     /// of failing the whole result.

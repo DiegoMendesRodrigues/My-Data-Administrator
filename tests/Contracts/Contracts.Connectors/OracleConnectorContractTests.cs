@@ -1,5 +1,6 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Oracle;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Security;
 using MyDataAdministrator.TestSupport;
 using Oracle.ManagedDataAccess.Client;
@@ -19,6 +20,17 @@ public sealed class OracleConnectorContractTests : ConnectorContractTests
     private OracleConnectionStringBuilder? _admin;
 
     // A heavy query, not DBMS_SESSION.SLEEP: the break of ODP.NET interrupts a statement that is working.
+    protected override IReadOnlyList<(DatabaseObjectKind Kind, string Name, string Create)> DroppableSamples =>
+    [
+        (DatabaseObjectKind.Procedure, "MDA_PR", "CREATE PROCEDURE mda_pr AS BEGIN NULL; END;"),
+        (DatabaseObjectKind.Function, "MDA_FN", "CREATE FUNCTION mda_fn RETURN NUMBER AS BEGIN RETURN 1; END;"),
+        (DatabaseObjectKind.Sequence, "MDA_SEQ", "CREATE SEQUENCE mda_seq"),
+        (DatabaseObjectKind.Package, "MDA_PKG", "CREATE PACKAGE mda_pkg AS PROCEDURE p; END;"),
+        (DatabaseObjectKind.Synonym, "MDA_SYN", "CREATE SYNONYM mda_syn FOR contract_items"),
+        (DatabaseObjectKind.DataType, "MDA_TYPE", "CREATE TYPE mda_type AS OBJECT (a NUMBER)"),
+        (DatabaseObjectKind.Trigger, "MDA_DROP_TRG", "CREATE TRIGGER mda_drop_trg BEFORE INSERT ON contract_items FOR EACH ROW BEGIN NULL; END;"),
+    ];
+
     protected override string LongRunningSql => "SELECT COUNT(*) FROM all_objects a, all_objects b, all_objects c, all_objects d";
 
     protected override string OddColumn => "na me";
@@ -93,5 +105,35 @@ public sealed class OracleConnectorContractTests : ConnectorContractTests
         await connection.OpenAsync(Ct);
         await using var command = new OracleCommand(sql, connection);
         await command.ExecuteNonQueryAsync(Ct);
+    }
+
+    [Fact]
+    public async Task ALongText_IsCutInAPageOfRows_AndWholeInStreaming()
+    {
+        const string Sql = "SELECT XMLAGG(XMLELEMENT(\"a\", RPAD('x', 4000, 'x'))).getClobVal() FROM dual CONNECT BY LEVEL <= 300";
+        var session = await OpenAsync(readOnly: false);
+
+        var run = await ExecuteAsync(session, Sql);
+        Assert.True(run.IsSuccess, run.Error?.Message);
+        var page = (await ReadAllAsync(run.Value.ResultSets[0])).Single()[0];
+        var sink = new FirstCellSink();
+        var streamed = await Connector.StreamingExecutor!.StreamAsync(session, new DatabaseCommand(Sql, new Dictionary<string, object?>(), 60, true), sink, Ct);
+
+        var cut = Assert.IsType<TruncatedText>(page);
+        Assert.True(streamed.IsSuccess, streamed.Error?.Message);
+        Assert.Equal(cut.Length, Assert.IsType<string>(sink.Cell).Length);
+    }
+
+    private sealed class FirstCellSink : IRowSink
+    {
+        public object? Cell { get; private set; }
+
+        public ValueTask BeginAsync(IReadOnlyList<ColumnDefinition> columns, CancellationToken cancellationToken) => ValueTask.CompletedTask;
+
+        public ValueTask<bool> WriteRowAsync(object?[] row, CancellationToken cancellationToken)
+        {
+            Cell = row[0];
+            return ValueTask.FromResult(true);
+        }
     }
 }

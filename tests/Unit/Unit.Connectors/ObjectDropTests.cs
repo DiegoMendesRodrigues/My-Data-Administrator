@@ -14,6 +14,8 @@ public sealed class ObjectDropTests
         AdminFlavor.DuckDb => BrowseDialect.DuckDb,
         AdminFlavor.SqlServer => BrowseDialect.SqlServer,
         AdminFlavor.Oracle => BrowseDialect.Oracle,
+        AdminFlavor.Firebird => BrowseDialect.Firebird,
+        AdminFlavor.Db2 => BrowseDialect.Db2,
         _ => BrowseDialect.MySql,
     }, flavor, dialect);
 
@@ -67,8 +69,34 @@ public sealed class ObjectDropTests
     }
 
     [Fact]
-    public void AnOracleRoutine_IsNotDroppedYet() =>
-        Assert.True(For(AdminFlavor.Oracle).Build(Drop(Id(DatabaseObjectKind.Procedure, "s", "p"))).IsFailure);
+    public void Firebird_DropsByNameAlone_AndATriggerWithoutItsTable()
+    {
+        var builder = For(AdminFlavor.Firebird);
+
+        Assert.Equal("DROP TRIGGER \"G\"", builder.Build(Drop(Id(DatabaseObjectKind.Trigger, "T", "G"))).Value.Text);
+        Assert.Equal("DROP DOMAIN \"D\"", builder.Build(Drop(Id(DatabaseObjectKind.DataType, "D"))).Value.Text);
+        Assert.Equal("DROP PACKAGE \"P\"", builder.Build(Drop(Id(DatabaseObjectKind.Package, "P"))).Value.Text);
+        Assert.Equal("DROP EXTERNAL FUNCTION \"F\"", builder.Build(Drop(Id(DatabaseObjectKind.Function, "F")), "EXTERNAL FUNCTION").Value.Text);
+    }
+
+    [Fact]
+    public void OracleAndDb2_UseTheirOwnWords()
+    {
+        Assert.Equal("DROP PUBLIC SYNONYM \"S\"", For(AdminFlavor.Oracle).Build(Drop(Id(DatabaseObjectKind.Synonym, "PUBLIC", "S"))).Value.Text);
+        Assert.Equal("DROP MODULE \"A\".\"M\"", For(AdminFlavor.Db2).Build(Drop(Id(DatabaseObjectKind.Package, "A", "M"))).Value.Text);
+        Assert.Equal("DROP ALIAS \"A\".\"S\"", For(AdminFlavor.Db2).Build(Drop(Id(DatabaseObjectKind.Synonym, "A", "S"))).Value.Text);
+        Assert.Equal(
+            "DROP TABLE \"A\".\"Q\"",
+            For(AdminFlavor.Db2).Build(new AdminActionRequest(Guid.Empty, AdminActionKind.DropView, Id(DatabaseObjectKind.MaterializedView, "A", "Q"))).Value.Text);
+    }
+
+    [Fact]
+    public void AnOracleRefresh_KeepsTheNameInsideItsLiteral()
+    {
+        var request = new AdminActionRequest(Guid.Empty, AdminActionKind.RefreshMaterializedView, Id(DatabaseObjectKind.MaterializedView, "S", "a'b\"c"));
+
+        Assert.Equal("BEGIN DBMS_MVIEW.REFRESH('\"S\".\"a''b\"\"c\"'); END;", For(AdminFlavor.Oracle).Build(request).Value.Text);
+    }
 
     [Fact]
     public void Refresh_IsOnlyForPostgreSqlMaterializedViews()

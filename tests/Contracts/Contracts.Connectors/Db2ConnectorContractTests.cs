@@ -1,5 +1,6 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Db2;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Security;
 using MyDataAdministrator.TestSupport;
 
@@ -18,6 +19,17 @@ public sealed class Db2ConnectorContractTests : ConnectorContractTests
     private const string ClientVariable = "MDA_TEST_DB2_CLIENT";
     private string[] _parts = [];
     private string _client = string.Empty;
+
+    protected override IReadOnlyList<(DatabaseObjectKind Kind, string Name, string Create)> DroppableSamples =>
+    [
+        (DatabaseObjectKind.Procedure, "MDA_PR", "CREATE PROCEDURE mda_pr() LANGUAGE SQL BEGIN END"),
+        (DatabaseObjectKind.Function, "MDA_FN", "CREATE FUNCTION mda_fn() RETURNS INTEGER LANGUAGE SQL RETURN 1"),
+        (DatabaseObjectKind.Sequence, "MDA_SEQ", "CREATE SEQUENCE mda_seq"),
+        (DatabaseObjectKind.Package, "MDA_MOD", "CREATE MODULE mda_mod"),
+        (DatabaseObjectKind.Synonym, "MDA_SYN", "CREATE ALIAS mda_syn FOR contract_items"),
+        (DatabaseObjectKind.DataType, "MDA_TYPE", "CREATE DISTINCT TYPE mda_type AS INTEGER WITH COMPARISONS"),
+        (DatabaseObjectKind.Trigger, "MDA_DROP_TRG", "CREATE TRIGGER mda_drop_trg AFTER INSERT ON contract_items FOR EACH ROW BEGIN ATOMIC END"),
+    ];
 
     protected override string LongRunningSql => "SELECT COUNT(*) FROM SYSCAT.COLUMNS a, SYSCAT.COLUMNS b, SYSCAT.COLUMNS c, SYSCAT.COLUMNS d";
 

@@ -2,6 +2,7 @@ using FirebirdSql.Data.FirebirdClient;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.Catalog;
 using MyDataAdministrator.Connectors.Firebird;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Security;
 using MyDataAdministrator.TestSupport;
 
@@ -19,6 +20,16 @@ public sealed class FirebirdConnectorContractTests : ConnectorContractTests
     private string _path = string.Empty;
 
     // No sleep function: a cross join of the system types runs for far longer than the test waits.
+    protected override IReadOnlyList<(DatabaseObjectKind Kind, string Name, string Create)> DroppableSamples =>
+    [
+        (DatabaseObjectKind.Procedure, "MDA_PR", "CREATE PROCEDURE mda_pr AS BEGIN END"),
+        (DatabaseObjectKind.Function, "MDA_FN", "CREATE FUNCTION mda_fn RETURNS INTEGER AS BEGIN RETURN 1; END"),
+        (DatabaseObjectKind.Sequence, "MDA_SEQ", "CREATE SEQUENCE mda_seq"),
+        (DatabaseObjectKind.Package, "MDA_PKG", "CREATE PACKAGE mda_pkg AS BEGIN PROCEDURE p; END"),
+        (DatabaseObjectKind.DataType, "MDA_DOM", "CREATE DOMAIN mda_dom AS INTEGER"),
+        (DatabaseObjectKind.Trigger, "MDA_DROP_TRG", "CREATE TRIGGER mda_drop_trg FOR contract_items BEFORE INSERT AS BEGIN END"),
+    ];
+
     protected override string LongRunningSql => "SELECT COUNT(*) FROM RDB$TYPES a, RDB$TYPES b, RDB$TYPES c, RDB$TYPES d";
 
     protected override string OddColumn => "na me";

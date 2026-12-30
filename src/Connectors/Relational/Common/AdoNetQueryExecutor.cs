@@ -130,7 +130,7 @@ public class AdoNetQueryExecutor : IQueryExecutor, IStreamingQueryExecutor
             {
                 for (var i = 0; i < row.Length; i++)
                 {
-                    row[i] = Provider.ReadValue(reader, i);
+                    row[i] = Provider.ReadStreamValue(reader, i);
                 }
 
                 rows++;

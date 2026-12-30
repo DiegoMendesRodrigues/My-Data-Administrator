@@ -53,7 +53,7 @@ public sealed class Db2Connector : IDatabaseConnector, ICapabilityProvider
     public IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
         [
             SchemaFolder.Tables, SchemaFolder.ForeignTables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.MaterializedViews,
-            SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences, SchemaFolder.DataTypes,
+            SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences, SchemaFolder.DataTypes, SchemaFolder.Packages, SchemaFolder.Synonyms,
             SchemaFolder.Triggers,
         ];
 

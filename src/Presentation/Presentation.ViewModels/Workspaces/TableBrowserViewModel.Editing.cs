@@ -225,7 +225,7 @@ public sealed partial class TableBrowserViewModel
     /// <summary>A binary value is edited as hexadecimal text, up to 8 KiB; bigger ones stay read-only.</summary>
     // A spatial value or column is read only (ADR-MDA-079).
     private static bool IsEditableValue(BrowseColumnDto column, object? value) =>
-        IsEditableKind(column.Kind) && value is not SpatialValue && !SpatialTypes.IsSpatial(column.DataType)
+        IsEditableKind(column.Kind) && value is not SpatialValue && value is not TruncatedText && !SpatialTypes.IsSpatial(column.DataType)
         && (column.Kind != BrowseValueKind.Binary || value is not byte[] { Length: > 8 * 1024 });
 
     private IReadOnlyList<object?>? KeyOf(IReadOnlyList<object?> raw)

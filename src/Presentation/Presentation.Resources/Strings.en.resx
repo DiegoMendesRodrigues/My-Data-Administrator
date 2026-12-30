@@ -6695,4 +6695,7 @@ A restore replaces the current data.</value>
   <data name="AdminNoteRefreshLocks" xml:space="preserve">
     <value>Readers of the materialized view wait until the refresh ends.</value>
   </data>
+  <data name="ErrorAdminAmbiguous" xml:space="preserve">
+    <value>The routine is overloaded (more than one has this name). Change it from the editor.</value>
+  </data>
 </root>

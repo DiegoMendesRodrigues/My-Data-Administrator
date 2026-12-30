@@ -125,6 +125,8 @@ internal static class AdminSupport
 
     private static readonly Error TargetNotFound = Error.NotFound("admin.target_not_found", "The object no longer exists.");
 
+    private static readonly Error TargetAmbiguous = Error.Conflict("admin.target_ambiguous", "The routine is overloaded.");
+
     // One row, one text, no control characters: anything else is not a name the server gave for one object.
     private static async Task<Result<string>> ResolveTargetAsync(SessionHandle handle, DatabaseCommand lookup, CancellationToken cancellationToken)
     {
@@ -155,6 +157,11 @@ internal static class AdminSupport
                             break;
                         }
                     }
+                }
+
+                if (values.Count > 1)
+                {
+                    return TargetAmbiguous;
                 }
 
                 return values is [string text] && text.Length is > 0 and <= 4_000 && !text.Any(char.IsControl) ? text : TargetNotFound;

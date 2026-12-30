@@ -232,7 +232,9 @@ public sealed partial class RelationalAdminBuilder(BrowseDialect dialect, AdminF
             notes.Add(NoteImplicitCommit);
         }
 
-        var keyword = target.Kind == DatabaseObjectKind.MaterializedView ? "DROP MATERIALIZED VIEW " : "DROP VIEW ";
+        // A materialized query table of Db2 is dropped as the table it is.
+        var keyword = target.Kind != DatabaseObjectKind.MaterializedView ? "DROP VIEW "
+            : flavor == AdminFlavor.Db2 ? "DROP TABLE " : "DROP MATERIALIZED VIEW ";
         return new AdminScript(keyword + Qualified(target), true, string.Join('.', target.Parts), notes);
     }
 

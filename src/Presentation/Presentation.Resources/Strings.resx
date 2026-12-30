@@ -6695,4 +6695,7 @@ Restaurar substitui os dados atuais.</value>
   <data name="AdminNoteRefreshLocks" xml:space="preserve">
     <value>Quem lê a view materializada espera até a atualização terminar.</value>
   </data>
+  <data name="ErrorAdminAmbiguous" xml:space="preserve">
+    <value>A rotina está sobrecarregada (há mais de uma com o mesmo nome). Faça a alteração pelo editor.</value>
+  </data>
 </root>

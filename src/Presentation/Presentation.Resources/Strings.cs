@@ -6522,6 +6522,9 @@ public static class Strings
     /// <summary>Drop view</summary>
     public static string AdminDropView => Get(nameof(AdminDropView));
 
+    /// <summary>The routine is overloaded</summary>
+    public static string ErrorAdminAmbiguous => Get(nameof(ErrorAdminAmbiguous));
+
     /// <summary>Drop object</summary>
     public static string AdminDropObject => Get(nameof(AdminDropObject));
 

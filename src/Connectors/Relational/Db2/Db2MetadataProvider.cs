@@ -31,6 +31,10 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
 
     private const string TypesSql = "SELECT TYPENAME FROM SYSCAT.DATATYPES WHERE TYPESCHEMA = @owner AND METATYPE <> 'S' ORDER BY TYPENAME";
 
+    private const string ModulesSql = "SELECT MODULENAME FROM SYSCAT.MODULES WHERE MODULESCHEMA = @owner AND MODULETYPE = 'M' ORDER BY MODULENAME";
+
+    private const string AliasesSql = "SELECT TABNAME FROM SYSCAT.TABLES WHERE TABSCHEMA = @owner AND TYPE = 'A' ORDER BY TABNAME";
+
     private const string TableTypeSql = "SELECT TYPE FROM SYSCAT.TABLES WHERE TABSCHEMA = @owner AND TABNAME = @name";
 
     private const string SequencesSql = "SELECT SEQNAME FROM SYSCAT.SEQUENCES WHERE SEQSCHEMA = @owner AND SEQTYPE = 'S' ORDER BY SEQNAME";
@@ -120,7 +124,7 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
     }
 
     protected override bool HasFolder(RelationalObjectId? container, DatabaseObjectKind kind) =>
-        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Trigger && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
+        kind is DatabaseObjectKind.Index or DatabaseObjectKind.DataType or DatabaseObjectKind.Trigger or DatabaseObjectKind.Package or DatabaseObjectKind.Synonym && container is { Kind: DatabaseObjectKind.Schema, Parts.Count: 1 };
 
     protected override async Task<Result<IReadOnlyList<DatabaseObject>>> LoadFolderAsync(
         DbConnection connection, DbTransaction? transaction, RelationalObjectId? container, DatabaseObjectKind kind, CancellationToken cancellationToken)
@@ -136,7 +140,13 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
         }
 
         var owner = container!.Parts[0];
-        var names = await QueryAsync(connection, transaction, TypesSql, r => r.GetString(0).Trim(), cancellationToken, ("owner", owner)).ConfigureAwait(false);
+        var sql = kind switch
+        {
+            DatabaseObjectKind.Package => ModulesSql,
+            DatabaseObjectKind.Synonym => AliasesSql,
+            _ => TypesSql,
+        };
+        var names = await QueryAsync(connection, transaction, sql, r => r.GetString(0).Trim(), cancellationToken, ("owner", owner)).ConfigureAwait(false);
         return names.Select(n => Node(RelationalObjectId.Create(kind, owner, n), n, container, owner)).ToArray();
     }
 
@@ -188,6 +198,12 @@ internal sealed class Db2MetadataProvider(Db2Provider provider) : RelationalMeta
     {
         var rows = await QueryAsync(
             connection, transaction, sql, r => Provider.ReadValue(r, 0)?.ToString(), cancellationToken, ("owner", owner), ("name", name)).ConfigureAwait(false);
+        if (rows.Count > 1)
+        {
+            // Overloaded routines share the name: none of them is picked for the user.
+            return Error.Conflict("admin.target_ambiguous", "The routine is overloaded.");
+        }
+
         return rows.FirstOrDefault()?.Trim() is { Length: > 0 } text ? text : Provider.ObjectNotFound;
     }
 
