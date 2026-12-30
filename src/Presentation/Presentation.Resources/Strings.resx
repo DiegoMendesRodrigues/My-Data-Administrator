@@ -6662,4 +6662,25 @@ Restaurar substitui os dados atuais.</value>
   <data name="DebugModeExtension" xml:space="preserve">
     <value>Modo pldebugger: roda a própria rotina, sem entrar nas rotinas chamadas.</value>
   </data>
+  <data name="Catalog_Field_admin_user" xml:space="preserve">
+    <value>Usuário administrador</value>
+  </data>
+  <data name="Catalog_Field_admin_password" xml:space="preserve">
+    <value>Senha do administrador</value>
+  </data>
+  <data name="Catalog_Field_create_file_dest" xml:space="preserve">
+    <value>Pasta dos arquivos no servidor (opcional)</value>
+  </data>
+  <data name="Catalog_Field_path" xml:space="preserve">
+    <value>Caminho ou alias no servidor</value>
+  </data>
+  <data name="Catalog_Field_page_size" xml:space="preserve">
+    <value>Tamanho da página</value>
+  </data>
+  <data name="CatalogCopy" xml:space="preserve">
+    <value>Copiar comando</value>
+  </data>
+  <data name="CatalogCopyOnly" xml:space="preserve">
+    <value>Este comando não é executado pelo aplicativo: copie e rode no servidor.</value>
+  </data>
 </root>

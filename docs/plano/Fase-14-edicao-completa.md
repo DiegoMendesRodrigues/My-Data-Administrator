@@ -337,7 +337,8 @@ Importação e exportação em massa nos não relacionais; integração com IAM 
 
 | Sprint | Situação |
 |---|---|
-| 110 | Parcial: novo banco SQLite e DuckDB. Faltam Firebird, PDB do Oracle e o comando do Db2. |
+| 109 | Workflow `db2.yml` (só roda com a variável `MDA_DB2_LICENSE_ACCEPTED=true`, aceite das licenças da IBM pelo responsável) e emulador Cosmos no CI. |
+| 110 | Feita: novo banco SQLite, DuckDB e Firebird, PDB do Oracle e comando do Db2 para copiar. Firebird e PDB só no CI. |
 | 111 | Parcial: criar e excluir esquema e excluir view. Faltam rotinas, triggers, sequências, pacotes, sinônimos, tipos, atualizar view materializada e `BuildObjectDefinitionForEdit`. |
 | 113 | Parcial: alteração concorrente detectada (`edit.conflict`). Faltam editar coluna de chave, LOB sob demanda e o Aurora DSQL como Parcial. |
-| 109, 112, 114 a 125 | Não iniciadas. |
+| 112, 114 a 125 | Não iniciadas. |

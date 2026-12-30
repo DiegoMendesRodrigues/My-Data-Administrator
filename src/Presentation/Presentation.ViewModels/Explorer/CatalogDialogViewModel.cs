@@ -88,6 +88,7 @@ public sealed partial class CatalogDialogViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasForm))]
+    [NotifyPropertyChangedFor(nameof(RunsHere))]
     private CatalogActionChoice? _selected;
 
     [ObservableProperty]
@@ -98,6 +99,10 @@ public sealed partial class CatalogDialogViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(RunCommand))]
     [NotifyCanExecuteChangedFor(nameof(PreviewCommand))]
     private bool _isBusy;
+
+    /// <summary>Whether the previewed text is only to be copied.</summary>
+    [ObservableProperty]
+    private bool _canCopy;
 
     internal CatalogDialogViewModel(IUseCaseRunner runner, CatalogFolderViewModel folder, CatalogItem? item)
     {
@@ -127,6 +132,9 @@ public sealed partial class CatalogDialogViewModel : ViewModelBase
 
     /// <summary>Whether a form of an action is open.</summary>
     public bool HasForm => Selected is not null;
+
+    /// <summary>Whether the chosen action runs in the application.</summary>
+    public bool RunsHere => Selected is { Action.CopyOnly: false };
 
     /// <summary>What the server said of the object.</summary>
     public IReadOnlyList<CatalogPropertyLine> Properties { get; }
@@ -202,7 +210,9 @@ public sealed partial class CatalogDialogViewModel : ViewModelBase
         _token = value.Confirmation?.Token;
         _previewed = request.Values;
         CanRun = _token is not null;
-        Status = value.Blocked ? Strings.CatalogBlocked
+        CanCopy = value.CopyOnly;
+        Status = value.CopyOnly ? Strings.CatalogCopyOnly
+            : value.Blocked ? Strings.CatalogBlocked
             : string.Join(' ', new[] { value.Production ? Strings.CatalogProduction : null, value.Destructive ? Strings.CatalogDestructive : null }.OfType<string>());
     }
 
@@ -244,6 +254,7 @@ public sealed partial class CatalogDialogViewModel : ViewModelBase
         _token = null;
         _previewed = null;
         CanRun = false;
+        CanCopy = false;
         Script = string.Empty;
     }
 

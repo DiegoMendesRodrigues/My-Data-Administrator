@@ -242,6 +242,33 @@ internal sealed partial class SessionManager(
     }
 
     // The secret is read again on every reconnect and released right after: the session never keeps it.
+    public async Task<Result<Unit>> WithConnectionOptionsAsync(
+        SessionId sessionId, Func<ConnectionOptions, Task<Result<Unit>>> use, CancellationToken cancellationToken)
+    {
+        Entry? entry;
+        lock (_gate)
+        {
+            _sessions.TryGetValue(sessionId, out entry);
+        }
+
+        if (entry is null)
+        {
+            return ConnectivityErrors.SessionNotFound;
+        }
+
+        await using var scope = scopes.CreateAsyncScope();
+        var found = await scope.ServiceProvider.GetRequiredService<IConnectionProfileRepository>()
+            .GetAsync(entry.Handle.Context.ConnectionId, cancellationToken).ConfigureAwait(false);
+        if (found.IsFailure)
+        {
+            return found.IsCancelled ? Result<Unit>.Cancelled() : found.Error!;
+        }
+
+        var profile = found.Value;
+        return await ReconnectAsync(
+            entry.Database is { } database ? profile.ForDatabase(database) : profile, entry.Route, use, cancellationToken).ConfigureAwait(false);
+    }
+
     private async Task<Result<Unit>> ReconnectAsync(
         ConnectionProfile profile,
         TransportLease route,

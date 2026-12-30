@@ -1,5 +1,6 @@
 using FirebirdSql.Data.FirebirdClient;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Contracts.Catalog;
 using MyDataAdministrator.Connectors.Firebird;
 using MyDataAdministrator.Security;
 using MyDataAdministrator.TestSupport;
@@ -36,6 +37,29 @@ public sealed class FirebirdConnectorContractTests : ConnectorContractTests
         ],
         ["DROP PACKAGE mda_pkg", "DROP PACKAGE mda_spec"],
         "MDA_PKG", "MDA_SPEC", "FUNCTION answer RETURNS INTEGER;", "RETURN 42;", "firebird");
+
+    [Fact]
+    public async Task CreateDatabase_GoesThroughTheDriver_AndNeverOverwrites()
+    {
+        var connector = new FirebirdConnector(TimeProvider.System);
+        var path = _path + ".new";
+        var values = new Dictionary<string, string> { ["path"] = path, ["page_size"] = "8192", ["charset"] = "UTF8" };
+        using var secret = new SecretLease(_admin!.Password.ToCharArray());
+        var options = ValidOptions(false, secret);
+
+        var first = await connector.Catalog!.RunThroughDriverAsync(options, CatalogFolderKind.Databases, CatalogActionKind.Create, values, Ct);
+        var second = await connector.Catalog!.RunThroughDriverAsync(options, CatalogFolderKind.Databases, CatalogActionKind.Create, values, Ct);
+
+        try
+        {
+            Assert.True(first.IsSuccess, first.Error?.Message);
+            Assert.Equal("firebird.create_database_failed", second.Error?.Code);
+        }
+        finally
+        {
+            FbConnection.DropDatabase(new FbConnectionStringBuilder(_admin.ConnectionString) { Database = path }.ConnectionString);
+        }
+    }
 
     protected override async Task<IDatabaseConnector> CreateConnectorAsync()
     {

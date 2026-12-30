@@ -2,16 +2,19 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:MyDataAdministrator.Presentation.ViewModels"
         xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+        xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
         x:Class="MyDataAdministrator.Presentation.Controls.Views.CatalogWindow"
         x:DataType="vm:CatalogDialogViewModel"
         Title="{Binding Title}" Width="720" Height="620" WindowStartupLocation="CenterOwner">
   <DockPanel Margin="12">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
       <Button Content="{x:Static res:Strings.CatalogPreview}" Command="{Binding PreviewCommand}" IsVisible="{Binding HasForm}" />
-      <Button Content="{x:Static res:Strings.CatalogRun}" Command="{Binding RunCommand}" IsVisible="{Binding HasForm}" />
+      <Button Content="{x:Static res:Strings.CatalogRun}" Command="{Binding RunCommand}" IsVisible="{Binding RunsHere}" />
+      <Button services:ButtonIcon.Name="Copy" Content="{x:Static res:Strings.CatalogCopy}" Click="OnCopyAsync" IsVisible="{Binding CanCopy}" />
       <Button Content="{x:Static res:Strings.CatalogClose}" IsCancel="True" Click="OnClose" />
     </StackPanel>
     <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,0" />
+    <ProgressBar DockPanel.Dock="Bottom" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Margin="0,8,0,0" AutomationProperties.Name="{Binding Title}" />
     <ScrollViewer>
       <StackPanel Spacing="10">
         <StackPanel Spacing="4" IsVisible="{Binding HasItem}">

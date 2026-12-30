@@ -384,6 +384,16 @@ internal sealed class FakeSessionManager : ISessionManager
         return Task.FromResult(Result<SessionHandle>.Success(handle));
     }
 
+    /// <summary>Times the settings of a session were asked for a driver operation.</summary>
+    public int OptionReads { get; private set; }
+
+    public Task<Result<Unit>> WithConnectionOptionsAsync(
+        SessionId sessionId, Func<ConnectionOptions, Task<Result<Unit>>> use, CancellationToken cancellationToken)
+    {
+        OptionReads++;
+        return use(new ConnectionOptions("server", "db", null, null, false, false, TimeSpan.FromSeconds(1), new Dictionary<string, string>()));
+    }
+
     public Task<Result<Unit>> CloseAsync(SessionId sessionId, CancellationToken cancellationToken) =>
         Task.FromResult(Handles.Remove(sessionId)
             ? Result.Success()

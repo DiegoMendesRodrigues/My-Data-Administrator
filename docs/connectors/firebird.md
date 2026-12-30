@@ -25,6 +25,7 @@ Cada comando roda numa transação `READ ONLY` que é desfeita; o servidor recus
 
 ## Limitações
 
+- Criação de banco pela pasta "Bancos de dados": caminho ou alias do servidor, feita pelo driver, sem sobrescrever; quem limita os caminhos é o `DatabaseAccess` do `firebird.conf` (ADR-MDA-092).
 - Sem `TRUNCATE`: esvaziar usa `DELETE` e dispara gatilhos.
 - Pacotes (Firebird 3 ou superior): pasta "Pacotes", lida ao abrir. O pacote não tem filhos, e as rotinas dele só aparecem no script (cabeçalho e corpo como o banco os guarda); pacotes de sistema ficam de fora.
 - Pasta "Triggers" com os de todas as tabelas, lida ao abrir.

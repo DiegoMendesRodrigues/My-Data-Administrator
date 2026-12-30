@@ -27,11 +27,12 @@ public sealed class FirebirdConnector : IDatabaseConnector, ICapabilityProvider
             Network = new NetworkSupport(NetworkModes.SshForward, VerifyFullThroughTunnel: true),
         };
         var provider = new FirebirdProvider(Id, "Firebird");
-        ConnectionFactory = new FirebirdConnectionFactory(provider, timeProvider);
+        var factory = new FirebirdConnectionFactory(provider, timeProvider);
+        ConnectionFactory = factory;
         MetadataProvider = new FirebirdMetadataProvider(provider);
         SchemaReader = new FirebirdSchemaReader(provider);
         QueryExecutor = new FirebirdQueryExecutor(provider);
-        Catalog = FirebirdCatalog.Build(QueryExecutor);
+        Catalog = FirebirdCatalog.Build(QueryExecutor, factory);
     }
 
     /// <inheritdoc />

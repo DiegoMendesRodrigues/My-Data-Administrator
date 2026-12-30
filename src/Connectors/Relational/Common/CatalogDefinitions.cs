@@ -36,6 +36,13 @@ public static class CatalogDefinitions
     public static CatalogStatement Create(Func<CatalogScriptContext, string> script, params CatalogParameter[] parameters) =>
         new(new CatalogAction(CatalogActionKind.Create, false, false, parameters), script);
 
+    /// <summary>The statement is only shown to be copied.</summary>
+    public static CatalogStatement CopyOnly(CatalogStatement statement)
+    {
+        ArgumentNullException.ThrowIfNull(statement);
+        return statement with { Action = statement.Action with { CopyOnly = true } };
+    }
+
     /// <summary>Dropping the object; destructive.</summary>
     public static CatalogStatement Drop(Func<CatalogScriptContext, string> script) =>
         new(new CatalogAction(CatalogActionKind.Drop, true, true, []), script);

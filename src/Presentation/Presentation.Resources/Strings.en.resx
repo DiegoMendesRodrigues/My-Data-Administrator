@@ -6662,4 +6662,25 @@ A restore replaces the current data.</value>
   <data name="DebugModeExtension" xml:space="preserve">
     <value>pldebugger mode: the routine itself runs, without entering called routines.</value>
   </data>
+  <data name="Catalog_Field_admin_user" xml:space="preserve">
+    <value>Administrator user</value>
+  </data>
+  <data name="Catalog_Field_admin_password" xml:space="preserve">
+    <value>Administrator password</value>
+  </data>
+  <data name="Catalog_Field_create_file_dest" xml:space="preserve">
+    <value>Data file folder on the server (optional)</value>
+  </data>
+  <data name="Catalog_Field_path" xml:space="preserve">
+    <value>Path or alias on the server</value>
+  </data>
+  <data name="Catalog_Field_page_size" xml:space="preserve">
+    <value>Page size</value>
+  </data>
+  <data name="CatalogCopy" xml:space="preserve">
+    <value>Copy command</value>
+  </data>
+  <data name="CatalogCopyOnly" xml:space="preserve">
+    <value>This command is not run by the application: copy it and run it on the server.</value>
+  </data>
 </root>

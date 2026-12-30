@@ -104,6 +104,38 @@ public sealed class CatalogUseCasesTests
     }
 
     [Fact]
+    public async Task ACopyOnlyAction_IsShown_AndNeverRun()
+    {
+        _connector.Catalog = new Folder { CopyOnly = true };
+        var session = Open(readOnly: true);
+
+        var preview = (await Catalog().PreviewAsync(Create(session), Ct)).Value;
+        var run = await Catalog().ExecuteAsync(Create(session), Ct);
+
+        Assert.True(preview.CopyOnly);
+        Assert.Null(preview.Confirmation);
+        Assert.Equal("catalog.copy_only", run.Error!.Code);
+        Assert.Empty(_connector.Commands);
+    }
+
+    [Fact]
+    public async Task ADriverAction_AsksForConfirmation_ThenRunsThroughTheDriver()
+    {
+        var folder = new Folder { Driver = true };
+        _connector.Catalog = folder;
+        var session = Open();
+
+        var asked = await Catalog().ExecuteAsync(Create(session), Ct);
+        Assert.Equal(0, folder.DriverRuns);
+        var done = await Catalog().ExecuteAsync(Create(session, asked.Value.Confirmation!.Token), Ct);
+
+        Assert.True(done.Value.Applied);
+        Assert.Equal((1, 1), (folder.DriverRuns, _sessions.OptionReads));
+        Assert.Empty(_connector.Commands);
+        Assert.Equal("catalog.subscriptions.create", Assert.Single(_audit.Items).Operation);
+    }
+
+    [Fact]
     public async Task ATask_WithCredentials_OrARepeatedName_IsRefused()
     {
         var repository = new Tasks();
@@ -123,11 +155,26 @@ public sealed class CatalogUseCasesTests
 
     private sealed class Folder : ICatalogProvider
     {
-        public IReadOnlyList<CatalogFolder> Folders { get; } =
+        public bool CopyOnly { get; init; }
+
+        public bool Driver { get; init; }
+
+        public int DriverRuns { get; private set; }
+
+        public IReadOnlyList<CatalogFolder> Folders =>
         [
             new(CatalogFolderKind.Subscriptions, CatalogGroup.Database,
-                [new CatalogAction(CatalogActionKind.Create, false, false, [new CatalogParameter("password", CatalogParameterType.Secret)])]),
+                [new CatalogAction(CatalogActionKind.Create, false, false, [new CatalogParameter("password", CatalogParameterType.Secret)]) { CopyOnly = CopyOnly }]),
         ];
+
+        public bool RunsThroughDriver(CatalogFolderKind folder, CatalogActionKind action) => Driver;
+
+        public Task<Result<Unit>> RunThroughDriverAsync(
+            ConnectionOptions options, CatalogFolderKind folder, CatalogActionKind action, IReadOnlyDictionary<string, string> values, CancellationToken cancellationToken)
+        {
+            DriverRuns++;
+            return Task.FromResult(Result<Unit>.Success(Unit.Value));
+        }
 
         public Task<Result<CatalogListing>> ListAsync(IDatabaseSession session, CatalogFolderKind folder, CancellationToken cancellationToken) =>
             Task.FromResult(Result<CatalogListing>.Success(new CatalogListing([], false)));

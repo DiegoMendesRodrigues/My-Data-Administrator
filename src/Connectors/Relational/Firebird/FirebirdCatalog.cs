@@ -8,8 +8,17 @@ namespace MyDataAdministrator.Connectors.Firebird;
 /// <summary>The catalog folders of Firebird (ADR-MDA-071), from the <c>RDB$</c> and <c>MON$</c> tables.</summary>
 internal static class FirebirdCatalog
 {
-    public static RelationalCatalogProvider Build(IQueryExecutor executor) => new(executor, BrowseDialect.Firebird,
+    public static ICatalogProvider Build(IQueryExecutor executor, FirebirdConnectionFactory factory) => new FirebirdCatalogProvider(factory, new(executor, BrowseDialect.Firebird,
     [
+        // CREATE DATABASE cannot run on an open connection: the driver does it (ADR-MDA-092).
+        Database(
+            CatalogFolderKind.Databases,
+            "SELECT mon$database_name AS \"name\" FROM mon$database",
+            Create(
+                c => "CREATE DATABASE " + c.L(c.Value("path")) + " PAGE_SIZE " + c.Value("page_size") + " DEFAULT CHARACTER SET " + c.Value("charset"),
+                new CatalogParameter("path", CatalogParameterType.Text) { Pattern = "[^;]{1,255}" },
+                Choice("page_size", "8192", "16384", "32768"),
+                Choice("charset", "UTF8"))),
         Database(
             CatalogFolderKind.EventTriggers,
             """
@@ -42,5 +51,5 @@ internal static class FirebirdCatalog
                    mon$creation_date AS "created"
             FROM mon$database
             """),
-    ]);
+    ]));
 }

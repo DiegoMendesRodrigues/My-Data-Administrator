@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.Catalog;
 using MyDataAdministrator.BuildingBlocks;
@@ -192,6 +193,11 @@ public sealed class RelationalCatalogProvider(IQueryExecutor executor, BrowseDia
         if (value.Any(char.IsControl) || value.Length > MaxTextLength)
         {
             return Invalid("invalid characters or too long.");
+        }
+
+        if (parameter.Pattern is { } pattern && !Regex.IsMatch(value, "^(?:" + pattern + ")$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)))
+        {
+            return Invalid("not an accepted value.");
         }
 
         return parameter.Type switch

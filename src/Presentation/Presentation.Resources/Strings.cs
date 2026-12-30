@@ -1810,6 +1810,12 @@ public static class Strings
     /// <summary>The server gives no definition for this object.</summary>
     public static string CatalogNoDefinition => Get(nameof(CatalogNoDefinition));
 
+    /// <summary>Copy command</summary>
+    public static string CatalogCopy => Get(nameof(CatalogCopy));
+
+    /// <summary>The command is only copied</summary>
+    public static string CatalogCopyOnly => Get(nameof(CatalogCopyOnly));
+
     /// <summary>Preview script</summary>
     public static string CatalogPreview => Get(nameof(CatalogPreview));
 
