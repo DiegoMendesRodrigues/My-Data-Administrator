@@ -35,6 +35,11 @@ public sealed class CouchDbAccessTests
             Assert.Contains(grants, g => (string?)g["object_name"] == database);
             await AccessScenario.SignInAsync(connector, parts[0], database, user);
 
+            // The administrator that signs in already exists: creating it again must not change its password.
+            await AccessScenario.RefusesToCreateAgainAsync(connector, session, new AccessChange(
+                AccessChangeKind.CreatePrincipal, parts[1], "user", Options: new PrincipalOptions(CanLogin: true, Superuser: true),
+                Password: new NewPassword("another-Password-1")));
+
             await AccessScenario.ApplyAsync(connector, session, new AccessChange(AccessChangeKind.DropPrincipal, user, "user"));
             Assert.False(await AccessScenario.HasPrincipalAsync(connector, session, user));
         }

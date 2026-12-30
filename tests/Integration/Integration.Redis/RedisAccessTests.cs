@@ -30,6 +30,9 @@ public sealed class RedisAccessTests
         var grants = await AccessScenario.ReadAsync(connector, session, connector.AccessControl!.BuildPrivilegesCommand(user, null));
         Assert.Contains(grants, g => (string?)g["object_type"] == "key");
         await AccessScenario.SignInAsync(connector, endpoint, null, user);
+        await AccessScenario.RefusesToCreateAgainAsync(connector, session,
+            new AccessChange(AccessChangeKind.CreatePrincipal, user, Password: new NewPassword("another-Password-1")));
+        await AccessScenario.SignInAsync(connector, endpoint, null, user);
 
         await AccessScenario.ApplyAsync(connector, session, new AccessChange(AccessChangeKind.DropPrincipal, user));
         Assert.False(await AccessScenario.HasPrincipalAsync(connector, session, user));

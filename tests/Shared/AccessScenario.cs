@@ -23,6 +23,15 @@ internal static class AccessScenario
         }
     }
 
+    /// <summary>Creating a user that exists must be refused, not replace it.</summary>
+    public static async Task RefusesToCreateAgainAsync(IDatabaseConnector connector, IDatabaseSession session, AccessChange create)
+    {
+        var provider = (IDirectAccessControlProvider)connector.AccessControl!;
+        var step = Assert.Single(provider.BuildScript([create], null).Value);
+        var run = await provider.RunAsync(session, step, TestContext.Current.CancellationToken);
+        Assert.True(run.IsFailure);
+    }
+
     public static async Task<IReadOnlyList<Dictionary<string, object?>>> ReadAsync(
         IDatabaseConnector connector, IDatabaseSession session, DatabaseCommand command)
     {

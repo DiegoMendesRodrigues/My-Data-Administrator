@@ -18,9 +18,9 @@
 5. Editar um LOB de texto e um binário perto de 16 MiB.
 6. Duas janelas alterando a mesma linha: a segunda gravação é recusada.
 
-## Db2 (nunca executado)
+## Db2
 
-O workflow `db2.yml` só roda com a variável `MDA_DB2_LICENSE_ACCEPTED=true` no repositório, que é o aceite das licenças da IBM pelo responsável.
+O workflow `db2.yml` só roda com a variável `MDA_DB2_LICENSE_ACCEPTED=true` no repositório, que é o aceite das licenças da IBM pelo responsável (dado em 30/12/2026). Nesse dia a suíte de contrato passou contra o Db2 Community em container (41 testes, 5 pulados). Ela não exercita a tela de tabela, os objetos nem as demais funções da Fase 14 no Db2.
 
 ## Não relacionais (ADRs 096 a 104)
 
@@ -46,4 +46,4 @@ O workflow `db2.yml` só roda com a variável `MDA_DB2_LICENSE_ACCEPTED=true` no
 - Linhas do Cassandra e itens do DynamoDB aparecem como "documento" na janela de edição.
 - CouchDB não cria um papel solto; Couchbase usa os papéis do servidor.
 - Redis não remove um padrão de chave ou de canal isolado.
-- Db2 e SingleStore nunca foram executados contra um servidor real.
+- SingleStore nunca foi executado contra um servidor real; no Db2 só a suíte de contrato rodou.

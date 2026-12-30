@@ -45,7 +45,8 @@ jobs:
   contract:
     name: Db2 contract tests
     if: vars.MDA_DB2_LICENSE_ACCEPTED == 'true'
-    runs-on: ubuntu-latest
+    # The IBM client needs libxml2.so.2, which newer Ubuntu images no longer have.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
 
     steps:
@@ -99,6 +100,8 @@ jobs:
             echo "::error::The IBM client was not found in the published folder."
             exit 1
           fi
+          # The helper reports a library that does not load only as "client not found": say what is missing.
+          ldd "${library}" | grep "not found" || echo "ldd: every dependency of libdb2 was found"
           echo "MDA_TEST_DB2_CLIENT=${RUNNER_TEMP}/db2client/out" >> "${GITHUB_ENV}"
           echo "LD_LIBRARY_PATH=$(dirname "${library}")" >> "${GITHUB_ENV}"
 

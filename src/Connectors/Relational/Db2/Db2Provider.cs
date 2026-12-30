@@ -44,6 +44,9 @@ internal sealed class Db2Provider(string connectorId, string displayName) : AdoN
         return trimmed;
     }
 
+    public Error ReadOnlyViolation { get; } = Error.Forbidden(
+        "db2.read_only", "The session is read-only: the statement changed data, so it was rolled back.");
+
     /// <summary>SQLSTATE classes and SQLCODEs (https://www.ibm.com/docs/en/db2/11.5?topic=messages-sql).</summary>
     public override Error MapException(DbException exception)
     {

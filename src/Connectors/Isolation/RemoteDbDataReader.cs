@@ -237,6 +237,21 @@ public sealed class RemoteDbDataReader : DbDataReader
         _closed = true;
         try
         {
+            // A caller that read a whole result set left only the closing frame behind. Reading it first avoids a late
+            // cancel, which Db2 delivers to the next statement of the connection (SQL0952N).
+            if (!_finished && _resultEnded)
+            {
+                var next = await Host.ReceiveAsync().ConfigureAwait(false);
+                if (next[0] == Wire.Done)
+                {
+                    FinishFrom(next);
+                }
+                else if (next[0] == Wire.Fail)
+                {
+                    _finished = true;
+                }
+            }
+
             if (!_finished)
             {
                 // Stopped before the end: the host is told to cancel and what it still sends is discarded.
