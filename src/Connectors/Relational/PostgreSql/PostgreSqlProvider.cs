@@ -62,7 +62,7 @@ internal sealed class PostgreSqlProvider(string connectorId, string displayName)
                 "57014" => Error.Cancelled,
                 "42601" => new Error(code, message, ErrorCategory.Syntax),
                 "42501" => new Error(code, message, ErrorCategory.Authorization),
-                "25006" => Error.Forbidden(code, "The session is read-only: " + message),
+                "25006" => Error.Forbidden(code, $"The session is read-only: {message}"),
                 "28000" or "28P01" => new Error(code, message, ErrorCategory.Authentication),
                 "3D000" or "42P01" or "42704" => Error.NotFound(code, message),
                 "2BP01" => new Error(code, message, ErrorCategory.Dependency),

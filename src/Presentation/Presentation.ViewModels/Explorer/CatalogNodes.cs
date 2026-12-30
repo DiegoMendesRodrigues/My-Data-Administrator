@@ -89,7 +89,7 @@ public sealed class CatalogFolderViewModel : ExplorerItemViewModel
             // Never an empty folder; opening it again reads again.
             _requested = false;
             _loaded = false;
-            Items.Add(new ExplorerLeafViewModel(listing.Error?.Message ?? Strings.WorkspaceLoading, "Close"));
+            Items.Add(new ExplorerLeafViewModel(Messages.Translate(listing.Error?.Message) ?? Strings.WorkspaceLoading, "Close"));
         }
         else
         {

@@ -432,14 +432,14 @@ public sealed partial class TransferViewModel : PageViewModel
         }
         else if (report is { ErrorCode: "transfer.target_rejected_row", Transactional: true })
         {
-            ShowStatus(Strings.Format(Strings.ErrorTransferTargetRejected, report.FailedRow ?? 0, report.Message ?? string.Empty), error: true);
+            ShowStatus(Strings.Format(Strings.ErrorTransferTargetRejected, report.FailedRow ?? 0, Messages.Translate(report.Message) ?? string.Empty), error: true);
         }
         else
         {
             ShowStatus(
                 Strings.Format(
                     report.Transactional ? Strings.TransferFailedRolledBack : Strings.TransferFailedPartial,
-                    report.FailedRow ?? 0, report.RowsInserted, report.Message ?? report.ErrorCode ?? string.Empty),
+                    report.FailedRow ?? 0, report.RowsInserted, Messages.Translate(report.Message) ?? report.ErrorCode ?? string.Empty),
                 error: true);
         }
     }

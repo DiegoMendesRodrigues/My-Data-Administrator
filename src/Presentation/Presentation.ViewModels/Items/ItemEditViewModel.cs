@@ -90,7 +90,7 @@ public abstract partial class ItemEditViewModel : ViewModelBase
         {
             ItemEditErrors.ConflictCode => Strings.ItemConflict,
             ItemEditErrors.ResultUnknownCode => Strings.ItemResultUnknown,
-            ItemEditErrors.RejectedCode => Strings.Format(Strings.ItemRejected, error.Message),
+            ItemEditErrors.RejectedCode => Strings.Format(Strings.ItemRejected, Messages.Translate(error.Message)),
             _ => Strings.Format(Strings.ItemFailed, ErrorTexts.Describe(error.Code, error.Message)),
         };
         StatusIsError = true;

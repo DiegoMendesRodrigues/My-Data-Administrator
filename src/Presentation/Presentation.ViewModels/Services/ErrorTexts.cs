@@ -70,7 +70,7 @@ internal static class ErrorTexts
         "git.unsupported_version" => Strings.GitOldVersion,
         "git.owned_by_other" => Strings.GitOwnedByOther,
         "git.message_required" => Strings.GitCommitNeeds,
-        "git.failed" => Strings.Format(Strings.ErrorGitFailed, message ?? string.Empty),
+        "git.failed" => Strings.Format(Strings.ErrorGitFailed, Messages.Translate(message) ?? string.Empty),
         "project.folder_invalid" => Strings.ProjectFolderInvalid,
         "project.folder_refused" => Strings.ProjectFolderRefused,
         "project.folder_missing" => Strings.ProjectFolderMissing,
@@ -91,7 +91,7 @@ internal static class ErrorTexts
         "transfer.target_too_large" => Strings.ErrorTransferTargetTooLarge,
         "transfer.replace_needs_transaction" => Strings.ErrorTransferReplaceNeedsTransaction,
         "transfer.key_not_comparable" => Strings.ErrorTransferKeyNotComparable,
-        "transfer.target_referenced" => Strings.Format(Strings.ErrorTransferTargetReferenced, message ?? string.Empty),
+        "transfer.target_referenced" => Strings.Format(Strings.ErrorTransferTargetReferenced, Messages.Translate(message) ?? string.Empty),
         "aggregate.overflow" => Strings.ErrorAggregateOverflow,
         "aggregate.not_numeric" => Strings.ErrorAggregateNotNumeric,
         "aggregate.not_comparable" => Strings.ErrorAggregateNotComparable,
@@ -113,7 +113,7 @@ internal static class ErrorTexts
         "odbc.driver_not_found" => Strings.ErrorOdbcNotFound,
         "session.transaction_control_refused" => Strings.ErrorTransactionControl,
         { } c when c.EndsWith(".no_transaction", StringComparison.Ordinal) => Strings.ErrorNoTransaction,
-        { } c when c.EndsWith(".unreachable", StringComparison.Ordinal) => Strings.Format(Strings.ErrorUnreachable, message ?? string.Empty),
-        _ => message ?? string.Empty,
+        { } c when c.EndsWith(".unreachable", StringComparison.Ordinal) => Strings.Format(Strings.ErrorUnreachable, Messages.Translate(message) ?? string.Empty),
+        _ => Messages.Translate(message) ?? string.Empty,
     };
 }

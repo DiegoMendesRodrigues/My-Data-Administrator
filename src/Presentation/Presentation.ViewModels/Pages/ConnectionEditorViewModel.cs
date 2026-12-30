@@ -210,7 +210,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         var result = await _useCases.RunAsync<ITestConnectionSettingsUseCase, Result<ConnectionTestDto>>(
             uc => uc.ExecuteAsync(request, existing, CancellationToken.None));
         TestFailed = result.IsFailure || !result.Value.Succeeded;
-        TestResult = result.IsFailure ? result.Error.Message
+        TestResult = result.IsFailure ? Messages.Translate(result.Error.Message)
             : !result.Value.Succeeded ? Strings.Format(Strings.ConnectionsTestFailed, Services.ErrorTexts.Describe(result.Value.ErrorCode, result.Value.ErrorMessage))
             : Strings.Format(Strings.ConnectionsTestOk, result.Value.ServerIdentity, result.Value.ServerVersion, result.Value.LatencyMilliseconds);
     }
@@ -416,7 +416,7 @@ public sealed partial class ConnectionEditorViewModel : ViewModelBase
         var result = _existing is null ? await CreateAsync() : await UpdateAsync(_existing);
         if (result.IsFailure)
         {
-            Message = Strings.Format(Strings.EditorSaveFailed, result.Error.Message);
+            Message = Strings.Format(Strings.EditorSaveFailed, Messages.Translate(result.Error.Message));
             return;
         }
 

@@ -79,7 +79,7 @@ public sealed partial class SavedTasksViewModel : ViewModelBase
         Tasks.Clear();
         if (list.IsFailure)
         {
-            Status = list.Error?.Message ?? string.Empty;
+            Status = Messages.Translate(list.Error?.Message) ?? string.Empty;
             return;
         }
 
@@ -107,7 +107,7 @@ public sealed partial class SavedTasksViewModel : ViewModelBase
         var saved = await _runner.RunAsync<ISavedTaskUseCases, Result<SavedTaskDto>>(u => u.SaveAsync(task, CancellationToken.None));
         if (saved.IsFailure)
         {
-            Status = saved.Error?.Message ?? string.Empty;
+            Status = Messages.Translate(saved.Error?.Message) ?? string.Empty;
             return;
         }
 
@@ -150,7 +150,7 @@ public sealed partial class SavedTasksViewModel : ViewModelBase
         }
 
         var written = await ScriptFileStore.WriteAsync(full.Value, Content, ScriptEncoding.Default, CancellationToken.None);
-        Status = written.IsFailure ? written.Error!.Message : Strings.Format(Strings.TaskSavedToProject, path);
+        Status = written.IsFailure ? Messages.Translate(written.Error!.Message) : Strings.Format(Strings.TaskSavedToProject, path);
     }
 
     /// <summary>Removes the selected task.</summary>
@@ -166,7 +166,7 @@ public sealed partial class SavedTasksViewModel : ViewModelBase
         var deleted = await _runner.RunAsync<ISavedTaskUseCases, Result<Unit>>(u => u.DeleteAsync(id, CancellationToken.None));
         if (deleted.IsFailure)
         {
-            Status = deleted.Error?.Message ?? string.Empty;
+            Status = Messages.Translate(deleted.Error?.Message) ?? string.Empty;
             return;
         }
 

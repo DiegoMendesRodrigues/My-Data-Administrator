@@ -118,7 +118,7 @@ public sealed partial class ExportViewModel : ViewModelBase
             if (result.IsFailure)
             {
                 StatusIsError = true;
-                Status = Strings.Format(Strings.ExportFailed, result.Error.Message);
+                Status = Strings.Format(Strings.ExportFailed, Messages.Translate(result.Error.Message));
                 UserNotices.Post(true, Status);
                 return;
             }

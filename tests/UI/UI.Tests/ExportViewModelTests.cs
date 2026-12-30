@@ -81,7 +81,7 @@ public sealed class ExportViewModelTests
         await export.ExportCommand.ExecuteAsync(null);
 
         Assert.True(export.StatusIsError);
-        Assert.Contains("Only one read statement", export.Status, StringComparison.Ordinal);
+        Assert.Contains(MyDataAdministrator.Presentation.Resources.Messages.Translate("Only one read statement can be exported."), export.Status, StringComparison.Ordinal);
         Assert.True(export.ExportCommand.CanExecute(null));
     }
 

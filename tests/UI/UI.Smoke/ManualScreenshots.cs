@@ -712,6 +712,8 @@ public sealed class ManualScreenshots
         private void Save(Window window, string id)
         {
             Light();
+            // Twice the pixels of the window, which the manual shows at half size.
+            window.SetRenderScaling(2);
             Pump();
             using var frame = window.CaptureRenderedFrame();
 #pragma warning disable CS0618 // The encoder-options overload adds nothing for a PNG snapshot.

@@ -49,7 +49,7 @@ internal static class ToolBackups
 
         var executable = runner.Find(built.Value.Tools, folder);
         return executable is null
-            ? Error.Validation("backup.tool_missing", "Program not found: " + string.Join(", ", built.Value.Tools))
+            ? Error.Validation("backup.tool_missing", $"Program not found: {string.Join(", ", built.Value.Tools)}")
             : new ToolBackupPlan(built.Value, executable, full, work, restore);
     }
 

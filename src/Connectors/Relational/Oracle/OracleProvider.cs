@@ -198,7 +198,7 @@ internal sealed class OracleProvider(string connectorId, string displayName) : A
                     new Error(code, message, ErrorCategory.Syntax),
                 1017 or 1005 or 28000 or 28001 or 28009 or 1045 => new Error(code, message, ErrorCategory.Authentication),
                 1031 or 1950 or 1990 or 1994 or 28003 => new Error(code, message, ErrorCategory.Authorization),
-                1456 => Error.Forbidden(code, "The session is read-only: " + message),
+                1456 => Error.Forbidden(code, $"The session is read-only: {message}"),
                 942 or 4043 or 4042 or 2289 or 1918 or 12514 or 12505 => Error.NotFound(code, message),
                 955 or 957 or 1430 or 2260 => Error.Conflict(code, message),
                 2449 or 2266 or 2297 => new Error(code, message, ErrorCategory.Dependency),

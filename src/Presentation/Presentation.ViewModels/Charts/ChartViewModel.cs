@@ -142,14 +142,14 @@ public sealed partial class ChartViewModel : ViewModelBase
         {
             Model = null;
             Table = [];
-            Error = built.Error!.Message;
+            Error = Messages.Translate(built.Error!.Message);
             Note = scope;
             return;
         }
 
         Error = null;
         Model = built.Value.Model;
-        Note = string.Join(" ", built.Value.Notes.Prepend(scope));
+        Note = string.Join(" ", built.Value.Notes.Select(n => Messages.Translate(n)).Prepend(scope));
         Table = Describe(built.Value.Model);
     }
 

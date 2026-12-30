@@ -283,7 +283,7 @@ public sealed partial class ConnectionEditorViewModel
         if (trusted.IsFailure)
         {
             TestFailed = true;
-            TestResult = trusted.Error.Message;
+            TestResult = Messages.Translate(trusted.Error.Message);
             return;
         }
 

@@ -619,7 +619,7 @@ public sealed partial class ProjectPanelViewModel(
         var content = await scripts.ReadAsync(full, CancellationToken.None);
         if (content.IsFailure)
         {
-            UserNotices.Post(true, Strings.Format(Strings.ScriptOpenFailed, content.Error!.Message));
+            UserNotices.Post(true, Strings.Format(Strings.ScriptOpenFailed, Messages.Translate(content.Error!.Message)));
             return null;
         }
 

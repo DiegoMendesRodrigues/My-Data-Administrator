@@ -24,8 +24,7 @@ public static partial class ManualParser
         foreach (var (name, text) in files.OrderBy(f => f.Name, StringComparer.Ordinal))
         {
             var sections = ParseFile(name, text, key, ref segment);
-            // The file named 00 is the introduction and has no number.
-            chapters.Add(new ManualChapter(name.StartsWith("00", StringComparison.Ordinal) ? 0 : ++number, sections));
+            chapters.Add(new ManualChapter(++number, sections));
         }
 
         return new ManualDocument(chapters);

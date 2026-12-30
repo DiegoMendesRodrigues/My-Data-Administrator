@@ -66,7 +66,7 @@ public sealed class SecurityFolderViewModel : ExplorerItemViewModel
         {
             // Read again the next time it is opened.
             _loaded = false;
-            Users.Items.Add(new ExplorerLeafViewModel(list.Error?.Message ?? Strings.WorkspaceLoading, "Close"));
+            Users.Items.Add(new ExplorerLeafViewModel(Messages.Translate(list.Error?.Message) ?? Strings.WorkspaceLoading, "Close"));
             return;
         }
 

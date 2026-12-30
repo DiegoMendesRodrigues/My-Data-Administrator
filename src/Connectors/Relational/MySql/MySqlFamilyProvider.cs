@@ -59,7 +59,7 @@ internal sealed class MySqlFamilyProvider(string connectorId, string displayName
             1050 or 1061 => Error.Conflict(code, message),
             1701 => new Error(code, message, ErrorCategory.Dependency),
             1044 or 1142 or 1143 or 1227 => new Error(code, message, ErrorCategory.Authorization),
-            1792 => Error.Forbidden(code, "The session is read-only: " + message),
+            1792 => Error.Forbidden(code, $"The session is read-only: {message}"),
             1062 or 1451 or 1452 or 1048 or 3819 or 4025 => new Error(code, message, ErrorCategory.Constraint),
             1213 or 1205 => new Error(code, message, ErrorCategory.Conflict, IsTransient: true),
             1292 or 1366 or 1264 or 1365 or 1406 => new Error(code, message, ErrorCategory.Conversion),

@@ -144,7 +144,7 @@ public sealed partial class ImportWizardViewModel : ViewModelBase
         var listed = await _owner.RunAsync<IListTablesUseCase, Result<IReadOnlyList<TableRefDto>>>(uc => uc.ExecuteAsync(session, CancellationToken.None));
         if (listed.IsFailure)
         {
-            Status = listed.Error!.Message;
+            Status = Messages.Translate(listed.Error!.Message);
             return false;
         }
 

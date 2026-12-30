@@ -15,6 +15,9 @@ namespace MyDataAdministrator.Presentation.Controls.Views;
 /// <summary>The user manual, in its own window (ADR-MDA-106). Ctrl+F searches, F3 and Shift+F3 walk the results, Esc closes.</summary>
 public partial class UserManualWindow : Window
 {
+    // The screenshots are taken at twice the size they are shown, to stay sharp on scaled screens.
+    private const double ShotScale = 2;
+
     private static readonly IBrush Accent = new SolidColorBrush(Color.Parse("#2563EB"));
     private static readonly IBrush Match = new SolidColorBrush(Color.Parse("#66FFD54A"));
     private static readonly IBrush CurrentMatch = new SolidColorBrush(Color.Parse("#CCFF9800"));
@@ -142,9 +145,16 @@ public partial class UserManualWindow : Window
                 var caption = Text(block.Segments[0]);
                 if (Load(block.Shot!) is { } bitmap)
                 {
-                    var image = new Image { Source = bitmap, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left };
+                    var image = new Image { Source = bitmap, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, MaxWidth = bitmap.PixelSize.Width / ShotScale };
+                    RenderOptions.SetBitmapInterpolationMode(image, BitmapInterpolationMode.HighQuality);
                     Avalonia.Automation.AutomationProperties.SetName(image, block.Segments[0].Text);
-                    panel.Children.Add(image);
+                    panel.Children.Add(new Border
+                    {
+                        BorderBrush = Brushes.Gray,
+                        BorderThickness = new Thickness(1),
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        Child = image,
+                    });
                 }
                 else
                 {
@@ -153,6 +163,7 @@ public partial class UserManualWindow : Window
 
                 caption.FontSize = 12;
                 caption.Opacity = 0.75;
+                caption.TextAlignment = TextAlignment.Center;
                 panel.Children.Add(caption);
                 return panel;
             default:

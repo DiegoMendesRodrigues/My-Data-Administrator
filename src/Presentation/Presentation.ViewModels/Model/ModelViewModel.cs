@@ -332,7 +332,7 @@ public sealed partial class ModelViewModel(
                 uc => uc.ExecuteAsync(connection.Session.SessionId.Value, filter.Length == 0 ? null : filter, CancellationToken.None));
             if (result.IsFailure)
             {
-                ShowStatus(result.Error!.Message, error: true);
+                ShowStatus(Messages.Translate(result.Error!.Message), error: true);
                 return;
             }
 
@@ -360,7 +360,7 @@ public sealed partial class ModelViewModel(
             uc => Task.FromResult(uc.Execute(model, target.Value)));
         if (result.IsFailure)
         {
-            ShowStatus(result.Error!.Message, error: true);
+            ShowStatus(Messages.Translate(result.Error!.Message), error: true);
             return;
         }
 
@@ -369,7 +369,7 @@ public sealed partial class ModelViewModel(
         ScriptNotes.Clear();
         foreach (var note in script.Notes)
         {
-            ScriptNotes.Add($"{(note.Blocking ? Strings.ModelScriptIncompatible : Strings.ModelScriptWarning)}: {note.Target}: {note.Message}");
+            ScriptNotes.Add($"{(note.Blocking ? Strings.ModelScriptIncompatible : Strings.ModelScriptWarning)}: {note.Target}: {Messages.Translate(note.Message)}");
         }
 
         OnPropertyChanged(nameof(HasScriptNotes));
@@ -436,7 +436,7 @@ public sealed partial class ModelViewModel(
         }
 
         var written = await files.WriteBytesAsync(path, render(diagram), CancellationToken.None);
-        ShowStatus(written.IsFailure ? written.Error!.Message : Strings.Format(Strings.ModelDiagramSaved, path), written.IsFailure);
+        ShowStatus(written.IsFailure ? Messages.Translate(written.Error!.Message) : Strings.Format(Strings.ModelDiagramSaved, path), written.IsFailure);
         UserNotices.Post(false, Status);
     }
 
@@ -465,7 +465,7 @@ public sealed partial class ModelViewModel(
             Strings.DictTitle, Strings.DictColumn, Strings.DictType, Strings.DictRequired, Strings.DictDefault, Strings.DictKeys, Strings.DictForeignKeys,
             Strings.DictIndexes, Strings.DictChecks, Strings.DictUnique, Strings.DictPrimaryKey, Strings.DictIdentity, Strings.DictYes, Strings.DictNo, Strings.DictWarnings);
         var written = await files.WriteAsync(path, render(snapshot, labels), CancellationToken.None);
-        ShowStatus(written.IsFailure ? written.Error!.Message : Strings.Format(Strings.DictSaved, path), written.IsFailure);
+        ShowStatus(written.IsFailure ? Messages.Translate(written.Error!.Message) : Strings.Format(Strings.DictSaved, path), written.IsFailure);
         UserNotices.Post(false, Status);
     }
 
@@ -489,7 +489,7 @@ public sealed partial class ModelViewModel(
         var written = await files.WriteAsync(path, serializer.Serialize(snapshot), CancellationToken.None);
         if (written.IsFailure)
         {
-            ShowStatus(written.Error!.Message, error: true);
+            ShowStatus(Messages.Translate(written.Error!.Message), error: true);
             return;
         }
 
@@ -512,14 +512,14 @@ public sealed partial class ModelViewModel(
         var text = await files.ReadAsync(path, CancellationToken.None);
         if (text.IsFailure)
         {
-            ShowStatus(text.Error!.Message, error: true);
+            ShowStatus(Messages.Translate(text.Error!.Message), error: true);
             return;
         }
 
         var model = serializer.Deserialize(text.Value);
         if (model.IsFailure)
         {
-            ShowStatus(model.Error!.Message, error: true);
+            ShowStatus(Messages.Translate(model.Error!.Message), error: true);
             return;
         }
 
@@ -538,7 +538,7 @@ public sealed partial class ModelViewModel(
         Warnings.Clear();
         foreach (var warning in snapshot.Warnings)
         {
-            Warnings.Add(warning.Target is null ? warning.Message : $"{warning.Target}: {warning.Message}");
+            Warnings.Add(warning.Target is null ? Messages.Translate(warning.Message) : $"{warning.Target}: {Messages.Translate(warning.Message)}");
         }
 
         Snapshot = snapshot;

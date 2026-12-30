@@ -484,7 +484,7 @@ public sealed partial class BatchTransferViewModel : ViewModelBase
     }
 
     private static string SolutionText(SolutionItem item) =>
-        Strings.Format(Strings.Batch(item.Code, item.Message), item.Object, item.Number ?? 0);
+        Strings.Format(Strings.Batch(item.Code, Messages.Translate(item.Message)), item.Object, item.Number ?? 0);
 
     private static string StateText(SolutionState state) => state switch
     {
@@ -634,7 +634,7 @@ public sealed partial class BatchTransferViewModel : ViewModelBase
         var saved = await _useCases.RunAsync<IOperationReportUseCase, Result<Unit>>(uc => uc.SaveAsync(request, CancellationToken.None));
         if (saved.IsFailure)
         {
-            ShowStatus(Strings.Format(Strings.ImportReportFailed, saved.Error!.Message), error: true);
+            ShowStatus(Strings.Format(Strings.ImportReportFailed, Messages.Translate(saved.Error!.Message)), error: true);
         }
         else
         {

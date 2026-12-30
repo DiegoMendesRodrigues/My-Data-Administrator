@@ -160,7 +160,7 @@ public sealed partial class CatalogDialogViewModel : ViewModelBase
         var kind = _folder.Folder.Kind;
         var key = _item.Key;
         var read = await _runner.RunAsync<ICatalogUseCases, Result<string?>>(u => u.GetDefinitionAsync(id, kind, key, CancellationToken.None));
-        Definition = read.IsSuccess ? read.Value ?? Strings.CatalogNoDefinition : read.Error?.Message ?? string.Empty;
+        Definition = read.IsSuccess ? read.Value ?? Strings.CatalogNoDefinition : Messages.Translate(read.Error?.Message) ?? string.Empty;
     }
 
     /// <summary>Opens the form of an action.</summary>
@@ -201,7 +201,7 @@ public sealed partial class CatalogDialogViewModel : ViewModelBase
         if (preview.IsFailure)
         {
             Invalidate();
-            Status = preview.Error?.Message ?? string.Empty;
+            Status = Messages.Translate(preview.Error?.Message) ?? string.Empty;
             return;
         }
 
@@ -239,7 +239,7 @@ public sealed partial class CatalogDialogViewModel : ViewModelBase
 
         // The token was used or expired: preview again before trying again.
         Invalidate();
-        Status = result.IsSuccess ? result.Value.Message ?? string.Empty : result.Error?.Message ?? string.Empty;
+        Status = result.IsSuccess ? result.Value.Message ?? string.Empty : Messages.Translate(result.Error?.Message) ?? string.Empty;
     }
 
     private static bool Applies(CatalogActionKind kind, bool? enabled) => kind switch

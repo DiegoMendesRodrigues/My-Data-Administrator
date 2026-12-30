@@ -274,7 +274,7 @@ public sealed partial class ImportViewModel : ViewModelBase
                 Mapping.Clear();
                 if (!result.IsCancelled)
                 {
-                    Fail(Strings.Format(Strings.ImportFailed, result.Error.Message));
+                    Fail(Strings.Format(Strings.ImportFailed, Messages.Translate(result.Error.Message)));
                 }
 
                 return;
@@ -427,8 +427,8 @@ public sealed partial class ImportViewModel : ViewModelBase
 
             StatusIsError = true;
             Status = report.FailedLine is { } line
-                ? Strings.Format(Strings.ImportFailedLine, line, report.Message)
-                : Strings.Format(Strings.ImportFailed, report.Message);
+                ? Strings.Format(Strings.ImportFailedLine, line, Messages.Translate(report.Message))
+                : Strings.Format(Strings.ImportFailed, Messages.Translate(report.Message));
             UserNotices.Post(true, Status);
             if (!report.Transactional && report.RowsInserted > 0)
             {
@@ -457,7 +457,7 @@ public sealed partial class ImportViewModel : ViewModelBase
         }
         foreach (var failure in failures.Take(MaxShownFailures))
         {
-            ErrorLines.Add(Strings.Format(Strings.ImportResultRow, failure.Line, failure.Column.Length == 0 ? string.Empty : failure.Column + ": ", failure.Reason));
+            ErrorLines.Add(Strings.Format(Strings.ImportResultRow, failure.Line, failure.Column.Length == 0 ? string.Empty : failure.Column + ": ", Messages.Translate(failure.Reason)));
         }
 
         if (failures.Count > MaxShownFailures)
@@ -467,7 +467,7 @@ public sealed partial class ImportViewModel : ViewModelBase
 
         StatusIsError = !report.Applied || failures.Count > 0;
         Status = !report.Applied
-            ? Strings.Format(Strings.ImportStopped, report.Message, report.RowsInserted)
+            ? Strings.Format(Strings.ImportStopped, Messages.Translate(report.Message), report.RowsInserted)
             : Strings.Format(Strings.ImportDone, report.RowsInserted, failures.Count);
         UserNotices.Post(StatusIsError, Status);
         if (report.RowsInserted > 0)
@@ -501,7 +501,7 @@ public sealed partial class ImportViewModel : ViewModelBase
         var saved = await _owner.RunAsync<IExportImportReportUseCase, Result<Unit>>(uc => uc.ExecuteAsync(request, CancellationToken.None));
         if (saved.IsFailure)
         {
-            Fail(Strings.Format(Strings.ImportReportFailed, saved.Error?.Message));
+            Fail(Strings.Format(Strings.ImportReportFailed, Messages.Translate(saved.Error?.Message)));
             return;
         }
 

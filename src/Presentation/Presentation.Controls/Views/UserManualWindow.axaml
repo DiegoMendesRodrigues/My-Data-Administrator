@@ -6,12 +6,12 @@
         x:DataType="manual:UserManualViewModel"
         Title="{x:Static res:Strings.ManualWindowTitle}"
         Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/app-icon.png"
-        Width="1200" Height="760" MinWidth="720" MinHeight="420"
+        Width="1200" Height="760" MinWidth="900" MinHeight="420"
         WindowStartupLocation="CenterScreen">
   <Grid ColumnDefinitions="330,*" RowDefinitions="*,Auto" Margin="12" ColumnSpacing="16" RowSpacing="10">
     <DockPanel>
-      <Border DockPanel.Dock="Top" Background="#2563EB" CornerRadius="4" Padding="12,18" Margin="0,0,0,12">
-        <TextBlock Text="{x:Static res:Strings.ManualContents}" Foreground="White" FontWeight="SemiBold" />
+      <Border DockPanel.Dock="Top" Background="#2563EB" CornerRadius="4" Height="30" Padding="12,0" Margin="0,0,0,12">
+        <TextBlock Text="{x:Static res:Strings.ManualContents}" Foreground="White" FontWeight="SemiBold" VerticalAlignment="Center" />
       </Border>
       <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
         <ListBox Name="Contents" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}"
@@ -43,7 +43,7 @@
       <TextBlock Grid.Column="1" Text="{Binding Status}" VerticalAlignment="Center" MinWidth="90" AutomationProperties.LiveSetting="Polite" />
       <Button Grid.Column="2" MinWidth="96" HorizontalContentAlignment="Center" Content="{x:Static res:Strings.ManualPrevious}" Command="{Binding PreviousCommand}" />
       <Button Grid.Column="3" MinWidth="96" HorizontalContentAlignment="Center" Content="{x:Static res:Strings.ManualNext}" Command="{Binding NextCommand}" />
-      <Button Grid.Column="4" MinWidth="96" HorizontalContentAlignment="Center" Margin="40,0,0,0" Content="{x:Static res:Strings.CloseButton}" Click="OnCloseClick" />
+      <Button Grid.Column="4" MinWidth="96" HorizontalContentAlignment="Center" Margin="240,0,0,0" Content="{x:Static res:Strings.CloseButton}" Click="OnCloseClick" />
     </Grid>
   </Grid>
 </Window>

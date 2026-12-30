@@ -623,7 +623,7 @@ public sealed partial class GenerateDataViewModel : ViewModelBase
             text += " " + Strings.Format(Strings.GenerationText("keyRange"), range);
         }
 
-        if (result.Message is { } message)
+        if (Messages.Translate(result.Message) is { } message)
         {
             text += " " + ErrorTexts.Describe(result.ErrorCode, message);
         }
@@ -700,7 +700,7 @@ public sealed partial class GenerateDataViewModel : ViewModelBase
         var saved = await _owner.RunAsync<IOperationReportUseCase, Result<Unit>>(u => u.SaveAsync(request, CancellationToken.None));
         if (saved.IsFailure)
         {
-            Show(Strings.Format(Strings.ImportReportFailed, saved.Error!.Message), error: true);
+            Show(Strings.Format(Strings.ImportReportFailed, Messages.Translate(saved.Error!.Message)), error: true);
         }
         else
         {

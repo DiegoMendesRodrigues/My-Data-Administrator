@@ -95,7 +95,7 @@ public sealed partial class TextFileViewModel : PageViewModel
         var result = await _files.WriteAsync(FilePath, Document.GetText(), _encoding, CancellationToken.None);
         if (result.IsFailure)
         {
-            UserNotices.Post(true, Strings.Format(Strings.ScriptSaveFailed, result.Error!.Message));
+            UserNotices.Post(true, Strings.Format(Strings.ScriptSaveFailed, Messages.Translate(result.Error!.Message)));
             return;
         }
 

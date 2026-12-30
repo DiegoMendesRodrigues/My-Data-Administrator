@@ -310,7 +310,7 @@ public sealed partial class AuditViewModel(IUseCaseRunner useCases) : PageViewMo
             PageNumber = 1;
             PageCount = 1;
             HasNextPage = false;
-            Show(Strings.Format(Strings.AuditActionFailed, result.Error.Message), error: true);
+            Show(Strings.Format(Strings.AuditActionFailed, Messages.Translate(result.Error.Message)), error: true);
             OnPropertyChanged(nameof(IsEmpty));
             return;
         }
@@ -343,7 +343,7 @@ public sealed partial class AuditViewModel(IUseCaseRunner useCases) : PageViewMo
         var result = await useCases.RunAsync<IAuditUseCases, Result<int>>(uc => uc.ClearAsync(connection, CancellationToken.None));
         if (result.IsFailure)
         {
-            Show(Strings.Format(Strings.AuditActionFailed, result.Error.Message), error: true);
+            Show(Strings.Format(Strings.AuditActionFailed, Messages.Translate(result.Error.Message)), error: true);
             return;
         }
 
@@ -359,7 +359,7 @@ public sealed partial class AuditViewModel(IUseCaseRunner useCases) : PageViewMo
         var result = await useCases.RunAsync<IAuditUseCases, Result<Unit>>(uc => uc.SaveSettingsAsync(settings, CancellationToken.None));
         if (result.IsFailure)
         {
-            Show(Strings.Format(Strings.AuditActionFailed, result.Error.Message), error: true);
+            Show(Strings.Format(Strings.AuditActionFailed, Messages.Translate(result.Error.Message)), error: true);
             return;
         }
 

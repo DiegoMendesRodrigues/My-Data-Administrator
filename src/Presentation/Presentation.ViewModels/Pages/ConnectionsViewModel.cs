@@ -118,7 +118,7 @@ public sealed partial class ConnectionsViewModel(
             Connections.Clear();
             if (result.IsFailure)
             {
-                ErrorMessage = Strings.Format(Strings.ConnectionsLoadFailed, result.Error.Message);
+                ErrorMessage = Strings.Format(Strings.ConnectionsLoadFailed, Messages.Translate(result.Error.Message));
                 return;
             }
 
@@ -155,7 +155,7 @@ public sealed partial class ConnectionsViewModel(
             uc => uc.ExecuteAsync(item.Id, Strings.Format(Strings.ConnectionsCopyName, item.Name), CancellationToken.None));
         if (result.IsFailure)
         {
-            item.ShowError(Strings.Format(Strings.ConnectionsDuplicateFailed, result.Error.Message));
+            item.ShowError(Strings.Format(Strings.ConnectionsDuplicateFailed, Messages.Translate(result.Error.Message)));
             return;
         }
 
@@ -168,7 +168,7 @@ public sealed partial class ConnectionsViewModel(
             uc => uc.ExecuteAsync(item.Id, CancellationToken.None));
         if (result.IsFailure)
         {
-            item.ShowError(Strings.Format(Strings.ConnectionsDeleteFailed, result.Error.Message));
+            item.ShowError(Strings.Format(Strings.ConnectionsDeleteFailed, Messages.Translate(result.Error.Message)));
             return;
         }
 
@@ -197,7 +197,7 @@ public sealed partial class ConnectionsViewModel(
             return;
         }
 
-        item.ShowError(Strings.Format(Strings.ConnectionsTestFailed, result.IsSuccess ? result.Value.ErrorMessage : result.Error.Message));
+        item.ShowError(Strings.Format(Strings.ConnectionsTestFailed, result.IsSuccess ? result.Value.ErrorMessage : Messages.Translate(result.Error.Message)));
     }
 
     /// <summary>The connections the panel does not show.</summary>
@@ -238,7 +238,7 @@ public sealed partial class ConnectionsViewModel(
             var moved = await useCases.RunAsync<ISetConnectionGroupUseCase, Result<Unit>>(uc => uc.ExecuteAsync(id, group, CancellationToken.None));
             if (moved.IsFailure)
             {
-                failure = moved.Error.Message;
+                failure = Messages.Translate(moved.Error.Message);
                 break;
             }
         }
@@ -251,7 +251,7 @@ public sealed partial class ConnectionsViewModel(
     {
         var renamed = await useCases.RunAsync<IRenameConnectionUseCase, Result<Unit>>(uc => uc.ExecuteAsync(id, name, CancellationToken.None));
         await RefreshCommand.ExecuteAsync(null);
-        return renamed.IsFailure ? renamed.Error.Message : null;
+        return renamed.IsFailure ? Messages.Translate(renamed.Error.Message) : null;
     }
 
     internal Task<IReadOnlyList<ConnectorDto>> ListConnectorsAsync() =>

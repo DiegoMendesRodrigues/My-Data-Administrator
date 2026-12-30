@@ -613,7 +613,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     internal async Task<string?> OpenDatabaseAsync(SessionWorkspaceViewModel connection, string database)
     {
         var opened = await _connections.OpenDatabaseAsync(connection.Profile.Id, database);
-        return opened.IsFailure ? opened.Error!.Message : null;
+        return opened.IsFailure ? Messages.Translate(opened.Error!.Message) : null;
     }
 
     /// <summary>The open session of a database, if any.</summary>

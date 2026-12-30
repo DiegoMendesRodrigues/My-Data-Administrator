@@ -331,7 +331,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
             uc => uc.ExecuteAsync(Workspace.Profile.Id, Workspace.Profile.UserName, password.Value, CancellationToken.None));
         if (!updated.IsSuccess)
         {
-            Fail(Strings.Format(Strings.SecurityVaultFailed, updated.Error?.Message ?? string.Empty));
+            Fail(Strings.Format(Strings.SecurityVaultFailed, Messages.Translate(updated.Error?.Message) ?? string.Empty));
             return;
         }
 
@@ -371,7 +371,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
             uc => uc.ExecuteAsync(Session, new MetadataQuery(null, null, null, SessionWorkspaceViewModel.MetadataLimit, null), CancellationToken.None));
         if (!read.IsSuccess)
         {
-            Fail(read.Error?.Message);
+            Fail(Messages.Translate(read.Error?.Message));
         }
         else
         {
@@ -415,7 +415,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
                 uc => uc.ExecuteAsync(Session, new MetadataQuery(id, null, null, SessionWorkspaceViewModel.MetadataLimit, null), CancellationToken.None));
             if (!read.IsSuccess)
             {
-                Fail(read.Error?.Message);
+                Fail(Messages.Translate(read.Error?.Message));
                 return;
             }
 
@@ -583,7 +583,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
             uc => uc.GetFeaturesAsync(Session, CancellationToken.None));
         if (!features.IsSuccess)
         {
-            Fail(features.Error?.Message);
+            Fail(Messages.Translate(features.Error?.Message));
             return;
         }
 
@@ -598,7 +598,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
             uc => uc.ListPrincipalsAsync(Session, CancellationToken.None));
         if (!list.IsSuccess)
         {
-            Fail(list.Error?.Message);
+            Fail(Messages.Translate(list.Error?.Message));
             return;
         }
 
@@ -615,7 +615,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
             uc => uc.GetPrincipalAsync(Session, Name, Scope, CancellationToken.None));
         if (!read.IsSuccess)
         {
-            Fail(read.Error?.Message);
+            Fail(Messages.Translate(read.Error?.Message));
             return;
         }
 
@@ -892,7 +892,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
                 uc => uc.ExecuteAsync(Session, CancellationToken.None));
             if (!tables.IsSuccess)
             {
-                Fail(tables.Error?.Message);
+                Fail(Messages.Translate(tables.Error?.Message));
                 return;
             }
 
@@ -973,7 +973,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
             uc => uc.PreviewAsync(Session, changes, CancellationToken.None));
         if (!preview.IsSuccess)
         {
-            Fail(preview.Error?.Message);
+            Fail(Messages.Translate(preview.Error?.Message));
             return;
         }
 
@@ -1009,7 +1009,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
             uc => uc.ApplyAsync(Session, changes, token, CancellationToken.None));
         if (!applied.IsSuccess || !applied.Value.Applied)
         {
-            var message = applied.IsSuccess ? applied.Value.ErrorMessage : applied.Error?.Message;
+            var message = applied.IsSuccess ? applied.Value.ErrorMessage : Messages.Translate(applied.Error?.Message);
             if (applied.IsSuccess && applied.Value.StepsApplied > 0)
             {
                 message = Strings.Format(Strings.SecurityPartial, applied.Value.StepsApplied, applied.Value.Steps, message ?? string.Empty);

@@ -57,7 +57,7 @@ public sealed record ManualBlock(ManualBlockKind Kind, IReadOnlyList<ManualSegme
 public sealed record ManualSection(string Id, int Level, string Title, IReadOnlyList<ManualBlock> Blocks, IReadOnlyList<string> Covers);
 
 /// <summary>A chapter with its sections.</summary>
-/// <param name="Number">Number shown in the contents; 0 for the introduction.</param>
+/// <param name="Number">Number shown in the contents, from 1.</param>
 /// <param name="Sections">The chapter heading and its sections, in order.</param>
 public sealed record ManualChapter(int Number, IReadOnlyList<ManualSection> Sections);
 

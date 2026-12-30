@@ -50,7 +50,7 @@ public sealed partial class UserManualViewModel : ObservableObject
 
                 if (section.Level < 3)
                 {
-                    var number = section.Level == 1 && chapter.Number > 0 ? chapter.Number.ToString(CultureInfo.InvariantCulture) : null;
+                    var number = section.Level == 1 ? chapter.Number.ToString(CultureInfo.InvariantCulture) : null;
                     entries.Add(new ManualEntry(section.Id, section.Title, number, section.Level > 1));
                 }
             }

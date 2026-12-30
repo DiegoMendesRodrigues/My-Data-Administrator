@@ -121,7 +121,7 @@ public sealed partial class QueriesViewModel(IUseCaseRunner useCases, WorkspaceH
     }
 
     internal static string Describe(Error error) =>
-        error.Category == ErrorCategory.Authorization ? Strings.QueriesNoPermission : error.Message;
+        error.Category == ErrorCategory.Authorization ? Strings.QueriesNoPermission : Messages.Translate(error.Message);
 
     private bool CanRun() => Connection is not null && !IsBusy;
 

@@ -139,7 +139,7 @@ public sealed partial class MetricsViewModel(IUseCaseRunner useCases, WorkspaceH
             Cards.Clear();
             if (result.IsFailure)
             {
-                EmptyText = result.Error!.Message;
+                EmptyText = Messages.Translate(result.Error!.Message);
                 return;
             }
 
