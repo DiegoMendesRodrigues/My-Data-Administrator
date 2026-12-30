@@ -18,7 +18,11 @@ public sealed class CouchDbConnector : IDatabaseConnector, ICapabilityProvider
     /// <summary>Connector version reported in capability manifests.</summary>
     public const string Version = "1.0.0";
 
-    private const string ReadOnlyNote = "The CouchDB connector is read-only (ADR-MDA-034).";
+    private const string ReadOnlyNote = "Commands are read-only (ADR-MDA-034); writes go through the screens of one document or database (ADR-MDA-096, 099).";
+
+    private static readonly CouchDbDocumentEditor Editor = new();
+
+    private static readonly CouchDbContainerAdmin Admin = new();
 
     private readonly CouchDbQueryExecutor _executor = new();
     private readonly UnsupportedWriteProviders _unsupported = new("CouchDB", CouchDbErrors.Unsupported);
@@ -56,6 +60,12 @@ public sealed class CouchDbConnector : IDatabaseConnector, ICapabilityProvider
     public IDataEditProvider DataEditor => _unsupported;
 
     /// <inheritdoc />
+    public IDocumentEditProvider DocumentEditor => Editor;
+
+    /// <inheritdoc />
+    public IContainerAdminProvider ContainerAdmin => Admin;
+
+    /// <inheritdoc />
     public IAdminActionProvider AdminActions => _unsupported;
 
     /// <inheritdoc />
@@ -84,7 +94,11 @@ public sealed class CouchDbConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Partial, "Databases are listed as collections of documents; fields are inferred from a sample of 100 documents. Without an administrator, name the database in the profile."),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Unsupported, "Databases have no create script."),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Partial, "Paged by offset in _id order; sorting needs a Mango index on the field; nested values appear as JSON."),
-                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote),
+                new(CapabilityKeys.DocumentEdit, CapabilityState.Partial, "One document at a time, confirmed, refused when its _rev changed; attachments are not edited."),
+                new(CapabilityKeys.ContainerAdmin, CapabilityState.Partial, "Databases and design documents; _security is not edited."),
+                new(CapabilityKeys.IndexAdmin, CapabilityState.Partial, "Mango JSON indexes are created and removed."),
+                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c =>
+                    c.Key is not (CapabilityKeys.DocumentEdit or CapabilityKeys.ContainerAdmin or CapabilityKeys.IndexAdmin)),
             ]);
     }
 }

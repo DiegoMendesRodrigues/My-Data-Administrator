@@ -4,7 +4,6 @@ using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.ItemEditing;
 using MyDataAdministrator.BuildingBlocks;
-using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -79,19 +78,6 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
         _ => Strings.ContainerEmptyMenu,
     }).TrimEnd('.', '…');
 
-    /// <summary>Whether the action is offered on an object of this kind; <c>null</c> is the server.</summary>
-    public static bool AppliesTo(ContainerActionKind action, DatabaseObjectKind? kind) => action switch
-    {
-        ContainerActionKind.CreateDatabase => kind is null,
-        ContainerActionKind.DropDatabase or ContainerActionKind.CreateContainer or ContainerActionKind.CreateView =>
-            kind == DatabaseObjectKind.Catalog,
-        ContainerActionKind.DropContainer => kind is DatabaseObjectKind.Table or DatabaseObjectKind.Collection or DatabaseObjectKind.View,
-        ContainerActionKind.EditView => kind == DatabaseObjectKind.View,
-        ContainerActionKind.DropIndex => kind == DatabaseObjectKind.Index,
-        ContainerActionKind.EmptyContainer => kind is DatabaseObjectKind.Catalog or DatabaseObjectKind.Table or DatabaseObjectKind.Collection,
-        _ => kind is DatabaseObjectKind.Table or DatabaseObjectKind.Collection,
-    };
-
     /// <inheritdoc />
     public override async Task LoadAsync()
     {
@@ -122,19 +108,24 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
 
             Definition = read.Value;
         }
-        else if (Kind == ContainerActionKind.CreateIndex)
+        else if (Kind is ContainerActionKind.CreateIndex or ContainerActionKind.CreateView)
         {
-            Definition = "{\n  \"keys\": { \"field\": 1 },\n  \"unique\": false\n}";
-        }
-        else if (Kind == ContainerActionKind.CreateView)
-        {
-            Definition = "{\n  \"viewOn\": \"\",\n  \"pipeline\": [ { \"$match\": {} } ]\n}";
+            Definition = Template(Kind, Workspace.Profile.ConnectorId);
         }
         else if (!ShowsReview)
         {
             await ReviewAsync();
         }
     }
+
+    // A starting point in the shape each server takes.
+    private static string Template(ContainerActionKind kind, string connector) => (kind, connector) switch
+    {
+        (ContainerActionKind.CreateIndex, "couchdb") => "{\n  \"index\": { \"fields\": [ \"field\" ] },\n  \"name\": \"by_field\"\n}",
+        (ContainerActionKind.CreateIndex, _) => "{\n  \"keys\": { \"field\": 1 },\n  \"unique\": false\n}",
+        (_, "couchdb") => "{\n  \"views\": {\n    \"all\": { \"map\": \"function (doc) { emit(doc._id, null); }\" }\n  }\n}",
+        _ => "{\n  \"viewOn\": \"\",\n  \"pipeline\": [ { \"$match\": {} } ]\n}",
+    };
 
     [RelayCommand]
     private async Task ReviewAsync()

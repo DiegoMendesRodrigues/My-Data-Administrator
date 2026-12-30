@@ -5440,7 +5440,7 @@ Restaurar substitui os dados atuais.</value>
   <data name="ItemClose" xml:space="preserve"><value>Fechar</value></data>
   <data name="ItemFormat" xml:space="preserve"><value>Formatar</value></data>
   <data name="ItemNewCollectionMenu" xml:space="preserve"><value>Nova coleção...</value></data>
-  <data name="ItemDropCollectionMenu" xml:space="preserve"><value>Excluir coleção...</value></data>
+  <data name="ItemDropCollectionMenu" xml:space="preserve"><value>Excluir coleção ou view...</value></data>
   <data name="ItemNoUndo" xml:space="preserve"><value>Não há como desfazer.</value></data>
   <data name="ItemFieldChanged" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
   <data name="ItemFieldAdded" xml:space="preserve"><value>{0}: novo = {1}</value></data>

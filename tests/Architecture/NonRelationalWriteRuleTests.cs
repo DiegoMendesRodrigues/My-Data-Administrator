@@ -63,4 +63,46 @@ public sealed partial class NonRelationalWriteRuleTests
         Assert.True(found >= minimum, $"Only {found} writes found in the writers.");
         Assert.Empty(callers);
     }
+
+    /// <summary>In an HTTP connector writes leave through one helper, which only the writers call.</summary>
+    [Theory]
+    [InlineData("Connectors.CouchDb", "CouchDbHttp", 4)]
+    public void OnlyTheWriters_SendHttpWrites(string assembly, string helper, int minimum)
+    {
+        var path = All.Single(a => a.GetName().Name!.EndsWith(assembly, StringComparison.Ordinal)).Location;
+        using var module = ModuleDefinition.ReadModule(path);
+        var callers = new SortedSet<string>(StringComparer.Ordinal);
+        var found = 0;
+        foreach (var type in module.GetTypes())
+        {
+            var owner = type;
+            while (owner.DeclaringType is not null)
+            {
+                owner = owner.DeclaringType;
+            }
+
+            var writer = owner.Name.EndsWith("Editor", StringComparison.Ordinal) || owner.Name.EndsWith("ContainerAdmin", StringComparison.Ordinal);
+            foreach (var method in type.Methods.Where(m => m.HasBody).SelectMany(m => m.Body.Instructions)
+                         .Where(i => i.OpCode == OpCodes.Call || i.OpCode == OpCodes.Callvirt)
+                         .Select(i => i.Operand).OfType<MethodReference>())
+            {
+                if (method.DeclaringType.Name == helper && method.Name == "WriteAsync")
+                {
+                    found += writer ? 1 : 0;
+                    if (!writer)
+                    {
+                        callers.Add($"{owner.FullName}: {method.Name}");
+                    }
+                }
+                else if (method.DeclaringType.FullName == "System.Net.Http.HttpClient"
+                         && method.Name is "PutAsync" or "DeleteAsync" or "PatchAsync" or "SendAsync" && owner.Name != helper)
+                {
+                    callers.Add($"{owner.FullName}: {method.Name}");
+                }
+            }
+        }
+
+        Assert.True(found >= minimum, $"Only {found} writes found in the writers.");
+        Assert.Empty(callers);
+    }
 }

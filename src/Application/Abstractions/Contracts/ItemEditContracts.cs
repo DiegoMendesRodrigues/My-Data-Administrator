@@ -1,5 +1,6 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.Queries;
+using MyDataAdministrator.Domain.Databases;
 
 namespace MyDataAdministrator.Application.Contracts.ItemEditing;
 
@@ -46,6 +47,14 @@ public sealed record ContainerPreviewDto(ContainerPlan Plan, bool Destructive, C
 /// <param name="Containers">Actions on databases, collections and indexes that are offered.</param>
 public sealed record ItemWriteSupportDto(bool Documents, bool Keys, IReadOnlySet<ContainerActionKind> Containers)
 {
+    /// <summary>The kinds of object each action applies to; an action left out has the standard ones.</summary>
+    public IReadOnlyDictionary<ContainerActionKind, IReadOnlyCollection<DatabaseObjectKind?>> Targets { get; init; } =
+        new Dictionary<ContainerActionKind, IReadOnlyCollection<DatabaseObjectKind?>>();
+
+    /// <summary>Whether the action is offered on an object of this kind; <c>null</c> is the server.</summary>
+    public bool Offers(ContainerActionKind action, DatabaseObjectKind? kind) => Containers.Contains(action)
+        && (Targets.TryGetValue(action, out var targets) ? targets : ContainerActions.DefaultTargets(action)).Contains(kind);
+
     /// <summary>Nothing can be written.</summary>
     public static ItemWriteSupportDto None { get; } = new(false, false, new HashSet<ContainerActionKind>());
 }

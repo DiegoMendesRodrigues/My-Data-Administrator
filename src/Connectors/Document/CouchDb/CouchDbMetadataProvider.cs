@@ -59,6 +59,17 @@ internal sealed class CouchDbMetadataProvider : IMetadataProvider
                     objects.AddRange(fields.Value);
                 }
 
+                if (query.Kind is null or DatabaseObjectKind.View)
+                {
+                    var designs = await ListDesignDocumentsAsync(couch, query.ParentId, database, cancellationToken).ConfigureAwait(false);
+                    if (designs.IsFailure)
+                    {
+                        return designs.Error!;
+                    }
+
+                    objects.AddRange(designs.Value);
+                }
+
                 if (query.Kind is null or DatabaseObjectKind.Index)
                 {
                     var indexes = await ListIndexesAsync(couch, query.ParentId, database, cancellationToken).ConfigureAwait(false);
@@ -130,6 +141,39 @@ internal sealed class CouchDbMetadataProvider : IMetadataProvider
             return Result<List<DatabaseObject>>.Success([.. columns.Select(c => new DatabaseObject(
                 parentId + "/field/" + Uri.EscapeDataString(c.Name), c.Name, DatabaseObjectKind.Column, parentId, null,
                 c.ProviderType, c.Name != "_id", false, c.ProviderType, NoProperties))]);
+        }
+    }
+
+    // Design documents written by hand; the ones behind Mango indexes show as indexes.
+    private static async Task<Result<List<DatabaseObject>>> ListDesignDocumentsAsync(
+        CouchDbSession session, string parentId, string database, CancellationToken cancellationToken)
+    {
+        var response = await CouchDbHttp.GetAsync(
+            session.Client, Uri.EscapeDataString(database) + "/_design_docs?include_docs=true", cancellationToken).ConfigureAwait(false);
+        if (response.IsFailure)
+        {
+            return response.Error!;
+        }
+
+        using (response.Value)
+        {
+            var list = new List<DatabaseObject>();
+            foreach (var row in response.Value.RootElement.GetProperty("rows").EnumerateArray())
+            {
+                var id = row.GetProperty("id").GetString() ?? string.Empty;
+                if (!id.StartsWith("_design/", StringComparison.Ordinal)
+                    || (row.TryGetProperty("doc", out var document) && document.TryGetProperty("language", out var language)
+                        && language.GetString() == "query"))
+                {
+                    continue;
+                }
+
+                var name = id["_design/".Length..];
+                list.Add(new DatabaseObject(
+                    CouchDbObjectId.Child(parentId, "view", name), name, DatabaseObjectKind.View, parentId, null, null, null, null, null, NoProperties));
+            }
+
+            return Result<List<DatabaseObject>>.Success(list);
         }
     }
 

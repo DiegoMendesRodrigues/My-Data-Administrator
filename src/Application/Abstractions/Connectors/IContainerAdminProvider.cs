@@ -1,5 +1,6 @@
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Capabilities;
+using MyDataAdministrator.Domain.Databases;
 
 namespace MyDataAdministrator.Application.Abstractions.Connectors;
 
@@ -76,6 +77,9 @@ public interface IContainerAdminProvider
     /// <summary>The actions this server offers.</summary>
     IReadOnlySet<ContainerActionKind> Actions { get; }
 
+    /// <summary>The kinds of object an action applies to; <c>null</c> stands for the server.</summary>
+    IReadOnlyCollection<DatabaseObjectKind?> TargetsOf(ContainerActionKind kind) => ContainerActions.DefaultTargets(kind);
+
     /// <summary>The current definition of a view or validator, to edit it.</summary>
     Task<Result<string>> ReadDefinitionAsync(IDatabaseSession session, ContainerAction action, CancellationToken cancellationToken);
 
@@ -94,6 +98,19 @@ public static class ContainerActions
         kind is ContainerActionKind.CreateIndex or ContainerActionKind.DropIndex
             ? CapabilityKeys.IndexAdmin
             : CapabilityKeys.ContainerAdmin;
+
+    /// <summary>Where an action applies when a connector does not say otherwise.</summary>
+    public static IReadOnlyCollection<DatabaseObjectKind?> DefaultTargets(ContainerActionKind kind) => kind switch
+    {
+        ContainerActionKind.CreateDatabase => [null],
+        ContainerActionKind.DropDatabase or ContainerActionKind.CreateContainer or ContainerActionKind.CreateView =>
+            [DatabaseObjectKind.Catalog],
+        ContainerActionKind.DropContainer => [DatabaseObjectKind.Table, DatabaseObjectKind.Collection, DatabaseObjectKind.View],
+        ContainerActionKind.EditView => [DatabaseObjectKind.View],
+        ContainerActionKind.DropIndex => [DatabaseObjectKind.Index],
+        ContainerActionKind.EmptyContainer => [DatabaseObjectKind.Catalog, DatabaseObjectKind.Table, DatabaseObjectKind.Collection],
+        _ => [DatabaseObjectKind.Table, DatabaseObjectKind.Collection],
+    };
 
     /// <summary>Whether the action removes data or structure.</summary>
     public static bool IsDestructive(ContainerActionKind kind) => kind

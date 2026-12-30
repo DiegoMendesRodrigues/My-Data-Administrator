@@ -9,7 +9,6 @@ using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
-using MyDataAdministrator.Presentation.ViewModels.Items;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.Controls.Views;
@@ -80,8 +79,7 @@ public partial class ConnectionTreeView : UserControl
             {
                 // Only what the session offers, on the kind of object it applies to (ADR-MDA-096).
                 var (workspace, node) = ContainerTarget(menu.DataContext);
-                item.IsVisible = workspace?.ItemWrites.Containers.Contains(action) == true
-                    && ContainerEditViewModel.AppliesTo(action, node?.Object.Kind)
+                item.IsVisible = workspace?.ItemWrites.Offers(action, node?.Object.Kind) == true
                     && menu.DataContext is not MetadataFolderViewModel { IsTablesFolder: false };
             }
 

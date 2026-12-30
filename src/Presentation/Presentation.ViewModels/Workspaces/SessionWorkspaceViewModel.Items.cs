@@ -39,7 +39,7 @@ public sealed partial class SessionWorkspaceViewModel
     /// The window of an action on a database, collection, view or index; <paramref name="node"/> is <c>null</c> for the server.
     /// </summary>
     public ContainerEditViewModel? CreateContainerEdit(MetadataNodeViewModel? node, ContainerActionKind kind) =>
-        ItemWrites.Containers.Contains(kind) && ContainerEditViewModel.AppliesTo(kind, node?.Object.Kind)
+        ItemWrites.Offers(kind, node?.Object.Kind)
             ? new ContainerEditViewModel(this, kind, node?.Object.Id ?? string.Empty, node?.Object.Name ?? string.Empty, RefreshObjectsAsync)
             : null;
 

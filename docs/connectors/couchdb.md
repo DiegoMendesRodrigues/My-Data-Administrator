@@ -1,6 +1,6 @@
 # CouchDB (`couchdb`)
 
-Conector de documentos **somente leitura**. Decisão: [ADR-MDA-034](../ADR/ADR-MDA-034-couchdb.md). Sem pacote de driver (HTTP e JSON).
+Conector de documentos. O editor de comandos é somente leitura; documentos, bancos, índices e design documents são alterados por telas próprias ([ADR-MDA-099](../ADR/ADR-MDA-099-escrita-couchdb.md)). Leitura: [ADR-MDA-034](../ADR/ADR-MDA-034-couchdb.md). Sem pacote de driver (HTTP e JSON).
 
 ## Perfil
 
@@ -17,7 +17,9 @@ JSON, o mesmo envelope do MongoDB: `{"find":"banco","filter":{"qty":{"$gte":7}},
 
 ## Limitações
 
-- Somente leitura; sem exportação, edição, importação, transferência ou administração.
+- Edição de um documento por vez, sempre confirmada; o `_rev` recusa documento alterado por outra pessoa. `_id` não muda, anexos e `_security` não são editados.
+- Criar e excluir banco, índices Mango (JSON) e design documents escritos como JSON, com aviso de que o código roda no servidor. Perfil que nomeia um banco lista só esse banco.
+- Sem importação, transferência nem edição na grade. Nenhuma gravação é repetida; queda durante o envio é informada como resultado desconhecido.
 - Campos inferidos de uma amostra de 100 documentos; valores aninhados aparecem como JSON.
 - A contagem com filtro olha até 100.000 documentos.
 

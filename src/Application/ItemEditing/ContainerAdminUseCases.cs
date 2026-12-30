@@ -57,7 +57,10 @@ internal sealed class ItemWriteSupportUseCase(ISessionManager sessions) : IItemW
         return new ItemWriteSupportDto(
             handle.Connector.DocumentEditor is not null && Usable(CapabilityKeys.DocumentEdit),
             handle.Connector.KeyValueEditor is not null && Usable(CapabilityKeys.KeyEdit),
-            containers);
+            containers)
+        {
+            Targets = containers.ToDictionary(k => k, k => handle.Connector.ContainerAdmin!.TargetsOf(k)),
+        };
     }
 }
 
