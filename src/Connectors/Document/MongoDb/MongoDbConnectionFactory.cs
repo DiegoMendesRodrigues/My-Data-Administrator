@@ -176,6 +176,9 @@ internal sealed class MongoDbConnectionFactory(string connectorId, TimeProvider 
                 : endpoint;
     }
 
+    // MongoServerAddress.ToString() no longer says where the server is (driver 3.14.1).
+    internal static string ServerName(MongoServerAddress server) => $"{server.Host}:{server.Port}";
+
     private static async Task<Result<(IMongoClient Client, string Identity, string? Version)>> ConnectAsync(
         ConnectionOptions options, CancellationToken cancellationToken)
     {
@@ -195,7 +198,7 @@ internal sealed class MongoDbConnectionFactory(string connectorId, TimeProvider 
         {
             var info = await MongoDbReadCommands.BuildInfoAsync(client, cancellationToken).ConfigureAwait(false);
             var version = info.TryGetValue("version", out var v) && v.IsString ? v.AsString : null;
-            var identity = string.Join(',', settings.Value.Servers.Select(s => s.ToString()));
+            var identity = string.Join(',', settings.Value.Servers.Select(ServerName));
             return (client, identity, version);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)

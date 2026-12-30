@@ -123,7 +123,8 @@ public sealed class MongoDbConnectorTests
         var ok = MongoDbConnectionFactory.BuildSettings(Options("db1:1234,db2", "ana", "secret"));
 
         Assert.True(ok.IsSuccess, ok.Error?.Message);
-        Assert.Equal(["db1:1234", "db2:27017"], ok.Value.Servers.Select(s => s.ToString()));
+        Assert.Equal(["db1:1234", "db2:27017"], ok.Value.Servers.Select(MongoDbConnectionFactory.ServerName));
+        Assert.Equal("[::1]:27017", MongoDbConnectionFactory.ServerName(new MongoDB.Driver.MongoServerAddress("[::1]", 27017)));
         Assert.True(ok.Value.UseTls);
         Assert.Equal("ana", ok.Value.Credential.Username);
         Assert.DoesNotContain("secret", Options("host", "ana", "secret").ToString(), StringComparison.Ordinal);

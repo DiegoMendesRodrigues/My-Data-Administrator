@@ -11,7 +11,7 @@ internal sealed class AnthropicProvider(HttpClient client) : IAiProvider
 {
     // Thinking counts towards this limit on current models, so it is generous; the answer is streamed.
     private const int MaxTokens = 32_000;
-    private const string Version = "2023-06-01";
+    private const string Version = "2026-10-21";
 
     public string Kind => AiProviderKinds.Anthropic;
 

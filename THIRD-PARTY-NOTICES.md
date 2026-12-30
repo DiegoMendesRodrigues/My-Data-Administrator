@@ -16,15 +16,15 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | Microsoft.Data.SqlClient | 7.1.2 | MIT | Driver do conector SQL Server (ADR-MDA-011) | https://github.com/dotnet/SqlClient |
 | Microsoft.Data.SqlClient.SNI.runtime (biblioteca nativa, só no Windows) | 7.1.2 (transitivo) | Microsoft Software License Terms (não OSI): redistribuível em código objeto só como parte de um aplicativo, com termos ao usuário final que a protejam ao menos tanto quanto o contrato; texto em `licenses/` | Rede do driver do SQL Server no Windows | https://www.nuget.org/packages/Microsoft.Data.SqlClient.SNI.runtime |
 | DuckDB.NET.Data.Full (inclui DuckDB.NET.Bindings.Full e o motor DuckDB nativo) | 2.0.1 | MIT (DuckDB.NET e DuckDB) | Conector DuckDB embutido (ADR-MDA-013) | https://github.com/Giorgi/DuckDB.NET · https://duckdb.org |
-| MongoDB.Driver (com MongoDB.Bson) | 3.5.0 | Apache 2.0 | Driver do conector MongoDB (ADR-MDA-023) | https://github.com/mongodb/mongo-csharp-driver |
-| SharpCompress | 0.48.0 | MIT | Dependência transitiva do MongoDB.Driver, fixada acima da versão com vulnerabilidade conhecida (GHSA-6c8g-7p36-r338) | https://github.com/adamhathcock/sharpcompress |
+| MongoDB.Driver (com MongoDB.Bson) | 3.14.2 | Apache 2.0 | Driver do conector MongoDB (ADR-MDA-023) | https://github.com/mongodb/mongo-csharp-driver |
+| SharpCompress | 0.50.12 | MIT | Dependência transitiva do MongoDB.Driver, fixada acima da versão com vulnerabilidade conhecida (GHSA-6c8g-7p36-r338) | https://github.com/adamhathcock/sharpcompress |
 | Snappier | 1.3.3 | BSD 3-Clause | Dependência transitiva do MongoDB.Driver, fixada acima da versão com vulnerabilidade conhecida (GHSA-pggp-6c3x-2xmx) | https://github.com/brantburnett/Snappier |
 | StackExchange.Redis | 3.6.0 | MIT | Driver do conector Redis (ADR-MDA-024) | https://github.com/StackExchange/StackExchange.Redis |
 | AWSSDK.RDS (com AWSSDK.Core) | 4.1.100.1 | Apache 2.0 | Token IAM do RDS e do Aurora (ADR-MDA-031) | https://github.com/aws/aws-sdk-net |
 | AWSSDK.DynamoDBv2 | 4.1.100.1 | Apache 2.0 | Conector DynamoDB, somente leitura (ADR-MDA-037) | https://github.com/aws/aws-sdk-net |
 | Newtonsoft.Json | 13.0.4 | MIT | Exigido pelo Microsoft.Azure.Cosmos (referência explícita) | https://github.com/JamesNK/Newtonsoft.Json |
 | Microsoft.Azure.Cosmos (inclui as bibliotecas nativas ServiceInterop e QueryPlanInterop e, no Windows, o runtime do Visual C++) | 3.65.0 | MIT (pacote); avisos de terceiros em `licenses/` | Conector Cosmos DB (API NoSQL), somente leitura, modo Gateway (ADR-MDA-038) | https://github.com/Azure/azure-cosmos-dotnet-v3 |
-| AWSSDK.DSQL | 4.1.102 | Apache 2.0 | Token IAM do Aurora DSQL (ADR-MDA-031) | https://github.com/aws/aws-sdk-net |
+| AWSSDK.DSQL | 4.1.103 | Apache 2.0 | Token IAM do Aurora DSQL (ADR-MDA-031) | https://github.com/aws/aws-sdk-net |
 | Azure.Identity | 1.21.0 | MIT | Token do Microsoft Entra ID para o Azure SQL (ADR-MDA-031) | https://github.com/Azure/azure-sdk-for-net |
 | Google.Apis.Auth | 1.80.0 | Apache 2.0 | Token do Google Cloud IAM para o Cloud SQL e o AlloyDB (ADR-MDA-031) | https://github.com/googleapis/google-api-dotnet-client |
 | MySqlConnector | 2.6.2 | MIT | Driver dos conectores MySQL e MariaDB (ADR-MDA-012) | https://github.com/mysql-net/MySqlConnector |
@@ -38,12 +38,12 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | Avalonia.AvaloniaEdit, AvaloniaEdit.TextMate | 12.0.0 | MIT | Editor SQL (ADR-MDA-001) | https://github.com/AvaloniaUI/AvaloniaEdit |
 | Avalonia.Controls.DataGrid | 12.1.2 | MIT | Grade de dados e de resultados (ADR-MDA-017) | https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid |
 | SpreadCheetah | 1.29.0 | MIT | Gravação de XLSX em fluxo na exportação (ADR-MDA-019) | https://github.com/sveinungf/spreadcheetah |
-| System.Data.Odbc | 10.0.0 | MIT | Driver ODBC, só no host auxiliar (ADR-MDA-090) | https://github.com/dotnet/runtime |
+| System.Data.Odbc | 10.0.16 | MIT | Driver ODBC, só no host auxiliar (ADR-MDA-090) | https://github.com/dotnet/runtime |
 | SSH.NET | 2026.0.1 | MIT | Túnel SSH (ADR-MDA-088) | https://github.com/sshnet/SSH.NET |
 | Sylvan.Data.Excel | 0.5.8 | MIT | Leitura de XLSX em fluxo na importação (ADR-MDA-019) | https://github.com/MarkPflug/Sylvan.Data.Excel |
 | Bogus | 35.6.5 | MIT (com partes BSD-3-Clause) | Geração de dados fictícios (ADR-MDA-077) | https://github.com/bchavez/Bogus |
 | TextMateSharp, TextMateSharp.Grammars | 2.0.3 (transitivo) | MIT; gramáticas embutidas sob MIT, Apache 2.0, BSD e a TextMate Bundle License (permissiva), com os textos nos `cgmanifest.json` dentro do próprio assembly | Realce de sintaxe por gramáticas TextMate; o pacote embute gramáticas e temas do VS Code e de terceiros | https://github.com/danipen/TextMateSharp |
-| Onigwrap | 1.0.10 (transitivo) | MIT | Biblioteca nativa do realce (empacota o Oniguruma) | https://github.com/danipen/Onigwrap |
+| Onigwrap | 1.0.10 (transitivo) | MIT | Biblioteca nativa do realce (empacota o Oniguruma) | https://github.com/aikawayataro/Onigwrap |
 | Oniguruma | embutido no Onigwrap | BSD-2-Clause | Motor de expressões regulares do TextMate; texto da licença em `licenses/` | https://github.com/kkos/oniguruma |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | MVVM (ObservableObject, comandos) | https://github.com/CommunityToolkit/dotnet |
 | Serilog, Serilog.Extensions.Hosting, Serilog.Sinks.File | 4.4.2 / 10.0.0 / 8.0.0 | Apache-2.0 | Logs locais estruturados | https://github.com/serilog |

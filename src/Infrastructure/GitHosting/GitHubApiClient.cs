@@ -30,7 +30,7 @@ internal sealed class GitHubApiClient : IGitHostingClient, IDisposable
         };
         _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("MyDataAdministrator", "1.0"));
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
-        _http.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
+        _http.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2026-03-10");
     }
 
     /// <summary>Default TLS validation and the proxy of the system; no redirects and no cookies.</summary>

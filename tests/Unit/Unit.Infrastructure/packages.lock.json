@@ -13,8 +13,8 @@
       },
       "AWSSDK.Core": {
         "type": "Transitive",
-        "resolved": "4.1.100.3",
-        "contentHash": "tt2X1DJ07KJYHZJLZX8hRBYBDubYq9rm41SZco+yZT5IeLHL3ucAT6CG24TG80nyMb/Y/G1Mti6DxgK2hgVxqg==",
+        "resolved": "4.1.100.4",
+        "contentHash": "JeI/90vYLjf0lAZoV6ye6PBvrWCdSNwwngXisiP7CkxRxhuTluKvTaf0AHJFPZBm6vdWOVNpx8rgo/8O0ZqTqg==",
         "dependencies": {
           "AWSSDK.Extensions.Numerics": "[4.1.100, 5.0.0)",
           "System.IO.Hashing": "11.0.0"
@@ -305,7 +305,7 @@
       "MyDataAdministrator.Infrastructure.Cloud.Aws": {
         "type": "Project",
         "dependencies": {
-          "AWSSDK.DSQL": "[4.1.102, )",
+          "AWSSDK.DSQL": "[4.1.103, )",
           "AWSSDK.RDS": "[4.1.100.1, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
@@ -351,11 +351,11 @@
       },
       "AWSSDK.DSQL": {
         "type": "CentralTransitive",
-        "requested": "[4.1.102, )",
-        "resolved": "4.1.102",
-        "contentHash": "P5uFuYMKY/4Di9kzbjpupCoHbqRPFE+PUX9y09ASnngNG0zYom3aOBNgEroLrSLVg3UNDXJ0oizfsaYqDlFS6Q==",
+        "requested": "[4.1.103, )",
+        "resolved": "4.1.103",
+        "contentHash": "PvNFx+POkS+TODgWqDSBJ4SgZnFXCbIG3k/Me2FKq41oPKedOUCxjGAFpR5kxzjosa54KP7PeNylm0csouo33w==",
         "dependencies": {
-          "AWSSDK.Core": "[4.1.100.3, 5.0.0)"
+          "AWSSDK.Core": "[4.1.100.4, 5.0.0)"
         }
       },
       "AWSSDK.RDS": {

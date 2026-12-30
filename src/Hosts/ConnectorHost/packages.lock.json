@@ -4,9 +4,9 @@
     "net10.0": {
       "System.Data.Odbc": {
         "type": "Direct",
-        "requested": "[10.0.0, )",
-        "resolved": "10.0.0",
-        "contentHash": "gfEDc256vao6dmvhSm1hQ6DYTxVYhGbvjd7yGm7SFBfUT3lerWYFPzmbciqRsNm72oKSDJg4gXoe10Dazkloqw=="
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "TytrVVkGVwvFmgnjU1gFLeGGd4NZXVcavERO9M8syr6yP9gyjpSjPffJBDLj9mDCoqRgVedQqAmBTYyWnL4X6A=="
       },
       "MyDataAdministrator.Connectors.Isolation": {
         "type": "Project"

@@ -86,7 +86,7 @@ public sealed class ItemEditorTests
         { "regex", new BsonRegularExpression("^a.*", "i") },
         { "js", new BsonJavaScript("function() {}") },
         { "jsScope", new BsonJavaScriptWithScope("x", new BsonDocument("x", 1)) },
-        { "symbol", BsonSymbolTable.Lookup("s") },
+        { "symbol", BsonSymbol.Create("s") },
         { "timestamp", new BsonTimestamp(10, 2) },
         { "min", BsonMinKey.Value },
         { "max", BsonMaxKey.Value },

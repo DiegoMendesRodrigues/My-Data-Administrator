@@ -120,3 +120,65 @@ As demais mudanças não foram medidas.
 - `dotnet format MyDataAdministrator.sln --verify-no-changes`: sem pendências.
 - `dotnet test --solution MyDataAdministrator.sln -c Release`: 3.617 testes, 2.856 aprovados, 0 falhas e 761 pulados, como antes.
 - As mudanças em CouchDB, MongoDB, Redis e Couchbase não foram exercitadas contra servidores reais, nem o leitor do host auxiliar contra um Db2 real.
+
+## 3. Dependências e APIs
+
+### O que foi analisado e como
+
+- **Pacotes NuGet.** Restore travado e `dotnet list package` com `--outdated`, `--deprecated` e `--vulnerable`, todos com `--include-transitive`. Versões, licenças e dependências dos pacotes alterados foram conferidas no nuget.org; notas de versão e avisos de segurança do MongoDB.Driver e do SharpCompress, no GitHub.
+- **Ferramentas.** `dotnet-ef` (`.config`), SDK do `global.json` e gitleaks (versão e SHA-256 contra o arquivo publicado).
+- **GitHub Actions.** Cada SHA fixado foi comparado com o da tag anotada ao lado.
+- **Containers.** As 23 imagens dos scripts e workflows, inclusive as duas fixadas por digest, consultadas nos registros.
+- **Programas de backup baixados pelo aplicativo (`ToolPackages.cs`).** Os cinco endereços e tamanhos, sem baixar os arquivos. O SHA-256 foi comparado com o publicado no MariaDB e no Firebird.
+- **APIs por HTTP.** Rotas, cabeçalhos e campos comparados com a documentação oficial: GitHub, Anthropic, OpenAI, DeepSeek, Gemini, Mistral, Ollama, CouchDB e Couchbase. Preços do `AiModelCatalog` conferidos na página da Anthropic.
+- **Obsoletos e supressões.** Todos os `#pragma warning disable`, `NoWarn`, `[Obsolete]` e regras do `.editorconfig`.
+- **Links** do README, avisos de terceiros, `docs/ai`, `docs/connectors` e manual em português.
+- **PRs do Dependabot**, só como informação.
+
+### O que foi encontrado
+
+- **Nada inventado.** Todos os pacotes, versões, ações, imagens e downloads conferidos existem, e as rotas usadas constam na documentação consultada. Os SHAs das ações correspondem às tags, que são as mais novas.
+- Nenhum pacote com vulnerabilidade conhecida pelo NuGet. As notas do MongoDB.Driver, porém, citam cinco CVEs corrigidos nas versões 3.14.0 e 3.14.1, que o NuGet ainda não aponta para a 3.5.0.
+- **Defeito existente no MongoDB:** com `compressors=zlib` no endereço, o driver 3.5.0 falhava com `TypeLoadException`, porque o SharpCompress fixado (0.48.0) não tem mais o tipo que ele usa. Confirmado num programa temporário.
+- **Defeito existente na IA:** respostas interrompidas do Mistral (`model_length`, `error`) e do DeepSeek (`insufficient_system_resource`, `aborted`) eram mostradas como completas.
+- Um pacote obsoleto: `Microsoft.Extensions.Logging` 1.0.0, trazido pelo driver do Cassandra.
+- Duas APIs com versão mais nova que a usada (GitHub e Anthropic) e dois links quebrados.
+
+### O que foi solucionado
+
+| Item | Mudança |
+|---|---|
+| `MongoDB.Driver` | 3.5.0 → 3.14.2 (mesma licença). O driver mudou o texto de `MongoServerAddress`, que o conector usava para identificar o servidor; o código foi ajustado, com teste. Passa a exigir MongoDB 4.4 ou mais novo |
+| `SharpCompress` | 0.48.0 → 0.50.12, com as correções de segurança publicadas até essa versão. A compressão zlib voltou a funcionar (ida e volta conferida, junto com Snappy e Zstandard) |
+| `System.Data.Odbc` | 10.0.0 → 10.0.16 |
+| `AWSSDK.DSQL` | 4.1.102 → 4.1.103 (leva o `AWSSDK.Core` a 4.1.100.4) |
+| `Microsoft.Extensions.Logging` | Versão transitiva fixada em 10.0.16, a que o aplicativo já usava |
+| Respostas interrompidas de Mistral e DeepSeek | Agora são erro, com testes |
+| Versão da API da Anthropic | `2023-06-01` → `2026-10-21`, a recomendada. Nenhuma das quebras documentadas atinge o que o aplicativo envia |
+| Versão da API do GitHub | `2022-11-28` (suporte até 10/03/2028) → `2026-03-10`. Os campos removidos não são usados |
+| APIs obsoletas nos testes | Captura de tela com `PngBitmapEncoderOptions`, `BsonSymbol.Create` no lugar de `BsonSymbolTable`; saíram dois `#pragma` e dois `[Obsolete]` |
+| Links | Onigwrap (avisos de terceiros) e referência do Firebird (comentário) |
+
+`THIRD-PARTY-NOTICES.md`, arquivos de lock e `docs/connectors/mongodb.md` foram atualizados.
+
+### O que não foi solucionado e a solução possível
+
+| Item | Por que ficou | Solução possível |
+|---|---|---|
+| Versões principais: Microsoft.Extensions, EF Core, `Microsoft.Data.Sqlite`, `System.Data.Odbc`, `dotnet-ef` e `Serilog.Extensions.Hosting` 11; Npgsql 11; SqlClient 8; MySqlConnector 3; `TimeProvider.Testing` 11 | Versão principal; o EF Core 11 exige .NET 11, e o projeto fixa o .NET 10 | Atualizar em conjunto, numa migração própria. Npgsql, SqlClient e MySqlConnector podem ir em PRs separados, com o CI |
+| PRs do Dependabot 89, 90, 91, 92 e 94 | São essas versões principais. Os PRs 90, 91, 92 e 94 falham no CI; o 89 passa, mas deixaria o `dotnet-ef` à frente do EF Core | Fechar ou manter até a migração. Para não voltarem, ignorar versões principais no `dependabot.yml` |
+| `SharpCompress`: avisos corrigidos só na 0.51 (beta) | Não há versão estável com a correção; a 1.0.0 do nuget.org também é listada como afetada. Os avisos vistos tratam de leitura de arquivos compactados, e o driver só usa o zlib da rede | Atualizar quando a 0.51 estável sair |
+| Outros pacotes transitivos com versão mais nova (Azure.Core, SkiaSharp, SQLitePCLRaw, TextMateSharp, MSAL etc.) | Quem define a versão é o pacote principal, e não há vulnerabilidade conhecida | Atualizar junto com o pacote principal |
+| `ServerCompatibilityMode` do Npgsql (obsoleto), no DuckDB remoto | A alternativa pede uma fonte de dados por conexão | Rever ao migrar para o Npgsql 11 |
+| `debugger.yml` testa PostgreSQL 13 e 14, já sem suporte, e não testa 18 e 19 | Mudar a matriz exige rodar o depurador nessas versões | Acrescentar 18 e 19 e avaliar a retirada de 13 e 14 |
+| Imagens por tag móvel (`latest`, `8`, `8.4`) | Existem e recebem correções, mas o conteúdo muda sem aviso | Fixar por digest, se a reprodutibilidade for prioridade |
+| MD5 no pacote do MySQL | Conforme o comentário do código, a Oracle não publica SHA-256 | Verificar a assinatura GPG |
+| `stream_options` no Gemini | A documentação só o mostra num exemplo | Confirmar com uma chave real |
+
+### Verificação
+
+- `dotnet restore --locked-mode`: sem erros. `--vulnerable` e `--deprecated`: nenhum pacote.
+- `dotnet build MyDataAdministrator.sln -c Release`: 0 avisos e 0 erros.
+- `dotnet format MyDataAdministrator.sln --verify-no-changes`: sem pendências.
+- `dotnet test --solution MyDataAdministrator.sln -c Release`: 3.621 testes (4 novos), 2.860 aprovados, 0 falhas e 761 pulados.
+- **Não verificado:** o novo driver do MongoDB contra um servidor real (não há um nesta máquina; o CI no Ubuntu roda os testes com MongoDB 8, e com FerretDB quando a imagem sobe), o ODBC e o Aurora DSQL contra servidores, e as chamadas autenticadas a GitHub, Anthropic e aos demais provedores de IA. O conteúdo dos downloads do MySQL, PostgreSQL e MongoDB Tools não foi conferido contra o hash.

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -713,9 +714,7 @@ public sealed class ManualScreenshots
             window.SetRenderScaling(2);
             Pump();
             using var frame = window.CaptureRenderedFrame();
-#pragma warning disable CS0618 // The encoder-options overload adds nothing for a PNG snapshot.
-            frame!.Save(Path.Combine(folder, id + ".png"));
-#pragma warning restore CS0618
+            frame!.Save(Path.Combine(folder, id + ".png"), new PngBitmapEncoderOptions());
         }
 
         private static T Find<T>(Window window, string name)

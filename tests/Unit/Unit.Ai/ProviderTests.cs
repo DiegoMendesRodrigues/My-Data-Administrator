@@ -71,6 +71,7 @@ public sealed class ProviderTests
         Assert.Equal((11, 3), (result.Value.InputTokens, result.Value.OutputTokens));
         Assert.Equal("https://api.anthropic.com/v1/messages", handler.Request!.RequestUri!.AbsoluteUri);
         Assert.Equal("key-for-test", handler.Request.Headers.GetValues("x-api-key").Single());
+        Assert.Equal("2026-10-21", handler.Request.Headers.GetValues("anthropic-version").Single());
         Assert.DoesNotContain("key-for-test", handler.SentBody, StringComparison.Ordinal);
         using var sent = JsonDocument.Parse(handler.SentBody);
         Assert.Equal("rules", sent.RootElement.GetProperty("system").GetString());
@@ -135,6 +136,10 @@ public sealed class ProviderTests
     [Theory]
     [InlineData("length")]
     [InlineData("content_filter")]
+    [InlineData("model_length")]
+    [InlineData("error")]
+    [InlineData("insufficient_system_resource")]
+    [InlineData("aborted")]
     public async Task OpenAi_ACutAnswerIsNotAnAnswer(string reason)
     {
         var handler = new FakeHandler($$"""
