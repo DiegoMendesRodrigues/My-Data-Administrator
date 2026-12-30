@@ -11,7 +11,7 @@ namespace MyDataAdministrator.Architecture.Tests;
 /// </summary>
 public sealed partial class NonRelationalWriteRuleTests
 {
-    [GeneratedRegex("^(CreateTransaction|CreateBatch|Publish|ScriptEvaluate|Flush|Lock|GeoAdd|GeoRemove|HyperLogLogAdd|HyperLogLogMerge|Vector(Set)?Add)"
+    [GeneratedRegex("^(CreateTransaction|CreateBatch|Publish|ScriptEvaluate|Flush|Lock|StreamCreateConsumerGroup|GeoAdd|GeoRemove|HyperLogLogAdd|HyperLogLogMerge|Vector(Set)?Add)"
         + "|^Key(Delete|Expire|Persist|Rename|Copy|Move|Restore|Touch|Migrate)"
         + "|^(String|Hash|List|Set|SortedSet|Stream)[A-Za-z]*(Set|Add|Remove|Delete|Push|Pop|Insert|Trim|Move|Increment|Decrement|Append|Store|Acknowledge|Claim|Trim)(Async|If[A-Za-z]*Async|IfNotExistsAsync)?$")]
     private static partial Regex RedisWrites();

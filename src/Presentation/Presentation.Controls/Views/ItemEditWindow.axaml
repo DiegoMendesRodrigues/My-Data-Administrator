@@ -83,6 +83,27 @@
                 <Button services:ButtonIcon.Name="Save" Margin="0,0,8,4" Name="KeyChangeButton" Content="{Binding ChangeText}" Command="{Binding ChangeItemCommand}" />
                 <Button services:ButtonIcon.Name="Delete" Margin="0,0,8,4" Name="KeyRemoveButton" Content="{Binding RemoveText}" Command="{Binding RemoveItemCommand}" />
               </WrapPanel>
+              <CheckBox Name="KeyHex" Content="{Binding HexText}" IsChecked="{Binding IsHex}" />
+              <StackPanel IsVisible="{Binding ShowsStream}" Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding KeepLabel}" VerticalAlignment="Center" />
+                  <TextBox Name="StreamKeep" Text="{Binding KeepText}" Width="140" AutomationProperties.Name="{Binding KeepLabel}" />
+                  <Button services:ButtonIcon.Name="Delete" Name="StreamTrimButton" Content="{Binding TrimText}" Command="{Binding TrimCommand}" />
+                </StackPanel>
+                <TextBlock Text="{Binding GroupsText}" />
+                <ListBox Name="StreamGroups" ItemsSource="{Binding Groups}" MaxHeight="100" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding GroupLabel}" VerticalAlignment="Center" />
+                  <TextBox Name="StreamGroup" Text="{Binding GroupText}" Width="180" AutomationProperties.Name="{Binding GroupLabel}" />
+                  <Button services:ButtonIcon.Name="Add" Name="GroupCreateButton" Content="{Binding CreateGroupText}" Command="{Binding CreateGroupCommand}" />
+                  <Button services:ButtonIcon.Name="Delete" Name="GroupRemoveButton" Content="{Binding RemoveGroupText}" Command="{Binding RemoveGroupCommand}" />
+                </StackPanel>
+              </StackPanel>
+              <StackPanel IsVisible="{Binding ShowsRename}" Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{Binding NewNameLabel}" VerticalAlignment="Center" />
+                <TextBox Name="KeyNewName" Text="{Binding NewName}" Width="260" AutomationProperties.Name="{Binding NewNameLabel}" />
+                <Button services:ButtonIcon.Name="Save" Name="KeyRenameButton" Content="{Binding RenameText}" Command="{Binding RenameCommand}" />
+              </StackPanel>
               <StackPanel IsVisible="{Binding !IsEditMode}" Spacing="6">
                 <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsExpiryMode}">
                   <TextBlock Text="{Binding SecondsLabel}" VerticalAlignment="Center" />

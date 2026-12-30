@@ -1,6 +1,6 @@
 # Valkey (`valkey`)
 
-Somente leitura. Decisão: [ADR-MDA-029](../ADR/ADR-MDA-029-valkey-e-ferretdb.md).
+O editor de comandos é somente leitura; as chaves são editadas pelas mesmas janelas do Redis ([ADR-MDA-098](../ADR/ADR-MDA-098-edicao-redis-e-valkey-v2.md)). Decisão do conector: [ADR-MDA-029](../ADR/ADR-MDA-029-valkey-e-ferretdb.md).
 
 Valkey fala o protocolo do Redis; o conector reaproveita o do Redis com ID, manifesto, dialeto e porta próprios. Tudo o que vale para o Redis vale aqui: [redis.md](redis.md).
 

@@ -26,6 +26,8 @@ public class RedisConnector : IDatabaseConnector, ICapabilityProvider
 
     private static readonly RedisKeyEditor Editor = new();
 
+    private static readonly RedisContainerAdmin Admin = new();
+
     private readonly RedisQueryExecutor _executor = new();
     private readonly UnsupportedWriteProviders _unsupported = new("Redis", RedisErrors.Unsupported);
 
@@ -67,9 +69,11 @@ public class RedisConnector : IDatabaseConnector, ICapabilityProvider
     /// <inheritdoc />
     public IDataEditProvider DataEditor => _unsupported;
 
-    // Valkey inherits the connector but was not tested for writes (ADR-MDA-081).
     /// <inheritdoc />
-    public IKeyValueEditProvider? KeyValueEditor => Descriptor.Id == Id ? Editor : null;
+    public IKeyValueEditProvider KeyValueEditor => Editor;
+
+    /// <inheritdoc />
+    public IContainerAdminProvider ContainerAdmin => Admin;
 
     /// <inheritdoc />
     public IAdminActionProvider AdminActions => _unsupported;
@@ -100,12 +104,10 @@ public class RedisConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Partial, "Databases with keys and one table of keys per database; values are read with the read command."),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Unsupported, "Keys have no create script."),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Partial, "Keys in order over the first 100,000 matches; filter by key and type only; no sort."),
-                new(CapabilityKeys.KeyEdit,
-                    Descriptor.Id == Id ? CapabilityState.Partial : CapabilityState.Unsupported,
-                    Descriptor.Id == Id
-                        ? "One key at a time, confirmed; text, hash, list, set and sorted set; streams are read-only; binary values are read-only."
-                        : "Writing was not tested with Valkey (ADR-MDA-081)."),
-                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c => c.Key != CapabilityKeys.KeyEdit),
+                new(CapabilityKeys.KeyEdit, CapabilityState.Partial,
+                    "One key at a time, confirmed; text, hash, list, set, sorted set and stream entries and groups; binary values as hexadecimal; modules are not edited."),
+                new(CapabilityKeys.ContainerAdmin, CapabilityState.Partial, "Only emptying a logical database (FLUSHDB), on a single server."),
+                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c => c.Key is not (CapabilityKeys.KeyEdit or CapabilityKeys.ContainerAdmin)),
             ]);
     }
 }

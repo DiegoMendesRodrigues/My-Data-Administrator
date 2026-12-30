@@ -48,8 +48,8 @@ A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTest
 | `metadata.create_script` | Completa | Parcial | Parcial | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Parcial | Completa | Completa | Completa | Parcial | Parcial | Parcial | Não suportada | Parcial | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.edit` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.document_edit` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
-| `data.key_edit` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
-| `data.container_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `data.key_edit` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `data.container_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.index_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.export` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.import` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Parcial | Parcial | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
@@ -166,7 +166,8 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Redis**, `metadata.browse`: Databases with keys and one table of keys per database; values are read with the read command.
 - **Redis**, `metadata.create_script`: Keys have no create script.
 - **Redis**, `data.browse`: Keys in order over the first 100,000 matches; filter by key and type only; no sort.
-- **Redis**, `data.key_edit`: One key at a time, confirmed; text, hash, list, set and sorted set; streams are read-only; binary values are read-only.
+- **Redis**, `data.key_edit`: One key at a time, confirmed; text, hash, list, set, sorted set and stream entries and groups; binary values as hexadecimal; modules are not edited.
+- **Redis**, `data.container_admin`: Only emptying a logical database (FLUSHDB), on a single server.
 - **Redis**, `transactions`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Redis**, `schema.read`: The connector has no relational structure to read.
 - **Redis**, `data.transfer`: The connector is read-only and has no tables to write.
@@ -174,7 +175,6 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Redis**, `schema.transactional_ddl`: The connector has no DDL.
 - **Redis**, `data.edit`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Redis**, `data.document_edit`: The connector does not edit documents.
-- **Redis**, `data.container_admin`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Redis**, `data.index_admin`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Redis**, `data.export`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Redis**, `data.import`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
@@ -197,7 +197,8 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Valkey**, `metadata.browse`: Databases with keys and one table of keys per database; values are read with the read command.
 - **Valkey**, `metadata.create_script`: Keys have no create script.
 - **Valkey**, `data.browse`: Keys in order over the first 100,000 matches; filter by key and type only; no sort.
-- **Valkey**, `data.key_edit`: Writing was not tested with Valkey (ADR-MDA-081).
+- **Valkey**, `data.key_edit`: One key at a time, confirmed; text, hash, list, set, sorted set and stream entries and groups; binary values as hexadecimal; modules are not edited.
+- **Valkey**, `data.container_admin`: Only emptying a logical database (FLUSHDB), on a single server.
 - **Valkey**, `transactions`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Valkey**, `schema.read`: The connector has no relational structure to read.
 - **Valkey**, `data.transfer`: The connector is read-only and has no tables to write.
@@ -205,7 +206,6 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Valkey**, `schema.transactional_ddl`: The connector has no DDL.
 - **Valkey**, `data.edit`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Valkey**, `data.document_edit`: The connector does not edit documents.
-- **Valkey**, `data.container_admin`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Valkey**, `data.index_admin`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Valkey**, `data.export`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).
 - **Valkey**, `data.import`: Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).

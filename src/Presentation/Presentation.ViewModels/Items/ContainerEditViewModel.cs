@@ -88,6 +88,7 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
         ContainerActionKind.DropContainer => kind is DatabaseObjectKind.Table or DatabaseObjectKind.Collection or DatabaseObjectKind.View,
         ContainerActionKind.EditView => kind == DatabaseObjectKind.View,
         ContainerActionKind.DropIndex => kind == DatabaseObjectKind.Index,
+        ContainerActionKind.EmptyContainer => kind is DatabaseObjectKind.Catalog or DatabaseObjectKind.Table or DatabaseObjectKind.Collection,
         _ => kind is DatabaseObjectKind.Table or DatabaseObjectKind.Collection,
     };
 

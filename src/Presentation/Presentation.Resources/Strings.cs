@@ -6911,4 +6911,49 @@ public static class Strings
 
     /// <summary>UI text ContainerNotePaid.</summary>
     public static string ContainerNotePaid => Get(nameof(ContainerNotePaid));
+
+    /// <summary>UI text ItemHex.</summary>
+    public static string ItemHex => Get(nameof(ItemHex));
+
+    /// <summary>UI text ItemHexInvalid.</summary>
+    public static string ItemHexInvalid => Get(nameof(ItemHexInvalid));
+
+    /// <summary>UI text ItemRename.</summary>
+    public static string ItemRename => Get(nameof(ItemRename));
+
+    /// <summary>UI text ItemNewName.</summary>
+    public static string ItemNewName => Get(nameof(ItemNewName));
+
+    /// <summary>UI text ItemTrim.</summary>
+    public static string ItemTrim => Get(nameof(ItemTrim));
+
+    /// <summary>UI text ItemKeep.</summary>
+    public static string ItemKeep => Get(nameof(ItemKeep));
+
+    /// <summary>UI text ItemKeepInvalid.</summary>
+    public static string ItemKeepInvalid => Get(nameof(ItemKeepInvalid));
+
+    /// <summary>UI text ItemTrimLine.</summary>
+    public static string ItemTrimLine => Get(nameof(ItemTrimLine));
+
+    /// <summary>UI text ItemGroup.</summary>
+    public static string ItemGroup => Get(nameof(ItemGroup));
+
+    /// <summary>UI text ItemGroups.</summary>
+    public static string ItemGroups => Get(nameof(ItemGroups));
+
+    /// <summary>UI text ItemCreateGroup.</summary>
+    public static string ItemCreateGroup => Get(nameof(ItemCreateGroup));
+
+    /// <summary>UI text ItemRemoveGroup.</summary>
+    public static string ItemRemoveGroup => Get(nameof(ItemRemoveGroup));
+
+    /// <summary>UI text ItemGroupRequired.</summary>
+    public static string ItemGroupRequired => Get(nameof(ItemGroupRequired));
+
+    /// <summary>UI text ItemStreamFields.</summary>
+    public static string ItemStreamFields => Get(nameof(ItemStreamFields));
+
+    /// <summary>UI text ItemStreamEntriesNotChanged.</summary>
+    public static string ItemStreamEntriesNotChanged => Get(nameof(ItemStreamEntriesNotChanged));
 }

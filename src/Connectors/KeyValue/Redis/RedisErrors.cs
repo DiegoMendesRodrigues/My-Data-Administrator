@@ -58,4 +58,7 @@ internal static class RedisErrors
     }
 
     private static bool Has(string message, string text) => message.Contains(text, StringComparison.OrdinalIgnoreCase);
+
+    public static Error StreamFieldsInvalid { get; } =
+        Error.Validation("redis.stream_fields_invalid", "Write the entry as a JSON object of text values, such as {\"field\": \"value\"}.");
 }

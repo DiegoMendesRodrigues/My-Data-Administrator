@@ -6800,4 +6800,49 @@ Restaurar substitui os dados atuais.</value>
   <data name="ContainerNotePaid" xml:space="preserve">
     <value>O provedor pode cobrar por esta operação.</value>
   </data>
+  <data name="ItemHex" xml:space="preserve">
+    <value>Valores em hexadecimal</value>
+  </data>
+  <data name="ItemHexInvalid" xml:space="preserve">
+    <value>O texto não é hexadecimal válido.</value>
+  </data>
+  <data name="ItemRename" xml:space="preserve">
+    <value>Renomear</value>
+  </data>
+  <data name="ItemNewName" xml:space="preserve">
+    <value>Novo nome</value>
+  </data>
+  <data name="ItemTrim" xml:space="preserve">
+    <value>Cortar</value>
+  </data>
+  <data name="ItemKeep" xml:space="preserve">
+    <value>Manter as últimas</value>
+  </data>
+  <data name="ItemKeepInvalid" xml:space="preserve">
+    <value>Informe quantas entradas manter.</value>
+  </data>
+  <data name="ItemTrimLine" xml:space="preserve">
+    <value>Cortar mantendo {0} entradas</value>
+  </data>
+  <data name="ItemGroup" xml:space="preserve">
+    <value>Grupo</value>
+  </data>
+  <data name="ItemGroups" xml:space="preserve">
+    <value>Grupos de consumidores</value>
+  </data>
+  <data name="ItemCreateGroup" xml:space="preserve">
+    <value>Criar grupo</value>
+  </data>
+  <data name="ItemRemoveGroup" xml:space="preserve">
+    <value>Excluir grupo</value>
+  </data>
+  <data name="ItemGroupRequired" xml:space="preserve">
+    <value>Informe o nome do grupo.</value>
+  </data>
+  <data name="ItemStreamFields" xml:space="preserve">
+    <value>Campos (JSON)</value>
+  </data>
+  <data name="ItemStreamEntriesNotChanged" xml:space="preserve">
+    <value>Entradas de stream não mudam: exclua e adicione outra.</value>
+  </data>
 </root>

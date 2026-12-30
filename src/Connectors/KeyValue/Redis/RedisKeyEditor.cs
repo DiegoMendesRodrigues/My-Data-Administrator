@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 using StackExchange.Redis;
@@ -20,6 +21,8 @@ internal sealed class RedisKeyEditor : IKeyValueEditProvider
     internal const int MaxItems = 10_000;
 
     private const int ProgressStep = 500;
+
+    private const int MaxStreamEntries = 1_000;
 
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
@@ -97,6 +100,7 @@ internal sealed class RedisKeyEditor : IKeyValueEditProvider
         var transaction = db.CreateTransaction();
         var queued = new List<Task>();
         Task<long>? removed = null;
+        Task<bool>? done = null;
         byte[]? marker = null;
         switch (change.Kind)
         {
@@ -181,6 +185,42 @@ internal sealed class RedisKeyEditor : IKeyValueEditProvider
                 AddTypeCondition(transaction, change);
                 queued.Add(transaction.KeyPersistAsync(key));
                 break;
+            case KeyChangeKind.StreamAdd:
+                if (StreamFields(change.NewValue!) is not { } fields)
+                {
+                    return RedisErrors.StreamFieldsInvalid;
+                }
+
+                AddTypeCondition(transaction, change);
+                queued.Add(transaction.StreamAddAsync(key, fields));
+                break;
+            case KeyChangeKind.StreamRemove:
+                AddTypeCondition(transaction, change);
+                removed = transaction.StreamDeleteAsync(key, [(RedisValue)change.Field]);
+                queued.Add(removed);
+                break;
+            case KeyChangeKind.StreamTrim:
+                AddTypeCondition(transaction, change);
+                queued.Add(transaction.StreamTrimAsync(key, change.Keep!.Value));
+                break;
+            case KeyChangeKind.GroupCreate:
+                AddTypeCondition(transaction, change);
+                var start = change.NewValue is { Length: > 0 } from ? (RedisValue)from : (RedisValue)"$";
+                done = transaction.StreamCreateConsumerGroupAsync(key, change.Field, start, createStream: false);
+                queued.Add(done);
+                break;
+            case KeyChangeKind.GroupRemove:
+                AddTypeCondition(transaction, change);
+                done = transaction.StreamDeleteConsumerGroupAsync(key, change.Field);
+                queued.Add(done);
+                break;
+            case KeyChangeKind.Rename:
+                // RENAMENX with both conditions: another key is never overwritten.
+                AddTypeCondition(transaction, change);
+                transaction.AddCondition(Condition.KeyNotExists(change.NewValue));
+                done = transaction.KeyRenameAsync(key, change.NewValue, When.NotExists);
+                queued.Add(done);
+                break;
             default:
                 return RedisErrors.Unsupported("this change");
         }
@@ -207,7 +247,12 @@ internal sealed class RedisKeyEditor : IKeyValueEditProvider
             await Task.WhenAll(queued).WaitAsync(cancellationToken).ConfigureAwait(false);
             if (removed is not null && await removed.ConfigureAwait(false) != 1)
             {
-                return MarkerLeft(marker!, change.Index!.Value);
+                return marker is null ? ItemEditErrors.Conflict : MarkerLeft(marker, change.Index!.Value);
+            }
+
+            if (done is not null && !await done.ConfigureAwait(false))
+            {
+                return ItemEditErrors.Conflict;
             }
 
             return Unit.Value;
@@ -235,6 +280,7 @@ internal sealed class RedisKeyEditor : IKeyValueEditProvider
         KeyKind.Hash => transaction.HashSetAsync(change.Key, change.Field, change.NewValue),
         KeyKind.List => transaction.ListRightPushAsync(change.Key, change.NewValue),
         KeyKind.Set => transaction.SetAddAsync(change.Key, change.NewValue),
+        KeyKind.Stream or KeyKind.Other => throw new InvalidOperationException("This type of key is not created here."),
         _ => transaction.SortedSetAddAsync(change.Key, change.NewValue, change.NewScore!.Value),
     };
 
@@ -298,6 +344,7 @@ internal sealed class RedisKeyEditor : IKeyValueEditProvider
 
         var ttl = await db.KeyTimeToLiveAsync(key).ConfigureAwait(false);
         var items = new List<KeyItem>();
+        var groups = new List<byte[]>();
         byte[]? text = null;
         long length = 0;
 
@@ -381,6 +428,12 @@ internal sealed class RedisKeyEditor : IKeyValueEditProvider
             case RedisType.Stream:
                 kind = KeyKind.Stream;
                 length = await db.StreamLengthAsync(key).ConfigureAwait(false);
+                foreach (var entry in await db.StreamRangeAsync(key, count: MaxStreamEntries).ConfigureAwait(false))
+                {
+                    items.Add(new KeyItem(items.Count, (byte[]?)entry.Id ?? [], Fields(entry), null, false));
+                }
+
+                groups.AddRange((await db.StreamGroupInfoAsync(key).ConfigureAwait(false)).Select(g => Encoding.UTF8.GetBytes(g.Name)));
                 break;
             default:
                 kind = KeyKind.Other;
@@ -390,25 +443,59 @@ internal sealed class RedisKeyEditor : IKeyValueEditProvider
         for (var i = 0; i < items.Count; i++)
         {
             var item = items[i];
-            if (!Editable(item.Name) || !Editable(item.Value))
+            if (item.Name?.Length > MaxValueBytes || item.Value?.Length > MaxValueBytes)
             {
                 items[i] = item with { ReadOnly = true };
             }
         }
 
-        return new KeySnapshot(number, name, kind, ttl, length, text, items);
+        return new KeySnapshot(number, name, kind, ttl, length, text, items) { Groups = groups };
+    }
+
+    private static byte[] Fields(StreamEntry entry) => JsonSerializer.SerializeToUtf8Bytes(
+        entry.Values.GroupBy(v => v.Name.ToString(), StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Last().Value.ToString()));
+
+    /// <summary>The fields of a new stream entry: one JSON object of text values; <c>null</c> when it is anything else.</summary>
+    internal static NameValueEntry[]? StreamFields(byte[] json)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                return null;
+            }
+
+            var fields = document.RootElement.EnumerateObject().ToArray();
+            return fields.Length > 0 && fields.All(f => f.Value.ValueKind == JsonValueKind.String)
+                ? [.. fields.Select(f => new NameValueEntry(f.Name, f.Value.GetString()))]
+                : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     // A field with its own expiry (Redis 7.4) would lose it when written again.
     private static async Task MarkExpiringFieldsAsync(
         IDatabase db, IConnectionMultiplexer multiplexer, RedisKey key, List<HashEntry> entries, List<KeyItem> items)
     {
-        if (entries.Count == 0 || ServerVersion(multiplexer) < new Version(7, 4))
+        if (entries.Count == 0)
         {
             return;
         }
 
-        var left = await db.HashFieldGetTimeToLiveAsync(key, [.. entries.Select(e => e.Name)]).ConfigureAwait(false);
+        // Asked of every server: Valkey reports an older version and may still have field expiry.
+        long[] left;
+        try
+        {
+            left = await db.HashFieldGetTimeToLiveAsync(key, [.. entries.Select(e => e.Name)]).ConfigureAwait(false);
+        }
+        catch (RedisServerException) when (ServerVersion(multiplexer) < new Version(7, 4))
+        {
+            return;
+        }
         for (var i = 0; i < left.Length && i < items.Count; i++)
         {
             if (left[i] >= 0)

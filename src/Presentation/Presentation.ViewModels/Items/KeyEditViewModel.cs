@@ -113,6 +113,58 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
     [ObservableProperty]
     private string _ttlSecondsText = string.Empty;
 
+    /// <summary>Whether the value boxes are written in hexadecimal.</summary>
+    [ObservableProperty]
+    private bool _isHex;
+
+    /// <summary>New name of the key.</summary>
+    [ObservableProperty]
+    private string _newName = string.Empty;
+
+    /// <summary>Entries a stream keeps when trimmed.</summary>
+    [ObservableProperty]
+    private string _keepText = string.Empty;
+
+    /// <summary>Consumer group of a stream.</summary>
+    [ObservableProperty]
+    private string _groupText = string.Empty;
+
+    /// <summary>Consumer groups of the stream.</summary>
+    public ObservableCollection<string> Groups { get; } = [];
+
+    /// <summary>Whether the stream actions show.</summary>
+    public bool ShowsStream => IsEditMode && Type == KeyKind.Stream;
+
+    /// <summary>Whether the rename box shows.</summary>
+    public bool ShowsRename => IsEditMode && _snapshot is not null;
+
+    /// <summary>Label.</summary>
+    public string HexText => Strings.ItemHex;
+
+    /// <summary>Label.</summary>
+    public string RenameText => Strings.ItemRename;
+
+    /// <summary>Label.</summary>
+    public string NewNameLabel => Strings.ItemNewName;
+
+    /// <summary>Label.</summary>
+    public string TrimText => Strings.ItemTrim;
+
+    /// <summary>Label.</summary>
+    public string KeepLabel => Strings.ItemKeep;
+
+    /// <summary>Label.</summary>
+    public string GroupLabel => Strings.ItemGroup;
+
+    /// <summary>Label.</summary>
+    public string CreateGroupText => Strings.ItemCreateGroup;
+
+    /// <summary>Label.</summary>
+    public string RemoveGroupText => Strings.ItemRemoveGroup;
+
+    /// <summary>Label.</summary>
+    public string GroupsText => Strings.ItemGroups;
+
     /// <summary>Types a new key can have.</summary>
     public IReadOnlyList<ChoiceItem> TypeChoices { get; }
 
@@ -130,10 +182,10 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
     public bool IsNewMode => Mode == KeyEditMode.New;
 
     /// <summary>Whether the text editor shows.</summary>
-    public bool ShowsText => IsEditMode && Type == KeyKind.String && _snapshot?.Text is { } text && Editable(text);
+    public bool ShowsText => IsEditMode && Type == KeyKind.String && _snapshot?.Text is not null;
 
     /// <summary>Whether the list of items shows.</summary>
-    public bool ShowsItems => IsEditMode && Type is KeyKind.Hash or KeyKind.List or KeyKind.Set or KeyKind.SortedSet;
+    public bool ShowsItems => IsEditMode && Type is KeyKind.Hash or KeyKind.List or KeyKind.Set or KeyKind.SortedSet or KeyKind.Stream;
 
     /// <summary>Whether the field box shows.</summary>
     public bool ShowsField => (ShowsItems && Type == KeyKind.Hash) || (IsNewMode && NewType == KeyKind.Hash);
@@ -151,7 +203,12 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
     public bool ShowsAddButton => ShowsItems && Type != KeyKind.List;
 
     /// <summary>Label of the value box.</summary>
-    public string ItemLabel => (IsNewMode ? NewType : Type) is KeyKind.Set or KeyKind.SortedSet ? Strings.ItemMember : Strings.ItemValue;
+    public string ItemLabel => (IsNewMode ? NewType : Type) switch
+    {
+        KeyKind.Set or KeyKind.SortedSet => Strings.ItemMember,
+        KeyKind.Stream => Strings.ItemStreamFields,
+        _ => Strings.ItemValue,
+    };
 
     /// <summary>Label.</summary>
     public string FieldLabel => Strings.ItemField;
@@ -219,8 +276,9 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
             return;
         }
 
+        IsHex = value.Item.Value is { } bytes && !Editable(bytes);
         FieldText = value.Item.Name is { } name ? Show(name) : string.Empty;
-        ItemText = value.Item.Value is { } item ? Show(item) : string.Empty;
+        ItemText = value.Item.Value is { } item ? Full(item) : string.Empty;
         ScoreText = value.Item.Score?.ToString("R", CultureInfo.InvariantCulture) ?? string.Empty;
     }
 
@@ -235,6 +293,14 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
     partial void OnTtlSecondsTextChanged(string value) => DropConfirmation();
 
     partial void OnKeyNameChanged(string value) => DropConfirmation();
+
+    partial void OnNewNameChanged(string value) => DropConfirmation();
+
+    partial void OnKeepTextChanged(string value) => DropConfirmation();
+
+    partial void OnGroupTextChanged(string value) => DropConfirmation();
+
+    partial void OnIsHexChanged(bool value) => DropConfirmation();
 
     /// <inheritdoc />
     public override async Task LoadAsync()
@@ -275,14 +341,21 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
         var key = _snapshot = read.Value;
         TypeText = Strings.Format(Strings.ItemTypeAndLength, TypeName(key.Type), key.Length);
         TtlText = key.TimeToLive is { } left ? Strings.Format(Strings.ItemTtl, Seconds(left)) : Strings.ItemNoTtl;
-        TextValue = key.Text is { } text ? Show(text) : string.Empty;
+        IsHex = key.Text is { } binary && !Editable(binary);
+        TextValue = key.Text is { } text ? Full(text) : string.Empty;
         SelectedItem = null;
+        Groups.Clear();
+        foreach (var group in key.Groups)
+        {
+            Groups.Add(Show(group));
+        }
+
         Items.Clear();
         foreach (var item in key.Items)
         {
             var position = key.Type switch
             {
-                KeyKind.Hash => Cut(Show(item.Name ?? [])),
+                KeyKind.Hash or KeyKind.Stream => Cut(Show(item.Name ?? [])),
                 KeyKind.SortedSet => item.Score?.ToString("R", CultureInfo.InvariantCulture) ?? string.Empty,
                 _ => item.Index.ToString(CultureInfo.InvariantCulture),
             };
@@ -290,12 +363,12 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
         }
 
         var notes = new List<string>();
-        if (key.Type is KeyKind.Stream or KeyKind.Other)
+        if (key.Type == KeyKind.Other)
         {
             notes.Add(Strings.ItemTypeReadOnly);
         }
 
-        if ((key.Type == KeyKind.String && (key.Text is null || !Editable(key.Text))) || (key.Type != KeyKind.List && key.Items.Any(i => i.ReadOnly)) || key.Items.Any(i => !Editable(i.Value ?? [])))
+        if ((key.Type == KeyKind.String && key.Text is null) || (key.Type != KeyKind.List && key.Items.Any(i => i.ReadOnly)))
         {
             notes.Add(Strings.ItemValueReadOnly);
         }
@@ -319,9 +392,17 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
     }
 
     [RelayCommand]
-    private Task SaveTextAsync() => _snapshot is { Text: { } old } && ShowsText
-        ? PreviewAsync(Change(KeyChangeKind.SetText) with { OldValue = old, NewValue = Bytes(TextValue) }, Strings.ItemChange, old, Bytes(TextValue))
-        : Task.CompletedTask;
+    private Task SaveTextAsync()
+    {
+        if (_snapshot is not { Text: { } old } || !ShowsText)
+        {
+            return Task.CompletedTask;
+        }
+
+        return Typed(TextValue) is { } value
+            ? PreviewAsync(Change(KeyChangeKind.SetText) with { OldValue = old, NewValue = value }, Strings.ItemChange, old, value)
+            : Refuse(Strings.ItemHexInvalid);
+    }
 
     [RelayCommand]
     private Task AddItemAsync()
@@ -331,11 +412,16 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
             return Task.CompletedTask;
         }
 
-        var value = Bytes(ItemText);
+        if (Typed(ItemText) is not { } value)
+        {
+            return Refuse(Strings.ItemHexInvalid);
+        }
+
         var change = Type switch
         {
             KeyKind.Hash => Change(KeyChangeKind.HashAdd) with { Field = Bytes(FieldText), NewValue = value },
             KeyKind.Set => Change(KeyChangeKind.SetAdd) with { NewValue = value },
+            KeyKind.Stream => Change(KeyChangeKind.StreamAdd) with { NewValue = value },
             _ => Change(KeyChangeKind.SortedSetAdd) with { NewValue = value, NewScore = Score() },
         };
         return PreviewAsync(change, Strings.ItemAdd, null, value);
@@ -349,7 +435,11 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
             return Task.CompletedTask;
         }
 
-        var value = Bytes(ItemText);
+        if (Typed(ItemText) is not { } value)
+        {
+            return Refuse(Strings.ItemHexInvalid);
+        }
+
         var change = Type switch
         {
             KeyKind.Hash => Change(KeyChangeKind.HashSet) with { Field = item.Name, OldValue = item.Value, NewValue = value },
@@ -358,7 +448,7 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
             _ => null,
         };
         return change is null
-            ? Refuse(Strings.ItemSetMembersNotChanged)
+            ? Refuse(Type == KeyKind.Stream ? Strings.ItemStreamEntriesNotChanged : Strings.ItemSetMembersNotChanged)
             : PreviewAsync(change, Strings.ItemChange, item.Value, Type == KeyKind.SortedSet ? item.Value : value);
     }
 
@@ -375,10 +465,32 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
             KeyKind.Hash => Change(KeyChangeKind.HashRemove) with { Field = item.Name, OldValue = item.Value },
             KeyKind.List => Positioned(KeyChangeKind.ListRemove, item),
             KeyKind.Set => Change(KeyChangeKind.SetRemove) with { OldValue = item.Value },
+            KeyKind.Stream => Change(KeyChangeKind.StreamRemove) with { Field = item.Name },
             _ => Change(KeyChangeKind.SortedSetRemove) with { OldValue = item.Value, OldScore = item.Score },
         };
         return PreviewAsync(change with { Length = _snapshot!.Length }, Strings.ItemRemove, item.Value, null);
     }
+
+    [RelayCommand]
+    private Task RenameAsync() => !ShowsRename || NewName.Length == 0
+        ? Refuse(Strings.ItemKeyNameRequired)
+        : PreviewAsync(Change(KeyChangeKind.Rename) with { NewValue = Bytes(NewName) }, Strings.ItemRename, _key, Bytes(NewName));
+
+    [RelayCommand]
+    private Task TrimAsync() =>
+        ShowsStream && long.TryParse(KeepText, NumberStyles.None, CultureInfo.InvariantCulture, out var keep)
+            ? PreviewAsync(Change(KeyChangeKind.StreamTrim) with { Keep = keep }, Strings.Format(Strings.ItemTrimLine, keep), null, null)
+            : Refuse(Strings.ItemKeepInvalid);
+
+    [RelayCommand]
+    private Task CreateGroupAsync() => GroupAsync(KeyChangeKind.GroupCreate, Strings.ItemCreateGroup);
+
+    [RelayCommand]
+    private Task RemoveGroupAsync() => GroupAsync(KeyChangeKind.GroupRemove, Strings.ItemRemoveGroup);
+
+    private Task GroupAsync(KeyChangeKind kind, string label) => ShowsStream && GroupText.Length > 0
+        ? PreviewAsync(Change(kind) with { Field = Bytes(GroupText) }, label, null, Bytes(GroupText))
+        : Refuse(Strings.ItemGroupRequired);
 
     [RelayCommand]
     private Task PushHeadAsync() => PushAsync(KeyChangeKind.ListPushHead, Strings.ItemPushHead);
@@ -420,7 +532,11 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
         }
 
         var type = NewType;
-        var value = Bytes(ItemText);
+        if (Typed(ItemText) is not { } value)
+        {
+            return Refuse(Strings.ItemHexInvalid);
+        }
+
         var change = new KeyChange(_database, Bytes(KeyName), type, KeyChangeKind.Create)
         {
             Field = type == KeyKind.Hash ? Bytes(FieldText) : null,
@@ -438,8 +554,9 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
             return Task.CompletedTask;
         }
 
-        var value = Bytes(ItemText);
-        return PreviewAsync(Change(kind) with { NewValue = value }, label, null, value);
+        return Typed(ItemText) is { } value
+            ? PreviewAsync(Change(kind) with { NewValue = value }, label, null, value)
+            : Refuse(Strings.ItemHexInvalid);
     }
 
     private Task Refuse(string message)
@@ -514,7 +631,7 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
             preview.Value.Confirmation,
             details,
             token => Workspace.RunAsync<IApplyKeyChangeUseCase, Result<Unit>>(uc => uc.ExecuteAsync(confirmed, token)),
-            preview.Value.KeyDisappears || change.Kind == KeyChangeKind.Create);
+            preview.Value.KeyDisappears || change.Kind is KeyChangeKind.Create or KeyChangeKind.Rename);
     }
 
     private double? Score() =>
@@ -525,7 +642,8 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
         foreach (var name in new[]
         {
             nameof(ShowsText), nameof(ShowsItems), nameof(ShowsField), nameof(ShowsScore), nameof(ShowsItemBox),
-            nameof(ShowsListButtons), nameof(ShowsAddButton), nameof(ShowsDelete), nameof(ItemLabel),
+            nameof(ShowsListButtons), nameof(ShowsAddButton), nameof(ShowsDelete), nameof(ItemLabel), nameof(ShowsStream),
+            nameof(ShowsRename),
         })
         {
             OnPropertyChanged(name);
@@ -545,6 +663,29 @@ public sealed partial class KeyEditViewModel : ItemEditViewModel
     private static long Seconds(TimeSpan left) => (long)Math.Ceiling(left.TotalSeconds);
 
     private static byte[] Bytes(string text) => Encoding.UTF8.GetBytes(text);
+
+    // What a value box holds, as bytes; null when it is asked as hexadecimal and is not.
+    private byte[]? Typed(string text)
+    {
+        if (!IsHex)
+        {
+            return Bytes(text);
+        }
+
+        var digits = text.Trim();
+        digits = digits.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? digits[2..] : digits;
+        try
+        {
+            return Convert.FromHexString(digits);
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+
+    // The whole value, as it goes into a box.
+    private static string Full(byte[] value) => Decode(value) ?? "0x" + Convert.ToHexString(value);
 
     private static bool Editable(byte[] value) => Decode(value) is not null;
 

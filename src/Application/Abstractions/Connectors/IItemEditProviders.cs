@@ -124,7 +124,7 @@ public enum KeyKind
     /// <summary>Members with a score.</summary>
     SortedSet,
 
-    /// <summary>Stream, read only.</summary>
+    /// <summary>Stream: entries are added and removed, never changed.</summary>
     Stream,
 
     /// <summary>Another type, read only.</summary>
@@ -147,7 +147,11 @@ public sealed record KeyItem(long Index, byte[]? Name, byte[]? Value, double? Sc
 /// <param name="Length">Fields, items or members; bytes for text.</param>
 /// <param name="Text">Value of a text key; <c>null</c> when it is above the limit.</param>
 /// <param name="Items">Fields, items or members read.</param>
-public sealed record KeySnapshot(int Database, byte[] Key, KeyKind Type, TimeSpan? TimeToLive, long Length, byte[]? Text, IReadOnlyList<KeyItem> Items);
+public sealed record KeySnapshot(int Database, byte[] Key, KeyKind Type, TimeSpan? TimeToLive, long Length, byte[]? Text, IReadOnlyList<KeyItem> Items)
+{
+    /// <summary>Consumer groups of a stream.</summary>
+    public IReadOnlyList<byte[]> Groups { get; init; } = [];
+}
 
 /// <summary>What a key change does.</summary>
 public enum KeyChangeKind
@@ -202,6 +206,24 @@ public enum KeyChangeKind
 
     /// <summary>Removes the expiry.</summary>
     RemoveExpiry,
+
+    /// <summary>Adds an entry to a stream; the value is a JSON object of text fields.</summary>
+    StreamAdd,
+
+    /// <summary>Removes an entry of a stream; the field is its id.</summary>
+    StreamRemove,
+
+    /// <summary>Removes the oldest entries of a stream.</summary>
+    StreamTrim,
+
+    /// <summary>Creates a consumer group; the field is its name and the value where it starts.</summary>
+    GroupCreate,
+
+    /// <summary>Removes a consumer group; the field is its name.</summary>
+    GroupRemove,
+
+    /// <summary>Renames the key, never over another one; the value is the new name.</summary>
+    Rename,
 }
 
 /// <summary>A change of one key, with what was read so that it can be confirmed unchanged.</summary>
@@ -240,6 +262,9 @@ public sealed record KeyChange(int Database, byte[] Key, KeyKind Type, KeyChange
 
     /// <summary>Seconds to live, to set the expiry or for a new key.</summary>
     public long? TtlSeconds { get; init; }
+
+    /// <summary>Entries a stream keeps after trimming.</summary>
+    public long? Keep { get; init; }
 }
 
 /// <summary>Writes one key at a time (RF-MDA-031, ADR-MDA-081). The command envelopes stay read-only.</summary>

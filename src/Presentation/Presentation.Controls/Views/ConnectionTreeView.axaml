@@ -332,6 +332,9 @@
                 <MenuItem Header="{x:Static res:Strings.ContainerDropIndexMenu}" Classes="container" Tag="{x:Static con:ContainerActionKind.DropIndex}" Click="OnContainerActionAsync" IsVisible="False">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconDelete}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="{x:Static res:Strings.ContainerEmptyMenu}" Classes="container" Tag="{x:Static con:ContainerActionKind.EmptyContainer}" Click="OnContainerActionAsync" IsVisible="False">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconDelete}" Foreground="{DynamicResource IconRedBrush}" /></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{x:Static res:Strings.ItemNewKeyMenu}" Name="NewKeyItem" Click="OnNewKeyAsync" IsVisible="False">
                   <MenuItem.Icon><PathIcon Data="{StaticResource IconAdd}" Foreground="{DynamicResource IconGreenBrush}" /></MenuItem.Icon>
                 </MenuItem>

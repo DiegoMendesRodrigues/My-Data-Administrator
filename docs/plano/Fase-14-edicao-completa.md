@@ -345,4 +345,5 @@ Importação e exportação em massa nos não relacionais; integração com IAM 
 | 114 | Feita: tela de tabela no Firebird (também sem esquemas) e no Db2. No Db2, mudanças que exigiriam REORG ficam bloqueadas e o conector segue Parcial (nunca executado). Firebird só no CI. O Aurora DSQL Parcial entrou na 113. |
 | 115 | Feita: usuários e papéis no Oracle e no Firebird (ida e volta só no CI), usuários contidos no Azure SQL Database e usuários no SingleStore (os dois Parciais, nunca executados; no SingleStore as visões de privilégios não foram confirmadas na documentação e não há papéis). |
 | 116 | Feita: porta `IContainerAdminProvider`, capacidades `data.container_admin` e `data.index_admin`, MongoDB (bancos, coleções, índices, views, validadores) e FerretDB (bancos, coleções e índices). Valores aninhados são editados dentro do campo de topo. Servidores só no CI. |
-| 117 a 125 | Não iniciadas. |
+| 117 | Feita: streams (entradas, corte e grupos), binário em hexadecimal, renomear sem sobrescrever, `FLUSHDB` e edição no Valkey. Servidores só no CI. |
+| 118 a 125 | Não iniciadas. |

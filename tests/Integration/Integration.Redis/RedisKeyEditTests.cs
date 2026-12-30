@@ -11,11 +11,10 @@ namespace MyDataAdministrator.IntegrationTests.Redis;
 /// Writing one key against a disposable server (ADR-MDA-081); skipped without <c>MDA_TEST_REDIS</c>. Uses database 10, with
 /// keys of its own.
 /// </summary>
-public sealed class RedisKeyEditTests : IAsyncLifetime
+public class RedisKeyEditTests : IAsyncLifetime
 {
     private const int Number = 10;
 
-    private readonly RedisConnector _connector = new(TimeProvider.System);
     private readonly string _prefix = "mda_" + Guid.NewGuid().ToString("N") + ":";
     private readonly List<RedisKey> _keys = [];
     private string _endpoint = string.Empty;
@@ -24,13 +23,21 @@ public sealed class RedisKeyEditTests : IAsyncLifetime
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
+    private RedisConnector? _created;
+
+    private protected virtual RedisConnector Create() => new(TimeProvider.System);
+
+    private protected virtual string Variable => "MDA_TEST_REDIS";
+
+    private RedisConnector _connector => _created ??= Create();
+
     private IKeyValueEditProvider Editor => _connector.KeyValueEditor!;
 
     private IDatabase Db => _mux!.GetDatabase(Number);
 
     public async ValueTask InitializeAsync()
     {
-        _endpoint = TestServers.ConnectionString("MDA_TEST_REDIS", "Redis key editor");
+        _endpoint = TestServers.ConnectionString(Variable, "Redis key editor");
         _mux = await ConnectionMultiplexer.ConnectAsync(_endpoint);
         _session = await OpenAsync(readOnly: false);
     }
@@ -194,11 +201,11 @@ public sealed class RedisKeyEditTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task BinaryValue_IsReadOnly_AndAReadOnlySessionWritesNothing()
+    public async Task BinaryValue_CanBeWritten_AndAReadOnlySessionWritesNothing()
     {
         var key = Name("binary");
         await Db.ListRightPushAsync(key, [new byte[] { 0xFF, 0xFE }]);
-        Assert.True(Assert.Single((await ReadAsync(key)).Items).ReadOnly);
+        Assert.False(Assert.Single((await ReadAsync(key)).Items).ReadOnly);
 
         await using var session = await OpenAsync(readOnly: true);
         var result = await Editor.ApplyAsync(session, new KeyChange(Number, B(key), KeyKind.List, KeyChangeKind.DeleteKey), Ct);
@@ -206,4 +213,70 @@ public sealed class RedisKeyEditTests : IAsyncLifetime
         Assert.True(result.IsFailure);
         Assert.True(await Db.KeyExistsAsync(key));
     }
+
+    [Fact]
+    public async Task Stream_EntriesAndGroups_AreAddedAndRemoved()
+    {
+        var key = Name("stream");
+        await Db.StreamAddAsync(key, "a", "1");
+
+        var added = await ApplyAsync(key, KeyKind.Stream, KeyChangeKind.StreamAdd, c => c with { NewValue = B("""{"b":"2"}""") });
+        var grouped = await ApplyAsync(key, KeyKind.Stream, KeyChangeKind.GroupCreate, c => c with { Field = B("readers"), NewValue = B("0") });
+        var read = await ReadAsync(key);
+
+        Assert.True(added.IsSuccess, added.Error?.Message);
+        Assert.True(grouped.IsSuccess, grouped.Error?.Message);
+        Assert.Equal(2, read.Items.Count);
+        Assert.Equal("readers", Encoding.UTF8.GetString(Assert.Single(read.Groups)));
+
+        var removed = await ApplyAsync(key, KeyKind.Stream, KeyChangeKind.StreamRemove, c => c with { Field = read.Items[0].Name });
+        var trimmed = await ApplyAsync(key, KeyKind.Stream, KeyChangeKind.StreamTrim, c => c with { Keep = 0 });
+        var ungrouped = await ApplyAsync(key, KeyKind.Stream, KeyChangeKind.GroupRemove, c => c with { Field = B("readers") });
+
+        Assert.True(removed.IsSuccess, removed.Error?.Message);
+        Assert.True(trimmed.IsSuccess, trimmed.Error?.Message);
+        Assert.True(ungrouped.IsSuccess, ungrouped.Error?.Message);
+        Assert.Equal(0, await Db.StreamLengthAsync(key));
+    }
+
+    [Fact]
+    public async Task Rename_NeverOverwritesAnotherKey()
+    {
+        var key = Name("from");
+        var other = Name("other");
+        var target = Name("to");
+        await Db.StringSetAsync(key, "a");
+        await Db.StringSetAsync(other, "b");
+
+        var refused = await ApplyAsync(key, KeyKind.String, KeyChangeKind.Rename, c => c with { NewValue = B(other) });
+        var renamed = await ApplyAsync(key, KeyKind.String, KeyChangeKind.Rename, c => c with { NewValue = B(target) });
+
+        Assert.Equal(ItemEditErrors.ConflictCode, refused.Error!.Code);
+        Assert.True(renamed.IsSuccess, renamed.Error?.Message);
+        Assert.Equal("b", await Db.StringGetAsync(other));
+        Assert.Equal("a", await Db.StringGetAsync(target));
+    }
+
+    [Fact]
+    public async Task EmptyingADatabase_RemovesItsKeys()
+    {
+        // Database 15 belongs to this test alone: everything in it goes away.
+        const int Alone = 15;
+        var database = _mux!.GetDatabase(Alone);
+        await database.StringSetAsync(_prefix + "flushed", "a");
+
+        var result = await _connector.ContainerAdmin.ApplyAsync(
+            _session!, new ContainerAction(ContainerActionKind.EmptyContainer, "catalog/15"), Ct);
+
+        Assert.True(result.IsSuccess, result.Error?.Message);
+        Assert.False(await database.KeyExistsAsync(_prefix + "flushed"));
+    }
+}
+
+/// <summary>The same against Valkey; skipped without <c>MDA_TEST_VALKEY</c>.</summary>
+public sealed class ValkeyKeyEditTests : RedisKeyEditTests
+{
+    private protected override RedisConnector Create() => new ValkeyConnector(TimeProvider.System);
+
+    private protected override string Variable => "MDA_TEST_VALKEY";
 }
