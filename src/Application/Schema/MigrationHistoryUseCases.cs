@@ -14,7 +14,7 @@ internal sealed class MigrationHistoryUseCases(IMigrationHistoryRepository histo
         var runs = await history.ListAsync(connectionId is { } id ? new ConnectionId(id) : null, Math.Clamp(take, 1, MigrationRecorder.MaxEntries), cancellationToken);
         return runs.IsFailure
             ? runs.Error!
-            : runs.Value.Select(r => new MigrationRunDto(r.Id, r.ConnectionId?.Value, r.StartedAtUtc, r.Status, r.StepsTotal, r.StepsApplied, r.Destructive, r.ErrorCode)).ToArray();
+            : runs.Value.Select(r => new MigrationRunDto(r.StartedAtUtc, r.Status, r.StepsTotal, r.StepsApplied, r.Destructive, r.ErrorCode)).ToArray();
     }
 
     public Task<Result<int>> PurgeAsync(CancellationToken cancellationToken) =>

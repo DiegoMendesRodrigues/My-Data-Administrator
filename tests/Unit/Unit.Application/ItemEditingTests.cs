@@ -333,7 +333,7 @@ public sealed class ItemEditingTests
             IDatabaseSession session, int database, byte[] key, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
         {
             Reads++;
-            return Task.FromResult(Result<KeySnapshot>.Success(new KeySnapshot(database, key, KeyKind.String, null, 0, [], [])));
+            return Task.FromResult(Result<KeySnapshot>.Success(new KeySnapshot(KeyKind.String, null, 0, [], [])));
         }
 
         public Task<Result<Unit>> ApplyAsync(IDatabaseSession session, KeyChange change, CancellationToken cancellationToken) => Send();

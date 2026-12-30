@@ -48,7 +48,7 @@ public sealed record GeneratedReference(IReadOnlyList<int> Columns, string Place
 /// <param name="Columns">Columns written, in order.</param>
 /// <param name="References">Foreign keys.</param>
 /// <param name="Combination">References whose keys, together, may not repeat (one-to-one and link tables).</param>
-/// <param name="UsedCombinations">Combinations already in the table, as <see cref="IRowGenerator.CombinationOf"/> writes them.</param>
+/// <param name="UsedCombinations">Combinations already in the table: the values of the row joined by the unit separator.</param>
 public sealed record RowRecipe(
     string Dialect,
     string Table,
@@ -77,9 +77,6 @@ public interface IRowGenerator
 
     /// <summary>The next row, or null when no other combination of keys is left.</summary>
     object?[]? Next();
-
-    /// <summary>The text of a combination of keys, to tell a used one.</summary>
-    string CombinationOf(IReadOnlyList<object?> values);
 }
 
 /// <summary>Creates row generators.</summary>

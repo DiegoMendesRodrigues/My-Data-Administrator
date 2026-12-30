@@ -17,11 +17,6 @@ public sealed partial class SessionWorkspaceViewModel
         tab.Results.Add(browser.Grid);
         tab.SelectedResult = browser.Grid;
         await browser.ApplyCriteriaAsync([new BrowseFilterDto(column, BrowseOperator.Contains, term)], []);
-
-        // The bar of the grid says what filters it.
-        browser.SelectedFilterColumn = browser.FilterColumns.FirstOrDefault(c => c.Value == column) ?? browser.SelectedFilterColumn;
-        browser.SelectedOperator = browser.Operators.First(o => o.Value == nameof(BrowseOperator.Contains));
-        browser.FilterValue = term;
     }
 
     /// <summary>

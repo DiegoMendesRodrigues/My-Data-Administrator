@@ -627,7 +627,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     /// <summary>The session of a database of a connection, opening it when needed; an empty name is the one of the profile.</summary>
     internal async Task<SessionWorkspaceViewModel?> EnsureSessionAsync(ConnectionNodeViewModel node, string database)
     {
-        if (await EnsureSessionAsync(node) is not { } main || database.Length == 0)
+        if (await EnsureSessionAsync(node) is null || database.Length == 0)
         {
             return node.Workspace;
         }

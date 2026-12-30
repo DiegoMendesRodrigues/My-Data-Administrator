@@ -79,9 +79,6 @@ internal sealed class GitHubApiClient : IGitHostingClient, IDisposable
         return new HostedRepositoryListDto(all, Truncated: true);
     }
 
-    public Task<Result<HostedRepositoryDto>> GetAsync(ReadOnlyMemory<char> token, string fullName, CancellationToken cancellationToken) =>
-        SendAsync(HttpMethod.Get, Path(fullName), token, null, Required, cancellationToken);
-
     public Task<Result<HostedRepositoryDto>> CreateAsync(
         ReadOnlyMemory<char> token, string? organization, string name, string description, bool isPrivate, CancellationToken cancellationToken) =>
         SendAsync(

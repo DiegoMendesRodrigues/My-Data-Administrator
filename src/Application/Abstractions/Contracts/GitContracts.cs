@@ -92,7 +92,7 @@ public sealed record GitDiffRequest(string Path, bool Staged, string? Commit = n
 public sealed record GitDiffDto(string Text, bool Truncated);
 
 /// <summary>A commit of the history.</summary>
-public sealed record GitCommitDto(string Hash, string Author, DateTimeOffset When, string Subject, bool IsMerge);
+public sealed record GitCommitDto(string Hash, string Author, DateTimeOffset When, string Subject);
 
 /// <summary>A file of a commit.</summary>
 public sealed record GitCommitFileDto(char Status, string Path, string? OldPath);

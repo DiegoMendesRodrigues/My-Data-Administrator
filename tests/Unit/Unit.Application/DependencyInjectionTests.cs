@@ -166,9 +166,6 @@ public sealed class DependencyInjectionTests
         public Task<Result<MyDataAdministrator.Application.Contracts.GitHosting.HostedRepositoryListDto>> ListAsync(ReadOnlyMemory<char> token, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
-        public Task<Result<MyDataAdministrator.Application.Contracts.GitHosting.HostedRepositoryDto>> GetAsync(
-            ReadOnlyMemory<char> token, string fullName, CancellationToken cancellationToken) => throw new NotSupportedException();
-
         public Task<Result<MyDataAdministrator.Application.Contracts.GitHosting.HostedRepositoryDto>> CreateAsync(
             ReadOnlyMemory<char> token, string? organization, string name, string description, bool isPrivate, CancellationToken cancellationToken) =>
             throw new NotSupportedException();

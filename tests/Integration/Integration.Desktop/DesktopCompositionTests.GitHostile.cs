@@ -31,7 +31,7 @@ public sealed partial class DesktopCompositionTests
     [InlineData("not a date", 1970)]
     public void Git_ADateThatCannotBeRead_DoesNotStopTheHistory(string date, int year)
     {
-        var commit = Assert.Single(Infrastructure.Git.GitParsers.Log($"abc\u001fme\u001f{date}\u001f\u001ftitle\0"));
+        var commit = Assert.Single(Infrastructure.Git.GitParsers.Log($"abc\u001fme\u001f{date}\u001ftitle\0"));
 
         Assert.Equal(year, commit.When.Year);
     }

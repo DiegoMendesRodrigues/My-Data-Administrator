@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
@@ -88,7 +87,6 @@ internal sealed class ImportDataUseCase(
         var fileHash = await ImportSupport.HashAsync(file, cancellationToken);
         var hash = HashOf(request, file.Length, fileHash);
 
-        var stopwatch = Stopwatch.StartNew();
         var confirmed = request.ConfirmationToken is not null && confirmationTokens.TryConsume(request.ConfirmationToken, request.SessionId, hash);
 
         // The token proves that this same file passed the analysis. Without a transaction the check still runs first, as nothing can be undone.
@@ -103,7 +101,7 @@ internal sealed class ImportDataUseCase(
             var summary = analysis.Value.Summary;
             if (analysis.Value.Fatal is { } fatal)
             {
-                return Report(false, summary, 0, transactional, fatal.Code, fatal.Message, null, stopwatch, null);
+                return Report(false, summary, 0, transactional, fatal.Code, fatal.Message, null, null);
             }
 
             if (!confirmed)
@@ -112,7 +110,7 @@ internal sealed class ImportDataUseCase(
                 var prompt = new ConfirmationRequestDto(
                     ticket.Token, assessment.Target, StatementIntent.Write.ToString(), false,
                     handle.Context.Environment == EnvironmentKind.Production, ticket.ExpiresAtUtc);
-                return Report(false, summary, 0, transactional, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, stopwatch, prompt);
+                return Report(false, summary, 0, transactional, ApplicationErrors.ConfirmationRequired.Code, ApplicationErrors.ConfirmationRequired.Message, null, prompt);
             }
         }
 
@@ -133,7 +131,7 @@ internal sealed class ImportDataUseCase(
             try
             {
                 file.Position = 0;
-                outcome = await ApplyAsync(handle, request, columns.Value, file, transactional, progress, stopwatch, linked.Token);
+                outcome = await ApplyAsync(handle, request, columns.Value, file, transactional, progress, linked.Token);
             }
             catch (OperationCanceledException) when (linked.IsCancellationRequested)
             {
@@ -185,18 +183,18 @@ internal sealed class ImportDataUseCase(
 
     private static Result<ImportReportDto> Report(
         bool applied, ImportAnalysisDto analysis, long inserted, bool transactional, string? code, string? message, long? failedLine,
-        Stopwatch stopwatch, ConfirmationRequestDto? confirmation) =>
+        ConfirmationRequestDto? confirmation) =>
         new ImportReportDto(
             applied, analysis.RowsRead, inserted, analysis.RowsInvalid, transactional, code, message, failedLine,
-            stopwatch.ElapsedMilliseconds, analysis, confirmation);
+            analysis, confirmation);
 
     private async Task<Result<ImportReportDto>> ApplyAsync(
         SessionHandle handle, ImportRequest request, IReadOnlyList<BrowseColumnDto> columns, FileStream file, bool transactional,
-        IProgress<OperationProgress>? progress, Stopwatch stopwatch, CancellationToken cancellationToken)
+        IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
         if (request.Policy == ImportErrorPolicy.Partial)
         {
-            return await ApplyPartialAsync(handle, request, columns, file, transactional, progress, stopwatch, cancellationToken);
+            return await ApplyPartialAsync(handle, request, columns, file, transactional, progress, cancellationToken);
         }
 
         if (transactional)
@@ -250,7 +248,7 @@ internal sealed class ImportDataUseCase(
                     inserted = 0;
                 }
 
-                return Report(false, pass.Value.Summary, inserted, transactional, fatal.Code, fatal.Message, fatal.Line, stopwatch, null);
+                return Report(false, pass.Value.Summary, inserted, transactional, fatal.Code, fatal.Message, fatal.Line, null);
             }
 
             if (transactional)
@@ -259,11 +257,11 @@ internal sealed class ImportDataUseCase(
                 {
                     return refused.Code == SessionTransactions.CommitUnknown
                         ? refused
-                        : Report(false, pass.Value.Summary, 0, true, refused.Code, refused.Message, null, stopwatch, null);
+                        : Report(false, pass.Value.Summary, 0, true, refused.Code, refused.Message, null, null);
                 }
             }
 
-            return Report(true, pass.Value.Summary, inserted, transactional, null, null, null, stopwatch, null);
+            return Report(true, pass.Value.Summary, inserted, transactional, null, null, null, null);
         }
         catch
         {
@@ -280,17 +278,17 @@ internal sealed class ImportDataUseCase(
     // Each batch is its own transaction: what went in stays, and the report says which rows did not.
     private async Task<Result<ImportReportDto>> ApplyPartialAsync(
         SessionHandle handle, ImportRequest request, IReadOnlyList<BrowseColumnDto> columns, FileStream file, bool transactional,
-        IProgress<OperationProgress>? progress, Stopwatch stopwatch, CancellationToken cancellationToken)
+        IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
         var rows = new RowOutcomes();
 
         ImportReportDto Partial(ImportAnalysisDto analysis, bool applied, string? code, string? message, long? failedLine) =>
-            Report(applied, analysis, rows.Inserted.Count, transactional, code, message, failedLine, stopwatch, null).Value
+            Report(applied, analysis, rows.Inserted.Count, transactional, code, message, failedLine, null).Value
                 with
             { Failures = rows.Failures, InsertedLines = rows.Inserted };
 
         ImportAnalysisDto Unfinished() => new(
-            ObjectNames.Of(request.ObjectId), handle.Context.Environment == EnvironmentKind.Production,
+            handle.Context.Environment == EnvironmentKind.Production,
             rows.Inserted.Count + rows.Failures.Count, rows.Inserted.Count, rows.Failures.Count, false, transactional, [], []);
 
         try
@@ -611,7 +609,7 @@ internal sealed class ImportDataUseCase(
         }
 
         var summary = new ImportAnalysisDto(
-            ObjectNames.Of(request.ObjectId), handle.Context.Environment == EnvironmentKind.Production, read, valid, invalidRows, truncated, transactional,
+            handle.Context.Environment == EnvironmentKind.Production, read, valid, invalidRows, truncated, transactional,
             [.. columns.Where(c => request.Mapping.All(m => m.TargetColumn != c.Name)).Select(c => c.Name)],
             [.. errors.Select(e => new ImportErrorDto(e.Key.Column, e.Key.Code, e.Value.Count, e.Value.Lines))]);
         if (fatal is null && invalidRows > 0 && request.Policy != ImportErrorPolicy.Partial)

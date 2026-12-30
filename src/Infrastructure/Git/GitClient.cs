@@ -237,7 +237,7 @@ internal sealed partial class GitClient : IGitClient
 
         List<string> arguments =
         [
-            "log", "-z", "--no-show-signature", "--format=%H%x1f%an%x1f%aI%x1f%P%x1f%s", "--max-count=100",
+            "log", "-z", "--no-show-signature", "--format=%H%x1f%an%x1f%aI%x1f%s", "--max-count=100",
             "--skip=" + skip.ToString(CultureInfo.InvariantCulture), "--",
         ];
         if (path is not null)

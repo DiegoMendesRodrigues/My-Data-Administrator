@@ -315,9 +315,6 @@
   <data name="EditorClearSecret" xml:space="preserve">
     <value>Quitar la contraseña guardada</value>
   </data>
-  <data name="PropertyName" xml:space="preserve">
-    <value>Nombre</value>
-  </data>
   <data name="NavHistory" xml:space="preserve">
     <value>Historial</value>
   </data>
@@ -567,9 +564,6 @@
   <data name="BrowseOpIsNotNull" xml:space="preserve">
     <value>no es nulo</value>
   </data>
-  <data name="ExportButton" xml:space="preserve">
-    <value>Exportar...</value>
-  </data>
   <data name="ExportHeader" xml:space="preserve">
     <value>Encabezado</value>
   </data>
@@ -665,9 +659,6 @@
   </data>
   <data name="EditSummaryInsert" xml:space="preserve">
     <value>Insertar fila: {0}</value>
-  </data>
-  <data name="EditSummaryDelete" xml:space="preserve">
-    <value>Eliminar fila {0}</value>
   </data>
   <data name="EditApplied" xml:space="preserve">
     <value>{0} cambio(s) aplicado(s).</value>
@@ -1379,9 +1370,6 @@
   </data>
   <data name="ContextNoSession" xml:space="preserve">
     <value>Sin sesión activa</value>
-  </data>
-  <data name="ContextEnvironment" xml:space="preserve">
-    <value>Entorno</value>
   </data>
   <data name="StatusPosition" xml:space="preserve">
     <value>Lín. {0}, col. {1}</value>

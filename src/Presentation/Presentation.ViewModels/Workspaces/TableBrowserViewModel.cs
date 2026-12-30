@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.Connectors;
@@ -7,7 +6,6 @@ using MyDataAdministrator.Application.Contracts.Browsing;
 using MyDataAdministrator.Application.Contracts.Export;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
-using MyDataAdministrator.Presentation.ViewModels.Pages;
 
 using MyDataAdministrator.Presentation.ViewModels.Services;
 
@@ -110,20 +108,6 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
         }
 
         Import = new ImportViewModel(owner, objectId, () => LoadAsync());
-        Operators =
-        [
-            new(nameof(BrowseOperator.Equals), Strings.BrowseOpEquals),
-            new(nameof(BrowseOperator.NotEquals), Strings.BrowseOpNotEquals),
-            new(nameof(BrowseOperator.Contains), Strings.BrowseOpContains),
-            new(nameof(BrowseOperator.StartsWith), Strings.BrowseOpStartsWith),
-            new(nameof(BrowseOperator.Less), Strings.BrowseOpLess),
-            new(nameof(BrowseOperator.LessOrEqual), Strings.BrowseOpLessOrEqual),
-            new(nameof(BrowseOperator.Greater), Strings.BrowseOpGreater),
-            new(nameof(BrowseOperator.GreaterOrEqual), Strings.BrowseOpGreaterOrEqual),
-            new(nameof(BrowseOperator.IsNull), Strings.BrowseOpIsNull),
-            new(nameof(BrowseOperator.IsNotNull), Strings.BrowseOpIsNotNull),
-        ];
-        _selectedOperator = Operators[0];
     }
 
     /// <summary>Table or view name.</summary>
@@ -131,24 +115,6 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
 
     /// <summary>The grid this browser feeds.</summary>
     public ResultGridViewModel Grid { get; }
-
-    /// <summary>Columns the user can filter by.</summary>
-    public ObservableCollection<ChoiceItem> FilterColumns { get; } = [];
-
-    /// <summary>Filter operators.</summary>
-    public IReadOnlyList<ChoiceItem> Operators { get; }
-
-    /// <summary>Column of the filter.</summary>
-    [ObservableProperty]
-    private ChoiceItem? _selectedFilterColumn;
-
-    /// <summary>Operator of the filter.</summary>
-    [ObservableProperty]
-    private ChoiceItem _selectedOperator;
-
-    /// <summary>Text of the filter value.</summary>
-    [ObservableProperty]
-    private string _filterValue = string.Empty;
 
     /// <summary>Message about the page or the last failure.</summary>
     [ObservableProperty]
@@ -177,9 +143,6 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
     /// <summary>Whether <see cref="OrderWarning"/> has text.</summary>
     public bool HasOrderWarning => !string.IsNullOrEmpty(OrderWarning);
 
-    /// <summary>Whether the filter value box is needed.</summary>
-    public bool NeedsValue => SelectedOperator.Value is not (nameof(BrowseOperator.IsNull) or nameof(BrowseOperator.IsNotNull));
-
     /// <summary>The export of the whole table with the filter and the sort on screen.</summary>
     private ExportRequest CreateExportRequest() =>
         new(_owner.Session.SessionId.Value, _objectId, _columns, _sort, _filters, null, ExportFormat.Csv, new ExportOptions(), string.Empty, true);
@@ -203,33 +166,6 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
             { Descending: false } => [new BrowseSort(column, true)],
             _ => [],
         };
-        return ResetAndLoadAsync();
-    }
-
-    [RelayCommand]
-    private Task ApplyAsync()
-    {
-        if (HasPending)
-        {
-            return RefuseWhilePendingAsync();
-        }
-
-        _filters = SelectedFilterColumn is null
-            ? []
-            : [new BrowseFilterDto(SelectedFilterColumn.Value, Enum.Parse<BrowseOperator>(SelectedOperator.Value), NeedsValue ? FilterValue : null)];
-        return ResetAndLoadAsync();
-    }
-
-    [RelayCommand]
-    private Task ClearAsync()
-    {
-        if (HasPending)
-        {
-            return RefuseWhilePendingAsync();
-        }
-
-        FilterValue = string.Empty;
-        _filters = [];
         return ResetAndLoadAsync();
     }
 
@@ -323,8 +259,6 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
         Grid.RaiseLoadState();
     }
 
-    partial void OnSelectedOperatorChanged(ChoiceItem value) => OnPropertyChanged(nameof(NeedsValue));
-
     partial void OnOrderWarningChanged(string? value) => OnPropertyChanged(nameof(HasOrderWarning));
 
     partial void OnIsLoadingChanged(bool value)
@@ -376,16 +310,7 @@ public sealed partial class TableBrowserViewModel : ViewModelBase
             }
 
             var page = result.Value;
-            if (_columns is null)
-            {
-                _columns = page.Columns;
-                foreach (var column in page.Columns)
-                {
-                    FilterColumns.Add(new ChoiceItem(column.Name, column.Name));
-                }
-
-                SelectedFilterColumn ??= FilterColumns.FirstOrDefault();
-            }
+            _columns ??= page.Columns;
 
             // The key and the mode come with the page, so that a later request repeats them.
             _usesKeyset = page.UsesKeyset;

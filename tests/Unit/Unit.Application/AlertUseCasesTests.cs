@@ -182,7 +182,7 @@ public sealed class AlertUseCasesTests
         public Task<Result<MetricsReportDto>> GetReportAsync(Guid sessionId, TimeSpan window, CancellationToken cancellationToken)
         {
             Reports++;
-            return Task.FromResult(Result<MetricsReportDto>.Success(new MetricsReportDto([new(MetricNames.Connections, "count", "instantaneous", Points, null, null)], "server", null, 30)));
+            return Task.FromResult(Result<MetricsReportDto>.Success(new MetricsReportDto([new(MetricNames.Connections, "count", "instantaneous", Points, null, null)], "server", null)));
         }
 
         public Task<Result<int>> PurgeAsync(CancellationToken cancellationToken) => Task.FromResult(Result<int>.Success(0));

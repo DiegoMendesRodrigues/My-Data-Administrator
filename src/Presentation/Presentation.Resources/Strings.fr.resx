@@ -315,9 +315,6 @@
   <data name="EditorClearSecret" xml:space="preserve">
     <value>Supprimer le mot de passe enregistré</value>
   </data>
-  <data name="PropertyName" xml:space="preserve">
-    <value>Nom</value>
-  </data>
   <data name="NavHistory" xml:space="preserve">
     <value>Historique</value>
   </data>
@@ -567,9 +564,6 @@
   <data name="BrowseOpIsNotNull" xml:space="preserve">
     <value>n'est pas nul</value>
   </data>
-  <data name="ExportButton" xml:space="preserve">
-    <value>Exporter...</value>
-  </data>
   <data name="ExportHeader" xml:space="preserve">
     <value>En-tête</value>
   </data>
@@ -665,9 +659,6 @@
   </data>
   <data name="EditSummaryInsert" xml:space="preserve">
     <value>Insérer la ligne : {0}</value>
-  </data>
-  <data name="EditSummaryDelete" xml:space="preserve">
-    <value>Supprimer la ligne {0}</value>
   </data>
   <data name="EditApplied" xml:space="preserve">
     <value>{0} modification(s) appliquée(s).</value>
@@ -1379,9 +1370,6 @@
   </data>
   <data name="ContextNoSession" xml:space="preserve">
     <value>Aucune session active</value>
-  </data>
-  <data name="ContextEnvironment" xml:space="preserve">
-    <value>Environnement</value>
   </data>
   <data name="StatusPosition" xml:space="preserve">
     <value>Lig {0}, Col {1}</value>

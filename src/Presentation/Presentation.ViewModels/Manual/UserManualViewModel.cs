@@ -9,8 +9,7 @@ namespace MyDataAdministrator.Presentation.ViewModels.Manual;
 /// <param name="Id">Section it opens.</param>
 /// <param name="Title">Heading.</param>
 /// <param name="Number">Number of the chapter, or <c>null</c> for a section.</param>
-/// <param name="IsSection">Whether it is indented under a chapter.</param>
-public sealed record ManualEntry(string Id, string Title, string? Number, bool IsSection)
+public sealed record ManualEntry(string Id, string Title, string? Number)
 {
     /// <summary>Whether the number badge is shown.</summary>
     public bool HasNumber => Number is not null;
@@ -51,7 +50,7 @@ public sealed partial class UserManualViewModel : ObservableObject
                 if (section.Level < 3)
                 {
                     var number = section.Level == 1 ? chapter.Number.ToString(CultureInfo.InvariantCulture) : null;
-                    entries.Add(new ManualEntry(section.Id, section.Title, number, section.Level > 1));
+                    entries.Add(new ManualEntry(section.Id, section.Title, number));
                 }
             }
         }

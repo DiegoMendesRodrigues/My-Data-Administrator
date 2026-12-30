@@ -81,7 +81,7 @@ public sealed class DataImportTests : IDisposable
             [new ImportColumnMapping(0, "id"), new ImportColumnMapping(1, "name"), new ImportColumnMapping(2, "price")],
             policy, 2, maxRows, 5, token);
 
-    private async Task<ImportReportDto> ConfirmAndRunAsync(Guid id, ImportRequest request)
+    private async Task<ImportReportDto> ConfirmAndRunAsync(ImportRequest request)
     {
         var asked = await UseCase().ExecuteAsync(request, null, Ct);
         Assert.NotNull(asked.Value.Confirmation);
@@ -183,7 +183,7 @@ public sealed class DataImportTests : IDisposable
         var (id, _) = Open();
         var path = File("id,name,price\n1,Ana,abc\n2,Bia,2\n3,Caio\n4,Dora,4\n");
 
-        var report = await ConfirmAndRunAsync(id, Request(id, path, ImportErrorPolicy.Skip));
+        var report = await ConfirmAndRunAsync(Request(id, path, ImportErrorPolicy.Skip));
 
         Assert.True(report.Applied);
         Assert.Equal((4, 2, 2), (report.RowsRead, report.RowsInserted, report.RowsSkipped));
@@ -214,7 +214,7 @@ public sealed class DataImportTests : IDisposable
             : Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 1, TimeSpan.Zero, null)));
         var path = File("id,name,price\n1,Ana,1\n2,Bia,2\n3,Caio,3\n");
 
-        var report = await ConfirmAndRunAsync(id, Request(id, path, ImportErrorPolicy.Skip));
+        var report = await ConfirmAndRunAsync(Request(id, path, ImportErrorPolicy.Skip));
 
         Assert.False(report.Applied);
         Assert.Equal("db.constraint", report.ErrorCode);
@@ -274,7 +274,7 @@ public sealed class DataImportTests : IDisposable
         var (id, session) = Open();
         var path = File("id,name,price\n1,Ana,1\n2,Bia,2\n3,Cid,3\n4,Dai,4\n5,Eva,5\n");
 
-        var report = await ConfirmAndRunAsync(id, Request(id, path));
+        var report = await ConfirmAndRunAsync(Request(id, path));
 
         Assert.True(report.Applied);
         Assert.Equal(5, report.RowsInserted);
@@ -293,7 +293,7 @@ public sealed class DataImportTests : IDisposable
             : Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 2, TimeSpan.Zero, null)));
         var path = File("id,name,price\n1,Ana,1\n2,Bia,2\n3,Cid,3\n4,Dai,4\n");
 
-        var report = await ConfirmAndRunAsync(id, Request(id, path));
+        var report = await ConfirmAndRunAsync(Request(id, path));
 
         Assert.False(report.Applied);
         Assert.Equal("db.fail", report.ErrorCode);
@@ -307,7 +307,7 @@ public sealed class DataImportTests : IDisposable
         var (id, session) = Open(transactions: false);
         var path = File("id,name,price\n1,Ana,1\n");
 
-        var report = await ConfirmAndRunAsync(id, Request(id, path));
+        var report = await ConfirmAndRunAsync(Request(id, path));
 
         Assert.True(report.Applied);
         Assert.False(report.Transactional);
@@ -373,7 +373,7 @@ public sealed class DataImportTests : IDisposable
         var (id, session) = Open();
         session.FailCommitWith = Error.Conflict("db.serialization", "Retry.");
 
-        var report = await ConfirmAndRunAsync(id, Request(id, File("id,name,price\n1,Ana,1\n")));
+        var report = await ConfirmAndRunAsync(Request(id, File("id,name,price\n1,Ana,1\n")));
 
         Assert.Equal((false, 0L, "db.serialization"), (report.Applied, report.RowsInserted, report.ErrorCode));
         Assert.False(session.InTransaction);
@@ -401,7 +401,7 @@ public sealed class DataImportTests : IDisposable
         _connector.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 2, TimeSpan.Zero, null)));
         var (id, session) = Open();
 
-        var report = await ConfirmAndRunAsync(id, Request(id, File("id,name,price\n1,a,1\n2,b,2\n3,c,3\n")));
+        var report = await ConfirmAndRunAsync(Request(id, File("id,name,price\n1,a,1\n2,b,2\n3,c,3\n")));
 
         Assert.Equal((false, 0L, "import.row_not_inserted"), (report.Applied, report.RowsInserted, report.ErrorCode));
         Assert.Equal((0, 1), (session.Commits, session.Rollbacks));
@@ -416,7 +416,7 @@ public sealed class DataImportTests : IDisposable
             ? Result<QueryExecutionResult>.Failure(Error.Validation("db.constraint", "Duplicate key."))
             : Result<QueryExecutionResult>.Success(new QueryExecutionResult([], 1, TimeSpan.Zero, null)));
 
-        var report = await ConfirmAndRunAsync(id, Request(id, File("id,name,price\n1,a,1\n2,b,2\n3,c,3\n4,d,4\n")));
+        var report = await ConfirmAndRunAsync(Request(id, File("id,name,price\n1,a,1\n2,b,2\n3,c,3\n4,d,4\n")));
 
         Assert.Equal((false, 2L, 4L), (report.Applied, report.RowsInserted, report.FailedLine));
         Assert.False(report.Transactional);
@@ -481,7 +481,7 @@ public sealed class DataImportTests : IDisposable
         var path = File("id,name,price\n1,a,1\n2,dup,2\n3,c,x\n4,d,4\n");
         var request = Request(id, path, ImportErrorPolicy.Partial);
 
-        var report = await ConfirmAndRunAsync(id, request);
+        var report = await ConfirmAndRunAsync(request);
 
         Assert.True(report.Applied);
         Assert.Equal((4L, 2L), (report.RowsRead, report.RowsInserted));

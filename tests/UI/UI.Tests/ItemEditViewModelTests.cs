@@ -24,7 +24,7 @@ internal sealed partial class FakeBackend :
     public Result<Unit> ItemApplyResult { get; set; } = Unit.Value;
 
     public KeySnapshot Key { get; set; } = new(
-        0, "queue"u8.ToArray(), KeyKind.List, TimeSpan.FromSeconds(60), 3, null,
+        KeyKind.List, TimeSpan.FromSeconds(60), 3, null,
         [new(0, null, "a"u8.ToArray(), null, false), new(1, null, "b"u8.ToArray(), null, false), new(2, null, "c"u8.ToArray(), null, false)]);
 
     private static ConfirmationRequestDto Question(bool destructive) =>
@@ -34,7 +34,7 @@ internal sealed partial class FakeBackend :
         Task.FromResult(Result<DocumentSnapshot>.Success(new DocumentSnapshot("{\"_id\":1,\"a\":1}", "{\"a\":1}", DocumentReadOnlyReason.None)));
 
     Task<Result<DocumentPreviewDto>> IPreviewDocumentChangeUseCase.ExecuteAsync(DocumentChangeRequest request, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<DocumentPreviewDto>.Success(new DocumentPreviewDto([new("a", "1", "2")], false, Question(false))));
+        Task.FromResult(Result<DocumentPreviewDto>.Success(new DocumentPreviewDto([new("a", "1", "2")], Question(false))));
 
     Task<Result<Unit>> IApplyDocumentChangeUseCase.ExecuteAsync(DocumentChangeRequest request, CancellationToken cancellationToken)
     {

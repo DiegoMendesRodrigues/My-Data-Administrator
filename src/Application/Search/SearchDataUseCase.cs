@@ -113,7 +113,6 @@ internal sealed class SearchDataUseCase(
     {
         var findings = new List<DataFindingDto>();
         var notSearched = new List<NotSearchedDto>();
-        var searched = 0;
         var cancelled = false;
         for (var i = 0; i < request.Tables.Count; i++)
         {
@@ -161,7 +160,6 @@ internal sealed class SearchDataUseCase(
                 continue;
             }
 
-            searched++;
             if (result.Value.Cut)
             {
                 notSearched.Add(new NotSearchedDto(table.Display, NotSearchedReason.Cut));
@@ -180,7 +178,7 @@ internal sealed class SearchDataUseCase(
         }
 
         progress?.Report(new OperationProgress(string.Empty, request.Tables.Count, request.Tables.Count, null));
-        return new DataSearchDto(findings, notSearched, searched, cancelled);
+        return new DataSearchDto(findings, notSearched, cancelled);
     }
 
     private sealed record TableFindings(IReadOnlyList<DataFindingDto> Findings, bool Cut, bool ColumnsLeftOut);

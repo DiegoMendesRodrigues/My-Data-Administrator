@@ -473,20 +473,17 @@ public sealed class ManualScreenshots
             await SettleAsync();
             Save(_window, "table-data");
 
-            browser.SelectedFilterColumn = browser.FilterColumns.Single(f => f.Value == c.Columns[2]);
-            browser.SelectedOperator = browser.Operators.Single(f => f.Value == "Equals");
-            browser.FilterValue = demo.City;
-            await browser.ApplyCommand.ExecuteAsync(null);
+            await browser.ApplyCriteriaAsync([new(c.Columns[2], Application.Abstractions.Connectors.BrowseOperator.Equals, demo.City)], []);
             await WaitAsync(() => !browser.IsLoading);
             await SettleAsync();
             Assert.NotEmpty(result.Rows);
             Save(_window, "table-filter");
 
-            await browser.ClearCommand.ExecuteAsync(null);
+            await browser.ApplyCriteriaAsync([], []);
             await WaitAsync(() => !browser.IsLoading && result.CanEditRows);
             result.SelectedRow = result.Rows[1];
             Pump();
-            result.Editor!.EditSelectedCommand.Execute(null);
+            result.Editor!.DuplicateSelectedCommand.Execute(null);
             await SettleAsync();
             Assert.True(result.Editor.IsEditing, result.Editor.EditStatus);
             Save(_window, "row-edit");

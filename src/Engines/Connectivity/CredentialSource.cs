@@ -61,7 +61,7 @@ internal sealed class CredentialSource(ISecretStore secrets, IEnumerable<IAccess
         }
 
         var issued = await provider
-            .AcquireAsync(new AccessTokenRequest(identity.Kind, identity.Service, host, port, profile.UserName, profile.ProviderOptions), cancellationToken)
+            .AcquireAsync(new AccessTokenRequest(identity.Service, host, port, profile.UserName, profile.ProviderOptions), cancellationToken)
             .ConfigureAwait(false);
         return issued.IsFailure ? issued.Error : Result<SecretLease?>.Success(issued.Value);
     }

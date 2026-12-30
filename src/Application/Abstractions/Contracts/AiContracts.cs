@@ -46,9 +46,8 @@ public static class AiProviderKinds
 /// <param name="DisplayName">Name given by the user.</param>
 /// <param name="Endpoint">Base address.</param>
 /// <param name="Model">Chosen model.</param>
-/// <param name="IsRemote">Whether what is sent leaves this computer.</param>
 /// <param name="HasKey">Whether a key is stored.</param>
-public sealed record AiProviderDto(Guid Id, string Kind, string DisplayName, string Endpoint, string Model, bool IsRemote, bool HasKey);
+public sealed record AiProviderDto(Guid Id, string Kind, string DisplayName, string Endpoint, string Model, bool HasKey);
 
 /// <summary>Creates or changes a provider.</summary>
 /// <param name="Id">Null to create.</param>

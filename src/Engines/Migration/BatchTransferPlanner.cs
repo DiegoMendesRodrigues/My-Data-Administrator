@@ -15,8 +15,6 @@ namespace MyDataAdministrator.Engines.Migration;
 /// </summary>
 internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchTransferPlanner
 {
-    private const int ClusteredLimit = 450;
-    private const int NonClusteredLimit = 850;
     private static readonly int[] TextSizes = [50, 100, 200, 255];
     private static readonly string[] Spatial = ["geometry", "geography", "point", "linestring", "polygon", "multipoint", "multilinestring", "multipolygon", "geometrycollection", "hierarchyid"];
 

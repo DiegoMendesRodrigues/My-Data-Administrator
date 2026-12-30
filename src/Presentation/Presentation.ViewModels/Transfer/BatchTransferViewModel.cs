@@ -240,9 +240,6 @@ public sealed partial class BatchTransferViewModel : ViewModelBase
     public string TableHeader => Strings.BatchColumnTable;
 
     /// <summary>Column header.</summary>
-    public string TargetHeader => Strings.BatchTargetName;
-
-    /// <summary>Column header.</summary>
     public string DetailHeader => Strings.BatchColumnDetail;
 
     /// <summary>Column header.</summary>

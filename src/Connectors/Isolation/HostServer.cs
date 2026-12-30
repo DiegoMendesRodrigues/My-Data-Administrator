@@ -113,9 +113,6 @@ public static class HostServer
                         }
 
                         break;
-                    case Wire.Ping:
-                        await SendAsync(Wire.Build(Wire.Pong)).ConfigureAwait(false);
-                        break;
                     case Wire.Close:
                         await DisposeAllAsync().ConfigureAwait(false);
                         await SendAsync(Wire.Build(Wire.Ok)).ConfigureAwait(false);

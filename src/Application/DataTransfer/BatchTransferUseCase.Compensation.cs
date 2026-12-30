@@ -322,9 +322,9 @@ internal sealed partial class BatchTransferUseCase
                     .Concat(target.Indexes.Where(i => i.IsUnique).Select(i => i.Columns));
                 foreach (var columns in sets)
                 {
-                    if (await ProbeAsync(source, new SchemaProbe(SchemaProbeKind.DuplicateKeys, from, columns), cancellationToken) is > 0 and var groups)
+                    if (await ProbeAsync(source, new SchemaProbe(SchemaProbeKind.DuplicateKeys, from, columns), cancellationToken) is > 0)
                     {
-                        found.Add(new BatchDroppedRule(from.Schema, from.Name, BatchRuleKind.Key, columns, groups));
+                        found.Add(new BatchDroppedRule(from.Schema, from.Name, BatchRuleKind.Key, columns));
                     }
                 }
 

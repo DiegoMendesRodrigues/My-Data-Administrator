@@ -18,14 +18,12 @@ public static class AccessTokenKinds
 }
 
 /// <summary>What an identity provider needs to issue a database token. Holds no secret.</summary>
-/// <param name="Kind">Identity provider (<see cref="AccessTokenKinds"/>).</param>
 /// <param name="Service">Cloud service the token is for (<c>rds</c>, <c>dsql</c>, <c>sql</c>, <c>cloudsql</c>).</param>
 /// <param name="Host">Host of the database server.</param>
 /// <param name="Port">Port of the database server.</param>
 /// <param name="UserName">Database user the token is for, if any.</param>
 /// <param name="Options">Non-sensitive options of the profile (region, profile name, tenant).</param>
 public sealed record AccessTokenRequest(
-    string Kind,
     string Service,
     string Host,
     int Port,

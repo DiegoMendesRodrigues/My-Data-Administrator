@@ -239,7 +239,7 @@ internal sealed class PocDebugger : IAsyncDisposable
     public async Task StepAsync(Stop stop)
     {
         _stepping = true;
-        await ReacquireAsync(stop);
+        await ReacquireAsync();
         await UnlockAsync(1 + (int)(stop.Step % 2));
         await UnlockAsync(LineKey(stop.Line, (int)(stop.LineHit % 2)));
     }
@@ -247,7 +247,7 @@ internal sealed class PocDebugger : IAsyncDisposable
     public async Task ContinueAsync(Stop stop)
     {
         _stepping = false;
-        await ReacquireAsync(stop);
+        await ReacquireAsync();
         await UnlockAsync(1);
         await UnlockAsync(2);
         await UnlockAsync(LineKey(stop.Line, (int)(stop.LineHit % 2)));
@@ -275,7 +275,7 @@ internal sealed class PocDebugger : IAsyncDisposable
     private static int LineKey(int line, int parity) => 10 + (line * 2) + parity;
 
     // While the target is stopped, the control session takes back every key released before, except the ones it waits on now.
-    private async Task ReacquireAsync(Stop stop)
+    private async Task ReacquireAsync()
     {
         foreach (var line in _breakpoints)
         {

@@ -151,9 +151,6 @@ public sealed class GitHostingUseCasesTests
         public Task<Result<HostedRepositoryListDto>> ListAsync(ReadOnlyMemory<char> token, CancellationToken cancellationToken) =>
             Done("list", new HostedRepositoryListDto([Repository], false));
 
-        public Task<Result<HostedRepositoryDto>> GetAsync(ReadOnlyMemory<char> token, string fullName, CancellationToken cancellationToken) =>
-            Done("get " + fullName, Repository);
-
         public Task<Result<HostedRepositoryDto>> CreateAsync(
             ReadOnlyMemory<char> token, string? organization, string name, string description, bool isPrivate, CancellationToken cancellationToken) =>
             Done($"create {name} private={isPrivate}", Repository);

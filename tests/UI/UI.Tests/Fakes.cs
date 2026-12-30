@@ -537,7 +537,7 @@ internal sealed partial class FakeBackend :
 
     Task<Result<MyDataAdministrator.Application.Contracts.Ai.AiProviderDto>> MyDataAdministrator.Application.Abstractions.UseCases.IAiProviderUseCases.SaveAsync(MyDataAdministrator.Application.Contracts.Ai.SaveAiProviderRequest request, CancellationToken cancellationToken)
     {
-        var saved = new MyDataAdministrator.Application.Contracts.Ai.AiProviderDto(request.Id ?? Guid.NewGuid(), request.Kind, request.DisplayName, request.Endpoint, request.Model, false, request.ApiKey is { Length: > 0 });
+        var saved = new MyDataAdministrator.Application.Contracts.Ai.AiProviderDto(request.Id ?? Guid.NewGuid(), request.Kind, request.DisplayName, request.Endpoint, request.Model, request.ApiKey is { Length: > 0 });
         AiProviders.RemoveAll(p => p.Id == saved.Id);
         AiProviders.Add(saved);
         return Task.FromResult(Result<MyDataAdministrator.Application.Contracts.Ai.AiProviderDto>.Success(saved));
@@ -657,7 +657,7 @@ internal sealed partial class FakeBackend :
     public int MetricsCollected { get; private set; }
 
     public MyDataAdministrator.Application.Contracts.Monitoring.MetricsReportDto MetricsReport { get; set; } = new(
-        [new("connections", "count", "instantaneous", [new(DateTimeOffset.UtcNow.AddMinutes(-1), 3), new(DateTimeOffset.UtcNow, 5)], 5, 2)], "server", null, 30);
+        [new("connections", "count", "instantaneous", [new(DateTimeOffset.UtcNow.AddMinutes(-1), 3), new(DateTimeOffset.UtcNow, 5)], 5, 2)], "server", null);
 
     Task<Result<int>> MyDataAdministrator.Application.Abstractions.UseCases.IMetricsUseCases.CollectAsync(Guid sessionId, CancellationToken cancellationToken)
     {
@@ -837,7 +837,7 @@ internal sealed partial class FakeBackend :
     public List<MyDataAdministrator.Application.Contracts.Export.ExportRequest> ExportRequests { get; } = [];
 
     public Func<MyDataAdministrator.Application.Contracts.Export.ExportRequest, Result<MyDataAdministrator.Application.Contracts.Export.ExportReportDto>> Export { get; set; } =
-        _ => new MyDataAdministrator.Application.Contracts.Export.ExportReportDto(3, false, 2048, 5, []);
+        _ => new MyDataAdministrator.Application.Contracts.Export.ExportReportDto(3, false, 2048, []);
 
     Task<Result<MyDataAdministrator.Application.Contracts.Export.ExportReportDto>> IExportDataUseCase.ExecuteAsync(
         MyDataAdministrator.Application.Contracts.Export.ExportRequest request, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
@@ -1051,8 +1051,6 @@ internal sealed partial class FakeBackend :
         VaultUpdates.Add((userName, password));
         return Task.FromResult(Result.Success());
     }
-
-    IReadOnlyList<CatalogFolder> ICatalogUseCases.Folders(Guid sessionId) => [];
 
     Task<Result<CatalogListing>> ICatalogUseCases.ListAsync(Guid sessionId, CatalogFolderKind folder, CancellationToken cancellationToken) =>
         Task.FromResult(Result<CatalogListing>.Success(new CatalogListing([.. CatalogNames.Select(n => new CatalogItem(n, n, null, []))], false)));

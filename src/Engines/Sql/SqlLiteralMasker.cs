@@ -60,7 +60,7 @@ internal sealed class SqlLiteralMasker(ISqlDialectRegistry dialects) : ISqlLiter
         }
 
         text.Append(sql, copied, sql.Length - copied);
-        return new MaskedSql(text.ToString(), new Dictionary<string, string>(originals));
+        return new MaskedSql(text.ToString());
     }
 
     private static Error Ambiguous { get; } = Error.Validation(

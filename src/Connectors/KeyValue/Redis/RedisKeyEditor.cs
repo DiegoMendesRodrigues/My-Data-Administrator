@@ -24,7 +24,6 @@ internal sealed class RedisKeyEditor : IKeyValueEditProvider
 
     private const int MaxStreamEntries = 1_000;
 
-    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
     public async Task<Result<KeySnapshot>> ReadAsync(
         IDatabaseSession session, int database, byte[] key, IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
@@ -44,7 +43,7 @@ internal sealed class RedisKeyEditor : IKeyValueEditProvider
         try
         {
             var db = redis.Multiplexer.GetDatabase(database);
-            var snapshot = ReadSnapshotAsync(db, redis.Multiplexer, database, key, progress, cancellationToken);
+            var snapshot = ReadSnapshotAsync(db, redis.Multiplexer, key, progress, cancellationToken);
             return await snapshot.WaitAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -332,7 +331,7 @@ internal sealed class RedisKeyEditor : IKeyValueEditProvider
         multiplexer.GetServer(multiplexer.GetEndPoints()[0]).Version;
 
     private static async Task<Result<KeySnapshot>> ReadSnapshotAsync(
-        IDatabase db, IConnectionMultiplexer multiplexer, int number, byte[] name,
+        IDatabase db, IConnectionMultiplexer multiplexer, byte[] name,
         IProgress<OperationProgress>? progress, CancellationToken cancellationToken)
     {
         var key = (RedisKey)name;
@@ -449,7 +448,7 @@ internal sealed class RedisKeyEditor : IKeyValueEditProvider
             }
         }
 
-        return new KeySnapshot(number, name, kind, ttl, length, text, items) { Groups = groups };
+        return new KeySnapshot(kind, ttl, length, text, items) { Groups = groups };
     }
 
     private static byte[] Fields(StreamEntry entry) => JsonSerializer.SerializeToUtf8Bytes(
@@ -502,30 +501,6 @@ internal sealed class RedisKeyEditor : IKeyValueEditProvider
             {
                 items[i] = items[i] with { ReadOnly = true };
             }
-        }
-    }
-
-    /// <summary>Text that can be edited: UTF-8 and at most 1 MiB; anything else is shown and never written.</summary>
-    internal static bool Editable(byte[]? value)
-    {
-        if (value is null)
-        {
-            return true;
-        }
-
-        if (value.Length > MaxValueBytes)
-        {
-            return false;
-        }
-
-        try
-        {
-            StrictUtf8.GetString(value);
-            return true;
-        }
-        catch (ArgumentException)
-        {
-            return false;
         }
     }
 }

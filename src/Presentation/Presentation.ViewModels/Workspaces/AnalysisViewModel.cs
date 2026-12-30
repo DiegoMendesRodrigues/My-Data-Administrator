@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Aggregation;
 using MyDataAdministrator.Application.Contracts.Queries;
@@ -220,9 +219,6 @@ public sealed partial class AnalysisViewModel : ViewModelBase
         Open(scope, result.Value);
         return true;
     }
-
-    [RelayCommand(AllowConcurrentExecutions = false)]
-    private Task CalculateNowAsync() => RunAsync();
 
     private Task<Result<AggregateResult>> CalculateAsync(string scope, AggregateSpec spec, OperationViewModel.Run run)
     {

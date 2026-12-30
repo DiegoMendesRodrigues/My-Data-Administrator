@@ -40,5 +40,4 @@ public sealed record MetricSeriesDto(string Metric, string Unit, string Granular
 /// <param name="Series">The series that have points.</param>
 /// <param name="Origin">Where the numbers come from.</param>
 /// <param name="EmptyReason"><c>no_samples</c> or <c>unsupported</c> when there is nothing to show; the interface says why.</param>
-/// <param name="SampleIntervalSeconds">How often the collector reads while a session is open.</param>
-public sealed record MetricsReportDto(IReadOnlyList<MetricSeriesDto> Series, string Origin, string? EmptyReason, int SampleIntervalSeconds);
+public sealed record MetricsReportDto(IReadOnlyList<MetricSeriesDto> Series, string Origin, string? EmptyReason);

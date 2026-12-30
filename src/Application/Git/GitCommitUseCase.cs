@@ -30,7 +30,7 @@ internal sealed class GitCommitUseCase(
 
                 var findings = PublicationScanner.Scan(staged.Value, credentials);
                 var ticket = tokens.Issue(projectId, GitProject.HashOf(GitProject.Lines(staged.Value, findings)));
-                return new GitCommitPreview(staged.Value.Files, findings, ticket.Token);
+                return new GitCommitPreview(findings, ticket.Token);
             },
             cancellationToken);
 

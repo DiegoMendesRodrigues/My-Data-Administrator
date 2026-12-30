@@ -198,7 +198,7 @@ public sealed class CompareViewModelTests
         Assert.Null(backend.LastSync);
         Assert.False(page.ApplyCommand.CanExecute(null));
 
-        backend.MigrationRuns.Add(new(Guid.NewGuid(), null, DateTimeOffset.UnixEpoch, MyDataAdministrator.Domain.Migration.MigrationStatus.Applied, 1, 1, true, null));
+        backend.MigrationRuns.Add(new(DateTimeOffset.UnixEpoch, MyDataAdministrator.Domain.Migration.MigrationStatus.Applied, 1, 1, true, null));
         await page.ConfirmApplyCommand.ExecuteAsync(null);
 
         Assert.Equal("tok", backend.LastSync!.ConfirmationToken);

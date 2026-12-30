@@ -4,8 +4,7 @@ namespace MyDataAdministrator.Application.Abstractions.Sql;
 
 /// <summary>A statement with values and comments replaced by markers.</summary>
 /// <param name="Text">The masked text.</param>
-/// <param name="Originals">Marker to original text; kept in memory only.</param>
-public sealed record MaskedSql(string Text, IReadOnlyDictionary<string, string> Originals);
+public sealed record MaskedSql(string Text);
 
 /// <summary>Replaces what may carry data before a statement leaves the computer (ADR-MDA-049).</summary>
 public interface ISqlLiteralMasker

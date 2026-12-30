@@ -1,9 +1,7 @@
-using System.Text;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.MongoDb;
-using MyDataAdministrator.Connectors.Redis;
 
 namespace MyDataAdministrator.UnitTests.Connectors;
 
@@ -68,15 +66,6 @@ public sealed class ItemEditorTests
         var plan = MongoDbDocumentEditor.Plan(new DocumentChange(DocumentChangeKind.Delete, "{\"_id\":1,\"a\":1}", null));
 
         Assert.Contains("$$ROOT", plan.Value.Filter!.ToJson(), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void RedisValues_AreEditableOnlyAsUtf8UpToOneMegabyte()
-    {
-        Assert.True(RedisKeyEditor.Editable(Encoding.UTF8.GetBytes("olá")));
-        Assert.True(RedisKeyEditor.Editable(null));
-        Assert.False(RedisKeyEditor.Editable([0xFF, 0xFE]));
-        Assert.False(RedisKeyEditor.Editable(new byte[RedisKeyEditor.MaxValueBytes + 1]));
     }
 
     private static BsonDocument EveryType() => new()

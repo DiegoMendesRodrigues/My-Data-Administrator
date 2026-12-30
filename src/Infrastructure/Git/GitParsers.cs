@@ -59,8 +59,8 @@ internal static class GitParsers
     public static IReadOnlyList<GitCommitDto> Log(string output) =>
         [.. output.Split('\0', StringSplitOptions.RemoveEmptyEntries)
             .Select(r => r.TrimStart('\n').Split('\u001f'))
-            .Where(f => f.Length >= 5)
-            .Select(f => new GitCommitDto(f[0], f[1], Date(f[2]), f[4], f[3].Contains(' ', StringComparison.Ordinal)))];
+            .Where(f => f.Length >= 4)
+            .Select(f => new GitCommitDto(f[0], f[1], Date(f[2]), f[3]))];
 
     // Whoever made the commit chose its date and time zone, and Git keeps what .NET cannot represent.
     private static DateTimeOffset Date(string text) =>

@@ -288,25 +288,6 @@ public sealed partial class TableBrowserViewModel
         EditStatus = null;
     }
 
-    /// <summary>Opens the selected row in the form.</summary>
-    [RelayCommand]
-    private void EditSelected()
-    {
-        if (!CanEdit || _columns is null)
-        {
-            return;
-        }
-
-        if (SelectedGrid.SelectedRow?.Raw is not { } raw)
-        {
-            EditStatus = Strings.EditSelectRow;
-            EditStatusIsError = true;
-            return;
-        }
-
-        OpenForm(Strings.Format(Strings.EditSummaryUpdate, KeyText(KeyOf(raw)!), string.Empty).TrimEnd(' ', ':'), RowChangeKind.Update, raw);
-    }
-
     /// <summary>Opens an empty form for a new row.</summary>
     [RelayCommand]
     private void NewRow()
@@ -432,27 +413,6 @@ public sealed partial class TableBrowserViewModel
         {
             IsSaving = false;
         }
-    }
-
-    /// <summary>Marks the selected row for deletion.</summary>
-    [RelayCommand]
-    private void DeleteSelected()
-    {
-        if (!CanEdit || _columns is null)
-        {
-            return;
-        }
-
-        if (SelectedGrid.SelectedRow?.Raw is not { } raw)
-        {
-            EditStatus = Strings.EditSelectRow;
-            EditStatusIsError = true;
-            return;
-        }
-
-        var key = KeyOf(raw)!;
-        AddPending(new PendingChangeViewModel(
-            new RowChangeDto(RowChangeKind.Delete, key, []), KeyText(key), Strings.Format(Strings.EditSummaryDelete, KeyText(key))));
     }
 
     /// <summary>Label.</summary>

@@ -89,7 +89,7 @@ internal sealed class MetricsUseCases(
 
         if (handle.Connector.Monitoring is not { } provider)
         {
-            return new MetricsReportDto([], "server", "unsupported", IntervalSeconds);
+            return new MetricsReportDto([], "server", "unsupported");
         }
 
         window = window <= TimeSpan.Zero || window > Retention ? Retention : window;
@@ -121,7 +121,7 @@ internal sealed class MetricsUseCases(
         }
 
         series = series.Where(s => s.Points.Count > 0).OrderBy(s => OrderOf(s.Metric)).ToList();
-        return new MetricsReportDto(series, provider.Origin, series.Count == 0 ? "no_samples" : null, IntervalSeconds);
+        return new MetricsReportDto(series, provider.Origin, series.Count == 0 ? "no_samples" : null);
     }
 
     public Task<Result<int>> PurgeAsync(CancellationToken cancellationToken) =>

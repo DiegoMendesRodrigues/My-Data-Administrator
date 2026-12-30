@@ -7,7 +7,7 @@ namespace MyDataAdministrator.Application.Abstractions.UseCases;
 public sealed record GitOverviewDto(GitRepositoryDto Repository, GitStatusDto? Status);
 
 /// <summary>What a commit will record, with the findings and the token that confirms exactly it.</summary>
-public sealed record GitCommitPreview(IReadOnlyList<string> Files, IReadOnlyList<PublicationFinding> Findings, string Token);
+public sealed record GitCommitPreview(IReadOnlyList<PublicationFinding> Findings, string Token);
 
 /// <summary>What a push will send, with the findings and the token that confirms exactly it.</summary>
 public sealed record GitPushPreview(

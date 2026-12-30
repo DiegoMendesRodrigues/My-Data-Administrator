@@ -230,7 +230,6 @@ public sealed class ConnectionManagementViewModelTests
         Assert.Equal(["Ana", "Bia"], grid.Rows.Select(r => r.Cells[1]));
         Assert.True(browser.NextCommand.CanExecute(null));
         Assert.False(browser.PreviousCommand.CanExecute(null));
-        Assert.Equal(["id", "name"], browser.FilterColumns.Select(c => c.Value));
 
         await browser.NextCommand.ExecuteAsync(null);
         Assert.Equal([2L], backend.BrowseRequests[^1].AfterKey);
@@ -262,15 +261,12 @@ public sealed class ConnectionManagementViewModelTests
         await browser.SortCommand.ExecuteAsync("name");
         Assert.Empty(backend.BrowseRequests[^1].Sort);
 
-        browser.SelectedFilterColumn = browser.FilterColumns[1];
-        browser.SelectedOperator = browser.Operators.First(o => o.Value == nameof(MyDataAdministrator.Application.Abstractions.Connectors.BrowseOperator.Contains));
-        browser.FilterValue = "an";
-        await browser.ApplyCommand.ExecuteAsync(null);
+        await browser.ApplyCriteriaAsync([new("name", MyDataAdministrator.Application.Abstractions.Connectors.BrowseOperator.Contains, "an")], []);
         var filter = Assert.Single(backend.BrowseRequests[^1].Filters);
         Assert.Equal(("name", "an"), (filter.Column, filter.Value));
         Assert.Equal(0, backend.BrowseRequests[^1].Offset);
 
-        await browser.ClearCommand.ExecuteAsync(null);
+        await browser.ApplyCriteriaAsync([], []);
         Assert.Empty(backend.BrowseRequests[^1].Filters);
     }
 
@@ -314,19 +310,12 @@ public sealed class ConnectionManagementViewModelTests
         var (backend, workspace, browser) = await OpenEditableAsync();
         Assert.True(browser.CanEdit);
 
-        workspace.Results[0].SelectedRow = workspace.Results[0].Rows[0];
-        browser.EditSelectedCommand.Execute(null);
-        Assert.True(browser.IsEditing);
-        Assert.True(browser.Fields[0].IsEditable);
-        browser.Fields[1].Text = "Ana Maria";
-        browser.ApplyEditCommand.Execute(null);
+        Assert.True(browser.SetCell(workspace.Results[0].Rows[0].Raw, 1, "Ana Maria"));
         browser.NewRowCommand.Execute(null);
         browser.Fields[1].Text = "Caio";
         browser.ApplyEditCommand.Execute(null);
-        workspace.Results[0].SelectedRow = workspace.Results[0].Rows[1];
-        browser.DeleteSelectedCommand.Execute(null);
 
-        Assert.Equal(3, browser.Pending.Count);
+        Assert.Equal(2, browser.Pending.Count);
         Assert.False(browser.NextCommand.CanExecute(null));
         var loads = backend.BrowseRequests.Count;
         await browser.ReloadCommand.ExecuteAsync(null);
@@ -336,7 +325,7 @@ public sealed class ConnectionManagementViewModelTests
 
         var request = Assert.Single(backend.EditRequests);
         Assert.Equal(
-            [MyDataAdministrator.Application.Contracts.Editing.RowChangeKind.Update, MyDataAdministrator.Application.Contracts.Editing.RowChangeKind.Insert, MyDataAdministrator.Application.Contracts.Editing.RowChangeKind.Delete],
+            [MyDataAdministrator.Application.Contracts.Editing.RowChangeKind.Update, MyDataAdministrator.Application.Contracts.Editing.RowChangeKind.Insert],
             request.Changes.Select(c => c.Kind));
         Assert.Equal([1L], request.Changes[0].Key);
         Assert.Equal(("name", "Ana Maria"), Assert.Single(request.Changes[0].Values) is { } v ? (v.Column, v.Text) : default);
@@ -353,8 +342,7 @@ public sealed class ConnectionManagementViewModelTests
         backend.ApplyChanges = request => request.ConfirmationToken is null
             ? new MyDataAdministrator.Application.Contracts.Editing.DataChangesResultDto(false, 0, true, "query.confirmation_required", "x", null, asked)
             : new MyDataAdministrator.Application.Contracts.Editing.DataChangesResultDto(true, 1, true, null, null, null, null);
-        workspace.Results[0].SelectedRow = workspace.Results[0].Rows[0];
-        browser.DeleteSelectedCommand.Execute(null);
+        browser.SetCell(workspace.Results[0].Rows[0].Raw, 1, "Ana Maria");
 
         await browser.SaveCommand.ExecuteAsync(null);
         Assert.NotNull(browser.Confirmation);
@@ -372,7 +360,7 @@ public sealed class ConnectionManagementViewModelTests
     {
         var (backend, workspace, browser) = await OpenEditableAsync();
         workspace.Results[0].SelectedRow = workspace.Results[0].Rows[0];
-        browser.EditSelectedCommand.Execute(null);
+        browser.DuplicateSelectedCommand.Execute(null);
         browser.Fields[1].Text = "Ana Maria";
 
         await browser.SaveEditCommand.ExecuteAsync(null);
@@ -432,8 +420,7 @@ public sealed class ConnectionManagementViewModelTests
     {
         var (backend, workspace, browser) = await OpenEditableAsync();
         backend.ApplyChanges = _ => new MyDataAdministrator.Application.Contracts.Editing.DataChangesResultDto(false, 0, true, "data.row_not_matched", "gone", 0, null);
-        workspace.Results[0].SelectedRow = workspace.Results[0].Rows[0];
-        browser.DeleteSelectedCommand.Execute(null);
+        browser.SetCell(workspace.Results[0].Rows[0].Raw, 1, "Ana Maria");
 
         await browser.SaveCommand.ExecuteAsync(null);
 

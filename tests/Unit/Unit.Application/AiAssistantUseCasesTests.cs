@@ -413,7 +413,7 @@ internal sealed class FakeMetricsReport : IMetricsUseCases
     public Task<Result<int>> CollectAsync(Guid sessionId, CancellationToken cancellationToken) => Task.FromResult(Result<int>.Success(0));
 
     public Task<Result<MetricsReportDto>> GetReportAsync(Guid sessionId, TimeSpan window, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<MetricsReportDto>.Success(new MetricsReportDto([], "server", "no_samples", 30)));
+        Task.FromResult(Result<MetricsReportDto>.Success(new MetricsReportDto([], "server", "no_samples")));
 
     public Task<Result<int>> PurgeAsync(CancellationToken cancellationToken) => Task.FromResult(Result<int>.Success(0));
 }

@@ -77,9 +77,8 @@ internal sealed class RowGenerator : IRowGenerator
         _selfColumns = referencedColumns;
     }
 
-    public string CombinationOf(IReadOnlyList<object?> values)
+    private static string CombinationOf(IReadOnlyList<object?> values)
     {
-        ArgumentNullException.ThrowIfNull(values);
         return string.Join('\u001f', values.Select(v => v switch
         {
             byte[] bytes => Convert.ToHexString(bytes),
