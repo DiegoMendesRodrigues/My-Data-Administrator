@@ -45,7 +45,8 @@ jobs:
   contract:
     name: Db2 contract tests
     if: vars.MDA_DB2_LICENSE_ACCEPTED == 'true'
-    runs-on: ubuntu-latest
+    # The IBM client needs libxml2.so.2, which newer Ubuntu images no longer have.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
 
     steps:
