@@ -219,7 +219,7 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         var profile = await _useCases.RunAsync<ITableDesignUseCases, Result<TableDesignerProfile?>>(u => u.DescribeAsync(session, CancellationToken.None));
         if (profile.IsFailure)
         {
-            Status = profile.Error!.Message;
+            Status = Messages.Translate(profile.Error!.Message);
             return;
         }
 
@@ -480,8 +480,8 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         else
         {
             Status = outcome.Status == SyncStatus.PartiallyApplied
-                ? Strings.Format(Strings.DesignerPartial, outcome.StepsApplied, outcome.StepsTotal, outcome.Message)
-                : outcome.Message;
+                ? Strings.Format(Strings.DesignerPartial, outcome.StepsApplied, outcome.StepsTotal, Messages.Translate(outcome.Message))
+                : Messages.Translate(outcome.Message);
             UserNotices.Remember(true, Status);
             if (outcome.StepsApplied > 0)
             {
@@ -803,7 +803,7 @@ public sealed partial class TableDesignerViewModel : PageViewModel
 
         var script = preview.Value.Plan.Script;
         Ddl = string.Join("\n\n", script.Statements.Select(s => s.Text + ";"));
-        var messages = issues.Concat(script.Notes.Select(n => n.Message)).ToList();
+        var messages = issues.Concat(script.Notes.Select(n => Messages.Translate(n.Message))).ToList();
         if (Workspace.IsReadOnly)
         {
             messages.Insert(0, Strings.DesignerReadOnly);

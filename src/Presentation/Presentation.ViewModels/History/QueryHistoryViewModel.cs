@@ -194,7 +194,7 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
             PageNumber = 1;
             PageCount = 1;
             HasNextPage = false;
-            Show(Strings.Format(Strings.HistoryLoadFailed, result.Error.Message), error: true);
+            Show(Strings.Format(Strings.HistoryLoadFailed, Messages.Translate(result.Error.Message)), error: true);
             OnPropertyChanged(nameof(IsEmpty));
             return;
         }
@@ -216,7 +216,7 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
             uc => uc.DeleteEntryAsync(item.Entry.Id, CancellationToken.None));
         if (result.IsFailure)
         {
-            Show(Strings.Format(Strings.HistoryActionFailed, result.Error.Message), error: true);
+            Show(Strings.Format(Strings.HistoryActionFailed, Messages.Translate(result.Error.Message)), error: true);
             return;
         }
 
@@ -266,7 +266,7 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
             uc => uc.ClearAsync(connection, CancellationToken.None));
         if (result.IsFailure)
         {
-            Show(Strings.Format(Strings.HistoryActionFailed, result.Error.Message), error: true);
+            Show(Strings.Format(Strings.HistoryActionFailed, Messages.Translate(result.Error.Message)), error: true);
             return;
         }
 
@@ -284,7 +284,7 @@ public sealed partial class QueryHistoryViewModel(IUseCaseRunner useCases, Works
             uc => uc.SaveSettingsAsync(settings, CancellationToken.None));
         if (result.IsFailure)
         {
-            Show(Strings.Format(Strings.HistoryActionFailed, result.Error.Message), error: true);
+            Show(Strings.Format(Strings.HistoryActionFailed, Messages.Translate(result.Error.Message)), error: true);
             return;
         }
 

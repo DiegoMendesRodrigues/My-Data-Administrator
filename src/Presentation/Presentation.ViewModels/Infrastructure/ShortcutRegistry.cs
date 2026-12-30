@@ -187,6 +187,7 @@ public static class ShortcutRegistry
         new("showStatusBar", ShortcutArea.View, _ => Strings.MenuShowStatusBar, null),
         new("fullScreen", ShortcutArea.View, _ => Strings.MenuFullScreen, "F11"),
         new("shortcuts", ShortcutArea.View, _ => Strings.MenuShortcuts, null),
+        new("userManual", ShortcutArea.View, _ => Strings.MenuUserManual, "F1"),
         new("about", ShortcutArea.View, _ => Strings.NavAbout, null),
         new("zoomIn", ShortcutArea.Diagram, _ => Strings.ShortcutZoomIn, "+", Fixed: true),
         new("zoomOut", ShortcutArea.Diagram, _ => Strings.ShortcutZoomOut, "-", Fixed: true),

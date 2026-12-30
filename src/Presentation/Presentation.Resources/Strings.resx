@@ -6878,4 +6878,43 @@ Restaurar substitui os dados atuais.</value>
   <data name="SecurityWarnNotSaved" xml:space="preserve">
     <value>O servidor esquece a mudança ao reiniciar; grave nele com ACL SAVE ou CONFIG REWRITE.</value>
   </data>
+  <data name="PrefLanguagePortuguesePortugal" xml:space="preserve">
+    <value>Português (Portugal)</value>
+  </data>
+  <data name="PrefLanguageSpanish" xml:space="preserve">
+    <value>Español</value>
+  </data>
+  <data name="PrefLanguageGerman" xml:space="preserve">
+    <value>Deutsch</value>
+  </data>
+  <data name="PrefLanguageFrench" xml:space="preserve">
+    <value>Français</value>
+  </data>
+  <data name="ManualWindowTitle" xml:space="preserve">
+    <value>Manual do usuário — My Data Administrator</value>
+  </data>
+  <data name="ManualContents" xml:space="preserve">
+    <value>Sumário</value>
+  </data>
+  <data name="ManualSearchHint" xml:space="preserve">
+    <value>Procurar no manual (Ctrl+F)</value>
+  </data>
+  <data name="ManualPrevious" xml:space="preserve">
+    <value>Anterior</value>
+  </data>
+  <data name="ManualNext" xml:space="preserve">
+    <value>Próxima</value>
+  </data>
+  <data name="ManualMatches" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="ManualNoMatches" xml:space="preserve">
+    <value>Nada encontrado</value>
+  </data>
+  <data name="ManualShotMissing" xml:space="preserve">
+    <value>Captura de tela não incluída nesta instalação.</value>
+  </data>
+  <data name="ManualNoShortcut" xml:space="preserve">
+    <value>(sem atalho)</value>
+  </data>
 </root>

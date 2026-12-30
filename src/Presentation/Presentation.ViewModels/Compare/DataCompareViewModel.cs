@@ -384,7 +384,7 @@ public sealed partial class DataCompareViewModel : ViewModelBase
         {
             if (await _page.OpenSidesAsync([side]) is { } closed)
             {
-                ShowStatus(closed.Message, error: true);
+                ShowStatus(Messages.Translate(closed.Message), error: true);
                 return;
             }
 
@@ -601,7 +601,7 @@ public sealed partial class DataCompareViewModel : ViewModelBase
 
         if (await _page.OpenSidesAsync([source, target]) is { } closed)
         {
-            ShowStatus(closed.Message, error: true);
+            ShowStatus(Messages.Translate(closed.Message), error: true);
             return false;
         }
 
@@ -814,14 +814,14 @@ public sealed partial class DataCompareViewModel : ViewModelBase
                 break;
             case SyncDataStatus.Conflict:
                 Forget();
-                ShowStatus(Strings.Format(Strings.DataCompareSyncConflict, done.Message ?? string.Empty), error: true);
+                ShowStatus(Strings.Format(Strings.DataCompareSyncConflict, Messages.Translate(done.Message) ?? string.Empty), error: true);
                 break;
             case SyncDataStatus.CommitUnknown:
                 Forget();
                 ShowStatus(Strings.DataCompareSyncUnknown, error: true);
                 break;
             default:
-                ShowStatus(Strings.Format(Strings.DataCompareSyncFailed, done.Message ?? string.Empty), error: true);
+                ShowStatus(Strings.Format(Strings.DataCompareSyncFailed, Messages.Translate(done.Message) ?? string.Empty), error: true);
                 break;
         }
     }
@@ -852,7 +852,7 @@ public sealed partial class DataCompareViewModel : ViewModelBase
         var saved = await _useCases.RunAsync<IOperationReportUseCase, Result<Unit>>(uc => uc.SaveAsync(request, CancellationToken.None));
         if (saved.IsFailure)
         {
-            ShowStatus(Strings.Format(Strings.ImportReportFailed, saved.Error!.Message), error: true);
+            ShowStatus(Strings.Format(Strings.ImportReportFailed, Messages.Translate(saved.Error!.Message)), error: true);
         }
         else
         {

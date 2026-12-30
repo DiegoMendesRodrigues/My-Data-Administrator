@@ -176,7 +176,7 @@ public sealed partial class AiAssistantViewModel(IUseCaseRunner useCases, IAiEdi
         var prepared = await useCases.RunAsync<IAiAssistantUseCases, Result<AiPreviewDto>>(u => u.PrepareAsync(request, cancellationToken));
         if (prepared.IsFailure)
         {
-            Status = prepared.IsCancelled ? Strings.AiCancelled : prepared.Error!.Message;
+            Status = prepared.IsCancelled ? Strings.AiCancelled : Messages.Translate(prepared.Error!.Message);
             UserNotices.Remember(true, Status);
             return;
         }
@@ -208,7 +208,7 @@ public sealed partial class AiAssistantViewModel(IUseCaseRunner useCases, IAiEdi
         var granted = await useCases.RunAsync<IAiAssistantUseCases, Result<Unit>>(u => u.GrantConsentAsync(id, CancellationToken.None));
         if (granted.IsFailure)
         {
-            Status = granted.Error!.Message;
+            Status = Messages.Translate(granted.Error!.Message);
             UserNotices.Remember(true, Status);
             return;
         }
@@ -232,7 +232,7 @@ public sealed partial class AiAssistantViewModel(IUseCaseRunner useCases, IAiEdi
         var sent = await useCases.RunAsync<IAiAssistantUseCases, Result<AiAnswerDto>>(u => u.SendAsync(request, null, cancellationToken));
         if (sent.IsFailure)
         {
-            Status = sent.IsCancelled ? Strings.AiCancelled : sent.Error!.Message;
+            Status = sent.IsCancelled ? Strings.AiCancelled : Messages.Translate(sent.Error!.Message);
             UserNotices.Remember(true, Status);
             return;
         }

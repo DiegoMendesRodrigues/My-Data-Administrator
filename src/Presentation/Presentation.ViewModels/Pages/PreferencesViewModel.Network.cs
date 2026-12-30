@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Presentation.Resources;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 
@@ -39,7 +40,7 @@ public sealed partial class PreferencesViewModel
     {
         var removed = await useCases.RunAsync<ISshHostKeyUseCases, Result<Unit>>(
             uc => uc.RemoveAsync(row.Host, row.Port, CancellationToken.None));
-        ErrorMessage = removed.IsFailure ? removed.Error.Message : null;
+        ErrorMessage = removed.IsFailure ? Messages.Translate(removed.Error.Message) : null;
         await LoadHostKeysAsync();
     }
 }

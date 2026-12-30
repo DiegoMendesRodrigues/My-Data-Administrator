@@ -533,7 +533,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
 
         if (result.IsFailure)
         {
-            MetadataError = Strings.Format(Strings.WorkspaceMetadataFailed, result.Error.Message);
+            MetadataError = Strings.Format(Strings.WorkspaceMetadataFailed, Messages.Translate(result.Error.Message));
             return new LoadedObjects([], MetadataError, false);
         }
 
@@ -1039,7 +1039,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         var result = await _files.ReadAsync(full, CancellationToken.None);
         if (result.IsFailure)
         {
-            ActiveTab.ShowStatus(Strings.Format(Strings.ScriptOpenFailed, result.Error.Message), error: true);
+            ActiveTab.ShowStatus(Strings.Format(Strings.ScriptOpenFailed, Messages.Translate(result.Error.Message)), error: true);
             return;
         }
 
@@ -1079,7 +1079,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         var result = await _files.WriteAsync(path, tab.Document.GetText(), tab.Encoding, CancellationToken.None);
         if (result.IsFailure)
         {
-            tab.ShowStatus(Strings.Format(Strings.ScriptSaveFailed, result.Error.Message), error: true);
+            tab.ShowStatus(Strings.Format(Strings.ScriptSaveFailed, Messages.Translate(result.Error.Message)), error: true);
             return false;
         }
 
@@ -1161,7 +1161,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         if (result.IsFailure && result.Error.Category != ErrorCategory.NotFound)
         {
             IsClosing = false;
-            ActiveTab.ShowStatus(Strings.Format(Strings.WorkspaceCloseFailed, result.Error.Message), error: true);
+            ActiveTab.ShowStatus(Strings.Format(Strings.WorkspaceCloseFailed, Messages.Translate(result.Error.Message)), error: true);
             return;
         }
 

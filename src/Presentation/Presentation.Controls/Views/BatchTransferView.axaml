@@ -36,7 +36,7 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate DataType="vm:BatchTableItem">
               <Grid ColumnDefinitions="*,Auto,220" ColumnSpacing="8" Margin="6,2">
-                <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Label}" />
+                <CheckBox IsChecked="{Binding IsSelected}"><TextBlock Text="{Binding Label}" /></CheckBox>
                 <ComboBox Grid.Column="1" Width="190" ItemsSource="{Binding Actions}" SelectedIndex="{Binding ActionIndex}"
                           AutomationProperties.Name="{Binding ActionLabel}" />
                 <TextBox Grid.Column="2" Text="{Binding TargetName}" PlaceholderText="{Binding TargetNameLabel}" AutomationProperties.Name="{Binding TargetNameLabel}" />

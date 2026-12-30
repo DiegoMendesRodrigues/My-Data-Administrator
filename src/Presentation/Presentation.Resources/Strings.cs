@@ -4,8 +4,8 @@ using System.Resources;
 namespace MyDataAdministrator.Presentation.Resources;
 
 /// <summary>
-/// Localized user-interface strings. Brazilian Portuguese is the neutral language; English is a
-/// satellite. Keep the keys in <c>Strings.resx</c> and <c>Strings.en.resx</c> in sync with this class.
+/// Localized user-interface strings. Brazilian Portuguese is the neutral language; European Portuguese, English,
+/// Spanish, German and French are satellites. Keep the keys of every <c>Strings*.resx</c> in sync with this class.
 /// </summary>
 public static class Strings
 {
@@ -2604,6 +2604,45 @@ public static class Strings
 
     /// <summary>PrefLanguageEnglish</summary>
     public static string PrefLanguageEnglish => Get(nameof(PrefLanguageEnglish));
+
+    /// <summary>Português (Portugal)</summary>
+    public static string PrefLanguagePortuguesePortugal => Get(nameof(PrefLanguagePortuguesePortugal));
+
+    /// <summary>Español</summary>
+    public static string PrefLanguageSpanish => Get(nameof(PrefLanguageSpanish));
+
+    /// <summary>Deutsch</summary>
+    public static string PrefLanguageGerman => Get(nameof(PrefLanguageGerman));
+
+    /// <summary>Français</summary>
+    public static string PrefLanguageFrench => Get(nameof(PrefLanguageFrench));
+
+    /// <summary>Manual do usuário — My Data Administrator</summary>
+    public static string ManualWindowTitle => Get(nameof(ManualWindowTitle));
+
+    /// <summary>Sumário</summary>
+    public static string ManualContents => Get(nameof(ManualContents));
+
+    /// <summary>Procurar no manual (Ctrl+F)</summary>
+    public static string ManualSearchHint => Get(nameof(ManualSearchHint));
+
+    /// <summary>Anterior</summary>
+    public static string ManualPrevious => Get(nameof(ManualPrevious));
+
+    /// <summary>Próxima</summary>
+    public static string ManualNext => Get(nameof(ManualNext));
+
+    /// <summary>{0} de {1}</summary>
+    public static string ManualMatches => Get(nameof(ManualMatches));
+
+    /// <summary>Nada encontrado</summary>
+    public static string ManualNoMatches => Get(nameof(ManualNoMatches));
+
+    /// <summary>Captura de tela não incluída nesta instalação.</summary>
+    public static string ManualShotMissing => Get(nameof(ManualShotMissing));
+
+    /// <summary>(sem atalho)</summary>
+    public static string ManualNoShortcut => Get(nameof(ManualNoShortcut));
 
     /// <summary>PrefDataFolder</summary>
     public static string PrefDataFolder => Get(nameof(PrefDataFolder));

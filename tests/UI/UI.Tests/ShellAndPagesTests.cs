@@ -307,7 +307,7 @@ public sealed class ShellAndPagesTests
     }
 
     [Fact]
-    public void Strings_EveryKeyExistsInBothLanguages()
+    public void Strings_EveryKeyExistsInEveryLanguage()
     {
         var keys = typeof(Strings).GetProperties(BindingFlags.Public | BindingFlags.Static)
             .Where(p => p.PropertyType == typeof(string))
@@ -315,14 +315,24 @@ public sealed class ShellAndPagesTests
             .ToArray();
         var manager = new ResourceManager("MyDataAdministrator.Presentation.Resources.Strings", typeof(Strings).Assembly);
         var neutral = manager.GetResourceSet(CultureInfo.InvariantCulture, createIfNotExists: true, tryParents: false)!;
-        var english = manager.GetResourceSet(CultureInfo.GetCultureInfo("en"), createIfNotExists: true, tryParents: false)!;
-
         Assert.NotEmpty(keys);
-        Assert.All(keys, k =>
+        Assert.All(keys, k => Assert.False(string.IsNullOrWhiteSpace(neutral.GetString(k)), $"pt-BR missing {k}"));
+        foreach (var language in new[] { "pt-PT", "en", "es", "de", "fr" })
         {
-            Assert.False(string.IsNullOrWhiteSpace(neutral.GetString(k)), $"pt-BR missing {k}");
-            Assert.False(string.IsNullOrWhiteSpace(english.GetString(k)), $"en missing {k}");
-        });
+            var set = manager.GetResourceSet(CultureInfo.GetCultureInfo(language), createIfNotExists: true, tryParents: false);
+            Assert.NotNull(set);
+            Assert.All(keys, k =>
+            {
+                var text = set.GetString(k);
+                Assert.False(string.IsNullOrWhiteSpace(text), $"{language} missing {k}");
+
+                // A lost or invented {0} would break string.Format at run time.
+                Assert.True(Indexes(neutral.GetString(k)!).SetEquals(Indexes(text!)), $"{language} has other placeholders in {k}");
+            });
+        }
+
+        static HashSet<string> Indexes(string text) =>
+            [.. System.Text.RegularExpressions.Regex.Matches(text, @"\{\d+[^}]*\}").Select(m => m.Value)];
     }
 
     [Fact]

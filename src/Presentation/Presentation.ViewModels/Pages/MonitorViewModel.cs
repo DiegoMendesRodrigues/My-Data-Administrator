@@ -256,7 +256,7 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
                 Sessions.Clear();
                 ShowLocks([]);
                 SourceText = null;
-                ShowStatus(sessions.Error!.Code == "monitor.unsupported" ? Strings.MonitorUnsupported : sessions.Error.Message, error: true);
+                ShowStatus(sessions.Error!.Code == "monitor.unsupported" ? Strings.MonitorUnsupported : Messages.Translate(sessions.Error.Message), error: true);
                 return;
             }
 
@@ -277,7 +277,7 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
             var notices = locks.IsSuccess ? string.Join(" ", locks.Value.Notices.Select(NoticeText).OfType<string>()) : string.Empty;
             LocksNote = locks.IsSuccess ? (notices.Length == 0 ? null : notices)
                 : locks.Error!.Category == ErrorCategory.Authorization ? Strings.MonitorLocksDenied
-                : Strings.Format(Strings.MonitorLocksFailed, locks.Error.Message);
+                : Strings.Format(Strings.MonitorLocksFailed, Messages.Translate(locks.Error.Message));
             OnPropertyChanged(nameof(NoLocks));
             if (StatusIsError || Status == Strings.MonitorNeedConnection)
             {
@@ -333,7 +333,7 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
             var result = await useCases.RunAsync<IMonitoringUseCases, Result<KillSessionResultDto>>(uc => uc.KillSessionAsync(request, CancellationToken.None));
             if (result.IsFailure)
             {
-                ShowStatus(result.Error!.Message, error: true);
+                ShowStatus(Messages.Translate(result.Error!.Message), error: true);
                 return;
             }
 
@@ -347,7 +347,7 @@ public sealed partial class MonitorViewModel(IUseCaseRunner useCases, WorkspaceH
 
             if (!answer.Done)
             {
-                ShowStatus(answer.Message ?? answer.ErrorCode ?? string.Empty, error: true);
+                ShowStatus(Messages.Translate(answer.Message) ?? answer.ErrorCode ?? string.Empty, error: true);
                 return;
             }
 

@@ -164,7 +164,7 @@ public sealed partial class ImportWizardViewModel
         NewColumns.Clear();
         if (result.IsFailure)
         {
-            Status = Strings.Format(Strings.ImportFailed, result.Error!.Message);
+            Status = Strings.Format(Strings.ImportFailed, Messages.Translate(result.Error!.Message));
             return;
         }
 
@@ -214,7 +214,7 @@ public sealed partial class ImportWizardViewModel
         var result = await _owner.RunAsync<IPreviewAdminActionUseCase, Result<AdminPreviewDto>>(uc => uc.ExecuteAsync(request, CancellationToken.None));
         if (result.IsFailure)
         {
-            Status = result.Error!.Message;
+            Status = Messages.Translate(result.Error!.Message);
             return;
         }
 
@@ -252,7 +252,7 @@ public sealed partial class ImportWizardViewModel
                 return;
             }
 
-            Status = result.IsFailure ? result.Error?.Message : result.Value.Message;
+            Status = result.IsFailure ? Messages.Translate(result.Error?.Message) : result.Value.Message;
             UserNotices.Post(true, Status ?? string.Empty);
             return;
         }

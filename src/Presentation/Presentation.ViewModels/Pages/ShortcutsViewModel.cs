@@ -103,7 +103,7 @@ public sealed partial class ShortcutsViewModel : ViewModelBase
         Clear();
         var saved = await _map.RestoreDefaultsAsync();
         Refresh();
-        Message = saved.IsFailure ? saved.Error.Message : null;
+        Message = saved.IsFailure ? Messages.Translate(saved.Error.Message) : null;
     }
 
     private async Task SetAsync(ShortcutRowViewModel row, string? gesture)
@@ -111,7 +111,7 @@ public sealed partial class ShortcutsViewModel : ViewModelBase
         Clear();
         var saved = await _map.SetAsync(row.Id, gesture);
         Refresh();
-        Message = saved.IsFailure ? saved.Error.Message : null;
+        Message = saved.IsFailure ? Messages.Translate(saved.Error.Message) : null;
     }
 
     private void Refresh()

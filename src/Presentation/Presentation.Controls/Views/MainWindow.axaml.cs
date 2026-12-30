@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -8,8 +9,10 @@ using Avalonia.VisualTree;
 using MyDataAdministrator.Application.Contracts.Appearance;
 using MyDataAdministrator.Presentation.Controls.Editor;
 using MyDataAdministrator.Presentation.Controls.Services;
+using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Manual;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
 using MyDataAdministrator.Presentation.ViewModels.Projects;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
@@ -391,6 +394,9 @@ public partial class MainWindow : Window
                 }
 
                 break;
+            case "userManual":
+                OnUserManual(this, new RoutedEventArgs());
+                break;
             case "about":
                 OnAboutAsync(this, new RoutedEventArgs());
                 break;
@@ -413,6 +419,34 @@ public partial class MainWindow : Window
         {
             await new AboutWindow { DataContext = shell.About }.ShowDialog(this);
         }
+    }
+
+    private UserManualWindow? _manual;
+
+    // Not a dialog: the manual stays open beside the application while the user follows it. One window only.
+    private void OnUserManual(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (Shell is not { } shell)
+        {
+            return;
+        }
+
+        if (_manual is not null)
+        {
+            _manual.Activate();
+            return;
+        }
+
+        var culture = Strings.Culture ?? CultureInfo.CurrentUICulture;
+        var language = ManualContent.LanguageFor(culture);
+        var document = ManualParser.Parse(ManualContent.Read(language), id => shell.Shortcuts[id] ?? Strings.ManualNoShortcut);
+        _manual = new UserManualWindow
+        {
+            DataContext = new UserManualViewModel(document, CultureInfo.GetCultureInfo(language)),
+            ImageFolder = Path.Combine(AppContext.BaseDirectory, "manual", "img", language),
+        };
+        _manual.Closed += (_, _) => _manual = null;
+        _manual.Show(this);
     }
 
     private async void OnShortcutsAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

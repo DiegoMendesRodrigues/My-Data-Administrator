@@ -80,7 +80,7 @@ internal sealed class DuckDbProvider() : AdoNetProvider(DuckDbConnector.Id, "Duc
             "Interrupt" or "INTERRUPT" => Error.Cancelled,
             "Permission" => new Error(code, message, ErrorCategory.Authorization),
             "Invalid Input" when message.Contains("read-only mode", StringComparison.Ordinal) =>
-                Error.Forbidden($"{ErrorPrefix}.read_only", "The session is read-only: " + message),
+                Error.Forbidden($"{ErrorPrefix}.read_only", $"The session is read-only: {message}"),
             "TransactionContext" or "Transaction" => new Error(code, message, ErrorCategory.Conflict),
             "IO" => new Error(code, message, ErrorCategory.Provider),
             _ => new Error(code, message, ErrorCategory.Provider),

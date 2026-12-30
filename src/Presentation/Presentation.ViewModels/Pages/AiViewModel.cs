@@ -135,7 +135,7 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
             // Installed but stopped is the common case, and "no connection" alone does not say what to do.
             Status = kind is { Value: AiProviderKinds.Ollama, IsFound: true } && listed.Error!.Code != "ai.disabled"
                 ? Strings.AiOllamaStopped
-                : listed.Error!.Message;
+                : Messages.Translate(listed.Error!.Message);
             return false;
         }
 
@@ -190,7 +190,7 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
 
         var settings = new AiSettingsDto(Enabled, MaskNames, max);
         var saved = await useCases.RunAsync<IAiProviderUseCases, Result<Unit>>(u => u.SaveSettingsAsync(settings, CancellationToken.None));
-        Status = saved.IsFailure ? saved.Error!.Message : Strings.AiSaved;
+        Status = saved.IsFailure ? Messages.Translate(saved.Error!.Message) : Strings.AiSaved;
         UserNotices.Post(saved.IsFailure, Status);
         if (saved.IsSuccess && Enabled)
         {
@@ -216,7 +216,7 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
         ApiKey = string.Empty;
         if (saved.IsFailure)
         {
-            Status = saved.Error!.Message;
+            Status = Messages.Translate(saved.Error!.Message);
             UserNotices.Post(true, Status);
             return;
         }
@@ -233,7 +233,7 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
     {
         var id = SelectedProvider!.Id;
         var deleted = await useCases.RunAsync<IAiProviderUseCases, Result<Unit>>(u => u.DeleteAsync(id, CancellationToken.None));
-        Status = deleted.IsFailure ? deleted.Error!.Message : Strings.AiDeleted;
+        Status = deleted.IsFailure ? Messages.Translate(deleted.Error!.Message) : Strings.AiDeleted;
         UserNotices.Post(deleted.IsFailure, Status);
         New();
         await ReloadProvidersAsync(null);
@@ -290,7 +290,7 @@ public sealed partial class AiViewModel(IUseCaseRunner useCases) : PageViewModel
         var listed = await useCases.RunAsync<IAiProviderUseCases, Result<IReadOnlyList<AiProviderDto>>>(u => u.ListAsync(CancellationToken.None));
         if (listed.IsFailure)
         {
-            Status = listed.Error!.Message;
+            Status = Messages.Translate(listed.Error!.Message);
             UserNotices.Post(true, Status);
             return;
         }

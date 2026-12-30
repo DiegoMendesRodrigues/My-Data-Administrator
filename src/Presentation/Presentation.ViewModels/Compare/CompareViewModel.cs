@@ -442,7 +442,7 @@ public sealed partial class CompareViewModel(
 
             if (analysis.IsFailure)
             {
-                ShowStatus(lead + Strings.Format(Strings.CompareCopyNotDone, analysis.Error!.Message), error: true);
+                ShowStatus(lead + Strings.Format(Strings.CompareCopyNotDone, Messages.Translate(analysis.Error!.Message)), error: true);
                 return null;
             }
 
@@ -526,7 +526,7 @@ public sealed partial class CompareViewModel(
             var opened = await open(side.Profile!, side.OpenedDatabase);
             if (opened.IsFailure)
             {
-                return opened.Error! with { Message = Strings.Format(Strings.CompareReopenFailed, side.Label, opened.Error.Message) };
+                return opened.Error! with { Message = Strings.Format(Strings.CompareReopenFailed, side.Label, Messages.Translate(opened.Error.Message)) };
             }
 
             side.Attach(opened.Value);
@@ -665,7 +665,7 @@ public sealed partial class CompareViewModel(
             {
                 ShowSummary(analysis, CopyStage.NotCopied, job.Replace);
                 ShowStatus(
-                    lead + (result.IsCancelled ? Strings.CompareCopyCancelled : Strings.Format(Strings.CompareCopyNotDone, result.Error!.Message)),
+                    lead + (result.IsCancelled ? Strings.CompareCopyCancelled : Strings.Format(Strings.CompareCopyNotDone, Messages.Translate(result.Error!.Message))),
                     error: true);
                 return;
             }
@@ -693,7 +693,7 @@ public sealed partial class CompareViewModel(
             }
             else
             {
-                var reason = report.Message ?? report.ErrorCode ?? string.Empty;
+                var reason = Messages.Translate(report.Message) ?? report.ErrorCode ?? string.Empty;
                 ShowStatus(
                     lead + (report.FailedTable is { } failed
                         ? Strings.Format(Strings.CompareCopyFailed, failed, reason)
@@ -923,7 +923,7 @@ public sealed partial class CompareViewModel(
             var preview = await PreviewAsync(side, desired);
             if (preview.IsFailure)
             {
-                ShowStatus(preview.Error!.Message, error: true);
+                ShowStatus(Messages.Translate(preview.Error!.Message), error: true);
                 return;
             }
 
@@ -1055,13 +1055,13 @@ public sealed partial class CompareViewModel(
                     ShowStatus(Strings.CompareChanged, error: true);
                     break;
                 case SyncStatus.RolledBack:
-                    ShowStatus(Strings.Format(Strings.CompareRolledBack, sync.FailedStep ?? 0, sync.Message ?? sync.ErrorCode ?? string.Empty), error: true);
+                    ShowStatus(Strings.Format(Strings.CompareRolledBack, sync.FailedStep ?? 0, Messages.Translate(sync.Message) ?? sync.ErrorCode ?? string.Empty), error: true);
                     break;
                 case SyncStatus.PartiallyApplied:
-                    ShowStatus(Strings.Format(Strings.ComparePartial, sync.StepsApplied, sync.StepsTotal, sync.FailedStep ?? 0, sync.Message ?? sync.ErrorCode ?? string.Empty), error: true);
+                    ShowStatus(Strings.Format(Strings.ComparePartial, sync.StepsApplied, sync.StepsTotal, sync.FailedStep ?? 0, Messages.Translate(sync.Message) ?? sync.ErrorCode ?? string.Empty), error: true);
                     break;
                 default:
-                    ShowStatus(Strings.Format(Strings.CompareFailedFirst, sync.Message ?? sync.ErrorCode ?? string.Empty), error: true);
+                    ShowStatus(Strings.Format(Strings.CompareFailedFirst, Messages.Translate(sync.Message) ?? sync.ErrorCode ?? string.Empty), error: true);
                     break;
             }
 
@@ -1116,7 +1116,7 @@ public sealed partial class CompareViewModel(
         var model = text.IsFailure ? Result<SchemaSnapshot>.Failure(text.Error!) : serializer.Deserialize(text.Value);
         if (model.IsFailure)
         {
-            ShowStatus(model.Error!.Message, error: true);
+            ShowStatus(Messages.Translate(model.Error!.Message), error: true);
             return null;
         }
 
@@ -1142,14 +1142,14 @@ public sealed partial class CompareViewModel(
             var desired = await ResolveAsync(desiredSource);
             if (desired.IsFailure)
             {
-                ShowStatus(desired.Error!.Message, error: true);
+                ShowStatus(Messages.Translate(desired.Error!.Message), error: true);
                 return;
             }
 
             var current = await ResolveAsync(currentSource);
             if (current.IsFailure)
             {
-                ShowStatus(current.Error!.Message, error: true);
+                ShowStatus(Messages.Translate(current.Error!.Message), error: true);
                 return;
             }
 
@@ -1158,7 +1158,7 @@ public sealed partial class CompareViewModel(
                 uc => Task.FromResult(uc.Execute(desired.Value, current.Value, keep)));
             if (result.IsFailure)
             {
-                ShowStatus(result.Error!.Message, error: true);
+                ShowStatus(Messages.Translate(result.Error!.Message), error: true);
                 return;
             }
 
@@ -1198,7 +1198,7 @@ public sealed partial class CompareViewModel(
         ScriptNotes.Clear();
         foreach (var note in plan.Script.Notes)
         {
-            ScriptNotes.Add($"{(note.Blocking ? Strings.ModelScriptIncompatible : Strings.ModelScriptWarning)}: {note.Target}: {note.Message}");
+            ScriptNotes.Add($"{(note.Blocking ? Strings.ModelScriptIncompatible : Strings.ModelScriptWarning)}: {note.Target}: {Messages.Translate(note.Message)}");
         }
 
         OnPropertyChanged(nameof(HasScriptNotes));
@@ -1225,7 +1225,7 @@ public sealed partial class CompareViewModel(
         Groups.Add(new CompareGroupViewModel(
             $"{title} ({items.Count})",
             items.Select(d => new CompareLineViewModel(
-                (d.Destructive ? "⚠ " + Strings.CompareDestructive + " · " : string.Empty) + $"{d.Target}: {d.Description}",
+                (d.Destructive ? "⚠ " + Strings.CompareDestructive + " · " : string.Empty) + $"{d.Target}: {Messages.Translate(d.Description)}",
                 kind == SchemaDifferenceClass.Incompatibility ? CompareSeverity.Severe
                 : kind == SchemaDifferenceClass.NotVerifiable || d.Destructive ? CompareSeverity.Medium
                 : CompareSeverity.Notice))));
@@ -1275,7 +1275,7 @@ public sealed partial class CompareViewModel(
                     ? CompareReport.ToMarkdown(title, header, sections, ScriptTitle, ScriptText)
                     : CompareReport.ToText(title, header, sections, ScriptTitle, ScriptText),
                 CancellationToken.None);
-        ShowStatus(written.IsSuccess ? Strings.Format(Strings.CompareExported, path) : written.Error.Message, written.IsFailure);
+        ShowStatus(written.IsSuccess ? Strings.Format(Strings.CompareExported, path) : Messages.Translate(written.Error.Message), written.IsFailure);
         if (written.IsSuccess)
         {
             UserNotices.Post(false, Status);

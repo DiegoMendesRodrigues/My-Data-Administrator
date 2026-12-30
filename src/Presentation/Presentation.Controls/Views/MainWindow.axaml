@@ -507,7 +507,7 @@
         </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuHelp}">
-        <MenuItem Header="{x:Static res:Strings.MenuUserManual}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False">
+        <MenuItem Header="{x:Static res:Strings.MenuUserManual}" InputGesture="{Binding Shortcuts.Keys[userManual], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnUserManual">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconHelp}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
         <MenuItem Name="MenuShortcuts" Header="{x:Static res:Strings.MenuShortcuts}" InputGesture="{Binding Shortcuts.Keys[shortcuts], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnShortcutsAsync">

@@ -244,7 +244,7 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
         ShowPage(PageNumber);
         Status = connection is null
             ? Strings.AlertsNeedConnection
-            : rules!.IsFailure ? rules.Error!.Message : (Rules.Count == 0 ? Strings.AlertsNone : null);
+            : rules!.IsFailure ? Messages.Translate(rules.Error!.Message) : (Rules.Count == 0 ? Strings.AlertsNone : null);
     }
 
     [RelayCommand]
@@ -279,7 +279,7 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
         await RefreshAsync();
         if (dismissed.IsFailure)
         {
-            Status = dismissed.Error!.Message;
+            Status = Messages.Translate(dismissed.Error!.Message);
             UserNotices.Post(true, Status);
         }
     }
@@ -328,7 +328,7 @@ public sealed partial class AlertsViewModel(IUseCaseRunner useCases, WorkspaceHo
         await RefreshAsync();
         if (created.IsFailure)
         {
-            Status = created.Error!.Message;
+            Status = Messages.Translate(created.Error!.Message);
             UserNotices.Post(true, Status);
         }
     }

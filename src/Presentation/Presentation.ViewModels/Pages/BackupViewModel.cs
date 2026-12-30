@@ -260,7 +260,7 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
 
         if (support.IsFailure)
         {
-            Status = support.Error!.Message;
+            Status = Messages.Translate(support.Error!.Message);
             return;
         }
 
@@ -554,5 +554,5 @@ public sealed partial class BackupViewModel(IUseCaseRunner useCases, WorkspaceHo
     }
 
     private static string Describe(BackupResultDto result) =>
-        result.Done ? (result.Verified == true ? Strings.BackupDoneVerified : Strings.BackupDone) : Strings.Format(Strings.BackupFailed, Localize(result.ErrorCode, result.Message));
+        result.Done ? (result.Verified == true ? Strings.BackupDoneVerified : Strings.BackupDone) : Strings.Format(Strings.BackupFailed, Localize(result.ErrorCode, Messages.Translate(result.Message)));
 }

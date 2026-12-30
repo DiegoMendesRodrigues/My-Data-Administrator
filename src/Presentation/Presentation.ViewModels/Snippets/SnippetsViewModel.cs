@@ -306,6 +306,6 @@ public sealed partial class SnippetsViewModel : ViewModelBase
         "snippet.body_invalid" => Strings.SnippetBadBody,
         "snippet.credentials" => Strings.SnippetCredentials,
         "snippet.file_invalid" => Strings.SnippetBadFile,
-        _ => error.Message,
+        _ => Messages.Translate(error.Message),
     });
 }

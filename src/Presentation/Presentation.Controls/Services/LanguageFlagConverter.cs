@@ -20,6 +20,10 @@ public sealed class LanguageFlagConverter : IValueConverter
     {
         AppearanceSettingsDto.LanguagePortuguese => Brazil(),
         AppearanceSettingsDto.LanguageEnglish => UnitedStates(),
+        AppearanceSettingsDto.LanguagePortuguesePortugal => Portugal(),
+        AppearanceSettingsDto.LanguageSpanish => Spain(),
+        AppearanceSettingsDto.LanguageGerman => Germany(),
+        AppearanceSettingsDto.LanguageFrench => France(),
         AppearanceSettingsDto.LanguageSystem => Globe(),
         _ => null,
     };
@@ -55,6 +59,28 @@ public sealed class LanguageFlagConverter : IValueConverter
 
         return Flag([.. drawings]);
     }
+
+    private static DrawingImage Portugal() => Flag(
+        Fill("#DA291C", "M0,0 H30 V20 H0 Z"),
+        Fill("#046A38", "M0,0 H12 V20 H0 Z"),
+        Fill("#FFE900", "M7.5,10 A4.5,4.5 0 1 1 16.5,10 A4.5,4.5 0 1 1 7.5,10 Z"),
+        Fill("#DA291C", "M9.8,7.6 H14.2 V10.8 C14.2,12.2 13.2,13 12,13 C10.8,13 9.8,12.2 9.8,10.8 Z"),
+        Fill("#FFFFFF", "M10.8,8.6 H13.2 V10.8 C13.2,11.6 12.7,12 12,12 C11.3,12 10.8,11.6 10.8,10.8 Z"));
+
+    private static DrawingImage Spain() => Flag(
+        Fill("#AA151B", "M0,0 H30 V20 H0 Z"),
+        Fill("#F1BF00", "M0,5 H30 V15 H0 Z"),
+        Fill("#AA151B", "M7,7.5 H11 V11 C11,12.3 10,13 9,13 C8,13 7,12.3 7,11 Z"));
+
+    private static DrawingImage Germany() => Flag(
+        Fill("#000000", "M0,0 H30 V6.667 H0 Z"),
+        Fill("#DD0000", "M0,6.667 H30 V13.333 H0 Z"),
+        Fill("#FFCE00", "M0,13.333 H30 V20 H0 Z"));
+
+    private static DrawingImage France() => Flag(
+        Fill("#0055A4", "M0,0 H10 V20 H0 Z"),
+        Fill("#FFFFFF", "M10,0 H20 V20 H10 Z"),
+        Fill("#EF4135", "M20,0 H30 V20 H20 Z"));
 
     private static DrawingImage Globe()
     {

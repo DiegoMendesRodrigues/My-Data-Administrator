@@ -360,7 +360,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
             if (!outcome.Applied)
             {
                 StatusIsError = true;
-                Status = FailureText(outcome.ErrorKind, outcome.Message);
+                Status = FailureText(outcome.ErrorKind, Messages.Translate(outcome.Message));
                 UserNotices.Post(true, Status);
                 Confirmation = null;
                 return;
@@ -400,7 +400,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
     private void Fail(Error error)
     {
         StatusIsError = true;
-        Status = FailureText(AdminErrorKind.Of(error), error.Message);
+        Status = FailureText(AdminErrorKind.Of(error), Messages.Translate(error.Message));
         UserNotices.Post(true, Status);
     }
 

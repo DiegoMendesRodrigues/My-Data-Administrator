@@ -16,7 +16,7 @@ Plataforma desktop gratuita e de código aberto para administrar, desenvolver, e
 
 ## Funcionalidades
 
-A interface está em português (Brasil) e em inglês. Nem todo recurso existe em todo banco: cada conector declara o que suporta (veja a [matriz de capacidades](docs/connectors/README.md)), e o que não está disponível aparece desabilitado ou com o motivo.
+A interface está em português (Brasil e Portugal), inglês, espanhol, alemão e francês. Nem todo recurso existe em todo banco: cada conector declara o que suporta (veja a [matriz de capacidades](docs/connectors/README.md)), e o que não está disponível aparece desabilitado ou com o motivo.
 
 ### Bancos de dados
 
@@ -117,6 +117,7 @@ O alcance por banco está em [Ferramentas de dados](docs/connectors/README.md#fe
 
 ### Interface
 
+- Manual do usuário dentro do aplicativo (F1), com sumário, busca e capturas, nos seis idiomas.
 - Tema claro, escuro ou do sistema; idioma com bandeira; pasta de dados à sua escolha.
 - Menus, barras de ferramentas e de status, abas com histórico de navegação e tela cheia.
 - Teclas de atalho configuráveis.

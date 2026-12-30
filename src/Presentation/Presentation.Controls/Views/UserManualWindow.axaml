@@ -1,0 +1,49 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:manual="using:MyDataAdministrator.Presentation.ViewModels.Manual"
+        xmlns:res="using:MyDataAdministrator.Presentation.Resources"
+        x:Class="MyDataAdministrator.Presentation.Controls.Views.UserManualWindow"
+        x:DataType="manual:UserManualViewModel"
+        Title="{x:Static res:Strings.ManualWindowTitle}"
+        Icon="avares://MyDataAdministrator.Presentation.Controls/Assets/Logo/app-icon.png"
+        Width="1200" Height="760" MinWidth="900" MinHeight="420"
+        WindowStartupLocation="CenterScreen">
+  <Grid ColumnDefinitions="330,*" RowDefinitions="*,Auto" Margin="12" ColumnSpacing="16" RowSpacing="10">
+    <DockPanel>
+      <Border DockPanel.Dock="Top" Background="#2563EB" CornerRadius="4" Height="30" Padding="12,0" Margin="0,0,0,12">
+        <TextBlock Text="{x:Static res:Strings.ManualContents}" Foreground="White" FontWeight="SemiBold" VerticalAlignment="Center" />
+      </Border>
+      <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+        <ListBox Name="Contents" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 AutomationProperties.Name="{x:Static res:Strings.ManualContents}">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="manual:ManualEntry">
+              <Grid ColumnDefinitions="36,*" MinHeight="30">
+                <Border IsVisible="{Binding HasNumber}" Width="24" Height="24" CornerRadius="12" Background="#2563EB" HorizontalAlignment="Left" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Number}" Foreground="White" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Grid.Column="1" Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+    </DockPanel>
+
+    <Border Grid.Column="1" BorderThickness="1" CornerRadius="6" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <ScrollViewer Name="Scroll" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Name="Body" Margin="30,24" Spacing="10" />
+      </ScrollViewer>
+    </Border>
+
+    <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="10">
+      <TextBox Name="SearchBox" Text="{Binding Query}" PlaceholderText="{x:Static res:Strings.ManualSearchHint}"
+               AutomationProperties.Name="{x:Static res:Strings.ManualSearchHint}" />
+      <TextBlock Grid.Column="1" Text="{Binding Status}" VerticalAlignment="Center" MinWidth="90" AutomationProperties.LiveSetting="Polite" />
+      <Button Grid.Column="2" MinWidth="96" HorizontalContentAlignment="Center" Content="{x:Static res:Strings.ManualPrevious}" Command="{Binding PreviousCommand}" />
+      <Button Grid.Column="3" MinWidth="96" HorizontalContentAlignment="Center" Content="{x:Static res:Strings.ManualNext}" Command="{Binding NextCommand}" />
+      <Button Grid.Column="4" MinWidth="96" HorizontalContentAlignment="Center" Margin="240,0,0,0" Content="{x:Static res:Strings.CloseButton}" Click="OnCloseClick" />
+    </Grid>
+  </Grid>
+</Window>

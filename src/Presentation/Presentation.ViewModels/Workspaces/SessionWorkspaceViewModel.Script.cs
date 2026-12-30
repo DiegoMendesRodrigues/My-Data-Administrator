@@ -149,7 +149,7 @@ public sealed partial class SessionWorkspaceViewModel
         var read = await _files.ReadAsync(tab.FilePath!, CancellationToken.None);
         if (read.IsFailure)
         {
-            tab.ShowStatus(Strings.Format(Strings.ScriptOpenFailed, read.Error.Message), error: true);
+            tab.ShowStatus(Strings.Format(Strings.ScriptOpenFailed, Messages.Translate(read.Error.Message)), error: true);
             return;
         }
 
@@ -174,7 +174,7 @@ public sealed partial class SessionWorkspaceViewModel
 
         var written = await _files.WriteAsync(path, tab.Document.GetText(), tab.Encoding, CancellationToken.None);
         tab.ShowStatus(
-            written.IsFailure ? Strings.Format(Strings.ScriptSaveFailed, written.Error.Message) : Strings.Format(Strings.ScriptExported, path),
+            written.IsFailure ? Strings.Format(Strings.ScriptSaveFailed, Messages.Translate(written.Error.Message)) : Strings.Format(Strings.ScriptExported, path),
             error: written.IsFailure);
     }
 }

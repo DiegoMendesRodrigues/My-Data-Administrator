@@ -706,7 +706,7 @@ public sealed partial class TableBrowserViewModel
             EditStatusIsError = !result.IsCancelled;
             EditStatus = result.IsCancelled
                 ? Strings.BrowseCancelled
-                : Strings.Format(Strings.EditFailed, result.IsFailure ? SaveError(result.Error.Code, result.Error.Message) : result.Value.ErrorMessage);
+                : Strings.Format(Strings.EditFailed, result.IsFailure ? SaveError(result.Error.Code, result.Error.Message) : Messages.Translate(result.Value.ErrorMessage));
             UserNotices.Post(EditStatusIsError, EditStatus);
         }
         finally
@@ -900,8 +900,8 @@ public sealed partial class TableBrowserViewModel
 
             var refused = outcome.FailedChangeIndex is { } at && at >= 0 && at < Pending.Count ? Pending[at] : null;
             var message = outcome.FailedChangeIndex is { } index
-                ? Strings.Format(Strings.EditFailedAt, index + 1, outcome.ErrorMessage)
-                : Strings.Format(Strings.EditFailed, outcome.ErrorMessage);
+                ? Strings.Format(Strings.EditFailedAt, index + 1, Messages.Translate(outcome.ErrorMessage))
+                : Strings.Format(Strings.EditFailed, Messages.Translate(outcome.ErrorMessage));
             if (!outcome.TransactionUsed && outcome.ChangesApplied > 0)
             {
                 // Without a transaction what ran stays: drop it from the list so that it is not applied twice.
