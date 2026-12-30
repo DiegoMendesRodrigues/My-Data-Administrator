@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Azure.Cosmos;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.CosmosDb;
 
@@ -308,20 +309,5 @@ internal sealed class CosmosDbDocumentEditor : IDocumentEditProvider
             : (original, edited, changes);
     }
 
-    private static JsonObject? Parse(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text) || Encoding.UTF8.GetByteCount(text) > MaxTextBytes)
-        {
-            return null;
-        }
-
-        try
-        {
-            return JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false }) as JsonObject;
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
+    private static JsonObject? Parse(string? text) => JsonText.ParseObject(text, MaxTextBytes);
 }

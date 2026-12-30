@@ -54,6 +54,8 @@ echo "MDA_TEST_FIREBIRD=DataSource=localhost;Port=3050;User=SYSDBA;Password=${pa
 # CouchDB 3 with an administrator (ADR-MDA-034): the connector tests create and drop their own database.
 docker run -d --name mda-couchdb -e COUCHDB_USER=admin -e COUCHDB_PASSWORD="${password}" -p 5984:5984 couchdb:3.4 >/dev/null
 wait_until mda-couchdb curl -fsS -u "admin:${password}" http://localhost:5984/_up
+# A single node starts without the system databases; users live in _users (ADR-MDA-104).
+curl -fsS -u "admin:${password}" -X PUT http://localhost:5984/_users >/dev/null
 echo "MDA_TEST_COUCHDB=localhost:5984;admin;${password}" >> "${GITHUB_ENV}"
 
 # Couchbase Server Community (ADR-MDA-036): one node with data, index and query, and a bucket the connector tests fill with their own scope.

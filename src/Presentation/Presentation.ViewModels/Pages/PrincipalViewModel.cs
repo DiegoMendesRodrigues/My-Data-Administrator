@@ -58,6 +58,9 @@ public sealed partial class PrincipalViewModel : PageViewModel
     /// <summary>The session.</summary>
     public SessionWorkspaceViewModel Workspace { get; }
 
+    /// <summary>Progress of what is being asked of the server.</summary>
+    public OperationViewModel Operation { get; } = new();
+
     /// <summary>User or role; empty while it is being created.</summary>
     public string Name { get; private set; }
 
@@ -575,6 +578,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
     {
         _loaded = true;
         StatusIsError = false;
+        using var progress = Operation.Begin(Strings.ItemWaitingServer, cancellable: false);
         var features = await _useCases.RunAsync<IAccessControlUseCases, Result<AccessFeatures>>(
             uc => uc.GetFeaturesAsync(Session, CancellationToken.None));
         if (!features.IsSuccess)
@@ -964,6 +968,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
         }
 
         IReadOnlyList<AccessChange> changes = [.. Pending.Select(p => p.Change)];
+        using var progress = Operation.Begin(Strings.ItemWaitingServer, cancellable: false);
         var preview = await _useCases.RunAsync<IAccessControlUseCases, Result<AccessPreviewDto>>(
             uc => uc.PreviewAsync(Session, changes, CancellationToken.None));
         if (!preview.IsSuccess)
@@ -999,6 +1004,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
 
         var changes = _previewed;
         DropPreview();
+        using var progress = Operation.Begin(Strings.ItemWaitingServer, cancellable: false);
         var applied = await _useCases.RunAsync<IAccessControlUseCases, Result<AccessApplyResultDto>>(
             uc => uc.ApplyAsync(Session, changes, token, CancellationToken.None));
         if (!applied.IsSuccess || !applied.Value.Applied)

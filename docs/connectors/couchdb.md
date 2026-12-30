@@ -29,4 +29,4 @@ Sem busca no banco, sem comparação de dados, gerador, transferência ou ediç�
 
 ## Usuários e permissões (ADR-MDA-104)
 
-- Documentos de `_users`, administradores do nó e `_security` (MEMBER e ADMIN por banco). Um papel é só um nome: aparece quando um usuário ou um banco o tem, e não é criado aqui. O último membro de um banco não é removido, para não abrir o banco a todos.
+- Documentos de `_users`, administradores do nó e `_security` (MEMBER e ADMIN por banco). Um papel é só um nome: aparece quando um usuário ou um banco o tem, e não é criado aqui. O último membro de um banco não é removido, para não abrir o banco a todos. Um nó novo não tem o banco `_users`; crie-o no servidor (`PUT /_users`) antes de criar usuários.

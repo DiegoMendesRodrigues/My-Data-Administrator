@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.Couchbase;
 
@@ -236,22 +237,7 @@ internal sealed class CouchbaseDocumentEditor : IDocumentEditProvider
         document[Key] is JsonValue value && value.TryGetValue<string>(out var text) && text.Length > 0
         && Encoding.UTF8.GetByteCount(text) <= 250 ? text : null;
 
-    private static JsonObject? Parse(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text) || Encoding.UTF8.GetByteCount(text) > MaxTextBytes)
-        {
-            return null;
-        }
-
-        try
-        {
-            return JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false }) as JsonObject;
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
+    private static JsonObject? Parse(string? text) => JsonText.ParseObject(text, MaxTextBytes);
 }
 
 /// <summary>What a change writes; <paramref name="Body"/> has no <c>_id</c>.</summary>

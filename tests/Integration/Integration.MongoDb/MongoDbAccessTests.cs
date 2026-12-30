@@ -18,6 +18,12 @@ public sealed class MongoDbAccessTests
         var endpoint = Environment.GetEnvironmentVariable(variable);
         if (string.IsNullOrEmpty(endpoint))
         {
+            // FerretDB is best effort in CI (its image may not start), so it is skipped even where servers are required.
+            if (kind == "ferretdb")
+            {
+                Assert.Skip(variable + " is not set: no FerretDB server.");
+            }
+
             endpoint = TestServers.ConnectionString(variable, "users of " + kind);
         }
 

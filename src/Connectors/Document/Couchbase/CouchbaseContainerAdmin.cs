@@ -1,10 +1,9 @@
 using System.Globalization;
-using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 using MyDataAdministrator.Domain.Databases;
 
 namespace MyDataAdministrator.Connectors.Couchbase;
@@ -214,22 +213,7 @@ internal sealed partial class CouchbaseContainerAdmin : IContainerAdminProvider
     private static KeyValuePair<string, string>[] Form(params (string Key, string Value)[] fields) =>
         [.. fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value))];
 
-    private static JsonObject? Parse(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text) || Encoding.UTF8.GetByteCount(text) > 64 * 1024)
-        {
-            return null;
-        }
-
-        try
-        {
-            return JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false }) as JsonObject;
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
+    private static JsonObject? Parse(string? text) => JsonText.ParseObject(text, 64 * 1024);
 
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9_.%\-]{0,99}$")]
     private static partial Regex BucketName();

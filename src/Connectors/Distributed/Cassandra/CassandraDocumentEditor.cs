@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.Cassandra;
 
@@ -251,22 +252,7 @@ internal sealed class CassandraDocumentEditor : IDocumentEditProvider
 
     private static string Relation(string keyspace, string name) => CassandraWrites.Quote(keyspace) + "." + CassandraWrites.Quote(name);
 
-    private static JsonObject? Parse(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text) || Encoding.UTF8.GetByteCount(text) > MaxTextBytes)
-        {
-            return null;
-        }
-
-        try
-        {
-            return JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false }) as JsonObject;
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
+    private static JsonObject? Parse(string? text) => JsonText.ParseObject(text, MaxTextBytes);
 }
 
 /// <summary>One conditional statement and its JSON parameters.</summary>

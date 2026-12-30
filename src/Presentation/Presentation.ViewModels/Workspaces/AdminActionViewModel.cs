@@ -5,6 +5,7 @@ using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
 using MyDataAdministrator.Presentation.ViewModels.Services;
 
@@ -40,6 +41,9 @@ public sealed partial class AdminColumnRowViewModel : ViewModelBase
 /// </summary>
 public sealed partial class AdminActionViewModel : ViewModelBase
 {
+    /// <summary>Progress of the preview and of the execution.</summary>
+    public OperationViewModel Operation { get; } = new();
+
     /// <summary>Choices of the portable column types.</summary>
     internal static readonly IReadOnlyList<ChoiceItem> TypeChoices =
         [.. Enum.GetValues<AdminColumnType>().Select(t => new ChoiceItem(t.ToString(), t.ToString()))];
@@ -235,6 +239,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
         ResetPreview();
         IsBusy = true;
         Status = null;
+        using var progress = Operation.Begin(Strings.ItemWaitingServer, cancellable: false);
         try
         {
             if (NeedsSequence && !SequenceIsValid())
@@ -319,6 +324,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
 
         IsBusy = true;
         Status = null;
+        using var progress = Operation.Begin(Strings.ItemWaitingServer, cancellable: false);
         try
         {
             var request = Request(confirmation.Token);

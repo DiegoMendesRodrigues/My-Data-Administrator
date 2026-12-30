@@ -3,6 +3,7 @@
              xmlns:pages="using:MyDataAdministrator.Presentation.ViewModels.Pages"
              xmlns:res="using:MyDataAdministrator.Presentation.Resources"
              xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+             xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
              x:Class="MyDataAdministrator.Presentation.Controls.Views.PrincipalView"
              x:DataType="pages:PrincipalViewModel">
   <UserControl.Styles>
@@ -84,6 +85,7 @@
       <Border Classes="section" IsVisible="{Binding IsNotPublic}">
         <TextBlock Text="{x:Static res:Strings.SecurityGeneral}" FontWeight="SemiBold" />
       </Border>
+      <views:OperationPanel DataContext="{Binding Operation}" />
       <SelectableTextBlock Name="PrincipalGeneral" Text="{Binding General}" IsVisible="{Binding ShowGeneral}" />
       <StackPanel Spacing="8" IsEnabled="{Binding CanEdit}" IsVisible="{Binding ShowForm}">
         <StackPanel Classes="field" IsVisible="{Binding IsNew}">

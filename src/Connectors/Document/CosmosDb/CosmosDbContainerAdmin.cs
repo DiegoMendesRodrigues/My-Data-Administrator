@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Azure.Cosmos;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.CosmosDb;
 
@@ -297,22 +298,7 @@ internal sealed class CosmosDbContainerAdmin : IContainerAdminProvider
         !string.IsNullOrWhiteSpace(name) && name.Length <= 255 && !name.EndsWith(' ')
         && name.IndexOfAny(['/', '\\', '#', '?']) < 0 && name is not ("." or "..");
 
-    private static JsonObject? Parse(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text) || Encoding.UTF8.GetByteCount(text) > 256 * 1024)
-        {
-            return null;
-        }
-
-        try
-        {
-            return JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false }) as JsonObject;
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
+    private static JsonObject? Parse(string? text) => JsonText.ParseObject(text, 256 * 1024);
 
     /// <summary>One checked action.</summary>
     internal sealed record CosmosDbRequest(string Database, string? Container, string? PartitionKey, int? Throughput, JsonObject? Policy);

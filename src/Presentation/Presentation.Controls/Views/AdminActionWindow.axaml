@@ -3,6 +3,7 @@
         xmlns:ws="using:MyDataAdministrator.Presentation.ViewModels.Workspaces"
         xmlns:res="using:MyDataAdministrator.Presentation.Resources"
         xmlns:services="using:MyDataAdministrator.Presentation.Controls.Services"
+        xmlns:views="using:MyDataAdministrator.Presentation.Controls.Views"
         x:Class="MyDataAdministrator.Presentation.Controls.Views.AdminActionWindow"
         x:DataType="ws:AdminActionViewModel"
         Title="{Binding Title}"
@@ -93,6 +94,7 @@
                           <Button services:ButtonIcon.Name="Close" Name="AdminCancelButton" Content="{Binding CancelText}" Command="{Binding CancelRunCommand}" />
                         </StackPanel>
                       </StackPanel>
+                      <views:OperationPanel DataContext="{Binding Operation}" />
                       <services:StatusLine Name="AdminStatus" Text="{Binding Status}" IsError="{Binding StatusIsError}" />
                     </StackPanel>
   </ScrollViewer>
