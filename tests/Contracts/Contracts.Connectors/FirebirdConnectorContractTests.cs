@@ -50,6 +50,18 @@ public sealed class FirebirdConnectorContractTests : ConnectorContractTests
         "MDA_PKG", "MDA_SPEC", "FUNCTION answer RETURNS INTEGER;", "RETURN 42;", "firebird");
 
     [Fact]
+    public async Task UsersAndRoles_AreCreatedReadAndDropped()
+    {
+        var connector = new FirebirdConnector(TimeProvider.System);
+        using var secret = new SecretLease(_admin!.Password.ToCharArray());
+        var opened = await connector.ConnectionFactory.OpenAsync(ValidOptions(false, secret), Ct);
+        Assert.True(opened.IsSuccess, opened.Error?.Message);
+        await using var session = opened.Value;
+
+        await AccessRoundTrip.RunAsync(connector, session, Ct);
+    }
+
+    [Fact]
     public async Task CreateDatabase_GoesThroughTheDriver_AndNeverOverwrites()
     {
         var connector = new FirebirdConnector(TimeProvider.System);

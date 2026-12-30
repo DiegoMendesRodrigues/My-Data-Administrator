@@ -66,9 +66,9 @@ A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTest
 | `schema.transactional_ddl` | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.transfer` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Parcial | Parcial | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial | Parcial | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Parcial | Parcial | Parcial | Parcial | Parcial |
-| `access.read` | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
-| `access.principals.write` | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
-| `access.privileges.write` | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `access.read` | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Completa | Completa | Parcial | Parcial | Completa | Completa | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `access.principals.write` | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Completa | Completa | Parcial | Parcial | Completa | Completa | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
+| `access.privileges.write` | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Completa | Completa | Não suportada | Completa | Completa | Completa | Parcial | Parcial | Completa | Completa | Não suportada | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `query.execute` (perfil somente leitura) | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura | Somente leitura |
 
 Observações declaradas pelos conectores (texto do manifesto):
@@ -262,17 +262,17 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **SingleStore**, `admin.sequence.write`: MySQL has no sequences.
 - **SingleStore**, `admin.index.create`: Not verified against a SingleStore server (paid service, outside the CI).
 - **SingleStore**, `admin.index.drop`: Not verified against a SingleStore server (paid service, outside the CI).
-- **SingleStore**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
-- **SingleStore**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
-- **SingleStore**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
+- **SingleStore**, `access.read`: Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `access.principals.write`: Not verified against a SingleStore server (paid service, outside the CI).
+- **SingleStore**, `access.privileges.write`: Not verified against a SingleStore server (paid service, outside the CI).
 - **SingleStore**, `query.execute` (somente leitura): Sessions run SET SESSION TRANSACTION READ ONLY.
 - **Azure SQL Database**, `metadata.browse`: Azure SQL Database exposes only the database of the connection: the explorer lists that database, never the others of the server.
 - **Azure SQL Database**, `schema.sync`: SQL Server keeps a default as a named constraint, so a change of default is not scripted.
 - **Azure SQL Database**, `data.document_edit`: A relational database has no documents to edit.
 - **Azure SQL Database**, `data.key_edit`: A relational database has no keys to edit.
-- **Azure SQL Database**, `access.read`: Logins and users of Azure SQL Database are not managed (ADR-MDA-069).
-- **Azure SQL Database**, `access.principals.write`: Logins and users of Azure SQL Database are not managed (ADR-MDA-069).
-- **Azure SQL Database**, `access.privileges.write`: Logins and users of Azure SQL Database are not managed (ADR-MDA-069).
+- **Azure SQL Database**, `access.read`: Users and roles of the database only, with contained users; not verified against Azure SQL Database.
+- **Azure SQL Database**, `access.principals.write`: Users and roles of the database only, with contained users; not verified against Azure SQL Database.
+- **Azure SQL Database**, `access.privileges.write`: Users and roles of the database only, with contained users; not verified against Azure SQL Database.
 - **Azure SQL Database**, `metadata.create_script`: Table scripts are rebuilt from the catalog: columns, keys, foreign keys, checks, defaults and indexes.
 - **Azure SQL Database**, `query.execute` (somente leitura): Each command runs in a transaction that is rolled back if it changed data.
 - **Azure SQL Managed Instance**, `schema.sync`: SQL Server keeps a default as a named constraint, so a change of default is not scripted.
@@ -320,9 +320,6 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Oracle Database**, `data.import`: Rows go one INSERT each, so large imports are slower than in the other relational connectors.
 - **Oracle Database**, `admin.schema.create`: A schema here is the database or the user, or does not exist.
 - **Oracle Database**, `admin.schema.drop`: A schema here is the database or the user, or does not exist.
-- **Oracle Database**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
-- **Oracle Database**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
-- **Oracle Database**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **Oracle Database**, `metadata.create_script`: Scripts come from DBMS_METADATA and need access to the object; packages are not listed.
 - **Oracle Database**, `query.execute` (somente leitura): Each command runs in a SET TRANSACTION READ ONLY transaction that is rolled back; DDL commits on its own, so the statement classifier is the guard for it.
 - **Firebird**, `data.transfer`: Firebird has no multi-row VALUES; rows go one INSERT each.
@@ -334,9 +331,6 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Firebird**, `admin.schema.create`: A schema here is the database or the user, or does not exist.
 - **Firebird**, `admin.schema.drop`: A schema here is the database or the user, or does not exist.
 - **Firebird**, `admin.sequence.write`: Only the start, the increment and restarting.
-- **Firebird**, `access.read`: Users and roles are not managed for this database (ADR-MDA-069).
-- **Firebird**, `access.principals.write`: Users and roles are not managed for this database (ADR-MDA-069).
-- **Firebird**, `access.privileges.write`: Users and roles are not managed for this database (ADR-MDA-069).
 - **Firebird**, `metadata.create_script`: Tables, views, sequences and indexes are rebuilt from the catalog; routines and triggers come as the stored body without their header.
 - **Firebird**, `query.execute` (somente leitura): Each command runs in a READ ONLY transaction that is rolled back; the server refuses any write.
 - **IBM Db2**, `query.cancel`: Cancelling depends on the driver obeying the interrupt; otherwise the helper is ended after a grace period.

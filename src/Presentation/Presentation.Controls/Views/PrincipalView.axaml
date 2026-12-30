@@ -176,7 +176,7 @@
               <TextBlock Classes="label" Text="{x:Static res:Strings.SecurityRoleToAdd}" />
               <ComboBox ItemsSource="{Binding AvailableRoles}" SelectedItem="{Binding RoleToAdd}" AutomationProperties.Name="{x:Static res:Strings.SecurityRoleToAdd}" />
             </StackPanel>
-            <CheckBox Content="{x:Static res:Strings.SecurityAdminOption}" IsChecked="{Binding RoleWithAdmin}" IsVisible="{Binding !HasScopes}" />
+            <CheckBox Content="{x:Static res:Strings.SecurityAdminOption}" IsChecked="{Binding RoleWithAdmin}" IsVisible="{Binding ShowAdminOption}" />
             <WrapPanel>
               <Button Margin="0,0,8,0" services:ButtonIcon.Name="Add" Content="{x:Static res:Strings.SecurityAddRole}" Command="{Binding AddRoleCommand}" />
               <Button services:ButtonIcon.Name="Delete" Content="{x:Static res:Strings.SecurityRemoveRole}" Command="{Binding RemoveRoleCommand}" />

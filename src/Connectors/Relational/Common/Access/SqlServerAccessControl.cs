@@ -6,16 +6,17 @@ namespace MyDataAdministrator.Connectors.Relational.Access;
 
 /// <summary>
 /// SQL Server (ADR-MDA-069): logins and server roles of the instance, users and roles of the database of the connection. The
-/// password hashes are never read. Server permissions are shown and not edited.
+/// password hashes are never read. Server permissions are shown and not edited. With <paramref name="contained"/> (Azure SQL
+/// Database) there are only the users and roles of the database, and a user has its own password (ADR-MDA-095).
 /// </summary>
-public sealed class SqlServerAccessControl : IAccessControlProvider
+public sealed class SqlServerAccessControl(bool contained = false) : IAccessControlProvider
 {
     private static readonly IReadOnlyList<string> ObjectPrivileges =
         ["SELECT", "INSERT", "UPDATE", "DELETE", "REFERENCES", "ALTER", "CONTROL", "VIEW DEFINITION"];
 
     /// <inheritdoc />
     public AccessFeatures Features { get; } = new(
-        [nameof(PrincipalOptions.CanLogin), nameof(PrincipalOptions.Login)],
+        contained ? [] : [nameof(PrincipalOptions.CanLogin), nameof(PrincipalOptions.Login)],
         new Dictionary<string, IReadOnlyList<string>>
         {
             ["database"] = ["CONNECT", "CREATE TABLE", "CREATE VIEW", "CREATE PROCEDURE", "SELECT", "INSERT", "UPDATE", "DELETE", "EXECUTE"],
@@ -24,10 +25,13 @@ public sealed class SqlServerAccessControl : IAccessControlProvider
             ["view"] = ObjectPrivileges,
         },
         TransactionalChanges: true,
-        Scopes: [PrincipalScopes.Login, PrincipalScopes.ServerRole, PrincipalScopes.User, PrincipalScopes.DatabaseRole]);
+        Scopes: contained
+            ? [PrincipalScopes.User, PrincipalScopes.DatabaseRole]
+            : [PrincipalScopes.Login, PrincipalScopes.ServerRole, PrincipalScopes.User, PrincipalScopes.DatabaseRole],
+        AdminOption: false);
 
     /// <inheritdoc />
-    public DatabaseCommand BuildPrincipalsCommand() => Read("""
+    public DatabaseCommand BuildPrincipalsCommand() => contained ? ContainedPrincipals : Read("""
         SELECT p.name COLLATE DATABASE_DEFAULT AS name,
                CASE WHEN p.type = 'R' OR p.is_disabled = 1 THEN 0 ELSE 1 END AS can_login,
                ISNULL(IS_SRVROLEMEMBER('sysadmin', p.name), 0) AS superuser, 0 AS create_db, 0 AS create_role, 0 AS [replication],
@@ -49,7 +53,13 @@ public sealed class SqlServerAccessControl : IAccessControlProvider
         """);
 
     /// <inheritdoc />
-    public DatabaseCommand BuildMembershipsCommand() => Read("""
+    public DatabaseCommand BuildMembershipsCommand() => contained ? Read("""
+        SELECT r.name AS role_name, m.name AS member_name, 0 AS admin_option, 'database_role' AS scope
+        FROM sys.database_role_members x
+        JOIN sys.database_principals r ON r.principal_id = x.role_principal_id
+        JOIN sys.database_principals m ON m.principal_id = x.member_principal_id
+        ORDER BY 1, 2
+        """) : Read("""
         SELECT r.name COLLATE DATABASE_DEFAULT AS role_name, m.name COLLATE DATABASE_DEFAULT AS member_name,
                0 AS admin_option, 'server_role' AS scope
         FROM sys.server_role_members x
@@ -115,6 +125,11 @@ public sealed class SqlServerAccessControl : IAccessControlProvider
                 return AccessScript.Invalid("This user or role cannot be changed here.");
             }
 
+            if (contained && change.Scope is PrincipalScopes.Login or PrincipalScopes.ServerRole)
+            {
+                return AccessScript.Invalid("Azure SQL Database has no logins or server roles to manage here.");
+            }
+
             var who = Quote(change.Principal);
             var server = change.Scope is PrincipalScopes.Login or PrincipalScopes.ServerRole;
             switch (change.Kind)
@@ -133,7 +148,17 @@ public sealed class SqlServerAccessControl : IAccessControlProvider
                     steps.Add(new AccessStep($"CREATE SERVER ROLE {who}"));
                     break;
 
-                case AccessChangeKind.CreatePrincipal when change.Scope == PrincipalScopes.User:
+                case AccessChangeKind.CreatePrincipal when contained && change.Scope == PrincipalScopes.User && AccessScript.IsPassword(change.Password):
+                    steps.Add(new AccessStep(
+                        $"CREATE USER {who} WITH PASSWORD = {Literal(change.Password!.Value)}", $"CREATE USER {who} WITH PASSWORD = '********'"));
+                    break;
+
+                case AccessChangeKind.SetPassword when contained && change.Scope == PrincipalScopes.User && AccessScript.IsPassword(change.Password):
+                    steps.Add(new AccessStep(
+                        $"ALTER USER {who} WITH PASSWORD = {Literal(change.Password!.Value)}", $"ALTER USER {who} WITH PASSWORD = '********'"));
+                    break;
+
+                case AccessChangeKind.CreatePrincipal when !contained && change.Scope == PrincipalScopes.User:
                     var login = change.Options?.Login ?? change.Principal;
                     if (!AccessScript.IsName(login))
                     {
@@ -186,6 +211,17 @@ public sealed class SqlServerAccessControl : IAccessControlProvider
 
         return steps;
     }
+
+    private static DatabaseCommand ContainedPrincipals => Read("""
+        SELECT d.name AS name, CASE WHEN d.type = 'R' THEN 0 ELSE 1 END AS can_login, ISNULL(IS_ROLEMEMBER('db_owner', d.name), 0) AS superuser,
+               0 AS create_db, 0 AS create_role, 0 AS [replication], 1 AS inherit, NULL AS connection_limit, NULL AS valid_until,
+               CASE WHEN d.name = USER_NAME() THEN 1 ELSE 0 END AS is_current,
+               CASE WHEN d.is_fixed_role = 1 OR d.name IN ('dbo', 'guest', 'sys', 'INFORMATION_SCHEMA', 'public') THEN 1 ELSE 0 END AS is_system,
+               CASE WHEN d.type = 'R' THEN 1 ELSE 0 END AS is_role,
+               CASE WHEN d.type = 'R' THEN 'database_role' ELSE 'user' END AS scope
+        FROM sys.database_principals d WHERE d.type IN ('S', 'U', 'G', 'R', 'E', 'X')
+        ORDER BY d.name
+        """);
 
     private static string Quote(string name) => "[" + name.Replace("]", "]]", StringComparison.Ordinal) + "]";
 

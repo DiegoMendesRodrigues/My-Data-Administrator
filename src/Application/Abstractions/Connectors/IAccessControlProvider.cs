@@ -38,11 +38,15 @@ public sealed class AccessStep
 /// <param name="Privileges">Privileges that can be granted, by object type.</param>
 /// <param name="TransactionalChanges">The changes can be undone together.</param>
 /// <param name="Scopes">Scopes of users and of roles, or empty when the server has none.</param>
+/// <param name="HostQualifiedNames">A user is written as <c>user@host</c> (MySQL).</param>
+/// <param name="AdminOption">A role can be given with the right to give it to others.</param>
 public sealed record AccessFeatures(
     IReadOnlyList<string> Attributes,
     IReadOnlyDictionary<string, IReadOnlyList<string>> Privileges,
     bool TransactionalChanges,
-    IReadOnlyList<string> Scopes);
+    IReadOnlyList<string> Scopes,
+    bool HostQualifiedNames = false,
+    bool AdminOption = true);
 
 /// <summary>
 /// Users, roles and privileges (ADR-MDA-069): the catalog reads, with fixed column names, and the commands of a closed list of

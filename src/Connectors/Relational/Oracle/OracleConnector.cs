@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Connectors.Relational.Access;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
 
@@ -61,6 +62,9 @@ public sealed class OracleConnector : IDatabaseConnector, ICapabilityProvider
     public IDataBrowseProvider DataBrowser { get; } = new RelationalBrowseBuilder(BrowseDialect.Oracle);
 
     /// <inheritdoc />
+    public IAccessControlProvider? AccessControl { get; } = new OracleAccessControl();
+
+    /// <inheritdoc />
     public IDataEditProvider DataEditor { get; } = new RelationalEditBuilder(BrowseDialect.Oracle);
 
     /// <inheritdoc />
@@ -114,9 +118,9 @@ public sealed class OracleConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.AdminSequenceWrite, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
-                new(CapabilityKeys.AccessRead, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."),
-                new(CapabilityKeys.AccessPrincipalsWrite, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."),
-                new(CapabilityKeys.AccessPrivilegesWrite, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."),
+                new(CapabilityKeys.AccessRead, CapabilityState.Complete),
+                new(CapabilityKeys.AccessPrincipalsWrite, CapabilityState.Complete),
+                new(CapabilityKeys.AccessPrivilegesWrite, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Partial,
                     "Scripts come from DBMS_METADATA and need access to the object; packages are not listed."),
             ]);

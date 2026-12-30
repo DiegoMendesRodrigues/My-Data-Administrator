@@ -6,4 +6,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Connectors\Relational\Oracle\Connector.Oracle.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/AccessRoundTrip.cs" Link="Shared/AccessRoundTrip.cs" />
+  </ItemGroup>
 </Project>

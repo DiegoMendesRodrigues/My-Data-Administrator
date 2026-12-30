@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Connectors.Relational.Access;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
 
@@ -36,8 +37,10 @@ public sealed class SingleStoreConnector(TimeProvider timeProvider) : MySqlFamil
     /// <inheritdoc />
     public override IPlanProvider? Plans => null;
 
-    /// <summary>The service has its own model of users and roles.</summary>
-    public override IAccessControlProvider? AccessControl => null;
+    /// <summary>Its own model of users: privileges go to users, roles only through groups.</summary>
+    public override IAccessControlProvider? AccessControl => _access;
+
+    private readonly SingleStoreAccessControl _access = new();
 
     /// <summary>Its catalog differs from MySQL's and is not read.</summary>
     public override ICatalogProvider? Catalog => null;
@@ -66,9 +69,9 @@ public sealed class SingleStoreConnector(TimeProvider timeProvider) : MySqlFamil
             new(CapabilityKeys.AdminSequenceWrite, CapabilityState.Unsupported, "MySQL has no sequences."),
             new(CapabilityKeys.AdminIndexCreate, CapabilityState.Partial, NotVerified),
             new(CapabilityKeys.AdminIndexDrop, CapabilityState.Partial, NotVerified),
-            new(CapabilityKeys.AccessRead, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."),
-            new(CapabilityKeys.AccessPrincipalsWrite, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."),
-            new(CapabilityKeys.AccessPrivilegesWrite, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."));
+            new(CapabilityKeys.AccessRead, CapabilityState.Partial, NotVerified),
+            new(CapabilityKeys.AccessPrincipalsWrite, CapabilityState.Partial, NotVerified),
+            new(CapabilityKeys.AccessPrivilegesWrite, CapabilityState.Partial, NotVerified));
 }
 
 /// <summary>Registration of the managed MySQL services.</summary>

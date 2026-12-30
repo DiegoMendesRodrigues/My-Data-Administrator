@@ -274,7 +274,12 @@ public sealed partial class PrincipalViewModel : PageViewModel
     public bool ShowDrop => !IsNew && !IsPublic;
 
     /// <summary>Whether the level of a new principal is chosen (SQL Server).</summary>
-    public bool ShowServerLevel => IsNew && HasScopes;
+    public bool ShowServerLevel => IsNew && HasServerLevel;
+
+    /// <summary>Whether a role can be given with the right to give it to others.</summary>
+    public bool ShowAdminOption => _features is { AdminOption: true };
+
+    private bool HasServerLevel => _features?.Scopes.Contains(PrincipalScopes.Login) == true;
 
     /// <summary>Whether this is not <see cref="IsPublic"/>.</summary>
     public bool IsNotPublic => !IsPublic;
@@ -336,7 +341,8 @@ public sealed partial class PrincipalViewModel : PageViewModel
     public ObservableCollection<PrivilegeNodeViewModel> PrivilegeTree { get; } = [];
 
     /// <summary>Whether the chosen kind of object is marked in the tree rather than typed.</summary>
-    public bool ShowTree => IsObjectKind || IsContainerKind;
+    // A database without schemas (Firebird) has no tree to show: the object is typed.
+    public bool ShowTree => _schemas is not { Count: 0 } && (IsObjectKind || IsContainerKind);
 
     /// <summary>Whether the object is typed: privileges of a database or of the server.</summary>
     public bool ShowObjectFields => !ShowTree;
@@ -532,7 +538,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
     }
 
     // Only the MySQL family commits each grant on its own, and it is also the one that writes users as user@host.
-    private bool IsHostBased => _features is { TransactionalChanges: false };
+    private bool IsHostBased => _features is { HostQualifiedNames: true };
 
     private PrincipalOptions? _loadedOptions;
 
@@ -658,7 +664,8 @@ public sealed partial class PrincipalViewModel : PageViewModel
     {
         IsRole = isRole;
         bool Has(string name) => _features?.Attributes.Contains(name) == true;
-        var isLogin = !HasScopes || (IsNew ? NewInServer : Scope == PrincipalScopes.Login);
+        // Without a server level (Oracle, Firebird, contained users) it is the user that signs in and has the password.
+        var isLogin = !HasScopes || (!HasServerLevel ? !isRole : IsNew ? NewInServer : Scope == PrincipalScopes.Login);
         ShowSuperuser = Has(nameof(PrincipalOptions.Superuser));
         ShowCreateDatabase = Has(nameof(PrincipalOptions.CreateDatabase));
         ShowCreateRole = Has(nameof(PrincipalOptions.CreateRole));
@@ -671,6 +678,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
         ShowConnectionLimit = Has(nameof(PrincipalOptions.ConnectionLimit)) && ShowCanLogin && AttributeCanLogin;
         ShowValidUntil = Has(nameof(PrincipalOptions.ValidUntil)) && ShowCanLogin && AttributeCanLogin;
         ShowLogin = Has(nameof(PrincipalOptions.Login)) && IsNew && !isRole && !NewInServer;
+        OnPropertyChanged(nameof(ShowAdminOption));
         ShowPassword = !isRole && isLogin;
         ShowForm = !IsPublic && (IsNew || ShowCanLogin || ShowAccountPermissions || ShowPassword);
         OnPropertyChanged(nameof(Intro));
@@ -795,7 +803,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
         }
 
         string? scope = !HasScopes ? null
-            : NewInServer ? (NewIsRole ? PrincipalScopes.ServerRole : PrincipalScopes.Login)
+            : NewInServer && HasServerLevel ? (NewIsRole ? PrincipalScopes.ServerRole : PrincipalScopes.Login)
             : (NewIsRole ? PrincipalScopes.DatabaseRole : PrincipalScopes.User);
         Unqueue(AccessChangeKind.CreatePrincipal);
         Queue(new AccessChange(AccessChangeKind.CreatePrincipal, name, scope, Options: options, Password: ShowPassword ? password : null),
@@ -836,7 +844,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
     {
         if (RoleToAdd is { } role)
         {
-            Queue(new AccessChange(AccessChangeKind.GrantRole, Name, Scope, Role: role, WithOption: RoleWithAdmin && !HasScopes),
+            Queue(new AccessChange(AccessChangeKind.GrantRole, Name, Scope, Role: role, WithOption: RoleWithAdmin && ShowAdminOption),
                 Strings.Format(Strings.SecurityPendingGrantRole, role));
         }
     }
@@ -864,7 +872,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
         if (name.Length > 0)
         {
             var hasSchema = type is not ("database" or "schema" or "global");
-            objects.Add((hasSchema ? schema : null, name));
+            objects.Add((hasSchema && schema.Length > 0 ? schema : null, name));
         }
         else if (type == "table" && schema.Length > 0)
         {
