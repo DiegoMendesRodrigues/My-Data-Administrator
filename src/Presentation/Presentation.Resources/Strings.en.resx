@@ -6854,4 +6854,19 @@ A restore replaces the current data.</value>
   <data name="ItemReadOnlyContent" xml:space="preserve">
     <value>The content is not an editable JSON object; the document can only be removed.</value>
   </data>
+  <data name="ContainerNewKeyspaceMenu" xml:space="preserve">
+    <value>New keyspace...</value>
+  </data>
+  <data name="ContainerDropKeyspaceMenu" xml:space="preserve">
+    <value>Drop keyspace...</value>
+  </data>
+  <data name="ContainerNewTableMenu" xml:space="preserve">
+    <value>New table...</value>
+  </data>
+  <data name="ContainerDropTableMenu" xml:space="preserve">
+    <value>Drop table...</value>
+  </data>
+  <data name="ContainerAlterMenu" xml:space="preserve">
+    <value>Alter structure...</value>
+  </data>
 </root>

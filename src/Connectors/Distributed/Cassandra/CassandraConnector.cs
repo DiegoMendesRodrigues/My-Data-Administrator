@@ -18,7 +18,11 @@ public sealed class CassandraConnector : IDatabaseConnector, ICapabilityProvider
     /// <summary>Connector version reported in capability manifests.</summary>
     public const string Version = "1.0.0";
 
-    private const string ReadOnlyNote = "The Cassandra connector is read-only (ADR-MDA-035).";
+    private const string ReadOnlyNote = "Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).";
+
+    private static readonly CassandraDocumentEditor Editor = new();
+
+    private static readonly CassandraContainerAdmin Admin = new();
 
     private readonly CassandraQueryExecutor _executor = new();
     private readonly UnsupportedWriteProviders _unsupported = new("Cassandra", CassandraErrors.Unsupported);
@@ -59,6 +63,12 @@ public sealed class CassandraConnector : IDatabaseConnector, ICapabilityProvider
     public IDataEditProvider DataEditor => _unsupported;
 
     /// <inheritdoc />
+    public IDocumentEditProvider DocumentEditor => Editor;
+
+    /// <inheritdoc />
+    public IContainerAdminProvider ContainerAdmin => Admin;
+
+    /// <inheritdoc />
     public IAdminActionProvider AdminActions => _unsupported;
 
     /// <inheritdoc />
@@ -87,7 +97,11 @@ public sealed class CassandraConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Partial, "Keyspaces, tables, materialized views, columns (partition and clustering keys marked) and secondary indexes."),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Unsupported, "The create script is not rebuilt from the driver metadata."),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Partial, "Paged by skipping rows; equals and comparison filters use ALLOW FILTERING; no sort; collections appear as JSON."),
-                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote),
+                new(CapabilityKeys.DocumentEdit, CapabilityState.Partial, "One row at a time as JSON, confirmed, always with a lightweight transaction; counter tables are not edited."),
+                new(CapabilityKeys.ContainerAdmin, CapabilityState.Partial, "Keyspaces and tables: create, alter, drop and truncate, from a JSON definition."),
+                new(CapabilityKeys.IndexAdmin, CapabilityState.Partial, "Secondary indexes on one column."),
+                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c =>
+                    c.Key is not (CapabilityKeys.DocumentEdit or CapabilityKeys.ContainerAdmin or CapabilityKeys.IndexAdmin)),
             ]);
     }
 }

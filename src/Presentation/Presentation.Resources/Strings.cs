@@ -6965,4 +6965,19 @@ public static class Strings
 
     /// <summary>Text of <c>ItemReadOnlyContent</c>.</summary>
     public static string ItemReadOnlyContent => Get(nameof(ItemReadOnlyContent));
+
+    /// <summary>Text of <c>ContainerNewKeyspaceMenu</c>.</summary>
+    public static string ContainerNewKeyspaceMenu => Get(nameof(ContainerNewKeyspaceMenu));
+
+    /// <summary>Text of <c>ContainerDropKeyspaceMenu</c>.</summary>
+    public static string ContainerDropKeyspaceMenu => Get(nameof(ContainerDropKeyspaceMenu));
+
+    /// <summary>Text of <c>ContainerNewTableMenu</c>.</summary>
+    public static string ContainerNewTableMenu => Get(nameof(ContainerNewTableMenu));
+
+    /// <summary>Text of <c>ContainerDropTableMenu</c>.</summary>
+    public static string ContainerDropTableMenu => Get(nameof(ContainerDropTableMenu));
+
+    /// <summary>Text of <c>ContainerAlterMenu</c>.</summary>
+    public static string ContainerAlterMenu => Get(nameof(ContainerAlterMenu));
 }

@@ -6854,4 +6854,19 @@ Restaurar substitui os dados atuais.</value>
   <data name="ItemReadOnlyContent" xml:space="preserve">
     <value>O conteúdo não é um objeto JSON editável; o documento só pode ser excluído.</value>
   </data>
+  <data name="ContainerNewKeyspaceMenu" xml:space="preserve">
+    <value>Novo keyspace...</value>
+  </data>
+  <data name="ContainerDropKeyspaceMenu" xml:space="preserve">
+    <value>Excluir keyspace...</value>
+  </data>
+  <data name="ContainerNewTableMenu" xml:space="preserve">
+    <value>Nova tabela...</value>
+  </data>
+  <data name="ContainerDropTableMenu" xml:space="preserve">
+    <value>Excluir tabela...</value>
+  </data>
+  <data name="ContainerAlterMenu" xml:space="preserve">
+    <value>Alterar estrutura...</value>
+  </data>
 </root>

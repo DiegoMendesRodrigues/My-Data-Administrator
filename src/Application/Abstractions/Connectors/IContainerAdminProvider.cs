@@ -45,6 +45,9 @@ public enum ContainerActionKind
 
     /// <summary>Remove a scope with its collections.</summary>
     DropSchema,
+
+    /// <summary>Change the structure of a table or the replication of a keyspace.</summary>
+    AlterContainer,
 }
 
 /// <summary>One action on a container.</summary>
@@ -140,6 +143,7 @@ public static class ContainerActions
         ContainerActionKind.EditView => "data.view_edit",
         ContainerActionKind.CreateSchema => "data.schema_create",
         ContainerActionKind.DropSchema => "data.schema_drop",
+        ContainerActionKind.AlterContainer => "data.collection_alter",
         _ => "data.validator_edit",
     };
 }

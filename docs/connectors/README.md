@@ -47,10 +47,10 @@ A tabela abaixo é gerada a partir dos manifestos. O teste `CapabilityMatrixTest
 | `metadata.browse` | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Parcial | Parcial | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Parcial | Parcial | Parcial | Parcial | Parcial |
 | `metadata.create_script` | Completa | Parcial | Parcial | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Parcial | Completa | Completa | Completa | Parcial | Parcial | Parcial | Não suportada | Parcial | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.edit` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
-| `data.document_edit` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Não suportada |
+| `data.document_edit` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Parcial |
 | `data.key_edit` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
-| `data.container_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Não suportada |
-| `data.index_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Não suportada |
+| `data.container_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Parcial |
+| `data.index_admin` | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Parcial | Parcial | Não suportada | Não suportada | Parcial |
 | `data.export` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `data.import` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Parcial | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Parcial | Parcial | Completa | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
 | `admin.table.create` | Completa | Completa | Completa | Completa | Completa | Completa | Não suportada | Não suportada | Não suportada | Completa | Completa | Completa | Completa | Completa | Completa | Parcial | Completa | Completa | Completa | Não suportada | Completa | Completa | Parcial | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada | Não suportada |
@@ -551,31 +551,31 @@ Observações declaradas pelos conectores (texto do manifesto):
 - **Cassandra**, `metadata.browse`: Keyspaces, tables, materialized views, columns (partition and clustering keys marked) and secondary indexes.
 - **Cassandra**, `metadata.create_script`: The create script is not rebuilt from the driver metadata.
 - **Cassandra**, `data.browse`: Paged by skipping rows; equals and comparison filters use ALLOW FILTERING; no sort; collections appear as JSON.
-- **Cassandra**, `transactions`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `data.document_edit`: One row at a time as JSON, confirmed, always with a lightweight transaction; counter tables are not edited.
+- **Cassandra**, `data.container_admin`: Keyspaces and tables: create, alter, drop and truncate, from a JSON definition.
+- **Cassandra**, `data.index_admin`: Secondary indexes on one column.
+- **Cassandra**, `transactions`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
 - **Cassandra**, `schema.read`: The connector has no relational structure to read.
 - **Cassandra**, `data.transfer`: The connector is read-only and has no tables to write.
 - **Cassandra**, `schema.sync`: The connector has no relational structure to change.
 - **Cassandra**, `schema.transactional_ddl`: The connector has no DDL.
-- **Cassandra**, `data.edit`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `data.document_edit`: The connector does not edit documents.
+- **Cassandra**, `data.edit`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
 - **Cassandra**, `data.key_edit`: The connector does not edit keys.
-- **Cassandra**, `data.container_admin`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `data.index_admin`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `data.export`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `data.import`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `admin.table.create`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `admin.table.rename`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `admin.table.truncate`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `admin.table.drop`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `admin.schema.create`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `admin.schema.drop`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `admin.object.drop`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `admin.sequence.write`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `admin.index.create`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `admin.index.drop`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `access.read`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `access.principals.write`: The Cassandra connector is read-only (ADR-MDA-035).
-- **Cassandra**, `access.privileges.write`: The Cassandra connector is read-only (ADR-MDA-035).
+- **Cassandra**, `data.export`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
+- **Cassandra**, `data.import`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
+- **Cassandra**, `admin.table.create`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
+- **Cassandra**, `admin.table.rename`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
+- **Cassandra**, `admin.table.truncate`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
+- **Cassandra**, `admin.table.drop`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
+- **Cassandra**, `admin.schema.create`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
+- **Cassandra**, `admin.schema.drop`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
+- **Cassandra**, `admin.object.drop`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
+- **Cassandra**, `admin.sequence.write`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
+- **Cassandra**, `admin.index.create`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
+- **Cassandra**, `admin.index.drop`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
+- **Cassandra**, `access.read`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
+- **Cassandra**, `access.principals.write`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
+- **Cassandra**, `access.privileges.write`: Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).
 - **Cassandra**, `query.execute` (somente leitura): Only SELECT statements; the connector refuses anything else before it reaches the driver.
 <!-- capability-matrix:end -->
 

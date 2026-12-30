@@ -16,7 +16,7 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
 
     internal ContainerEditViewModel(
         SessionWorkspaceViewModel workspace, ContainerActionKind kind, string objectId, string name, Func<Task> saved)
-        : base(workspace, name.Length == 0 ? LabelOf(kind) : $"{LabelOf(kind)} — {name}", saved)
+        : base(workspace, name.Length == 0 ? LabelOf(kind, workspace.Profile.ConnectorId) : $"{LabelOf(kind, workspace.Profile.ConnectorId)} — {name}", saved)
     {
         Kind = kind;
         _objectId = objectId;
@@ -39,19 +39,21 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
 
     /// <summary>Whether a definition is asked.</summary>
     public bool ShowsDefinition => Kind is ContainerActionKind.CreateDatabase or ContainerActionKind.CreateIndex
-        or ContainerActionKind.CreateView or ContainerActionKind.EditView or ContainerActionKind.EditValidator;
+        or ContainerActionKind.CreateView or ContainerActionKind.EditView or ContainerActionKind.EditValidator
+        or ContainerActionKind.AlterContainer
+        || (Kind == ContainerActionKind.CreateContainer && Workspace.Profile.ConnectorId == "cassandra");
 
     /// <summary>Whether there is anything to fill in before the review.</summary>
     public bool ShowsReview => ShowsName || ShowsDefinition;
 
     /// <summary>Height of the definition box: a name takes one line.</summary>
-    public double DefinitionHeight => Kind == ContainerActionKind.CreateDatabase ? 36 : 280;
+    public double DefinitionHeight => Kind == ContainerActionKind.CreateDatabase ? 60 : 280;
 
     /// <summary>Label.</summary>
     public string NameLabel => Strings.ContainerNameLabel;
 
     /// <summary>Label.</summary>
-    public string DefinitionLabel => Kind == ContainerActionKind.CreateDatabase && Workspace.Profile.ConnectorId != "couchbase"
+    public string DefinitionLabel => Kind == ContainerActionKind.CreateDatabase && Workspace.Profile.ConnectorId is "mongodb" or "ferretdb"
         ? Strings.ContainerFirstCollectionLabel
         : Strings.ContainerDefinitionLabel;
 
@@ -63,8 +65,13 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
     partial void OnDefinitionChanged(string value) => DropConfirmation();
 
     /// <summary>The name of an action, as in the menus.</summary>
-    public static string LabelOf(ContainerActionKind kind) => (kind switch
+    public static string LabelOf(ContainerActionKind kind, string? connector = null) => (kind switch
     {
+        ContainerActionKind.CreateDatabase when connector == "cassandra" => Strings.ContainerNewKeyspaceMenu,
+        ContainerActionKind.DropDatabase when connector == "cassandra" => Strings.ContainerDropKeyspaceMenu,
+        ContainerActionKind.CreateContainer when connector == "cassandra" => Strings.ContainerNewTableMenu,
+        ContainerActionKind.DropContainer when connector == "cassandra" => Strings.ContainerDropTableMenu,
+        ContainerActionKind.AlterContainer => Strings.ContainerAlterMenu,
         ContainerActionKind.CreateDatabase => Strings.ContainerNewDatabaseMenu,
         ContainerActionKind.DropDatabase => Strings.ContainerDropDatabaseMenu,
         ContainerActionKind.CreateContainer => Strings.ItemNewCollectionMenu,
@@ -110,10 +117,13 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
 
             Definition = read.Value;
         }
-        else if (Kind is ContainerActionKind.CreateIndex or ContainerActionKind.CreateView
-            || (Kind == ContainerActionKind.CreateDatabase && Workspace.Profile.ConnectorId == "couchbase"))
+        else if (Kind is ContainerActionKind.CreateIndex or ContainerActionKind.CreateView or ContainerActionKind.AlterContainer
+            || (Kind == ContainerActionKind.CreateDatabase && Workspace.Profile.ConnectorId is "couchbase" or "cassandra")
+            || (Kind == ContainerActionKind.CreateContainer && Workspace.Profile.ConnectorId == "cassandra"))
         {
-            Definition = Template(Kind, Workspace.Profile.ConnectorId);
+            Definition = Kind == ContainerActionKind.AlterContainer && _objectId.StartsWith("catalog/", StringComparison.Ordinal)
+                ? Template(ContainerActionKind.CreateDatabase, Workspace.Profile.ConnectorId)
+                : Template(Kind, Workspace.Profile.ConnectorId);
         }
         else if (!ShowsReview)
         {
@@ -124,7 +134,11 @@ public sealed partial class ContainerEditViewModel : ItemEditViewModel
     // A starting point in the shape each server takes.
     private static string Template(ContainerActionKind kind, string connector) => (kind, connector) switch
     {
+        (ContainerActionKind.CreateDatabase, "cassandra") => "{ \"class\": \"SimpleStrategy\", \"replication_factor\": 1 }",
         (ContainerActionKind.CreateDatabase, _) => "{ \"ramQuotaMB\": 100 }",
+        (ContainerActionKind.CreateContainer, _) => "{\n  \"columns\": { \"id\": \"uuid\", \"name\": \"text\" },\n  \"partition_key\": [ \"id\" ],\n  \"clustering_key\": []\n}",
+        (ContainerActionKind.AlterContainer, _) => "{\n  \"add\": { \"new_column\": \"text\" }\n}",
+        (ContainerActionKind.CreateIndex, "cassandra") => "{\n  \"name\": \"by_column\",\n  \"column\": \"name\"\n}",
         (ContainerActionKind.CreateIndex, "couchbase") => "{\n  \"name\": \"by_field\",\n  \"fields\": [ \"field\" ]\n}",
         (ContainerActionKind.CreateIndex, "couchdb") => "{\n  \"index\": { \"fields\": [ \"field\" ] },\n  \"name\": \"by_field\"\n}",
         (ContainerActionKind.CreateIndex, _) => "{\n  \"keys\": { \"field\": 1 },\n  \"unique\": false\n}",

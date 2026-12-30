@@ -28,13 +28,26 @@ internal sealed class CassandraQueryExecutor : IQueryExecutor, IStreamingQueryEx
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(command);
-        return await RowPipeline.CollectAsync(
-            (begin, onRow) => ReadAsync(session, command, begin, onRow, cancellationToken), MaxRows).ConfigureAwait(false);
+        CqlColumn[] described = [];
+        var rows = new List<IReadOnlyList<object?>>();
+        var collected = await RowPipeline.CollectAsync(
+            (begin, onRow) => ReadAsync(
+                session, command, begin,
+                row =>
+                {
+                    rows.Add(row);
+                    return onRow(row);
+                },
+                c => described = c, cancellationToken),
+            MaxRows).ConfigureAwait(false);
+        return collected.IsSuccess && session is CassandraSession cassandra
+            ? CassandraRowKeys.Attach(cassandra, described, rows, collected.Value)
+            : collected;
     }
 
     public Task<Result<StreamSummary>> StreamAsync(
         IDatabaseSession session, DatabaseCommand command, IRowSink sink, CancellationToken cancellationToken) =>
-        RowPipeline.StreamAsync((begin, onRow) => ReadAsync(session, command, begin, onRow, cancellationToken), sink, cancellationToken);
+        RowPipeline.StreamAsync((begin, onRow) => ReadAsync(session, command, begin, onRow, null, cancellationToken), sink, cancellationToken);
 
     /// <summary>Shows a driver value as the grid and exports expect: scalars as they are, everything else as text or JSON.</summary>
     internal static object? ToDisplay(object? value) => value switch
@@ -65,6 +78,7 @@ internal sealed class CassandraQueryExecutor : IQueryExecutor, IStreamingQueryEx
         DatabaseCommand command,
         Func<List<ColumnDefinition>, Task> begin,
         Func<IReadOnlyList<object?>, Task<bool>> onRow,
+        Action<CqlColumn[]>? described,
         CancellationToken cancellationToken)
     {
         if (session is not CassandraSession cassandra)
@@ -121,6 +135,7 @@ internal sealed class CassandraQueryExecutor : IQueryExecutor, IStreamingQueryEx
             statement.SetPageSize(PageSize);
             var rowSet = await cassandra.Driver.ExecuteAsync(statement).WaitAsync(timeout.Token).ConfigureAwait(false);
             var columns = rowSet.Columns.Select(c => new ColumnDefinition(c.Name, c.TypeCode.ToString().ToLowerInvariant(), ClrTypeOf(c), true)).ToList();
+            described?.Invoke(rowSet.Columns);
             await begin(columns).ConfigureAwait(false);
             var clr = rowSet.Columns.Select(ClrTypeOf).ToArray();
             var skipped = 0L;

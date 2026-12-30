@@ -68,6 +68,7 @@ public sealed partial class NonRelationalWriteRuleTests
     [Theory]
     [InlineData("Connectors.CouchDb", "CouchDbHttp", 4)]
     [InlineData("Connectors.Couchbase", "CouchbaseHttp", 3)]
+    [InlineData("Connectors.Cassandra", "CassandraWrites", 2)]
     public void OnlyTheWriters_SendHttpWrites(string assembly, string helper, int minimum)
     {
         var path = All.Single(a => a.GetName().Name!.EndsWith(assembly, StringComparison.Ordinal)).Location;
