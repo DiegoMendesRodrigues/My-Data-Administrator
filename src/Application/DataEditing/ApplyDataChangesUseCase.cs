@@ -150,7 +150,7 @@ internal sealed class ApplyDataChangesUseCase(
 
             var keys = loaded.Value.Where(c => c.IsPrimaryKey).Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
             var changed = request.Changes.Where(c => c.Kind == RowChangeKind.Update).SelectMany(c => c.Values).Where(v => keys.Contains(v.Column)).ToList();
-            return changed.Any(v => v.Text is null)
+            return changed.Any(v => v.Text is null && v.Bytes is null)
                 ? Error.Validation("edit.key_null", "A key column cannot be left without a value.")
                 : changed.Count > 0;
         }
@@ -181,6 +181,7 @@ internal sealed class ApplyDataChangesUseCase(
             {
                 Add(cell.Column);
                 Add(cell.Text);
+                Add(cell.Bytes is null ? null : Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(cell.Bytes)));
             }
 
             Add("/");
@@ -359,7 +360,14 @@ internal sealed class ApplyDataChangesUseCase(
                 return Error.Validation("edit.column_not_editable", "This column cannot be edited.");
             }
 
-            var parsed = EditValueParser.Parse(column.Kind, cell.Text);
+            if (cell.Bytes?.Length > EditLimits.MaxLobBytes || (cell.Text is { Length: > EditLimits.MaxLobBytes / 4 } text && Encoding.UTF8.GetByteCount(text) > EditLimits.MaxLobBytes))
+            {
+                return Error.Validation("edit.value_too_large", "A value is larger than 16 MiB.");
+            }
+
+            var parsed = cell.Bytes is null ? EditValueParser.Parse(column.Kind, cell.Text)
+                : column.Kind == BrowseValueKind.Binary ? Result<object?>.Success(cell.Bytes)
+                : Error.Validation("edit.value_invalid", "A value does not fit the type of its column.");
             if (parsed.IsFailure)
             {
                 return parsed.Error!.Code == "edit.value_invalid"

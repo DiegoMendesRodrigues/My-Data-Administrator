@@ -6746,4 +6746,19 @@ Restaurar substitui os dados atuais.</value>
   <data name="ErrorEditKeyNull" xml:space="preserve">
     <value>Uma coluna de chave não pode ficar sem valor.</value>
   </data>
+  <data name="ValueLoadFull" xml:space="preserve">
+    <value>Carregar o valor completo</value>
+  </data>
+  <data name="ValueFromFile" xml:space="preserve">
+    <value>Substituir pelo conteúdo de um arquivo…</value>
+  </data>
+  <data name="ValueReadFailed" xml:space="preserve">
+    <value>Não foi possível ler o arquivo: {0}</value>
+  </data>
+  <data name="ProgressReadingValue" xml:space="preserve">
+    <value>Lendo o valor…</value>
+  </data>
+  <data name="ErrorValueTooLarge" xml:space="preserve">
+    <value>O valor passa de 16 MiB, o limite para ler sob demanda e gravar.</value>
+  </data>
 </root>

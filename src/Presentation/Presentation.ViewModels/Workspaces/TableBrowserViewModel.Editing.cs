@@ -9,6 +9,7 @@ using MyDataAdministrator.Application.Contracts.Browsing;
 using MyDataAdministrator.Application.Contracts.Editing;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Preview;
 using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
@@ -374,12 +375,63 @@ public sealed partial class TableBrowserViewModel
             return false;
         }
 
-        var cell = new CellEditDto(_columns![column].Name, text);
+        AddCell(raw!, new CellEditDto(_columns![column].Name, text));
+        return true;
+    }
+
+    private void AddCell(IReadOnlyList<object?> raw, CellEditDto cell)
+    {
+        var key = KeyOf(raw)!;
+        var rowKey = KeyText(key);
+        var earlier = Pending.FirstOrDefault(p => p.RowKey == rowKey && p.Change.Kind == RowChangeKind.Update);
         List<CellEditDto> cells = [.. earlier?.Change.Values.Where(c => c.Column != cell.Column) ?? [], cell];
-        var summary = string.Join(", ", cells.Select(c => c.Column + "=" + (c.Text ?? "NULL")));
+        var summary = string.Join(", ", cells.Select(c => c.Column + "=" + CellSummary(c)));
         AddPending(new PendingChangeViewModel(
             new RowChangeDto(RowChangeKind.Update, key, cells), rowKey, Strings.Format(Strings.EditSummaryUpdate, rowKey, summary), raw));
-        return true;
+    }
+
+    private static string CellSummary(CellEditDto cell) =>
+        cell.Bytes is { } bytes ? ValuePreviewViewModel.SizeText(bytes.Length)
+            : cell.Text is { Length: > 200 } text ? text[..200] + "…" : cell.Text ?? "NULL";
+
+    // A binary value may be replaced by a file whatever its size is, unlike the text of its hexadecimal form.
+    internal bool CanReplaceBytes(IReadOnlyList<object?>? raw, int column) =>
+        CanEdit && _columns is not null && raw is not null && column >= 0 && column < _columns.Count && !_unmapped.Contains(column)
+        && _columns[column].Kind == BrowseValueKind.Binary && !SpatialTypes.IsSpatial(_columns[column].DataType) && raw[column] is not SpatialValue;
+
+    internal void SetCellBytes(IReadOnlyList<object?> raw, int column, byte[] bytes) =>
+        AddCell(raw, new CellEditDto(_columns![column].Name, null) { Bytes = bytes });
+
+    // The whole value takes the place of its beginning in the row, which may then be edited.
+    internal async Task LoadValueAsync(IReadOnlyList<object?> raw, int column)
+    {
+        if (_columns is null || raw is not IList<object?> row || KeyOf(raw) is not { } key || IsSaving)
+        {
+            return;
+        }
+
+        SavingText = Strings.ProgressReadingValue;
+        IsSaving = true;
+        try
+        {
+            var session = _owner.Session.SessionId.Value;
+            var objectId = _objectId;
+            var name = _columns[column].Name;
+            var read = await _owner.RunAsync<IReadCellValueUseCase, Result<object?>>(
+                uc => uc.ExecuteAsync(session, objectId, name, key, CancellationToken.None));
+            if (read.IsFailure)
+            {
+                EditStatusIsError = !read.IsCancelled;
+                EditStatus = read.IsCancelled ? Strings.BrowseCancelled : ErrorTexts.Describe(read.Error!.Code, read.Error.Message);
+                return;
+            }
+
+            row[column] = read.Value;
+        }
+        finally
+        {
+            IsSaving = false;
+        }
     }
 
     /// <summary>Marks the selected row for deletion.</summary>
@@ -481,7 +533,7 @@ public sealed partial class TableBrowserViewModel
             if (cells.Count > 0)
             {
                 var key = KeyOf(raw)!;
-                var summary = string.Join(", ", cells.Select(c => c.Column + "=" + (c.Text ?? "NULL")));
+                var summary = string.Join(", ", cells.Select(c => c.Column + "=" + CellSummary(c)));
                 changes.Add(new PendingChangeViewModel(
                     new RowChangeDto(RowChangeKind.Update, key, cells), KeyText(key), Strings.Format(Strings.EditSummaryUpdate, KeyText(key), summary), raw));
             }
@@ -571,7 +623,7 @@ public sealed partial class TableBrowserViewModel
             return;
         }
 
-        var summary = string.Join(", ", cells.Select(c => c.Column + "=" + (c.Text ?? "NULL")));
+        var summary = string.Join(", ", cells.Select(c => c.Column + "=" + CellSummary(c)));
         var change = kind == RowChangeKind.Insert
             ? new PendingChangeViewModel(new RowChangeDto(kind, null, cells), "#" + Guid.NewGuid().ToString("N"), Strings.Format(Strings.EditSummaryInsert, summary))
             : new PendingChangeViewModel(new RowChangeDto(kind, _editKey, cells), _editRowKey, Strings.Format(Strings.EditSummaryUpdate, _editRowKey, summary), _editRaw);

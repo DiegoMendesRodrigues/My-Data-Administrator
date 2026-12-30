@@ -914,6 +914,12 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         Assert.True((await Connector.QueryExecutor.ExecuteAsync(session, insert.Value, null, Ct)).IsSuccess);
         Assert.Equal(1, await CountAsync(created));
 
+        // A key column may be changed; the row is still named by the key it had (ADR-MDA-094).
+        var rekey = Connector.DataEditor.BuildUpdate(target, [new EditValue("id", 2L)], [1L]);
+        var rekeyed = await Connector.QueryExecutor.ExecuteAsync(session, rekey.Value, null, Ct);
+        Assert.True(rekeyed.IsSuccess, rekeyed.Error?.Message);
+        Assert.Equal(1, rekeyed.Value.RowsAffected);
+
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.CreateIndex, created.Value, "adm_ix", IndexColumns: [OddColumn], Unique: true));
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.DropIndex, created.Value, "adm_ix"));
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.RenameTable, created.Value, "adm_items2"));

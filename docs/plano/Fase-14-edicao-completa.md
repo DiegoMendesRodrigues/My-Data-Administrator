@@ -339,6 +339,7 @@ Importação e exportação em massa nos não relacionais; integração com IAM 
 |---|---|
 | 109 | Workflow `db2.yml` (só roda com a variável `MDA_DB2_LICENSE_ACCEPTED=true`, aceite das licenças da IBM pelo responsável) e emulador Cosmos no CI. |
 | 110 | Feita: novo banco SQLite, DuckDB e Firebird, PDB do Oracle e comando do Db2 para copiar. Firebird e PDB só no CI. |
-| 111 | Feita em PostgreSQL, SQL Server, MySQL, MariaDB, SQLite e DuckDB: excluir rotinas, triggers, sequências, tipos e sinônimos, atualizar view materializada e editar definição. Falta o "Novo" nas pastas de rotinas (vai com a Sprint 112). Servidores só no CI. |
-| 113 | Parcial: alteração concorrente detectada (`edit.conflict`). Faltam editar coluna de chave, LOB sob demanda e o Aurora DSQL como Parcial. |
+| 111 | Feita em PostgreSQL, SQL Server, MySQL, MariaDB, SQLite e DuckDB: excluir rotinas, triggers, sequências, tipos e sinônimos, atualizar view materializada e editar definição. Servidores só no CI. |
+| 112 | Feita: excluir, atualizar e editar em Oracle, Firebird e Db2 (no Db2 só a view é editada, pois o divisor corta corpos SQL PL), módulos e aliases do Db2, criar e alterar sequências e modelos de rotina por banco. Os modelos das pastas Views e Triggers seguem genéricos. Db2 nunca executado. |
+| 113 | Feita: alteração concorrente, edição de coluna de chave, LOB de texto e binário até 16 MiB, Aurora DSQL Parcial em `data.edit`. A chave alterada e a concorrência têm teste de contrato (servidores só no CI); o LOB não foi testado em servidor. |
 | 112, 114 a 125 | Não iniciadas. |

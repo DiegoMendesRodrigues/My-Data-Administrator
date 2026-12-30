@@ -6573,6 +6573,21 @@ public static class Strings
     /// <summary>A key column cannot be left without a value</summary>
     public static string ErrorEditKeyNull => Get(nameof(ErrorEditKeyNull));
 
+    /// <summary>ValueLoadFull</summary>
+    public static string ValueLoadFull => Get(nameof(ValueLoadFull));
+
+    /// <summary>ValueFromFile</summary>
+    public static string ValueFromFile => Get(nameof(ValueFromFile));
+
+    /// <summary>ValueReadFailed</summary>
+    public static string ValueReadFailed => Get(nameof(ValueReadFailed));
+
+    /// <summary>ProgressReadingValue</summary>
+    public static string ProgressReadingValue => Get(nameof(ProgressReadingValue));
+
+    /// <summary>ErrorValueTooLarge</summary>
+    public static string ErrorValueTooLarge => Get(nameof(ErrorValueTooLarge));
+
     /// <summary>Drop object</summary>
     public static string AdminDropObject => Get(nameof(AdminDropObject));
 

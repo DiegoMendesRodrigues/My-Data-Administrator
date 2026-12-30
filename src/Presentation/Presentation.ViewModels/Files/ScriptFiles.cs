@@ -47,6 +47,9 @@ public interface IScriptFileService
     /// <summary>Asks for a script to open; <c>null</c> when the user gives up.</summary>
     Task<string?> PickOpenPathAsync(CancellationToken cancellationToken);
 
+    /// <summary>Asks for the file whose content replaces a binary value; <c>null</c> when the user gives up.</summary>
+    Task<string?> PickValueFileAsync(CancellationToken cancellationToken) => Task.FromResult<string?>(null);
+
     /// <summary>Asks where to save; <c>null</c> when the user gives up.</summary>
     Task<string?> PickSavePathAsync(string suggestedName, CancellationToken cancellationToken);
 

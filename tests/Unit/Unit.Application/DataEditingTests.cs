@@ -64,6 +64,38 @@ public sealed class DataEditingTests
         new(session, "table/main/t", changes, token);
 
     [Fact]
+    public async Task ABinaryFromAFile_IsBoundAsBytes_AndTooLargeIsRefused()
+    {
+        var (session, _) = Open();
+        RowChangeDto Photo(int size) => new(RowChangeKind.Update, [1L], [new CellEditDto("photo", null) { Bytes = new byte[size] }]);
+
+        var written = await UseCase().ExecuteAsync(Request(session, null, Photo(100_000)), Ct);
+        var refused = await UseCase().ExecuteAsync(Request(session, null, Photo(EditLimits.MaxLobBytes + 1)), Ct);
+
+        Assert.True(written.Value.Applied, written.Value.ErrorMessage);
+        Assert.Equal("edit.value_too_large", refused.Error!.Code);
+        Assert.NotEqual(
+            ApplyDataChangesUseCase.HashOf(Request(session, null, Photo(1))),
+            ApplyDataChangesUseCase.HashOf(Request(session, null, Photo(2))));
+    }
+
+    [Fact]
+    public async Task AWholeValue_IsReadByTheKeyOfTheRow()
+    {
+        var (session, _) = Open();
+        _connector.StreamColumns = [.. _connector.Objects.Select(o => new ColumnDefinition(o.Name, o.DataType!, typeof(object), null))];
+        _connector.StreamRows = [[1L, new string('x', 2_000_000), 1m, null, null]];
+        var reader = new MyDataAdministrator.Application.DataBrowsing.ReadCellValueUseCase(_sessions);
+
+        var value = await reader.ExecuteAsync(session, "table/main/t", "name", [1L], Ct);
+        var unknown = await reader.ExecuteAsync(session, "table/main/t", "name", [], Ct);
+
+        Assert.Equal(2_000_000, Assert.IsType<string>(value.Value).Length);
+        Assert.Equal(["id"], _connector.LastBrowseQuery!.Filters.Select(f => f.Column));
+        Assert.Equal("edit.key_invalid", unknown.Error!.Code);
+    }
+
+    [Fact]
     public async Task AKeyChange_IsAlwaysConfirmed_AndNeverLeftEmpty()
     {
         var (session, _) = Open();

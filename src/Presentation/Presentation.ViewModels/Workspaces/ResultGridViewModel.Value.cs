@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Contracts.Editing;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Files;
@@ -35,8 +37,54 @@ public sealed partial class ResultGridViewModel
     private void RefreshPreview()
     {
         Preview.Show(RawValue, CanEditValue);
+        OnPropertyChanged(nameof(CanLoadValue));
+        OnPropertyChanged(nameof(CanReplaceValue));
+        LoadValueCommand.NotifyCanExecuteChanged();
+        ReplaceValueCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(CanSaveValue));
         ExportValueCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>Whether the current value was read only in part and can be read whole (ADR-MDA-094).</summary>
+    public bool CanLoadValue => Editor is { CanEdit: true } && RawValue is TruncatedText;
+
+    /// <summary>Whether the current binary value can be replaced by the content of a file.</summary>
+    public bool CanReplaceValue => Files is not null && Editor?.CanReplaceBytes(SelectedRow?.Raw, CurrentColumn) == true;
+
+    [RelayCommand(CanExecute = nameof(CanLoadValue), AllowConcurrentExecutions = false)]
+    private async Task LoadValueAsync()
+    {
+        if (Editor is { } editor && SelectedRow?.Raw is { } raw)
+        {
+            await editor.LoadValueAsync(raw, CurrentColumn);
+            RefreshValueEdit();
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanReplaceValue), AllowConcurrentExecutions = false)]
+    private async Task ReplaceValueAsync()
+    {
+        var (editor, raw, column) = (Editor, SelectedRow?.Raw, CurrentColumn);
+        if (editor is null || raw is null || Files is not { } files || await files.PickValueFileAsync(CancellationToken.None) is not { } path)
+        {
+            return;
+        }
+
+        try
+        {
+            // The size is looked at before the file is read.
+            if (new FileInfo(path).Length > EditLimits.MaxLobBytes)
+            {
+                UserNotices.Post(true, Strings.ErrorValueTooLarge);
+                return;
+            }
+
+            editor.SetCellBytes(raw, column, await File.ReadAllBytesAsync(path));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+        {
+            UserNotices.Post(true, Strings.Format(Strings.ValueReadFailed, ex.Message));
+        }
     }
 
     /// <summary>Writes the value of the current cell to a file, byte for byte.</summary>

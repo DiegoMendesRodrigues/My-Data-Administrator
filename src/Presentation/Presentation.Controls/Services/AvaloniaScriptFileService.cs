@@ -16,6 +16,9 @@ public sealed class AvaloniaScriptFileService : IScriptFileService
     public Task<string?> PickOpenPathAsync(CancellationToken cancellationToken) => FilePickers.OpenAsync(SqlFiles, AllFiles);
 
     /// <inheritdoc />
+    public Task<string?> PickValueFileAsync(CancellationToken cancellationToken) => FilePickers.OpenAsync(AllFiles);
+
+    /// <inheritdoc />
     public Task<string?> PickSavePathAsync(string suggestedName, CancellationToken cancellationToken) =>
         FilePickers.SaveAsync(suggestedName, "sql", SqlFiles, AllFiles);
 

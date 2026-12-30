@@ -73,6 +73,7 @@ public sealed class AuroraDsqlConnector(TimeProvider timeProvider)
             new CapabilityDescriptor(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Unsupported, Limits),
             new CapabilityDescriptor(CapabilityKeys.DataTransfer, CapabilityState.Partial, Limits),
             new CapabilityDescriptor(CapabilityKeys.DataImport, CapabilityState.Partial, Limits),
+            new CapabilityDescriptor(CapabilityKeys.DataEdit, CapabilityState.Partial, "A conflicting transaction fails when saved and nothing is kept. " + Limits),
             new CapabilityDescriptor(CapabilityKeys.SchemaRead, CapabilityState.Partial, "No foreign keys exist to read. Not verified against the service (paid, outside the CI)."));
 }
 

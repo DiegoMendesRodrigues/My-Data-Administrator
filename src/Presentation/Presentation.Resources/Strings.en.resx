@@ -6746,4 +6746,19 @@ A restore replaces the current data.</value>
   <data name="ErrorEditKeyNull" xml:space="preserve">
     <value>A key column cannot be left without a value.</value>
   </data>
+  <data name="ValueLoadFull" xml:space="preserve">
+    <value>Load the whole value</value>
+  </data>
+  <data name="ValueFromFile" xml:space="preserve">
+    <value>Replace with the content of a file…</value>
+  </data>
+  <data name="ValueReadFailed" xml:space="preserve">
+    <value>The file could not be read: {0}</value>
+  </data>
+  <data name="ProgressReadingValue" xml:space="preserve">
+    <value>Reading the value…</value>
+  </data>
+  <data name="ErrorValueTooLarge" xml:space="preserve">
+    <value>The value is larger than 16 MiB, the limit to read on demand and to save.</value>
+  </data>
 </root>

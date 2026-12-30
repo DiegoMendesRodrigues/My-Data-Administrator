@@ -18,7 +18,18 @@ public enum RowChangeKind
 /// <summary>A cell value as the user typed it; the use case converts it to the type of the column.</summary>
 /// <param name="Column">Column name.</param>
 /// <param name="Text">Text of the value; <c>null</c> is SQL NULL and an empty string is an empty text.</param>
-public sealed record CellEditDto(string Column, string? Text);
+public sealed record CellEditDto(string Column, string? Text)
+{
+    /// <summary>A binary value read from a file (ADR-MDA-094); <see cref="Text"/> is then null.</summary>
+    public byte[]? Bytes { get; init; }
+}
+
+/// <summary>Limits of the editing of rows.</summary>
+public static class EditLimits
+{
+    /// <summary>Largest large object read on demand or written, in bytes (ADR-MDA-094).</summary>
+    public const int MaxLobBytes = 16 * 1024 * 1024;
+}
 
 /// <summary>One change to one row.</summary>
 /// <param name="Kind">What to do.</param>
