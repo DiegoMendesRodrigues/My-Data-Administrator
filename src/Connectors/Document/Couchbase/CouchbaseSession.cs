@@ -4,8 +4,8 @@ using MyDataAdministrator.Domain.Connections;
 namespace MyDataAdministrator.Connectors.Couchbase;
 
 /// <summary>Two HTTP clients with the credentials of the profile: the cluster manager (buckets and scopes) and the query service.</summary>
-internal sealed class CouchbaseSession(HttpClient management, HttpClient query, string? bucket, SessionDescriptor descriptor)
-    : ReadOnlyDatabaseSession(descriptor, CouchbaseErrors.Unsupported)
+internal sealed class CouchbaseSession(HttpClient management, HttpClient query, string? bucket, bool readOnly, SessionDescriptor descriptor)
+    : ReadOnlyDatabaseSession(descriptor, readOnly, CouchbaseErrors.Unsupported)
 {
     public HttpClient Management => management;
 

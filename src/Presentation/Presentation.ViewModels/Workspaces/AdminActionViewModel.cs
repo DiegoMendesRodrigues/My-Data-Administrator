@@ -5,6 +5,7 @@ using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Presentation.Resources;
+using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
 using MyDataAdministrator.Presentation.ViewModels.Services;
 
@@ -40,6 +41,9 @@ public sealed partial class AdminColumnRowViewModel : ViewModelBase
 /// </summary>
 public sealed partial class AdminActionViewModel : ViewModelBase
 {
+    /// <summary>Progress of the preview and of the execution.</summary>
+    public OperationViewModel Operation { get; } = new();
+
     /// <summary>Choices of the portable column types.</summary>
     internal static readonly IReadOnlyList<ChoiceItem> TypeChoices =
         [.. Enum.GetValues<AdminColumnType>().Select(t => new ChoiceItem(t.ToString(), t.ToString()))];
@@ -62,7 +66,11 @@ public sealed partial class AdminActionViewModel : ViewModelBase
             AdminActionKind.CreateSchema => Strings.AdminCreateSchema,
             AdminActionKind.DropSchema => Strings.AdminDropSchema,
             AdminActionKind.DropView => Strings.AdminDropView,
+            AdminActionKind.DropObject => Strings.AdminDropObject,
+            AdminActionKind.RefreshMaterializedView => Strings.AdminRefreshView,
             AdminActionKind.CreateIndex => Strings.AdminCreateIndex,
+            AdminActionKind.CreateSequence => Strings.AdminCreateSequence,
+            AdminActionKind.AlterSequence => Strings.AdminAlterSequence,
             AdminActionKind.VacuumTable => Strings.VacuumTable,
             AdminActionKind.VacuumDatabase => Strings.VacuumDatabase,
             _ => Strings.AdminDropIndex,
@@ -84,7 +92,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
     public string Title { get; }
 
     /// <summary>Whether the form asks for a name (everything but truncate and drop table).</summary>
-    public bool NeedsName => Kind is AdminActionKind.CreateTable or AdminActionKind.CreateSchema or AdminActionKind.RenameTable or AdminActionKind.CreateIndex or AdminActionKind.DropIndex;
+    public bool NeedsName => Kind is AdminActionKind.CreateTable or AdminActionKind.CreateSchema or AdminActionKind.RenameTable or AdminActionKind.CreateIndex or AdminActionKind.DropIndex or AdminActionKind.CreateSequence;
 
     /// <summary>Whether the form lists the columns of the new table.</summary>
     public bool NeedsColumns => Kind == AdminActionKind.CreateTable;
@@ -191,7 +199,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
     public string UniqueText => Strings.AdminUnique;
 
     /// <summary>Starts the preview straight away when the action needs no input.</summary>
-    internal Task StartAsync() => NeedsName ? Task.CompletedTask : PreviewAsync();
+    internal Task StartAsync() => NeedsSequence ? LoadSequenceAsync() : NeedsName ? Task.CompletedTask : PreviewAsync();
 
     /// <summary>Adds a column to the new table.</summary>
     [RelayCommand]
@@ -210,7 +218,10 @@ public sealed partial class AdminActionViewModel : ViewModelBase
         return new AdminActionRequest(
             _owner.Session.SessionId.Value, Kind, _node?.Object.Id ?? string.Empty,
             Kind == AdminActionKind.VacuumDatabase ? _owner.Profile.Name : NeedsName ? Name : null,
-            NeedsColumns ? columns : null, NeedsIndexColumns ? indexColumns : null, Unique, token);
+            NeedsColumns ? columns : null, NeedsIndexColumns ? indexColumns : null, Unique, token)
+        {
+            Sequence = NeedsSequence ? SequenceOfForm() : null,
+        };
     }
 
     private void ResetPreview()
@@ -228,8 +239,16 @@ public sealed partial class AdminActionViewModel : ViewModelBase
         ResetPreview();
         IsBusy = true;
         Status = null;
+        using var progress = Operation.Begin(Strings.ItemWaitingServer, cancellable: false);
         try
         {
+            if (NeedsSequence && !SequenceIsValid())
+            {
+                StatusIsError = true;
+                Status = Strings.AdminSequenceNumbers;
+                return;
+            }
+
             var request = Request();
             var result = await _owner.RunAsync<IPreviewAdminActionUseCase, Result<AdminPreviewDto>>(uc => uc.ExecuteAsync(request, CancellationToken.None));
             if (result.IsFailure)
@@ -305,6 +324,7 @@ public sealed partial class AdminActionViewModel : ViewModelBase
 
         IsBusy = true;
         Status = null;
+        using var progress = Operation.Begin(Strings.ItemWaitingServer, cancellable: false);
         try
         {
             var request = Request(confirmation.Token);
@@ -402,6 +422,8 @@ public sealed partial class AdminActionViewModel : ViewModelBase
         "rename_dependents" => Strings.AdminNoteRenameDependents,
         "case_sensitive" => Strings.AdminNoteCaseSensitive,
         "no_offset" => Strings.AdminNoteNoOffset,
+        "refresh_locks" => Strings.AdminNoteRefreshLocks,
+        "sequence_first_value" => Strings.AdminNoteSequenceFirstValue,
         "vacuum_statistics_only" => Strings.VacuumStatisticsOnly,
         _ => code,
     };

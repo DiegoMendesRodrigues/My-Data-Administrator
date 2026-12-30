@@ -8,6 +8,21 @@ internal static class MongoDbObjectId
     public static string Collection(string database, string name) =>
         "table/" + Uri.EscapeDataString(database) + "/" + Uri.EscapeDataString(name);
 
+    public static bool TryParseIndex(string id, out string database, out string collection, out string index)
+    {
+        database = collection = index = string.Empty;
+        var parts = id.Split('/');
+        if (parts is not ["table", var db, var coll, "index", var name] || db.Length == 0 || coll.Length == 0 || name.Length == 0)
+        {
+            return false;
+        }
+
+        database = Uri.UnescapeDataString(db);
+        collection = Uri.UnescapeDataString(coll);
+        index = Uri.UnescapeDataString(name);
+        return true;
+    }
+
     public static bool TryParseDatabase(string id, out string database)
     {
         database = string.Empty;

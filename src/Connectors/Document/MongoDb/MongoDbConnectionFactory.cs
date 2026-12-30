@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using MongoDB.Bson;
 using MongoDB.Driver;
 using MongoDB.Driver.Core.Connections;
 using MyDataAdministrator.Application.Abstractions.Connectors;
@@ -194,8 +193,7 @@ internal sealed class MongoDbConnectionFactory(string connectorId, TimeProvider 
         var client = new MongoClient(settings.Value);
         try
         {
-            var admin = client.GetDatabase("admin");
-            var info = await admin.RunCommandAsync<BsonDocument>(new BsonDocument("buildInfo", 1), cancellationToken: cancellationToken).ConfigureAwait(false);
+            var info = await MongoDbReadCommands.BuildInfoAsync(client, cancellationToken).ConfigureAwait(false);
             var version = info.TryGetValue("version", out var v) && v.IsString ? v.AsString : null;
             var identity = string.Join(',', settings.Value.Servers.Select(s => s.ToString()));
             return (client, identity, version);

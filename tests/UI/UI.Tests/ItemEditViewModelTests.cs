@@ -11,8 +11,12 @@ namespace MyDataAdministrator.UI.Tests;
 
 internal sealed partial class FakeBackend :
     IOpenDocumentUseCase, IPreviewDocumentChangeUseCase, IApplyDocumentChangeUseCase,
-    IOpenKeyUseCase, IPreviewKeyChangeUseCase, IApplyKeyChangeUseCase
+    IOpenKeyUseCase, IPreviewKeyChangeUseCase, IApplyKeyChangeUseCase, IItemWriteSupportUseCase
 {
+    public ItemWriteSupportDto WriteSupport { get; set; } = ItemWriteSupportDto.None;
+
+    ItemWriteSupportDto IItemWriteSupportUseCase.Execute(Guid sessionId) => WriteSupport;
+
     public List<KeyChangeRequest> KeyApplies { get; } = [];
 
     public List<DocumentChangeRequest> DocumentApplies { get; } = [];
@@ -56,7 +60,13 @@ public sealed class ItemEditViewModelTests
 {
     private static async Task<(FakeBackend Backend, SessionWorkspaceViewModel Workspace)> OpenAsync(string connector, bool readOnly = false)
     {
-        var backend = new FakeBackend();
+        // What the real use case says for these connectors is tested in Unit.Application.
+        var backend = new FakeBackend
+        {
+            WriteSupport = readOnly
+                ? ItemWriteSupportDto.None
+                : new ItemWriteSupportDto(connector == "mongodb", connector == "redis", new HashSet<ContainerActionKind>()),
+        };
         backend.Connections.Add(ShellAndPagesTests.Dto("Dados", readOnly) with { ConnectorId = connector });
         var (shell, connections, _) = ShellAndPagesTests.Build(backend);
         shell.CurrentPage = connections;
@@ -129,9 +139,7 @@ public sealed class ItemEditViewModelTests
     [Theory]
     [InlineData("redis", false, true)]
     [InlineData("redis", true, false)]
-    [InlineData("valkey", false, false)]
-    [InlineData("ferretdb", false, false)]
-    public async Task OnlyTestedConnectorsAndWritableProfiles_OfferEditing(string connector, bool readOnly, bool offered)
+    public async Task TheSessionSupport_DecidesWhetherKeysCanBeEdited(string connector, bool readOnly, bool offered)
     {
         var (_, workspace) = await OpenAsync(connector, readOnly);
 

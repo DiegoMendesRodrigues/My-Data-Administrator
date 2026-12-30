@@ -20,6 +20,9 @@ internal sealed class DynamoDbQueryExecutor : IQueryExecutor, IStreamingQueryExe
     /// <summary>Reserved parameter: how many rows to return after the skipped ones (the page and one more, for browsing).</summary>
     internal const string TakeParameter = "mda_take";
 
+    /// <summary>Reserved parameter: the table being browsed, so that each row can be opened for editing (ADR-MDA-102).</summary>
+    internal const string TableParameter = "mda_table";
+
     /// <summary>Most rows an interactive result keeps.</summary>
     internal const int MaxRows = 10_001;
 
@@ -28,13 +31,44 @@ internal sealed class DynamoDbQueryExecutor : IQueryExecutor, IStreamingQueryExe
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(command);
-        return await RowPipeline.CollectAsync(
-            (begin, onRow) => ReadAsync(session, command, begin, onRow, cancellationToken), MaxRows).ConfigureAwait(false);
+        var keys = await KeysAsync(session, command, cancellationToken).ConfigureAwait(false);
+        var ids = new List<string?>();
+        var collected = await RowPipeline.CollectAsync(
+            (begin, onRow) => ReadAsync(
+                session, command, begin, onRow,
+                item => ids.Add(keys.Count > 0 && keys.All(item.ContainsKey)
+                    ? DynamoDbJson.Write(keys.ToDictionary(k => k, k => item[k]), indented: false)
+                    : null),
+                cancellationToken),
+            MaxRows).ConfigureAwait(false);
+        return collected.IsSuccess && keys.Count > 0 && collected.Value.ResultSets is [var set]
+            ? collected.Value with { ResultSets = [set with { RowIds = ids }] }
+            : collected;
     }
 
     public Task<Result<StreamSummary>> StreamAsync(
         IDatabaseSession session, DatabaseCommand command, IRowSink sink, CancellationToken cancellationToken) =>
-        RowPipeline.StreamAsync((begin, onRow) => ReadAsync(session, command, begin, onRow, cancellationToken), sink, cancellationToken);
+        RowPipeline.StreamAsync((begin, onRow) => ReadAsync(session, command, begin, onRow, null, cancellationToken), sink, cancellationToken);
+
+    // The key attributes of the table being browsed; without them the rows are only shown.
+    private static async Task<List<string>> KeysAsync(IDatabaseSession session, DatabaseCommand command, CancellationToken cancellationToken)
+    {
+        if (session is not DynamoDbSession dynamo || !dynamo.IsOpen
+            || !command.Parameters.TryGetValue(TableParameter, out var table) || table is not string name)
+        {
+            return [];
+        }
+
+        try
+        {
+            var description = await dynamo.Client.DescribeTableAsync(name, cancellationToken).ConfigureAwait(false);
+            return [.. description.Table.KeySchema.Select(k => k.AttributeName)];
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return [];
+        }
+    }
 
     /// <summary>Columns (attribute names in order of first appearance, with their types) of a set of items.</summary>
     internal static List<ColumnDefinition> ColumnsOf(IReadOnlyList<Dictionary<string, AttributeValue>> items)
@@ -69,6 +103,7 @@ internal sealed class DynamoDbQueryExecutor : IQueryExecutor, IStreamingQueryExe
         DatabaseCommand command,
         Func<List<ColumnDefinition>, Task> begin,
         Func<IReadOnlyList<object?>, Task<bool>> onRow,
+        Action<Dictionary<string, AttributeValue>>? onItem,
         CancellationToken cancellationToken)
     {
         if (session is not DynamoDbSession dynamo)
@@ -91,6 +126,11 @@ internal sealed class DynamoDbQueryExecutor : IQueryExecutor, IStreamingQueryExe
         var positional = new List<AttributeValue>();
         foreach (var (name, value) in command.Parameters.OrderBy(p => p.Key.Length).ThenBy(p => p.Key, StringComparer.Ordinal))
         {
+            if (name == TableParameter)
+            {
+                continue;
+            }
+
             if (name == SkipParameter)
             {
                 skip = Convert.ToInt64(value, CultureInfo.InvariantCulture);
@@ -147,6 +187,7 @@ internal sealed class DynamoDbQueryExecutor : IQueryExecutor, IStreamingQueryExe
                         values[i] = item.TryGetValue(columns[i].Name, out var value) ? Shape(DynamoDbValues.ToDisplay(value), columns[i]) : null;
                     }
 
+                    onItem?.Invoke(item);
                     if (!await onRow(values).ConfigureAwait(false) || ++returned >= take)
                     {
                         return Unit.Value;

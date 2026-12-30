@@ -23,4 +23,19 @@ public interface ICatalogProvider
     /// text masks every secret.
     /// </summary>
     Result<CatalogScript> BuildAction(CatalogFolderKind folder, CatalogActionKind action, CatalogItem? item, IReadOnlyDictionary<string, string> values);
+
+    /// <summary>
+    /// Whether the action cannot run as a statement on an open connection and goes through the driver (the <c>CREATE DATABASE</c>
+    /// of Firebird, ADR-MDA-092). The script of <see cref="BuildAction"/> is still what is shown, confirmed and audited by hash.
+    /// </summary>
+    bool RunsThroughDriver(CatalogFolderKind folder, CatalogActionKind action) => false;
+
+    /// <summary>Runs an action for which <see cref="RunsThroughDriver"/> is true, with the settings of the session's connection.</summary>
+    Task<Result<Unit>> RunThroughDriverAsync(
+        ConnectionOptions options,
+        CatalogFolderKind folder,
+        CatalogActionKind action,
+        IReadOnlyDictionary<string, string> values,
+        CancellationToken cancellationToken) =>
+        Task.FromResult<Result<Unit>>(Error.Unsupported("catalog.action_unsupported", "This action is not available here."));
 }

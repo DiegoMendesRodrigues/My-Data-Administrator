@@ -60,6 +60,11 @@ internal sealed class CatalogUseCases(
         }
 
         var (handle, script, assessment) = prepared.Value;
+        if (IsCopyOnly(handle, request))
+        {
+            return new CatalogPreviewDto(script.DisplayText, script.Target, false, false, false, null, CopyOnly: true);
+        }
+
         var blocked = assessment.Decision == RiskDecision.Block || handle.Context.ReadOnly;
         var production = handle.Context.Environment == EnvironmentKind.Production;
         ConfirmationRequestDto? confirmation = null;
@@ -83,6 +88,11 @@ internal sealed class CatalogUseCases(
         }
 
         var (handle, script, assessment) = prepared.Value;
+        if (IsCopyOnly(handle, request))
+        {
+            return Error.Unsupported("catalog.copy_only", "This command is only copied; run it outside the application.");
+        }
+
         var hash = AdminSupport.HashOf(script.Text);
         var operation = OperationOf(request.Folder, request.Action);
         if (handle.Transaction.IsOpen)
@@ -118,8 +128,7 @@ internal sealed class CatalogUseCases(
             Result<CatalogResultDto> outcome;
             try
             {
-                var command = new DatabaseCommand(script.Text, new Dictionary<string, object?>(), limits.MaxCommandTimeoutSeconds, false);
-                var run = await handle.Connector.QueryExecutor.ExecuteAsync(handle.Session, command, null, linked.Token);
+                var run = await ApplyAsync(handle, request, script, linked.Token);
                 outcome = run.IsSuccess
                     ? new CatalogResultDto(true, null, null, null, null)
                     : run.IsCancelled
@@ -138,6 +147,28 @@ internal sealed class CatalogUseCases(
                 handle.Context, Guid.NewGuid(), StatementIntent.Administrative, assessment, true, hash, 1, auditOutcome, errorCode, operation));
             return outcome;
         }
+    }
+
+    private static bool IsCopyOnly(SessionHandle handle, CatalogActionRequest request) =>
+        handle.Connector.Catalog?.Folders
+            .FirstOrDefault(f => f.Kind == request.Folder)?.Actions
+            .FirstOrDefault(a => a.Kind == request.Action)?.CopyOnly == true;
+
+    private async Task<Result<Unit>> ApplyAsync(
+        SessionHandle handle, CatalogActionRequest request, CatalogScript script, CancellationToken cancellationToken)
+    {
+        var catalog = handle.Connector.Catalog!;
+        if (catalog.RunsThroughDriver(request.Folder, request.Action))
+        {
+            return await sessions.WithConnectionOptionsAsync(
+                handle.Session.Descriptor.SessionId,
+                options => catalog.RunThroughDriverAsync(options, request.Folder, request.Action, request.Values, cancellationToken),
+                cancellationToken);
+        }
+
+        var command = new DatabaseCommand(script.Text, new Dictionary<string, object?>(), limits.MaxCommandTimeoutSeconds, false);
+        var run = await handle.Connector.QueryExecutor.ExecuteAsync(handle.Session, command, null, cancellationToken);
+        return run.IsSuccess ? Unit.Value : run.IsCancelled ? Result<Unit>.Cancelled() : run.Error!;
     }
 
     // A server may echo the statement in its error: no secret of the form may reach the screen.
@@ -235,7 +266,7 @@ internal sealed class CatalogUseCases(
             }
 
             var script = built.Value;
-            if (classifier.Classify(handle.Context.DialectKey, script.Text) == StatementIntent.Read)
+            if (!action.CopyOnly && classifier.Classify(handle.Context.DialectKey, script.Text) == StatementIntent.Read)
             {
                 return Error.Validation("catalog.script_inconsistent", "The generated script is not a change; it was not run.");
             }

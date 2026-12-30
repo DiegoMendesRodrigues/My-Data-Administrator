@@ -36,7 +36,14 @@ O editor aceita **um comando JSON de leitura** (não é SQL). O Security Engine 
 
 ## Criar e excluir coleção
 
-- Menu do banco ou da pasta de tabelas: **Nova coleção...**; menu da coleção: **Excluir coleção...** (ADR-MDA-084). Mesma capacidade, confirmação sempre, bloqueado em perfil somente leitura, auditado como `data.collection_create` ou `data.collection_drop`.
+- Menu do banco ou da pasta de tabelas: **Nova coleção...**; menu da coleção: **Excluir coleção...**.
+
+## Bancos, coleções, índices, views e validadores (`data.container_admin` e `data.index_admin`, parciais)
+
+- Pelo menu da árvore: novo banco (com a primeira coleção) e excluir banco; nova coleção, renomear (nunca sobre outra) e excluir; novo índice e excluir índice; nova view e editar view; validador ([ADR-MDA-096](../ADR/ADR-MDA-096-escrita-nao-relacional.md), [ADR-MDA-097](../ADR/ADR-MDA-097-edicao-mongodb-e-ferretdb-v2.md)).
+- Toda ação mostra o comando, é confirmada, é enviada uma única vez, é bloqueada em perfil somente leitura e auditada sem texto.
+- Definições em JSON com chaves de uma lista fechada; `$out`, `$merge`, `$function`, `$accumulator` e `$where` são recusados. `admin`, `local`, `config`, coleções `system.` e o índice `_id_` não mudam.
+- Para alterar um índice, exclua e crie de novo.
 - Cria só coleção comum e vazia; não exclui views nem coleções `system.`, e nada nos bancos `admin`, `local` e `config`.
 
 ## Limitações
@@ -52,3 +59,7 @@ O editor aceita **um comando JSON de leitura** (não é SQL). O Security Engine 
 - **Agrupamento e gráficos:** só sobre as linhas carregadas.
 - **Mapa:** documentos GeoJSON.
 - **Backup** (ADR-MDA-059): `mongodump`; o FerretDB não tem.
+
+## Usuários e permissões (ADR-MDA-104)
+
+- Por `createUser`, `updateUser`, `dropUser`, `createRole` e papéis; o nome é `banco.usuario`. Privilégios chegam pelos papéis. No Atlas o servidor recusa: os usuários são geridos no painel.

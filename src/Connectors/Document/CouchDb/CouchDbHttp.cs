@@ -1,10 +1,14 @@
 using System.Text;
 using System.Text.Json;
+using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 
 namespace MyDataAdministrator.Connectors.CouchDb;
 
-/// <summary>The only two request shapes of the connector: GET and the Mango <c>_find</c> POST (a read).</summary>
+/// <summary>
+/// The requests of the connector: GET, the Mango <c>_find</c> POST (a read) and <see cref="WriteAsync"/>, which only the editor
+/// and the container administration call (an architecture test checks it).
+/// </summary>
 internal static class CouchDbHttp
 {
     public static async Task<Result<JsonDocument>> GetAsync(HttpClient client, string path, CancellationToken cancellationToken)
@@ -32,6 +36,44 @@ internal static class CouchDbHttp
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             return CouchDbErrors.From(ex, cancellationToken.IsCancellationRequested);
+        }
+    }
+
+    /// <summary>Sends one write once; after it leaves, anything but a clear refusal leaves the result unknown.</summary>
+    public static async Task<Result<Unit>> WriteAsync(
+        HttpClient client, HttpMethod method, string path, string? body, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(method, path);
+            if (body is not null)
+            {
+                request.Content = new StringContent(body, Encoding.UTF8, "application/json");
+            }
+
+            using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            if (response.IsSuccessStatusCode)
+            {
+                return Unit.Value;
+            }
+
+            var status = (int)response.StatusCode;
+            if (status is < 400 or >= 500 || response.StatusCode == System.Net.HttpStatusCode.RequestTimeout)
+            {
+                return ItemEditErrors.ResultUnknown;
+            }
+
+            if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                return ItemEditErrors.Conflict;
+            }
+
+            var refused = await ReadAsync(response, cancellationToken).ConfigureAwait(false);
+            return ItemEditErrors.Rejected(refused.Error?.Message ?? status.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return ItemEditErrors.ResultUnknown;
         }
     }
 

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Sql;
@@ -40,6 +41,8 @@ public sealed class CatalogStatementTests
             CatalogParameterType.Integer => "5",
             CatalogParameterType.Secret => Password,
             CatalogParameterType.IdentifierList => "a.b, " + Hostile.Replace(".", string.Empty, StringComparison.Ordinal),
+            _ when p.Pattern is { } pattern => new[] { Hostile.Replace(";", string.Empty, StringComparison.Ordinal), "MDADB" }
+                .First(v => Regex.IsMatch(v, "^(?:" + pattern + ")$", RegexOptions.None, TimeSpan.FromSeconds(1))),
             _ => Hostile,
         });
 
@@ -70,7 +73,7 @@ public sealed class CatalogStatementTests
                 problems.Add($"{name}: {split.Statements.Count} statements: {script.Text}");
             }
 
-            if (classifier.Classify(connector.Descriptor.Id, script.Text) == StatementIntent.Read)
+            if (!action.CopyOnly && classifier.Classify(connector.Descriptor.Id, script.Text) == StatementIntent.Read)
             {
                 problems.Add(name + " is classified as a read: " + script.Text);
             }

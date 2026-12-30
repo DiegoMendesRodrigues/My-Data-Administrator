@@ -18,7 +18,11 @@ public sealed class CosmosDbConnector : IDatabaseConnector, ICapabilityProvider
     /// <summary>Connector version reported in capability manifests.</summary>
     public const string Version = "1.0.0";
 
-    private const string ReadOnlyNote = "The Cosmos DB connector is read-only (ADR-MDA-038).";
+    private const string ReadOnlyNote = "Statements are read-only (ADR-MDA-038); writes go through the screens of one item, database or container (ADR-MDA-096, 103).";
+
+    private static readonly CosmosDbDocumentEditor Editor = new();
+
+    private static readonly CosmosDbContainerAdmin Admin = new();
 
     private readonly CosmosDbQueryExecutor _executor = new();
     private readonly UnsupportedWriteProviders _unsupported = new("Cosmos DB", CosmosDbErrors.Unsupported);
@@ -56,6 +60,12 @@ public sealed class CosmosDbConnector : IDatabaseConnector, ICapabilityProvider
     public IDataEditProvider DataEditor => _unsupported;
 
     /// <inheritdoc />
+    public IDocumentEditProvider DocumentEditor => Editor;
+
+    /// <inheritdoc />
+    public IContainerAdminProvider ContainerAdmin => Admin;
+
+    /// <inheritdoc />
     public IAdminActionProvider AdminActions => _unsupported;
 
     /// <inheritdoc />
@@ -84,7 +94,11 @@ public sealed class CosmosDbConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Partial, "Databases, containers (with the partition key), fields inferred from a sample of 100 items, and the included and composite index paths."),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Unsupported, "Containers have no create script."),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Partial, "Paged by OFFSET/LIMIT; sorting needs an index on the property; nested values appear as JSON; system properties are hidden."),
-                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote),
+                new(CapabilityKeys.DocumentEdit, CapabilityState.Partial, "One item at a time, confirmed, refused when its ETag changed; not for hierarchical partition keys. Entra ID and a real account were not tested."),
+                new(CapabilityKeys.ContainerAdmin, CapabilityState.Partial, "Databases, containers (400 RU/s manual or serverless) and throughput; throughput was not tested against a real account."),
+                new(CapabilityKeys.IndexAdmin, CapabilityState.Partial, "The indexing policy of a container; not tested against a real account."),
+                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c =>
+                    c.Key is not (CapabilityKeys.DocumentEdit or CapabilityKeys.ContainerAdmin or CapabilityKeys.IndexAdmin)),
             ]);
     }
 }

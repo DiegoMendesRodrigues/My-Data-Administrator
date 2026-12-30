@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.Catalog;
 using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Connectors.Relational.Access;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
 
@@ -23,8 +24,8 @@ public sealed class AzureSqlConnector(TimeProvider timeProvider) : SqlServerConn
     public override ICatalogProvider? Catalog => (base.Catalog as RelationalCatalogProvider)?.Without(
         CatalogFolderKind.ServerJobs, CatalogFolderKind.LinkedServers, CatalogFolderKind.Publications, CatalogFolderKind.Subscriptions);
 
-    /// <summary>None: Azure SQL Database has no server catalog of logins to read from a database.</summary>
-    public override IAccessControlProvider? AccessControl => null;
+    /// <summary>Contained users and database roles only: the logins live in <c>master</c>.</summary>
+    public override IAccessControlProvider? AccessControl { get; } = new SqlServerAccessControl(contained: true);
 
     /// <summary>No aggregate functions: Azure SQL Database has no CLR.</summary>
     public override IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
@@ -37,9 +38,9 @@ public sealed class AzureSqlConnector(TimeProvider timeProvider) : SqlServerConn
     private protected override CapabilityDescriptor[] Adjust(CapabilityDescriptor[] capabilities) =>
         CapabilityAdjustments.Replace(
             capabilities,
-            new CapabilityDescriptor(CapabilityKeys.AccessRead, CapabilityState.Unsupported, "Logins and users of Azure SQL Database are not managed (ADR-MDA-069)."),
-            new CapabilityDescriptor(CapabilityKeys.AccessPrincipalsWrite, CapabilityState.Unsupported, "Logins and users of Azure SQL Database are not managed (ADR-MDA-069)."),
-            new CapabilityDescriptor(CapabilityKeys.AccessPrivilegesWrite, CapabilityState.Unsupported, "Logins and users of Azure SQL Database are not managed (ADR-MDA-069)."),
+            new CapabilityDescriptor(CapabilityKeys.AccessRead, CapabilityState.Partial, "Users and roles of the database only, with contained users; not verified against Azure SQL Database."),
+            new CapabilityDescriptor(CapabilityKeys.AccessPrincipalsWrite, CapabilityState.Partial, "Users and roles of the database only, with contained users; not verified against Azure SQL Database."),
+            new CapabilityDescriptor(CapabilityKeys.AccessPrivilegesWrite, CapabilityState.Partial, "Users and roles of the database only, with contained users; not verified against Azure SQL Database."),
             new CapabilityDescriptor(CapabilityKeys.MetadataBrowse, CapabilityState.Partial,
                 "Azure SQL Database exposes only the database of the connection: the explorer lists that database, never the others of the server."));
 }

@@ -31,9 +31,12 @@ O editor aceita **um comando JSON de leitura** (não é SQL), com exatamente um 
 
 - Menu da célula: editar, definir expiração e excluir; menu do banco lógico: nova chave. Só em perfil que não é somente leitura, sempre com confirmação.
 - Cada alteração é uma transação condicional (WATCH/MULTI/EXEC) sobre o que foi lido; a expiração é preservada (texto com expiração exige Redis 6). Item de lista é removido por posição (marcador `LSET` + `LREM`). Incluir no meio da lista não existe.
-- Somente leitura: streams, valores não UTF-8 ou acima de 1 MiB, campos de hash com expiração própria; até 10.000 itens lidos; listas acima de 100.000 só mudam nas pontas.
+- Streams: adicionar e excluir entradas, cortar e criar ou excluir grupos (entradas não mudam; são lidas até 1.000).
+- Valores que não são UTF-8 são editados em hexadecimal; renomear a chave nunca sobrescreve outra.
+- **Esvaziar** no menu do banco lógico envia `FLUSHDB`, em servidor único, sempre confirmado ([ADR-MDA-098](../ADR/ADR-MDA-098-edicao-redis-e-valkey-v2.md)).
+- Somente leitura: valores acima de 1 MiB, campos de hash com expiração própria; até 10.000 itens lidos; listas acima de 100.000 só mudam nas pontas.
 - Sem resposta do servidor, o resultado é desconhecido e nada é reenviado.
-- Valkey não oferece edição (não testado).
+- O Valkey oferece a mesma edição (testada no CI).
 
 ## Limitações
 
@@ -45,3 +48,7 @@ O editor aceita **um comando JSON de leitura** (não é SQL), com exatamente um 
 ## Ferramentas de dados (Fase 11)
 
 Sem busca no banco e sem transferência. Agrupamento e gráficos valem só sobre as linhas carregadas. Backup (ADR-MDA-059): `redis-cli --rdb`, também no Valkey.
+
+## Usuários e permissões (ADR-MDA-104)
+
+- Usuários ACL: criar, ligar e desligar, senha, excluir, categorias de comandos e padrões de chave e de canal. Padrões de chave e canal não são removidos um a um. As mudanças ficam na memória até `ACL SAVE` ou `CONFIG REWRITE` (há um aviso). Em cluster só o nó da conexão é alterado. ElastiCache, Azure Cache e Memorystore geridos pelo provedor recusam.

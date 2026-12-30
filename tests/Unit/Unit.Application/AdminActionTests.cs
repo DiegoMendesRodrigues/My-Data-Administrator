@@ -107,6 +107,30 @@ public sealed class AdminActionTests
     }
 
     [Fact]
+    public async Task ATargetLookup_ThatFindsNothing_BuildsNoScript()
+    {
+        _connector.OnAdminLookup = _ => new DatabaseCommand("SELECT name", new Dictionary<string, object?>(), 30, true);
+        var session = Open(capabilities: new CapabilityDescriptor(CapabilityKeys.AdminObjectDrop, CapabilityState.Complete));
+
+        var preview = await Preview().ExecuteAsync(new AdminActionRequest(session, AdminActionKind.DropObject, "function/s/f"), Ct);
+
+        Assert.Equal("admin.target_not_found", preview.Error!.Code);
+    }
+
+    [Fact]
+    public async Task ATargetLookup_ThatFindsTwoObjects_PicksNeither()
+    {
+        _connector.OnAdminLookup = _ => new DatabaseCommand("SELECT name", new Dictionary<string, object?>(), 30, true);
+        _connector.OnExecute = (_, _) => Task.FromResult(Result<QueryExecutionResult>.Success(new QueryExecutionResult(
+            [QueryResultSet.FromRows([new ColumnDefinition("n", "text", typeof(string), null)], [["a"], ["b"]])], 0, TimeSpan.Zero, null)));
+        var session = Open(capabilities: new CapabilityDescriptor(CapabilityKeys.AdminObjectDrop, CapabilityState.Complete));
+
+        var preview = await Preview().ExecuteAsync(new AdminActionRequest(session, AdminActionKind.DropObject, "function/s/f"), Ct);
+
+        Assert.Equal("admin.target_ambiguous", preview.Error!.Code);
+    }
+
+    [Fact]
     public async Task ATokenOfAnotherScript_IsNotAccepted()
     {
         var session = Open();

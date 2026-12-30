@@ -53,7 +53,7 @@ public sealed class Db2Connector : IDatabaseConnector, ICapabilityProvider
     public IReadOnlyList<SchemaFolder> SchemaFolders { get; } =
         [
             SchemaFolder.Tables, SchemaFolder.ForeignTables, SchemaFolder.Indexes, SchemaFolder.Views, SchemaFolder.MaterializedViews,
-            SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences, SchemaFolder.DataTypes,
+            SchemaFolder.Functions, SchemaFolder.Procedures, SchemaFolder.Sequences, SchemaFolder.DataTypes, SchemaFolder.Packages, SchemaFolder.Synonyms,
             SchemaFolder.Triggers,
         ];
 
@@ -109,6 +109,8 @@ public sealed class Db2Connector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Complete),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DocumentEdit, CapabilityState.Unsupported, "A relational database has no documents to edit."),
+                new(CapabilityKeys.ContainerAdmin, CapabilityState.Unsupported, "A relational database is administered by its own screens."),
+                new(CapabilityKeys.IndexAdmin, CapabilityState.Unsupported, "A relational database is administered by its own screens."),
                 new(CapabilityKeys.KeyEdit, CapabilityState.Unsupported, "A relational database has no keys to edit."),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Complete),
@@ -119,6 +121,7 @@ public sealed class Db2Connector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.AdminSchemaCreate, CapabilityState.Partial, "Not verified against a real Db2 server."),
                 new(CapabilityKeys.AdminSchemaDrop, CapabilityState.Partial, "Not verified against a real Db2 server."),
                 new(CapabilityKeys.AdminObjectDrop, CapabilityState.Partial, "Not verified against a real Db2 server."),
+                new(CapabilityKeys.AdminSequenceWrite, CapabilityState.Partial, "Not verified against a real Db2 server."),
                 new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
                 new(CapabilityKeys.AccessRead, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."),

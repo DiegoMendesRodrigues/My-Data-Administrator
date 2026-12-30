@@ -38,8 +38,11 @@ internal static class CosmosDbErrors
     public static Error DatabaseRequired { get; } =
         Error.Validation("cosmosdb.database_required", "Name the database in the profile to run queries.");
 
+    public static Error ReadOnly { get; } =
+        Error.Forbidden("cosmosdb.read_only", "The connection is read-only; nothing was written.");
+
     public static Error Unsupported(string what) =>
-        Error.Unsupported("cosmosdb.unsupported", $"The Cosmos DB connector is read-only and does not support {what}.");
+        Error.Unsupported("cosmosdb.unsupported", $"The Cosmos DB connector does not support {what}.");
 
     public static Error FromStatus(HttpStatusCode status, string? message) => status switch
     {

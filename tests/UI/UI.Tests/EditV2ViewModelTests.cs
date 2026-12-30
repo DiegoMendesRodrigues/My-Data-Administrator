@@ -114,9 +114,9 @@ public sealed class EditV2ViewModelTests
         var change = Assert.Single(grid.Editor!.Pending);
         Assert.Contains("Name=Carla", change.Summary, StringComparison.OrdinalIgnoreCase);
 
-        // The key of the row cannot be typed over.
+        // A key column is typed like the others (ADR-MDA-094).
         grid.CurrentColumn = 1;
-        Assert.False(grid.CanEditValue);
+        Assert.True(grid.CanEditValue);
 
         // Running again would drop the change.
         await workspace.ExecuteCommand.ExecuteAsync(null);

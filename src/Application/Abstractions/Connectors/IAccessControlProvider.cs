@@ -38,11 +38,19 @@ public sealed class AccessStep
 /// <param name="Privileges">Privileges that can be granted, by object type.</param>
 /// <param name="TransactionalChanges">The changes can be undone together.</param>
 /// <param name="Scopes">Scopes of users and of roles, or empty when the server has none.</param>
+/// <param name="HostQualifiedNames">A user is written as <c>user@host</c> (MySQL).</param>
+/// <param name="AdminOption">A role can be given with the right to give it to others.</param>
+/// <param name="Roles">Principals have roles.</param>
+/// <param name="SaveNeeded">The server forgets the changes on restart unless its own command saves them.</param>
 public sealed record AccessFeatures(
     IReadOnlyList<string> Attributes,
     IReadOnlyDictionary<string, IReadOnlyList<string>> Privileges,
     bool TransactionalChanges,
-    IReadOnlyList<string> Scopes);
+    IReadOnlyList<string> Scopes,
+    bool HostQualifiedNames = false,
+    bool AdminOption = true,
+    bool Roles = true,
+    bool SaveNeeded = false);
 
 /// <summary>
 /// Users, roles and privileges (ADR-MDA-069): the catalog reads, with fixed column names, and the commands of a closed list of
@@ -83,4 +91,18 @@ public interface IAccessControlProvider
     /// and there is never <c>CASCADE</c>. <paramref name="settings"/> is the value read by <see cref="BuildSettingsCommand"/>.
     /// </summary>
     Result<IReadOnlyList<AccessStep>> BuildScript(IReadOnlyList<AccessChange> changes, string? settings);
+}
+
+/// <summary>
+/// Access control of a server that is not driven by SQL text (ADR-MDA-104): the provider itself reads the rows of the commands
+/// it builds and runs its steps, instead of the query executor, which only reads.
+/// </summary>
+public interface IDirectAccessControlProvider : IAccessControlProvider
+{
+    /// <summary>The rows of one of the commands built by this provider.</summary>
+    Task<Result<IReadOnlyList<Dictionary<string, object?>>>> ReadAsync(
+        IDatabaseSession session, DatabaseCommand command, CancellationToken cancellationToken);
+
+    /// <summary>Runs one step once. It refuses a read-only session.</summary>
+    Task<Result<Unit>> RunAsync(IDatabaseSession session, AccessStep step, CancellationToken cancellationToken);
 }

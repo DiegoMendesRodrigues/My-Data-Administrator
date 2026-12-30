@@ -1,6 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.TableDesign;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
@@ -30,15 +32,29 @@ public partial class ConnectionTreeView
         }
     }
 
-    private async void OnNewCollectionAsync(object? sender, RoutedEventArgs e) =>
-        await ChangeCollectionAsync(NodeOf(sender) ?? Folder(sender)?.Parent, drop: false);
-
-    private async void OnDropCollectionAsync(object? sender, RoutedEventArgs e) => await ChangeCollectionAsync(NodeOf(sender), drop: true);
-
-    private async Task ChangeCollectionAsync(MetadataNodeViewModel? node, bool drop)
+    // A folder of tables stands for its database.
+    private static (SessionWorkspaceViewModel? Workspace, MetadataNodeViewModel? Node) ContainerTarget(object? line) => line switch
     {
-        if (DataContext is ConnectionTreeViewModel tree && node is not null && tree.ActivateOwner(node) is { } workspace
-            && workspace.ChangeCollection(node, drop) is { } item && TopLevel.GetTopLevel(this) is Window owner)
+        MetadataNodeViewModel node => (node.Session, node),
+        MetadataFolderViewModel folder => (folder.Parent?.Session, folder.Parent),
+        SessionNodeViewModel server => (server.Workspace, null),
+        _ => (null, null),
+    };
+
+    private async void OnContainerActionAsync(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not ConnectionTreeViewModel tree || sender is not MenuItem { Tag: ContainerActionKind kind } menu)
+        {
+            return;
+        }
+
+        var (workspace, node) = ContainerTarget(menu.DataContext);
+        if (node is not null)
+        {
+            workspace = tree.ActivateOwner(node);
+        }
+
+        if (workspace?.CreateContainerEdit(node, kind) is { } item && TopLevel.GetTopLevel(this) is Window owner)
         {
             await ItemEditWindow.ShowAsync(owner, item);
         }
@@ -120,6 +136,15 @@ public partial class ConnectionTreeView
         }
     }
 
+    private void OnEditDefinition(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ConnectionTreeViewModel tree && NodeOf(sender) is { } node && tree.ActivateOwner(node) is { } workspace)
+        {
+            workspace.SelectedNode = node;
+            workspace.EditDefinitionCommand.Execute(null);
+        }
+    }
+
     /// <summary>Copies, pastes, renames or drops a table, from its menu or its keys.</summary>
     public async void RunTableActionAsync(string id, MetadataNodeViewModel node)
     {
@@ -160,6 +185,9 @@ public partial class ConnectionTreeView
             "createSchema" => workspace.CreateSchemaCommand,
             "dropSchema" => workspace.DropSchemaCommand,
             "dropView" => workspace.DropViewCommand,
+            "dropObject" => workspace.DropObjectCommand,
+            "refreshView" => workspace.RefreshViewCommand,
+            "alterSequence" => workspace.AlterSequenceCommand,
             _ => workspace.DropTableCommand,
         };
         if (command.CanExecute(null) && TopLevel.GetTopLevel(this) is Window parent)
@@ -173,6 +201,12 @@ public partial class ConnectionTreeView
 
     private async void OnFolderCreateAsync(object? sender, RoutedEventArgs e)
     {
+        if (DataContext is ConnectionTreeViewModel objects && Folder(sender) is { CanCreate: true, IsSchemaObjects: true } group)
+        {
+            await NewSchemaObjectAsync(objects, group);
+            return;
+        }
+
         if (DataContext is not ConnectionTreeViewModel tree || Folder(sender) is not { CanCreate: true, Parent: { } parent } folder
             || tree.ActivateOwner(parent) is not { } workspace)
         {
@@ -197,6 +231,30 @@ public partial class ConnectionTreeView
         else if (Shell is { } shell)
         {
             await shell.ShowTableEditorAsync(parent, TabOf(folder.Kind), create: true);
+        }
+    }
+
+    // A new sequence has a form; a new routine is a model in the editor, which the user completes and runs.
+    private async Task NewSchemaObjectAsync(ConnectionTreeViewModel tree, MetadataFolderViewModel folder)
+    {
+        var workspace = folder.Parent is { } schema ? tree.ActivateOwner(schema) : folder.Session;
+        if (workspace is null)
+        {
+            return;
+        }
+
+        if (folder.Kind != FolderKind.Sequences)
+        {
+            var kind = folder.Kind == FolderKind.Functions ? DatabaseObjectKind.Function : DatabaseObjectKind.Procedure;
+            if (tree.RoutineTemplate(workspace.Profile.ConnectorId, kind) is { } template)
+            {
+                workspace.OpenInNewTab(template);
+            }
+        }
+        else if (TopLevel.GetTopLevel(this) is Window window)
+        {
+            await workspace.NewSequenceAsync(folder.Parent);
+            await AdminActionWindow.ShowAsync(window, workspace);
         }
     }
 

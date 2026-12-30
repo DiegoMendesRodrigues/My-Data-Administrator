@@ -49,6 +49,15 @@ public enum FolderKind
 
     /// <summary>Views.</summary>
     Views,
+
+    /// <summary>Functions.</summary>
+    Functions,
+
+    /// <summary>Procedures.</summary>
+    Procedures,
+
+    /// <summary>Sequences.</summary>
+    Sequences,
 }
 
 /// <summary>A folder of the explorer: objects of one kind.</summary>
@@ -92,6 +101,9 @@ public partial class MetadataFolderViewModel : ExplorerItemViewModel
         FolderKind.Indexes => Strings.FolderNewIndex,
         FolderKind.Triggers => Strings.FolderNewTrigger,
         FolderKind.Views => Strings.FolderNewView,
+        FolderKind.Functions => Strings.FolderNewFunction,
+        FolderKind.Procedures => Strings.FolderNewProcedure,
+        FolderKind.Sequences => Strings.FolderNewSequence,
         _ => Strings.FolderNewItem,
     };
 
@@ -102,8 +114,11 @@ public partial class MetadataFolderViewModel : ExplorerItemViewModel
     public string ShowAllText => Strings.Format(Strings.FolderShowAll, Name);
 
     /// <summary>Whether something can be created here: a part of a table, or the model of a view or trigger.</summary>
-    public bool CanCreate => Kind != FolderKind.Other && Parent?.Owner is { IsReadOnly: false }
-        && (CanEdit || Kind is FolderKind.Views or FolderKind.Triggers);
+    public bool CanCreate => Kind != FolderKind.Other && Owner is { IsReadOnly: false }
+        && (IsSchemaObjects || (Parent is not null && (CanEdit || Kind is FolderKind.Views or FolderKind.Triggers)));
+
+    /// <summary>Whether it is a folder of sequences or routines, also in a database without schemas.</summary>
+    public bool IsSchemaObjects => Kind is FolderKind.Functions or FolderKind.Procedures or FolderKind.Sequences;
 
     /// <summary>Whether the folder is of a table that can be changed: a foreign one cannot.</summary>
     public bool CanEdit => IsOfTable && Parent?.Object.IsForeign != true;
@@ -140,10 +155,10 @@ public partial class MetadataFolderViewModel : ExplorerItemViewModel
     }
 }
 
-/// <summary>The folder of tables of a schema: the one with a menu.</summary>
+/// <summary>The folder of tables of a schema, or of a database without schemas: the one with a menu.</summary>
 public sealed class TablesFolderViewModel : MetadataFolderViewModel
 {
-    internal TablesFolderViewModel(string name, IReadOnlyList<ViewModelBase> items, MetadataNodeViewModel schema)
+    internal TablesFolderViewModel(string name, IReadOnlyList<ViewModelBase> items, MetadataNodeViewModel? schema)
         : base(name, items) => TablesOf = schema;
 }
 

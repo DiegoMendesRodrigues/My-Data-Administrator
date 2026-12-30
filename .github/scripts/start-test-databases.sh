@@ -54,6 +54,8 @@ echo "MDA_TEST_FIREBIRD=DataSource=localhost;Port=3050;User=SYSDBA;Password=${pa
 # CouchDB 3 with an administrator (ADR-MDA-034): the connector tests create and drop their own database.
 docker run -d --name mda-couchdb -e COUCHDB_USER=admin -e COUCHDB_PASSWORD="${password}" -p 5984:5984 couchdb:3.4 >/dev/null
 wait_until mda-couchdb curl -fsS -u "admin:${password}" http://localhost:5984/_up
+# A single node starts without the system databases; users live in _users (ADR-MDA-104).
+curl -fsS -u "admin:${password}" -X PUT http://localhost:5984/_users >/dev/null
 echo "MDA_TEST_COUCHDB=localhost:5984;admin;${password}" >> "${GITHUB_ENV}"
 
 # Couchbase Server Community (ADR-MDA-036): one node with data, index and query, and a bucket the connector tests fill with their own scope.
@@ -70,10 +72,12 @@ docker run -d --name mda-dynamodb -p 8000:8000 amazon/dynamodb-local:latest -jar
 wait_until mda-dynamodb curl -sS -o /dev/null http://localhost:8000/
 echo "MDA_TEST_DYNAMODB=localhost:8000" >> "${GITHUB_ENV}"
 
-# Cassandra 5 without authentication (ADR-MDA-035), with a small heap: the connector tests create and drop their own keyspace.
-docker run -d --name mda-cassandra -e MAX_HEAP_SIZE=512M -e HEAP_NEWSIZE=128M -p 9042:9042 cassandra:5.0 >/dev/null
-wait_until mda-cassandra docker exec mda-cassandra cqlsh -e "describe keyspaces"
-echo "MDA_TEST_CASSANDRA=localhost:9042" >> "${GITHUB_ENV}"
+# Cassandra 5 (ADR-MDA-035) with authentication and authorization on, for the role tests (ADR-MDA-104), and a small heap:
+# the connector tests create and drop their own keyspace. The default superuser of the image is used; the container is disposable.
+docker run -d --name mda-cassandra -e MAX_HEAP_SIZE=512M -e HEAP_NEWSIZE=128M -p 9042:9042 --entrypoint bash cassandra:5.0 -c \
+  "sed -i '/^[[:space:]]*#/!{s/AllowAllAuthenticator/PasswordAuthenticator/;s/AllowAllAuthorizer/CassandraAuthorizer/}' /etc/cassandra/cassandra.yaml && exec docker-entrypoint.sh cassandra -f" >/dev/null
+wait_until mda-cassandra docker exec mda-cassandra cqlsh -u cassandra -p cassandra -e "describe keyspaces"
+echo "MDA_TEST_CASSANDRA=localhost:9042;cassandra;cassandra" >> "${GITHUB_ENV}"
 
 # MongoDB 8 without authentication (ADR-MDA-023): the connector tests create and drop their own database.
 docker run -d --name mda-mongodb -p 27017:27017 mongo:8 >/dev/null
@@ -102,6 +106,25 @@ if docker run -d --name mda-ferretdb -e FERRETDB_AUTH=false -p 27018:27017 ghcr.
     sleep 3
   done
 fi
+
+# Azure Cosmos DB emulator vNext (ADR-MDA-103), a preview image pinned by digest. The SDK needs https and the connector
+# validates TLS, so the run makes its own certificate for localhost and trusts it. The emulator does not check the key.
+certpw="Mda-$(openssl rand -hex 12)"
+echo "::add-mask::${certpw}"
+cosmos_dir="${RUNNER_TEMP}/mda-cosmos"
+mkdir -p "${cosmos_dir}"
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \
+  -keyout "${cosmos_dir}/key.pem" -out "${cosmos_dir}/cosmos.crt" 2>/dev/null
+openssl pkcs12 -export -inkey "${cosmos_dir}/key.pem" -in "${cosmos_dir}/cosmos.crt" -out "${cosmos_dir}/cosmos.pfx" -passout "pass:${certpw}"
+chmod 644 "${cosmos_dir}/cosmos.pfx"
+sudo cp "${cosmos_dir}/cosmos.crt" /usr/local/share/ca-certificates/mda-cosmos.crt
+sudo update-ca-certificates >/dev/null
+docker run -d --name mda-cosmos -p 8081:8081 -p 8080:8080 -v "${cosmos_dir}/cosmos.pfx:/cert.pfx:ro" \
+  -e CERT_PATH=/cert.pfx -e CERT_SECRET="${certpw}" \
+  mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-latest@sha256:84c17aaea89478e4bad9a6136ef3980952c4e19d482d82306c8d756127082c37 \
+  --protocol https --enable-explorer false --enable-telemetry false >/dev/null
+wait_until mda-cosmos curl -fsS http://localhost:8080/ready
+echo "MDA_TEST_COSMOSDB=localhost:8081;$(openssl rand -base64 64 | tr -d '\n')" >> "${GITHUB_ENV}"
 
 # OpenSSH server for the tunnel tests (ADR-MDA-088). It shares the network of the runner, and the names db-postgres and
 # db-mysql exist only inside it: a connection that works with them went through the tunnel.

@@ -26,7 +26,8 @@ public sealed class MySqlAccessControl(bool mariaDb) : IAccessControlProvider
             ["view"] = TablePrivileges,
         },
         TransactionalChanges: false,
-        Scopes: []);
+        Scopes: [],
+        HostQualifiedNames: true);
 
     /// <inheritdoc />
     public DatabaseCommand BuildPrincipalsCommand() => Read(mariaDb
@@ -114,13 +115,8 @@ public sealed class MySqlAccessControl(bool mariaDb) : IAccessControlProvider
     {
         ArgumentNullException.ThrowIfNull(changes);
         var backslash = settings?.Contains("NO_BACKSLASH_ESCAPES", StringComparison.OrdinalIgnoreCase) != true;
-        string Literal(string text) =>
-            "'" + (backslash ? text.Replace("\\", "\\\\", StringComparison.Ordinal) : text).Replace("'", "''", StringComparison.Ordinal) + "'";
-        string Account(string name)
-        {
-            var at = name.LastIndexOf('@');
-            return at < 0 ? Literal(name) : Literal(name[..at]) + "@" + Literal(name[(at + 1)..]);
-        }
+        string Literal(string text) => MySqlText.Literal(text, backslash);
+        string Account(string name) => MySqlText.Account(name, backslash);
 
         var steps = new List<AccessStep>();
         foreach (var change in changes)

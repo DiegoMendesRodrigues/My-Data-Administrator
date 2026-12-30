@@ -82,6 +82,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IExecuteQueryUseCase, ExecuteQueryUseCase>();
         services.AddScoped<IListMetadataUseCase, ListMetadataUseCase>();
         services.AddScoped<IBrowseTableDataUseCase, DataBrowsing.BrowseTableDataUseCase>();
+        services.AddScoped<IReadCellValueUseCase, DataBrowsing.ReadCellValueUseCase>();
         services.AddScoped<IReprojectShapesUseCase, Spatial.ReprojectShapesUseCase>();
         services.AddScoped<IReadSchemaUseCase, Schema.ReadSchemaUseCase>();
         services.AddScoped<IGenerateSchemaScriptUseCase, Schema.GenerateSchemaScriptUseCase>();
@@ -108,10 +109,15 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IExportImportReportUseCase, DataImport.ExportImportReportUseCase>();
         services.AddScoped<IPreviewAdminActionUseCase, Admin.PreviewAdminActionUseCase>();
         services.AddScoped<IExecuteAdminActionUseCase, Admin.ExecuteAdminActionUseCase>();
+        services.AddScoped<IReadSequenceUseCase, Admin.ReadSequenceUseCase>();
         services.AddScoped<IApplyDataChangesUseCase, DataEditing.ApplyDataChangesUseCase>();
         services.AddScoped<IOpenDocumentUseCase, ItemEditing.OpenDocumentUseCase>();
         services.AddScoped<IPreviewDocumentChangeUseCase, ItemEditing.PreviewDocumentChangeUseCase>();
         services.AddScoped<IApplyDocumentChangeUseCase, ItemEditing.ApplyDocumentChangeUseCase>();
+        services.AddScoped<IItemWriteSupportUseCase, ItemEditing.ItemWriteSupportUseCase>();
+        services.AddScoped<IReadContainerDefinitionUseCase, ItemEditing.ReadContainerDefinitionUseCase>();
+        services.AddScoped<IPreviewContainerActionUseCase, ItemEditing.PreviewContainerActionUseCase>();
+        services.AddScoped<IApplyContainerActionUseCase, ItemEditing.ApplyContainerActionUseCase>();
         services.AddScoped<IOpenKeyUseCase, ItemEditing.OpenKeyUseCase>();
         services.AddScoped<IPreviewKeyChangeUseCase, ItemEditing.PreviewKeyChangeUseCase>();
         services.AddScoped<IApplyKeyChangeUseCase, ItemEditing.ApplyKeyChangeUseCase>();

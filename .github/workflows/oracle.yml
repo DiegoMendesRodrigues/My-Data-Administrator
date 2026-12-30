@@ -61,7 +61,17 @@ jobs:
       - name: Build
         run: dotnet build MyDataAdministrator.sln -c Release --no-restore
 
+      - name: Pluggable database tests
+        env:
+          MDA_TEST_ORACLE_CDB: User Id=system;Password=mda_ci_oracle_pw;Data Source=localhost:1521/FREE
+        run: dotnet test --project tests/Integration/Integration.Oracle/Integration.Oracle.csproj -c Release --no-build --filter-class "*OraclePluggableDatabaseTests"
+
       - name: Oracle contract tests
         env:
           MDA_TEST_ORACLE: User Id=system;Password=mda_ci_oracle_pw;Data Source=localhost:1521/FREEPDB1
         run: dotnet test --project tests/Contracts/Contracts.Connectors/Contracts.Connectors.csproj -c Release --no-build --filter-class "*OracleConnectorContractTests"
+
+      - name: Oracle users and roles tests
+        env:
+          MDA_TEST_ORACLE: User Id=system;Password=mda_ci_oracle_pw;Data Source=localhost:1521/FREEPDB1
+        run: dotnet test --project tests/Integration/Integration.Oracle/Integration.Oracle.csproj -c Release --no-build --filter-class "*OracleAccessControlTests"

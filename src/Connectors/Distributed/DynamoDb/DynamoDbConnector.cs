@@ -18,7 +18,11 @@ public sealed class DynamoDbConnector : IDatabaseConnector, ICapabilityProvider
     /// <summary>Connector version reported in capability manifests.</summary>
     public const string Version = "1.0.0";
 
-    private const string ReadOnlyNote = "The DynamoDB connector is read-only (ADR-MDA-037).";
+    private const string ReadOnlyNote = "Statements are read-only (ADR-MDA-037); writes go through the screens of one item or table (ADR-MDA-096, 102).";
+
+    private static readonly DynamoDbDocumentEditor Editor = new();
+
+    private static readonly DynamoDbContainerAdmin Admin = new();
 
     private readonly DynamoDbQueryExecutor _executor = new();
     private readonly UnsupportedWriteProviders _unsupported = new("DynamoDB", DynamoDbErrors.Unsupported);
@@ -56,6 +60,12 @@ public sealed class DynamoDbConnector : IDatabaseConnector, ICapabilityProvider
     public IDataEditProvider DataEditor => _unsupported;
 
     /// <inheritdoc />
+    public IDocumentEditProvider DocumentEditor => Editor;
+
+    /// <inheritdoc />
+    public IContainerAdminProvider ContainerAdmin => Admin;
+
+    /// <inheritdoc />
     public IAdminActionProvider AdminActions => _unsupported;
 
     /// <inheritdoc />
@@ -84,7 +94,11 @@ public sealed class DynamoDbConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Partial, "Tables, key attributes, attributes inferred from a sample of 100 items, and secondary indexes."),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Unsupported, "Tables have no create script."),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Partial, "Paged by skipping rows (a filter or a page past the first reads the skipped items too); no sort; nested values appear as JSON."),
-                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote),
+                new(CapabilityKeys.DocumentEdit, CapabilityState.Partial, "One item at a time as DynamoDB JSON, confirmed, always with a condition expression."),
+                new(CapabilityKeys.ContainerAdmin, CapabilityState.Partial, "Tables (on demand by default), TTL and deletion protection; creating a table can cost money."),
+                new(CapabilityKeys.IndexAdmin, CapabilityState.Partial, "Global secondary indexes, projecting all attributes."),
+                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c =>
+                    c.Key is not (CapabilityKeys.DocumentEdit or CapabilityKeys.ContainerAdmin or CapabilityKeys.IndexAdmin)),
             ]);
     }
 }

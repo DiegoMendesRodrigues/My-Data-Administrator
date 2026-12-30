@@ -179,14 +179,22 @@ public sealed record CatalogParameter(
     CatalogParameterType Type,
     bool Required = true,
     IReadOnlyList<string>? Choices = null,
-    string? Default = null);
+    string? Default = null)
+{
+    /// <summary>Regular expression a given value must match entirely, or <c>null</c>.</summary>
+    public string? Pattern { get; init; }
+}
 
 /// <summary>An action of a folder.</summary>
 /// <param name="Kind">What it does.</param>
 /// <param name="OnItem">Whether it acts on an object; otherwise on the folder (create).</param>
 /// <param name="Destructive">Whether it destroys data or structure.</param>
 /// <param name="Parameters">The values it asks for.</param>
-public sealed record CatalogAction(CatalogActionKind Kind, bool OnItem, bool Destructive, IReadOnlyList<CatalogParameter> Parameters);
+public sealed record CatalogAction(CatalogActionKind Kind, bool OnItem, bool Destructive, IReadOnlyList<CatalogParameter> Parameters)
+{
+    /// <summary>The statement is only shown to be copied: it is not run by the application (for example a Db2 command).</summary>
+    public bool CopyOnly { get; init; }
+}
 
 /// <summary>A folder the connector reads.</summary>
 /// <param name="Kind">Which folder.</param>
@@ -289,14 +297,16 @@ public sealed record CatalogActionRequest(
 /// <param name="Destructive">Whether it destroys data or structure.</param>
 /// <param name="Production">Whether the connection is production.</param>
 /// <param name="Blocked">Whether the connection is read-only.</param>
-/// <param name="Confirmation">Token to send back to run it; absent when blocked.</param>
+/// <param name="Confirmation">Token to send back to run it; absent when blocked or copy only.</param>
+/// <param name="CopyOnly">Whether the text is only to be copied.</param>
 public sealed record CatalogPreviewDto(
     string Script,
     string Target,
     bool Destructive,
     bool Production,
     bool Blocked,
-    ConfirmationRequestDto? Confirmation);
+    ConfirmationRequestDto? Confirmation,
+    bool CopyOnly = false);
 
 /// <summary>Outcome of an action.</summary>
 /// <param name="Applied">Whether it ran.</param>

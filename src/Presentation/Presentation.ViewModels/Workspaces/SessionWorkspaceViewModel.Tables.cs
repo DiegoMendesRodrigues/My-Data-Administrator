@@ -86,12 +86,14 @@ public sealed partial class SessionWorkspaceViewModel
 
     /// <summary>The designer of a table that exists.</summary>
     internal TableDesignerViewModel? DesignTable(MetadataNodeViewModel table) =>
-        SchemaOf(table) is { } schema ? new TableDesignerViewModel(_useCases, _host, this, schema, table) : null;
+        SchemaOf(table) is var schema && (schema is not null || Objects.Contains(table))
+            ? new TableDesignerViewModel(_useCases, _host, this, schema, table) : null;
 
     /// <summary>The window that copies <paramref name="source"/> to a new table of the same schema.</summary>
     internal async Task<PasteTableViewModel?> PrepareCopyAsync(MetadataNodeViewModel source)
     {
-        if (SchemaOf(source) is not { } schema || await ReadTableAsync(source) is not { } structure)
+        var schema = SchemaOf(source);
+        if ((schema is null && !Objects.Contains(source)) || await ReadTableAsync(source) is not { } structure)
         {
             return null;
         }

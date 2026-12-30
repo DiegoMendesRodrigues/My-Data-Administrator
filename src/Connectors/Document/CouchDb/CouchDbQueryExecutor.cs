@@ -137,7 +137,9 @@ internal sealed class CouchDbQueryExecutor : IQueryExecutor, IStreamingQueryExec
                 ? docs.EnumerateArray().Select(d => d.Clone()).ToList()
                 : [];
             var (columns, rows) = JsonTable.TabulateObjects(documents, "_id");
-            return Done(columns, rows, started);
+            // The id of each row, to open its document (ADR-MDA-099); a projection may leave it out.
+            var ids = documents.Select(d => d.TryGetProperty("_id", out var id) ? id.GetString() : null).ToArray();
+            return Done(columns, rows, started, ids);
         }
     }
 
@@ -196,6 +198,8 @@ internal sealed class CouchDbQueryExecutor : IQueryExecutor, IStreamingQueryExec
         return Done([new("count", "int64", typeof(long), false)], [[count]], started);
     }
 
-    private static Result<QueryExecutionResult> Done(List<ColumnDefinition> columns, List<IReadOnlyList<object?>> rows, long started) =>
-        new QueryExecutionResult([QueryResultSet.FromRows(columns, rows)], null, Stopwatch.GetElapsedTime(started), null);
+    private static Result<QueryExecutionResult> Done(
+        List<ColumnDefinition> columns, List<IReadOnlyList<object?>> rows, long started, IReadOnlyList<string?>? ids = null) =>
+        new QueryExecutionResult(
+            [QueryResultSet.FromRows(columns, rows) with { RowIds = ids }], null, Stopwatch.GetElapsedTime(started), null);
 }

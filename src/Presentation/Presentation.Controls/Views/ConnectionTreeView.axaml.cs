@@ -4,10 +4,12 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Controls.Services;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels;
+using MyDataAdministrator.Presentation.ViewModels.Items;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.Presentation.Controls.Views;
@@ -74,25 +76,27 @@ public partial class ConnectionTreeView : UserControl
                 item.IsVisible = menu.DataContext is MetadataNodeViewModel candidate && IsData(candidate);
             }
 
-            if (item.Name is "NewCollectionItem" or "DropCollectionItem")
+            if (item.Classes.Contains("container") && item.Tag is ContainerActionKind action)
             {
-                // Creating or dropping a collection (ADR-MDA-084): a database or its folder of tables, and a collection.
-                var profile = ProfileOf(menu.DataContext);
-                var node = menu.DataContext as MetadataNodeViewModel ?? (menu.DataContext as MetadataFolderViewModel)?.Parent;
-                var kind = node?.Object.Kind;
-                item.IsVisible = profile is { ReadOnly: false, ConnectorId: "mongodb" } && (item.Name == "NewCollectionItem"
-                    ? kind == DatabaseObjectKind.Catalog && menu.DataContext is not MetadataFolderViewModel { IsTablesFolder: false }
-                    : kind is DatabaseObjectKind.Table or DatabaseObjectKind.Collection);
+                // Only what the session offers, on the kind of object it applies to (ADR-MDA-096).
+                var (workspace, node) = ContainerTarget(menu.DataContext);
+                if (workspace is not null)
+                {
+                    item.Header = ContainerEditViewModel.LabelOf(action, workspace.Profile.ConnectorId) + "...";
+                }
+
+                item.IsVisible = workspace?.ItemWrites.Offers(action, node?.Object.Kind) == true
+                    && menu.DataContext is not MetadataFolderViewModel { IsTablesFolder: false };
             }
 
             if (item.Name is "NewDocumentItem" or "NewKeyItem")
             {
                 // Only the connectors tested for writes, and never on a read-only profile (ADR-MDA-080, ADR-MDA-081).
-                var profile = ProfileOf(menu.DataContext);
+                var workspace = (menu.DataContext as MetadataNodeViewModel)?.Session;
                 var kind = (menu.DataContext as MetadataNodeViewModel)?.Object.Kind;
-                item.IsVisible = profile is { ReadOnly: false } && (item.Name == "NewDocumentItem"
-                    ? profile.ConnectorId == "mongodb" && kind is DatabaseObjectKind.Table or DatabaseObjectKind.Collection
-                    : profile.ConnectorId == "redis" && kind is DatabaseObjectKind.Catalog or DatabaseObjectKind.Table);
+                item.IsVisible = item.Name == "NewDocumentItem"
+                    ? workspace?.CanEditDocuments == true && kind is DatabaseObjectKind.Table or DatabaseObjectKind.Collection
+                    : workspace?.CanEditKeys == true && kind is DatabaseObjectKind.Catalog or DatabaseObjectKind.Table;
             }
 
             if (item.Name is "VacuumTableItem" or "VacuumDatabaseItem")
@@ -101,6 +105,20 @@ public partial class ConnectionTreeView : UserControl
                 var tree = DataContext as ConnectionTreeViewModel;
                 item.IsEnabled = profile is { ReadOnly: false } p && tree is not null
                     && (item.Name == "VacuumTableItem" ? tree.CanVacuumTable(p.ConnectorId) : tree.CanVacuumDatabase(p.ConnectorId));
+            }
+
+            if (item.Name is "DropObjectItem" or "RefreshViewItem" or "EditDefinitionItem" or "AlterSequenceItem")
+            {
+                var node = menu.DataContext as MetadataNodeViewModel;
+                var tree = DataContext as ConnectionTreeViewModel;
+                var profile = ProfileOf(menu.DataContext);
+                item.IsVisible = node is { IsPlaceholder: false } && tree is not null && profile is not null && item.Name switch
+                {
+                    "DropObjectItem" => !profile.ReadOnly && tree.CanDropObject(profile.ConnectorId, node.Object.Kind),
+                    "RefreshViewItem" => !profile.ReadOnly && node.Object.Kind == DatabaseObjectKind.MaterializedView && tree.CanRefreshView(profile.ConnectorId),
+                    "AlterSequenceItem" => !profile.ReadOnly && node.Object.Kind == DatabaseObjectKind.Sequence && tree.CanAlterSequence(profile.ConnectorId),
+                    _ => tree.CanEditDefinition(profile.ConnectorId, node.Object.Kind),
+                };
             }
 
             if (item.Name is "CreateSchemaItem" or "DropSchemaItem")

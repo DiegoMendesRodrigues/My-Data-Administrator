@@ -49,7 +49,7 @@ internal sealed class CouchbaseConnectionFactory(TimeProvider timeProvider) : IC
             SessionId.New(), options.ConnectionId, new ConnectorId(CouchbaseConnector.Id), opened.Value.Identity, opened.Value.Version,
             timeProvider.GetUtcNow(), SessionState.Open);
         var bucket = string.IsNullOrWhiteSpace(options.DatabaseOrCatalog) ? null : options.DatabaseOrCatalog.Trim();
-        return new CouchbaseSession(opened.Value.Management, opened.Value.Query, bucket, descriptor);
+        return new CouchbaseSession(opened.Value.Management, opened.Value.Query, bucket, options.ReadOnly, descriptor);
     }
 
     public Result<TunnelTarget> TunnelTargetFor(ConnectionOptions options) => new TunnelTarget.Dynamic();
@@ -107,7 +107,8 @@ internal sealed class CouchbaseConnectionFactory(TimeProvider timeProvider) : IC
 
         HttpClient Create(Uri address)
         {
-            var handler = new SocketsHttpHandler();
+            // A redirect would send a write a second time, or somewhere else.
+            var handler = new SocketsHttpHandler { AllowAutoRedirect = false };
             if (SocksRoute.Proxy(options) is { } proxy)
             {
                 handler.Proxy = proxy;

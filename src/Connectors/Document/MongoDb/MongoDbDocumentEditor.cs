@@ -104,11 +104,6 @@ internal sealed class MongoDbDocumentEditor : IDocumentEditProvider
             return MongoDbErrors.ReadOnly;
         }
 
-        if (change.Kind is DocumentChangeKind.CreateCollection or DocumentChangeKind.DropCollection)
-        {
-            return await ApplyCollectionAsync(mongo, objectId, change, cancellationToken).ConfigureAwait(false);
-        }
-
         if (!MongoDbObjectId.TryParseCollection(objectId, out var databaseName, out var collectionName))
         {
             return MongoDbErrors.ObjectNotFound;
@@ -165,107 +160,10 @@ internal sealed class MongoDbDocumentEditor : IDocumentEditProvider
         }
     }
 
-    // Creating and dropping a collection (ADR-MDA-084). The server treats both as done when there is nothing to do, so the
-    // existence is checked first.
-    private static async Task<Result<Unit>> ApplyCollectionAsync(
-        MongoDbSession mongo, string objectId, DocumentChange change, CancellationToken cancellationToken)
-    {
-        var planned = Plan(change);
-        if (planned.IsFailure)
-        {
-            return planned.Error!;
-        }
-
-        var creating = change.Kind == DocumentChangeKind.CreateCollection;
-        string databaseName;
-        string name;
-        if (creating)
-        {
-            if (!MongoDbObjectId.TryParseDatabase(objectId, out databaseName))
-            {
-                return MongoDbErrors.ObjectNotFound;
-            }
-
-            name = change.Edited!;
-        }
-        else if (!MongoDbObjectId.TryParseCollection(objectId, out databaseName, out name) || name != change.Original)
-        {
-            return MongoDbErrors.ObjectNotFound;
-        }
-
-        if (databaseName is "admin" or "local" or "config")
-        {
-            return Error.Unsupported("mongodb.unsupported", "Collections of the server databases cannot be created or dropped here.");
-        }
-
-        if (!mongo.Client.Settings.WriteConcern.IsAcknowledged)
-        {
-            return MongoDbErrors.Unacknowledged;
-        }
-
-        var database = mongo.Client.GetDatabase(databaseName);
-        try
-        {
-            var options = new ListCollectionsOptions { Filter = new BsonDocument("name", name) };
-            using var cursor = await database.ListCollectionsAsync(options, cancellationToken).ConfigureAwait(false);
-            var found = await cursor.FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-            if (creating && found is not null)
-            {
-                return ItemEditErrors.Rejected($"the collection {name} already exists.");
-            }
-
-            if (!creating && found is null)
-            {
-                return ItemEditErrors.Conflict;
-            }
-
-            if (!creating && found!.TryGetValue("type", out var type) && type.IsString && type.AsString == "view")
-            {
-                return Error.Unsupported("mongodb.unsupported", "Views cannot be dropped here.");
-            }
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            return MongoDbErrors.From(ex, cancellationToken.IsCancellationRequested);
-        }
-
-        try
-        {
-            if (creating)
-            {
-                await database.CreateCollectionAsync(name, cancellationToken: cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                await database.DropCollectionAsync(name, cancellationToken).ConfigureAwait(false);
-            }
-
-            return Unit.Value;
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            return MongoDbErrors.FromWrite(ex);
-        }
-    }
-
-    private static bool IsCollectionName(string? name) =>
-        !string.IsNullOrWhiteSpace(name) && name.Length <= 120 && name == name.Trim()
-        && !name.StartsWith("system.", StringComparison.Ordinal) && !name.Contains('$', StringComparison.Ordinal)
-        && !name.Contains('\0', StringComparison.Ordinal) && name[0] != '.' && name[^1] != '.';
-
     /// <summary>The fields, filter and update of a change; pure.</summary>
     internal static Result<DocumentPlan> Plan(DocumentChange change)
     {
         ArgumentNullException.ThrowIfNull(change);
-        if (change.Kind is DocumentChangeKind.CreateCollection or DocumentChangeKind.DropCollection)
-        {
-            var creating = change.Kind == DocumentChangeKind.CreateCollection;
-            var name = creating ? change.Edited : change.Original;
-            return IsCollectionName(name)
-                ? new DocumentPlan([new DocumentFieldChange("collection", creating ? null : name, creating ? name : null)], null, null, null)
-                : Error.Validation("mongodb.collection_name_invalid", "The name of the collection is not valid.");
-        }
-
         BsonDocument? original = null;
         BsonDocument? edited = null;
         if (change.Kind != DocumentChangeKind.Insert)

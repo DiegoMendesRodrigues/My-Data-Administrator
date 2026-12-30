@@ -120,6 +120,8 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
                 new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Unsupported, "MySQL and MariaDB commit each DDL statement on its own; a failure in the middle leaves the earlier steps applied."),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DocumentEdit, CapabilityState.Unsupported, "A relational database has no documents to edit."),
+                new(CapabilityKeys.ContainerAdmin, CapabilityState.Unsupported, "A relational database is administered by its own screens."),
+                new(CapabilityKeys.IndexAdmin, CapabilityState.Unsupported, "A relational database is administered by its own screens."),
                 new(CapabilityKeys.KeyEdit, CapabilityState.Unsupported, "A relational database has no keys to edit."),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Complete),
@@ -130,6 +132,9 @@ public abstract class MySqlFamilyConnector : IDatabaseConnector, ICapabilityProv
                 new(CapabilityKeys.AdminSchemaCreate, CapabilityState.Unsupported, "A schema here is the database or the user, or does not exist."),
                 new(CapabilityKeys.AdminSchemaDrop, CapabilityState.Unsupported, "A schema here is the database or the user, or does not exist."),
                 new(CapabilityKeys.AdminObjectDrop, CapabilityState.Complete),
+                Descriptor.Id == "mariadb"
+                    ? new(CapabilityKeys.AdminSequenceWrite, CapabilityState.Complete)
+                    : new(CapabilityKeys.AdminSequenceWrite, CapabilityState.Unsupported, "MySQL has no sequences."),
                 new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
                 new(CapabilityKeys.AccessRead, CapabilityState.Complete),

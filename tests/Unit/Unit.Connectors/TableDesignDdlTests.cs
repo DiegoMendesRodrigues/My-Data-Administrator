@@ -62,6 +62,36 @@ public sealed class TableDesignDdlTests
         Assert.True(script.HasBlockingNotes);
     }
 
+    [Fact]
+    public void Firebird_AndDb2_DesignATableWithDescriptions()
+    {
+        var firebird = Script(BrowseDialect.Firebird, AdminFlavor.Firebird, Design(comment: "chave"));
+        var db2 = Script(BrowseDialect.Db2, AdminFlavor.Db2, Design(comment: "chave"));
+
+        Assert.StartsWith("CREATE TABLE \"t\"", firebird, StringComparison.Ordinal);
+        Assert.Contains("COMMENT ON COLUMN \"t\".\"id\" IS 'chave'", db2, StringComparison.Ordinal);
+        Assert.True(new RelationalAdminBuilder(BrowseDialect.Db2, AdminFlavor.Db2).BuildSchemaScript(Design(comment: new string('é', 128)), "x").IsFailure);
+    }
+
+    [Fact]
+    public void Db2_EditsOnlyWithTheDesigner_AndBlocksWhatNeedsAReorg()
+    {
+        var builder = new RelationalAdminBuilder(BrowseDialect.Db2, AdminFlavor.Db2);
+        var name = new SchemaColumn("name", "VARCHAR(10)", null, null, null, null, true, null, false);
+        var table = new SchemaTable("S", "t", [name], null, [], [], [], []);
+        EditTableChange Edit(SchemaColumn after) => new(table, [new AlterColumnChange(table, name, after, false)]);
+
+        var wider = builder.BuildSchemaScript(Edit(name with { NativeType = "VARCHAR(20)" }), "x").Value!;
+        var required = builder.BuildSchemaScript(Edit(name with { IsNullable = false }), "x").Value!;
+        var index = builder.BuildSchemaScript(new EditTableChange(table, [new CreateIndexChange(table, new SchemaIndex("ix", ["name"], false))]), "x").Value!;
+
+        Assert.False(wider.HasBlockingNotes);
+        Assert.Contains("SET DATA TYPE VARCHAR(20)", Assert.Single(wider.Statements).Text, StringComparison.Ordinal);
+        Assert.True(required.HasBlockingNotes);
+        Assert.StartsWith("CREATE INDEX \"S\".\"ix\" ON \"S\".\"t\"", Assert.Single(index.Statements).Text, StringComparison.Ordinal);
+        Assert.Equal("ddl.db2_unsupported", builder.BuildSchemaScript(new CreateTableChange(table), "x").Error!.Code);
+    }
+
     [Theory]
     [InlineData("INT); DROP TABLE x; --", null)]
     [InlineData("INT", "1; DROP TABLE x")]

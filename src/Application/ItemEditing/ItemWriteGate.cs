@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Abstractions.Sessions;
@@ -23,6 +25,18 @@ internal sealed record ItemWrite(Guid SessionId, string Capability, string Opera
 
 internal static class ItemWriteGate
 {
+    /// <summary>Canonical and length-prefixed: two different changes never give the same hash.</summary>
+    public static string Hash(params string?[] parts)
+    {
+        var text = new StringBuilder();
+        foreach (var value in parts)
+        {
+            text.Append(value is null ? "~" : value.Length.ToString(CultureInfo.InvariantCulture) + ":" + value).Append('|');
+        }
+
+        return TextHash.Sha256(text.ToString());
+    }
+
     public static Result<SessionHandle> Session(ISessionManager sessions, Guid sessionId, string capability)
     {
         if (!sessions.TryGet(new SessionId(sessionId), out var handle))
@@ -74,7 +88,8 @@ internal static class ItemWriteGate
         ItemWrite write,
         string? token,
         Func<SessionHandle, CancellationToken, Task<Result<Unit>>> send,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        TimeSpan? timeLimit = null)
     {
         var session = Session(sessions, write.SessionId, write.Capability);
         if (session.IsFailure)
@@ -108,7 +123,8 @@ internal static class ItemWriteGate
             }
             else
             {
-                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(limits.DefaultCommandTimeoutSeconds), timeProvider);
+                using var timeout = new CancellationTokenSource(
+                    timeLimit ?? TimeSpan.FromSeconds(limits.DefaultCommandTimeoutSeconds), timeProvider);
                 try
                 {
                     outcome = await send(handle, timeout.Token);

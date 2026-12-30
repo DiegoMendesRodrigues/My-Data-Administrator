@@ -2,6 +2,7 @@ using Cassandra;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Cassandra;
 using MyDataAdministrator.Domain.Databases;
+using MyDataAdministrator.Security;
 using MyDataAdministrator.TestSupport;
 
 namespace MyDataAdministrator.IntegrationTests.Cassandra;
@@ -15,15 +16,18 @@ public sealed class CassandraConnectorTests : IAsyncLifetime
     private readonly CassandraConnector _connector = new(TimeProvider.System);
     private readonly string _keyspace = "mda_" + Guid.NewGuid().ToString("N")[..16];
     private string _endpoint = string.Empty;
+    private string _user = string.Empty;
+    private string _password = string.Empty;
     private IDatabaseSession? _session;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     public async ValueTask InitializeAsync()
     {
-        _endpoint = TestServers.ConnectionString("MDA_TEST_CASSANDRA", "Cassandra connector");
+        var server = TestServers.ConnectionString("MDA_TEST_CASSANDRA", "Cassandra connector").Split(';');
+        (_endpoint, _user, _password) = (server[0], server[1], server[2]);
         var parts = _endpoint.Split(':');
-        using var cluster = Cluster.Builder().AddContactPoint(parts[0]).WithPort(int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)).Build();
+        using var cluster = Cluster.Builder().AddContactPoint(parts[0]).WithPort(int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)).WithCredentials(_user, _password).Build();
         var driver = await cluster.ConnectAsync();
         await driver.ExecuteAsync(new SimpleStatement($"CREATE KEYSPACE {_keyspace} WITH replication = {{'class':'SimpleStrategy','replication_factor':1}}"));
         await driver.ExecuteAsync(new SimpleStatement($"CREATE TABLE {_keyspace}.items (id int PRIMARY KEY, name text, qty bigint, tags set<text>)"));
@@ -44,13 +48,13 @@ public sealed class CassandraConnectorTests : IAsyncLifetime
         }
 
         var parts = _endpoint.Split(':');
-        using var cluster = Cluster.Builder().AddContactPoint(parts[0]).WithPort(int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)).Build();
+        using var cluster = Cluster.Builder().AddContactPoint(parts[0]).WithPort(int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)).WithCredentials(_user, _password).Build();
         var driver = await cluster.ConnectAsync();
         await driver.ExecuteAsync(new SimpleStatement($"DROP KEYSPACE IF EXISTS {_keyspace}"));
     }
 
     private ConnectionOptions Options() =>
-        new(_endpoint, _keyspace, null, null, false, false, TimeSpan.FromSeconds(30), new Dictionary<string, string>());
+        new(_endpoint, _keyspace, _user, new SecretLease(_password.ToCharArray()), false, false, TimeSpan.FromSeconds(30), new Dictionary<string, string>());
 
     private static DatabaseCommand Command(string text) => new(text, new Dictionary<string, object?>(), 30, true);
 

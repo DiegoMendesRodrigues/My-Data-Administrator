@@ -51,3 +51,9 @@ Em 27/12/2026 o responsável aprovou este ADR **com as recomendações** abaixo.
 1. Concorrência otimista sempre ligada: recomendação **sim**.
 2. Recusar tabela sem chave: recomendação **manter**.
 3. Limite de LOB: **16 MiB**.
+
+## Como foi implementado (30/12/2026)
+
+- **Chave:** o `SET` aceita a coluna de chave e o `WHERE` usa a chave lida. A confirmação é pedida em qualquer ambiente, a chave nunca fica `NULL` e o servidor pode recusar a mudança (identidade, chave estrangeira).
+- **LOB, leitura:** só o Oracle corta textos longos na página; os demais já entregam o valor inteiro. "Carregar o valor completo" relê a linha pela chave, em fluxo, e recusa acima de 16 MiB. A recusa acontece depois de o driver entregar o valor: não há consulta prévia do tamanho.
+- **LOB, gravação:** texto e binário até 16 MiB, sempre por parâmetro. Um binário pode ser substituído pelo conteúdo de um arquivo, cujo tamanho é conferido antes da leitura.

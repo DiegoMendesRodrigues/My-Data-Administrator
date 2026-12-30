@@ -5,9 +5,12 @@ using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Access;
+using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Catalog;
+using MyDataAdministrator.Application.Contracts.Connections;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Connections;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
 using MyDataAdministrator.Presentation.ViewModels.Pages;
@@ -32,6 +35,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
     private string? _filterNote;
     private HashSet<string> _relational = new(StringComparer.Ordinal);
     private HashSet<string> _vacuumTable = new(StringComparer.Ordinal);
+    private IReadOnlyDictionary<string, ConnectorDto> _connectorInfo = new Dictionary<string, ConnectorDto>(StringComparer.Ordinal);
     private HashSet<string> _schemas = new(StringComparer.Ordinal);
     private HashSet<string> _vacuumDatabase = new(StringComparer.Ordinal);
     private HashSet<string> _accessRead = new(StringComparer.Ordinal);
@@ -122,6 +126,7 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
         var connectors = await _connections.ListConnectorsAsync();
         _relational = connectors.Where(c => c.Family == "Relational").Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _schemas = connectors.Where(c => c.SchemaActions).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        _connectorInfo = connectors.ToDictionary(c => c.Id, StringComparer.Ordinal);
         _vacuumTable = connectors.Where(c => c.VacuumTable).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _vacuumDatabase = connectors.Where(c => c.VacuumDatabase).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         _accessRead = connectors.Where(c => c.AccessRead).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
@@ -144,6 +149,25 @@ public sealed partial class ConnectionTreeViewModel : ViewModelBase
 
     /// <summary>Whether schemas of this connector can be created and dropped.</summary>
     public bool CanChangeSchemas(string connectorId) => _schemas.Contains(connectorId);
+
+    /// <summary>Whether objects of this kind can be dropped with this connector.</summary>
+    public bool CanDropObject(string connectorId, DatabaseObjectKind kind) =>
+        _connectorInfo.TryGetValue(connectorId, out var info) && info.DroppableKinds.Contains(kind);
+
+    /// <summary>Whether the definition of objects of this kind can be edited with this connector.</summary>
+    public bool CanEditDefinition(string connectorId, DatabaseObjectKind kind) =>
+        _connectorInfo.TryGetValue(connectorId, out var info) && info.EditableKinds.Contains(kind);
+
+    /// <summary>Whether sequences of this connector can be altered.</summary>
+    public bool CanAlterSequence(string connectorId) =>
+        _connectorInfo.TryGetValue(connectorId, out var info) && info.Sequences.HasFlag(SequenceOptions.Alter);
+
+    /// <summary>The model of a new routine for this connector, to be completed in the editor.</summary>
+    public string? RoutineTemplate(string connectorId, DatabaseObjectKind kind) =>
+        _connectorInfo.TryGetValue(connectorId, out var info) && info.RoutineTemplates.TryGetValue(kind, out var template) ? template : null;
+
+    /// <summary>Whether materialized views of this connector can be refreshed.</summary>
+    public bool CanRefreshView(string connectorId) => _connectorInfo.TryGetValue(connectorId, out var info) && info.RefreshesViews;
 
     /// <summary>Whether a table of this connector can be vacuumed.</summary>
     public bool CanVacuumTable(string connectorId) => _vacuumTable.Contains(connectorId);

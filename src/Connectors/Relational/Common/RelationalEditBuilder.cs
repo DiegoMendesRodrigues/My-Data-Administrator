@@ -52,9 +52,10 @@ public sealed class RelationalEditBuilder(BrowseDialect dialect) : IDataEditProv
 
         var parameters = new Dictionary<string, object?>();
         var set = new List<string>();
+        // A key column may change too (ADR-MDA-094): the WHERE still names the row by the key it had when read.
         foreach (var value in values)
         {
-            var column = Column(target, value.Column, allowKey: false);
+            var column = Column(target, value.Column, allowKey: true);
             if (column.IsFailure)
             {
                 return column.Error!;

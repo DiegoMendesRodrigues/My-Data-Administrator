@@ -38,7 +38,68 @@ public enum AdminActionKind
 
     /// <summary>Drops a view or a materialized view.</summary>
     DropView,
+
+    /// <summary>Drops a routine, trigger, sequence, type or synonym, by the kind of the target (ADR-MDA-093).</summary>
+    DropObject,
+
+    /// <summary>Reads the query of a materialized view again.</summary>
+    RefreshMaterializedView,
+
+    /// <summary>Creates a sequence in a schema (ADR-MDA-093).</summary>
+    CreateSequence,
+
+    /// <summary>Changes a sequence; only the fields given are changed.</summary>
+    AlterSequence,
 }
+
+/// <summary>The settings of a sequence a database accepts.</summary>
+[Flags]
+public enum SequenceOptions
+{
+    /// <summary>No sequences are created or altered.</summary>
+    None = 0,
+
+    /// <summary>The first value of a new sequence.</summary>
+    Start = 1,
+
+    /// <summary>The increment.</summary>
+    Increment = 2,
+
+    /// <summary>Lowest and highest values.</summary>
+    Bounds = 4,
+
+    /// <summary>Whether it starts again after the last value.</summary>
+    Cycle = 8,
+
+    /// <summary>How many values the server keeps ready.</summary>
+    Cache = 16,
+
+    /// <summary>The next value of an existing sequence can be set.</summary>
+    Restart = 32,
+
+    /// <summary>An existing sequence can be altered.</summary>
+    Alter = 64,
+}
+
+/// <summary>
+/// The settings of a sequence. In an alteration, <c>null</c> keeps what is there; in a creation, it leaves the default of
+/// the database. All are whole numbers (an Oracle maximum does not fit 64 bits).
+/// </summary>
+/// <param name="Start">First value of a new sequence.</param>
+/// <param name="Increment">Step between values; never zero.</param>
+/// <param name="Minimum">Lowest value.</param>
+/// <param name="Maximum">Highest value.</param>
+/// <param name="Cycle">Whether it starts again after the last value.</param>
+/// <param name="Cache">Values kept ready; 0 or 1 turns the cache off.</param>
+/// <param name="Restart">Next value of an existing sequence.</param>
+public sealed record SequenceSpec(
+    decimal? Start = null,
+    decimal? Increment = null,
+    decimal? Minimum = null,
+    decimal? Maximum = null,
+    bool? Cycle = null,
+    long? Cache = null,
+    decimal? Restart = null);
 
 /// <summary>Portable column types of "create table"; each dialect maps them to its own type.</summary>
 public enum AdminColumnType
@@ -114,7 +175,11 @@ public sealed record AdminActionRequest(
     IReadOnlyList<AdminColumnSpec>? Columns = null,
     IReadOnlyList<string>? IndexColumns = null,
     bool Unique = false,
-    string? ConfirmationToken = null);
+    string? ConfirmationToken = null)
+{
+    /// <summary>Settings of a sequence to create or alter.</summary>
+    public SequenceSpec? Sequence { get; init; }
+}
 
 /// <summary>The script of an action (always one statement of plain text, no parameters).</summary>
 /// <param name="Text">The statement.</param>

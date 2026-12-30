@@ -114,20 +114,107 @@ public sealed class ItemEditingTests
         AssertNoValuesAudited();
     }
 
+    private Guid OpenContainers(bool readOnly = false, params string[] capabilities) => _sessions.Add(
+        _connector, readOnly, [.. capabilities.Select(c => new CapabilityDescriptor(c, CapabilityState.Partial))])
+        .Session.Descriptor.SessionId.Value;
+
+    private static ContainerActionRequest Drop(Guid session) =>
+        new(session, new ContainerAction(ContainerActionKind.DropContainer, "table/shop/items"));
+
+    private async Task<Result<Unit>> ApplyContainer(ContainerActionRequest request) =>
+        await new ApplyContainerActionUseCase(_sessions, Risk, Tokens, Recorder, new QueryExecutionLimits(), _time).ExecuteAsync(request, Ct);
+
+    private Task<Result<ContainerPreviewDto>> PreviewContainer(ContainerActionRequest request) =>
+        new PreviewContainerActionUseCase(_sessions, Risk, Tokens, Recorder).ExecuteAsync(request, Ct);
+
     [Fact]
     public async Task DroppingACollection_IsDestructive_Confirmed_AndAuditedAsSuch()
     {
-        var id = Open();
-        var drop = new DocumentChangeRequest(id, Collection, new DocumentChange(DocumentChangeKind.DropCollection, "secret-collection", null));
+        var admin = new FakeContainerAdmin();
+        _connector.ContainerAdmin = admin;
+        var drop = Drop(OpenContainers(capabilities: CapabilityKeys.ContainerAdmin));
 
-        Assert.Equal("query.confirmation_required", (await ApplyDocument(drop)).Error!.Code);
-        var preview = await new PreviewDocumentChangeUseCase(_sessions, Risk, Tokens, Recorder).ExecuteAsync(drop, Ct);
+        Assert.Equal("query.confirmation_required", (await ApplyContainer(drop)).Error!.Code);
+        var preview = await PreviewContainer(drop);
         Assert.True(preview.Value.Destructive);
-        Assert.True((await ApplyDocument(drop with { ConfirmationToken = preview.Value.Confirmation.Token })).IsSuccess);
+        Assert.True((await ApplyContainer(drop with { ConfirmationToken = preview.Value.Confirmation.Token })).IsSuccess);
 
-        Assert.Equal(1, _editor.Sends);
+        Assert.Equal(1, admin.Sends);
         Assert.Equal("data.collection_drop", Assert.Single(_audit.Items).Operation);
         AssertNoValuesAudited();
+    }
+
+    [Fact]
+    public async Task ContainerAndIndexActions_NeedTheirOwnCapability()
+    {
+        var admin = new FakeContainerAdmin();
+        _connector.ContainerAdmin = admin;
+        var id = OpenContainers(capabilities: CapabilityKeys.ContainerAdmin);
+        var index = new ContainerActionRequest(id, new ContainerAction(ContainerActionKind.CreateIndex, "table/shop/items"));
+
+        Assert.True((await PreviewContainer(index)).IsFailure);
+        Assert.True((await ApplyContainer(index)).IsFailure);
+        Assert.Equal(0, admin.Sends);
+    }
+
+    [Fact]
+    public async Task ContainerAction_OnAReadOnlyProfile_IsBlockedAndAudited()
+    {
+        var admin = new FakeContainerAdmin();
+        _connector.ContainerAdmin = admin;
+
+        var result = await ApplyContainer(Drop(OpenContainers(readOnly: true, CapabilityKeys.ContainerAdmin)));
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(0, admin.Sends);
+        Assert.Equal(AuditOutcome.Blocked, Assert.Single(_audit.Items).Outcome);
+    }
+
+    [Fact]
+    public async Task ContainerAction_ThatFailsAfterTheSend_IsUnknown_AndNeverRepeated()
+    {
+        var admin = new FakeContainerAdmin { Fails = true };
+        _connector.ContainerAdmin = admin;
+        var drop = Drop(OpenContainers(capabilities: CapabilityKeys.ContainerAdmin));
+        var preview = await PreviewContainer(drop);
+
+        var result = await ApplyContainer(drop with { ConfirmationToken = preview.Value.Confirmation.Token });
+
+        Assert.Equal(ItemEditErrors.ResultUnknownCode, result.Error!.Code);
+        Assert.Equal(1, admin.Sends);
+    }
+
+    [Fact]
+    public void WriteSupport_ComesFromTheCapabilities_AndIsEmptyOnReadOnly()
+    {
+        _connector.ContainerAdmin = new FakeContainerAdmin();
+        var writable = OpenContainers(capabilities: CapabilityKeys.IndexAdmin);
+        var readOnly = OpenContainers(readOnly: true, CapabilityKeys.IndexAdmin);
+        var support = new ItemWriteSupportUseCase(_sessions);
+
+        Assert.Equal([ContainerActionKind.CreateIndex, ContainerActionKind.DropIndex], support.Execute(writable).Containers.Order());
+        Assert.False(support.Execute(writable).Documents);
+        Assert.Empty(support.Execute(readOnly).Containers);
+    }
+
+    private sealed class FakeContainerAdmin : IContainerAdminProvider
+    {
+        public int Sends { get; private set; }
+
+        public bool Fails { get; init; }
+
+        public IReadOnlySet<ContainerActionKind> Actions { get; } = new HashSet<ContainerActionKind>(Enum.GetValues<ContainerActionKind>());
+
+        public Task<Result<string>> ReadDefinitionAsync(IDatabaseSession session, ContainerAction action, CancellationToken cancellationToken) =>
+            Task.FromResult<Result<string>>("{}");
+
+        public Result<ContainerPlan> Plan(ContainerAction action) => new ContainerPlan("{}", []);
+
+        public Task<Result<Unit>> ApplyAsync(IDatabaseSession session, ContainerAction action, CancellationToken cancellationToken)
+        {
+            Sends++;
+            return Fails ? throw new InvalidOperationException("secret") : Task.FromResult<Result<Unit>>(Unit.Value);
+        }
     }
 
     [Fact]

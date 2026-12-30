@@ -831,9 +831,6 @@ public static class Strings
     /// <summary>This connection cannot undo: what was already applied stays.</summary>
     public static string EditNoTransaction => Get(nameof(EditNoTransaction));
 
-    /// <summary>primary key (not editable)</summary>
-    public static string EditKeyReadOnly => Get(nameof(EditKeyReadOnly));
-
     /// <summary>type not editable</summary>
     public static string EditNotEditable => Get(nameof(EditNotEditable));
 
@@ -1809,6 +1806,12 @@ public static class Strings
 
     /// <summary>The server gives no definition for this object.</summary>
     public static string CatalogNoDefinition => Get(nameof(CatalogNoDefinition));
+
+    /// <summary>Copy command</summary>
+    public static string CatalogCopy => Get(nameof(CatalogCopy));
+
+    /// <summary>The command is only copied</summary>
+    public static string CatalogCopyOnly => Get(nameof(CatalogCopyOnly));
 
     /// <summary>Preview script</summary>
     public static string CatalogPreview => Get(nameof(CatalogPreview));
@@ -5466,24 +5469,6 @@ public static class Strings
     /// <summary>UI text ItemDropCollectionMenu.</summary>
     public static string ItemDropCollectionMenu => Get(nameof(ItemDropCollectionMenu));
 
-    /// <summary>UI text ItemTitleNewCollection.</summary>
-    public static string ItemTitleNewCollection => Get(nameof(ItemTitleNewCollection));
-
-    /// <summary>UI text ItemTitleDropCollection.</summary>
-    public static string ItemTitleDropCollection => Get(nameof(ItemTitleDropCollection));
-
-    /// <summary>UI text ItemCreateCollection.</summary>
-    public static string ItemCreateCollection => Get(nameof(ItemCreateCollection));
-
-    /// <summary>UI text ItemDropCollection.</summary>
-    public static string ItemDropCollection => Get(nameof(ItemDropCollection));
-
-    /// <summary>UI text ItemCreateCollectionLine.</summary>
-    public static string ItemCreateCollectionLine => Get(nameof(ItemCreateCollectionLine));
-
-    /// <summary>UI text ItemDropCollectionLine.</summary>
-    public static string ItemDropCollectionLine => Get(nameof(ItemDropCollectionLine));
-
     /// <summary>UI text ItemNoUndo.</summary>
     public static string ItemNoUndo => Get(nameof(ItemNoUndo));
 
@@ -6516,6 +6501,87 @@ public static class Strings
     /// <summary>Drop view</summary>
     public static string AdminDropView => Get(nameof(AdminDropView));
 
+    /// <summary>The routine is overloaded</summary>
+    public static string ErrorAdminAmbiguous => Get(nameof(ErrorAdminAmbiguous));
+
+    /// <summary>New sequence</summary>
+    public static string AdminCreateSequence => Get(nameof(AdminCreateSequence));
+
+    /// <summary>Alter sequence</summary>
+    public static string AdminAlterSequence => Get(nameof(AdminAlterSequence));
+
+    /// <summary>Start value</summary>
+    public static string AdminSequenceStart => Get(nameof(AdminSequenceStart));
+
+    /// <summary>Increment</summary>
+    public static string AdminSequenceIncrement => Get(nameof(AdminSequenceIncrement));
+
+    /// <summary>Minimum</summary>
+    public static string AdminSequenceMinimum => Get(nameof(AdminSequenceMinimum));
+
+    /// <summary>Maximum</summary>
+    public static string AdminSequenceMaximum => Get(nameof(AdminSequenceMaximum));
+
+    /// <summary>Cache</summary>
+    public static string AdminSequenceCache => Get(nameof(AdminSequenceCache));
+
+    /// <summary>Next value</summary>
+    public static string AdminSequenceRestart => Get(nameof(AdminSequenceRestart));
+
+    /// <summary>Start again after the last value (cycle)</summary>
+    public static string AdminSequenceCycle => Get(nameof(AdminSequenceCycle));
+
+    /// <summary>Use only whole numbers in the values of the sequence.</summary>
+    public static string AdminSequenceNumbers => Get(nameof(AdminSequenceNumbers));
+
+    /// <summary>The first value handed out depends on the Firebird version.</summary>
+    public static string AdminNoteSequenceFirstValue => Get(nameof(AdminNoteSequenceFirstValue));
+
+    /// <summary>New sequence</summary>
+    public static string FolderNewSequence => Get(nameof(FolderNewSequence));
+
+    /// <summary>New function</summary>
+    public static string FolderNewFunction => Get(nameof(FolderNewFunction));
+
+    /// <summary>New procedure</summary>
+    public static string FolderNewProcedure => Get(nameof(FolderNewProcedure));
+
+    /// <summary>Key column: changing it may change related rows of other tables</summary>
+    public static string EditKeyWarning => Get(nameof(EditKeyWarning));
+
+    /// <summary>A key column will change</summary>
+    public static string ConfirmKeyChange => Get(nameof(ConfirmKeyChange));
+
+    /// <summary>A key column cannot be left without a value</summary>
+    public static string ErrorEditKeyNull => Get(nameof(ErrorEditKeyNull));
+
+    /// <summary>ValueLoadFull</summary>
+    public static string ValueLoadFull => Get(nameof(ValueLoadFull));
+
+    /// <summary>ValueFromFile</summary>
+    public static string ValueFromFile => Get(nameof(ValueFromFile));
+
+    /// <summary>ValueReadFailed</summary>
+    public static string ValueReadFailed => Get(nameof(ValueReadFailed));
+
+    /// <summary>ProgressReadingValue</summary>
+    public static string ProgressReadingValue => Get(nameof(ProgressReadingValue));
+
+    /// <summary>ErrorValueTooLarge</summary>
+    public static string ErrorValueTooLarge => Get(nameof(ErrorValueTooLarge));
+
+    /// <summary>Drop object</summary>
+    public static string AdminDropObject => Get(nameof(AdminDropObject));
+
+    /// <summary>Refresh view data</summary>
+    public static string AdminRefreshView => Get(nameof(AdminRefreshView));
+
+    /// <summary>Edit definition</summary>
+    public static string AdminEditDefinition => Get(nameof(AdminEditDefinition));
+
+    /// <summary>Readers wait during the refresh</summary>
+    public static string AdminNoteRefreshLocks => Get(nameof(AdminNoteRefreshLocks));
+
     /// <summary>SSH/Proxy</summary>
     public static string RouteTab => Get(nameof(RouteTab));
 
@@ -6800,4 +6866,127 @@ public static class Strings
 
     /// <summary>pldebugger mode: the routine itself runs, without entering called routines.</summary>
     public static string DebugModeExtension => Get(nameof(DebugModeExtension));
+
+    /// <summary>UI text ContainerNewDatabaseMenu.</summary>
+    public static string ContainerNewDatabaseMenu => Get(nameof(ContainerNewDatabaseMenu));
+
+    /// <summary>UI text ContainerDropDatabaseMenu.</summary>
+    public static string ContainerDropDatabaseMenu => Get(nameof(ContainerDropDatabaseMenu));
+
+    /// <summary>UI text ContainerRenameMenu.</summary>
+    public static string ContainerRenameMenu => Get(nameof(ContainerRenameMenu));
+
+    /// <summary>UI text ContainerNewIndexMenu.</summary>
+    public static string ContainerNewIndexMenu => Get(nameof(ContainerNewIndexMenu));
+
+    /// <summary>UI text ContainerDropIndexMenu.</summary>
+    public static string ContainerDropIndexMenu => Get(nameof(ContainerDropIndexMenu));
+
+    /// <summary>UI text ContainerNewViewMenu.</summary>
+    public static string ContainerNewViewMenu => Get(nameof(ContainerNewViewMenu));
+
+    /// <summary>UI text ContainerEditViewMenu.</summary>
+    public static string ContainerEditViewMenu => Get(nameof(ContainerEditViewMenu));
+
+    /// <summary>UI text ContainerValidatorMenu.</summary>
+    public static string ContainerValidatorMenu => Get(nameof(ContainerValidatorMenu));
+
+    /// <summary>UI text ContainerEmptyMenu.</summary>
+    public static string ContainerEmptyMenu => Get(nameof(ContainerEmptyMenu));
+
+    /// <summary>UI text ContainerNameLabel.</summary>
+    public static string ContainerNameLabel => Get(nameof(ContainerNameLabel));
+
+    /// <summary>UI text ContainerFirstCollectionLabel.</summary>
+    public static string ContainerFirstCollectionLabel => Get(nameof(ContainerFirstCollectionLabel));
+
+    /// <summary>UI text ContainerDefinitionLabel.</summary>
+    public static string ContainerDefinitionLabel => Get(nameof(ContainerDefinitionLabel));
+
+    /// <summary>UI text ContainerNoteServerSide.</summary>
+    public static string ContainerNoteServerSide => Get(nameof(ContainerNoteServerSide));
+
+    /// <summary>UI text ContainerNoteSlow.</summary>
+    public static string ContainerNoteSlow => Get(nameof(ContainerNoteSlow));
+
+    /// <summary>UI text ContainerNotePaid.</summary>
+    public static string ContainerNotePaid => Get(nameof(ContainerNotePaid));
+
+    /// <summary>UI text ItemHex.</summary>
+    public static string ItemHex => Get(nameof(ItemHex));
+
+    /// <summary>UI text ItemHexInvalid.</summary>
+    public static string ItemHexInvalid => Get(nameof(ItemHexInvalid));
+
+    /// <summary>UI text ItemRename.</summary>
+    public static string ItemRename => Get(nameof(ItemRename));
+
+    /// <summary>UI text ItemNewName.</summary>
+    public static string ItemNewName => Get(nameof(ItemNewName));
+
+    /// <summary>UI text ItemTrim.</summary>
+    public static string ItemTrim => Get(nameof(ItemTrim));
+
+    /// <summary>UI text ItemKeep.</summary>
+    public static string ItemKeep => Get(nameof(ItemKeep));
+
+    /// <summary>UI text ItemKeepInvalid.</summary>
+    public static string ItemKeepInvalid => Get(nameof(ItemKeepInvalid));
+
+    /// <summary>UI text ItemTrimLine.</summary>
+    public static string ItemTrimLine => Get(nameof(ItemTrimLine));
+
+    /// <summary>UI text ItemGroup.</summary>
+    public static string ItemGroup => Get(nameof(ItemGroup));
+
+    /// <summary>UI text ItemGroups.</summary>
+    public static string ItemGroups => Get(nameof(ItemGroups));
+
+    /// <summary>UI text ItemCreateGroup.</summary>
+    public static string ItemCreateGroup => Get(nameof(ItemCreateGroup));
+
+    /// <summary>UI text ItemRemoveGroup.</summary>
+    public static string ItemRemoveGroup => Get(nameof(ItemRemoveGroup));
+
+    /// <summary>UI text ItemGroupRequired.</summary>
+    public static string ItemGroupRequired => Get(nameof(ItemGroupRequired));
+
+    /// <summary>UI text ItemStreamFields.</summary>
+    public static string ItemStreamFields => Get(nameof(ItemStreamFields));
+
+    /// <summary>UI text ItemStreamEntriesNotChanged.</summary>
+    public static string ItemStreamEntriesNotChanged => Get(nameof(ItemStreamEntriesNotChanged));
+
+    /// <summary>Text of <c>ContainerNewScopeMenu</c>.</summary>
+    public static string ContainerNewScopeMenu => Get(nameof(ContainerNewScopeMenu));
+
+    /// <summary>Text of <c>ContainerDropScopeMenu</c>.</summary>
+    public static string ContainerDropScopeMenu => Get(nameof(ContainerDropScopeMenu));
+
+    /// <summary>Text of <c>ItemReadOnlyContent</c>.</summary>
+    public static string ItemReadOnlyContent => Get(nameof(ItemReadOnlyContent));
+
+    /// <summary>Text of <c>ContainerNewKeyspaceMenu</c>.</summary>
+    public static string ContainerNewKeyspaceMenu => Get(nameof(ContainerNewKeyspaceMenu));
+
+    /// <summary>Text of <c>ContainerDropKeyspaceMenu</c>.</summary>
+    public static string ContainerDropKeyspaceMenu => Get(nameof(ContainerDropKeyspaceMenu));
+
+    /// <summary>Text of <c>ContainerNewTableMenu</c>.</summary>
+    public static string ContainerNewTableMenu => Get(nameof(ContainerNewTableMenu));
+
+    /// <summary>Text of <c>ContainerDropTableMenu</c>.</summary>
+    public static string ContainerDropTableMenu => Get(nameof(ContainerDropTableMenu));
+
+    /// <summary>Text of <c>ContainerAlterMenu</c>.</summary>
+    public static string ContainerAlterMenu => Get(nameof(ContainerAlterMenu));
+
+    /// <summary>Text of <c>ContainerNewContainerMenu</c>.</summary>
+    public static string ContainerNewContainerMenu => Get(nameof(ContainerNewContainerMenu));
+
+    /// <summary>Text of <c>ContainerDropContainerMenu</c>.</summary>
+    public static string ContainerDropContainerMenu => Get(nameof(ContainerDropContainerMenu));
+
+    /// <summary>Text of <c>SecurityWarnNotSaved</c>.</summary>
+    public static string SecurityWarnNotSaved => Get(nameof(SecurityWarnNotSaved));
 }

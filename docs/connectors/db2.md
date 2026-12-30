@@ -31,6 +31,7 @@ O Db2 não tem sessão somente leitura: cada comando roda numa transação que �
 ## Limitações
 
 - **Comparar e sincronizar esquema não geram script para o Db2** (`schema.sync` Não suportado): o DDL não foi validado contra um servidor real.
+- Criação de banco: não é feita pela conexão; a pasta "Bancos de dados" mostra o comando `db2 create database` para copiar (ADR-MDA-092).
 - Criar e renomear tabela pelo explorador são `Parcial` pelo mesmo motivo; `TRUNCATE ... IMMEDIATE` não roda numa transação que já alterou a tabela.
 - O script de criação de tabela é reconstruído das colunas e da chave primária (sem `db2look`); views, rotinas e gatilhos vêm do texto guardado no catálogo.
 - O cancelamento depende de o driver obedecer à interrupção; se não obedecer em 5 s, o processo auxiliar é encerrado e a sessão se perde.
@@ -39,3 +40,7 @@ O Db2 não tem sessão somente leitura: cada comando roda numa transação que �
 ## Ferramentas de dados (Fase 11)
 
 Sem busca no banco e sem mapa. A transferência em lote só usa tabelas que já existem. Comparação de dados e gerador usam as mesmas portas dos demais relacionais, mas, como o resto do conector, **nunca foram executados contra um Db2 real**. Veja [README.md](README.md#ferramentas-de-dados-fase-11).
+
+## Tela de tabela
+
+Cria, altera e copia tabelas (Parcial: nunca executado contra um Db2). Excluir coluna, mudar obrigatoriedade ou tipo (exceto aumentar `VARCHAR`/`VARGRAPHIC`) deixaria a tabela esperando `REORG`, e a tela bloqueia. Descrições têm até 254 bytes; `FOR BIT DATA` não é aceito. Comparar e sincronizar esquema seguem não suportados.

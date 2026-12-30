@@ -16,6 +16,7 @@ using MyDataAdministrator.Presentation.ViewModels.Assistant;
 using MyDataAdministrator.Presentation.ViewModels.Editor;
 using MyDataAdministrator.Presentation.ViewModels.Files;
 using MyDataAdministrator.Presentation.ViewModels.Infrastructure;
+using MyDataAdministrator.Presentation.ViewModels.Services;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
@@ -414,6 +415,8 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [NotifyPropertyChangedFor(nameof(HasSelection))]
     [NotifyCanExecuteChangedFor(nameof(OpenDataCommand))]
     [NotifyCanExecuteChangedFor(nameof(CreateSchemaCommand), nameof(DropSchemaCommand), nameof(DropViewCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DropObjectCommand), nameof(RefreshViewCommand), nameof(EditDefinitionCommand))]
+    [NotifyCanExecuteChangedFor(nameof(AlterSequenceCommand))]
     [NotifyCanExecuteChangedFor(nameof(CreateTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(RenameTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(TruncateTableCommand))]
@@ -688,6 +691,54 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     [RelayCommand(CanExecute = nameof(CanDropView))]
     private Task DropViewAsync() => StartAdminAsync(AdminActionKind.DropView);
 
+    private bool CanDropObject() => !Profile.ReadOnly && SelectedNode is { IsPlaceholder: false };
+
+    /// <summary>Drops the selected routine, trigger, sequence, type or synonym.</summary>
+    [RelayCommand(CanExecute = nameof(CanDropObject))]
+    private Task DropObjectAsync() => StartAdminAsync(AdminActionKind.DropObject);
+
+    private bool CanRefreshView() => CanAdmin(DatabaseObjectKind.MaterializedView);
+
+    /// <summary>Reads the query of the selected materialized view again.</summary>
+    [RelayCommand(CanExecute = nameof(CanRefreshView))]
+    private Task RefreshViewAsync() => StartAdminAsync(AdminActionKind.RefreshMaterializedView);
+
+    private bool CanEditDefinition() => SelectedNode is { IsPlaceholder: false };
+
+    /// <summary>Opens, in a new tab, the script that replaces the selected object. Nothing runs.</summary>
+    [RelayCommand(CanExecute = nameof(CanEditDefinition))]
+    private async Task EditDefinitionAsync()
+    {
+        if (SelectedNode is not { } node)
+        {
+            return;
+        }
+
+        var session = Session.SessionId.Value;
+        var id = node.Object.Id;
+        var script = await _useCases.RunAsync<IGetCreateScriptUseCase, Result<string>>(u => u.ExecuteForEditAsync(session, id, CancellationToken.None));
+        if (script.IsFailure)
+        {
+            ActiveTab.Status = ErrorTexts.Describe(script.Error!.Code, script.Error.Message);
+            return;
+        }
+
+        OpenInNewTab(script.Value + "\n");
+    }
+
+    private bool CanAlterSequence() => CanAdmin(DatabaseObjectKind.Sequence);
+
+    /// <summary>Changes the settings of the selected sequence.</summary>
+    [RelayCommand(CanExecute = nameof(CanAlterSequence))]
+    private Task AlterSequenceAsync() => StartAdminAsync(AdminActionKind.AlterSequence);
+
+    /// <summary>The form of a new sequence of a schema; a database without schemas passes <c>null</c>.</summary>
+    public Task NewSequenceAsync(MetadataNodeViewModel? schema)
+    {
+        Admin = new AdminActionViewModel(this, schema, AdminActionKind.CreateSequence);
+        return Admin.StartAsync();
+    }
+
     internal void CloseAdmin() => Admin = null;
 
     /// <summary>Refreshes the explorer after an administrative action and closes what showed the old table.</summary>
@@ -695,7 +746,7 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     {
         // A new schema is beside the one it was asked from, not inside it.
         var container = kind == AdminActionKind.CreateTable ? node : FindParent(node);
-        var removed = kind is AdminActionKind.RenameTable or AdminActionKind.DropTable or AdminActionKind.DropView or AdminActionKind.DropSchema;
+        var removed = kind is AdminActionKind.RenameTable or AdminActionKind.DropTable or AdminActionKind.DropView or AdminActionKind.DropSchema or AdminActionKind.DropObject;
         if (removed)
         {
             foreach (var browser in Tabs.SelectMany(t => t.Results).Select(r => r.Browser).Where(b => b is not null && b.ObjectId == node.Object.Id).ToList())

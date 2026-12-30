@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Relational;
+using MyDataAdministrator.Connectors.Relational.Access;
 using MyDataAdministrator.Domain.Capabilities;
 using MyDataAdministrator.Domain.Connections;
 
@@ -27,11 +28,12 @@ public sealed class FirebirdConnector : IDatabaseConnector, ICapabilityProvider
             Network = new NetworkSupport(NetworkModes.SshForward, VerifyFullThroughTunnel: true),
         };
         var provider = new FirebirdProvider(Id, "Firebird");
-        ConnectionFactory = new FirebirdConnectionFactory(provider, timeProvider);
+        var factory = new FirebirdConnectionFactory(provider, timeProvider);
+        ConnectionFactory = factory;
         MetadataProvider = new FirebirdMetadataProvider(provider);
         SchemaReader = new FirebirdSchemaReader(provider);
         QueryExecutor = new FirebirdQueryExecutor(provider);
-        Catalog = FirebirdCatalog.Build(QueryExecutor);
+        Catalog = FirebirdCatalog.Build(QueryExecutor, factory);
     }
 
     /// <inheritdoc />
@@ -62,6 +64,9 @@ public sealed class FirebirdConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IDataBrowseProvider DataBrowser { get; } = new RelationalBrowseBuilder(BrowseDialect.Firebird);
+
+    /// <inheritdoc />
+    public IAccessControlProvider? AccessControl { get; } = new FirebirdAccessControl();
 
     /// <inheritdoc />
     public IDataEditProvider DataEditor { get; } = new RelationalEditBuilder(BrowseDialect.Firebird);
@@ -102,21 +107,24 @@ public sealed class FirebirdConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Complete),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DocumentEdit, CapabilityState.Unsupported, "A relational database has no documents to edit."),
+                new(CapabilityKeys.ContainerAdmin, CapabilityState.Unsupported, "A relational database is administered by its own screens."),
+                new(CapabilityKeys.IndexAdmin, CapabilityState.Unsupported, "A relational database is administered by its own screens."),
                 new(CapabilityKeys.KeyEdit, CapabilityState.Unsupported, "A relational database has no keys to edit."),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Partial, "Rows go one INSERT each, so large imports are slower than in the other relational connectors."),
-                new(CapabilityKeys.AdminTableCreate, CapabilityState.Unsupported, "A Firebird database has no schema node to create a table in; use the schema comparison or a script."),
+                new(CapabilityKeys.AdminTableCreate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminTableRename, CapabilityState.Unsupported, "Firebird has no statement to rename a table."),
                 new(CapabilityKeys.AdminTableTruncate, CapabilityState.Partial, "Firebird has no TRUNCATE: the rows are removed with DELETE and triggers fire."),
                 new(CapabilityKeys.AdminTableDrop, CapabilityState.Complete),
                 new(CapabilityKeys.AdminSchemaCreate, CapabilityState.Unsupported, "A schema here is the database or the user, or does not exist."),
                 new(CapabilityKeys.AdminSchemaDrop, CapabilityState.Unsupported, "A schema here is the database or the user, or does not exist."),
                 new(CapabilityKeys.AdminObjectDrop, CapabilityState.Complete),
+                new(CapabilityKeys.AdminSequenceWrite, CapabilityState.Partial, "Only the start, the increment and restarting."),
                 new(CapabilityKeys.AdminIndexCreate, CapabilityState.Complete),
                 new(CapabilityKeys.AdminIndexDrop, CapabilityState.Complete),
-                new(CapabilityKeys.AccessRead, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."),
-                new(CapabilityKeys.AccessPrincipalsWrite, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."),
-                new(CapabilityKeys.AccessPrivilegesWrite, CapabilityState.Unsupported, "Users and roles are not managed for this database (ADR-MDA-069)."),
+                new(CapabilityKeys.AccessRead, CapabilityState.Complete),
+                new(CapabilityKeys.AccessPrincipalsWrite, CapabilityState.Complete),
+                new(CapabilityKeys.AccessPrivilegesWrite, CapabilityState.Complete),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Partial,
                     "Tables, views, sequences and indexes are rebuilt from the catalog; routines and triggers come as the stored body without their header."),
             ]);

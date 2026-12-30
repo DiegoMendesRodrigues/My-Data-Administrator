@@ -171,6 +171,9 @@ public enum AccessWarningKind
 
     /// <summary>A step runs outside the transaction, so the change may be partial.</summary>
     Partial,
+
+    /// <summary>The server forgets the change on restart unless it is saved there.</summary>
+    NotSaved,
 }
 
 /// <summary>The preview of a set of changes.</summary>

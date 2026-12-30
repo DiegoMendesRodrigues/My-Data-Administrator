@@ -74,6 +74,12 @@ internal static class KeyWrites
             },
             KeyChangeKind.DeleteKey or KeyChangeKind.RemoveExpiry => true,
             KeyChangeKind.SetExpiry => change.TtlSeconds is > 0,
+            KeyChangeKind.StreamAdd => change.Type == KeyKind.Stream && change.NewValue is not null,
+            KeyChangeKind.StreamRemove => change.Type == KeyKind.Stream && change.Field is not null,
+            KeyChangeKind.StreamTrim => change.Type == KeyKind.Stream && change.Keep is >= 0,
+            KeyChangeKind.GroupCreate => change.Type == KeyKind.Stream && change.Field is { Length: > 0 },
+            KeyChangeKind.GroupRemove => change.Type == KeyKind.Stream && change.Field is { Length: > 0 },
+            KeyChangeKind.Rename => change.NewValue is { Length: > 0 } && !change.NewValue.AsSpan().SequenceEqual(change.Key),
             _ => false,
         };
         return complete ? null : Invalid;
@@ -84,7 +90,8 @@ internal static class KeyWrites
         change.Length <= MaxListPositionEdit || change.Index == 0 || change.Index == change.Length - 1;
 
     public static bool IsDestructive(KeyChange change) => change.Kind is KeyChangeKind.HashRemove or KeyChangeKind.ListRemove
-        or KeyChangeKind.SetRemove or KeyChangeKind.SortedSetRemove or KeyChangeKind.DeleteKey or KeyChangeKind.SetExpiry;
+        or KeyChangeKind.SetRemove or KeyChangeKind.SortedSetRemove or KeyChangeKind.DeleteKey or KeyChangeKind.SetExpiry
+        or KeyChangeKind.StreamRemove or KeyChangeKind.StreamTrim or KeyChangeKind.GroupRemove;
 
     public static ItemWrite Of(KeyChangeRequest request)
     {
@@ -106,6 +113,7 @@ internal static class KeyWrites
         Bytes(change.Previous);
         Bytes(change.Next);
         Add(change.TtlSeconds?.ToString(CultureInfo.InvariantCulture));
+        Add(change.Keep?.ToString(CultureInfo.InvariantCulture));
 
         // The name of the key stays out of the record: it often carries identifiers of people.
         return new ItemWrite(

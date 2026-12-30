@@ -42,6 +42,9 @@ public interface IDatabaseConnector
     /// <summary>Writes one key at a time (ADR-MDA-081); <c>null</c> when the connector does not.</summary>
     IKeyValueEditProvider? KeyValueEditor => null;
 
+    /// <summary>Administration of databases, collections and indexes; <c>null</c> when the connector has none (ADR-MDA-096).</summary>
+    IContainerAdminProvider? ContainerAdmin => null;
+
     /// <summary>Scripts of the administrative actions (create, rename, truncate and drop table; create and drop index).</summary>
     IAdminActionProvider AdminActions { get; }
 

@@ -20,5 +20,13 @@ public partial class CatalogWindow : Window
         await window.ShowDialog(owner);
     }
 
+    private async void OnCopyAsync(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is CatalogDialogViewModel dialog && Clipboard is { } clipboard)
+        {
+            await Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(clipboard, dialog.Script);
+        }
+    }
+
     private void OnClose(object? sender, RoutedEventArgs e) => Close();
 }

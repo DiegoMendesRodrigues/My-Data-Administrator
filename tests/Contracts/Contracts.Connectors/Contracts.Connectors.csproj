@@ -26,5 +26,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)../../Shared/TestServers.cs" Link="Shared/TestServers.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/AccessRoundTrip.cs" Link="Shared/AccessRoundTrip.cs" />
   </ItemGroup>
+  <Import Project="..\..\Shared\ConnectorHost.targets" />
 </Project>

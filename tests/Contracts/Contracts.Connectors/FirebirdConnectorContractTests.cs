@@ -1,6 +1,8 @@
 using FirebirdSql.Data.FirebirdClient;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Contracts.Catalog;
 using MyDataAdministrator.Connectors.Firebird;
+using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Security;
 using MyDataAdministrator.TestSupport;
 
@@ -18,6 +20,16 @@ public sealed class FirebirdConnectorContractTests : ConnectorContractTests
     private string _path = string.Empty;
 
     // No sleep function: a cross join of the system types runs for far longer than the test waits.
+    protected override IReadOnlyList<(DatabaseObjectKind Kind, string Name, string Create)> DroppableSamples =>
+    [
+        (DatabaseObjectKind.Procedure, "MDA_PR", "CREATE PROCEDURE mda_pr AS BEGIN END"),
+        (DatabaseObjectKind.Function, "MDA_FN", "CREATE FUNCTION mda_fn RETURNS INTEGER AS BEGIN RETURN 1; END"),
+        (DatabaseObjectKind.Sequence, "MDA_SEQ", "CREATE SEQUENCE mda_seq"),
+        (DatabaseObjectKind.Package, "MDA_PKG", "CREATE PACKAGE mda_pkg AS BEGIN PROCEDURE p; END"),
+        (DatabaseObjectKind.DataType, "MDA_DOM", "CREATE DOMAIN mda_dom AS INTEGER"),
+        (DatabaseObjectKind.Trigger, "MDA_DROP_TRG", "CREATE TRIGGER mda_drop_trg FOR contract_items BEFORE INSERT AS BEGIN END"),
+    ];
+
     protected override string LongRunningSql => "SELECT COUNT(*) FROM RDB$TYPES a, RDB$TYPES b, RDB$TYPES c, RDB$TYPES d";
 
     protected override string OddColumn => "na me";
@@ -36,6 +48,41 @@ public sealed class FirebirdConnectorContractTests : ConnectorContractTests
         ],
         ["DROP PACKAGE mda_pkg", "DROP PACKAGE mda_spec"],
         "MDA_PKG", "MDA_SPEC", "FUNCTION answer RETURNS INTEGER;", "RETURN 42;", "firebird");
+
+    [Fact]
+    public async Task UsersAndRoles_AreCreatedReadAndDropped()
+    {
+        var connector = new FirebirdConnector(TimeProvider.System);
+        using var secret = new SecretLease(_admin!.Password.ToCharArray());
+        var opened = await connector.ConnectionFactory.OpenAsync(ValidOptions(false, secret), Ct);
+        Assert.True(opened.IsSuccess, opened.Error?.Message);
+        await using var session = opened.Value;
+
+        await AccessRoundTrip.RunAsync(connector, session, Ct);
+    }
+
+    [Fact]
+    public async Task CreateDatabase_GoesThroughTheDriver_AndNeverOverwrites()
+    {
+        var connector = new FirebirdConnector(TimeProvider.System);
+        var path = _path + ".new";
+        var values = new Dictionary<string, string> { ["path"] = path, ["page_size"] = "8192", ["charset"] = "UTF8" };
+        using var secret = new SecretLease(_admin!.Password.ToCharArray());
+        var options = ValidOptions(false, secret);
+
+        var first = await connector.Catalog!.RunThroughDriverAsync(options, CatalogFolderKind.Databases, CatalogActionKind.Create, values, Ct);
+        var second = await connector.Catalog!.RunThroughDriverAsync(options, CatalogFolderKind.Databases, CatalogActionKind.Create, values, Ct);
+
+        try
+        {
+            Assert.True(first.IsSuccess, first.Error?.Message);
+            Assert.Equal("firebird.create_database_failed", second.Error?.Code);
+        }
+        finally
+        {
+            FbConnection.DropDatabase(new FbConnectionStringBuilder(_admin.ConnectionString) { Database = path }.ConnectionString);
+        }
+    }
 
     protected override async Task<IDatabaseConnector> CreateConnectorAsync()
     {

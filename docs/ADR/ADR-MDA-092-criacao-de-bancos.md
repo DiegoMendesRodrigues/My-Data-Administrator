@@ -41,6 +41,8 @@ Aprovada pelo responsável pelo produto em 27/12/2026:
 5. **Sem duplicar:** antes de criar uma ação ou classe, procurar o que já existe; reaproveitar ou extrair o comum, sem código redundante.
 6. **Código seguro:** segredos só no cofre; nada sensível em log, auditoria ou IA; SQL com parâmetros e identificadores citados; processos sem shell; Security Engine, somente leitura e confirmação respeitados; entrada externa tratada como não confiável.
 
+**Complemento (30/12/2026):** no Oracle só a criação de PDB roda pelo aplicativo. Abrir, fechar e excluir exigem conexão `AS SYSDBA`, que o conector não oferece (ADR-032): o aplicativo mostra o comando para copiar.
+
 ## Consequências
 
 Ninguém cria um banco por engano ao abrir. Senha do administrador da PDB vem do cofre e é mascarada na prévia.

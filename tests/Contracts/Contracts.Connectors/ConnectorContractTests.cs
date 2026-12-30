@@ -3,6 +3,8 @@ using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Contracts.Admin;
 using MyDataAdministrator.Application.Contracts.Catalog;
+using MyDataAdministrator.Application.Contracts.Schema;
+using MyDataAdministrator.Application.Contracts.TableDesign;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
 using MyDataAdministrator.Domain.Capabilities;
@@ -721,6 +723,91 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         }
     }
 
+    /// <summary>Objects the connector drops from the explorer: what creates each one and the name the explorer shows.</summary>
+    protected virtual IReadOnlyList<(DatabaseObjectKind Kind, string Name, string Create)> DroppableSamples => [];
+
+    [Fact]
+    public async Task Admin_EveryDroppableSample_IsListedAndDropped()
+    {
+        Assert.SkipWhen(DroppableSamples.Count == 0, "No droppable object sample for this connector.");
+        var session = await OpenAsync(readOnly: false);
+        var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+
+        async Task<QueryExecutionResult> RunAsync(DatabaseCommand command)
+        {
+            var run = await Connector.QueryExecutor.ExecuteAsync(session, command, null, Ct);
+            Assert.True(run.IsSuccess, command.Text + " -> " + run.Error?.Message);
+            return run.Value;
+        }
+
+        async Task<DatabaseObject?> ListedAsync(DatabaseObjectKind kind, string name)
+        {
+            var read = await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(table.ParentId, kind, null, 1000, null), Ct);
+            Assert.True(read.IsSuccess, read.Error?.Message);
+            return read.Value.FirstOrDefault(o => o.Kind == kind && string.Equals(o.Name, name, StringComparison.OrdinalIgnoreCase));
+        }
+
+        foreach (var (kind, name, create) in DroppableSamples)
+        {
+            await RunAsync(new DatabaseCommand(create, new Dictionary<string, object?>(), 60, false));
+            var found = await ListedAsync(kind, name);
+            Assert.True(found is not null, $"{kind} {name} is not listed.");
+            var request = new AdminActionRequest(Guid.Empty, AdminActionKind.DropObject, found!.Id);
+            var provider = Connector.AdminActions;
+            Assert.True(provider.CanDropObject(kind), kind.ToString());
+            BuildingBlocks.Result<AdminScript> script;
+            if (provider.BuildTargetLookup(request) is { } lookup)
+            {
+                var rows = await ReadAllAsync((await RunAsync(lookup.Value)).ResultSets[0]);
+                script = provider.Build(request, (string)rows.Single()[0]!);
+            }
+            else
+            {
+                script = provider.Build(request);
+            }
+
+            Assert.True(script.IsSuccess, script.Error?.Message);
+            await RunAsync(new DatabaseCommand(script.Value.Text, new Dictionary<string, object?>(), 60, false));
+            Assert.True(await ListedAsync(kind, name) is null, $"{kind} {name} is still there: {script.Value.Text}");
+        }
+    }
+
+    [Fact]
+    public async Task Admin_Sequence_IsCreatedReadAlteredAndDropped()
+    {
+        var provider = Connector.AdminActions;
+        Assert.SkipWhen(!provider.SequenceOptions.HasFlag(SequenceOptions.Alter), "Sequences cannot be altered here.");
+        var session = await OpenAsync(readOnly: false);
+        var table = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+
+        async Task RunAsync(string sql)
+        {
+            var run = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(sql, new Dictionary<string, object?>(), 60, false), null, Ct);
+            Assert.True(run.IsSuccess, sql + " -> " + run.Error?.Message);
+        }
+
+        var create = new AdminActionRequest(Guid.Empty, AdminActionKind.CreateSequence, table.ParentId ?? string.Empty, "MDA_FORM_SEQ")
+        {
+            Sequence = new SequenceSpec(Start: 1, Increment: 2),
+        };
+        await RunAsync(provider.Build(create).Value.Text);
+        var listed = await Connector.MetadataProvider.GetChildrenAsync(session, new MetadataQuery(table.ParentId, DatabaseObjectKind.Sequence, null, 1000, null), Ct);
+        var sequence = listed.Value.Single(o => o.Name == "MDA_FORM_SEQ");
+        try
+        {
+            await RunAsync(provider.Build(new AdminActionRequest(Guid.Empty, AdminActionKind.AlterSequence, sequence.Id) { Sequence = new SequenceSpec(Increment: 5) }).Value.Text);
+            var read = provider.BuildSequenceRead(sequence.Id)!.Value;
+            var run = await Connector.QueryExecutor.ExecuteAsync(session, read, null, Ct);
+            Assert.True(run.IsSuccess, run.Error?.Message);
+            var row = (await ReadAllAsync(run.Value.ResultSets[0])).Single();
+            Assert.Equal(5m, Convert.ToDecimal(row[1], System.Globalization.CultureInfo.InvariantCulture));
+        }
+        finally
+        {
+            await RunAsync(provider.Build(new AdminActionRequest(Guid.Empty, AdminActionKind.DropObject, sequence.Id)).Value.Text);
+        }
+    }
+
     /// <summary>
     /// Two packages the connector reads back and scripts: one with a specification and a body, one with only the
     /// specification. <c>null</c> when the connector has no packages.
@@ -829,6 +916,12 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         Assert.True((await Connector.QueryExecutor.ExecuteAsync(session, insert.Value, null, Ct)).IsSuccess);
         Assert.Equal(1, await CountAsync(created));
 
+        // A key column may be changed; the row is still named by the key it had (ADR-MDA-094).
+        var rekey = Connector.DataEditor.BuildUpdate(target, [new EditValue("id", 2L)], [1L]);
+        var rekeyed = await Connector.QueryExecutor.ExecuteAsync(session, rekey.Value, null, Ct);
+        Assert.True(rekeyed.IsSuccess, rekeyed.Error?.Message);
+        Assert.Equal(1, rekeyed.Value.RowsAffected);
+
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.CreateIndex, created.Value, "adm_ix", IndexColumns: [OddColumn], Unique: true));
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.DropIndex, created.Value, "adm_ix"));
         await RunAsync(new AdminActionRequest(Guid.Empty, AdminActionKind.RenameTable, created.Value, "adm_items2"));
@@ -852,6 +945,35 @@ public abstract class ConnectorContractTests : IAsyncLifetime
         var gone = await Connector.QueryExecutor.ExecuteAsync(
             session, new DatabaseCommand("SELECT COUNT(*) FROM " + Connector.LiteralFormatter.QuoteObject(renamed.Value), new Dictionary<string, object?>(), null, true), null, Ct);
         Assert.True(gone.IsFailure);
+    }
+
+    [Fact]
+    public async Task TableDesigner_CreatesATableThatTheSchemaReaderSees()
+    {
+        var profile = Connector.AdminActions.DesignerProfile;
+        if (profile is null || !profile.TableComment)
+        {
+            return;
+        }
+
+        var session = await OpenAsync(readOnly: false);
+        var type = Connector.Descriptor.Id is "oracle" ? "NUMBER" : "INTEGER";
+        var items = (await FindAsync(Connector.MetadataProvider, session, null, DatabaseObjectKind.Table, "contract_items", depth: 0))!;
+        Assert.True(RelationalObjectId.TryParse(items.Id, out var existing));
+        var table = new SchemaTable(
+            existing!.Parts.Count > 1 ? existing.Parts[^2] : null, "designed_items",
+            [new SchemaColumn("id", type, null, null, null, null, false, null, false), new SchemaColumn("size_of", type, null, null, null, null, true, "1", false)],
+            new SchemaKey(null, ["id"]), [], [], [new SchemaIndex("ix_designed", ["size_of"], false)], []);
+        var design = new DesignTableChange(table, "contract", new Dictionary<string, string> { ["id"] = "key" }, Strict: false);
+
+        var script = Connector.AdminActions.BuildSchemaScript(design, Connector.Descriptor.Id);
+        Assert.True(script.IsSuccess, script.Error?.Message);
+        Assert.False(script.Value.HasBlockingNotes);
+        foreach (var statement in script.Value.Statements)
+        {
+            var run = await Connector.QueryExecutor.ExecuteAsync(session, new DatabaseCommand(statement.Text, new Dictionary<string, object?>(), 60, false), null, Ct);
+            Assert.True(run.IsSuccess, statement.Text + " -> " + run.Error?.Message);
+        }
     }
 
     [Fact]

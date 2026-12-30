@@ -1,5 +1,5 @@
 using System.Data.Common;
-using System.Globalization;
+using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Connectors.Relational;
 using Oracle.ManagedDataAccess.Client;
@@ -140,6 +140,13 @@ internal sealed class OracleProvider(string connectorId, string displayName) : A
     }
 
     /// <inheritdoc />
+    public override object? ReadStreamValue(DbDataReader reader, int ordinal)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return reader.GetFieldType(ordinal) == typeof(string) && !reader.IsDBNull(ordinal) ? reader.GetString(ordinal) : ReadValue(reader, ordinal);
+    }
+
+    /// <inheritdoc />
     public override object? ReadValue(DbDataReader reader, int ordinal)
     {
         ArgumentNullException.ThrowIfNull(reader);
@@ -153,6 +160,8 @@ internal sealed class OracleProvider(string connectorId, string displayName) : A
             var value = reader.GetValue(ordinal);
             return value switch
             {
+                // The driver gives a CLOB as a string: a page of rows keeps only its beginning.
+                string text => Truncate(text),
                 OracleClob clob => Truncate(clob.Value),
                 OracleBlob blob => blob.Value,
                 OracleBFile => "[BFILE]",
@@ -171,8 +180,8 @@ internal sealed class OracleProvider(string connectorId, string displayName) : A
         }
     }
 
-    private static string Truncate(string text) =>
-        text.Length <= MaxLobCharacters ? text : string.Create(CultureInfo.InvariantCulture, $"{text.AsSpan(0, MaxLobCharacters)}… [truncated]");
+    private static object Truncate(string text) =>
+        text.Length <= MaxLobCharacters ? text : new TruncatedText(text[..MaxLobCharacters], text.Length);
 
     /// <summary>ORA numbers (https://docs.oracle.com/en/error-help/db/).</summary>
     public override Error MapException(DbException exception)

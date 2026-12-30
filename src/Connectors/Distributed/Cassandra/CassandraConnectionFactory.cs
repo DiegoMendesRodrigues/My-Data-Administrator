@@ -43,7 +43,7 @@ internal sealed class CassandraConnectionFactory(TimeProvider timeProvider) : IC
         var descriptor = new SessionDescriptor(
             SessionId.New(), options.ConnectionId, new ConnectorId(CassandraConnector.Id), opened.Value.Identity, opened.Value.Version,
             timeProvider.GetUtcNow(), SessionState.Open);
-        return new CassandraSession(opened.Value.Cluster, opened.Value.Session, opened.Value.Keyspace, descriptor);
+        return new CassandraSession(opened.Value.Cluster, opened.Value.Session, opened.Value.Keyspace, options.ReadOnly, descriptor) { UserName = options.UserName };
     }
 
     internal static Result<List<(string Host, int Port)>> ParseContactPoints(string? endpoint)

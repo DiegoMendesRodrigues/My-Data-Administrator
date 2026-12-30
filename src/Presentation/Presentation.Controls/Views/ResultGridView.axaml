@@ -538,6 +538,12 @@
           <Button Name="RevertValueButton" Classes="tool" ToolTip.Tip="{x:Static res:Strings.ValueRevert}" AutomationProperties.Name="{x:Static res:Strings.ValueRevert}" Command="{Binding RevertValueCommand}" IsEnabled="{Binding CanEditValue}">
             <PathIcon Data="{StaticResource IconUndo}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
           </Button>
+          <Button Name="LoadValueButton" Classes="tool" ToolTip.Tip="{x:Static res:Strings.ValueLoadFull}" AutomationProperties.Name="{x:Static res:Strings.ValueLoadFull}" Command="{Binding LoadValueCommand}" IsVisible="{Binding CanLoadValue}">
+            <PathIcon Data="{StaticResource IconRefresh}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+          </Button>
+          <Button Name="ReplaceValueButton" Classes="tool" ToolTip.Tip="{x:Static res:Strings.ValueFromFile}" AutomationProperties.Name="{x:Static res:Strings.ValueFromFile}" Command="{Binding ReplaceValueCommand}" IsVisible="{Binding CanReplaceValue}">
+            <PathIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
+          </Button>
           <Button Name="SaveValueAsButton" Classes="tool" ToolTip.Tip="{x:Static res:Strings.ValueSaveAs}" AutomationProperties.Name="{x:Static res:Strings.ValueSaveAs}" Command="{Binding ExportValueCommand}">
             <PathIcon Data="{StaticResource IconSaveAs}" Foreground="{DynamicResource IconBlueBrush}" Width="14" Height="14" />
           </Button>

@@ -28,14 +28,14 @@ public sealed partial class TableDesignerViewModel : PageViewModel
 
     private readonly IUseCaseRunner _useCases;
     private readonly WorkspaceHost _workspaces;
-    private readonly MetadataNodeViewModel _schema;
+    private readonly MetadataNodeViewModel? _schema;
     private string? _token;
     private int _ddlVersion;
     private IReadOnlyList<SchemaTable> _tables = [];
     private static readonly string[] StrictTypes = ["INTEGER", "INT", "REAL", "TEXT", "BLOB", "ANY"];
 
     /// <summary>Creates the screen for a new table of <paramref name="schema"/>.</summary>
-    internal TableDesignerViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces, SessionWorkspaceViewModel workspace, MetadataNodeViewModel schema)
+    internal TableDesignerViewModel(IUseCaseRunner useCases, WorkspaceHost workspaces, SessionWorkspaceViewModel workspace, MetadataNodeViewModel? schema)
     {
         _useCases = useCases;
         _workspaces = workspaces;
@@ -54,7 +54,7 @@ public sealed partial class TableDesignerViewModel : PageViewModel
 
     /// <summary>Creates the screen that edits the table of <paramref name="node"/> (ADR-MDA-062); it is read when the page opens.</summary>
     internal TableDesignerViewModel(
-        IUseCaseRunner useCases, WorkspaceHost workspaces, SessionWorkspaceViewModel workspace, MetadataNodeViewModel schema, MetadataNodeViewModel node)
+        IUseCaseRunner useCases, WorkspaceHost workspaces, SessionWorkspaceViewModel workspace, MetadataNodeViewModel? schema, MetadataNodeViewModel node)
         : this(useCases, workspaces, workspace, schema)
     {
         _existingNode = node;
@@ -245,7 +245,7 @@ public sealed partial class TableDesignerViewModel : PageViewModel
 
         // The other tables of the schema, to choose the target of a foreign key.
         await LoadTriggersAsync();
-        var schema = _schema.Object.Name;
+        var schema = _schema?.Object.Name;
         var snapshot = await _useCases.RunAsync<IReadSchemaUseCase, Result<SchemaSnapshot>>(u => u.ExecuteAsync(session, schema, CancellationToken.None));
         if (snapshot.IsSuccess)
         {
@@ -490,7 +490,7 @@ public sealed partial class TableDesignerViewModel : PageViewModel
         }
     }
 
-    private Task ReloadAsync() => _existingNode?.ReloadChildrenAsync() ?? _schema.ReloadChildrenAsync();
+    private Task ReloadAsync() => _existingNode?.ReloadChildrenAsync() ?? _schema?.ReloadChildrenAsync() ?? Workspace.RefreshObjectsAsync();
 
     /// <summary>Opens a model of a trigger in the SQL editor, from where it runs like any other command.</summary>
     [RelayCommand]
@@ -825,7 +825,7 @@ public sealed partial class TableDesignerViewModel : PageViewModel
 
     private SchemaTable Drawn(SchemaTable? existing)
     {
-        var schema = _schema.Object.Name;
+        var schema = _schema?.Object.Name;
         var named = Columns.Where(c => c.Name.Trim().Length > 0).DistinctBy(c => c.Name.Trim(), StringComparer.OrdinalIgnoreCase).ToList();
         var columns = named.Select(c => new SchemaColumn(
             c.Name.Trim(), c.FullType, null, null, null, null, !c.NotNull, Optional(c.DefaultValue), c.AutoIncrement && HasIdentity)).ToList();

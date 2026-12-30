@@ -50,6 +50,18 @@ internal sealed class CouchbaseMetadataProvider : IMetadataProvider
             loaded = query.Kind is null or DatabaseObjectKind.Column
                 ? await InferFieldsAsync(couchbase, query.ParentId, bucket, scope, collection, cancellationToken).ConfigureAwait(false)
                 : Result<List<DatabaseObject>>.Success([]);
+            if (loaded.IsSuccess && query.Kind is null or DatabaseObjectKind.Index)
+            {
+                var indexes = await ListIndexesAsync(couchbase, query.ParentId, bucket, scope, collection, cancellationToken).ConfigureAwait(false);
+                if (indexes.IsFailure)
+                {
+                    loaded = indexes;
+                }
+                else
+                {
+                    loaded.Value.AddRange(indexes.Value);
+                }
+            }
         }
         else
         {
@@ -134,6 +146,28 @@ internal sealed class CouchbaseMetadataProvider : IMetadataProvider
                 .Select(c => c.GetProperty("name").GetString()!).Order(StringComparer.OrdinalIgnoreCase)
                 .Select(n => new DatabaseObject(
                     CouchbaseObjectId.Collection(bucket, scope, n), n, DatabaseObjectKind.Table, parentId, bucket + "." + scope, null, null, null, null, NoProperties))]);
+        }
+    }
+
+    private static async Task<Result<List<DatabaseObject>>> ListIndexesAsync(
+        CouchbaseSession session, string parentId, string bucket, string scope, string collection, CancellationToken cancellationToken)
+    {
+        // Indexes of the default collection are recorded with the bucket as keyspace.
+        const string statement = "SELECT i.name FROM system:indexes AS i WHERE (i.bucket_id = $b AND i.scope_id = $s AND i.keyspace_id = $c) "
+            + "OR (i.bucket_id IS MISSING AND i.keyspace_id = $b AND $s = '_default' AND $c = '_default')";
+        var parameters = new Dictionary<string, object?> { ["b"] = bucket, ["s"] = scope, ["c"] = collection };
+        var response = await CouchbaseHttp.QueryAsync(session.Query, statement, parameters, 60, cancellationToken).ConfigureAwait(false);
+        if (response.IsFailure)
+        {
+            return response.IsCancelled ? Result<List<DatabaseObject>>.Cancelled() : response.Error!;
+        }
+
+        using (response.Value)
+        {
+            return Result<List<DatabaseObject>>.Success([.. response.Value.RootElement.GetProperty("results").EnumerateArray()
+                .Select(r => r.GetProperty("name").GetString()!).Order(StringComparer.OrdinalIgnoreCase)
+                .Select(n => new DatabaseObject(
+                    parentId + "/index/" + Uri.EscapeDataString(n), n, DatabaseObjectKind.Index, parentId, bucket + "." + scope, null, null, null, null, NoProperties))]);
         }
     }
 

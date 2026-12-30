@@ -60,7 +60,14 @@ internal sealed class DynamoDbConnectionFactory(TimeProvider timeProvider) : ICo
         var descriptor = new SessionDescriptor(
             SessionId.New(), options.ConnectionId, new ConnectorId(DynamoDbConnector.Id), client.Value.Identity, "DynamoDB",
             timeProvider.GetUtcNow(), SessionState.Open);
-        return new DynamoDbSession(client.Value.Client, descriptor);
+        var writer = CreateClient(options, retries: 0);
+        if (writer.IsFailure)
+        {
+            client.Value.Client.Dispose();
+            return writer.Error;
+        }
+
+        return new DynamoDbSession(client.Value.Client, writer.Value.Client, options.ReadOnly, descriptor);
     }
 
     /// <summary>Region name of the address, or the host and port of a local endpoint.</summary>
@@ -91,7 +98,7 @@ internal sealed class DynamoDbConnectionFactory(TimeProvider timeProvider) : ICo
 
     public Result<TunnelTarget> TunnelTargetFor(ConnectionOptions options) => new TunnelTarget.Dynamic();
 
-    private static Result<(AmazonDynamoDBClient Client, string Identity)> CreateClient(ConnectionOptions options)
+    private static Result<(AmazonDynamoDBClient Client, string Identity)> CreateClient(ConnectionOptions options, int retries = 1)
     {
         var address = ParseAddress(options.Endpoint, options.ProviderOptions, options.RequireTls);
         if (address.IsFailure)
@@ -106,7 +113,7 @@ internal sealed class DynamoDbConnectionFactory(TimeProvider timeProvider) : ICo
             return DynamoDbErrors.KeyIncomplete;
         }
 
-        var config = new AmazonDynamoDBConfig { Timeout = TimeSpan.FromSeconds(Math.Max(5, options.ConnectTimeout.TotalSeconds)), MaxErrorRetry = 1 };
+        var config = new AmazonDynamoDBConfig { Timeout = TimeSpan.FromSeconds(Math.Max(5, options.ConnectTimeout.TotalSeconds)), MaxErrorRetry = retries };
         if (address.Value.ServiceUrl is { } url)
         {
             config.ServiceURL = url.ToString();

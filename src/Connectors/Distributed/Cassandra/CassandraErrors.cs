@@ -27,8 +27,11 @@ internal static class CassandraErrors
     public static Error OnlyReads { get; } =
         Error.Unsupported("cassandra.only_reads", "The Cassandra connector is read-only: send one SELECT statement.");
 
+    public static Error ReadOnly { get; } =
+        Error.Forbidden("cassandra.read_only", "The connection is read-only; nothing was written.");
+
     public static Error Unsupported(string what) =>
-        Error.Unsupported("cassandra.unsupported", $"The Cassandra connector is read-only and does not support {what}.");
+        Error.Unsupported("cassandra.unsupported", $"The Cassandra connector does not support {what}.");
 
     public static Error From(Exception exception, bool cancelled)
     {

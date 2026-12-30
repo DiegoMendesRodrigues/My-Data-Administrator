@@ -8,8 +8,8 @@ namespace MyDataAdministrator.Connectors.MongoDb;
 
 /// <summary>
 /// Official MongoDB connector over the MongoDB .NET driver (ADR-MDA-023): databases, collections, fields inferred from a
-/// sample, indexes, <c>find</c> and <c>countDocuments</c> as a JSON command, paged reading of a collection, and editing of
-/// one document at a time (ADR-MDA-080). The command editor stays read-only.
+/// sample, indexes, <c>find</c> and <c>countDocuments</c> as a JSON command, paged reading of a collection, editing of
+/// one document at a time (ADR-MDA-080) and administration of databases, collections and indexes (ADR-MDA-096, 097). The command editor stays read-only.
 /// </summary>
 public class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
 {
@@ -22,9 +22,24 @@ public class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
     /// <summary>Connector version reported in capability manifests.</summary>
     public const string Version = "1.0.0";
 
-    private const string ReadOnlyNote = "Commands are read-only (ADR-MDA-023); only one document at a time is changed (ADR-MDA-080).";
+    private const string ReadOnlyNote = "Commands are read-only (ADR-MDA-023); writes go through the screens of one document or one collection (ADR-MDA-080, 096).";
+
+    private static readonly MongoDbAccessEditor Access = new(roles: true);
+
+    private static readonly MongoDbAccessEditor FerretAccess = new(roles: false);
 
     private static readonly MongoDbDocumentEditor Editor = new();
+
+    private static readonly MongoDbContainerAdmin Admin = new(new HashSet<ContainerActionKind>(
+        Enum.GetValues<ContainerActionKind>().Where(k => k != ContainerActionKind.EmptyContainer)));
+
+    // FerretDB has no views or validators (ADR-MDA-097).
+    private static readonly MongoDbContainerAdmin FerretAdmin = new(new HashSet<ContainerActionKind>
+    {
+        ContainerActionKind.CreateDatabase, ContainerActionKind.DropDatabase, ContainerActionKind.CreateContainer,
+        ContainerActionKind.DropContainer, ContainerActionKind.RenameContainer, ContainerActionKind.CreateIndex,
+        ContainerActionKind.DropIndex,
+    });
 
     private readonly MongoDbQueryExecutor _executor = new();
     private readonly UnsupportedWriteProviders _unsupported = new("MongoDB", MongoDbErrors.Unsupported);
@@ -70,9 +85,14 @@ public class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
     /// <inheritdoc />
     public IDataEditProvider DataEditor => _unsupported;
 
-    // FerretDB inherits the connector but was not tested for writes (ADR-MDA-080).
     /// <inheritdoc />
-    public IDocumentEditProvider? DocumentEditor => Descriptor.Id == Id ? Editor : null;
+    public IDocumentEditProvider DocumentEditor => Editor;
+
+    /// <inheritdoc />
+    public IContainerAdminProvider ContainerAdmin => Descriptor.Id == Id ? Admin : FerretAdmin;
+
+    /// <inheritdoc />
+    public IAccessControlProvider AccessControl => Descriptor.Id == Id ? Access : FerretAccess;
 
     /// <inheritdoc />
     public IAdminActionProvider AdminActions => _unsupported;
@@ -103,12 +123,15 @@ public class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.MetadataBrowse, CapabilityState.Partial, "Fields are inferred from a sample of 100 documents."),
                 new(CapabilityKeys.MetadataCreateScript, CapabilityState.Unsupported, "Collections have no create script."),
                 new(CapabilityKeys.DataBrowse, CapabilityState.Partial, "Paged by offset, sorted by _id unless a sort is chosen; nested values appear as JSON."),
-                new(CapabilityKeys.DocumentEdit,
-                    Descriptor.Id == Id ? CapabilityState.Partial : CapabilityState.Unsupported,
+                new(CapabilityKeys.DocumentEdit, CapabilityState.Partial,
+                    "One document at a time, confirmed; nested values are edited inside their top-level field; views and time series are read-only."),
+                new(CapabilityKeys.ContainerAdmin, CapabilityState.Partial,
                     Descriptor.Id == Id
-                        ? "One document at a time, confirmed; top-level fields only; views and time series are read-only."
-                        : "Writing was not tested with FerretDB (ADR-MDA-080)."),
-                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c => c.Key != CapabilityKeys.DocumentEdit),
+                        ? "Databases, collections, views and validators; no time series or capped options."
+                        : "Databases and collections; FerretDB has no views or validators (ADR-MDA-097)."),
+                new(CapabilityKeys.IndexAdmin, CapabilityState.Partial, "Indexes are created and removed; to change one, remove it and create it again."),
+                .. ReadOnlyCapabilities.Unsupported(ReadOnlyNote).Where(c =>
+                    c.Key is not (CapabilityKeys.DocumentEdit or CapabilityKeys.ContainerAdmin or CapabilityKeys.IndexAdmin)),
             ]);
     }
 }

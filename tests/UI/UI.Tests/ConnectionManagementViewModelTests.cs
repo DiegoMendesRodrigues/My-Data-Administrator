@@ -317,7 +317,7 @@ public sealed class ConnectionManagementViewModelTests
         workspace.Results[0].SelectedRow = workspace.Results[0].Rows[0];
         browser.EditSelectedCommand.Execute(null);
         Assert.True(browser.IsEditing);
-        Assert.False(browser.Fields[0].IsEditable);
+        Assert.True(browser.Fields[0].IsEditable);
         browser.Fields[1].Text = "Ana Maria";
         browser.ApplyEditCommand.Execute(null);
         browser.NewRowCommand.Execute(null);

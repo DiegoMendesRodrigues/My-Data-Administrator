@@ -37,6 +37,8 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
 
     public IKeyValueEditProvider? KeyValueEditor { get; set; }
 
+    public IContainerAdminProvider? ContainerAdmin { get; set; }
+
     public IMonitoringProvider? Monitoring { get; set; }
 
     public ICatalogProvider? Catalog { get; set; }
@@ -56,6 +58,12 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
     /// <summary>Builds the script of an administrative action; by default a table drop.</summary>
     public Func<MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest, Result<MyDataAdministrator.Application.Contracts.Admin.AdminScript>> OnAdminBuild { get; set; } =
         _ => new MyDataAdministrator.Application.Contracts.Admin.AdminScript("DROP TABLE \"main\".\"t\"", true, "main.t", []);
+
+    /// <summary>The read that resolves the target of an action; by default none.</summary>
+    public Func<MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest, DatabaseCommand?> OnAdminLookup { get; set; } = _ => null;
+
+    public Result<DatabaseCommand>? BuildTargetLookup(MyDataAdministrator.Application.Contracts.Admin.AdminActionRequest request) =>
+        OnAdminLookup(request) is { } command ? Result<DatabaseCommand>.Success(command) : null;
 
     public Func<ISchemaChange, string, Result<SchemaScript>> OnSchemaScript { get; set; } =
         (change, _) => new SchemaScript([new SchemaScriptStatement("CREATE TABLE " + change.Table.Name, change.Table.Name, false)], []);
@@ -382,6 +390,16 @@ internal sealed class FakeSessionManager : ISessionManager
         Opened.Add(connectionId);
         var handle = Add(new FakeConnector());
         return Task.FromResult(Result<SessionHandle>.Success(handle));
+    }
+
+    /// <summary>Times the settings of a session were asked for a driver operation.</summary>
+    public int OptionReads { get; private set; }
+
+    public Task<Result<Unit>> WithConnectionOptionsAsync(
+        SessionId sessionId, Func<ConnectionOptions, Task<Result<Unit>>> use, CancellationToken cancellationToken)
+    {
+        OptionReads++;
+        return use(new ConnectionOptions("server", "db", null, null, false, false, TimeSpan.FromSeconds(1), new Dictionary<string, string>()));
     }
 
     public Task<Result<Unit>> CloseAsync(SessionId sessionId, CancellationToken cancellationToken) =>

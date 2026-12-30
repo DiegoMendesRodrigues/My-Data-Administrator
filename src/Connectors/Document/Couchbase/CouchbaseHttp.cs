@@ -1,6 +1,8 @@
 using System.Text;
 using System.Text.Json;
+using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
+using MyDataAdministrator.Connectors.Common;
 
 namespace MyDataAdministrator.Connectors.Couchbase;
 
@@ -29,30 +31,7 @@ internal static class CouchbaseHttp
     {
         try
         {
-            using var stream = new MemoryStream();
-            using (var json = new Utf8JsonWriter(stream))
-            {
-                json.WriteStartObject();
-                json.WriteString("statement", statement);
-                json.WriteBoolean("readonly", true);
-
-                // Index scans see what was just written (the default would not wait for the index to catch up).
-                json.WriteString("scan_consistency", "request_plus");
-                if (timeoutSeconds is > 0)
-                {
-                    json.WriteString("timeout", $"{timeoutSeconds}s");
-                }
-
-                foreach (var (name, value) in parameters)
-                {
-                    json.WritePropertyName("$" + name);
-                    JsonSerializer.Serialize(json, value);
-                }
-
-                json.WriteEndObject();
-            }
-
-            using var content = new StringContent(Encoding.UTF8.GetString(stream.ToArray()), Encoding.UTF8, "application/json");
+            using var content = Body(statement, parameters, readOnly: true, timeoutSeconds);
             using var response = await client.PostAsync("query/service", content, cancellationToken).ConfigureAwait(false);
             return await ReadAsync(response, cancellationToken).ConfigureAwait(false);
         }
@@ -60,6 +39,104 @@ internal static class CouchbaseHttp
         {
             return CouchbaseErrors.From(ex, cancellationToken.IsCancellationRequested);
         }
+    }
+
+    /// <summary>Sends one management write once; only a clear refusal is a known failure.</summary>
+    public static async Task<Result<Unit>> WriteAsync(
+        HttpClient management, HttpMethod method, string path, IReadOnlyList<KeyValuePair<string, string>>? form, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(method, path);
+            if (form is not null)
+            {
+                request.Content = new FormUrlEncodedContent(form);
+            }
+
+            using var response = await management.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            if (response.IsSuccessStatusCode)
+            {
+                return Unit.Value;
+            }
+
+            var status = (int)response.StatusCode;
+            if (status is < 400 or >= 500 || response.StatusCode == System.Net.HttpStatusCode.RequestTimeout)
+            {
+                return ItemEditErrors.ResultUnknown;
+            }
+
+            var refused = await ReadAsync(response, cancellationToken).ConfigureAwait(false);
+            return ItemEditErrors.Rejected(refused.Error?.Message ?? status.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return ItemEditErrors.ResultUnknown;
+        }
+    }
+
+    /// <summary>Runs one SQL++ write once and returns how many rows its <c>RETURNING</c> clause gave.</summary>
+    public static async Task<Result<int>> WriteAsync(
+        HttpClient query, string statement, IReadOnlyDictionary<string, object?> parameters, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var content = Body(statement, parameters, readOnly: false, null);
+            using var response = await query.PostAsync("query/service", content, cancellationToken).ConfigureAwait(false);
+            var text = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            using var document = JsonDocument.Parse(text);
+            var root = document.RootElement;
+            if (root.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Array && errors.GetArrayLength() > 0)
+            {
+                var first = errors[0];
+                if (response.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable
+                    || (first.TryGetProperty("code", out var number) && number.TryGetInt32(out var code) && code == TimeoutCode))
+                {
+                    return ItemEditErrors.ResultUnknown;
+                }
+
+                var message = first.TryGetProperty("msg", out var msg) ? msg.GetString() : null;
+                return ItemEditErrors.Rejected(ErrorText.Limit(message));
+            }
+
+            if (!response.IsSuccessStatusCode || !root.TryGetProperty("status", out var state) || state.GetString() != "success")
+            {
+                return ItemEditErrors.ResultUnknown;
+            }
+
+            return root.TryGetProperty("results", out var results) ? results.GetArrayLength() : 0;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return ItemEditErrors.ResultUnknown;
+        }
+    }
+
+    private static StringContent Body(string statement, IReadOnlyDictionary<string, object?> parameters, bool readOnly, int? timeoutSeconds)
+    {
+        using var stream = new MemoryStream();
+        using (var json = new Utf8JsonWriter(stream))
+        {
+            json.WriteStartObject();
+            json.WriteString("statement", statement);
+            json.WriteBoolean("readonly", readOnly);
+
+            // Index scans see what was just written (the default would not wait for the index to catch up).
+            json.WriteString("scan_consistency", "request_plus");
+            if (timeoutSeconds is > 0)
+            {
+                json.WriteString("timeout", $"{timeoutSeconds}s");
+            }
+
+            foreach (var (name, value) in parameters)
+            {
+                json.WritePropertyName("$" + name);
+                JsonSerializer.Serialize(json, value);
+            }
+
+            json.WriteEndObject();
+        }
+
+        return new StringContent(Encoding.UTF8.GetString(stream.ToArray()), Encoding.UTF8, "application/json");
     }
 
     private static async Task<Result<JsonDocument>> ReadAsync(HttpResponseMessage response, CancellationToken cancellationToken)

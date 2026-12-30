@@ -26,6 +26,14 @@ public interface ISessionManager
     /// <summary>Cancels the session's operations and closes it.</summary>
     Task<Result<Unit>> CloseAsync(SessionId sessionId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Calls <paramref name="use"/> with the settings of the connection of an open session, with its secret read again and
+    /// discarded afterwards. For driver operations that do not run on the open connection; the session keeps no password.
+    /// </summary>
+    Task<Result<Unit>> WithConnectionOptionsAsync(
+        SessionId sessionId, Func<ConnectionOptions, Task<Result<Unit>>> use, CancellationToken cancellationToken) =>
+        Task.FromResult<Result<Unit>>(Error.Unsupported("session.options_unavailable", "This session cannot provide its connection settings."));
+
     /// <summary>Finds an open session.</summary>
     bool TryGet(SessionId sessionId, [NotNullWhen(true)] out SessionHandle? handle);
 

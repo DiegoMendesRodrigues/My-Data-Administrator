@@ -333,11 +333,23 @@ Importação e exportação em massa nos não relacionais; integração com IAM 
 - Criação de arquivo sobrescrever algo (coberta por teste).
 - Custo real em DynamoDB, Cosmos e Couchbase ao criar recursos.
 
-## Andamento em 27/12/2026
+## Andamento em 30/12/2026
 
 | Sprint | Situação |
 |---|---|
-| 110 | Parcial: novo banco SQLite e DuckDB. Faltam Firebird, PDB do Oracle e o comando do Db2. |
-| 111 | Parcial: criar e excluir esquema e excluir view. Faltam rotinas, triggers, sequências, pacotes, sinônimos, tipos, atualizar view materializada e `BuildObjectDefinitionForEdit`. |
-| 113 | Parcial: alteração concorrente detectada (`edit.conflict`). Faltam editar coluna de chave, LOB sob demanda e o Aurora DSQL como Parcial. |
-| 109, 112, 114 a 125 | Não iniciadas. |
+| 109 | Workflow `db2.yml` (só roda com a variável `MDA_DB2_LICENSE_ACCEPTED=true`, aceite das licenças da IBM pelo responsável) e emulador Cosmos no CI. |
+| 110 | Feita: novo banco SQLite, DuckDB e Firebird, PDB do Oracle e comando do Db2 para copiar. Firebird e PDB só no CI. |
+| 111 | Feita em PostgreSQL, SQL Server, MySQL, MariaDB, SQLite e DuckDB: excluir rotinas, triggers, sequências, tipos e sinônimos, atualizar view materializada e editar definição. Servidores só no CI. |
+| 112 | Feita: excluir, atualizar e editar em Oracle, Firebird e Db2 (no Db2 só a view é editada, pois o divisor corta corpos SQL PL), módulos e aliases do Db2, criar e alterar sequências e modelos de rotina por banco. Os modelos das pastas Views e Triggers seguem genéricos. Db2 nunca executado. |
+| 113 | Feita: alteração concorrente, edição de coluna de chave, LOB de texto e binário até 16 MiB, Aurora DSQL Parcial em `data.edit`. A chave alterada e a concorrência têm teste de contrato (servidores só no CI); o LOB não foi testado em servidor. |
+| 114 | Feita: tela de tabela no Firebird (também sem esquemas) e no Db2. No Db2, mudanças que exigiriam REORG ficam bloqueadas e o conector segue Parcial (nunca executado). Firebird só no CI. O Aurora DSQL Parcial entrou na 113. |
+| 115 | Feita: usuários e papéis no Oracle e no Firebird (ida e volta só no CI), usuários contidos no Azure SQL Database e usuários no SingleStore (os dois Parciais, nunca executados; no SingleStore as visões de privilégios não foram confirmadas na documentação e não há papéis). |
+| 116 | Feita: porta `IContainerAdminProvider`, capacidades `data.container_admin` e `data.index_admin`, MongoDB (bancos, coleções, índices, views, validadores) e FerretDB (bancos, coleções e índices). Valores aninhados são editados dentro do campo de topo. Servidores só no CI. |
+| 117 | Feita: streams (entradas, corte e grupos), binário em hexadecimal, renomear sem sobrescrever, `FLUSHDB` e edição no Valkey. Servidores só no CI. |
+| 118 | Feita: CouchDB (documentos com `_rev`, bancos, índices Mango e design documents). Servidor só no CI. |
+| 119 | Feita: Couchbase (documentos com CAS, buckets, escopos, coleções e índices). Servidor só no CI. |
+| 120 | Feita: Cassandra (linhas com LWT, keyspaces, tabelas e índices). Servidor só no CI. |
+| 121 | Feita: DynamoDB (itens com condição, tabelas, índices globais, TTL e proteção contra exclusão). Só contra o DynamoDB Local no CI. |
+| 122 | Feita: Cosmos DB (itens com ETag, bancos, containers, throughput e política de índices). Emulador no CI; throughput e política não testados. |
+| 123 e 124 | Feitas: usuários em MongoDB, FerretDB (parcial), Redis, Valkey, CouchDB, Couchbase e Cassandra, na página de usuários existente; DynamoDB e Cosmos DB não suportados. Serviços geridos recusam pelo próprio servidor e não foram testados. |
+| 125 | Feita: matriz, revisão de segurança dos escritores (somente leitura, sem log de dados, sem TLS ignorado) e [Fase-14-aceite.md](Fase-14-aceite.md). O aceite manual está pendente; `db2.yml` depende do aceite das licenças. |

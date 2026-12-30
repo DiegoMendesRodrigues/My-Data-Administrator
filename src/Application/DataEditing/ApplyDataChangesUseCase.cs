@@ -71,7 +71,20 @@ internal sealed class ApplyDataChangesUseCase(
 
         var transactional = handle.Capabilities.GetState(CapabilityKeys.Transactions).IsUsable();
         var confirmed = false;
-        if (assessment.Decision == RiskDecision.Confirm || !transactional)
+        var changesKey = false;
+        if (request.Changes.Any(c => c.Kind == RowChangeKind.Update))
+        {
+            var key = await KeyChangesAsync(handle, request, cancellationToken);
+            if (key.IsFailure)
+            {
+                return key.IsCancelled ? Result<DataChangesResultDto>.Cancelled() : key.Error!;
+            }
+
+            changesKey = key.Value;
+        }
+
+        // A new key may be followed by rows of other tables (ON UPDATE CASCADE) that nothing on screen shows: always asked.
+        if (assessment.Decision == RiskDecision.Confirm || !transactional || changesKey)
         {
             // Without a transaction nothing can be undone (RN-MDA-010): the user always confirms.
             if (request.ConfirmationToken is null || !confirmationTokens.TryConsume(request.ConfirmationToken, request.SessionId, hash))
@@ -119,6 +132,30 @@ internal sealed class ApplyDataChangesUseCase(
         }
     }
 
+    private static async Task<Result<bool>> KeyChangesAsync(SessionHandle handle, ApplyDataChangesRequest request, CancellationToken cancellationToken)
+    {
+        if (!handle.Lifetime.TryBeginOperation(out var operation))
+        {
+            return ApplicationErrors.SessionNotFound;
+        }
+
+        using (operation)
+        {
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, handle.Lifetime.Closing);
+            var loaded = await BrowseTableDataUseCase.LoadColumnsAsync(handle, request.ObjectId, null, linked.Token);
+            if (loaded.IsFailure)
+            {
+                return loaded.IsCancelled ? Result<bool>.Cancelled() : loaded.Error!;
+            }
+
+            var keys = loaded.Value.Where(c => c.IsPrimaryKey).Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+            var changed = request.Changes.Where(c => c.Kind == RowChangeKind.Update).SelectMany(c => c.Values).Where(v => keys.Contains(v.Column)).ToList();
+            return changed.Any(v => v.Text is null && v.Bytes is null)
+                ? Error.Validation("edit.key_null", "A key column cannot be left without a value.")
+                : changed.Count > 0;
+        }
+    }
+
     /// <summary>Canonical hash of the set: table, then each change in order, with invariant text and length prefixes.</summary>
     internal static string HashOf(ApplyDataChangesRequest request)
     {
@@ -144,6 +181,7 @@ internal sealed class ApplyDataChangesUseCase(
             {
                 Add(cell.Column);
                 Add(cell.Text);
+                Add(cell.Bytes is null ? null : Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(cell.Bytes)));
             }
 
             Add("/");
@@ -322,7 +360,14 @@ internal sealed class ApplyDataChangesUseCase(
                 return Error.Validation("edit.column_not_editable", "This column cannot be edited.");
             }
 
-            var parsed = EditValueParser.Parse(column.Kind, cell.Text);
+            if (cell.Bytes?.Length > EditLimits.MaxLobBytes || (cell.Text is { Length: > EditLimits.MaxLobBytes / 4 } text && Encoding.UTF8.GetByteCount(text) > EditLimits.MaxLobBytes))
+            {
+                return Error.Validation("edit.value_too_large", "A value is larger than 16 MiB.");
+            }
+
+            var parsed = cell.Bytes is null ? EditValueParser.Parse(column.Kind, cell.Text)
+                : column.Kind == BrowseValueKind.Binary ? Result<object?>.Success(cell.Bytes)
+                : Error.Validation("edit.value_invalid", "A value does not fit the type of its column.");
             if (parsed.IsFailure)
             {
                 return parsed.Error!.Code == "edit.value_invalid"

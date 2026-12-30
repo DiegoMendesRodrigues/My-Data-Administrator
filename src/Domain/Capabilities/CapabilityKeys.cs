@@ -27,6 +27,12 @@ public static class CapabilityKeys
     /// <summary>Change one key at a time of a key-value database (ADR-MDA-081).</summary>
     public const string KeyEdit = "data.key_edit";
 
+    /// <summary>Administering databases, collections, views and validators of a non-relational database (ADR-MDA-096).</summary>
+    public const string ContainerAdmin = "data.container_admin";
+
+    /// <summary>Creating and removing indexes of a non-relational database (ADR-MDA-096).</summary>
+    public const string IndexAdmin = "data.index_admin";
+
     /// <summary>Export a table or a result to a file.</summary>
     public const string DataExport = "data.export";
 
@@ -53,6 +59,9 @@ public static class CapabilityKeys
 
     /// <summary>Drop a view (and other objects of the schema).</summary>
     public const string AdminObjectDrop = "admin.object.drop";
+
+    /// <summary>Creating and altering sequences (ADR-MDA-093); dropping one is <see cref="AdminObjectDrop"/>.</summary>
+    public const string AdminSequenceWrite = "admin.sequence.write";
 
     /// <summary>Create an index.</summary>
     public const string AdminIndexCreate = "admin.index.create";

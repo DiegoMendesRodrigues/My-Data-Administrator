@@ -227,7 +227,8 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
             }
 
             rest.RemoveAll(items.Contains);
-            var folder = tablesOf is null
+            // A database without schemas has its folder of tables at the root, with the same menu.
+            var folder = tablesOf is null && !(folderKind == SchemaFolder.Tables && parent is null)
                 ? new MetadataFolderViewModel(name, items) { Parent = parent, Session = owner, Kind = kind, IsTablesFolder = folderKind == SchemaFolder.Tables }
                 : new TablesFolderViewModel(name, items, tablesOf) { Parent = parent, Session = owner, IsTablesFolder = true };
             folder.IsExpanded = expanded.GetValueOrDefault(name);
@@ -255,10 +256,10 @@ public sealed class MetadataNodeViewModel : ExplorerItemViewModel
             Folder(Strings.FolderIndexes, FolderKind.Indexes, null, o => o.Kind == DatabaseObjectKind.Index);
         }
 
-        Folder(Strings.FolderFunctions, FolderKind.Other, SchemaFolder.Functions, o => o.Kind == DatabaseObjectKind.Function);
-        Folder(Strings.FolderProcedures, FolderKind.Other, SchemaFolder.Procedures, o => o.Kind == DatabaseObjectKind.Procedure);
+        Folder(Strings.FolderFunctions, FolderKind.Functions, SchemaFolder.Functions, o => o.Kind == DatabaseObjectKind.Function);
+        Folder(Strings.FolderProcedures, FolderKind.Procedures, SchemaFolder.Procedures, o => o.Kind == DatabaseObjectKind.Procedure);
         Lazy(SchemaFolder.Packages);
-        Folder(Strings.FolderSequences, FolderKind.Other, SchemaFolder.Sequences, o => o.Kind == DatabaseObjectKind.Sequence);
+        Folder(Strings.FolderSequences, FolderKind.Sequences, SchemaFolder.Sequences, o => o.Kind == DatabaseObjectKind.Sequence);
         Lazy(SchemaFolder.DataTypes);
         Lazy(SchemaFolder.Aggregates);
         Lazy(SchemaFolder.Synonyms);

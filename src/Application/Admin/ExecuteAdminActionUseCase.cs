@@ -113,9 +113,13 @@ internal sealed class ExecuteAdminActionUseCase(
         AdminActionKind.CreateSchema => "admin.schema.create",
         AdminActionKind.DropSchema => "admin.schema.drop",
         AdminActionKind.DropView => "admin.view.drop",
+        AdminActionKind.DropObject => "admin.object.drop",
+        AdminActionKind.RefreshMaterializedView => "admin.view.refresh",
         AdminActionKind.CreateIndex => "admin.index.create",
         AdminActionKind.VacuumTable => "admin.vacuum.table",
         AdminActionKind.VacuumDatabase => "admin.vacuum.database",
+        AdminActionKind.CreateSequence => "admin.sequence.create",
+        AdminActionKind.AlterSequence => "admin.sequence.alter",
         _ => "admin.index.drop",
     };
 }

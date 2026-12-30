@@ -118,6 +118,12 @@ internal sealed class AccessControlUseCases(
             return outcome;
         }, cancellationToken);
 
+    private static Task<Result<IReadOnlyList<Dictionary<string, object?>>>> RowsAsync(
+        SessionHandle handle, IAccessControlProvider provider, DatabaseCommand command, CancellationToken cancellationToken) =>
+        provider is IDirectAccessControlProvider direct
+            ? direct.ReadAsync(handle.Session, command, cancellationToken)
+            : MonitoringUseCases.ReadRowsAsync(handle, command, cancellationToken);
+
     private async Task<Result<(IReadOnlyList<AccessStep> Steps, string Hash, bool Destructive)>> PlanAsync(
         SessionHandle handle, IAccessControlProvider provider, IReadOnlyList<AccessChange> changes, CancellationToken cancellationToken)
     {
@@ -129,7 +135,7 @@ internal sealed class AccessControlUseCases(
         string? settings = null;
         if (provider.BuildSettingsCommand() is { } command)
         {
-            var read = await MonitoringUseCases.ReadRowsAsync(handle, command, cancellationToken);
+            var read = await RowsAsync(handle, provider, command, cancellationToken);
             if (read.IsFailure)
             {
                 return read.IsCancelled ? Result<(IReadOnlyList<AccessStep>, string, bool)>.Cancelled() : read.Error!;
@@ -179,8 +185,7 @@ internal sealed class AccessControlUseCases(
         {
             foreach (var step in steps)
             {
-                var command = new DatabaseCommand(step.Text, new Dictionary<string, object?>(), limits.MaxCommandTimeoutSeconds, false);
-                var run = await handle.Connector.QueryExecutor.ExecuteAsync(handle.Session, command, null, cancellationToken);
+                var run = await StepAsync(handle, provider, step, cancellationToken);
                 if (run.IsFailure)
                 {
                     return run.IsCancelled
@@ -211,6 +216,19 @@ internal sealed class AccessControlUseCases(
         }
     }
 
+    private async Task<Result<Unit>> StepAsync(
+        SessionHandle handle, IAccessControlProvider provider, AccessStep step, CancellationToken cancellationToken)
+    {
+        if (provider is IDirectAccessControlProvider direct)
+        {
+            return await direct.RunAsync(handle.Session, step, cancellationToken);
+        }
+
+        var command = new DatabaseCommand(step.Text, new Dictionary<string, object?>(), limits.MaxCommandTimeoutSeconds, false);
+        var run = await handle.Connector.QueryExecutor.ExecuteAsync(handle.Session, command, null, cancellationToken);
+        return run.IsSuccess ? Unit.Value : run.IsCancelled ? Result<Unit>.Cancelled() : run.Error!;
+    }
+
     // A server may quote the command in its message; a password never goes on.
     private static string Scrub(string message, IReadOnlyList<AccessChange> changes) =>
         changes.Any(c => c.Password is { Value.Length: > 0 }) && (message.Contains("PASSWORD", StringComparison.OrdinalIgnoreCase)
@@ -230,8 +248,8 @@ internal sealed class AccessControlUseCases(
         CancellationToken cancellationToken)
     {
         var warnings = new SortedSet<AccessWarningKind>();
-        var rows = await MonitoringUseCases.ReadRowsAsync(handle, provider.BuildPrincipalsCommand(), cancellationToken);
-        var memberships = await MonitoringUseCases.ReadRowsAsync(handle, provider.BuildMembershipsCommand(), cancellationToken);
+        var rows = await RowsAsync(handle, provider, provider.BuildPrincipalsCommand(), cancellationToken);
+        var memberships = await RowsAsync(handle, provider, provider.BuildMembershipsCommand(), cancellationToken);
         var principals = rows.IsSuccess ? rows.Value.Select(Principal).ToList() : [];
 
         // Who the connection is: the current user, its login and every role it belongs to.
@@ -280,6 +298,11 @@ internal sealed class AccessControlUseCases(
             }
         }
 
+        if (provider.Features.SaveNeeded)
+        {
+            warnings.Add(AccessWarningKind.NotSaved);
+        }
+
         if (!IsAtomic(provider, steps) && steps.Count > 1)
         {
             warnings.Add(AccessWarningKind.Partial);
@@ -291,7 +314,7 @@ internal sealed class AccessControlUseCases(
     public Task<Result<IReadOnlyList<PrincipalDto>>> ListPrincipalsAsync(Guid sessionId, CancellationToken cancellationToken) =>
         WithSessionAsync<IReadOnlyList<PrincipalDto>>(sessionId, async (handle, provider, token) =>
         {
-            var rows = await MonitoringUseCases.ReadRowsAsync(handle, provider.BuildPrincipalsCommand(), token);
+            var rows = await RowsAsync(handle, provider, provider.BuildPrincipalsCommand(), token);
             return rows.IsFailure
                 ? rows.IsCancelled ? Result<IReadOnlyList<PrincipalDto>>.Cancelled() : rows.Error!
                 : rows.Value.Select(Principal).ToArray();
@@ -300,7 +323,7 @@ internal sealed class AccessControlUseCases(
     public Task<Result<PrincipalDetailsDto>> GetPrincipalAsync(Guid sessionId, string name, string? scope, CancellationToken cancellationToken) =>
         WithSessionAsync<PrincipalDetailsDto>(sessionId, async (handle, provider, token) =>
         {
-            var principals = await MonitoringUseCases.ReadRowsAsync(handle, provider.BuildPrincipalsCommand(), token);
+            var principals = await RowsAsync(handle, provider, provider.BuildPrincipalsCommand(), token);
             if (principals.IsFailure)
             {
                 return principals.IsCancelled ? Result<PrincipalDetailsDto>.Cancelled() : principals.Error!;
@@ -312,13 +335,13 @@ internal sealed class AccessControlUseCases(
                 return Error.Validation("access.not_found", "The server no longer has this user or role.");
             }
 
-            var memberships = await MonitoringUseCases.ReadRowsAsync(handle, provider.BuildMembershipsCommand(), token);
+            var memberships = await RowsAsync(handle, provider, provider.BuildMembershipsCommand(), token);
             if (memberships.IsFailure)
             {
                 return memberships.IsCancelled ? Result<PrincipalDetailsDto>.Cancelled() : memberships.Error!;
             }
 
-            var grants = await MonitoringUseCases.ReadRowsAsync(handle, provider.BuildPrivilegesCommand(name, scope), token);
+            var grants = await RowsAsync(handle, provider, provider.BuildPrivilegesCommand(name, scope), token);
             if (grants.IsFailure)
             {
                 return grants.IsCancelled ? Result<PrincipalDetailsDto>.Cancelled() : grants.Error!;
