@@ -33,7 +33,8 @@ internal sealed class SqlLineBreaker : ISqlLineBreaker
                 return Unchanged(sql);
             }
 
-            points = first.Intersect(second).Order().ToList();
+            // Intersect keeps the order of the first list, which is ascending.
+            points = [.. first.Intersect(second)];
         }
 
         var output = new System.Text.StringBuilder(sql.Length + (sql.Length / maxLineLength) + 16);

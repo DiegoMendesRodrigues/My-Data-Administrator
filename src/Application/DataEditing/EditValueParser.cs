@@ -10,6 +10,9 @@ namespace MyDataAdministrator.Application.DataEditing;
 /// </summary>
 internal static class EditValueParser
 {
+    // One instance: an import may refuse, or only convert, millions of cells.
+    private static readonly Error Invalid = Error.Validation("edit.value_invalid", "A value does not fit the type of its column.");
+
     /// <summary>Whether cells of this kind can be edited as text.</summary>
     public static bool IsEditable(BrowseValueKind kind) => kind is not BrowseValueKind.Other;
 
@@ -24,46 +27,46 @@ internal static class EditValueParser
             return Result<object?>.Success(null);
         }
 
-        var invalid = Error.Validation("edit.value_invalid", "A value does not fit the type of its column.");
         switch (kind)
         {
             case BrowseValueKind.Text:
                 return text;
             case BrowseValueKind.Integer:
                 // Many databases keep a yes/no in an integer column: "true" and "false" in any casing are 1 and 0.
-                if (string.Equals(text.Trim(), "true", StringComparison.OrdinalIgnoreCase))
+                var whole = text.AsSpan().Trim();
+                if (whole.Equals("true", StringComparison.OrdinalIgnoreCase))
                 {
                     return 1L;
                 }
 
-                if (string.Equals(text.Trim(), "false", StringComparison.OrdinalIgnoreCase))
+                if (whole.Equals("false", StringComparison.OrdinalIgnoreCase))
                 {
                     return 0L;
                 }
 
-                return long.TryParse(text.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var l) ? l : invalid;
+                return long.TryParse(whole, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var l) ? l : Invalid;
             case BrowseValueKind.Decimal:
-                return decimal.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : invalid;
+                return decimal.TryParse(text.AsSpan().Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : Invalid;
             case BrowseValueKind.Boolean:
                 return text.Trim().ToUpperInvariant() switch
                 {
                     "TRUE" or "1" or "T" => true,
                     "FALSE" or "0" or "F" => false,
-                    _ => invalid,
+                    _ => Invalid,
                 };
             case BrowseValueKind.DateTime:
                 var trimmed = text.Trim();
                 // "01/02/2026" would be read as January 2nd: a day-month notation is refused instead of guessed (ADR-MDA-018).
                 if (LooksLocal(trimmed) || !DateTime.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date))
                 {
-                    return invalid;
+                    return Invalid;
                 }
 
                 // A kind means that the text has an offset, in any notation ("Z", "+00", after a "T" or a space): DateTime would
                 // have moved the time to the time zone of this computer.
                 return date.Kind == DateTimeKind.Unspecified
                     ? date
-                    : DateTimeOffset.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var offset) ? offset : invalid;
+                    : DateTimeOffset.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var offset) ? offset : Invalid;
             case BrowseValueKind.Binary:
                 return ParseHex(text);
             default:
@@ -85,7 +88,7 @@ internal static class EditValueParser
     /// <summary>Hexadecimal text, with or without <c>0x</c> and with white space between bytes; an empty text is an empty value.</summary>
     private static Result<object?> ParseHex(string text)
     {
-        var hex = new string([.. text.Where(c => !char.IsWhiteSpace(c))]);
+        var hex = string.Concat(text.Where(c => !char.IsWhiteSpace(c)));
         if (hex.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
         {
             hex = hex[2..];

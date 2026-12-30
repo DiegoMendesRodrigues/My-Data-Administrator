@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -35,8 +36,8 @@ internal sealed class MongoDbBrowseProvider : IDataBrowseProvider
         }
 
         var pattern = Regex.Escape(query.Term);
-        using var stream = new MemoryStream();
-        using (var json = new Utf8JsonWriter(stream))
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var json = new Utf8JsonWriter(buffer))
         {
             json.WriteStartObject();
             json.WriteString("find", collection);
@@ -59,7 +60,7 @@ internal sealed class MongoDbBrowseProvider : IDataBrowseProvider
             json.WriteEndObject();
         }
 
-        return new DatabaseCommand(Encoding.UTF8.GetString(stream.ToArray()), new Dictionary<string, object?>(), null, true);
+        return new DatabaseCommand(Encoding.UTF8.GetString(buffer.WrittenSpan), new Dictionary<string, object?>(), null, true);
     }
 
     private static Result<DatabaseCommand> Build(DataPageQuery query, int skip, int limit)
@@ -75,8 +76,8 @@ internal sealed class MongoDbBrowseProvider : IDataBrowseProvider
             return Error.Validation("browse.column_unknown", "A filter or sort names a field the collection does not have.");
         }
 
-        using var stream = new MemoryStream();
-        using (var json = new Utf8JsonWriter(stream))
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var json = new Utf8JsonWriter(buffer))
         {
             json.WriteStartObject();
             json.WriteString("find", collection);
@@ -101,7 +102,7 @@ internal sealed class MongoDbBrowseProvider : IDataBrowseProvider
             json.WriteEndObject();
         }
 
-        return new DatabaseCommand(Encoding.UTF8.GetString(stream.ToArray()), new Dictionary<string, object?>(), null, true);
+        return new DatabaseCommand(Encoding.UTF8.GetString(buffer.WrittenSpan), new Dictionary<string, object?>(), null, true);
     }
 
     private static void WriteRegex(Utf8JsonWriter json, string pattern)

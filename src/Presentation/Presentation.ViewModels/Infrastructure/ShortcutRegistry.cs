@@ -215,8 +215,9 @@ public static class ShortcutRegistry
         ArgumentNullException.ThrowIfNull(gesture);
         var parts = gesture.Split('+');
         var key = parts[^1];
-        var ctrl = parts[..^1].Contains("Ctrl");
-        var alt = parts[..^1].Contains("Alt");
+        var modifiers = parts.AsSpan(..^1);
+        var ctrl = modifiers.Contains("Ctrl");
+        var alt = modifiers.Contains("Alt");
         if (Reserved.Contains(gesture) || // F5 in the panel only works with the folder of tables selected, so the editor keeps it.
         All.Any(c => c.Fixed && !OnlyInPanel(c.Id) && c.Default == gesture))
         {

@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -52,8 +53,8 @@ internal sealed class RedisBrowseProvider : IDataBrowseProvider
             }
         }
 
-        using var stream = new MemoryStream();
-        using (var json = new Utf8JsonWriter(stream))
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var json = new Utf8JsonWriter(buffer))
         {
             json.WriteStartObject();
             json.WriteString("scan", pattern);
@@ -68,7 +69,7 @@ internal sealed class RedisBrowseProvider : IDataBrowseProvider
             json.WriteEndObject();
         }
 
-        return new DatabaseCommand(Encoding.UTF8.GetString(stream.ToArray()), new Dictionary<string, object?>(), null, true);
+        return new DatabaseCommand(Encoding.UTF8.GetString(buffer.WrittenSpan), new Dictionary<string, object?>(), null, true);
     }
 
     public Result<DatabaseCommand> BuildReadAllCommand(DataPageQuery query) =>

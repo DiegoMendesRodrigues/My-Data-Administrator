@@ -1018,14 +1018,14 @@ internal sealed class BatchTransferPlanner(ISqlCheckTranslator checks) : IBatchT
                 stack.Push(draft);
                 foreach (var next in needs[draft])
                 {
-                    if (!index.ContainsKey(next))
+                    if (!index.TryGetValue(next, out var reached))
                     {
                         Visit(next);
                         low[draft] = Math.Min(low[draft], low[next]);
                     }
                     else if (stack.Contains(next))
                     {
-                        low[draft] = Math.Min(low[draft], index[next]);
+                        low[draft] = Math.Min(low[draft], reached);
                     }
                 }
 

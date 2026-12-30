@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
@@ -65,8 +66,8 @@ internal sealed class CouchDbQueryExecutor : IQueryExecutor, IStreamingQueryExec
     /// <summary>The Mango request body of a <c>find</c>: <c>{"selector":..,"fields":[..],"sort":[{..}],"skip":n,"limit":n}</c>.</summary>
     internal static string BuildMango(DocumentCommand request, int? limitOverride = null, bool idOnly = false, int? skipOverride = null)
     {
-        using var stream = new MemoryStream();
-        using (var json = new Utf8JsonWriter(stream))
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var json = new Utf8JsonWriter(buffer))
         {
             json.WriteStartObject();
             json.WritePropertyName("selector");
@@ -119,7 +120,7 @@ internal sealed class CouchDbQueryExecutor : IQueryExecutor, IStreamingQueryExec
             json.WriteEndObject();
         }
 
-        return Encoding.UTF8.GetString(stream.ToArray());
+        return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
 
     private static async Task<Result<QueryExecutionResult>> FindAsync(CouchDbSession session, DocumentCommand request, long started, CancellationToken cancellationToken)

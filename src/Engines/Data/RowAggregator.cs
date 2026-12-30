@@ -28,7 +28,7 @@ internal sealed class RowAggregator(AggregateSpec spec, int[] groupColumns, int[
         }
 
         _rows++;
-        var key = groupColumns.Length == 0 ? [] : groupColumns.Select(i => AggregateValues.Key(row[i])).ToArray();
+        var key = KeyOf(row);
         if (!_groups.TryGetValue(key, out var group))
         {
             if (_groups.Count >= MaxGroups)
@@ -37,7 +37,7 @@ internal sealed class RowAggregator(AggregateSpec spec, int[] groupColumns, int[
                 return true;
             }
 
-            group = new Group(groupColumns.Select(i => row[i] is byte[] bytes ? bytes.ToArray() : row[i]).ToArray(), spec.Measures.Count);
+            group = new Group(ShownKeyOf(row), spec.Measures.Count);
             _groups.Add(key, group);
         }
 
@@ -117,6 +117,26 @@ internal sealed class RowAggregator(AggregateSpec spec, int[] groupColumns, int[
         rows.Sort(CompareGroups);
         return new AggregateResult(RowAggregatorFactory.Columns(spec), rows, _rows, _truncated, approximate, _distinctSkipped);
     }
+
+    // Runs once per row: a loop, because a lambda over the row would allocate a closure and an iterator for each one.
+    private object?[] KeyOf(IReadOnlyList<object?> row)
+    {
+        if (groupColumns.Length == 0)
+        {
+            return [];
+        }
+
+        var key = new object?[groupColumns.Length];
+        for (var i = 0; i < key.Length; i++)
+        {
+            key[i] = AggregateValues.Key(row[groupColumns[i]]);
+        }
+
+        return key;
+    }
+
+    private object?[] ShownKeyOf(IReadOnlyList<object?> row) =>
+        [.. groupColumns.Select(i => row[i] is byte[] bytes ? bytes.ToArray() : row[i])];
 
     private Error? Take(State state, AggregateFunction function, object value)
     {

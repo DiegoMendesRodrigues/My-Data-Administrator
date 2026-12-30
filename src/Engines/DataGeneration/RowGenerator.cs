@@ -31,6 +31,7 @@ internal sealed class RowGenerator : IRowGenerator
     private readonly RowRecipe _recipe;
     private readonly Faker[] _fakers;
     private readonly ValueKind[] _kinds;
+    private readonly string[][] _lists;
     private readonly Randomizer[] _references;
     private readonly IReadOnlyList<IReadOnlyList<object?>>?[] _keys;
     private readonly bool[] _empty;
@@ -47,10 +48,12 @@ internal sealed class RowGenerator : IRowGenerator
         _recipe = recipe;
         _fakers = new Faker[recipe.Columns.Count];
         _kinds = new ValueKind[recipe.Columns.Count];
+        _lists = new string[recipe.Columns.Count][];
         for (var i = 0; i < _fakers.Length; i++)
         {
             var column = recipe.Columns[i];
             _kinds[i] = ColumnShapes.KindOf(recipe.Dialect, column.Column);
+            _lists[i] = column.Generator == GeneratorIds.List ? ListOf(column) : [];
             if (column.Generator is not null)
             {
                 _fakers[i] = new Faker(Locale) { Random = new Randomizer(SeedOf(column.Column.Name)) };
@@ -289,7 +292,7 @@ internal sealed class RowGenerator : IRowGenerator
             case GeneratorIds.Json:
                 return "{\"id\": " + number.ToString(CultureInfo.InvariantCulture) + "}";
             case GeneratorIds.List:
-                return FromList(faker, column, kind, number);
+                return FromList(faker, column, _lists[index], kind, number);
             default:
                 return Words(faker, column, number, row);
         }
@@ -317,11 +320,13 @@ internal sealed class RowGenerator : IRowGenerator
         return Math.Min(value, max - (digits == 0 ? 1 : 0.01m));
     }
 
-    private object? FromList(Faker faker, GeneratedColumn column, ValueKind kind, long number)
-    {
-        var values = column.Argument is { Length: > 0 } argument
+    private static string[] ListOf(GeneratedColumn column) =>
+        column.Argument is { Length: > 0 } argument
             ? argument.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             : [.. ColumnShapes.EnumValues(column.Column.NativeType)];
+
+    private static object? FromList(Faker faker, GeneratedColumn column, string[] values, ValueKind kind, long number)
+    {
         if (values.Length == 0)
         {
             return null;

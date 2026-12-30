@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Text;
 using System.Text.Json;
 using MyDataAdministrator.Application.Abstractions.Connectors;
@@ -29,8 +30,8 @@ internal sealed class CouchDbBrowseProvider : IDataBrowseProvider
             return Error.Validation("browse.column_unknown", "A filter or sort names a field the database does not have.");
         }
 
-        using var stream = new MemoryStream();
-        using (var json = new Utf8JsonWriter(stream))
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var json = new Utf8JsonWriter(buffer))
         {
             json.WriteStartObject();
             json.WriteString("find", database);
@@ -53,7 +54,7 @@ internal sealed class CouchDbBrowseProvider : IDataBrowseProvider
             json.WriteEndObject();
         }
 
-        return new DatabaseCommand(Encoding.UTF8.GetString(stream.ToArray()), new Dictionary<string, object?>(), null, true);
+        return new DatabaseCommand(Encoding.UTF8.GetString(buffer.WrittenSpan), new Dictionary<string, object?>(), null, true);
     }
 
     public Result<DatabaseCommand> BuildReadAllCommand(DataPageQuery query) =>

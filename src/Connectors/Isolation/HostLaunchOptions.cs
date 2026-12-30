@@ -58,7 +58,7 @@ public sealed record HostLaunchOptions(
             }
 
             var file = Path.Combine(directory, parts[1]);
-            if (!File.Exists(file) || !string.Equals(Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file))), parts[0], StringComparison.OrdinalIgnoreCase))
+            if (!File.Exists(file) || !string.Equals(HashOf(file), parts[0], StringComparison.OrdinalIgnoreCase))
             {
                 return "A file of the connector helper does not match its recorded hash.";
             }
@@ -67,5 +67,12 @@ public sealed record HostLaunchOptions(
         }
 
         return listed == 0 ? "The integrity manifest of the connector helper is empty." : null;
+    }
+
+    // Read in blocks: the native libraries have tens of megabytes.
+    private static string HashOf(string file)
+    {
+        using var content = File.OpenRead(file);
+        return Convert.ToHexString(SHA256.HashData(content));
     }
 }

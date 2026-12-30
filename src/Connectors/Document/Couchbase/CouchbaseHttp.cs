@@ -1,4 +1,5 @@
-using System.Text;
+using System.Buffers;
+using System.Net.Http.Headers;
 using System.Text.Json;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.BuildingBlocks;
@@ -111,10 +112,10 @@ internal static class CouchbaseHttp
         }
     }
 
-    private static StringContent Body(string statement, IReadOnlyDictionary<string, object?> parameters, bool readOnly, int? timeoutSeconds)
+    private static ReadOnlyMemoryContent Body(string statement, IReadOnlyDictionary<string, object?> parameters, bool readOnly, int? timeoutSeconds)
     {
-        using var stream = new MemoryStream();
-        using (var json = new Utf8JsonWriter(stream))
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var json = new Utf8JsonWriter(buffer))
         {
             json.WriteStartObject();
             json.WriteString("statement", statement);
@@ -136,7 +137,10 @@ internal static class CouchbaseHttp
             json.WriteEndObject();
         }
 
-        return new StringContent(Encoding.UTF8.GetString(stream.ToArray()), Encoding.UTF8, "application/json");
+        return new ReadOnlyMemoryContent(buffer.WrittenMemory)
+        {
+            Headers = { ContentType = new MediaTypeHeaderValue("application/json", "utf-8") },
+        };
     }
 
     private static async Task<Result<JsonDocument>> ReadAsync(HttpResponseMessage response, CancellationToken cancellationToken)
