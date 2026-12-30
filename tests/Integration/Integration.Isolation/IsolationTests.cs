@@ -74,6 +74,23 @@ public sealed class IsolationTests
     }
 
     [Fact]
+    public async Task Reader_ClosedAfterTheLastRow_KeepsTheEndOfTheRequest_InsteadOfCancelling()
+    {
+        await using var connection = await OpenAsync();
+        await using var command = connection.CreateCommand();
+        command.CommandText = "CREATE TABLE t (n INTEGER); INSERT INTO t (n) VALUES (1) RETURNING n";
+        var reader = await command.ExecuteReaderAsync(Ct);
+        while (await reader.ReadAsync(Ct))
+        {
+        }
+
+        await reader.CloseAsync();
+
+        // The closing frame was read, not thrown away by the drain of a cancelled request.
+        Assert.Equal(1, reader.RecordsAffected);
+    }
+
+    [Fact]
     public async Task Parameters_AreBoundNotConcatenated()
     {
         await using var connection = await OpenAsync();

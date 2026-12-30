@@ -28,7 +28,10 @@ internal sealed class Db2QueryExecutor(Db2Provider provider) : AdoNetQueryExecut
         await using var guard = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            return await base.ExecuteCoreAsync(session, connection, guard, command, cancellationToken).ConfigureAwait(false);
+            var result = await base.ExecuteCoreAsync(session, connection, guard, command, cancellationToken).ConfigureAwait(false);
+
+            // The rollback undoes the change: say so, instead of reporting rows affected that never persisted.
+            return result.IsSuccess && result.Value.RowsAffected > 0 ? provider.ReadOnlyViolation : result;
         }
         finally
         {
