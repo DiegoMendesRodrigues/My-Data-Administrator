@@ -7,6 +7,7 @@ internal static class ErrorTexts
 {
     public static string Describe(string? code, string? message) => code switch
     {
+        "edit.key_null" => Strings.ErrorEditKeyNull,
         "admin.target_ambiguous" => Strings.ErrorAdminAmbiguous,
         "backup.route_unsupported" => Strings.ErrorBackupRoute,
         "debug.unsupported" => Strings.ErrorDebugUnsupported,

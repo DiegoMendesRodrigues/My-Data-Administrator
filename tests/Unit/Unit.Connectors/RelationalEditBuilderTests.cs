@@ -103,7 +103,7 @@ public sealed class RelationalEditBuilderTests
 
         Assert.Equal("edit.object_invalid", builder.BuildDelete(view, [1L]).Error!.Code);
         Assert.Equal("edit.column_unknown", builder.BuildUpdate(Target(), [new EditValue("evil", 1)], [1L]).Error!.Code);
-        Assert.Equal("edit.key_not_editable", builder.BuildUpdate(Target(), [new EditValue("id", 2L)], [1L]).Error!.Code);
+        Assert.Contains("SET \"id\" = ", builder.BuildUpdate(Target(), [new EditValue("id", 2L)], [1L]).Value.Text, StringComparison.Ordinal);
         Assert.Equal("edit.key_invalid", builder.BuildDelete(Target("id", "tenant"), [1L]).Error!.Code);
         Assert.Equal("edit.nothing_to_update", builder.BuildUpdate(Target(), [], [1L]).Error!.Code);
         Assert.Equal("edit.empty_insert", builder.BuildInsert(Target(), []).Error!.Code);

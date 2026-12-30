@@ -681,9 +681,6 @@
   <data name="EditNoTransaction" xml:space="preserve">
     <value>This connection cannot undo: what was already applied stays.</value>
   </data>
-  <data name="EditKeyReadOnly" xml:space="preserve">
-    <value>primary key (not editable)</value>
-  </data>
   <data name="EditNotEditable" xml:space="preserve">
     <value>type not editable</value>
   </data>
@@ -6739,5 +6736,14 @@ A restore replaces the current data.</value>
   </data>
   <data name="FolderNewProcedure" xml:space="preserve">
     <value>New procedure</value>
+  </data>
+  <data name="EditKeyWarning" xml:space="preserve">
+    <value>Key column: changing it may change related rows of other tables.</value>
+  </data>
+  <data name="ConfirmKeyChange" xml:space="preserve">
+    <value>A key column will change. Rows of other tables may change with it (ON UPDATE CASCADE), or the save may be refused. Save?</value>
+  </data>
+  <data name="ErrorEditKeyNull" xml:space="preserve">
+    <value>A key column cannot be left without a value.</value>
   </data>
 </root>

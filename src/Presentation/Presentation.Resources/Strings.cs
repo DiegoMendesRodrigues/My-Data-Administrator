@@ -831,9 +831,6 @@ public static class Strings
     /// <summary>This connection cannot undo: what was already applied stays.</summary>
     public static string EditNoTransaction => Get(nameof(EditNoTransaction));
 
-    /// <summary>primary key (not editable)</summary>
-    public static string EditKeyReadOnly => Get(nameof(EditKeyReadOnly));
-
     /// <summary>type not editable</summary>
     public static string EditNotEditable => Get(nameof(EditNotEditable));
 
@@ -6566,6 +6563,15 @@ public static class Strings
 
     /// <summary>New procedure</summary>
     public static string FolderNewProcedure => Get(nameof(FolderNewProcedure));
+
+    /// <summary>Key column: changing it may change related rows of other tables</summary>
+    public static string EditKeyWarning => Get(nameof(EditKeyWarning));
+
+    /// <summary>A key column will change</summary>
+    public static string ConfirmKeyChange => Get(nameof(ConfirmKeyChange));
+
+    /// <summary>A key column cannot be left without a value</summary>
+    public static string ErrorEditKeyNull => Get(nameof(ErrorEditKeyNull));
 
     /// <summary>Drop object</summary>
     public static string AdminDropObject => Get(nameof(AdminDropObject));

@@ -64,6 +64,21 @@ public sealed class DataEditingTests
         new(session, "table/main/t", changes, token);
 
     [Fact]
+    public async Task AKeyChange_IsAlwaysConfirmed_AndNeverLeftEmpty()
+    {
+        var (session, _) = Open();
+
+        var asked = await UseCase().ExecuteAsync(
+            Request(session, null, new RowChangeDto(RowChangeKind.Update, [1L], [new CellEditDto("id", "2")])), Ct);
+        var empty = await UseCase().ExecuteAsync(
+            Request(session, null, new RowChangeDto(RowChangeKind.Update, [1L], [new CellEditDto("id", null)])), Ct);
+
+        Assert.NotNull(asked.Value.Confirmation);
+        Assert.Empty(_connector.Commands);
+        Assert.Equal("edit.key_null", empty.Error!.Code);
+    }
+
+    [Fact]
     public async Task Update_InTest_RunsInOneTransaction_AndIsAudited()
     {
         var (id, session) = Open();

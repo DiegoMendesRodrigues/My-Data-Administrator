@@ -267,9 +267,9 @@ public sealed partial class TableBrowserViewModel
 
             var column = _columns[i];
             var value = raw?[i];
-            var editable = IsEditableValue(column, value) && (kind == RowChangeKind.Insert || !column.IsPrimaryKey);
-            var note = column.IsPrimaryKey && kind != RowChangeKind.Insert
-                ? Strings.EditKeyReadOnly
+            var editable = IsEditableValue(column, value);
+            var note = column.IsPrimaryKey && kind == RowChangeKind.Update && editable
+                ? Strings.EditKeyWarning
                 : IsEditableValue(column, value)
                     ? (column.Kind == BrowseValueKind.Binary ? (column.DataType ?? string.Empty) + " · " + Strings.EditBinaryHint : column.DataType ?? string.Empty)
                     : Strings.EditNotEditable;
@@ -344,7 +344,7 @@ public sealed partial class TableBrowserViewModel
     /// <summary>Whether the cell of <paramref name="column"/> in <paramref name="raw"/> can be changed.</summary>
     internal bool CanEditCell(IReadOnlyList<object?>? raw, int column) =>
         CanEdit && _columns is not null && raw is not null && column >= 0 && column < _columns.Count && !_unmapped.Contains(column)
-        && !_columns[column].IsPrimaryKey && IsEditableValue(_columns[column], raw[column]);
+        && IsEditableValue(_columns[column], raw[column]);
 
     internal bool IsBooleanColumn(int column) => _columns is not null && column >= 0 && column < _columns.Count && _columns[column].Kind == BrowseValueKind.Boolean;
 
@@ -825,7 +825,9 @@ public sealed partial class TableBrowserViewModel
             if (outcome.Confirmation is { } needed)
             {
                 _awaiting = request;
-                Confirmation = new ConfirmationPromptViewModel(needed);
+                var keys = _columns?.Where(c => c.IsPrimaryKey).Select(c => c.Name).ToHashSet(StringComparer.Ordinal) ?? [];
+                var changesKey = request.Changes.Any(c => c.Kind == RowChangeKind.Update && c.Values.Any(v => keys.Contains(v.Column)));
+                Confirmation = new ConfirmationPromptViewModel(needed, question: changesKey ? Strings.ConfirmKeyChange : null);
                 if (!outcome.TransactionUsed)
                 {
                     EditStatus = Strings.EditNoTransaction;

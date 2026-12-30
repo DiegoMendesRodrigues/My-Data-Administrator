@@ -71,7 +71,20 @@ internal sealed class ApplyDataChangesUseCase(
 
         var transactional = handle.Capabilities.GetState(CapabilityKeys.Transactions).IsUsable();
         var confirmed = false;
-        if (assessment.Decision == RiskDecision.Confirm || !transactional)
+        var changesKey = false;
+        if (request.Changes.Any(c => c.Kind == RowChangeKind.Update))
+        {
+            var key = await KeyChangesAsync(handle, request, cancellationToken);
+            if (key.IsFailure)
+            {
+                return key.IsCancelled ? Result<DataChangesResultDto>.Cancelled() : key.Error!;
+            }
+
+            changesKey = key.Value;
+        }
+
+        // A new key may be followed by rows of other tables (ON UPDATE CASCADE) that nothing on screen shows: always asked.
+        if (assessment.Decision == RiskDecision.Confirm || !transactional || changesKey)
         {
             // Without a transaction nothing can be undone (RN-MDA-010): the user always confirms.
             if (request.ConfirmationToken is null || !confirmationTokens.TryConsume(request.ConfirmationToken, request.SessionId, hash))
@@ -116,6 +129,30 @@ internal sealed class ApplyDataChangesUseCase(
             await auditRecorder.RecordAsync(new AuditEntry(
                 handle.Context, Guid.NewGuid(), StatementIntent.Write, assessment, confirmed, hash, request.Changes.Count, auditOutcome, errorCode, "data.edit"));
             return outcome;
+        }
+    }
+
+    private static async Task<Result<bool>> KeyChangesAsync(SessionHandle handle, ApplyDataChangesRequest request, CancellationToken cancellationToken)
+    {
+        if (!handle.Lifetime.TryBeginOperation(out var operation))
+        {
+            return ApplicationErrors.SessionNotFound;
+        }
+
+        using (operation)
+        {
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, handle.Lifetime.Closing);
+            var loaded = await BrowseTableDataUseCase.LoadColumnsAsync(handle, request.ObjectId, null, linked.Token);
+            if (loaded.IsFailure)
+            {
+                return loaded.IsCancelled ? Result<bool>.Cancelled() : loaded.Error!;
+            }
+
+            var keys = loaded.Value.Where(c => c.IsPrimaryKey).Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+            var changed = request.Changes.Where(c => c.Kind == RowChangeKind.Update).SelectMany(c => c.Values).Where(v => keys.Contains(v.Column)).ToList();
+            return changed.Any(v => v.Text is null)
+                ? Error.Validation("edit.key_null", "A key column cannot be left without a value.")
+                : changed.Count > 0;
         }
     }
 

@@ -681,9 +681,6 @@
   <data name="EditNoTransaction" xml:space="preserve">
     <value>Esta conexão não permite desfazer: o que já foi aplicado permanece.</value>
   </data>
-  <data name="EditKeyReadOnly" xml:space="preserve">
-    <value>chave primária (não editável)</value>
-  </data>
   <data name="EditNotEditable" xml:space="preserve">
     <value>tipo não editável</value>
   </data>
@@ -6739,5 +6736,14 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="FolderNewProcedure" xml:space="preserve">
     <value>Novo procedimento</value>
+  </data>
+  <data name="EditKeyWarning" xml:space="preserve">
+    <value>Coluna de chave: mudar o valor pode alterar linhas ligadas de outras tabelas.</value>
+  </data>
+  <data name="ConfirmKeyChange" xml:space="preserve">
+    <value>Uma coluna de chave vai mudar. Linhas de outras tabelas podem mudar junto (ON UPDATE CASCADE) ou a gravação pode ser recusada. Gravar?</value>
+  </data>
+  <data name="ErrorEditKeyNull" xml:space="preserve">
+    <value>Uma coluna de chave não pode ficar sem valor.</value>
   </data>
 </root>
