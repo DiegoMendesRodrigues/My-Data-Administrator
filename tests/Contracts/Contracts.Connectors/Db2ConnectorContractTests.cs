@@ -9,7 +9,8 @@ namespace MyDataAdministrator.ContractTests.Connectors;
 /// Contract suite against a disposable Db2 database, through the helper process. <c>MDA_TEST_DB2</c> is
 /// <c>host:port;database;user;password</c> of an administrator and <c>MDA_TEST_DB2_CLIENT</c> the folder of the IBM client
 /// (the provider <c>IBM.Data.Db2.dll</c> and its native library). Both are required: without them the suite is skipped.
-/// The IBM client is never redistributed (ADR-MDA-002), so this suite does not run in the public CI.
+/// The IBM client is never redistributed (ADR-MDA-002); db2.yml restores it on the runner only after the owner of the
+/// repository accepts the IBM licenses.
 /// </summary>
 public sealed class Db2ConnectorContractTests : ConnectorContractTests
 {
@@ -26,7 +27,7 @@ public sealed class Db2ConnectorContractTests : ConnectorContractTests
 
     protected override async Task<IDatabaseConnector> CreateConnectorAsync()
     {
-        // The IBM client belongs to the user and is not in the public CI: skip even where servers are required.
+        // The IBM client belongs to the user and only db2.yml has it: skip even where servers are required.
         Assert.SkipWhen(string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(Variable)) || string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(ClientVariable)),
             $"{Variable} and {ClientVariable} are not set: no Db2 server and client for the contract tests.");
         _parts = TestServers.ConnectionString(Variable, "contract tests").Split(';');

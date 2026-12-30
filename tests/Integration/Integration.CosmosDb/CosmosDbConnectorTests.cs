@@ -9,8 +9,8 @@ namespace MyDataAdministrator.IntegrationTests.CosmosDb;
 
 /// <summary>
 /// The read-only Cosmos DB connector against the emulator or a test account (ADR-MDA-038). <c>MDA_TEST_COSMOSDB</c> is
-/// <c>host:port;key</c> (localhost only trusts the emulator certificate); without it the tests are skipped, because the emulator is too
-/// heavy and too unstable on Linux for the regular CI job.
+/// <c>host:port;key</c>. The TLS certificate is validated: the CI emulator gets a certificate the runner trusts
+/// (start-test-databases.sh).
 /// </summary>
 public sealed class CosmosDbConnectorTests : IAsyncLifetime
 {
@@ -22,13 +22,9 @@ public sealed class CosmosDbConnectorTests : IAsyncLifetime
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private Dictionary<string, string> Provider => _endpoint.StartsWith("localhost", StringComparison.OrdinalIgnoreCase)
-        ? new Dictionary<string, string> { [CosmosDbConnectionFactory.InsecureTlsOption] = "true" }
-        : [];
-
     public async ValueTask InitializeAsync()
     {
-        var parts = TestServers.OptionalConnectionString("MDA_TEST_COSMOSDB", "Cosmos DB connector").Split(';');
+        var parts = TestServers.ConnectionString("MDA_TEST_COSMOSDB", "Cosmos DB connector").Split(';');
         (_endpoint, _key) = (parts[0], parts[1]);
 
         using var client = Admin();
@@ -58,16 +54,10 @@ public sealed class CosmosDbConnectorTests : IAsyncLifetime
         }
     }
 
-    private CosmosClient Admin() => new(
-        "https://" + _endpoint, _key,
-        new CosmosClientOptions
-        {
-            ConnectionMode = ConnectionMode.Gateway,
-            HttpClientFactory = () => new HttpClient(new HttpClientHandler { ServerCertificateCustomValidationCallback = (_, _, _, _) => _endpoint.StartsWith("localhost", StringComparison.OrdinalIgnoreCase) }),
-        });
+    private CosmosClient Admin() => new("https://" + _endpoint, _key, new CosmosClientOptions { ConnectionMode = ConnectionMode.Gateway });
 
     private ConnectionOptions Options() =>
-        new(_endpoint, _database, null, new SecretLease(_key.ToCharArray()), false, true, TimeSpan.FromSeconds(30), Provider);
+        new(_endpoint, _database, null, new SecretLease(_key.ToCharArray()), false, true, TimeSpan.FromSeconds(30), new Dictionary<string, string>());
 
     private static DatabaseCommand Command(string text) => new(text, new Dictionary<string, object?>(), 60, true);
 

@@ -103,6 +103,25 @@ if docker run -d --name mda-ferretdb -e FERRETDB_AUTH=false -p 27018:27017 ghcr.
   done
 fi
 
+# Azure Cosmos DB emulator vNext (ADR-MDA-103), a preview image pinned by digest. The SDK needs https and the connector
+# validates TLS, so the run makes its own certificate for localhost and trusts it. The emulator does not check the key.
+certpw="Mda-$(openssl rand -hex 12)"
+echo "::add-mask::${certpw}"
+cosmos_dir="${RUNNER_TEMP}/mda-cosmos"
+mkdir -p "${cosmos_dir}"
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \
+  -keyout "${cosmos_dir}/key.pem" -out "${cosmos_dir}/cosmos.crt" 2>/dev/null
+openssl pkcs12 -export -inkey "${cosmos_dir}/key.pem" -in "${cosmos_dir}/cosmos.crt" -out "${cosmos_dir}/cosmos.pfx" -passout "pass:${certpw}"
+chmod 644 "${cosmos_dir}/cosmos.pfx"
+sudo cp "${cosmos_dir}/cosmos.crt" /usr/local/share/ca-certificates/mda-cosmos.crt
+sudo update-ca-certificates >/dev/null
+docker run -d --name mda-cosmos -p 8081:8081 -p 8080:8080 -v "${cosmos_dir}/cosmos.pfx:/cert.pfx:ro" \
+  -e CERT_PATH=/cert.pfx -e CERT_SECRET="${certpw}" \
+  mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-latest@sha256:84c17aaea89478e4bad9a6136ef3980952c4e19d482d82306c8d756127082c37 \
+  --protocol https --enable-explorer false --enable-telemetry false >/dev/null
+wait_until mda-cosmos curl -fsS http://localhost:8080/ready
+echo "MDA_TEST_COSMOSDB=localhost:8081;$(openssl rand -base64 64 | tr -d '\n')" >> "${GITHUB_ENV}"
+
 # OpenSSH server for the tunnel tests (ADR-MDA-088). It shares the network of the runner, and the names db-postgres and
 # db-mysql exist only inside it: a connection that works with them went through the tunnel.
 ssh_passphrase="Mda-$(openssl rand -hex 12)"

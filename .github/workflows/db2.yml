@@ -1,0 +1,106 @@
+name: Db2
+
+# Db2 Community Edition is too heavy for the regular CI job (ADR-MDA-093): this workflow runs the contract suite of the
+# Db2 connector against a container, when the connector (or what it builds on) changes, weekly, or on demand.
+#
+# Running it accepts two IBM licenses: the one of the server image (LICENSE=accept) and the one of the client package
+# Net.IBM.Data.Db2-lnx (requireLicenseAcceptance). Only the owner of the repository can accept them, by creating the
+# repository variable MDA_DB2_LICENSE_ACCEPTED=true; without it nothing is downloaded or started.
+on:
+  pull_request:
+    paths:
+      - 'src/Connectors/Relational/Db2/**'
+      - 'src/Connectors/Relational/Common/**'
+      - 'src/Connectors/Isolation/**'
+      - 'src/Hosts/ConnectorHost/**'
+      - 'src/Engines/Sql/**'
+      - 'tests/Contracts/Contracts.Connectors/**'
+      - '.github/workflows/db2.yml'
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db2-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  CI: true
+
+jobs:
+  license:
+    name: Db2 license not accepted
+    if: vars.MDA_DB2_LICENSE_ACCEPTED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "::notice::Db2 tests skipped. Set the repository variable MDA_DB2_LICENSE_ACCEPTED=true to accept the IBM licenses and run them."
+
+  contract:
+    name: Db2 contract tests
+    if: vars.MDA_DB2_LICENSE_ACCEPTED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore MyDataAdministrator.sln --locked-mode
+
+      - name: Build
+        run: dotnet build MyDataAdministrator.sln -c Release --no-restore
+
+      - name: Start Db2
+        run: |
+          set -euo pipefail
+          password="Mda-$(openssl rand -hex 12)"
+          echo "::add-mask::${password}"
+          docker run -d --name mda-db2 --privileged -p 50000:50000 \
+            -e LICENSE=accept -e DB2INSTANCE=db2inst1 -e DB2INST1_PASSWORD="${password}" -e DBNAME=mdatest \
+            -e TO_CREATE_SAMPLEDB=false -e REPODB=false -e PERSISTENT_HOME=false -e BLU=false -e ENABLE_ORACLE_COMPATIBILITY=false \
+            icr.io/db2_community/db2:12.1.6.0@sha256:394fc08a7cf6be388e1740a26983fc01325a61718f85f307b14074d2d4ebb938 >/dev/null
+          for _ in $(seq 1 180); do
+            if docker logs mda-db2 2>&1 | grep -q "Setup has completed"; then
+              echo "MDA_TEST_DB2=localhost:50000;mdatest;db2inst1;${password}" >> "${GITHUB_ENV}"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Db2 did not finish its setup."
+          docker logs mda-db2 | tail -n 100
+          exit 1
+
+      - name: Restore the IBM client outside the repository
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/db2client"
+          cd "${RUNNER_TEMP}/db2client"
+          dotnet new classlib -f net10.0 -o probe --no-restore
+          cd probe
+          rm -f ./*.cs
+          dotnet add package Net.IBM.Data.Db2-lnx --version 10.0.0.400
+          dotnet publish -c Release -r linux-x64 --self-contained false -o "${RUNNER_TEMP}/db2client/out"
+          library="$(find "${RUNNER_TEMP}/db2client/out" -name 'libdb2.so*' | head -n 1)"
+          if [ -z "${library}" ] || [ ! -f "${RUNNER_TEMP}/db2client/out/IBM.Data.Db2.dll" ]; then
+            find "${RUNNER_TEMP}/db2client/out" -maxdepth 3
+            echo "::error::The IBM client was not found in the published folder."
+            exit 1
+          fi
+          echo "MDA_TEST_DB2_CLIENT=${RUNNER_TEMP}/db2client/out" >> "${GITHUB_ENV}"
+          echo "LD_LIBRARY_PATH=$(dirname "${library}")" >> "${GITHUB_ENV}"
+
+      - name: Db2 contract tests
+        run: dotnet test --project tests/Contracts/Contracts.Connectors/Contracts.Connectors.csproj -c Release --no-build --filter-class "*Db2ConnectorContractTests"
