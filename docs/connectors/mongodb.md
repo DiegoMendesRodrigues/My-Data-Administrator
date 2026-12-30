@@ -59,3 +59,7 @@ O editor aceita **um comando JSON de leitura** (não é SQL). O Security Engine 
 - **Agrupamento e gráficos:** só sobre as linhas carregadas.
 - **Mapa:** documentos GeoJSON.
 - **Backup** (ADR-MDA-059): `mongodump`; o FerretDB não tem.
+
+## Usuários e permissões (ADR-MDA-104)
+
+- Por `createUser`, `updateUser`, `dropUser`, `createRole` e papéis; o nome é `banco.usuario`. Privilégios chegam pelos papéis. No Atlas o servidor recusa: os usuários são geridos no painel.

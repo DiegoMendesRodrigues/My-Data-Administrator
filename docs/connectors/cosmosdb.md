@@ -28,3 +28,7 @@ Uma instrução `SELECT` da API NoSQL por execução. O container é o identific
 ## Ferramentas de dados (Fase 11)
 
 Sem busca no banco, sem comparação de dados, gerador, transferência ou edição. Agrupamento, gráficos, painel Valor e mapa por latitude e longitude valem sobre as linhas carregadas ([README.md](README.md#ferramentas-de-dados-fase-11)).
+
+## Usuários e permissões (ADR-MDA-104)
+
+- Não suportado: o acesso é pelo RBAC do Azure e pelo Entra ID.

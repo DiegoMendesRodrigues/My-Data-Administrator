@@ -20,6 +20,8 @@ public sealed class CouchbaseConnector : IDatabaseConnector, ICapabilityProvider
 
     private const string ReadOnlyNote = "Statements are read-only (ADR-MDA-036); writes go through the screens of one document or container (ADR-MDA-096, 100).";
 
+    private static readonly CouchbaseAccessEditor Access = new();
+
     private static readonly CouchbaseDocumentEditor Editor = new();
 
     private static readonly CouchbaseContainerAdmin Admin = new();
@@ -64,6 +66,9 @@ public sealed class CouchbaseConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IContainerAdminProvider ContainerAdmin => Admin;
+
+    /// <inheritdoc />
+    public IAccessControlProvider AccessControl => Access;
 
     /// <inheritdoc />
     public IAdminActionProvider AdminActions => _unsupported;

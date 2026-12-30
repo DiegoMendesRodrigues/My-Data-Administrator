@@ -27,3 +27,7 @@ Uma instrução SQL++ `SELECT` (ou `WITH … SELECT`) por execução. O que escr
 ## Ferramentas de dados (Fase 11)
 
 Sem busca no banco, sem comparação de dados, gerador, transferência ou edição. Agrupamento, gráficos, painel Valor e mapa por latitude e longitude valem sobre as linhas carregadas ([README.md](README.md#ferramentas-de-dados-fase-11)).
+
+## Usuários e permissões (ADR-MDA-104)
+
+- Usuários locais por `/settings/rbac`; os papéis são os do servidor (`papel[bucket]`). No Capella o servidor recusa.

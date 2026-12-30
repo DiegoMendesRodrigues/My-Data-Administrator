@@ -27,3 +27,7 @@ CQL com uma única instrução `SELECT` por execução; qualquer outra coisa é 
 ## Ferramentas de dados (Fase 11)
 
 Sem busca no banco, sem comparação de dados, gerador, transferência ou edição. Agrupamento, gráficos, painel Valor e mapa por latitude e longitude valem sobre as linhas carregadas ([README.md](README.md#ferramentas-de-dados-fase-11)).
+
+## Usuários e permissões (ADR-MDA-104)
+
+- Papéis, `GRANT` e `REVOKE`; exigem `PasswordAuthenticator` e `CassandraAuthorizer` no servidor. No Keyspaces o servidor recusa.

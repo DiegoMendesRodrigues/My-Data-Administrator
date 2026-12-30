@@ -165,7 +165,7 @@
       </StackPanel>
 
       <StackPanel Spacing="8" IsVisible="{Binding !IsNew}">
-        <StackPanel Spacing="8" IsVisible="{Binding IsNotPublic}">
+        <StackPanel Spacing="8" IsVisible="{Binding ShowRoles}">
           <Border Classes="section">
             <TextBlock Text="{x:Static res:Strings.SecurityMemberOf}" FontWeight="SemiBold" />
           </Border>
@@ -205,6 +205,7 @@
         <StackPanel Spacing="8" IsEnabled="{Binding CanEdit}" IsVisible="{Binding IsNotPublic}">
           <TextBlock Classes="help" Text="{x:Static res:Strings.SecurityRevokeHelp}" />
           <Button services:ButtonIcon.Name="Delete" Name="PrincipalRevokeButton" Content="{x:Static res:Strings.SecurityRevoke}" Command="{Binding AddRevokeCommand}" />
+          <StackPanel Spacing="8" IsVisible="{Binding ShowGrants}">
           <TextBlock Classes="group" Text="{x:Static res:Strings.SecurityGrantGroup}" />
           <TextBlock Classes="help" Text="{x:Static res:Strings.SecurityGrantHelp}" />
           <StackPanel Classes="field">
@@ -249,6 +250,7 @@
           </StackPanel>
           <CheckBox Content="{x:Static res:Strings.SecurityGrantOption}" IsChecked="{Binding GrantWithOption}" />
           <Button IsVisible="{Binding ShowObjectFields}" services:ButtonIcon.Name="Add" Name="PrincipalGrantButton" Content="{x:Static res:Strings.SecurityGrant}" Command="{Binding AddGrantCommand}" />
+          </StackPanel>
         </StackPanel>
       </StackPanel>
     </StackPanel>

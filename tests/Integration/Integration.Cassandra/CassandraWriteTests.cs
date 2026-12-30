@@ -1,5 +1,6 @@
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Connectors.Cassandra;
+using MyDataAdministrator.Security;
 using MyDataAdministrator.TestSupport;
 
 namespace MyDataAdministrator.IntegrationTests.Cassandra;
@@ -17,9 +18,9 @@ public sealed class CassandraWriteTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        var endpoint = TestServers.ConnectionString("MDA_TEST_CASSANDRA", "Cassandra writes");
+        var server = TestServers.ConnectionString("MDA_TEST_CASSANDRA", "Cassandra writes").Split(';');
         var opened = await _connector.ConnectionFactory.OpenAsync(
-            new ConnectionOptions(endpoint, null, null, null, false, false, TimeSpan.FromSeconds(30), new Dictionary<string, string>()), Ct);
+            new ConnectionOptions(server[0], null, server[1], new SecretLease(server[2].ToCharArray()), false, false, TimeSpan.FromSeconds(30), new Dictionary<string, string>()), Ct);
         Assert.True(opened.IsSuccess, opened.Error?.Message);
         _session = opened.Value;
         await DoAsync(ContainerActionKind.CreateDatabase, string.Empty, _keyspace, """{"class":"SimpleStrategy","replication_factor":1}""");

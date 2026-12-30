@@ -24,6 +24,8 @@ public class RedisConnector : IDatabaseConnector, ICapabilityProvider
 
     private const string ReadOnlyNote = "Commands are read-only (ADR-MDA-024); only one key at a time is changed (ADR-MDA-081).";
 
+    private static readonly RedisAccessEditor Access = new();
+
     private static readonly RedisKeyEditor Editor = new();
 
     private static readonly RedisContainerAdmin Admin = new();
@@ -74,6 +76,9 @@ public class RedisConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IContainerAdminProvider ContainerAdmin => Admin;
+
+    /// <inheritdoc />
+    public IAccessControlProvider AccessControl => Access;
 
     /// <inheritdoc />
     public IAdminActionProvider AdminActions => _unsupported;

@@ -26,3 +26,7 @@ JSON, o mesmo envelope do MongoDB: `{"find":"banco","filter":{"qty":{"$gte":7}},
 ## Ferramentas de dados (Fase 11)
 
 Sem busca no banco, sem comparação de dados, gerador, transferência ou edição. Agrupamento, gráficos, painel Valor e mapa por latitude e longitude valem sobre as linhas carregadas ([README.md](README.md#ferramentas-de-dados-fase-11)).
+
+## Usuários e permissões (ADR-MDA-104)
+
+- Documentos de `_users`, administradores do nó e `_security` (MEMBER e ADMIN por banco). Um papel é só um nome: aparece quando um usuário ou um banco o tem, e não é criado aqui. O último membro de um banco não é removido, para não abrir o banco a todos.

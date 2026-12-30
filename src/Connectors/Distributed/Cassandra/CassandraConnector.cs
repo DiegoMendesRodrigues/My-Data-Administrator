@@ -20,6 +20,8 @@ public sealed class CassandraConnector : IDatabaseConnector, ICapabilityProvider
 
     private const string ReadOnlyNote = "Statements are read-only (ADR-MDA-035); writes go through the screens of one row or object (ADR-MDA-096, 101).";
 
+    private static readonly CassandraAccessEditor Access = new();
+
     private static readonly CassandraDocumentEditor Editor = new();
 
     private static readonly CassandraContainerAdmin Admin = new();
@@ -67,6 +69,9 @@ public sealed class CassandraConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IContainerAdminProvider ContainerAdmin => Admin;
+
+    /// <inheritdoc />
+    public IAccessControlProvider AccessControl => Access;
 
     /// <inheritdoc />
     public IAdminActionProvider AdminActions => _unsupported;

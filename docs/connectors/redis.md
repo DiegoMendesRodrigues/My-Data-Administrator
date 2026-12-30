@@ -48,3 +48,7 @@ O editor aceita **um comando JSON de leitura** (não é SQL), com exatamente um 
 ## Ferramentas de dados (Fase 11)
 
 Sem busca no banco e sem transferência. Agrupamento e gráficos valem só sobre as linhas carregadas. Backup (ADR-MDA-059): `redis-cli --rdb`, também no Valkey.
+
+## Usuários e permissões (ADR-MDA-104)
+
+- Usuários ACL: criar, ligar e desligar, senha, excluir, categorias de comandos e padrões de chave e de canal. Padrões de chave e canal não são removidos um a um. As mudanças ficam na memória até `ACL SAVE` ou `CONFIG REWRITE` (há um aviso). Em cluster só o nó da conexão é alterado. ElastiCache, Azure Cache e Memorystore geridos pelo provedor recusam.

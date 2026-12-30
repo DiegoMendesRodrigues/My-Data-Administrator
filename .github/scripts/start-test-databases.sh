@@ -70,10 +70,12 @@ docker run -d --name mda-dynamodb -p 8000:8000 amazon/dynamodb-local:latest -jar
 wait_until mda-dynamodb curl -sS -o /dev/null http://localhost:8000/
 echo "MDA_TEST_DYNAMODB=localhost:8000" >> "${GITHUB_ENV}"
 
-# Cassandra 5 without authentication (ADR-MDA-035), with a small heap: the connector tests create and drop their own keyspace.
-docker run -d --name mda-cassandra -e MAX_HEAP_SIZE=512M -e HEAP_NEWSIZE=128M -p 9042:9042 cassandra:5.0 >/dev/null
-wait_until mda-cassandra docker exec mda-cassandra cqlsh -e "describe keyspaces"
-echo "MDA_TEST_CASSANDRA=localhost:9042" >> "${GITHUB_ENV}"
+# Cassandra 5 (ADR-MDA-035) with authentication and authorization on, for the role tests (ADR-MDA-104), and a small heap:
+# the connector tests create and drop their own keyspace. The default superuser of the image is used; the container is disposable.
+docker run -d --name mda-cassandra -e MAX_HEAP_SIZE=512M -e HEAP_NEWSIZE=128M -p 9042:9042 --entrypoint bash cassandra:5.0 -c \
+  "sed -i '/^[[:space:]]*#/!{s/AllowAllAuthenticator/PasswordAuthenticator/;s/AllowAllAuthorizer/CassandraAuthorizer/}' /etc/cassandra/cassandra.yaml && exec docker-entrypoint.sh cassandra -f" >/dev/null
+wait_until mda-cassandra docker exec mda-cassandra cqlsh -u cassandra -p cassandra -e "describe keyspaces"
+echo "MDA_TEST_CASSANDRA=localhost:9042;cassandra;cassandra" >> "${GITHUB_ENV}"
 
 # MongoDB 8 without authentication (ADR-MDA-023): the connector tests create and drop their own database.
 docker run -d --name mda-mongodb -p 27017:27017 mongo:8 >/dev/null

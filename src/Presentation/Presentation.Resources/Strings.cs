@@ -6986,4 +6986,7 @@ public static class Strings
 
     /// <summary>Text of <c>ContainerDropContainerMenu</c>.</summary>
     public static string ContainerDropContainerMenu => Get(nameof(ContainerDropContainerMenu));
+
+    /// <summary>Text of <c>SecurityWarnNotSaved</c>.</summary>
+    public static string SecurityWarnNotSaved => Get(nameof(SecurityWarnNotSaved));
 }

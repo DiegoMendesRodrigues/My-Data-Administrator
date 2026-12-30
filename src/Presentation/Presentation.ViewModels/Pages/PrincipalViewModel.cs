@@ -284,6 +284,12 @@ public sealed partial class PrincipalViewModel : PageViewModel
     /// <summary>Whether this is not <see cref="IsPublic"/>.</summary>
     public bool IsNotPublic => !IsPublic;
 
+    /// <summary>Whether the roles of the principal are shown.</summary>
+    public bool ShowRoles => !IsPublic && _features?.Roles != false;
+
+    /// <summary>Whether privileges can be given here.</summary>
+    public bool ShowGrants => !IsPublic && _features?.Privileges.Count != 0;
+
     private bool IsRole { get; set; }
 
     // Whether the server says this is the user of the connection, whose password the vault keeps.
@@ -679,6 +685,8 @@ public sealed partial class PrincipalViewModel : PageViewModel
         ShowValidUntil = Has(nameof(PrincipalOptions.ValidUntil)) && ShowCanLogin && AttributeCanLogin;
         ShowLogin = Has(nameof(PrincipalOptions.Login)) && IsNew && !isRole && !NewInServer;
         OnPropertyChanged(nameof(ShowAdminOption));
+        OnPropertyChanged(nameof(ShowRoles));
+        OnPropertyChanged(nameof(ShowGrants));
         ShowPassword = !isRole && isLogin;
         ShowForm = !IsPublic && (IsNew || ShowCanLogin || ShowAccountPermissions || ShowPassword);
         OnPropertyChanged(nameof(Intro));
@@ -889,6 +897,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
         }
         else if (type == "global")
         {
+            // Every object: the server has nothing to name.
             objects.Add((null, "*"));
         }
 
@@ -1049,6 +1058,7 @@ public sealed partial class PrincipalViewModel : PageViewModel
         AccessWarningKind.Drop => Strings.SecurityWarnDrop,
         AccessWarningKind.Public => Strings.SecurityWarnPublic,
         AccessWarningKind.LastSuperuser => Strings.SecurityWarnSuperuser,
+        AccessWarningKind.NotSaved => Strings.SecurityWarnNotSaved,
         _ => Strings.SecurityWarnPartial,
     };
 

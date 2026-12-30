@@ -24,6 +24,10 @@ public class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
 
     private const string ReadOnlyNote = "Commands are read-only (ADR-MDA-023); writes go through the screens of one document or one collection (ADR-MDA-080, 096).";
 
+    private static readonly MongoDbAccessEditor Access = new(roles: true);
+
+    private static readonly MongoDbAccessEditor FerretAccess = new(roles: false);
+
     private static readonly MongoDbDocumentEditor Editor = new();
 
     private static readonly MongoDbContainerAdmin Admin = new(new HashSet<ContainerActionKind>(
@@ -86,6 +90,9 @@ public class MongoDbConnector : IDatabaseConnector, ICapabilityProvider
 
     /// <inheritdoc />
     public IContainerAdminProvider ContainerAdmin => Descriptor.Id == Id ? Admin : FerretAdmin;
+
+    /// <inheritdoc />
+    public IAccessControlProvider AccessControl => Descriptor.Id == Id ? Access : FerretAccess;
 
     /// <inheritdoc />
     public IAdminActionProvider AdminActions => _unsupported;

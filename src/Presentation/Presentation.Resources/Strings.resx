@@ -6875,4 +6875,7 @@ Restaurar substitui os dados atuais.</value>
   <data name="ContainerDropContainerMenu" xml:space="preserve">
     <value>Excluir container...</value>
   </data>
+  <data name="SecurityWarnNotSaved" xml:space="preserve">
+    <value>O servidor esquece a mudança ao reiniciar; grave nele com ACL SAVE ou CONFIG REWRITE.</value>
+  </data>
 </root>

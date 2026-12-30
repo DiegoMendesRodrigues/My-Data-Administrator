@@ -14,3 +14,7 @@ FerretDB fala o protocolo do MongoDB; o conector reaproveita o do MongoDB com ID
 ## Limitações
 
 - As do mongodb; além disso, o servidor pode não implementar tudo o que o mongodb implementa (a leitura do que faltar volta como erro do servidor, não como falha do conector).
+
+## Usuários e permissões (ADR-MDA-104)
+
+- Só usuários (criar, senha, excluir), sem papéis. O suporte depende do que o FerretDB implementa: **parcial**.

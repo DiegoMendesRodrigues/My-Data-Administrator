@@ -6875,4 +6875,7 @@ A restore replaces the current data.</value>
   <data name="ContainerDropContainerMenu" xml:space="preserve">
     <value>Drop container...</value>
   </data>
+  <data name="SecurityWarnNotSaved" xml:space="preserve">
+    <value>The server forgets the change on restart; save it there with ACL SAVE or CONFIG REWRITE.</value>
+  </data>
 </root>

@@ -14,3 +14,7 @@ Valkey fala o protocolo do Redis; o conector reaproveita o do Redis com ID, mani
 ## Limitações
 
 - As do redis; além disso, o servidor pode não implementar tudo o que o redis implementa (a leitura do que faltar volta como erro do servidor, não como falha do conector).
+
+## Usuários e permissões (ADR-MDA-104)
+
+- Como no Redis (usuários ACL), com o aviso de `ACL SAVE` ou `CONFIG REWRITE`.

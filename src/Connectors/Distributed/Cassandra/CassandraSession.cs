@@ -12,6 +12,9 @@ internal sealed class CassandraSession(ICluster cluster, ISession session, strin
 
     public ISession Driver => session;
 
+    /// <summary>User of the profile; null without authentication.</summary>
+    public string? UserName { get; init; }
+
     /// <summary>Keyspace of the profile; null when the profile names none.</summary>
     public string? Keyspace => keyspace;
 
