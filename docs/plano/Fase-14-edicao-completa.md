@@ -333,7 +333,7 @@ Importação e exportação em massa nos não relacionais; integração com IAM 
 - Criação de arquivo sobrescrever algo (coberta por teste).
 - Custo real em DynamoDB, Cosmos e Couchbase ao criar recursos.
 
-## Andamento em 27/12/2026
+## Andamento em 30/12/2026
 
 | Sprint | Situação |
 |---|---|
@@ -344,4 +344,5 @@ Importação e exportação em massa nos não relacionais; integração com IAM 
 | 113 | Feita: alteração concorrente, edição de coluna de chave, LOB de texto e binário até 16 MiB, Aurora DSQL Parcial em `data.edit`. A chave alterada e a concorrência têm teste de contrato (servidores só no CI); o LOB não foi testado em servidor. |
 | 114 | Feita: tela de tabela no Firebird (também sem esquemas) e no Db2. No Db2, mudanças que exigiriam REORG ficam bloqueadas e o conector segue Parcial (nunca executado). Firebird só no CI. O Aurora DSQL Parcial entrou na 113. |
 | 115 | Feita: usuários e papéis no Oracle e no Firebird (ida e volta só no CI), usuários contidos no Azure SQL Database e usuários no SingleStore (os dois Parciais, nunca executados; no SingleStore as visões de privilégios não foram confirmadas na documentação e não há papéis). |
-| 112, 114 a 125 | Não iniciadas. |
+| 116 | Feita: porta `IContainerAdminProvider`, capacidades `data.container_admin` e `data.index_admin`, MongoDB (bancos, coleções, índices, views, validadores) e FerretDB (bancos, coleções e índices). Valores aninhados são editados dentro do campo de topo. Servidores só no CI. |
+| 117 a 125 | Não iniciadas. |

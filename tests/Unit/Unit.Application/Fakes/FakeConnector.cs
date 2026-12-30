@@ -37,6 +37,8 @@ internal sealed class FakeConnector : IDatabaseConnector, IConnectionFactory, IQ
 
     public IKeyValueEditProvider? KeyValueEditor { get; set; }
 
+    public IContainerAdminProvider? ContainerAdmin { get; set; }
+
     public IMonitoringProvider? Monitoring { get; set; }
 
     public ICatalogProvider? Catalog { get; set; }

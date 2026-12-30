@@ -17,6 +17,8 @@ public static class ReadOnlyCapabilities
         new(CapabilityKeys.DataEdit, CapabilityState.Unsupported, note),
         new(CapabilityKeys.DocumentEdit, CapabilityState.Unsupported, "The connector does not edit documents."),
         new(CapabilityKeys.KeyEdit, CapabilityState.Unsupported, "The connector does not edit keys."),
+        new(CapabilityKeys.ContainerAdmin, CapabilityState.Unsupported, note),
+        new(CapabilityKeys.IndexAdmin, CapabilityState.Unsupported, note),
         new(CapabilityKeys.DataExport, CapabilityState.Unsupported, note),
         new(CapabilityKeys.DataImport, CapabilityState.Unsupported, note),
         new(CapabilityKeys.AdminTableCreate, CapabilityState.Unsupported, note),

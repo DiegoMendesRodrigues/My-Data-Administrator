@@ -39,9 +39,7 @@ internal static class MongoDbCatalog
             return MongoDbErrors.SessionMismatch;
         }
 
-        var answer = await mongo.Client.GetDatabase("admin")
-            .RunCommandAsync<BsonDocument>(new BsonDocument("usersInfo", new BsonDocument("forAllDBs", true)), cancellationToken: cancellationToken)
-            .ConfigureAwait(false);
+        var answer = await MongoDbReadCommands.UsersAsync(mongo.Client, cancellationToken).ConfigureAwait(false);
         return answer.GetValue("users", new BsonArray()).AsBsonArray.OfType<BsonDocument>().Select(u => Item(
             ("item_key", u.GetValue("_id", u.GetValue("user", "")).ToString()),
             ("name", u.GetValue("user", "").ToString()),
@@ -57,9 +55,7 @@ internal static class MongoDbCatalog
             return MongoDbErrors.SessionMismatch;
         }
 
-        var info = await mongo.Client.GetDatabase("admin")
-            .RunCommandAsync<BsonDocument>(new BsonDocument("buildInfo", 1), cancellationToken: cancellationToken)
-            .ConfigureAwait(false);
+        var info = await MongoDbReadCommands.BuildInfoAsync(mongo.Client, cancellationToken).ConfigureAwait(false);
         return info.Elements.Where(e => e.Name != "ok" && !e.Value.IsBsonDocument)
             .Select(e => Item(("name", e.Name), ("value", e.Value.ToString()))).ToArray();
     }

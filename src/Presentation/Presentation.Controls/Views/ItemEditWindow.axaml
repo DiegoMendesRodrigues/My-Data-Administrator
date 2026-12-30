@@ -15,7 +15,7 @@
           <DataTemplate DataType="items:DocumentEditViewModel">
             <StackPanel Spacing="8">
               <TextBox Name="DocumentText" Text="{Binding Text}" IsReadOnly="{Binding IsTextReadOnly}" AcceptsReturn="True" TextWrapping="NoWrap"
-                       Height="{Binding TextHeight}" FontSize="12" AutomationProperties.Name="{Binding Title}"
+                       Height="300" FontSize="12" AutomationProperties.Name="{Binding Title}"
                        FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace" />
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button services:ButtonIcon.Name="Search" Name="DocumentReviewButton" Classes="accent" Content="{Binding ReviewText}"
@@ -23,6 +23,22 @@
                 <Button services:ButtonIcon.Name="Text" Content="{Binding FormatText}" Command="{Binding FormatCommand}"
                         IsVisible="{Binding CanFormat}" />
               </StackPanel>
+            </StackPanel>
+          </DataTemplate>
+          <DataTemplate DataType="items:ContainerEditViewModel">
+            <StackPanel Spacing="8">
+              <StackPanel Spacing="4" IsVisible="{Binding ShowsName}">
+                <TextBlock Text="{Binding NameLabel}" />
+                <TextBox Name="ContainerName" Text="{Binding Name}" AutomationProperties.Name="{Binding NameLabel}" />
+              </StackPanel>
+              <StackPanel Spacing="4" IsVisible="{Binding ShowsDefinition}">
+                <TextBlock Text="{Binding DefinitionLabel}" />
+                <TextBox Name="ContainerDefinition" Text="{Binding Definition}" AcceptsReturn="True" TextWrapping="NoWrap"
+                         Height="{Binding DefinitionHeight}" FontSize="12" AutomationProperties.Name="{Binding DefinitionLabel}"
+                         FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace" />
+              </StackPanel>
+              <Button services:ButtonIcon.Name="Search" Name="ContainerReviewButton" Classes="accent" Content="{Binding ReviewText}"
+                      Command="{Binding ReviewCommand}" IsVisible="{Binding ShowsReview}" />
             </StackPanel>
           </DataTemplate>
           <DataTemplate DataType="items:KeyEditViewModel">

@@ -4,8 +4,8 @@ using MyDataAdministrator.Domain.Connections;
 namespace MyDataAdministrator.Connectors.CouchDb;
 
 /// <summary>One HTTP client with the credentials of the profile. There are no transactions in this read-only connector.</summary>
-internal sealed class CouchDbSession(HttpClient client, string? database, SessionDescriptor descriptor)
-    : ReadOnlyDatabaseSession(descriptor, CouchDbErrors.Unsupported)
+internal sealed class CouchDbSession(HttpClient client, string? database, bool readOnly, SessionDescriptor descriptor)
+    : ReadOnlyDatabaseSession(descriptor, readOnly, CouchDbErrors.Unsupported)
 {
     public HttpClient Client => client;
 

@@ -109,6 +109,8 @@ public sealed class OdbcConnector : IDatabaseConnector, ICapabilityProvider
                 No(CapabilityKeys.SchemaTransactionalDdl),
                 No(CapabilityKeys.DataEdit),
                 No(CapabilityKeys.DocumentEdit),
+                No(CapabilityKeys.ContainerAdmin),
+                No(CapabilityKeys.IndexAdmin),
                 No(CapabilityKeys.KeyEdit),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 No(CapabilityKeys.DataImport),

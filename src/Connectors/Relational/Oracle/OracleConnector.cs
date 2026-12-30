@@ -105,6 +105,8 @@ public sealed class OracleConnector : IDatabaseConnector, ICapabilityProvider
                 new(CapabilityKeys.SchemaTransactionalDdl, CapabilityState.Unsupported, "Oracle commits each DDL statement on its own; a failure in the middle leaves the earlier steps applied."),
                 new(CapabilityKeys.DataEdit, CapabilityState.Complete),
                 new(CapabilityKeys.DocumentEdit, CapabilityState.Unsupported, "A relational database has no documents to edit."),
+                new(CapabilityKeys.ContainerAdmin, CapabilityState.Unsupported, "A relational database is administered by its own screens."),
+                new(CapabilityKeys.IndexAdmin, CapabilityState.Unsupported, "A relational database is administered by its own screens."),
                 new(CapabilityKeys.KeyEdit, CapabilityState.Unsupported, "A relational database has no keys to edit."),
                 new(CapabilityKeys.DataExport, CapabilityState.Complete),
                 new(CapabilityKeys.DataImport, CapabilityState.Partial, "Rows go one INSERT each, so large imports are slower than in the other relational connectors."),

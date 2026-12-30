@@ -1,0 +1,66 @@
+using System.Text.RegularExpressions;
+using Mono.Cecil;
+using Mono.Cecil.Cil;
+using static MyDataAdministrator.Architecture.Tests.ProductionAssemblies;
+
+namespace MyDataAdministrator.Architecture.Tests;
+
+/// <summary>
+/// In a non-relational connector only the types whose names end in <c>Editor</c> or <c>ContainerAdmin</c> call a method that
+/// writes (ADR-MDA-081, ADR-MDA-096); MongoDB commands are also run by its closed list of reads.
+/// </summary>
+public sealed partial class NonRelationalWriteRuleTests
+{
+    [GeneratedRegex("^(CreateTransaction|CreateBatch|Publish|ScriptEvaluate|Flush|Lock|GeoAdd|GeoRemove|HyperLogLogAdd|HyperLogLogMerge|Vector(Set)?Add)"
+        + "|^Key(Delete|Expire|Persist|Rename|Copy|Move|Restore|Touch|Migrate)"
+        + "|^(String|Hash|List|Set|SortedSet|Stream)[A-Za-z]*(Set|Add|Remove|Delete|Push|Pop|Insert|Trim|Move|Increment|Decrement|Append|Store|Acknowledge|Claim|Trim)(Async|If[A-Za-z]*Async|IfNotExistsAsync)?$")]
+    private static partial Regex RedisWrites();
+
+    [GeneratedRegex("^(Insert|Update|Replace|Delete|FindOneAnd|BulkWrite|Create|Drop|Rename|RunCommand)")]
+    private static partial Regex MongoWrites();
+
+    [Theory]
+    [InlineData("Connectors.Redis", "StackExchange.Redis", 10)]
+    [InlineData("Connectors.MongoDb", "MongoDB.Driver", 8)]
+    public void OnlyTheWriters_CallMethodsThatWrite(string assembly, string driver, int minimum)
+    {
+        var redis = driver == "StackExchange.Redis";
+        var writes = redis ? RedisWrites() : MongoWrites();
+        var path = All.Single(a => a.GetName().Name!.EndsWith(assembly, StringComparison.Ordinal)).Location;
+        using var module = ModuleDefinition.ReadModule(path);
+        var callers = new SortedSet<string>(StringComparer.Ordinal);
+        var found = 0;
+        foreach (var type in module.GetTypes())
+        {
+            // Lambdas and async state machines are nested in the type that declares them.
+            var owner = type;
+            while (owner.DeclaringType is not null)
+            {
+                owner = owner.DeclaringType;
+            }
+
+            foreach (var instruction in type.Methods.Where(m => m.HasBody).SelectMany(m => m.Body.Instructions))
+            {
+                if ((instruction.OpCode == OpCodes.Call || instruction.OpCode == OpCodes.Callvirt) && instruction.Operand is MethodReference method
+                    && method.DeclaringType.Namespace.StartsWith(driver, StringComparison.Ordinal)
+                    && method.DeclaringType.Name is var declaring && declaring != "Condition"
+                    && (redis || declaring.StartsWith("IMongo", StringComparison.Ordinal))
+                    && writes.IsMatch(method.Name))
+                {
+                    if (owner.Name.EndsWith("Editor", StringComparison.Ordinal) || owner.Name.EndsWith("ContainerAdmin", StringComparison.Ordinal))
+                    {
+                        found++;
+                    }
+                    else if (owner.Name != "MongoDbReadCommands")
+                    {
+                        callers.Add($"{owner.FullName}: {method.Name}");
+                    }
+                }
+            }
+        }
+
+        // The rule must see the writes of the writers, or it checks nothing.
+        Assert.True(found >= minimum, $"Only {found} writes found in the writers.");
+        Assert.Empty(callers);
+    }
+}

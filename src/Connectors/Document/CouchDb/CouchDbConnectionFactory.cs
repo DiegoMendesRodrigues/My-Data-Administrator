@@ -45,7 +45,7 @@ internal sealed class CouchDbConnectionFactory(TimeProvider timeProvider) : ICon
             SessionId.New(), options.ConnectionId, new ConnectorId(CouchDbConnector.Id), opened.Value.Identity, opened.Value.Version,
             timeProvider.GetUtcNow(), SessionState.Open);
         var database = string.IsNullOrWhiteSpace(options.DatabaseOrCatalog) ? null : options.DatabaseOrCatalog.Trim();
-        return new CouchDbSession(opened.Value.Client, database, descriptor);
+        return new CouchDbSession(opened.Value.Client, database, options.ReadOnly, descriptor);
     }
 
     public Result<TunnelTarget> TunnelTargetFor(ConnectionOptions options) => new TunnelTarget.Dynamic();

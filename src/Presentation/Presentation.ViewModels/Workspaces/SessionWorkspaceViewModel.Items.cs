@@ -1,4 +1,6 @@
 using System.Globalization;
+using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Contracts.ItemEditing;
 using MyDataAdministrator.Presentation.ViewModels.Items;
 
 namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
@@ -7,11 +9,14 @@ namespace MyDataAdministrator.Presentation.ViewModels.Workspaces;
 // cases check the capability and the read-only profile again.
 public sealed partial class SessionWorkspaceViewModel
 {
+    /// <summary>What can be written in this session, from its capabilities (ADR-MDA-096).</summary>
+    public ItemWriteSupportDto ItemWrites { get; set; } = ItemWriteSupportDto.None;
+
     /// <summary>Whether documents of this connection can be edited.</summary>
-    public bool CanEditDocuments => Profile.ConnectorId == "mongodb" && !Profile.ReadOnly;
+    public bool CanEditDocuments => ItemWrites.Documents;
 
     /// <summary>Whether keys of this connection can be edited.</summary>
-    public bool CanEditKeys => Profile.ConnectorId == "redis" && !Profile.ReadOnly;
+    public bool CanEditKeys => ItemWrites.Keys;
 
     /// <summary>
     /// The window that edits the document <paramref name="documentId"/> of a collection, or a new one; <paramref name="saved"/>
@@ -30,17 +35,13 @@ public sealed partial class SessionWorkspaceViewModel
         return CreateDocumentEdit(node.Object.Id, node.Object.Name, null, DocumentEditMode.New, () => Task.CompletedTask);
     }
 
-    /// <summary>The window that creates a collection in a database, or drops the collection of <paramref name="node"/> (ADR-MDA-084).</summary>
-    public DocumentEditViewModel? ChangeCollection(MetadataNodeViewModel node, bool drop)
-    {
-        ArgumentNullException.ThrowIfNull(node);
-        var wanted = drop ? "table/" : "catalog/";
-        return CanEditDocuments && node.Object.Id.StartsWith(wanted, StringComparison.Ordinal)
-            ? new DocumentEditViewModel(
-                this, node.Object.Id, node.Object.Name, null,
-                drop ? DocumentEditMode.DropCollection : DocumentEditMode.NewCollection, RefreshObjectsAsync)
+    /// <summary>
+    /// The window of an action on a database, collection, view or index; <paramref name="node"/> is <c>null</c> for the server.
+    /// </summary>
+    public ContainerEditViewModel? CreateContainerEdit(MetadataNodeViewModel? node, ContainerActionKind kind) =>
+        ItemWrites.Containers.Contains(kind) && ContainerEditViewModel.AppliesTo(kind, node?.Object.Kind)
+            ? new ContainerEditViewModel(this, kind, node?.Object.Id ?? string.Empty, node?.Object.Name ?? string.Empty, RefreshObjectsAsync)
             : null;
-    }
 
     /// <summary>The window that creates a key in the logical database of <paramref name="node"/>.</summary>
     public KeyEditViewModel? CreateKeyIn(MetadataNodeViewModel node)

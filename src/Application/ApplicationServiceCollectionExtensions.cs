@@ -114,6 +114,10 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IOpenDocumentUseCase, ItemEditing.OpenDocumentUseCase>();
         services.AddScoped<IPreviewDocumentChangeUseCase, ItemEditing.PreviewDocumentChangeUseCase>();
         services.AddScoped<IApplyDocumentChangeUseCase, ItemEditing.ApplyDocumentChangeUseCase>();
+        services.AddScoped<IItemWriteSupportUseCase, ItemEditing.ItemWriteSupportUseCase>();
+        services.AddScoped<IReadContainerDefinitionUseCase, ItemEditing.ReadContainerDefinitionUseCase>();
+        services.AddScoped<IPreviewContainerActionUseCase, ItemEditing.PreviewContainerActionUseCase>();
+        services.AddScoped<IApplyContainerActionUseCase, ItemEditing.ApplyContainerActionUseCase>();
         services.AddScoped<IOpenKeyUseCase, ItemEditing.OpenKeyUseCase>();
         services.AddScoped<IPreviewKeyChangeUseCase, ItemEditing.PreviewKeyChangeUseCase>();
         services.AddScoped<IApplyKeyChangeUseCase, ItemEditing.ApplyKeyChangeUseCase>();

@@ -5441,12 +5441,6 @@ Restaurar substitui os dados atuais.</value>
   <data name="ItemFormat" xml:space="preserve"><value>Formatar</value></data>
   <data name="ItemNewCollectionMenu" xml:space="preserve"><value>Nova coleção...</value></data>
   <data name="ItemDropCollectionMenu" xml:space="preserve"><value>Excluir coleção...</value></data>
-  <data name="ItemTitleNewCollection" xml:space="preserve"><value>Nova coleção em {0}</value></data>
-  <data name="ItemTitleDropCollection" xml:space="preserve"><value>Excluir a coleção {0}</value></data>
-  <data name="ItemCreateCollection" xml:space="preserve"><value>Criar coleção</value></data>
-  <data name="ItemDropCollection" xml:space="preserve"><value>Excluir coleção</value></data>
-  <data name="ItemCreateCollectionLine" xml:space="preserve"><value>Criar a coleção vazia {0}.</value></data>
-  <data name="ItemDropCollectionLine" xml:space="preserve"><value>Excluir a coleção {0}, com todos os documentos e índices.</value></data>
   <data name="ItemNoUndo" xml:space="preserve"><value>Não há como desfazer.</value></data>
   <data name="ItemFieldChanged" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
   <data name="ItemFieldAdded" xml:space="preserve"><value>{0}: novo = {1}</value></data>
@@ -6760,5 +6754,50 @@ Restaurar substitui os dados atuais.</value>
   </data>
   <data name="ErrorValueTooLarge" xml:space="preserve">
     <value>O valor passa de 16 MiB, o limite para ler sob demanda e gravar.</value>
+  </data>
+  <data name="ContainerNewDatabaseMenu" xml:space="preserve">
+    <value>Novo banco...</value>
+  </data>
+  <data name="ContainerDropDatabaseMenu" xml:space="preserve">
+    <value>Excluir banco...</value>
+  </data>
+  <data name="ContainerRenameMenu" xml:space="preserve">
+    <value>Renomear coleção...</value>
+  </data>
+  <data name="ContainerNewIndexMenu" xml:space="preserve">
+    <value>Novo índice...</value>
+  </data>
+  <data name="ContainerDropIndexMenu" xml:space="preserve">
+    <value>Excluir índice...</value>
+  </data>
+  <data name="ContainerNewViewMenu" xml:space="preserve">
+    <value>Nova view...</value>
+  </data>
+  <data name="ContainerEditViewMenu" xml:space="preserve">
+    <value>Editar view...</value>
+  </data>
+  <data name="ContainerValidatorMenu" xml:space="preserve">
+    <value>Validador...</value>
+  </data>
+  <data name="ContainerEmptyMenu" xml:space="preserve">
+    <value>Esvaziar...</value>
+  </data>
+  <data name="ContainerNameLabel" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="ContainerFirstCollectionLabel" xml:space="preserve">
+    <value>Primeira coleção</value>
+  </data>
+  <data name="ContainerDefinitionLabel" xml:space="preserve">
+    <value>Definição (JSON)</value>
+  </data>
+  <data name="ContainerNoteServerSide" xml:space="preserve">
+    <value>A definição roda no servidor.</value>
+  </data>
+  <data name="ContainerNoteSlow" xml:space="preserve">
+    <value>Pode demorar em uma coleção grande.</value>
+  </data>
+  <data name="ContainerNotePaid" xml:space="preserve">
+    <value>O provedor pode cobrar por esta operação.</value>
   </data>
 </root>

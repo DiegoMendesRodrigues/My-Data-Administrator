@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using MyDataAdministrator.Application.Abstractions.Sql;
 using MyDataAdministrator.Application.Abstractions.UseCases;
 using MyDataAdministrator.Application.Contracts.Connections;
+using MyDataAdministrator.Application.Contracts.ItemEditing;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Connections;
 using MyDataAdministrator.Presentation.Resources;
@@ -312,6 +313,9 @@ public sealed partial class ConnectionsViewModel(
         };
         var connector = (await ListConnectorsAsync()).FirstOrDefault(c => c.Id == profile.ConnectorId);
         workspace.Layout = new ExplorerLayout(connector?.HasSchemas == true, connector?.SchemaFolders ?? []);
+        var sessionId = workspace.Session.SessionId.Value;
+        workspace.ItemWrites = await useCases.RunAsync<IItemWriteSupportUseCase, ItemWriteSupportDto>(
+            uc => Task.FromResult(uc.Execute(sessionId)));
         if (snippets is not null)
         {
             await snippets.EnsureLoadedAsync();

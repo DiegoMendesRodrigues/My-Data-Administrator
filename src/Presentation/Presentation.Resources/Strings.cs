@@ -5469,24 +5469,6 @@ public static class Strings
     /// <summary>UI text ItemDropCollectionMenu.</summary>
     public static string ItemDropCollectionMenu => Get(nameof(ItemDropCollectionMenu));
 
-    /// <summary>UI text ItemTitleNewCollection.</summary>
-    public static string ItemTitleNewCollection => Get(nameof(ItemTitleNewCollection));
-
-    /// <summary>UI text ItemTitleDropCollection.</summary>
-    public static string ItemTitleDropCollection => Get(nameof(ItemTitleDropCollection));
-
-    /// <summary>UI text ItemCreateCollection.</summary>
-    public static string ItemCreateCollection => Get(nameof(ItemCreateCollection));
-
-    /// <summary>UI text ItemDropCollection.</summary>
-    public static string ItemDropCollection => Get(nameof(ItemDropCollection));
-
-    /// <summary>UI text ItemCreateCollectionLine.</summary>
-    public static string ItemCreateCollectionLine => Get(nameof(ItemCreateCollectionLine));
-
-    /// <summary>UI text ItemDropCollectionLine.</summary>
-    public static string ItemDropCollectionLine => Get(nameof(ItemDropCollectionLine));
-
     /// <summary>UI text ItemNoUndo.</summary>
     public static string ItemNoUndo => Get(nameof(ItemNoUndo));
 
@@ -6884,4 +6866,49 @@ public static class Strings
 
     /// <summary>pldebugger mode: the routine itself runs, without entering called routines.</summary>
     public static string DebugModeExtension => Get(nameof(DebugModeExtension));
+
+    /// <summary>UI text ContainerNewDatabaseMenu.</summary>
+    public static string ContainerNewDatabaseMenu => Get(nameof(ContainerNewDatabaseMenu));
+
+    /// <summary>UI text ContainerDropDatabaseMenu.</summary>
+    public static string ContainerDropDatabaseMenu => Get(nameof(ContainerDropDatabaseMenu));
+
+    /// <summary>UI text ContainerRenameMenu.</summary>
+    public static string ContainerRenameMenu => Get(nameof(ContainerRenameMenu));
+
+    /// <summary>UI text ContainerNewIndexMenu.</summary>
+    public static string ContainerNewIndexMenu => Get(nameof(ContainerNewIndexMenu));
+
+    /// <summary>UI text ContainerDropIndexMenu.</summary>
+    public static string ContainerDropIndexMenu => Get(nameof(ContainerDropIndexMenu));
+
+    /// <summary>UI text ContainerNewViewMenu.</summary>
+    public static string ContainerNewViewMenu => Get(nameof(ContainerNewViewMenu));
+
+    /// <summary>UI text ContainerEditViewMenu.</summary>
+    public static string ContainerEditViewMenu => Get(nameof(ContainerEditViewMenu));
+
+    /// <summary>UI text ContainerValidatorMenu.</summary>
+    public static string ContainerValidatorMenu => Get(nameof(ContainerValidatorMenu));
+
+    /// <summary>UI text ContainerEmptyMenu.</summary>
+    public static string ContainerEmptyMenu => Get(nameof(ContainerEmptyMenu));
+
+    /// <summary>UI text ContainerNameLabel.</summary>
+    public static string ContainerNameLabel => Get(nameof(ContainerNameLabel));
+
+    /// <summary>UI text ContainerFirstCollectionLabel.</summary>
+    public static string ContainerFirstCollectionLabel => Get(nameof(ContainerFirstCollectionLabel));
+
+    /// <summary>UI text ContainerDefinitionLabel.</summary>
+    public static string ContainerDefinitionLabel => Get(nameof(ContainerDefinitionLabel));
+
+    /// <summary>UI text ContainerNoteServerSide.</summary>
+    public static string ContainerNoteServerSide => Get(nameof(ContainerNoteServerSide));
+
+    /// <summary>UI text ContainerNoteSlow.</summary>
+    public static string ContainerNoteSlow => Get(nameof(ContainerNoteSlow));
+
+    /// <summary>UI text ContainerNotePaid.</summary>
+    public static string ContainerNotePaid => Get(nameof(ContainerNotePaid));
 }

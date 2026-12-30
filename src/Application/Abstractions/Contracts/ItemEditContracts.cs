@@ -27,3 +27,25 @@ public sealed record KeyChangeRequest(Guid SessionId, KeyChange Change, string? 
 /// <param name="KeyDisappears">Whether the key ceases to exist (its last field, item or member is removed, or it is deleted).</param>
 /// <param name="Confirmation">The question to answer; its token goes back with the same change.</param>
 public sealed record KeyPreviewDto(bool Destructive, bool KeyDisappears, ConfirmationRequestDto Confirmation);
+
+/// <summary>An action on a database, collection or index (ADR-MDA-096).</summary>
+/// <param name="SessionId">Open session.</param>
+/// <param name="Action">What to do.</param>
+/// <param name="ConfirmationToken">Token of the preview, to apply it.</param>
+public sealed record ContainerActionRequest(Guid SessionId, ContainerAction Action, string? ConfirmationToken = null);
+
+/// <summary>What an action will send and the confirmation it waits for.</summary>
+/// <param name="Plan">Command and warnings.</param>
+/// <param name="Destructive">Whether it removes data or structure.</param>
+/// <param name="Confirmation">Confirmation tied to the exact action.</param>
+public sealed record ContainerPreviewDto(ContainerPlan Plan, bool Destructive, ConfirmationRequestDto Confirmation);
+
+/// <summary>What the session can write in a non-relational database; all empty for a read-only profile.</summary>
+/// <param name="Documents">Documents can be edited.</param>
+/// <param name="Keys">Keys can be edited.</param>
+/// <param name="Containers">Actions on databases, collections and indexes that are offered.</param>
+public sealed record ItemWriteSupportDto(bool Documents, bool Keys, IReadOnlySet<ContainerActionKind> Containers)
+{
+    /// <summary>Nothing can be written.</summary>
+    public static ItemWriteSupportDto None { get; } = new(false, false, new HashSet<ContainerActionKind>());
+}

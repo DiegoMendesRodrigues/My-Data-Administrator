@@ -49,7 +49,7 @@ internal sealed class CouchbaseConnectionFactory(TimeProvider timeProvider) : IC
             SessionId.New(), options.ConnectionId, new ConnectorId(CouchbaseConnector.Id), opened.Value.Identity, opened.Value.Version,
             timeProvider.GetUtcNow(), SessionState.Open);
         var bucket = string.IsNullOrWhiteSpace(options.DatabaseOrCatalog) ? null : options.DatabaseOrCatalog.Trim();
-        return new CouchbaseSession(opened.Value.Management, opened.Value.Query, bucket, descriptor);
+        return new CouchbaseSession(opened.Value.Management, opened.Value.Query, bucket, options.ReadOnly, descriptor);
     }
 
     public Result<TunnelTarget> TunnelTargetFor(ConnectionOptions options) => new TunnelTarget.Dynamic();

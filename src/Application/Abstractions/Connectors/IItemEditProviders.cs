@@ -40,19 +40,20 @@ public enum DocumentChangeKind
 
     /// <summary>Removes one document.</summary>
     Delete,
-
-    /// <summary>Creates an empty collection; <c>Edited</c> is its name and the object is the database (ADR-MDA-084).</summary>
-    CreateCollection,
-
-    /// <summary>Drops a collection with its documents and indexes; <c>Original</c> is its name (ADR-MDA-084).</summary>
-    DropCollection,
 }
 
 /// <summary>A change of one document. Texts are Extended JSON.</summary>
 /// <param name="Kind">What to do.</param>
 /// <param name="Original">The document as it was read; for an update or a delete.</param>
 /// <param name="Edited">The document as the user wrote it; for an update or an insert.</param>
-public sealed record DocumentChange(DocumentChangeKind Kind, string? Original, string? Edited);
+public sealed record DocumentChange(DocumentChangeKind Kind, string? Original, string? Edited)
+{
+    /// <summary>Revision read with the document, where the server has one (ADR-MDA-096).</summary>
+    public string? Version { get; init; }
+
+    /// <summary>Partition of the document, where the server has one.</summary>
+    public string? PartitionKey { get; init; }
+}
 
 /// <summary>One top-level field that a change writes or removes.</summary>
 /// <param name="Field">Field name.</param>
@@ -80,7 +81,14 @@ public enum DocumentReadOnlyReason
 /// <param name="Text">Canonical Extended JSON, which keeps every BSON type.</param>
 /// <param name="DuplicateText">The same without <c>_id</c>, to insert a copy.</param>
 /// <param name="ReadOnly">Why it cannot be edited.</param>
-public sealed record DocumentSnapshot(string Text, string DuplicateText, DocumentReadOnlyReason ReadOnly);
+public sealed record DocumentSnapshot(string Text, string DuplicateText, DocumentReadOnlyReason ReadOnly)
+{
+    /// <summary>Revision of the document, where the server has one.</summary>
+    public string? Version { get; init; }
+
+    /// <summary>Partition of the document, where the server has one.</summary>
+    public string? PartitionKey { get; init; }
+}
 
 /// <summary>Writes one document at a time (RF-MDA-031, ADR-MDA-080). The editor of commands stays read-only.</summary>
 public interface IDocumentEditProvider

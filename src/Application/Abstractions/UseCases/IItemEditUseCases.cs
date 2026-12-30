@@ -46,3 +46,31 @@ public interface IApplyKeyChangeUseCase
     /// <summary>Executes the use case. Cancelling is honoured only before the change is sent.</summary>
     Task<Result<Unit>> ExecuteAsync(KeyChangeRequest request, CancellationToken cancellationToken);
 }
+
+/// <summary>Says what can be written through a session (ADR-MDA-096).</summary>
+public interface IItemWriteSupportUseCase
+{
+    /// <summary>Executes the use case; touches no server.</summary>
+    ItemWriteSupportDto Execute(Guid sessionId);
+}
+
+/// <summary>Reads the current definition of a view or validator, to edit it.</summary>
+public interface IReadContainerDefinitionUseCase
+{
+    /// <summary>Executes the use case.</summary>
+    Task<Result<string>> ExecuteAsync(Guid sessionId, ContainerAction action, CancellationToken cancellationToken);
+}
+
+/// <summary>Says what an action on a container will do and asks for confirmation; writes nothing.</summary>
+public interface IPreviewContainerActionUseCase
+{
+    /// <summary>Executes the use case.</summary>
+    Task<Result<ContainerPreviewDto>> ExecuteAsync(ContainerActionRequest request, CancellationToken cancellationToken);
+}
+
+/// <summary>Runs a confirmed action once.</summary>
+public interface IApplyContainerActionUseCase
+{
+    /// <summary>Executes the use case. Cancelling is honoured only before the action is sent.</summary>
+    Task<Result<Unit>> ExecuteAsync(ContainerActionRequest request, CancellationToken cancellationToken);
+}

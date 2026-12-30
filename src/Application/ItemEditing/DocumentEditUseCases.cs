@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text;
 using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Abstractions.Security;
 using MyDataAdministrator.Application.Abstractions.Sessions;
@@ -23,29 +21,14 @@ internal static class DocumentWrites
 
     public static ItemWrite Of(DocumentChangeRequest request)
     {
-        // Canonical and length-prefixed: two different changes never give the same hash.
-        var text = new StringBuilder();
-        void Add(string? value) => text.Append(value is null ? "~" : value.Length.ToString(CultureInfo.InvariantCulture) + ":" + value).Append('|');
-        Add(request.ObjectId);
-        Add(request.Change.Kind.ToString());
-        Add(request.Change.Original);
-        Add(request.Change.Edited);
+        var change = request.Change;
         var parts = request.ObjectId.Split('/');
         var collection = parts.Length > 1 ? string.Join('.', parts[1..].Select(Uri.UnescapeDataString)) : request.ObjectId;
-        var operation = request.Change.Kind switch
-        {
-            DocumentChangeKind.CreateCollection => "data.collection_create",
-            DocumentChangeKind.DropCollection => "data.collection_drop",
-            _ => Operation,
-        };
-        if (request.Change.Kind == DocumentChangeKind.CreateCollection)
-        {
-            collection += "." + request.Change.Edited;
-        }
-
         return new ItemWrite(
-            request.SessionId, CapabilityKeys.DocumentEdit, operation, $"{collection} ({request.Change.Kind})",
-            TextHash.Sha256(text.ToString()), request.Change.Kind is DocumentChangeKind.Delete or DocumentChangeKind.DropCollection);
+            request.SessionId, CapabilityKeys.DocumentEdit, Operation, $"{collection} ({change.Kind})",
+            ItemWriteGate.Hash(
+                request.ObjectId, change.Kind.ToString(), change.Original, change.Edited, change.Version, change.PartitionKey),
+            change.Kind == DocumentChangeKind.Delete);
     }
 }
 

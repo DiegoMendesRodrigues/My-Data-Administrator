@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using MyDataAdministrator.Application.Abstractions.Connectors;
 using MyDataAdministrator.Application.Contracts.TableDesign;
 using MyDataAdministrator.Domain.Databases;
 using MyDataAdministrator.Presentation.Resources;
@@ -31,15 +32,29 @@ public partial class ConnectionTreeView
         }
     }
 
-    private async void OnNewCollectionAsync(object? sender, RoutedEventArgs e) =>
-        await ChangeCollectionAsync(NodeOf(sender) ?? Folder(sender)?.Parent, drop: false);
-
-    private async void OnDropCollectionAsync(object? sender, RoutedEventArgs e) => await ChangeCollectionAsync(NodeOf(sender), drop: true);
-
-    private async Task ChangeCollectionAsync(MetadataNodeViewModel? node, bool drop)
+    // A folder of tables stands for its database.
+    private static (SessionWorkspaceViewModel? Workspace, MetadataNodeViewModel? Node) ContainerTarget(object? line) => line switch
     {
-        if (DataContext is ConnectionTreeViewModel tree && node is not null && tree.ActivateOwner(node) is { } workspace
-            && workspace.ChangeCollection(node, drop) is { } item && TopLevel.GetTopLevel(this) is Window owner)
+        MetadataNodeViewModel node => (node.Session, node),
+        MetadataFolderViewModel folder => (folder.Parent?.Session, folder.Parent),
+        SessionNodeViewModel server => (server.Workspace, null),
+        _ => (null, null),
+    };
+
+    private async void OnContainerActionAsync(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not ConnectionTreeViewModel tree || sender is not MenuItem { Tag: ContainerActionKind kind } menu)
+        {
+            return;
+        }
+
+        var (workspace, node) = ContainerTarget(menu.DataContext);
+        if (node is not null)
+        {
+            workspace = tree.ActivateOwner(node);
+        }
+
+        if (workspace?.CreateContainerEdit(node, kind) is { } item && TopLevel.GetTopLevel(this) is Window owner)
         {
             await ItemEditWindow.ShowAsync(owner, item);
         }

@@ -60,7 +60,7 @@ internal sealed class CosmosDbConnectionFactory(TimeProvider timeProvider) : ICo
             SessionId.New(), options.ConnectionId, new ConnectorId(CosmosDbConnector.Id), options.Endpoint.Trim(), "Cosmos DB (NoSQL API)",
             timeProvider.GetUtcNow(), SessionState.Open);
         var database = string.IsNullOrWhiteSpace(options.DatabaseOrCatalog) ? null : options.DatabaseOrCatalog.Trim();
-        return new CosmosDbSession(client.Value, database, descriptor);
+        return new CosmosDbSession(client.Value, database, options.ReadOnly, descriptor);
     }
 
     public Result<TunnelTarget> TunnelTargetFor(ConnectionOptions options) => new TunnelTarget.Dynamic();

@@ -5,8 +5,8 @@ using MyDataAdministrator.Domain.Connections;
 namespace MyDataAdministrator.Connectors.Cassandra;
 
 /// <summary>One cluster connection. The driver is asynchronous and thread-safe; there are no transactions in this read-only connector.</summary>
-internal sealed class CassandraSession(ICluster cluster, ISession session, string? keyspace, SessionDescriptor descriptor)
-    : ReadOnlyDatabaseSession(descriptor, CassandraErrors.Unsupported)
+internal sealed class CassandraSession(ICluster cluster, ISession session, string? keyspace, bool readOnly, SessionDescriptor descriptor)
+    : ReadOnlyDatabaseSession(descriptor, readOnly, CassandraErrors.Unsupported)
 {
     public ICluster Cluster => cluster;
 

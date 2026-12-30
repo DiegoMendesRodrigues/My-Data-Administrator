@@ -60,7 +60,7 @@ internal sealed class DynamoDbConnectionFactory(TimeProvider timeProvider) : ICo
         var descriptor = new SessionDescriptor(
             SessionId.New(), options.ConnectionId, new ConnectorId(DynamoDbConnector.Id), client.Value.Identity, "DynamoDB",
             timeProvider.GetUtcNow(), SessionState.Open);
-        return new DynamoDbSession(client.Value.Client, descriptor);
+        return new DynamoDbSession(client.Value.Client, options.ReadOnly, descriptor);
     }
 
     /// <summary>Region name of the address, or the host and port of a local endpoint.</summary>

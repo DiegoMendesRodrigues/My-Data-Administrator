@@ -24,12 +24,6 @@ public enum DocumentEditMode
 
     /// <summary>Remove the document.</summary>
     Delete,
-
-    /// <summary>Create a collection in a database.</summary>
-    NewCollection,
-
-    /// <summary>Drop a collection.</summary>
-    DropCollection,
 }
 
 /// <summary>Editing of one document as canonical Extended JSON (ADR-MDA-080).</summary>
@@ -39,7 +33,6 @@ public sealed partial class DocumentEditViewModel : ItemEditViewModel
 
     private readonly string _objectId;
     private readonly string? _documentId;
-    private readonly string _name;
     private string? _original;
 
     internal DocumentEditViewModel(
@@ -48,19 +41,14 @@ public sealed partial class DocumentEditViewModel : ItemEditViewModel
     {
         _objectId = objectId;
         _documentId = documentId;
-        _name = name;
         Mode = mode;
     }
 
     private static string TitleOf(DocumentEditMode mode) => mode switch
     {
         DocumentEditMode.New => Strings.ItemTitleNewDocument,
-        DocumentEditMode.NewCollection => Strings.ItemTitleNewCollection,
-        DocumentEditMode.DropCollection => Strings.ItemTitleDropCollection,
         _ => Strings.ItemTitleDocument,
     };
-
-    private bool IsCollection => Mode is DocumentEditMode.NewCollection or DocumentEditMode.DropCollection;
 
     /// <summary>What the window does.</summary>
     public DocumentEditMode Mode { get; private set; }
@@ -82,16 +70,11 @@ public sealed partial class DocumentEditViewModel : ItemEditViewModel
     public string ReviewText => Mode switch
     {
         DocumentEditMode.Delete => Strings.ItemDeleteDocument,
-        DocumentEditMode.NewCollection => Strings.ItemCreateCollection,
-        DocumentEditMode.DropCollection => Strings.ItemDropCollection,
         _ => Strings.ItemReview,
     };
 
-    /// <summary>Height of the text box: a name takes one line.</summary>
-    public double TextHeight => IsCollection ? 36 : 300;
-
     /// <summary>Whether the text is a document that can be formatted.</summary>
-    public bool CanFormat => !IsTextReadOnly && !IsCollection;
+    public bool CanFormat => !IsTextReadOnly;
 
     /// <summary>Label.</summary>
     public string FormatText => Strings.ItemFormat;
@@ -102,22 +85,6 @@ public sealed partial class DocumentEditViewModel : ItemEditViewModel
     public override async Task LoadAsync()
     {
         DropConfirmation();
-        if (Mode == DocumentEditMode.NewCollection)
-        {
-            IsTextReadOnly = false;
-            CanReview = true;
-            return;
-        }
-
-        if (Mode == DocumentEditMode.DropCollection)
-        {
-            Text = _name;
-            IsTextReadOnly = true;
-            CanReview = true;
-            await ReviewAsync();
-            return;
-        }
-
         if (Mode == DocumentEditMode.New)
         {
             Text = "{\n  \n}";
@@ -187,8 +154,6 @@ public sealed partial class DocumentEditViewModel : ItemEditViewModel
         {
             DocumentEditMode.Edit => new DocumentChange(DocumentChangeKind.Update, _original, Text),
             DocumentEditMode.Delete => new DocumentChange(DocumentChangeKind.Delete, _original, null),
-            DocumentEditMode.NewCollection => new DocumentChange(DocumentChangeKind.CreateCollection, null, Text),
-            DocumentEditMode.DropCollection => new DocumentChange(DocumentChangeKind.DropCollection, _name, null),
             _ => new DocumentChange(DocumentChangeKind.Insert, null, Text),
         };
         var request = new DocumentChangeRequest(SessionId, _objectId, change);
@@ -203,9 +168,7 @@ public sealed partial class DocumentEditViewModel : ItemEditViewModel
         var confirmed = request with { ConfirmationToken = preview.Value.Confirmation.Token };
         Ask(
             preview.Value.Confirmation,
-            IsCollection
-                ? [Strings.Format(Mode == DocumentEditMode.NewCollection ? Strings.ItemCreateCollectionLine : Strings.ItemDropCollectionLine, Mode == DocumentEditMode.NewCollection ? Text : _name)]
-                : preview.Value.Fields.Select(Describe),
+            preview.Value.Fields.Select(Describe),
             token => Workspace.RunAsync<IApplyDocumentChangeUseCase, Result<Unit>>(uc => uc.ExecuteAsync(confirmed, token)),
             Mode is not DocumentEditMode.Edit);
     }
