@@ -31,4 +31,4 @@ A correção de "criar de novo" tem teste nos três servidores (rodam no CI, nã
 - É revisão de código, sem teste de invasão nem servidores gerenciados reais.
 - Não revisa o que já existia antes da Fase 14.
 - As telas não foram abertas no aplicativo.
-- O Db2 ainda não passou em nenhum teste contra um servidor real: a primeira execução (30/12/2026) falhou nos 46 testes porque o host auxiliar não carregou o cliente da IBM.
+- No Db2 só a suíte de contrato rodou contra um servidor real (30/12/2026, container). Ela achou dois defeitos, corrigidos no mesmo PR: um cancelamento atrasado que interrompia o comando seguinte, e a sessão somente leitura que desfazia a escrita sem avisar.

@@ -123,7 +123,7 @@ O alcance por banco está em [Ferramentas de dados](docs/connectors/README.md#fe
 
 ### O que ainda não foi verificado
 
-Boa parte dos bancos em servidor é testada em containers no CI ou só quando há um servidor configurado. Db2, os provedores de IA e o DuckDB em servidor nunca foram executados contra um serviço real. O backup por programas do banco roda no CI do Ubuntu, mas não foi conferido no Windows nem com TLS. Nas ferramentas de dados, a busca, a compensação da transferência e o gerador não rodaram contra Oracle ou Firebird. Leitores de tela, IME, tema escuro e Linux nas telas novas fazem parte do aceite manual pendente. Em projetos e Git, nada foi testado contra um servidor remoto real (GitHub, GitLab, Bitbucket) nem no Linux ([roteiro](docs/plano/Fase-12-aceite.md)).
+Boa parte dos bancos em servidor é testada em containers no CI ou só quando há um servidor configurado. Os provedores de IA e o DuckDB em servidor nunca foram executados contra um serviço real. No Db2, só a suíte de contrato rodou, contra um container. O backup por programas do banco roda no CI do Ubuntu, mas não foi conferido no Windows nem com TLS. Nas ferramentas de dados, a busca, a compensação da transferência e o gerador não rodaram contra Oracle ou Firebird. Leitores de tela, IME, tema escuro e Linux nas telas novas fazem parte do aceite manual pendente. Em projetos e Git, nada foi testado contra um servidor remoto real (GitHub, GitLab, Bitbucket) nem no Linux ([roteiro](docs/plano/Fase-12-aceite.md)).
 
 ## Plataformas
 

@@ -35,12 +35,13 @@ O Db2 não tem sessão somente leitura: cada comando roda numa transação que �
 - Criar e renomear tabela pelo explorador são `Parcial` pelo mesmo motivo; `TRUNCATE ... IMMEDIATE` não roda numa transação que já alterou a tabela.
 - O script de criação de tabela é reconstruído das colunas e da chave primária (sem `db2look`); views, rotinas e gatilhos vêm do texto guardado no catálogo.
 - O cancelamento depende de o driver obedecer à interrupção; se não obedecer em 5 s, o processo auxiliar é encerrado e a sessão se perde.
-- **Não verificado em Db2 real**: o contrato (`MDA_TEST_DB2`, `MDA_TEST_DB2_CLIENT`) só roda onde o cliente IBM está instalado. O aceite manual é do responsável.
+- **Verificado só pelo contrato**: a suíte (`MDA_TEST_DB2`, `MDA_TEST_DB2_CLIENT`) passou em 30/12/2026 contra o Db2 Community em container, pelo workflow `db2.yml`. O restante do conector não foi exercitado num Db2 real, e o aceite manual é do responsável.
+- No Linux o cliente da IBM precisa da `libxml2.so.2`; sem ela o aplicativo informa que o cliente não foi encontrado.
 
 ## Ferramentas de dados (Fase 11)
 
-Sem busca no banco e sem mapa. A transferência em lote só usa tabelas que já existem. Comparação de dados e gerador usam as mesmas portas dos demais relacionais, mas, como o resto do conector, **nunca foram executados contra um Db2 real**. Veja [README.md](README.md#ferramentas-de-dados-fase-11).
+Sem busca no banco e sem mapa. A transferência em lote só usa tabelas que já existem. Comparação de dados e gerador usam as mesmas portas dos demais relacionais, mas, **nunca foram executados contra um Db2 real**. Veja [README.md](README.md#ferramentas-de-dados-fase-11).
 
 ## Tela de tabela
 
-Cria, altera e copia tabelas (Parcial: nunca executado contra um Db2). Excluir coluna, mudar obrigatoriedade ou tipo (exceto aumentar `VARCHAR`/`VARGRAPHIC`) deixaria a tabela esperando `REORG`, e a tela bloqueia. Descrições têm até 254 bytes; `FOR BIT DATA` não é aceito. Comparar e sincronizar esquema seguem não suportados.
+Cria, altera e copia tabelas (Parcial: a tela nunca foi executada contra um Db2). Excluir coluna, mudar obrigatoriedade ou tipo (exceto aumentar `VARCHAR`/`VARGRAPHIC`) deixaria a tabela esperando `REORG`, e a tela bloqueia. Descrições têm até 254 bytes; `FOR BIT DATA` não é aceito. Comparar e sincronizar esquema seguem não suportados.
