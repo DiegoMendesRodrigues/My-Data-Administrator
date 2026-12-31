@@ -427,8 +427,8 @@ public partial class MainWindow : Window
     private UserManualWindow? _manual;
 
     // The address is a constant of the application, never one read from an answer.
-    private async void OnOpenReleasePageAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
-        await Launcher.LaunchUriAsync(UpdatesViewModel.ReleasePage);
+    private async void OnOpenDownloadPageAsync(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
+        await Launcher.LaunchUriAsync(UpdatesViewModel.DownloadPage);
 
     // Not a dialog: the manual stays open beside the application while the user follows it. One window only.
     private void OnUserManual(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

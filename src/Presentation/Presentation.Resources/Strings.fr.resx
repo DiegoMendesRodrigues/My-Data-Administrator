@@ -7727,8 +7727,21 @@ Une restauration remplace les données actuelles.</value>
   <data name="UpdateAvailable" xml:space="preserve">
     <value>Nouvelle version {0} disponible</value>
   </data>
-  <data name="UpdateNone" xml:space="preserve">
-    <value>Vous utilisez déjà la version la plus récente</value>
+  <data name="UpdateCurrentTitle" xml:space="preserve">
+    <value>À jour</value>
+  </data>
+  <data name="UpdateCurrentText" xml:space="preserve">
+    <value>Ceci est la version actuelle de My Data Administrator.</value>
+  </data>
+  <data name="UpdateNewTitle" xml:space="preserve">
+    <value>Nouvelle version</value>
+  </data>
+  <data name="UpdateNewText" xml:space="preserve">
+    <value>Une nouvelle version de My Data Administrator est disponible,
+mettez à jour dès que possible.</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>Télécharger la nouvelle version</value>
   </data>
   <data name="UpdateCheckFailed" xml:space="preserve">
     <value>Impossible de vérifier s’il existe une nouvelle version</value>

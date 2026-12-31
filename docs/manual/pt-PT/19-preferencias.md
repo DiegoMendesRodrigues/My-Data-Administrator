@@ -31,7 +31,7 @@ A base de dados local da aplicação (ligações, histórico, rascunhos e audito
 ## Versões novas {#atualizacoes}
 <!-- covers: checkUpdates -->
 
-**Ajuda** › **Procurar atualizações** consulta a página de versões no GitHub e avisa na barra de estado; nada é transferido nem instalado. A verificação automática, uma vez por dia, vem desligada e é ligada nas **Preferências**.
+**Ajuda** › **Procurar atualizações** consulta a versão atual publicada no website do My Data Administrator e responde numa janela: **Atualizado**, quando já usa a versão atual, ou **Nova versão**, com o botão **Transferir a nova versão**, que abre o website. Nada é transferido nem instalado pela aplicação. Se a consulta falhar, o aviso aparece na barra de estado. A verificação automática, uma vez por dia, vem desligada e é ligada nas **Preferências**; só avisa na barra de estado.
 
 ## Atalhos de teclado {#atalhos}
 <!-- covers: shortcuts -->

@@ -17,7 +17,7 @@ public sealed class UpdateCheckUseCasesTests
     [Fact]
     public async Task OffByDefault_TheAutomaticCheckAsksNothing()
     {
-        var result = await Create().FindNewerAsync("0.9.0", automatic: true, Cancel);
+        var result = await Create().FindOtherAsync("0.9.0", automatic: true, Cancel);
 
         Assert.Null(result.Value);
         Assert.Equal(0, _feed.Calls);
@@ -29,35 +29,32 @@ public sealed class UpdateCheckUseCasesTests
         var useCases = Create();
         await useCases.SetEnabledAsync(true, Cancel);
 
-        Assert.Equal("0.10.0", (await useCases.FindNewerAsync("0.9.0", automatic: true, Cancel)).Value);
-        Assert.Null((await useCases.FindNewerAsync("0.9.0", automatic: true, Cancel)).Value);
+        Assert.Equal("0.10.0", (await useCases.FindOtherAsync("0.9.0", automatic: true, Cancel)).Value);
+        Assert.Null((await useCases.FindOtherAsync("0.9.0", automatic: true, Cancel)).Value);
         Assert.Equal(1, _feed.Calls);
     }
 
     [Theory]
-    [InlineData("v0.10.0", "0.10.0")]
-    [InlineData("v0.9.0", null)]
-    [InlineData("v0.8.9", null)]
-    [InlineData("v1.0.0-rc.1", null)]
-    [InlineData("latest", null)]
-    [InlineData(null, null)]
-    public async Task ByUser_OffersOnlyANewerVersion(string? tag, string? expected)
+    [InlineData("0.9.0", null)]
+    [InlineData("0.10.0", "0.10.0")]
+    [InlineData("0.8.9", "0.8.9")]
+    public async Task ByUser_OffersAnyOtherVersion(string published, string? expected)
     {
-        _feed.Tag = tag;
+        _feed.Version = published;
 
-        Assert.Equal(expected, (await Create().FindNewerAsync("0.9.0", automatic: false, Cancel)).Value);
+        Assert.Equal(expected, (await Create().FindOtherAsync("0.9.0", automatic: false, Cancel)).Value);
     }
 
     private sealed class Feed : IReleaseFeed
     {
-        public string? Tag { get; set; } = "v0.10.0";
+        public string Version { get; set; } = "0.10.0";
 
         public int Calls { get; private set; }
 
-        public Task<Result<string?>> GetLatestTagAsync(CancellationToken cancellationToken)
+        public Task<Result<string>> GetLatestVersionAsync(CancellationToken cancellationToken)
         {
             Calls++;
-            return Task.FromResult(Result<string?>.Success(Tag));
+            return Task.FromResult(Result<string>.Success(Version));
         }
     }
 

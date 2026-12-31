@@ -12,8 +12,8 @@ public interface IUpdateCheckUseCases
     Task<Result<Unit>> SetEnabledAsync(bool enabled, CancellationToken cancellationToken);
 
     /// <summary>
-    /// The version of a release newer than <paramref name="currentVersion"/>; null when there is none. An automatic check does
-    /// nothing unless it was turned on, and asks at most once a day.
+    /// The published version, when it is different from <paramref name="currentVersion"/>; null when they are the same. An automatic
+    /// check does nothing (null) unless it was turned on, and asks at most once a day.
     /// </summary>
-    Task<Result<string?>> FindNewerAsync(string currentVersion, bool automatic, CancellationToken cancellationToken);
+    Task<Result<string?>> FindOtherAsync(string currentVersion, bool automatic, CancellationToken cancellationToken);
 }

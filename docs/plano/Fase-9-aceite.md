@@ -16,6 +16,7 @@
 ## Depende de uma pessoa
 
 - [ ] Instalar, atualizar e desinstalar em uma máquina Windows 11 limpa.
+- [ ] Ajuda > Verificar atualizações no aplicativo instalado: janelas Atualizado e Nova versão, botão de download e falha sem rede.
 - [ ] Instalar e abrir a interface em cada distribuição Linux da EFT, em X11 e Wayland, com o cofre do sistema.
 - [ ] Conferir a conversão do banco local já usado (com cópia prévia da pasta de dados).
 - [ ] Aceites manuais das Fases 3, 4, 6, 7, 8, 10, 11, 12, 13, 14 e 15.

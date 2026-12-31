@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # Situação atual (31/12/2026)
 
-Versão **0.9.0** (`Directory.Build.props`), publicada como release no GitHub com instaladores (`.github/workflows/release.yml`, `eng/`). Instalação em `INSTALL.md`. O site institucional fica em `website/` e o material da Microsoft Store em `store/`, ambos não versionados.
+Versão **0.9.0** (`Directory.Build.props`), publicada como release no GitHub com instaladores (`.github/workflows/release.yml`, `eng/`). Instalação em `INSTALL.md`. O site institucional fica em `website/` e o material da Microsoft Store em `store/`, ambos não versionados. O aplicativo **não está na Microsoft Store** (falta o login no Partner Center e um certificado; o site liga o botão quando `STORE_ID` for preenchido em `website/build.py`). A verificação de atualizações (complemento do ADR-MDA-007) lê a chave `version` de `https://mydataadministrator.aplicativoia.online/version.php`: ao mudar a versão, publique também o `version.php`.
 
 Projeto **My Data Administrator**: plataforma desktop open source (Apache 2.0) para administração, desenvolvimento SQL, exploração e análise de bancos de dados, em Windows 11 e Linux (Debian, MX Linux, Ubuntu, Linux Mint, Pop!_OS, Zorin OS, Fedora).
 

@@ -31,7 +31,7 @@ La base de datos local de la aplicación (conexiones, historial, borradores y au
 ## Versiones nuevas {#atualizacoes}
 <!-- covers: checkUpdates -->
 
-**Ayuda** › **Buscar actualizaciones** consulta la página de versiones en GitHub y avisa en la barra de estado; no se descarga ni instala nada. La consulta automática, una vez al día, está desactivada y se activa en **Preferencias**.
+**Ayuda** › **Buscar actualizaciones** consulta la versión actual publicada en el sitio web de My Data Administrator y responde en una ventana: **Actualizado**, cuando ya usa la versión actual, o **Nueva versión**, con el botón **Descargar la nueva versión**, que abre el sitio web. La aplicación no descarga ni instala nada. Si la consulta falla, el aviso aparece en la barra de estado. La consulta automática, una vez al día, está desactivada y se activa en **Preferencias**; solo avisa en la barra de estado.
 
 ## Atajos de teclado {#atalhos}
 <!-- covers: shortcuts -->

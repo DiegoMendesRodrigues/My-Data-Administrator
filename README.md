@@ -144,7 +144,7 @@ O alcance por banco está em [Ferramentas de dados](docs/connectors/README.md#fe
 - Tema claro, escuro ou do sistema; pasta de dados à sua escolha.
 - Menus, barras de ferramentas e de status, abas com histórico de navegação e tela cheia.
 - Teclas de atalho configuráveis.
-- Aviso opcional de versão nova, desligado por padrão.
+- **Ajuda > Verificar atualizações** diz se há uma versão nova, lendo a versão publicada no [website](https://mydataadministrator.aplicativoia.online); o aviso automático é opcional e vem desligado. Nada é baixado nem instalado.
 
 ### O que ainda não foi verificado
 

@@ -45,4 +45,4 @@ PoC com conta real no GitHub antes de implementar: escopos mínimos, paginação
 
 ## Complemento de 31/12/2026: aviso de versão nova
 
-O aviso de atualização (ADR-MDA-007, opção E1) consulta a última release deste projeto. O cliente (`ReleaseFeedClient`) também fica em `Infrastructure/GitHosting`, mantendo este o único projeto que fala com `api.github.com`. Ele é anônimo: nunca envia o token, não segue redirecionamento, lê só o nome da tag, e a página aberta é uma constante do aplicativo. A consulta automática vem desligada.
+O aviso de atualização (ADR-MDA-007, opção E1) começou lendo a última release deste projeto. Desde 31/12/2026 ele lê a versão publicada no website (complemento do ADR-MDA-007); o cliente (`ReleaseFeedClient`) continua em `Infrastructure/GitHosting`, que segue o único projeto que fala com `api.github.com`.

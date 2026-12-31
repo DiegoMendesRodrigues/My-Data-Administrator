@@ -7727,8 +7727,21 @@ Restaurar sustituye los datos actuales.</value>
   <data name="UpdateAvailable" xml:space="preserve">
     <value>Nueva versión {0} disponible</value>
   </data>
-  <data name="UpdateNone" xml:space="preserve">
-    <value>Ya usa la versión más reciente</value>
+  <data name="UpdateCurrentTitle" xml:space="preserve">
+    <value>Actualizado</value>
+  </data>
+  <data name="UpdateCurrentText" xml:space="preserve">
+    <value>Esta es la versión actual de My Data Administrator.</value>
+  </data>
+  <data name="UpdateNewTitle" xml:space="preserve">
+    <value>Nueva versión</value>
+  </data>
+  <data name="UpdateNewText" xml:space="preserve">
+    <value>Hay una nueva versión de My Data Administrator,
+actualice lo antes posible.</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>Descargar la nueva versión</value>
   </data>
   <data name="UpdateCheckFailed" xml:space="preserve">
     <value>No se pudo comprobar si hay una versión nueva</value>

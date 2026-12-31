@@ -33,8 +33,22 @@ public partial class MainWindow
             },
             RoutingStrategies.Bubble,
             handledEventsToo: true);
-        Opened += (_, _) => UserNotices.Posted += OnNotice;
-        Closed += (_, _) => UserNotices.Posted -= OnNotice;
+        Opened += (_, _) =>
+        {
+            UserNotices.Posted += OnNotice;
+            if (Shell?.Updates is { } updates)
+            {
+                updates.Answered += OnUpdateAnswered;
+            }
+        };
+        Closed += (_, _) =>
+        {
+            UserNotices.Posted -= OnNotice;
+            if (Shell?.Updates is { } updates)
+            {
+                updates.Answered -= OnUpdateAnswered;
+            }
+        };
     }
 
     private void OnNotice(object? sender, UserNotice notice) => Dispatcher.UIThread.Post(() => ShowMessage(notice.IsError, notice.Text, notice.IsWarning));
@@ -55,6 +69,22 @@ public partial class MainWindow
                 MessageDialog = null;
             }
         };
+        _ = window.ShowDialog(this);
+    }
+
+    /// <summary>The window with the answer of the last check for a new version, if it is open.</summary>
+    public UpdateWindow? UpdateDialog { get; private set; }
+
+    private void OnUpdateAnswered(object? sender, bool hasNewVersion)
+    {
+        if (!IsVisible || UpdateDialog is not null)
+        {
+            return;
+        }
+
+        var window = new UpdateWindow(hasNewVersion);
+        UpdateDialog = window;
+        window.Closed += (_, _) => UpdateDialog = null;
         _ = window.ShowDialog(this);
     }
 

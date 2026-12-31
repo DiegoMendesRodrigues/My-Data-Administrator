@@ -93,7 +93,7 @@ Ali ficam o banco local do aplicativo (cifrado; a chave fica no cofre do sistema
 
 ## Atualizar
 
-Feche o aplicativo e instale a versão nova por cima (ou publique de novo). Ao atualizar de uma cópia compilada antes da 0.9.0, copie a pasta de dados: o banco local é convertido para cifrado na primeira abertura. Os dados são preservados. Antes de migrar o banco local, o aplicativo cria uma cópia `.bak`.
+**Ajuda > Verificar atualizações** diz se há uma versão nova. Feche o aplicativo e instale a versão nova por cima (ou publique de novo). Ao atualizar de uma cópia compilada antes da 0.9.0, copie a pasta de dados: o banco local é convertido para cifrado na primeira abertura. Os dados são preservados. Antes de migrar o banco local, o aplicativo cria uma cópia `.bak`.
 
 ## Remover
 

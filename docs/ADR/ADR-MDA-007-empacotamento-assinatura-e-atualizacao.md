@@ -80,3 +80,7 @@ Aprovadas as recomendações: Inno Setup e ZIP no Windows, MSIX fora da primeira
 - A release por tag publica direto (não como rascunho), a pedido do responsável, na versão 0.9.0.
 - Não há passo de assinatura no pipeline: ele entra quando houver certificado.
 - Ferramentas fixadas por versão e hash: Inno Setup 7.1.1, nfpm 2.49.2, appimagetool 1.9.1, runtime AppImage 20251108 e CycloneDX 6.1.1.
+
+## Complemento (31/12/2026): a versão atual vem do website
+
+A pedido do responsável pelo produto, o aviso de versão nova (opção E1) deixa de consultar as releases do GitHub e lê `https://mydataadministrator.aplicativoia.online/version.php` (JSON, chave `version`). Continua anônimo, sem redirecionamento, com resposta limitada a 64 KiB e a consulta automática desligada por padrão. Versão igual à do aplicativo mostra a janela "Atualizado"; **qualquer versão diferente** mostra "Nova versão", com o botão que abre o website (endereço fixo no aplicativo, nunca lido da resposta).
