@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup Label="Runtime">
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
     <PackageVersion Include="System.Data.Odbc" Version="10.0.16" />
     <PackageVersion Include="SSH.NET" Version="2026.0.1" />
     <PackageVersion Include="SpreadCheetah" Version="1.29.0" />
@@ -18,7 +18,7 @@
     <PackageVersion Include="Bogus" Version="35.6.5" />
     <!-- Transitive: CassandraCSharpDriver asks for 1.0.0, which is deprecated. -->
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.16" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="10.0.16" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
