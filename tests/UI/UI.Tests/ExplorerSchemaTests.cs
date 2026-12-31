@@ -89,6 +89,21 @@ public sealed class ExplorerSchemaTests
     }
 
     [Fact]
+    public async Task RefreshingManyObjectsAtTheRoot_DrawsThemOnce()
+    {
+        var backend = new FakeBackend();
+        backend.Metadata[string.Empty] = [.. Enumerable.Range(0, 500).Select(i => Object("table/t" + i, DatabaseObjectKind.Table))];
+        var (_, node) = await OpenAsync(backend, hasSchemas: false);
+        var changes = 0;
+        node.Children.CollectionChanged += (_, _) => changes++;
+
+        await node.Workspace!.RefreshObjectsAsync();
+
+        Assert.Equal(500, node.Children.OfType<MetadataFolderViewModel>().First().Items.Count);
+        Assert.InRange(changes, 1, 20);
+    }
+
+    [Fact]
     public async Task ASchemaWithMoreObjectsThanTheLimit_SaysSo()
     {
         var backend = new FakeBackend();

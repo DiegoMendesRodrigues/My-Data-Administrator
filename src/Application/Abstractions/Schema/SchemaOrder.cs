@@ -30,28 +30,78 @@ public static class SchemaOrder
         IReadOnlyList<SchemaTable> tables, Func<SchemaTable, SchemaForeignKey, bool>? satisfied = null)
     {
         ArgumentNullException.ThrowIfNull(tables);
-        var all = tables.ToDictionary(t => Key(t.Schema, t.Name), StringComparer.Ordinal);
-        var pending = tables.OrderBy(t => t.Schema, StringComparer.Ordinal).ThenBy(t => t.Name, StringComparer.Ordinal).ToList();
-        var created = new HashSet<string>(StringComparer.Ordinal);
-        var result = new List<(SchemaTable, IReadOnlySet<SchemaForeignKey>)>();
-        while (pending.Count > 0)
-        {
-            bool Waits(SchemaTable t, SchemaForeignKey f) => IsPending(t, f, all, created) && satisfied?.Invoke(t, f) != true;
-            int Missing(SchemaTable t) => t.ForeignKeys.Count(f => Waits(t, f));
+        var nodes = tables
+            .OrderBy(t => t.Schema, StringComparer.Ordinal).ThenBy(t => t.Name, StringComparer.Ordinal)
+            .Select(t => new Node(t)).ToList();
+        var byKey = nodes.ToDictionary(n => n.Key, StringComparer.Ordinal);
 
-            var next = pending.FirstOrDefault(t => Missing(t) == 0)
-                ?? pending.OrderBy(t => t.ForeignKeys.Count(f => Waits(t, f) && !IsOptional(t, f))).ThenBy(Missing).First();
-            result.Add((next, next.ForeignKeys.Where(f => IsPending(next, f, all, created)).ToHashSet()));
-            created.Add(Key(next.Schema, next.Name));
-            pending.Remove(next);
+        // What each table waits for is counted once; creating a table takes it off the ones that wait for it.
+        foreach (var node in nodes)
+        {
+            foreach (var foreignKey in node.Table.ForeignKeys)
+            {
+                if (!byKey.TryGetValue(Key(foreignKey.ReferencedSchema, foreignKey.ReferencedTable), out var target) || target == node)
+                {
+                    continue;
+                }
+
+                node.References.Add((foreignKey, target));
+                if (satisfied?.Invoke(node.Table, foreignKey) != true)
+                {
+                    var mandatory = IsOptional(node.Table, foreignKey) ? 0 : 1;
+                    node.Missing++;
+                    node.Mandatory += mandatory;
+                    target.Waiting.Add((node, mandatory));
+                }
+            }
+        }
+
+        var result = new List<(SchemaTable, IReadOnlySet<SchemaForeignKey>)>(nodes.Count);
+        while (nodes.Count > 0)
+        {
+            var index = nodes.FindIndex(n => n.Missing == 0);
+            if (index < 0)
+            {
+                index = 0;
+                for (var i = 1; i < nodes.Count; i++)
+                {
+                    if ((nodes[i].Mandatory, nodes[i].Missing).CompareTo((nodes[index].Mandatory, nodes[index].Missing)) < 0)
+                    {
+                        index = i;
+                    }
+                }
+            }
+
+            var next = nodes[index];
+            nodes.RemoveAt(index);
+            result.Add((next.Table, next.References.Where(r => !r.Target.Created).Select(r => r.Key).ToHashSet()));
+            next.Created = true;
+            foreach (var (waiting, mandatory) in next.Waiting)
+            {
+                waiting.Missing--;
+                waiting.Mandatory -= mandatory;
+            }
         }
 
         return result;
     }
 
-    private static bool IsPending(SchemaTable table, SchemaForeignKey foreignKey, Dictionary<string, SchemaTable> all, HashSet<string> created)
+    private sealed class Node(SchemaTable table)
     {
-        var target = Key(foreignKey.ReferencedSchema, foreignKey.ReferencedTable);
-        return target != Key(table.Schema, table.Name) && all.ContainsKey(target) && !created.Contains(target);
+        public SchemaTable Table { get; } = table;
+
+        public string Key { get; } = SchemaOrder.Key(table.Schema, table.Name);
+
+        /// <summary>The foreign keys to other tables of the list.</summary>
+        public List<(SchemaForeignKey Key, Node Target)> References { get; } = [];
+
+        /// <summary>The tables with a reference to this one still to be satisfied, once per foreign key.</summary>
+        public List<(Node Table, int Mandatory)> Waiting { get; } = [];
+
+        public int Missing { get; set; }
+
+        public int Mandatory { get; set; }
+
+        public bool Created { get; set; }
     }
 }

@@ -1,4 +1,6 @@
+using System.Runtime.CompilerServices;
 using MyDataAdministrator.Application.Abstractions.Connectors;
+using MyDataAdministrator.Application.Contracts.Monitoring;
 using MyDataAdministrator.Presentation.ViewModels.Workspaces;
 
 namespace MyDataAdministrator.UI.Tests;
@@ -22,6 +24,28 @@ public sealed class PlanComparerTests
             lines.Select(l => l.Change));
         Assert.Contains("30 → 18", lines[0].Numbers, StringComparison.Ordinal);
         Assert.StartsWith("   − Seq Scan · b", lines[2].Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void KeepingAPlanTellsTheOthersShown_AndTheShelfDoesNotHoldTheClosedOnes()
+    {
+        var shelf = new PlanShelf();
+        var shown = new PlanViewModel(new PlanTreeDto(Step("Sort"), "raw", "estimated"), shelf);
+        var closed = Show(shelf);
+        var asked = 0;
+        shown.CompareCommand.CanExecuteChanged += (_, _) => asked++;
+
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+        shelf.Keep(Step("Sort"));
+
+        Assert.Equal(1, asked);
+        Assert.False(closed.IsAlive);
+
+        // Not inlined, or the plan would still be in a local of the test.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static WeakReference Show(PlanShelf shelf) => new(new PlanViewModel(new PlanTreeDto(Step("Sort"), "raw", "estimated"), shelf));
     }
 
     [Fact]

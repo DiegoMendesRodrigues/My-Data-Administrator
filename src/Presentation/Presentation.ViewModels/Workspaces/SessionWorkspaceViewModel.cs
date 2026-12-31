@@ -513,6 +513,9 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
         return _rootLazy;
     }
 
+    /// <summary>Whether <see cref="Objects"/> is being filled; <see cref="RootsChanged"/> follows, so nobody redraws once per object.</summary>
+    internal bool IsReplacingRoots { get; private set; }
+
     /// <summary>The roots finished loading, successfully or not.</summary>
     public event EventHandler? RootsChanged;
 
@@ -775,10 +778,18 @@ public sealed partial class SessionWorkspaceViewModel : PageViewModel, IEditorCo
     {
         var roots = await LoadChildrenAsync(null);
         RootsLoaded = false;
-        Objects.Clear();
-        foreach (var root in roots.Nodes)
+        IsReplacingRoots = true;
+        try
         {
-            Objects.Add(root);
+            Objects.Clear();
+            foreach (var root in roots.Nodes)
+            {
+                Objects.Add(root);
+            }
+        }
+        finally
+        {
+            IsReplacingRoots = false;
         }
 
         RootsLoaded = roots.Error is null;

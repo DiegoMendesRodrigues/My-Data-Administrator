@@ -123,13 +123,27 @@ internal static class PlanComparer
 /// <summary>The plan kept for comparison on one connection, in memory only.</summary>
 public sealed class PlanShelf
 {
+    // The shelf lives as long as the application: it must not keep every plan that was ever shown.
+    private readonly List<WeakReference<PlanViewModel>> _shown = [];
+
     internal PlanNode? Kept { get; private set; }
 
-    internal event EventHandler? Changed;
+    /// <summary>Tells <paramref name="plan"/>, while someone shows it, that another one was kept.</summary>
+    internal void Watch(PlanViewModel plan)
+    {
+        _shown.RemoveAll(p => !p.TryGetTarget(out _));
+        _shown.Add(new WeakReference<PlanViewModel>(plan));
+    }
 
     internal void Keep(PlanNode plan)
     {
         Kept = plan;
-        Changed?.Invoke(this, EventArgs.Empty);
+        foreach (var shown in _shown.ToArray())
+        {
+            if (shown.TryGetTarget(out var view))
+            {
+                view.OnKept();
+            }
+        }
     }
 }

@@ -868,7 +868,13 @@ public abstract partial class SessionNodeViewModel : ExplorerItemViewModel
 
     private protected abstract void AddExtras();
 
-    private void OnObjectsChanged(object? sender, NotifyCollectionChangedEventArgs e) => ShowObjects();
+    private void OnObjectsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (Workspace is not { IsReplacingRoots: true })
+        {
+            ShowObjects();
+        }
+    }
 
     private void OnRootsChanged(object? sender, EventArgs e)
     {

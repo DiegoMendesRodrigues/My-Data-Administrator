@@ -42,6 +42,13 @@ public interface IEditorDocument
     /// <summary>Copies a range of the text.</summary>
     string GetText(int offset, int length);
 
+    /// <summary>Line and column of an offset, both from 1.</summary>
+    (int Line, int Column) PlaceOf(int offset)
+    {
+        var before = GetText(0, offset);
+        return (1 + before.AsSpan().Count('\n'), offset - before.LastIndexOf('\n'));
+    }
+
     /// <summary>Replaces a range; the change can be undone.</summary>
     void Replace(int offset, int length, string text);
 

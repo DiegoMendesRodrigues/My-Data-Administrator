@@ -331,3 +331,90 @@ A cobertura já existente do SQL Engine, da edição, da importação, das sess�
 - `dotnet build MyDataAdministrator.sln -c Release`: 0 avisos e 0 erros.
 - `dotnet format MyDataAdministrator.sln --verify-no-changes`: sem pendências.
 - `dotnet test --solution MyDataAdministrator.sln -c Release`: 3.933 testes (206 novos nesta seção), 3.170 aprovados, 0 falhas e 763 pulados.
+
+## 6. Desempenho e complexidade
+
+### O que foi analisado e como
+
+- **Buscas em `src/`:** assinaturas de eventos e temporizadores sem remoção, recursos não descartados, coleções estáticas ou de serviços únicos que só crescem, esperas síncronas, buscas lineares dentro de laços, consultas dentro de laços e cópias de textos grandes. Os candidatos foram lidos no contexto.
+- **Tamanho de classes e métodos:** os maiores foram listados, e os três com ganho mais claro foram divididos.
+- **Medição:** programas temporários, já removidos, rodaram o código antigo e o novo na mesma máquina (Windows, Release). Os tempos são o melhor de 3 a 5 repetições, exceto o mapa (mediana de 40 quadros) e a árvore (uma execução). Servem para comparar, não como garantia em outra máquina.
+
+### O que foi encontrado e solucionado
+
+**Vazamentos de memória**
+
+| Achado | Correção | Evidência |
+|---|---|---|
+| Cada plano de execução mostrado ficava na memória até fechar o aplicativo: a lista de comparação de cada conexão guardava uma assinatura de evento dele | A lista guarda referências fracas | Teste novo, que falha no código antigo |
+| Ao trocar de aba ou de página, o editor SQL é recriado, e o anterior ficava preso ao documento pela assinatura dos múltiplos cursores | A assinatura é removida quando o editor é liberado | Teste novo: com a correção desligada, 6 de 6 editores continuavam na memória; com ela, no máximo 1 |
+
+**Tempo e memória**
+
+| Achado | Correção | Antes | Depois |
+|---|---|---|---|
+| Atualizar os objetos de uma conexão sem esquemas redesenhava a árvore a cada objeto | A árvore é refeita uma vez, no fim | 3.000 tabelas: 245 ms e 4.504.504 alterações na árvore | 31 ms e 3 alterações |
+| Abrir um esquema grande procurava cada objeto na lista inteira | A separação por tipo testa só o objeto | 10.000 objetos: 61 ms | 12 ms |
+| A grade formatava todas as células, inclusive as fora da tela | A linha é formatada quando aparece | 10.000 × 20 células: 35 ms e 14 MB | 0,2 ms e 0,4 MB (o custo passa para as linhas exibidas) |
+| Um texto enorme era tratado por inteiro para mostrar 500 caracteres | O texto é cortado antes | 20 textos de 5 milhões: 29 ms e 191 MB | 0,07 ms e 0,1 MB |
+| `MapControl.Render` recriava todos os traçados a cada quadro | Ao arrastar, os traçados são reaproveitados e deslocados. Pontos fora da tela não são desenhados | 5.000 formas: 24 ms para montar o quadro | 7 ms |
+| `Messages.Translate` testava todos os modelos de mensagem com expressão regular | Início e fim do texto são comparados antes; a expressão só é criada se for usada | 1.000 textos sem tradução: 72 ms | 7 ms |
+| Ordenar tabelas por chave estrangeira recontava todas as chaves a cada passo | As pendências são contadas uma vez e descontadas | 2.000 tabelas em cadeia: 112 ms e 260 MB | 8 ms e 1,7 MB |
+
+Também corrigidos, **sem medição**:
+
+- `BatchTransferPlanner`: a busca linear na pilha (`stack.Contains`) virou consulta a um conjunto.
+- `ListTablesUseCase`: a lista de tabelas era lida em páginas de 1.000, e cada página fazia o conector relacional reler o nível inteiro no servidor. A página passou a 10.001, o máximo do conector. Com 5.000 tabelas, eram até 6 leituras e agora é 1.
+- Barra de status: a posição do cursor copiava todo o texto antes dele a cada mudança. Agora usa o índice de linhas do editor.
+- Diagrama ER: a cada camada reordenada, as posições de todas as camadas eram regravadas. Agora só as da camada alterada.
+
+**Classes e métodos longos**
+
+| Arquivo | Antes | Depois |
+|---|---|---|
+| `BatchTransferPlanner.cs` | 1.144 linhas | 4 arquivos por assunto (estrutura, chaves, chaves estrangeiras e o fluxo), o maior com cerca de 350 |
+| `CompareViewModel.cs` | 1.294 linhas | 860, mais `CompareViewModel.Copy.cs` e `CompareItems.cs` |
+| `ImportDataUseCase.RunAsync` | cerca de 220 linhas, com funções internas que alteravam variáveis do método | O envio dos lotes e a contagem de erros viraram duas classes pequenas |
+
+As duas primeiras divisões só moveram código, o que foi conferido linha a linha com o original. A terceira reorganizou a lógica e é coberta pelos testes de importação.
+
+**Conferência de que o resultado não mudou:**
+
+- **Ordem das tabelas:** algoritmo antigo e novo deram o mesmo resultado em 3.000 modelos aleatórios, com ciclos.
+- **Mapa:** seis imagens comparadas ponto a ponto. Quatro são idênticas. Nas duas depois de arrastar, 39 pontos têm diferença leve (até 14 em 255) na suavização das bordas.
+
+**Diferença visível, em caso raro:** num texto com quebra de linha só por `\r` (Mac antigo), a barra de status agora conta a linha como a margem do editor. Antes, ignorava essa quebra.
+
+### O que foi verificado e não precisou de mudança
+
+- Os temporizadores das telas param quando a tela sai, e as demais assinaturas de eventos encontradas têm remoção.
+- Sessões, túneis, depuração e confirmações pendentes são retirados das listas ao terminar. O histórico de navegação esquece páginas fechadas, e os avisos têm limite.
+- As tabelas locais que crescem têm limite e limpeza.
+- Os leitores de esquema não fazem uma consulta por tabela.
+- A cópia de listas na reprojeção do mapa ocorre no máximo 20 vezes (10.000 formas em lotes de 500), e a tela precisa de uma lista nova para se atualizar.
+
+### O que não foi solucionado e a solução possível
+
+| Item | Por que ficou | Solução possível |
+|---|---|---|
+| Pintura do mapa com muitas formas | Montar o quadro ficou mais rápido, mas o quadro completo, com pintura por software, só caiu de 48 para 42 ms | Não desenhar formas fora da tela e simplificar as menores que um pixel. Medir antes com placa de vídeo |
+| Mapa ao mudar o zoom | Os traçados são refeitos a cada passo, para manter a precisão | Reaproveitar durante o gesto e refazer no fim |
+| Árvore de conexões não virtualizada | A virtualização retinha sessões fechadas (decisão anterior) | Reavaliar numa versão nova do Avalonia |
+| Rascunhos gravam o texto de todas as abas 2 s após uma alteração | Cada texto tem limite de 1 MiB; não foi medido | Gravar só as abas alteradas |
+| `MetricChart` refaz as linhas ao passar o mouse | Até 20.000 pontos; não foi medido | Guardar os traçados, como no mapa |
+| Uma consulta por item na busca de objetos e papéis do MongoDB e na segurança do CouchDB | Não foi vista uma consulta única equivalente | Consultas simultâneas com limite, medidas em servidor real |
+| Um comando por linha na sincronização de dados | É intencional: cada comando confere que alterou exatamente uma linha | Agrupar só as inclusões |
+| Classes com mais de 1.000 linhas: `SessionWorkspaceViewModel`, `ConnectionTreeViewModel`, `PrincipalViewModel`, `ShellViewModel`, `GitViewModel` e `GitClient` | Dividir sem outro motivo traria muita mudança e pouco ganho | Separar por assunto quando a função for alterada |
+| Métodos de 155 a 175 linhas em transferência, sincronização, edição de conexão, cópia de banco e IA | São sequências de verificações de segurança, mais fáceis de conferir juntas | Extrair etapas junto com testes de cada uma |
+
+### O que não foi analisado
+
+- Consultas em servidores reais, com volume. Os comandos SQL dos catálogos foram lidos, não medidos.
+- Uso prolongado do aplicativo com um analisador de memória. Os vazamentos foram procurados por leitura.
+- Tempo de abertura do aplicativo e desempenho no Linux.
+
+### Verificação
+
+- `dotnet build MyDataAdministrator.sln -c Release`: 0 avisos e 0 erros.
+- `dotnet format MyDataAdministrator.sln --verify-no-changes`: sem pendências.
+- `dotnet test --solution MyDataAdministrator.sln -c Release`: 3.942 testes (9 novos nesta seção), 3.179 aprovados, 0 falhas e 763 pulados, que dependem de servidor ou de sistema.

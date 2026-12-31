@@ -494,6 +494,7 @@ public sealed class SqlEditorHost : UserControl
             _search = null;
         }
 
+        _carets?.Detach();
         if (_editor is not null)
         {
             (_document as AvaloniaEditDocument)?.Detach(_editor.TextArea);

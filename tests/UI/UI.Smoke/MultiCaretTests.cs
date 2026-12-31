@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
@@ -48,6 +49,56 @@ public sealed class MultiCaretTests
         window.KeyTextInput(text);
         Dispatcher.UIThread.RunJobs();
     }
+
+    [Fact]
+    public async Task AnEditorNoLongerShown_IsNotHeldByItsDocument()
+    {
+        AvaloniaEditDocument? document = null;
+        var areas = new List<WeakReference>();
+        await HeadlessSession.Current.Dispatch(() => document = ShowAndClose(areas), Ct);
+        await HeadlessSession.Current.Dispatch(
+            () =>
+            {
+                Dispatcher.UIThread.RunJobs();
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+            },
+            Ct);
+
+        Assert.Equal(6, areas.Count);
+        Assert.InRange(areas.Count(a => a.IsAlive), 0, 1); // The platform may still hold the last one shown.
+        GC.KeepAlive(document);
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static AvaloniaEditDocument ShowAndClose(List<WeakReference> areas)
+        {
+            var document = new AvaloniaEditDocument();
+            document.SetText("select 1");
+            var host = new SqlEditorHost { Document = document };
+            var window = new Window { Width = 600, Height = 400 };
+            window.Show();
+            for (var i = 0; i < 6; i++)
+            {
+                window.Content = host;
+                Dispatcher.UIThread.RunJobs();
+                areas.Add(new WeakReference(host.GetVisualDescendants().OfType<TextArea>().Single()));
+                window.Content = null;
+                Dispatcher.UIThread.RunJobs();
+            }
+
+            window.Close();
+            return document;
+        }
+    }
+
+    [Fact]
+    public void PlaceOf_SaysTheLineAndColumn() => Run("a\r\nbcd\n", (_, _, document) =>
+    {
+        Assert.Equal((1, 1), document.PlaceOf(0));
+        Assert.Equal((2, 3), document.PlaceOf(5));
+        Assert.Equal((3, 1), document.PlaceOf(7));
+    });
 
     [Fact]
     public void QuotesAndCommas_OnTwentyLines_UndoneAtOnce() => Run(

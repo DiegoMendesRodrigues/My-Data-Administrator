@@ -131,7 +131,7 @@ public sealed partial class PlanViewModel : ObservableObject
     {
         _measurement = plan.CanMeasure ? measurement : null;
         _shelf = shelf ?? new PlanShelf();
-        _shelf.Changed += (_, _) => CompareCommand.NotifyCanExecuteChanged();
+        _shelf.Watch(this);
         Raw = plan.Raw;
         Measured = plan.Measured;
         Roots = plan.Root is null ? [] : [new PlanNodeViewModel(plan.Root)];
@@ -140,6 +140,8 @@ public sealed partial class PlanViewModel : ObservableObject
         MarkCostliest();
         _selected = Roots.Count > 0 ? Roots[0] : null;
     }
+
+    internal void OnKept() => CompareCommand.NotifyCanExecuteChanged();
 
     internal bool Measured { get; }
 

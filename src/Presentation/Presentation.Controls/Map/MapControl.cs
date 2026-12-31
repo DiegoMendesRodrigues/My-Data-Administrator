@@ -25,9 +25,19 @@ public sealed class MapControl : Control
     private const double PointRadius = 4;
     private const double HitRadius = 6;
 
+    // Farther than this from where the paths were built, single precision would start to show.
+    private const double MaxShift = 10_000;
+
     private static readonly Lazy<IReadOnlyList<double[]>> Countries = new(LoadCountries);
 
     private readonly PanZoom _view = new(1e-9, 1e9);
+
+    // The paths of the last drawing, in the screen coordinates of _builtOffset: dragging only moves them.
+    private readonly Dictionary<Geometry, StreamGeometry> _paths = new(ReferenceEqualityComparer.Instance);
+    private StreamGeometry? _outlines;
+    private IReadOnlyList<MapShape>? _builtShapes;
+    private double _builtZoom;
+    private Vector _builtOffset;
     private MapViewModel? _model;
 
     /// <summary>Creates the control.</summary>
@@ -112,41 +122,10 @@ public sealed class MapControl : Control
             return;
         }
 
-        if (_model.IsGeographic)
+        // All in the coordinates of the paths; the shift brings them to where the map is now.
+        using (context.PushTransform(PreparePaths(_model.Shapes)))
         {
-            var land = new SolidColorBrush(Color.Parse(dark ? "#2E3B2F" : "#F4F1E6"));
-            var border = new Pen(new SolidColorBrush(Color.Parse(dark ? "#6B7F6C" : "#A8A48F")), 1);
-            var outlines = new StreamGeometry();
-            using (var path = outlines.Open())
-            {
-                foreach (var ring in Outlines)
-                {
-                    Figure(path, ring, closed: true);
-                }
-            }
-
-            context.DrawGeometry(land, border, outlines);
-        }
-
-        var stroke = new SolidColorBrush(Color.Parse(dark ? "#64B5F6" : "#1565C0"));
-        var fill = new SolidColorBrush(Color.Parse(dark ? "#64B5F6" : "#1565C0"), 0.25);
-        var pen = new Pen(stroke, 1.5);
-        var selected = _model.SelectedRow;
-        foreach (var shape in _model.Shapes)
-        {
-            if (!ReferenceEquals(shape.Row, selected))
-            {
-                Draw(context, shape.Geometry, stroke, fill, pen);
-            }
-        }
-
-        var highlight = new SolidColorBrush(Color.Parse(dark ? "#FFB74D" : "#E65100"));
-        foreach (var shape in _model.Shapes)
-        {
-            if (ReferenceEquals(shape.Row, selected))
-            {
-                Draw(context, shape.Geometry, highlight, new SolidColorBrush(highlight.Color, 0.4), new Pen(highlight, 3));
-            }
+            DrawMap(context, _model, dark);
         }
 
         if (_model.IsGeographic)
@@ -155,6 +134,37 @@ public sealed class MapControl : Control
                 Strings.MapCredit, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 10,
                 new SolidColorBrush(dark ? Colors.LightGray : Colors.DimGray));
             context.DrawText(credit, new Point(area.Width - credit.Width - 6, area.Height - credit.Height - 4));
+        }
+    }
+
+    private void DrawMap(DrawingContext context, MapViewModel model, bool dark)
+    {
+        if (model.IsGeographic)
+        {
+            var land = new SolidColorBrush(Color.Parse(dark ? "#2E3B2F" : "#F4F1E6"));
+            var border = new Pen(new SolidColorBrush(Color.Parse(dark ? "#6B7F6C" : "#A8A48F")), 1);
+            context.DrawGeometry(land, border, _outlines ??= Path(Outlines, closed: true));
+        }
+
+        var stroke = new SolidColorBrush(Color.Parse(dark ? "#64B5F6" : "#1565C0"));
+        var fill = new SolidColorBrush(Color.Parse(dark ? "#64B5F6" : "#1565C0"), 0.25);
+        var pen = new Pen(stroke, 1.5);
+        var selected = model.SelectedRow;
+        foreach (var shape in model.Shapes)
+        {
+            if (!ReferenceEquals(shape.Row, selected))
+            {
+                Draw(context, shape.Geometry, stroke, fill, pen);
+            }
+        }
+
+        var highlight = new SolidColorBrush(Color.Parse(dark ? "#FFB74D" : "#E65100"));
+        foreach (var shape in model.Shapes)
+        {
+            if (ReferenceEquals(shape.Row, selected))
+            {
+                Draw(context, shape.Geometry, highlight, new SolidColorBrush(highlight.Color, 0.4), new Pen(highlight, 3));
+            }
         }
     }
 
@@ -260,47 +270,75 @@ public sealed class MapControl : Control
         }
     }
 
-    private void Figure(StreamGeometryContext path, double[] ring, bool closed)
+    /// <summary>Forgets the paths that no longer serve, and says how far the others moved since they were built.</summary>
+    private Matrix PreparePaths(IReadOnlyList<MapShape> shapes)
     {
-        if (ring.Length < 4)
+        var moved = _view.Offset - _builtOffset;
+        if (_view.Zoom != _builtZoom || Math.Abs(moved.X) > MaxShift || Math.Abs(moved.Y) > MaxShift)
         {
-            return;
+            _paths.Clear();
+            _outlines = null;
+            _builtZoom = _view.Zoom;
+            _builtOffset = _view.Offset;
+            moved = default;
+        }
+        else if (!ReferenceEquals(shapes, _builtShapes))
+        {
+            _paths.Clear();
         }
 
-        path.BeginFigure(ToScreen(ring[0], ring[1]), closed);
-        for (var i = 2; i + 1 < ring.Length; i += 2)
-        {
-            path.LineTo(ToScreen(ring[i], ring[i + 1]));
-        }
-
-        path.EndFigure(closed);
+        _builtShapes = shapes;
+        return Matrix.CreateTranslation(moved);
     }
+
+    // Only while drawing, after PreparePaths.
+    private StreamGeometry Path(IReadOnlyList<double[]> rings, bool closed)
+    {
+        var geometry = new StreamGeometry();
+        using var path = geometry.Open();
+        path.SetFillRule(FillRule.EvenOdd);
+        foreach (var ring in rings)
+        {
+            if (ring.Length < 4)
+            {
+                continue;
+            }
+
+            path.BeginFigure(Built(ring[0], ring[1]), closed);
+            for (var i = 2; i + 1 < ring.Length; i += 2)
+            {
+                path.LineTo(Built(ring[i], ring[i + 1]));
+            }
+
+            path.EndFigure(closed);
+        }
+
+        return geometry;
+    }
+
+    // Where a position of the map was on screen when the paths were built.
+    private Point Built(double x, double y) => new((x * _builtZoom) + _builtOffset.X, (-y * _builtZoom) + _builtOffset.Y);
 
     private void Draw(DrawingContext context, Geometry shape, IBrush stroke, IBrush fill, Pen pen)
     {
         switch (shape.Kind)
         {
             case GeometryKind.Point:
-                if (shape.Rings[0] is [var x, var y, ..])
+                if (shape.Rings[0] is [var x, var y, ..] && new Rect(Bounds.Size).Inflate(PointRadius + 1).Contains(ToScreen(x, y)))
                 {
-                    context.DrawEllipse(stroke, null, ToScreen(x, y), PointRadius, PointRadius);
+                    context.DrawEllipse(stroke, null, Built(x, y), PointRadius, PointRadius);
                 }
 
                 break;
             case GeometryKind.LineString:
             case GeometryKind.Polygon:
                 var area = shape.Kind == GeometryKind.Polygon;
-                var geometry = new StreamGeometry();
-                using (var path = geometry.Open())
+                if (!_paths.TryGetValue(shape, out var path))
                 {
-                    path.SetFillRule(FillRule.EvenOdd);
-                    foreach (var ring in shape.Rings)
-                    {
-                        Figure(path, ring, area);
-                    }
+                    _paths[shape] = path = Path(shape.Rings, area);
                 }
 
-                context.DrawGeometry(area ? fill : null, pen, geometry);
+                context.DrawGeometry(area ? fill : null, pen, path);
                 break;
             default:
                 foreach (var part in shape.Parts)

@@ -9,6 +9,7 @@ using MyDataAdministrator.Application.Contracts.Comparison;
 using MyDataAdministrator.Application.Contracts.Schema;
 using MyDataAdministrator.Application.Contracts.Transfer;
 using MyDataAdministrator.Application.DataTransfer;
+using MyDataAdministrator.Application.Metadata;
 using MyDataAdministrator.Application.QueryExecution;
 using MyDataAdministrator.BuildingBlocks;
 using MyDataAdministrator.Domain.Audit;
@@ -284,12 +285,12 @@ public sealed class TransferTableTests
     public async Task ListTables_WithAConnectorThatIgnoresPages_ListsAFullLevelOnce()
     {
         var (request, _) = Open();
-        _source.Objects = [.. Enumerable.Range(0, 1_000).Select(i => new DatabaseObject(
-            "table/main/t" + i, "t" + i, DatabaseObjectKind.Table, null, "main", null, null, null, null, new Dictionary<string, string?>()))];
+        _source.Objects = [.. Enumerable.Range(0, ListMetadataUseCase.MaxPageSize).Select(i => new DatabaseObject(
+            "o" + i, "o" + i, i < 100 ? DatabaseObjectKind.Table : DatabaseObjectKind.View, null, "main", null, null, null, null, new Dictionary<string, string?>()))];
 
         var tables = (await new ListTablesUseCase(_sessions).ExecuteAsync(request.SourceSessionId, Ct)).Value;
 
-        Assert.Equal(1_000, tables.Count);
+        Assert.Equal(100, tables.Count);
     }
 
     [Fact]
