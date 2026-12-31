@@ -94,6 +94,8 @@
     <ItemGroup>
       <_ShippedAsset Include="@(RuntimeCopyLocalItems);@(NativeCopyLocalItems);@(RuntimeTargetsCopyLocalItems)" />
       <_ShippedPackage Include="@(_ShippedAsset->'%(NuGetPackageId)')" Version="%(_ShippedAsset.NuGetPackageVersion)" />
+      <!-- Shipped in connector-host/, so it is not among the assets of this project. -->
+      <_ShippedPackage Include="@(PackageVersion->WithMetadataValue('Identity', 'System.Data.Odbc'))" />
     </ItemGroup>
     <RemoveDuplicates Inputs="@(_ShippedPackage)">
       <Output TaskParameter="Filtered" ItemName="_LicensedPackage" />

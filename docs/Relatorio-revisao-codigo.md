@@ -1,6 +1,23 @@
 # Relatório da revisão geral do código (30/12/2026)
 
-Revisão feita pelo Claude Opus 5.6 na branch `fix/revisao-geral-codigo` (base `5a6d6c4`). O responsável aprovou aplicar as correções sem perguntar. Cada seção diz o que foi analisado, o que foi encontrado, como foi resolvido e o que ficou em aberto.
+Revisão pedida pelo responsável, que aprovou aplicar as correções sem perguntar. Os oito itens foram executados um após o outro por agentes com o modelo Claude Opus, na branch `fix/revisao-geral-codigo` (base `5a6d6c4`). Cada seção diz o que foi analisado, o que foi encontrado, como foi resolvido e o que ficou em aberto.
+
+## Resumo geral
+
+| Item | O que foi analisado | O que foi encontrado | O que foi solucionado |
+|---|---|---|---|
+| 1. Código não utilizado | 87 projetos, 2.571 textos, ícones, pacotes e scripts | Uma barra de filtro antiga, comandos sem botão, 24 campos nunca lidos, textos e arquivos sem uso | Tudo isso foi removido |
+| 2. Otimizações | `src/`, com os analisadores do .NET, buscas e leitura dos trechos mais executados | Cópias, conversões e buscas repetidas por linha ou caractere | Mais de 10 pontos. Nos cinco casos medidos, o tempo caiu de 24% a 64% |
+| 3. Dependências e APIs | Pacotes, ações, imagens, downloads e APIs por HTTP | Nada inventado. Falha com zlib no MongoDB, respostas de IA cortadas mostradas como completas, pacotes e APIs desatualizados | Quatro pacotes atualizados, um fixado, duas APIs atualizadas e os dois defeitos corrigidos |
+| 4. Segurança e permissões | Injeção, autorização, segredos, rede, arquivos e workflows | Valores enviados à IA sem máscara, escritas vistas como leitura e senha salva enviada a outro endereço, entre outros | 20 correções |
+| 5. Testes e casos de borda | Os testes comparados com o código, começando pelo que grava dados | Números arredondados sem aviso, linhas copiadas duas vezes e mudanças destrutivas sem aviso, entre outros | 13 correções e 206 testes novos |
+| 6. Desempenho e complexidade | Vazamentos, laços, consultas e classes longas | 2 vazamentos de memória e 11 gargalos | Vazamentos e gargalos corrigidos; 2 classes e 1 método longos divididos |
+| 7. Consistência e duplicação | `src/`, auxiliares de teste e convenções do projeto | 235 pares de trechos repetidos e alguns desvios de convenção | Pares reduzidos a 164; desvios corrigidos |
+| 8. Dados sensíveis e licenças | Todo o histórico do Git, imagens, 214 versões de pacotes e recursos gráficos | Nenhum segredo real nem pacote com licença incompatível. Uma senha fixa de container descartável no CI e um aviso de licença que não era distribuído | Senha sorteada a cada execução; aviso incluído, com teste; documentos do Oracle corrigidos |
+
+**Resultado final:** build e formatação sem pendências; 3.963 testes, 3.200 aprovados, 0 falhas e 763 pulados, a maioria por depender de um servidor de banco. Antes da revisão eram 3.618.
+
+**Principais pendências:** conferir as mudanças em servidores reais, pelo CI; decidir sobre os logotipos dos bancos antes da versão pública; e planejar a migração para o .NET 11. A lista completa está em [O que não foi solucionado e possíveis soluções](#o-que-não-foi-solucionado-e-possíveis-soluções).
 
 ## 1. Código não utilizado
 
@@ -510,3 +527,175 @@ Boa parte do que sobrou são métodos de uma a três linhas.
 - `dotnet build MyDataAdministrator.sln -c Release`: 0 avisos e 0 erros.
 - `dotnet format MyDataAdministrator.sln --verify-no-changes`: sem pendências.
 - `dotnet test --solution MyDataAdministrator.sln -c Release`: 3.959 testes (17 novos nesta seção), 3.196 aprovados, 0 falhas e 763 pulados, que dependem de servidor ou de sistema.
+
+## 8. Dados sensíveis e licenças
+
+### O que foi analisado e como
+
+- **Segredos.** Um script temporário leu os 468 commits e os 7.711 arquivos guardados no Git (todas as versões, inclusive 204 que nenhum branch alcança), com 11 padrões de credencial: chave privada, AWS, GitHub, OpenAI/Anthropic, Google, Slack, Stripe, JWT, NuGet, Azure e senha em endereço. Outra busca procurou senhas e tokens escritos no código, e uma terceira imitou a regra genérica do gitleaks. O gitleaks não está instalado nesta máquina e não foi baixado; no GitHub, as quatro execuções mais recentes do workflow passaram, todas em branches do Dependabot.
+- **Dados pessoais.** E-mails, usuário do Windows, caminhos de pastas de usuário, CPF, telefones, IPs internos e domínios em código, documentos, testes e workflows; autores e mensagens dos commits; metadados das 27 imagens versionadas. As 27 capturas do manual em pt-BR, que não são versionadas, foram vistas uma a uma; as dos outros idiomas, não.
+- **`Apoio/`.** Só se conferiu se está no Git. Nenhum arquivo de credenciais foi aberto.
+- **Licenças.** Os 87 arquivos de lock (214 combinações de pacote e versão) contra o `.nuspec` de cada pacote; os textos que o build copia para `licenses/`; `THIRD-PARTY-NOTICES.md`; gramáticas do TextMateSharp; pacotes npm da prova de conceito; ícones, logotipos, fonte e mapa; e o que o CI e o aplicativo baixam.
+
+### O que foi encontrado
+
+**Segredos: nenhum real, nem no código nem no histórico.** Não há o que trocar.
+
+- Os valores com formato de credencial estão em testes e são fictícios: tokens de exemplo do GitHub, OpenAI e Anthropic em `RedactionTests.cs`, `GitHubApiClientTests.cs` e `GitHostingUseCasesTests.cs`, e senhas em endereços nos testes de Git, IA, publicação e logs.
+- O workflow do Oracle tinha uma senha fixa (`oracle.yml`, desde o commit `79acda3`). Ela só valia para um container criado e descartado na própria execução; por isso, continuar no histórico não exige troca. As dos outros bancos já eram sorteadas a cada execução e ocultadas nos logs.
+- `Apoio/` não está versionada, nunca esteve no histórico e é coberta pelo `.gitignore`.
+
+**Dados pessoais: só os que o autor publica.**
+
+- Nome, LinkedIn e GitHub do autor na janela Sobre, e a conta do GitHub em arquivos do repositório. Os commits usam o e-mail privado do GitHub.
+- Nenhum caminho de usuário, CPF, telefone ou servidor real. Os e-mails, IPs e servidores dos testes são de exemplo.
+- As imagens versionadas não têm metadados, e as capturas mostram só dados fictícios, sem caminhos da máquina.
+
+**Licenças: nenhum pacote GPL, LGPL ou AGPL.**
+
+| Licença | Onde | Situação |
+|---|---|---|
+| MIT, Apache 2.0, BSD-3-Clause e PostgreSQL | Quase todos os pacotes | Compatíveis |
+| IDPL (derivada da MPL) | Driver do Firebird | Compatível com o uso sem modificação; texto e origem incluídos |
+| SIL OFL 1.1 | Fonte Inter | Compatível; texto incluído |
+| Termos da Oracle (não OSI) | Driver do Oracle | Aprovados pelo responsável em 22/12/2026 (ADR-MDA-002) |
+| Termos da Microsoft (não OSI) | `Microsoft.Data.SqlClient.SNI.runtime` | Aprovados em 22/12/2026, com uma condição para o instalador |
+| MIT, Apache 2.0, BSD e licenças permissivas do TextMate | Gramáticas do editor | Compatíveis |
+| Domínio público | Mapa (Natural Earth) e SQLite | Sem restrição |
+| Marcas de terceiros | Logotipos dos bancos | Ver pendências |
+| GPL 2.0 | MySQL e MariaDB, baixados pelo usuário na página Backup | Não são distribuídos com o aplicativo; a licença aparece antes do download |
+
+O `NetArchTest.Rules`, usado só nos testes, não declara licença no pacote.
+
+### O que foi solucionado
+
+| Achado | Correção |
+|---|---|
+| Senha fixa do container do Oracle no CI | Passou a ser sorteada e ocultada, como nos outros bancos. **O workflow alterado ainda não rodou** |
+| Os avisos de terceiros do `System.Data.Odbc` não iam para `licenses/`, porque o pacote só existe no host auxiliar | O build do Desktop passou a copiá-los. Teste novo confere esse pacote e os do Oracle, da Microsoft (SNI) e do Firebird |
+| O ADR-MDA-032, o índice de ADRs e `docs/connectors/oracle.md` diziam que a licença do Oracle ainda pedia revisão ou citavam os termos errados (FUTC) | Textos alinhados à aprovação já registrada no ADR-MDA-002 |
+
+Nenhum pacote mudou, nenhuma licença foi aceita e o histórico não foi reescrito.
+
+### O que não foi solucionado e a solução possível
+
+| Item | Por que ficou | Solução possível |
+|---|---|---|
+| Logotipos dos bancos | O responsável decidiu usá-los em 22/12/2026, mas várias marcas exigem permissão (`docs/ui/Logotipos-dos-bancos.md`) | Antes da versão pública, pedir permissão ou usar ícones próprios |
+| Termos da Microsoft (SNI) no instalador | O instalador é da Fase 9, não iniciada | Incluir termos ao usuário final que protejam o componente, como o ADR-MDA-002 pede |
+| Imagens do CI com termos próprios: SQL Server (o script já envia `ACCEPT_EULA=Y`), Oracle Free e emulador do Cosmos DB | Servem só aos testes e não são distribuídas, mas o aceite cabe ao responsável. O Db2 já depende de uma variável que só ele cria | Confirmar o aceite ou usar uma variável, como no Db2 |
+| `NetArchTest.Rules` sem licença no pacote | Só é usado nos testes; o repositório do autor não foi consultado | Conferir a licença no repositório |
+| Caminho da pasta do projeto dentro das DLLs compiladas nesta máquina | O caminho não tem o nome do usuário. Com `CI=true`, o projeto já liga a opção do .NET que o normaliza | Gerar as versões públicas só no CI |
+| Possível alarme falso do gitleaks em `CredentialSourceTests.cs`, linha 62 (commit `cf78289`) | É um nome de servidor fictício, mas parece uma chave para a regra genérica. Só o CI confirma | Se o CI acusar, incluir a linha em `.gitleaksignore` |
+| O `CLAUDE.md` ainda diz que a licença do Oracle pede revisão | É o arquivo de instruções do projeto e não foi alterado | O responsável atualiza a frase |
+
+### O que não foi analisado
+
+- O conteúdo de `Apoio/` e de outros arquivos fora do Git.
+- O código-fonte dos pacotes: vale a licença que cada um declara. Esta análise não é um parecer jurídico.
+
+### Verificação
+
+- `dotnet build MyDataAdministrator.sln -c Release`: 0 avisos e 0 erros.
+- `dotnet format MyDataAdministrator.sln --verify-no-changes`: sem pendências.
+- `dotnet test --solution MyDataAdministrator.sln -c Release`: 3.963 testes (4 novos nesta seção), 3.200 aprovados, 0 falhas e 763 pulados.
+
+## O que não foi solucionado e possíveis soluções
+
+Reúne as pendências das seções 1 a 8. O número entre parênteses indica a seção, que traz o motivo completo. Itens que uma etapa posterior resolveu não aparecem.
+
+### Decisões do responsável
+
+| Item | Solução possível |
+|---|---|
+| Logotipos dos bancos sem permissão clara (8) | Pedir permissão ou usar ícones próprios, antes da versão pública |
+| Termos da Microsoft (SNI) no instalador (8) | Incluir os termos na Fase 9 |
+| Termos das imagens de SQL Server, Oracle e Cosmos DB no CI (8) | Confirmar o aceite ou usar uma variável, como no Db2 |
+| `CLAUDE.md` desatualizado sobre a licença do Oracle (8) | Atualizar a frase |
+| Tabelas do agendamento removido no banco local (1) | Migration que as exclua, se aceitar perder os dados |
+| Campos preenchidos que nenhuma tela mostra (1) | Mostrar ou remover; os do monitoramento (`Origin`, `Granularity` e `CollectedAtUtc`) o ADR-MDA-042 pede para mostrar |
+| Contratos do DADS sem uso (1) | Decidir por ADR se são usados ou saem |
+| Identificadores e datas de alguns registros, sem uso (1) | Remover quando o contrato for revisto |
+| Banco local sem criptografia (4) | Criptografia de disco ou SQLCipher, por novo ADR |
+| `host.sha256` ao lado do executável (4) | Assinar os binários, o que exige um certificado |
+| Pastas vazias da estrutura do DADS (1) | Rever no fim da Fase 9 |
+
+### Dependências e CI
+
+| Item | Solução possível |
+|---|---|
+| Versões principais (.NET 11, EF Core 11, Npgsql 11, SqlClient 8, MySqlConnector 3 e outras) (3) | Migração própria; Npgsql, SqlClient e MySqlConnector podem ir em PRs separados |
+| PRs 89, 90, 91, 92 e 94 do Dependabot (3) | Fechar ou manter até a migração; ignorar versões principais no `dependabot.yml` |
+| Avisos do `SharpCompress` corrigidos só na versão beta (3) | Atualizar quando a 0.51 estável sair |
+| Pacotes transitivos com versão mais nova (3) | Atualizar junto com o pacote principal |
+| `ServerCompatibilityMode` obsoleto no DuckDB remoto (3) | Rever na migração para o Npgsql 11 |
+| `debugger.yml` sem PostgreSQL 18 e 19 (3) | Acrescentar as duas e avaliar a retirada de 13 e 14 |
+| Imagens do CI por tag (3 e 4) | Fixar por digest num PR próprio |
+| Pacote do MySQL conferido por MD5 (3 e 4) | Conferir a assinatura GPG e fixar o SHA-256 |
+| `stream_options` no Gemini (3) | Confirmar com uma chave real |
+| `NetArchTest.Rules` sem licença no pacote (8) | Conferir no repositório do autor |
+| Possível alarme falso do gitleaks (8) | Incluir em `.gitleaksignore`, se o CI acusar |
+| Caminho da pasta nas DLLs locais (8) | Gerar as versões públicas só no CI |
+
+### Segurança e dados
+
+| Item | Solução possível |
+|---|---|
+| Efeitos escondidos em funções do banco e SQL dinâmico (4) | Usar um usuário do banco só com leitura |
+| Revogação de certificado em PostgreSQL, SQL Server, Db2 e MySQL sem túnel (4) | Opção por conexão |
+| Transferência cancelada em banco sem transação não diz quantas linhas ficaram (5) | Devolver o relatório parcial |
+| `BIGINT UNSIGNED` muito grande não pode ser editado (5) | Tratar a coluna como decimal |
+| Exportação grava o marcador `<tipo>` sem aviso (5) | Contar esses valores nos avisos do relatório |
+| Relatório de importação em XLSX para no limite de linhas (5) | Avisar ou sugerir CSV |
+| Número de linha do CSV conta registros (5) | Contar as quebras de linha no leitor |
+| JSON de uma só lista sem limite por registro (5) | Aplicar o limite do JSONL |
+| `SessionManager.OpenAsync` poderia não fechar a sessão numa exceção (hipótese) (5) | Ler as capacidades antes de abrir |
+| Códigos de erro sem teste próprio (5) | Um caso negativo por código, começando por cópia de banco e permissões |
+
+### Desempenho
+
+| Item | Solução possível |
+|---|---|
+| Pintura do mapa com muitas formas (6) | Não desenhar o que está fora da tela e simplificar formas minúsculas |
+| Mapa ao mudar o zoom (6) | Reaproveitar os traçados durante o gesto |
+| Árvore de conexões não virtualizada (6) | Reavaliar numa versão nova do Avalonia |
+| Rascunhos gravam todas as abas (6) | Gravar só as alteradas |
+| `MetricChart` refaz as linhas ao passar o mouse (6) | Guardar os traçados |
+| Uma consulta por item no MongoDB e no CouchDB (6) | Consultas simultâneas com limite |
+| Um comando por linha na sincronização de dados (6) | Agrupar só as inclusões |
+| Cópia de cada linha no `RowPipeline` (2) | Rever o contrato, se uma medição justificar |
+| Um `Lorem` por valor no gerador de dados (2) | Versionar a semente e reaproveitar |
+
+### Organização do código
+
+| Item | Solução possível |
+|---|---|
+| Seis classes com mais de 1.000 linhas (6) | Separar por assunto quando a função for alterada |
+| Métodos de 155 a 175 linhas (6) | Extrair etapas, com testes |
+| Avisos CA1822 (2) | Avaliar um a um, se a regra for ligada |
+| Avisos de descarte (CA2000, CA2213 e CA2025) não conferidos por inteiro (2) | Conferir um a um |
+| Escolha do que carregar por tipo de nó (7) | Tabela de consultas, se surgir outro conector parecido |
+| Agrupamento das chaves nos leitores de esquema (7) | Formato intermediário, com teste em servidor real |
+| Encerramento das duas formas de depuração (7) | Classe base, junto com os testes de `debugger.yml` |
+| `TestAsync` e `Compare` dos conectores de documentos (7) | Classe base, se entrar outro conector |
+| Paginação de Auditoria e Histórico (7) | Base comum de lista paginada |
+| Mensagem de estado em Transferir em lote e Comparar dados (7) | Componente próprio |
+| Eventos de arraste e zoom (7) | Comportamento anexado do Avalonia |
+| Gravação do relatório de operação em 3 telas (7) | Extrair quando houver uma quarta |
+| Relógio direto em 3 telas (7) | Injetar `TimeProvider` |
+| Auxiliares dos testes por servidor (7) | Unir quando mudarem |
+
+### O que foi mantido de propósito
+
+- Itens usados só por testes e `poc/` (1).
+- Leituras síncronas do que já está na memória, avisos CA1863, CA1859, CA1826 e CA1861 e a leitura de comentários no `SqlLexer` (2).
+- Regras próprias de cada banco, aspas do Oracle e erros HTTP de CouchDB e Couchbase (7).
+
+### O que falta verificar
+
+- **Servidores reais.** 763 testes foram pulados aqui, a maioria por depender de um servidor. O CI no Ubuntu cobre parte deles; Oracle, Db2 e o depurador têm workflows próprios (3 a 7).
+- **Workflow do Oracle**, alterado na seção 8: roda no próximo PR (8).
+- **Serviços externos.** Não houve chamada autenticada ao GitHub, aos provedores de IA nem às nuvens (3 e 4).
+- **Linux.** O teste da permissão do banco local só roda lá (4), e o desempenho não foi medido (6).
+- **Uso prolongado** com um analisador de memória (6).
+- **Áreas não analisadas:** estão no fim das seções, quando houver.
