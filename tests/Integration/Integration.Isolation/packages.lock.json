@@ -151,7 +151,7 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Data.Sqlite.Core": "[10.0.16, )",
-          "MyDataAdministrator.Connectors.Isolation": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Isolation": "[0.9.0, )",
           "SQLite3MC.PCLRaw.bundle": "[2.8.0, )"
         }
       },
@@ -176,6 +176,40 @@
           "SQLite3MC.PCLRaw.lib": "2.8.0",
           "SQLite3MC.PCLRaw.provider": "2.8.0"
         }
+      }
+    },
+    "net10.0/linux-x64": {
+      "Microsoft.Win32.Registry": {
+        "type": "Transitive",
+        "resolved": "5.0.0",
+        "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
+      },
+      "SQLite3MC.PCLRaw.lib": {
+        "type": "Transitive",
+        "resolved": "2.8.0",
+        "contentHash": "xSx76PX8O8Zc7gtieUk4+4MTTF+cIWKA75LVte/2G+Thry/KVdS1WEjR7N3RRVVcRJuxcmRhLYu5CLwbaOuqKQ=="
+      },
+      "System.Security.AccessControl": {
+        "type": "Transitive",
+        "resolved": "6.0.1",
+        "contentHash": "IQ4NXP/B3Ayzvw0rDQzVTYsCKyy0Jp9KI6aYcK7UnGVlR9+Awz++TIPCQtPYfLJfOpm8ajowMR09V7quD3sEHw=="
+      }
+    },
+    "net10.0/win-x64": {
+      "Microsoft.Win32.Registry": {
+        "type": "Transitive",
+        "resolved": "5.0.0",
+        "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
+      },
+      "SQLite3MC.PCLRaw.lib": {
+        "type": "Transitive",
+        "resolved": "2.8.0",
+        "contentHash": "xSx76PX8O8Zc7gtieUk4+4MTTF+cIWKA75LVte/2G+Thry/KVdS1WEjR7N3RRVVcRJuxcmRhLYu5CLwbaOuqKQ=="
+      },
+      "System.Security.AccessControl": {
+        "type": "Transitive",
+        "resolved": "6.0.1",
+        "contentHash": "IQ4NXP/B3Ayzvw0rDQzVTYsCKyy0Jp9KI6aYcK7UnGVlR9+Awz++TIPCQtPYfLJfOpm8ajowMR09V7quD3sEHw=="
       }
     }
   }

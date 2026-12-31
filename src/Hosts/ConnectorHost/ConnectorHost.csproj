@@ -12,18 +12,30 @@
   </ItemGroup>
 
   <!-- ADR-MDA-007: manifest of hashes the application checks before it starts the helper. -->
-  <Target Name="WriteHostManifest" AfterTargets="Build">
+  <Target Name="WriteBuildManifest" AfterTargets="Build">
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="WriteHostManifest" Properties="Configuration=$(Configuration);RuntimeIdentifier=$(RuntimeIdentifier);SelfContained=$(SelfContained);ManifestDir=$(OutDir)" />
+  </Target>
+
+  <!-- A published copy has other deps and runtimeconfig files: its manifest is written over what is shipped. -->
+  <Target Name="WritePublishManifest" AfterTargets="Publish">
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="WriteHostManifest" Properties="Configuration=$(Configuration);RuntimeIdentifier=$(RuntimeIdentifier);SelfContained=$(SelfContained);ManifestDir=$(PublishDir)" />
+  </Target>
+
+  <Target Name="WriteHostManifest">
     <PropertyGroup>
-      <_ExeExtension Condition="$([MSBuild]::IsOSPlatform('Windows'))">.exe</_ExeExtension>
+      <_ManifestDir>$([System.IO.Path]::GetFullPath('$(ManifestDir)', '$(MSBuildProjectDirectory)'))</_ManifestDir>
+      <_ManifestDir>$(_ManifestDir.TrimEnd('/\'))</_ManifestDir>
+      <_ExeExtension Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$(RuntimeIdentifier)' == ''">.exe</_ExeExtension>
+      <_ExeExtension Condition="$(RuntimeIdentifier.StartsWith('win'))">.exe</_ExeExtension>
     </PropertyGroup>
     <ItemGroup>
-      <_HostFile Include="$(OutDir)$(AssemblyName).dll;$(OutDir)$(AssemblyName)$(_ExeExtension);$(OutDir)MyDataAdministrator.Connectors.Isolation.dll" />
+      <_HostFile Include="$(_ManifestDir)/$(AssemblyName).dll;$(_ManifestDir)/$(AssemblyName)$(_ExeExtension);$(_ManifestDir)/MyDataAdministrator.Connectors.Isolation.dll" />
       <!-- The ODBC assembly and the files that decide where it is loaded from (ADR-MDA-090). -->
-      <_HostFile Include="$(OutDir)$(AssemblyName).deps.json;$(OutDir)$(AssemblyName).runtimeconfig.json;$(OutDir)System.Data.Odbc.dll" />
-      <_HostRuntimeFile Include="$(OutDir)runtimes/**/System.Data.Odbc.dll" />
+      <_HostFile Include="$(_ManifestDir)/$(AssemblyName).deps.json;$(_ManifestDir)/$(AssemblyName).runtimeconfig.json;$(_ManifestDir)/System.Data.Odbc.dll" />
+      <_HostRuntimeFile Include="$(_ManifestDir)/runtimes/**/System.Data.Odbc.dll" />
       <!-- The path under the output folder, kept apart: the hash task loses the recursive folder. -->
       <_HostRuntimeFile>
-        <Relative>$([MSBuild]::MakeRelative('$(MSBuildProjectDirectory)/$(OutDir)', '%(FullPath)'))</Relative>
+        <Relative>$([MSBuild]::MakeRelative('$(_ManifestDir)/', '%(FullPath)'))</Relative>
       </_HostRuntimeFile>
     </ItemGroup>
     <GetFileHash Files="@(_HostFile)" Algorithm="SHA256" HashEncoding="hex">
@@ -32,6 +44,6 @@
     <GetFileHash Files="@(_HostRuntimeFile)" Algorithm="SHA256" HashEncoding="hex">
       <Output TaskParameter="Items" ItemName="_HostRuntimeHash" />
     </GetFileHash>
-    <WriteLinesToFile File="$(OutDir)host.sha256" Lines="@(_HostHash->'%(FileHash)  %(Filename)%(Extension)');@(_HostRuntimeHash->'%(FileHash)  %(Relative)')" Overwrite="true" />
+    <WriteLinesToFile File="$(_ManifestDir)/host.sha256" Lines="@(_HostHash->'%(FileHash)  %(Filename)%(Extension)');@(_HostRuntimeHash->'%(FileHash)  %(Relative)')" Overwrite="true" />
   </Target>
 </Project>

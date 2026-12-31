@@ -19,6 +19,12 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // Before anything that touches the data folder: it only looks at the installed files.
+        if (args.Contains(InstallationCheck.Argument))
+        {
+            return InstallationCheck.Run(AppContext.BaseDirectory, Console.Out);
+        }
+
         // Before the log: a change of data folder is applied first, and nothing is created when the chosen folder is gone.
         AppPaths paths;
         try

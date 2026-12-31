@@ -288,9 +288,9 @@
       "MyDataAdministrator.Application.Abstractions": {
         "type": "Project",
         "dependencies": {
-          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )",
-          "MyDataAdministrator.Domain": "[1.0.0, )",
-          "MyDataAdministrator.Security.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[0.9.0, )",
+          "MyDataAdministrator.Domain": "[0.9.0, )",
+          "MyDataAdministrator.Security.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.BuildingBlocks.Primitives": {
@@ -299,7 +299,7 @@
       "MyDataAdministrator.Domain": {
         "type": "Project",
         "dependencies": {
-          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )"
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Cloud.Aws": {
@@ -308,7 +308,7 @@
           "AWSSDK.DSQL": "[4.1.103, )",
           "AWSSDK.RDS": "[4.1.100.1, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Cloud.Azure": {
@@ -316,7 +316,7 @@
         "dependencies": {
           "Azure.Identity": "[1.21.0, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Cloud.Google": {
@@ -324,13 +324,13 @@
         "dependencies": {
           "Google.Apis.Auth": "[1.80.0, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Logging": {
         "type": "Project",
         "dependencies": {
-          "MyDataAdministrator.Security.Abstractions": "[1.0.0, )",
+          "MyDataAdministrator.Security.Abstractions": "[0.9.0, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Sinks.File": "[8.0.0, )"
         }
@@ -339,14 +339,14 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Security.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Security.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Security.Abstractions": {
         "type": "Project",
         "dependencies": {
-          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )",
-          "MyDataAdministrator.Domain": "[1.0.0, )"
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[0.9.0, )",
+          "MyDataAdministrator.Domain": "[0.9.0, )"
         }
       },
       "AWSSDK.DSQL": {
@@ -422,6 +422,56 @@
         "dependencies": {
           "Serilog": "4.4.2"
         }
+      }
+    },
+    "net10.0/linux-x64": {
+      "Microsoft.Win32.Registry": {
+        "type": "Transitive",
+        "resolved": "5.0.0",
+        "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
+      },
+      "System.Management": {
+        "type": "Transitive",
+        "resolved": "7.0.2",
+        "contentHash": "/qEUN91mP/MUQmJnM5y5BdT7ZoPuVrtxnFlbJ8a3kBJGhe2wCzBfnPFtK2wTtEEcf3DMGR9J00GZZfg6HRI6yA==",
+        "dependencies": {
+          "System.CodeDom": "7.0.0"
+        }
+      },
+      "System.Security.AccessControl": {
+        "type": "Transitive",
+        "resolved": "6.0.1",
+        "contentHash": "IQ4NXP/B3Ayzvw0rDQzVTYsCKyy0Jp9KI6aYcK7UnGVlR9+Awz++TIPCQtPYfLJfOpm8ajowMR09V7quD3sEHw=="
+      },
+      "System.Security.Cryptography.ProtectedData": {
+        "type": "Transitive",
+        "resolved": "4.5.0",
+        "contentHash": "wLBKzFnDCxP12VL9ANydSYhk59fC4cvOr9ypYQLPnAj48NQIhqnjdD2yhP8yEKyBJEjERWS9DisKL7rX5eU25Q=="
+      }
+    },
+    "net10.0/win-x64": {
+      "Microsoft.Win32.Registry": {
+        "type": "Transitive",
+        "resolved": "5.0.0",
+        "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
+      },
+      "System.Management": {
+        "type": "Transitive",
+        "resolved": "7.0.2",
+        "contentHash": "/qEUN91mP/MUQmJnM5y5BdT7ZoPuVrtxnFlbJ8a3kBJGhe2wCzBfnPFtK2wTtEEcf3DMGR9J00GZZfg6HRI6yA==",
+        "dependencies": {
+          "System.CodeDom": "7.0.0"
+        }
+      },
+      "System.Security.AccessControl": {
+        "type": "Transitive",
+        "resolved": "6.0.1",
+        "contentHash": "IQ4NXP/B3Ayzvw0rDQzVTYsCKyy0Jp9KI6aYcK7UnGVlR9+Awz++TIPCQtPYfLJfOpm8ajowMR09V7quD3sEHw=="
+      },
+      "System.Security.Cryptography.ProtectedData": {
+        "type": "Transitive",
+        "resolved": "4.5.0",
+        "contentHash": "wLBKzFnDCxP12VL9ANydSYhk59fC4cvOr9ypYQLPnAj48NQIhqnjdD2yhP8yEKyBJEjERWS9DisKL7rX5eU25Q=="
       }
     }
   }

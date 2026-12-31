@@ -150,7 +150,7 @@ internal static class DesktopHost
         }
     }
 
-    private static string ProductVersion()
+    internal static string ProductVersion()
     {
         var version = typeof(DesktopHost).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
