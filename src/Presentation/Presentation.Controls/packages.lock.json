@@ -82,9 +82,9 @@
       "MyDataAdministrator.Application.Abstractions": {
         "type": "Project",
         "dependencies": {
-          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )",
-          "MyDataAdministrator.Domain": "[1.0.0, )",
-          "MyDataAdministrator.Security.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[0.9.0, )",
+          "MyDataAdministrator.Domain": "[0.9.0, )",
+          "MyDataAdministrator.Security.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.BuildingBlocks.Primitives": {
@@ -93,7 +93,7 @@
       "MyDataAdministrator.Domain": {
         "type": "Project",
         "dependencies": {
-          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )"
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Presentation.Resources": {
@@ -104,15 +104,15 @@
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
-          "MyDataAdministrator.Presentation.Resources": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )",
+          "MyDataAdministrator.Presentation.Resources": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Security.Abstractions": {
         "type": "Project",
         "dependencies": {
-          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )",
-          "MyDataAdministrator.Domain": "[1.0.0, )"
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[0.9.0, )",
+          "MyDataAdministrator.Domain": "[0.9.0, )"
         }
       },
       "CommunityToolkit.Mvvm": {
@@ -126,6 +126,20 @@
         "requested": "[10.0.16, )",
         "resolved": "10.0.16",
         "contentHash": "kKh8j78Ec09QGH5Vp82pHxlPIa6U1svZPpGDdKSLK9/3sj02Ot93CDLGZQe8rX8T0ga8dGmD4cOJM302qwMzxw=="
+      }
+    },
+    "net10.0/linux-x64": {
+      "Onigwrap": {
+        "type": "Transitive",
+        "resolved": "1.0.10",
+        "contentHash": "eujNEpEhCl4UiqHTG0CeG/sWS8v/iYXGqUpaVkgBmYRZp3Utmz/aw38fuFL2rcnhj1FNfHwHaxGDeLY34a3nEA=="
+      }
+    },
+    "net10.0/win-x64": {
+      "Onigwrap": {
+        "type": "Transitive",
+        "resolved": "1.0.10",
+        "contentHash": "eujNEpEhCl4UiqHTG0CeG/sWS8v/iYXGqUpaVkgBmYRZp3Utmz/aw38fuFL2rcnhj1FNfHwHaxGDeLY34a3nEA=="
       }
     }
   }

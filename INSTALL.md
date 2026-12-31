@@ -2,7 +2,19 @@
 
 Como instalar o My Data Administrator **0.9.0** no Windows 11 e no Linux.
 
-A release 0.9.0 ainda não foi publicada no GitHub e o aplicativo não está na Microsoft Store. Até lá, a instalação é feita a partir do código, como descrito aqui. Instaladores (EXE, DEB, RPM, AppImage) e assinatura de código estão decididos no [ADR-MDA-007](docs/ADR/ADR-MDA-007-empacotamento-assinatura-e-atualizacao.md), mas ainda não existem.
+Os instaladores ficam na [página de versões](https://github.com/DiegoMendesRodrigues/My-Data-Administrator/releases/latest). Eles não são assinados e o aplicativo não está na Microsoft Store. Também é possível compilar a partir do código.
+
+## Instalar pelo pacote
+
+| Sistema | Arquivo da release | Como instalar |
+|---|---|---|
+| Windows 11 | `-win-x64-setup.exe` | Execute. Instala para o usuário ou para a máquina. O SmartScreen avisa porque não há assinatura |
+| Windows 11 (sem instalar) | `-win-x64-portable.zip` | Extraia e abra `MyDataAdministrator.exe` |
+| Debian, Ubuntu e derivados | `-linux-x64.deb` | `sudo apt install ./arquivo.deb` |
+| Fedora | `-linux-x64.rpm` | `sudo dnf install ./arquivo.rpm` |
+| Outros Linux | `.AppImage` ou `.tar.gz` | `chmod +x` e execute o AppImage, ou extraia o tarball |
+
+Confira o arquivo com `SHA256SUMS`, na mesma página. Com o GitHub CLI, `eng/release/verify.ps1 -File <arquivo>` confere também a atestação de origem. Os instaladores foram testados só no CI, não em máquinas de usuário.
 
 ## Requisitos
 
@@ -54,65 +66,21 @@ dotnet restore MyDataAdministrator.sln
 dotnet run --project src/Desktop/Desktop -c Release
 ```
 
-## Publicar uma cópia para instalar
+## Publicar uma cópia a partir do código
 
-São três passos. O segundo publica o programa auxiliar usado pelo IBM Db2 e pelo ODBC, que o primeiro não inclui na pasta certa; o terceiro copia o arquivo de integridade que o aplicativo confere antes de iniciá-lo.
-
-### Capturas do manual (opcional)
-
-As imagens do manual não ficam no repositório. Para que apareçam no aplicativo publicado, gere-as antes (leva alguns minutos):
+Com o PowerShell 7 (Windows ou Linux), um comando publica o aplicativo autocontido, já com o programa auxiliar usado pelo IBM Db2 e pelo ODBC:
 
 ```powershell
-.github/scripts/generate-manual-screenshots.ps1
+./eng/release/publish.ps1 -Rid win-x64
 ```
 
-No Linux:
-
-```bash
-bash .github/scripts/generate-manual-screenshots.sh
-```
-
-### Windows 11
-
-No PowerShell, na pasta do repositório:
+No Linux use `-Rid linux-x64`. A saída fica em `artifacts/publish/<plataforma>`. Para conferir se a cópia está inteira:
 
 ```powershell
-$destino = "$env:LOCALAPPDATA\Programs\MyDataAdministrator"
-dotnet publish src/Desktop/Desktop/Desktop.csproj -c Release -r win-x64 --self-contained true -o $destino
-dotnet publish src/Hosts/ConnectorHost/ConnectorHost.csproj -c Release -r win-x64 --self-contained true -o "$destino\connector-host"
-Copy-Item src/Hosts/ConnectorHost/bin/Release/net10.0/win-x64/host.sha256 "$destino\connector-host\"
+./artifacts/publish/win-x64/MyDataAdministrator.exe --check-installation
 ```
 
-Abra `MyDataAdministrator.exe` nessa pasta; crie um atalho se quiser. Sem assinatura de código, o Windows SmartScreen pode avisar na primeira execução.
-
-### Linux
-
-```bash
-destino="$HOME/.local/opt/mydataadministrator"
-dotnet publish src/Desktop/Desktop/Desktop.csproj -c Release -r linux-x64 --self-contained true -o "$destino"
-dotnet publish src/Hosts/ConnectorHost/ConnectorHost.csproj -c Release -r linux-x64 --self-contained true -o "$destino/connector-host"
-cp src/Hosts/ConnectorHost/bin/Release/net10.0/linux-x64/host.sha256 "$destino/connector-host/"
-"$destino/MyDataAdministrator"
-```
-
-Para aparecer no menu de aplicativos, crie `~/.local/share/applications/mydataadministrator.desktop` trocando `SEU_USUARIO`:
-
-```ini
-[Desktop Entry]
-Type=Application
-Name=My Data Administrator
-Exec=/home/SEU_USUARIO/.local/opt/mydataadministrator/MyDataAdministrator
-Terminal=false
-Categories=Development;Database;
-```
-
-A publicação foi testada no Windows (o aplicativo publicado abre). No Linux, estes comandos ainda não foram testados.
-
-`dotnet publish` com `-r` regrava os arquivos `packages.lock.json`. Se for enviar alterações ao repositório, desfaça essas mudanças:
-
-```bash
-git checkout -- "*packages.lock.json"
-```
+As imagens do manual não ficam no repositório. Para que apareçam no aplicativo, gere-as antes com `.github/scripts/generate-manual-screenshots.ps1` (ou `.sh` no Linux). Os instaladores são montados por `eng/packaging/windows/build.ps1` (precisa do Inno Setup 7) e `eng/packaging/linux/build.sh`.
 
 ## Dados locais
 
@@ -121,11 +89,11 @@ git checkout -- "*packages.lock.json"
 | Windows | `%LOCALAPPDATA%\MyDataAdministrator` |
 | Linux | `~/.local/share/MyDataAdministrator` |
 
-Ali ficam o banco local do aplicativo, os logs e os backups. A pasta pode ser trocada em **Arquivo** › **Preferências**, e a variável `MDA_DATA_DIR` vence a escolha. As senhas não ficam nela, e sim no cofre do sistema.
+Ali ficam o banco local do aplicativo (cifrado; a chave fica no cofre do sistema), os logs e os backups. A pasta pode ser trocada em **Arquivo** › **Preferências**, e a variável `MDA_DATA_DIR` vence a escolha. As senhas não ficam nela, e sim no cofre do sistema.
 
 ## Atualizar
 
-Feche o aplicativo, atualize o código (`git pull`) e publique de novo em uma pasta vazia. Os dados são preservados. Antes de migrar o banco local, o aplicativo cria uma cópia `.bak`.
+Feche o aplicativo e instale a versão nova por cima (ou publique de novo). Ao atualizar de uma cópia compilada antes da 0.9.0, copie a pasta de dados: o banco local é convertido para cifrado na primeira abertura. Os dados são preservados. Antes de migrar o banco local, o aplicativo cria uma cópia `.bak`.
 
 ## Remover
 

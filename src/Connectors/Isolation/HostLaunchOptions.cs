@@ -29,7 +29,7 @@ public sealed record HostLaunchOptions(
         Path.Combine(baseDirectory, "connector-host", OperatingSystem.IsWindows() ? "MyDataAdministrator.ConnectorHost.exe" : "MyDataAdministrator.ConnectorHost");
 
     /// <summary>Checks the manifest of hashes; returns null when everything matches, otherwise why not.</summary>
-    internal string? VerifyIntegrity()
+    public string? VerifyIntegrity()
     {
         if (!File.Exists(HostPath))
         {

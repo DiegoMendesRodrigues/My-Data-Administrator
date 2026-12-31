@@ -8,7 +8,8 @@
   <ItemGroup>
     <PackageReference Remove="xunit.v3" />
     <Using Remove="Xunit" />
-    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" />
+    <PackageReference Include="SQLite3MC.PCLRaw.bundle" />
     <ProjectReference Include="..\..\..\src\Connectors\Isolation\Connector.Isolation.csproj" />
   </ItemGroup>
 </Project>

@@ -1,5 +1,7 @@
 # Conectores oficiais
 
+Versões testadas de cada banco e driver: [compatibilidade](compatibilidade.md).
+
 Conectores das Fases 2 e 6 (EFT §3.5 e §25). Todos rodam no processo do aplicativo, são registrados no `ConnectorRegistry` pelo composition root (`DesktopHost`) e passam pela mesma suíte de contrato (`ConnectorContractTests`). Não há carregamento de plugins (EFT §2.2).
 
 | Conector | Documento | Driver | ADR |

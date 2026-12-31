@@ -4,7 +4,7 @@
 
 Plataforma desktop gratuita e de código aberto para administrar, desenvolver, explorar e analisar bancos de dados relacionais, de documentos, chave-valor, distribuídos, embutidos e serviços de dados em nuvem, numa interface única.
 
-**Versão 0.9.0.** A release no GitHub ainda não foi publicada; para instalar hoje, compile a partir do código, como descrito no [INSTALL.md](INSTALL.md). As fases 1 a 8 e 10 a 15 estão concluídas no código. O aceite manual foi concluído só para a modelagem (Fase 5); os demais estão pendentes ou parciais. A Fase 9 (consolidação e lançamento) não começou.
+**Versão 0.9.0.** Instaladores para Windows e Linux na [página de versões](https://github.com/DiegoMendesRodrigues/My-Data-Administrator/releases/latest); veja o [INSTALL.md](INSTALL.md). As fases 1 a 15 estão concluídas no código. O aceite manual foi concluído só para a modelagem (Fase 5); os demais estão pendentes ou parciais.
 
 ## Princípios
 
@@ -129,6 +129,7 @@ O alcance por banco está em [Ferramentas de dados](docs/connectors/README.md#fe
 - Confirmação para comandos de risco (`DROP`, `TRUNCATE`, `DELETE` ou `UPDATE` sem `WHERE`) e para escritas em produção.
 - Perfil somente leitura bloqueia alterações.
 - Auditoria local das operações que alteram dados, sem o texto dos comandos.
+- Banco local do aplicativo cifrado, com a chave no cofre do sistema.
 - Logs sem senhas. A proteção do aplicativo previne acidentes; a autorização final é sempre do banco.
 
 ### Inteligência artificial (opcional)
@@ -143,6 +144,7 @@ O alcance por banco está em [Ferramentas de dados](docs/connectors/README.md#fe
 - Tema claro, escuro ou do sistema; pasta de dados à sua escolha.
 - Menus, barras de ferramentas e de status, abas com histórico de navegação e tela cheia.
 - Teclas de atalho configuráveis.
+- Aviso opcional de versão nova, desligado por padrão.
 
 ### O que ainda não foi verificado
 

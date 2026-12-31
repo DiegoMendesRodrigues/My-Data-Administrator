@@ -44,6 +44,7 @@
         <CheckBox Name="NavigatorCheck" Content="{Binding NavigatorText}" IsChecked="{Binding DraftShowNavigator}" />
         <CheckBox Name="ToolbarCheck" Content="{Binding ToolbarText}" IsChecked="{Binding DraftShowToolbar}" />
         <CheckBox Name="StatusBarCheck" Content="{Binding StatusBarText}" IsChecked="{Binding DraftShowStatusBar}" />
+        <CheckBox Name="UpdateCheck" Content="{Binding CheckUpdatesText}" IsChecked="{Binding DraftCheckUpdates}" IsVisible="{Binding CanCheckUpdates}" />
         <TextBlock Text="{Binding DataFolderText}" FontWeight="SemiBold" Opacity="0.85" Margin="0,8,0,0" />
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
           <TextBox Name="DataFolderBox" Text="{Binding DataFolder}" IsReadOnly="{Binding !CanChangeDataFolder}"

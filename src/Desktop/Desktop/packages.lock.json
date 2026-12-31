@@ -303,14 +303,6 @@
         "resolved": "7.1.2",
         "contentHash": "t5AECn7LT/VuS56mCQ+ps9LQy9ZJ23nIGoOfBpXfC35E4/sM4D9fbE0KnCqqKHemtwuFhe/QuTnneGChs5ez4Q=="
       },
-      "Microsoft.Data.Sqlite.Core": {
-        "type": "Transitive",
-        "resolved": "10.0.16",
-        "contentHash": "urQtOA8DwfmcgTXWWyXznvk1UkVkYDz8it3AT/6G6EZ5CREjBnPUFnX0OTB43qVeLRYau5ns1CZy5xsi9VA5zw==",
-        "dependencies": {
-          "SQLitePCLRaw.core": "2.1.14"
-        }
-      },
       "Microsoft.EntityFrameworkCore": {
         "type": "Transitive",
         "resolved": "10.0.16",
@@ -341,20 +333,6 @@
           "Microsoft.Extensions.Caching.Memory": "10.0.16",
           "Microsoft.Extensions.Configuration.Abstractions": "10.0.16",
           "Microsoft.Extensions.Logging": "10.0.16"
-        }
-      },
-      "Microsoft.EntityFrameworkCore.Sqlite.Core": {
-        "type": "Transitive",
-        "resolved": "10.0.16",
-        "contentHash": "3/uuI00ekuPAqqWhnKRHQNzaPgNkoar+L01WI/Wi482giAzQ6DZGUeo4H7s9TVbpxoy3cwKm7Yf5FeJ6hshR8g==",
-        "dependencies": {
-          "Microsoft.Data.Sqlite.Core": "10.0.16",
-          "Microsoft.EntityFrameworkCore.Relational": "10.0.16",
-          "Microsoft.Extensions.Caching.Memory": "10.0.16",
-          "Microsoft.Extensions.Configuration.Abstractions": "10.0.16",
-          "Microsoft.Extensions.DependencyModel": "10.0.16",
-          "Microsoft.Extensions.Logging": "10.0.16",
-          "SQLitePCLRaw.core": "2.1.14"
         }
       },
       "Microsoft.Extensions.Caching.Abstractions": {
@@ -723,32 +701,23 @@
         "resolved": "3.119.4",
         "contentHash": "XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg=="
       },
-      "SQLitePCLRaw.bundle_e_sqlite3": {
+      "SQLite3MC.PCLRaw.lib": {
         "type": "Transitive",
-        "resolved": "2.1.14",
-        "contentHash": "Y6K7m+7ODFmGwAC/ApJY3c68Rq4WPgoIj4GOceagaTow5tLzaJwD9invSWzU8bSMTcKOR101a1ZaU0LQ5SoX/Q==",
+        "resolved": "2.8.0",
+        "contentHash": "xSx76PX8O8Zc7gtieUk4+4MTTF+cIWKA75LVte/2G+Thry/KVdS1WEjR7N3RRVVcRJuxcmRhLYu5CLwbaOuqKQ=="
+      },
+      "SQLite3MC.PCLRaw.provider": {
+        "type": "Transitive",
+        "resolved": "2.8.0",
+        "contentHash": "te0zl1gqq8xrqwl1E6yLPU7J2E9jiWb71wcelYAa4QOyHSZXR7QVv41GPZdnfloDMDGOfVv9kSHP0lW7hrqzyw==",
         "dependencies": {
-          "SQLitePCLRaw.lib.e_sqlite3": "2.1.14",
-          "SQLitePCLRaw.provider.e_sqlite3": "2.1.14"
+          "SQLitePCLRaw.core": "3.0.2"
         }
       },
       "SQLitePCLRaw.core": {
         "type": "Transitive",
-        "resolved": "2.1.14",
-        "contentHash": "LqyPmc38sTnZGivatrJ918DhnohR4SUg+I+9ps+nYrh3VC1sRakjpbJfiRLHRstRT7O9l+BOP/zser8vw+qPPw=="
-      },
-      "SQLitePCLRaw.lib.e_sqlite3": {
-        "type": "Transitive",
-        "resolved": "2.1.14",
-        "contentHash": "h32f78UhMGzr3l2kO8t1+qp7ItqfbmyAFTLjBHqL13/kNeKOR6K6FhOQe/gOzlHnUSFAYNUt3JoVPAEjFRIB9g=="
-      },
-      "SQLitePCLRaw.provider.e_sqlite3": {
-        "type": "Transitive",
-        "resolved": "2.1.14",
-        "contentHash": "53lrHTKoz5jCmwUjiiYD/mZUr34XCAk+Cd2T5fBrCGs7zI956cBSouWoX5owO67QA45YlzsWKSUJE/Ajc5h1bQ==",
-        "dependencies": {
-          "SQLitePCLRaw.core": "2.1.14"
-        }
+        "resolved": "3.0.2",
+        "contentHash": "tnbRf0muOOSJK1RLCfyYK13jynFScgL4xMj7yC3oy8lrrGKXTKmOoWjfdV+cFfBRdppm4qST31hvp8ihgIgvMQ=="
       },
       "System.ClientModel": {
         "type": "Transitive",
@@ -866,17 +835,17 @@
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
-          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )",
-          "MyDataAdministrator.Domain": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )",
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[0.9.0, )",
+          "MyDataAdministrator.Domain": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Application.Abstractions": {
         "type": "Project",
         "dependencies": {
-          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )",
-          "MyDataAdministrator.Domain": "[1.0.0, )",
-          "MyDataAdministrator.Security.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[0.9.0, )",
+          "MyDataAdministrator.Domain": "[0.9.0, )",
+          "MyDataAdministrator.Security.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.BuildingBlocks.Primitives": {
@@ -887,14 +856,14 @@
         "dependencies": {
           "CassandraCSharpDriver": "[3.23.0, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
-          "MyDataAdministrator.Connectors.Common": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )",
+          "MyDataAdministrator.Connectors.Common": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Connectors.Common": {
         "type": "Project",
         "dependencies": {
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Connectors.CosmosDb": {
@@ -902,8 +871,8 @@
         "dependencies": {
           "Microsoft.Azure.Cosmos": "[3.65.0, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
-          "MyDataAdministrator.Connectors.Common": "[1.0.0, )",
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )",
+          "MyDataAdministrator.Connectors.Common": "[0.9.0, )",
           "Newtonsoft.Json": "[13.0.4, )"
         }
       },
@@ -911,24 +880,24 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
-          "MyDataAdministrator.Connectors.Common": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )",
+          "MyDataAdministrator.Connectors.Common": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Connectors.CouchDb": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
-          "MyDataAdministrator.Connectors.Common": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )",
+          "MyDataAdministrator.Connectors.Common": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Connectors.Db2": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Connectors.Isolation": "[1.0.0, )",
-          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
+          "MyDataAdministrator.Connectors.Isolation": "[0.9.0, )",
+          "MyDataAdministrator.Connectors.Relational.Common": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Connectors.DuckDb": {
@@ -936,7 +905,7 @@
         "dependencies": {
           "DuckDB.NET.Data.Full": "[2.0.1, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Relational.Common": "[0.9.0, )",
           "Npgsql": "[10.0.4, )"
         }
       },
@@ -945,8 +914,8 @@
         "dependencies": {
           "AWSSDK.DynamoDBv2": "[4.1.100.1, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
-          "MyDataAdministrator.Connectors.Common": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )",
+          "MyDataAdministrator.Connectors.Common": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Connectors.Firebird": {
@@ -954,7 +923,7 @@
         "dependencies": {
           "FirebirdSql.Data.FirebirdClient": "[10.3.4, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
+          "MyDataAdministrator.Connectors.Relational.Common": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Connectors.Isolation": {
@@ -965,8 +934,8 @@
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "MongoDB.Driver": "[3.14.2, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
-          "MyDataAdministrator.Connectors.Common": "[1.0.0, )",
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )",
+          "MyDataAdministrator.Connectors.Common": "[0.9.0, )",
           "SharpCompress": "[0.50.12, )",
           "Snappier": "[1.3.3, )"
         }
@@ -975,7 +944,7 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Relational.Common": "[0.9.0, )",
           "MySqlConnector": "[2.6.2, )"
         }
       },
@@ -983,16 +952,16 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Connectors.Common": "[1.0.0, )",
-          "MyDataAdministrator.Connectors.Isolation": "[1.0.0, )",
-          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
+          "MyDataAdministrator.Connectors.Common": "[0.9.0, )",
+          "MyDataAdministrator.Connectors.Isolation": "[0.9.0, )",
+          "MyDataAdministrator.Connectors.Relational.Common": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Connectors.Oracle": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Relational.Common": "[0.9.0, )",
           "Oracle.ManagedDataAccess.Core": "[23.26.401, )"
         }
       },
@@ -1000,7 +969,7 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )",
+          "MyDataAdministrator.Connectors.Relational.Common": "[0.9.0, )",
           "Npgsql": "[10.0.4, )"
         }
       },
@@ -1008,24 +977,25 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
-          "MyDataAdministrator.Connectors.Common": "[1.0.0, )",
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )",
+          "MyDataAdministrator.Connectors.Common": "[0.9.0, )",
           "StackExchange.Redis": "[3.6.0, )"
         }
       },
       "MyDataAdministrator.Connectors.Relational.Common": {
         "type": "Project",
         "dependencies": {
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Connectors.Sqlite": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Data.Sqlite": "[10.0.16, )",
+          "Microsoft.Data.Sqlite.Core": "[10.0.16, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
-          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )",
+          "MyDataAdministrator.Connectors.Relational.Common": "[0.9.0, )",
+          "SQLite3MC.PCLRaw.bundle": "[2.8.0, )"
         }
       },
       "MyDataAdministrator.Connectors.SqlServer": {
@@ -1033,20 +1003,20 @@
         "dependencies": {
           "Microsoft.Data.SqlClient": "[7.1.2, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Connectors.Relational.Common": "[1.0.0, )"
+          "MyDataAdministrator.Connectors.Relational.Common": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Domain": {
         "type": "Project",
         "dependencies": {
-          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )"
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Engines.Ai": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Engines.Connectivity": {
@@ -1054,14 +1024,14 @@
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Engines.Data": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Engines.DataGeneration": {
@@ -1069,14 +1039,14 @@
         "dependencies": {
           "Bogus": "[35.6.5, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Engines.ImportExport": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )",
           "SpreadCheetah": "[1.29.0, )",
           "Sylvan.Data.Excel": "[0.5.8, )"
         }
@@ -1085,28 +1055,28 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Engines.Modeling": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Engines.Security": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Engines.Sql": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Cloud.Aws": {
@@ -1115,7 +1085,7 @@
           "AWSSDK.DSQL": "[4.1.103, )",
           "AWSSDK.RDS": "[4.1.100.1, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Cloud.Azure": {
@@ -1123,7 +1093,7 @@
         "dependencies": {
           "Azure.Identity": "[1.21.0, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Cloud.Google": {
@@ -1131,36 +1101,36 @@
         "dependencies": {
           "Google.Apis.Auth": "[1.80.0, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.ExternalTools": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
-          "MyDataAdministrator.Infrastructure.Processes": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )",
+          "MyDataAdministrator.Infrastructure.Processes": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Git": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
-          "MyDataAdministrator.Infrastructure.Processes": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )",
+          "MyDataAdministrator.Infrastructure.Processes": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.GitHosting": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Logging": {
         "type": "Project",
         "dependencies": {
-          "MyDataAdministrator.Security.Abstractions": "[1.0.0, )",
+          "MyDataAdministrator.Security.Abstractions": "[0.9.0, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Sinks.File": "[8.0.0, )"
         }
@@ -1169,18 +1139,19 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )",
           "SSH.NET": "[2026.0.1, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Persistence.Sqlite": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.16, )",
+          "Microsoft.EntityFrameworkCore.Sqlite.Core": "[10.0.16, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
-          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )",
-          "MyDataAdministrator.Domain": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )",
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[0.9.0, )",
+          "MyDataAdministrator.Domain": "[0.9.0, )",
+          "SQLite3MC.PCLRaw.bundle": "[2.8.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Processes": {
@@ -1190,21 +1161,21 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Security.Linux": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Security.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Security.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Infrastructure.Security.Windows": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Security.Abstractions": "[1.0.0, )"
+          "MyDataAdministrator.Security.Abstractions": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Presentation.Controls": {
@@ -1214,8 +1185,8 @@
           "Avalonia.AvaloniaEdit": "[12.0.0, )",
           "Avalonia.Controls.DataGrid": "[12.1.2, )",
           "AvaloniaEdit.TextMate": "[12.0.0, )",
-          "MyDataAdministrator.Presentation.Resources": "[1.0.0, )",
-          "MyDataAdministrator.Presentation.ViewModels": "[1.0.0, )"
+          "MyDataAdministrator.Presentation.Resources": "[0.9.0, )",
+          "MyDataAdministrator.Presentation.ViewModels": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Presentation.Resources": {
@@ -1226,15 +1197,15 @@
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.16, )",
-          "MyDataAdministrator.Application.Abstractions": "[1.0.0, )",
-          "MyDataAdministrator.Presentation.Resources": "[1.0.0, )"
+          "MyDataAdministrator.Application.Abstractions": "[0.9.0, )",
+          "MyDataAdministrator.Presentation.Resources": "[0.9.0, )"
         }
       },
       "MyDataAdministrator.Security.Abstractions": {
         "type": "Project",
         "dependencies": {
-          "MyDataAdministrator.BuildingBlocks.Primitives": "[1.0.0, )",
-          "MyDataAdministrator.Domain": "[1.0.0, )"
+          "MyDataAdministrator.BuildingBlocks.Primitives": "[0.9.0, )",
+          "MyDataAdministrator.Domain": "[0.9.0, )"
         }
       },
       "Avalonia.AvaloniaEdit": {
@@ -1398,29 +1369,27 @@
           "System.Threading.RateLimiting": "9.0.21"
         }
       },
-      "Microsoft.Data.Sqlite": {
+      "Microsoft.Data.Sqlite.Core": {
         "type": "CentralTransitive",
         "requested": "[10.0.16, )",
         "resolved": "10.0.16",
-        "contentHash": "98azstUy8QV2x7su+vY6fTRiEDBny1kBd+v+TzXbI0gIt7PfTHoSFh/jrPKKsWCqWSNNm91d0LxK5A5gUcLWmQ==",
+        "contentHash": "urQtOA8DwfmcgTXWWyXznvk1UkVkYDz8it3AT/6G6EZ5CREjBnPUFnX0OTB43qVeLRYau5ns1CZy5xsi9VA5zw==",
         "dependencies": {
-          "Microsoft.Data.Sqlite.Core": "10.0.16",
-          "SQLitePCLRaw.bundle_e_sqlite3": "2.1.14",
           "SQLitePCLRaw.core": "2.1.14"
         }
       },
-      "Microsoft.EntityFrameworkCore.Sqlite": {
+      "Microsoft.EntityFrameworkCore.Sqlite.Core": {
         "type": "CentralTransitive",
         "requested": "[10.0.16, )",
         "resolved": "10.0.16",
-        "contentHash": "aAKzVE4WzVBPi2Vaf1+LXsOG8vC6qe4Z1QZK/+psCF9OqHowOoN8yDxAbtO49C3c/qqKqtNLOMUHmSr4Q5ycOw==",
+        "contentHash": "3/uuI00ekuPAqqWhnKRHQNzaPgNkoar+L01WI/Wi482giAzQ6DZGUeo4H7s9TVbpxoy3cwKm7Yf5FeJ6hshR8g==",
         "dependencies": {
-          "Microsoft.EntityFrameworkCore.Sqlite.Core": "10.0.16",
+          "Microsoft.Data.Sqlite.Core": "10.0.16",
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.16",
           "Microsoft.Extensions.Caching.Memory": "10.0.16",
           "Microsoft.Extensions.Configuration.Abstractions": "10.0.16",
           "Microsoft.Extensions.DependencyModel": "10.0.16",
           "Microsoft.Extensions.Logging": "10.0.16",
-          "SQLitePCLRaw.bundle_e_sqlite3": "2.1.14",
           "SQLitePCLRaw.core": "2.1.14"
         }
       },
@@ -1542,6 +1511,16 @@
         "resolved": "1.29.0",
         "contentHash": "y4F2nvc6V516pn+MQ+MWgCf99caFa7DZJ1ggJEMCYpUrGH0ZDklN5JWD17KccO+Xrsz6q9r8WgNhyMq7VNZxIg=="
       },
+      "SQLite3MC.PCLRaw.bundle": {
+        "type": "CentralTransitive",
+        "requested": "[2.8.0, )",
+        "resolved": "2.8.0",
+        "contentHash": "vAWi5bP1Mwil648X7cHnWdy72SFyXDHJm1HNqpA7HZuV2HCDpwboyey4TBRupCT5quh2Hnwr/HbVwynwUsBHfQ==",
+        "dependencies": {
+          "SQLite3MC.PCLRaw.lib": "2.8.0",
+          "SQLite3MC.PCLRaw.provider": "2.8.0"
+        }
+      },
       "SSH.NET": {
         "type": "CentralTransitive",
         "requested": "[2026.0.1, )",
@@ -1568,6 +1547,260 @@
         "requested": "[0.5.8, )",
         "resolved": "0.5.8",
         "contentHash": "LHv82PtI577UG4gVgvWp9m40nowSBYrjZ6BAnWbfx++sRSugBFUODkxJWMwtZ7g4XI5lZE6I6oJu0DRP1yoZaA=="
+      }
+    },
+    "net10.0/linux-x64": {
+      "Avalonia.Angle.Windows.Natives": {
+        "type": "Transitive",
+        "resolved": "2.1.27548.20260419",
+        "contentHash": "l17nI3XVDN3oMnpjf2pnmJg0YTwK4m6NLsn/itAjDMdObTFxN77D5F1M9sRMSfViSY3KKcse1ROczwgoWLJsnA=="
+      },
+      "Avalonia.Native": {
+        "type": "Transitive",
+        "resolved": "12.2.2",
+        "contentHash": "IlhQHJfcuzU/kMPInk0HCOcFjgbkKKXuktbE1PZzTSswhb3vQi+CUU4LUhi7ZI4wMIqaPILIznG8zL9/IDD6zQ==",
+        "dependencies": {
+          "Avalonia": "12.2.2"
+        }
+      },
+      "DuckDB.NET.Bindings.Full": {
+        "type": "Transitive",
+        "resolved": "2.0.1",
+        "contentHash": "Wuo8j9EzeMapULYGdIwLPXg3Qhu/neY/luqAfjykQ9cqtH9wEn3ukBimY7OjgVaJP9PHBHlJcnrW/RraFM0bjw=="
+      },
+      "HarfBuzzSharp.NativeAssets.Linux": {
+        "type": "Transitive",
+        "resolved": "8.3.1.3",
+        "contentHash": "RI6A1LgmooU30+4QIyFt5rmBCzP0VzTR+587IJSGvYIsHHWlahFufihYxtraLfsIhW7I8dn6+xX+DZGygOPKWQ=="
+      },
+      "HarfBuzzSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "8.3.1.3",
+        "contentHash": "KPTq0xnslkI6nAo0jh3ptcQPJvZZr7MWYXa2jUe4SnHc9q+JlHElmNXp0sfFoiTgoCX7WOYpYsurypuH9Gehxw=="
+      },
+      "HarfBuzzSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "8.3.1.3",
+        "contentHash": "bx8CE8Js+XGX8PUxAHCBDEORt5aaBYtMN4Hr9QFs57Xithh6yjUyYqksizH6eRDhJkwsGI+SXWmPmMm8lZC9Pw=="
+      },
+      "Microsoft.Data.SqlClient.SNI.runtime": {
+        "type": "Transitive",
+        "resolved": "7.1.2",
+        "contentHash": "t5AECn7LT/VuS56mCQ+ps9LQy9ZJ23nIGoOfBpXfC35E4/sM4D9fbE0KnCqqKHemtwuFhe/QuTnneGChs5ez4Q=="
+      },
+      "Onigwrap": {
+        "type": "Transitive",
+        "resolved": "1.0.10",
+        "contentHash": "eujNEpEhCl4UiqHTG0CeG/sWS8v/iYXGqUpaVkgBmYRZp3Utmz/aw38fuFL2rcnhj1FNfHwHaxGDeLY34a3nEA=="
+      },
+      "SkiaSharp.NativeAssets.Linux": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "UAyVzbqNfZsZbKbzj68zXLyUyF/SbTKmzTfOO6qDu++dtIUMMTzPBe8oOuzU/DiewpfKoUUlOSsJmqWc6blxBw=="
+      },
+      "SkiaSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "fgBOWEqbY012x7gMfJU4ezgz6dfhJb30Z6YdW35h85Zoe39+a8YNbAAwL29ihPfWoppg5AjvyKNzD1oCvlqWwA=="
+      },
+      "SkiaSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg=="
+      },
+      "SQLite3MC.PCLRaw.lib": {
+        "type": "Transitive",
+        "resolved": "2.8.0",
+        "contentHash": "xSx76PX8O8Zc7gtieUk4+4MTTF+cIWKA75LVte/2G+Thry/KVdS1WEjR7N3RRVVcRJuxcmRhLYu5CLwbaOuqKQ=="
+      },
+      "System.Diagnostics.EventLog": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "GXiV+e8OfUV0IKyZc103jnnL4UR3t8c1iTopRLO5/vrtI7SvtsdLhLwz94GU7fDT1Z+t9slpfqmj8PDunjUTeA=="
+      },
+      "System.Diagnostics.PerformanceCounter": {
+        "type": "Transitive",
+        "resolved": "8.0.0",
+        "contentHash": "lX6DXxtJqVGWw7N/QmVoiCyVQ+Q/Xp+jVXPr3gLK1jJExSn1qmAjJQeb8gnOYeeBTG3E3PmG1nu92eYj/TEjpg==",
+        "dependencies": {
+          "System.Configuration.ConfigurationManager": "8.0.0"
+        }
+      },
+      "System.DirectoryServices.Protocols": {
+        "type": "Transitive",
+        "resolved": "8.0.2",
+        "contentHash": "7pSU+qkmdkwbikAvn4kpvClfyffaR7dYJw7ucBtO5d6m/7wgKZIULOZAGFLMIMOFFmg7xC67TYKptHxcbqQm+Q=="
+      },
+      "System.Management": {
+        "type": "Transitive",
+        "resolved": "7.0.2",
+        "contentHash": "/qEUN91mP/MUQmJnM5y5BdT7ZoPuVrtxnFlbJ8a3kBJGhe2wCzBfnPFtK2wTtEEcf3DMGR9J00GZZfg6HRI6yA==",
+        "dependencies": {
+          "System.CodeDom": "7.0.0"
+        }
+      },
+      "System.Security.Cryptography.Pkcs": {
+        "type": "Transitive",
+        "resolved": "10.0.13",
+        "contentHash": "a+EovgC1fBnwdlQ6cn3j4JFBfKqiFaFvoAhjisOoSvazLAcIznaBzPQP0oYnvccmeXfqUH1KebVZOxSeH6rMaw=="
+      },
+      "Microsoft.Azure.Cosmos": {
+        "type": "CentralTransitive",
+        "requested": "[3.65.0, )",
+        "resolved": "3.65.0",
+        "contentHash": "NczROOIMAO/cxZpg66U3jMKZen4jtLw/Ri0wM845JeTPC3Drb4EnccJyKPJJ8J7hSliCvXKEBJIVgC8ookpqxQ==",
+        "dependencies": {
+          "Azure.Core": "1.44.1",
+          "Microsoft.Bcl.AsyncInterfaces": "6.0.0",
+          "Microsoft.Bcl.HashCode": "1.1.0",
+          "System.Configuration.ConfigurationManager": "6.0.0"
+        }
+      },
+      "Microsoft.Data.SqlClient": {
+        "type": "CentralTransitive",
+        "requested": "[7.1.2, )",
+        "resolved": "7.1.2",
+        "contentHash": "guqzpThPuZhyrNAKLyNRB0NtuR87gw5iZbF5QniyKZXtESAP3kcPEN9bwJ0ZVYXjfXbSCIv15S0kRh9YTrz0sQ==",
+        "dependencies": {
+          "Microsoft.Bcl.Cryptography": "9.0.21",
+          "Microsoft.Data.SqlClient.Extensions.Abstractions": "[7.1.2, 8.0.0)",
+          "Microsoft.Data.SqlClient.Internal.Logging": "[7.1.2, 8.0.0)",
+          "Microsoft.Data.SqlClient.SNI.runtime": "[7.1.2, 8.0.0)",
+          "Microsoft.Extensions.Caching.Memory": "9.0.21",
+          "Microsoft.IdentityModel.JsonWebTokens": "8.16.0",
+          "Microsoft.IdentityModel.Protocols.OpenIdConnect": "8.16.0",
+          "Microsoft.SqlServer.Server": "[1.0.0, 2.0.0)",
+          "System.Configuration.ConfigurationManager": "9.0.21",
+          "System.Security.Cryptography.Pkcs": "9.0.21",
+          "System.Threading.RateLimiting": "9.0.21"
+        }
+      }
+    },
+    "net10.0/win-x64": {
+      "Avalonia.Angle.Windows.Natives": {
+        "type": "Transitive",
+        "resolved": "2.1.27548.20260419",
+        "contentHash": "l17nI3XVDN3oMnpjf2pnmJg0YTwK4m6NLsn/itAjDMdObTFxN77D5F1M9sRMSfViSY3KKcse1ROczwgoWLJsnA=="
+      },
+      "Avalonia.Native": {
+        "type": "Transitive",
+        "resolved": "12.2.2",
+        "contentHash": "IlhQHJfcuzU/kMPInk0HCOcFjgbkKKXuktbE1PZzTSswhb3vQi+CUU4LUhi7ZI4wMIqaPILIznG8zL9/IDD6zQ==",
+        "dependencies": {
+          "Avalonia": "12.2.2"
+        }
+      },
+      "DuckDB.NET.Bindings.Full": {
+        "type": "Transitive",
+        "resolved": "2.0.1",
+        "contentHash": "Wuo8j9EzeMapULYGdIwLPXg3Qhu/neY/luqAfjykQ9cqtH9wEn3ukBimY7OjgVaJP9PHBHlJcnrW/RraFM0bjw=="
+      },
+      "HarfBuzzSharp.NativeAssets.Linux": {
+        "type": "Transitive",
+        "resolved": "8.3.1.3",
+        "contentHash": "RI6A1LgmooU30+4QIyFt5rmBCzP0VzTR+587IJSGvYIsHHWlahFufihYxtraLfsIhW7I8dn6+xX+DZGygOPKWQ=="
+      },
+      "HarfBuzzSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "8.3.1.3",
+        "contentHash": "KPTq0xnslkI6nAo0jh3ptcQPJvZZr7MWYXa2jUe4SnHc9q+JlHElmNXp0sfFoiTgoCX7WOYpYsurypuH9Gehxw=="
+      },
+      "HarfBuzzSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "8.3.1.3",
+        "contentHash": "bx8CE8Js+XGX8PUxAHCBDEORt5aaBYtMN4Hr9QFs57Xithh6yjUyYqksizH6eRDhJkwsGI+SXWmPmMm8lZC9Pw=="
+      },
+      "Microsoft.Data.SqlClient.SNI.runtime": {
+        "type": "Transitive",
+        "resolved": "7.1.2",
+        "contentHash": "t5AECn7LT/VuS56mCQ+ps9LQy9ZJ23nIGoOfBpXfC35E4/sM4D9fbE0KnCqqKHemtwuFhe/QuTnneGChs5ez4Q=="
+      },
+      "Onigwrap": {
+        "type": "Transitive",
+        "resolved": "1.0.10",
+        "contentHash": "eujNEpEhCl4UiqHTG0CeG/sWS8v/iYXGqUpaVkgBmYRZp3Utmz/aw38fuFL2rcnhj1FNfHwHaxGDeLY34a3nEA=="
+      },
+      "SkiaSharp.NativeAssets.Linux": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "UAyVzbqNfZsZbKbzj68zXLyUyF/SbTKmzTfOO6qDu++dtIUMMTzPBe8oOuzU/DiewpfKoUUlOSsJmqWc6blxBw=="
+      },
+      "SkiaSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "fgBOWEqbY012x7gMfJU4ezgz6dfhJb30Z6YdW35h85Zoe39+a8YNbAAwL29ihPfWoppg5AjvyKNzD1oCvlqWwA=="
+      },
+      "SkiaSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg=="
+      },
+      "SQLite3MC.PCLRaw.lib": {
+        "type": "Transitive",
+        "resolved": "2.8.0",
+        "contentHash": "xSx76PX8O8Zc7gtieUk4+4MTTF+cIWKA75LVte/2G+Thry/KVdS1WEjR7N3RRVVcRJuxcmRhLYu5CLwbaOuqKQ=="
+      },
+      "System.Diagnostics.EventLog": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "GXiV+e8OfUV0IKyZc103jnnL4UR3t8c1iTopRLO5/vrtI7SvtsdLhLwz94GU7fDT1Z+t9slpfqmj8PDunjUTeA=="
+      },
+      "System.Diagnostics.PerformanceCounter": {
+        "type": "Transitive",
+        "resolved": "8.0.0",
+        "contentHash": "lX6DXxtJqVGWw7N/QmVoiCyVQ+Q/Xp+jVXPr3gLK1jJExSn1qmAjJQeb8gnOYeeBTG3E3PmG1nu92eYj/TEjpg==",
+        "dependencies": {
+          "System.Configuration.ConfigurationManager": "8.0.0"
+        }
+      },
+      "System.DirectoryServices.Protocols": {
+        "type": "Transitive",
+        "resolved": "8.0.2",
+        "contentHash": "7pSU+qkmdkwbikAvn4kpvClfyffaR7dYJw7ucBtO5d6m/7wgKZIULOZAGFLMIMOFFmg7xC67TYKptHxcbqQm+Q=="
+      },
+      "System.Management": {
+        "type": "Transitive",
+        "resolved": "7.0.2",
+        "contentHash": "/qEUN91mP/MUQmJnM5y5BdT7ZoPuVrtxnFlbJ8a3kBJGhe2wCzBfnPFtK2wTtEEcf3DMGR9J00GZZfg6HRI6yA==",
+        "dependencies": {
+          "System.CodeDom": "7.0.0"
+        }
+      },
+      "System.Security.Cryptography.Pkcs": {
+        "type": "Transitive",
+        "resolved": "10.0.13",
+        "contentHash": "a+EovgC1fBnwdlQ6cn3j4JFBfKqiFaFvoAhjisOoSvazLAcIznaBzPQP0oYnvccmeXfqUH1KebVZOxSeH6rMaw=="
+      },
+      "Microsoft.Azure.Cosmos": {
+        "type": "CentralTransitive",
+        "requested": "[3.65.0, )",
+        "resolved": "3.65.0",
+        "contentHash": "NczROOIMAO/cxZpg66U3jMKZen4jtLw/Ri0wM845JeTPC3Drb4EnccJyKPJJ8J7hSliCvXKEBJIVgC8ookpqxQ==",
+        "dependencies": {
+          "Azure.Core": "1.44.1",
+          "Microsoft.Bcl.AsyncInterfaces": "6.0.0",
+          "Microsoft.Bcl.HashCode": "1.1.0",
+          "System.Configuration.ConfigurationManager": "6.0.0"
+        }
+      },
+      "Microsoft.Data.SqlClient": {
+        "type": "CentralTransitive",
+        "requested": "[7.1.2, )",
+        "resolved": "7.1.2",
+        "contentHash": "guqzpThPuZhyrNAKLyNRB0NtuR87gw5iZbF5QniyKZXtESAP3kcPEN9bwJ0ZVYXjfXbSCIv15S0kRh9YTrz0sQ==",
+        "dependencies": {
+          "Microsoft.Bcl.Cryptography": "9.0.21",
+          "Microsoft.Data.SqlClient.Extensions.Abstractions": "[7.1.2, 8.0.0)",
+          "Microsoft.Data.SqlClient.Internal.Logging": "[7.1.2, 8.0.0)",
+          "Microsoft.Data.SqlClient.SNI.runtime": "[7.1.2, 8.0.0)",
+          "Microsoft.Extensions.Caching.Memory": "9.0.21",
+          "Microsoft.IdentityModel.JsonWebTokens": "8.16.0",
+          "Microsoft.IdentityModel.Protocols.OpenIdConnect": "8.16.0",
+          "Microsoft.SqlServer.Server": "[1.0.0, 2.0.0)",
+          "System.Configuration.ConfigurationManager": "9.0.21",
+          "System.Security.Cryptography.Pkcs": "9.0.21",
+          "System.Threading.RateLimiting": "9.0.21"
+        }
       }
     }
   }

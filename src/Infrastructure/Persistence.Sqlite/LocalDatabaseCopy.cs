@@ -6,11 +6,14 @@ namespace MyDataAdministrator.Infrastructure.Persistence.Sqlite;
 public static class LocalDatabaseCopy
 {
     /// <summary>Copies <paramref name="sourcePath"/>, which is only read, to <paramref name="targetPath"/>.</summary>
-    public static void Copy(string sourcePath, string targetPath)
+    public static void Copy(string sourcePath, string targetPath) => Copy(sourcePath, targetPath, null);
+
+    /// <summary>Copies an encrypted database into an encrypted one with the same key (ADR-MDA-053); without a key, both are in clear.</summary>
+    internal static void Copy(string sourcePath, string targetPath, string? password)
     {
-        using var source = Open(sourcePath, SqliteOpenMode.ReadOnly);
+        using var source = Open(sourcePath, SqliteOpenMode.ReadOnly, password);
         KeepToTheUser(targetPath);
-        using var destination = Open(targetPath, SqliteOpenMode.ReadWriteCreate);
+        using var destination = Open(targetPath, SqliteOpenMode.ReadWriteCreate, password);
         source.BackupDatabase(destination);
     }
 
@@ -40,14 +43,20 @@ public static class LocalDatabaseCopy
         }
     }
 
-    private static SqliteConnection Open(string path, SqliteOpenMode mode)
+    private static SqliteConnection Open(string path, SqliteOpenMode mode, string? password)
     {
-        var connection = new SqliteConnection(new SqliteConnectionStringBuilder
+        var builder = new SqliteConnectionStringBuilder
         {
             DataSource = path,
             Mode = mode,
             Pooling = false,
-        }.ToString());
+        };
+        if (password is not null)
+        {
+            builder.Password = password;
+        }
+
+        var connection = new SqliteConnection(builder.ToString());
         connection.Open();
         return connection;
     }

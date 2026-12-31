@@ -14,7 +14,7 @@ namespace MyDataAdministrator.Presentation.ViewModels.Pages;
 /// Arquivo, Preferências: theme, language, visible bars and data folder. The page edits a draft that only Salvar applies; the
 /// switches of the Janela menu apply and are saved at once. Nothing here is sensitive.
 /// </summary>
-public sealed partial class PreferencesViewModel(IUseCaseRunner useCases, IDataLocationService location, IFileDialogService files, Snippets.SnippetLibrary? snippets = null)
+public sealed partial class PreferencesViewModel(IUseCaseRunner useCases, IDataLocationService location, IFileDialogService files, Snippets.SnippetLibrary? snippets = null, UpdatesViewModel? updates = null)
     : PageViewModel
 {
     private readonly SemaphoreSlim _saving = new(1, 1);
@@ -128,6 +128,18 @@ public sealed partial class PreferencesViewModel(IUseCaseRunner useCases, IDataL
     [ObservableProperty]
     private bool _draftShowStatusBar = true;
 
+    /// <summary>Label of the automatic check of new versions.</summary>
+    public string CheckUpdatesText => Strings.PrefCheckUpdates;
+
+    /// <summary>Whether there is an update check to configure.</summary>
+    public bool CanCheckUpdates => updates is not null;
+
+    private bool _checkUpdates;
+
+    /// <summary>The update check switch of the page.</summary>
+    [ObservableProperty]
+    private bool _draftCheckUpdates;
+
     /// <summary>The data folder typed or picked on the page.</summary>
     [ObservableProperty]
     private string _dataFolder = location.ConfiguredFolder;
@@ -154,6 +166,7 @@ public sealed partial class PreferencesViewModel(IUseCaseRunner useCases, IDataL
         var loaded = await useCases.RunAsync<IAppearanceUseCases, Result<AppearanceSettingsDto>>(
             uc => uc.GetAsync(CancellationToken.None));
         Apply(loaded.IsSuccess ? loaded.Value : AppearanceSettingsDto.Default);
+        _checkUpdates = updates is not null && await updates.IsAutomaticAsync();
         Cancel();
         await LoadHostKeysAsync();
     }
@@ -173,6 +186,7 @@ public sealed partial class PreferencesViewModel(IUseCaseRunner useCases, IDataL
         DraftShowNavigator = ShowNavigator;
         DraftShowToolbar = ShowToolbar;
         DraftShowStatusBar = ShowStatusBar;
+        DraftCheckUpdates = _checkUpdates;
         DataFolder = location.ConfiguredFolder;
         ErrorMessage = null;
         Status = null;
@@ -222,6 +236,12 @@ public sealed partial class PreferencesViewModel(IUseCaseRunner useCases, IDataL
         if (!await PersistAsync())
         {
             return;
+        }
+
+        if (updates is not null && DraftCheckUpdates != _checkUpdates)
+        {
+            _checkUpdates = DraftCheckUpdates;
+            await updates.SetAutomaticAsync(_checkUpdates);
         }
 
         var done = restart ? Strings.PrefRestart : Strings.PrefSaved;

@@ -11,6 +11,22 @@
       "MyDataAdministrator.Connectors.Isolation": {
         "type": "Project"
       }
+    },
+    "net10.0/linux-x64": {
+      "System.Data.Odbc": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "TytrVVkGVwvFmgnjU1gFLeGGd4NZXVcavERO9M8syr6yP9gyjpSjPffJBDLj9mDCoqRgVedQqAmBTYyWnL4X6A=="
+      }
+    },
+    "net10.0/win-x64": {
+      "System.Data.Odbc": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "TytrVVkGVwvFmgnjU1gFLeGGd4NZXVcavERO9M8syr6yP9gyjpSjPffJBDLj9mDCoqRgVedQqAmBTYyWnL4X6A=="
+      }
     }
   }
 }

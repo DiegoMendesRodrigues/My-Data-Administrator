@@ -513,7 +513,7 @@
         <MenuItem Name="MenuShortcuts" Header="{x:Static res:Strings.MenuShortcuts}" InputGesture="{Binding Shortcuts.Keys[shortcuts], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Click="OnShortcutsAsync">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconKeyboard}" Foreground="{DynamicResource IconBlueBrush}" /></MenuItem.Icon>
         </MenuItem>
-        <MenuItem Header="{x:Static res:Strings.MenuCheckUpdates}" ToolTip.Tip="{x:Static res:Strings.MenuSoon}" IsEnabled="False">
+        <MenuItem Name="MenuCheckUpdates" Header="{x:Static res:Strings.MenuCheckUpdates}" InputGesture="{Binding Shortcuts.Keys[checkUpdates], Converter={x:Static services:ShortcutGestures.ToKeyGesture}}" Command="{Binding Updates.CheckCommand}">
           <MenuItem.Icon><PathIcon Data="{StaticResource IconSync}" Foreground="{DynamicResource IconOrangeBrush}" /></MenuItem.Icon>
         </MenuItem>
         <Separator />
@@ -588,6 +588,8 @@
         <StackPanel Orientation="Horizontal" Spacing="18">
           <TextBlock Classes="status" Text="{Binding StatusText}" />
           <Button Name="AlertNotice" Classes="tool" Content="{Binding AlertNotice}" IsVisible="{Binding HasAlertNotice}" Command="{Binding NavigateCommand}" CommandParameter="{Binding AlertsPage}" />
+          <Button Name="UpdateNotice" Classes="tool" Content="{Binding Updates.Notice}" IsVisible="{Binding Updates.HasNotice, FallbackValue=False}" Click="OnOpenReleasePageAsync" />
+          <TextBlock Classes="status" Name="DatabaseStatus" Text="{Binding DatabaseNotice}" IsVisible="{Binding HasDatabaseNotice}" />
           <TextBlock Classes="status" Name="TransactionStatus" Text="{Binding TransactionNotice}" />
           <TextBlock Classes="status" Text="{Binding EditorPosition}" IsVisible="{Binding HasWorkspace}" />
           <TextBlock Classes="status" Text="{Binding EditorSelection}" IsVisible="{Binding HasWorkspace}" />

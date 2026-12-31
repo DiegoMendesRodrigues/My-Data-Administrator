@@ -6,7 +6,6 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\..\Presentation\Presentation.Controls\Assets\Logo\app-icon.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <Version>0.9.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Application\Application.csproj" />
@@ -76,6 +75,15 @@
       <_HostFiles Include="$(_HostDir)\**\*" />
     </ItemGroup>
     <Copy SourceFiles="@(_HostFiles)" DestinationFiles="@(_HostFiles->'$(OutDir)connector-host\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- ADR-MDA-007: publishing for a platform also publishes the helper into connector-host/, self-contained, with its manifest. -->
+  <Target Name="PublishConnectorHost" AfterTargets="Publish" Condition="'$(RuntimeIdentifier)' != ''">
+    <PropertyGroup>
+      <_HostPublishDir>$([System.IO.Path]::GetFullPath('$(PublishDir)', '$(MSBuildProjectDirectory)'))connector-host/</_HostPublishDir>
+    </PropertyGroup>
+    <RemoveDir Directories="$(_HostPublishDir)" />
+    <MSBuild Projects="..\..\Hosts\ConnectorHost\ConnectorHost.csproj" Targets="Publish" Properties="Configuration=$(Configuration);RuntimeIdentifier=$(RuntimeIdentifier);SelfContained=$(SelfContained);PublishDir=$(_HostPublishDir)" />
   </Target>
 
   <!-- Screenshots of the user manual (ADR-MDA-106): generated, not versioned. Shipped when the folder exists. -->

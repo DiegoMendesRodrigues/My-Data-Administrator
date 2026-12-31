@@ -9,9 +9,9 @@ Esta lista é atualizada sempre que um pacote entra em `Directory.Packages.props
 | Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.16 | MIT | Contratos de injeção de dependências | https://github.com/dotnet/dotnet |
 | Microsoft.Extensions.Logging.Abstractions | 10.0.16 | MIT | Contratos de logging | https://github.com/dotnet/dotnet |
 | Microsoft.Extensions.Hosting | 10.0.16 | MIT | Host genérico, DI e configuração | https://github.com/dotnet/dotnet |
-| Microsoft.EntityFrameworkCore.Sqlite | 10.0.16 | MIT | Persistência local | https://github.com/dotnet/efcore |
-| Microsoft.Data.Sqlite | 10.0.16 | MIT | Provider ADO.NET do SQLite | https://github.com/dotnet/efcore |
-| SQLitePCLRaw (bundle_e_sqlite3) | transitivo | Apache-2.0 | Biblioteca nativa do SQLite | https://github.com/ericsink/SQLitePCL.raw |
+| Microsoft.EntityFrameworkCore.Sqlite.Core | 10.0.16 | MIT | Persistência local | https://github.com/dotnet/efcore |
+| Microsoft.Data.Sqlite.Core | 10.0.16 | MIT | Provider ADO.NET do SQLite | https://github.com/dotnet/efcore |
+| SQLite3MC.PCLRaw.bundle | 2.8.0 | MIT | SQLite3 Multiple Ciphers: biblioteca nativa do SQLite, com cifra do banco local (ADR-MDA-053) | https://github.com/utelle/SQLite3MultipleCiphers-NuGet |
 | SQLite | transitivo | Domínio público | Motor do banco local | https://sqlite.org |
 | Microsoft.Data.SqlClient | 7.1.2 | MIT | Driver do conector SQL Server (ADR-MDA-011) | https://github.com/dotnet/SqlClient |
 | Microsoft.Data.SqlClient.SNI.runtime (biblioteca nativa, só no Windows) | 7.1.2 (transitivo) | Microsoft Software License Terms (não OSI): redistribuível em código objeto só como parte de um aplicativo, com termos ao usuário final que a protejam ao menos tanto quanto o contrato; texto em `licenses/` | Rede do driver do SQL Server no Windows | https://www.nuget.org/packages/Microsoft.Data.SqlClient.SNI.runtime |
@@ -69,7 +69,7 @@ Pacotes que chegam pelos componentes acima. A lista cobre todo pacote dos `packa
 | MicroCom.Runtime, Tmds.DBus.Protocol | MIT | Avalonia |
 | Microsoft.Bcl.AsyncInterfaces, Microsoft.Bcl.Cryptography, Microsoft.Bcl.HashCode | MIT | drivers e SDKs da Microsoft |
 | Microsoft.Data.SqlClient.Extensions.Abstractions, Microsoft.Data.SqlClient.Internal.Logging, Microsoft.SqlServer.Server | MIT | Microsoft.Data.SqlClient |
-| Microsoft.Data.Sqlite.Core, Microsoft.EntityFrameworkCore, Microsoft.EntityFrameworkCore.Abstractions, Microsoft.EntityFrameworkCore.Analyzers, Microsoft.EntityFrameworkCore.Relational, Microsoft.EntityFrameworkCore.Sqlite.Core | MIT | Microsoft.EntityFrameworkCore.Sqlite |
+| Microsoft.EntityFrameworkCore, Microsoft.EntityFrameworkCore.Abstractions, Microsoft.EntityFrameworkCore.Analyzers, Microsoft.EntityFrameworkCore.Relational | MIT | Microsoft.EntityFrameworkCore.Sqlite.Core |
 | Microsoft.Extensions.Caching.Abstractions, Microsoft.Extensions.Caching.Memory, Microsoft.Extensions.Configuration, Microsoft.Extensions.Configuration.Abstractions, Microsoft.Extensions.Configuration.Binder, Microsoft.Extensions.Configuration.CommandLine, Microsoft.Extensions.Configuration.EnvironmentVariables, Microsoft.Extensions.Configuration.FileExtensions, Microsoft.Extensions.Configuration.Json, Microsoft.Extensions.Configuration.UserSecrets, Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.DependencyModel, Microsoft.Extensions.Diagnostics, Microsoft.Extensions.Diagnostics.Abstractions, Microsoft.Extensions.FileProviders.Abstractions, Microsoft.Extensions.FileProviders.Physical, Microsoft.Extensions.FileSystemGlobbing, Microsoft.Extensions.Hosting.Abstractions, Microsoft.Extensions.Logging, Microsoft.Extensions.Logging.Configuration, Microsoft.Extensions.Logging.Console, Microsoft.Extensions.Logging.Debug, Microsoft.Extensions.Logging.EventLog, Microsoft.Extensions.Logging.EventSource, Microsoft.Extensions.Options, Microsoft.Extensions.Options.ConfigurationExtensions, Microsoft.Extensions.Primitives | MIT | Microsoft.Extensions.Hosting e EF Core |
 | Microsoft.Identity.Client, Microsoft.Identity.Client.Extensions.Msal | MIT | Azure.Identity |
 | Microsoft.IdentityModel.Abstractions, Microsoft.IdentityModel.JsonWebTokens, Microsoft.IdentityModel.Logging, Microsoft.IdentityModel.Protocols, Microsoft.IdentityModel.Protocols.OpenIdConnect, Microsoft.IdentityModel.Tokens, System.IdentityModel.Tokens.Jwt | MIT | Microsoft.Data.SqlClient |
@@ -77,7 +77,8 @@ Pacotes que chegam pelos componentes acima. A lista cobre todo pacote dos `packa
 | MongoDB.Bson | Apache 2.0 | MongoDB.Driver |
 | RESPite | MIT | StackExchange.Redis |
 | Serilog.Extensions.Logging | Apache 2.0 | Serilog.Extensions.Hosting |
-| SQLitePCLRaw.bundle_e_sqlite3, SQLitePCLRaw.core, SQLitePCLRaw.lib.e_sqlite3, SQLitePCLRaw.provider.e_sqlite3 | Apache 2.0 | Microsoft.Data.Sqlite |
+| SQLitePCLRaw.core | Apache 2.0 | Microsoft.Data.Sqlite.Core |
+| SQLite3MC.PCLRaw.lib, SQLite3MC.PCLRaw.provider | MIT | SQLite3MC.PCLRaw.bundle |
 | System.CodeDom, System.Configuration.ConfigurationManager, System.Diagnostics.EventLog, System.Diagnostics.PerformanceCounter, System.DirectoryServices.Protocols, System.IO.Hashing, System.Management, System.Memory.Data, System.Security.Cryptography.Pkcs, System.Security.Cryptography.ProtectedData, System.Threading.RateLimiting | MIT | drivers e SDKs acima |
 | ZstdSharp.Port | MIT | MongoDB.Driver |
 

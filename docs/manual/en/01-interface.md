@@ -18,7 +18,7 @@ The menus are:
 - **Window**: show or hide parts of the window and full screen.
 - **Help**: manual, keyboard shortcuts, update check and about.
 
-> In **File**, the items **Import data…** and **Export data…** are still disabled, as is **Help** › **Check for updates**. To import and export, use the tree menus and the results grid (see [Import and export](#importar-exportar)).
+> In **File**, the items **Import data…** and **Export data…** are still disabled. To import and export, use the tree menus and the results grid (see [Import and export](#importar-exportar)).
 
 ## Toolbar and status bars {#barras}
 

@@ -24,6 +24,15 @@ Al elegir otra carpeta, la base de datos local se copia en ella en la siguiente 
 
 Las contraseñas no están en esa carpeta: están en el almacén de credenciales del sistema. Los registros no anotan contraseñas.
 
+## Cifrado de la base de datos local {#banco-cifrado}
+
+La base de datos local de la aplicación (conexiones, historial, borradores y auditoría) está cifrada. La clave se guarda solo en el almacén de contraseñas del sistema. La primera vez que se abre esta versión, la base existente se convierte. **Copie antes la carpeta de datos** si no quiere depender solo de la conversión. Sin almacén disponible, la base queda sin cifrar y la barra de estado lo avisa. Si la clave se pierde, la aplicación no borra nada y ofrece empezar una base nueva, conservando la anterior.
+
+## Versiones nuevas {#atualizacoes}
+<!-- covers: checkUpdates -->
+
+**Ayuda** › **Buscar actualizaciones** consulta la página de versiones en GitHub y avisa en la barra de estado; no se descarga ni instala nada. La consulta automática, una vez al día, está desactivada y se activa en **Preferencias**.
+
 ## Atajos de teclado {#atalhos}
 <!-- covers: shortcuts -->
 
@@ -39,4 +48,4 @@ Se admiten las teclas F1 a F24 (solas o con Mayús) y Ctrl o Alt con otra tecla 
 
 ## Limitaciones conocidas {#limitacoes-conhecidas}
 
-La aplicación todavía no tiene ninguna versión publicada. La accesibilidad del editor SQL con lectores de pantalla es limitada (no informa de la línea, el carácter ni la selección). Varias funciones no se han verificado en todas las bases de datos y sistemas; pruébelas en una base de datos desechable antes de usarlas en producción.
+La accesibilidad del editor SQL con lectores de pantalla es limitada (no informa de la línea, el carácter ni la selección). Varias funciones no se han verificado en todas las bases de datos y sistemas; pruébelas en una base de datos desechable antes de usarlas en producción.

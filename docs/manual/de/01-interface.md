@@ -18,7 +18,7 @@ Es gibt folgende Menüs:
 - **Fenster**: Teile des Fensters ein- oder ausblenden und Vollbild.
 - **Hilfe**: Handbuch, Tastenkombinationen, Suche nach Updates und Info.
 
-> Im Menü **Datei** sind die Einträge **Daten importieren…** und **Daten exportieren…** noch deaktiviert, ebenso **Hilfe** › **Nach Updates suchen**. Zum Importieren und Exportieren verwenden Sie die Menüs des Baums und die Ergebnistabelle (siehe [Importieren und Exportieren](#importar-exportar)).
+> Im Menü **Datei** sind die Einträge **Daten importieren…** und **Daten exportieren…** noch deaktiviert. Zum Importieren und Exportieren verwenden Sie die Menüs des Baums und die Ergebnistabelle (siehe [Importieren und Exportieren](#importar-exportar)).
 
 ## Symbolleiste und Statusleisten {#barras}
 

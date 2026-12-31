@@ -81,6 +81,8 @@ internal static class DesktopHost
         builder.Services.AddMdaApplication();
         builder.Services.AddMdaPersistence(new LocalStorageOptions(paths.DatabasePath));
         AddSecretStore(builder.Services);
+        builder.Services.AddSingleton<LocalDatabaseProtection>();
+        builder.Services.AddSingleton<IDatabaseProtectionStatus, DatabaseProtectionStatus>();
         builder.Services.AddMdaConnectivity();
         builder.Services.AddMdaSql();
         builder.Services.AddMdaSecurity();
@@ -148,7 +150,7 @@ internal static class DesktopHost
         }
     }
 
-    private static string ProductVersion()
+    internal static string ProductVersion()
     {
         var version = typeof(DesktopHost).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";

@@ -24,6 +24,15 @@ Ao escolher outra pasta, o banco local é copiado para ela na próxima abertura;
 
 Senhas não ficam nessa pasta: estão no cofre do sistema. Os logs não registram senhas.
 
+## Criptografia do banco local {#banco-cifrado}
+
+O banco local do aplicativo (conexões, histórico, rascunhos e auditoria) é criptografado. A chave fica só no cofre de senhas do sistema. Na primeira abertura desta versão, o banco existente é convertido. **Faça antes uma cópia da pasta de dados** se não quiser depender só da conversão. Sem cofre disponível, o banco fica sem criptografia e a barra de status avisa. Se a chave se perder, o aplicativo não apaga nada e oferece começar um banco novo, guardando o antigo.
+
+## Versões novas {#atualizacoes}
+<!-- covers: checkUpdates -->
+
+**Ajuda** › **Verificar atualizações** consulta a página de versões no GitHub e avisa na barra de status; nada é baixado nem instalado. A consulta automática, uma vez por dia, vem desligada e é ligada em **Preferências**.
+
 ## Atalhos de teclado {#atalhos}
 <!-- covers: shortcuts -->
 
@@ -39,4 +48,4 @@ São aceitas as teclas F1 a F24 (sozinhas ou com Shift) e Ctrl ou Alt com outra 
 
 ## Limitações conhecidas {#limitacoes-conhecidas}
 
-O aplicativo ainda não tem versão publicada. A acessibilidade do editor SQL com leitores de tela é limitada (não informa linha, caractere e seleção). Várias funções não foram verificadas em todos os bancos e sistemas; teste em um banco descartável antes de usar em produção.
+A acessibilidade do editor SQL com leitores de tela é limitada (não informa linha, caractere e seleção). Várias funções não foram verificadas em todos os bancos e sistemas; teste em um banco descartável antes de usar em produção.

@@ -7718,4 +7718,22 @@ Une restauration remplace les données actuelles.</value>
   <data name="ManualNoShortcut" xml:space="preserve">
     <value>(sans raccourci)</value>
   </data>
+  <data name="StartupNewDatabase" xml:space="preserve">
+    <value>Commencer une nouvelle base</value>
+  </data>
+  <data name="DatabaseUnprotected" xml:space="preserve">
+    <value>Base locale non chiffrée : le coffre de mots de passe n’est pas disponible</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Nouvelle version {0} disponible</value>
+  </data>
+  <data name="UpdateNone" xml:space="preserve">
+    <value>Vous utilisez déjà la version la plus récente</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Impossible de vérifier s’il existe une nouvelle version</value>
+  </data>
+  <data name="PrefCheckUpdates" xml:space="preserve">
+    <value>Signaler les nouvelles versions</value>
+  </data>
 </root>

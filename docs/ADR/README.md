@@ -69,7 +69,8 @@ Decisões de arquitetura relevantes do My Data Administrator. Um ADR aprovado de
 | [ADR-MDA-050](ADR-MDA-050-sql-assistant-devolve-texto.md) | SQL Assistant devolve texto | Aprovado (Sprint 53) |
 | [ADR-MDA-051](ADR-MDA-051-provedores-em-nuvem.md) | Provedores de IA em nuvem por HTTP | Aprovado (Sprint 54) |
 | [ADR-MDA-052](ADR-MDA-052-assistentes-e-documentacao.md) | Assistentes e documentação | Aprovado (Sprints 55 e 56) |
-| [ADR-MDA-053](ADR-MDA-053-banco-local-cifrado.md) | Banco local cifrado | Aprovado (22/12/2026); não implementado |
+| [ADR-MDA-053](ADR-MDA-053-banco-local-cifrado.md) | Banco local cifrado | Aprovado (22/12/2026); implementado (Fase 9) |
+| [ADR-MDA-054](ADR-MDA-054-compatibilidade-de-sgbd-e-drivers.md) | Compatibilidade de SGBDs e drivers | Proposto (31/12/2026) |
 | [ADR-MDA-055](ADR-MDA-055-pasta-de-dados-configuravel.md) | Pasta de dados escolhida pelo usuário | Aprovado (25/12/2026, com ressalva); implementado |
 | [ADR-MDA-056](ADR-MDA-056-reconexao-de-sessoes.md) | Reconexão e manutenção de sessões | Aprovado (25/12/2026, com ressalva); implementado |
 | [ADR-MDA-057](ADR-MDA-057-edicao-no-resultado-e-filtros-da-grade.md) | Edição no resultado, rodapé de ações e filtros da grade | Aprovado (25/12/2026, com ressalva) |

@@ -19,6 +19,12 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // Before anything that touches the data folder: it only looks at the installed files.
+        if (args.Contains(InstallationCheck.Argument))
+        {
+            return InstallationCheck.Run(AppContext.BaseDirectory, Console.Out);
+        }
+
         // Before the log: a change of data folder is applied first, and nothing is created when the chosen folder is gone.
         AppPaths paths;
         try
@@ -55,7 +61,11 @@ internal static class Program
                 ApplyLanguage(host.Services);
             }
 
-            var exitCode = BuildAvaloniaApp(() => new App(host.Services, startupError))
+            // Only the user can give up a database whose key is gone: it is put aside, never removed.
+            Action? setAside = startupError?.Code == LocalDatabaseProtection.KeyMissingCode
+                ? host.Services.GetRequiredService<LocalDatabaseProtection>().SetAside
+                : null;
+            var exitCode = BuildAvaloniaApp(() => new App(host.Services, startupError, setAside))
                 .StartWithClassicDesktopLifetime(args);
 
             // The window is gone: nothing that stops or disposes the services may wait for its thread.
@@ -128,6 +138,14 @@ internal static class Program
 
     private static Error? InitializeLocalDatabase(IServiceProvider services)
     {
+        // Encryption first (ADR-MDA-053): the migrations open the database with its key.
+        var protection = services.GetRequiredService<LocalDatabaseProtection>()
+            .PrepareAsync(CancellationToken.None).GetAwaiter().GetResult();
+        if (protection.IsFailure)
+        {
+            return protection.Error;
+        }
+
         using var scope = services.CreateScope();
         var result = scope.ServiceProvider.GetRequiredService<LocalDatabaseInitializer>()
             .InitializeAsync(CancellationToken.None).GetAwaiter().GetResult();

@@ -31,6 +31,7 @@ public sealed class DependencyInjectionTests
             .AddSingleton(typeof(ILogger<>), typeof(Logger<>))
             .AddSingleton<IConnectorRegistry>(new FakeConnectorRegistry(new FakeConnector()))
             .AddSingleton<ISessionManager, FakeSessionManager>()
+            .AddSingleton<MyDataAdministrator.Application.Abstractions.Updates.IReleaseFeed, NoReleases>()
             .AddSingleton<IStatementClassifier, FixedStatementClassifier>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Schema.IBatchTransferPlanner, NoPlanner>()
             .AddSingleton<MyDataAdministrator.Application.Abstractions.Schema.ISchemaPlanner, FakePlanner>()
@@ -95,6 +96,12 @@ public sealed class DependencyInjectionTests
         using var provider = services.BuildServiceProvider();
 
         Assert.Same(custom, provider.GetRequiredService<TimeProvider>());
+    }
+
+    private sealed class NoReleases : MyDataAdministrator.Application.Abstractions.Updates.IReleaseFeed
+    {
+        public Task<MyDataAdministrator.BuildingBlocks.Result<string?>> GetLatestTagAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(MyDataAdministrator.BuildingBlocks.Result<string?>.Success(null));
     }
 
     private sealed class NoTasks : ISavedTaskRepository

@@ -14,7 +14,7 @@ internal static class SqliteCatalog
         Info(CatalogFolderKind.Collations, "SELECT name FROM pragma_collation_list ORDER BY name"),
         Info(CatalogFolderKind.Options, "SELECT compile_options AS name FROM pragma_compile_options ORDER BY 1"),
         Info(CatalogFolderKind.Functions,
-            "SELECT DISTINCT name || '/' || narg AS item_key, name, narg AS arguments, type, builtin FROM pragma_function_list ORDER BY name"),
+            "SELECT name || '/' || narg AS item_key, name, narg AS arguments, max(type) AS type, max(builtin) AS builtin FROM pragma_function_list GROUP BY name, narg ORDER BY name"),
         Info(CatalogFolderKind.Plugins, "SELECT name FROM pragma_module_list ORDER BY name"),
         Info(CatalogFolderKind.Settings,
             """
